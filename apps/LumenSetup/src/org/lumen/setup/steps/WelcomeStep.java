@@ -20,6 +20,7 @@ import org.lumen.setup.ui.ScrollBox;
 import org.lumen.setup.ui.Sheet;
 import org.lumen.setup.ui.Ui;
 import org.lumen.setup.ui.Wordmark;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -55,7 +56,7 @@ public class WelcomeStep extends Step {
     public View leftHead() {
         LinearLayout v = Ui.vbox(ctx());
         v.addView(new Wordmark(ctx(), 120, 64, 26));
-        v.setPadding(0, 0, 0, Ui.px(72));
+        v.setPadding(0, 0, 0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_LEFT_HEAD));
         return v;
     }
 
@@ -131,7 +132,7 @@ public class WelcomeStep extends Step {
     private static LinearLayout.LayoutParams rowLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.px(6);
+        lp.bottomMargin = Ui.px(Theme.Space.SECTION_GAP_SETUP_BOTTOM);
         return lp;
     }
 

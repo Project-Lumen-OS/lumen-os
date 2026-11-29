@@ -15,6 +15,7 @@ import org.lumen.ui.Inter;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * Look of the quick panel layout D (prototype qp_design/proto_d3.py): its colours (the theme's, lumen-ui Theme and
@@ -29,9 +30,9 @@ final class QpdStyle {
     static final int SHADOW_ACCENT = Color.MENU_SHADOW_ACCENT;
     static final int BOOST_A = Color.BOOST_A, BOOST_B = Color.BOOST_B, BOOST_KNOB = Color.BOOST_KNOB,
             BOOST_TEXT = Color.BOOST_TEXT, BOOST_RING = Color.BOOST_RING;
-    static final int SWITCH_ON_FOCUSED = Color.WHITE_A95;
-    static final int KNOB_SHADOW = Color.BLACK_A30;
-    static final int ROW_TRACK_FOCUSED = Color.WHITE_A30, RAIL_CIRCLE_FOCUSED = Color.WHITE_A20;
+    static final int SWITCH_ON_FOCUSED = Color.WHITE_TRACK_QPD_SWITCH_ON_FOCUSED;
+    static final int KNOB_SHADOW = Color.BLACK_SHADOW_QPD;
+    static final int ROW_TRACK_FOCUSED = Color.WHITE_TRACK, RAIL_CIRCLE_FOCUSED = Color.WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED;
     /**
      * The menu's colours now (2026-11-18: the menu follows the theme button, the shared lumen-ui theme): the
      * quick menu colours of {@link Palette} (menu*: the dark one is the approved layout D look, the light one is made
@@ -71,44 +72,33 @@ final class QpdStyle {
 
     static boolean light() { return light; }
 
-    private static final SparseArray<Typeface> FACES = new SparseArray<>();
-
-    /** Inter at a weight (100..900), optical size 14 (body text); the system font when the asset cannot be read. */
-    static Typeface inter(Context c, int weight) {
-        return inter(c, weight, weight <= Weight.LIGHT ? Inter.OPSZ_MAX : Inter.OPSZ_MIN);
+    /** A text view in a text role and colour: Inter through lumen-ui, size in real px, the role's spacing. */
+    static void text(android.widget.TextView t, TextStyle s, int color) {
+        Context c = t.getContext();
+        t.setTypeface(org.lumen.ui.theme.Ui.font(c, s));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, s.size));
+        t.setTextColor(color);
+        if (s.line != 0f) t.setLineSpacing(0f, s.line);
+        if (s.tracking != 0f) t.setLetterSpacing(s.tracking);
     }
 
-    /**
-     * Inter at a weight and an optical size (the browser's font-optical-sizing: auto gives the text size in px,
-     * 14..32): the prototype's glyph widths.
-     */
-    static Typeface inter(Context c, int weight, int opsz) {
-        int o = Math.max(Inter.OPSZ_MIN, Math.min(Inter.OPSZ_MAX, opsz));
-        int key = weight * 100 + o;
-        synchronized (FACES) {
-            Typeface t = FACES.get(key);
-            if (t != null) return t;
-            try {
-                t = new Typeface.Builder(c.getAssets(), Inter.ASSET)
-                        .setFontVariationSettings("'wght' " + weight + ", 'opsz' " + o)
-                        .setWeight(Math.max(1, Math.min(1000, weight))).build();
-            } catch (Throwable e) {
-                Log.w(TAG, "Inter: " + e);
-            }
-            if (t == null) t = Inter.fallback(weight);
-            FACES.put(key, t);
-            return t;
-        }
-    }
-
-    static TextPaint text(Context c, float designSize, int weight, int color) {
+    /** A paint in a text role and colour: Inter through lumen-ui, the role's letter spacing. */
+    static TextPaint text(Context c, TextStyle s, int color) {
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(inter(c, weight, weight <= Weight.LIGHT ? Inter.OPSZ_MAX : Math.round(designSize)));
-        p.setTextSize(Theme.pxf(c, designSize));
+        p.setTypeface(org.lumen.ui.theme.Ui.font(c, s));
+        p.setTextSize(Theme.pxf(c, s.size));
         p.setColor(color);
         p.setFontFeatureSettings("'cv11', 'ss03'");
+        if (s.tracking != 0f) p.setLetterSpacing(s.tracking);
         return p;
     }
+
+    /** An existing paint in a text role: size in real px, Inter through lumen-ui. */
+    static void style(Context c, Paint p, TextStyle s) {
+        p.setTextSize(Theme.pxf(c, s.size));
+        p.setTypeface(org.lumen.ui.theme.Ui.font(c, s));
+    }
+
 
     /**
      * An animated tile icon (AnimatedVectorDrawable from tools/qpd_icons.py). At rest it draws the vector's own
@@ -200,13 +190,23 @@ final class QpdStyle {
         c.restoreToCount(save);
     }
 
-    /** Inside a saveLayer: fades out the right {@code fade} px of the box [l, r] x [top, bottom] (DST_IN). */
-    static void fadeEnd(Canvas c, float l, float top, float r, float bottom, float fade) {
-        float from = Math.max(l, r - fade);
-        MASK.setShader(new android.graphics.LinearGradient(from, 0, r, 0, 0xFF000000, 0, // theme: mask
+    /** Inside a saveLayer: fades out the {@code fade} px at the end of the box [l, r] x [top, bottom] (DST_IN): its
+     *  right end, or its left end where a right to left line ends. */
+    static void fadeEnd(Canvas c, float l, float top, float r, float bottom, float fade, boolean rtl) {
+        float from = rtl ? Math.min(r, l + fade) : Math.max(l, r - fade);
+        float to = rtl ? l : r;
+        MASK.setShader(new android.graphics.LinearGradient(from, 0, to, 0, 0xFF000000, 0, // theme: mask
                 android.graphics.Shader.TileMode.CLAMP));
-        c.drawRect(from, top, r, bottom, MASK);
+        c.drawRect(Math.min(from, to), top, Math.max(from, to), bottom, MASK);
         MASK.setShader(null);
+    }
+
+    /**
+     * True in a right to left language (ar, he). The language's direction, not a view's: the menu's root is laid out
+     * left to right (its side mirrors the panes), so every view under it reports LTR (the All settings rail row too).
+     */
+    static boolean rtl(Context c) {
+        return c.getResources().getConfiguration().getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL;
     }
 
     static int lerp(int a, int b, float t) {

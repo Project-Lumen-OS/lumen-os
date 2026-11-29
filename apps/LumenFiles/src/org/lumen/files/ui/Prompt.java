@@ -13,6 +13,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,14 +61,14 @@ public final class Prompt extends FrameLayout {
         mCard = new LinearLayout(c);
         mCard.setOrientation(LinearLayout.VERTICAL);
         mCard.setClipChildren(false);
-        mCard.setPadding(Ui.px(48), Ui.px(40), Ui.px(48), Ui.px(40));
-        mTitle = Ui.line(c, "", 32, Ui.SEMIBOLD, Ui.P.ptext1);
+        mCard.setPadding(Ui.px(Theme.Space.CARD_PAD_H), Ui.px(Theme.Space.CARD_PAD_V_FILES_PROMPT), Ui.px(Theme.Space.CARD_PAD_H), Ui.px(Theme.Space.CARD_PAD_V_FILES_PROMPT));
+        mTitle = Ui.line(c, "", Theme.Text.TITLE, Ui.P.ptext1);
         mCard.addView(mTitle);
         mText = new TextView(c);
-        Ui.text(mText, 24, Ui.REGULAR, Ui.P.ptext2);
-        mText.setLineSpacing(0, 1.3f);
+        Ui.text(mText, Theme.Text.BODY, Ui.P.ptext2);
+        mText.setLineSpacing(0, 1.3f); // theme: a line height multiplier, not a size (TextStyle has none yet)
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
-        tl.topMargin = Ui.px(16);
+        tl.topMargin = Ui.px(Theme.Space.TEXT_GAP);
         mCard.addView(mText, tl);
         mBody = new LinearLayout(c);
         mBody.setOrientation(LinearLayout.VERTICAL);
@@ -76,18 +77,18 @@ public final class Prompt extends FrameLayout {
         mBar = new ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal);
         mBar.setMax(100);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Ui.px(8));
-        bl.topMargin = Ui.px(24);
+        bl.topMargin = Ui.px(Theme.Space.SECTION_GAP_FILES_PROMPT);
         mCard.addView(mBar, bl);
         mError = new TextView(c);
-        Ui.text(mError, 22, Ui.MEDIUM, Ui.P.errorPanel);
+        Ui.text(mError, Theme.Text.CAPTION, Ui.P.errorPanel);
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(-1, -2);
-        el.topMargin = Ui.px(16);
+        el.topMargin = Ui.px(Theme.Space.TEXT_GAP);
         mCard.addView(mError, el);
         mButtons = new LinearLayout(c);
         mButtons.setClipChildren(false);
         mButtons.setGravity(Gravity.END);
         LinearLayout.LayoutParams btl = new LinearLayout.LayoutParams(-1, -2);
-        btl.topMargin = Ui.px(36);
+        btl.topMargin = Ui.px(Theme.Space.SECTION_GAP_FILES_PROMPT_TOP);
         mCard.addView(mButtons, btl);
         addView(mCard, new FrameLayout.LayoutParams(Ui.px(W), -2, Gravity.CENTER));
     }
@@ -102,8 +103,8 @@ public final class Prompt extends FrameLayout {
 
     private void open(CharSequence title, CharSequence text) {
         Palette p = Ui.P;
-        setBackgroundColor(Palette.alpha(p.scrim, 0.55f));
-        mCard.setBackground(Ui.round(p.panel, 28));
+        setBackgroundColor(Palette.alpha(p.scrim, Theme.Alpha.SCRIM));
+        mCard.setBackground(Ui.round(p.panel, Theme.Radius.PANEL));
         mTitle.setTextColor(p.ptext1);
         mText.setTextColor(p.ptext2);
         mError.setTextColor(p.errorPanel);
@@ -127,14 +128,14 @@ public final class Prompt extends FrameLayout {
         b.radius = 28;
         b.lift = 1.05f;
         b.setGravity(Gravity.CENTER);
-        b.setPadding(Ui.px(32), 0, Ui.px(32), 0);
-        TextView t = Ui.line(c, label, 22, Ui.SEMIBOLD, Ui.P.ptext1);
+        b.setPadding(Ui.px(Theme.Space.CARD_PAD_H_FILES_BUTTON), 0, Ui.px(Theme.Space.CARD_PAD_H_FILES_BUTTON), 0);
+        TextView t = Ui.line(c, label, Theme.Text.LABEL, Ui.P.ptext1);
         b.addView(b.inked(t));
         Palette p = Ui.P;
         b.look(primary ? p.surface2 : p.surface, p.focus, p.ptext1, p.onFocus);
         b.setOnClickListener(v -> r.run());
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, Ui.px(56));
-        l.setMarginStart(Ui.px(16));
+        l.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
         mButtons.addView(b, l);
         return b;
     }
@@ -165,14 +166,14 @@ public final class Prompt extends FrameLayout {
         Context c = getContext();
         for (CharSequence[] r : rows) {
             LinearLayout l = new LinearLayout(c);
-            TextView k = Ui.line(c, r[0], 22, Ui.REGULAR, Ui.P.ptext2);
+            TextView k = Ui.line(c, r[0], Theme.Text.CAPTION, Ui.P.ptext2);
             l.addView(k, new LinearLayout.LayoutParams(Ui.px(260), -2));
             TextView v = new TextView(c);
-            Ui.text(v, 22, Ui.MEDIUM, Ui.P.ptext1);
+            Ui.text(v, Theme.Text.VALUE, Ui.P.ptext1);
             v.setText(r[1]);
             l.addView(v, new LinearLayout.LayoutParams(0, -2, 1f));
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2);
-            ll.topMargin = Ui.px(14);
+            ll.topMargin = Ui.px(Theme.Space.SECTION_GAP_FILES_INFO);
             mBody.addView(l, ll);
         }
         button(close, true, this::hide).requestFocus();
@@ -189,12 +190,12 @@ public final class Prompt extends FrameLayout {
         open(title, text);
         Context c = getContext();
         for (Field f : fields) {
-            TextView k = Ui.line(c, f.label, 20, Ui.MEDIUM, Ui.P.ptext2);
+            TextView k = Ui.line(c, f.label, Theme.Text.CAPTION, Ui.P.ptext2);
             LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-1, -2);
-            kl.topMargin = Ui.px(22);
+            kl.topMargin = Ui.px(Theme.Space.TEXT_GAP_FILES_FORM_TOP);
             mBody.addView(k, kl);
             EditText e = new EditText(c);
-            Ui.text(e, 26, Ui.REGULAR, Ui.P.ptext1);
+            Ui.text(e, Theme.Text.BODY, Ui.P.ptext1);
             e.setHintTextColor(Ui.P.ptext3);
             e.setSingleLine(true);
             e.setText(f.value);
@@ -202,11 +203,11 @@ public final class Prompt extends FrameLayout {
             e.setInputType(f.secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
                     : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             e.setImeOptions(EditorInfo.IME_ACTION_NEXT | EditorInfo.IME_FLAG_NO_FULLSCREEN);
-            e.setPadding(Ui.px(20), Ui.px(14), Ui.px(20), Ui.px(14));
-            e.setBackground(Ui.round(Ui.P.surface, 14));
-            e.setOnFocusChangeListener((v, has) -> v.setBackground(Ui.round(has ? Ui.P.surface2 : Ui.P.surface, 14)));
+            e.setPadding(Ui.px(Theme.Space.ROW_PAD_H_FILES_FORM), Ui.px(Theme.Space.ROW_PAD_V_FILES), Ui.px(Theme.Space.ROW_PAD_H_FILES_FORM), Ui.px(Theme.Space.ROW_PAD_V_FILES));
+            e.setBackground(Ui.round(Ui.P.surface, Theme.Radius.FIELD_FILES));
+            e.setOnFocusChangeListener((v, has) -> v.setBackground(Ui.round(has ? Ui.P.surface2 : Ui.P.surface, Theme.Radius.FIELD_FILES)));
             LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(-1, -2);
-            el.topMargin = Ui.px(8);
+            el.topMargin = Ui.px(Theme.Space.TEXT_GAP_FILES_FORM);
             mBody.addView(e, el);
             mFields.add(e);
         }

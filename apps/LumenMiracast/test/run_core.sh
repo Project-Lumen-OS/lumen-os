@@ -113,4 +113,14 @@ grep -q 'for (boolean lowLatency : LOW_LATENCY_FIRST) {' "$S/VideoRenderer.java"
 grep -A1 '        if (lowLatency) {' "$S/VideoRenderer.java" | grep -q 'KEY_LOW_LATENCY, 1' || { echo "FAIL video: low-latency key set on every try"; capbad=1; }
 [ $capbad = 0 ] && echo "capability wiring: ok"
 [ $capbad = 0 ] || bad=1
+# the receiver's texts are read from the couch over the picture: the mirroring status, the casting card's title, PIN
+# and buttons keep their size (their roles' values are 30 to 48 % smaller); the card's line is a hint line
+txbad=0
+grep -q 'Ui.textSp(status, Theme.Text.BODY_MIRACAST_STATUS,' "$S/MirrorActivity.java" || { echo "FAIL mirror: the status line lost its size"; txbad=1; }
+for v in 'TITLE = Theme.Text.TITLE_CAST_PROMPT,' 'LINE = Theme.Text.HINT,' 'PIN = Theme.Text.DISPLAY_CAST_PIN,' 'BUTTON = Theme.Text.BUTTON_CAST_PROMPT;'; do
+  grep -qF "$v" "$S/PromptOverlay.java" || { echo "FAIL casting card: not $v"; txbad=1; }
+done
+grep -q 'digits.setTextDirection(View.TEXT_DIRECTION_LTR);' "$S/PromptOverlay.java" || { echo "FAIL casting card: the PIN groups follow the UI direction"; txbad=1; }
+[ $txbad = 0 ] && echo "text places: ok"
+[ $txbad = 0 ] || bad=1
 exit $bad

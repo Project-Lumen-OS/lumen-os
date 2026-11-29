@@ -24,8 +24,10 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Type;
 
 import java.util.Locale;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * "Picture rotation", the stock RotateWind (picture_screen_rotation): straightens a picture that sits slightly tilted
@@ -322,12 +324,12 @@ public final class RotatePanel extends Panel {
         root.addView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout card = EdgeGrid.card(c);
-        card.addView(EdgeGrid.text(c, c.getString(R.string.rot_title), 40, Theme.TEXT));
-        value = EdgeGrid.text(c, c.getString(R.string.zoom_wait), 56, Theme.TEXT);
+        card.addView(EdgeGrid.text(c, c.getString(R.string.rot_title), Text.TITLE_PANEL.size, Theme.TEXT));
+        value = EdgeGrid.text(c, c.getString(R.string.zoom_wait), Text.DISPLAY.size, Theme.TEXT);
         card.addView(value);
-        card.addView(EdgeGrid.text(c, c.getString(R.string.rot_hint), 28, Theme.TEXT_DIM));
-        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_focus_chart_hint), 28, Theme.TEXT_DIM));
-        status = EdgeGrid.text(c, "", 28, Theme.TEXT_DIM);
+        card.addView(EdgeGrid.text(c, c.getString(R.string.rot_hint), Text.HINT.size, Theme.TEXT_DIM));
+        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_focus_chart_hint), Text.HINT.size, Theme.TEXT_DIM));
+        status = EdgeGrid.text(c, "", Text.HINT.size, Theme.TEXT_DIM);
         card.addView(status);
         root.addView(card, new FrameLayout.LayoutParams(Theme.px(c, 900), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));

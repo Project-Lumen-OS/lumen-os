@@ -10,7 +10,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.util.Log;
 import android.util.TypedValue;
@@ -32,8 +31,12 @@ import org.lumen.projector.power.LampStandby;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
 
 import java.time.Duration;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * The Bluetooth speaker mode of the Play 6: the picture goes off and the projector plays the
@@ -512,7 +515,7 @@ public final class SpeakerMode extends Panel {
     @Override
     protected View onCreateView(Context c) {
         root = new FrameLayout(c);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(org.lumen.ui.theme.Theme.Color.BLACK);
         card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -520,12 +523,12 @@ public final class SpeakerMode extends Panel {
         card.setPadding(pad, pad, pad, pad);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Theme.PANEL_BG);
-        bg.setCornerRadius(Theme.px(c, 24));
+        bg.setCornerRadius(Theme.px(c, Radius.PANEL_PANEL));
         card.setBackground(bg);
-        card.addView(text(c, c.getString(R.string.p6_spk_title), 40, Theme.TEXT));
-        status = text(c, c.getString(R.string.p6_spk_starting), 32, Theme.TEXT);
+        card.addView(text(c, c.getString(R.string.p6_spk_title), Text.TITLE_PANEL.size, Theme.TEXT));
+        status = text(c, c.getString(R.string.p6_spk_starting), Text.BODY_STRONG.size, Theme.TEXT);
         card.addView(status);
-        hint = text(c, c.getString(R.string.p6_spk_keys), 26, Theme.TEXT_DIM);
+        hint = text(c, c.getString(R.string.p6_spk_keys), Text.HINT.size, Theme.TEXT_DIM);
         hint.setVisibility(View.GONE);
         card.addView(hint);
         root.addView(card, new FrameLayout.LayoutParams(Theme.px(c, 1000), ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -539,7 +542,7 @@ public final class SpeakerMode extends Panel {
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, Theme.px(c, 6), 0, Theme.px(c, 6));
+        t.setPadding(0, Theme.px(c, Space.PAGE_PAD_V_PANEL_TEXT), 0, Theme.px(c, Space.PAGE_PAD_V_PANEL_TEXT));
         return t;
     }
 

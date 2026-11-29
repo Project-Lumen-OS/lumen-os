@@ -139,6 +139,14 @@ public final class UiRes {
         return width(h) + " × " + h;
     }
 
+    /**
+     * {@link #size} for a line on screen: a left to right isolate (U+2066 .. U+2069), so a right to left language
+     * keeps "3840 × 2160" whole (bare, Arabic drew "× 38402160").
+     */
+    public static String sizeLtr(int h) {
+        return "\u2066" + size(h) + "\u2069";
+    }
+
     /** {@link #status(String, String, int, String, int, int)} without a remembered fallback. */
     public static Status status(String persist, String activeProp, int displayH, String why) {
         return status(persist, activeProp, displayH, why, 0, 0);

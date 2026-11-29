@@ -19,7 +19,7 @@ KEEP=""
 trap 'rm -rf "$OUT"' EXIT
 fail() { echo "FAIL render: $*"; exit 1; }
 MC="$ROOT/apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"
-grep -q 'static final Set<FeatureId> INLINE_RADIOS = set(FeatureId.PROJECTION_MODE);' "$MC" \
+grep -q 'static final Set<FeatureId> INLINE_RADIOS = set(FeatureId.PROJECTION_MODE, FeatureId.PICTURE_ANTI_RBE_MODE);' "$MC" \
   || fail "MenuController.INLINE_RADIOS changed: update NewWalk.INLINE_RADIOS"
 
 # ---- 1.0.10

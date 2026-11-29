@@ -41,7 +41,6 @@ import android.view.animation.AccelerateInterpolator;
 import android.animation.ValueAnimator.AnimatorUpdateListener;
 import android.animation.Animator.AnimatorListener;
 import android.view.animation.Animation;
-import android.view.animation.DecelerateInterpolator;
 import android.view.animation.Interpolator;
 import android.view.animation.Transformation;
 import android.view.inputmethod.EditorInfo;
@@ -69,6 +68,9 @@ import java.util.List;
 import java.util.Locale;
 
 import org.lumen.keyboard.KeyGrid;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 import org.lumen.keyboard.KeyboardLanguage;
 import org.lumen.keyboard.LanguagePolicy;
 
@@ -106,12 +108,12 @@ public class LeanbackKeyboardContainer {
      * This is the length of animations that move an indicator across the keys. Snaps and flicks
      * will use this duration for the movement.
      */
-    private static final long MOVEMENT_ANIMATION_DURATION = 150;
+    private static final long MOVEMENT_ANIMATION_DURATION = Theme.Motion.MS150;
 
     /**
      * This interpolator is used for movement animations.
      */
-    public static final Interpolator sMovementInterpolator = new DecelerateInterpolator(1.5f);
+    public static final Interpolator sMovementInterpolator = Curves.OUT_CUBIC;
 
     /**
      * These are the states that the view can be in and affect the icon appearance. NO_TOUCH is when
@@ -578,6 +580,7 @@ public class LeanbackKeyboardContainer {
         mVoiceButtonView = (RecognizerView) mRootView.findViewById(R.id.voice);
 
         mActionButtonView = (Button) mRootView.findViewById(R.id.enter);
+        mActionButtonView.setTypeface(Ui.font(mContext, Theme.Text.KEYBOARD_ENTER));
 
         mSelector = mRootView.findViewById(R.id.selector);
         mSelectorAnimation = new ScaleAnimation((FrameLayout) mSelector);
@@ -1446,6 +1449,8 @@ public class LeanbackKeyboardContainer {
             for (int i = oldCount; i < newCount; i++) {
                 View suggestion =  mContext.getLayoutInflater()
                         .inflate(R.layout.candidate, null);
+                ((Button) suggestion.findViewById(R.id.text))
+                        .setTypeface(Ui.font(mContext, Theme.Text.KEYBOARD_SUGGESTION));
                 mSuggestions.addView(suggestion);
             }
         }

@@ -19,14 +19,14 @@ public final class SignalLook {
         ink = p.ptext1;
         mute = p.ptext3;
         line = p.panelLine;
-        chip = p.dark ? Theme.Color.WHITE_A10 : p.pill;
+        chip = p.dark ? Theme.Color.WHITE_TINT_OVERLAY_SIGNAL_LOOK : p.pill;
         chipInk = p.ptext1;
         accent = p.accent;
         onAccent = p.onPfocus;
         ok = p.okPanel;
         warn = p.warn;
-        okBg = Palette.alpha(ok, Theme.Alpha.A12);
-        warnBg = Palette.alpha(warn, Theme.Alpha.A14);
+        okBg = Palette.alpha(ok, Theme.Alpha.TINT);
+        warnBg = Palette.alpha(warn, Theme.Alpha.TINT_OVERLAY_WARN_BG);
         key = chip;
     }
 

@@ -125,10 +125,6 @@ res/drawable/ic_tile_picture.xml
 res/drawable/ic_tile_projection.xml
 res/drawable/ic_tile_settings.xml
 res/drawable/ic_tile_sound.xml
-res/drawable/panel_bg.xml
-res/drawable/row_bg.xml
-res/layout/activity_manual_focus.xml
-res/values/colors.xml
 res/values/themes.xml
 
 # Java without device seams: these classes use only each other, Android and org.lumen.projector.R (the

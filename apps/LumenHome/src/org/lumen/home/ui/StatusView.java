@@ -13,6 +13,7 @@ import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Type;
 import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * The Витрина's corner: weather (icon 32, 26/500) and the clock (34/600, tabular digits), right aligned on the
@@ -34,7 +35,7 @@ public class StatusView extends LinearLayout {
         mVpn.setImageResource(org.lumen.icons.R.drawable.lumen_ic_vpn);
         mVpn.setVisibility(GONE);
         LayoutParams vp = new LayoutParams(Theme.px(24), Theme.px(24));
-        vp.setMarginStart(Theme.px(Space.S4));
+        vp.setMarginStart(Theme.px(Space.ITEM_GAP_HOME_STATUS));
         addView(mVpn, vp);
         View gap = new View(c);
         addView(gap, new LayoutParams(Theme.px(24), 1));
@@ -43,8 +44,8 @@ public class StatusView extends LinearLayout {
         addView(mWxIcon, new LayoutParams(Theme.px(32), Theme.px(32)));
         mWx = new TextView(c);
         LayoutParams wp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        wp.setMarginStart(Theme.px(Space.S10));
-        wp.setMarginEnd(Theme.px(Space.S24));
+        wp.setMarginStart(Theme.px(Space.ICON_GAP_HOME_STATUS));
+        wp.setMarginEnd(Theme.px(Space.ITEM_GAP_HOME_STATUS_GAP));
         addView(mWx, wp);
         mClock = new TextView(c);
         addView(mClock);
@@ -58,17 +59,20 @@ public class StatusView extends LinearLayout {
     }
 
     public void restyle() {
-        int t1 = mOnArt ? Theme.WHITE : Theme.TEXT1, t2 = mOnArt ? Color.WHITE_A90 : Theme.TEXT2;
-        Theme.style(mWx, Type.T26, Weight.MEDIUM, t2, 0);
+        int t1 = mOnArt ? Theme.WHITE : Theme.TEXT1, t2 = mOnArt ? Color.WHITE_MUTED_HOME_C : Theme.TEXT2;
+        Theme.text(mWx, Text.CAPTION, t2);
         mWx.setFontFeatureSettings("tnum");
-        Theme.style(mClock, Type.T34, Weight.SEMIBOLD, t1, -0.6f);
+        Theme.text(mClock, Text.VALUE_HOME_CLOCK, t1);
         mClock.setFontFeatureSettings("tnum");
+        // digits only: laid out left to right in every language (in Arabic the right to left paragraph with the
+        // clock's negative tracking measured it short and cut its last digit, 14:0)
+        mClock.setTextDirection(View.TEXT_DIRECTION_LTR);
         mWxIcon.setColorFilter(t2);
         mNet.setColorFilter(t2);
         mVpn.setColorFilter(t2);
         float r = mOnArt ? Theme.pxf(Elevation.E5) : 0;
-        mWx.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_A35 : 0);
-        mClock.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_A35 : 0);
+        mWx.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_SHADOW_HOME_CLOCK : 0);
+        mClock.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_SHADOW_HOME_CLOCK : 0);
     }
 
     /** The network mark: {@link org.lumen.home.model.NetIcon} icon, and the VPN key beside it. */

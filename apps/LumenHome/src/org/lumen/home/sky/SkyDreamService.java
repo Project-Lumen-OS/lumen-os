@@ -27,6 +27,9 @@ import org.lumen.ui.theme.Theme.Type;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Lumen screensaver (prototype D_Saver): the live sky full screen with the scene of the wallpaper, a big
@@ -38,10 +41,10 @@ public class SkyDreamService extends DreamService {
     private static final int BG = Color.NIGHT_BG;
     private static final int TEXT = Color.NIGHT_TEXT;
     private static final int DATE = Color.NIGHT_DATE;                         // D_Saver date line
-    private static final int CAPTION = Palette.alpha(Color.NIGHT_TEXT, Alpha.A78);  // text over the bottom scrim
-    private static final int SHADOW = Color.BLACK_A55;
+    private static final int CAPTION = Palette.alpha(Color.NIGHT_TEXT, Alpha.MUTED_SKY);  // text over the bottom scrim
+    private static final int SHADOW = Color.BLACK_SHADOW;
     private static final long DIM_AFTER_MS = 5 * 60_000L, DIM_MS = 4000;
-    private static final float DIM_ALPHA = Alpha.A45;
+    private static final float DIM_ALPHA = Alpha.DIM_SKY;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT, MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
 
     private final Handler mH = new Handler(Looper.getMainLooper());
@@ -62,7 +65,6 @@ public class SkyDreamService extends DreamService {
         Resources res = getResources();
         DisplayMetrics dm = res.getDisplayMetrics();
         mScale = Math.max(dm.widthPixels, dm.heightPixels) / 1920f;
-        float fs = Math.min(1.3f, Math.max(0.85f, res.getConfiguration().fontScale));
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(BG);
@@ -78,26 +80,25 @@ public class SkyDreamService extends DreamService {
         Locale loc = Locale.getDefault();
         mClock.setFormat24Hour(DateFormat.getBestDateTimePattern(loc, "Hm"));
         mClock.setFormat12Hour(noAmPm(DateFormat.getBestDateTimePattern(loc, "hm")));
-        style(mClock, Type.T132, SkyFonts.display(this), TEXT);
-        mClock.setLetterSpacing(-0.015f);
+        style(mClock, Theme.Text.DISPLAY_SKY_CLOCK, false, TEXT);
         col.addView(mClock, new LinearLayout.LayoutParams(WRAP, WRAP));
         mDate = new TextView(this);
-        style(mDate, Type.T28 * fs, SkyFonts.ui(this), DATE);
+        style(mDate, Theme.Text.BODY, true, DATE);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(WRAP, WRAP);
-        dl.topMargin = px(Space.S16);
+        dl.topMargin = px(Space.TEXT_GAP);
         col.addView(mDate, dl);
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(WRAP, WRAP,
                 Gravity.BOTTOM | Gravity.START);
-        cl.setMarginStart(px(Space.S110));
-        cl.bottomMargin = px(Space.S96);
+        cl.setMarginStart(px(Space.EDGE_SKY_CAPL_A));
+        cl.bottomMargin = px(Space.EDGE);
         root.addView(col, cl);
 
         mCaption = new TextView(this);
-        style(mCaption, Type.T22 * fs, SkyFonts.ui(this), CAPTION);
+        style(mCaption, Theme.Text.CAPTION, true, CAPTION);
         FrameLayout.LayoutParams capl = new FrameLayout.LayoutParams(WRAP, WRAP,
                 Gravity.BOTTOM | Gravity.END);
-        capl.setMarginEnd(px(Space.S110));
-        capl.bottomMargin = px(Space.S104);
+        capl.setMarginEnd(px(Space.EDGE_SKY_CAPL_A));
+        capl.bottomMargin = px(Space.EDGE_SKY_CAPL);
         root.addView(mCaption, capl);
 
         mDim = new View(this);
@@ -191,9 +192,11 @@ public class SkyDreamService extends DreamService {
         return s < e ? b.substring(s, e) : p;
     }
 
-    private void style(TextView t, float designPx, android.graphics.Typeface tf, int color) {
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, designPx * mScale);
-        t.setTypeface(tf);
+    /** A line of the screensaver in a role; {@code follows} = it follows the user's text size (Ui.sizeSp). */
+    private void style(TextView t, TextStyle s, boolean follows, int color) {
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, follows ? Ui.sizeSp(this, s) : s.size * mScale);
+        t.setTypeface(Ui.font(this, s));
+        if (s.tracking != 0f) t.setLetterSpacing(s.tracking);
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
         t.setSingleLine(true);

@@ -118,8 +118,8 @@ def files_cases(c, t):
     ch = c
     v1, v2 = ic.for_file(ch, 1), ic.for_file(ch, 2)
     check([e["model"] for e in v1["models"]] == [e["model"] for e in c["models"] if e["model"][0] == "G"] and v1["serial"] == v2["serial"]
-          and [e["model"] for e in v2["models"] if e["model"][0] != "G"] == ["H0062", "H0063"] and v2 == c,
-          "files: catalog.json leaves the H0062 and H0063 rows out, catalog-v2.json keeps them, one serial")
+          and [e["model"] for e in v2["models"] if e["model"][0] != "G"] == ["H0061", "H0062", "H0063"] and v2 == c,
+          "files: catalog.json leaves the H0061, H0062 and H0063 rows out, catalog-v2.json keeps them, one serial")
     for what, x, v, good in (("H rows in catalog.json", ch, 1, False), ("H rows in catalog-v2.json", ch, 2, True),
                              ("catalog.json without them", v1, 1, True)):
         try:
@@ -198,36 +198,42 @@ def files_cases(c, t):
           "live: each file against its own serial (catalog.json 10, catalog-v2.json 90)")
 
 
-# the TITAN betas (published 2026-11-13, in FIX): code, release, image sha256, device folder
-TITAN = (("H0062", "XGIMI TITAN Noir Pro", "titanpro-1.0.10-beta1", "6bdf34a6bdf2b0634dbedf4878ad906c752c6622d8aea66f1ae80ab186f900ea", "h0062"),
-         ("H0063", "XGIMI TITAN Noir Max", "titanmax-1.0.10-beta1", "6a561173a8c9730a37d08518f3c4c2b2da68a52fc41c3fd67d3063e645dad373", "h0063"))
+# the TITAN betas in FIX: the trial-only beta1 of 2026-11-13 (system_dsu.img, no longer a build: catalog.conf names the
+# updates release image since beta-1129b) and the first updates releases of 2026-11-29 (image, full OTA, the beta channel
+# on the x50 tag): code, name, release, image sha256, device folder, stock product
+TITAN = (("H0061", "XGIMI TITAN Noir", "titannoir-1.0.10-beta15", "9f5b703e015df372f2b96074e26f4d49f4b2a5afc4261f30e6f8ca57bae4b36d", "h0061", "Product_dianahy"),
+         ("H0062", "XGIMI TITAN Noir Pro", "titanpro-1.0.10-beta16", "444b2876b8a282dd655f8bc455c01a9c03212444a1a8d0a1658372a2af21002f", "h0062", "Product_dianahypro"),
+         ("H0063", "XGIMI TITAN Noir Max", "titanmax-1.0.10-beta16", "e0b8b9f37d7f900b4d494f343ecb5c108a58f00ee82b56a866d59d601e497f76", "h0063", "Product_dianahymax"))
 
 
 def titan_cases(c, t):
-    """the TITAN Noir Pro and Max (model codes H0062, H0063): rows in catalog-v2.json only, trial only on both stock
-    versions of device.conf, each release verified with its own model's certificates from catalog.conf"""
+    """the TITAN Noir, Noir Pro and Noir Max (model codes H0061, H0062, H0063): rows in catalog-v2.json only, the X50 way:
+    the stock product check, install open on v1.3.38 only (the LIVE rows), the updates release image named by the beta
+    channel, each release verified with its own model's certificates from installer.conf"""
     v1, v2 = ic.for_file(c, 1), ic.for_file(c, 2)
     check([e["model"] for e in v1["models"]] == [e["model"] for e in c["models"] if e["model"][0] == "G"],
           "TITAN: catalog.json is the build without them")
-    check(sorted(e["model"] for e in v2["models"] if e["model"][0] != "G") == ["H0062", "H0063"],
-          "TITAN: catalog-v2.json = the G rows plus H0062 and H0063")
-    for code, name, tag, sha, folder in TITAN:
+    check(sorted(e["model"] for e in v2["models"] if e["model"][0] != "G") == ["H0061", "H0062", "H0063"],
+          "TITAN: catalog-v2.json = the G rows plus H0061, H0062 and H0063")
+    for code, name, tag, sha, folder, prod in TITAN:
         got, e = builds(v2, code)
         pems = [(G / "devices" / folder / "certs" / n).read_text() for n in ("ota.x509.pem", "ota_next.x509.pem")]
-        stock = [{"version": "v1.2.99", "install": False}, {"version": "v1.2.54", "install": False}, {"version": "v1.3.38", "install": False}]
-        check(e is not None and e["name"] == name and e["board"] == "mt9681" and e["platform"] == "mt5877" and e["product"] is None
+        stock = [{"version": "v1.2.99", "install": False}, {"version": "v1.2.54", "install": False}, {"version": "v1.3.38", "install": True}]
+        check(e is not None and e["name"] == name and e["board"] == "mt9681" and e["platform"] == "mt5877" and e["product"] == prod
               and not e["config_check"] and e["stock"] == stock and e["certs"] == pems and "refused" not in e,
-              "TITAN %s entry: board, no product check, trial only on v1.2.99, v1.2.54 and v1.3.38, its own certificates" % code)
+              "TITAN %s entry: board, product %s, install on v1.3.38 only, its own certificates" % (code, prod))
         b = (got or {}).get("beta")
-        check(set(got or {}) == {"beta"} and b["version"] == "1.0.10-beta1" and b["image"] == GH + tag + "/system_dsu.img"
-              and b["size"] == 1021317120 and b["sha256"] == sha and b["sums"] == GH + tag + "/SHA256SUMS" and b["way"] == "trial"
+        ver = tag.split("-", 1)[1]
+        img = "lumen-os-%s-nogms-system.img" % tag
+        check(set(got or {}) == {"beta"} and b["version"] == ver and b["image"] == GH + tag + "/" + img
+              and b["size"] == 1086758912 and b["sha256"] == sha and b["sums"] == GH + tag + "/SHA256SUMS" and b["way"] == "trial"
               and b["install"] and not b["clears_leftovers"] and b["stock"] == ["v1.2.99", "v1.2.54", "v1.3.38"],
-              "TITAN %s beta 1.0.10-beta1 from %s" % (code, tag))
+              "TITAN %s beta %s from %s (the updates release image)" % (code, ver, tag))
     try:
         ic.strict(v2, 2)
         check(True, "TITAN: catalog-v2.json with both rows passes the strict format")
     except ValueError as x:
-        check(False, "TITAN: catalog-v2.json with both rows passes the strict format: %s" % x)
+        check(False, "TITAN: catalog-v2.json with the three rows passes the strict format: %s" % x)
     # each TITAN release is signed with its own model's key: the Max's SHA256SUMS under the Pro's tag stops the build
     d = t / "titan_swap"
     shutil.copytree(FIX, d)
@@ -276,13 +282,15 @@ WAY_BACK = {
     "G0058": {"v1.7.116": ("v1.7.116", 2051543712), "v1.8.127": ("v1.8.127", 2115834528)},
     "G0111": {"v1.2.64": ("v1.2.64", 2693993312), "v1.2.54": ("v1.2.54", 2693731168), "v1.3.38": ("v1.3.38", 2867991104)},
     "G0100": {"v1.2.54": ("v1.2.54", 2693731168), "v1.2.64": ("v1.2.64", 2693993312), "v1.3.38": ("v1.3.38", 2867991104)},
+    "H0061": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008)},
     "H0062": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008)},
     "H0063": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008)},
 }
 STICKS = {"G0082": "XGIMI_HORSEPOPULAR_XR03D.bin", "G0130": "XGIMI_GOATELEGANT_XR03D.bin",
           "G0148": "XGIMI_GOATELEGANT_XR03D.bin", "G0058": "XGIMI_DRAGONHEALTHY_XN03C.bin",
           "G0111": "XGIMI_HORSEPOPULAR_XR04E.bin", "G0100": "XGIMI_HORSEPOPULAR_XR03E.bin",
-          "H0062": "XGIMI_HORSEPOPULAR_XR04EOS.bin", "H0063": "XGIMI_HORSEPOPULAR_XR03EOS.bin"}
+          "H0061": "XGIMI_HORSEPOPULAR_XR06EOS.bin", "H0062": "XGIMI_HORSEPOPULAR_XR04EOS.bin",
+          "H0063": "XGIMI_HORSEPOPULAR_XR03EOS.bin"}
 
 
 def restore_cases(c):
@@ -416,8 +424,8 @@ def trial_cases(c, t):
     other = {x["sha256"] for e in c["models"] for x in e["builds"] if x["way"] != "trial"}
     check(trial and set(rd) == trial and all(rd[h] for h in trial) and not other & set(rd),
           "snapshot: readers.json holds the trial builds only, each with a reader: %s" % sorted(set(rd.values())))
-    check(sorted(rd[x["sha256"]] for e in c["models"] if e["model"][0] == "H" for x in e["builds"]) == ["x50 reader", "x50 reader"],
-          "snapshot: the TITAN betas carry the X50 family's older reader")
+    check(sorted(rd[x["sha256"]] for e in c["models"] if e["model"][0] == "H" for x in e["builds"]) == ["shared reader"] * 3,
+          "snapshot: the TITAN updates releases carry the shared reader")
 
     def with_readers(src, name, edit):
         d = t / name
@@ -611,8 +619,8 @@ def main():
     _, h48 = builds(c, "G0148")
     clears = {(e["model"], b["channel"]): b["clears_leftovers"] for e in c["models"] for b in e["builds"]}
     check(clears == {("G0082", "beta"): True, ("G0130", "beta"): True, ("G0148", "beta"): True, ("G0111", "beta"): False,
-                     ("G0100", "beta"): False, ("G0155", "beta"): False, ("G0058", "stable"): False, ("H0062", "beta"): False,
-                     ("H0063", "beta"): False},
+                     ("G0100", "beta"): False, ("G0155", "beta"): False, ("G0058", "stable"): False, ("H0061", "beta"): False,
+                     ("H0062", "beta"): False, ("H0063", "beta"): False},
           "leftovers cleared by the Z9X and HB betas only: %s" % clears)
     check(h48["refused"][0]["version"] == "v6.16.24" and "6.17.12" in h48["refused"][0]["message"]["en"] and h48["config_check"],
           "G0148 on 6.16.24 refused with its text")

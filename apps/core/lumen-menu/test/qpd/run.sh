@@ -15,7 +15,9 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT" "$TREE"' EXIT
 G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
-  "$HERE/src/org/lumen/projector/panel/QpdLayout.java" "$HERE/src/org/lumen/ui/Palette.java" "$T/QpdLayoutTest.java"
+  "$HERE/src/org/lumen/projector/panel/QpdLayout.java" "$HERE/src/org/lumen/ui/Palette.java" "$T/QpdLayoutTest.java" \
+  "$HERE/src/org/lumen/ui/theme/Theme.java" "$HERE/src/org/lumen/ui/theme/TextStyle.java" "$HERE/src/org/lumen/ui/Grid.java" \
+  "$HERE"/src/org/lumen/ui/theme/Theme[A-Z]*.java
 # the light range of every profile (min, max, Boost level or -1): the slider spans exactly that range
 RANGES=$(python3 - "$G/devices" <<'EOF'
 import glob, json, os, sys
@@ -65,7 +67,7 @@ n=$(grep -c 'leftMargin = px(' "$QP" || true)
 [ "$n" = 1 ] || { echo "FAIL side: $n left margins in QpdPanel (only side() may set one)"; bad=1; }
 n=$(grep -c 'side(.*, .*QpdLayout\.\(CARD_X\|SIDE_X\|ALL_X\)' "$QP" || true)
 [ "$n" = 5 ] || { echo "FAIL side: $n panes placed by side() (want card, popup, All settings, side sheet, sheet page)"; bad=1; }
-grep -q 'translationX(-Theme\|TranslationX(-Theme' "$QP" && { echo "FAIL side: a slide that ignores the menu's side"; bad=1; }
+grep -qE '[tT]ranslationX\(-(Theme|Ui)\.' "$QP" && { echo "FAIL side: a slide that ignores the menu's side"; bad=1; }
 grep -qF 'int pane = QpdLayout.toward(dir, right);' "$QP" || { echo "FAIL side: pane keys not mirrored"; bad=1; }
 n=$(grep -c 'pane == QpdLayout.LEFT' "$QP" || true)
 [ "$n" = 2 ] || { echo "FAIL side: $n pane LEFT checks (want the sheet page and the popup)"; bad=1; }
@@ -86,6 +88,86 @@ grep -qF 'View[] order = panel.isRight() ? new View[]{tipCard, listCard, railCar
   "$HERE/src/org/lumen/projector/panel/QpdAll.java" || { echo "FAIL side: All settings panes not mirrored"; bad=1; }
 grep -qF 'tipCard.setTranslationX(panel.isRight() ? px(14) : -px(14));' "$HERE/src/org/lumen/projector/panel/QpdAll.java" \
   || { echo "FAIL side: the hint card slides in from the wrong side"; bad=1; }
+# a right to left language: a rail row mirrors (its circle at the right edge, the name right-aligned next to it),
+# by the language's direction (the menu root is laid out LTR, so the view's own direction is always LTR)
+grep -qF 'boolean rtl = getResources().getConfiguration().getLayoutDirection() == LAYOUT_DIRECTION_RTL;' "$HERE/src/org/lumen/projector/panel/QpdAll.java" \
+  && grep -qF 'float cx = rtl ? w - pad - d / 2f : pad + d / 2f, cy = h / 2f;' "$HERE/src/org/lumen/projector/panel/QpdAll.java" \
+  && grep -qF 'c.translate(rtl ? w - start - avail : start, cy - layout.getHeight() / 2f);' "$HERE/src/org/lumen/projector/panel/QpdAll.java" \
+  && grep -qF '.setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.LTR)' "$HERE/src/org/lumen/projector/panel/QpdAll.java" \
+  || { echo "FAIL rtl: the All settings rail row is not mirrored"; bad=1; }
+# the same for a list or popup row (QpdRowFrame) and a list tile (QpdTile.drawList): dot, icon and title at the right,
+# value, switch and chevron at the left (QpdLayout.atStart / startDx, tested in QpdLayoutTest), the paragraph right to
+# left, the switch knob on at the left, never the view's own direction (always LTR under the menu root)
+QF=$HERE/src/org/lumen/projector/panel/QpdRowFrame.java QT=$HERE/src/org/lumen/projector/panel/QpdTile.java
+grep -qF 'return c.getResources().getConfiguration().getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL;' \
+    "$HERE/src/org/lumen/projector/panel/QpdStyle.java" \
+  && [ "$(grep -c 'QpdStyle.rtl(getContext())' "$QF")" = 4 ] && ! grep -q 'getLayoutDirection()' "$QF" "$QT" \
+  && grep -qF 'return rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.FIRSTSTRONG_LTR;' "$QF" \
+  && [ "$(grep -c '.setTextDirection(direction(rtl))' "$QF")" = 3 ] \
+  && grep -qF 'drawDot(c, QpdLayout.atStart(rtl, w, x, px(QpdLayout.DOT)) + px(QpdLayout.DOT) / 2f, cy, f);' "$QF" \
+  && grep -qF 'float endL = QpdLayout.atStart(rtl, w, w - pad - endW, endW);' "$QF" \
+  && grep -qF 'float tx = QpdLayout.atStart(rtl, w, x, avail);' "$QF" \
+  && grep -qF 'c.drawText(t, 0, t.length(), tx + QpdLayout.startDx(rtl, titleNeed, avail, 0f), base, titleP);' "$QF" \
+  && grep -qF 'QpdStyle.fadeEnd(c, 0, titleL.getLineTop(last), avail, titleL.getLineBottom(last), px(QpdLayout.FADE) * 2, rtl);' "$QF" \
+  && grep -qF 'float x0 = rtl ? hi : lo, x1 = rtl ? lo : hi;' "$QF" \
+  && grep -qF 'drawChevron(c, rtl ? x : x - cw, cy, cw, rtl, 1f, f);' "$QF" \
+  && grep -qF "c.drawText(v, 0, v.length(), rtl ? edge : edge - tw, base, valueP);" "$QF" \
+  && grep -qF 'float x = QpdLayout.atStart(QpdStyle.rtl(getContext()), w, w - px(QpdLayout.ROW_PAD) - tw, tw);' "$QF" \
+  && grep -qF 'boolean rtl = QpdStyle.rtl(getContext());' "$QT" \
+  && grep -qF 'drawIcon(c, QpdLayout.atStart(rtl, w, pad, iconSize) + iconSize / 2f, h / 2f, iconSize, 1f);' "$QT" \
+  && grep -qF 'QpdStyle.drawFaded(c, title, titleP, QpdLayout.atStart(rtl, w, x0, boxW), boxW, 0, h, base,' "$QT" \
+  && grep -qF 'QpdStyle.drawFaded(c, value, valueP, QpdLayout.atStart(rtl, w, w - pad - vw, vw), vw, 0, h,' "$QT" \
+  || { echo "FAIL rtl: a list or popup row (QpdRowFrame) or a list tile (QpdTile.drawList) is not mirrored"; bad=1; }
+# a wide tile of the card, the popup header (crumb, icon circle, title) and its key hints mirror the same way
+QS2=$HERE/src/org/lumen/projector/panel/QpdSide.java
+[ "$(grep -c 'drawIcon(c, QpdLayout.atStart(rtl, w, pad, iconSize) + iconSize / 2f, h / 2f, iconSize, 1f);' "$QT")" = 2 ] \
+  && grep -qF 'float x0 = QpdLayout.atStart(rtl, w, pad + iconSize + gap, boxW);' "$QT" \
+  && grep -qF 'c.drawText(title, 0, title.length(), x0 + QpdLayout.startDx(rtl, tw, boxW, 0f), tBase, titleP);' "$QT" \
+  && [ "$(grep -c 'boolean rtl = QpdStyle.rtl(ctx);' "$QS2")" = 2 ] && ! grep -q 'getLayoutDirection()' "$QS2" \
+  && [ "$(grep -c 'a.setLayoutDirection(rtl ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);' "$QS2")" = 2 ] \
+  && grep -qF 'float d = px(ctx, 64), dl = QpdLayout.atStart(rtl, w, 0, d);' "$QS2" \
+  && grep -qF 'float boxW = Math.max(1f, w - x), bx = QpdLayout.atStart(rtl, w, x, boxW);' "$QS2" \
+  && grep -qF 'c.drawText(ok, 0, ok.length(), QpdLayout.atStart(rtl, w, x, lw),' "$QS2" \
+  && grep -qF 'float cl = QpdLayout.atStart(rtl, w, x, cw);' "$QS2" \
+  || { echo "FAIL rtl: a wide tile, the popup header or its key hints are not mirrored"; bad=1; }
+# a wide tile's title too long for one line takes two lines (QpdLayout.wideTitleMode), right to left in such a language,
+# and the value goes under them; only a title two lines cannot hold fades and runs
+awk '/private void drawWide\(/,/^    }$/' "$QT" > "$OUT/wide.txt"
+grep -qF 'StaticLayout two = wideTitle(tw, boxW, valueH, h, rtl);' "$OUT/wide.txt" \
+  && grep -qF 'float titleH = two != null ? two.getHeight() : -titleP.ascent() + titleP.descent();' "$OUT/wide.txt" \
+  && grep -qF 'two.draw(c);' "$OUT/wide.txt" \
+  && grep -qF 'float vBase = top + titleH + px(5) - valueP.ascent();' "$OUT/wide.txt" \
+  && grep -qF '.setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.FIRSTSTRONG_LTR)' "$QT" \
+  && grep -qF '.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)' "$QT" \
+  && grep -qF 'for (int i = 0; i < twoLines.getLineCount() - 1; i++) cut |= QpdLayout.cutsWord(title, twoLines.getLineEnd(i));' "$QT" \
+  && grep -qF 'return QpdLayout.wideTitleMode(tw, boxW, twoLines.getLineCount(), cut, twoLines.getHeight() + valueH, h,' "$QT" \
+  || { echo "FAIL wide tile: a title too long for one line does not take two"; bad=1; }
+# the quick editor and the output sheet take the language's direction: their rows and picks mirror in a right to left
+# language (rows of two cards and the bottom bar reverse; margins and paddings by start / end)
+QE=$HERE/src/org/lumen/projector/panel/QuickEditSheet.java QO=$HERE/src/org/lumen/projector/panel/OutputSheet.java
+grep -qF 'setLayoutDirection(QpdStyle.rtl(c) ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);' "$QE" \
+  && grep -qF 'setLayoutDirection(QpdStyle.rtl(c) ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);' "$QO" \
+  && ! grep -q 'leftMargin = px\|rightMargin = px' "$QE" "$QO" \
+  && ! grep -qE 'setPadding\(px\([^)]*\), 0, 0, 0\)|setPadding\(px\(Theme.Space.MENU_ROW_PAD_H_OUT_ROW_START' "$QO" \
+  && [ "$(grep -c 'boolean rtl = QpdStyle.rtl(getContext());' "$QE")" = 3 ] \
+  && grep -qF 'float d = px(44), cx = QpdLayout.atStart(rtl, w, px(16), d) + d / 2f;' "$QE" \
+  && grep -qF 'QpdStyle.drawFaded(c, title, tp, QpdLayout.atStart(rtl, w, x0, boxW), boxW, 0, h,' "$QE" \
+  && [ "$(grep -c 'float cr = px(14), cx = rtl ? px(22) : w - px(22), cy = px(22);' "$QE")" = 2 ] \
+  && grep -qF 'c.translate(rtl ? 0f : indent, above);' "$QE" \
+  && grep -qF 'float cl = QpdLayout.atStart(rtl, vw, x, cap);' "$QE" \
+  || { echo "FAIL rtl: the quick editor or the output sheet is not mirrored"; bad=1; }
+# a compact card's line that one line cannot hold takes two and the card grows; both cards of a row are as tall
+grep -qF 'if (two != null) hh = Math.max(hh, Math.round(tp.descent() - tp.ascent() + px(4) + two.getHeight() + 2 * px(14)));' "$QE" \
+  && grep -qF 'setMeasuredDimension(width, MeasureSpec.getMode(h) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(h) : hh);' "$QE" \
+  && grep -qF 'LinearLayout.LayoutParams lp = inRow ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)' "$QE" \
+  && grep -qF 'two.draw(c);' "$QE" \
+  || { echo "FAIL quick editor: a card's line one line cannot hold is cut"; bad=1; }
+# the slider track and a choice row's arrows keep their sides in every language (the remote's LEFT / RIGHT, which the
+# menu does not swap): drawTrack and the CHOICE arrows never read the direction
+awk '/private void drawTrack\(/,/^    }$/' "$QF" | grep -q rtl && { echo "FAIL rtl: the slider track mirrors, its keys do not"; bad=1; }
+grep -qF 'drawChevron(c, left, cy, s, true, sel <= 0 ? 0.3f : 1f, f);' "$QF" \
+  && grep -qF 'drawChevron(c, right - s, cy, s, false, sel < 0 || sel >= n - 1 ? 0.3f : 1f, f);' "$QF" \
+  || { echo "FAIL rtl: a choice row's arrows changed sides (LEFT is still the previous choice)"; bad=1; }
 grep -q 'QpdLayout.fill(lv, getMin(), getMax())' "$HERE/src/org/lumen/projector/panel/QpdSliderRow.java" \
   || { echo "FAIL slider: the fill does not use the row's range"; bad=1; }
 # x50-picture-stock: a page slider row draws its fill with fillSpan (a two-way slider from 0, tested in QpdLayoutTest)
@@ -246,6 +328,7 @@ grep -qF 'int grey = rowEnabled ? -1 : c.saveLayer(0, 0, getWidth(), getHeight()
   && grep -qF '0, 0, 0, DISABLED_GAIN, 0}));' "$RJ" && ! grep -q 'setAlpha(enabled ? 1f : 0' "$RJ" \
   || { echo "FAIL disabled row: a row that draws itself is not greyed by its ink layer (or still by transparency)"; bad=1; }
 dg=$(sed -n 's/.*DISABLED_DARK = 0x\([0-9A-Fa-f]*\),.*/\1/p' "$HERE/src/org/lumen/projector/panel/QpdLayout.java")
-grep -qF "TEXT_DISABLED = 0x$dg;" "$TJ" || { echo "FAIL disabled row: Theme.TEXT_DISABLED is not the dark menu's grey $dg"; bad=1; }
+grep -qF "TEXT_DISABLED = Color.DISABLED_DARK;" "$TJ" \
+  && grep -qF "DISABLED_DARK = 0x$dg;" "$HERE/src/org/lumen/ui/theme/Theme.java" || { echo "FAIL disabled row: Theme.TEXT_DISABLED is not the dark menu's grey $dg"; bad=1; }
 [ $bad = 0 ] && echo "controller wiring: ok"
 exit $bad

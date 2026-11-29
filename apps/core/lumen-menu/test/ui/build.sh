@@ -60,6 +60,9 @@ ABOUT=""
 ABOUT="$ABOUT"'
     <receiver android:name="org.lumen.menu.walk.MenuWalkActivity$Request" android:exported="true"><intent-filter><action android:name="org.lumen.projector.action.SHOW_PANEL" /></intent-filter></receiver>'
 
+# right to left in an RTL language exactly when the real app is (its supportsRtl, else every walk row stays left to right)
+RTL=""
+grep -q 'android:supportsRtl="true"' "$APP/AndroidManifest.xml" && RTL=' android:supportsRtl="true"'
 cat > "$B/AndroidManifest.xml" <<EOM
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$PKG"
     android:versionCode="9000" android:versionName="menu-walk">
@@ -68,7 +71,7 @@ cat > "$B/AndroidManifest.xml" <<EOM
   <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 $(for p in ${EXTRA_PERMS:-}; do echo "  <uses-permission android:name=\"$p\" />"; done)
   $SEES
-  <application android:label="menu walk" android:hasCode="true">
+  <application android:label="menu walk" android:hasCode="true"$RTL>
     <activity android:name="org.lumen.menu.walk.$WALK" android:exported="true" android:launchMode="singleTask"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
     <activity android:name="org.lumen.projector.panel.TextEditActivity" android:exported="false"

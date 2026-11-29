@@ -8,7 +8,7 @@ fact	show_name	RS30 Pro	xgimiconfig/G0125/system.ini DeviceShowName
 fact	restore_bin	XGIMI_HORSEPOPULAR_XR04C.bin	xgimiconfig/G0125/system.ini UpdateBinName
 fact	model_prop_sha256	dfba11305c2dd03064e657b758c85c258976872c010abee069ca81ba0f23cf79	vendor/etc/xgimimodelname/G0125/build.prop (image/g0125_model_prop.txt)
 fact	feature_sha256	cf21b0dd5436306b341e92c80fc46237e456e5f6a9c6ab1e98dbaaac53593398	xgimiconfig/G0125/feature/feature.xml
-tree	picture_modes	image_mode_4_state	ai sport movie color_accuracy office performance
+tree	picture_modes	image_mode_4_state	ai sport imax movie color_accuracy office performance
 tree	memc	image_mode_motion_compensation_v4	off low medium high
 tree	color_temp	image_mode_4_color_temp_athena3	standard movie d65 warm
 tree	extra	wall_color_calibration	in the v1.2.27 tree, not in the v1.1.47 one (newsettings 6.03.00.58): the row follows the newest stock, the same vendor calls on both tables

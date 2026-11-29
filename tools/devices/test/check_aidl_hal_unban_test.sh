@@ -50,7 +50,7 @@ menu() { rm -rf "$W/X50Projector"; mkdir -p "$W/X50Projector"; cp -R "$G/apps/Lu
 GM=src/org/lumen/x50/projector/GmpfCall.java
 UN=$W/unbanned_x50projector.tsv
 
-menu; chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 249 calls"
+menu; chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 258 calls"
 menu; chk "$W/X50Projector" "$W/allowed.tsv"; RC=$?; expect menu_without_list_11 1 "Call.CORRECT_KEYSTONE: DisplayManager 11 correctKeystone is banned"
 grep -qF "Call.SET_TILT_SHIFT_MOVE: ProjectorFocusManager 88 setTiltShiftMove is banned" "$W/out" && grep -qF "Call.AUTO_FOCUS: ProjectorFocusManager 3 autoFocus is banned" "$W/out" \
   && ok menu_without_list_88_3 || bad menu_without_list_88_3
@@ -160,23 +160,32 @@ sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402
 X50 = tuple(sorted(layered.members(G, "mt9681"), key=lambda c: c != "g0111"))   # g0111 first: the reference rows
 rows = lambda f: [l for l in open(os.path.join(G, f), encoding="utf-8").read().splitlines() if l.strip() and not l.startswith("#")]
+# each model's list is the one its registry entry names (its own folder, or its family's: devices/_family/rs30)
+unbanned = lambda c: reg[c]["hal_unbanned"].split(":", 1)[1].replace("{codename}", c)
 for c in X50[1:]:
-    if rows("devices/%s/research/unbanned_x50projector.tsv" % c) != rows("devices/g0111/research/unbanned_x50projector.tsv"):
-        bad.append("the %s exceptions are not the g0111 rows" % c)
+    if rows(unbanned(c)) != rows("devices/g0111/research/unbanned_x50projector.tsv"):
+        bad.append("the %s exceptions (%s) are not the g0111 rows" % (c, unbanned(c)))
+# the one other list: the Z9X HB's vendor sleep step (2026-11-27, str-gmpf-1127: PowerManager 6 goToSleep(0, 0)),
+# for its projector app only
+HB = ("goat_elegant", "apps/LumenProjector/vendor/xgimi/aidl-gmpf:devices/goat_elegant/research/unbanned_hbprojector.tsv")
 for c, v in sorted(reg.items()):
-    if c not in X50 and v.get("hal_unbanned"):
+    if c not in X50 and v.get("hal_unbanned") and (c, v["hal_unbanned"]) != HB:
         bad.append("%s has hal_unbanned %s" % (c, v["hal_unbanned"]))
     if c not in X50 and v.get("hal_check") == "aidl-table":
         for app, _ in check_hal.entries(v):
-            if "--unbanned" in check_hal.command(G, v, app=os.path.join(G, app), app_rel=app):
+            if "--unbanned" in check_hal.command(G, v, app=os.path.join(G, app), app_rel=app) \
+                    and (c, app) != (HB[0], HB[1].split(":")[0]):
                 bad.append("%s %s gets --unbanned" % (c, app))
 # devices.py: a copy of the registry with a wrong entry must not load
 t = tempfile.mkdtemp()
 try:
     shutil.copytree(os.path.join(G, "devices"), os.path.join(t, "devices"))
-    for a in ("apps/LumenProjector/host/activity", "apps/X50EyeGuard", "apps/X50PowerOverlay", "apps/LumenDsuInstall", "apps/X50TvInput"):
+    for a in ("apps/LumenProjector/host/activity", "apps/X50EyeGuard", "apps/X50PowerOverlay", "apps/LumenDsuInstall", "apps/X50TvInput",
+              "apps/LumenProjector/vendor/xgimi/aidl-gmpf"):
         if os.path.isdir(os.path.join(G, a)):
             os.makedirs(os.path.join(t, a), exist_ok=True)
+    # which app a folder builds (devices.app_name: X50Projector = apps/LumenProjector/host/activity)
+    shutil.copy(os.path.join(G, "apps/app_dirs.tsv"), os.path.join(t, "apps/app_dirs.tsv"))
     conf = os.path.join(t, "devices/_family/mt9681/mt9681.device.conf")
     base = open(conf, encoding="utf-8").read()
     for name, old, new, want in [

@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Түнгі қорғаныс</string>
     <string name="lumen_cec_night_off">Өшірулі</string>
     <string name="lumen_cec_night_desc">Осы сағаттарда HDMI құрылғылары проекторды қоса алмайды.</string>
-    <string name="lumen_cec_paused">Суретсіз бірнеше рет қосылғаннан кейін тоқтатылды. Пультті пайдаланғанда қайта іске қосылады.</string>
     <string name="lumen_cec_switch">Құрылғы қосылғанда соған ауысу</string>
     <string name="lumen_cec_send_standby">Проектормен бірге HDMI құрылғыларын өшіру</string>
     <string name="lumen_cec_follow_info">Сіз көріп отырған құрылғы өшкенде, проектор да ұйқы режиміне өтеді.</string>

@@ -186,11 +186,15 @@ if [ $HAS_CODE = 1 ]; then
 
   # 2) java.base of Android (core-for-system-modules.jar) as a javac --system image, built once
   #    and cached next to the keys. Without it javac -source 17 would compile java.* calls against
-  #    the Mac JDK's java.base and could reference methods Android does not have.
+  #    the Mac JDK's java.base and could reference methods Android does not have. Only the JDK 21
+  #    image is committed (apps/sdk, the pins are built with it); another JDK's image is a local
+  #    cache under build/sdk, out of the source tree.
   JV=$("$JAVA_HOME/bin/jlink" --version | cut -d. -f1)
   SYSMOD=$SDKDIR/system-modules-$PLATFORM-jdk$JV
+  [ "$JV" = 21 ] || SYSMOD=$HERE/../build/sdk/system-modules-$PLATFORM-jdk$JV
   if [ ! -f "$SYSMOD/lib/modules" ] || [ ! -f "$SYSMOD/lib/jrt-fs.jar" ]; then
     log "building javac system image $SYSMOD (one time)"
+    mkdir -p "$(dirname "$SYSMOD")"
     W=$B/sysmod
     mkdir -p "$W/cls" "$W/mi" "$W/jmods"
     (cd "$W/cls" && "$JAVA_HOME/bin/jar" xf "$CORE")

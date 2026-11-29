@@ -22,7 +22,7 @@ import java.util.List;
  * Each banner comes in through the image loader and is painted into its cell when it arrives.
  */
 public final class FolderFace {
-    private static final int PAD = Space.S14, GAP = Space.S8, RADIUS = Radius.R8, CELLS = 4;
+    private static final int PAD = Space.CARD_PAD_H_HOME, GAP = Space.ITEM_GAP_HOME_GAP, RADIUS = Radius.TILE_HOME, CELLS = 4;
 
     private FolderFace() {}
 

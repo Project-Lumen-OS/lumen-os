@@ -16,6 +16,7 @@ import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * A Home row: its title (28/620 on a 32 line) and the tiles side by side, 24 under it (a focused tile grows 15 px and
@@ -124,7 +125,7 @@ public class RowView extends FrameLayout {
 
     public void restyle() {
         mTitle.setVisibility(mTitleText.length() == 0 ? GONE : VISIBLE);
-        Theme.style(mTitle, Type.TITLE, Weight.TITLE, Theme.TEXT1, -0.3f);
+        Theme.text(mTitle, Text.TITLE, Theme.TEXT1);
         mTitle.setLineHeight(Theme.px(TITLE_H));
         if (mTitleSub.length() > 0) {
             SpannableStringBuilder b = new SpannableStringBuilder(mTitleText).append("  ");

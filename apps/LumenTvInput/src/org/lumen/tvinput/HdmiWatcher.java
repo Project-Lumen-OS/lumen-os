@@ -31,7 +31,9 @@ import java.util.Map;
  *   <li><b>Plug</b>: TvInputManager.TvInputCallback.onInputStateChanged() for our port inputs
  *       (state from TvInputHardwareManager: TV HAL cable status and HdmiControlService hotplug).
  *       A change from anything else to INPUT_STATE_CONNECTED that is still CONNECTED after
- *       {@value #PLUG_DEBOUNCE_MS} ms opens the viewer.</li>
+ *       {@value #PLUG_DEBOUNCE_MS} ms shows the stock switch tip ({@link PlugTip}, {@link PlugTipWindow}: "About to
+ *       switch to HDMI 1, press Back to cancel", stock XRMService HDMITipWindowManager); 3 s later, unless Back,
+ *       HOME, recent apps or a signal out cancelled it, every rule is checked again and the viewer opens.</li>
  *   <li><b>CEC One Touch Play</b>: HdmiTvClient.InputChangeListener (&lt;Active Source&gt;).</li>
  *   <li><b>Source at power-on</b> (BootSource, the stock choice home / HDMI 1 / HDMI 2, home by default): once
  *       per boot as soon as TvInputManager lists the chosen port (BootWindow: stock opens it at USER_UNLOCKED, the
@@ -77,6 +79,8 @@ final class HdmiWatcher {
     static final long WAKE_CHECK_DELAY_MS = 5000;
 
     private static final String REASON_PLUG = "plug";
+    /** The plug's switch when the tip's time is up (the viewer still opens with reason {@link #REASON_PLUG}). */
+    private static final String REASON_PLUG_TIP = "plug_tip";
     private static final String REASON_CEC = "cec";
     /** Lumen OS 1.0: the projector left its standby for this CEC source (CecPolicy accepted the wake). */
     private static final String REASON_CEC_WAKE = "cec_wake";
@@ -236,6 +240,8 @@ final class HdmiWatcher {
         Log.i(TAG, "state " + inputId + ": " + prev + " -> " + state);
         if (state != TvInputManager.INPUT_STATE_CONNECTED) {
             cancelPlug(inputId);
+            // stock SignalChangeReceiver.onSignalOut: a signal out cancels the switch tip
+            if (prev != null && prev == TvInputManager.INPUT_STATE_CONNECTED) tip().onSignalOut(inputId);
             return;
         }
         if (prev != null && prev == TvInputManager.INPUT_STATE_CONNECTED) return;
@@ -275,6 +281,15 @@ final class HdmiWatcher {
             mPendingCec = null;
         }
         mHandler.removeCallbacks(mWakeCheck);
+        tip().dismiss(why);
+    }
+
+    private PlugTip tip() {
+        return PlugTipWindow.get(mContext).tip();
+    }
+
+    private static boolean isPlug(String reason) {
+        return REASON_PLUG.equals(reason) || REASON_PLUG_TIP.equals(reason);
     }
 
     /** Null when an automatic switch is allowed right now. */
@@ -304,12 +319,12 @@ final class HdmiWatcher {
             Log.i(TAG, "skip " + reason + " " + inputId + ": not connected any more");
             return;
         }
-        String skip = commonSkipReason(REASON_PLUG.equals(reason), REASON_BOOT.equals(reason));
+        String skip = commonSkipReason(isPlug(reason), REASON_BOOT.equals(reason));
         if (skip != null) {
             Log.i(TAG, "skip " + reason + " " + inputId + ": " + skip);
             return;
         }
-        if (REASON_PLUG.equals(reason)) {
+        if (isPlug(reason)) {
             int port = HdmiInputs.portOf(HdmiInputs.info(mContext, inputId));
             if (port > 0 && CecHelper.isAudioSystemOnlyPort(mContext, port)) {
                 Log.i(TAG, "skip plug: only a CEC audio system (soundbar/AVR) on port " + port);
@@ -317,17 +332,31 @@ final class HdmiWatcher {
             }
         }
         String showing = PassthroughActivity.sShowingInputId;
+        if (isPlug(reason)) {
+            // stock XRMService onSignalIn: no switch while the HDMI player is in front (PlugSwitch)
+            String no = PlugSwitch.skipReason(inputId, showing);
+            if (no != null) {
+                Log.i(TAG, "skip plug of " + inputId + ": " + no);
+                return;
+            }
+        }
         if (inputId.equals(showing)) {
             Log.i(TAG, "skip " + reason + ": already showing " + inputId);
             return;
         }
-        if (showing != null && !REASON_PLUG.equals(reason)
+        if (showing != null && !isPlug(reason)
                 && HdmiInputs.stateInputId(mContext, inputId).equals(HdmiInputs.stateInputId(mContext, showing))) {
             // Lumen OS 1.0: the port input vs. its CEC child input: the same picture, no re-tune
             Log.i(TAG, "skip " + reason + ": already showing that HDMI port (" + showing + ")");
             return;
         }
-        HdmiInputs.openViewer(mContext, inputId, reason);
+        if (REASON_PLUG.equals(reason)) {
+            // stock XRMService onSignalIn -> HDMITipWindowManager.show: the tip first, the switch 3 s later
+            PlugTipWindow.get(mContext).show(inputId, id -> tryOpen(id, REASON_PLUG_TIP));
+            return;
+        }
+        tip().dismiss("switch to " + inputId + " (" + reason + ")");
+        HdmiInputs.openViewer(mContext, inputId, isPlug(reason) ? REASON_PLUG : reason);
     }
 
     // ------------------------------------------------------------------ CEC One Touch Play

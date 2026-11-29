@@ -16,17 +16,22 @@ import java.util.Set;
  * while Dolby Vision plays. So with Dolby Vision only the options whose list names it stay open (the X50 family's
  * Dolby Vision Bright and Dark). A profile without support lists (a stock tree that does not follow the content,
  * Play 6) keeps every option.
+ *
+ * <p>The device closes options too ({@link MenuState#greyed}: the TITAN enhanced rainbow reduction in the Boost
+ * brightness, stock PictureViewModel antiRbeModeEnhancedEnabled); they are greyed by the same rule.
  */
 public final class SignalRule {
     private SignalRule() {}
 
     public static Set<String> greyed(MenuProfile profile, FeatureId feature, MenuState state) {
-        if (profile == null || !profile.hasSupport(feature)) return Collections.emptySet();
+        if (profile == null) return Collections.emptySet();
+        boolean bySignal = profile.hasSupport(feature);
         Signal now = state == null || state.signal() == null ? Signal.SDR : state.signal();
         String current = state == null ? null : state.get(feature);
         Set<String> out = new LinkedHashSet<>();
         for (String o : listed(profile, feature, state)) {
-            if (!offered(profile.support(feature, o), now) && !o.equals(current)) out.add(o);
+            if (o.equals(current)) continue;
+            if (bySignal && !offered(profile.support(feature, o), now) || state != null && state.greyed(feature, o)) out.add(o);
         }
         return Collections.unmodifiableSet(out);
     }

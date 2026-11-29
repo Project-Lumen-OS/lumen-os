@@ -49,16 +49,15 @@ public final class TwoPane extends FrameLayout {
         guide.setGravity(Gravity.CENTER_VERTICAL);
         guide.setPaddingRelative(px(PaneStyle.GUIDE_PAD_START), 0, px(PaneStyle.GUIDE_PAD_END), px(PaneStyle.PAD_BOTTOM));
         split.addView(guide, new LinearLayout.LayoutParams(px(PaneStyle.GUIDE_W), ViewGroup.LayoutParams.MATCH_PARENT));
-        crumb = PaneStyle.text(c, PaneStyle.CRUMB, PaneStyle.W_CRUMB, p.text3, 0);
+        crumb = PaneStyle.text(c, PaneStyle.CRUMB, p.text3, 0);
         guide.addView(crumb);
-        title = PaneStyle.text(c, PaneStyle.TITLE, PaneStyle.W_TITLE, p.text1, PaneStyle.TITLE_LH);
-        title.setLetterSpacing(PaneStyle.TITLE_TRACK);
+        title = PaneStyle.text(c, PaneStyle.TITLE, p.text1, PaneStyle.TITLE_LH);
         guide.addView(title, top(PaneStyle.CRUMB_GAP));
-        body = PaneStyle.text(c, PaneStyle.BODY, Theme.Weight.REGULAR, p.text2, PaneStyle.BODY_LH);
+        body = PaneStyle.text(c, PaneStyle.BODY, p.text2, PaneStyle.BODY_LH);
         guide.addView(body, top(PaneStyle.BODY_GAP));
-        metaLabel = PaneStyle.text(c, PaneStyle.META_LABEL, Theme.Weight.REGULAR, p.text3, 0);
+        metaLabel = PaneStyle.text(c, PaneStyle.META_LABEL, p.text3, 0);
         guide.addView(metaLabel, top(PaneStyle.META_GAP));
-        metaValue = PaneStyle.text(c, PaneStyle.META_VALUE, PaneStyle.W_META, p.text2, 0);
+        metaValue = PaneStyle.text(c, PaneStyle.META_VALUE, p.text2, 0);
         guide.addView(metaValue, top(PaneStyle.META_VALUE_GAP));
         meta(null, null);
 
@@ -79,7 +78,7 @@ public final class TwoPane extends FrameLayout {
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(fi, fi);
         ilp.setMarginEnd(px(PaneStyle.FOOT_GAP));
         foot.addView(footIcon, ilp);
-        footText = PaneStyle.text(c, PaneStyle.FOOT, Theme.Weight.REGULAR, p.text3, PaneStyle.FOOT_LH);
+        footText = PaneStyle.text(c, PaneStyle.FOOT, p.text3, PaneStyle.FOOT_LH);
         foot.addView(footText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LayoutParams flp = new LayoutParams(px(PaneStyle.FOOT_W), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.START);
@@ -158,8 +157,7 @@ public final class TwoPane extends FrameLayout {
 
     /** A section heading of a list page. */
     public void section(CharSequence text) {
-        TextView t = PaneStyle.text(getContext(), PaneStyle.SECTION, PaneStyle.W_SECTION, pal.text3, 0);
-        t.setLetterSpacing(PaneStyle.SECTION_TRACK);
+        TextView t = PaneStyle.text(getContext(), PaneStyle.SECTION, pal.text3, 0);
         t.setText(text);
         t.setPaddingRelative(px(PaneStyle.ROW_PAD), 0, 0, 0);
         LinearLayout.LayoutParams lp = next(pane.getChildCount() == 0 ? 0 : PaneStyle.SECTION_BREAK);
@@ -183,7 +181,7 @@ public final class TwoPane extends FrameLayout {
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(s, s);
         ilp.setMarginEnd(px(PaneStyle.ITEM_GAP));
         line.addView(i, ilp);
-        TextView t = PaneStyle.text(c, PaneStyle.ITEM, Theme.Weight.REGULAR, pal.text2, 0);
+        TextView t = PaneStyle.text(c, PaneStyle.ITEM, pal.text2, 0);
         t.setText(text);
         line.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         pane.addView(line, next(0));
@@ -212,12 +210,11 @@ public final class TwoPane extends FrameLayout {
         box.setBackground(bg);
         int ph = px(PaneStyle.CODE_PAD_H), pv = px(PaneStyle.CODE_PAD_V);
         box.setPaddingRelative(ph, pv, ph, pv);
-        TextView k = PaneStyle.text(c, PaneStyle.CODE_LABEL, Theme.Weight.REGULAR, pal.text3, 0);
+        TextView k = PaneStyle.text(c, PaneStyle.CODE_LABEL, pal.text3, 0);
         k.setText(label);
         box.addView(k);
-        TextView v = PaneStyle.text(c, PaneStyle.CODE, PaneStyle.W_CODE, pal.text1, 0);
+        TextView v = PaneStyle.text(c, PaneStyle.CODE, pal.text1, 0);
         v.setFontFeatureSettings(PaneStyle.FEATURES + ", 'tnum'");
-        v.setLetterSpacing(PaneStyle.CODE_TRACK);
         v.setSingleLine(true);
         v.setTextDirection(TEXT_DIRECTION_LTR);
         v.setText(code);

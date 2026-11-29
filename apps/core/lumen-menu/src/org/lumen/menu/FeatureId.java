@@ -277,6 +277,12 @@ public enum FeatureId {
     PICTURE_GAMUT("picture.gamut", FeatureKind.CHOICE),
     /** rainbow reduction (the DLP colour wheel's rainbow effect, the RS30 stock picture_anti_rbe) */
     PICTURE_ANTI_RBE("picture.anti_rbe", FeatureKind.TOGGLE),
+    /**
+     * the rainbow reduction mode, standard or enhanced (the TITAN stock picture_anti_rbe_entrance page: its
+     * picture_anti_rbe_mode_standard / _enhanced cells, shown while rainbow reduction is on, enhanced greyed in the
+     * Boost brightness); options
+     */
+    PICTURE_ANTI_RBE_MODE("picture.anti_rbe_mode", FeatureKind.CHOICE),
     /** gamma curve (X50 family stock image_mode_gamma: BT.1886, ST 2084, HLG by content, or manual); options */
     PICTURE_GAMMA("picture.gamma", FeatureKind.CHOICE),
     /** manual gamma value 1.8 .. 2.6 (stock image_mode_custom_gamma, only with the manual gamma); options */

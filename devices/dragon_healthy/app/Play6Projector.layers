@@ -7,6 +7,7 @@
 
 app       Play6Projector
 base      apps/common/projector apps/common/projector/FILES
+file      apps/common/tokens.xml res/values/z9x_tokens.xml
 file      apps/common/hal/HidlCaller.java src/org/lumen/projector/hal/HidlCaller.java
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings
@@ -55,6 +56,10 @@ module    lumen-hdmiports
 module    lumen-source
 file      devices/dragon_healthy/source.tsv assets/lumen_source/source.tsv
 module    lumen-menu
+# the HDMI-CEC switches of every projector (apps/core/lumen-cec): CecSettings for core cec/CecFrameworkWake (the framework
+# wake switch, the vendor's own wake flag of CecWakeFlag); the Play 6 menu has no HDMI-CEC page (Play6Features)
+module    lumen-cec
+file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv
 module    lumen-stats
 # the shared media route rules (apps/core/lumen-audio: MediaPath, ArcAside)
 module    lumen-audio

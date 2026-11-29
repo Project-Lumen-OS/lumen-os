@@ -126,6 +126,8 @@ state_waking=正在开启…
 back_key_guide=返回键现在用于控制已连接的设备。按主页键退出。
 toast_no_input=%1$s 不可用
 toast_setup_running=请先完成设置
+plug_tip_switch=即将切换至 %1$s，按 @ 取消
+plug_tip_cancelled=切换已取消
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -551,12 +553,6 @@ google_sign_in_sub=需要用到手机或密码
 google_help_sub=Google 要求注册时该怎么办
 done_stats_short=型号、版本和国家或地区。不保存 IP 地址。
 theme_subtitle=Lumen 的外观。之后可以在快捷菜单中更改。
-@projector/strings_cec.xml
-cec_unattended_title=已由 HDMI 设备开启
-cec_unattended_msg=%1$s 开启了投影仪，但没有画面。投影仪将在 30 秒后重新进入睡眠。
-cec_stay_on=保持开启
-cec_device_generic=某个 HDMI 设备
-
 @projector/strings_pro.xml
 pro_color=色彩
 pro_wb_point=分段

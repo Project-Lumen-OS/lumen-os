@@ -20,10 +20,11 @@ mkdir -p "$OUT/match"
 "$JAVA" -cp "$OUT/match" RemoteMatchTest
 # 2. the shared engine on the fake Bluetooth world, compared with the goldens of the old code
 mkdir -p "$OUT/base" "$OUT/shared"
-find "$T/stubs" "$T/harness" -name '*.java' > "$OUT/base.list"
+# javac argument files, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+find "$T/stubs" "$T/harness" -name '*.java' | sed 's/.*/"&"/' > "$OUT/base.list"
 "$JAVAC" -encoding UTF-8 -nowarn -d "$OUT/base" @"$OUT/base.list"
-find "$M/src" -name '*.java' ! -name RemotePrompt.java ! -name RemoteArt.java ! -path '*/keys/*' > "$OUT/shared.list"
-find "$T/shared" "$T/shim" "$T/subjects/shared" -name '*.java' >> "$OUT/shared.list"
+find "$M/src" -name '*.java' ! -name RemotePrompt.java ! -name RemoteArt.java ! -path '*/keys/*' | sed 's/.*/"&"/' > "$OUT/shared.list"
+find "$T/shared" "$T/shim" "$T/subjects/shared" -name '*.java' | sed 's/.*/"&"/' >> "$OUT/shared.list"
 "$JAVAC" -encoding UTF-8 -nowarn -cp "$OUT/base" -d "$OUT/shared" @"$OUT/shared.list"
 "$JAVA" -cp "$OUT/base" lumen.fake.Scenarios "$OUT/shared" > "$OUT/trace_shared.txt"
 [ -n "${KEEP_TRACE:-}" ] && cp "$OUT/trace_shared.txt" "$KEEP_TRACE"

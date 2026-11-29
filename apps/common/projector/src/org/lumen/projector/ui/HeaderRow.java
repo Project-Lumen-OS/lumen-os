@@ -17,7 +17,7 @@ public class HeaderRow extends View {
     public HeaderRow(Context c, CharSequence text) {
         super(c);
         this.text = text == null ? "" : text;
-        paint = Theme.text(c, Theme.HEADER_SIZE, Theme.TEXT_FAINT, true);
+        paint = Theme.text(c, Theme.HEADER, Theme.TEXT_FAINT);
         padH = Theme.pxf(c, Theme.ROW_PAD_H);
         setFocusable(false);
         setWillNotDraw(false);

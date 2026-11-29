@@ -25,4 +25,6 @@
     <string name="back_key_guide">زر الرجوع يتحكم الآن بالجهاز المتصل. اضغط الرئيسية للخروج.</string>
     <string name="toast_no_input">%1$s غير متاح</string>
     <string name="toast_setup_running">أكمل الإعداد أولاً</string>
+    <string name="plug_tip_switch">على وشك التبديل إلى %1$s، اضغط @ للإلغاء</string>
+    <string name="plug_tip_cancelled">تم إلغاء التبديل</string>
 </resources>

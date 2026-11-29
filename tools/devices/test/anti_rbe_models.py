@@ -6,7 +6,8 @@ The stock facts per model code are data (devices/_menu/stock_anti_rbe.tsv: tree 
 the row only with both). The Lumen side is data too, one shared row: the effective menu profile (devices/<c>/menu.json
 layers), the HB model rows (devices/goat_elegant/hal/model_features.tsv, one image for several codes) and the gmpf
 firmware list of the row (GmpfFirmware.RAINBOW_REDUCTION, the hashes the model's HashRule gives). Every model profile
-must be in the stock table. Mutants: anti_rbe_models_test.py.
+must be in the stock table. The mode row (picture.anti_rbe_mode, standard / enhanced) stands where the stock tree has the
+mode page (the last column). Mutants: anti_rbe_models_test.py.
 """
 import glob
 import os
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import menu_layers  # noqa: E402
 
 ROW = "picture.anti_rbe"
+MODE = "picture.anti_rbe_mode"
 bad = []
 
 
@@ -54,6 +56,13 @@ for c in profiles:
     shown = ROW in menu.get("features", {})
     ok("%s: the profile offers rainbow reduction iff a stock model of it shows it (%s)" % (c, ", ".join(
         "%s %s" % (k, "yes" if v else "no") for k, v in sorted(stock.items()))), shown == any(stock.values()))
+    modes = {r[1]: r[7] == "yes" for r in rows if r[5] == "open"}
+    ok("%s: the profile offers the rainbow reduction mode iff a stock model of it has the mode page (%s)" % (c, ", ".join(
+        "%s %s" % (k, "yes" if v else "no") for k, v in sorted(modes.items()))),
+       (MODE in menu.get("features", {})) == any(modes.values()) and (not any(modes.values()) or all(modes.values())))
+    ok("%s: a mode page only with the row" % c, all(stock[k] for k, v in modes.items() if v))
+    if MODE in menu.get("features", {}):
+        ok("%s: the mode row offers standard and enhanced" % c, menu["features"][MODE].get("options") == ["standard", "enhanced"])
     if not shown:
         ok("%s: a layer turns the row off with its reason" % c,
            any((layer.get("off") or {}).get(ROW) for _, layer in menu_layers.chain(os.path.join(G, "devices", c, "menu.json"))))
@@ -73,7 +82,8 @@ closed = [r for r in STOCK if r[5] == "closed"]
 for r in closed:
     ok("%s %s: Lumen does not run on it yet, so no model row (the image hides every model-dependent row there)" % (r[0], r[1]),
        r[1] not in HBROWS)
-ok("every stock row is a model profile with an open or closed state", all(len(r) == 7 and r[0] in profiles and r[5] in ("open", "closed")
-                                                                          and r[3] in ("yes", "no") for r in STOCK))
+ok("every stock row is a model profile with an open or closed state", all(len(r) == 8 and r[0] in profiles and r[5] in ("open", "closed")
+                                                                          and r[3] in ("yes", "no") and r[7] in ("yes", "no")
+                                                                          for r in STOCK))
 print("rainbow reduction: %d profiles, %d failed" % (len(profiles), len(bad)))
 sys.exit(1 if bad else 0)

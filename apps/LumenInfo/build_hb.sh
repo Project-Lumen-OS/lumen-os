@@ -25,7 +25,9 @@ KEY_PEM=$GSI/devices/$C/certs/platform.x509.pem
 [ -f "$KEY_PEM" ] || die "no certificate $KEY_PEM"
 [ "$(certsha "$KEY_PEM")" = "$(certsha "$KD/platform.x509.pem")" ] || die "$KEY_PEM is not the certificate of $KEY_PK8"
 LUMEN_GSI=$GSI sh "$HERE/test/run.sh"
-KEY_PK8=$KEY_PK8 KEY_PEM=$KEY_PEM BUILD_DIR=$HERE/build/out-$C sh "$GSI/apps/build_apk.sh" "$HERE" "$OUT"
+python3 -B "$GSI/tools/devices/assemble_app.py" --quiet "$HERE/app.layers" --out "$HERE/build/tree" \
+  || die "app.layers does not assemble"
+KEY_PK8=$KEY_PK8 KEY_PEM=$KEY_PEM BUILD_DIR=$HERE/build/out-$C sh "$GSI/apps/build_apk.sh" "$HERE/build/tree" "$OUT"
 APKSIGNER=${BUILD_TOOLS:-${ANDROID_SDK:-$HOME/Library/Android/sdk}/build-tools/36.0.0}/apksigner
 GOT=$("$APKSIGNER" verify --print-certs "$OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
 [ "$GOT" = "$(certsha "$KEY_PEM")" ] || die "signer $GOT is not the $C platform certificate"

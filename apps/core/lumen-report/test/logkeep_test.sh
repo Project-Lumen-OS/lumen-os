@@ -10,7 +10,10 @@
 # start it belongs to, the next boot reason in the previous start's info; the budget (10 % of free, 5 GiB, Lumen OS
 # Live 5 % and 1 GiB, half on low RAM, the /data floor); eviction order (older starts' log middles first, this
 # start's head and tail never); a kill -9 keeps every line written before it; a report request exports the kept
-# files (hard links, 0750 folder, persist.txt) and removes them after the ack.
+# files (hard links, 0750 folder, persist.txt) and removes them after the ack; writers that hand over every 37 lines
+# write the same files as one writer; the RSS guard (a writer over 32 MiB, 16 MiB on low RAM: one log line, the
+# stream again from its last kept line; a pid that is not the relay's child is never touched).
+# The memory of the writers under the device awk itself: logkeep_rss_test.sh.
 set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPT=${LUMEN_REPORT_SCRIPT:-$HERE/image/lumen_report.sh}
@@ -74,6 +77,7 @@ exec "$@"
 EOF
 printf '#!/bin/sh\nexit 0\n' > "$W/bin/chown"
 printf '#!/bin/sh\nexec /bin/sleep 0.05\n' > "$W/bin/sleep"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$LUMEN_REPORT_ROOT/logged"\n' > "$W/bin/log"
 chmod +x "$W/bin/"*
 export PATH="$W/bin:$PATH"
 
@@ -88,9 +92,9 @@ mkroot() {
   printf 'reboot,test' > "$R/props/sys.boot.reason"
   printf 'org.lumen.projector 10070 0 /data/user/0/org.lumen.projector default:privapp none\n' > "$R/data/system/packages.list"
 }
-keep() {  # keep [ROUNDS]: one run of the keeper
+keep() {  # keep [ROUNDS]: one run of the keeper (ROT: a writer every ROT lines)
   LUMEN_REPORT_ROOT=$R LUMEN_LOGKEEP_ROUNDS=${1:-0} LUMEN_LOGKEEP_SYNC_S=1 LUMEN_LOGKEEP_HOUSE_S=1 \
-    LUMEN_LOGKEEP_SNAP_FIRST_S=1 LUMEN_LOGKEEP_CHUNK=65536 LUMEN_LOGKEEP_CHUNK_SMALL=16384 \
+    LUMEN_LOGKEEP_SNAP_FIRST_S=1 LUMEN_LOGKEEP_CHUNK=65536 LUMEN_LOGKEEP_CHUNK_SMALL=16384 LUMEN_LOGKEEP_ROTATE=${ROT:-} \
     timeout 60 "$SH" "$SCRIPT" keep > "$W/keep.out" 2>&1
   [ -f "$R/logcat.pid" ] && { kill "$(cat "$R/logcat.pid")" 2>/dev/null; rm -f "$R/logcat.pid"; }
   return 0
@@ -106,7 +110,16 @@ gen() {
     for (i = 0; i < 700; i++) printf "11-28 10:00:%02d.%03d  1000  500  500 I Motion_det_ctl: frame %d\n", i % 60, i % 1000, i
     for (i = 0; i < 60; i++) printf "11-28 10:01:%02d.000  1000  600  600 I SomeTag: line %d\n", i, i
     printf "11-28 10:02:00.000  1010  700  700 I wpa_supplicant: password=hunter2 mail %s\n", m
+    # each scrub rule behind its index() test: a mail without an x, a key followed by a quote or blanks, a key
+    # ending in id, a URL key after ;
+    printf "11-28 10:02:00.100  1010  700  700 I wpa_supplicant: to bob%smail.ru\n", "@"
+    printf "11-28 10:02:00.200  1010  700  700 I wpa_supplicant: {\"password\": \"hunter3\"}\n"
+    printf "11-28 10:02:00.300  1010  700  700 I wpa_supplicant: password  =  hunter4\n"
+    printf "11-28 10:02:00.400  1010  700  700 I wpa_supplicant: sessionid=sess77\n"
+    printf "11-28 10:02:00.500  1010  700  700 I wpa_supplicant: token url /a;sid=sid55\n"
     for (i = 0; i < 1000; i++) printf "11-28 10:04:%02d.%03d  1000  500  500 I Motion_det_ctl: frame %d\n", i % 60, i % 1000, i
+    # not a threadtime header (no such level): no tag, never capped
+    for (i = 0; i < 700; i++) printf "11-28 10:04:%02d.600  1000  900  900 X Bogus: not a level %d\n", i % 60, i
     for (i = 0; i < 700; i++) printf "11-28 10:04:%02d.500  1000  800  800 I ActivityManager: am line %d\n", i % 60, i
     for (i = 0; i < 5; i++) printf "11-28 10:04:30.000  1000  900  900 E VendorThing: error %d\n", i
     print "--------- switch to crash"
@@ -140,6 +153,8 @@ check "crash buffer never capped" '[ "$(grep -c "SomeCrash" "$W/all.log")" = 700
 check "buffer dividers kept" 'grep -q "^--------- switch to crash" "$W/all.log"'
 check "the last line is there" 'grep -q "the last line" "$W/all.log"'
 check "scrubbed: password and e-mail" '! grep -q hunter2 "$W/all.log" && ! grep -qF "$MAIL" "$W/all.log" && grep -q "password=<secret>" "$W/all.log"'
+check "scrubbed behind each index test" '! grep -q -E "bob@mail|hunter3|hunter4|sess77|sid55" "$W/all.log" && grep -q "to <email>$" "$W/all.log" && grep -qF "{\"password\": <secret>}" "$W/all.log" && grep -q "password  =  <secret>$" "$W/all.log" && grep -q "sessionid=<secret>$" "$W/all.log" && grep -q ";sid=<secret>$" "$W/all.log"'
+check "a line with no level is no header: never capped" '[ "$(grep -c "X Bogus: not a level" "$W/all.log")" = 700 ]'
 stream "$D" imp > "$W/imp.log"
 check "imp: system tags, errors, crash, the cap line" '[ "$(grep -c "am line" "$W/imp.log")" = 700 ] && grep -q "E VendorThing" "$W/imp.log" && [ "$(grep -c SomeCrash "$W/imp.log")" = 700 ] && grep -q "lumen-logkeep: Motion" "$W/imp.log"'
 check "imp: no ordinary lines" '! grep -q "I Motion_det_ctl" "$W/imp.log" && ! grep -q "SomeTag" "$W/imp.log"'
@@ -153,11 +168,13 @@ check "logcat of every buffer with dividers" 'grep -q "^logcat -b main,system,ev
 # ======================================================================================= 2. restart, same start
 rm -f "$R/ran" "$R/hold"
 printf '11-28 10:06:00.000  1000  600  600 I SomeTag: after the restart\n' > "$R/logsrc"
-: > "$R/kmsg"
+# dmesg -w gives the whole ring again: only what is newer than the last kept kernel line goes on
+{ for i in 1 2 3; do echo "[    $i.000000] init: kernel line $i"; done; echo "[    5.000000] wlan: psk=secretpsk1"; echo "[    6.000000] init: kernel line 6"; } > "$R/kmsg"
 keep 3
 check "a restart goes on in the same start" '[ "$(ls -d "$(LK)"/b[0-9]* | wc -l)" = 1 ]'
 check "logcat from the last kept line" 'grep -q -- "-T 11-28 10:05:00.000$" "$R/ran"'
 check "the new line is kept" 'stream "$D" log | grep -q "after the restart"'
+check "the kernel log goes on after its last kept line" '[ "$(stream "$D" kernel | grep -c "kernel line 3")" = 1 ] && [ "$(stream "$D" kernel | grep -c "kernel line 6")" = 1 ]'
 
 # ======================================================================================= 3. six more starts
 for b in b2 b3 b4 b5 b6 b7; do
@@ -243,12 +260,73 @@ mkroot off-boot 20971520
 printf off > "$R/props/persist.lumen.logkeep"
 LUMEN_REPORT_ROOT=$R timeout 2 "$SH" "$SCRIPT" keep > /dev/null 2>&1
 check "persist.lumen.logkeep=off keeps nothing" '[ ! -d "$(LK)" ]'
+rm -f "$R/props/persist.lumen.logkeep"
+
+# ======================================================================================= 9. writers hand over
+# the source of section 1 without the hold: logcat ends after it, the keeper after the writers
+for rot in 37 ""; do
+  rm -rf "$W/r"
+  mkroot rot-boot 20971520
+  gen
+  ROT=$rot keep 0
+  for s in log imp kernel; do stream b000001 "$s" > "$W/rot$rot.$s"; done
+  [ -n "$rot" ] && [ -f "$(LK)/.wstate.log" ] && touch "$W/rotated"
+done
+check "a writer every 37 lines (the state handed on)" '[ -f "$W/rotated" ] && [ "$(wc -l < "$W/rot37.log")" -gt 2000 ]'
+check "writers every 37 lines write what one writer writes" 'cmp -s "$W/rot37.log" "$W/rot.log" && cmp -s "$W/rot37.imp" "$W/rot.imp" && cmp -s "$W/rot37.kernel" "$W/rot.kernel"'
+check "and the cap still counts the whole minute" '[ "$(grep -c "10:04:.* I Motion_det_ctl" "$W/rot37.log")" = 600 ] && grep -q "Motion_det_ctl: 400 more lines" "$W/rot37.log" && grep -q "the last line" "$W/rot37.log"'
+
+# ======================================================================================= 10. the RSS guard
+# fake /proc status files (LUMEN_LOGKEEP_PROC) for the running writer and relay
+waitfor() { for i in $(seq 1 100); do eval "$1" && return 0; /bin/sleep 0.1; done; return 1; }
+fake() { mkdir -p "$R/fproc/$1"; printf 'Name:\tawk\nPPid:\t%s\nVmRSS:\t   %s kB\n' "$2" "$3" > "$R/fproc/$1/status"; }
+guard_run() {  # guard_run MEM_KIB: a keeper with a held logcat of 50 lines, in the background (G)
+  rm -rf "$W/r"
+  mkroot guard-boot 20971520
+  printf 'MemTotal:        %s kB\n' "$1" > "$R/proc/meminfo"
+  awk 'BEGIN { for (i = 1; i <= 50; i++) printf "11-28 14:00:00.%03d  1000  600  600 I SomeTag: guard line %d\n", i, i }' > "$R/logsrc"
+  : > "$R/kmsg"
+  touch "$R/hold"
+  mkdir -p "$R/fproc"
+  LUMEN_REPORT_ROOT=$R LUMEN_LOGKEEP_SYNC_S=1 LUMEN_LOGKEEP_PROC=$R/fproc setsid "$SH" "$SCRIPT" keep > /dev/null 2>&1 &
+  G=$!
+  waitfor '[ -s "$(LK)/.wpid.log" ] && grep -q "guard line 50" "$(LK)"/b000001/log.000001.txt 2> /dev/null'
+  wp=$(cat "$(LK)/.wpid.log"); rp=$(ps -o ppid= -p "$wp" | tr -d ' ')
+}
+guard_end() { kill -9 -- "-$G" 2> /dev/null; kill -9 "$G" 2> /dev/null; /bin/sleep 0.2; }
+guard_run 3906000
+/bin/sleep 30 &
+F=$!
+echo "$F" > "$(LK)/.wpid.log"
+fake "$F" 1 99999
+/bin/sleep 2
+check "guard: a pid that is not the relay's child is never touched" 'kill -0 "$F" 2> /dev/null && [ ! -s "$R/logged" ]'
+kill "$F" 2> /dev/null
+echo "$wp" > "$(LK)/.wpid.log"
+fake "$wp" "$rp" 30000
+fake "$rp" 1 2000
+/bin/sleep 2
+check "guard: 30000 kB is within the 32 MiB" '[ ! -s "$R/logged" ] && kill -0 "$wp" 2> /dev/null'
+fake "$wp" "$rp" 40000
+waitfor '[ -s "$R/logged" ] && [ "$(grep -c "^logcat" "$R/ran")" -ge 2 ]'
+check "guard: one line in the log" '[ "$(wc -l < "$R/logged")" = 1 ] && grep -q "^-p w -t lumen-logkeep log writer at 40000 kB resident, over 32768 kB" "$R/logged"'
+check "guard: the writer and its relay ended" '! kill -0 "$wp" 2> /dev/null && ! kill -0 "$rp" 2> /dev/null'
+check "guard: logcat again from the last kept line" 'grep "^logcat" "$R/ran" | tail -n 1 | grep -q -- "-T 11-28 14:00:00.050$"'
+newwriter() { [ -s "$(LK)/.wpid.log" ] && [ "$(cat "$(LK)/.wpid.log")" != "$wp" ]; }
+check "guard: a new writer, the keeper goes on" 'waitfor newwriter && kill -0 "$G" 2> /dev/null'
+guard_end
+guard_run 1900000
+fake "$rp" 1 20000
+waitfor '[ -s "$R/logged" ]'
+check "guard: 16 MiB on a low-RAM unit, the relay counts too" 'grep -q "^-p w -t lumen-logkeep log relay at 20000 kB resident, over 16384 kB" "$R/logged"'
+guard_end
 
 # the rc wiring
 RC=$HERE/image/lumen_report.rc
 check "rc: the keeper starts at post-fs-data" 'awk "/^on post-fs-data/ { f = 1; next } /^on / { f = 0 } f && /start lumen_logkeep/ { ok = 1 } END { exit !ok }" "$RC"'
 check "rc: the folder 0711 root" 'grep -q "mkdir /data/misc/lumen_logs 0711 root root" "$RC"'
 check "rc: a restarted (not oneshot) root service" 'awk "/^service lumen_logkeep / { f = 1; next } /^service / { f = 0 } f" "$RC" > "$W/svc"; grep -q "user root" "$W/svc" && grep -q "seclabel u:r:su:s0" "$W/svc" && ! grep -q oneshot "$W/svc"'
+check "rc: the keeper is the first low-memory victim (oom_score_adjust 800, not init's -1000)" '[ "$(grep -c "^ *oom_score" "$W/svc")" = 1 ] && grep -qx "    oom_score_adjust 800" "$W/svc"'
 
 echo "logkeep host tests passed=$oks failed=$fails"
 [ "$fails" = 0 ]

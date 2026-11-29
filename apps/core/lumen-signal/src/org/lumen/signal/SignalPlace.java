@@ -15,7 +15,7 @@ public final class SignalPlace {
     /** Title safe area (EBU R 95: 5 % of the width and of the height, lumen-ui Theme.Space.MARGIN / SAFE). */
     public static final int SAFE_X = Theme.Space.MARGIN, SAFE_Y = Theme.Space.SAFE;
     /** The lowest app header we know: Lumen Home 2.0 (its bottom at 112 when measured), plus a gap. */
-    public static final int HEADER_BOTTOM = 112, HEADER_GAP = Theme.Space.S24;
+    public static final int HEADER_BOTTOM = 112, HEADER_GAP = Theme.Space.MENU_TITLE_GAP_OVERLAY;
     /** The small card: top right, below the header. */
     public static final int CARD_W = 440, CARD_TOP = HEADER_BOTTOM + HEADER_GAP, CARD_RIGHT = SAFE_X;
     /** The full panel: right side, the whole title safe height (it takes the keys while open). */

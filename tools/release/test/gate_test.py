@@ -118,7 +118,7 @@ def main():
          lambda s: s.replace("\t23cea268", "\t03cea268"), lambda c: c == all_models,
          r"base_patch tvsettings_focus: result 23cea268eea6 -> 03cea268eea6"),
         ("the services.jar fix of the rs30 base", "tools/base_patch/framework.tsv",
-         lambda s: s.replace("\tcd3df384", "\t0d3df384"), lambda c: c == rs30,
+         lambda s: s.replace("\t4c50633e", "\t0c50633e"), lambda c: c == rs30,
          r"base_patch services_hdmi:rs30: result \w+ -> \w+"),
     ]
     for name, rel, fn, want, *msg in cases:

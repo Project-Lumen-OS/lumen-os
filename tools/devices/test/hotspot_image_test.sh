@@ -24,6 +24,8 @@ mk rs30_kept devices/g0155/image/debloat.txt '/EmulatorTetheringConfigOverlay/d'
 mk x50_kept devices/g0111/image/remove.txt '/EmulatorTetheringConfigOverlay/d'
 mk x50max_no_list devices/g0100/build.conf 's#devices/g0111/image/remove.txt##'
 mk rs30ultra_no_list devices/_family/rs30/rs30.build.conf 's#devices/g0155/image/debloat.txt ##'
+mk rs20_kept devices/_family/rs20/image/remove.txt '/EmulatorTetheringConfigOverlay/d'
+mk rs20_not_applied devices/_family/rs20/image/steps.tsv '/^!image.remove.remove\.txt/d'
 mk wlan_iface devices/goat_elegant/menu.json 's/"iface": "ap0"/"iface": "wlan0"/'
 mk wrong_name devices/h0062/menu.json 's/"Lumen TITAN Noir Pro"/"Lumen TITAN"/'
 [ $bad = 0 ] && echo "hotspot image: all green"

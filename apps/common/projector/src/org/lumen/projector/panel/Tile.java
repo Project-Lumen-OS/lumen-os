@@ -15,9 +15,15 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.SoundEffectConstants;
 import android.view.View;
-import android.view.animation.PathInterpolator;
 
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * One icon tile of the quick panel's top level (v6.2). ONE View drawn on Canvas: rounded
@@ -38,11 +44,14 @@ final class Tile extends View {
 
     /** Design px (1920-wide). */
     static final float SQUARE_H = 176, WIDE_H = 96;
-    private static final float ICON = 48, ICON_WIDE = 44, RADIUS = 24;
-    private static final float ICON_TOP = 34, LABEL_GAP = 16, VALUE_GAP = 6, PAD_H = 14, WIDE_PAD_H = 32;
-    private static final float LABEL_MAX = 26, LABEL_MIN = 18, VALUE_SIZE = 21, VALUE_MIN = 16;
-    private static final float FOCUS_SCALE = 1.06f, FOCUS_SCALE_WIDE = 1.02f, PRESS_SCALE = 0.94f;
-    static final long FOCUS_MS = 160;
+    private static final float ICON = 48, ICON_WIDE = 44, RADIUS = Radius.MENU_CARD_QUICK;
+    private static final float ICON_TOP = 34, LABEL_GAP = Space.MENU_TEXT_GAP_QUICK_LABEL_GAP, VALUE_GAP = Space.MENU_TEXT_GAP_QUICK_VALUE_GAP, PAD_H = Space.MENU_CARD_PAD_H_QUICK_PAD_H,
+            WIDE_PAD_H = Space.MENU_CARD_PAD_H_QUICK_WIDE_PAD_H;
+    private static final float LABEL_MAX = Text.MENU_LABEL.size,
+            LABEL_MIN = Text.MENU_LABEL_QUICK_TILE_MIN.size, VALUE_SIZE = Text.MENU_VALUE.size,
+            VALUE_MIN = Text.MENU_VALUE_QUICK_TILE_MIN.size;
+    private static final float FOCUS_SCALE = Focus.TILE, FOCUS_SCALE_WIDE = Focus.ROW, PRESS_SCALE = Focus.PRESS;
+    static final long FOCUS_MS = Motion.FOCUS_IN;
     private static final long PRESS_DOWN_MS = 70, PRESS_UP_MS = 150;
 
     private static final int BG = Theme.TILE_BG, BG_F = Theme.ROW_BG_FOCUSED;
@@ -99,8 +108,8 @@ final class Tile extends View {
             Log.w(TAG, "tile icon " + section + ": " + t);
         }
         icon = d;
-        labelPaint = Theme.text(c, LABEL_MAX, FG, false);
-        valuePaint = Theme.text(c, VALUE_SIZE, VAL, false);
+        labelPaint = Theme.text(c, Text.MENU_LABEL, FG);
+        valuePaint = Theme.text(c, Text.MENU_VALUE, VAL);
         chevronPaint = Theme.stroke(c, FG, 3);
         chevronPaint.setStrokeCap(Paint.Cap.ROUND);
         chevronPaint.setStrokeJoin(Paint.Join.ROUND);
@@ -112,7 +121,7 @@ final class Tile extends View {
         setDefaultFocusHighlightEnabled(false);
         setWillNotDraw(false);
         focusAnim.setDuration(FOCUS_MS);
-        focusAnim.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));
+        focusAnim.setInterpolator(Curves.EMPHASIZED);
         focusAnim.addUpdateListener(a -> {
             focusF = (float) a.getAnimatedValue();
             applyScale();
@@ -240,7 +249,7 @@ final class Tile extends View {
         playSoundEffect(SoundEffectConstants.CLICK);
         ValueAnimator down = ValueAnimator.ofFloat(press, PRESS_SCALE);
         down.setDuration(PRESS_DOWN_MS);
-        down.setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f));
+        down.setInterpolator(Curves.EXIT);
         down.addUpdateListener(a -> { press = (float) a.getAnimatedValue(); applyScale(); });
         down.addListener(new android.animation.AnimatorListenerAdapter() {
             private boolean cancelled;
@@ -264,7 +273,7 @@ final class Tile extends View {
         }
         ValueAnimator up = ValueAnimator.ofFloat(press, 1f);
         up.setDuration(PRESS_UP_MS);
-        up.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));
+        up.setInterpolator(Curves.EMPHASIZED);
         up.addUpdateListener(a -> { press = (float) a.getAnimatedValue(); applyScale(); });
         up.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(android.animation.Animator a) { pressing = false; }

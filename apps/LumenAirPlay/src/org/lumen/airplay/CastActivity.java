@@ -26,8 +26,6 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
@@ -39,8 +37,6 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
 import android.util.Log;
-import android.util.SparseArray;
-import android.util.TypedValue;
 import android.Manifest;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -60,7 +56,11 @@ import org.lumen.airplay.cast.Receiver;
 import org.lumen.icons.Icons;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
+import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.ThemeDimen;
+import org.lumen.ui.theme.ThemeWeight;
+import org.lumen.ui.theme.Ui;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -85,8 +85,6 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
     private SharedPreferences prefs;
     private AirPlayDialogs dialogs;
     private Palette pal;
-    private float scale;
-    private final SparseArray<Typeface> faces = new SparseArray<>();
     private final Handler main = new Handler(Looper.getMainLooper());
     private HandlerThread workerThread;
     private Handler worker;
@@ -120,7 +118,6 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         super.onCreate(b);
         prefs = Prefs.get(this);
         dialogs = new AirPlayDialogs(this, e -> { e.commit(); AirPlayService.reload(this); refresh(); });
-        scale = getResources().getDisplayMetrics().widthPixels / 1920f;
         workerThread = new HandlerThread("cast-state");
         workerThread.start();
         worker = new Handler(workerThread.getLooper());
@@ -294,23 +291,23 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         root.setBackgroundColor(pal.bg);
         LinearLayout cols = new LinearLayout(this);
         cols.setOrientation(LinearLayout.HORIZONTAL);
-        cols.setPadding(px(Theme.Space.MARGIN), px(80), px(Theme.Space.MARGIN), px(64));
+        cols.setPadding(px(Theme.Space.MARGIN), px(Theme.Space.PAGE_PAD_V_CAST_COLS_TOP), px(Theme.Space.MARGIN), px(Theme.Space.PAGE_PAD_V_CAST_COLS));
         root.addView(cols, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         cols.addView(left, new LinearLayout.LayoutParams(px(720), -1));
-        left.addView(text(getString(R.string.cast_title), Theme.Type.SETUP_TITLE, Theme.Weight.SETUP_TITLE, pal.text1));
-        TextView sub = text(getString(R.string.cast_subtitle), Theme.Type.BODY_L, Theme.Weight.BODY_L, pal.text2);
-        sub.setPadding(0, px(12), 0, 0);
+        left.addView(text(getString(R.string.cast_title), Theme.Text.HEADLINE, pal.text1));
+        TextView sub = text(getString(R.string.cast_subtitle), Theme.Text.BODY, pal.text2);
+        sub.setPadding(0, px(Theme.Space.TEXT_GAP_CAST_SUB), 0, 0);
         left.addView(sub);
-        TextView cap = text(getString(R.string.cast_name_caption), Theme.Type.CAPTION, Theme.Weight.CAPTION, pal.text3);
-        cap.setPadding(0, px(40), 0, 0);
+        TextView cap = text(getString(R.string.cast_name_caption), Theme.Text.CAPTION, pal.text3);
+        cap.setPadding(0, px(Theme.Space.TEXT_GAP_CAST_CAP), 0, 0);
         left.addView(cap);
-        nameView = text("", 48, 700, pal.text1);
+        nameView = text("", Theme.Text.HEADLINE, pal.text1);
         left.addView(nameView);
-        headline = text("", Theme.Type.BODY, 520, pal.text2);
-        headline.setPadding(0, px(8), 0, px(28));
+        headline = text("", Theme.Text.BODY, pal.text2);
+        headline.setPadding(0, px(Theme.Space.PAGE_PAD_V_CAST_HEADLINE), 0, px(Theme.Space.PAGE_PAD_V_CAST_HEADLINE_BOTTOM));
         left.addView(headline);
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
@@ -325,7 +322,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         cards = new LinearLayout(this);
         cards.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -1, 1f);
-        cl.leftMargin = px(64);
+        cl.leftMargin = px(Theme.Space.ITEM_GAP_CAST_START);
         cols.addView(cards, cl);
         setContentView(root);
         refresh();
@@ -376,7 +373,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
     private void card(int icon, int title, int devices, String how, CardState st) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(px(36), px(28), px(36), px(28));
+        c.setPadding(px(Theme.Space.CARD_PAD_H_CAST_CARD), px(Theme.Space.CARD_PAD_V_CAST), px(Theme.Space.CARD_PAD_H_CAST_CARD), px(Theme.Space.CARD_PAD_V_CAST));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(pal.surface);
         bg.setCornerRadius(px(Theme.Radius.CARD));
@@ -387,29 +384,29 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         ImageView iv = Icons.view(this, icon, 0);
         iv.setImageDrawable(Icons.drawable(this, icon, pal.text1));
         top.addView(iv, new LinearLayout.LayoutParams(px(44), px(44)));
-        TextView t = text(getString(title), Theme.Type.TITLE, Theme.Weight.TITLE, pal.text1);
-        t.setPadding(px(20), 0, px(12), 0);
+        TextView t = text(getString(title), Theme.Text.TITLE, pal.text1);
+        t.setPadding(px(Theme.Space.INSET_CAST_CARD_START), 0, px(Theme.Space.INSET_CAST_CARD), 0);
         top.addView(t);
-        top.addView(text(getString(devices), Theme.Type.CAPTION, Theme.Weight.CAPTION, pal.text3),
+        top.addView(text(getString(devices), Theme.Text.CAPTION, pal.text3),
                 new LinearLayout.LayoutParams(0, -2, 1f));
         top.addView(chip(st));
         c.addView(top);
-        TextView h = text(how, Theme.Type.BODY, Theme.Weight.BODY, pal.text2);
-        h.setLineSpacing(0, 1.2f);
-        h.setPadding(0, px(16), 0, 0);
+        TextView h = text(how, Theme.Text.BODY, pal.text2);
+        h.setLineSpacing(0, 1.2f); // theme: a line height multiplier, not a size (TextStyle has none yet)
+        h.setPadding(0, px(Theme.Space.TEXT_GAP), 0, 0);
         c.addView(h);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        if (cards.getChildCount() > 0) lp.topMargin = px(24);
+        if (cards.getChildCount() > 0) lp.topMargin = px(Theme.Space.ROW_GAP_CAST);
         cards.addView(c, lp);
     }
 
     private TextView chip(CardState st) {
-        TextView v = text(getString(stateText(st)), Theme.Type.CAPTION, 600,
+        TextView v = text(getString(stateText(st)), Theme.Text.CHIP,
                 CastRules.good(st) ? pal.ok : st == CardState.ERROR ? pal.error : pal.text2);
-        v.setPadding(px(18), px(6), px(18), px(6));
+        v.setPadding(px(Theme.Space.CHIP_PAD_H_CAST), px(Theme.Space.CHIP_PAD_V), px(Theme.Space.CHIP_PAD_H_CAST), px(Theme.Space.CHIP_PAD_V));
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(px(Theme.Radius.BUTTON));
-        g.setStroke(Math.max(1, px(2)), CastRules.good(st) ? pal.ok : pal.panelLine);
+        g.setStroke(Math.max(1, px(Theme.Stroke.W2)), CastRules.good(st) ? pal.ok : pal.panelLine);
         v.setBackground(g);
         return v;
     }
@@ -519,8 +516,8 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
 
     /** The caption over a group of rows, as the menu's section headers. */
     private void header(String s) {
-        TextView h = text(s, Theme.Type.CAPTION, Theme.Weight.CAPTION, pal.text3);
-        h.setPadding(px(24), px(28), px(24), px(10));
+        TextView h = text(s, Theme.Text.CAPTION, pal.text3);
+        h.setPadding(px(Theme.Space.INSET), px(Theme.Space.TEXT_GAP_CAST_HEADER_TOP), px(Theme.Space.INSET), px(Theme.Space.TEXT_GAP_CAST_HEADER));
         rows.addView(h, new LinearLayout.LayoutParams(-1, -2));
     }
 
@@ -531,16 +528,16 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
     private View row(String label, String value, int kind, View.OnClickListener click) {
         LinearLayout r = new LinearLayout(this);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(px(24), 0, px(20), 0);
+        r.setPadding(px(Theme.Space.ROW_PAD_H), 0, px(Theme.Space.ROW_PAD_H_CAST), 0);
         r.setFocusable(true);
         r.setClickable(true);
         r.setOnClickListener(click);
         String tag = label;
         for (int n = 2; rows.findViewWithTag(tag) != null; n++) tag = label + "#" + n;   // two groups, one label
         r.setTag(tag);
-        TextView l = text(label, Theme.Type.LABEL + 2, Theme.Weight.LABEL, pal.text1);
+        TextView l = text(label, Theme.Text.LABEL, pal.text1);
         r.addView(l, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView v = value == null ? null : text(value, Theme.Type.LABEL, 500, pal.text2);
+        TextView v = value == null ? null : text(value, Theme.Text.VALUE, pal.text2);
         if (v != null) r.addView(v);
         ImageView end = null;
         if (kind > 0) {
@@ -558,10 +555,10 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
             g.setCornerRadius(px(Theme.Radius.ROW));
             g.setColor(has ? pal.focusFill : 0);
             r.setBackground(g);
-            l.setTextColor(has ? Color.WHITE : pal.text1);
-            if (v != null) v.setTextColor(has ? Color.WHITE : pal.text2);
+            l.setTextColor(has ? Theme.Color.WHITE : pal.text1);
+            if (v != null) v.setTextColor(has ? Theme.Color.WHITE : pal.text2);
             if (endIcon != null) {
-                int col = has ? Color.WHITE : endKind == 1 ? pal.accentOnBg : pal.text2;
+                int col = has ? Theme.Color.WHITE : endKind == 1 ? pal.accentOnBg : pal.text2;
                 endIcon.setImageDrawable(Icons.drawable(this, endKind == 1 ? org.lumen.icons.R.drawable.lumen_ic_toggle_on
                         : endKind == 2 ? org.lumen.icons.R.drawable.lumen_ic_toggle_off
                         : org.lumen.icons.R.drawable.lumen_ic_chevron_right, col));
@@ -573,36 +570,19 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         return r;
     }
 
-    private TextView text(String s, int size, int weight, int color) {
+    private TextView text(String s, TextStyle style, int color) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextColor(color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale);
-        t.setTypeface(face(weight));
+        Ui.text(t, style, color);
         t.setIncludeFontPadding(false);
         // the layout's direction, not the text's: an AirPlay label in an Arabic row still starts at the right
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;
     }
 
-    /** Inter at a weight (assets/fonts, as Home, Setup and the menu), the system font without the asset. */
-    private Typeface face(int weight) {
-        Typeface t = faces.get(weight);
-        if (t == null) {
-            try {
-                t = new Typeface.Builder(getAssets(), "fonts/InterVariable.ttf")
-                        .setFontVariationSettings("'wght' " + weight).build();
-            } catch (RuntimeException e) {
-                t = null;
-            }
-            if (t == null) t = Typeface.create(Typeface.DEFAULT, weight, false);
-            faces.put(weight, t);
-        }
-        return t;
-    }
-
-    private int px(float design) {
-        return Math.round(design * scale);
+    /** A theme size (design px) in px of this screen. */
+    private int px(@ThemeDimen float design) {
+        return Ui.px(this, design);
     }
 
     // ------------------------------------------------------------------ the name
@@ -619,7 +599,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         et.setText(Prefs.name(this));
         et.setSelectAllOnFocus(true);
         FrameLayout f = new FrameLayout(this);
-        f.setPadding(px(48), px(16), px(48), 0);
+        f.setPadding(px(Theme.Space.PAGE_PAD_H_CAST), px(Theme.Space.PAGE_PAD_V_CAST_EDIT_PROJECTOR_NAME), px(Theme.Space.PAGE_PAD_H_CAST), 0);
         f.addView(et);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.set_name)

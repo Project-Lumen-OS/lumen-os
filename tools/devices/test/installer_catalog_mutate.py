@@ -7,9 +7,10 @@ guard in tools/devices/installer_catalog.py. Every one must turn installer_catal
     python3 tools/devices/test/installer_catalog_mutate.py [-j N] [NAME ...]
 
 A mutant is (name, old, new) on installer_catalog.py or (name, old, new, path) on another file of the tree (the model
-code readers installer_index.py and dsu_revisions.py, the TITAN catalog.conf data). Each runs in a scratch tree: every
-folder on the way to the changed file linked entry by entry, the file itself copied and changed. A mutant whose text is
-not found is an ERROR. Exit 0 only when every mutant is killed.
+code readers installer_index.py and dsu_revisions.py, the TITAN catalog.conf and installer.conf data), or (name, old,
+new, path, test) when another test must turn red (the TITAN data that titan_test.py holds). Each runs in a scratch
+tree: every folder on the way to the changed file linked entry by entry, the file itself copied and changed. A mutant
+whose text is not found is an ERROR. Exit 0 only when every mutant is killed.
 """
 import os
 import shutil
@@ -22,6 +23,14 @@ G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.absp
 SRC = "tools/devices/installer_catalog.py"
 IDX = "tools/devices/installer_index.py"
 REV = "tools/devices/test/dsu_revisions.py"
+TEST = "tools/devices/test/installer_catalog_test.py"
+TITAN_TEST = "tools/devices/test/titan_test.py"
+RBE = "devices/_menu/stock_anti_rbe.tsv"
+RBE_H0062 = ("h0062\tH0062\tdianahypro\tyes\ttrue\topen\tTITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / "
+             "Enhanced mode (206 setRainbowReductionLevel)\t")
+# the X50 Ultra / Ultra Max layer turns the TITAN mode row off (their stock trees have no mode page)
+X50U_OFF = (',\n  "off": {\n    "picture.anti_rbe_mode": "the dianapro and dianamax trees have the picture_anti_rbe switch only, no '
+            'picture_anti_rbe_entrance page with the standard / enhanced mode (TITAN trees only, devices/_menu/stock_anti_rbe.tsv)"\n  }')
 
 MUTANTS = [
     ("v1_any_letter", 'CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][0-9]{4}"}', 'CODES = {1: r"[A-Z][0-9]{4}", 2: r"[A-Z][0-9]{4}"}'),
@@ -46,8 +55,21 @@ MUTANTS = [
     ("rev_rows_g_only", "r'row\\(\"([a-z0-9]+)\", \"([A-Z][0-9]{4})\"", "r'row\\(\"([a-z0-9]+)\", \"(G[0-9]{4})\"", REV),
     # the TITAN data: each model's own certificates and release tag
     ("titanpro_max_certs", "certs=devices/h0062/certs/ota.x509.pem devices/h0062/certs/ota_next.x509.pem",
-     "certs=devices/h0063/certs/ota.x509.pem devices/h0063/certs/ota_next.x509.pem", "devices/h0062/catalog.conf"),
+     "certs=devices/h0063/certs/ota.x509.pem devices/h0063/certs/ota_next.x509.pem", "devices/h0062/installer.conf"),
+    ("titannoir_max_image", "image=lumen-os-titannoir-{version}-nogms-system.img", "image=lumen-os-titanmax-{version}-nogms-system.img", "devices/h0061/catalog.conf"),
+    ("titanpro_max_channel", "beta_manifest=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titanpro-beta.json",
+     "beta_manifest=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titanmax-beta.json", "devices/h0062/catalog.conf"),
     ("titanmax_pro_tag", "tag=titanmax-{version}", "tag=titanpro-{version}", "devices/h0063/catalog.conf"),
+    # the in-Live table opens the install on v1.3.38: the list and the catalog say so (titan_test)
+    ("titanpro_install_closed", 'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.LIVE',
+     'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.DRY', "apps/LumenDsuInstall/src/org/lumen/dsuinstall/Revisions.java",
+     TITAN_TEST),
+    # the one menu row the TITAN trees add to their X50 counterpart: the rainbow reduction mode of the stock mode page
+    # (stock_anti_rbe.tsv last column), never a blanket pass of the row (titan_test)
+    ("titan_rbe_mode_on_x50", X50U_OFF, "", "devices/_family/x50ultra/x50ultra.menu.json", TITAN_TEST),
+    ("titan_rbe_mode_page_no", RBE_H0062 + "yes", RBE_H0062 + "no", RBE, TITAN_TEST),
+    ("titan_rbe_mode_one_option", '"picture.anti_rbe_mode": {"options": ["standard", "enhanced"]}', '"picture.anti_rbe_mode": {"options": ["standard"]}',
+     "devices/_family/x50/x50.menu.json", TITAN_TEST),
     # the way back (Settings > About > Back to the XGIMI system)
     ("restore_dropped", "        if m in ways:\n            e[\"restore\"] = ways[m]", "        pass"),
     ("restore_partial_ok", "    if len(have) != len(RESTORE_KEYS):", "    if False:"),
@@ -140,7 +162,8 @@ def tree(base, rel):
 
 
 def run_one(m):
-    name, old, new, rel = (m + (SRC,))[:4]
+    name, old, new = m[:3]
+    rel, test = m[3] if len(m) > 3 else SRC, m[4] if len(m) > 4 else TEST
     base = tempfile.mkdtemp(prefix="ic_mut_", dir=os.environ.get("TMPDIR"))
     try:
         r = tree(base, rel)
@@ -148,7 +171,7 @@ def run_one(m):
         if src.count(old) != 1:
             return name, "ERROR", "text found %d times" % src.count(old)
         open(os.path.join(r, rel), "w", encoding="utf-8").write(src.replace(old, new))
-        p = subprocess.run([sys.executable, "-B", os.path.join(r, "tools", "devices", "test", "installer_catalog_test.py")],
+        p = subprocess.run([sys.executable, "-B", os.path.join(r, test)],
                            capture_output=True, text=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), timeout=600)
         fails = [l[5:] for l in p.stdout.splitlines() if l.startswith("FAIL ")]
         if p.returncode != 0:

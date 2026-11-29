@@ -39,7 +39,7 @@ MUTANTS = [
     ("cv_up_draws_down", "screens", P + "CornerView.java", "if (up) arrow(c, x, y - d, 0, -1, a);", "if (down) arrow(c, x, y - d, 0, -1, a);"),
     ("cv_no_right_arrow", "screens", P + "CornerView.java", "if (right) arrow(c, x + d, y, 1, 0, a);", ""),
     ("cv_all_corners_accent", "screens", P + "CornerView.java", "fill.setColor(i == corner ? QpdStyle.ACCENT : DOT);", "fill.setColor(QpdStyle.ACCENT);"),
-    ("cv_transparent_page", "screens", P + "CornerView.java", "static final int PAGE = 0xFF4A4A4A;", "static final int PAGE = 0x00000000;"),
+    ("cv_transparent_page", "screens", P + "CornerView.java", "static final int PAGE = Theme.Color.XGIMI_PAGE;", "static final int PAGE = 0x00000000;"),
     ("cv_no_circle", "screens", P + "CornerView.java", "c.drawCircle(w / 2, h / 2, 160 * s, line);", ""),
     ("cv_no_keys", "screens", P + "CornerView.java", "centred(c, moreText, keys, w, b - 52 * s);", ""),
     ("cv_corner_no_wrap", "screens", P + "CornerView.java", "this.corner = Math.floorMod(corner, 4);", "this.corner = Math.min(corner, 3);"),
@@ -66,8 +66,8 @@ def scratch():
     tmp = tempfile.mkdtemp(prefix="x50fb1_mut.")
     root = os.path.join(tmp, "gsi")
     shutil.copytree(os.path.join(G, M), os.path.join(root, M))
-    # the suite compiles the shared test kit and reads the X50 zoom texts (ScreensTest)
-    for m in ("lumen-testkit", "lumen-common-strings"):
+    # the suite compiles the shared test kit and the theme (lumen-ui) and reads the X50 zoom texts (ScreensTest)
+    for m in ("lumen-testkit", "lumen-common-strings", "lumen-ui"):
         shutil.copytree(os.path.join(G, "apps/core", m), os.path.join(root, "apps/core", m))
     shutil.copytree(os.path.join(G, X, "../../../../../res"), os.path.join(root, X, "../../../../../res"))
     for c in sorted(os.listdir(os.path.join(G, "devices"))):

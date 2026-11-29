@@ -3,7 +3,6 @@ package org.lumen.files.open;
 
 import android.app.Activity;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -26,6 +25,7 @@ import org.lumen.files.model.Kind;
 import org.lumen.files.model.Kinds;
 import org.lumen.files.ui.Ui;
 import org.lumen.icons.Icons;
+import org.lumen.ui.theme.Theme;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -61,7 +61,7 @@ public class PlayerActivity extends Activity {
     private Uri mUri;
     private boolean mAudio, mFailed;
     private final Runnable mHideBar = () -> {
-        if (mVideo != null && mVideo.isPlaying() && !mAudio) mBar.animate().alpha(0f).setDuration(250).start();
+        if (mVideo != null && mVideo.isPlaying() && !mAudio) mBar.animate().alpha(0f).setDuration(Theme.Motion.MS250).start();
     };
     private final Runnable mTick = new Runnable() {
         @Override
@@ -77,7 +77,7 @@ public class PlayerActivity extends Activity {
         Ui.init(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Theme.Color.BLACK);
         mVideo = new VideoView(this);
         root.addView(mVideo, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         mMusic = new ImageView(this);
@@ -87,28 +87,28 @@ public class PlayerActivity extends Activity {
         root.addView(mMusic, new FrameLayout.LayoutParams(Ui.px(160), Ui.px(160), Gravity.CENTER));
         mBar = new LinearLayout(this);
         mBar.setOrientation(LinearLayout.VERTICAL);
-        mBar.setPadding(Ui.px(Ui.SAFE), Ui.px(24), Ui.px(Ui.SAFE), Ui.px(Ui.SAFE));
-        mBar.setBackgroundColor(0x99000000);
+        mBar.setPadding(Ui.px(Ui.SAFE), Ui.px(Theme.Space.PAGE_PAD_V_FILES_BAR), Ui.px(Ui.SAFE), Ui.px(Ui.SAFE));
+        mBar.setBackgroundColor(Theme.Color.BLACK_SCRIM_FILES_BAR);
         mTitle = new TextView(this);
-        Ui.text(mTitle, 30, Ui.DISPLAY, Ui.TEXT1);
+        Ui.text(mTitle, Theme.Text.TITLE, Ui.TEXT1);
         mTitle.setSingleLine(true);
         mBar.addView(mTitle);
         mProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         mProgress.setMax(1000);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, Ui.px(8));
-        pl.topMargin = Ui.px(16);
+        pl.topMargin = Ui.px(Theme.Space.SECTION_GAP_FILES_TOP);
         mBar.addView(mProgress, pl);
         LinearLayout timeRow = new LinearLayout(this);
         timeRow.setOrientation(LinearLayout.HORIZONTAL);
         timeRow.setGravity(Gravity.CENTER_VERTICAL);
         mTime = new TextView(this);
-        Ui.text(mTime, 24, Ui.REGULAR, Ui.TEXT2);
+        Ui.text(mTime, Theme.Text.CAPTION, Ui.TEXT2);
         timeRow.addView(mTime);
         // paused: the pause icon after the time (apps/core/lumen-icons)
         mPaused = Icons.view(this, R.drawable.lumen_ic_pause, 24, ColorStateList.valueOf(Ui.TEXT2));
         mPaused.setVisibility(View.GONE);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(Ui.px(30), Ui.px(30));
-        pp.setMarginStart(Ui.px(16));
+        pp.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
         timeRow.addView(mPaused, pp);
         mBar.addView(timeRow);
         root.addView(mBar, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));

@@ -69,6 +69,7 @@ import org.lumen.files.open.Opener;
 import org.lumen.icons.Icons;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.theme.Theme;
 
 import java.io.File;
 import java.io.IOException;
@@ -259,13 +260,13 @@ public class FilesActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setClipChildren(false);
         col.setClipToPadding(false);
-        col.setPadding(Ui.px(Ui.MARGIN), Ui.px(44), Ui.px(Ui.MARGIN), Ui.px(28));
+        col.setPadding(Ui.px(Ui.MARGIN), Ui.px(Theme.Space.PAGE_PAD_V_FILES_COL_TOP), Ui.px(Ui.MARGIN), Ui.px(Theme.Space.PAGE_PAD_V_FILES_COL));
         mRoot.addView(col, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setClipChildren(false);
-        mTitle = Ui.line(this, getString(R.string.files_title), 40, Ui.DISPLAY, p.text1);
+        mTitle = Ui.line(this, getString(R.string.files_title), Theme.Text.HEADLINE, p.text1);
         head.addView(mTitle, new LinearLayout.LayoutParams(0, -2, 1f));
         mPills = new LinearLayout(this);
         mPills.setClipChildren(false);
@@ -273,21 +274,23 @@ public class FilesActivity extends Activity {
         pill(R.drawable.lumen_ic_search, getString(R.string.files_search), this::askSearch);
         mSortPill = pill(R.drawable.lumen_ic_sort, sortLabel(), this::nextSort);
         pill(R.drawable.lumen_ic_new_folder, getString(R.string.files_new_folder), this::askNewFolder);
-        col.addView(head, new LinearLayout.LayoutParams(-1, Ui.px(64)));
+        int headH = Ui.px(64);                  // the page title (56) takes its full line, the row grows
+        head.setMinimumHeight(headH);
+        col.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         mStripScroll = new HorizontalScrollView(this);
         mStripScroll.setHorizontalScrollBarEnabled(false);
         mStripScroll.setClipChildren(false);
         mStripScroll.setClipToPadding(false);
-        mStripScroll.setPadding(Ui.px(8), Ui.px(12), Ui.px(8), Ui.px(12));
+        mStripScroll.setPadding(Ui.px(Theme.Space.LIST_PAD), Ui.px(Theme.Space.LIST_PAD_FILES), Ui.px(Theme.Space.LIST_PAD), Ui.px(Theme.Space.LIST_PAD_FILES));
         mStrip = new LinearLayout(this);
         mStrip.setClipChildren(false);
         mStripScroll.addView(mStrip);
         // the design height; buildStrip makes it as tall as its tallest card needs (fitStripHeight)
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, Ui.px(STRIP_H));
-        sl.topMargin = Ui.px(20);
-        sl.leftMargin = -Ui.px(8);
-        sl.rightMargin = -Ui.px(8);
+        sl.topMargin = Ui.px(Theme.Space.SECTION_GAP_FILES_A);
+        sl.leftMargin = -Ui.px(Theme.Space.LIST_PAD);
+        sl.rightMargin = -Ui.px(Theme.Space.LIST_PAD);
         col.addView(mStripScroll, sl);
 
         LinearLayout pathRow = new LinearLayout(this);
@@ -295,10 +298,10 @@ public class FilesActivity extends Activity {
         mPath = new LinearLayout(this);
         mPath.setGravity(Gravity.CENTER_VERTICAL);
         pathRow.addView(mPath, new LinearLayout.LayoutParams(0, -2, 1f));
-        mCount = Ui.line(this, "", 22, Ui.REGULAR, p.text3);
+        mCount = Ui.line(this, "", Theme.Text.CAPTION, p.text3);
         pathRow.addView(mCount);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, Ui.px(48));
-        pl.topMargin = Ui.px(16);
+        pl.topMargin = Ui.px(Theme.Space.ROW_GAP_FILES);
         col.addView(pathRow, pl);
 
         mListScroll = new ScrollView(this);
@@ -306,7 +309,7 @@ public class FilesActivity extends Activity {
         mListScroll.setClipChildren(false);
         mListScroll.setClipToPadding(false);
         mListScroll.setDefaultFocusHighlightEnabled(false);
-        mListScroll.setPadding(Ui.px(8), Ui.px(8), Ui.px(8), Ui.px(8));
+        mListScroll.setPadding(Ui.px(Theme.Space.LIST_PAD), Ui.px(Theme.Space.LIST_PAD), Ui.px(Theme.Space.LIST_PAD), Ui.px(Theme.Space.LIST_PAD));
         mList = new LinearLayout(this);
         mList.setOrientation(LinearLayout.VERTICAL);
         mList.setClipChildren(false);
@@ -316,17 +319,17 @@ public class FilesActivity extends Activity {
         listBox.setClipChildren(true);
         listBox.addView(mListScroll, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, 0, 1f);
-        ll.leftMargin = -Ui.px(8);
-        ll.rightMargin = -Ui.px(8);
+        ll.leftMargin = -Ui.px(Theme.Space.LIST_PAD);
+        ll.rightMargin = -Ui.px(Theme.Space.LIST_PAD);
         col.addView(listBox, ll);
 
         mBar = new LinearLayout(this);
         mBar.setGravity(Gravity.CENTER_VERTICAL);
         mBar.setClipChildren(false);
-        mHint = Ui.line(this, "", 22, Ui.REGULAR, p.text2);
+        mHint = Ui.line(this, "", Theme.Text.CAPTION, p.text2);
         mBar.addView(mHint, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Ui.px(64));
-        bl.topMargin = Ui.px(12);
+        bl.topMargin = Ui.px(Theme.Space.SECTION_GAP);
         col.addView(mBar, bl);
 
         mSheet = new Sheet(this);
@@ -345,17 +348,17 @@ public class FilesActivity extends Activity {
         b.radius = 28;
         b.lift = 1.05f;
         b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setPadding(Ui.px(22), 0, Ui.px(26), 0);
+        b.setPadding(Ui.px(Theme.Space.BUTTON_PAD_H_FILES_PILL), 0, Ui.px(Theme.Space.BUTTON_PAD_H_FILES_PILL_END), 0);
         ImageView i = Icons.view(this, icon, 24);
         b.addView(b.inked(i), new LinearLayout.LayoutParams(Ui.px(28), Ui.px(28)));
-        TextView t = Ui.line(this, label, 22, Ui.SEMIBOLD, p.text1);
+        TextView t = Ui.line(this, label, Theme.Text.LABEL, p.text1);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
-        tl.setMarginStart(Ui.px(12));
+        tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_FILES_PILL));
         b.addView(b.inked(t), tl);
         b.look(p.surface, p.focus, p.text1, p.onFocus);
         b.setOnClickListener(v -> r.run());
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, Ui.px(56));
-        l.setMarginStart(Ui.px(16));
+        l.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
         mPills.addView(b, l);
         return b;
     }
@@ -437,19 +440,19 @@ public class FilesActivity extends Activity {
         b.setOrientation(LinearLayout.VERTICAL);
         b.radius = 20;
         b.lift = 1.04f;
-        b.setPadding(Ui.px(22), Ui.px(14), Ui.px(22), Ui.px(12));
+        b.setPadding(Ui.px(Theme.Space.CARD_PAD_H_FILES_CARD), Ui.px(Theme.Space.CARD_PAD_V_FILES_CARD_TOP), Ui.px(Theme.Space.CARD_PAD_H_FILES_CARD), Ui.px(Theme.Space.CARD_PAD_V_FILES_CARD));
         ImageView i = Icons.view(this, icon, 24);
         i.setImageTintList(android.content.res.ColorStateList.valueOf(on ? p.accentOnBg : p.text2));
         b.addView(i, new LinearLayout.LayoutParams(Ui.px(34), Ui.px(34)));
-        TextView t = Ui.line(this, label, 22, Ui.SEMIBOLD, p.text1);
+        TextView t = Ui.line(this, label, Theme.Text.LABEL, p.text1);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
-        tl.topMargin = Ui.px(10);
+        tl.topMargin = Ui.px(Theme.Space.TEXT_GAP_FILES_CARD_TOP);
         b.addView(t, tl);
         float text = t.getPaint().measureText(label.toString());
         if (sub.length() > 0) {
-            TextView s = Ui.line(this, sub, 20, Ui.REGULAR, p.text3);
+            TextView s = Ui.line(this, sub, Theme.Text.CAPTION, p.text3);
             LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(-1, -2);
-            l2.topMargin = Ui.px(6);
+            l2.topMargin = Ui.px(Theme.Space.TEXT_GAP_FILES_CARD);
             b.addView(s, l2);
             text = Math.max(text, s.getPaint().measureText(sub.toString()));
         }
@@ -460,7 +463,7 @@ public class FilesActivity extends Activity {
         // as wide as the longest line needs (the free space line of a big drive), the strip scrolls
         int width = Fit.width(Ui.px(w), text, b.getPaddingLeft() + b.getPaddingRight() + Ui.px(2), Ui.px(CARD_MAX));
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(width, -1);
-        l.setMarginEnd(Ui.px(16));
+        l.setMarginEnd(Ui.px(Theme.Space.ITEM_GAP));
         mStrip.addView(b, l);
     }
 
@@ -711,21 +714,21 @@ public class FilesActivity extends Activity {
 
     private LinearLayout.LayoutParams rowParams() {
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, Ui.px(76));
-        l.bottomMargin = Ui.px(6);
+        l.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_FILES_CARD);
         return l;
     }
 
     private void info(int icon, CharSequence text) {
         LinearLayout r = new LinearLayout(this);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(Ui.px(24), 0, Ui.px(24), 0);
+        r.setPadding(Ui.px(Theme.Space.PAGE_PAD_H_FILES), 0, Ui.px(Theme.Space.PAGE_PAD_H_FILES), 0);
         ImageView i = Icons.view(this, icon, 24);
         i.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.P.text3));
         r.addView(i, new LinearLayout.LayoutParams(Ui.px(32), Ui.px(32)));
-        TextView t = Ui.line(this, text, 24, Ui.REGULAR, Ui.P.text2);
+        TextView t = Ui.line(this, text, Theme.Text.BODY, Ui.P.text2);
         t.setSingleLine(false);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
-        tl.setMarginStart(Ui.px(20));
+        tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_FILES_INFO));
         r.addView(t, tl);
         mList.addView(r, rowParams());
     }
@@ -735,12 +738,12 @@ public class FilesActivity extends Activity {
         Box b = new Box(this);
         b.radius = 16;
         b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setPadding(Ui.px(24), 0, Ui.px(28), 0);
+        b.setPadding(Ui.px(Theme.Space.ROW_PAD_H), 0, Ui.px(Theme.Space.ROW_PAD_H_FILES_BASE_ROW), 0);
         ImageView i = Icons.view(this, icon, 24);
         b.addView(b.inked(i), new LinearLayout.LayoutParams(Ui.px(34), Ui.px(34)));
-        TextView n = Ui.line(this, name, 25, Ui.MEDIUM, p.text1);
+        TextView n = Ui.line(this, name, Theme.Text.LABEL, p.text1);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
-        nl.setMarginStart(Ui.px(24));
+        nl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_FILES_BASE_ROW));
         b.addView(b.inked(n), nl);
         column(b, meta, 420, Gravity.START);
         column(b, size, 170, Gravity.END);
@@ -751,10 +754,10 @@ public class FilesActivity extends Activity {
 
     private void column(Box b, CharSequence s, int w, int gravity) {
         if (s == null) return;
-        TextView t = Ui.line(this, s, 21, Ui.REGULAR, Ui.P.text3);
+        TextView t = Ui.line(this, s, Theme.Text.CAPTION, Ui.P.text3);
         t.setGravity(gravity);
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(Ui.px(w), -2);
-        l.setMarginStart(Ui.px(24));
+        l.setMarginStart(Ui.px(Theme.Space.ICON_GAP_FILES_BASE_ROW));
         b.addView(t, l);
     }
 
@@ -763,7 +766,7 @@ public class FilesActivity extends Activity {
         String size = e.dir() ? "" : e.size > 0 ? size(e.size) : "";
         String date = e.modified > 0 ? DateFormat.getMediumDateFormat(this).format(new Date(e.modified)) : "";
         Box b = baseRow(picked ? R.drawable.lumen_ic_checkbox_on : kindIcon(e.kind), e.name, showWhere ? e.where : kindLabel(e.kind), size, date);
-        b.setPicked(picked, Palette.alpha(Ui.P.accentOnBg, 0.16f));
+        b.setPicked(picked, Palette.alpha(Ui.P.accentOnBg, Theme.Alpha.TINT_FILES));
         b.setTag(e);
         b.setTag(R.id.files_name, e.name);
         b.setOnClickListener(v -> {
@@ -789,12 +792,12 @@ public class FilesActivity extends Activity {
                 ImageView ch = Icons.view(this, R.drawable.lumen_ic_chevron_right, 24);
                 ch.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.P.text3));
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.px(26), Ui.px(26));
-                cl.setMarginStart(Ui.px(8));
-                cl.setMarginEnd(Ui.px(8));
+                cl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_FILES_CRUMBS));
+                cl.setMarginEnd(Ui.px(Theme.Space.ICON_GAP_FILES_CRUMBS));
                 mPath.addView(ch, cl);
             }
             boolean last = i == c.size() - 1;
-            TextView tv = Ui.line(this, c.get(i), 24, last ? Ui.SEMIBOLD : Ui.REGULAR, last ? Ui.P.text1 : Ui.P.text2);
+            TextView tv = Ui.line(this, c.get(i), Theme.Text.CAPTION, last ? Ui.P.text1 : Ui.P.text2);
             LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, -2);
             if (!last) l.width = -2;
             mPath.addView(tv, last ? new LinearLayout.LayoutParams(0, -2, 1f) : l);
@@ -840,17 +843,17 @@ public class FilesActivity extends Activity {
         b.radius = 26;
         b.lift = 1.05f;
         b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setPadding(Ui.px(20), 0, Ui.px(24), 0);
+        b.setPadding(Ui.px(Theme.Space.BUTTON_PAD_H_FILES_BAR_PILL), 0, Ui.px(Theme.Space.BUTTON_PAD_H_FILES_BAR_PILL_END), 0);
         ImageView i = Icons.view(this, icon, 24);
         b.addView(b.inked(i), new LinearLayout.LayoutParams(Ui.px(26), Ui.px(26)));
-        TextView t = Ui.line(this, label, 21, Ui.SEMIBOLD, p.text1);
+        TextView t = Ui.line(this, label, Theme.Text.LABEL, p.text1);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
-        tl.setMarginStart(Ui.px(10));
+        tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_FILES_BAR_PILL));
         b.addView(b.inked(t), tl);
         b.look(p.surface, p.focus, p.text1, p.onFocus);
         b.setOnClickListener(v -> r.run());
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, Ui.px(52));
-        l.setMarginStart(Ui.px(14));
+        l.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_FILES));
         mBar.addView(b, l);
     }
 

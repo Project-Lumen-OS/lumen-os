@@ -151,6 +151,8 @@ public final class GameProfile {
     private static final long MONITOR_TICK_MS = 6_000;
     private static final long CEC_SETTLE_MS = 1_000;
     private static final long ALLM_HOLD_MS = 2_000;
+    /** The non game check waits this many ticks at most for a stable picture. */
+    private static final int NON_GAME_TRIES = 10;
     private static final long RESTORE_DEBOUNCE_MS = 3_000;
     /** Hotplug-disconnect / CEC console removal: an EDID switch pulses HPD, so wait longer. */
     private static final long CHURN_DEBOUNCE_MS = 8_000;
@@ -227,6 +229,9 @@ public final class GameProfile {
     private final Set<String> devicesLogged = new HashSet<>();   // z9x-game thread only
 
     private final Runnable tick = () -> safe("tick", this::onTick);
+    /** The stock non game close of this session ({@link NonGameClose}), {@link NonGameClose#AFTER_MS} after its start. */
+    private final Runnable nonGameCheck = () -> safe("non game check", () -> checkNonGame("session start"));
+    private int nonGameTries;                // checks of this session that found no stable picture
     private final Runnable u120Task = () -> safe("ultra 120 back", this::maybeRestoreUltra120);
     private static final long REFUSED_HOLD_MS = 30_000;
 
@@ -484,6 +489,9 @@ public final class GameProfile {
         Log.i(TAG, "HDMI " + port + " session on screen (" + why + ")");
         scheduleCecPolls();
         restartTick(1_500);
+        nonGameTries = 0;
+        main.removeCallbacks(nonGameCheck);
+        main.postDelayed(nonGameCheck, NonGameClose.AFTER_MS);
     }
 
     private void onSessionEnd(int port, String why) {
@@ -496,6 +504,7 @@ public final class GameProfile {
         sessionPort = 0;
         cec = null;
         main.removeCallbacks(tick);
+        main.removeCallbacks(nonGameCheck);
         if (validPort(port) && applied[port]) scheduleRestore(port, why, RESTORE_DEBOUNCE_MS);
         else scheduleUltra120(why);
     }
@@ -768,8 +777,11 @@ public final class GameProfile {
                 }
                 allmSeen = true;
             } else {
-                if (allmSince != 0) Log.i(TAG, "HDMI " + port + " ALLM off");
+                boolean dropped = allmSince != 0;
+                if (dropped) Log.i(TAG, "HDMI " + port + " ALLM off");
                 allmSince = 0;
+                // stock TV_ALLM_STATUS "status:0": the source left ALLM, the same close test again
+                if (dropped && validPort(port) && !applied[port]) checkNonGame("ALLM off");
             }
         }
         if (validPort(port) && applied[port]) {
@@ -813,6 +825,48 @@ public final class GameProfile {
             trigger = TRIGGER_HFR;
         }
         if (trigger != 0) apply(port, trigger);
+    }
+
+    /**
+     * Stock's game mode close for a non game source under Auto ({@link NonGameClose}): only while no Lumen profile is
+     * applied or on its way on this port, never for an input marked as a console. One z9x-hal task: the session gate,
+     * 696 on that port (the vendor state is per source), a stable picture (else again in {@link #TICK_MS}, at most
+     * {@link #NON_GAME_TRIES} times), 647, 55, 311 and 310 (with the switch on, as stock), then 57(1) when stock closes.
+     */
+    private void checkNonGame(final String why) {
+        final int port = sessionPort;
+        if (!validPort(port) || !screenOn || applied[port] || applyInFlight || restoreInFlight[port]) return;
+        if (isConsolePort(app, port)) return;                   // the user's own game device
+        final int g = gen;
+        final boolean gameDevice = cec != null;
+        Hal.run((gm, g2) -> {
+            if (g != gen || port != sessionPort) return;
+            String head = "HDMI " + port + " non game check (" + why + "): ";
+            if (readSource(gm) != sourceOf(port)) {
+                Log.i(TAG, head + "696 is not HDMI " + port + ", nothing sent");
+                return;
+            }
+            if (!gameReady(readSignalStatus(gm), readSignal(gm))) {
+                main.post(() -> {
+                    if (g != gen || ++nonGameTries >= NON_GAME_TRIES) return;
+                    main.removeCallbacks(nonGameCheck);
+                    main.postDelayed(nonGameCheck, TICK_MS);
+                });
+                return;
+            }
+            // the gmpf families' calls of the shared check: 647, 55, 311, 310, 57(1)
+            NonGameClose.Vendor v = new NonGameClose.Vendor() {
+                @Override public int option() throws Exception {
+                    GameModeOption o = gm.getGameModeOption();                                 // 647
+                    return o == null ? -1 : o.wire;
+                }
+                @Override public int[] prop() throws Exception { return g2.getGameModeProp(); }   // 55
+                @Override public boolean allmSwitch() throws Exception { return g2.getAllmAutoSwitch(); }  // 311
+                @Override public boolean allm(int p) throws Exception { return g2.getAllmStatus(p); }      // 310
+                @Override public boolean close() throws Exception { return g2.setGameModeState(false); }  // 57(1)
+            };
+            Log.i(TAG, head + NonGameClose.check(v, port, gameDevice));
+        });
     }
 
     private boolean topSpeedAllowed() {
@@ -1085,12 +1139,16 @@ public final class GameProfile {
             opt = prevOpt;
         }
         if (opt != sn.opt) prefs.edit().putInt(k(K_SET_OPT, port), opt.wire).apply();
-        boolean ok56 = g2.setGameModeType(GameModeType.MANUAL);                // 56(0)
+        // The type stays the user's: stock never writes 56 when an HDMI source starts (the xhplayer game check writes
+        // only 648 for a game device and 57(1) for none; 56 comes only from the Game mode row: off and on 0, auto 1),
+        // so with Auto the vendor keeps its ALLM rule. Off / on already read MANUAL: 56(0) changes nothing there.
+        boolean keepType = keepsType(sn.prevState);
+        boolean ok56 = keepType || g2.setGameModeType(GameModeType.MANUAL);                 // 56(0)
         boolean ok57 = g2.setGameModeState(true);                                           // 57(0) = on
         // Mirrors right after 57, before 207: a failing 207 must not leave them out (the restore uses
-        // the panel value while 55 is not trusted).
+        // the panel value while 55 is not trusted). With Auto kept the panel still shows Auto.
         SharedPreferences panel = app.getSharedPreferences(PANEL_PREFS, Context.MODE_PRIVATE);
-        panel.edit().putInt(PANEL_KEY_GAME_MODE, MODE_ON).apply();
+        if (!keepType) panel.edit().putInt(PANEL_KEY_GAME_MODE, MODE_ON).apply();
         if (ok57 && panel.getBoolean(PANEL_KEY_ULTRA_120, false)) {
             // the vendor closes force_120hz when game mode turns on: mirror it, give it back later
             prefs.edit().putBoolean(K_U120_PENDING, true).apply();
@@ -1237,6 +1295,15 @@ public final class GameProfile {
     // fit (opt != 647, state / type not 0 / 1) is not used: callers fall back to the panel's persisted value.
     /** 55 failed in this process (not persisted). Written on z9x-hal only. */
     private volatile boolean unusable55;
+
+    /**
+     * The game type a console session leaves alone: Auto (55 type 1, or the panel's Auto when 55 is not trusted), as
+     * stock, whose HDMI player never calls setGameModeType (Z9X V6.15.62 xhplayer GameModeApi: the only 56 writer is
+     * gmuiapi DisplayManager.setGameMode of the Game mode row).
+     */
+    static boolean keepsType(int prevState) {
+        return prevState == MODE_AUTO;
+    }
 
     /** HAL thread: MODE_* from 55 when the reading fits the 647 read just before, else MODE_UNKNOWN. */
     private int readGameState(Gmpf2Client g2, int opt647) {

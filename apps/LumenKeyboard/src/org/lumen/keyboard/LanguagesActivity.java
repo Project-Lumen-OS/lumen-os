@@ -3,15 +3,12 @@ package org.lumen.keyboard;
 
 import android.app.Activity;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.InputMethodInfo;
@@ -22,6 +19,12 @@ import android.widget.TextView;
 
 import com.android.inputmethod.leanback.R;
 
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.Palette;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
+
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
@@ -30,50 +33,66 @@ import java.util.Set;
  * Keyboard languages: the keyboard's settings screen (Settings, Device Preferences, Keyboard, "Lumen Keyboard
  * settings", and a long OK on the language key). One row per language with a page; OK turns it on or off; the
  * last one stays on. Remote only: D-pad up and down, OK, BACK. Rows and switches look like the Lumen menu's: the
- * focused row is the accent colour, the switch on the right is the Material Symbols toggle of apps/core/lumen-icons.
+ * focused row is the accent colour, the switch at the row's end is the Material Symbols toggle of apps/core/lumen-icons.
+ * Every look value is a theme token (the dark set of the Lumen palette, sizes in design px).
  */
 public final class LanguagesActivity extends Activity {
-    private static final int ACCENT = 0xFF3B78E7;
-    private static final int TEXT = 0xFFF1F3F4;
-    private static final int MUTED = 0xB3F1F3F4;
+    private static final int ACCENT = Theme.Color.LUMEN_BLUE;
+    private static final int TEXT = LumenTheme.DARK.text1;
+    private static final int MUTED = Palette.alpha(TEXT, Theme.Alpha.MUTED_LANGUAGES);
     /** The Lumen menu switch (QpdStyle): white track on a focused row, a pale outline when off. */
-    private static final int SWITCH_FOCUSED = 0xF2FFFFFF;
-    private static final int SWITCH_OFF = 0x8CFFFFFF;
+    private static final int SWITCH_FOCUSED = Theme.Color.WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED;
+    private static final int SWITCH_OFF = Theme.Color.WHITE_TRACK_LANGUAGES_SWITCH_OFF;
+    private static final TextStyle TITLE = Theme.Text.HEADLINE,
+            HINT = Theme.Text.HINT,
+            NOTE = Theme.Text.HINT,
+            NAME = Theme.Text.LABEL_KEYBOARD_LANGUAGE,
+            NAME_IN_UI = Theme.Text.CAPTION;
+    /** Geometry (design px): the hint's width, a row's width, the switch. */
+    private static final int HINT_W = 1520, ROW_W = 1120, MARK = 88;
 
     private InputMethodInfo mMe;
     private final Set<KeyboardLanguage> mOn = EnumSet.noneOf(KeyboardLanguage.class);
     private TextView mNote;
+    /** A right to left UI language: the screen mirrors itself (see onCreate). */
+    private boolean mRtl;
     private final ImageView[] mMarks = new ImageView[KeyboardLanguage.values().length];
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setBackgroundDrawable(new ColorDrawable(0xFF16181C));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.Color.PANEL_1X));
         mMe = ImeLanguages.self(this);
         if (mMe != null) mOn.addAll(ImeLanguages.on(this, mMe));
 
+        Locale ui = getResources().getConfiguration().getLocales().get(0);
+        // The keyboard app keeps left to right geometry (no supportsRtl: the IME's views are placed by hand), so in a
+        // right to left language this screen mirrors itself: everything at the right edge, the switch at a row's left.
+        mRtl = android.text.TextUtils.getLayoutDirectionFromLocale(ui) == View.LAYOUT_DIRECTION_RTL;
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(96), dp(32), dp(96), dp(24));
-        col.addView(text(getString(R.string.lumen_languages_title), 26, TEXT, true));
-        TextView hint = text(getString(R.string.lumen_languages_hint), 16, MUTED, false);
-        hint.setPadding(0, dp(6), 0, dp(16));
-        hint.setMaxWidth(dp(760));
+        col.setGravity(side());
+        col.setPadding(px(Theme.Space.PAGE_PAD_H_LANGUAGES), px(Theme.Space.PAGE_PAD_V_LANGUAGES_COL_TOP), px(Theme.Space.PAGE_PAD_H_LANGUAGES), px(Theme.Space.PAGE_PAD_V_LANGUAGES_COL));
+        col.addView(text(getString(R.string.lumen_languages_title), TITLE, TEXT));
+        TextView hint = text(getString(R.string.lumen_languages_hint), HINT, MUTED);
+        hint.setPadding(0, px(Theme.Space.CARD_PAD_V_LANGUAGES_HINT), 0, px(Theme.Space.CARD_PAD_V_LANGUAGES_HINT_BOTTOM));
+        hint.setMaxWidth(px(HINT_W));
         col.addView(hint);
 
-        Locale ui = getResources().getConfiguration().getLocales().get(0);
         View first = null;
         for (KeyboardLanguage l : KeyboardLanguage.values()) {
             View row = row(l, ui);
             col.addView(row);
             if (first == null) first = row;
         }
-        mNote = text("", 15, MUTED, false);
-        mNote.setPadding(dp(4), dp(8), 0, 0);
+        mNote = text("", NOTE, MUTED);
+        int noteIn = px(Theme.Space.BUTTON_PAD_H_LANGUAGES);
+        mNote.setPadding(mRtl ? 0 : noteIn, px(Theme.Space.BUTTON_PAD_V), mRtl ? noteIn : 0, 0);
         col.addView(mNote);
 
         ScrollView sv = new ScrollView(this);
-        sv.addView(col);
+        // the column spans the screen, so its gravity puts the rows at the right edge in a right to left language
+        sv.addView(col, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
         setContentView(sv);
         if (first != null) first.requestFocus();
     }
@@ -82,28 +101,31 @@ public final class LanguagesActivity extends Activity {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dp(20), dp(6), dp(12), dp(6));
+        int in = px(Theme.Space.ROW_PAD_H_LANGUAGES), out = px(Theme.Space.ROW_PAD_H);
+        r.setPadding(mRtl ? out : in, px(Theme.Space.ROW_PAD_V_LANGUAGES), mRtl ? in : out, px(Theme.Space.ROW_PAD_V_LANGUAGES));
         r.setFocusable(true);
         r.setBackground(rowBackground());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(560), LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(6);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(ROW_W), LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = px(Theme.Space.ROW_GAP_LANGUAGES);
         r.setLayoutParams(lp);
 
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
+        names.setGravity(side());
         String own = LanguagePolicy.ownName(l, ui);
         // a right to left name (Arabic) in a left to right UI: a left to right mark keeps it at the row's start
-        boolean ltrUi = android.text.TextUtils.getLayoutDirectionFromLocale(ui) == View.LAYOUT_DIRECTION_LTR;
-        names.addView(text(ltrUi ? "\u200E" + own : own, 18, TEXT, false));
+        names.addView(text(mRtl ? own : "\u200E" + own, NAME, TEXT));
         Locale shown = l == KeyboardLanguage.LATIN ? LanguagePolicy.latinLocale(ui) : new Locale(l.tag);
         String inUi = shown.getDisplayLanguage(ui);
-        if (!inUi.isEmpty() && !inUi.equalsIgnoreCase(own)) names.addView(text(inUi, 13, MUTED, false));
-        r.addView(names, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
+        if (!inUi.isEmpty() && !inUi.equalsIgnoreCase(own)) names.addView(text(inUi, NAME_IN_UI, MUTED));
         ImageView mark = new ImageView(this);
         mark.setDuplicateParentStateEnabled(true);
         mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        r.addView(mark, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        // the name at the reading start, the switch at the row's end (its left in a right to left language)
+        LinearLayout.LayoutParams markLp = new LinearLayout.LayoutParams(px(MARK), px(MARK));
+        if (mRtl) r.addView(mark, markLp);
+        r.addView(names, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        if (!mRtl) r.addView(mark, markLp);
         mMarks[l.ordinal()] = mark;
         showMark(l);
 
@@ -140,7 +162,7 @@ public final class LanguagesActivity extends Activity {
         icon.setTintList(focusedOr(SWITCH_FOCUSED, on ? ACCENT : SWITCH_OFF));
         if (!on) return icon;
         Drawable knob = getDrawable(R.drawable.lumen_toggle_knob).mutate();
-        knob.setTintList(focusedOr(ACCENT, Color.WHITE));
+        knob.setTintList(focusedOr(ACCENT, Theme.Color.WHITE));
         return new LayerDrawable(new Drawable[]{knob, icon});
     }
 
@@ -151,29 +173,33 @@ public final class LanguagesActivity extends Activity {
     private StateListDrawable rowBackground() {
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[]{android.R.attr.state_focused}, round(ACCENT));
-        s.addState(new int[0], round(0x14FFFFFF));
+        s.addState(new int[0], round(Theme.Color.WHITE_TINT_LANGUAGES));
         return s;
     }
 
     private GradientDrawable round(int fill) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
-        g.setCornerRadius(dp(12));
+        g.setCornerRadius(Ui.pxf(this, Theme.Radius.CARD_LANGUAGES));
         return g;
     }
 
-    private TextView text(String s, int sp, int color, boolean bold) {
+    private TextView text(String s, TextStyle style, int color) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextColor(color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        // an Arabic name in a left to right UI starts at the left like the other rows
-        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        Ui.textSp(t, style, color);
+        // every line at the screen's reading start: an Arabic name in a left to right UI at the left like the other
+        // rows, a Latin name in a right to left UI at the right
+        t.setGravity(side());
         return t;
     }
 
-    private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
+    /** The reading start of the screen, as an absolute side (the views themselves stay left to right). */
+    private int side() {
+        return mRtl ? Gravity.RIGHT : Gravity.LEFT;
+    }
+
+    private int px(float design) {
+        return Ui.px(this, design);
     }
 }

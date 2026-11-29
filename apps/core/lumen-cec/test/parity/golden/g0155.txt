@@ -4,8 +4,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC غير متاح'
@@ -20,8 +18,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недаступны'
@@ -36,8 +32,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC ist nicht verfügbar'
@@ -52,8 +46,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -86,8 +78,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -101,8 +91,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -114,8 +102,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -129,8 +115,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -144,8 +128,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -283,8 +265,6 @@
   [x50-menu-d] hdmi.setHdmiCecEnabled(1)
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
@@ -299,8 +279,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
@@ -312,8 +290,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
@@ -327,8 +303,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -359,8 +333,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -372,8 +344,6 @@
   [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=true}
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -385,8 +355,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -394,83 +362,6 @@
     ToggleRow 'Turn on with an HDMI device' = true
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = null
-==== scenario paused
-  [test] ~ build
-  [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC is not available'
-    ToggleRow 'HDMI-CEC control' = true
-    TextRow 'With HDMI-CEC off, sound over HDMI ARC is not available.'
-    ToggleRow 'Turn on with an HDMI device' = true
-    TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
-    ToggleRow 'Switch to a device when it turns on' = true
-  [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC is not available'
-    ToggleRow 'HDMI-CEC control' = false
-    TextRow 'With HDMI-CEC off, sound over HDMI ARC is not available.'
-    ToggleRow 'Turn on with an HDMI device' = false
-    TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
-    ToggleRow 'Switch to a device when it turns on' = true
-  [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC is not available'
-    ToggleRow 'HDMI-CEC control' = true
-    TextRow 'With HDMI-CEC off, sound over HDMI ARC is not available.'
-    ToggleRow 'Turn on with an HDMI device' = true
-    TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
-    ToggleRow 'Switch to a device when it turns on' = true
-  [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC is not available'
-    ToggleRow 'HDMI-CEC control' = true
-    TextRow 'With HDMI-CEC off, sound over HDMI ARC is not available.'
-    ToggleRow 'Turn on with an HDMI device' = true
-    TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
-    ToggleRow 'Switch to a device when it turns on' = false
-  [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC is not available'
-    ToggleRow 'HDMI-CEC control' = true
-    TextRow 'With HDMI-CEC off, sound over HDMI ARC is not available.'
-    ToggleRow 'Turn on with an HDMI device' = true
-    TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
-    ToggleRow 'Switch to a device when it turns on' = false
 ==== scenario soundbar_off
   [test] ~ build
   [test] ~ shown
@@ -508,8 +399,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -523,8 +412,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -536,8 +423,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -551,8 +436,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -585,8 +468,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -600,8 +481,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -613,8 +492,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -628,8 +505,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -645,8 +520,6 @@
   [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
@@ -662,8 +535,6 @@
   [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
@@ -677,8 +548,6 @@
   [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
@@ -691,8 +560,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -707,8 +574,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC no está disponible'
@@ -723,8 +588,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC n’est pas disponible'
@@ -739,8 +602,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC non è disponibile'
@@ -755,8 +616,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC は使用できません'
@@ -771,8 +630,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC қолжетімсіз'
@@ -787,8 +644,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC를 사용할 수 없습니다'
@@ -803,8 +658,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC jest niedostępne'
@@ -819,8 +672,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'O HDMI-CEC não está disponível'
@@ -835,8 +686,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'O HDMI-CEC não está disponível'
@@ -851,8 +700,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -885,8 +732,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -900,8 +745,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -913,8 +756,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -928,8 +769,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -943,8 +782,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1082,8 +919,6 @@
   [x50-menu-d] hdmi.setHdmiCecEnabled(1)
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
@@ -1098,8 +933,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
@@ -1111,8 +944,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
@@ -1126,8 +957,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1158,8 +987,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1171,8 +998,6 @@
   [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=true}
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1184,8 +1009,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1193,83 +1016,6 @@
     ToggleRow 'Включаться от HDMI-устройства' = true
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = null
-==== scenario paused
-  [test] ~ build
-  [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC недоступен'
-    ToggleRow 'Управление HDMI-CEC' = true
-    TextRow 'Когда HDMI-CEC выключен, звук через HDMI ARC недоступен.'
-    ToggleRow 'Включаться от HDMI-устройства' = true
-    TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
-    ToggleRow 'Переключаться на устройство при его включении' = true
-  [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC недоступен'
-    ToggleRow 'Управление HDMI-CEC' = false
-    TextRow 'Когда HDMI-CEC выключен, звук через HDMI ARC недоступен.'
-    ToggleRow 'Включаться от HDMI-устройства' = false
-    TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
-    ToggleRow 'Переключаться на устройство при его включении' = true
-  [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC недоступен'
-    ToggleRow 'Управление HDMI-CEC' = true
-    TextRow 'Когда HDMI-CEC выключен, звук через HDMI ARC недоступен.'
-    ToggleRow 'Включаться от HDMI-устройства' = true
-    TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
-    ToggleRow 'Переключаться на устройство при его включении' = true
-  [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC недоступен'
-    ToggleRow 'Управление HDMI-CEC' = true
-    TextRow 'Когда HDMI-CEC выключен, звук через HDMI ARC недоступен.'
-    ToggleRow 'Включаться от HDMI-устройства' = true
-    TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
-    ToggleRow 'Переключаться на устройство при его включении' = false
-  [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
-  page 'HDMI-CEC'
-    (gone) TextRow 'HDMI-CEC недоступен'
-    ToggleRow 'Управление HDMI-CEC' = true
-    TextRow 'Когда HDMI-CEC выключен, звук через HDMI ARC недоступен.'
-    ToggleRow 'Включаться от HDMI-устройства' = true
-    TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
-    ToggleRow 'Переключаться на устройство при его включении' = false
 ==== scenario soundbar_off
   [test] ~ build
   [test] ~ shown
@@ -1307,8 +1053,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1322,8 +1066,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1335,8 +1077,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1350,8 +1090,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1384,8 +1122,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1399,8 +1135,6 @@
   [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1412,8 +1146,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1427,8 +1159,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1444,8 +1174,6 @@
   [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
@@ -1461,8 +1189,6 @@
   [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
@@ -1476,8 +1202,6 @@
   [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
@@ -1490,8 +1214,6 @@
   [test] ~ shown again
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1506,8 +1228,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC kullanılamıyor'
@@ -1522,8 +1242,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступний'
@@ -1538,8 +1256,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC 不可用'
@@ -1554,8 +1270,6 @@
   [test] ~ shown
   [x50-menu-d] hdmi.getHdmiCecEnabled()
   [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] hdmi.getTvSendStandbyOnSleep()
-  [x50-menu-d] hdmi.getTvWakeOnOneTouchPlay()
   [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow '無法使用 HDMI-CEC'

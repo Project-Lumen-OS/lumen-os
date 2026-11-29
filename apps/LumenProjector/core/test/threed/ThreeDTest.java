@@ -151,7 +151,7 @@ public final class ThreeDTest {
                 "td.setState(m == null || !m.on() ? null : optionLabel(FeatureId.PICTURE_3D, m.token));",
                 "td.setActive(m != null && m.on());",                             // the dot while 3D is on
                 "if (state != null && o.equals(state.get(f))) return;",           // the mode on now: nothing sent
-                "            FeatureId.PICTURE_3D);",                             // SKIP_SAME
+                "            FeatureId.PICTURE_3D, FeatureId.PICTURE_ANTI_RBE_MODE);", // SKIP_SAME
         };
         for (String pin : pins) check(mc.contains(pin), "MenuController: " + pin.trim());
         String style = read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/QpdStyle.java"));

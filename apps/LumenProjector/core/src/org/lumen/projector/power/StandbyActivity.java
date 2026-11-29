@@ -4,7 +4,6 @@ package org.lumen.projector.power;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
@@ -14,6 +13,7 @@ import android.view.WindowManager;
 
 import org.lumen.projector.Family;
 import org.lumen.projector.Ui;
+import org.lumen.ui.theme.Theme;
 
 /**
  * MODULE "power" (v6.5): the opaque black screen of the lamp-only standby ({@link StandbyController}).
@@ -138,7 +138,7 @@ public final class StandbyActivity extends Activity {
                     | WindowManager.LayoutParams.FLAG_FULLSCREEN);
             getWindow().setWindowAnimations(0);
             View v = new View(this);
-            v.setBackgroundColor(Color.BLACK);
+            v.setBackgroundColor(Theme.Color.BLACK);
             v.setFocusable(true);
             v.setFocusableInTouchMode(true);
             setContentView(v);

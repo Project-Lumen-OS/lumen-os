@@ -57,6 +57,8 @@ audio_policy_configuration.xml
 out/
 build/
 **/build/
+# the javac system image apps/build_apk.sh makes once per JDK
+apps/sdk/system-modules-*/
 apps/out/
 overlay/apps_v*/
 __pycache__/

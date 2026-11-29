@@ -132,6 +132,22 @@ fake; edit "$W/r/devices/aidl/hal/codes.tsv" "DM_SET_DLP_LUMENS_LEVEL" "DM_LAMP"
 expect row_bad_name 1 python3 -B "$C" --root "$W/r" --tables
 fake; edit "$W/r/devices/aidl/hal/codes.tsv" "${T}void(byte)${T}" "${T}void(int)${T}"
 expect row_bad_signature 1 python3 -B "$C" --root "$W/r" --tables
+# an older firmware's code of a method (variant line): proven against that table only, red when the code is not its
+variant() { # code: the aidl table gets a V1 table and a _V1 row of setDlpLumensLevel at that code
+  printf 'DisplayManager\t9\tsetDlpLumensLevel\tvoid(byte)\n' > "$W/r/research/aidl_v1.tsv"
+  edit "$W/r/devices/aidl/hal/codes.tsv" "stock${T}*${T}research/aidl.tsv" "stock${T}*${T}research/aidl.tsv
+variant${T}V1${T}research/aidl_v1.tsv"
+  printf 'DisplayManager\tDM_SET_DLP_LUMENS_LEVEL_V1\t%s\tsetDlpLumensLevel\tvoid(byte)\tset\tBar\tstock aidl_v1.tsv\n' "$1" \
+    >> "$W/r/devices/aidl/hal/codes.tsv"
+  python3 -B "$G/tools/hal/gen_codes.py" java --write --root "$W/r" > /dev/null
+}
+fake; variant 9
+expect variant_green 0 python3 -B "$C" --root "$W/r" --tables
+fake; variant 6
+expect variant_row_not_its_table 1 python3 -B "$C" --root "$W/r" --tables
+fake; variant 9; edit "$W/r/devices/aidl/hal/codes.tsv" "variant${T}V1${T}research/aidl_v1.tsv
+" ""
+expect variant_suffix_without_line 1 python3 -B "$C" --root "$W/r" --tables
 fake; edit "$W/r/apps/Bar/src/org/y/HalCodes.java" "= 6;" "= 7;"
 expect stale_class 1 python3 -B "$C" --root "$W/r" --tables
 expect stale_class_gen 1 python3 -B "$G/tools/hal/gen_codes.py" java --check --root "$W/r"

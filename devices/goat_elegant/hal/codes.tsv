@@ -28,7 +28,7 @@ DisplayManager	DM_SET_SCREEN_ON_OFF	27	setScreenOnOff	void(boolean)	set	HbProjec
 DisplayManager	DM_GET_SCREEN_ON_OFF	28	getScreenOnOff	boolean()	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_SCREEN_RESOLUTION	31	getScreenResolution	ScreenResolution()	get	LumenInfo	stock devices/goat_elegant/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 DisplayManager	DM_CORRECT_KEYSTONE_RESET	38	correctKeystoneReset	void(byte)	call	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-DisplayManager	DM_GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	boolean(OutputTimingInfo)	get	LumenInfo	stock devices/goat_elegant/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
+DisplayManager	DM_GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	boolean(OutputTimingInfo)	get	HbProjector,LumenInfo	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
 DisplayManager	DM_SET_HUMAN_DETECT_ON_OFF	61	setHumanDetectOnOff	boolean(boolean)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_HUMAN_DETECT_ON_OFF	62	getHumanDetectOnOff	boolean()	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_ZOOM_CONTROL	63	zoomControl	int(int, int)	call	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -68,6 +68,7 @@ DisplayManager	DM_SET_OPTICAL_ZOOM_LIMIT_STEP	189	SetOpticalZoomLimitStep	int(in
 DisplayManager	DM_GET_CURRENT_ZOOM_LIMIT_STEP	190	GetCurrentZoomLimitStep	int(st_ZoomStep)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_RAINBOW_REDUCTION_STATUS	203	getRainbowReductionStatus	int()	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; rainbow reduction row on G0148 only (stock dapengfhm picture_anti_rbe)
 DisplayManager	DM_SET_RAINBOW_REDUCTION_STATUS	205	setRainbowReductionStatus	boolean(int)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; rainbow reduction row on G0148 only (stock dapengfhm picture_anti_rbe)
+GmAudioManager	AM_SET_AUDIO_CALLBACK	1	setAudioCallback	void(IAudioCallback)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmAudioManager	AM_SET_AUDIO_OUTPUT	2	setAudioOutput	void(byte)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmAudioManager	AM_GET_AUDIO_OUTPUT	3	getAudioOutput	byte()	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmAudioManager	AM_SET_SOUNDEFFECT	6	setSoundeffect	void(byte)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -121,6 +122,8 @@ GmTvManager	TV_SET_EDID_VERSION	40	setEdidVersion	boolean(int)	set	HbProjector	s
 GmTvManager	TV_SET_UCD_LEVEL	45	setUcdLevel	boolean(int, int)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_UCD_LEVEL	49	getUcdLevel	int(int)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_HDR_ENABLE	51	getHdrEnable	boolean()	get	LumenInfo	stock devices/goat_elegant/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
+GmTvManager	TV_SET_CEC_WAKE_UP	52	setCecWakeUp	boolean(boolean)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; newsettings SignalRepository setDeviceAutoStart / setCEC / isDeviceAutoStart (G0130 :914-917, G0148 :1024-1057) -> GmDeviceManager -> IGmTvManager; lumen-cec CecSettings vendor wake (cec-wakeflag-1129)
+GmTvManager	TV_GET_CEC_WAKE_UP_STATE	53	getCecWakeUpState	boolean()	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; newsettings SignalRepository setDeviceAutoStart / setCEC / isDeviceAutoStart (G0130 :914-917, G0148 :1024-1057) -> GmDeviceManager -> IGmTvManager; lumen-cec CecSettings vendor wake (cec-wakeflag-1129)
 GmTvManager	TV_GET_WAKE_UP_SOURCE	58	getWakeUpSource	int()	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_HDMI_RANGE	63	setHdmiRange	boolean(byte)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_HDMI_RANGE	64	getHdmiRange	byte()	get	HbProjector,LumenInfo	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
@@ -150,11 +153,13 @@ GmTvManager	TV_SET_GAME_PICTURE_MODE	147	setGamePictureMode	int(int, int)	set	Hb
 GmTvManager	TV_GET_GAME_PICTURE_MODE	148	getGamePictureMode	int(int)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_DARK_BOOST_ONOFF	149	setDarkBoostOnoff	int(boolean, int, int)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_DARK_BOOST_STATE	150	getDarkBoostState	boolean(int, int)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+GmTvManager	TV_GET_DISPLAY_AREA	151	getDisplayArea	boolean(stDisplayArea)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_HDMI_HW_CONFIG	153	getHdmiHwConfig	stHdmiHwCfg(int)	get	HbProjector,LumenInfo	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
 GmTvManager	TV_GET_EXT_DEC_INFO	163	getExtDecInfo	int(String)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_RESET_PICTURE_TO_DEFAULT	164	ResetPictureToDefault	boolean(int, int, int)	call	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_ONE_OF_MULTI_POINT_WB	165	setOneOfMultiPointWB	boolean(int, stOneOfMultiPointWB)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_ONE_OF_MULTI_POINT_WB	166	getOneOfMultiPointWB	boolean(int, stOneOfMultiPointWB)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+GmTvManager	TV_RESTORE_WIN_BY_ASP_RATIO	171	restoreWinByAspRatio	boolean(int)	set	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_AMD_FREE_SYNC_STATE	173	getAmdFreeSyncState	boolean()	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_TOGGLE_HDR_DY_TONE_MAPPING	174	ToggleHDRDyToneMapping	boolean(int, int)	call	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_HDR_DY_TONE_MAPPING_STATUS	175	GetHDRDyToneMappingStatus	int(int)	get	HbProjector	stock devices/goat_elegant/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv

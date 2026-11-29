@@ -35,7 +35,6 @@ public final class World {
     public static boolean tvSetFails;
     public static String deviceName;
     public static boolean deviceNameThrows;
-    public static boolean paused;
     public static boolean setupDone = true;
     /** The vendor HAL of a driver that has one: name -> value, null = the call fails. */
     public static Map<String, Boolean> hal = new TreeMap<>();
@@ -63,7 +62,6 @@ public final class World {
         tvSetFails = false;
         deviceName = null;
         deviceNameThrows = false;
-        paused = false;
         setupDone = true;
         hal = new TreeMap<>();
         PREFS.clear();

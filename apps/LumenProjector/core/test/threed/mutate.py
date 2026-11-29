@@ -5,11 +5,20 @@
 hard-linked scratch copy of the tree, never in place (a mutated file is written as a new file, its link broken).
 
   python3 apps/LumenProjector/core/test/threed/mutate.py
+  python3 apps/LumenProjector/core/test/threed/mutate.py --anchors   every anchor found once, no test run
+
+A mutant of devices/<codename>/menu.json edits the one layer of that model's chain whose file holds the text
+(tools/devices/menu_layers.py layer_with: the layers the build merges), so it follows a row that moved between the
+model, its family and the base.
+test/render compares with the committed ref-1.0.10.tgz (release/z9x-1.0.10 acf6b2f0), which every clone has; only with
+Z9X_REF=<git ref> set does it read that ref instead, and then the ref must be a commit of this clone.
 """
 import os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
 M = "apps/core/lumen-menu/src/org/lumen/menu/"
 P = "apps/core/lumen-menu/src/org/lumen/projector/panel/"
 Z = "apps/LumenProjector/core/src/org/lumen/projector/"
@@ -47,15 +56,17 @@ MUTANTS = [
     ("network on top without 3D", M + "MenuSpec.java", "if (p[1] == f && there.test(p[0]) && there.test(f)) return true;",
      "if (p[1] == f && there.test(f)) return true;"),
     ("round network stays while 3D is not usable", M + "MenuSpec.java",
-     "            if (t.feature != null && !pushedUp(t.feature, o -> usable.test(String.valueOf(o)))) continue;\n", ""),
+     "            if (t.feature != null && pushTarget(t.feature) && !pushedUp(t.feature, o -> usable.test(String.valueOf(o)))) continue;\n", ""),
     ("network keeps its card place before 3D", M + "MenuSpec.java", "{SMALL, FeatureId.PICTURE_3D, FeatureId.NETWORK}",
      "{SMALL, FeatureId.NETWORK, FeatureId.PICTURE_3D}"),
-    ("network right of the gear", M + "MenuSpec.java", "ROUND_TILES = {FeatureId.NETWORK, VOICE, GENERAL};",
-     "ROUND_TILES = {VOICE, GENERAL, FeatureId.NETWORK};"),
-    ("3D not a Picture row", M + "MenuSpec.java", "FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_3D}", "FeatureId.PICTURE_ANTI_RBE}"),
-    ("the controller ignores the runtime round row", P + "MenuController.java",
-     "for (MenuSpec.Tile t : spec.roundRow(this::tilePresent)) tile(t.id, QpdTile.ROUND);",
-     "for (MenuSpec.Tile t : spec.round) if (tilePresent(t.id)) tile(t.id, QpdTile.ROUND);"),
+    ("network right of the gear", M + "MenuSpec.java", "ROUND_TILES = {FeatureId.NETWORK, THEME, GENERAL};",
+     "ROUND_TILES = {THEME, GENERAL, FeatureId.NETWORK};"),
+    ("3D not a Picture row", M + "MenuSpec.java", "FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D}",
+     "FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE}"),
+    # the controller's card is QuickDefaults.of(spec, tilePresent) since the quick menu editor
+    ("the controller ignores the runtime round row", M + "quick/QuickDefaults.java",
+     "for (MenuSpec.Tile t : spec.roundRow(usable)) {",
+     "for (MenuSpec.Tile t : spec.round) if (usable.test(t.id)) {"),
     # ---- the popup and the tile state
     ("no 3D popup", P + "MenuController.java", "        if (has(FeatureId.PICTURE_3D)) threeDPopup();\n", ""),
     ("the popup marks nothing", P + "MenuController.java", "td.get(i).setChecked(opts.get(i).equals(now));",
@@ -79,17 +90,18 @@ MUTANTS = [
      "in -> ThreeD.watchIfOn(ThreeDMode.read(in.fmt3d, in.is3dTo2d))", "in -> { }"),
     # ---- the remote's 3D request
     ("the 3D key opens the card", M + "MenuRequest.java", "        if (QUICK_3D.equals(action)) return FeatureId.PICTURE_3D.id;\n", ""),
-    ("the receiver ignores the 3D key", M + "MenuRequest.java", "public static boolean ours(String action) { return QUICK_3D.equals(action); }",
-     "public static boolean ours(String action) { return false; }"),
+    ("the receiver ignores the 3D key", M + "MenuRequest.java", "        return QUICK_3D.equals(action) || PICTURE_PRO.equals(action)",
+     "        return PICTURE_PRO.equals(action)"),
     ("the 3D popup is no panel place", Z + "panel/QuickPanelController.java",
      "        if (Family.HAS_3D && FeatureId.PICTURE_3D.id.equals(section)) return section;     // the 3D popup (MenuRequest.QUICK_3D)\n", ""),
     ("the Z9X receiver does not take the 3D key", "apps/LumenProjector/core/AndroidManifest.xml",
      '                <action android:name="org.lumen.projector.action.QUICK_3D" />\n', ""),
     # ---- the profiles: the stock list per model
-    ("Z9X modes out of stock order", "devices/horse_popular/menu.json", '"off", "sbs", "tb", "sbs_2d", "tb_2d"',
-     '"off", "tb", "sbs", "sbs_2d", "tb_2d"'),
-    ("Z9X without 3D to 2D", "devices/horse_popular/menu.json", '"off", "sbs", "tb", "sbs_2d", "tb_2d"', '"off", "sbs", "tb"'),
-    ("3D on the HB (no stock 3D)", "devices/goat_elegant/menu.json", '"features": {', '"features": {"picture.3d": {"options": ["off", "sbs"]}, '),
+    ("Z9X modes out of stock order", "devices/horse_popular/menu.json", '"off",\n        "sbs",\n        "tb",\n        "sbs_2d",',
+     '"off",\n        "tb",\n        "sbs",\n        "sbs_2d",'),
+    ("Z9X without 3D to 2D", "devices/horse_popular/menu.json", '"tb",\n        "sbs_2d",\n        "tb_2d"\n', '"tb"\n'),
+    ("3D on the HB (no stock 3D)", "devices/goat_elegant/menu.json", '  "features": {\n    "boost": {"level": 11, "summary": "brighter"},',
+     '  "features": {\n    "picture.3d": {"options": ["off", "sbs"]},\n    "boost": {"level": 11, "summary": "brighter"},'),
 ]
 
 
@@ -107,31 +119,72 @@ def red(root):
     return None
 
 
+def base_tree(base):
+    """BASE: a copy of the tree (tracked and untracked files, not the ignored ones)."""
+    for f in files():
+        d = os.path.join(base, f)
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        shutil.copy2(os.path.join(G, f), d)
+
+
+def target(rel, old):
+    """The file a mutant edits (a model's profile: the layer of its chain that holds the text) and None, or why the
+    text is not found exactly once there."""
+    if menu_layers.is_profile(os.path.join(G, rel)):
+        try:
+            rel = os.path.relpath(menu_layers.layer_with(os.path.join(G, rel), old), G)
+        except menu_layers.LayerError as e:
+            return rel, str(e)
+    p = os.path.join(G, rel)
+    n = open(p, encoding="utf-8").read().count(old) if os.path.isfile(p) else -1
+    return rel, None if n == 1 else "%s %s" % (rel, "missing" if n < 0 else "text found %d times" % n)
+
+
+def borrow_ref(base):
+    """Z9X_REF set: the scratch tree borrows the repo's objects and that ref, which test/render then reads with
+    git archive. Unset: nothing to borrow (test/render reads ref-1.0.10.tgz)."""
+    ref = os.environ.get("Z9X_REF", "")
+    if not ref:
+        return
+    r = subprocess.run(["git", "-C", G, "rev-parse", "--verify", "--quiet", ref + "^{commit}"], capture_output=True, text=True)
+    if r.returncode != 0:
+        print("Z9X_REF=%s is no commit in this clone: fetch it, or unset Z9X_REF to compare with ref-1.0.10.tgz" % ref)
+        sys.exit(2)
+    subprocess.run(["git", "init", "-q", base], check=True)
+    alt = subprocess.run(["git", "-C", G, "rev-parse", "--git-common-dir"], capture_output=True, text=True, check=True).stdout.strip()
+    alt = os.path.abspath(os.path.join(G, alt))
+    open(os.path.join(base, ".git", "objects", "info", "alternates"), "w").write(os.path.join(alt, "objects") + "\n")
+    name = "refs/remotes/" + ref if ref.startswith("origin/") else "refs/heads/" + ref
+    subprocess.run(["git", "-C", base, "update-ref", name, r.stdout.strip()], check=True)
+
+
+def anchors():
+    stale = ["%s: %s" % (m[0], target(m[1], m[2])[1]) for m in MUTANTS if target(m[1], m[2])[1]]
+    for x in stale:
+        print("STALE " + x)
+    print("threed anchors: %d mutants, %d stale" % (len(MUTANTS), len(stale)))
+    return not stale
+
+
 def main():
+    if "--anchors" in sys.argv[1:]:
+        sys.exit(0 if anchors() else 1)
     tmp = tempfile.mkdtemp(prefix="threed_mut.")
     try:
         base = os.path.join(tmp, "base")
-        for f in files():
-            d = os.path.join(base, f)
-            os.makedirs(os.path.dirname(d), exist_ok=True)
-            shutil.copy2(os.path.join(G, f), d)
-        if os.path.isdir(os.path.join(G, ".git")) or os.path.isfile(os.path.join(G, ".git")):
-            # test/render reads the 1.0.10 reference with git archive: the scratch tree borrows the repo's objects
-            subprocess.run(["git", "init", "-q", base], check=True)
-            alt = subprocess.run(["git", "-C", G, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
-            alt = os.path.abspath(os.path.join(G, alt))
-            open(os.path.join(base, ".git", "objects", "info", "alternates"), "w").write(os.path.join(alt, "objects") + "\n")
-            ref = os.environ.get("Z9X_REF", "origin/release/z9x-1.0.10")
-            sha = subprocess.run(["git", "-C", G, "rev-parse", ref], capture_output=True, text=True).stdout.strip()
-            if sha:
-                name = "refs/remotes/" + ref if ref.startswith("origin/") else "refs/heads/" + ref
-                subprocess.run(["git", "-C", base, "update-ref", name, sha], check=True)
+        base_tree(base)
+        borrow_ref(base)
         why = red(base)
         if why:
             print("the unmutated tree is red already: " + why)
             sys.exit(2)
         killed, survived = 0, []
         for name, rel, old, new in MUTANTS:
+            rel, why = target(rel, old)
+            if why:
+                print("BROKEN mutant (%s): %s" % (why, name))
+                survived.append(name)
+                continue
             mut = os.path.join(tmp, "m")
             shutil.rmtree(mut, ignore_errors=True)
             subprocess.run(["cp", "-al", base, mut], check=True) if sys.platform != "darwin" else \

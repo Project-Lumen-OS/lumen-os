@@ -23,6 +23,7 @@ import org.lumen.setup.ui.RemoteArt;
 import org.lumen.setup.ui.Ui;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemPages;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Remote (Lumen OS 1.0: the FIRST step, always shown; 2.0 look the design notes). The XGIMI remote is
@@ -90,7 +91,7 @@ public class RemoteStep extends Step {
         v.setGravity(Gravity.TOP);
         mArt = new RemoteArt(ctx());
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(Ui.px(175), Ui.px(600));
-        al.setMarginStart(Ui.px(60));
+        al.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_A));
         v.addView(mArt, al);
 
         LinearLayout col = Ui.vbox(ctx());
@@ -101,16 +102,15 @@ public class RemoteStep extends Step {
         LinearLayout st = Ui.hbox(ctx());
         mStatusIcon = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
         st.addView(mStatusIcon, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
-        mStatus = Ui.text(ctx(), 30, Ui.TEXT, Ui.W_STATUS);
-        mStatus.setLetterSpacing(-0.3f / 30f);
+        mStatus = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         mStatus.setMaxLines(2);
         mStatus.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        sl.setMarginStart(Ui.px(16));
+        sl.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
         st.addView(mStatus, sl);
         col.addView(st, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         mBody = Ui.body(ctx(), "");
-        col.addView(mBody, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18));
+        col.addView(mBody, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_C));
 
         LinearLayout btns = Ui.hbox(ctx());
         mRetry = new Pill(ctx(), s(R.string.action_search_again), false).icon(Icon.REFRESH);
@@ -127,10 +127,10 @@ public class RemoteStep extends Step {
         btns.addView(mRetry, gap(false));
         btns.addView(mSkip, gap(false));
         btns.addView(other, gap(true));
-        col.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 36));
+        col.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP));
 
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.px(624), ViewGroup.LayoutParams.WRAP_CONTENT);
-        cl.setMarginStart(Ui.px(85));
+        cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_B));
         cl.gravity = Gravity.TOP;
         cl.topMargin = Ui.px(COL_TOP);
         v.addView(col, cl);
@@ -141,7 +141,7 @@ public class RemoteStep extends Step {
     private LinearLayout.LayoutParams gap(boolean last) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (!last) lp.setMarginEnd(Ui.px(16));
+        if (!last) lp.setMarginEnd(Ui.px(Theme.Space.ITEM_GAP));
         return lp;
     }
 

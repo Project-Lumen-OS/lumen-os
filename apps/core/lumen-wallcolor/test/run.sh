@@ -48,7 +48,8 @@ for d in dirs:
 print(("ok  " if ok else "FAIL") + " texts: %d messages, %d strings, %d locales" % (len(names), len(base), len(dirs)))
 sys.exit(0 if ok else 1)
 PY
-if grep -rn -E "startAutoColor|setAutoColor|setAEOnOff|IDisplayManager|IGmpf" "$HERE/src" | grep -v "^\S*:[0-9]*:\s*\*\|//\|/\*\*" ; then
+# grep from the module folder: a blank in the checkout path would break the file:line:comment filter
+if (cd "$HERE" && grep -rn -E "startAutoColor|setAutoColor|setAEOnOff|IDisplayManager|IGmpf" src) | grep -v "^\S*:[0-9]*:\s*\*\|//\|/\*\*" ; then
   echo "FAIL the module names a vendor call outside comments"; bad=1
 else
   echo "ok   the module makes no vendor call itself"

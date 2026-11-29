@@ -13,6 +13,7 @@ import android.text.TextPaint;
 import android.view.KeyEvent;
 
 import org.lumen.icons.IconText;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * v6.4: the equalizer bands as vertical sliders in one row (D-pad driven).
@@ -74,8 +75,8 @@ public class EqBandsRow extends Row {
         fillSel = Theme.fill(Theme.ACCENT);
         knob = Theme.fill(Theme.TEXT);
         zero = Theme.fill(Theme.TEXT_DIM);
-        small = Theme.text(c, Theme.NOTIFY_DESC_SIZE, Theme.TEXT_DIM, false);
-        smallBold = Theme.text(c, Theme.NOTIFY_DESC_SIZE, Theme.TEXT, true);
+        small = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT_DIM);
+        smallBold = Theme.text(c, Text.XGIMI_NOTIFY_TEXT_BOLD, Theme.TEXT);
     }
 
     // ------------------------------------------------------------------ API

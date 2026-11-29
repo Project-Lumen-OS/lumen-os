@@ -4,6 +4,7 @@
 # menu adapters Z9xFeatures / Z9xGameIo).
 app       Z9xProjector
 base      apps/common/projector apps/common/projector/FILES
+file      apps/common/tokens.xml res/values/z9x_tokens.xml
 file      apps/common/hal/HidlCaller.java src/org/lumen/projector/hal/HidlCaller.java
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings
@@ -36,7 +37,7 @@ module    lumen-ui
 # the one HDMI port state (org.lumen.tvinput PortState) for the menu HDMI page and the Source key
 module    lumen-hdmiports
 module    lumen-source
-file      devices/horse_popular/source.tsv assets/lumen_source/source.tsv
+file      devices/_family/z9x/source.tsv assets/lumen_source/source.tsv
 module    lumen-menu
 # the HDMI-CEC page of every projector (apps/core/lumen-cec), driven by this app's CecPolicyDriver
 module    lumen-cec

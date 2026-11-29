@@ -33,7 +33,6 @@
         android:background="@android:color/transparent"
         android:clipChildren="false"
         android:ellipsize="none"
-        android:fontFamily="sans-serif-condensed"
         android:gravity="center"
         android:singleLine="true"
         android:textAllCaps="false"

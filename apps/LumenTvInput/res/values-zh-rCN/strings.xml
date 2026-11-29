@@ -25,4 +25,6 @@
     <string name="back_key_guide">返回键现在用于控制已连接的设备。按主页键退出。</string>
     <string name="toast_no_input">%1$s 不可用</string>
     <string name="toast_setup_running">请先完成设置</string>
+    <string name="plug_tip_switch">即将切换至 %1$s，按 @ 取消</string>
+    <string name="plug_tip_cancelled">切换已取消</string>
 </resources>

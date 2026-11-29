@@ -9,6 +9,7 @@ import android.widget.TextView;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * The measures of the two-pane page ({@link TwoPane}): design px of the 1920x1080 interface, taken from the approved
@@ -19,60 +20,57 @@ public final class PaneStyle {
     private PaneStyle() {}
 
     // ------------------------------------------------------------------ the guide (left) and the pane (right)
-    static final int GUIDE_W = 800, GUIDE_PAD_START = Theme.Space.S120, GUIDE_PAD_END = Theme.Space.S72,
-            PAD_BOTTOM = Theme.Space.S120;
-    static final int PANE_PAD_START = Theme.Space.S64, PANE_PAD_END = Theme.Space.S120, GAP = Theme.Space.S12,
-            GAP_DENSE = Theme.Space.S4;
-    static final int FOOT_W = 620, FOOT_BOTTOM = Theme.Space.S72, FOOT_ICON = 26, FOOT_GAP = Theme.Space.S14;
+    static final int GUIDE_W = 800, GUIDE_PAD_START = Theme.Space.PAGE_PAD_H_PANE_GUIDE_PAD_START, GUIDE_PAD_END = Theme.Space.PAGE_PAD_H_PANE_GUIDE_PAD_END,
+            PAD_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_PAD_BOTTOM;
+    static final int PANE_PAD_START = Theme.Space.PAGE_PAD_H_PANE_PAD_START, PANE_PAD_END = Theme.Space.PAGE_PAD_H_PANE_GUIDE_PAD_START, GAP = Theme.Space.ITEM_GAP_PANE_GAP,
+            GAP_DENSE = Theme.Space.ITEM_GAP_PANE_GAP_DENSE;
+    static final int FOOT_W = 620, FOOT_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_FOOT_BOTTOM, FOOT_ICON = 26, FOOT_GAP = Theme.Space.SECTION_GAP_PANE_FOOT_GAP;
     /** The field's glow: centre at 30 % / 10 % of the screen, radius in design px. */
     static final float GLOW_X = 0.3f, GLOW_Y = 0.1f;
     static final int GLOW_R = 1000; // theme: the glow's reach, page geometry
 
     // ------------------------------------------------------------------ type: size, weight, line height (x size)
-    static final int CRUMB = Theme.Type.T26, W_CRUMB = Theme.Weight.MEDIUM, CRUMB_GAP = Theme.Space.S22;
-    static final int TITLE = Theme.Type.PAGE_TITLE, W_TITLE = Theme.Weight.PAGE_TITLE;
-    static final float TITLE_LH = 1.08f, TITLE_TRACK = -0.015f;
-    static final int BODY = Theme.Type.PAGE_BODY, BODY_GAP = Theme.Space.S28;
-    static final float BODY_LH = 1.42f;
-    static final int META_LABEL = Theme.Type.T24, META_VALUE = Theme.Type.T30, W_META = Theme.Weight.MEDIUM,
-            META_GAP = Theme.Space.S56, META_VALUE_GAP = Theme.Space.S8;
-    static final int FOOT = Theme.Type.T22;
-    static final float FOOT_LH = 1.35f;
+    static final TextStyle CRUMB = Theme.Text.CAPTION, TITLE = Theme.Text.HEADLINE,
+            BODY = Theme.Text.BODY, META_LABEL = Theme.Text.CAPTION, META_VALUE = Theme.Text.VALUE,
+            FOOT = Theme.Text.CAPTION;
+    static final int CRUMB_GAP = Theme.Space.TITLE_GAP, BODY_GAP = Theme.Space.TITLE_GAP_PANE, META_GAP = Theme.Space.TEXT_GAP_PANE_META_GAP,
+            META_VALUE_GAP = Theme.Space.TEXT_GAP_PANE_META_VALUE_GAP;
+    /** Line heights of the page (x size, as the mock's CSS line-height). */
+    static final float TITLE_LH = 1.08f, BODY_LH = 1.42f, FOOT_LH = 1.35f;
 
     // ------------------------------------------------------------------ rows
-    static final int ROW_H = 108, ROW_PAD = Theme.Space.S32, ROW_RADIUS = Theme.Radius.ROW, ROW_ICON = 36,
-            ROW_ICON_GAP = Theme.Space.S28;
-    static final int ROW_TITLE = Theme.Type.PAGE_ROW, W_ROW_TITLE = Theme.Weight.PAGE_ROW, ROW_SUB = Theme.Type.T24,
-            ROW_SUB_GAP = Theme.Space.S6;
-    static final float ROW_FOCUS_SCALE = Theme.Focus.PANE_ROW, SUB_ON_FOCUS = Theme.Alpha.A72;
+    static final int ROW_H = 108, ROW_PAD = Theme.Space.ROW_PAD_H_PANE, ROW_RADIUS = Theme.Radius.ROW, ROW_ICON = 36,
+            ROW_ICON_GAP = Theme.Space.ICON_GAP_PANE;
+    static final TextStyle ROW_TITLE = Theme.Text.LABEL_PANE, ROW_SUB = Theme.Text.CAPTION;
+    static final int ROW_SUB_GAP = Theme.Space.ROW_GAP_PANE_ROW_SUB_GAP;
+    static final float ROW_FOCUS_SCALE = Theme.Focus.PANE_ROW, SUB_ON_FOCUS = Theme.Alpha.MUTED_PANE;
     static final int ROW_ELEVATION = Theme.Elevation.E18;
-    static final int SWITCH_W = 76, SWITCH_H = 42, KNOB = 32, KNOB_INSET = Theme.Space.S5, CHEVRON = 34;
+    static final int SWITCH_W = 76, SWITCH_H = 42, KNOB = 32, KNOB_INSET = Theme.Space.INSET_PANE, CHEVRON = 34;
 
     // ------------------------------------------------------------------ lists, progress, code
-    static final int SECTION = Theme.Type.T24, W_SECTION = Theme.Weight.SEMIBOLD, SECTION_TOP = Theme.Space.S6,
-            SECTION_BOTTOM = Theme.Space.S4, SECTION_BREAK = Theme.Space.S26;
-    static final float SECTION_TRACK = 0.02f;
-    static final int ITEM = Theme.Type.T27, ITEM_ICON = 32, ITEM_GAP = Theme.Space.S22, ITEM_PAD_V = Theme.Space.S7;
-    static final int PROG_TITLE = Theme.Type.T34, W_PROG = Theme.Weight.MEDIUM, PROG_PAD_TOP = Theme.Space.S8,
-            PROG_PAD_BOTTOM = Theme.Space.S28, BAR_H = 10, BAR_GAP = Theme.Space.S28, PROG_SUB = Theme.Type.T24,
-            PROG_SUB_GAP = Theme.Space.S18;
-    static final int CODE_LABEL = Theme.Type.T24, CODE = Theme.Type.T92, W_CODE = Theme.Weight.SEMIBOLD,
-            CODE_GAP = Theme.Space.S10, CODE_PAD_V = Theme.Space.S40, CODE_PAD_H = Theme.Space.S44,
-            CODE_RADIUS = Theme.Radius.R24, CODE_BOTTOM = Theme.Space.S18;
-    static final float CODE_TRACK = 0.01f;
+    static final TextStyle SECTION = Theme.Text.SECTION, ITEM = Theme.Text.BODY,
+            PROG_TITLE = Theme.Text.TITLE, PROG_SUB = Theme.Text.CAPTION,
+            CODE_LABEL = Theme.Text.CAPTION, CODE = Theme.Text.DISPLAY_PANE_CODE;
+    static final int SECTION_TOP = Theme.Space.SECTION_GAP_PANE_SECTION_TOP, SECTION_BOTTOM = Theme.Space.SECTION_GAP_PANE_SECTION_BOTTOM, SECTION_BREAK = Theme.Space.SECTION_GAP_PANE_SECTION_BREAK;
+    static final int ITEM_ICON = 32, ITEM_GAP = Theme.Space.ITEM_GAP_PANE_ITEM_GAP, ITEM_PAD_V = Theme.Space.ROW_PAD_V_PANE;
+    static final int PROG_PAD_TOP = Theme.Space.PAGE_PAD_V_PANE_PROG_PAD_TOP, PROG_PAD_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_PROG_PAD_BOTTOM, BAR_H = 10,
+            BAR_GAP = Theme.Space.SECTION_GAP_PANE_BAR_GAP, PROG_SUB_GAP = Theme.Space.TEXT_GAP_PANE_PROG_SUB_GAP;
+    static final int CODE_GAP = Theme.Space.SECTION_GAP_PANE_CODE_GAP, CODE_PAD_V = Theme.Space.PAGE_PAD_V, CODE_PAD_H = Theme.Space.PAGE_PAD_H_PANE_CODE_PAD_H,
+            CODE_RADIUS = Theme.Radius.CARD_PANE, CODE_BOTTOM = Theme.Space.SECTION_GAP_PANE_CODE_BOTTOM;
     /** Inter's open digits and single-storey a, as the mock draws every text. */
     static final String FEATURES = "'cv11', 'ss01'";
 
-    /** A text in Inter at a design size and weight, its line height {@code lh} x size (0: the font's own). */
-    public static TextView text(Context c, float size, int weight, int color, float lh) {
+    /** A text in a role (Inter at its size and weight, its letter spacing), line height {@code lh} x size (0: the font's own). */
+    public static TextView text(Context c, TextStyle s, int color, float lh) {
         TextView t = new TextView(c);
         t.setIncludeFontPadding(false);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(c, size));
-        t.setTypeface(Inter.of(c, weight, size));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(c, s.size));
+        t.setTypeface(Inter.of(c, s.weight, s.size));
         t.setFontFeatureSettings(FEATURES);
         t.setTextColor(color);
         t.setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY);
-        if (lh > 0) t.setLineHeight(Math.round(size * lh * Ui.scale(c)));
+        if (lh > 0) t.setLineHeight(Math.round(s.size * lh * Ui.scale(c)));
+        if (s.tracking != 0f) t.setLetterSpacing(s.tracking);
         return t;
     }
 }

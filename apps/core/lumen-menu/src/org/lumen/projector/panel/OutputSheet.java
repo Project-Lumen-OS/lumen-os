@@ -17,15 +17,14 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.projector.R;
-import org.lumen.projector.ui.Theme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
-import org.lumen.ui.theme.Theme.Focus;
-import org.lumen.ui.theme.Theme.Motion;
-import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * The sound output page of every projector, owner variant C (2026-11-18, ~/lumen-build-tmp/sound-menu/png/C_*.png):
@@ -72,7 +71,7 @@ final class OutputSheet extends FrameLayout {
         }
     }
 
-    private static final int W = 680, MARGIN_Y = 40;
+    private static final int W = 680, MARGIN_Y = Theme.Space.MENU_EDGE_OUT;
     private final Palette pal;
     private final LinearLayout body;
     private final ScrollView scroll;
@@ -85,33 +84,35 @@ final class OutputSheet extends FrameLayout {
         this.pal = pal;
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(pal.panel);
-        bg.setCornerRadius(pxf(Radius.PANEL));
+        bg.setCornerRadius(pxf(Theme.Radius.PANEL));
         bg.setStroke(Math.max(1, px(1)), pal.panelLine);
         setBackground(bg);
-        setElevation(pxf(30));
-        setPadding(px(16), px(30), px(16), px(18));
+        setElevation(pxf(Theme.Elevation.E30));
+        setPadding(px(Theme.Space.MENU_CARD_PAD_H_OUT_OUTPUT_SHEET), px(Theme.Space.MENU_CARD_PAD_V_OUT_OUTPUT_SHEET), px(Theme.Space.MENU_CARD_PAD_H_OUT_OUTPUT_SHEET), px(Theme.Space.MENU_CARD_PAD_V));
         setClipChildren(false);
         setClipToPadding(false);
+        // the language's direction (the menu root is laid out left to right): in a right to left language the rows
+        // mirror (icon at the right, radio or chevron at the left), the back arrow and chevrons turn (autoMirrored)
+        setLayoutDirection(QpdStyle.rtl(c) ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);
         body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setClipChildren(false);
         LinearLayout cr = new LinearLayout(c);
         cr.setGravity(Gravity.CENTER_VERTICAL);
-        cr.setPadding(px(22), 0, px(22), 0);
+        cr.setPadding(px(Theme.Space.MENU_CARD_PAD_H), 0, px(Theme.Space.MENU_CARD_PAD_H), 0);
         cr.addView(icon(R.drawable.lumen_ic_arrow_back, 26, pal.ptext3), new LinearLayout.LayoutParams(px(26), px(26)));
-        TextView ct = text(crumb, 20, 600, pal.ptext3);
-        ct.setPadding(px(10), 0, 0, 0);
+        TextView ct = text(crumb, Theme.Text.MENU_SECTION, pal.ptext3);
+        ct.setPaddingRelative(px(Theme.Space.MENU_INSET_OUT), 0, 0, 0);
         cr.addView(ct);
         body.addView(cr);
-        TextView tt = text(title, 36, 680, pal.ptext1);
-        tt.setLetterSpacing(-0.7f / 36f);
-        tt.setPadding(px(22), px(8), px(22), px(20));
+        TextView tt = text(title, Theme.Text.MENU_TITLE, pal.ptext1);
+        tt.setPadding(px(Theme.Space.MENU_INSET), px(Theme.Space.MENU_SECTION_GAP_OUT_OUTPUT_SHEET), px(Theme.Space.MENU_INSET), px(Theme.Space.MENU_TITLE_GAP_OUT));
         body.addView(tt);
         list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setClipChildren(false);
         list.setClipToPadding(false);
-        list.setPadding(0, px(4), 0, px(4));
+        list.setPadding(0, px(Theme.Space.MENU_LIST_PAD_OUT), 0, px(Theme.Space.MENU_LIST_PAD_OUT));
         scroll = new ScrollView(c);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -123,7 +124,7 @@ final class OutputSheet extends FrameLayout {
         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
     }
 
-    static int width(Context c) { return Theme.px(c, W); }
+    static int width(Context c) { return Ui.px(c, W); }
 
     void setConnectText(CharSequence t) { connectText = t; }
 
@@ -182,10 +183,10 @@ final class OutputSheet extends FrameLayout {
     private View card(Now now) {
         LinearLayout c = new LinearLayout(getContext());
         c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(px(24), px(22), px(24), px(22));
+        c.setPadding(px(Theme.Space.MENU_CARD_PAD_H_OUT_CARD), px(Theme.Space.MENU_CARD_PAD_V_OUT_CARD), px(Theme.Space.MENU_CARD_PAD_H_OUT_CARD), px(Theme.Space.MENU_CARD_PAD_V_OUT_CARD));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Palette.mix(pal.panel, pal.ptext1, pal.dark ? 0.06f : 0.04f));   // a quiet inset of the panel
-        bg.setCornerRadius(pxf(22));
+        bg.setCornerRadius(pxf(Theme.Radius.MENU_CARD));
         c.setBackground(bg);
         FrameLayout bub = new FrameLayout(getContext());
         GradientDrawable bb = new GradientDrawable();
@@ -197,20 +198,19 @@ final class OutputSheet extends FrameLayout {
         c.addView(bub, new LinearLayout.LayoutParams(px(72), px(72)));
         LinearLayout tx = new LinearLayout(getContext());
         tx.setOrientation(LinearLayout.VERTICAL);
-        tx.setPadding(px(22), 0, 0, 0);
-        tx.addView(text(getContext().getText(R.string.lumen_m_out_now), 20, 600, pal.ptext3));
-        TextView nm = text(now.name, 30, 660, pal.ptext1);
-        nm.setLetterSpacing(-0.4f / 30f);
-        nm.setPadding(0, px(2), 0, 0);
+        tx.setPaddingRelative(px(Theme.Space.MENU_CARD_PAD_H), 0, 0, 0);
+        tx.addView(text(getContext().getText(R.string.lumen_m_out_now), Theme.Text.MENU_SECTION, pal.ptext3));
+        TextView nm = text(now.name, Theme.Text.MENU_TITLE, pal.ptext1);
+        nm.setPadding(0, px(Theme.Space.MENU_SECTION_GAP_OUT_CARD), 0, 0);
         tx.addView(nm);
         if (now.line != null) {
-            TextView mt = text(now.line, 20, 500, pal.ptext2);
-            mt.setPadding(0, px(4), 0, 0);
+            TextView mt = text(now.line, Theme.Text.MENU_CAPTION, pal.ptext2);
+            mt.setPadding(0, px(Theme.Space.MENU_TEXT_GAP), 0, 0);
             tx.addView(mt);
         }
         c.addView(tx, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(px(6), 0, px(6), px(16));
+        lp.setMargins(px(Theme.Space.MENU_ICON_GAP), 0, px(Theme.Space.MENU_ICON_GAP), px(Theme.Space.MENU_SECTION_GAP_OUT_CARD_BOTTOM));
         c.setLayoutParams(lp);
         return c;
     }
@@ -219,7 +219,7 @@ final class OutputSheet extends FrameLayout {
         View v = new View(getContext());
         v.setBackgroundColor(pal.panelLine);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, px(1)));
-        lp.setMargins(px(22), px(10), px(22), px(10));
+        lp.setMargins(px(Theme.Space.MENU_ICON_GAP_OUT_SEPARATOR), px(Theme.Space.MENU_SECTION_GAP), px(Theme.Space.MENU_ICON_GAP_OUT_SEPARATOR), px(Theme.Space.MENU_SECTION_GAP));
         v.setLayoutParams(lp);
         return v;
     }
@@ -228,13 +228,13 @@ final class OutputSheet extends FrameLayout {
         final LinearLayout r = new LinearLayout(getContext());
         r.setTag(it.key);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(px(22), 0, px(22), 0);
+        r.setPadding(px(Theme.Space.MENU_ROW_PAD_H), 0, px(Theme.Space.MENU_ROW_PAD_H), 0);
         r.setFocusable(true);
         r.setFocusableInTouchMode(false);
         r.setClickable(true);
         r.setDefaultFocusHighlightEnabled(false);
         final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(pxf(Radius.ROW));
+        bg.setCornerRadius(pxf(Theme.Radius.ROW));
         bg.setColor(0);
         r.setBackground(bg);
         final int base = it.offline ? pal.ptext3 : pal.ptext1, soft = it.offline ? pal.ptext3 : pal.ptext2;
@@ -242,22 +242,22 @@ final class OutputSheet extends FrameLayout {
         r.addView(ic, new LinearLayout.LayoutParams(px(32), px(32)));
         LinearLayout tx = new LinearLayout(getContext());
         tx.setOrientation(LinearLayout.VERTICAL);
-        tx.setPadding(px(20), 0, px(12), 0);
-        final TextView t = text(it.title, 22, 600, base);
+        tx.setPaddingRelative(px(Theme.Space.MENU_ROW_PAD_H_OUT_ROW_START), 0, px(Theme.Space.MENU_ROW_PAD_H_OUT_ROW), 0);
+        final TextView t = text(it.title, Theme.Text.MENU_LABEL, base);
         tx.addView(t);
-        final TextView s = it.line == null ? null : text(it.line, 20, 500, soft);
+        final TextView s = it.line == null ? null : text(it.line, Theme.Text.MENU_CAPTION, soft);
         if (s != null) {
-            s.setPadding(0, px(4), 0, 0);
+            s.setPadding(0, px(Theme.Space.MENU_ROW_PAD_V_OUT), 0, 0);
             tx.addView(s);
         }
         r.addView(tx, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final ImageView eq = it.playing ? icon(R.drawable.lumen_ic_playing, 28, pal.accent) : null;
         if (eq != null) {
             LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(px(28), px(28));
-            ep.rightMargin = px(18);
+            ep.setMarginEnd(px(Theme.Space.MENU_ICON_GAP_OUT_ROW_END));
             r.addView(eq, ep);
         }
-        final TextView val = it.value == null ? null : text(it.value, 22, 600, pal.ptext2);
+        final TextView val = it.value == null ? null : text(it.value, Theme.Text.MENU_VALUE, pal.ptext2);
         if (val != null) r.addView(val);
         final TextView chip = it.offline ? chip() : null;
         if (chip != null) r.addView(chip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(40)));
@@ -265,7 +265,7 @@ final class OutputSheet extends FrameLayout {
                 it.selected ? pal.accent : pal.ptext3) : it.nav ? icon(R.drawable.lumen_ic_chevron_right, 30, pal.ptext3) : null;
         if (end != null) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(it.nav ? 30 : 32), px(it.nav ? 30 : 32));
-            lp.leftMargin = px(it.nav ? 8 : 0);
+            lp.setMarginStart(px(it.nav ? Theme.Space.MENU_ICON_GAP_OUT_ROW : 0));
             r.addView(end, lp);
         }
         r.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(84)));
@@ -273,7 +273,7 @@ final class OutputSheet extends FrameLayout {
         r.setOnFocusChangeListener((v, has) -> {
             int fg = pal.onPfocus;
             bg.setColor(has ? pal.pfocus : 0);
-            r.setElevation(has ? pxf(6) : 0f);
+            r.setElevation(has ? pxf(Theme.Elevation.E6) : 0f);
             t.setTextColor(has ? fg : base);
             if (s != null) s.setTextColor(has ? fg : soft);
             tint(ic, has ? fg : soft);
@@ -281,26 +281,26 @@ final class OutputSheet extends FrameLayout {
             if (val != null) val.setTextColor(has ? fg : pal.ptext2);
             if (end != null) tint(end, has ? fg : it.radio && it.selected ? pal.accent : pal.ptext3);
             if (chip != null) styleChip(chip, has);
-            float sc = has ? Focus.ROW : 1f;
-            r.animate().scaleX(sc).scaleY(sc).setDuration(has ? Motion.FOCUS_IN : Motion.FOCUS_OUT)
+            float sc = has ? Theme.Focus.ROW : 1f;
+            r.animate().scaleX(sc).scaleY(sc).setDuration(has ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
                     .setInterpolator(Curves.EMPHASIZED).start();
         });
         return r;
     }
 
     private TextView chip() {
-        TextView c = text(connectText, 20, 600, pal.ptext1);
+        TextView c = text(connectText, Theme.Text.MENU_CHIP, pal.ptext1);
         c.setGravity(Gravity.CENTER);
-        c.setPadding(px(18), 0, px(18), 0);
+        c.setPadding(px(Theme.Space.MENU_CHIP_PAD_H_OUT), 0, px(Theme.Space.MENU_CHIP_PAD_H_OUT), 0);
         styleChip(c, false);
         return c;
     }
 
     private void styleChip(TextView c, boolean focused) {
         GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(pxf(20));
+        d.setCornerRadius(pxf(Theme.Radius.MENU_CHIP_OUT));
         d.setColor(focused ? pal.onPfocus : 0);
-        d.setStroke(px(2), focused ? pal.onPfocus : pal.panelLine);
+        d.setStroke(px(Theme.Stroke.W2), focused ? pal.onPfocus : pal.panelLine);
         c.setBackground(d);
         c.setTextColor(focused ? pal.pfocus : pal.ptext1);
     }
@@ -315,20 +315,21 @@ final class OutputSheet extends FrameLayout {
 
     private static void tint(ImageView v, int color) { v.setImageTintList(ColorStateList.valueOf(color)); }
 
-    private TextView text(CharSequence s, int size, int weight, int color) {
+    private TextView text(CharSequence s, TextStyle st, int color) {
         TextView t = new TextView(getContext());
         t.setText(s);
-        Typeface f = QpdStyle.inter(getContext(), weight, size);
+        Typeface f = Ui.font(getContext(), st);
         t.setTypeface(f);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, pxf(size));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, pxf(st.size));
         t.setTextColor(color);
+        if (st.tracking != 0f) t.setLetterSpacing(st.tracking);
         t.setIncludeFontPadding(false);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         return t;
     }
 
-    private int px(float d) { return Theme.px(getContext(), d); }
+    private int px(float d) { return Ui.px(getContext(), d); }
 
-    private float pxf(float d) { return Theme.pxf(getContext(), d); }
+    private float pxf(float d) { return Ui.pxf(getContext(), d); }
 }

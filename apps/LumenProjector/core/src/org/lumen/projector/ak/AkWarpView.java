@@ -7,7 +7,6 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -15,8 +14,10 @@ import android.graphics.PathMeasure;
 import android.graphics.RectF;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
-import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
+
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Re-implementation of the stock AkAnimView (SystemUI focus/AkAnimView.java, VERIFIED):
@@ -40,7 +41,7 @@ import android.view.animation.LinearInterpolator;
 final class AkWarpView extends View {
     static final int MODE_PATTERN = 0, MODE_ZOOM = 1, MODE_DONE = 2;
     static final long WARP_MS = 500;                 // AkAnimView.mAllAnimSet.setDuration(500)
-    private static final long DONE_DRAW_MS = 600, DONE_PULSE_MS = 1600;
+    private static final long DONE_DRAW_MS = Theme.Motion.MS600, DONE_PULSE_MS = Theme.Motion.MS1600;
 
     private Bitmap pattern;
     private int mode = MODE_PATTERN;
@@ -66,14 +67,14 @@ final class AkWarpView extends View {
     AkWarpView(Context c) {
         super(c);
         outline.setStyle(Paint.Style.STROKE);
-        outline.setColor(Color.BLACK);
-        bitmapPaint.setColor(Color.BLACK);
+        outline.setColor(Theme.Color.BLACK);
+        bitmapPaint.setColor(Theme.Color.BLACK);
         white.setStyle(Paint.Style.FILL);
-        white.setColor(Color.WHITE);
+        white.setColor(Theme.Color.WHITE);
         donePaint.setStyle(Paint.Style.STROKE);
         donePaint.setStrokeCap(Paint.Cap.ROUND);
         donePaint.setStrokeJoin(Paint.Join.ROUND);
-        donePaint.setColor(Color.WHITE);
+        donePaint.setColor(Theme.Color.WHITE);
         setWillNotDraw(false);
     }
 
@@ -148,7 +149,7 @@ final class AkWarpView extends View {
         doneAlpha = 1f;
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
         a.setDuration(DONE_DRAW_MS);
-        a.setInterpolator(new DecelerateInterpolator(1.5f));
+        a.setInterpolator(Curves.OUT_CUBIC);
         a.addUpdateListener(v -> { doneProgress = (float) v.getAnimatedValue(); invalidate(); });
         a.addListener(new AnimatorListenerAdapter() {
             private boolean started, cancelled;
@@ -224,7 +225,7 @@ final class AkWarpView extends View {
                     zoom ? AkPatternRenderer.CAPTION_ZOOM : AkPatternRenderer.CAPTION_KEYSTONE);
             canvas.restore();
         }
-        outline.setStrokeWidth(5f * w / AkPatternSpec.W);  // AutoAdaptation.getDisplayWidthValue(5)
+        outline.setStrokeWidth((float) Theme.Stroke.W5 * w / AkPatternSpec.W); // AutoAdaptation.getDisplayWidthValue(5)
         canvas.drawRect(0, 0, w, h, outline);
         canvas.restore();
     }
@@ -235,11 +236,11 @@ final class AkWarpView extends View {
         c.scale(w / (float) AkPatternSpec.W, h / (float) AkPatternSpec.H);
         float cx = AkPatternSpec.W / 2f, cy = AkPatternSpec.H / 2f, r = 110f;
         int a = Math.round(255 * doneAlpha);
-        donePaint.setAlpha(Math.round(a * 0.35f));
-        donePaint.setStrokeWidth(8f);
+        donePaint.setAlpha(Math.round(a * Theme.Alpha.ART_KEYSTONE));
+        donePaint.setStrokeWidth(Theme.Stroke.W8);
         c.drawRect(24, 24, AkPatternSpec.W - 24, AkPatternSpec.H - 24, donePaint);   // the new frame
         donePaint.setAlpha(a);
-        donePaint.setStrokeWidth(12f);
+        donePaint.setStrokeWidth(Theme.Stroke.W12);
         float ring = Math.min(1f, doneProgress / 0.6f);
         tmp.set(cx - r, cy - r, cx + r, cy + r);
         c.drawArc(tmp, -90, 360 * ring, false, donePaint);

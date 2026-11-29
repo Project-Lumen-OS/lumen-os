@@ -125,6 +125,8 @@ state_waking=電源を入れています…
 back_key_guide=戻るボタンで接続中の機器を操作します。終了するにはホームを押します。
 toast_no_input=%1$s は使用できません
 toast_setup_running=先にセットアップを完了してください
+plug_tip_switch=まもなく %1$s に切り替わります。@ を押すとキャンセルします
+plug_tip_cancelled=切り替えがキャンセルされました
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -550,12 +552,6 @@ google_sign_in_sub=スマートフォンかパスワードが必要です
 google_help_sub=Google から登録を求められたときは
 done_stats_short=モデル、バージョン、国。IP アドレスは保存されません。
 theme_subtitle=Lumen の見た目です。あとでクイックメニューから変更できます。
-@projector/strings_cec.xml
-cec_unattended_title=HDMI 機器によって電源が入りました
-cec_unattended_msg=%1$s がプロジェクターの電源を入れましたが、映像がありません。30 秒後にプロジェクターは再びスリープします。
-cec_stay_on=オンのままにする
-cec_device_generic=HDMI 機器
-
 @projector/strings_pro.xml
 pro_color=色
 pro_wb_point=レベル

@@ -208,7 +208,7 @@ lw '            switch (sliderOff.edge(has(FeatureId.LAMP_OFF), row.isKnown() ? 
 lw '                case HINT: host.note(IconText.keys(app, s(R.string.lumen_m_lamp_off_press_again))); return true;' "the first LEFT shows the hint"
 lw '                case OFF: safe("lamp off", () -> action(FeatureId.LAMP_OFF)); return true;' "the second LEFT runs lamp.off"
 lw '            FeatureId.LAMP_OFF);' "lamp.off closes the menu first"
-lw '    private final SliderOff sliderOff = new SliderOff(Theme.NOTIFY_SLIDE_MS + Theme.NOTIFY_HOLD_MS);' \
+lw '    private final SliderOff sliderOff = new SliderOff(Theme.Motion.XGIMI_NOTIFY_SLIDE + Theme.Motion.XGIMI_NOTIFY_HOLD);' \
   "the second LEFT counts while the hint is on screen"
 lw '        if (down) sliderOff.key(onLamp && k == towardsStart);    // any other key drops the light-off question' \
   "any other key drops the question"
@@ -217,6 +217,12 @@ lw '        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStar
   "the Boost question's keys: towards the end enters, towards the start leaves"
 lw '        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too' \
   "any other key drops the Boost question"
+# x50fam-parity: the TITAN rainbow reduction mode is the stock page's two radio rows under the switch, so Enhanced stays
+# listed and grey in Boost (a stepping row drops a greyed option); choosing the mode shown sends nothing
+grep -qxF '    static final Set<FeatureId> INLINE_RADIOS = set(FeatureId.PROJECTION_MODE, FeatureId.PICTURE_ANTI_RBE_MODE);' "$LMC" \
+  || { echo "FAIL rainbow mode: not the stock radio rows (MenuController.INLINE_RADIOS)"; bad=1; }
+grep -qxF '            FeatureId.PICTURE_3D, FeatureId.PICTURE_ANTI_RBE_MODE);' "$LMC" \
+  || { echo "FAIL rainbow mode: the mode shown is sent again (MenuController.SKIP_SAME)"; bad=1; }
 # x50-picture-stock: the light level row of a section page (the stock image page starts with it) is the card slider's
 # twin: the same steps, light-off edge and Boost step, one key rule for both
 lw '                    addLampRow(p);                            // the light slider (the lamp page: its tile look opens it)' "a page's light level row is the slider's twin"
@@ -356,6 +362,9 @@ for w in '        if (MenuSpec.NETWORK.equals(key) && !rows.containsKey(FeatureI
          '                if (panel != null && panel.isShowing()) { refresh(); return; }'; do
   grep -qxF -- "$w" "$LMC" || { echo "FAIL hotspot: MenuController lost: $w"; bad=1; }
 done
+# a module's own action (the hotspot restore default) runs in the menu, never through the adapter
+grep -qF '        if (MenuSpec.module(f)) {                             // a module' "$LMC" \
+  || { echo "FAIL hotspot: MenuController hands a module's own action to the adapter"; bad=1; }
 for w in '        if (MenuSpec.HOTSPOT_ROWS.contains(f)) return Hotspot.supported(c, p.text(FeatureId.NETWORK_HOTSPOT, "iface"));' \
          '        if (hotspotRows) hotspot(c, p, b);' \
          '        if (on) return;' \
@@ -473,6 +482,17 @@ for w in '        if (!MenuLook.valid(f, value)) return false;' \
 done
 grep -qxF '            return MenuLookPrefs.set(c, f, value) && value.equals(MenuLookPrefs.get(c, f));' \
   "$HERE/src/org/lumen/projector/panel/ModuleScreens.java" || { echo "FAIL menu look: the row is not read back after a write"; bad=1; }
+# the compact menu's size is the theme's Focus.COMPACT (MenuLook is a pure model class: the menu's and the projector
+# app's host tests build it without lumen-ui, so it holds the value and this check holds the two equal)
+python3 - "$HERE" <<'PY' || bad=1
+import re, sys
+h = sys.argv[1]
+look = re.search(r"COMPACT_SCALE = ([0-9.]+)f;", open(h + "/src/org/lumen/menu/MenuLook.java").read())
+theme = re.search(r"float COMPACT = ([0-9.]+)f;", open(h + "/../lumen-ui/src/org/lumen/ui/theme/Theme.java").read())
+if not look or not theme or float(look.group(1)) != float(theme.group(1)):
+    sys.exit("FAIL menu look: MenuLook.COMPACT_SCALE %s is not the theme's Focus.COMPACT %s"
+             % (look and look.group(1), theme and theme.group(1)))
+PY
 # the power menu's Power off of every family is Android's shutdown (Halt), never the power key's sleep (LR-YVHNX4)
 mkdir -p "$OUT/halt"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/halt" "$HERE/src/org/lumen/projector/panel/Halt.java" \

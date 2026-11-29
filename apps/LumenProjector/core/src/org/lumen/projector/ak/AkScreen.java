@@ -32,6 +32,7 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.ui.theme.Theme;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -115,7 +116,8 @@ public final class AkScreen {
     static final String CONFIG_PATH = "/mnt/vendor/xgimiconfig/public/AK/config.yaml";
     private static final long WATCHDOG_MS = 8_000;
     private static final long CURTAIN_DELAY_MS = 100, CURTAIN_DELAY_SETUP_MS = 400;
-    private static final long CURTAIN_MS = 500, WHITE_MS = 300, FADE_MS = 500;
+    private static final long CURTAIN_MS = Theme.Motion.MS500, WHITE_MS = Theme.Motion.MS300,
+            FADE_MS = Theme.Motion.MS500;
     private static final long WARP_DELAY_MS = 88, FIRST_PATTERN_EXTRA_MS = 300;
     private static final long PATTERN_ACK_FALLBACK_MS = 400;
     private static final long BITMAP_RELEASE_MS = 30_000;
@@ -346,8 +348,8 @@ public final class AkScreen {
         sMainLayer.setVisibility(View.GONE);
         sWhite.setVisibility(View.GONE);
         if (sCurtainAnim != null) sCurtainAnim.cancel();
-        sCurtain.setScaleX(0.1f);
-        sCurtain.setScaleY(0.1f);
+        sCurtain.setScaleX(0.1f); // theme: the stock AK curtain grows from a tenth
+        sCurtain.setScaleY(0.1f); // theme: the stock AK curtain grows from a tenth
         sCurtain.setVisibility(View.INVISIBLE);
         AnimatorSet set = new AnimatorSet();
         set.playTogether(ObjectAnimator.ofFloat(sCurtain, View.SCALE_X, 0.1f, 2.1f),
@@ -580,11 +582,11 @@ public final class AkScreen {
         sCurtain.setVisibility(View.GONE);
         sRoot.addView(sCurtain, mp);
         sWhite = new View(c);
-        sWhite.setBackgroundColor(Color.WHITE);
+        sWhite.setBackgroundColor(Theme.Color.WHITE);
         sWhite.setVisibility(View.GONE);
         sRoot.addView(sWhite, new FrameLayout.LayoutParams(mp));
         sMainLayer = new FrameLayout(c);
-        sMainLayer.setBackgroundColor(Color.BLACK);            // ak_flayout @color/tvui_blank
+        sMainLayer.setBackgroundColor(Theme.Color.BLACK);            // ak_flayout @color/tvui_blank
         sMainLayer.setVisibility(View.GONE);
         sWarp = new AkWarpView(c);
         sWarp.setCaptions(c.getString(R.string.ak_caption_keystone), c.getString(R.string.ak_caption_zoom));
@@ -696,7 +698,7 @@ public final class AkScreen {
 
         CurtainView(Context c) {
             super(c);
-            p.setColor(Color.WHITE);
+            p.setColor(Theme.Color.WHITE);
         }
 
         @Override

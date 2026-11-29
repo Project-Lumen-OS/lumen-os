@@ -4,7 +4,7 @@ package org.lumen.projector.panel;
 import android.graphics.Canvas;
 import android.view.View;
 
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.awt.Color;
 import java.awt.GradientPaint;
@@ -27,7 +27,7 @@ public final class AdjustStripTest {
         else { fail++; System.out.println("FAIL " + what); }
     }
 
-    static final int W = Math.round(Theme.pxf(null, AdjustStrip.W)), H = Math.round(Theme.pxf(null, AdjustStrip.H));
+    static final int W = Math.round(Ui.pxf(null, AdjustStrip.W)), H = Math.round(Ui.pxf(null, AdjustStrip.H));
 
     static BufferedImage draw(AdjustStrip s) {
         s.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
@@ -89,12 +89,12 @@ public final class AdjustStripTest {
     static void png(File dir, AdjustStrip[] strips, String[] names) throws Exception {
         dir.mkdirs();
         for (int i = 0; i < strips.length; i++) {
-            int fw = Math.round(Theme.pxf(null, 1920)), fh = Math.round(Theme.pxf(null, 1080));
+            int fw = Math.round(Ui.pxf(null, 1920)), fh = Math.round(Ui.pxf(null, 1080));
             BufferedImage out = new BufferedImage(fw, fh, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = out.createGraphics();
             g.setPaint(new GradientPaint(0, 0, new Color(0xE8B36A), fw, fh, new Color(0x3F7FB8)));
             g.fillRect(0, 0, fw, fh);
-            g.drawImage(draw(strips[i]), (fw - W) / 2, fh - H - Math.round(Theme.pxf(null, AdjustStrip.BOTTOM)), null);
+            g.drawImage(draw(strips[i]), (fw - W) / 2, fh - H - Math.round(Ui.pxf(null, AdjustStrip.BOTTOM)), null);
             g.dispose();
             ImageIO.write(out, "png", new File(dir, names[i] + ".png"));
         }

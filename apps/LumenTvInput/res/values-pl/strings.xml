@@ -25,4 +25,6 @@
     <string name="back_key_guide">WSTECZ steruje teraz podłączonym urządzeniem. Aby wyjść, naciśnij HOME.</string>
     <string name="toast_no_input">%1$s jest niedostępne</string>
     <string name="toast_setup_running">Najpierw dokończ konfigurację</string>
+    <string name="plug_tip_switch">Za chwilę przełączenie na %1$s, naciśnij @, aby anulować</string>
+    <string name="plug_tip_cancelled">Przełączanie anulowane</string>
 </resources>

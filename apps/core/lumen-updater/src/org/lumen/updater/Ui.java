@@ -7,7 +7,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
@@ -19,30 +18,66 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.icons.Icons;
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.ThemeColor;
 
-/** Small view kit in the Lumen look (brand tokens, D-pad first: white pill = focus). */
+/**
+ * Small view kit of the update screens on the one theme (tools/theme/tokens.json): the 1.x dark page, D-pad first
+ * (white pill = focus). Text is the system sans ({@link Theme.Type#SYSTEM}): the updater carries no Inter file.
+ */
 final class Ui {
     private Ui() {}
 
-    static final int BG = 0xFF0F1115, SURFACE = 0xFF1E232C, SURFACE2 = 0xFF263041, TEXT = 0xFFE8EAED,
-            DIM = 0xFF9AA0A6, FOCUS_TEXT = 0xFF0E0E0F, ACCENT = 0xFF8AB4F8, ACCENT_STRONG = 0xFF3B78E7,
-            WARN = 0xFFF6AE2D, ERROR = 0xFFF28B82, OK = 0xFF81C995;
+    static final int BG = Theme.Color.BG_1X, SURFACE = Theme.Color.SURFACE_1X, SURFACE2 = Theme.Color.SURFACE2_1X,
+            TEXT = Theme.Color.TEXT_1X, DIM = Theme.Color.TEXT_DIM_1X, FOCUS_TEXT = Theme.Color.FOCUS_TEXT_1X,
+            ACCENT = Theme.Color.ACCENT_1X, ACCENT_STRONG = Theme.Color.LUMEN_BLUE, WARN = Theme.Color.UPDATE_WARN,
+            ERROR = Theme.Color.ERROR_1X, OK = Theme.Color.OK_1X;
 
-    static int dp(Context c, float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
+    /**
+     * The text roles of the update screens: the brand mark, a screen title, body text, a card head and its text,
+     * hints, the notice card, button and row texts.
+     */
+    static final TextStyle BRAND = Theme.Text.LABEL,
+            TITLE = Theme.Text.HEADLINE,
+            BODY = Theme.Text.BODY_UPDATER,
+            HEAD = Theme.Text.SECTION,
+            CARD_TEXT = Theme.Text.BODY,
+            HINT = Theme.Text.HINT,
+            NOTICE_TITLE = Theme.Text.TITLE_UPDATER_NOTICE,
+            BUTTON = Theme.Text.BUTTON_UPDATER,
+            ROW = Theme.Text.LABEL_UPDATER_ROW,
+            ROW_VALUE = Theme.Text.VALUE_UPDATER;
+    /** The most lines a row title takes where it wraps (no value, or stacked). */
+    static final int ROW_TITLE_LINES = 3;
+    /** The value under a stacked row's title (the narrow side column). */
+    static final int ROW_VALUE_STACKED = Theme.Text.VALUE.size;
+
+    /**
+     * A theme size (design px) in real px ({@link org.lumen.ui.theme.Ui#px}). Not annotated: the scan keys helpers by
+     * Class.method, and this class shares its name with the theme's Ui.
+     */
+    static int px(Context c, float design) {
+        return org.lumen.ui.theme.Ui.px(c, design);
     }
 
-    static TextView text(Context c, CharSequence s, float sp, int color, int weight) {
+    static TextView text(Context c, CharSequence s, TextStyle style, @ThemeColor int color) {
         TextView t = new TextView(c);
         t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        size(t, style.size);
         t.setTextColor(color);
-        t.setTypeface(Typeface.create(Typeface.create("sans-serif", Typeface.NORMAL), weight, false));
-        t.setLineSpacing(0, 1.18f);
+        t.setTypeface(Inter.face(Theme.Type.SYSTEM, style.weight));
+        t.setLineSpacing(0, style.lineSpacing());
         return t;
     }
 
-    static GradientDrawable round(int color, float radiusPx) {
+    /** A theme text size (design px) handed to Android in sp (lumen-ui Ui.sp): it follows the user's text size. */
+    static void size(TextView t, int design) {
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, org.lumen.ui.theme.Ui.sp(t.getContext(), design));
+    }
+
+    static GradientDrawable round(@ThemeColor int color, float radiusPx) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
         g.setCornerRadius(radiusPx);
@@ -51,15 +86,15 @@ final class Ui {
 
     /** Pill button: surface2 at rest, white pill with dark text when focused. */
     static TextView button(Context c, CharSequence label, boolean primary, View.OnClickListener l) {
-        TextView b = text(c, label, 17, TEXT, 500);
+        TextView b = text(c, label, BUTTON, TEXT);
         b.setGravity(Gravity.CENTER);
         b.setSingleLine(true);
         b.setEllipsize(TextUtils.TruncateAt.END);
-        int padH = dp(c, 26), padV = dp(c, 12);
+        int padH = px(c, Theme.Space.BUTTON_PAD_H_UPDATER_BUTTON), padV = px(c, Theme.Space.BUTTON_PAD_V_UPDATER);
         b.setPadding(padH, padV, padH, padV);
-        b.setMinWidth(dp(c, 150));
+        b.setMinWidth(px(c, Theme.Size.PAGE_BUTTON_MIN_W_UPDATER));
         StateListDrawable sl = new StateListDrawable();
-        float r = dp(c, 24);
+        float r = px(c, Theme.Radius.BUTTON_UPDATER);
         sl.addState(new int[] {android.R.attr.state_focused}, round(TEXT, r));
         sl.addState(new int[] {android.R.attr.state_pressed}, round(TEXT, r));
         sl.addState(new int[0], round(primary ? ACCENT_STRONG : SURFACE2, r));
@@ -69,7 +104,10 @@ final class Ui {
         b.setFocusable(true);
         b.setClickable(true);
         b.setOnClickListener(l);
-        b.setOnFocusChangeListener((v, f) -> v.animate().scaleX(f ? 1.04f : 1f).scaleY(f ? 1.04f : 1f).setDuration(120).start());
+        b.setOnFocusChangeListener((v, f) -> {
+            float s = f ? Theme.Focus.TV_BUTTON : 1f;
+            v.animate().scaleX(s).scaleY(s).setDuration(Theme.Motion.MS120).start();
+        });
         return b;
     }
 
@@ -83,27 +121,33 @@ final class Ui {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         r.setGravity(stacked ? Gravity.START : Gravity.CENTER_VERTICAL);
-        int ph = dp(c, 20), pv = dp(c, 13);
+        int ph = px(c, Theme.Space.ROW_PAD_H_UPDATER), pv = px(c, Theme.Space.ROW_PAD_V_UPDATER_ROW);
         r.setPadding(ph, pv, ph, pv);
-        TextView t = text(c, title, 17, TEXT, 400);
-        TextView v = text(c, value, 16, DIM, 400);
-        t.setSingleLine(true);
+        TextView t = text(c, title, ROW, TEXT);
+        TextView v = text(c, value, ROW_VALUE, DIM);
+        // a title with the row to itself (no value) or over its value (stacked) wraps: a long one is never cut at the
+        // card's edge (ru "Установить с USB-накопителя" in the side column at a large text size)
+        boolean wraps = stacked || value == null || value.length() == 0;
+        t.setSingleLine(!wraps);
+        if (wraps) t.setMaxLines(ROW_TITLE_LINES);
         v.setSingleLine(true);
         v.setEllipsize(TextUtils.TruncateAt.END);
         v.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        r.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        r.addView(t, !wraps ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                : stacked ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (stacked) {
             v.setGravity(Gravity.START);
-            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            size(v, ROW_VALUE_STACKED);
             r.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         } else {
             LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            vp.setMarginStart(dp(c, 16));
+            vp.setMarginStart(px(c, Theme.Space.ICON_GAP_UPDATER_ROW));
             r.addView(v, vp);
         }
         if (value == null || value.length() == 0) v.setVisibility(View.GONE);
         StateListDrawable sl = new StateListDrawable();
-        float rad = dp(c, 14);
+        float rad = px(c, Theme.Radius.ROW_UPDATER);
         sl.addState(new int[] {android.R.attr.state_focused}, round(TEXT, rad));
         sl.addState(new int[0], round(Color.TRANSPARENT, rad));
         r.setBackground(sl);
@@ -122,9 +166,8 @@ final class Ui {
 
     /** A row that opens a page: the title and a chevron at the row's end (apps/core/lumen-icons). */
     static LinearLayout link(Context c, CharSequence title, View.OnClickListener l) {
-        LinearLayout r = row(c, title, null, l);
-        r.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
-        int s = dp(c, Icons.ROW_DP);
+        LinearLayout r = row(c, title, null, l);   // the title takes the free width, the chevron sits at the end
+        int s = Icons.px(c, Icons.ROW_DP);
         r.addView(Icons.view(c, R.drawable.lumen_ic_chevron_right, Icons.ROW_DP, Icons.tint(DIM, FOCUS_TEXT, DIM)),
                 new LinearLayout.LayoutParams(s, s));
         return r;
@@ -133,9 +176,9 @@ final class Ui {
     static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(c, 8);
+        int p = px(c, Theme.Space.CARD_PAD_H_UPDATER_CARD);
         l.setPadding(p, p, p, p);
-        l.setBackground(round(SURFACE, dp(c, 18)));
+        l.setBackground(round(SURFACE, px(c, Theme.Radius.CARD_UPDATER_CARD)));
         return l;
     }
 
@@ -178,7 +221,7 @@ final class Ui {
                 rect.set(0, 0, Math.max(h, w * Math.min(1f, value)), h);
                 cv.drawRoundRect(rect, r, r, fg);
             } else {
-                float t = (System.currentTimeMillis() % 1600) / 1600f;
+                float t = (System.currentTimeMillis() % Theme.Motion.MS1600) / (float) Theme.Motion.MS1600;
                 float seg = w * 0.25f, x = -seg + (w + seg) * t;
                 rect.set(Math.max(0, x), 0, Math.min(w, x + seg), h);
                 cv.drawRoundRect(rect, r, r, fg);

@@ -11,6 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import org.lumen.projector.R;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Lumen OS 1.0: the XGIMI remote illustration of the remote-lost prompt (same drawing as Lumen Setup's
@@ -51,8 +52,8 @@ final class RemoteArt extends FrameLayout {
     void setConnected(boolean connected) {
         if (mConnected == connected) return;
         mConnected = connected;
-        mKeys.animate().alpha(connected ? 0f : 1f).setDuration(320).start();
-        if (connected) mGlow.animate().alpha(0f).setDuration(320).start();
+        mKeys.animate().alpha(connected ? 0f : 1f).setDuration(Theme.Motion.MS320).start();
+        if (connected) mGlow.animate().alpha(0f).setDuration(Theme.Motion.MS320).start();
         update();
     }
 
@@ -93,6 +94,6 @@ final class RemoteArt extends FrameLayout {
         if (mPulse == null) return;
         mPulse.cancel();
         mPulse = null;
-        if (!mConnected) mGlow.setAlpha(0.6f);
+        if (!mConnected) mGlow.setAlpha(Theme.Alpha.GLOW);
     }
 }

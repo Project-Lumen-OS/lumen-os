@@ -26,13 +26,14 @@ import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
+
+import org.lumen.ui.theme.Theme;
 
 /**
  * Displays the recording value of the microphone.
@@ -92,11 +93,11 @@ public class BitmapSoundLevelView extends View {
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.BitmapSoundLevelView,
                 defStyleAttr, 0);
         mEnableBackgroundColor = a.getColor(R.styleable.BitmapSoundLevelView_enabledBackgroundColor,
-                Color.parseColor("#66FFFFFF"));
+                Theme.Color.WHITE_TINT_KEYBOARD);
 
         mDisableBackgroundColor = a.getColor(
                 R.styleable.BitmapSoundLevelView_disabledBackgroundColor,
-                Color.WHITE);
+                Theme.Color.WHITE);
 
         boolean primaryLevelEnabled = false;
         boolean peakLevelEnabled = false;

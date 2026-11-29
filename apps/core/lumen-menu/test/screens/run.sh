@@ -18,7 +18,10 @@ find "$M/test/projection/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/src.txt
 for f in "$M"/src/org/lumen/menu/*.java "$M"/src/org/lumen/menu/utils/*.java "$M/src/org/lumen/projector/panel/QpdTip.java" \
          "$M/src/org/lumen/projector/panel/HintPicture.java" "$M/src/org/lumen/projector/panel/CornerView.java" \
          "$M/src/org/lumen/projector/panel/ShiftRangeView.java" "$T/VectorXml.java" "$T/ScreensTest.java" \
-         "$M/../lumen-testkit/src/org/lumen/testkit/Check.java"; do
+         "$M/../lumen-testkit/src/org/lumen/testkit/Check.java" \
+         "$M/../lumen-ui/src/org/lumen/ui/theme/Theme.java" "$M/../lumen-ui/src/org/lumen/ui/theme/TextStyle.java" "$M/../lumen-ui/src/org/lumen/ui/Grid.java" "$M/../lumen-ui/src/org/lumen/ui/Palette.java" \
+         "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeColor.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeDimen.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeAlpha.java" \
+         "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeWeight.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeMs.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeScale.java"; do
   printf '"%s"\n' "$f" >> "$OUT/src.txt"
 done
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" @"$OUT/src.txt"

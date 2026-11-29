@@ -25,4 +25,6 @@
     <string name="back_key_guide">VOLTAR controla agora o dispositivo ligado. Prima INÍCIO para sair.</string>
     <string name="toast_no_input">%1$s não está disponível</string>
     <string name="toast_setup_running">Conclua a configuração primeiro</string>
+    <string name="plug_tip_switch">Prestes a mudar para %1$s, prima @ para cancelar</string>
+    <string name="plug_tip_cancelled">Mudança cancelada</string>
 </resources>

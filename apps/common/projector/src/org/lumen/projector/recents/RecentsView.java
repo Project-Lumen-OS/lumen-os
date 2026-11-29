@@ -21,7 +21,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
@@ -29,9 +28,22 @@ import android.widget.TextView;
 
 import org.lumen.projector.R;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Recent apps screen (speed spec 6.3, Google TV look, Lumen tokens). Framework views only, built in
@@ -53,11 +65,12 @@ final class RecentsView extends FrameLayout {
     }
 
     // Lumen tokens (apps/common/tokens.xml): text, dim text, focus fill / focus text, surfaces
-    private static final int SCRIM = 0xE0000000;
-    private static final int TEXT = 0xFFE8EAED, TEXT_DIM = 0xFF9AA0A6, FOCUS_TEXT = 0xFF0E0E0F;
-    private static final int SURFACE = 0xFF1E232C, SURFACE2 = 0xFF263041;
-    private static final float CARD_W = 384, CARD_H = 216, CARD_R = 16, GAP = 32, FOCUS_SCALE = 1.08f;
-    private static final long FOCUS_MS = 150, CLOSE_MS = 180;
+    private static final int SCRIM = Color.BLACK_SCRIM_RECENTS;
+    private static final int TEXT = Color.TEXT_1X, TEXT_DIM = Color.TEXT_DIM_1X, FOCUS_TEXT = Color.FOCUS_TEXT_1X;
+    private static final int SURFACE = Color.SURFACE_1X, SURFACE2 = Color.SURFACE2_1X;
+    private static final float CARD_W = 384, CARD_H = 216, CARD_R = Radius.TILE_RECENTS, GAP = Space.ITEM_GAP_RECENTS,
+            FOCUS_SCALE = Focus.RECENT_CARD;
+    private static final long FOCUS_MS = Motion.MS150, CLOSE_MS = Motion.MS180;
 
     private final Listener listener;
     private final LinearLayout row;
@@ -73,19 +86,19 @@ final class RecentsView extends FrameLayout {
         setBackgroundColor(SCRIM);
         setClipChildren(false);
 
-        TextView title = text(c, c.getString(R.string.recents_title), 44, TEXT);
-        title.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
+        TextView title = text(c, c.getString(R.string.recents_title), Text.HEADLINE.size, TEXT);
+        title.setTypeface(Ui.font(c, Text.HEADLINE));
         LayoutParams tl = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.START);
-        tl.setMarginStart(px(96));
-        tl.topMargin = px(96);
+        tl.setMarginStart(px(Space.PAGE_PAD_H));
+        tl.topMargin = px(Space.PAGE_PAD_V_RECENTS_A);
         addView(title, tl);
 
         closeAll = pill(c, c.getString(R.string.recents_close_all));
         closeAll.setOnClickListener(v -> listener.onCloseAll());
         LayoutParams cl = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(64), Gravity.TOP | Gravity.END);
-        cl.setMarginEnd(px(96));
-        cl.topMargin = px(92);
+        cl.setMarginEnd(px(Space.PAGE_PAD_H));
+        cl.topMargin = px(Space.PAGE_PAD_V_RECENTS_TOP);
         addView(closeAll, cl);
 
         scroller = new HorizontalScrollView(c);
@@ -98,15 +111,15 @@ final class RecentsView extends FrameLayout {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setClipChildren(false);
         row.setClipToPadding(false);
-        row.setPadding(px(96), px(40), px(96), px(40));
+        row.setPadding(px(Space.PAGE_PAD_H), px(Space.PAGE_PAD_V), px(Space.PAGE_PAD_H), px(Space.PAGE_PAD_V));
         scroller.addView(row, new HorizontalScrollView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         LayoutParams sl = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER_VERTICAL);
-        sl.topMargin = px(40);
+        sl.topMargin = px(Space.SECTION_GAP_RECENTS);
         addView(scroller, sl);
 
-        empty = text(c, c.getString(R.string.recents_empty), 34, TEXT_DIM);
+        empty = text(c, c.getString(R.string.recents_empty), Text.BODY.size, TEXT_DIM);
         empty.setVisibility(GONE);
         addView(empty, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
@@ -156,12 +169,12 @@ final class RecentsView extends FrameLayout {
         col.close.setFocusable(false);
         ValueAnimator a = ValueAnimator.ofFloat(1f, 0f);
         a.setDuration(CLOSE_MS);
-        a.setInterpolator(new PathInterpolator(0.4f, 0f, 0.2f, 1f));
+        a.setInterpolator(Curves.STANDARD);
         a.addUpdateListener(v -> {
             float f = (float) v.getAnimatedValue();
             col.setAlpha(f);
-            col.setScaleX(0.9f + 0.1f * f);
-            col.setScaleY(0.9f + 0.1f * f);
+            col.setScaleX(Focus.RECENT_CLOSE + (1f - Focus.RECENT_CLOSE) * f);
+            col.setScaleY(Focus.RECENT_CLOSE + (1f - Focus.RECENT_CLOSE) * f);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) col.getLayoutParams();
             lp.width = Math.max(0, Math.round((w0 - px(GAP)) * f));
             lp.setMarginEnd(Math.round(px(GAP) * f));
@@ -195,7 +208,7 @@ final class RecentsView extends FrameLayout {
         closeAll.setVisibility(GONE);
         empty.setAlpha(0f);
         empty.setVisibility(VISIBLE);
-        empty.animate().alpha(1f).setDuration(200).start();
+        empty.animate().alpha(1f).setDuration(Motion.MS200).start();
         empty.setFocusable(true);
         empty.requestFocus();
     }
@@ -239,21 +252,21 @@ final class RecentsView extends FrameLayout {
 
     /** A focusable pill: translucent surface, white with dark text when focused. */
     private TextView pill(Context c, CharSequence s) {
-        final TextView t = text(c, s, 26, TEXT);
+        final TextView t = text(c, s, Text.BUTTON.size, TEXT);
         t.setId(View.generateViewId());
         t.setGravity(Gravity.CENTER);
-        t.setPadding(px(32), 0, px(32), 0);
+        t.setPadding(px(Space.BUTTON_PAD_H_RECENTS), 0, px(Space.BUTTON_PAD_H_RECENTS), 0);
         t.setFocusable(true);
         t.setClickable(true);
         t.setDefaultFocusHighlightEnabled(false);
         final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(px(32));
+        bg.setCornerRadius(px(Radius.BUTTON_RECENTS));
         bg.setColor(SURFACE2);
         t.setBackground(bg);
         t.setOnFocusChangeListener((v, has) -> {
             bg.setColor(has ? TEXT : SURFACE2);
             t.setTextColor(has ? FOCUS_TEXT : TEXT);
-            t.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(FOCUS_MS)
+            t.animate().scaleX(has ? Focus.BUTTON : 1f).scaleY(has ? Focus.BUTTON : 1f).setDuration(FOCUS_MS)
                     .setInterpolator(new DecelerateInterpolator()).start();
         });
         return t;
@@ -275,19 +288,19 @@ final class RecentsView extends FrameLayout {
             card = new CardView(c, d);
             card.setId(View.generateViewId());
             addView(card, new LayoutParams(px(CARD_W), px(CARD_H)));
-            TextView name = text(c, d.label, 28, TEXT);
+            TextView name = text(c, d.label, Text.LABEL.size, TEXT);
             LayoutParams nl = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            nl.topMargin = px(22);
+            nl.topMargin = px(Space.TEXT_GAP_RECENTS_TOP);
             addView(name, nl);
-            TextView when = text(c, age(c, d.lastActive), 22, TEXT_DIM);
+            TextView when = text(c, age(c, d.lastActive), Text.CAPTION.size, TEXT_DIM);
             LayoutParams wl = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            wl.topMargin = px(4);
+            wl.topMargin = px(Space.TEXT_GAP_RECENTS_COLUMN);
             addView(when, wl);
             close = pill(c, c.getString(R.string.recents_close));
             close.setVisibility(INVISIBLE);
             close.setOnClickListener(v -> listener.onClose(data));
             LayoutParams pl = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(60));
-            pl.topMargin = px(20);
+            pl.topMargin = px(Space.TEXT_GAP_RECENTS_COLUMN_TOP);
             pl.gravity = Gravity.CENTER_HORIZONTAL;
             addView(close, pl);
             OnFocusChangeListener show = (v, has) -> updatePill();
@@ -351,7 +364,7 @@ final class RecentsView extends FrameLayout {
             setDefaultFocusHighlightEnabled(false);
             setContentDescription(d.label);
             ring.setStyle(Paint.Style.STROKE);
-            ring.setStrokeWidth(Theme.pxf(c, 4));
+            ring.setStrokeWidth(Theme.pxf(c, Stroke.W4));
             ring.setColor(TEXT);
             setOutlineProvider(new ViewOutlineProvider() {
                 @Override public void getOutline(View v, Outline o) {
@@ -371,7 +384,7 @@ final class RecentsView extends FrameLayout {
                 float s = 1f + (FOCUS_SCALE - 1f) * f;
                 setScaleX(s);
                 setScaleY(s);
-                setElevation(Theme.pxf(getContext(), 18) * f);
+                setElevation(Theme.pxf(getContext(), Elevation.E18) * f);
                 invalidate();
             });
             anim.start();

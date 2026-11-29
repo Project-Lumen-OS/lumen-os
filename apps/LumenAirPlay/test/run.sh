@@ -36,6 +36,19 @@ grep -q 'CASTING_ACTION = "org.lumen.cast.SCREEN"' "$G/apps/core/lumen-menu/src/
   || { echo "FAIL menu: the casting row opens another action"; bad=1; }
 grep -q '"org.lumen.airplay"' "$G/apps/LumenHome/src/org/lumen/home/model/AppOrder.java" \
   && { echo "FAIL home: org.lumen.airplay hidden by default, no tile"; bad=1; }
+# the receiver screen is read across the room: the code, the status and the now playing lines keep their size
+MA="$HERE/src/org/lumen/airplay/MirrorActivity.java"
+for v in STATUS:BODY_AIRPLAY_STATUS PIN_CODE:DISPLAY_AIRPLAY_PIN ARTIST:TITLE_AIRPLAY_ARTIST ALBUM:BODY_AIRPLAY_ALBUM TIME:CAPTION_AIRPLAY_TIME; do
+  grep -qE "${v%%:*} = Theme\.Text\.${v#*:}[,;]" "$MA" || { echo "FAIL receiver screen: ${v%%:*} is not Text.${v#*:}"; bad=1; }
+done
+# digits keep their order in a right to left language (an Arabic UI showed the code 4829 as 9 2 8 4), the now
+# playing lines stand at the column's start next to the cover
+grep -q 'pinCode.setTextDirection(View.TEXT_DIRECTION_LTR);' "$MA" || { echo "FAIL receiver screen: the code follows the UI direction"; bad=1; }
+grep -q 'time.setTextDirection(View.TEXT_DIRECTION_LTR);' "$MA" || { echo "FAIL receiver screen: the time follows the UI direction"; bad=1; }
+[ "$(grep -c 'setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);' "$MA")" = 4 ] || { echo "FAIL receiver screen: now playing lines not at the column start"; bad=1; }
+# the gap between the cover and the now playing lines is on the cover's side (in Arabic a left padding put the
+# lines and the progress bar against the cover)
+grep -q 'col.setPaddingRelative(px(Theme.Space.PAGE_PAD_H), 0, 0, 0);' "$MA" || { echo "FAIL receiver screen: the now playing column's gap is not on the cover's side"; bad=1; }
 [ "$bad" = 0 ] || exit 1
 # the native audio timeline (C++ host simulation of jni/glue/pcm_timeline.h)
 sh "$HERE/test/native/run.sh"

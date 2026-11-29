@@ -21,6 +21,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
@@ -38,9 +39,9 @@ import org.lumen.ui.theme.Ui;
  */
 final class SourceOsd {
     /** Design px at 1920 wide: the viewer banner's place (32 dp, 24 dp at 320 dpi), a Home chip's height. */
-    static final int X = 64, Y = 48, H = 72, ICON_BOX = 48, ICON = 28, PAD_START = Theme.Space.S12,
-            PAD_END = Theme.Space.S28, GAP = Theme.Space.S16, TEXT_MAX = 960, NAME_WEIGHT = Theme.Weight.SEMIBOLD,
-            LINE_WEIGHT = Theme.Weight.W450;
+    static final int X = 64, Y = 48, H = 72, ICON_BOX = 48, ICON = 28, PAD_START = Theme.Space.MENU_CARD_PAD_H_SOURCE_PAD_START,
+            PAD_END = Theme.Space.MENU_CARD_PAD_H_SOURCE_PAD_END, GAP = Theme.Space.MENU_ITEM_GAP, TEXT_MAX = 960, NAME_WEIGHT = Theme.Text.BODY_STRONG.weight,
+            LINE_WEIGHT = Theme.Text.BODY.weight;
     static final int MS_IN = Theme.Motion.MS200, MS_OUT = Theme.Motion.MS160;
 
     private final Context c;
@@ -128,7 +129,7 @@ final class SourceOsd {
         text.setSingleLine(true);
         text.setEllipsize(TextUtils.TruncateAt.END);
         text.setMaxWidth(d(TEXT_MAX));
-        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, d(Theme.Type.BODY_L));
+        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, d(Theme.Text.BODY_STRONG.size));   // the card's one line: a notice's main line
         text.setTypeface(regular());
         text.setIncludeFontPadding(false);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -189,20 +190,10 @@ final class SourceOsd {
 
     private int d(int designPx) { return Math.round(designPx * px); }
 
-    private Typeface regular() { return regular != null ? regular : (regular = font(LINE_WEIGHT, Typeface.DEFAULT)); }
+    private Typeface regular() { return regular != null ? regular : (regular = Inter.of(c, LINE_WEIGHT, Inter.OPSZ_MIN)); }
 
     private Typeface medium() {
-        return medium != null ? medium : (medium = font(NAME_WEIGHT, Typeface.DEFAULT_BOLD)); // theme: fallback face
+        return medium != null ? medium : (medium = Inter.of(c, NAME_WEIGHT, Inter.OPSZ_MIN)); // Inter's default optical size
     }
 
-    /** Inter (assets of lumen-menu, in every projector app) at a weight; the system font when the app has none. */
-    private Typeface font(int weight, Typeface fallback) {
-        try {
-            Typeface t = new Typeface.Builder(c.getAssets(), Theme.Type.FAMILY)
-                    .setFontVariationSettings("'wght' " + weight).build();
-            return t != null ? t : fallback;
-        } catch (Throwable t) {
-            return fallback;
-        }
-    }
 }

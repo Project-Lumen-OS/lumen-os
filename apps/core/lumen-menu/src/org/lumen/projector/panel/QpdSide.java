@@ -10,17 +10,18 @@ import android.text.TextPaint;
 import android.view.View;
 
 import org.lumen.projector.R;
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * Parts of the panel right of the card (QpdLayout.SIDE_*: every popup and the pencil editor, 2026-11-18): the
  * header (the item's icon in a circle, the title, its value) and the key hints at the bottom (OK Выбрать, the back key
- * with what it does). Drawn in the theme's colours.
+ * with what it does). Drawn in the theme's colours; mirrored in a right to left language (QpdStyle.rtl).
  */
 final class QpdSide {
     private QpdSide() {}
 
-    private static float px(Context c, float d) { return Theme.pxf(c, d); }
+    private static float px(Context c, float d) { return Ui.pxf(c, d); }
 
     /** Title block: icon circle (when the item has an icon), title, value line; a small back line above (crumb). */
     static final class Header extends View {
@@ -31,10 +32,9 @@ final class QpdSide {
 
         Header(Context c) {
             super(c);
-            title = QpdStyle.text(c, 32, 650, QpdStyle.INK);
-            title.setLetterSpacing(-0.4f / 32f);
-            value = QpdStyle.text(c, 17, 450, QpdStyle.MUTE);
-            crumb = QpdStyle.text(c, 17, 500, QpdStyle.MUTE);
+            title = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.INK);
+            value = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
+            crumb = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
             setFocusable(false);
         }
 
@@ -59,6 +59,9 @@ final class QpdSide {
         @Override
         protected void onDraw(Canvas c) {
             Context ctx = getContext();
+            // a right to left language mirrors the block: crumb arrow, icon circle and title at the right
+            boolean rtl = QpdStyle.rtl(ctx);
+            int w = getWidth();
             float y0 = 0;
             if (back != null) {
                 crumb.setColor(QpdStyle.MUTE);
@@ -67,36 +70,41 @@ final class QpdSide {
                 if (a != null) {
                     a = a.mutate();
                     a.setTint(QpdStyle.MUTE);
-                    a.setBounds(0, Math.round(px(ctx, 2)), Math.round(s), Math.round(px(ctx, 2) + s));
+                    a.setLayoutDirection(rtl ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);   // auto-mirrored arrow
+                    int al = Math.round(QpdLayout.atStart(rtl, w, 0, s));
+                    a.setBounds(al, Math.round(px(ctx, 2)), al + Math.round(s), Math.round(px(ctx, 2) + s));
                     a.draw(c);
                 }
-                c.drawText(back, 0, back.length(), s + px(ctx, 8), px(ctx, 17), crumb);
+                float bw = crumb.measureText(back, 0, back.length());
+                c.drawText(back, 0, back.length(), QpdLayout.atStart(rtl, w, s + px(ctx, 8), bw), px(ctx, 17), crumb);
                 y0 = px(ctx, 32);
             }
             float x = 0;
             if (icon != null) {
-                float d = px(ctx, 64);
+                float d = px(ctx, 64), dl = QpdLayout.atStart(rtl, w, 0, d);
                 circle.setColor(QpdStyle.TILE);
-                c.drawCircle(d / 2f, y0 + d / 2f, d / 2f, circle);
+                c.drawCircle(dl + d / 2f, y0 + d / 2f, d / 2f, circle);
                 int s = Math.round(px(ctx, 30));
                 icon.setTint(QpdStyle.ICON);
                 icon.setBounds(0, 0, s, s);
                 int save = c.save();
-                c.translate((d - s) / 2f, y0 + (d - s) / 2f);
+                c.translate(dl + (d - s) / 2f, y0 + (d - s) / 2f);
                 icon.draw(c);
                 c.restoreToCount(save);
                 x = d + px(ctx, 18);
             }
             title.setColor(QpdStyle.INK);
             value.setColor(QpdStyle.MUTE);
-            float boxW = Math.max(1f, getWidth() - x);
+            float boxW = Math.max(1f, w - x), bx = QpdLayout.atStart(rtl, w, x, boxW);
             float block = icon != null ? px(ctx, 64) : px(ctx, 40) + (v == null ? 0 : px(ctx, 26));
             float th = -title.ascent() + title.descent(), vh = v == null ? 0 : px(ctx, 6) - value.ascent() + value.descent();
             float tb = y0 + (block - th - vh) / 2f - title.ascent();
-            QpdStyle.drawFaded(c, t, title, x, boxW, y0, y0 + block, tb, 0f, px(ctx, QpdLayout.FADE));
+            QpdStyle.drawFaded(c, t, title, bx, boxW, y0, y0 + block, tb,
+                    QpdLayout.startDx(rtl, title.measureText(t, 0, t.length()), boxW, 0f), px(ctx, QpdLayout.FADE));
             if (v != null) {
                 float vb = tb + title.descent() + px(ctx, 6) - value.ascent();
-                QpdStyle.drawFaded(c, v, value, x, boxW, y0, y0 + block + px(ctx, 8), vb, 0f, px(ctx, QpdLayout.FADE));
+                QpdStyle.drawFaded(c, v, value, bx, boxW, y0, y0 + block + px(ctx, 8), vb,
+                        QpdLayout.startDx(rtl, value.measureText(v, 0, v.length()), boxW, 0f), px(ctx, QpdLayout.FADE));
             }
         }
     }
@@ -110,8 +118,8 @@ final class QpdSide {
 
         Keys(Context c) {
             super(c);
-            label = QpdStyle.text(c, 17, 500, QpdStyle.MUTE);
-            chipText = QpdStyle.text(c, 15, 700, QpdStyle.INK);
+            label = QpdStyle.text(c, Theme.Text.MENU_HINT, QpdStyle.MUTE);
+            chipText = QpdStyle.text(c, Theme.Text.MENU_CHIP, QpdStyle.INK);
             setFocusable(false);
         }
 
@@ -134,21 +142,26 @@ final class QpdSide {
             label.setColor(QpdStyle.MUTE);
             chipText.setColor(QpdStyle.INK);
             chip.setColor(QpdStyle.DIVIDER | 0x0A000000);
-            float h = px(ctx, 34), cy = px(ctx, 16) + h / 2f + px(ctx, 6), x = getWidth();
+            // laid out from the end edge: the right one, the left one in a right to left language (it mirrors)
+            boolean rtl = QpdStyle.rtl(ctx);
+            int w = getWidth();
+            float h = px(ctx, 34), cy = px(ctx, 16) + h / 2f + px(ctx, 6), x = w;
             float gap = px(ctx, 8), between = px(ctx, 16);
             if (back != null) {
                 float lw = label.measureText(back, 0, back.length());
                 x -= lw;
-                c.drawText(back, 0, back.length(), x, cy - (label.descent() + label.ascent()) / 2f, label);
+                c.drawText(back, 0, back.length(), QpdLayout.atStart(rtl, w, x, lw), cy - (label.descent() + label.ascent()) / 2f, label);
                 x -= gap + h;
-                r.set(x, cy - h / 2f, x + h, cy + h / 2f);
-                c.drawRoundRect(r, px(ctx, 9), px(ctx, 9), chip);
+                float cl = QpdLayout.atStart(rtl, w, x, h);
+                r.set(cl, cy - h / 2f, cl + h, cy + h / 2f);
+                c.drawRoundRect(r, px(ctx, Theme.Radius.MENU_CHIP), px(ctx, Theme.Radius.MENU_CHIP), chip);
                 Drawable a = ctx.getDrawable(R.drawable.lumen_ic_arrow_back);
                 if (a != null) {
                     a = a.mutate();
                     a.setTint(QpdStyle.INK);
+                    a.setLayoutDirection(rtl ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);   // auto-mirrored arrow
                     int s = Math.round(px(ctx, 20));
-                    a.setBounds(Math.round(x + (h - s) / 2f), Math.round(cy - s / 2f), Math.round(x + (h + s) / 2f), Math.round(cy + s / 2f));
+                    a.setBounds(Math.round(cl + (h - s) / 2f), Math.round(cy - s / 2f), Math.round(cl + (h + s) / 2f), Math.round(cy + s / 2f));
                     a.draw(c);
                 }
                 x -= between;
@@ -156,12 +169,13 @@ final class QpdSide {
             if (ok != null) {
                 float lw = label.measureText(ok, 0, ok.length());
                 x -= lw;
-                c.drawText(ok, 0, ok.length(), x, cy - (label.descent() + label.ascent()) / 2f, label);
+                c.drawText(ok, 0, ok.length(), QpdLayout.atStart(rtl, w, x, lw), cy - (label.descent() + label.ascent()) / 2f, label);
                 float cw = chipText.measureText("OK") + px(ctx, 16);
                 x -= gap + cw;
-                r.set(x, cy - h / 2f, x + cw, cy + h / 2f);
-                c.drawRoundRect(r, px(ctx, 9), px(ctx, 9), chip);
-                c.drawText("OK", x + px(ctx, 8), cy - (chipText.descent() + chipText.ascent()) / 2f, chipText);
+                float cl = QpdLayout.atStart(rtl, w, x, cw);
+                r.set(cl, cy - h / 2f, cl + cw, cy + h / 2f);
+                c.drawRoundRect(r, px(ctx, Theme.Radius.MENU_CHIP), px(ctx, Theme.Radius.MENU_CHIP), chip);
+                c.drawText("OK", cl + px(ctx, 8), cy - (chipText.descent() + chipText.ascent()) / 2f, chipText);
             }
         }
     }

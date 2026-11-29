@@ -3,8 +3,8 @@
 <!-- Inline keyboard layout chrome, which includes the backspace and mode switcher buttons -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:recognizer="http://schemas.android.com/apk/res-auto"
-    android:layout_width="96dp"
-    android:layout_height="96dp"
+    android:layout_width="@dimen/recognizer_size"
+    android:layout_height="@dimen/recognizer_size"
     android:gravity="center"
     android:keepScreenOn="true"
     android:orientation="vertical" >
@@ -15,7 +15,7 @@
         android:layout_height="match_parent"
         recognizer:disabledBackgroundColor="@android:color/transparent"
         recognizer:enabledBackgroundColor="@android:color/transparent"
-        recognizer:minLevelRadius="28dip"
+        recognizer:minLevelRadius="@dimen/recognizer_min_level_radius"
         recognizer:primaryLevels="?soundPrimaryLevel"
         recognizer:trailLevels="?soundTrailLevel" />
 
@@ -24,8 +24,8 @@
         android:layout_width="@dimen/action_button_size"
         android:layout_height="@dimen/action_button_size"
         android:layout_gravity="center"
-        android:layout_marginLeft="16dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginLeft="@dimen/recognizer_mic_margin"
+        android:layout_marginTop="@dimen/recognizer_mic_margin"
         android:scaleType="fitXY"
         android:src="@drawable/ic_voice_available" >
 

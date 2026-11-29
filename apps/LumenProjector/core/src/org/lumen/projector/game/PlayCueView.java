@@ -9,7 +9,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.TextPaint;
@@ -18,12 +17,20 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.animation.PathInterpolator;
+import android.view.animation.Interpolator;
 
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.List;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * MODULE "game" (v6.2): the "Play" cue. A minimal capsule at the bottom centre of the screen,
@@ -47,9 +54,11 @@ final class PlayCueView extends View {
     private static final String TAG = "Z9xGame";
 
     // design px (1920-wide screen, Theme.px)
-    private static final float CAP_H = 120, CAP_MIN_W = 520, CAP_MAX_W = 1040, PAD_L = 24, PAD_R = 44;
-    private static final float ICON = 72, ICON_GAP = 24, RING_W = 4, BOTTOM_GAP = 120, MARGIN = 36;
-    private static final float TITLE_SIZE = 32, CHIP_SIZE = 22, CHIP_H = 34, CHIP_PAD = 14, CHIP_GAP = 10;
+    private static final float CAP_H = 120, CAP_MIN_W = 520, CAP_MAX_W = 1040, PAD_L = Space.MENU_CARD_PAD_H_CUE_PAD_L, PAD_R = Space.MENU_CARD_PAD_H_CUE_PAD_R;
+    private static final float ICON = 72, ICON_GAP = Space.MENU_ICON_GAP_CUE, RING_W = Stroke.W4, BOTTOM_GAP = Space.MENU_EDGE_CUE,
+            MARGIN = Space.MENU_EDGE;
+    private static final float TITLE_SIZE = Text.MENU_TITLE.size, CHIP_SIZE = Text.CHIP.size, CHIP_H = 34, CHIP_PAD = Space.MENU_CHIP_PAD_H_CUE,
+            CHIP_GAP = Space.MENU_ITEM_GAP_CUE;
 
     private static final long TOTAL_MS = 1500, REDUCED_MS = 1200;
 
@@ -66,20 +75,20 @@ final class PlayCueView extends View {
     private final RectF cap = new RectF();
     private final RectF tmp = new RectF();
     private final Path triangle = new Path();
-    private final Paint capFill = Theme.fill(0xE0141414);
+    private final Paint capFill = Theme.fill(Color.PLAY_CUE);
     private final Paint capStroke;
     private final Paint ringTrack;
     private final Paint ring;
-    private final Paint tri = Theme.fill(0xFFFFFFFF);
-    private final Paint chipFill = Theme.fill(0x24FFFFFF);
+    private final Paint tri = Theme.fill(org.lumen.ui.theme.Theme.Color.WHITE);
+    private final Paint chipFill = Theme.fill(Color.WHITE_TINT_CUE_CHIP_FILL);
     private final Paint sweep = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint;
     private final TextPaint chipPaint;
     private final Matrix sweepMatrix = new Matrix();
-    private final PathInterpolator inInterp = new PathInterpolator(0.2f, 0f, 0f, 1f);
-    private final PathInterpolator popInterp = new PathInterpolator(0.34f, 1.56f, 0.64f, 1f);
-    private final PathInterpolator outInterp = new PathInterpolator(0.4f, 0f, 1f, 1f);
-    private final PathInterpolator decel = new PathInterpolator(0f, 0f, 0.2f, 1f);
+    private final Interpolator inInterp = Curves.EMPHASIZED;
+    private final Interpolator popInterp = Curves.POP;
+    private final Interpolator outInterp = Curves.EXIT;
+    private final Interpolator decel = Curves.DECEL;
     private final float capW, winW, winH;
     /** (ascent + descent) / 2 of the title and chip fonts, measured once. */
     private final float titleMid, chipMid;
@@ -126,14 +135,12 @@ final class PlayCueView extends View {
         this.title = title == null ? "" : title;
         chips = chipList == null ? new String[0] : chipList.toArray(new String[0]);
 
-        capStroke = Theme.stroke(c, 0x1FFFFFFF, 2);
-        ringTrack = Theme.stroke(c, 0x26FFFFFF, RING_W);
-        ring = Theme.stroke(c, 0xD9FFFFFF, RING_W);
+        capStroke = Theme.stroke(c, Color.WHITE_HAIRLINE_CUE, Stroke.W2);
+        ringTrack = Theme.stroke(c, Color.WHITE_TRACK_CUE, RING_W);
+        ring = Theme.stroke(c, Color.WHITE_INK_CUE_PLAY_CUE, RING_W);
         ring.setStrokeCap(Paint.Cap.ROUND);
-        titlePaint = Theme.text(c, TITLE_SIZE, 0xF2FFFFFF, false);
-        titlePaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        chipPaint = Theme.text(c, CHIP_SIZE, 0xCCFFFFFF, false);
-        chipPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        titlePaint = Theme.text(c, Text.MENU_TITLE, Color.WHITE_INK_CUE_TITLE_PAINT);
+        chipPaint = Theme.text(c, Text.CHIP, Color.WHITE_MUTED_CUE);
 
         Paint.FontMetrics fm = titlePaint.getFontMetrics();
         titleMid = (fm.ascent + fm.descent) / 2f;
@@ -192,7 +199,8 @@ final class PlayCueView extends View {
         cap.set(left, top, left + capW, top + CAP_H * s);
         sweepBand = 180 * s;
         sweepShader = new LinearGradient(0, 0, sweepBand, sweepBand * 0.35f,
-                new int[] {0x00FFFFFF, 0x2EFFFFFF, 0x00FFFFFF}, new float[] {0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+                new int[] {Color.WHITE_TRANSPARENT, Color.WHITE_TINT_CUE_A, Color.WHITE_TRANSPARENT}, new float[] {0f, 0.5f, 1f},
+                Shader.TileMode.CLAMP);
         sweep.setShader(sweepShader);
     }
 

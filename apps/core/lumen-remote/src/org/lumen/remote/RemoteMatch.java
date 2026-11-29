@@ -6,8 +6,10 @@ import java.util.Locale;
 /**
  * Which advertiser is a remote and may be bonded now (pure, host-tested: test/run.sh). The names come from the remote
  * table (RemoteCatalog): a remote matches when its advertised name CONTAINS one of the names of a BLE_REMOTE row,
- * ignoring case (the stock RcPair rule of every XGIMI model is String.contains of "XGIMI RC" / "BLuetooth 4.0 RC",
- * case-sensitive; Lumen OS 1.0 matched the prefix "XGIMI RC" ignoring case; both stay accepted).
+ * ignoring case and reading '-' and '_' as spaces (the stock RcPair rule of every XGIMI model is String.contains of
+ * "XGIMI RC" / "BLuetooth 4.0 RC", case-sensitive; Lumen OS 1.0 matched the prefix "XGIMI RC" ignoring case; both stay
+ * accepted; the remotes of the X50 and HB families advertise "Xgimi-RC-X50", "Xgimi-RC-Z9XHB"). A bonded device is
+ * also the remote when its input device has the HID ids of a BLE_REMOTE row (isRemoteHid, RemotePairing).
  *
  * Unattended windows (first-run setup, no remote bonded, the remote-lost prompt, a bonded remote's reconnect window):
  * connectable, not this projector's own adapter name, and one of
@@ -31,15 +33,32 @@ public final class RemoteMatch {
 
     private RemoteMatch() {}
 
-    /** The table row of a BLE remote whose name the advertised name contains (ignoring case), else null. */
+    /**
+     * The table row of a BLE remote whose name the advertised name contains, ignoring case and reading '-' and '_' as
+     * spaces (the remotes of the X50 and HB families advertise "Xgimi-RC-&lt;model&gt;"); the longest such name wins,
+     * else null.
+     */
     public static RemoteCatalog.Row byName(String name) {
         if (name == null || name.isEmpty()) return null;
-        String up = name.toUpperCase(Locale.ROOT);
+        String up = fold(name);
+        RemoteCatalog.Row best = null;
+        int bestLen = 0;
         for (RemoteCatalog.Row r : RemoteCatalog.ROWS) {
             if (r.kind != RemoteKind.BLE_REMOTE) continue;
-            for (String n : r.names) if (up.contains(n.toUpperCase(Locale.ROOT))) return r;
+            for (String n : r.names) {
+                String f = fold(n);
+                if (f.length() > bestLen && up.contains(f)) {
+                    best = r;
+                    bestLen = f.length();
+                }
+            }
         }
-        return null;
+        return best;
+    }
+
+    /** A name as byName compares it: upper case, '-' and '_' read as spaces. */
+    static String fold(String s) {
+        return s.toUpperCase(Locale.ROOT).replace('-', ' ').replace('_', ' ');
     }
 
     /** A remote of the table by its Bluetooth name. */
@@ -51,6 +70,12 @@ public final class RemoteMatch {
     public static RemoteCatalog.Row byHid(int vendor, int product) {
         for (RemoteCatalog.Row r : RemoteCatalog.ROWS) if (r.vendor == vendor && r.product == product) return r;
         return null;
+    }
+
+    /** An input device with these HID ids is a BLE remote of the table (never the music controller, IR or keypad). */
+    public static boolean isRemoteHid(int vendor, int product) {
+        RemoteCatalog.Row r = vendor > 0 ? byHid(vendor, product) : null;
+        return r != null && r.kind == RemoteKind.BLE_REMOTE;
     }
 
     /** HID vendor of an XGIMI remote (BLE remote or 2.4 GHz receiver rows; never the IR receiver or the keypad). */

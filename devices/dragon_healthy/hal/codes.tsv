@@ -21,6 +21,7 @@ IGmpf	GMPF_SET_AUDIO_OUTPUT	59	setAudioOutput	W=writeUint8 R=	set	Play6Projector
 IGmpf	GMPF_GET_AUDIO_OUTPUT	60	getAudioOutput	W= R=readUint8	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 60); client Play6Gmpf
 IGmpf	GMPF_SET_SOUND_EFFECT	61	setSoundeffect	W=writeUint8 R=	set	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 61); client Play6Gmpf
 IGmpf	GMPF_GET_SOUND_EFFECT	62	getSoundeffect	W= R=readUint8	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 62); client Play6Gmpf
+IGmpf	GMPF_SET_AUDIO_LISTENER	67	setAudioListener	W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=	set	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 67); client Play6Gmpf
 IGmpf	GMPF_GET_CURRENT_ZOOM_STEP2	116	getCurrentZoomStep2	W= R=	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 116); client Play6Gmpf
 IGmpf	GMPF_GET_ZOOM_STEP_RANGE	117	getZoomStepRange	W= R=	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 117); client Play6Gmpf
 IGmpf	GMPF_SET_DIGITAL_ZOOM_STEP	118	setDigitalZoomStep	W=writeInt32 R=readInt32	set	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 118); client Play6Gmpf
@@ -87,6 +88,8 @@ IGmpf	GMPF_GET_EARC_ENABLE_STATE	632	getEARCEnableState	W= R=readBool	get	Play6P
 IGmpf	GMPF_SET_EARC_ENABLE	633	setEARCEnable	W=writeBool R=readBool	set	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 633); client Play6Gmpf
 IGmpf	GMPF_GET_HDMI_RANGE	634	getHdmiRange	W= R=readInt8	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 634); client Play6Gmpf
 IGmpf	GMPF_SET_HDMI_RANGE	635	setHdmiRange	W=writeInt8 R=readBool	set	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 635); client Play6Gmpf
+IGmpf	GMPF_GET_CEC_WAKE_UP_STATE	645	getCecWakeUpState	W= R=readBool	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 645); client Play6Gmpf; newsettings SignalRepository setDeviceAutoStart / setCEC / isDeviceAutoStart (Play 6 1.8.127 :902-922) -> GmDeviceManager; the vendor hdmi_cec.mt5889.so drops a received <Standby> while getCecWakeUpState is false; lumen-cec CecSettings vendor wake (cec-wakeflag-1129)
+IGmpf	GMPF_SET_CEC_WAKE_UP	646	setCecWakeUp	W=writeBool R=readBool	set	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 646); client Play6Gmpf; newsettings SignalRepository setDeviceAutoStart / setCEC / isDeviceAutoStart (Play 6 1.8.127 :902-922) -> GmDeviceManager; the vendor hdmi_cec.mt5889.so drops a received <Standby> while getCecWakeUpState is false; lumen-cec CecSettings vendor wake (cec-wakeflag-1129)
 IGmpf	GMPF_GET_GAME_MODE_OPTION	647	getGameModeOption	W= R=readInt32	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 647); client Play6Gmpf
 IGmpf	GMPF_SET_GAME_MODE_OPTION	648	setGameModeOption	W=writeInt32 R=readBool	set	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 648); client Play6Gmpf
 IGmpf	GMPF_GET_HDR_ENABLE	649	getHdrEnable	W= R=readBool	get	Play6Projector	stock research/play6/gmpf_codes_play6.tsv BpHwGmpf (Z9X code 649); client Play6Gmpf

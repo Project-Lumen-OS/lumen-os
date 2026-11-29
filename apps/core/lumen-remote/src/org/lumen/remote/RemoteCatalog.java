@@ -42,7 +42,7 @@ public final class RemoteCatalog {
         new Row("xgimi_rc_3840", RemoteKind.BLE_REMOTE, new String[] {"XGIMI RC"}, 0x000d, 0x3840, "HOME+BACK", false, true, "xgimi"),
         new Row("xgimi_rc_3841", RemoteKind.BLE_REMOTE, new String[] {"XGIMI RC"}, 0x000d, 0x3841, "HOME+BACK", false, true, "xgimi"),
         new Row("xgimi_rc_3842", RemoteKind.BLE_REMOTE, new String[] {"XGIMI RC"}, 0x000d, 0x3842, "HOME+BACK", false, true, "xgimi"),
-        new Row("xgimi_rc_s3r", RemoteKind.BLE_REMOTE, new String[] {"Xgimi-RC-S3R"}, 0x000d, 0x3843, "HOME+BACK", false, true, "xgimi"),
+        new Row("xgimi_rc_s3r", RemoteKind.BLE_REMOTE, new String[] {"Xgimi-RC-S3R", "Xgimi-RC-X50", "Xgimi-RC-Z9XHB"}, 0x000d, 0x3843, "HOME+BACK", false, true, "xgimi"),
         new Row("xgimi_rc_ai", RemoteKind.BLE_REMOTE, new String[] {"XGIMI RC"}, 0x1d5a, 0xc081, "HOME+BACK", true, true, "xgimi"),
         new Row("xgimi_rc_bt40", RemoteKind.BLE_REMOTE, new String[] {"BLuetooth 4.0 RC"}, -1, -1, "HOME+BACK", false, false, "xgimi"),
         new Row("xgimi_rc_cn", RemoteKind.BLE_REMOTE, new String[] {"\u6781\u7c73\u9065\u63a7\u5668"}, -1, -1, "HOME+BACK", false, false, "xgimi"),

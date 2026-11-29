@@ -92,3 +92,20 @@ apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/Family.java	
 apps/core/lumen-hdmi/src/org/lumen/hdmi/SourceFollow.java	sMain.postDelayed(TICK, SourceOff.FIRST_READ_MS);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/SourceFollow.java	m.addHdmiCecEnabledChangeListener(sWork::post, name -> sFollow = null);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/SleepSource.java	beforeSleep(ctx);
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiSource.java	        X50SwitchScreen.onSwitch(g, source);    // the stock player's screen blank around the switch (its model's feature)
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java	            X50SwitchScreen.onTvEvent(type, msg);
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/Gmpf.java	p -> { p.writeBoolean(on); p.writeInt(org.lumen.hdmi.SwitchBlank.ACTION_SWITCH_SOURCE); }
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50SwitchScreen.java	boolean on = SwitchBlank.featureOn(featureXml(model), SwitchBlank.FEATURE, false);
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50SwitchScreen.java	CONFIG + "/" + model + "/feature/feature.xml"
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/GmpfCall.java	"setScreenOnOffWithAction", "0,1;0..1,4"),
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiSource.java	if (AudioRules.isHdmi(target) && !AudioRules.isHdmi(now)) X50AreaReset.onPlayerStart(screen(), g);
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50AreaReset.java	AreaReset.onPlayerStart(new AreaReset.Host() {
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50AreaReset.java	@Override public boolean restore(int ratio) throws Exception { return g.restoreWin(ratio); }
+apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/GmpfCall.java	"restoreWinByAspRatio", "0..2;4..6"),
+apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java	if (isPort(target) && !isPort(now)) {
+apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java	org.lumen.projector.Family.onHdmiPlayerStart(app, g);
+apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java	org.lumen.projector.source.HbAreaReset.onPlayerStart(app, g);
+apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/source/HbAreaReset.java	AreaReset.onPlayerStart(new AreaReset.Host() {
+apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/source/HbAreaReset.java	@Override public boolean restore(int ratio) throws Exception { return g.restoreWinByAspRatio(ratio); }
+apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/source/HbAreaReset.java	@Override public int aspect() throws Exception { return g.getAspectRatioRaw(); }
+apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/hal/GmpfClient.java	return aidl.i32RetBool(GmpfCall.RESTORE_WIN_BY_ASP_RATIO, ratio);

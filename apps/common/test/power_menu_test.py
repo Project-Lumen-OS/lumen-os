@@ -18,7 +18,8 @@ import os, re, shutil, sys, tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 SHARED = {"res/values/lumen_power_menu.xml": "apps/common/overlay/values/lumen_power_menu.xml",
-          "res/layout/shutdown_dialog.xml": "apps/common/overlay/layout/shutdown_dialog.xml"}
+          "res/layout/shutdown_dialog.xml": "apps/common/overlay/layout/shutdown_dialog.xml",
+          "res/values/lumen_shutdown.xml": "apps/common/overlay/values/lumen_shutdown.xml"}
 ENTRIES = ["power", "restart"]
 ARRAY = re.compile(r'<string-array\s+name="config_globalActionsList"[^>]*>(.*?)</string-array>', re.S)
 

@@ -18,6 +18,7 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Battery cards and low-battery warnings of the Play 6 (design notes 3.3;
@@ -458,9 +459,9 @@ public final class BatteryNotices {
             band.setPadding(padH, padV, padH, padV);
             LinearLayout.LayoutParams wrap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            band.addView(new TextRow(app, app.getString(R.string.p6_batt_countdown_title), Theme.PANEL_TITLE_SIZE,
+            band.addView(new TextRow(app, app.getString(R.string.p6_batt_countdown_title), Theme.PANEL_TITLE_REGULAR,
                     Theme.TEXT), wrap);
-            msg = new TextRow(app, text(), Theme.ROW_TITLE_SIZE, Theme.TEXT_DIM);
+            msg = new TextRow(app, text(), Theme.ROW_TITLE, Theme.TEXT_DIM);
             band.addView(msg, wrap);
         }
 

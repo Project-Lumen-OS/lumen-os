@@ -28,13 +28,13 @@ public final class PaneProgress extends LinearLayout {
         setOrientation(VERTICAL);
         int pad = Ui.px(c, PaneStyle.ROW_PAD);
         setPaddingRelative(pad, Ui.px(c, PaneStyle.PROG_PAD_TOP), pad, Ui.px(c, PaneStyle.PROG_PAD_BOTTOM));
-        title = PaneStyle.text(c, PaneStyle.PROG_TITLE, PaneStyle.W_PROG, p.text1, 0);
+        title = PaneStyle.text(c, PaneStyle.PROG_TITLE, p.text1, 0);
         addView(title);
         bar = new Bar(c, p);
         LayoutParams blp = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(c, PaneStyle.BAR_H));
         blp.topMargin = Ui.px(c, PaneStyle.BAR_GAP);
         addView(bar, blp);
-        sub = PaneStyle.text(c, PaneStyle.PROG_SUB, Theme.Weight.REGULAR, p.text3, 0);
+        sub = PaneStyle.text(c, PaneStyle.PROG_SUB, p.text3, 0);
         LayoutParams slp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = Ui.px(c, PaneStyle.PROG_SUB_GAP);
         addView(sub, slp);

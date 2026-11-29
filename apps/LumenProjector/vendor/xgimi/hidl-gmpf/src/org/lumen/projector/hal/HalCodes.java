@@ -82,6 +82,7 @@ final class HalCodes {
     static final int GMPF_POWER_ON_AF_ENABLE = 302;                   // powerOnAFEnable  W=writeBool R=
     static final int GMPF_IS_POWER_ON_AF_ENABLED = 303;               // isPowerOnAFEnabled  W= R=readBool
     static final int GMPF_SET_PROJECTOR_FOCUS_LISTENER = 306;         // setProjectorFocusListener  W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=
+    static final int GMPF_SET_AUDIO_LISTENER = 67;                    // setAudioListener  W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=
     static final int GMPF_SET_GM_TV_LISTENER = 702;                   // setGmTvListener  W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=
     static final int GMPF_SEND_FOCUS_STATUS = 307;                    // sendFocusStatus  W=writeUint8 R=
     static final int GMPF_AUTO_KST = 326;                             // autoKst  W= R=readInt8
@@ -113,6 +114,8 @@ final class HalCodes {
     static final int GMPF_GET_HDMI_RANGE = 634;                       // getHdmiRange  W= R=readInt8
     static final int GMPF_SET_HDMI_RANGE = 635;                       // setHdmiRange  W=writeInt8 R=readBool
     static final int GMPF_GET_WAKE_UP_SOURCE = 639;                   // getWakeUpSource  W= R=readInt32
+    static final int GMPF_GET_CEC_WAKE_UP_STATE = 645;                // getCecWakeUpState  W= R=readBool
+    static final int GMPF_SET_CEC_WAKE_UP = 646;                      // setCecWakeUp  W=writeBool R=readBool
     static final int GMPF_GET_GAME_MODE_OPTION = 647;                 // getGameModeOption  W= R=readInt32
     static final int GMPF_SET_GAME_MODE_OPTION = 648;                 // setGameModeOption  W=writeInt32 R=readBool
     static final int GMPF_GET_UCD_LEVEL = 651;                        // getUcdLevel  W=writeInt32 R=readInt32

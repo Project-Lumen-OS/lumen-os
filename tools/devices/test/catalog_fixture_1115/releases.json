@@ -438,6 +438,60 @@
   ]
  },
  {
+  "tag_name": "titanmax-1.0.10-beta16",
+  "prerelease": true,
+  "draft": false,
+  "assets": [
+   {
+    "name": "SHA256SUMS",
+    "size": 115
+   },
+   {
+    "name": "SHA256SUMS.sig",
+    "size": 512
+   },
+   {
+    "name": "lumen-os-titanmax-1.0.10-beta16-nogms-full-ota.zip",
+    "size": 770714449
+   },
+   {
+    "name": "lumen-os-titanmax-1.0.10-beta16-nogms-full-payload_metadata.bin",
+    "size": 30079
+   },
+   {
+    "name": "lumen-os-titanmax-1.0.10-beta16-nogms-system.img",
+    "size": 1086758912
+   }
+  ]
+ },
+ {
+  "tag_name": "titannoir-1.0.10-beta15",
+  "prerelease": true,
+  "draft": false,
+  "assets": [
+   {
+    "name": "SHA256SUMS",
+    "size": 116
+   },
+   {
+    "name": "SHA256SUMS.sig",
+    "size": 512
+   },
+   {
+    "name": "lumen-os-titannoir-1.0.10-beta15-nogms-full-ota.zip",
+    "size": 770715487
+   },
+   {
+    "name": "lumen-os-titannoir-1.0.10-beta15-nogms-full-payload_metadata.bin",
+    "size": 30079
+   },
+   {
+    "name": "lumen-os-titannoir-1.0.10-beta15-nogms-system.img",
+    "size": 1086758912
+   }
+  ]
+ },
+ {
   "tag_name": "titanpro-1.0.10-beta1",
   "prerelease": true,
   "draft": false,
@@ -457,6 +511,33 @@
    {
     "name": "trial.sh",
     "size": 6074
+   }
+  ]
+ },
+ {
+  "tag_name": "titanpro-1.0.10-beta16",
+  "prerelease": true,
+  "draft": false,
+  "assets": [
+   {
+    "name": "SHA256SUMS",
+    "size": 115
+   },
+   {
+    "name": "SHA256SUMS.sig",
+    "size": 512
+   },
+   {
+    "name": "lumen-os-titanpro-1.0.10-beta16-nogms-full-ota.zip",
+    "size": 770714757
+   },
+   {
+    "name": "lumen-os-titanpro-1.0.10-beta16-nogms-full-payload_metadata.bin",
+    "size": 30079
+   },
+   {
+    "name": "lumen-os-titanpro-1.0.10-beta16-nogms-system.img",
+    "size": 1086758912
    }
   ]
  },

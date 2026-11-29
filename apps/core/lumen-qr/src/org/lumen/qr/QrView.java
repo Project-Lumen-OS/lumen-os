@@ -17,8 +17,10 @@ import android.view.View;
 public final class QrView extends View {
     /** the quiet zone of the standard, in modules on each side */
     static final int QUIET = 4;
-    private static final int CARD = 0xFFFFFFFF, DARK = 0xFF000000;
-    private static final float CARD_RADIUS_DP = 10;
+    // lumen-qr is built without lumen-ui (the public Lumen OS Live export takes it): its two look values are copies of
+    // the theme, pinned to tokens.json by tools/theme/test/theme_test.py (PublicModuleTest)
+    private static final int CARD = 0xFFFFFFFF, DARK = 0xFF000000;   // theme: Color.QR_CARD, Color.BLACK (QR data)
+    private static final float CARD_RADIUS_DP = 10;                  // theme: Radius.R20 (design px) in dp
 
     private final Paint dark = new Paint();
     private final Paint white = new Paint();

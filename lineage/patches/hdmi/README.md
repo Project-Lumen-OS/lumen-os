@@ -3,6 +3,13 @@
 `0001-hdmi-vendor-earc-link.patch`: the stock XGIMI ARC/eARC linkage in the LineageOS 21 `frameworks/base` HDMI
 service (all families: Z9X, HB, RS 20, X50 line). See the patch header for the rules.
 
+`0002-hdmi-standby-stock.patch`: which `<Standby>` from an HDMI device puts the projector to sleep, as the stock XGIMI
+framework of each model decides it (LineageOS 21 obeys only the current active source, so a voice speaker's "turn off"
+on Home or on another input was dropped). Every family: any device's `<Standby>`; the Z9X image sets
+`ro.lumen.cec.standby_rule=active_seen` (overlay/v1/build_prop_v1.txt) for the Z9X 6.15.62 rule: any device until another
+device sent `<Active Source>` since the last standby, then only the active source. Evidence in the patch header; built
+into services.jar with 0001 (`services.py` applies every `0*.patch` in name order).
+
 - Status: built into every image as the services.jar fix `services_hdmi` of `tools/base_patch` (README "services.jar":
   the patched classes swapped into each base's services.jar, odex, vdex, app image and profiles made with the base
   build's own soong dexpreopt command, pinned per base in `tools/base_patch/framework.tsv`). A soong rebuild of

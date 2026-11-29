@@ -9,10 +9,8 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
 
-    <style name="Theme.Z9xAirPlay.Settings" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:colorAccent">@color/accent</item>
-    </style>
+    <!-- The app's default (no activity shows it: the receiver and casting screens have their own). -->
+    <style name="Theme.Z9xAirPlay.Settings" parent="@android:style/Theme.DeviceDefault.NoActionBar" />
 
     <!-- Screen casting: the Lumen look, drawn by the screen itself on its own field colour. -->
     <style name="Theme.Z9xAirPlay.Cast" parent="@android:style/Theme.DeviceDefault.NoActionBar">

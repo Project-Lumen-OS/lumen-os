@@ -16,6 +16,7 @@ END = 'src/org/lumen/miracast/core/EndReason.java'
 P2P = 'src/org/lumen/miracast/P2pController.java'
 SVC = 'src/org/lumen/miracast/MiracastService.java'
 MIR = 'src/org/lumen/miracast/MirrorActivity.java'
+CARD = 'src/org/lumen/miracast/PromptOverlay.java'
 
 MUTANTS = [
     ('M3 answers "none" for unknown keys (the 1.0.10 reply)', SESS, '            default: return null;\n', '            default: return "none";\n'),
@@ -39,6 +40,11 @@ MUTANTS = [
     ('prompt under the screensaver', SVC, '        wakeFromScreensaver("connection request");\n', ''),
     ('a hidden mirror screen ends the session', MIR, '        if (!resumedOnce) {\n            // started under another window',
      '        if (false) {\n            // started under another window'),
+    ('the mirroring status at the body size', MIR, 'Theme.Text.BODY_MIRACAST_STATUS,', 'Theme.Text.BODY,'),
+    ('the casting card PIN at the display size', CARD, 'PIN = Theme.Text.DISPLAY_CAST_PIN,', 'PIN = Theme.Text.DISPLAY,'),
+    ('the casting card title at the title size', CARD, 'TITLE = Theme.Text.TITLE_CAST_PROMPT,', 'TITLE = Theme.Text.TITLE,'),
+    ('the casting card buttons at the button size', CARD, 'BUTTON = Theme.Text.BUTTON_CAST_PROMPT;', 'BUTTON = Theme.Text.BUTTON;'),
+    ('the PIN groups swap in Arabic', CARD, '        digits.setTextDirection(View.TEXT_DIRECTION_LTR);', ''),
 ]
 
 

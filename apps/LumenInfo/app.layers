@@ -1,0 +1,7 @@
+# Recipe of LumenInfo, read by tools/devices/assemble_app.py: the one theme (apps/core/lumen-ui: Theme, Ui, Overlays)
+# plus this app. build.sh, build_hb.sh, tools/devices/build_apps.sh and tools/arch/baseline.sh assemble it and build
+# from the assembled tree.
+app       LumenInfo
+module    lumen-ui
+top       apps/LumenInfo
+skip      build/ test/ *.apk README*.md .DS_Store app.layers build.sh build_hb.sh

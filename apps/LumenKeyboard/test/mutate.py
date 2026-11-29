@@ -17,6 +17,13 @@ G = "tools/gen_layouts.py"
 
 # name: (file, old, new): old must occur exactly once
 MUTANTS = {
+    "languages_name_as_label": (K + "LanguagesActivity.java", "NAME = Theme.Text.LABEL_KEYBOARD_LANGUAGE,", "NAME = Theme.Text.LABEL,"),
+    "languages_rtl_never": (K + "LanguagesActivity.java", "mRtl = android.text.TextUtils.getLayoutDirectionFromLocale(ui) == View.LAYOUT_DIRECTION_RTL;", "mRtl = false;"),
+    "languages_rtl_switch_right": (K + "LanguagesActivity.java", "        if (mRtl) r.addView(mark, markLp);\n", "\n"),
+    "languages_rtl_left_aligned": (K + "LanguagesActivity.java", "return mRtl ? Gravity.RIGHT : Gravity.LEFT;", "return Gravity.LEFT;"),
+    "languages_column_wraps": (K + "LanguagesActivity.java", "sv.addView(col, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));", "sv.addView(col);"),
+    "languages_note_as_caption": (K + "LanguagesActivity.java", "NOTE = Theme.Text.HINT,", "NOTE = Theme.Text.CAPTION,"),
+    "redraw_without_keys": (L + "LeanbackKeyboardView.java", "        if (mKeys == null) return;\n        createKeyImageViews(mKeys);", "        createKeyImageViews(mKeys);"),
     "first_start_no_russian": (K + "LanguagePolicy.java", "{KeyboardLanguage.LATIN, KeyboardLanguage.RUSSIAN}", "{KeyboardLanguage.LATIN}"),
     "first_start_no_latin": (K + "LanguagePolicy.java", "{KeyboardLanguage.LATIN, KeyboardLanguage.RUSSIAN}", "{KeyboardLanguage.RUSSIAN}"),
     "first_start_no_system": (K + "LanguagePolicy.java", "        addSystem(out, system, null);\n", "\n"),

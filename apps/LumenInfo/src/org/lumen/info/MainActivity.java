@@ -4,7 +4,6 @@ package org.lumen.info;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -25,9 +24,20 @@ import org.lumen.info.data.Collector;
 import org.lumen.info.data.Snapshot;
 import org.lumen.info.ui.EdidText;
 import org.lumen.info.ui.Rows;
+import org.lumen.ui.Inter;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Size;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.ThemeColor;
+import org.lumen.ui.theme.ThemeDimen;
+import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * The TV screen: sections on the left (Video, Audio, HDMI inputs, System, Overlay), live rows on the right,
@@ -36,8 +46,8 @@ import java.util.List;
  */
 public final class MainActivity extends Activity implements Collector.Listener {
     private static final int OVERLAY = 4;
-    private static final int C_BG = 0xFF101114, C_PANEL = 0xFF17181B, C_FOCUS = 0xFF2B3B5C, C_TEXT = 0xFFF4EFE6,
-            C_DIM = 0xFFAAB0BA, C_ACCENT = 0xFFF2B26B;
+    private static final int C_BG = Theme.Color.BG_1X, C_PANEL = Theme.Color.PANEL_1X, C_FOCUS = Theme.Color.INFO_FOCUS,
+            C_TEXT = Theme.Color.NIGHT_TEXT, C_DIM = Theme.Color.IDLE_TEXT, C_ACCENT = LumenTheme.DARK.markCore;
 
     private Collector collector;
     private Prefs prefs;
@@ -74,76 +84,78 @@ public final class MainActivity extends Activity implements Collector.Listener {
     }
 
     // ================================================================ layout
-    private int dp(float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+    /** A theme size (design px) in real px. */
+    private int dp(@ThemeDimen float design) {
+        return Ui.px(this, design);
     }
 
     private View build() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setBackgroundColor(C_BG);
-        int safe = dp(27);
+        int safe = dp(Space.SAFE);
         root.setPadding(safe, safe, safe, safe);
 
         nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text(getString(R.string.app_name), 26, C_TEXT, true);
+        TextView title = text(getString(R.string.app_name), Theme.Text.HEADLINE, C_TEXT);
         nav.addView(title);
-        TextView sub = text(getString(R.string.app_subtitle), 14, C_DIM, false);
-        sub.setPadding(0, dp(4), 0, dp(20));
+        TextView sub = text(getString(R.string.app_subtitle), Theme.Text.CAPTION, C_DIM);
+        sub.setPadding(0, dp(Space.TEXT_GAP_INFO_DETAILS), 0, dp(Space.TEXT_GAP_INFO_SUB));
         nav.addView(sub);
         int[] names = {R.string.sec_video, R.string.sec_audio, R.string.sec_hdmi, R.string.sec_system, R.string.sec_overlay};
         for (int i = 0; i < names.length; i++) {
             final int sec = i;
-            TextView t = focusable(getString(names[i]), 18);
+            TextView t = focusable(getString(names[i]), Theme.Text.LABEL_INFO_SECTION);
             t.setOnFocusChangeListener((v, has) -> { if (has) select(sec, false); });
             t.setOnClickListener(v -> select(sec, true));
             nav.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             navItems.add(t);
         }
-        root.addView(nav, new LinearLayout.LayoutParams(dp(260), ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(nav, new LinearLayout.LayoutParams(dp(Size.INFO_NAV_W), ViewGroup.LayoutParams.MATCH_PARENT));
 
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         GradientDrawable panel = new GradientDrawable();
         panel.setColor(C_PANEL);
-        panel.setCornerRadius(dp(14));
+        panel.setCornerRadius(dp(Radius.PANEL));
         scroll.setBackground(panel);
-        scroll.setPadding(dp(18), dp(14), dp(18), dp(14));
+        scroll.setPadding(dp(Space.LIST_PAD_INFO_SCROLL_A), dp(Space.LIST_PAD_INFO_SCROLL), dp(Space.LIST_PAD_INFO_SCROLL_A), dp(Space.LIST_PAD_INFO_SCROLL));
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(list, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        sp.leftMargin = dp(24);
+        sp.leftMargin = dp(Space.ITEM_GAP_INFO);
         root.addView(scroll, sp);
         return root;
     }
 
-    private TextView text(String s, float sp, int color, boolean bold) {
+    /** A text in the system sans ({@link Theme.Type#SYSTEM}) in a text role. */
+    private TextView text(String s, TextStyle style, @ThemeColor int color) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(this, style.size)); // in sp: it follows the user's text size
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(Inter.face(Type.SYSTEM, style.weight));
         return t;
     }
 
     private StateListDrawable focusBg() {
         GradientDrawable f = new GradientDrawable();
         f.setColor(C_FOCUS);
-        f.setCornerRadius(dp(10));
+        f.setCornerRadius(dp(Radius.ROW));
         StateListDrawable d = new StateListDrawable();
         d.addState(new int[] {android.R.attr.state_focused}, f);
         d.addState(new int[] {}, new ColorDrawable(Color.TRANSPARENT));
         return d;
     }
 
-    private TextView focusable(String s, float sp) {
-        TextView t = text(s, sp, C_TEXT, false);
+    private TextView focusable(String s, TextStyle style) {
+        TextView t = text(s, style, C_TEXT);
         t.setFocusable(true);
         t.setClickable(true);
         t.setBackground(focusBg());
-        t.setPadding(dp(14), dp(10), dp(14), dp(10));
+        t.setPadding(dp(Space.ROW_PAD_H_INFO), dp(Space.ROW_PAD_V), dp(Space.ROW_PAD_H_INFO), dp(Space.ROW_PAD_V));
         return t;
     }
 
@@ -189,10 +201,10 @@ public final class MainActivity extends Activity implements Collector.Listener {
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setFocusable(true);
         line.setBackground(focusBg());
-        line.setPadding(dp(12), dp(8), dp(12), dp(8));
-        TextView l = text(r.label, 16, C_DIM, false);
-        TextView v = text(r.value == null ? getString(R.string.na) : r.value, 16, r.value == null ? C_DIM : C_TEXT, false);
-        line.addView(l, new LinearLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.WRAP_CONTENT));
+        line.setPadding(dp(Space.ROW_PAD_H), dp(Space.ROW_PAD_V_INFO), dp(Space.ROW_PAD_H), dp(Space.ROW_PAD_V_INFO));
+        TextView l = text(r.label, Theme.Text.LABEL_INFO_ROW, C_DIM);
+        TextView v = text(r.value == null ? getString(R.string.na) : r.value, Theme.Text.VALUE_INFO, r.value == null ? C_DIM : C_TEXT);
+        line.addView(l, new LinearLayout.LayoutParams(dp(Size.INFO_LABEL_W), ViewGroup.LayoutParams.WRAP_CONTENT));
         line.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         list.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         shownKeys.add(r.key);
@@ -239,13 +251,13 @@ public final class MainActivity extends Activity implements Collector.Listener {
     private void hdmiPage() {
         Snapshot s = last;
         if (s != null && !s.vendor && s.time > 0 && s.inputSource == null) {
-            TextView t = text(getString(R.string.not_hb), 15, C_DIM, false);
-            t.setPadding(dp(12), dp(16), dp(12), dp(8));
+            TextView t = text(getString(R.string.not_hb), Theme.Text.BODY, C_DIM);
+            t.setPadding(dp(Space.INSET), dp(Space.TEXT_GAP_INFO_HDMI_PAGE), dp(Space.INSET), dp(Space.TEXT_GAP));
             list.addView(t);
             return;
         }
-        TextView note = text(getString(R.string.hdmi_note), 14, C_DIM, false);
-        note.setPadding(dp(12), dp(16), dp(12), dp(8));
+        TextView note = text(getString(R.string.hdmi_note), Theme.Text.CAPTION, C_DIM);
+        note.setPadding(dp(Space.INSET), dp(Space.TEXT_GAP_INFO_HDMI_PAGE), dp(Space.INSET), dp(Space.TEXT_GAP));
         list.addView(note);
         if (s != null && s.ports != null) {
             for (Snapshot.Port p : s.ports) {
@@ -260,7 +272,7 @@ public final class MainActivity extends Activity implements Collector.Listener {
     }
 
     private void action(String label, View.OnClickListener l) {
-        TextView t = focusable(label, 16);
+        TextView t = focusable(label, Theme.Text.LABEL_INFO_ACTION);
         t.setTextColor(C_ACCENT);
         t.setOnClickListener(l);
         list.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -273,18 +285,18 @@ public final class MainActivity extends Activity implements Collector.Listener {
         }
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(20), dp(12), dp(20), dp(12));
+        box.setPadding(dp(Space.CARD_PAD_H_INFO_DETAILS), dp(Space.CARD_PAD_V), dp(Space.CARD_PAD_H_INFO_DETAILS), dp(Space.CARD_PAD_V));
         for (EdidText.Line l : EdidText.lines(this, e, name)) {
-            TextView t = text(l.label + ": " + l.value, 14, C_TEXT, false);
+            TextView t = text(l.label + ": " + l.value, Theme.Text.BODY, C_TEXT);
             t.setFocusable(true);
             t.setBackground(focusBg());
-            t.setPadding(dp(8), dp(4), dp(8), dp(4));
+            t.setPadding(dp(Space.INSET_INFO), dp(Space.TEXT_GAP_INFO_DETAILS), dp(Space.INSET_INFO), dp(Space.TEXT_GAP_INFO_DETAILS));
             box.addView(t);
         }
-        TextView raw = text(getString(R.string.e_raw) + ":\n" + e.hexDump(), 12, C_DIM, false);
-        raw.setTypeface(Typeface.MONOSPACE);
+        TextView raw = text(getString(R.string.e_raw) + ":\n" + e.hexDump(), Theme.Text.BODY, C_DIM);
+        raw.setTypeface(Inter.face(Type.MONO, Theme.Text.BODY.weight));
         raw.setFocusable(true);
-        raw.setPadding(dp(8), dp(8), dp(8), dp(4));
+        raw.setPadding(dp(Space.INSET_INFO), dp(Space.TEXT_GAP), dp(Space.INSET_INFO), dp(Space.TEXT_GAP_INFO_DETAILS));
         box.addView(raw);
         ScrollView sv = new ScrollView(this);
         sv.addView(box);
@@ -333,8 +345,8 @@ public final class MainActivity extends Activity implements Collector.Listener {
         setting(getString(R.string.o_layout), () -> layouts[prefs.layout()], () -> prefs.setLayout(1 - prefs.layout()));
         setting(getString(R.string.o_corner), () -> corners[prefs.corner()], () -> prefs.setCorner((prefs.corner() + 1) % 4));
         setting(getString(R.string.o_size), () -> sizes[prefs.size()], () -> prefs.setSize((prefs.size() + 1) % 3));
-        TextView hint = text(getString(R.string.o_hint), 14, C_DIM, false);
-        hint.setPadding(dp(12), dp(16), dp(12), dp(8));
+        TextView hint = text(getString(R.string.o_hint), Theme.Text.HINT, C_DIM);
+        hint.setPadding(dp(Space.CARD_PAD_H_INFO_SETTING), dp(Space.CARD_PAD_V_INFO_HINT), dp(Space.CARD_PAD_H_INFO_SETTING), dp(Space.CARD_PAD_V_INFO_SETTING));
         list.addView(hint);
     }
 
@@ -346,9 +358,9 @@ public final class MainActivity extends Activity implements Collector.Listener {
         line.setFocusable(true);
         line.setClickable(true);
         line.setBackground(focusBg());
-        line.setPadding(dp(12), dp(10), dp(12), dp(10));
-        TextView l = text(label, 17, C_TEXT, false);
-        TextView v = text(value.get(), 17, C_ACCENT, false);
+        line.setPadding(dp(Space.ROW_PAD_H), dp(Space.ROW_PAD_V), dp(Space.ROW_PAD_H), dp(Space.ROW_PAD_V));
+        TextView l = text(label, Theme.Text.LABEL_INFO_OVERLAY, C_TEXT);
+        TextView v = text(value.get(), Theme.Text.VALUE_INFO_OVERLAY, C_ACCENT);
         v.setGravity(Gravity.END);
         line.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         line.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));

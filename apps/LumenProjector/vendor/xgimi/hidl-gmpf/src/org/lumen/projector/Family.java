@@ -210,6 +210,13 @@ public final class Family {
         return true;
     }
 
+    /**
+     * core source/HdmiSource, HAL thread: the video window goes from a non HDMI source to a port. Nothing on this
+     * family: the Z9X player has no display area check at its start (xhplayer V6.15.62: no checkAndResetDisplayArea).
+     */
+    public static void onHdmiPlayerStart(Context app, org.lumen.projector.hal.GmpfClient g) {
+    }
+
     /** App: the signal panel's tokens of this family's gmpf values. */
     public static org.lumen.projector.panel.Z9xSignalTokens signalTokens() {
         return new org.lumen.projector.panel.Z9xSignalTokens();
@@ -565,6 +572,14 @@ public final class Family {
     /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game profile (game/HdmiEvents). */
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
+    }
+
+    /**
+     * cec/CecPolicy (lumen-cec CecSettings): the vendor's own "turn on with an HDMI device" flag, IGmpf 645 / 646 (devices/horse_popular/hal/codes.tsv; the RS 20 line by method name),
+     * the stock calls of newsettings SignalRepository.
+     */
+    public static org.lumen.cec.CecWakeFlag.Vendor cecVendorWake() {
+        return org.lumen.projector.cec.GmpfCecWake.INSTANCE;
     }
 
     /** remote/ProjectorRemoteHost: this wake came from an HDMI device over CEC (cec/CecPolicy). */

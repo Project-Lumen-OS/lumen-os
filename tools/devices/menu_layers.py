@@ -34,7 +34,8 @@ Every reader of a menu profile goes through this file:
     python3 menu_layers.py --view ROOT OUT   OUT: ROOT as links, every devices/<codename>/menu.json the effective one
                                              (test runners whose tests open the profile files themselves)
 
-Python: menu_layers.effective(path) (dict), text(path), files(path), models(root), profile(root, codename).
+Python: menu_layers.effective(path) (dict), text(path), files(path), models(root), profile(root, codename),
+layer_with(path, text) (the layer of the chain that holds a text: test mutators).
 An include is a path relative to the tree (gsi/); in a flat folder of staged inputs it is the file of the same name
 next to FILE (tools/devices/layered.py locate).
 """
@@ -281,6 +282,22 @@ def copy_profile(src, dst):
     with open(dst, "w", encoding="utf-8") as f:
         f.write(text(src))
     return dst
+
+
+def layer_with(path, text):
+    """The one layer of PATH's chain (files(path), what the build merges) whose file holds TEXT, exactly once and in no
+    other layer of the chain: where an edit of a model's menu data lands (test mutators name the model's profile and
+    the text, the layer follows the data when a row moves between the model, its family and the base). LayerError
+    when no layer or more than one holds it."""
+    hits = []
+    for p in files(path):
+        with open(p, encoding="utf-8") as f:
+            n = f.read().count(text)
+        if n:
+            hits.append((p, n))
+    if len(hits) != 1 or hits[0][1] != 1:
+        raise LayerError("%s: %r is in %s" % (path, text[:80], ", ".join("%s %d times" % h for h in hits) or "no layer"))
+    return hits[0][0]
 
 
 def materialize(path):

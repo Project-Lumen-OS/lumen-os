@@ -9,6 +9,7 @@ import android.text.TextPaint;
 import android.view.View;
 
 import org.lumen.projector.R;
+import org.lumen.ui.theme.Theme;
 
 /**
  * The four-corner keystone screen of every projector that runs it from a tool screen (X50 family CornerActivity), drawn
@@ -23,8 +24,8 @@ import org.lumen.projector.R;
  */
 public final class CornerView extends View {
     /** Stock color_bg_pure_2. */
-    static final int PAGE = 0xFF4A4A4A;
-    static final int LINE = 0x99FFFFFF, DOT = 0xCCFFFFFF;
+    static final int PAGE = Theme.Color.XGIMI_PAGE;
+    static final int LINE = Theme.Color.WHITE_ART_CORNER_LINE, DOT = Theme.Color.WHITE_ART_CORNER_DOT;
     /** Corner order of the vendor and of every Lumen corner tool: top left, top right, bottom right, bottom left. */
     static final int TL = 0, TR = 1, BR = 2, BL = 3;
 
@@ -40,9 +41,9 @@ public final class CornerView extends View {
 
     public CornerView(Context c) {
         super(c);
-        title = QpdStyle.text(c, 36, 600, QpdStyle.INK);
-        sub = QpdStyle.text(c, 24, 400, QpdStyle.MUTE);
-        keys = QpdStyle.text(c, 22, 400, QpdStyle.INK);
+        title = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.INK);
+        sub = QpdStyle.text(c, Theme.Text.MENU_BODY, QpdStyle.MUTE);
+        keys = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.INK);
         titleText = c.getString(R.string.lumen_corner_title);
         circleText = c.getString(R.string.lumen_corner_circle);
         moveText = c.getString(R.string.lumen_corner_keys_move);
@@ -83,7 +84,7 @@ public final class CornerView extends View {
         c.drawRect(l, t, r, b, line);
         float[][] at = {{l, t}, {r, t}, {r, b}, {l, b}};
         for (float[] p : at) c.drawCircle(p[0], p[1], 9 * s, line);
-        line.setStrokeWidth(4 * s);
+        line.setStrokeWidth(Theme.Stroke.W4 * s);
         c.drawCircle(w / 2, h / 2, 160 * s, line);
         c.drawLine(w / 2 - 48 * s, h / 2, w / 2 + 48 * s, h / 2, line);
         c.drawLine(w / 2, h / 2 - 48 * s, w / 2, h / 2 + 48 * s, line);

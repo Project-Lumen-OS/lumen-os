@@ -22,6 +22,9 @@ if [ ! -f "$K/testkey.pk8" ] || [ ! -f "$K/testkey.x509.pem" ]; then
    openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -in "$K/testkey.key.pem" -out "$K/testkey.pk8"
    rm -f "$K/testkey.key.pem")
 fi
+# the app tree: lumen-ui module + this app (app.layers, tools/devices/assemble_app.py), assembled into build/tree
+python3 -B "$GSI/tools/devices/assemble_app.py" --quiet "$HERE/app.layers" --out "$HERE/build/tree" \
+  || { echo "build.sh: app.layers does not assemble" >&2; exit 1; }
 KEY_PK8=$K/testkey.pk8 KEY_PEM=$K/testkey.x509.pem BUILD_DIR=$HERE/build/out-testkey \
-  sh "$GSI/apps/build_apk.sh" "$HERE" "$OUT"
+  sh "$GSI/apps/build_apk.sh" "$HERE/build/tree" "$OUT"
 LUMEN_GSI=$GSI sh "$HERE/test/run.sh"

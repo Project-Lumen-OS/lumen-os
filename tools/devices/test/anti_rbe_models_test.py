@@ -32,7 +32,13 @@ MUTANTS = [
     ("g0118_row_without_stock", "devices/goat_elegant/hal/model_features.tsv", "G0148\tBOOST", "G0118\tBOOST\nG0148\tBOOST"),
     ("stock_rs20_node", ST, "g0063\tG0063\tathena\tno\t-", "g0063\tG0063\tathena\tyes\ttrue"),
     ("stock_titan_key", ST, "h0062\tH0062\tdianahypro\tyes\ttrue", "h0062\tH0062\tdianahypro\tyes\t-"),
-    ("stock_profile_missing", ST, "g0089\tG0089\tathenapromasterhl\tno\t-\topen\tRS 20 line\n", ""),
+    ("stock_profile_missing", ST, "g0089\tG0089\tathenapromasterhl\tno\t-\topen\tRS 20 line\tno\n", ""),
+    ("x50ultra_offers_mode", "devices/_family/x50ultra/x50ultra.menu.json", '"picture.anti_rbe_mode": "the dianapro', '"picture.zz": "the dianapro'),
+    ("titan_hides_mode", "devices/_family/titan/titan.menu.json", '"off": {', '"off": {\n    "picture.anti_rbe_mode": "mutant",'),
+    ("stock_titan_no_mode", ST, "h0063\tH0063\tdianahymax\tyes\ttrue\topen\tTITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)\tyes",
+     "h0063\tH0063\tdianahymax\tyes\ttrue\topen\tTITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)\tno"),
+    ("stock_mode_without_row", ST, "g0109\tG0109\tbollywood\tno\t-\topen\tMIRA v1.3.1\tno", "g0109\tG0109\tbollywood\tno\t-\topen\tMIRA v1.3.1\tyes"),
+    ("mode_one_option", "devices/_family/x50/x50.menu.json", '"picture.anti_rbe_mode": {"options": ["standard", "enhanced"]}', '"picture.anti_rbe_mode": {"options": ["standard"]}'),
 ]
 
 

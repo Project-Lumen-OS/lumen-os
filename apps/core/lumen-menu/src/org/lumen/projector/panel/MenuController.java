@@ -11,12 +11,12 @@ import android.view.View;
 
 import org.lumen.icons.IconText;
 import org.lumen.menu.ChoiceStep;
-import org.lumen.menu.MenuRequest;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.IrisRule;
 import org.lumen.menu.LockedRow;
 import org.lumen.menu.MenuProfile;
+import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PressAgain;
@@ -31,8 +31,8 @@ import org.lumen.menu.quick.FullLayout;
 import org.lumen.menu.quick.Placement;
 import org.lumen.menu.quick.Presentation;
 import org.lumen.menu.quick.QuickCatalog;
-import org.lumen.menu.quick.QuickItem;
 import org.lumen.menu.quick.QuickDefaults;
+import org.lumen.menu.quick.QuickItem;
 import org.lumen.menu.quick.QuickLayout;
 import org.lumen.menu.quick.QuickLayoutJson;
 import org.lumen.menu.quick.QuickPacker;
@@ -41,8 +41,8 @@ import org.lumen.menu.sound.OutputRefresh;
 import org.lumen.menu.utils.Texts;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.CheckRow;
+import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.EqBandsRow;
 import org.lumen.projector.ui.HeaderRow;
@@ -55,13 +55,13 @@ import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.TextRow;
-import org.lumen.ui.LumenTheme;
-import org.lumen.ui.Palette;
-import org.lumen.ui.ThemeMode;
-import org.lumen.projector.ui.Theme;
 import org.lumen.projector.ui.ToggleRow;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemPages;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.Palette;
+import org.lumen.ui.ThemeMode;
+import org.lumen.ui.theme.Theme;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -110,11 +110,15 @@ public final class MenuController {
     static final long CHOICE_COMMIT_MS = 500, PICTURE_MODE_COMMIT_MS = 700, SLIDER_GUARD_MS = 800;
     static final long BOOST_PRESS_WINDOW_MS = 3_000, CONFIRM_RECHECK_MS = 300;
 
-    /** Choices shown as radio rows on their page (stock projection page), not as a stepping row. */
-    static final Set<FeatureId> INLINE_RADIOS = set(FeatureId.PROJECTION_MODE);
-    /** Choosing the value shown already does nothing (stock: picture mode, home screen, projection). */
+    /**
+     * Choices shown as radio rows on their page, not as a stepping row: the stock projection page, the TITAN rainbow
+     * reduction page (picture_anti_rbe_entrance: the switch, then the standard and enhanced cells, enhanced greyed in
+     * Boost: a greyed radio stays listed, a stepping row would drop it).
+     */
+    static final Set<FeatureId> INLINE_RADIOS = set(FeatureId.PROJECTION_MODE, FeatureId.PICTURE_ANTI_RBE_MODE);
+    /** Choosing the value shown already does nothing (stock: picture mode, home screen, projection, rainbow mode). */
     static final Set<FeatureId> SKIP_SAME = set(FeatureId.PICTURE_MODE, FeatureId.SETTINGS_LAUNCHER, FeatureId.PROJECTION_MODE,
-            FeatureId.PICTURE_3D);
+            FeatureId.PICTURE_3D, FeatureId.PICTURE_ANTI_RBE_MODE);
     /** These close the menu first and act when it is gone (they show their own overlay or leave the menu). */
     static final Set<FeatureId> CLOSE_FIRST = set(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.FOCUS_AF_NOW,
             FeatureId.FOCUS_MANUAL, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_UI_RESOLUTION,
@@ -124,7 +128,7 @@ public final class MenuController {
             FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID,
             FeatureId.LAMP_OFF);
     /** A closed panel's exit animation and a frame more: then the action behind it runs. */
-    static final long AFTER_CLOSE_MS = Theme.PANEL_EXIT_MS + 60;
+    static final long AFTER_CLOSE_MS = Theme.Motion.XGIMI_PANEL_EXIT + 60;
     /** These leave the menu for another app or screen: refused while the first-run setup runs. */
     static final Set<FeatureId> SETUP_GATED = set(FeatureId.INPUT, FeatureId.BLUETOOTH, FeatureId.NETWORK,
             FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_CEC, FeatureId.SETTINGS_HDMI,
@@ -222,7 +226,7 @@ public final class MenuController {
     private Boolean lastBoost;
     private final PressAgain boostAsk = new PressAgain(BOOST_PRESS_WINDOW_MS);
     /** LEFT at the lowest brightness asks while its hint is on screen (the note's slide in and hold). */
-    private final SliderOff sliderOff = new SliderOff(Theme.NOTIFY_SLIDE_MS + Theme.NOTIFY_HOLD_MS);
+    private final SliderOff sliderOff = new SliderOff(Theme.Motion.XGIMI_NOTIFY_SLIDE + Theme.Motion.XGIMI_NOTIFY_HOLD);
     /** A repaint of the open page (apply(), refreshPage): its shown hook must not read again (RepaintGate). */
     private final RepaintGate repaint = new RepaintGate();
     /** A popup opened on its checked row and no key since: a read-back moves the focus to the checked row. */

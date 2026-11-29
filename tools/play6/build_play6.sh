@@ -92,9 +92,12 @@ read -r AP_VC AP_VN < "$G/apps/LumenAirPlay/BUILD_VERSION" || die "no apps/Lumen
 BUILD_DIR="$OUT/apk/Z9xAirPlay" KEY_PK8="$KEY_PK8" KEY_PEM="$KEY_PEM" VERSION_CODE=$AP_VC VERSION_NAME=$AP_VN \
   sh "$G/apps/build_apk.sh" "$OUT/tree/Z9xAirPlay" "$OUT/Z9xAirPlay.apk"
 python3 -B "$G/devices/_image/checks/airplay_libs.py" "$OUT/Z9xAirPlay.apk" || die "Z9xAirPlay: armeabi-v7a library not stored and aligned"
+# the mirroring receiver from its recipe (apps/LumenMiracast/app.layers: the theme and the Inter font)
+python3 -B "$G/tools/devices/assemble_app.py" --device dragon_healthy --app LumenMiracast --out "$OUT/tree/LumenMiracast" --quiet \
+  || die "the LumenMiracast recipe does not assemble"
 read -r MC_VC MC_VN < "$G/apps/LumenMiracast/BUILD_VERSION" || die "no apps/LumenMiracast/BUILD_VERSION"
 BUILD_DIR="$OUT/apk/LumenMiracast" KEY_PK8="$KEY_PK8" KEY_PEM="$KEY_PEM" VERSION_CODE=$MC_VC VERSION_NAME=$MC_VN \
-  sh "$G/apps/build_apk.sh" "$G/apps/LumenMiracast" "$OUT/LumenMiracast.apk"
+  sh "$G/apps/build_apk.sh" "$OUT/tree/LumenMiracast" "$OUT/LumenMiracast.apk"
 BUILD_DIR="$OUT/apk/LumenWifiP2pOverlay" KEY_PK8="$KEY_PK8" KEY_PEM="$KEY_PEM" \
   sh "$G/apps/build_apk.sh" "$G/apps/LumenWifiP2pOverlay" "$OUT/LumenWifiP2pOverlay.apk"
 # SystemUI with a right-to-left language: the volume panel stays on the right (apps/LumenSystemUIOverlay, no dex)
@@ -110,9 +113,12 @@ python3 -B "$G/tools/devices/assemble_app.py" --device dragon_healthy --app Lume
   || die "the LumenFiles recipe does not assemble"
 BUILD_DIR="$OUT/apk/LumenFiles" KEY_PK8="$KEY_PK8" KEY_PEM="$KEY_PEM" \
   sh "$G/apps/build_apk.sh" "$OUT/tree/LumenFiles" "$OUT/LumenFiles.apk"
-# the on-screen keyboard of every model (apps/LumenKeyboard: keyboard languages, the language key), in LeanbackIME's place
+# the on-screen keyboard of every model (apps/LumenKeyboard: keyboard languages, the language key), in LeanbackIME's place,
+# from its recipe (apps/LumenKeyboard/app.layers: the theme and the Inter font)
+python3 -B "$G/tools/devices/assemble_app.py" --device dragon_healthy --app LumenKeyboard --out "$OUT/tree/LumenKeyboard" --quiet \
+  || die "the LumenKeyboard recipe does not assemble"
 BUILD_DIR="$OUT/apk/LumenKeyboard" KEY_PK8="$KEY_PK8" KEY_PEM="$KEY_PEM" \
-  sh "$G/apps/build_apk.sh" "$G/apps/LumenKeyboard" "$OUT/LumenKeyboard.apk"
+  sh "$G/apps/build_apk.sh" "$OUT/tree/LumenKeyboard" "$OUT/LumenKeyboard.apk"
 SRC=
 [ "${HOME_SRC:-0}" = 1 ] && SRC="$SRC Z9xHome"
 [ "${TVINPUT_SRC:-0}" = 1 ] && SRC="$SRC Z9xTvInput"

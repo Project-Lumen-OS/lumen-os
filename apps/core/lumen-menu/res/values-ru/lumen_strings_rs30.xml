@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Подавление радуги</string>
+    <string name="lumen_m_anti_rbe_mode">Режим подавления радуги</string>
+    <string name="lumen_m_anti_rbe_enhanced">Улучшенный</string>
     <string name="lumen_m_zoom_move">Сдвиг изображения</string>
     <string name="lumen_gm_rule_vrr_speed">Сначала включите Турбо</string>
     <string name="lumen_gm_rule_hdr_signal">Убедитесь, что устройство выдаёт сигнал HDR</string>

@@ -25,4 +25,6 @@
     <string name="back_key_guide">«Артқа» түймесі енді қосылған құрылғыны басқарады. Шығу үшін «Үйге» түймесін басыңыз.</string>
     <string name="toast_no_input">%1$s қолжетімсіз</string>
     <string name="toast_setup_running">Алдымен реттеуді аяқтаңыз</string>
+    <string name="plug_tip_switch">Жақында %1$s көзіне ауысады, болдырмау үшін @ басыңыз</string>
+    <string name="plug_tip_cancelled">Ауысу тоқтатылды</string>
 </resources>

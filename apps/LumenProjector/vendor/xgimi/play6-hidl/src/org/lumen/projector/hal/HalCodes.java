@@ -23,6 +23,7 @@ final class HalCodes {
     static final int GMPF_GET_AUDIO_OUTPUT = 60;                      // getAudioOutput  W= R=readUint8
     static final int GMPF_SET_SOUND_EFFECT = 61;                      // setSoundeffect  W=writeUint8 R=
     static final int GMPF_GET_SOUND_EFFECT = 62;                      // getSoundeffect  W= R=readUint8
+    static final int GMPF_SET_AUDIO_LISTENER = 67;                    // setAudioListener  W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=
     static final int GMPF_GET_CURRENT_ZOOM_STEP2 = 116;               // getCurrentZoomStep2  W= R=
     static final int GMPF_GET_ZOOM_STEP_RANGE = 117;                  // getZoomStepRange  W= R=
     static final int GMPF_SET_DIGITAL_ZOOM_STEP = 118;                // setDigitalZoomStep  W=writeInt32 R=readInt32
@@ -89,6 +90,8 @@ final class HalCodes {
     static final int GMPF_SET_EARC_ENABLE = 633;                      // setEARCEnable  W=writeBool R=readBool
     static final int GMPF_GET_HDMI_RANGE = 634;                       // getHdmiRange  W= R=readInt8
     static final int GMPF_SET_HDMI_RANGE = 635;                       // setHdmiRange  W=writeInt8 R=readBool
+    static final int GMPF_GET_CEC_WAKE_UP_STATE = 645;                // getCecWakeUpState  W= R=readBool
+    static final int GMPF_SET_CEC_WAKE_UP = 646;                      // setCecWakeUp  W=writeBool R=readBool
     static final int GMPF_GET_GAME_MODE_OPTION = 647;                 // getGameModeOption  W= R=readInt32
     static final int GMPF_SET_GAME_MODE_OPTION = 648;                 // setGameModeOption  W=writeInt32 R=readBool
     static final int GMPF_GET_HDR_ENABLE = 649;                       // getHdrEnable  W= R=readBool

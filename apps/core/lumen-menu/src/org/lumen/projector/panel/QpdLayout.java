@@ -69,8 +69,8 @@ final class QpdLayout {
     static final float POP_SCALE_FROM = 0.96f, POP_SHIFT = 14, ROW_SHIFT = 8;
 
     // ---- popup rows (prototype .po) and All settings rows (.r), design px
-    static final int ROW_MIN_H = 72, ROW_PAD = 18, ROW_RADIUS = 22, ROW_VPAD = 14, ROW_TITLE = 24, ROW_VALUE = 19;
-    static final int LIST_ROW_MIN_H = 76, LIST_ROW_TITLE = 23, LIST_ROW_VALUE = 20;
+    static final int ROW_MIN_H = 72, ROW_PAD = 18, ROW_RADIUS = 22, ROW_VPAD = 14;
+    static final int LIST_ROW_MIN_H = 76;
     static final int DOT = 22, DOT_RING = 2, DOT_SEL = 7, DOT_GAP = 16;
     static final int SWITCH_W = 56, SWITCH_H = 32, KNOB = 26, KNOB_INSET = 3;
     static final long SWITCH_MS = 280, ROW_FOCUS_MS = 200;
@@ -81,8 +81,8 @@ final class QpdLayout {
     // ---- All settings (prototype #all: rail of round category buttons, the list, the hint card)
     static final int ALL_X = 40, ALL_Y = 40, ALL_GAP = 16;
     static final int RAIL_W = 360, RAIL_PAD = 18, ITEM_H = 96, ITEM_GAP = 6, ITEM_RADIUS = 30, ITEM_CIRCLE = 64,
-            ITEM_ICON = 30, ITEM_TEXT = 23;
-    static final int LIST_W = 620, LIST_PAD_H = 30, LIST_PAD_V = 26, LIST_TITLE = 30;
+            ITEM_ICON = 30;
+    static final int LIST_W = 620, LIST_PAD_H = 30, LIST_PAD_V = 26;
     static final int TIP_W = 420, TIP_PAD = 22;
     /** Focus motion (stock misckey values): scale, duration. */
     static final float FOCUS_SCALE = 1.08f, ROUND_FOCUS_SCALE = 1.12f, SLIDER_FOCUS_SCALE = 1.03f, LIST_FOCUS_SCALE = 1.04f;
@@ -259,6 +259,24 @@ final class QpdLayout {
         return needsMarquee(textW, boxW) ? -(textW - boxW + 4f) : 0f;
     }
 
+    // ------------------------------------------------------------------ right to left rows (list rows, list tiles)
+    /**
+     * Left edge of a box drawn {@code start} px from a row's start edge: the same box seen from the right edge in a
+     * right to left language (the row mirrors: radio dot, icon and title at the right, value and switch at the left).
+     */
+    static float atStart(boolean rtl, float rowW, float start, float boxW) {
+        return rtl ? rowW - start - boxW : start;
+    }
+
+    /**
+     * Shift of a text {@code textW} wide inside its box {@code boxW} wide: left to right it starts at the box's left
+     * edge (plus a running title's {@code runDx}); right to left it ends at the box's right edge, so its start is in
+     * view and a long text runs the other way (a cut end then fades at the left).
+     */
+    static float startDx(boolean rtl, float textW, float boxW, float runDx) {
+        return rtl ? boxW - textW - runDx : runDx;
+    }
+
     /** One way of the running title, ms: 1.6 s plus 25 ms per px (prototype --md). */
     static long marqueeMs(float textW, float boxW, float pxPerDesign) {
         float over = Math.max(0f, textW - boxW) / Math.max(0.01f, pxPerDesign);
@@ -351,6 +369,42 @@ final class QpdLayout {
     static int titleMode(float textW, float avail, int wrappedLines) {
         if (textW <= avail) return 1;
         return wrappedLines <= TITLE_LINES ? 2 : 0;
+    }
+
+    /**
+     * Title lines of a wide tile: 1 when it fits; 2 when two lines hold it without a cut word and leave {@code vpad}
+     * above and below in the tile with the value line under them ({@code blockH}: both lines and the value); else 0:
+     * it fades out at its end and runs on focus.
+     */
+    static int wideTitleMode(float textW, float boxW, int wrappedLines, boolean wordCut, float blockH, float tileH,
+                             float vpad) {
+        if (!needsMarquee(textW, boxW)) return 1;
+        return wrappedLines <= TITLE_LINES && !wordCut && blockH + 2 * vpad <= tileH ? 2 : 0;
+    }
+
+    /**
+     * True when a line ending at {@code end} of {@code t} cuts a word: not after a space, a hyphen or a soft hyphen and
+     * not beside a CJK character (those lines break between any two). The text's own end cuts nothing.
+     */
+    static boolean cutsWord(CharSequence t, int end) {
+        if (end <= 0 || end >= t.length()) return false;
+        char a = t.charAt(end - 1), b = t.charAt(end);
+        return !Character.isWhitespace(a) && !Character.isWhitespace(b) && a != '-' && a != '\u00AD' && !cjk(a) && !cjk(b);
+    }
+
+    private static boolean cjk(char ch) {
+        Character.UnicodeScript s = Character.UnicodeScript.of(ch);
+        return s == Character.UnicodeScript.HAN || s == Character.UnicodeScript.HIRAGANA
+                || s == Character.UnicodeScript.KATAKANA || s == Character.UnicodeScript.HANGUL;
+    }
+
+    /**
+     * Text size that fits {@code textW} (measured at {@code size}) into {@code boxW}: the size itself when it fits, else
+     * smaller in proportion, never below {@code min} (a smaller role of the same use; still too wide, it fades out).
+     */
+    static float fitSize(float textW, float boxW, float size, float min) {
+        if (textW <= boxW || textW <= 0f) return size;
+        return Math.max(min, size * boxW / textW);
     }
 
     /** Row height (design px): the prototype's minimum or the text plus its padding, whichever is taller. */

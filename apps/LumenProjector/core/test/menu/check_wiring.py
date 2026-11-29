@@ -180,6 +180,17 @@ ok("gear long through the profile", "get(c).onGearLong(fallback)" in body(hm, "p
 ok("KeyReceiver: gear long = ProjectorMenu.gearLong (through the family)", "Family.gearLong(ctx," in kr
    and "org.lumen.projector.panel.ProjectorMenu.gearLong(ctx, fallback);" in fam)
 ok("KeyReceiver: no game bar", "GameBar." not in kr and "game.GameBar" not in kr)
+# console sessions keep the user's game type (stock: the HDMI player never writes 56, only the Game mode row does)
+gp = read(src_of("org/lumen/projector/game/GameProfile.java"))
+ok("GameProfile: Auto keeps the type (keepsType = prevState == MODE_AUTO)",
+   re.search(r"static boolean keepsType\(int prevState\) \{\s*return prevState == MODE_AUTO;\s*\}", gp) is not None)
+ok("GameProfile: the console 56(0) is skipped when the type is kept",
+   gp.count("setGameModeType(GameModeType.MANUAL)") == 2
+   and "boolean ok56 = keepType || g2.setGameModeType(GameModeType.MANUAL);" in gp
+   and "boolean keepType = keepsType(sn.prevState);" in gp)
+ok("GameProfile: the panel shows On only when the type became manual",
+   "if (!keepType) panel.edit().putInt(PANEL_KEY_GAME_MODE, MODE_ON).apply();" in gp
+   and gp.count("putInt(PANEL_KEY_GAME_MODE, MODE_ON)") == 1)
 ok("App installs the game menu after GameProfile", 0 <= ap.find("GameProfile.install(this)") < ap.find("ProjectorMenu.installGameMenu(this)"))
 ok("QuickPanel controller is only a delegate (no HAL)", qp and "Hal." not in qp and "GmpfClient" not in qp and "ProjectorMenu.get(app)" in qp)
 for gone in ("game/GameBar.java", "game/FpsOverlay.java"):

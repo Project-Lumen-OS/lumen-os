@@ -17,6 +17,7 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.mem.MemoryGuard;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -141,7 +142,7 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
         view.bind(cards, focus);
         setContentView(view);
         view.setAlpha(0f);
-        view.animate().alpha(1f).setDuration(120).start();
+        view.animate().alpha(1f).setDuration(Theme.Motion.MS120).start();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         final int n = cards.size();
         view.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {

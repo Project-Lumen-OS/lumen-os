@@ -8,6 +8,7 @@ import android.os.Process;
 import android.os.RemoteException;
 
 import org.lumen.hal.gmpf.GmpfWire;
+import org.lumen.hal.gmpf.AudioEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 
 /**
@@ -144,6 +145,15 @@ final class HidlWire extends HidlCaller implements GmpfWire<Integer> {
         HwParcel q = request();
         q.writeInt32(Process.myPid());
         q.writeStrongBinder(HidlTvCallback.get());
+        send(k, q, RET_VOID);
+    }
+
+    /** IGmpf setAudioListener(getpid(), cb): the stock GmAudioManager listener registration of the HIDL line. */
+    @Override public void audioCallback(Integer k, AudioEventSink sink) throws RemoteException {
+        HidlAudioCallback.attach(sink);
+        HwParcel q = request();
+        q.writeInt32(Process.myPid());
+        q.writeStrongBinder(HidlAudioCallback.get());
         send(k, q, RET_VOID);
     }
 

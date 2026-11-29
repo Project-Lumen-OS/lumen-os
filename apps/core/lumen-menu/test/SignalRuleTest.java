@@ -183,6 +183,24 @@ public final class SignalRuleTest {
         check(!p6.hasSupport(FeatureId.PICTURE_MODE), "Play 6: its stock tree has no support lists");
         for (Signal s : Signal.values()) eq(Collections.emptySet(), greyed(p6, s, "ai"), "Play 6 greys nothing on " + s.token);
 
+        // ---- options the device closes now (MenuState.greyed): the TITAN enhanced rainbow reduction in the Boost
+        MenuProfile titan = profile(root, "h0063");
+        FeatureId rm = FeatureId.PICTURE_ANTI_RBE_MODE;
+        check(!titan.hasSupport(rm) && titan.options(rm).equals(java.util.List.of("standard", "enhanced")),
+                "TITAN: the rainbow reduction mode, no support list");
+        MenuState boost = MenuState.builder().put(rm, "standard").greyIf(rm, "enhanced", true).build();
+        eq(set("enhanced"), SignalRule.greyed(titan, rm, boost), "a device grey closes the option without a support list");
+        eq(Collections.emptySet(), SignalRule.greyed(titan, rm, MenuState.builder().put(rm, "standard").greyIf(rm, "enhanced", false).build()),
+                "greyIf false closes nothing");
+        eq(Collections.emptySet(), SignalRule.greyed(titan, rm, MenuState.builder().put(rm, "enhanced").greyIf(rm, "enhanced", true).build()),
+                "the value set now stays usable");
+        eq(set("enhanced"), SignalRule.greyed(titan, rm, boost.with(MenuState.builder().put(FeatureId.LAMP, "5").build())),
+                "a live part without greys keeps the device greys");
+        MenuState mixed = MenuState.builder().signal(Signal.SDR).put(FeatureId.PICTURE_MODE, "standard")
+                .greyIf(FeatureId.PICTURE_MODE, "movie", true).build();
+        check(SignalRule.greyed(titan, FeatureId.PICTURE_MODE, mixed).contains("movie")
+                && SignalRule.greyed(titan, FeatureId.PICTURE_MODE, mixed).containsAll(greyed(titan, Signal.SDR, "standard")),
+                "a device grey adds to the content rule of a choice with support lists");
         // ---- a live part keeps the content kind unless it reads one
         MenuState base = at(Signal.HDR_VIVID, "standard");
         eq(Signal.HDR_VIVID, base.with(MenuState.builder().put(FeatureId.LAMP, "5").build()).signal(), "a live part keeps the kind");

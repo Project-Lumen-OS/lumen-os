@@ -35,10 +35,16 @@ def tree(tmp):
     shutil.copytree(os.path.join(ROOT, 'apps', 'LumenSetup', 'test', 'pointer'), os.path.join(root, 'apps', 'LumenSetup', 'test', 'pointer'))
     shutil.copy(os.path.join(ROOT, 'apps', 'LumenSetup', 'AndroidManifest.xml'), os.path.join(root, 'apps', 'LumenSetup'))
     shutil.copytree(os.path.join(ROOT, 'apps', 'core', 'lumen-system', 'src'), os.path.join(root, 'apps', 'core', 'lumen-system', 'src'))
-    for c in os.listdir(os.path.join(ROOT, 'devices')):
-        d = os.path.join(ROOT, 'devices', c, 'app')
-        if os.path.isdir(d):
-            shutil.copytree(d, os.path.join(root, 'devices', c, 'app'))
+    # every recipe a model builds (run.sh reads them through tools/devices/assemble_app.all_recipes): the device
+    # registry with its vendor and family layers, the resolver, and the app folders' own recipes (app.layers)
+    shutil.copytree(os.path.join(ROOT, 'devices'), os.path.join(root, 'devices'), ignore=shutil.ignore_patterns('_baseline'))
+    shutil.copytree(os.path.join(ROOT, 'tools', 'devices'), os.path.join(root, 'tools', 'devices'),
+                    ignore=shutil.ignore_patterns('__pycache__', 'test'))
+    for a in os.listdir(os.path.join(ROOT, 'apps')):
+        f = os.path.join(ROOT, 'apps', a, 'app.layers')
+        if os.path.isfile(f):
+            os.makedirs(os.path.join(root, 'apps', a), exist_ok=True)
+            shutil.copy(f, os.path.join(root, 'apps', a))
     return root
 
 

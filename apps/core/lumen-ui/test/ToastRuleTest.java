@@ -68,9 +68,9 @@ public final class ToastRuleTest {
         c.ok("a new notice takes the last toast and the last card away first",
                 cancel >= 0 && hide >= 0 && cancel < decide && hide < decide);
         c.ok("the card shows the toast's view at the toast's place for the toast's time",
-                toast.contains("ToastCard.show(app, t, dp(t, 48), ToastRule.ms(longer))")
+                toast.contains("ToastCard.show(app, t, px(t, Theme.Space.EDGE), ToastRule.ms(longer))")
                         && toast.contains("android.widget.TextView t = notice(app, text);")
-                        && toast.contains("n.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL, 0, dp(t, 48));"));
+                        && toast.contains("n.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL, 0, px(t, Theme.Space.EDGE));"));
         int card1 = toast.indexOf("if (way == ToastRule.Way.CARD) {"), show = toast.indexOf("if (ToastCard.show(");
         c.ok("only a card that was added returns, else the toast shows",
                 card1 >= 0 && card1 < show && toast.contains("                return;\n            }\n        }\n"
@@ -98,6 +98,16 @@ public final class ToastRuleTest {
                         && body(ov, "public static boolean trusted(Context c)").contains(
                                 "return c.checkSelfPermission(INTERNAL_SYSTEM_WINDOW) == PackageManager.PERMISSION_GRANTED;")
                         && ov.contains("\"android.permission.INTERNAL_SYSTEM_WINDOW\""));
+        String sys = body(ov, "public static WindowManager.LayoutParams system(int w, int h, int extraFlags)");
+        c.ok("a system window covers the status bar and the volume UI and never takes a key or a touch",
+                sys.contains("new WindowManager.LayoutParams(w, h, WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY,\n"
+                        + "                extraFlags | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE\n"
+                        + "                        | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);")
+                        && !sys.contains("setTrustedOverlay"));
+        String curtain = Check.read(new File(g, "apps/common/projector/src/org/lumen/projector/power/WakeCurtain.java"));
+        c.ok("the power curtain is the theme's system window",
+                curtain.contains("WindowManager.LayoutParams lp = Overlays.system(ViewGroup.LayoutParams.MATCH_PARENT,")
+                        && !curtain.contains("TYPE_SYSTEM_OVERLAY,") && !curtain.contains("new WindowManager.LayoutParams("));
         c.ok("bottom centre, the toast's fade", cs.contains("lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;")
                 && cs.contains("lp.y = bottom;") && cs.contains("lp.windowAnimations = android.R.style.Animation_Toast;"));
         c.ok("the card goes after its time", cs.contains("MAIN.postDelayed(HIDE, ms);")

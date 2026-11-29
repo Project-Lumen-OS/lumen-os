@@ -2,35 +2,36 @@
 package org.lumen.projector.cec;
 
 import android.content.Context;
-import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.lumen.projector.Family;
+import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.LampStandby;
 
-import java.util.ArrayDeque;
-
 /**
  * The HDMI-CEC wake of the Play 6 behind the CEC seams of the shared code (Family) (design notes 1.5, 2.4:
- * RemotePrompt, StandbyStateProvider). Not a copy of the Z9X CecPolicy (PM51 cec0 arming, night guard,
- * unattended return): the Play 6 has no STR by default since beta 2 (power/PowerKey), so a CEC wake here only
- * ends the lamp-only standby; an Android sleep is woken by the framework itself (tv_wake_on_one_touch_play).
+ * RemotePrompt, StandbyStateProvider). Not a copy of the Z9X CecPolicy (PM51 cec0 arming, night guard):
+ * the Play 6 has no STR by default since beta 2 (power/PowerKey), so a CEC wake here only ends the lamp-only standby;
+ * an Android sleep is woken by the framework itself (tv_wake_on_one_touch_play). No wake limit: the stock Play 6
+ * (its A11 vendor service, newsettings) wakes on every &lt;Image View On&gt; once the switch is on (stamp-cec-1129).
  *
  * Stock parity 2026-10-21 ("HDMI device controls the projector", stock signal_auto_startup): one switch, the
  * framework's "Turn on with an HDMI device" (HdmiControlManager tv_wake_on_one_touch_play, shown in Projector
- * settings), the same value the framework uses while Android sleeps. IGmpf 645 / 646 (the vendor MCU wake
- * source) are not used: they only matter for STR, which stays off.
+ * settings), the same value the framework uses while Android sleeps, read through lumen-cec CecSettings.
+ *
+ * The vendor's own wake flag (IGmpf 645 / 646, Play6CecWake) is not only the STR wake source: the vendor HDMI-CEC HAL
+ * drops a received &lt;Standby&gt; while it is off ("Alice, turn off"). {@link #install}: lumen-cec CecVendorWake owns
+ * it (CecWakeFlag, the rule of every family). The Play 6 has no Lumen HDMI-CEC page, so the flag follows the
+ * framework's two switches (Android TV settings) at every start and at every change of the HDMI-CEC switch; a change of
+ * "turn on with an HDMI device" alone reaches it at the next start (the framework has no listener for that one). A
+ * power off holds it off (no CEC cold start) and the next start puts it back.
  */
 public final class CecFrameworkWake {
     private static final String TAG = "P6Cec";
-    /** At most this many CEC wakes in {@link #WINDOW_MS}; more are ignored until the window passes (storm guard). */
-    private static final int MAX_WAKES = 3;
-    private static final long WINDOW_MS = 10 * 60_000L;
-    private static final ArrayDeque<Long> sWakes = new ArrayDeque<>();
     private static volatile boolean sCecWake;
 
     private CecFrameworkWake() {}
@@ -45,44 +46,23 @@ public final class CecFrameworkWake {
         sCecWake = false;
     }
 
-    /** "Turn on with an HDMI device", null = unknown (no CEC service). Off the main thread. */
-    public static Boolean wakeOn(Context c) {
-        try {
-            HdmiControlManager m = c.getApplicationContext().getSystemService(HdmiControlManager.class);
-            if (m == null) return null;
-            return m.getTvWakeOnOneTouchPlay() == HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_ENABLED;
-        } catch (Throwable t) {
-            Log.w(TAG, "getTvWakeOnOneTouchPlay: " + t);
-            return null;
-        }
-    }
+    private static boolean sInstalled;
 
-    /** Off the main thread. False when the framework refused it. */
-    public static boolean setWake(Context c, boolean on) {
-        try {
-            HdmiControlManager m = c.getApplicationContext().getSystemService(HdmiControlManager.class);
-            if (m == null) return false;
-            m.setTvWakeOnOneTouchPlay(on ? HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_ENABLED
-                    : HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_DISABLED);
-            Log.i(TAG, "turn on with an HDMI device: " + (on ? "on" : "off"));
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "setTvWakeOnOneTouchPlay: " + t);
-            return false;
-        }
+    /**
+     * Play6App after the start gate (the HAL is connected): the vendor wake flag through lumen-cec CecVendorWake on its
+     * own thread (no Lumen HDMI-CEC page: it follows the framework's switches; the power-off hold), again after every
+     * HAL reconnect until its start step went through.
+     */
+    public static synchronized void install(Context ctx) {
+        if (sInstalled) return;
+        sInstalled = true;
+        CecVendorWake.install(ctx, Family.cecVendorWake(), CecVendorWake.Writer.FRAMEWORK, "p6-cec");
+        Hal.addConnectedListener(CecVendorWake::again);
     }
 
     private static boolean isSourceType(int type) {
         return type == HdmiDeviceInfo.DEVICE_PLAYBACK || type == HdmiDeviceInfo.DEVICE_TUNER
                 || type == HdmiDeviceInfo.DEVICE_RECORDER;
-    }
-
-    private static synchronized boolean takeWakeSlot() {
-        long now = SystemClock.elapsedRealtime();
-        while (!sWakes.isEmpty() && now - sWakes.peekFirst() > WINDOW_MS) sWakes.pollFirst();
-        if (sWakes.size() >= MAX_WAKES) return false;
-        sWakes.addLast(now);
-        return true;
     }
 
     /**
@@ -102,9 +82,8 @@ public final class CecFrameworkWake {
             final String who = TextUtils.isEmpty(osd) ? "src " + la : osd.trim();
             String block = !standby ? "not in standby"
                     : !isSourceType(type) || la <= 0 || la >= 15 ? "not a source device"
-                    : !Boolean.TRUE.equals(wakeOn(ctx)) ? "turn on with an HDMI device is off"
-                    : LampStandby.shutdownInFlight() ? "power-off in progress"
-                    : !takeWakeSlot() ? MAX_WAKES + " wake-ups in " + WINDOW_MS / 60_000 + " min" : null;
+                    : !Boolean.TRUE.equals(CecSettings.wakeOn(ctx)) ? "turn on with an HDMI device is off"
+                    : LampStandby.shutdownInFlight() ? "power-off in progress" : null;
             if (block != null) {
                 Log.i(TAG, "cec_wake " + who + " ignored: " + block);
                 return r;

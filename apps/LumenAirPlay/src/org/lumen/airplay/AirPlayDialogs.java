@@ -20,6 +20,9 @@ import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -85,10 +88,11 @@ final class AirPlayDialogs {
     private void showText(String title, String body) {
         TextView tv = new TextView(a);
         tv.setText(body);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        tv.setTypeface(Typeface.MONOSPACE);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(a, Theme.Text.BODY.size));
+        tv.setTypeface(Typeface.MONOSPACE); // theme: a licence text keeps its fixed-width layout
         tv.setFocusable(true);
-        tv.setPadding(dp(24), dp(8), dp(24), dp(8));
+        int h = Ui.px(a, Theme.Space.CARD_PAD_H), v = Ui.px(a, Theme.Space.CARD_PAD_V_AIRPLAY_ARTIST);
+        tv.setPadding(h, v, h, v);
         ScrollView sv = new ScrollView(a);
         sv.addView(tv);
         new AlertDialog.Builder(a).setTitle(title).setView(sv)
@@ -109,13 +113,8 @@ final class AirPlayDialogs {
 
     private View pad(View v) {
         FrameLayout f = new FrameLayout(a);
-        f.setPadding(dp(24), dp(8), dp(24), 0);
+        f.setPadding(Ui.px(a, Theme.Space.CARD_PAD_H), Ui.px(a, Theme.Space.CARD_PAD_V_AIRPLAY_ARTIST), Ui.px(a, Theme.Space.CARD_PAD_H), 0);
         f.addView(v);
         return f;
-    }
-
-
-    private int dp(float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, a.getResources().getDisplayMetrics()));
     }
 }

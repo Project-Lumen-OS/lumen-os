@@ -10,6 +10,8 @@ import android.graphics.RectF;
 import android.os.SystemClock;
 import android.text.Layout;
 import android.text.StaticLayout;
+import android.text.TextDirectionHeuristic;
+import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.View;
@@ -23,11 +25,13 @@ import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.TextRow;
-import org.lumen.projector.ui.Theme;
 import org.lumen.projector.ui.ToggleRow;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.Objects;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * One row of a layout D popup or of the All settings list, drawn in the prototype look (.po in a popup, .r in the
@@ -36,11 +40,14 @@ import java.util.Objects;
  * title on one or two lines (never cut; a title longer than two lines runs on focus with soft edges), the radio dot
  * on the left (filled ring for the chosen one), the 56 x 32 switch with a spring knob, value and chevron on the right,
  * the accent fill on focus. Rows of a type it does not know (equalizer bands, extension rows) draw themselves at 80 %.
+ * In a right to left language the row mirrors (dot, title at the right, value, switch and chevron at the left, the
+ * chevron pointing left), by the language's direction ({@link QpdStyle#rtl}); the slider track and a choice's arrows
+ * keep their sides, since they are the remote's LEFT / RIGHT keys, which the menu does not swap.
  */
 final class QpdRowFrame extends ViewGroup {
     static final int NATIVE = 0, RADIO = 1, TOGGLE = 2, NAV = 3, CHOICE = 4, SLIDER = 5, HEADER = 6, TEXT = 7;
     /** Scale of a row drawn by itself (its 30 px title becomes 24 px). */
-    static final float NATIVE_SCALE = 0.8f;
+    static final float NATIVE_SCALE = Theme.Focus.MENU_NATIVE;
     private static final CharSequence UNKNOWN = "\u2026";
 
     /** A radio row of layout D's own (Source popup): selected state, a value on the right, a status dot. */
@@ -54,23 +61,24 @@ final class QpdRowFrame extends ViewGroup {
 
     /** Sizes of one look, design px. */
     static final class Look {
-        final float title, value, minH, header, desc, descSpacing;
+        final TextStyle title, value, header, desc;
+        final float minH;
         final boolean list;
 
-        Look(float title, float value, float minH, float header, float desc, float descSpacing, boolean list) {
+        Look(TextStyle title, TextStyle value, float minH, TextStyle header, TextStyle desc, boolean list) {
             this.title = title;
             this.value = value;
             this.minH = minH;
             this.header = header;
             this.desc = desc;
-            this.descSpacing = descSpacing;
             this.list = list;
         }
     }
 
-    static final Look POPUP = new Look(QpdLayout.ROW_TITLE, QpdLayout.ROW_VALUE, QpdLayout.ROW_MIN_H, 18, 18, 1.45f, false);
-    static final Look LIST = new Look(QpdLayout.LIST_ROW_TITLE, QpdLayout.LIST_ROW_VALUE, QpdLayout.LIST_ROW_MIN_H, 17, 19,
-            1.5f, true);
+    static final Look POPUP = new Look(Theme.Text.MENU_LABEL, Theme.Text.MENU_VALUE, QpdLayout.ROW_MIN_H,
+            Theme.Text.MENU_SECTION, Theme.Text.MENU_BODY, false);
+    static final Look LIST = new Look(Theme.Text.MENU_LABEL, Theme.Text.MENU_VALUE, QpdLayout.LIST_ROW_MIN_H,
+            Theme.Text.MENU_SECTION, Theme.Text.MENU_BODY, true);
 
     final View row;
     final int kind;
@@ -94,10 +102,12 @@ final class QpdRowFrame extends ViewGroup {
     private StaticLayout titleL;
     private CharSequence titleText;
     private int titleW = -1, titleMode = 1;
+    private boolean titleRtl;
     private float titleNeed;
     private StaticLayout descL;
     private CharSequence descText;
     private int descW = -1;
+    private boolean descRtl;
     private long runStart = -1;
     private String measuredKey;
 
@@ -112,15 +122,14 @@ final class QpdRowFrame extends ViewGroup {
         // no clipChildren: a clipping parent lets View.draw quick-reject the empty-clipped row (drawChild), the row is
         // then never marked drawn and its later invalidate() calls (a switch read back) stop reaching this frame
         setClipChildren(false);
-        titleP = QpdStyle.text(c, look.title, 500, QpdStyle.INK);
-        valueP = QpdStyle.text(c, look.value, 450, QpdStyle.MUTE);
-        headP = QpdStyle.text(c, look.header, 600, QpdStyle.MUTE);
-        headP.setLetterSpacing((look.list ? 0.3f : 0.2f) / look.header);
-        descP = QpdStyle.text(c, look.desc, 450, QpdStyle.MUTE);
+        titleP = QpdStyle.text(c, look.title, QpdStyle.INK);
+        valueP = QpdStyle.text(c, look.value, QpdStyle.MUTE);
+        headP = QpdStyle.text(c, look.header, QpdStyle.MUTE);
+        descP = QpdStyle.text(c, look.desc, QpdStyle.MUTE);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         stroke.setStrokeJoin(Paint.Join.ROUND);
-        knobP.setShadowLayer(px(4), 0, px(1), QpdStyle.KNOB_SHADOW);
+        knobP.setShadowLayer(px(Theme.Elevation.E4), 0, px(1), QpdStyle.KNOB_SHADOW);
         if (kind == NATIVE) {
             row.setPivotX(0f);
             row.setPivotY(0f);
@@ -179,7 +188,7 @@ final class QpdRowFrame extends ViewGroup {
     }
 
     // ------------------------------------------------------------------ sizes
-    private float px(float d) { return Theme.pxf(getContext(), d); }
+    private float px(float d) { return Ui.pxf(getContext(), d); }
 
     private int dividerH() { return divider ? Math.round(px(17)) : 0; }
 
@@ -258,14 +267,22 @@ final class QpdRowFrame extends ViewGroup {
         return Math.max(1, Math.round(w - 2 * px(QpdLayout.ROW_PAD) - leftW() - gapAndRight(w)));
     }
 
+    /** Paragraph direction of the row's texts: right to left in such a language (a Latin title then ends at the
+     *  right edge too), else the text's own first strong character (StaticLayout's default). */
+    private static TextDirectionHeuristic direction(boolean rtl) {
+        return rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.FIRSTSTRONG_LTR;
+    }
+
     private void layoutTitle(int avail) {
         CharSequence t = title();
-        if (titleL != null && avail == titleW && TextUtils.equals(t, titleText)) return;
+        boolean rtl = QpdStyle.rtl(getContext());
+        if (titleL != null && avail == titleW && rtl == titleRtl && TextUtils.equals(t, titleText)) return;
         titleText = t;
         titleW = avail;
+        titleRtl = rtl;
         titleNeed = titleP.measureText(t, 0, t.length());
         StaticLayout all = StaticLayout.Builder.obtain(t, 0, t.length(), titleP, avail)
-                .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setTextDirection(direction(rtl))
                 .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE).build();
         titleMode = QpdLayout.titleMode(titleNeed, avail, all.getLineCount());
@@ -273,17 +290,21 @@ final class QpdRowFrame extends ViewGroup {
         // with the focus the whole title runs on one line
         titleL = all.getLineCount() <= QpdLayout.TITLE_LINES ? all
                 : StaticLayout.Builder.obtain(t, 0, t.length(), titleP, avail).setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setIncludePad(false).setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
+                .setIncludePad(false).setTextDirection(direction(rtl)).setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE).setMaxLines(QpdLayout.TITLE_LINES).build();
     }
 
     private StaticLayout descLayout(int w, CharSequence t, TextPaint p, float spacing) {
         int inner = Math.max(1, Math.round(w - 2 * px(QpdLayout.ROW_PAD)));
-        if (descL != null && inner == descW && TextUtils.equals(t, descText) && descL.getPaint() == p) return descL;
+        boolean rtl = QpdStyle.rtl(getContext());
+        if (descL != null && inner == descW && rtl == descRtl && TextUtils.equals(t, descText) && descL.getPaint() == p) {
+            return descL;
+        }
         descText = t;
         descW = inner;
+        descRtl = rtl;
         descL = StaticLayout.Builder.obtain(t, 0, t.length(), p, inner).setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setIncludePad(false).setLineSpacing(0f, spacing)
+                .setIncludePad(false).setLineSpacing(0f, spacing).setTextDirection(direction(rtl))
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE).build();
         return descL;
     }
@@ -322,7 +343,7 @@ final class QpdRowFrame extends ViewGroup {
             }
             case TEXT: {
                 CharSequence t = PageAccess.text((TextRow) row);
-                StaticLayout l = descLayout(w, t, descP, look.descSpacing);
+                StaticLayout l = descLayout(w, t, descP, look.desc.line);
                 h = t.length() == 0 ? 0 : Math.round(px(4) + l.getHeight() + px(12));   // an empty hint takes no room
                 break;
             }
@@ -464,7 +485,7 @@ final class QpdRowFrame extends ViewGroup {
         if (kind == TEXT) {
             c.save();
             c.translate(px(QpdLayout.ROW_PAD), top + px(4));
-            descLayout(w, PageAccess.text((TextRow) row), descP, look.descSpacing).draw(c);
+            descLayout(w, PageAccess.text((TextRow) row), descP, look.desc.line).draw(c);
             c.restore();
             return;
         }
@@ -485,7 +506,8 @@ final class QpdRowFrame extends ViewGroup {
         int was = headP.getColor();
         headP.setColor(QpdStyle.ACCENT);
         String s = st.toString();
-        float x = getLayoutDirection() == LAYOUT_DIRECTION_RTL ? px(QpdLayout.ROW_PAD) : w - px(QpdLayout.ROW_PAD) - headP.measureText(s);
+        float tw = headP.measureText(s);
+        float x = QpdLayout.atStart(QpdStyle.rtl(getContext()), w, w - px(QpdLayout.ROW_PAD) - tw, tw);   // at the end edge
         c.drawText(s, x, top - headP.ascent(), headP);
         headP.setColor(was);
     }
@@ -498,25 +520,27 @@ final class QpdRowFrame extends ViewGroup {
             float rad = px(QpdLayout.ROW_RADIUS);
             c.drawRoundRect(r, rad, rad, fill);
         }
+        boolean rtl = QpdStyle.rtl(getContext());
         float pad = px(QpdLayout.ROW_PAD);
         float lineH = h - (kind == SLIDER ? px(26) : 0f);
         float cy = lineH / 2f;
         float x = pad;
         if (kind == RADIO) {
-            drawDot(c, x + px(QpdLayout.DOT) / 2f, cy, f);
+            drawDot(c, QpdLayout.atStart(rtl, w, x, px(QpdLayout.DOT)) + px(QpdLayout.DOT) / 2f, cy, f);
             x += leftW();
         }
-        // right part
-        float right = w - pad;
-        float rightStart = right - (gapAndRight(w) - px(QpdLayout.VALUE_GAP));
-        drawRight(c, rightStart, right, cy, f);
+        // the end part (value, switch, chevron): at the right, at the left in a right to left language
+        float endW = gapAndRight(w) - px(QpdLayout.VALUE_GAP);
+        float endL = QpdLayout.atStart(rtl, w, w - pad - endW, endW);
+        drawRight(c, endL, endL + endW, cy, f, rtl);
         // title
         int avail = titleAvail(w);
         layoutTitle(avail);
-        titleP.setColor(QpdStyle.lerp(QpdStyle.INK, 0xFFFFFFFF, f));
+        float tx = QpdLayout.atStart(rtl, w, x, avail);
+        titleP.setColor(QpdStyle.lerp(QpdStyle.INK, Theme.Color.WHITE, f));
         if (titleMode == 2) {
             c.save();
-            c.translate(x, cy - titleL.getHeight() / 2f);
+            c.translate(tx, cy - titleL.getHeight() / 2f);
             titleL.draw(c);
             c.restore();
         } else {
@@ -524,20 +548,21 @@ final class QpdRowFrame extends ViewGroup {
             CharSequence t = titleText;
             if (titleMode == 0 && runStart >= 0 && row.isFocused()) {
                 long ms = SystemClock.uptimeMillis() - runStart;
-                long oneWay = QpdLayout.marqueeMs(titleNeed, avail, Theme.scale(getContext()));
+                long oneWay = QpdLayout.marqueeMs(titleNeed, avail, Ui.scale(getContext()));
                 float dx = QpdLayout.marqueeShift(titleNeed, avail) * QpdLayout.marqueePhase(Math.max(0, ms), oneWay);
-                QpdStyle.drawFaded(c, t, titleP, x, avail, 0, lineH, base, dx, px(QpdLayout.FADE));
+                QpdStyle.drawFaded(c, t, titleP, tx, avail, 0, lineH, base, QpdLayout.startDx(rtl, titleNeed, avail, dx),
+                        px(QpdLayout.FADE));
                 postInvalidateOnAnimation();
             } else if (titleMode == 0) {
                 float top = cy - titleL.getHeight() / 2f;
-                int save = c.saveLayer(x, top, x + avail, top + titleL.getHeight(), null);
-                c.translate(x, top);
+                int save = c.saveLayer(tx, top, tx + avail, top + titleL.getHeight(), null);
+                c.translate(tx, top);
                 titleL.draw(c);
                 int last = titleL.getLineCount() - 1;
-                QpdStyle.fadeEnd(c, 0, titleL.getLineTop(last), avail, titleL.getLineBottom(last), px(QpdLayout.FADE) * 2);
+                QpdStyle.fadeEnd(c, 0, titleL.getLineTop(last), avail, titleL.getLineBottom(last), px(QpdLayout.FADE) * 2, rtl);
                 c.restoreToCount(save);
             } else {
-                c.drawText(t, 0, t.length(), x, base, titleP);
+                c.drawText(t, 0, t.length(), tx + QpdLayout.startDx(rtl, titleNeed, avail, 0f), base, titleP);
             }
         }
         if (kind == SLIDER) drawTrack(c, w, h, f);
@@ -549,7 +574,7 @@ final class QpdRowFrame extends ViewGroup {
         if (sel) {
             float ring = px(QpdLayout.DOT_SEL);
             stroke.setStrokeWidth(ring);
-            stroke.setColor(QpdStyle.lerp(QpdStyle.ACCENT, 0xFFFFFFFF, f));
+            stroke.setColor(QpdStyle.lerp(QpdStyle.ACCENT, Theme.Color.WHITE, f));
             c.drawCircle(cx, cy, d / 2f - ring / 2f, stroke);
         } else {
             float ring = px(QpdLayout.DOT_RING);
@@ -559,29 +584,31 @@ final class QpdRowFrame extends ViewGroup {
         }
     }
 
-    private void drawRight(Canvas c, float left, float right, float cy, float f) {
+    /** The end part in the box [left, right]: its far edge is {@code right}, or {@code left} right to left. */
+    private void drawRight(Canvas c, float left, float right, float cy, float f, boolean rtl) {
         valueP.setColor(QpdStyle.lerp(QpdStyle.MUTE, QpdStyle.ROW_VALUE_FOCUSED, f));
         float vBase = cy - (valueP.descent() + valueP.ascent()) / 2f;
+        float end = rtl ? left : right;
         switch (kind) {
             case TOGGLE: {
                 ToggleRow t = (ToggleRow) row;
                 if (t.isChecked() == null) {
-                    drawValueRight(c, UNKNOWN, right, vBase, right - left);
+                    drawValueEnd(c, UNKNOWN, end, vBase, right - left, rtl);
                     return;
                 }
                 if (knobT < 0f) knobT = t.isChecked() ? 1f : 0f;
                 if (wasOn == null) wasOn = t.isChecked();
-                drawSwitch(c, right, cy, f, t.isPending());
+                drawSwitch(c, end, cy, f, t.isPending(), rtl);
                 return;
             }
             case NAV: {
-                float x = right;
+                float x = end, cw = px(QpdLayout.CHEVRON), step = cw + px(QpdLayout.CHEVRON_GAP);
                 if (PageAccess.navChevron((NavRow) row)) {
-                    drawChevron(c, x - px(QpdLayout.CHEVRON), cy, px(QpdLayout.CHEVRON), false, 1f, f);
-                    x -= px(QpdLayout.CHEVRON) + px(QpdLayout.CHEVRON_GAP);
+                    drawChevron(c, rtl ? x : x - cw, cy, cw, rtl, 1f, f);
+                    x += rtl ? step : -step;
                 }
                 CharSequence v = valueText();
-                if (v != null && v.length() > 0) drawValueRight(c, v, x, vBase, x - left);
+                if (v != null && v.length() > 0) drawValueEnd(c, v, x, vBase, rtl ? right - x : x - left, rtl);
                 return;
             }
             case CHOICE: {
@@ -596,33 +623,34 @@ final class QpdRowFrame extends ViewGroup {
                 if (vw > room && row.isFocused() && runStart >= 0) {
                     // the focused value runs between its arrows, never cut (soft edges)
                     long ms = SystemClock.uptimeMillis() - runStart;
-                    long oneWay = QpdLayout.marqueeMs(vw, room, Theme.scale(getContext()));
+                    long oneWay = QpdLayout.marqueeMs(vw, room, Ui.scale(getContext()));
                     float dx = QpdLayout.marqueeShift(vw, room) * QpdLayout.marqueePhase(Math.max(0, ms), oneWay);
-                    QpdStyle.drawFaded(c, v, valueP, left + s + g, room, cy - px(20), cy + px(20), vBase, dx,
-                            px(QpdLayout.FADE));
+                    QpdStyle.drawFaded(c, v, valueP, left + s + g, room, cy - px(20), cy + px(20), vBase,
+                            QpdLayout.startDx(rtl, vw, room, dx), px(QpdLayout.FADE));
                     postInvalidateOnAnimation();
                     return;
                 }
                 if (vw > room) {
                     // unfocused and too long: the end fades out (prototype mask), no ellipsis
-                    QpdStyle.drawFaded(c, v, valueP, left + s + g, room, cy - px(20), cy + px(20), vBase, 0f,
-                            px(QpdLayout.FADE));
+                    QpdStyle.drawFaded(c, v, valueP, left + s + g, room, cy - px(20), cy + px(20), vBase,
+                            QpdLayout.startDx(rtl, vw, room, 0f), px(QpdLayout.FADE));
                     return;
                 }
                 c.drawText(v, 0, v.length(), left + s + g + (room - vw) / 2f, vBase, valueP);
                 return;
             }
             case SLIDER:
-                drawValueRight(c, valueText(), right, vBase, right - left);
+                drawValueEnd(c, valueText(), end, vBase, right - left, rtl);
                 return;
             case RADIO: {
                 CharSequence v = valueText();
                 if (v == null || v.length() == 0) return;
-                float vw = drawValueRight(c, v, right, vBase, right - left - dotW());
+                float vw = drawValueEnd(c, v, end, vBase, right - left - dotW(), rtl);
                 int dot = ((Radio) row).radioDot();
                 if (dot >= 0) {
-                    fill.setColor(dot == 1 ? 0xFF34C759 : QpdStyle.lerp(0x59FFFFFF, 0x80FFFFFF, f));
-                    c.drawCircle(right - vw - px(8) - px(7), cy, px(7), fill);
+                    fill.setColor(dot == 1 ? Theme.Color.STATUS_ON : QpdStyle.lerp(Theme.Color.WHITE_ART_LIST_RIGHT, Theme.Color.WHITE_ART_LIST_QPD_STYLE, f));
+                    float off = vw + px(8) + px(7);                // the dot before the value in reading order
+                    c.drawCircle(rtl ? end + off : end - off, cy, px(7), fill);
                 }
                 return;
             }
@@ -631,34 +659,39 @@ final class QpdRowFrame extends ViewGroup {
     }
 
     /**
-     * Value text right-aligned at {@code right}, at most {@code room} wide; a longer one fades out at its end (no
-     * ellipsis). Returns the width used.
+     * Value text at the end edge {@code edge} (right-aligned there; right to left it starts there and runs right), at
+     * most {@code room} wide; a longer one fades out at its end (no ellipsis). Returns the width used.
      */
-    private float drawValueRight(Canvas c, CharSequence v, float right, float base, float room) {
+    private float drawValueEnd(Canvas c, CharSequence v, float edge, float base, float room, boolean rtl) {
         if (v == null || v.length() == 0 || room <= 0) return 0f;
         float tw = valueP.measureText(v, 0, v.length());
         if (tw <= room) {
-            c.drawText(v, 0, v.length(), right - tw, base, valueP);
+            c.drawText(v, 0, v.length(), rtl ? edge : edge - tw, base, valueP);
             return tw;
         }
-        QpdStyle.drawFaded(c, v, valueP, right - room, room, base + valueP.ascent() - px(4), base + valueP.descent() + px(4),
-                base, 0f, px(QpdLayout.FADE));
+        QpdStyle.drawFaded(c, v, valueP, rtl ? edge : edge - room, room, base + valueP.ascent() - px(4),
+                base + valueP.descent() + px(4), base, QpdLayout.startDx(rtl, tw, room, 0f), px(QpdLayout.FADE));
         return room;
     }
 
-    /** Prototype .tg: 56 x 32 track, 26 px knob 3 px in; on = accent (focused: white track, accent knob). */
-    private void drawSwitch(Canvas c, float right, float cy, float f, boolean pending) {
+    /**
+     * Prototype .tg: 56 x 32 track, 26 px knob 3 px in; on = accent (focused: white track, accent knob). At the end
+     * edge {@code end}: the right edge, right to left the left edge, where the knob is on at the left (it mirrors).
+     */
+    private void drawSwitch(Canvas c, float end, float cy, float f, boolean pending, boolean rtl) {
         float tw = px(QpdLayout.SWITCH_W), th = px(QpdLayout.SWITCH_H);
         float k = Math.max(0f, Math.min(1f, knobT));
         int onCol = QpdStyle.lerp(QpdStyle.ACCENT, QpdStyle.SWITCH_ON_FOCUSED, f);
         fill.setColor(QpdStyle.lerp(QpdStyle.SWITCH_OFF, onCol, k));
-        if (pending) fill.setAlpha(fill.getAlpha() * 6 / 10);
+        if (pending) fill.setAlpha((int) (fill.getAlpha() * Theme.Alpha.DIM));
+        float right = rtl ? end + tw : end;
         r.set(right - tw, cy - th / 2f, right, cy + th / 2f);
         c.drawRoundRect(r, th / 2f, th / 2f, fill);
         float kr = px(QpdLayout.KNOB) / 2f, inset = px(QpdLayout.KNOB_INSET);
-        float x0 = right - tw + inset + kr, x1 = right - inset - kr;
+        float lo = right - tw + inset + kr, hi = right - inset - kr;     // the knob's left and right stops
+        float x0 = rtl ? hi : lo, x1 = rtl ? lo : hi;                        // off, on
         float kx = x0 + (x1 - x0) * knobT;
-        knobP.setColor(QpdStyle.lerp(0xFFFFFFFF, QpdStyle.lerp(0xFFFFFFFF, QpdStyle.ACCENT, f), k));
+        knobP.setColor(QpdStyle.lerp(Theme.Color.WHITE, QpdStyle.lerp(Theme.Color.WHITE, QpdStyle.ACCENT, f), k));
         if (pending) knobP.setAlpha(0x99);
         c.drawCircle(kx, cy, kr, knobP);
     }
@@ -676,7 +709,7 @@ final class QpdRowFrame extends ViewGroup {
             chev.lineTo(left + 15.5f * u, cy);
             chev.lineTo(left + 9.5f * u, cy + 6 * u);
         }
-        stroke.setStrokeWidth(2.2f * u);
+        stroke.setStrokeWidth(Theme.Stroke.W2_2 * u);
         int col = QpdStyle.lerp(QpdStyle.MUTE, QpdStyle.ROW_VALUE_FOCUSED, f);
         stroke.setColor((col & 0x00FFFFFF) | (Math.round((col >>> 24) * alpha) << 24));
         c.drawPath(chev, stroke);
@@ -693,12 +726,12 @@ final class QpdRowFrame extends ViewGroup {
         float span = w - 2 * pad;
         float x = pad + span * QpdLayout.fill(s.getValue(), s.getMin(), s.getMax());
         float[] on = QpdLayout.fillSpan(s.getValue(), s.getMin(), s.getMax());   // a two-way slider fills from 0
-        fill.setColor(QpdStyle.lerp(QpdStyle.ACCENT, 0xFFFFFFFF, f));
+        fill.setColor(QpdStyle.lerp(QpdStyle.ACCENT, Theme.Color.WHITE, f));
         if (on[0] > 0f) r.set(pad + span * on[0] - th / 2f, cy - th / 2f, pad + span * on[1] + th / 2f, cy + th / 2f);
         else r.set(pad, cy - th / 2f, Math.max(pad + th, pad + span * on[1]), cy + th / 2f);
         c.drawRoundRect(r, th / 2f, th / 2f, fill);
         if (f > 0.001f) {
-            knobP.setColor(0xFFFFFFFF);
+            knobP.setColor(Theme.Color.WHITE);
             c.drawCircle(Math.max(pad + th / 2f, x), cy, px(11) * f, knobP);
         }
     }

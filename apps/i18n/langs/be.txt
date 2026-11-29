@@ -125,6 +125,8 @@ state_waking=Уключэнне…
 back_key_guide=Кнопка «Назад» цяпер кіруе падключанай прыладай. Каб выйсці, націсніце «Дадому».
 toast_no_input=%1$s недаступны
 toast_setup_running=Спачатку завяршыце наладжванне
+plug_tip_switch=Хутка пераключыцца на %1$s, націсніце @ для адмены
+plug_tip_cancelled=Пераключэнне адменена
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -553,12 +555,6 @@ google_sign_in_sub=Спатрэбіцца тэлефон або пароль
 google_help_sub=Што рабіць, калі Google просіць рэгістрацыю
 done_stats_short=Мадэль, версія і краіна. IP-адрас не захоўваецца.
 theme_subtitle=Як будзе выглядаць Lumen. Потым гэта можна змяніць у хуткім меню.
-@projector/strings_cec.xml
-cec_unattended_title=Уключана HDMI-прыладай
-cec_unattended_msg=%1$s: праектар уключаны, але выявы няма. Праз 30 секунд праектар зноў засне.
-cec_stay_on=Не выключаць
-cec_device_generic=HDMI-прылада
-
 @projector/strings_pro.xml
 pro_color=Колер
 pro_wb_point=Узровень

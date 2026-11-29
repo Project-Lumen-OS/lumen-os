@@ -10,6 +10,8 @@ import android.widget.FrameLayout;
 
 import org.lumen.setup.SetupActivity;
 import org.lumen.setup.ui.Ui;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
 
 /**
  * One wizard step: a View tree swapped inside the single SetupActivity window. Content is always
@@ -132,7 +134,7 @@ public abstract class Step {
         if (old != null && old != page) {
             old.animate().cancel();
             if (old instanceof ViewGroup) ((ViewGroup) old).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-            old.animate().alpha(0f).setDuration(120).withEndAction(() -> mPages.removeView(old)).start();
+            old.animate().alpha(0f).setDuration(Theme.Motion.MS120).withEndAction(() -> mPages.removeView(old)).start();
         }
         if (page.getParent() == null) {
             ViewGroup.LayoutParams lp = page.getLayoutParams();
@@ -144,8 +146,8 @@ public abstract class Step {
         }
         page.setAlpha(0f);
         page.setTranslationY(Ui.pxf(16));
-        page.animate().alpha(1f).translationY(0f).setDuration(200).setStartDelay(old == null ? 0 : 60)
-                .setInterpolator(Ui.decel()).start();
+        page.animate().alpha(1f).translationY(0f).setDuration(Theme.Motion.MS200).setStartDelay(old == null ? 0 : Theme.Motion.MS60)
+                .setInterpolator(Curves.EMPHASIZED).start();
         View f = focus != null ? focus : page;
         f.post(() -> {
             if (f.isAttachedToWindow()) f.requestFocus();

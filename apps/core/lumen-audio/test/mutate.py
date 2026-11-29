@@ -41,7 +41,25 @@ BR = "apps/core/lumen-audio/src/org/lumen/audio/BootSoundRules.java"
 BRC = "apps/core/lumen-audio/image/lumen_boot_sound.rc"
 SR = "apps/common/projector/src/org/lumen/projector/panel/SettingsRows.java"
 MS = "apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.java"
+VE = "apps/core/lumen-audio/src/org/lumen/audio/VendorAudioEvents.java"
+VR = "apps/core/lumen-audio/src/org/lumen/audio/VendorAudioRelay.java"
+HAC = "apps/LumenProjector/vendor/xgimi/hidl/src/org/lumen/projector/hal/HidlAudioCallback.java"
 MUTANTS = [
+    # the vendor's audio events (stock XgimiServices.registerAudioEvent): events 1 and 6 to the audio HAL keys
+    (VE, "vendor events: source change is event 2", "EVENT_SOURCE_CHANGE = 1;", "EVENT_SOURCE_CHANGE = 2;"),
+    (VE, "vendor events: EQ change is event 5", "EVENT_EQ_CHANGE = 6;", "EVENT_EQ_CHANGE = 5;"),
+    (VE, "vendor events: key spelled xgimi_audio_eq_change", "KEY_EQ_CHANGE = \"xgimi_audio_EQ_change\";", "KEY_EQ_CHANGE = \"xgimi_audio_eq_change\";"),
+    (VE, "vendor events: a bad value passes as 0", "            return null;\n        }\n        if (type", "            n = 0;\n        }\n        if (type"),
+    (VE, "vendor events: every event is a source change", "if (type == EVENT_SOURCE_CHANGE) return", "if (true) return"),
+    (VR, "vendor events: the relay drops the keys", "am.setParameters(kv);", "Log.i(TAG, kv);"),
+    (HAC, "vendor events: the HIDL callback reads the string first", "type = req.readInt32();\n            msg = req.readString();",
+     "msg = req.readString();\n            type = req.readInt32();"),
+    ("apps/LumenProjector/core/src/org/lumen/projector/App.java", "vendor events: core app never registers",
+     "g.setAudioListener(org.lumen.audio.VendorAudioRelay::onAudioEvent);", "Log.i(TAG, \"audio listener\");"),
+    ("apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java", "vendor events: X50 only on a new binder",
+     "            audioCallback(g);\n            d.connected();", "            d.connected();"),
+    ("apps/core/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java", "vendor events: HB uses the HIDL op",
+     "key(has(SET_AUDIO_CALLBACK) ? SET_AUDIO_CALLBACK : SET_AUDIO_LISTENER)", "key(SET_AUDIO_LISTENER)"),
     # the optical jack (path 1): heard only alone, never over the speaker the vendor policy pairs it with
     (MP, "optical: heard before every output", "HEARD = {BT, WIRED, USB, ARC, SPEAKER, OPTICAL};", "HEARD = {OPTICAL, BT, WIRED, USB, ARC, SPEAKER};"),
     (MP, "optical: never heard", "HEARD = {BT, WIRED, USB, ARC, SPEAKER, OPTICAL};", "HEARD = {BT, WIRED, USB, ARC, SPEAKER};"),

@@ -30,6 +30,8 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * Displays the recognizer status.
  * This mView includes a {@link BitmapSoundLevelsView} to display the recording value.
@@ -220,7 +222,7 @@ public class RecognizerView extends RelativeLayout {
             mMicButton.setAlpha(1.0f);
             mMicButton.setImageResource(R.drawable.ic_voice_available);
         } else {
-            mMicButton.setAlpha(0.1f);
+            mMicButton.setAlpha(Theme.Alpha.DIM_KEYBOARD);
             mMicButton.setImageResource(R.drawable.ic_voice_off);
         }
     }

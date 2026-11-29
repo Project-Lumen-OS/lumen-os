@@ -42,7 +42,7 @@ BRITISH = {
 NAMES = {
     "Lumen", "OS", "Home", "Play", "Google", "Android", "TV", "Gemini", "Alice", "Yandex", "YouTube", "Apple", "iPhone",
     "iPad", "Mac", "Windows", "Linux", "Miracast", "AirPlay", "DLNA", "Wi-Fi", "Bluetooth", "XGIMI", "Mate", "Dolby",
-    "Vision", "Atmos", "Audio", "DTS", "IMAX", "HDR10+", "ISF", "Filmmaker",
+    "Vision", "Atmos", "Audio", "DTS", "IMAX", "HDR10+", "ISF", "Filmmaker", "AMD", "FreeSync",
     "Netflix", "Tencent", "Latin", "Personal", "Inter", "Onest", "Material", "Symbols", "Apache", "License", "SIL", "Open", "Font",
     "GitHub", "Telegram", "Spark", "Sparks", "Boost", "Turbo", "Office", "Performance", "Flat", "Ultra", "Hz",
     "Back", "OK", "Home", "Menu", "Accounts", "Paste", "Continue", "Install", "Download", "Downloads",

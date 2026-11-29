@@ -27,6 +27,10 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Play 6 "Zoom and shift" (stock Settings > Picture correction > zoom_and_displacement, the
@@ -438,23 +442,23 @@ public final class Play6ZoomShiftPanel extends Panel {
         root.addView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout card = EdgeGrid.card(c);
-        card.addView(EdgeGrid.text(c, c.getString(R.string.zs_title), 40, Theme.TEXT));
-        mode = EdgeGrid.text(c, "", 34, Theme.TEXT);
+        card.addView(EdgeGrid.text(c, c.getString(R.string.zs_title), Text.TITLE_PANEL.size, Theme.TEXT));
+        mode = EdgeGrid.text(c, "", Text.BODY_STRONG.size, Theme.TEXT);
         card.addView(mode);
-        value = EdgeGrid.text(c, c.getString(R.string.zoom_wait), 52, Theme.TEXT);
+        value = EdgeGrid.text(c, c.getString(R.string.zoom_wait), Text.DISPLAY.size, Theme.TEXT);
         card.addView(value);
-        hint = EdgeGrid.text(c, "", 28, Theme.TEXT_DIM);
+        hint = EdgeGrid.text(c, "", Text.HINT.size, Theme.TEXT_DIM);
         card.addView(hint);
-        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_focus_chart_hint), 28, Theme.TEXT_DIM));
-        status = EdgeGrid.text(c, "", 28, Theme.TEXT_DIM);
+        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_focus_chart_hint), Text.HINT.size, Theme.TEXT_DIM));
+        status = EdgeGrid.text(c, "", Text.HINT.size, Theme.TEXT_DIM);
         card.addView(status);
         root.addView(card, new FrameLayout.LayoutParams(Theme.px(c, 900), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
         menu = EdgeGrid.card(c);
-        TextView reset = EdgeGrid.text(c, c.getString(R.string.zs_menu_reset), 34, Theme.PANEL_BG);
+        TextView reset = EdgeGrid.text(c, c.getString(R.string.zs_menu_reset), Text.BODY_STRONG.size, Theme.PANEL_BG);
         GradientDrawable focus = new GradientDrawable();
         focus.setColor(Theme.TEXT);
-        focus.setCornerRadius(Theme.px(c, 40));
+        focus.setCornerRadius(Theme.px(c, Radius.FOCUS));
         reset.setBackground(focus);
         int ph = Theme.px(c, 40), pv = Theme.px(c, 14);
         reset.setPadding(ph, pv, ph, pv);
@@ -462,7 +466,7 @@ public final class Play6ZoomShiftPanel extends Panel {
         menu.setVisibility(View.GONE);
         FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL);
-        mlp.leftMargin = Theme.px(c, 96);
+        mlp.leftMargin = Theme.px(c, Space.ITEM_GAP_PANEL);
         root.addView(menu, mlp);
         return root;
     }

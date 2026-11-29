@@ -16,6 +16,9 @@ import android.widget.LinearLayout;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
 
 /**
  * HB only (hb-t5): Lumen Home's "Sleep timer" tile opens the sleep timer card itself, not the power menu.
@@ -83,7 +86,7 @@ public final class HbSleepTimerPanel extends Panel {
         openedAt = SystemClock.uptimeMillis();
         FrameLayout stage = new FrameLayout(ctx);
         stage.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x8C000000, 0xB3000000, 0xD9000000}));
+                new int[]{Color.BLACK_SCRIM, Color.BLACK_SCRIM_SLEEP_A, Color.BLACK_SCRIM_SLEEP_B}));
         LinearLayout card = SleepTimerCard.build(ctx, cardHost);
         stage.addView(card, new FrameLayout.LayoutParams(Theme.px(ctx, 640),
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
@@ -94,15 +97,15 @@ public final class HbSleepTimerPanel extends Panel {
 
     @Override protected void onShown(View root) {
         root.setAlpha(0f);
-        root.setScaleX(1.04f);
-        root.setScaleY(1.04f);
-        root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(240)
+        root.setScaleX(Focus.PANEL_FROM);
+        root.setScaleY(Focus.PANEL_FROM);
+        root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Motion.MS240)
                 .setInterpolator(Theme.panelInterpolator()).start();
     }
 
     @Override protected void animateOut(View root, Runnable end) {
         root.animate().cancel();
-        root.animate().alpha(0f).setDuration(180).withEndAction(end).start();
+        root.animate().alpha(0f).setDuration(Motion.MS180).withEndAction(end).start();
     }
 
     /** The timer card acts through this panel's guards and closes it. */

@@ -20,6 +20,7 @@ import org.lumen.signal.SignalLook;
 import org.lumen.signal.SignalPanel;
 import org.lumen.signal.SignalText;
 import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * What the developer overlays of this module show in their overlay window (lumen-signal OverlayWindow: the window,
@@ -28,8 +29,10 @@ import org.lumen.ui.theme.Theme;
  * scroll), or a text sheet (diagnostics). Same places, type and Lumen 2.0 colours as the signal panel.
  */
 final class SensorWindow {
-    private static final int CARD_TITLE = Theme.Type.T17, CARD_LABEL = Theme.Type.T15, CARD_VALUE = Theme.Type.T17,
-            CARD_ROW_H = 28, MONO = Theme.Type.T15;
+    private static final TextStyle CARD_TITLE = Theme.Text.MENU_CAPTION,
+            CARD_LABEL = Theme.Text.MENU_CAPTION, CARD_VALUE = Theme.Text.MENU_VALUE,
+            MONO = Theme.Text.MENU_CAPTION;
+    private static final int CARD_ROW_H = 28;
 
     private final Context c;
     private final OverlayWindow w;
@@ -82,8 +85,8 @@ final class SensorWindow {
             LinearLayout list = new LinearLayout(c);
             list.setOrientation(LinearLayout.VERTICAL);
             for (String line : text.split("\n")) {
-                TextView t = w.text(line, MONO, Typeface.MONOSPACE, look.ink); // theme: raw sensor lines
-                t.setPadding(0, w.d(Theme.Space.S3), 0, w.d(Theme.Space.S3));
+                TextView t = w.mono(line, MONO, look.ink);
+                t.setPadding(0, w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_TEXT), 0, w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_TEXT));
                 list.addView(t);
             }
             SensorSheet.Words words = SensorPanel.words(c);
@@ -93,11 +96,11 @@ final class SensorWindow {
 
     private View card(SensorSheet s, SignalLook look, SensorSheet.Words t) {
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(Theme.Space.S22), w.d(Theme.Space.S18), w.d(Theme.Space.S22), w.d(Theme.Space.S18));
-        box.addView(w.iconLine(R.drawable.lumen_ic_info, t.get("title"), CARD_TITLE, w.medium(), look.mute, look.mute),
+        box.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H), w.d(Theme.Space.MENU_CARD_PAD_V), w.d(Theme.Space.MENU_CARD_PAD_H), w.d(Theme.Space.MENU_CARD_PAD_V));
+        box.addView(w.iconLine(R.drawable.lumen_ic_info, t.get("title"), CARD_TITLE, look.mute, look.mute),
                 w.margins(0, 0, 0, 10));
         for (SensorSheet.Row r : s.cardRows) box.addView(row(r, look, CARD_LABEL, CARD_VALUE, CARD_ROW_H, false));
-        if (s.cardRows.isEmpty()) box.addView(w.text(t.get("none"), CARD_LABEL, w.regular(), look.mute));
+        if (s.cardRows.isEmpty()) box.addView(w.text(t.get("none"), CARD_LABEL, look.mute));
         box.addView(w.cardHint(look), w.margins(0, 14, 0, 0));
         return box;
     }
@@ -108,22 +111,21 @@ final class SensorWindow {
         for (SensorSheet.Row r : s.rows) {
             if (r.section) {
                 TextView t = w.text(r.label.toUpperCase(c.getResources().getConfiguration().getLocales().get(0)), SECTION,
-                        w.bold(), look.mute);
-                t.setLetterSpacing(0.08f);
+                        look.mute);
                 list.addView(t, w.margins(0, 14, 0, 4));
             } else {
                 list.addView(row(r, look, LABEL, VALUE, ROW_H, true));
             }
         }
-        if (s.rows.isEmpty()) list.addView(w.text(SensorPanel.words(c).get("none"), LABEL, w.regular(), look.mute));
+        if (s.rows.isEmpty()) list.addView(w.text(SensorPanel.words(c).get("none"), LABEL, look.mute));
         return list;
     }
 
     /** The full sheet: {@code okHint} next to the OK action's icon (null = no such hint), {@code backHint} BACK's. */
     private View sheet(String title, View content, SignalLook look, String okHint, String backHint) {
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(Theme.Space.S28), w.d(Theme.Space.S24), w.d(Theme.Space.S28), w.d(Theme.Space.S20));
-        box.addView(w.text(title, TITLE, w.bold(), look.ink));
+        box.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_BOX), w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_SHEET));
+        box.addView(w.text(title, TITLE, look.ink));
         box.addView(w.scroll(content), OverlayWindow.rest());
         box.addView(okHint == null ? w.hints(look, new int[] {R.drawable.lumen_ic_arrow_back}, new String[] {backHint})
                 : w.hints(look, new int[] {ok == null ? R.drawable.lumen_ic_info : R.drawable.lumen_ic_refresh,
@@ -131,11 +133,11 @@ final class SensorWindow {
         return box;
     }
 
-    private View row(SensorSheet.Row r, SignalLook look, int label, int value, int h, boolean line) {
+    private View row(SensorSheet.Row r, SignalLook look, TextStyle label, TextStyle value, int h, boolean line) {
         LinearLayout l = w.line(h);
-        l.addView(w.text(r.label, label, w.regular(), look.mute), new LinearLayout.LayoutParams(0,
+        l.addView(w.text(r.label, label, look.mute), new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        l.addView(w.text(r.value, value, w.medium(), look.ink));
+        l.addView(w.text(r.value, value, look.ink));
         return line ? w.lined(l, look) : l;
     }
 }

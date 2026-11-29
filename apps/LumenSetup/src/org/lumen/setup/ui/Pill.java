@@ -25,12 +25,12 @@ public class Pill extends TextView {
         setGravity(Gravity.CENTER);
         setSingleLine(true);
         setEllipsize(TextUtils.TruncateAt.END);
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(24));
-        setTypeface(Ui.font(Ui.W_BUTTON, 24));
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(Theme.Text.BUTTON.size));
+        setTypeface(Ui.font(Theme.Text.BUTTON.weight, Theme.Text.BUTTON.size));
         setIncludeFontPadding(false);
         setTextColor(Ui.focusText());
         setMinHeight(Ui.px(Theme.Size.BUTTON_H_SETUP));
-        setPadding(Ui.px(34), 0, Ui.px(34), 0);
+        setPadding(Ui.px(Theme.Space.BUTTON_PAD_H_SETUP_PILL), 0, Ui.px(Theme.Space.BUTTON_PAD_H_SETUP_PILL), 0);
         setBackground(Ui.focusBg(Ui.BUTTON_IDLE, Theme.Radius.BUTTON_SETUP, 0));
     }
 
@@ -40,7 +40,7 @@ public class Pill extends TextView {
         d.setTintList(Ui.focusText());
         d.setBounds(0, 0, Ui.px(28), Ui.px(28));
         setCompoundDrawablesRelative(d, null, null, null);
-        setCompoundDrawablePadding(Ui.px(12));
+        setCompoundDrawablePadding(Ui.px(Theme.Space.ICON_GAP_SETUP_PASSWORD));
         return this;
     }
 
@@ -53,7 +53,7 @@ public class Pill extends TextView {
     /** A busy pill keeps its focus but ignores clicks and looks dimmed. */
     public void setBusy(boolean busy) {
         mBusy = busy;
-        setAlpha(busy ? 0.45f : 1f);
+        setAlpha(busy ? Theme.Alpha.DIM_SETUP_BUSY : 1f);
     }
 
     public boolean isBusy() { return mBusy; }

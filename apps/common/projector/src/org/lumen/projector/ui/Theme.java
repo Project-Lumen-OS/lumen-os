@@ -3,10 +3,22 @@ package org.lumen.projector.ui;
 
 import android.content.Context;
 import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.text.TextPaint;
-import android.util.DisplayMetrics;
-import android.view.animation.PathInterpolator;
+import android.view.animation.Interpolator;
+
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Size;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Text;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * XGIMI look for every overlay of the app. All sizes are XGIMI "design px" of a 1920-wide screen
@@ -30,95 +42,93 @@ import android.view.animation.PathInterpolator;
 public final class Theme {
     private Theme() {}
 
-    public static final float DESIGN_WIDTH = 1920f;
+    public static final float DESIGN_WIDTH = Ui.DESIGN_W;
 
     // ------------------------------------------------------------------ colours
-    public static final int PANEL_BG = 0xEB1C1C1C;
-    public static final int PANEL_STROKE = 0x1AFFFFFF;
-    public static final int ROW_BG = 0x00000000;
-    public static final int ROW_BG_FOCUSED = 0xFFFFFFFF;
-    public static final int TILE_BG = 0xE5545454;
-    public static final int TEXT = 0xE5FFFFFF;
-    public static final int TEXT_DIM = 0xB2FFFFFF;
-    public static final int TEXT_FAINT = 0x80FFFFFF;
+    public static final int PANEL_BG = Color.XGIMI_PANEL;
+    public static final int PANEL_STROKE = Color.WHITE_HAIRLINE;
+    public static final int ROW_BG_FOCUSED = org.lumen.ui.theme.Theme.Color.WHITE;
+    public static final int TILE_BG = Color.XGIMI_TILE;
+    public static final int TEXT = Color.XGIMI_TEXT;
+    public static final int TEXT_DIM = Color.XGIMI_TEXT_DIM;
+    public static final int TEXT_FAINT = Color.WHITE_MUTED_PANEL_THEME;
     /** Text and icons of a disabled row: an opaque neutral grey (Row.disabledPaint), the menu's dark DISABLED. */
-    public static final int TEXT_DISABLED = 0xFF616161;
-    public static final int TEXT_FOCUSED = 0xE5000000;
-    public static final int TEXT_FOCUSED_DIM = 0x99000000;
-    public static final int ACCENT = 0xFF3B78E7;            // Lumen token z9x_accent_strong (was the XGIMI blue 2F8CFF)
-    public static final int SWITCH_OFF = 0x4DFFFFFF;
-    public static final int SWITCH_OFF_FOCUSED = 0x4D000000;
-    public static final int TRACK = 0x33FFFFFF;
-    public static final int TRACK_FOCUSED = 0x26000000;
-    public static final int NOTIFY_BG = 0xFA292929;
-    public static final int NOTIFY_STROKE = 0x1AFFFFFF;
-    public static final int NOTIFY_TITLE = 0xB2FFFFFF;
-    public static final int NOTIFY_DESC = 0x99FFFFFF;
+    public static final int TEXT_DISABLED = Color.DISABLED_DARK;
+    public static final int TEXT_FOCUSED = Color.XGIMI_TEXT_FOCUSED;
+    public static final int TEXT_FOCUSED_DIM = Color.BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM;
+    public static final int ACCENT = Color.LUMEN_BLUE;           // was the XGIMI blue 2F8CFF
+    public static final int SWITCH_OFF = Color.WHITE_TRACK;
+    public static final int SWITCH_OFF_FOCUSED = Color.BLACK_TRACK;
+    public static final int TRACK = Color.WHITE_TRACK_PANEL_TRACK;
+    public static final int TRACK_FOCUSED = Color.BLACK_TRACK_PANEL_THEME;
+    public static final int NOTIFY_BG = Color.XGIMI_NOTIFY;
+    public static final int NOTIFY_STROKE = Color.WHITE_HAIRLINE;
+    public static final int NOTIFY_TITLE = Color.XGIMI_TEXT_DIM;
+    public static final int NOTIFY_DESC = Color.WHITE_MUTED_PANEL_TEXT_FOCUSED_DIM;
 
     // ------------------------------------------------------------------ sizes (design px)
     public static final float PANEL_WIDTH_FRACTION = 0.34f;
-    public static final float PANEL_MARGIN = 24;
-    public static final float PANEL_RADIUS = 36;
-    public static final float PANEL_PAD_H = 28;
-    public static final float PANEL_PAD_TOP = 40;
-    public static final float PANEL_TITLE_SIZE = 40;
-    public static final float ROW_HEIGHT = 92;
-    public static final float ROW_SLIDER_HEIGHT = 120;
-    public static final float ROW_RADIUS = 24;
-    public static final float ROW_PAD_H = 28;
-    public static final float ROW_GAP = 6;
-    public static final float ROW_TITLE_SIZE = 30;
-    public static final float ROW_VALUE_SIZE = 26;
-    public static final float HEADER_SIZE = 24;
-    public static final float HEADER_HEIGHT = 64;
-    public static final float STROKE = 3;
-    public static final float NOTIFY_W = 468;
-    public static final float NOTIFY_H = 156;
-    public static final float NOTIFY_RADIUS = 36;
-    public static final float NOTIFY_MARGIN = 48;
-    public static final float NOTIFY_ICON = 72;
-    public static final float NOTIFY_TITLE_SIZE = 30;
-    public static final float NOTIFY_DESC_SIZE = 24;
-    public static final float DIALOG_WIDTH = 860;
+    public static final float PANEL_MARGIN = Space.XGIMI_PANEL_MARGIN;
+    public static final float PANEL_RADIUS = Radius.XGIMI_PANEL;
+    public static final float PANEL_PAD_H = Space.XGIMI_PANEL_PAD_H;
+    public static final float PANEL_PAD_TOP = Space.XGIMI_PANEL_PAD_TOP;
+    public static final TextStyle PANEL_TITLE = Text.XGIMI_PANEL_TITLE;
+    public static final float ROW_HEIGHT = Size.XGIMI_ROW_H;
+    public static final float ROW_SLIDER_HEIGHT = Size.XGIMI_ROW_SLIDER_H;
+    public static final float ROW_RADIUS = Radius.XGIMI_ROW;
+    public static final float ROW_PAD_H = Space.XGIMI_ROW_PAD_H;
+    public static final float ROW_GAP = Space.XGIMI_ROW_GAP;
+    public static final TextStyle ROW_TITLE = Text.XGIMI_ROW_TITLE;
+    public static final TextStyle ROW_VALUE = Text.XGIMI_ROW_VALUE;
+    public static final TextStyle HEADER = Text.XGIMI_HEADER;
+    /** The keystone panel's bold title and value; the regular panel title of a notice band. */
+    public static final TextStyle ROW_TITLE_BOLD = Text.XGIMI_ROW_TITLE_BOLD, ROW_VALUE_BOLD = Text.XGIMI_ROW_VALUE_BOLD,
+            PANEL_TITLE_REGULAR = Text.XGIMI_PANEL_TITLE_REGULAR;
+    public static final float HEADER_HEIGHT = Size.XGIMI_HEADER_H;
+    public static final float STROKE = Stroke.XGIMI;
+    public static final float NOTIFY_W = Size.XGIMI_NOTIFY_W;
+    public static final float NOTIFY_H = Size.XGIMI_NOTIFY_H;
+    public static final float NOTIFY_RADIUS = Radius.XGIMI_PANEL;
+    public static final float NOTIFY_MARGIN = Space.XGIMI_NOTIFY_MARGIN;
+    public static final float NOTIFY_ICON = Size.XGIMI_NOTIFY_ICON;
+    public static final TextStyle NOTIFY_TITLE_TEXT = Text.XGIMI_NOTIFY_TITLE;
+    public static final TextStyle NOTIFY_DESC_TEXT = Text.XGIMI_NOTIFY_TEXT;
+    public static final float DIALOG_WIDTH = Size.XGIMI_DIALOG_W;
 
     // ------------------------------------------------------------------ motion (ms)
-    public static final long PANEL_ENTER_MS = 360;
-    public static final long PANEL_FADE_MS = 250;
-    public static final long PANEL_EXIT_MS = 260;
-    public static final long ROW_STAGGER_MS = 16;
-    public static final float PANEL_SLIDE = 608;
-    public static final long NOTIFY_SLIDE_MS = 500;
-    public static final long NOTIFY_HOLD_MS = 5_500;
-    public static final long PAGE_SWITCH_MS = 140;
+    public static final long PANEL_ENTER_MS = Motion.XGIMI_PANEL_ENTER;
+    public static final long PANEL_FADE_MS = Motion.XGIMI_PANEL_FADE;
+    public static final long PANEL_EXIT_MS = Motion.XGIMI_PANEL_EXIT;
+    public static final long ROW_STAGGER_MS = Motion.XGIMI_ROW_STAGGER;
+    public static final float PANEL_SLIDE = Space.XGIMI_PANEL_SLIDE;
+    public static final long NOTIFY_SLIDE_MS = Motion.XGIMI_NOTIFY_SLIDE;
+    public static final long NOTIFY_HOLD_MS = Motion.XGIMI_NOTIFY_HOLD;
+    public static final long PAGE_SWITCH_MS = Motion.XGIMI_PAGE_SWITCH;
 
-    /** Stock PathInterpolator(0,0,0,1) used by the quick panel. New instance per animation is fine. */
-    public static PathInterpolator panelInterpolator() {
-        return new PathInterpolator(0f, 0f, 0f, 1f);
+    /** The stock quick panel curve (0, 0, 0, 1): the theme's shared Curves.ENTER. */
+    public static Interpolator panelInterpolator() {
+        return Curves.ENTER;
     }
 
     // ------------------------------------------------------------------ scale
-    /** displayWidth / 1920. */
+    /** displayWidth / 1920: the theme's {@link Ui#scale}. */
     public static float scale(Context c) {
-        DisplayMetrics m = c.getResources().getDisplayMetrics();
-        int w = Math.max(m.widthPixels, m.heightPixels);
-        return w <= 0 ? 1f : w / DESIGN_WIDTH;
+        return Ui.scale(c);
     }
 
-    /** Design px -> real px. */
+    /** Design px -> real px ({@link Ui#px}). */
     public static int px(Context c, float design) {
-        return Math.round(design * scale(c));
+        return Ui.px(c, design);
     }
 
     public static float pxf(Context c, float design) {
-        return design * scale(c);
+        return Ui.pxf(c, design);
     }
 
-    public static TextPaint text(Context c, float designSize, int color, boolean bold) {
-        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTextSize(pxf(c, designSize));
-        p.setColor(color);
-        if (bold) p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        return p;
+    /** Drawn text at a design size in the theme's face: Inter, bold or regular. */
+    /** A paint in a text role and colour: lumen-ui's {@link Ui#paint}. */
+    public static TextPaint text(Context c, TextStyle s, int color) {
+        return Ui.paint(c, s, color);
     }
 
     public static Paint fill(int color) {

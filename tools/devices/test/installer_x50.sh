@@ -52,10 +52,16 @@ XFAM=$(conf "$X" FAMILY); XKEEP=$(conf "$X" KEEP); XWIPE=$(conf "$X" WIPE_PARTS)
 XWFS=$(conf "$X" WIPE_FS)
 ZNAME=$(conf z9x NAME); ZMODEL=$(conf z9x MODEL); ZBOARD=$(conf z9x BOARD); ZFW=$(conf z9x VENDOR_OK | awk '{print $1}')
 ZVP=$(conf z9x VERSION_PROP)
-# the RS30 Ultra Max (installer_id of the devices/ entry whose models name it): a profile that is not finished (TODO)
-RREG=""
-for f in "$G"/devices/*/device.conf; do e=$(python3 "$G/tools/devices/layered.py" "$f"); echo "$e" | grep -qx 'abi=arm32' && echo "$e" | grep -qx 'family=horse_popular' && { RREG=$f; break; }; done
-RID=$(sed -n 's/^installer_id=//p' "$RREG"); RNAME=$(conf "$RID" NAME); RMODEL=$(conf "$RID" MODEL)
+# an arm32 model of the horse_popular family whose installer profile is not finished (TODO), the RS30 Ultra Max line
+# (installer_id of its devices/ entry: the models on the RS30 recipe without a profile of their own are skipped)
+RID=""
+for f in "$G"/devices/*/device.conf; do
+  e=$(python3 "$G/tools/devices/layered.py" "$f")
+  echo "$e" | grep -qx 'abi=arm32' && echo "$e" | grep -qx 'family=horse_popular' || continue
+  id=$(echo "$e" | sed -n 's/^installer_id=//p')
+  [ -n "$id" ] && [ -n "$(conf "$id" NAME)" ] && conf "$id" SYSTEM_MAX | grep -q '^TODO' && { RID=$id; break; }
+done
+RNAME=$(conf "$RID" NAME); RMODEL=$(conf "$RID" MODEL)
 RBOARD=$(conf "$RID" BOARD); RFW=$(conf "$RID" VENDOR_OK | awk '{print $1}'); RTOK=$(conf "$RID" IMAGE_TOKEN)
 RCERT=$(conf "$RID" CERT); RLP=$(conf "$RID" LUMEN_PROP)
 [ -n "$RID" ] && [ -n "$RNAME" ] && [ "$(conf "$RID" ABI)" = arm32 ] && conf "$RID" SYSTEM_MAX | grep -q '^TODO' \

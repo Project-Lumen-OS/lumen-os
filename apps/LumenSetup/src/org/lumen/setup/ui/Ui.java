@@ -8,42 +8,38 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.animation.PathInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.ThemeDimen;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import org.lumen.ui.theme.TextStyle;
 
 /**
- * Lumen 2.0 look of the wizard (the same tokens as Home: apps/core/lumen-ui). Sizes are design
- * px of a 1920-wide screen, scaled by displayWidth / 1920 (1 design px = 1 real px at 1080p, 1.33 at 2K, 2 at 4K).
- * Colours are the shared {@link Palette} of the theme on screen ({@link LumenTheme}, light by default); no colour
- * value lives in this app. Text is Inter Variable with the optical size equal to the text size.
+ * Lumen 2.0 look of the wizard, a thin facade over the theme (org.lumen.ui.theme, the same
+ * tokens as Home). Sizes are design px of a 1920-wide screen, scaled by the theme's scale (1 design px = 1 real px at
+ * 1080p, 1.33 at 2K, 2 at 4K), kept for the context-free {@link #px}. Colours are the shared {@link Palette} of the
+ * theme on screen ({@link LumenTheme}, light by default); no colour value lives in this app. Text is Inter ({@link
+ * Inter#of}) with the optical size equal to the text size.
  */
 public final class Ui {
     private Ui() {}
-
-    public static final float DESIGN_WIDTH = 1920f;
 
     public static final int[] FOCUSED = {android.R.attr.state_focused};
     public static final int[] PRESSED = {android.R.attr.state_pressed};
     public static final int[] SELECTED = {android.R.attr.state_selected};
     public static final int[] EMPTY = {};
 
-    /** Weights of the type scale. */
-    public static final int W_REGULAR = Theme.Weight.BODY, W_BODY_L = Theme.Weight.BODY_L,
-            W_CAPTION = Theme.Weight.CAPTION,
-            W_LABEL = Theme.Weight.LABEL, W_BUTTON = 620, W_TITLE = Theme.Weight.SETUP_TITLE, W_STATUS = 600;
 
     /** The palette on screen, cached once per process (a theme change restarts the wizard's views). */
     public static Palette P = LumenTheme.LIGHT;
@@ -54,9 +50,6 @@ public final class Ui {
     private static float sScale = 1f;
     private static int sDensityDpi;
     private static Context sApp;
-    private static final SparseArray<Typeface> FACES = new SparseArray<>();
-    private static final Map<Typeface, Integer> WEIGHT = new IdentityHashMap<>();
-    private static Typeface sMedium, sRegular, sLight, sThin;
 
     public static void init(Context c) {
         sApp = c.getApplicationContext() != null ? c.getApplicationContext() : c;
@@ -79,31 +72,14 @@ public final class Ui {
         RING = P.ring;
         RING_GAP = P.ringGap;
         BUTTON_IDLE = P.pill;
-        LINE = Palette.alpha(P.text1, 0.14f);
+        LINE = Palette.alpha(P.text1, Theme.Alpha.HAIRLINE_SETUP_LINE);
         // the outline of an empty input field on the light field: at least 3:1 against every part of the field
         // (WCAG 1.4.11; the panel hairline is about 1.1:1, a white box on a white field)
-        FIELD_LINE = Palette.alpha(P.text3, 0.8f);
-        DisplayMetrics m = c.getResources().getDisplayMetrics();
-        sScale = scaleOf(m);
-        sDensityDpi = m.densityDpi;
-        FACES.clear();
-        WEIGHT.clear();
-        sRegular = marker(W_REGULAR);
-        sMedium = marker(W_LABEL);
-        sLight = marker(300);
-        sThin = marker(200);
+        FIELD_LINE = Palette.alpha(P.text3, Theme.Alpha.HAIRLINE_SETUP_FIELD_LINE);
+        sScale = org.lumen.ui.theme.Ui.scale(c);
+        sDensityDpi = c.getResources().getDisplayMetrics().densityDpi;
     }
 
-    private static Typeface marker(int weight) {
-        Typeface t = font(weight, 24);
-        WEIGHT.put(t, weight);
-        return t;
-    }
-
-    private static float scaleOf(DisplayMetrics m) {
-        int w = Math.max(m.widthPixels, m.heightPixels);
-        return w <= 0 ? 1f : w / DESIGN_WIDTH;
-    }
 
     /**
      * The display's size or density is no longer the one {@link #init} saw (the UI resolution 1080p /
@@ -111,45 +87,17 @@ public final class Ui {
      */
     public static boolean displayChanged(Context c) {
         DisplayMetrics m = c.getResources().getDisplayMetrics();
-        return m.densityDpi != sDensityDpi || Math.abs(scaleOf(m) - sScale) > 1e-4f;
+        return m.densityDpi != sDensityDpi || Math.abs(org.lumen.ui.theme.Ui.scale(c) - sScale) > 1e-4f;
     }
 
     public static int px(float design) { return Math.round(design * sScale); }
 
     public static float pxf(float design) { return design * sScale; }
 
-    /** Inter at a weight and an optical size (design px, the font's 14..32 range); the system font without the asset. */
+    /** Inter at a weight and an optical size (design px, the font's 14..32 range): {@link Inter#of}. */
     public static Typeface font(int weight, float designSize) {
-        int o = Math.max(14, Math.min(32, Math.round(designSize)));
-        int key = weight * 100 + o;
-        Typeface t = FACES.get(key);
-        if (t == null) {
-            try {
-                if (sApp != null) {
-                    t = new Typeface.Builder(sApp.getAssets(), "fonts/InterVariable.ttf")
-                            .setFontVariationSettings("'wght' " + weight + ", 'opsz' " + o).build();
-                }
-            } catch (RuntimeException e) {
-                t = null;
-            }
-            if (t == null) t = Typeface.create(Typeface.DEFAULT, weight, false);
-            FACES.put(key, t);
-        }
-        return t;
+        return sApp != null ? Inter.of(sApp, weight, designSize) : Inter.fallback(weight);
     }
-
-    public static Typeface medium() { return sMedium; }
-
-    public static Typeface regular() { return sRegular; }
-
-    public static Typeface light() { return sLight; }
-
-    public static Typeface thin() { return sThin; }
-
-    /** Every step and focus motion: cubic-bezier(0.2, 0, 0, 1) (Curves.EMPHASIZED). */
-    public static PathInterpolator decel() { return new PathInterpolator(0.2f, 0f, 0f, 1f); }
-
-    public static PathInterpolator standard() { return new PathInterpolator(0.2f, 0f, 0f, 1f); }
 
     /** The system "remove animations" switch: scales and slides become short fades. */
     public static boolean reduced(Context c) { return org.lumen.ui.theme.Ui.reducedMotion(c); }
@@ -179,7 +127,7 @@ public final class Ui {
 
     /** Secondary text: text3 at rest, on-focus at 75 % on the focus fill. */
     public static ColorStateList focusTextDim() {
-        return new ColorStateList(new int[][]{FOCUSED, EMPTY}, new int[]{Palette.alpha(FOCUS_TEXT, 0.75f), TEXT3});
+        return new ColorStateList(new int[][]{FOCUSED, EMPTY}, new int[]{Palette.alpha(FOCUS_TEXT, Theme.Alpha.MUTED_SETUP), TEXT3});
     }
 
     /** Icons in a row: text2 at rest, on-focus when focused. */
@@ -187,22 +135,14 @@ public final class Ui {
         return new ColorStateList(new int[][]{FOCUSED, EMPTY}, new int[]{FOCUS_TEXT, TEXT_DIM});
     }
 
-    public static TextView text(Context c, float size, int color, int weight) {
+    public static TextView text(Context c, TextStyle s, int color) {
         TextView t = new TextView(c);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, pxf(size));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, pxf(s.size));
         t.setTextColor(color);
-        t.setTypeface(font(weight, size));
+        t.setTypeface(font(s.weight, s.size));
+        if (s.tracking != 0f) t.setLetterSpacing(s.tracking);
         t.setIncludeFontPadding(false);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        return t;
-    }
-
-    /** A text in one of the {@link #regular()} / {@link #medium()} / {@link #light()} weights, at its optical size. */
-    public static TextView text(Context c, float size, int color, Typeface tf) {
-        Integer w = tf == null ? null : WEIGHT.get(tf);
-        if (w != null) return text(c, size, color, w);
-        TextView t = text(c, size, color, W_REGULAR);
-        if (tf != null) t.setTypeface(tf);
         return t;
     }
 
@@ -220,10 +160,9 @@ public final class Ui {
 
     /** Step title: 56 px, weight 680, line height 1.08, tracking -1.2 px, up to 3 lines. */
     public static TextView title(Context c) {
-        TextView t = text(c, Theme.Type.SETUP_TITLE, TEXT, W_TITLE);
+        TextView t = text(c, Theme.Text.HEADLINE, TEXT);
         t.setMaxLines(3);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setLetterSpacing(-1.2f / Theme.Type.SETUP_TITLE);
         lineHeight(t, LH_TITLE);
         return t;
     }
@@ -235,15 +174,16 @@ public final class Ui {
     public static CharSequence fitTitleWord(CharSequence word, float widthDesign) {
         if (word == null) return null;
         android.text.TextPaint p = new android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        p.setTextSize(pxf(Theme.Type.SETUP_TITLE));
-        p.setTypeface(font(W_TITLE, Theme.Type.SETUP_TITLE));
-        p.setLetterSpacing(-1.2f / Theme.Type.SETUP_TITLE);
+        TextStyle s = Theme.Text.HEADLINE;
+        p.setTextSize(pxf(s.size));
+        p.setTypeface(font(s.weight, s.size));
+        p.setLetterSpacing(s.tracking);
         return TextUtils.ellipsize(word, p, pxf(widthDesign), TextUtils.TruncateAt.END);
     }
 
     /** Step explanation: 26 px, weight 420, text2, line height 1.45. */
     public static TextView subtitle(Context c) {
-        TextView t = text(c, Theme.Type.BODY_L, TEXT_DIM, W_BODY_L);
+        TextView t = text(c, Theme.Text.BODY, TEXT_DIM);
         t.setMaxLines(5);
         t.setEllipsize(TextUtils.TruncateAt.END);
         lineHeight(t, LH_BODY);
@@ -251,12 +191,12 @@ public final class Ui {
     }
 
     public static TextView body(Context c, CharSequence s) {
-        return body(c, s, Theme.Type.BODY_L);
+        return body(c, s, Theme.Text.BODY);
     }
 
     /** Body text at a size of the scale (26 setup subtitles, 24 descriptions), text2, line height 1.45. */
-    public static TextView body(Context c, CharSequence s, float size) {
-        TextView t = text(c, size, TEXT_DIM, W_BODY_L);
+    public static TextView body(Context c, CharSequence s, TextStyle st) {
+        TextView t = text(c, st, TEXT_DIM);
         t.setText(s);
         lineHeight(t, LH_BODY);
         return t;
@@ -264,9 +204,9 @@ public final class Ui {
 
     /** A short list header ("Wi-Fi networks nearby"): 22 px, weight 600, text3. */
     public static TextView header(Context c, CharSequence s) {
-        TextView t = text(c, Theme.Type.LABEL, TEXT3, W_LABEL);
+        TextView t = text(c, Theme.Text.SECTION, TEXT3);
         t.setText(s);
-        t.setPaddingRelative(px(28), 0, px(28), px(12));
+        t.setPaddingRelative(px(Theme.Space.INSET_SETUP_HEADER), 0, px(Theme.Space.INSET_SETUP_HEADER), px(Theme.Space.TITLE_GAP_SETUP_HEADER));
         return t;
     }
 
@@ -276,13 +216,13 @@ public final class Ui {
         l.setOrientation(LinearLayout.HORIZONTAL);
         Icon i = new Icon(c, Icon.INFO).color(TEXT3);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(28), px(28));
-        ip.topMargin = px(2);
+        ip.topMargin = px(Theme.Space.OFFSET);
         l.addView(i, ip);
-        TextView t = text(c, Theme.Type.LABEL, TEXT3, 500);
+        TextView t = text(c, Theme.Text.CAPTION, TEXT3);
         t.setText(s);
         lineHeight(t, LH_BODY);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        tp.setMarginStart(px(12));
+        tp.setMarginStart(px(Theme.Space.ICON_GAP_SETUP_PASSWORD));
         l.addView(t, tp);
         return l;
     }
@@ -292,7 +232,7 @@ public final class Ui {
         View v = new View(c);
         v.setBackgroundColor(LINE);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, px(1)));
-        lp.setMargins(px(28), px(12), px(28), px(12));
+        lp.setMargins(px(Theme.Space.ITEM_GAP_SETUP_SEPARATOR), px(Theme.Space.SECTION_GAP), px(Theme.Space.ITEM_GAP_SETUP_SEPARATOR), px(Theme.Space.SECTION_GAP));
         v.setLayoutParams(lp);
         return v;
     }
@@ -308,21 +248,21 @@ public final class Ui {
     }
 
     /** Focus fill with the focus shadow when focused, {@code idle} otherwise. */
-    public static Drawable focusBg(int idle, float radius, int strokeIdle) {
+    public static Drawable focusBg(int idle, @ThemeDimen float radius, int strokeIdle) {
         return new FocusFill(idle, strokeIdle, radius);
     }
 
-    public static Drawable roundRect(int color, float radius) { return round(color, radius); }
+    public static Drawable roundRect(int color, @ThemeDimen float radius) { return round(color, radius); }
 
     /** Opaque panel (sheets, dialogs): panel colour with its line. */
-    public static Drawable cardOpaque(float radius) {
+    public static Drawable cardOpaque(@ThemeDimen float radius) {
         GradientDrawable d = round(PANEL, radius);
         d.setStroke(Math.max(1, px(1)), PANEL_LINE);
         return d;
     }
 
     /** A tile on the field (surface, the light theme's hairline). */
-    public static Drawable card(float radius) {
+    public static Drawable card(@ThemeDimen float radius) {
         GradientDrawable d = round(SURFACE, radius);
         if (!P.dark) d.setStroke(Math.max(1, px(1)), PANEL_LINE);
         return d;
@@ -332,7 +272,7 @@ public final class Ui {
 
     public static LinearLayout.LayoutParams lp(int w, int h) { return new LinearLayout.LayoutParams(w, h); }
 
-    public static LinearLayout.LayoutParams lpTop(int w, int h, float topMargin) {
+    public static LinearLayout.LayoutParams lpTop(int w, int h, @ThemeDimen float topMargin) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
         p.topMargin = px(topMargin);
         return p;

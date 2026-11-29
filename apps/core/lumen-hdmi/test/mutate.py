@@ -24,9 +24,44 @@ SC_ = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/SleepCec.java'
 SS = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/SleepSource.java'
 IS = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/InactiveSleep.java'
 STC = 'apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java'
+SB = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/SwitchBlank.java'
+AR = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/AreaReset.java'
 
 MUTANTS = [
     # name, file, old (once in the file), new
+    ('area: float factor (a full 4K area sends nothing)', AR, 'timing > 0 ? screen / timing : 1.0f', 'timing > 0 ? (float) screen / timing : 1.0f'),
+    ('area: height not checked', AR, '\n                || (int) (a[3] * factor(screen[1], timing[1])) < screen[1]', ''),
+    ('area: an unread area counts as full', AR, 'area == null ? new int[4] : area', 'area == null ? new int[] {0, 0, 1 << 20, 1 << 20} : area'),
+    ('area: a fixed 16:9 restore', AR, 'h.restore(ratio)', 'h.restore(1)'),
+    ('area: no restore at all', AR, '": not full, restoreWinByAspRatio(" + ratio + ") -> " + h.restore(ratio)', '": not full"'),
+    ('area: the HB never checks at the player start', 'apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java',
+     '        org.lumen.projector.source.HbAreaReset.onPlayerStart(app, g);\n', ''),
+    ('area: no family check from the shared source switch', 'apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java',
+     '                org.lumen.projector.Family.onHdmiPlayerStart(app, g);\n', ''),
+    ('area: the check also on an HDMI to HDMI switch', 'apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java',
+     'if (isPort(target) && !isPort(now)) {', 'if (isPort(target)) {'),
+    ('area: the HB restores 16:9 instead of its ratio', 'apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/source/HbAreaReset.java',
+     'return g.restoreWinByAspRatio(ratio);', 'return g.restoreWinByAspRatio(1);'),
+    ('area: the X50 never checks at the player start', X + 'HdmiSource.java', 'if (AudioRules.isHdmi(target) && !AudioRules.isHdmi(now)) X50AreaReset.onPlayerStart(screen(), g);', ''),
+    ('blank: screen-on 2 s after a switch', SB, 'NO_SIGNAL_ON_MS = 3_000;', 'NO_SIGNAL_ON_MS = 2_000;'),
+    ('blank: screen-on at the signal itself', SB, 'SIGNAL_ON_MS = 500;', 'SIGNAL_ON_MS = 0;'),
+    ('blank: action 1 (Turn off screen) instead of 4', SB, 'ACTION_SWITCH_SOURCE = 4;', 'ACTION_SWITCH_SOURCE = 1;'),
+    ('blank: on without the feature', SB, '        if (!enabled) return;\n        if (source > 0) {', '        if (source > 0) {'),
+    ('blank: no screen off at the switch', SB, '            onHdmi = true;\n            o.screen(false);', '            onHdmi = true;'),
+    ('blank: no screen on when the player leaves', SB, '            if (was) o.screen(true);', ''),
+    ('blank: the stable signal does not cancel the 3 s screen-on', SB,
+     '        if (msg.equals("status:3")) {\n            job++;', '        if (msg.equals("status:3")) {'),
+    ('blank: the 3 s screen-on never goes stale', SB, '            if (mine == job) o.screen(true);', '            o.screen(true);'),
+    ('blank: a lost signal leaves the screen on', SB, '        } else if (msg.equals("status:1")) {\n            o.screen(false);',
+     '        } else if (msg.equals("status:1")) {'),
+    ('blank: the unstable status blanks too', SB, 'msg.equals("status:1")', '(msg.equals("status:1") || msg.equals("status:2"))'),
+    ('blank: signal events off HDMI', SB, 'if (!enabled || !onHdmi || type != 0', 'if (!enabled || type != 0'),
+    ('blank: any case of true counts', SB, 'return "true".equals(line.substring(v + 7, e));', 'return Boolean.parseBoolean(line.substring(v + 7, e));'),
+    ('blank: a commented feature counts', SB, 'if (i < 0 || line.trim().startsWith("<!--")) continue;', 'if (i < 0) continue;'),
+    ('blank: X50 switch without the blank', X + 'HdmiSource.java',
+     "        X50SwitchScreen.onSwitch(g, source);", "        // gone"),
+    ('blank: X50 events not fed', XA + 'X50AiPq.java', '            X50SwitchScreen.onTvEvent(type, msg);\n', ''),
+    ('blank: X50 rule always on', XA + 'X50SwitchScreen.java', 'SwitchBlank.featureOn(featureXml(model), SwitchBlank.FEATURE, false)', 'true'),
     ('stable is 2', L, 'STABLE = 3;', 'STABLE = 2;'),
     ('an unread status counts as no picture', L, 'return status == NO_PICTURE || status == UNSTABLE;',
      'return status != STABLE;'),

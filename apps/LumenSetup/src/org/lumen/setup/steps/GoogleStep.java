@@ -115,7 +115,7 @@ public class GoogleStep extends Step {
         btns.addView(a);
         if (b != null) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginStart(Ui.px(16));
+            lp.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
             btns.addView(b, lp);
         }
         return btns;
@@ -151,10 +151,10 @@ public class GoogleStep extends Step {
         LinearLayout v = Ui.hbox(ctx());
         Icon sp = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
         v.addView(sp, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
-        TextView t = Ui.text(ctx(), 26, Ui.TEXT_DIM, Ui.W_STATUS);
+        TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT_DIM);
         t.setText(s(R.string.working));
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.setMarginStart(Ui.px(20));
+        tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_WAIT));
         v.addView(t, tl);
         v.setFocusable(true);
         showPage(v, v);
@@ -165,15 +165,15 @@ public class GoogleStep extends Step {
         LinearLayout v = Ui.vbox(ctx());
         LinearLayout card = Ui.hbox(ctx());
         card.setBackground(Ui.card(Theme.Radius.TILE_SETUP));
-        card.setPadding(Ui.px(28), Ui.px(24), Ui.px(28), Ui.px(24));
-        TextView t = Ui.text(ctx(), 26, Ui.TEXT, Ui.W_STATUS);
+        card.setPadding(Ui.px(Theme.Space.CARD_PAD_H_SETUP_DONE), Ui.px(Theme.Space.CARD_PAD_V), Ui.px(Theme.Space.CARD_PAD_H_SETUP_DONE), Ui.px(Theme.Space.CARD_PAD_V));
+        TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         t.setText(s(R.string.google_signed_in, mAccount));
         card.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(new Icon(ctx(), Icon.DONE).color(Ui.OK), new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         v.addView(card);
         Pill cont = new Pill(ctx(), s(R.string.action_continue), true);
         cont.setOnClickListener(x -> host.next("next"));
-        v.addView(btnRow(cont, null), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 36));
+        v.addView(btnRow(cont, null), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP));
         showPage(v, cont);
     }
 
@@ -182,23 +182,23 @@ public class GoogleStep extends Step {
         LinearLayout v = Ui.vbox(ctx());
         LinearLayout head = Ui.hbox(ctx());
         head.addView(new Icon(ctx(), Icon.ALERT).color(Ui.ERROR), new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
-        TextView t = Ui.text(ctx(), 30, Ui.ERROR, Ui.W_STATUS);
+        TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.ERROR);
         t.setText(s(R.string.google_failed));
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tl.setMarginStart(Ui.px(20));
+        tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_WAIT));
         head.addView(t, tl);
         v.addView(head);
         Pill again = new Pill(ctx(), s(R.string.net_try_again), true);
         again.setOnClickListener(x -> signIn());
         Pill skip = new Pill(ctx(), s(R.string.action_skip), false);
         skip.setOnClickListener(x -> host.next("skip"));
-        v.addView(btnRow(again, skip), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 32));
+        v.addView(btnRow(again, skip), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED_TOP));
         if (mHelp) {
             Row help = new Row(ctx(), s(R.string.google_help));
             help.startIcon(new Icon(ctx(), Icon.INFO), 32);
             help.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(32), Ui.px(32));
             help.setOnClickListener(x -> showHelp());
-            v.addView(help, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
+            v.addView(help, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED));
         }
         showPage(v, again);
     }
@@ -216,26 +216,26 @@ public class GoogleStep extends Step {
         v.setGravity(Gravity.TOP);
         QrView qr = new QrView(ctx(), UNCERTIFIED_URL);
         FrameLayout qrCard = new FrameLayout(ctx());
-        qrCard.setBackground(Ui.roundRect(Theme.Color.QR_CARD, 24));
-        qrCard.setPadding(Ui.px(20), Ui.px(20), Ui.px(20), Ui.px(20));
+        qrCard.setBackground(Ui.roundRect(Theme.Color.QR_CARD, Theme.Radius.CARD_SETUP_A));
+        qrCard.setPadding(Ui.px(Theme.Space.CARD_PAD_H_SETUP_QR_CARD), Ui.px(Theme.Space.CARD_PAD_V_SETUP_QR_CARD), Ui.px(Theme.Space.CARD_PAD_H_SETUP_QR_CARD), Ui.px(Theme.Space.CARD_PAD_V_SETUP_QR_CARD));
         qrCard.addView(qr, new FrameLayout.LayoutParams(Ui.px(260), Ui.px(260)));
         v.addView(qrCard, new LinearLayout.LayoutParams(Ui.px(300), Ui.px(300)));
         LinearLayout col = Ui.vbox(ctx());
         TextView txt = Ui.body(ctx(), s(R.string.google_help_text));
         col.addView(txt);
-        TextView url = Ui.text(ctx(), 24, Ui.ACCENT, Ui.regular());
+        TextView url = Ui.text(ctx(), Theme.Text.BODY, Ui.ACCENT);
         url.setText("google.com/android/uncertified");
-        col.addView(url, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 14));
-        TextView dec = Ui.text(ctx(), 30, Ui.TEXT, Ui.medium());
-        TextView hex = Ui.text(ctx(), 24, Ui.TEXT_DIM, Ui.regular());
+        col.addView(url, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_B));
+        TextView dec = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
+        TextView hex = Ui.text(ctx(), Theme.Text.BODY, Ui.TEXT_DIM);
         dec.setTextIsSelectable(false);
-        col.addView(dec, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 24));
-        col.addView(hex, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8));
+        col.addView(dec, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_D));
+        col.addView(hex, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_TOP));
         Pill back = new Pill(ctx(), s(R.string.action_back), true);
         back.setOnClickListener(x -> leaveHelp());
-        col.addView(btnRow(back, null), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
+        col.addView(btnRow(back, null), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED));
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cl.setMarginStart(Ui.px(36));
+        cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_START));
         v.addView(col, cl);
         dec.setText(s(R.string.google_device_id_none));
         host.bg.execute(() -> {
@@ -321,7 +321,7 @@ public class GoogleStep extends Step {
     private static LinearLayout.LayoutParams rowLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.px(6);
+        lp.bottomMargin = Ui.px(Theme.Space.SECTION_GAP_SETUP_BOTTOM);
         return lp;
     }
 }

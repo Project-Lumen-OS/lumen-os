@@ -4,9 +4,11 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.graphics.Rect;
 import android.view.ViewGroup;
-import android.view.animation.PathInterpolator;
 
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Space;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +27,7 @@ import java.util.List;
  */
 final class TileGrid extends ViewGroup {
     private static final int COLS = 3;
-    private static final float GAP = 14, PAD = 10;
+    private static final float GAP = Space.MENU_ITEM_GAP_QUICK, PAD = Space.MENU_LIST_PAD_QUICK;
 
     private final List<Tile> tiles = new ArrayList<>();
     private int lastFocus;
@@ -83,8 +85,9 @@ final class TileGrid extends ViewGroup {
             Tile t = tiles.get(i);
             t.setAlpha(0f);
             t.setTranslationY(dy);
-            t.animate().alpha(1f).translationY(0f).setStartDelay(startDelay + i * 14L).setDuration(180)
-                    .setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f)).withLayer().start();
+            t.animate().alpha(1f).translationY(0f).setStartDelay(startDelay + i * (long) Motion.TILE_STAGGER)
+                    .setDuration(Motion.MS180)
+                    .setInterpolator(Curves.EMPHASIZED).withLayer().start();
         }
     }
 

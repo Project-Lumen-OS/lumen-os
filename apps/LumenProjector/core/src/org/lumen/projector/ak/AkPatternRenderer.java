@@ -30,8 +30,8 @@ import android.text.TextPaint;
  */
 final class AkPatternRenderer {
     static final int CAPTION_KEYSTONE = 0, CAPTION_ZOOM = 1;
-    private static final int ICON_BLUE = 0xFF4670FF;    // stock icon colour (measured)
-    private static final int ICON_ORANGE = 0xFFFA8328;  // stock zoom icon colour (measured)
+    private static final int ICON_BLUE = 0xFF4670FF;    // theme: stock icon colour (measured)
+    private static final int ICON_ORANGE = 0xFFFA8328;  // theme: stock zoom icon colour (measured)
 
     private AkPatternRenderer() {}
 
@@ -55,7 +55,7 @@ final class AkPatternRenderer {
         s.boardRects(sb);
         AkPatternSpec.bracketRects(sb);
         for (int id = 0; id < 4; id++) s.markerSquare(id, sb);
-        p.setColor(Color.BLACK);
+        p.setColor(Color.BLACK); // theme: stock AK pattern
         c.drawPath(black, p);
 
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
@@ -77,9 +77,9 @@ final class AkPatternRenderer {
         final Path path = new Path();
 
         CaptionPaints() {
-            text.setColor(Color.BLACK);
-            text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            glyph.setColor(Color.WHITE);
+            text.setColor(Color.BLACK); // theme: stock AK pattern
+            text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); // theme: stock AK pattern
+            glyph.setColor(Color.WHITE); // theme: stock AK pattern
             glyph.setStyle(Paint.Style.STROKE);
             glyph.setStrokeCap(Paint.Cap.ROUND);
             glyph.setStrokeJoin(Paint.Join.ROUND);
@@ -109,8 +109,8 @@ final class AkPatternRenderer {
 
         cp.icon.setColor(kind == CAPTION_ZOOM ? ICON_ORANGE : ICON_BLUE);
         cp.r.set(left, top, left + icon, top + icon);
-        c.drawRoundRect(cp.r, 8, 8, cp.icon);
-        cp.glyph.setStrokeWidth(3f);
+        c.drawRoundRect(cp.r, 8, 8, cp.icon); // theme: stock AK pattern
+        cp.glyph.setStrokeWidth(3f); // theme: stock AK pattern
         cp.path.reset();
         if (kind == CAPTION_ZOOM) {                           // magnifier with "+"
             float cx = left + 15, cy = top + 15, rr = 8;

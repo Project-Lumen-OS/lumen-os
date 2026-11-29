@@ -122,6 +122,18 @@ def main(argv):
         return 1
     print("ok   menu layers: %d models, every one a layer on the base, no copies, shared rows in the base"
           % len(menu_layers.models(root)))
+    # layer_with: a model's text resolves to the layer that holds it (the Z9X 3D modes are the z9x family's), a text two
+    # layers of the chain hold is no place
+    z9x = menu_layers.layer_with(os.path.join(root, "devices/horse_popular/menu.json"), '"sbs_2d",')
+    try:
+        menu_layers.layer_with(os.path.join(root, "devices/goat_elegant/menu.json"), '"features": {')
+        two = None
+    except menu_layers.LayerError as e:
+        two = str(e)
+    if os.path.relpath(z9x, root) != "devices/_family/z9x/z9x.menu.json" or not two:
+        print("FAIL layer_with: %s, %s" % (os.path.relpath(z9x, root), two))
+        return 1
+    print("ok   layer_with: a model's text found in the one layer that holds it")
     bad = 0
     for name, want, apply in MUTANTS:
         t = scratch_tree(root)

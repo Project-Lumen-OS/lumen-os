@@ -8,7 +8,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.graphics.Color;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -28,6 +30,9 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.List;
 
@@ -59,6 +64,8 @@ import java.util.List;
  * every PortState change (port and child input states, CEC device updates, session video), on the TvView's
  * video callbacks and on tune. Plain views: no blur, no shadow, no animation while shown.
  *
+ * <p>Audio focus as the stock HDMI player (HdmiFocus): asked for on every resume, given back on stop.
+ *
  * <p>Every lifecycle method and callback is crash-shielded (persistent process).
  */
 public class PassthroughActivity extends Activity {
@@ -71,7 +78,7 @@ public class PassthroughActivity extends Activity {
     /** After (re)start, e.g. wake from standby, HPD may still be low for a few seconds. */
     private static final long START_GRACE_MS = 10000;
     private static final long BANNER_MS = 3000;
-    private static final long BANNER_FADE_MS = 400;
+    private static final long BANNER_FADE_MS = Theme.Motion.MS400;
     /**
      * A switch made by the remote's Source key (org.lumen.source SourceKey, reason {@value #REASON_SOURCE_KEY}) already
      * shows the projector's own small card naming the input: the banner keeps quiet this long after it, so one card
@@ -87,6 +94,8 @@ public class PassthroughActivity extends Activity {
     /** Uptime until which the automatic banner keeps quiet (a Source key switch), 0 = never. Main thread. */
     private long mQuietUntil;
     private TvInputManager mTim;
+    private final HdmiFocus mFocus = new HdmiFocus();
+    private AudioFocusRequest mFocusRequest;
     private TvView mTvView;
     private BrandCard mStatus;
     private BrandCard mBanner;
@@ -251,7 +260,7 @@ public class PassthroughActivity extends Activity {
 
     private void buildUi() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Theme.Color.BLACK);
 
         TvView tv = new TvView(this);
         tv.setFocusable(true);
@@ -261,12 +270,12 @@ public class PassthroughActivity extends Activity {
         root.addView(tv, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        mStatus = new BrandCard(this, 28);
+        mStatus = new BrandCard(this, BrandCard.STATE_TITLE);
         root.addView(mStatus, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
 
-        mBanner = new BrandCard(this, 26);
+        mBanner = new BrandCard(this, BrandCard.BANNER_TITLE);
         root.addView(mBanner, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.START));
@@ -278,13 +287,13 @@ public class PassthroughActivity extends Activity {
         mTvView = tv;
     }
 
-    /** dp / sp sizes of the state card and the banner (they are px once set). */
+    /** Theme sizes of the state card and the banner (they are px once set). */
     private void sizeOverlays() {
         mStatus.size();
         mBanner.size();
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) mBanner.getLayoutParams();
-        bl.setMargins(0, dp(24), 0, 0);
-        bl.setMarginStart(dp(32));
+        bl.setMargins(0, Ui.px(this, Theme.Space.EDGE_INPUT_SIZE_OVERLAYS), 0, 0);
+        bl.setMarginStart(Ui.px(this, Theme.Space.EDGE_INPUT_SIZE_OVERLAYS_START));
         mBanner.setLayoutParams(bl);
     }
 
@@ -340,7 +349,32 @@ public class PassthroughActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        Safe.run(TAG, "onResume", () -> focus(mFocus.onResume()));
+    }
+
+    /** The AudioManager call HdmiFocus asks for: the stock request (GAIN, usage media, content movie, no listener). */
+    private void focus(int action) {
+        if (action == HdmiFocus.NONE) return;
+        AudioManager am = getSystemService(AudioManager.class);
+        if (am == null) return;
+        if (mFocusRequest == null) {
+            mFocusRequest = new AudioFocusRequest.Builder(HdmiFocus.GAIN)
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(HdmiFocus.USAGE_MEDIA)
+                            .setContentType(HdmiFocus.CONTENT_MOVIE)
+                            .build())
+                    .build();
+        }
+        int r = action == HdmiFocus.REQUEST ? am.requestAudioFocus(mFocusRequest)
+                : am.abandonAudioFocusRequest(mFocusRequest);
+        Log.i(TAG, (action == HdmiFocus.REQUEST ? "audio focus request: " : "audio focus abandon: ") + r);
+    }
+
+    @Override
     protected void onStop() {
+        Safe.run(TAG, "onStop", () -> focus(mFocus.onStop()));
         Safe.run(TAG, "onStop", () -> {
             mStarted = false;
             mUnplugPending = false;
@@ -651,9 +685,5 @@ public class PassthroughActivity extends Activity {
             if (HdmiInputs.info(this, id) == null) return null;
         }
         return id;
-    }
-
-    private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 }

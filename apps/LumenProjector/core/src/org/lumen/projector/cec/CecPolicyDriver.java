@@ -34,8 +34,6 @@ public final class CecPolicyDriver implements CecDriver {
 
     @Override public boolean setWake(Context c, boolean on) { return CecSettings.setWake(c, on); }
 
-    @Override public boolean wakePaused() { return CecPolicy.stormPaused(); }
-
     @Override public void afterRead(Context c) { CecSettings.syncWakeProp(c); }
 
     @Override public boolean rowsNeedMaster() { return true; }

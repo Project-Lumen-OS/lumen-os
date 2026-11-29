@@ -10,7 +10,8 @@ import android.view.WindowManager;
  * The windows of every Lumen overlay. One that never takes keys (notice cards, the signal and source cards, the
  * menu's own overlays) is {@link #passive}: never focusable, drawn at full colour ({@link OverlayRule}: a trusted
  * overlay when the app holds INTERNAL_SYSTEM_WINDOW, else the window takes the touches on its own area), so no card
- * is dimmed to 0.8. One that may take keys is {@link #panel}.
+ * is dimmed to 0.8. One that may take keys is {@link #panel}. A window that must cover the whole system (the power
+ * curtain) is {@link #system}.
  */
 public final class Overlays {
     static final String INTERNAL_SYSTEM_WINDOW = "android.permission.INTERNAL_SYSTEM_WINDOW";
@@ -45,6 +46,17 @@ public final class Overlays {
     public static WindowManager.LayoutParams panel(int w, int h, int flags) {
         return new WindowManager.LayoutParams(w, h, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 flags | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
+    }
+
+    /**
+     * A system window {@code w} x {@code h} above every app overlay, the shutdown dialog, the voice and the volume UI
+     * (TYPE_SYSTEM_OVERLAY, the app needs INTERNAL_SYSTEM_WINDOW): never a key, never a touch (DisplayPolicy forces
+     * both on this type), plus {@code extraFlags}.
+     */
+    public static WindowManager.LayoutParams system(int w, int h, int extraFlags) {
+        return new WindowManager.LayoutParams(w, h, WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY,
+                extraFlags | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
     }
 
     /** {@link #passive(boolean, int, int, int)} with the app's own trust. */

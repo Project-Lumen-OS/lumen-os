@@ -51,7 +51,7 @@ public final class CecParity {
         System.out.print(OUT);
     }
 
-    static final String[] SCENARIOS = {"all_on", "cec_off", "no_service", "throws", "no_tvinput", "paused", "soundbar_off",
+    static final String[] SCENARIOS = {"all_on", "cec_off", "no_service", "throws", "no_tvinput", "soundbar_off",
             "setup_running", "writes_fail"};
 
     private static java.util.Map<String, String> load(File f) throws IOException {
@@ -88,7 +88,6 @@ public final class CecParity {
             case "no_service": World.hdmi = null; break;
             case "throws": World.hdmiThrows = true; World.deviceNameThrows = true; World.hal.put("getCecWakeUpState", null); break;
             case "no_tvinput": World.providers.clear(); break;
-            case "paused": World.paused = true; break;
             case "soundbar_off": World.hdmi.sysAudio = 0; World.hdmi.wake = 0; World.hal.put("getCecWakeUpState", Boolean.FALSE); break;
             case "setup_running": World.setupDone = false; break;
             case "writes_fail":

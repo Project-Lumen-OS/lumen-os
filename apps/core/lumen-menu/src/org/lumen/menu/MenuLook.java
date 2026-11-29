@@ -18,7 +18,7 @@ public final class MenuLook {
     public static final List<String> SIDES = Collections.unmodifiableList(Arrays.asList(LEFT, RIGHT)),
             DENSITIES = Collections.unmodifiableList(Arrays.asList(NORMAL, COMPACT));
     /** The size of everything in the compact menu: the page gets taller by the same factor, so more rows fit. */
-    public static final float COMPACT_SCALE = 0.85f;
+    public static final float COMPACT_SCALE = 0.85f; // theme: = Theme.Focus.COMPACT (test/run.sh holds them equal)
 
     /** A stored side as a token; anything unknown (nothing stored yet) is the left side, the menu's place so far. */
     public static String side(String stored) { return side(stored, false); }

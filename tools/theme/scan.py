@@ -7,6 +7,7 @@ count the same thing. A hit is (category, value, file, line, text). The theme it
 token source) is not scanned; a line may opt out with a trailing comment `// theme: <reason>` (Java) or an XML comment
 `<!-- theme: <reason> -->` on the same line: a value that is data, not look (a stock vendor colour code, a QR card).
 """
+import json
 import os
 import re
 
@@ -57,16 +58,27 @@ def in_scope(rel):
     return False
 
 
+def generated(root):
+    """The resource files tools/theme/gen_theme.py writes (tokens.json xml.outputs): theme outputs, never scanned."""
+    try:
+        with open(os.path.join(root, "tools/theme/tokens.json"), encoding="utf-8") as f:
+            tok = json.load(f)
+    except (OSError, ValueError):
+        return set()
+    return {p for o in tok.get("xml", {}).get("outputs", []) for p in [o["path"]] + o.get("copies", [])}
+
+
 def files(root):
     """Every in-scope file under the repo root, relative paths, sorted."""
     out = []
+    gen = generated(root)
     for top in ROOTS:
         base = os.path.join(root, top)
         for d, dirs, fs in os.walk(base):
             dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
             for f in fs:
                 rel = os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
-                if in_scope(rel):
+                if in_scope(rel) and rel not in gen:
                     out.append(rel)
     return sorted(out)
 
@@ -163,9 +175,10 @@ CONST_CAT = [
                 r"|^(HINT|TITLE|LABEL|VALUE|SMALL|SECTION|BODY|CAPTION|NOTE|SUBTITLE)$"), "text_size"),
     (re.compile(r"(^|_)(RADIUS|R|CORNER|RAD)(_|$)|^R_\w+|RADIUS"), "radius"),
     (re.compile(r"STROKE|_LINE_W|^RING_W|BORDER"), "stroke"),
-    (re.compile(r"(^|_)(PAD|PADDING|MARGIN|GAP|INSET|SPACING|SPACE)(_|$)"), "spacing"),
+    (re.compile(r"^(?!.*_MS$)(.*_)?(PAD|PADDING|MARGIN|GAP|INSET|SPACING|SPACE)(_|$)"), "spacing"),  # *_MS is a time
     (re.compile(r"ELEVATION|SHADOW_Y|SHADOW_BLUR|SHADOW_R"), "elevation"),
     (re.compile(r"^(?!.*(POLL|TIMEOUT|DELAY|HOLD|RETRY|REPEAT|WAIT|PERIOD|INTERVAL|TICK|DEBOUNCE|IDLE|LONG|PRESS|AUTO))"
+                r"(?!(.*_)?(GUARD|COMMIT|LOST|GAP|KEY|AUDIO|SOUND)(_|$))"   # key guards, focus grace, sound: not motion
                 r"(?=.*(FADE|ANIM|ENTER|EXIT|SLIDE|FOCUS|SCROLL|THEME|PANEL|DURATION|MOVE|PULSE|STAGGER|SWAP|SHOW|HIDE"
                 r"|_IN_|_OUT_|_IN$|_OUT$))(?=.*(_MS$|^MS_|DURATION))"), "motion"),
     (re.compile(r"SCALE"), "scale"),
@@ -492,15 +505,58 @@ def scan_file(root, rel, params=None):
     return scan_xml(rel, src)
 
 
+def api_files(root):
+    """The theme package (org.lumen.ui.theme: Ui, TextStyle, Overlays) and every in-scope Java file: where a parameter
+    annotated @Theme* may live. The theme package is out of the count, not out of its own API."""
+    out = []
+    for top in THEME_DIRS:
+        base = os.path.join(root, top)
+        if os.path.isdir(base):
+            out += sorted(top + f for f in os.listdir(base) if f.endswith(".java"))
+    return out + [r for r in files(root) if r.endswith(".java")]
+
+
 def theme_api(root):
-    """The annotated parameters of every in-scope Java file (the theme helpers of org.lumen.ui.theme first)."""
-    return theme_params(read(root, r) for r in files(root) if r.endswith(".java"))
+    """The annotated parameters of the theme package and of every in-scope Java file."""
+    return theme_params(read(root, r) for r in api_files(root))
+
+
+# ---------------------------------------------------------------------------------------------------------- steps
+# A numbered scale step names a value, not a use: code outside the theme takes a role (Theme.Text.X, Theme.Space.ROW_GAP,
+# Theme.Radius.CARD, Theme.Alpha.SCRIM) or a variant of one, never a step. One pattern per migrated kind; a kind
+# joins once its call sites take roles (the design notes rule 1). The white / black alpha ladder steps count as alpha.
+_Q = r"(?<![\w.])(?:org\.lumen\.ui\.theme\.)?(?:Theme\.)?"
+STEP_KINDS = (
+    ("text", re.compile(r"(?<![\w.])(?:Theme\.)?(?:Type\.(?:T|L|TRACK)\d[\d_]*|Weight\.[A-Z][A-Z0-9_]*)\b")),
+    ("space", re.compile(_Q + r"Space\.S\d[\d_]*\b")),
+    ("radius", re.compile(_Q + r"Radius\.R\d[\d_]*\b")),
+    ("alpha", re.compile(_Q + r"(?:Alpha\.A\d\d|Color\.(?:WHITE|BLACK)_A\d\d)\b")),
+)
+
+
+def steps(root, only=None):
+    """[(kind, step, rel, line, text)]: every scale step of a migrated kind written in Java outside the theme
+    package; a `// theme: <reason>` waiver keeps its line out."""
+    out = []
+    for rel in (only if only is not None else files(root)):
+        if not rel.endswith(".java"):
+            continue
+        src = read(root, rel)
+        for i, line in enumerate(strip_java_comments(src).split("\n"), 1):
+            if "// theme:" in line:
+                continue
+            for kind, rx in STEP_KINDS:
+                for m in rx.finditer(line):
+                    out.append((kind, m.group(0), rel, i, src.split("\n")[i - 1].strip()))
+    return out
 
 
 def scan(root, only=None):
     """Every hit of every in-scope file (or of the files in `only`)."""
     params = theme_api(root)
+    gen = generated(root)
     out = []
     for rel in (only if only is not None else files(root)):
-        out.extend(scan_file(root, rel, params))
+        if rel not in gen:
+            out.extend(scan_file(root, rel, params))
     return out

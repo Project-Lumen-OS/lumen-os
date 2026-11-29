@@ -16,9 +16,11 @@ import android.widget.TextView;
 
 import org.json.JSONException;
 import org.lumen.qr.QrView;
+import org.lumen.ui.theme.Theme.Space;
 
 import java.io.File;
 import java.util.Locale;
+import org.lumen.ui.theme.Theme.Size;
 
 /**
  * "Lumen OS update" (TvSettings > About, android.settings.SYSTEM_UPDATE_SETTINGS). Left: the update
@@ -46,14 +48,14 @@ public final class UpdaterActivity extends Activity {
         UpdateService.channel(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
-        int ph = Ui.dp(this, 48), pv = Ui.dp(this, 32);
+        int ph = Ui.px(this, Space.PAGE_PAD_H), pv = Ui.px(this, Space.PAGE_PAD_V_UPDATER);
         root.setPadding(ph, pv, ph, pv);
         left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
         ScrollView ls = new ScrollView(this);
-        int pad = Ui.dp(this, 8);
+        int pad = Ui.px(this, Space.PAGE_PAD_H_UPDATER_A);
         left.setClipChildren(false);
         left.setClipToPadding(false);
         left.setPadding(pad, pad, pad, pad);
@@ -62,7 +64,7 @@ public final class UpdaterActivity extends Activity {
         ScrollView rs = new ScrollView(this);
         rs.addView(right, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.4f);
-        lp.setMarginEnd(Ui.dp(this, 48));
+        lp.setMarginEnd(Ui.px(this, Space.PAGE_PAD_H));
         root.addView(ls, lp);
         root.addView(rs, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         root.setBackgroundColor(Ui.BG);
@@ -298,21 +300,21 @@ public final class UpdaterActivity extends Activity {
     }
 
     private TextView brand() {
-        TextView t = Ui.text(this, "Lumen OS", 13, Ui.ACCENT, 500);   // the brand mark is always mixed case (brand spec 4.2)
+        TextView t = Ui.text(this, "Lumen OS", Ui.BRAND, Ui.ACCENT);   // the brand mark is always mixed case (brand spec 4.2)
         t.setLetterSpacing(0.32f);
-        left.addView(t, Ui.margins(Ui.wrap(), 0, 0, 0, Ui.dp(this, 14)));
+        left.addView(t, Ui.margins(Ui.wrap(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BRAND)));
         return t;
     }
 
     private TextView title(CharSequence s) {
-        TextView t = Ui.text(this, s, 34, Ui.TEXT, 300);
-        left.addView(t, Ui.margins(Ui.match(), 0, 0, 0, Ui.dp(this, 12)));
+        TextView t = Ui.text(this, s, Ui.TITLE, Ui.TEXT);
+        left.addView(t, Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_TITLE)));
         return t;
     }
 
     private TextView body(CharSequence s, int color) {
-        TextView t = Ui.text(this, s, 18, color, 400);
-        left.addView(t, Ui.margins(Ui.match(), 0, 0, 0, Ui.dp(this, 10)));
+        TextView t = Ui.text(this, s, Ui.BODY, color);
+        left.addView(t, Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BODY)));
         return t;
     }
 
@@ -322,22 +324,22 @@ public final class UpdaterActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClipChildren(false);
         row.setClipToPadding(false);
-        int p = Ui.dp(this, 8);
+        int p = Ui.px(this, Space.BUTTON_PAD_H_UPDATER_BUTTONS);
         row.setPadding(0, p, 0, p);
-        left.addView(row, Ui.margins(Ui.match(), 0, Ui.dp(this, 18), 0, 0));
+        left.addView(row, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP), 0, 0));
         return row;
     }
 
     private TextView addButton(LinearLayout row, int label, boolean primary, View.OnClickListener l) {
         TextView b = Ui.button(this, getString(label), primary, l);
-        row.addView(b, Ui.margins(Ui.wrap(), 0, 0, Ui.dp(this, 14), 0));
+        row.addView(b, Ui.margins(Ui.wrap(), 0, 0, Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0));
         return b;
     }
 
     private void addProgress() {
         progress = new Ui.ProgressLine(this);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 6));
-        left.addView(progress, Ui.margins(lp, 0, Ui.dp(this, 18), 0, Ui.dp(this, 12)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(this, Space.SECTION_GAP));
+        left.addView(progress, Ui.margins(lp, 0, Ui.px(this, Space.ROW_GAP), 0, Ui.px(this, Space.ROW_GAP_UPDATER_PROGRESS)));
         progressText = body("", Ui.DIM);
         etaText = body("", Ui.DIM);
     }
@@ -410,7 +412,7 @@ public final class UpdaterActivity extends Activity {
                 addButton(row, R.string.btn_restart_later, false, v -> finish());
                 addButton(row, R.string.btn_cancel_update, false, v -> UpdateService.start(this, UpdateService.ACTION_REVERT, false));
                 for (int i = 0; i < row.getChildCount(); i++) {
-                    ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.dp(this, 12);
+                    ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN);
                 }
                 return r;
             case ERROR:
@@ -461,21 +463,21 @@ public final class UpdaterActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(Ui.text(this, getString(R.string.done_unhealthy_body, BootReceiver.problemText(this, why)),
-                18, Ui.TEXT, 400), Ui.match());
-        col.addView(Ui.text(this, getString(R.string.done_rescue_scan), 18, Ui.DIM, 400),
-                Ui.margins(Ui.match(), 0, Ui.dp(this, 10), 0, 0));
+                Ui.BODY, Ui.TEXT), Ui.match());
+        col.addView(Ui.text(this, getString(R.string.done_rescue_scan), Ui.BODY, Ui.DIM),
+                Ui.margins(Ui.match(), 0, Ui.px(this, Space.SECTION_GAP_UPDATER_PROBLEM), 0, 0));
         GateReason kind = Outcome.why(why);
         if (kind != GateReason.NONE && kind != GateReason.OTHER) {   // OTHER: already in the sentence
-            col.addView(Ui.text(this, getString(R.string.done_details, why.trim()), 18, Ui.DIM, 400),
-                    Ui.margins(Ui.match(), 0, Ui.dp(this, 10), 0, 0));
+            col.addView(Ui.text(this, getString(R.string.done_details, why.trim()), Ui.BODY, Ui.DIM),
+                    Ui.margins(Ui.match(), 0, Ui.px(this, Space.SECTION_GAP_UPDATER_PROBLEM), 0, 0));
         }
         box.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         String url = "ru".equals(Locale.getDefault().getLanguage()) ? Ota.GUIDE_RESCUE_RU : Ota.GUIDE_RESCUE_EN;
-        int s = Ui.dp(this, 150);
+        int s = Ui.px(this, Size.QR);
         LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(s, s);
-        qp.setMarginStart(Ui.dp(this, 24));     // the gap stays between text and code in RTL (Arabic)
+        qp.setMarginStart(Ui.px(this, Space.ITEM_GAP_UPDATER_PROBLEM));     // the gap stays between text and code in RTL (Arabic)
         box.addView(new QrView(this, url), qp);
-        left.addView(box, Ui.margins(Ui.match(), 0, 0, 0, Ui.dp(this, 10)));
+        left.addView(box, Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.ROW_GAP_UPDATER_PROBLEM)));
     }
 
     private View renderError(Store st) {
@@ -485,12 +487,12 @@ public final class UpdaterActivity extends Activity {
             title(getString(R.string.blk_vbmeta_title));
             LinearLayout box = new LinearLayout(this);
             box.setOrientation(LinearLayout.HORIZONTAL);
-            TextView t = Ui.text(this, getString(R.string.blk_vbmeta_body), 18, Ui.TEXT, 400);
+            TextView t = Ui.text(this, getString(R.string.blk_vbmeta_body), Ui.BODY, Ui.TEXT);
             box.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             String url = "ru".equals(Locale.getDefault().getLanguage()) ? Ota.GUIDE_VBMETA_RU : Ota.GUIDE_VBMETA_EN;
             QrView q = new QrView(this, url);
-            int s = Ui.dp(this, 150);
-            box.addView(q, Ui.margins(new LinearLayout.LayoutParams(s, s), Ui.dp(this, 24), 0, 0, 0));
+            int s = Ui.px(this, Size.QR);
+            box.addView(q, Ui.margins(new LinearLayout.LayoutParams(s, s), Ui.px(this, Space.ITEM_GAP_UPDATER_PROBLEM), 0, 0, 0));
             left.addView(box, Ui.match());
             row = buttons();
             View f = addButton(row, R.string.btn_retry, true, v -> retry());
@@ -509,14 +511,14 @@ public final class UpdaterActivity extends Activity {
         String text = m.changelogFor(Locale.getDefault());
         if (text.isEmpty()) return;
         LinearLayout c = Ui.card(this);
-        int p = Ui.dp(this, 12);
-        TextView h = Ui.text(this, getString(R.string.avail_whats_new), 15, Ui.ACCENT, 500);
+        int p = Ui.px(this, Space.PAGE_PAD_H_UPDATER_CHANGELOG);
+        TextView h = Ui.text(this, getString(R.string.avail_whats_new), Ui.HEAD, Ui.ACCENT);
         h.setPadding(p, p / 2, p, 0);
         c.addView(h);
-        TextView t = Ui.text(this, text, 17, Ui.TEXT, 400);
+        TextView t = Ui.text(this, text, Ui.CARD_TEXT, Ui.TEXT);
         t.setPadding(p, p / 2, p, p);
         c.addView(t);
-        left.addView(c, Ui.margins(Ui.match(), 0, Ui.dp(this, 14), 0, 0));
+        left.addView(c, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP_UPDATER_CHANGELOG), 0, 0));
     }
 
     private View renderConsent() {
@@ -591,20 +593,20 @@ public final class UpdaterActivity extends Activity {
             statsRow = null;
         }
         set.addView(Ui.row(this, getString(R.string.row_usb), "", v -> checkUsb()), Ui.match());
-        int p = Ui.dp(this, 20);
+        int p = Ui.px(this, Space.PAGE_PAD_H_UPDATER_SIDE);
         boolean stats = Stats.configured();
         int[] hints = beta ? (stats ? new int[] {R.string.auto_hint, R.string.beta_hint, R.string.stats_hint}
                         : new int[] {R.string.auto_hint, R.string.beta_hint})
                 : (stats ? new int[] {R.string.auto_hint, R.string.stats_hint} : new int[] {R.string.auto_hint});
         for (int i = 0; i < hints.length; i++) {
-            TextView hint = Ui.text(this, getString(hints[i]), 14, Ui.DIM, 400);
-            hint.setPadding(p, Ui.dp(this, 4), p, Ui.dp(this, i == hints.length - 1 ? 10 : 4));
+            TextView hint = Ui.text(this, getString(hints[i]), Ui.HINT, Ui.DIM);
+            hint.setPadding(p, Ui.px(this, Space.ROW_PAD_V_UPDATER_SIDE), p, Ui.px(this, i == hints.length - 1 ? Space.ROW_PAD_V : Space.ROW_PAD_V_UPDATER_SIDE));
             set.addView(hint);
         }
         right.addView(set, Ui.match());
 
-        TextView h = Ui.text(this, getString(R.string.about_header), 15, Ui.DIM, 500);
-        right.addView(h, Ui.margins(Ui.wrap(), Ui.dp(this, 20), Ui.dp(this, 22), 0, Ui.dp(this, 8)));
+        TextView h = Ui.text(this, getString(R.string.about_header), Ui.HEAD, Ui.DIM);
+        right.addView(h, Ui.margins(Ui.wrap(), Ui.px(this, Space.ICON_GAP_UPDATER_SIDE), Ui.px(this, Space.TEXT_GAP_UPDATER_SIDE), 0, Ui.px(this, Space.TEXT_GAP)));
         LinearLayout ab = Ui.card(this);
         ab.addView(Ui.row(this, getString(R.string.about_version), "Lumen OS " + Ota.currentVersion(), null), Ui.match());
         String build = Ota.buildId().isEmpty() ? Ota.prop("ro.build.display.id") : Ota.buildId();
@@ -614,12 +616,12 @@ public final class UpdaterActivity extends Activity {
         LinearLayout qrRow = new LinearLayout(this);
         qrRow.setOrientation(LinearLayout.HORIZONTAL);
         qrRow.setGravity(Gravity.CENTER_VERTICAL);
-        qrRow.setPadding(p, Ui.dp(this, 6), p, Ui.dp(this, 10));
-        int qs = Ui.dp(this, 96);
+        qrRow.setPadding(p, Ui.px(this, Space.ROW_PAD_V_UPDATER_QR_ROW), p, Ui.px(this, Space.ROW_PAD_V));
+        int qs = Ui.px(this, Size.QR_SIDE);
         qrRow.addView(new QrView(this, Ota.PROJECT_URL), new LinearLayout.LayoutParams(qs, qs));
-        TextView scan = Ui.text(this, getString(R.string.about_scan), 14, Ui.DIM, 400);
+        TextView scan = Ui.text(this, getString(R.string.about_scan), Ui.HINT, Ui.DIM);
         qrRow.addView(scan, Ui.margins(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-                Ui.dp(this, 16), 0, 0, 0));
+                Ui.px(this, Space.SECTION_GAP_UPDATER_SIDE), 0, 0, 0));
         ab.addView(qrRow, Ui.match());
         ab.addView(Ui.link(this, getString(R.string.about_licenses), v -> {
             screen = UpdaterScreen.LICENSES;

@@ -4,7 +4,6 @@ package org.lumen.files.open;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
 import android.graphics.Matrix;
 import android.media.ExifInterface;
 import android.net.Uri;
@@ -24,6 +23,7 @@ import org.lumen.files.data.LocalFiles;
 import org.lumen.files.model.Kind;
 import org.lumen.files.model.Kinds;
 import org.lumen.files.ui.Ui;
+import org.lumen.ui.theme.Theme;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -63,20 +63,20 @@ public class PhotoActivity extends Activity {
     private List<Uri> mUris;
     private int mIndex = -1;
     private int mSeq;
-    private final Runnable mHideCaption = () -> mCaption.animate().alpha(0f).setDuration(250).start();
+    private final Runnable mHideCaption = () -> mCaption.animate().alpha(0f).setDuration(Theme.Motion.MS250).start();
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Ui.init(this);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Theme.Color.BLACK);
         mImage = new ImageView(this);
         mImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         root.addView(mImage, new FrameLayout.LayoutParams(-1, -1));
         mCaption = new TextView(this);
-        Ui.text(mCaption, 26, Ui.REGULAR, Ui.TEXT1);
-        mCaption.setShadowLayer(Ui.pxf(6), 0, 0, 0xCC000000);
+        Ui.text(mCaption, Theme.Text.CAPTION, Ui.TEXT1);
+        mCaption.setShadowLayer(Ui.pxf(Theme.Elevation.E6), 0, 0, Theme.Color.BLACK_SHADOW_FILES);
         mCaption.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         lp.bottomMargin = Ui.px(Ui.SAFE);

@@ -17,6 +17,7 @@ GOOD = {
     "a": "Color vision", "b": "Projection brightness", "c": "Dolby Vision Bright", "d": "HDMI-CEC control",
     "e": "Not available in IMAX Enhanced", "f": "Hold OK: reset · Back: done", "g": "3D to 2D (side by side)",
     "h": "Turn on “Dynamic black level enhancement” first", "i": "Iris",
+    "j": "With AMD FreeSync on, high frame rate is needed",
 }
 BAD = [
     ("British spelling", "Wall colour adaptation"), ("British spelling", "Licences"), ("British spelling", "Centre"),

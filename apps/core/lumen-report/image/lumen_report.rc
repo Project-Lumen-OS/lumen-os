@@ -22,6 +22,11 @@
 # as the unit runs, logcat (main, system, events, crash, radio), the kernel log and periodic dumpsys snapshots go into
 # /data/misc/lumen_logs, one folder per start, the newest 6 starts, within a budget of free /data (budget.txt). init
 # restarts the service whenever it ends; it goes on in the same start's folder. persist.lumen.logkeep=off stops it.
+# oom_score_adjust 800: the keeper and its logcat, dmesg and awk children (they inherit it) are the first thing the
+# low-memory killer and the kernel OOM killer take, before any visible app, Home or a persistent process; init restarts
+# it and it resumes from its last kept line. Without the line init runs it at -1000, which nothing may kill: in
+# LR-EHTESV its awk held ~3 GB and the kernel killed Bluetooth and the projector app instead.
+# tools/devices/test/service_oom_test.py checks this place of every service of every image.
 
 on early-init
     setprop log.tag.HDMI D
@@ -47,4 +52,5 @@ service lumen_logkeep /system/bin/sh /system/etc/lumen/lumen_report.sh keep
     user root
     group root system log
     seclabel u:r:su:s0
+    oom_score_adjust 800
     disabled

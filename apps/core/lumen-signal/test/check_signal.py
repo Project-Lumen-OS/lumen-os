@@ -208,10 +208,12 @@ OVERLAY_WINDOWS = {
     "apps/LumenProjector/core/src/org/lumen/projector/game/PlayCueView.java": "OverlayHost.passive(ctx,",
     "apps/LumenInfo/src/org/lumen/info/OverlayService.java": "| WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE",
     # the theme's overlay builder: passive windows (notice, signal and source cards) are never focusable, a panel
-    # window (Overlays.panel) is only the developer OverlayWindow's sheet, which reports when it takes the keys
+    # window (Overlays.panel) is a Lumen panel that reports itself in front when it takes the keys (PANEL_WINDOWS)
     "apps/core/lumen-ui/src/org/lumen/ui/theme/Overlays.java":
         "return extra | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE",
-    "apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java": None,   # another app: its own phone prompt
+    # another app: its own phone prompt, a theme panel only while it asks (the PIN and a note are passive)
+    "apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java":
+        "focusable ? Overlays.panel(w, w, flags) : Overlays.passive(",
 }
 found = set()
 for dp, _dn, fn in os.walk(os.path.join(G, "apps")):
@@ -228,10 +230,17 @@ ok("the listed overlay windows keep their reason in the code: " + str([r for r, 
 panel_users = sorted(os.path.relpath(os.path.join(dp, f), G) for dp, _dn, fn in os.walk(os.path.join(G, "apps"))
                      for f in fn if f.endswith(".java") and "/test" not in dp and not f == "Overlays.java"
                      and "Overlays.panel(" in open(os.path.join(dp, f), encoding="utf-8").read())
-ok("only OverlayHost (panels in front) and OverlayWindow build a key-taking theme overlay (Overlays.panel): %s"
+# the key-taking theme overlays (Overlays.panel): OverlayHost (panels in front), the developer OverlayWindow, the
+# wall colour windows (a focusable one reports itself in front: KeyHook.front) and the Miracast prompt of its own app
+# while it asks, each keeping its reason above
+PANEL_WINDOWS = ["apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java",
+                 "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
+                 "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java",
+                 "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java"]
+ok("only OverlayHost, OverlayWindow, the wall colour windows and the Miracast prompt build a key-taking theme overlay "
+   "(Overlays.panel): %s"
    % panel_users,
-   panel_users == ["apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
-                   "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java"])
+   panel_users == PANEL_WINDOWS and all(OVERLAY_WINDOWS[r] in src(r) for r in PANEL_WINDOWS))
 ok("no developer overlay keeps a window of its own (SignalWindow, SensorWindow draw into OverlayWindow)",
    not [r for r in found if r.endswith(("SignalWindow.java", "SensorWindow.java"))])
 kh = src("apps/core/lumen-remote/src/org/lumen/remote/keys/KeyHook.java")

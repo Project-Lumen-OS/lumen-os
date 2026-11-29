@@ -142,6 +142,41 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
         throw new NotOnHbException("getOutputTimingInfo (Ultra 120 Hz)");
     }
 
+    // ------------------------------------------------------------------ HDMI player start: display area check
+    /**
+     * TV 151 getDisplayArea -> {left, top, width, height} in panel pixels; null when the vendor answers false (stock
+     * GmDisplayManager.getDisplayArea gives DisplayArea(0, 0, 0, 0) then). Read only (lumen-hdmi AreaReset).
+     */
+    public int[] getDisplayArea() throws RemoteException {
+        return aidl.send(GmpfCall.GET_DISPLAY_AREA, null, r -> {
+            boolean ok = r.bool();
+            int[] v = r.out(q -> new int[] {q.i32(), q.i32(), q.i32(), q.i32()});
+            return ok ? v : null;
+        });
+    }
+
+    /** DISPLAY 57 getOutputTimingInfo -> {disp_width, disp_height} (the struct's 2nd and 3rd field). Read only. */
+    public int[] getDispSize() throws RemoteException {
+        return aidl.send(GmpfCall.GET_OUTPUT_TIMING_INFO, null, r -> {
+            boolean ok = r.bool();
+            int[] v = r.out(q -> {
+                q.i32();                                            // user_timing_idx
+                return new int[] {q.i32(), q.i32()};
+            });
+            if (!ok) throw new IllegalStateException("getOutputTimingInfo returned false");
+            return v;
+        });
+    }
+
+    /**
+     * TV 171 restoreWinByAspRatio(ratio): the frame of that aspect ratio back (stock xhplayer checkAndResetDisplayArea
+     * sends getAspectRatio()). Only the HB HDMI aspect values ({@link AspectRatio}: 0, 1, 2, 4, 5, 6).
+     */
+    public boolean restoreWinByAspRatio(int ratio) throws RemoteException {
+        if (ratio < 0 || ratio > 6 || ratio == 3) throw new IllegalArgumentException("restoreWinByAspRatio " + ratio);
+        return aidl.i32RetBool(GmpfCall.RESTORE_WIN_BY_ASP_RATIO, ratio);
+    }
+
     private static HdmiSignal hdmiSignal(int width, int height, boolean interlace, boolean hdmiMode, int frameRateCenti) {
         return new HdmiSignal(width, height, interlace, hdmiMode, frameRateCenti,
                 width + "," + height + "," + interlace + "," + hdmiMode + "," + frameRateCenti);

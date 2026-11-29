@@ -55,7 +55,7 @@ apps/LumenProjector/core/src/org/lumen/projector/power/TimerLamp.java	7
 apps/LumenProjector/core/src/org/lumen/projector/setup/SetupBridgeProvider.java	2
 apps/LumenProjector/core/src/org/lumen/projector/source/BootSource.java	1
 apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java	9
-apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java	16
+apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java	14
 apps/LumenProjector/core/src/org/lumen/projector/utils/KstFrames.java	1
 # the activity host (step 4, from apps/X50Projector, where the legacy rule did not count them): the MT9681 product code
 # that still names the XGIMI HAL types, model tables and props

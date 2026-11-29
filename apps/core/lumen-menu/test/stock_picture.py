@@ -47,7 +47,7 @@ NODES = {
     "game_enhance_mode_entrance": (ELSEWHERE, "the Game section (its tile and page)"),
     "picture_3d_lut_bt": (ROW, ["picture.style_filter"]),
     "picture_anti_rbe": (ROW, ["picture.anti_rbe"]),
-    "picture_anti_rbe_entrance": (ROW, ["picture.anti_rbe"]),     # TITAN: a sub page with the switch and two modes
+    "picture_anti_rbe_entrance": (ROW, ["picture.anti_rbe", "picture.anti_rbe_mode"]),  # TITAN: a sub page, the switch and its mode
     # the picture settings page (image_mode_setting)
     "image_setting_title": (ELSEWHERE, "the page title"),
     "image_mode_two_title": (ELSEWHERE, "the page title (the picture mode's name)"),

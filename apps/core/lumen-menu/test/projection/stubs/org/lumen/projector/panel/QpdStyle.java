@@ -4,7 +4,8 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.text.TextPaint;
 
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Ui;
 
 import java.awt.Font;
 import java.io.File;
@@ -32,11 +33,12 @@ final class QpdStyle {
         return base;
     }
 
-    static TextPaint text(Context c, float designSize, int weight, int color) {
+    /** The real QpdStyle.text: a paint in a text role (lumen-ui TextStyle) and colour. */
+    static TextPaint text(Context c, TextStyle s, int color) {
         TextPaint p = new TextPaint(0);
-        p.setTextSize(Theme.pxf(c, designSize));
+        p.setTextSize(Ui.pxf(c, s.size));
         p.setColor(color);
-        p.setAwtFont(font().deriveFont(weight >= 600 ? Font.BOLD : Font.PLAIN));
+        p.setAwtFont(font().deriveFont(s.weight >= 600 ? Font.BOLD : Font.PLAIN));
         return p;
     }
 }

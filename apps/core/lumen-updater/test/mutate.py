@@ -82,9 +82,12 @@ MUTANTS = [
      "return !compressedSnapshots.isEmpty();", [T_HB]),
     ("vabc_builder", CORE + "UpdateTarget.java", "compressedSnapshots = new TreeSet<>(Arrays.asList(wireIds));",
      "compressedSnapshots = new TreeSet<>();", [T_CORE, T_HB]),
-    ("vabc_no_x50", HB, '.compressedSnapshots("x50", "x50max")', '.compressedSnapshots("x50max")', [T_CORE, T_HB]),
-    ("vabc_hb_too", HB, '.compressedSnapshots("x50", "x50max")', '.compressedSnapshots("hb", "x50", "x50max")',
-     [T_CORE, T_HB]),
+    ("vabc_no_x50", HB, '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50", "x50max")',
+     '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50max")', [T_CORE, T_HB]),
+    ("vabc_no_titan", HB, '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50", "x50max")',
+     '.compressedSnapshots("titannoir", "titanpro", "x50", "x50max")', [T_CORE, T_HB]),
+    ("vabc_hb_too", HB, '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50", "x50max")',
+     '.compressedSnapshots("hb", "titanmax", "titannoir", "titanpro", "x50", "x50max")', [T_CORE, T_HB]),
     ("vabc_conf_side", "apps/LumenUpdater/test/ota/run.sh", 'if c["vabc"] == "yes":', 'if c["vabc"] == "no":', [T_HB]),
     # PLAIN WORDS: no DSU, vbmeta or slot on screen, in any language (tools/i18n/ui_words.py), and the parity of the
     # updaters accepts a rewritten text only while the key keeps a text in that folder (test/parity/rewritten.txt)

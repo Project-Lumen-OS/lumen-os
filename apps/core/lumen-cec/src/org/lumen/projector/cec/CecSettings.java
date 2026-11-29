@@ -10,8 +10,11 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.cec.CecRow;
+import org.lumen.cec.CecWakeFlag;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 
 /**
  * MODULE "cec" (Lumen OS 1.0, cec spec 3.2 CecSettings, adapted to real STR): every HDMI-CEC setting
@@ -29,6 +32,11 @@ import java.util.Calendar;
  *   <li><b>Ours</b> (prefs {@value #PREFS}): soundbar on with the projector, night guard hours. The
  *       projector following the watched device when it turns off is tv_send_standby_on_sleep too (the stock
  *       switch couples them), read by lumen-hdmi SourceFollow.</li>
+ *   <li><b>The vendor's own wake flag</b> (org.lumen.cec.CecWakeFlag, the family's HAL through
+ *       {@link #useVendorWake}): follows the two power switches after every write of either here, as the stock
+ *       settings rows write it; once per unit it is synced to them, a power off holds it off until the next
+ *       start. A projector whose page driver writes it itself (the X50 family's stock sequences) registers it with
+ *       {@link #usePageVendorWake}: only the power-off hold, which keeps its value for the next start.</li>
  * </ul>
  * Getters return null when the value cannot be read (CEC service missing, binder error). Every method
  * that does binder or provider work must run off the main thread (CecPolicy's worker). Never throws.
@@ -43,6 +51,17 @@ public final class CecSettings {
     static final String K_RESTORE_OTP = "cec_restore_otp_after_poweroff";
     /** + a CecRow name: the user switched that row of the page (CecStockDefaults keeps the value then). */
     static final String K_USER_ROW = "cec_user_";
+    /** The vendor wake flag got the rows' value once (CecWakeFlag.syncOnce). */
+    static final String K_VENDOR_SYNCED = "cec_vendor_wake_synced_v1";
+    /** A power off wrote the vendor wake flag off; the next start puts it back (CecWakeFlag.holdOff / release). */
+    static final String K_VENDOR_HELD = "cec_vendor_wake_held";
+    /** The vendor wake flag before that power off, 1 / 0 (CecWakeFlag.holdOffKeeping); -1 or absent = unknown. */
+    static final String K_VENDOR_KEPT = "cec_vendor_wake_kept";
+
+    /** The family's vendor wake flag (null = none). */
+    private static volatile CecWakeFlag.Vendor sVendor;
+    /** The family's HDMI-CEC page driver writes the flag itself (usePageVendorWake): only the power-off hold here. */
+    private static volatile boolean sVendorByPage;
 
     /** Night guard choices (NightGuard): {from hour, to hour} local time, {-1,-1} = off; off unless the user picks hours. */
     static final int[][] NIGHT_CHOICES = NightGuard.CHOICES;
@@ -89,6 +108,7 @@ public final class CecSettings {
             m.setHdmiCecEnabled(on ? HdmiControlManager.HDMI_CEC_CONTROL_ENABLED
                     : HdmiControlManager.HDMI_CEC_CONTROL_DISABLED);
             Log.i(TAG, "setting: HDMI-CEC " + (on ? "on" : "off"));
+            followVendor(c, "HDMI-CEC " + (on ? "on" : "off"));
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "setHdmiCecEnabled: " + t);
@@ -115,6 +135,7 @@ public final class CecSettings {
             m.setTvWakeOnOneTouchPlay(on ? HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_ENABLED
                     : HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_DISABLED);
             Log.i(TAG, "setting: turn on with an HDMI device " + (on ? "on" : "off"));
+            followVendor(c, "turn on with an HDMI device " + (on ? "on" : "off"));
             return true;
         } catch (Throwable t) {
             // IllegalArgumentException "prohibited" = an image without the Lumen OS 1.0 RRO value
@@ -179,6 +200,113 @@ public final class CecSettings {
             Log.w(TAG, "setSystemAudioControl: " + t);
             return false;
         }
+    }
+
+    // =================================================================== the vendor wake flag (CecWakeFlag)
+
+    /** The family's vendor wake flag, once at the start of the projector app (null = none): it follows the switches. */
+    public static void useVendorWake(CecWakeFlag.Vendor v) {
+        sVendorByPage = false;
+        sVendor = v;
+    }
+
+    /**
+     * The flag of a family whose HDMI-CEC page driver reads and writes it itself (the X50 line: stock
+     * isDeviceAutoStart / setDeviceAutoStart): the switches here never write it, a power off keeps its value and holds
+     * it off, the next start writes that value back.
+     */
+    public static void usePageVendorWake(CecWakeFlag.Vendor v) {
+        sVendorByPage = true;
+        sVendor = v;
+    }
+
+    /**
+     * After a write of either power switch: the vendor flag follows them (stock setCEC / setDeviceAutoStart). True when
+     * written.
+     */
+    static boolean followVendor(Context c, String why) {
+        CecWakeFlag.Vendor v = sVendor;
+        if (v == null || sVendorByPage) return false;
+        List<String> log = new ArrayList<>();
+        boolean done = CecWakeFlag.follow(v, masterOn(c), wakeOn(c), why, log);
+        log(log);
+        return done;
+    }
+
+    /** Once per unit, retried by every call until it went through (CecWakeFlag.syncOnce). Off the main thread. */
+    public static void syncVendorWakeOnce(Context c) {
+        CecWakeFlag.Vendor v = sVendor;
+        if (v == null || sVendorByPage) return;
+        List<String> log = new ArrayList<>();
+        try {
+            CecWakeFlag.syncOnce(v, marks(c), masterOn(c), wakeOn(c), log);
+        } catch (Throwable t) {
+            Log.w(TAG, "vendor wake sync: " + t);
+        }
+        log(log);
+    }
+
+    /** A real power off (ACTION_SHUTDOWN): the vendor flag off until the next start (CecWakeFlag.holdOff). */
+    public static void holdVendorWakeOff(Context c) {
+        CecWakeFlag.Vendor v = sVendor;
+        if (v == null) return;
+        List<String> log = new ArrayList<>();
+        try {
+            if (sVendorByPage) CecWakeFlag.holdOffKeeping(v, marks(c), log);
+            else CecWakeFlag.holdOff(v, marks(c), log);
+        } catch (Throwable t) {
+            Log.w(TAG, "vendor wake hold: " + t);
+        }
+        log(log);
+    }
+
+    /**
+     * The start after a power off: the vendor flag follows the switches again (CecWakeFlag.release), or gets its kept
+     * value back where the page owns it (CecWakeFlag.releaseKept). True when written.
+     */
+    public static boolean releaseVendorWake(Context c) {
+        CecWakeFlag.Vendor v = sVendor;
+        if (v == null) return false;
+        List<String> log = new ArrayList<>();
+        boolean done = false;
+        try {
+            done = sVendorByPage ? CecWakeFlag.releaseKept(v, marks(c), masterOn(c), wakeOn(c), log)
+                    : CecWakeFlag.release(v, marks(c), masterOn(c), wakeOn(c), log);
+        } catch (Throwable t) {
+            Log.w(TAG, "vendor wake release: " + t);
+        }
+        log(log);
+        return done;
+    }
+
+    /** A power off holds the vendor flag off and the release did not go through yet. */
+    public static boolean vendorWakeHeld(Context c) {
+        try {
+            return sVendor != null && marks(c).held();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static void log(List<String> lines) {
+        for (String l : lines) Log.i(TAG, l);
+    }
+
+    private static CecWakeFlag.Marks marks(Context c) {
+        final SharedPreferences p = prefs(c);
+        return new CecWakeFlag.Marks() {
+            @Override public boolean synced() { return p.getBoolean(K_VENDOR_SYNCED, false); }
+            @Override public void setSynced() { p.edit().putBoolean(K_VENDOR_SYNCED, true).commit(); }
+            @Override public boolean held() { return p.getBoolean(K_VENDOR_HELD, false); }
+            @Override public void setHeld(boolean held) { p.edit().putBoolean(K_VENDOR_HELD, held).commit(); }
+            @Override public Boolean kept() {
+                int k = p.getInt(K_VENDOR_KEPT, -1);
+                return k < 0 ? null : k == 1;
+            }
+            @Override public void setKept(Boolean on) {
+                p.edit().putInt(K_VENDOR_KEPT, on == null ? -1 : on ? 1 : 0).commit();
+            }
+        };
     }
 
     // =================================================================== our values

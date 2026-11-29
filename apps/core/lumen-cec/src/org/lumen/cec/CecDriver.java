@@ -32,9 +32,6 @@ public interface CecDriver {
 
     boolean setWake(Context c, boolean on);
 
-    /** Wake-ups by HDMI devices are paused for now (the page shows the note of {@link CecRow#NIGHT}). */
-    boolean wakePaused();
-
     /** After every read of the page. */
     void afterRead(Context c);
 

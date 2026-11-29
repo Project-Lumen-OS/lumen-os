@@ -125,6 +125,8 @@ state_waking=Қосылуда…
 back_key_guide=«Артқа» түймесі енді қосылған құрылғыны басқарады. Шығу үшін «Үйге» түймесін басыңыз.
 toast_no_input=%1$s қолжетімсіз
 toast_setup_running=Алдымен реттеуді аяқтаңыз
+plug_tip_switch=Жақында %1$s көзіне ауысады, болдырмау үшін @ басыңыз
+plug_tip_cancelled=Ауысу тоқтатылды
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -551,12 +553,6 @@ google_sign_in_sub=Телефон немесе құпия сөз керек бо
 google_help_sub=Google тіркеуді сұраса не істеу керек
 done_stats_short=Модель, нұсқа және ел. IP мекенжайы сақталмайды.
 theme_subtitle=Lumen қалай көрінеді. Кейін мұны жылдам мәзірде өзгертуге болады.
-@projector/strings_cec.xml
-cec_unattended_title=HDMI құрылғысы қосты
-cec_unattended_msg=%1$s: проектор қосылды, бірақ сурет жоқ. 30 секундтан кейін проектор қайта ұйқы режиміне өтеді.
-cec_stay_on=Қосулы қалдыру
-cec_device_generic=HDMI құрылғысы
-
 @projector/strings_pro.xml
 pro_color=Түс
 pro_wb_point=Деңгей

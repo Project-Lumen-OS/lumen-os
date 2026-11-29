@@ -2,6 +2,7 @@
 package org.lumen.setup.ui;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -29,33 +30,33 @@ public class Row extends LinearLayout {
         setGravity(Gravity.CENTER_VERTICAL);
         setFocusable(true);
         setClickable(true);
-        setMinimumHeight(Ui.px(84));
-        setPadding(Ui.px(28), Ui.px(12), Ui.px(28), Ui.px(12));
-        setBackground(Ui.focusBg(0x00000000, Theme.Radius.ROW, 0));
+        setMinimumHeight(Ui.px(Theme.Size.LIST_ROW_H));
+        setPadding(Ui.px(Theme.Space.ROW_PAD_H_SETUP), Ui.px(Theme.Space.ROW_PAD_V_SETUP_ROW), Ui.px(Theme.Space.ROW_PAD_H_SETUP), Ui.px(Theme.Space.ROW_PAD_V_SETUP_ROW));
+        setBackground(Ui.focusBg(Color.TRANSPARENT, Theme.Radius.ROW, 0));
         setClipChildren(false);
         LinearLayout texts = Ui.vbox(c);
         texts.setDuplicateParentStateEnabled(true);
-        title = Ui.text(c, 24, 0, 600);
+        title = Ui.text(c, Theme.Text.LABEL, 0);
         title.setTextColor(Ui.focusText());
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setDuplicateParentStateEnabled(true);
         title.setText(titleText);
-        sub = Ui.text(c, 20, 0, Ui.W_CAPTION);
+        sub = Ui.text(c, Theme.Text.CAPTION, 0);
         sub.setTextColor(Ui.focusTextDim());
         sub.setMaxLines(2);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         sub.setDuplicateParentStateEnabled(true);
         sub.setVisibility(GONE);
         texts.addView(title, Ui.lp(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
-        texts.addView(sub, Ui.lpTop(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, 4));
+        texts.addView(sub, Ui.lpTop(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP_SETUP_ROW));
         addView(texts, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
     }
 
     /** The short row of a summary (62 px size.list_row). */
     public Row compact() {
-        setMinimumHeight(Ui.px(62));
-        setPadding(Ui.px(28), Ui.px(6), Ui.px(28), Ui.px(6));
+        setMinimumHeight(Ui.px(Theme.Size.LIST_ROW_H_SHORT));
+        setPadding(Ui.px(Theme.Space.ROW_PAD_H_SETUP), Ui.px(Theme.Space.ROW_PAD_V_SETUP_COMPACT), Ui.px(Theme.Space.ROW_PAD_H_SETUP), Ui.px(Theme.Space.ROW_PAD_V_SETUP_COMPACT));
         return this;
     }
 
@@ -82,7 +83,7 @@ public class Row extends LinearLayout {
         mStart = v;
         v.setDuplicateParentStateEnabled(true);
         LayoutParams p = new LayoutParams(Ui.px(sizeDesign), Ui.px(sizeDesign));
-        p.setMarginEnd(Ui.px(22));
+        p.setMarginEnd(Ui.px(Theme.Space.ITEM_GAP_SETUP_START_ICON));
         addView(v, 0, p);
         return this;
     }
@@ -94,7 +95,7 @@ public class Row extends LinearLayout {
         if (v != null) {
             v.setDuplicateParentStateEnabled(true);
             LayoutParams p = new LayoutParams(w, h);
-            p.setMarginStart(Ui.px(20));
+            p.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_MANUAL));
             addView(v, p);
         }
         return this;
@@ -103,14 +104,14 @@ public class Row extends LinearLayout {
     /** A value text at the end (22 px, weight 560, e.g. "Connected"). */
     public Row value(CharSequence s) {
         if (mValue == null) {
-            mValue = Ui.text(getContext(), 22, 0, 560);
+            mValue = Ui.text(getContext(), Theme.Text.VALUE, 0);
             mValue.setTextColor(Ui.focusText());
             mValue.setSingleLine(true);
             mValue.setEllipsize(TextUtils.TruncateAt.END);
             mValue.setMaxWidth(Ui.px(380));
             mValue.setDuplicateParentStateEnabled(true);
             LayoutParams p = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-            p.setMarginStart(Ui.px(20));
+            p.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_MANUAL));
             addView(mValue, mEnd == null ? getChildCount() : indexOfChild(mEnd), p);
         }
         mValue.setText(s);
@@ -124,19 +125,19 @@ public class Row extends LinearLayout {
      */
     public Row kv(CharSequence v) {
         compact();
-        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.pxf(22));
-        title.setTypeface(Ui.font(Ui.W_CAPTION, 22));
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.pxf(Theme.Text.CAPTION.size));
+        title.setTypeface(Ui.font(Theme.Text.CAPTION.weight, Theme.Text.CAPTION.size));
         title.setTextColor(Ui.focusTextDim());
         View texts = (View) title.getParent();
         texts.setLayoutParams(new LayoutParams(Ui.px(280), LayoutParams.WRAP_CONTENT));
         if (mValue == null) {
-            mValue = Ui.text(getContext(), 22, 0, 600);
+            mValue = Ui.text(getContext(), Theme.Text.VALUE, 0);
             mValue.setTextColor(Ui.focusText());
             mValue.setSingleLine(true);
             mValue.setEllipsize(TextUtils.TruncateAt.END);
             mValue.setDuplicateParentStateEnabled(true);
             LayoutParams vp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
-            vp.setMarginStart(Ui.px(22));   // the spec row's 22 px gap between the key column and the value
+            vp.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_START_ICON));   // the spec row's 22 px gap between the key column and the value
             addView(mValue, indexOfChild(texts) + 1, vp);
         }
         mValue.setText(v);
@@ -145,7 +146,7 @@ public class Row extends LinearLayout {
 
     public void setBusy(boolean busy) {
         mBusy = busy;
-        setAlpha(busy ? 0.45f : 1f);
+        setAlpha(busy ? Theme.Alpha.DIM_SETUP_BUSY : 1f);
     }
 
     @Override

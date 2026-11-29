@@ -30,4 +30,6 @@
 
     <string name="toast_no_input">%1$s недоступен</string>
     <string name="toast_setup_running">Сначала завершите настройку</string>
+    <string name="plug_tip_switch">Скоро переключится на %1$s, нажмите @ для отмены</string>
+    <string name="plug_tip_cancelled">Переключение отменено</string>
 </resources>

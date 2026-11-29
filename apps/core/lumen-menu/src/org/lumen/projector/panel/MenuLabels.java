@@ -79,6 +79,7 @@ final class MenuLabels {
             case "lamp.off": return R.string.lumen_m_lamp_off;
             case "picture.gamut": return R.string.lumen_m_gamut;
             case "picture.anti_rbe": return R.string.lumen_m_anti_rbe;
+            case "picture.anti_rbe_mode": return R.string.lumen_m_anti_rbe_mode;
             case "picture.gamma": return R.string.lumen_m_gamma;
             case "picture.gamma_index": return R.string.lumen_m_gamma_index;
             case "picture.noise": return R.string.lumen_m_noise;
@@ -374,7 +375,7 @@ final class MenuLabels {
             case "picture.wb11": return R.drawable.lumen_qpd_ic_wb;
             case "picture.cc": return R.drawable.lumen_qpd_ic_cc;
             case "picture.gamut": return R.drawable.lumen_qpd_ic_gamut;
-            case "picture.anti_rbe": return R.drawable.lumen_qpd_ic_rbe;
+            case "picture.anti_rbe": case "picture.anti_rbe_mode": return R.drawable.lumen_qpd_ic_rbe;
             default: return 0;
         }
     }
@@ -459,6 +460,8 @@ final class MenuLabels {
             case "game.speed|top_speed_hfr": return R.string.lumen_m_panel_speed_top_hfr;
             case "hdmi.edid|compat": return R.string.lumen_m_hdmi_mode_compat;
             case "hdmi.edid|enhanced": return R.string.lumen_m_hdmi_mode_enhanced;
+            case "picture.anti_rbe_mode|standard": return R.string.lumen_m_panel_pm_standard;
+            case "picture.anti_rbe_mode|enhanced": return R.string.lumen_m_anti_rbe_enhanced;
             case "power.boot_source|home": return R.string.lumen_m_boot_home;
             case "power.boot_source|hdmi": return R.string.lumen_m_boot_hdmi;
             case "power.boot_source|hdmi1": return R.string.lumen_m_boot_hdmi1;

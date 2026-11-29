@@ -37,6 +37,22 @@ side.
   `com.android.bluetooth.btservice.BluRemConService.isXgimiRc`: `String.contains` of `XGIMI RC`, `BLuetooth 4.0 RC`,
   `Aladdin RC`, `MOVIN RC`, `Dangbei`, the Chinese name), the RS30 bootwizard `PairRemoteReceiver` and
   `com.xgimi.bluetoothservice` (`XgimiRcInfo`: Battery Service and the OTA UUIDs).
+- Stock remote name lists per family (`com.xgimi.bluetoothservice` string array `bluetooth_remote_control`, read with
+  `aapt dump --values resources` from the stock `BluetoothService.apk`; `XgimiUtils.isRemoteControl` = exact equal):
+  | family | stock dumps (apk sha256) | names |
+  |---|---|---|
+  | Z9X | G0082 6.15.62 (b5f4a581) | BLuetooth 4.0 RC, Aladdin RC, XGIMI RC, Dangbei |
+  | HB | G0130 (ea8bb0c7), G0148 (235bc5bf) | same four |
+  | X50, TITAN, RS30 | G0111 1.3.38 / H0063 1.3.38 (01566c4c), G0111 work / H0062 1.2.99 / G0170 1.2.5 (543dab10), G0155 / G0169 (02d197ff) | same four |
+  | RS 20 | 1.6.55 XR03C, system partition of the FULL zip (c566efb1) | same four |
+  | Play 6 | G0058 1.7.16 and 1.8.127 (5bb0b8e5) | BLuetooth 4.0 RC, Aladdin RC, XGIMI RC |
+
+  No stock list has the names the remotes in use advertise: `Xgimi-RC-X50` (a tester's X50, 2026-11-29, HID 000d:3843),
+  `Xgimi-RC-Z9XHB` (a tester's HB, HID 000d:3843), `Xgimi-RC-S3R` (000d:3843). Stock pairs them by the RcPair advert
+  mark (manufacturer data 0x000D `38 38 02 00 00`) and maps their keys by the HID ids (`Vendor_000d_Product_3843.kl`,
+  every family but Play 6). So the table keeps these names on the 000d:3843 row, RemoteMatch reads `-` and `_` as
+  spaces (any `Xgimi-RC-<model>` is an `XGIMI RC`), and a bond whose input device has a `ble_remote` row's HID ids is
+  the remote.
 - Key layouts: `vendor/usr/keylayout/Vendor_*.kl` of G0082 (Z9X), G0111 (X50), G0130 / G0148 (HB family), G0155
   (RS30), H0062 (Titan) and G0058 (Play 6); `stock` lists the models that ship each file.
 - Voice: `vendor/etc/remote.txt` (HID audio report of the XGIMI remotes) on G0082, G0111, G0148 (same file), G0130

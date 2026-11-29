@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Nachtschutz</string>
     <string name="lumen_cec_night_off">Aus</string>
     <string name="lumen_cec_night_desc">In diesen Stunden können HDMI-Geräte den Projektor nicht einschalten.</string>
-    <string name="lumen_cec_paused">Nach mehreren Einschaltvorgängen ohne Bild pausiert. Sobald Sie die Fernbedienung benutzen, ist es wieder aktiv.</string>
     <string name="lumen_cec_switch">Zum Gerät wechseln, wenn es eingeschaltet wird</string>
     <string name="lumen_cec_send_standby">HDMI-Geräte mit dem Projektor ausschalten</string>
     <string name="lumen_cec_follow_info">Wenn das Gerät, das Sie gerade ansehen, ausgeschaltet wird, geht auch der Projektor in den Ruhemodus.</string>

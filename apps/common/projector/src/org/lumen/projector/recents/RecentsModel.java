@@ -55,7 +55,7 @@ final class RecentsModel {
     static final int THUMB_W = 480, THUMB_H = 270;
     static final int CACHE_BYTES = 2 * 1024 * 1024;
     /** Snapshots larger than this (2K / 4K UI) are scaled on the GPU; 1080p keeps the full copy of 1.0.0. */
-    private static final int GPU_SCALE_ABOVE_W = 1920, GPU_SCALE_ABOVE_H = 1080;
+    private static final int GPU_SCALE_ABOVE_W = 1920, GPU_SCALE_ABOVE_H = 1080; // theme: a screen size, not look
     /**
      * Banners are decoded for at most this density (Lumen OS 1.0.1, 4K UI at 640 dpi): a 320 dp banner is
      * then 960 px wide, still more than the 4K card (384 design px = 768 px, 830 focused), at about half

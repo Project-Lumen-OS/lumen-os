@@ -4,6 +4,7 @@
 # its patch (devices/goat_elegant/app/HbProjector.manifest.diff). No legacy layer: apps/HbProjector is gone.
 app       HbProjector
 base      apps/common/projector apps/common/projector/FILES
+file      apps/common/tokens.xml res/values/z9x_tokens.xml
 base      apps/LumenProjector/core
 # the XGIMI gmpf value types of the vendor layer and the HB family adapter aidl-gmpf (the design notes:
 # the AIDL transport, clients, codes, rules and the menu adapter HbMenuFeatures with its rows)

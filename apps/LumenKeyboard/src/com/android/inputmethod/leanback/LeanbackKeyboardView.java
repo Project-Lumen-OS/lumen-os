@@ -29,7 +29,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.inputmethodservice.Keyboard;
 import android.inputmethodservice.Keyboard.Key;
 import android.inputmethodservice.Keyboard.Row;
@@ -43,6 +42,9 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -79,7 +81,7 @@ public class LeanbackKeyboardView extends FrameLayout {
     /**
      * Special keycodes
      */
-    public static final int ASCII_SPACE = 32;
+    public static final int ASCII_SPACE = 32; // theme: a key code, not a size
     public static final int ASCII_PERIOD = 46;
     public static final int KEYCODE_SHIFT = -1;
     public static final int KEYCODE_SYM_TOGGLE = -2;
@@ -263,7 +265,7 @@ public class LeanbackKeyboardView extends FrameLayout {
             label = mLangLabel;
         } else if (key.codes[0] == ASCII_SPACE && mLangMany && !mLangName.isEmpty()) {
             paint.setTextSize(mModeChangeTextSize);
-            paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            paint.setTypeface(Ui.font(getContext(), Theme.Text.KEYBOARD_LABEL));
             canvas.drawText(mLangName, key.width / 2f,
                     key.height / 2f + (paint.getTextSize() - paint.descent()) / 2, paint);
         } else if (key.icon != null) {
@@ -295,10 +297,10 @@ public class LeanbackKeyboardView extends FrameLayout {
             // small font.
             if (label.length() > 1) {
                 paint.setTextSize(mModeChangeTextSize);
-                paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+                paint.setTypeface(Ui.font(getContext(), Theme.Text.KEYBOARD_LABEL));
             } else {
                 paint.setTextSize(mKeyTextSize);
-                paint.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+                paint.setTypeface(Ui.font(getContext(), Theme.Text.KEYBOARD));
             }
             // Draw the text
             canvas.drawText(label,
@@ -332,7 +334,7 @@ public class LeanbackKeyboardView extends FrameLayout {
     /** Lumen: globe icon and the language code side by side, centred on the key. */
     private void drawLanguageKey(Canvas canvas, Key key, Paint paint) {
         paint.setTextSize(mModeChangeTextSize);
-        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        paint.setTypeface(Ui.font(getContext(), Theme.Text.KEYBOARD_LANGUAGE));
         float textW = paint.measureText(mLangLabel);
         int iconW = key.icon != null ? key.icon.getIntrinsicWidth() : 0;
         int iconH = key.icon != null ? key.icon.getIntrinsicHeight() : 0;
@@ -354,7 +356,7 @@ public class LeanbackKeyboardView extends FrameLayout {
     private void drawHint(Canvas canvas, Key key, Paint paint) {
         String hint = key.popupCharacters.subSequence(0, 1).toString();
         paint.setTextSize(mHintTextSize);
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTypeface(Ui.font(getContext(), Theme.Text.KEYBOARD_HINT));
         paint.setAlpha(HINT_ALPHA);
         Align align = paint.getTextAlign();
         paint.setTextAlign(Align.RIGHT);
@@ -395,6 +397,8 @@ public class LeanbackKeyboardView extends FrameLayout {
      * @see #invalidateKey(int)
      */
     public void invalidateAllKeys() {
+        // a language change (the system's, at Setup's first start) can come before the keyboard was ever shown
+        if (mKeys == null) return;
         createKeyImageViews(mKeys);
     }
 

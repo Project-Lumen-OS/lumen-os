@@ -61,7 +61,7 @@ public class ThemeStep extends Step {
         left.addView(t, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView sub = Ui.subtitle(ctx());
         sub.setText(s(R.string.theme_subtitle));
-        left.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 22));
+        left.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP));
         LinearLayout list = Ui.vbox(ctx());
         int first = ThemeChoice.initialRow(stored);
         mPreview = new ThemePreview(ctx());
@@ -78,12 +78,12 @@ public class ThemeStep extends Step {
             if (i == first) mFocus = r;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = Ui.px(6);
+            lp.bottomMargin = Ui.px(Theme.Space.ROW_GAP_SETUP_BOTTOM);
             list.addView(r, lp);
         }
         // the rows' text lines up with the title: the row's own 28 px padding hangs out to the left
-        LinearLayout.LayoutParams ll = Ui.lpTop(Ui.px(LEFT_W + 28), ViewGroup.LayoutParams.WRAP_CONTENT, 44);
-        ll.setMarginStart(-Ui.px(28));
+        LinearLayout.LayoutParams ll = Ui.lpTop(Ui.px(LEFT_W + 28), ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_A);
+        ll.setMarginStart(-Ui.px(Theme.Space.LIST_PAD_SETUP_EMPTY));
         left.addView(list, ll);
         v.addView(left, new LinearLayout.LayoutParams(Ui.px(LEFT_W), ViewGroup.LayoutParams.WRAP_CONTENT));
 

@@ -6,8 +6,10 @@
 #  kind      ble_remote (paired over Bluetooth LE by lumen-remote), ble_music (XGIMI music controller, paired like a remote),
 #            usb_dongle (2.4 GHz remote with its own USB receiver, nothing to pair), ir (the projector's IR receiver),
 #            keypad (the projector's own keys), generic (vendor reference layout of a non XGIMI device)
-#  names     advertised Bluetooth names, '|' separated; a name matches when the advertised name contains it, case-sensitive,
-#            as the stock RcPair rule (BluRemConService.isXgimiRc: String.contains)
+#  names     advertised Bluetooth names, '|' separated; a name matches when the advertised name contains it (the stock
+#            RcPair rule BluRemConService.isXgimiRc: String.contains), ignoring case and reading '-' and '_' as spaces
+#            (the remotes of the X50 and HB families advertise Xgimi-RC-<model>); a bonded device whose input device
+#            has the vid_pid of a ble_remote row is the remote too, whatever its name
 #  vid_pid   HID vendor:product as the input device reports it (the key layout file Vendor_<vid>_Product_<pid>.kl)
 #  input     input device name seen on a unit ('-' = not seen live)
 #  combo     keys held to put the remote into pairing mode (HOME+BACK = Home and Back together until the light blinks)
@@ -24,7 +26,7 @@ xgimi_x_remote	ble_music	XGIMI X_Remote	000d:3839	-	-	-	gatt_bas	-	G0058,G0063,G
 xgimi_rc_3840	ble_remote	XGIMI RC	000d:3840	XGIMI RC Keyboard	HOME+BACK	-	gatt_bas	xgimi	G0058,G0063,G0067,G0077,G0078,G0079,G0082,G0086,G0087,G0088,G0089,G0104,G0109,G0110,G0111,G0114,G0115,G0124,G0125,G0130,G0148,G0155,G0170,H0062	1	X50 Ultra remote: live Slava X50 (bonded LE <mac>, input XGIMI RC Keyboard 000d:3840 bus 5); RS30 vendor kl variant adds 172 PICTURE_MODE 135/136 SHORTCUT 217 PRO_SETTING 234 BRIGHTNESS
 xgimi_rc_3841	ble_remote	XGIMI RC	000d:3841	XGIMI RC Keyboard	HOME+BACK	-	gatt_bas	xgimi	G0058,G0063,G0067,G0077,G0078,G0079,G0082,G0086,G0087,G0088,G0089,G0104,G0109,G0110,G0111,G0114,G0115,G0124,G0125,G0130,G0148,G0155,G0170,H0062	1	Z9X remote (dev-z9x: XGIMI RC Keyboard, Back+Home, LE limited discoverable)
 xgimi_rc_3842	ble_remote	XGIMI RC	000d:3842	-	HOME+BACK	-	gatt_bas	xgimi	G0082,G0086,G0087,G0088,G0089,G0104,G0109,G0110,G0111,G0114,G0115,G0124,G0125,G0148,G0155,G0170,H0062	1	vendor kl = 3841 + SHORTCUT_AI key
-xgimi_rc_s3r	ble_remote	Xgimi-RC-S3R	000d:3843	-	HOME+BACK	-	gatt_bas	xgimi	G0063,G0067,G0077,G0078,G0079,G0082,G0086,G0087,G0088,G0089,G0104,G0109,G0110,G0111,G0114,G0115,G0124,G0125,G0130,G0148,G0155,G0170,H0062	1	live Slava X50: bonded LE <mac> Xgimi-RC-S3R; dsu.md (TvSettings pairs it); vendor kl picture modes + SHORTCUT_1..4; not matched by stock RcPair (no XGIMI RC in the name)
+xgimi_rc_s3r	ble_remote	Xgimi-RC-S3R|Xgimi-RC-X50|Xgimi-RC-Z9XHB	000d:3843	-	HOME+BACK	-	gatt_bas	xgimi	G0063,G0067,G0077,G0078,G0079,G0082,G0086,G0087,G0088,G0089,G0104,G0109,G0110,G0111,G0114,G0115,G0124,G0125,G0130,G0148,G0155,G0170,H0062	1	live Slava X50: bonded LE <mac> Xgimi-RC-S3R; live 2026-11-29: the X50 remote Xgimi-RC-X50 (<mac>, bta_hh vendor_id 0x000d product_id 0x3843) and the HB remote Xgimi-RC-Z9XHB (<mac>, input Vendor_000d_Product_3843); dsu.md (TvSettings pairs it); vendor kl picture modes + SHORTCUT_1..4; not in the stock name lists (BluetoothService bluetooth_remote_control, RcPair): stock pairs these remotes by the RcPair advert mark
 xgimi_rc_ai	ble_remote	XGIMI RC	1d5a:c081	-	HOME+BACK	hid_audio	gatt_bas	xgimi	G0082,G0086,G0087,G0088,G0089,G0104,G0109,G0110,G0111,G0114,G0115,G0124,G0125,G0148,G0155,G0170,H0062	1	vendor kl (F5 mic, SHORTCUT_AI, STEM_1); vendor/etc/remote.txt voice remote 1D5A:C081
 xgimi_rc_bt40	ble_remote	BLuetooth 4.0 RC	-	-	HOME+BACK	-	-	xgimi	G0058,G0082,G0111,G0114,G0115,G0124,G0125,G0130,G0148,G0155,G0170,H0062	0	stock RcPair AUTO_PAIR_RC_NAME (all models), BluetoothService bluetooth_remote_control; HID ids unknown
 xgimi_rc_cn	ble_remote	极米遥控器	-	-	HOME+BACK	-	-	xgimi	G0114,G0115,G0124,G0125,G0155,G0170	0	stock bootwizard CP01_RC_REMOTE_DEVICE_NAME and newsettings XGIMI_RC_REMOTE_DEVICE_NEW_NAME (RS30); HID ids unknown

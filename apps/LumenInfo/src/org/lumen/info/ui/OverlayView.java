@@ -3,11 +3,15 @@ package org.lumen.info.ui;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.view.View;
+
+import org.lumen.ui.Inter;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,20 +35,19 @@ public final class OverlayView extends View {
 
     public OverlayView(Context c) {
         super(c);
-        bg.setColor(Color.argb(205, 12, 13, 16));
-        title.setColor(Color.rgb(242, 178, 107));
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        label.setColor(Color.rgb(170, 176, 186));
-        value.setColor(Color.rgb(244, 239, 230));
-        value.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL));
+        bg.setColor(Palette.alpha(Theme.Color.BG_1X, Theme.Alpha.CARD_OVER_VIDEO_INFO));     // the app's page, a little see-through
+        title.setColor(LumenTheme.DARK.markCore);
+        title.setTypeface(Inter.face(Theme.Type.SYSTEM, Theme.Text.TITLE.weight));
+        label.setColor(Theme.Color.IDLE_TEXT);
+        value.setColor(Theme.Color.NIGHT_TEXT);
+        value.setTypeface(Inter.face(Theme.Type.MONO, Theme.Text.BODY_INFO_OVERLAY.weight));
         setSize(1);
     }
 
-    /** 0 small, 1 medium, 2 large (scaled by the display density). */
+    /** 0 small, 1 medium, 2 large (theme design px). */
     public void setSize(int size) {
-        float d = getResources().getDisplayMetrics().density;
-        float sp = size == 0 ? 11 : size == 2 ? 17 : 14;
-        textPx = sp * d;
+        textPx = Ui.size(getContext(), size == 0 ? Theme.Text.BODY_INFO_OVERLAY_SMALL
+                : size == 2 ? Theme.Text.BODY_INFO_OVERLAY_LARGE : Theme.Text.BODY_INFO_OVERLAY);
         pad = textPx * 0.7f;
         gap = textPx * 0.9f;
         lineH = textPx * 1.35f;

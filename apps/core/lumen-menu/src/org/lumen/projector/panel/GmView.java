@@ -20,12 +20,19 @@ import android.view.View;
 
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
+import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.ThemeColor;
+import org.lumen.ui.theme.ThemeDimen;
+import org.lumen.ui.theme.ThemeWeight;
 
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Ui;
 
 /**
  * Draws the game menu of design A on one canvas in 1920 x 1080 design units (qp_design/game_menu.py A_CSS): the bottom
@@ -38,17 +45,20 @@ import java.util.Map;
  */
 final class GmView extends View implements Gm3dView.Listener {
     private static final String TAG = GameMenu.TAG;
-    // colours of the prototype (COMMON_CSS)
-    static final int ACCENT = 0xFF3B78E7, TILE = 0xFF34353A, TILE_HI = 0xFF3E3F45, PANEL = 0xF016171A,
-            INK = 0xFFF4F4F6, MUTE = 0x8FF4F4F6, PERF = 0xFFFFC93A, PERF_DARK = 0xFF1B1400;
-    private static final long FOCUS_MS = 300;
+    /** The game menu is always dark: the quick menu's dark colours (prototype COMMON_CSS), Boost yellow for speed. */
+    private static final Palette DARK = Palette.of(true);
+    static final int ACCENT = DARK.menuAccent, TILE = DARK.menuTile, TILE_HI = DARK.menuTileHi, PANEL = DARK.menuPanel,
+            INK = DARK.menuInk, MUTE = DARK.menuMute, PERF = Theme.Color.BOOST_TEXT, PERF_DARK = Theme.Color.PERF_DARK;
+    private static final long FOCUS_MS = Theme.Motion.MS300;
+    /** Fully see-through: the top of the bottom shade. */
+    private static final int CLEAR = Palette.alpha(Theme.Color.BLACK, Theme.Alpha.TRANSPARENT);
 
     private final GmController ctl;
     private final Map<String, Long> focusAt = new HashMap<>(), blurAt = new HashMap<>();
     private final Map<String, QpdStyle.Icon> icons = new HashMap<>();
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), aimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
-    private final TextPaint tName, tSub, tChip, tGroup, tTitle, tValue, tPreset, tPresetLabel, tPopHead, tPopDesc, tRow,
+    private final TextPaint tName, tSub, tChip, tGroup, tTitle, tValue, tValueBold, tPreset, tPresetLabel, tPopHead, tPopDesc, tRow,
             tBadge, tConfirmTitle, tConfirmText, tButton, tToast, tHint, tSmallLabel, tShift;
     private final Paint shiftPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private long enterAt, exitAt = -1;
@@ -68,35 +78,36 @@ final class GmView extends View implements Gm3dView.Listener {
     GmView(Context c, GmController ctl) {
         super(c);
         this.ctl = ctl;
-        tName = paint(c, 30, 650, INK);
-        tSub = paint(c, 18, 500, MUTE);
-        tChip = paint(c, 17, 550, 0xDBF4F4F6);
+        tName = paint(c, Theme.Text.MENU_TITLE, INK);
+        tSub = paint(c, Theme.Text.MENU_CAPTION, MUTE);
+        tChip = paint(c, Theme.Text.MENU_CHIP, Palette.alpha(INK, Theme.Alpha.MUTED_GAME_CHIP));
         tChip.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
-        tGroup = paint(c, 16, 600, MUTE);
-        tTitle = paint(c, 17, 600, INK);
-        tValue = paint(c, 16, 500, MUTE);
-        tPreset = paint(c, 20, 600, INK);
-        tPresetLabel = paint(c, 17, 600, MUTE);
-        tPopHead = paint(c, 18, 600, MUTE);
-        tPopDesc = paint(c, 18, 400, 0xBDF4F4F6);
-        tRow = paint(c, 23, 500, INK);
-        tBadge = paint(c, 14, 700, PERF);
-        tConfirmTitle = paint(c, 28, 650, INK);
-        tConfirmText = paint(c, 20, 400, 0xBDF4F4F6);
-        tButton = paint(c, 22, 600, INK);
-        tToast = paint(c, 21, 500, INK);
-        tHint = paint(c, 19, 500, 0xDBF4F4F6);
-        tShift = paint(c, 32, 500, 0xA6FFFFFF);          // stock ScreenOffsetDialog: 32 px, white_65
-        tSmallLabel = paint(c, 16, 600, MUTE);
+        tGroup = paint(c, Theme.Text.MENU_SECTION, MUTE);
+        tTitle = paint(c, Theme.Text.MENU_LABEL_GAME, INK);           // a tile title: the fit's two-line start
+        tValue = paint(c, Theme.Text.MENU_VALUE, MUTE);
+        tValueBold = paint(c, Theme.Text.MENU_VALUE, PERF_DARK);   // the value on a lit speed tile
+        tPreset = paint(c, Theme.Text.MENU_LABEL, INK);
+        tPresetLabel = paint(c, Theme.Text.MENU_CAPTION, MUTE);
+        tPopHead = paint(c, Theme.Text.MENU_SECTION, MUTE);
+        tPopDesc = paint(c, Theme.Text.MENU_BODY, Palette.alpha(INK, Theme.Alpha.MUTED_GAME_T_POP_DESC));
+        tRow = paint(c, Theme.Text.MENU_LABEL, INK);
+        tBadge = paint(c, Theme.Text.MENU_CHIP, PERF);
+        tConfirmTitle = paint(c, Theme.Text.MENU_TITLE, INK);
+        tConfirmText = paint(c, Theme.Text.MENU_BODY, Palette.alpha(INK, Theme.Alpha.MUTED_GAME_T_POP_DESC));
+        tButton = paint(c, Theme.Text.MENU_BUTTON, INK);
+        tToast = paint(c, Theme.Text.MENU_BODY, INK);
+        tHint = paint(c, Theme.Text.MENU_HINT, Palette.alpha(INK, Theme.Alpha.MUTED_GAME_CHIP));
+        tShift = paint(c, Theme.Text.HINT, Theme.Color.WHITE_MUTED_GAME_T_SHIFT);          // stock ScreenOffsetDialog: 32 px, white_65
+        tSmallLabel = paint(c, Theme.Text.MENU_CAPTION, MUTE);
         setWillNotDraw(false);
         focusAt.put(ctl.focusId(), SystemClock.uptimeMillis());
     }
 
     /** Inter at a design size (px of the 1920 wide canvas) and weight. */
-    static TextPaint paint(Context c, float size, int weight, int color) {
+    static TextPaint paint(Context c, TextStyle s, @ThemeColor int color) {
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(QpdStyle.inter(c, weight, Math.round(size)));
-        p.setTextSize(size);
+        p.setTypeface(Ui.font(c, s));
+        p.setTextSize(s.size);
         p.setColor(color);
         p.setFontFeatureSettings("'cv11', 'ss03'");
         return p;
@@ -114,7 +125,7 @@ final class GmView extends View implements Gm3dView.Listener {
         enterAt = SystemClock.uptimeMillis();
         View fade = fadeTarget();
         fade.setAlpha(0f);
-        fade.animate().alpha(1f).setDuration(240).setInterpolator(Curves.EASE_OUT).start();
+        fade.animate().alpha(1f).setDuration(Theme.Motion.MS240).setInterpolator(Curves.EASE_OUT).start();
         if (!ctl.theme.equals(framesTheme)) startPicture(ctl.theme);   // a first draw before enter() may have started it
         startIcon(ctl.focusId());
         invalidate();
@@ -125,7 +136,7 @@ final class GmView extends View implements Gm3dView.Listener {
         exitEnd = end;
         View fade = fadeTarget();
         fade.animate().cancel();
-        fade.animate().alpha(0f).setDuration(200).setInterpolator(Curves.EASE_OUT).withEndAction(this::finishExit)
+        fade.animate().alpha(0f).setDuration(Theme.Motion.MS200).setInterpolator(Curves.EASE_OUT).withEndAction(this::finishExit)
                 .start();
         postDelayed(this::finishExit, 400);
     }
@@ -301,8 +312,9 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     // ================================================================== layout (design units)
-    private static final float TILE_W = 164, TILE_H = 172, TILE_GAP = 12, GROUP_GAP = 26, DOCK_PAD_X = 22,
-            DOCK_LEFT = 43, DOCK_BOTTOM = 1044, DOCK_PAD_B = 22, LABEL_H = 33, DOCK_PAD_T = 16;
+    private static final float TILE_W = 164, TILE_H = 172, DOCK_LEFT = 43, DOCK_BOTTOM = 1044, LABEL_H = 33;
+    private static final float TILE_GAP = Theme.Space.MENU_ITEM_GAP_GAME, GROUP_GAP = Theme.Space.MENU_SECTION_GAP_GAME, DOCK_PAD_X = Theme.Space.MENU_LIST_PAD_GAME,
+            DOCK_PAD_B = Theme.Space.MENU_LIST_PAD_GAME, DOCK_PAD_T = Theme.Space.MENU_LIST_PAD;
     private final RectF dock = new RectF();
     private final Map<String, RectF> tileRects = new HashMap<>();
 
@@ -388,13 +400,13 @@ final class GmView extends View implements Gm3dView.Listener {
     private void card(Canvas c, RectF rr, float radius) {
         fill.setShader(null);
         fill.setColor(PANEL);
-        fill.setShadowLayer(40, 0, 20, 0x8C000000);
+        fill.setShadowLayer(Theme.Elevation.E40, 0, Theme.Elevation.E20, Theme.Color.BLACK_SHADOW);
         c.drawRoundRect(rr, radius, radius, fill);
         fill.clearShadowLayer();
     }
 
     private void drawShade(Canvas c) {
-        fill.setShader(new LinearGradient(0, 1080, 0, 620, new int[] {0xB8000000, 0x59000000, 0x00000000},
+        fill.setShader(new LinearGradient(0, 1080, 0, 620, new int[] {Theme.Color.BLACK_SCRIM_GAME_SHADE_A, Theme.Color.BLACK_SCRIM_GAME_SHADE, CLEAR},
                 new float[] {0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(0, 620, 1920, 1080, fill);
         fill.setShader(null);
@@ -413,7 +425,7 @@ final class GmView extends View implements Gm3dView.Listener {
         float textW = Math.max(Math.max(tName.measureText(name), tSub.measureText(sub)), chipsW - 8);
         float x0 = 40, y0 = 40, w = 10 + 250 + 22 + textW + 30, h = 178;
         r.set(x0, y0, x0 + w, y0 + h);
-        card(c, r, 40);
+        card(c, r, Theme.Radius.MENU_PANEL_GAME_STATUS);
         // picture slot with the glow
         RectF slot = new RectF(x0 + 10, y0 + 14, x0 + 260, y0 + 164);
         int glow = GmModel.glow(ctl.theme);
@@ -422,7 +434,7 @@ final class GmView extends View implements Gm3dView.Listener {
                 new int[] {(0x61 << 24) | (glow & 0xFFFFFF), (glow & 0xFFFFFF)}, new float[] {0f, 1f}, Shader.TileMode.CLAMP));
         c.save();
         c.clipRect(slot);
-        c.drawRoundRect(slot, 30, 30, fill);
+        c.drawRoundRect(slot, Theme.Radius.MENU_BAR_GAME, Theme.Radius.MENU_BAR_GAME, fill);
         fill.setShader(null);
         if (GmModel.isConsole(ctl.theme) && (model == null || gate.frames() || gate.pending())) {
             Bitmap b = frames.frame(now);
@@ -440,7 +452,7 @@ final class GmView extends View implements Gm3dView.Listener {
                 float sz = 92;
                 d.setBounds(Math.round(slot.centerX() - sz / 2), Math.round(slot.centerY() - sz / 2),
                         Math.round(slot.centerX() + sz / 2), Math.round(slot.centerY() + sz / 2));
-                d.setTint(0xFFEDEFF4);
+                d.setTint(INK);
                 d.draw(c);
             }
         }
@@ -509,11 +521,11 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     private void drawChip(Canvas c, Chip ch, float x, float y, long now) {
-        int bg = ch.kind == 1 ? 0x383B78E7 : ch.kind == 2 ? 0x29FFC93A : 0x14FFFFFF;
-        int fg = ch.kind == 1 ? 0xFFCFE0FF : ch.kind == 2 ? PERF : 0xDBF4F4F6;
+        int bg = ch.kind == 1 ? Palette.alpha(ACCENT, Theme.Alpha.TINT_GAME_CHIP_A) : ch.kind == 2 ? Palette.alpha(PERF, Theme.Alpha.TINT_GAME_FILL) : Theme.Color.WHITE_TINT_GAME_CHIP;
+        int fg = ch.kind == 1 ? Theme.Color.GAME_CHIP_TEXT : ch.kind == 2 ? PERF : Palette.alpha(INK, Theme.Alpha.MUTED_GAME_CHIP);
         r.set(x, y, x + ch.w, y + 34);
         fill.setColor(bg);
-        c.drawRoundRect(r, 17, 17, fill);
+        c.drawRoundRect(r, Theme.Radius.MENU_CHIP_GAME_CHIP, Theme.Radius.MENU_CHIP_GAME_CHIP, fill);
         float tx = x + 13;
         if (ch.live) {
             float ph = (now % 1600) / 1600f;
@@ -551,7 +563,7 @@ final class GmView extends View implements Gm3dView.Listener {
         }
         w += 10;
         r.set(x0, bottom - h, x0 + w, bottom);
-        card(c, r, 32);
+        card(c, r, Theme.Radius.MENU_PANEL);
         c.drawText(label, x0 + 10 + 14, bottom - h / 2 + 6, tPresetLabel);
         float x = x0 + 10 + 14 + tPresetLabel.measureText(label) + 10;
         int match = GmModel.presetMatch(ctl.state, GameMenu.CAPS);
@@ -563,17 +575,23 @@ final class GmView extends View implements Gm3dView.Listener {
             c.save();
             c.scale(sc, sc, pr.centerX(), pr.centerY());
             fill.setColor(QpdStyle.lerp(TILE, ACCENT, f));
-            if (f > 0.01f) fill.setShadowLayer(15 * f, 0, 12 * f, (Math.round(0x73 * f) << 24) | 0x1E50BE);
-            c.drawRoundRect(pr, 22, 22, fill);
+            if (f > 0.01f) fill.setShadowLayer(Theme.Elevation.E15 * f, 0, Theme.Elevation.E12 * f, glow(f));
+            c.drawRoundRect(pr, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill);
             fill.clearShadowLayer();
-            if (match == p && f < 0.5f) ring(c, pr, 22, 2, 0x80FFFFFF);
+            if (match == p && f < 0.5f) ring(c, pr, Theme.Radius.MENU_ROW, Theme.Stroke.W2, Theme.Color.WHITE_HAIRLINE_GAME);
             boolean perf = p == GmModel.P_COMPETE;
-            drawIcon(c, id, pr.left + 16, pr.centerY() - 13, 26, perf ? QpdStyle.lerp(PERF, 0xFFFFE08A, f) : INK);
+            drawIcon(c, id, pr.left + 16, pr.centerY() - 13, 26, perf ? QpdStyle.lerp(PERF, Theme.Color.PERF_FOCUSED, f) : INK);
             tPreset.setColor(INK);
             c.drawText(ctl.presetName(p), pr.left + 16 + 26 + 10, pr.centerY() + 7, tPreset);
             c.restore();
             x += pw[p] + 10;
         }
+    }
+
+    /** The glow under a focused tile: the quick menu's shadow accent, its opacity grown with the focus {@code f}. */
+    private static int glow(float f) {
+        int a = Theme.Color.MENU_SHADOW_ACCENT;
+        return (Math.round((a >>> 24) * f) << 24) | (a & 0xFFFFFF);
     }
 
     private void ring(Canvas c, RectF rr, float radius, float width, int colour) {
@@ -596,7 +614,7 @@ final class GmView extends View implements Gm3dView.Listener {
 
     // ---- dock
     private void drawDock(Canvas c, long now) {
-        card(c, dock, 40);
+        card(c, dock, Theme.Radius.MENU_PANEL_GAME_STATUS);
         Context cx = getContext();
         // the group of the focused tile has a white label, also while its popup is open (prototype .gl.cur)
         String focused = ctl.zone == GmModel.Z_DOCK ? ctl.focusedTile() : null;
@@ -606,7 +624,7 @@ final class GmView extends View implements Gm3dView.Listener {
             RectF first = tileRects.get(row[1]);
             boolean cur = false;
             for (int i = 1; i < row.length; i++) if (row[i].equals(focused)) cur = true;
-            tGroup.setColor(cur ? 0xFFFFFFFF : MUTE);
+            tGroup.setColor(cur ? Theme.Color.WHITE : MUTE);
             c.drawText(cx.getString(groupNames[Integer.parseInt(row[0])]), first.left + 4, first.top - 12 - 4, tGroup);
         }
         // unfocused tiles first, the focused one last (it grows over its neighbours)
@@ -631,10 +649,10 @@ final class GmView extends View implements Gm3dView.Listener {
         c.save();
         c.scale(sc, sc, tr.centerX(), tr.centerY());
         fill.setColor(open ? QpdStyle.lerp(TILE, TILE_HI, f) : QpdStyle.lerp(TILE, ACCENT, f));
-        if (f > 0.01f) fill.setShadowLayer(18 * f, 0, 16 * f, (Math.round(0x73 * f) << 24) | 0x1E50BE);
-        c.drawRoundRect(tr, 26, 26, fill);
+        if (f > 0.01f) fill.setShadowLayer(Theme.Elevation.E18 * f, 0, Theme.Elevation.E16 * f, glow(f));
+        c.drawRoundRect(tr, Theme.Radius.MENU_TILE_GAME, Theme.Radius.MENU_TILE_GAME, fill);
         fill.clearShadowLayer();
-        int iconCol = perf ? QpdStyle.lerp(PERF, 0xFFFFFFFF, f) : INK;
+        int iconCol = perf ? QpdStyle.lerp(PERF, Theme.Color.WHITE, f) : INK;
         drawIcon(c, id, tr.left + 15, tr.top + 18, 40, iconCol);
         // title: up to two lines, smaller type if a language needs it (never cut)
         String title = getContext().getString(titleRes(k));
@@ -647,20 +665,50 @@ final class GmView extends View implements Gm3dView.Listener {
         c.translate(tr.left + 15, titleBottom - sl.getHeight());
         sl.draw(c);
         c.restore();
+        // the value: MENU_VALUE, smaller down to MENU_HINT where a narrow tile needs it (Russian «Настроить» on 15 tiles),
+        // and a value still too wide fades out at its end: never past the tile. One short word, so it may come closer
+        // to the tile's right edge than the title's lines (8 px)
+        float valW = tr.width() - 15 - 8;
         if (perf && f > 0.5f) {
-            float w = tValue.measureText(val) + 18;
+            float chipText = valW - 18;                     // the chip's 9 px each side of its value
+            tValueBold.setTextSize(QpdLayout.fitSize(tValueBold.measureText(val), chipText, Theme.Text.MENU_VALUE.size,
+                    Theme.Text.MENU_HINT.size));
+            float w = Math.min(valW, tValueBold.measureText(val) + 18 + 1);    // drawValue fits it again inside
             r.set(tr.left + 15, valY - 17, tr.left + 15 + w, valY + 6);
             fill.setColor(PERF);
-            c.drawRoundRect(r, 9, 9, fill);
-            tValue.setColor(PERF_DARK);
-            tValue.setFakeBoldText(true);
-            c.drawText(val, tr.left + 15 + 9, valY, tValue);
-            tValue.setFakeBoldText(false);
+            c.drawRoundRect(r, Theme.Radius.MENU_CHIP, Theme.Radius.MENU_CHIP, fill);
+            drawValue(c, val, tValueBold, tr.left + 15 + 9, w - 18, valY);
         } else {
-            tValue.setColor(perf ? PERF : QpdStyle.lerp(MUTE, 0xD9FFFFFF, f));
-            c.drawText(ctl.pending.contains(k) ? val + " \u2026" : val, tr.left + 15, valY, tValue);
+            tValue.setColor(perf ? PERF : QpdStyle.lerp(MUTE, Theme.Color.WHITE_MUTED_GAME_TILE, f));
+            drawValue(c, ctl.pending.contains(k) ? val + " \u2026" : val, tValue, tr.left + 15, valW, valY);
         }
         c.restore();
+    }
+
+    /**
+     * A tile's value in its box {@code boxW} wide: MENU_VALUE, smaller in proportion down to MENU_HINT where it needs
+     * (QpdLayout.fitSize); a value still too wide fades out at its end (a gradient on the paint, no layer: 15 tiles
+     * redraw every frame of a focus move) and stops at the box.
+     */
+    private static void drawValue(Canvas c, String t, TextPaint p, float x, float boxW, float base) {
+        float size = QpdLayout.fitSize(p.measureText(t), boxW, Theme.Text.MENU_VALUE.size, Theme.Text.MENU_HINT.size);
+        p.setTextSize(size);
+        while (size > Theme.Text.MENU_HINT.size && p.measureText(t) > boxW) {    // widths are not exactly linear in size
+            size = Math.max(Theme.Text.MENU_HINT.size, size - 0.5f);
+            p.setTextSize(size);
+        }
+        if (p.measureText(t) > boxW + 0.5f) {
+            int col = p.getColor();
+            p.setShader(new LinearGradient(x + boxW - QpdLayout.FADE, 0, x + boxW, 0, col, col & 0x00FFFFFF, Shader.TileMode.CLAMP));
+            c.save();
+            c.clipRect(x, base - 40, x + boxW, base + 12);
+            c.drawText(t, x, base, p);
+            c.restore();
+            p.setShader(null);
+        } else {
+            c.drawText(t, x, base, p);
+        }
+        p.setTextSize(Theme.Text.MENU_VALUE.size);
     }
 
     private final Map<String, StaticLayout> titleCache = new HashMap<>();
@@ -679,10 +727,11 @@ final class GmView extends View implements Gm3dView.Listener {
         p.setTextLocales(getContext().getResources().getConfiguration().getLocales());
         outer:
         for (int lines = 2; lines <= 3; lines++) {
-            for (float size = lines == 2 ? 17 : 15; size >= 12; size -= 1) {
+            for (float size = lines == 2 ? Theme.Text.MENU_LABEL_GAME.size : Theme.Text.MENU_LABEL_GAME_3_LINES.size;
+                    size >= Theme.Text.MENU_LABEL_GAME_FIT_MIN.size; size -= 1) {
                 p.setTextSize(size);
                 l = StaticLayout.Builder.obtain(t, 0, t.length(), p, Math.max(1, Math.round(w)))
-                        .setLineSpacing(0, 1.12f).setIncludePad(false)
+                        .setLineSpacing(0, Theme.Text.MENU_LABEL_GAME.lineSpacing()).setIncludePad(false)
                         .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
                         .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY).build();
                 if (titleFits(l, t, p, w, lines)) break outer;
@@ -821,7 +870,7 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     // ---- popup
-    private StaticLayout text(String t, TextPaint p, float w, float spacing) {
+    private StaticLayout wrap(String t, TextPaint p, float w, float spacing) {
         return StaticLayout.Builder.obtain(t, 0, t.length(), p, Math.max(1, Math.round(w)))
                 .setLineSpacing(0, spacing).setIncludePad(false).build();
     }
@@ -836,7 +885,7 @@ final class GmView extends View implements Gm3dView.Listener {
         String head = cx.getString(titleRes(k));
         List<Integer> opts = GmModel.options(k);
         int shown = aim ? 0 : (ctl.prow >= 0 && ctl.prow < opts.size() ? opts.get(ctl.prow) : Math.max(0, ctl.state.get(k)));
-        StaticLayout desc = text(description(k, shown), tPopDesc, inner - 36, 1.3f);
+        StaticLayout desc = wrap(description(k, shown), tPopDesc, inner - 36, Theme.Text.MENU_BODY.line);
         float h = pad + 8 + 22 + 4 + 2 + Math.max(56, desc.getHeight() + 12);
         if (aim) h += 68 + 30 + 2 * 72 + 10 + 16 + 30 + 44 + 14 + 17 + 68;
         else h += opts.size() * 68;
@@ -847,7 +896,7 @@ final class GmView extends View implements Gm3dView.Listener {
         c.save();
         c.translate(0, 14 * (1 - t));
         RectF pr = new RectF(x, bottom - h, x + w, bottom);
-        card(c, pr, 34);
+        card(c, pr, Theme.Radius.MENU_PANEL_GAME_POPUP);
         float y = pr.top + pad + 8 + 18;
         c.drawText(head, x + pad + 18, y, tPopHead);
         y += 4 + 2 + 8;
@@ -877,7 +926,7 @@ final class GmView extends View implements Gm3dView.Listener {
         if (fo > 0.01f) {
             fill.setColor(ACCENT);
             fill.setAlpha(Math.round(255 * fo));
-            c.drawRoundRect(row, 22, 22, fill);
+            c.drawRoundRect(row, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill);
             fill.setAlpha(255);
         }
         boolean f = fo >= 0.5f;
@@ -885,12 +934,12 @@ final class GmView extends View implements Gm3dView.Listener {
         Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         dot.setStyle(Paint.Style.STROKE);
         if (sel) {
-            dot.setStrokeWidth(7);
-            dot.setColor(QpdStyle.lerp(perf ? PERF : ACCENT, 0xFFFFFFFF, fo));
+            dot.setStrokeWidth(Theme.Stroke.W7);
+            dot.setColor(QpdStyle.lerp(perf ? PERF : ACCENT, Theme.Color.WHITE, fo));
             c.drawCircle(dx + 11, cy, 11 - 3.5f, dot);
         } else {
-            dot.setStrokeWidth(2);
-            dot.setColor(0x73FFFFFF);
+            dot.setStrokeWidth(Theme.Stroke.W2);
+            dot.setColor(Theme.Color.WHITE_ART_GAME_OPTION_ROW);
             c.drawCircle(dx + 11, cy, 10, dot);
         }
         tRow.setColor(perf ? QpdStyle.lerp(PERF, INK, fo) : INK);
@@ -900,8 +949,8 @@ final class GmView extends View implements Gm3dView.Listener {
             String b = getContext().getString(R.string.lumen_gm_faster);
             float bx = tx + tRow.measureText(label) + 12, bw = tBadge.measureText(b) + 18;
             r.set(bx, cy - 12, bx + bw, cy + 12);
-            fill.setColor(f ? PERF : 0x29FFC93A);
-            c.drawRoundRect(r, 9, 9, fill);
+            fill.setColor(f ? PERF : Palette.alpha(PERF, Theme.Alpha.TINT_GAME_FILL));
+            c.drawRoundRect(r, Theme.Radius.MENU_CHIP, Theme.Radius.MENU_CHIP, fill);
             tBadge.setColor(f ? PERF_DARK : PERF);
             c.drawText(b, bx + 9, cy + 5, tBadge);
         }
@@ -916,18 +965,18 @@ final class GmView extends View implements Gm3dView.Listener {
         // switch row
         RectF row = new RectF(x, y, x + w, y + 68);
         boolean f0 = ctl.aimRow == GmModel.AIM_ROW_TOGGLE;
-        if (f0) { fill.setColor(ACCENT); c.drawRoundRect(row, 22, 22, fill); }
+        if (f0) { fill.setColor(ACCENT); c.drawRoundRect(row, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill); }
         tRow.setColor(INK);
         c.drawText(cx.getString(R.string.lumen_gm_aim), x + 18, row.centerY() + 8, tRow);
         RectF sw = new RectF(row.right - 18 - 56, row.centerY() - 16, row.right - 18, row.centerY() + 16);
-        fill.setColor(on ? (f0 ? 0xF2FFFFFF : ACCENT) : 0x33FFFFFF);
-        c.drawRoundRect(sw, 16, 16, fill);
-        fill.setColor(on && f0 ? ACCENT : 0xFFFFFFFF);
+        fill.setColor(on ? (f0 ? Theme.Color.WHITE_ART_GAME_AIM_ROWS_B : ACCENT) : Theme.Color.WHITE_ART);
+        c.drawRoundRect(sw, Theme.Radius.MENU_BAR, Theme.Radius.MENU_BAR, fill);
+        fill.setColor(on && f0 ? ACCENT : Theme.Color.WHITE);
         c.drawCircle(on ? sw.right - 16 : sw.left + 16, sw.centerY(), 13, fill);
         y += 68;
         // styles
         boolean f1 = ctl.aimRow == GmModel.AIM_ROW_STYLE;
-        tSmallLabel.setColor(f1 ? 0xFFFFFFFF : MUTE);
+        tSmallLabel.setColor(f1 ? Theme.Color.WHITE : MUTE);
         c.drawText(cx.getString(R.string.lumen_gm_aim_style), x + 18, y + 22, tSmallLabel);
         y += 30;
         float gap = 10, cw = (w - 16 - 4 * gap) / 5;
@@ -939,18 +988,18 @@ final class GmView extends View implements Gm3dView.Listener {
                 c.save();
                 c.scale(1.08f, 1.08f, cell.centerX(), cell.centerY());
             }
-            fill.setColor(fc ? ACCENT : 0x0FFFFFFF);
-            c.drawRoundRect(cell, 20, 20, fill);
-            if (i == style && !fc) ring(c, cell, 20, 2.5f, 0x8CFFFFFF);
+            fill.setColor(fc ? ACCENT : Theme.Color.WHITE_ART_GAME_AIM_ROWS);
+            c.drawRoundRect(cell, Theme.Radius.MENU_TILE, Theme.Radius.MENU_TILE, fill);
+            if (i == style && !fc) ring(c, cell, Theme.Radius.MENU_TILE, Theme.Stroke.W2_5, Theme.Color.WHITE_ART_GAME_AIM_ROWS_A);
             // the blue colour vanishes on the accent fill of the focused cell: draw that one white
-            int glyph = fc && col == 2 ? 0xFFFFFFFF : colour;
+            int glyph = fc && col == 2 ? Theme.Color.WHITE : colour;
             GmOverlays.drawAim(c, i, glyph, cell.centerX(), cell.centerY(), 46, aimPaint, false);
             if (fc) c.restore();
         }
         y += 2 * 72 + gap + 16;
         // colours
         boolean f2 = ctl.aimRow == GmModel.AIM_ROW_COLOUR;
-        tSmallLabel.setColor(f2 ? 0xFFFFFFFF : MUTE);
+        tSmallLabel.setColor(f2 ? Theme.Color.WHITE : MUTE);
         c.drawText(cx.getString(R.string.lumen_gm_aim_colour), x + 18, y + 22, tSmallLabel);
         y += 30;
         for (int i = 0; i < GmModel.AIM_COLOURS.length; i++) {
@@ -958,43 +1007,43 @@ final class GmView extends View implements Gm3dView.Listener {
             boolean fc = f2 && i == col;
             float rad = fc ? 22 * 1.18f : 22;
             if (i == col || fc) {
-                fill.setColor(fc ? ACCENT : 0xBFFFFFFF);
+                fill.setColor(fc ? ACCENT : Theme.Color.WHITE_ART_GAME_AIM_ROWS_FILL);
                 c.drawCircle(sx, sy, rad + 5.5f, fill);
-                fill.setColor(0xFF16171A);
+                fill.setColor(Palette.alpha(PANEL, Theme.Alpha.OPAQUE));
                 c.drawCircle(sx, sy, rad + 3, fill);
             }
             fill.setColor(GmModel.AIM_COLOURS[i]);
             c.drawCircle(sx, sy, rad, fill);
         }
         y += 44 + 14;
-        fill.setColor(0x14FFFFFF);
+        fill.setColor(Theme.Color.WHITE_ART_GAME_FILL);
         c.drawRect(x + 18, y + 8, x + w - 18, y + 9, fill);
         y += 17;
         // move row
         boolean f3 = ctl.aimRow == GmModel.AIM_ROW_MOVE;
         RectF mr = new RectF(x, y, x + w, y + 68);
-        if (f3) { fill.setColor(ACCENT); c.drawRoundRect(mr, 22, 22, fill); }
+        if (f3) { fill.setColor(ACCENT); c.drawRoundRect(mr, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill); }
         tRow.setColor(INK);
         c.drawText(cx.getString(R.string.lumen_gm_aim_move), x + 18, mr.centerY() + 8, tRow);
         if (ctl.moving) {
             String hint = cx.getString(R.string.lumen_gm_aim_move_hint);
-            tValue.setColor(f3 ? 0xD9FFFFFF : MUTE);
+            tValue.setColor(f3 ? Theme.Color.WHITE_ART_GAME_T_VALUE : MUTE);
             c.drawText(hint, mr.right - 18 - tValue.measureText(hint), mr.centerY() + 6, tValue);
         } else {
-            drawIcon(c, "move", mr.right - 18 - 22, mr.centerY() - 11, 22, f3 ? 0xD9FFFFFF : MUTE);
+            drawIcon(c, "move", mr.right - 18 - 22, mr.centerY() - 11, 22, f3 ? Theme.Color.WHITE_ART_GAME_T_VALUE : MUTE);
         }
     }
 
     // ---- question, note, hint
     private void drawConfirm(Canvas c) {
         Context cx = getContext();
-        fill.setColor(0x66000000);
+        fill.setColor(Theme.Color.BLACK_SCRIM_GAME_CONFIRM);
         c.drawRect(0, 0, 1920, 1080, fill);
         float w = 640, pad = 30;
-        StaticLayout msg = text(cx.getString(R.string.lumen_gm_turbo_msg), tConfirmText, w - 2 * pad - 16, 1.35f);
+        StaticLayout msg = wrap(cx.getString(R.string.lumen_gm_turbo_msg), tConfirmText, w - 2 * pad - 16, Theme.Text.MENU_BODY.line);
         float h = pad + 40 + 10 + msg.getHeight() + 22 + 68 + pad;
         RectF cr = new RectF(960 - w / 2, 540 - h / 2, 960 + w / 2, 540 + h / 2);
-        card(c, cr, 40);
+        card(c, cr, Theme.Radius.MENU_PANEL_GAME_STATUS);
         c.drawText(cx.getString(R.string.lumen_gm_turbo_title), cr.left + pad + 8, cr.top + pad + 30, tConfirmTitle);
         c.save();
         c.translate(cr.left + pad + 8, cr.top + pad + 50);
@@ -1007,8 +1056,8 @@ final class GmView extends View implements Gm3dView.Listener {
             boolean f = i == ctl.confirmIdx;
             c.save();
             if (f) c.scale(1.04f, 1.04f, b.centerX(), b.centerY());
-            fill.setColor(f ? ACCENT : 0x14FFFFFF);
-            c.drawRoundRect(b, 22, 22, fill);
+            fill.setColor(f ? ACCENT : Theme.Color.WHITE_TINT_GAME_CHIP);
+            c.drawRoundRect(b, Theme.Radius.MENU_BUTTON, Theme.Radius.MENU_BUTTON, fill);
             tButton.setColor(INK);
             c.drawText(labels[i], b.centerX() - tButton.measureText(labels[i]) / 2, b.centerY() + 8, tButton);
             c.restore();
@@ -1018,10 +1067,10 @@ final class GmView extends View implements Gm3dView.Listener {
     private void drawToast(Canvas c) {
         String t = ctl.toast;
         float tw = Math.min(1200, tToast.measureText(t));
-        StaticLayout l = text(t, tToast, tw + 1, 1.25f);
+        StaticLayout l = wrap(t, tToast, tw + 1, Theme.Text.MENU_BODY.line);
         float w = 26 + 28 + 12 + tw + 26, h = Math.max(60, l.getHeight() + 32);
         RectF tr = new RectF(960 - w / 2, 250, 960 + w / 2, 250 + h);
-        card(c, tr, 24);
+        card(c, tr, Theme.Radius.MENU_PANEL_GAME_TOAST);
         drawIcon(c, "info", tr.left + 26, tr.centerY() - 14, 28, INK);
         c.save();
         c.translate(tr.left + 26 + 28 + 12, tr.centerY() - l.getHeight() / 2f);
@@ -1037,11 +1086,11 @@ final class GmView extends View implements Gm3dView.Listener {
         if (ctl.shiftTop < 0) return;                       // the first read is on its way
         float top = ctl.shiftTop, bottom = ctl.shiftTop + ctl.shiftH;
         shiftPaint.setStyle(Paint.Style.FILL);
-        shiftPaint.setColor(0x80000000);
+        shiftPaint.setColor(Theme.Color.BLACK_SCRIM_GAME_SHIFT);
         c.drawRect(0, top, 1920, bottom, shiftPaint);
         shiftPaint.setStyle(Paint.Style.STROKE);
-        shiftPaint.setStrokeWidth(6);
-        shiftPaint.setColor(0xFFFFFFFF);
+        shiftPaint.setStrokeWidth(Theme.Stroke.W6);
+        shiftPaint.setColor(Theme.Color.WHITE);
         c.drawRect(3, top + 3, 1917, bottom - 3, shiftPaint);
         Context cx = getContext();
         drawShiftArrow(c, -90, top + 40 + 17);            // stock arrow_up_screen_offset 54 x 34, 40 under the top
@@ -1062,7 +1111,7 @@ final class GmView extends View implements Gm3dView.Listener {
         c.save();
         c.rotate(deg, 960, cy);
         d.setBounds(960 - 27, Math.round(cy - 27), 960 + 27, Math.round(cy + 27));
-        d.setTint(0xFFFFFFFF);
+        d.setTint(Theme.Color.WHITE);
         d.draw(c);
         c.restore();
     }
@@ -1071,7 +1120,7 @@ final class GmView extends View implements Gm3dView.Listener {
         String t = getContext().getString(R.string.lumen_gm_hint_first);
         float w = 22 + 26 + 10 + tHint.measureText(t) + 22;
         RectF hr = new RectF(1880 - w, 40, 1880, 40 + 56);
-        card(c, hr, 22);
+        card(c, hr, Theme.Radius.MENU_PANEL_GAME_HINT);
         drawIcon(c, "gear", hr.left + 22, hr.centerY() - 13, 26, INK);
         c.drawText(t, hr.left + 22 + 26 + 10, hr.centerY() + 7, tHint);
     }

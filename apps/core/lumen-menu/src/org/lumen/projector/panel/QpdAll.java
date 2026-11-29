@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Layout;
 import android.text.StaticLayout;
+import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.Log;
@@ -23,8 +24,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.Theme;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,13 +67,10 @@ final class QpdAll extends ViewGroup {
         listCard.setOrientation(LinearLayout.VERTICAL);
         card(listCard, QpdLayout.LIST_PAD_H, QpdLayout.LIST_PAD_V);
         title = new TextView(c);
-        title.setTypeface(QpdStyle.inter(c, 650, QpdLayout.LIST_TITLE));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(QpdLayout.LIST_TITLE));
-        title.setTextColor(QpdStyle.INK);
-        title.setLetterSpacing(-0.3f / QpdLayout.LIST_TITLE);
+        QpdStyle.text(title, Theme.Text.MENU_TITLE, QpdStyle.INK);
         title.setIncludeFontPadding(false);
         title.setMaxLines(2);
-        title.setPadding(0, Math.round(px(6)), 0, Math.round(px(10)));
+        title.setPadding(0, Math.round(px(Theme.Space.MENU_SECTION_GAP_LIST)), 0, Math.round(px(Theme.Space.MENU_TITLE_GAP)));
         listCard.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         list = new LinearLayout(c);
@@ -96,14 +95,14 @@ final class QpdAll extends ViewGroup {
         addView(tipCard);
     }
 
-    private float px(float d) { return Theme.pxf(getContext(), d); }
+    private float px(float d) { return Ui.pxf(getContext(), d); }
 
     private void card(ViewGroup v, float padH, float padV) {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(QpdStyle.PANEL);
         bg.setCornerRadius(px(QpdLayout.CARD_RADIUS));
         v.setBackground(bg);
-        v.setElevation(px(30));
+        v.setElevation(px(Theme.Elevation.E30));
         v.setPadding(Math.round(padH), Math.round(padV), Math.round(padH), Math.round(padV));
         v.setClipToPadding(false);
     }
@@ -165,7 +164,7 @@ final class QpdAll extends ViewGroup {
             float dx = px(40) * (panel.isRight() ? -direction : direction);   // a mirrored menu goes deeper to the left
             list.setTranslationX(dx);
             list.setAlpha(0f);
-            list.animate().translationX(0f).alpha(1f).setDuration(Theme.PAGE_SWITCH_MS)
+            list.animate().translationX(0f).alpha(1f).setDuration(Theme.Motion.XGIMI_PAGE_SWITCH)
                     .setInterpolator(Curves.EASE_OUT).start();
         } else {
             list.animate().cancel();
@@ -253,7 +252,7 @@ final class QpdAll extends ViewGroup {
         tipCard.setVisibility(VISIBLE);
         tipCard.setAlpha(0f);
         tipCard.setTranslationX(panel.isRight() ? px(14) : -px(14));
-        tipCard.animate().alpha(1f).translationX(0f).setDuration(320).setInterpolator(Curves.EASE_OUT).start();
+        tipCard.animate().alpha(1f).translationX(0f).setDuration(Theme.Motion.MS320).setInterpolator(Curves.EASE_OUT).start();
     }
 
     // ------------------------------------------------------------------ layout (design px)
@@ -297,6 +296,7 @@ final class QpdAll extends ViewGroup {
         private final QpdStyle.Icon icon;
         private StaticLayout layout;
         private int layoutW = -1;
+        private boolean layoutRtl;
         private float focus, grow;
         private boolean cur;
         private ValueAnimator focusAnim, growAnim;
@@ -309,7 +309,7 @@ final class QpdAll extends ViewGroup {
             setFocusableInTouchMode(false);
             setDefaultFocusHighlightEnabled(false);
             setContentDescription(cat.label);
-            label = QpdStyle.text(c, QpdLayout.ITEM_TEXT, 550, QpdStyle.INK);
+            label = QpdStyle.text(c, Theme.Text.MENU_LABEL, QpdStyle.INK);
             icon = new QpdStyle.Icon(this, cat.icon);
         }
 
@@ -379,8 +379,12 @@ final class QpdAll extends ViewGroup {
                 float rad = px(QpdLayout.ITEM_RADIUS);
                 c.drawRoundRect(r, rad, rad, fill);
             }
+            // a right to left language: the circle at the right edge, the name right-aligned next to it (the row
+            // mirrors). The language's direction, not the view's: the menu's root is laid out left to right (its side
+            // mirrors the panes) and every view under it reports LTR.
+            boolean rtl = getResources().getConfiguration().getLayoutDirection() == LAYOUT_DIRECTION_RTL;
             float pad = px(16), d = px(QpdLayout.ITEM_CIRCLE);
-            float cx = pad + d / 2f, cy = h / 2f;
+            float cx = rtl ? w - pad - d / 2f : pad + d / 2f, cy = h / 2f;
             float s = 1f + 0.06f * grow;
             fill.setColor(QpdStyle.lerp(QpdStyle.RAIL_CIRCLE, QpdStyle.RAIL_CIRCLE_FOCUSED, focus));
             c.drawCircle(cx, cy, d / 2f * s, fill);
@@ -395,19 +399,21 @@ final class QpdAll extends ViewGroup {
                 icon.draw(c);
                 c.restoreToCount(save);
             }
-            float x = pad + d + px(18);
-            int avail = Math.max(1, Math.round(w - x - px(12)));
-            if (layout == null || layoutW != avail) {
+            float start = pad + d + px(18);
+            int avail = Math.max(1, Math.round(w - start - px(12)));
+            if (layout == null || layoutW != avail || layoutRtl != rtl) {
                 CharSequence t = cat.label == null ? "" : cat.label;
                 layout = StaticLayout.Builder.obtain(t, 0, t.length(), label, avail)
                         .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setMaxLines(2)
+                        .setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.LTR)
                         .setEllipsize(TextUtils.TruncateAt.END).setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
-                        .setLineSpacing(0f, 1.05f).build();
+                        .setLineSpacing(0f, Theme.Text.MENU_LABEL.lineSpacing()).build();
                 layoutW = avail;
+                layoutRtl = rtl;
             }
-            label.setColor(QpdStyle.lerp(QpdStyle.INK, 0xFFFFFFFF, focus));
+            label.setColor(QpdStyle.lerp(QpdStyle.INK, Theme.Color.WHITE, focus));
             c.save();
-            c.translate(x, cy - layout.getHeight() / 2f);
+            c.translate(rtl ? w - start - avail : start, cy - layout.getHeight() / 2f);
             layout.draw(c);
             c.restore();
         }

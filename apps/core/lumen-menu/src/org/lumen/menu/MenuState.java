@@ -29,6 +29,7 @@ public final class MenuState {
     private final Map<String, String> tiles;
     private final Map<String, String> notes;
     private final Set<String> disabled;
+    private final Set<String> greyed;
     private final Signal signal;
     private final HdrFormat format;
 
@@ -42,6 +43,7 @@ public final class MenuState {
         tiles = Collections.unmodifiableMap(new TreeMap<>(b.tiles));
         notes = Collections.unmodifiableMap(new TreeMap<>(b.notes));
         disabled = Collections.unmodifiableSet(new TreeSet<>(b.disabled));
+        greyed = Collections.unmodifiableSet(new TreeSet<>(b.greyed));
         signal = b.signal;
         format = b.format;
     }
@@ -99,6 +101,12 @@ public final class MenuState {
     /** True: the row is shown but cannot be used now (only where stock greys it too, e.g. the equalizer entry). */
     public boolean disabled(FeatureId feature) { return disabled.contains(key(feature)); }
 
+    /**
+     * True: the device closes option {@code token} of a choice now (listed greyed, never chosen: {@link SignalRule}),
+     * as stock greys a choice cell, e.g. the TITAN enhanced rainbow reduction in the Boost brightness.
+     */
+    public boolean greyed(FeatureId feature, String token) { return greyed.contains(feature + "|" + token); }
+
     /** The kind of content on screen ({@link SignalRule}), or null when the device did not read it. */
     public Signal signal() { return signal; }
 
@@ -140,6 +148,7 @@ public final class MenuState {
         b.notes.putAll(part.notes);
         b.disabled.addAll(disabled);
         b.disabled.addAll(part.disabled);
+        b.greyed.addAll(part.greyed.isEmpty() ? greyed : part.greyed);
         b.signal = part.signal != null ? part.signal : signal;
         b.format = part.format != null ? part.format : format;
         return b.build();
@@ -156,6 +165,7 @@ public final class MenuState {
         private final TreeMap<String, String> tiles = new TreeMap<>();
         private final TreeMap<String, String> notes = new TreeMap<>();
         private final TreeSet<String> disabled = new TreeSet<>();
+        private final TreeSet<String> greyed = new TreeSet<>();
         private Signal signal;
         private HdrFormat format;
 
@@ -175,6 +185,12 @@ public final class MenuState {
         /** The row (or tile) of {@code feature} is not shown now. */
         public Builder hide(FeatureId feature) {
             if (feature != null) hidden.add(feature.id);
+            return this;
+        }
+
+        /** The device closes option {@code token} of {@code feature} now ({@link MenuState#greyed}) when {@code yes}. */
+        public Builder greyIf(FeatureId feature, String token, boolean yes) {
+            if (yes && feature != null && token != null) greyed.add(feature + "|" + token);
             return this;
         }
 

@@ -18,6 +18,7 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.ui.theme.Theme;
 
 /**
  * The remote power key of Lumen on the Play 6, and the power UI wiring (design notes
@@ -299,8 +300,8 @@ public final class Play6PowerKey {
         private static SafeHandler sWorker;
         /** If still interactive this long after goToSleep, give the picture back. */
         private static final long SLEEP_CHECK_MS = 2000;
-        public static final long FADE_SHORT_MS = 400;
-        static final long FADE_HALT_MS = 450;
+        public static final long FADE_SHORT_MS = Theme.Motion.MS400;
+        static final long FADE_HALT_MS = Theme.Motion.MS450;
         /** Fallback for a halt whose curtain end action never ran (shutdown/reboot not started). */
         private static final long HALT_BUSY_TIMEOUT_MS = 60_000;
         private static Context sBusyApp;

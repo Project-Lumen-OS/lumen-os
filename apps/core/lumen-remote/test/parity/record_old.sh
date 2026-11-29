@@ -15,13 +15,13 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 mkdir -p "$OUT/base" "$OUT/src/z9x" "$OUT/src/x50" "$OUT/z9xold" "$OUT/x50old"
-find "$T/stubs" "$T/harness" -name '*.java' > "$OUT/base.list"
+# javac argument files, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+find "$T/stubs" "$T/harness" -name '*.java' | sed 's/.*/"&"/' > "$OUT/base.list"
 "$JAVAC" -nowarn -d "$OUT/base" @"$OUT/base.list"
 show() { git -C "$G" show "$BASE:$1" > "$2"; }
 show apps/common/projector/src/org/lumen/projector/remote/RemoteAutoPair.java "$OUT/src/z9x/RemoteAutoPair.java"
-find "$T/legacy" "$T/shim" -name '*.java' > "$OUT/z9x.list"
-echo "$OUT/src/z9x/RemoteAutoPair.java" >> "$OUT/z9x.list"
-echo "$T/subjects/z9xold/lumen/subject/Impl.java" >> "$OUT/z9x.list"
+find "$T/legacy" "$T/shim" -name '*.java' | sed 's/.*/"&"/' > "$OUT/z9x.list"
+printf '"%s"\n' "$OUT/src/z9x/RemoteAutoPair.java" "$T/subjects/z9xold/lumen/subject/Impl.java" >> "$OUT/z9x.list"
 "$JAVAC" -nowarn -cp "$OUT/base" -d "$OUT/z9xold" @"$OUT/z9x.list"
 for f in Match MatchVerdict Policy PolicyMode LinkSpeed RemoteBridge RemotePair; do
   show "apps/X50Projector/src/org/lumen/x50/remote/$f.java" "$OUT/src/x50/$f.java"

@@ -62,6 +62,7 @@ import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Lumen search (the mic key of the remote, web search intents, "Смотреть" on a showcase title), in the Home 2.0 look:
@@ -86,7 +87,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     /** The field's text and the mic sit above the field box, whose own elevation (up to 10) once hid the query. */
     static final int FIELD_Z = Elevation.E12;
     /** Gap between result rows, and the room under a row of results for the focused tile's two caption lines. */
-    static final int ROW_GAP = Space.S76, CAPTION_H = 64;
+    static final int ROW_GAP = Space.ROW_GAP_HOME_ROW_GAP, CAPTION_H = 64;
 
     private FrameLayout mRoot, mResults;
     private EditText mField;
@@ -196,12 +197,12 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mFieldBg = new FieldBox(this);
         FrameLayout.LayoutParams fb = new FrameLayout.LayoutParams(Theme.px(1728), Theme.px(88));
         fb.setMarginStart(Theme.px(Space.MARGIN));
-        fb.topMargin = Theme.px(Space.S72);
+        fb.topMargin = Theme.px(Space.SECTION_GAP_HOME_C);
         mRoot.addView(mFieldBg, fb);
         mMic = new Mic(this);
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(Theme.px(64), Theme.px(64));
-        ml.setMarginStart(Theme.px(Space.MARGIN + Space.S12));
-        ml.topMargin = Theme.px(Space.S84);
+        ml.setMarginStart(Theme.px(Space.MARGIN + Space.ITEM_GAP_HOME_DESIGN_HEIGHT));
+        ml.topMargin = Theme.px(Space.SECTION_GAP_HOME_D);
         mMic.setOnClickListener(v -> {
             setZone(Z_MIC);
             startVoice(0);
@@ -210,7 +211,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mRoot.addView(mMic, ml);
         mField = new EditText(this);
         mField.setBackground(null);
-        Theme.style(mField, Type.T34, Weight.W450, Theme.TEXT1, 0);
+        Theme.text(mField, Text.BODY, Theme.TEXT1);
         mField.setHintTextColor(Theme.TEXT3);
         mField.setHint(R.string.search_hint);
         mField.setSingleLine(true);
@@ -239,17 +240,17 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             return true;
         });
         FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(Theme.px(1560), Theme.px(88));
-        fl.setMarginStart(Theme.px(Space.MARGIN + Space.S100));
-        fl.topMargin = Theme.px(Space.S72);
+        fl.setMarginStart(Theme.px(Space.MARGIN + Space.PAGE_PAD_H_HOME_START));
+        fl.topMargin = Theme.px(Space.SECTION_GAP_HOME_C);
         mField.setElevation(Theme.pxf(FIELD_Z));
         mRoot.addView(mField, fl);
         mStatus = new TextView(this);
-        Theme.style(mStatus, Type.BODY, Weight.W450, Theme.TEXT2, 0);
+        Theme.text(mStatus, Text.BODY, Theme.TEXT2);
         mStatus.setSingleLine(true);
         mStatus.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(Theme.px(1728), -2);
-        sl.setMarginStart(Theme.px(Space.MARGIN + Space.S8));
-        sl.topMargin = Theme.px(Space.S180);
+        sl.setMarginStart(Theme.px(Space.MARGIN + Space.ICON_GAP_HOME_START));
+        sl.topMargin = Theme.px(Space.SECTION_GAP_HOME_E);
         mRoot.addView(mStatus, sl);
         mResults = new FrameLayout(this);
         mResults.setClipChildren(false);
@@ -259,7 +260,8 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             mField.setShowSoftInputOnFocus(false);
             mKb = new TvKeyboard(this, kbLang, this);
             mKb.setVisibility(View.GONE);
-            mRoot.addView(mKb);
+            // a sheet at the bottom (it slides up into place), never under the field
+            mRoot.addView(mKb, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         }
         setContentView(mRoot);
         showRecent();
@@ -778,7 +780,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         FieldBox(Context c) {
             super(c);
             GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(Theme.pxf(Radius.R44));
+            g.setCornerRadius(Theme.pxf(Radius.FIELD_HOME));
             g.setColor(Theme.SURFACE);
             setBackground(g);
         }
@@ -829,10 +831,10 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         protected void onDraw(Canvas c) {
             float w = getWidth(), r = w / 2f;
             if (mListening) {
-                mP.setColor(Theme.alpha(Theme.ACCENT, Alpha.A25));
+                mP.setColor(Theme.alpha(Theme.ACCENT, Alpha.TINT_HOME_B));
                 c.drawCircle(r, r, r * (0.9f + 0.25f * mLevel), mP);
             }
-            mP.setColor(mFocused || mListening ? Theme.FOCUS : Theme.alpha(Theme.TEXT1, Alpha.A08));
+            mP.setColor(mFocused || mListening ? Theme.FOCUS : Theme.alpha(Theme.TEXT1, Alpha.TINT_HOME_A));
             c.drawCircle(r, r, r * 0.86f, mP);
             int s = Theme.px(34), o = (int) (r - s / 2f);
             mIcon.setTint(mFocused || mListening ? Theme.ON_FOCUS : Theme.TEXT1);

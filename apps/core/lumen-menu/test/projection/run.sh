@@ -20,7 +20,10 @@ mkdir -p "$OUT/c"
 find "$T/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/src.txt"   # paths with spaces
 for f in "$M"/src/org/lumen/menu/*.java "$M"/src/org/lumen/menu/utils/*.java "$M/src/org/lumen/projector/panel/QpdTip.java" \
          "$M/src/org/lumen/projector/panel/HintPicture.java" "$T/ProjectionTipTest.java" \
-         "$M/src/org/lumen/projector/panel/AdjustStrip.java" "$T/AdjustStripTest.java"; do
+         "$M/src/org/lumen/projector/panel/AdjustStrip.java" "$T/AdjustStripTest.java" \
+         "$M/../lumen-ui/src/org/lumen/ui/theme/Theme.java" "$M/../lumen-ui/src/org/lumen/ui/theme/TextStyle.java" "$M/../lumen-ui/src/org/lumen/ui/Grid.java" "$M/../lumen-ui/src/org/lumen/ui/Palette.java" \
+         "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeColor.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeDimen.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeAlpha.java" \
+         "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeWeight.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeMs.java" "$M/../lumen-ui/src/org/lumen/ui/theme/ThemeScale.java"; do
   printf '"%s"\n' "$f" >> "$OUT/src.txt"
 done
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" @"$OUT/src.txt"

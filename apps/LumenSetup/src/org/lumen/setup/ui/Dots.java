@@ -13,6 +13,7 @@ import android.widget.TextView;
 import org.lumen.setup.Progress;
 import org.lumen.setup.R;
 import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme;
 
 /**
  * "Шаг 3 из 8" and one segment per step, top right at the height of the logo: segments 36 x 6 with
@@ -26,12 +27,12 @@ public class Dots extends LinearLayout {
         super(c);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        mLabel = Ui.text(c, 22, Ui.TEXT_DIM, 560);
+        mLabel = Ui.text(c, Theme.Text.CAPTION, Ui.TEXT_DIM);
         mLabel.setSingleLine(true);
         addView(mLabel);
         mSegs = new Segs(c);
         LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        lp.setMarginStart(Ui.px(18));
+        lp.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_DOTS));
         addView(mSegs, lp);
     }
 

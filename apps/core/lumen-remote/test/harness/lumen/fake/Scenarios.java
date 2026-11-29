@@ -371,6 +371,86 @@ public final class Scenarios {
         });
     }
 
+    /** A projector that had a remote before (the remote-lost prompt is armed), with these remembered addresses. */
+    static void hadRemote(String... remembered) {
+        World.prefs("z9x_remote").edit().putBoolean("had_remote", true)
+                .putStringSet("bonded_addrs", new java.util.HashSet<>(java.util.Arrays.asList(remembered))).apply();
+    }
+
+    /** Which bond is the remote: the live units of 2026-11-29 and the HID identity of a bond. */
+    static {
+        sc("S34", "X50 (live 2026-11-29): an old XGIMI RC bonded and gone, the Xgimi-RC-X50 (000d:3843) in use links at boot,"
+                + " a keyboard bonded too, the remembered addresses hold another projector's remote", s -> {
+            World.setupDone(true);
+            World.ownName = "XGIMI X50 Ultra";
+            hadRemote("<mac>");
+            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3840, false);
+            World.bondedRemote("<mac>", "Logitech K380", 0x046d, 0xb342, true);
+            World.Remote x = World.bondedRemote("<mac>", "Xgimi-RC-X50", V_XGIMI, 0x3843, false);
+            s.start();
+            World.run(3_000);
+            World.wake(x);
+            World.run(90_000);
+            checkpoint(s, "93s");
+        });
+        sc("S35", "HB (live 2026-11-29): an old XGIMI RC bonded and gone, the Xgimi-RC-Z9XHB (000d:3843) in use;"
+                + " standby, then a wake that its key follows", s -> {
+            World.setupDone(true);
+            hadRemote();
+            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            World.Remote h = World.bondedRemote("<mac>", "Xgimi-RC-Z9XHB", V_XGIMI, 0x3843, true);
+            s.start();
+            World.run(75_000);
+            checkpoint(s, "75s");
+            h.sleeping = true;
+            World.linkDown(World.device(h.addr));
+            World.screen(false);
+            World.run(60_000);
+            World.screen(true);
+            World.run(2_000);
+            World.wake(h);
+            World.run(90_000);
+            checkpoint(s, "wake +92s");
+        });
+        sc("S36", "a bonded remote the stack has no name for, its input device has a table HID id (000d:3843):"
+                + " the remote, also while it sleeps", s -> {
+            World.setupDone(true);
+            hadRemote();
+            World.Remote r = World.remote("<mac>", null, V_XGIMI, 0x3843);
+            World.device(r.addr).bond = android.bluetooth.BluetoothDevice.BOND_BONDED;
+            r.sleeping = true;
+            s.start();
+            World.run(3_000);
+            World.wake(r);
+            World.run(90_000);
+            checkpoint(s, "used");
+            r.sleeping = true;
+            World.linkDown(World.device(r.addr));
+            World.screen(false);
+            World.run(10_000);
+            World.screen(true);
+            World.run(70_000);
+            checkpoint(s, "asleep");
+        });
+        sc("S37", "X50: only the old XGIMI RC bonded and it never comes back: the remote-lost prompt still shows", s -> {
+            World.setupDone(true);
+            World.ownName = "XGIMI X50 Ultra";
+            hadRemote();
+            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3840, false);
+            s.start();
+            World.run(75_000);
+            checkpoint(s, "75s");
+        });
+        sc("S38", "only the XGIMI music controller (000d:3839) bonded and connected: never counted as the remote", s -> {
+            World.setupDone(true);
+            hadRemote();
+            World.bondedRemote("<mac>", "XGIMI X_Remote", V_XGIMI, 0x3839, true);
+            s.start();
+            World.run(75_000);
+            checkpoint(s, "75s");
+        });
+    }
+
     public static void main(String[] a) throws Exception {
         File subject = new File(a[0]);
         String only = a.length > 1 ? a[1] : null;

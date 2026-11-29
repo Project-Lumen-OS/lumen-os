@@ -32,6 +32,21 @@ TS=$HERE/test/org/lumen/updater
   "$TS/JobRunnerTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/jobs" org.lumen.updater.JobRunnerTest
 python3 -B "$HERE/test/strings_parity.py" "$HERE" "$HERE/res"
+# a row title without a value, or over its value (stacked, the side column), wraps and takes the row's width: a long
+# title is never cut at the card's edge (ru "Установить с USB-накопителя" at a large text size)
+python3 -B - "$S/Ui.java" <<'EOP'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+row = s[s.index("static LinearLayout row(Context c, CharSequence title, CharSequence value, View.OnClickListener l, boolean stacked)"):]
+row = row[:row.index("\n    }\n")]
+need = ["boolean wraps = stacked || value == null || value.length() == 0;", "t.setSingleLine(!wraps);",
+        "if (wraps) t.setMaxLines(ROW_TITLE_LINES);", ": new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));"]
+miss = [n for n in need if n not in row]
+bad = re.findall(r"t\.setSingleLine\(true\)", row)
+if miss or bad:
+    sys.exit("FAIL Ui.row: a title without a value or a stacked title must wrap (missing %s%s)" % (miss, " single line" if bad else ""))
+print("ok   Ui.row: titles without a value and stacked titles wrap")
+EOP
 # the firmware refusal of a newer release: plain words, the supported and the own firmware, in every language
 python3 -B "$HERE/test/firmware_text.py" "$HERE/res"
 # the texts people see: no DSU, vbmeta or slot in any language of any app (the updater's consent and block texts)
@@ -50,7 +65,7 @@ facts() {
       "dsu=false hide=false vabc=" ;;
     LumenUpdater) echo "props=ro.lumen device=prop:ro.lumen.ota.device versions=O1 channels=PAIR default= beta=null" \
       "guide=null dir=APP_DATA install=UPDATE_ENGINE checks=prop:ro.lumen.ota.boot_gate:LUMEN_GATE dsu=true" \
-      "hide=true vabc=x50,x50max" ;;
+      "hide=true vabc=titanmax,titannoir,titanpro,x50,x50max" ;;
     Play6Updater) echo "props=ro.lumen device=play6 versions=LEGACY channels=FIXED default=${D}play6/update-play6.json" \
       "beta=null guide=${GD} dir=CACHE install=RECOVERY checks=RECOVERY dsu=false hide=false vabc=" ;;
   esac

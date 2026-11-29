@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Protección nocturna</string>
     <string name="lumen_cec_night_off">Desactivada</string>
     <string name="lumen_cec_night_desc">Durante estas horas, los dispositivos HDMI no pueden encender el proyector.</string>
-    <string name="lumen_cec_paused">En pausa tras varios encendidos sin imagen. Se reactiva al usar el mando.</string>
     <string name="lumen_cec_switch">Cambiar a un dispositivo cuando se enciende</string>
     <string name="lumen_cec_send_standby">Apagar los dispositivos HDMI con el proyector</string>
     <string name="lumen_cec_follow_info">Cuando el dispositivo que estás viendo se apaga, el proyector también entra en reposo.</string>

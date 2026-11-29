@@ -12,7 +12,12 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Weight;
+
 import java.util.ArrayDeque;
+import org.lumen.ui.theme.Ui;
 
 /**
  * The XGIMI-style right-side panel: dark translucent rounded card, title on top, a scrolling list of
@@ -100,11 +105,11 @@ public class PagedPanel extends Panel {
 
         titleView = new TextView(c);
         titleView.setTextColor(Theme.TEXT);
-        titleView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, Theme.PANEL_TITLE_SIZE));
-        titleView.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD));
+        titleView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, Theme.PANEL_TITLE.size));
+        titleView.setTypeface(Ui.font(c, Theme.PANEL_TITLE));
         titleView.setSingleLine(true);
         titleView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        titleView.setPaddingRelative(Theme.px(c, Theme.ROW_PAD_H), 0, 0, Theme.px(c, 20));
+        titleView.setPaddingRelative(Theme.px(c, Theme.ROW_PAD_H), 0, 0, Theme.px(c, Space.BUTTON_PAD_V_PANEL));
         titleView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         card.addView(titleView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));

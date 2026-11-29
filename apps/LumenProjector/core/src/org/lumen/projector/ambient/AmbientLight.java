@@ -24,6 +24,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.power.LampLevel;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Play 6 ambient light (stock analysis of the stock v1.7.116 path, design notes "P3 stock features").
@@ -58,7 +59,8 @@ public final class AmbientLight extends Panel {
     public static final String[] COLORS = {"orange", "blue", "yellow", "green", "pink", "purple", "colorful", "none"};
     public static final String[] MODES = {"standard", "always", "rhythm"};
     /** Stock doubanfm colors.xml: main and mask (second) colour per colour name, in COLORS order (without colorful). */
-    private static final int[] MAIN = {0xFFFC7900, 0xFF006CFF, 0xFFF4DD00, 0xFF20FF00, 0xFFF57EB8, 0xFF7C00FF};
+    private static final int[] MAIN = {0xFFFC7900, 0xFF006CFF, 0xFFF4DD00, // theme: stock data
+            0xFF20FF00, 0xFFF57EB8, 0xFF7C00FF}; // theme: stock data
     private static final int[] MASK = {0xFFEEED00, 0xFF20FF3A, 0xFFF07300, 0xFF0C79EB, 0xFFFF597B, 0xFF00DFFF};
     private static final int COLORFUL = 6;
     /** Stock "none": no light (the picture off, IGmpf 195(false) through power/Lamp, back on at the end). */
@@ -72,7 +74,7 @@ public final class AmbientLight extends Panel {
     private static final long RECOVER_DELAY_MS = 7_000;
 
     private static final long BREATH_IN_MS = 2_500, BREATH_HOLD_MS = 4_000, BREATH_OUT_MS = 2_500;
-    private static final long PULSE_MS = 250;
+    private static final long PULSE_MS = Theme.Motion.MS250, PULSE_BACK_MS = PULSE_MS * 3;
     private static final long CYCLE_MS = 6_000, CROSSFADE_MS = 1_500;
     private static final long MUSIC_POLL_MS = 1_000;
     private static final long COLOR_KEY_GAP_MS = 600;               // stock AmbientUtils debounce
@@ -318,7 +320,7 @@ public final class AmbientLight extends Panel {
     @Override
     protected void onShown(View root) {
         root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(600).start();
+        root.animate().alpha(1f).setDuration(Theme.Motion.MS600).start();
         view.start();
         if (color == NONE && !org.lumen.projector.power.LampStandby.isActive()) {
             lampOff = true;
@@ -329,7 +331,7 @@ public final class AmbientLight extends Panel {
     @Override
     protected void animateOut(View root, Runnable end) {
         root.animate().cancel();
-        root.animate().alpha(0f).setDuration(300).withEndAction(end).start();
+        root.animate().alpha(0f).setDuration(Theme.Motion.MS300).withEndAction(end).start();
     }
 
     @Override
@@ -414,7 +416,7 @@ public final class AmbientLight extends Panel {
             this.app = c.getApplicationContext();
             this.color = Math.max(0, Math.min(COLORS.length - 1, color));
             this.mode = Math.max(0, Math.min(MODES.length - 1, mode));
-            setBackgroundColor(Color.BLACK);
+            setBackgroundColor(Theme.Color.BLACK);
             back = new Glow(c);
             front = new Glow(c);
             addView(back);
@@ -559,7 +561,7 @@ public final class AmbientLight extends Panel {
                 final Glow f = front;
                 f.animate().cancel();
                 f.animate().alpha(PULSE_LOW).setDuration(PULSE_MS).setInterpolator(new LinearInterpolator())
-                        .withEndAction(() -> { if (running) f.animate().alpha(1f).setDuration(PULSE_MS * 3).start(); })
+                        .withEndAction(() -> { if (running) f.animate().alpha(1f).setDuration(PULSE_BACK_MS).start(); })
                         .start();
                 next = PULSE_MS * 4;                                     // a fixed beat (about 120 per minute)
                 phase = 0;
@@ -572,7 +574,7 @@ public final class AmbientLight extends Panel {
                 }
                 next = Math.min(MUSIC_POLL_MS, Math.max(50, phaseLength() - (now - phaseStart)));
             } else if (front.getAlpha() < 1f) {
-                front.animate().alpha(1f).setDuration(400).start();
+                front.animate().alpha(1f).setDuration(Theme.Motion.MS400).start();
                 phase = 0;
             }
             Ui.main().postDelayed(tick, next);
@@ -624,7 +626,8 @@ public final class AmbientLight extends Panel {
         }
 
         private static int darker(int c) {
-            return Color.argb(255, Color.red(c) / 3, Color.green(c) / 3, Color.blue(c) / 3);
+            return Color.argb(255, // theme: a third of the stock colour, opaque
+                    Color.red(c) / 3, Color.green(c) / 3, Color.blue(c) / 3);
         }
 
         @Override

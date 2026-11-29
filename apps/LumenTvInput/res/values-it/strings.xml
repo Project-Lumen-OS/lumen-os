@@ -25,4 +25,6 @@
     <string name="back_key_guide">INDIETRO ora controlla il dispositivo collegato. Premi HOME per uscire.</string>
     <string name="toast_no_input">%1$s non è disponibile</string>
     <string name="toast_setup_running">Prima completa la configurazione</string>
+    <string name="plug_tip_switch">Passaggio a %1$s tra poco, premi @ per annullare</string>
+    <string name="plug_tip_cancelled">Passaggio annullato</string>
 </resources>

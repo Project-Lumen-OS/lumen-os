@@ -125,6 +125,8 @@ state_waking=Accensione…
 back_key_guide=INDIETRO ora controlla il dispositivo collegato. Premi HOME per uscire.
 toast_no_input=%1$s non è disponibile
 toast_setup_running=Prima completa la configurazione
+plug_tip_switch=Passaggio a %1$s tra poco, premi @ per annullare
+plug_tip_cancelled=Passaggio annullato
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -552,12 +554,6 @@ google_sign_in_sub=Ti serviranno il telefono o la password
 google_help_sub=Cosa fare se Google chiede una registrazione
 done_stats_short=Modello, versione e paese. L’indirizzo IP non viene salvato.
 theme_subtitle=Come apparirà Lumen. Potrai cambiarlo più tardi nel menu rapido.
-@projector/strings_cec.xml
-cec_unattended_title=Acceso da un dispositivo HDMI
-cec_unattended_msg=%1$s ha acceso il proiettore, ma non c’è immagine. Tra 30 secondi il proiettore tornerà in standby.
-cec_stay_on=Resta acceso
-cec_device_generic=Un dispositivo HDMI
-
 @projector/strings_pro.xml
 pro_color=Colore
 pro_wb_point=Livello

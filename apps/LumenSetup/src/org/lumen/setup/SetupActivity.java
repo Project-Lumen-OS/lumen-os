@@ -27,9 +27,9 @@ import android.widget.TextView;
 
 import com.android.internal.app.LocalePicker;
 
-import org.lumen.setup.net.TzLookup;
 import org.lumen.setup.net.NetMon;
 import org.lumen.setup.net.TimeZones;
+import org.lumen.setup.net.TzLookup;
 import org.lumen.setup.steps.AliceStep;
 import org.lumen.setup.steps.DoneStep;
 import org.lumen.setup.steps.GoogleStep;
@@ -49,6 +49,7 @@ import org.lumen.setup.ui.Wordmark;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayDeque;
@@ -479,17 +480,17 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mSplit.setPaddingRelative(Ui.px(Theme.Space.MARGIN), 0, Ui.px(Theme.Space.MARGIN), 0);
         mLeft = Ui.vbox(this);
         mLeft.setGravity(Gravity.TOP);
-        mLeft.setPadding(0, Ui.px(300), 0, Ui.px(110));
+        mLeft.setPadding(0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_LEFT), 0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TITLES));
         mLeftHead = new FrameLayout(this);
         mTitle = Ui.title(this);
         mSub = Ui.subtitle(this);
         mLeftExtra = new FrameLayout(this);
         mLeft.addView(mLeftHead, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         mLeft.addView(mTitle, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        mLeft.addView(mSub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 22));
-        mLeft.addView(mLeftExtra, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
+        mLeft.addView(mSub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP));
+        mLeft.addView(mLeftExtra, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_LIST));
         LinearLayout.LayoutParams lpLeft = new LinearLayout.LayoutParams(Ui.px(660), ViewGroup.LayoutParams.MATCH_PARENT);
-        lpLeft.setMarginEnd(Ui.px(Theme.Size.SETUP_SPLIT_X - Theme.Space.MARGIN - 660));
+        lpLeft.setMarginEnd(Ui.px(Theme.Size.SETUP_SPLIT_X - Theme.Space.MARGIN - Theme.Size.SETUP_LEFT_W));
         mSplit.addView(mLeft, lpLeft);
         mRight = new FrameLayout(this);
         mRight.setClipChildren(false);
@@ -511,13 +512,13 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mTop.addView(mDots);
         FrameLayout.LayoutParams lt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(56),
                 Gravity.TOP);
-        lt.topMargin = Ui.px(56);
+        lt.topMargin = Ui.px(Theme.Space.ROW_GAP_SETUP_D);
         mRoot.addView(mTop, lt);
-        mFoot = Ui.text(this, 20, Ui.TEXT3, Ui.W_CAPTION);
+        mFoot = Ui.text(this, Theme.Text.CAPTION, Ui.TEXT3);
         FrameLayout.LayoutParams lf = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
         lf.setMarginStart(Ui.px(Theme.Space.MARGIN));
-        lf.bottomMargin = Ui.px(56);
+        lf.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_SETUP_E);
         mRoot.addView(mFoot, lf);
         if (mFrame == null) {
             mFrame = new FrameLayout(this);
@@ -541,17 +542,17 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         if (mWorking != null) return;
         LinearLayout w = Ui.vbox(this);
         w.setGravity(Gravity.CENTER);
-        w.setBackgroundColor(org.lumen.ui.Palette.alpha(Ui.BG, 0.92f));
+        w.setBackgroundColor(org.lumen.ui.Palette.alpha(Ui.BG, Theme.Alpha.SURFACE_SETUP));
         w.setClickable(true);
         Icon sp = new Icon(this, Icon.SPINNER).color(Ui.TEXT);
         w.addView(sp, new LinearLayout.LayoutParams(Ui.px(64), Ui.px(64)));
-        TextView t = Ui.text(this, 26, Ui.TEXT_DIM, Ui.W_BODY_L);
+        TextView t = Ui.text(this, Theme.Text.BODY, Ui.TEXT_DIM);
         t.setText(R.string.working);
-        w.addView(t, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
+        w.addView(t, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_WORKING));
         mWorking = w;
         w.setAlpha(0f);
         mRoot.addView(w, match());
-        w.animate().alpha(1f).setDuration(200).start();
+        w.animate().alpha(1f).setDuration(Theme.Motion.MS200).start();
         w.requestFocus();
     }
 
@@ -693,7 +694,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             mTitle.setText(t);
             mSub.setText(sub);
             mSub.setVisibility(sub == null ? View.GONE : View.VISIBLE);
-            mLeft.setPadding(0, Ui.px(s.leftTop()), 0, Ui.px(110));
+            mLeft.setPadding(0, Ui.px(s.leftTop()), 0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TITLES));
             mLeftHead.removeAllViews();
             if (head != null) mLeftHead.addView(head);
             mLeftExtra.removeAllViews();
@@ -707,9 +708,9 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             return;
         }
         mLeft.animate().cancel();
-        mLeft.animate().alpha(0f).setDuration(110).withEndAction(() -> {
+        mLeft.animate().alpha(0f).setDuration(Theme.Motion.MS110).withEndAction(() -> {
             apply.run();
-            mLeft.animate().alpha(1f).setDuration(200).setInterpolator(Ui.decel()).start();
+            mLeft.animate().alpha(1f).setDuration(Theme.Motion.MS200).setInterpolator(Curves.EMPHASIZED).start();
         }).start();
     }
 
@@ -731,7 +732,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             old.animate().cancel();
             old.animate().alpha(0f).translationX(mReduced ? 0f : -Ui.pxf(Theme.Space.STEP_SLIDE) * dir)
                     .setDuration(mReduced ? Theme.Motion.REDUCED : Theme.Motion.SETUP_STEP / 2).withLayer()
-                    .setInterpolator(Ui.standard())
+                    .setInterpolator(Curves.EMPHASIZED)
                     .withEndAction(() -> {
                         if (op != null) op.removeView(old);
                     }).start();
@@ -748,8 +749,8 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             content.setTranslationX(mReduced ? 0f : Ui.pxf(Theme.Space.STEP_SLIDE) * dir);
             content.animate().alpha(1f).translationX(0f)
                     .setDuration(mReduced ? Theme.Motion.REDUCED : Theme.Motion.SETUP_STEP)
-                    .setStartDelay(60).withLayer()
-                    .setInterpolator(Ui.decel()).start();
+                    .setStartDelay(Theme.Motion.MS60).withLayer()
+                    .setInterpolator(Curves.EMPHASIZED).start();
         }
     }
 
@@ -796,9 +797,9 @@ public class SetupActivity extends Activity implements NetMon.Listener {
                 mWordmark.setTranslationX((mRoot.getWidth() - w) / 2f - loc[0]);
                 mWordmark.setTranslationY((mRoot.getHeight() - h) / 2f - loc[1]);
                 mWordmark.animate().scaleX(1f).scaleY(1f).translationX(0f).translationY(0f)
-                        .setStartDelay(400).setDuration(500).setInterpolator(Ui.standard()).start();
-                mSplit.animate().alpha(1f).setStartDelay(700).setDuration(420).setInterpolator(Ui.decel()).start();
-                mDots.animate().alpha(1f).setStartDelay(800).setDuration(300).start();
+                        .setStartDelay(Theme.Motion.MS400).setDuration(Theme.Motion.MS500).setInterpolator(Curves.EMPHASIZED).start();
+                mSplit.animate().alpha(1f).setStartDelay(Theme.Motion.MS700).setDuration(Theme.Motion.MS420).setInterpolator(Curves.EMPHASIZED).start();
+                mDots.animate().alpha(1f).setStartDelay(Theme.Motion.MS800).setDuration(Theme.Motion.MS300).start();
                 return true;
             }
         });
@@ -995,12 +996,12 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             parent.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
             content.setAlpha(0f);
-            content.animate().alpha(1f).setDuration(200).start();
+            content.animate().alpha(1f).setDuration(Theme.Motion.MS200).start();
             if (old instanceof ViewGroup) ((ViewGroup) old).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-            old.animate().alpha(0f).setDuration(200).withEndAction(() -> parent.removeView(old)).start();
+            old.animate().alpha(0f).setDuration(Theme.Motion.MS200).withEndAction(() -> parent.removeView(old)).start();
         }
         mLeft.setAlpha(0f);
-        mLeft.animate().alpha(1f).setDuration(200).start();
+        mLeft.animate().alpha(1f).setDuration(Theme.Motion.MS200).start();
         s.onEnter();
         focusStep(s, content);
     }

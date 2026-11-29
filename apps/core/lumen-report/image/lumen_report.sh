@@ -28,6 +28,14 @@
 # mksh + toybox + awk only. The scrub is awk, never sed or grep: toybox 0.8.9 sed and grep crash (SIGSEGV, now and
 # then) on a bracket expression over a line with non-ASCII text (an emoji, e-acute, Chinese), which cut the log at the
 # first such line (Android 14 emulator, 2026-11-26); /system/bin/awk (one-true-awk) reads the same lines.
+# That awk (version 20231124 on Android 14, 20240311 on Android 15) leaks on every regular expression match: its
+# set_gototab() appends a transition instead of inserting it, so the table of a DFA state grows by one entry for
+# nearly every character it reads and the lookups miss (each one recomputes the state). A long-running awk that
+# matches every line grows by about a kilobyte a line and slows down (the logkeep writer reached 566 MB in 12 h on a
+# Z9X, 148 MB in 6 minutes on an X50). Hence: the scrub runs a regular expression only when a plain index() test
+# shows that it can match, the writer parses its lines with substr/index, and no awk that reads a stream lives long
+# (the keep section). Also never match(tolower(x), re): that awk frees the tolower() result before it computes
+# RSTART from it (a use after free, upstream fix of 2023-12-24), so the first argument is always a variable.
 
 # R is empty on the device (init gives services a clean environment); the host test sets it and the step count.
 R=${LUMEN_REPORT_ROOT:-}
@@ -51,21 +59,78 @@ ACK_STEPS_KEPT=${LUMEN_REPORT_ACK_STEPS_KEPT:-2400}
 
 # The scrub: awk functions (SCRUB_LIB: scrub_init() once, then scrub(line); no single quote inside: \047) shared by
 # the report collection (SCRUB_AWK) and the persistent log (keep). Keys match case-insensitively on tolower(line),
-# which keeps every byte offset; a rule runs only when its cheap index() test finds its key on the line.
+# which keeps every byte offset; a rule runs only when its index() test finds what it needs on the line (the key and
+# the separator after it, the five colons of a MAC, the dot after an @, the quote before a Wi-Fi type), so an
+# ordinary line meets no regular expression at all.
 SCRUB_LIB='
 function whole(s, re, mark,   o, lc) {
-  o = ""
-  while (match(tolower(s), re)) { o = o substr(s, 1, RSTART - 1) mark; s = substr(s, RSTART + RLENGTH) }
+  o = ""; lc = tolower(s)
+  while (match(lc, re)) { o = o substr(s, 1, RSTART - 1) mark; s = substr(s, RSTART + RLENGTH); lc = tolower(s) }
   return o s
 }
-function keyed(s, pre, val, mark,   o, st, ln, m) {
-  o = ""
-  while (match(tolower(s), pre val)) {
-    st = RSTART; ln = RLENGTH; m = substr(tolower(s), st, ln)
+function keyed(s, pre, val, mark,   o, st, ln, m, lc) {
+  o = ""; lc = tolower(s)
+  while (match(lc, pre val)) {
+    st = RSTART; ln = RLENGTH; m = substr(lc, st, ln)
     match(m, "^" pre)
-    o = o substr(s, 1, st - 1) substr(s, st, RLENGTH) mark; s = substr(s, st + ln)
+    o = o substr(s, 1, st - 1) substr(s, st, RLENGTH) mark; s = substr(s, st + ln); lc = tolower(s)
   }
   return o s
+}
+function has_mail(s,   i, j, c) {
+  while ((i = index(s, "@")) > 0) {
+    if (i > 1 && index(MAILC, substr(s, i - 1, 1)))
+      for (j = i + 1; (c = substr(s, j, 1)) != "" && index(DOMC, c); j++) if (c == ".") return 1
+    s = substr(s, i + 1)
+  }
+  return 0
+}
+function has_mac(s,   i) {
+  while ((i = index(s, ":")) > 0) {
+    if (substr(s, i + 3, 1) == ":" && substr(s, i + 6, 1) == ":" && substr(s, i + 9, 1) == ":" && substr(s, i + 12, 1) == ":") return 1
+    s = substr(s, i + 1)
+  }
+  return 0
+}
+function has_wifi(lc,   k) {
+  for (k = 1; k <= NWW; k++) if (index(lc, "\"" WW[k]) || index(lc, "\"-" WW[k])) return 1
+  return 0
+}
+function has_key(lc,   k) {
+  for (k = 1; k <= NKE; k++) if (sep_after(lc, KE[k])) return 1
+  return 0
+}
+# an e in lc followed by what SEP needs (a quote at most, blanks, then : or =); e == "key" may have a digit first
+function sep_after(lc, e,   p, i, j, c) {
+  p = 0
+  while ((i = index(substr(lc, p + 1), e)) > 0) {
+    p += i; j = p + length(e); c = substr(lc, j, 1)
+    if (e == "key" && c != "" && index("0123456789", c)) c = substr(lc, ++j, 1)
+    if (c == "\"" || c == "\047") c = substr(lc, ++j, 1)
+    while (c == " " || c == "\t") c = substr(lc, ++j, 1)
+    if (c == ":" || c == "=") return 1
+  }
+  return 0
+}
+# an e in lc followed by blanks (at least one when need) and then one of the characters of set
+function then_char(lc, e, need, set,   p, i, j, c) {
+  p = 0
+  while ((i = index(substr(lc, p + 1), e)) > 0) {
+    p += i; j = p + length(e); c = substr(lc, j, 1)
+    while (c == " " || c == "\t") c = substr(lc, ++j, 1)
+    if (j - p - length(e) >= need && c != "" && index(set, c)) return 1
+  }
+  return 0
+}
+function has_qkey(lc,   k, p, i, c) {
+  for (k = 1; k <= NQK; k++) {
+    p = 0
+    while ((i = index(substr(lc, p + 1), QK[k] "=")) > 0) {
+      p += i
+      if (p > 1 && index("?&;", substr(lc, p - 1, 1))) return 1
+    }
+  }
+  return 0
 }
 function email(s,   o, m, at) {
   o = ""
@@ -76,11 +141,11 @@ function email(s,   o, m, at) {
   }
   return o s
 }
-function wifikey(s,   o, m, q) {
-  o = ""
-  while (match(tolower(s), WIFI)) {
+function wifikey(s,   o, m, q, lc) {
+  o = ""; lc = tolower(s)
+  while (match(lc, WIFI)) {
     m = substr(s, RSTART, RLENGTH); q = index(substr(m, 2), "\"") + 1
-    o = o substr(s, 1, RSTART - 1) "\"<ssid>\"" substr(m, q + 1); s = substr(s, RSTART + RLENGTH)
+    o = o substr(s, 1, RSTART - 1) "\"<ssid>\"" substr(m, q + 1); s = substr(s, RSTART + RLENGTH); lc = tolower(s)
   }
   return o s
 }
@@ -92,22 +157,42 @@ function scrub_init() {
   KEYS = "(password|passwd|passphrase|psk|pre_?shared_?key|wep_?key[0-9]?|auth_?token|access_?token|refresh_?token|id_?token|api_?key|client_?secret|secret|session_?id|cookie|authorization)"
   QKEYS = "(token|access_token|id_token|auth|key|api_key|apikey|sig|signature|password|pass|pwd|session|sid|secret|code|ticket)"
   WIFI = "\"[^\"]+\"-?(wpa|wep|sae|owe|wapi|ieee8021x|none|open|suite_b|dpp|osen|passpoint)"
+  # the index() tests: what each rule above needs on the line (every KEYS word ends in one of KE)
+  AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+  MAILC = AZ "._%+-"; DOMC = AZ "-."
+  NWW = split("wpa wep sae owe wapi ieee8021x none open suite_b dpp osen passpoint", WW, " ")
+  NKE = split("password passwd passphrase psk key token secret session_id sessionid cookie authorization", KE, " ")
+  NQK = split("token access_token id_token auth key api_key apikey sig signature password pass pwd session sid secret code ticket", QK, " ")
+  NKW = split("pass psk key token secret session cookie auth", KW, " ")
+}
+function has_word(lc,   k) {
+  for (k = 1; k <= NKW; k++) if (index(lc, KW[k])) return 1
+  return 0
+}
+function nonblank_after(lc, e,   p, i, c) {
+  p = 0
+  while ((i = index(substr(lc, p + 1), e)) > 0) {
+    p += i; c = substr(lc, p + length(e), 1)
+    if (c != "" && c != " " && c != "\t") return 1
+  }
+  return 0
 }
 function scrub(s,   lc) {
   lc = tolower(s)
-  if (index(s, "@")) s = email(s)
-  if (index(s, ":")) s = whole(s, MAC, "<mac>")
+  if (index(s, "@") && has_mail(s)) s = email(s)
+  if (index(s, ":") && has_mac(s)) s = whole(s, MAC, "<mac>")
   if (index(lc, "ssid")) {
-    s = keyed(s, "ssid" SEP, VAL, "<ssid>")
-    s = keyed(s, "ssid[ \t]+", "(\"[^\"]*\"|\047[^\047]*\047)", "\047<ssid>\047")
+    if (sep_after(tolower(s), "ssid")) s = keyed(s, "ssid" SEP, VAL, "<ssid>")
+    if (then_char(tolower(s), "ssid", 1, "\"\047")) s = keyed(s, "ssid[ \t]+", "(\"[^\"]*\"|\047[^\047]*\047)", "\047<ssid>\047")
   }
-  if (index(s, "\"")) s = wifikey(s)
-  if (index(lc, "id_str=")) s = keyed(s, "id_str=", "[^ \t]+", "<ssid>")
-  if (lc ~ /pass|psk|key|token|secret|session|cookie|auth/) {
-    s = keyed(s, KEYS SEP, "((bearer|basic|digest|token)[ \t]+)?" VAL, "<secret>")
-    if (index(s, "=")) s = keyed(s, "[?&;]" QKEYS "=", "[^&# \t\"\047<>]+", "<secret>")
+  if (index(s, "\"") && has_wifi(tolower(s))) s = wifikey(s)
+  if (index(lc, "id_str=") && nonblank_after(tolower(s), "id_str=")) s = keyed(s, "id_str=", "[^ \t]+", "<ssid>")
+  if (has_word(lc)) {
+    if (has_key(tolower(s))) s = keyed(s, KEYS SEP, "((bearer|basic|digest|token)[ \t]+)?" VAL, "<secret>")
+    if (index(s, "=") && has_qkey(tolower(s))) s = keyed(s, "[?&;]" QKEYS "=", "[^&# \t\"\047<>]+", "<secret>")
   }
-  if (index(lc, "account")) s = keyed(s, "account[ \t]*[{][ \t]*name=", "[^,}]*", "<account>")
+  if (index(lc, "account") && then_char(tolower(s), "account", 0, "{") && index(tolower(s), "name="))
+    s = keyed(s, "account[ \t]*[{][ \t]*name=", "[^,}]*", "<account>")
   return s
 }'
 SCRUB_AWK=$SCRUB_LIB'
@@ -253,6 +338,10 @@ serve() {
 # important keeps at most TAG_CAP lines a minute (the rest is one counted line), so the vendor flood can neither fill the budget nor push out our lines. A chunk ends
 # at CHUNK_LOG / CHUNK_SMALL bytes and is gzipped once finished (written whole, synced, then renamed); the open chunk
 # is synced every SYNC_S seconds, so a power cut loses at most those last seconds.
+# Each stream is one logcat / dmesg -w for the whole start, read by a relay awk that matches nothing and hands every
+# line to a writer awk; a writer ends after ROTATE_LINES lines and the next one goes on from its saved state, because
+# a long-lived awk that matches would grow without end (the leak at the top of this file). The guard checks the
+# resident memory of every relay and writer each round and restarts a stream over RSS_K (one lumen-logkeep line).
 # Budget (budget.txt): CAP_MAX_K at most, PCT % of what /data has free plus what these logs hold (PCT_LIVE and at most
 # CAP_LIVE_K on Lumen OS Live, whose data is small), half of that on a low-RAM unit, and never so much that /data keeps
 # less than FLOOR_K free. Over it, chunks go in this order: the middle of an older start's log, the middle of this
@@ -284,12 +373,25 @@ SNAP_CAP=262144
 SNAP_SERVICES="hdmi_control audio power input meminfo"
 PSTORE_CAP=2097152
 LOGCAT_ARGS="-b main,system,events,crash,radio -D -v threadtime -v uid"
+# the awk leak (top of this file): a writer awk lives for ROTATE_LINES lines, then the relay starts the next one; the
+# guard restarts a stream whose relay or writer still gets over RSS_K kB resident (RSS_K_LOWRAM on a low-RAM unit)
+SELF=$0
+ROTATE_LINES=${LUMEN_LOGKEEP_ROTATE:-10000}
+RSS_K=${LUMEN_LOGKEEP_RSS_K:-32768}
+RSS_K_LOWRAM=16384
+PROC=${LUMEN_LOGKEEP_PROC:-/proc}
 # never capped, and copied to imp: crashes, the system's life cycle, power, HDMI-CEC, sound, input, updates, ours
 IMP='^(AndroidRuntime|DEBUG|libc|crash_dump(32|64)?|tombstoned|Watchdog|SystemServer|Zygote|zygote(64)?|ActivityManager|ActivityTaskManager|PowerManagerService|ShutdownThread|BootReceiver|bootstat|lowmemorykiller|lmkd|init|vold|HDMI|Hdmi[A-Za-z]*|CEC[A-Za-z]*|AudioService|InputDispatcher|update_engine|UpdateEngine|gsid|apexd|[Ll]umen.*|Z9x.*|Hb[A-Z].*|X50.*|am_[a-z_]+|boot_progress_[a-z_]+|power_[a-z_]+|screen_toggled|sysui_[a-z_]+|wm_on_[a-z_]+|input_focus|[Tt]hermal.*)$'
 
 # the writer: stdin (logcat or dmesg) into dir/<stream>.NNNNNN.txt (+ dir/imp.NNNNNN.txt), scrubbed, capped per tag,
 # every line flushed; -v dir stream chunk ichunk n0 i0 cap open (minutes without the cap: the boot) after (kernel:
-# drop lines up to this time) imp (regex)
+# drop lines up to this time) imp (regex) state gen. It reads its lines from the relay (RELAY_AWK) and lives for
+# ROTATE_LINES lines: on the relay's NEXT_LINE it saves its state (chunk numbers and sizes, the minute, the tag
+# counts of that minute, the buffer) into the file state and ends, and the next writer (gen 2, 3, ...) goes on from
+# that state, so the files are the ones a single writer would write. Without a state (lost) a later writer starts a
+# chunk after the newest one on disk. Lines are parsed with substr/index (hdr: the threadtime header
+# /^[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]\.[0-9]+ +[^ ]+ +[0-9]+ +[0-9]+ [VDIWEFSA] /, khdr:
+# /^\[ *[0-9]+\.[0-9]+\]/), and the IMP match runs once per tag (IMPC, cleared at IMPC_MAX tags).
 WRITER_AWK='
 function next_chunk() {
   if (cur != "") close(cur)
@@ -301,11 +403,11 @@ function next_imp() {
 }
 function put(line) {
   if (cur == "" || bytes >= chunk) next_chunk()
-  print line > cur; fflush(cur); bytes += length(line) + 1
+  print line >> cur; fflush(cur); bytes += length(line) + 1
 }
 function put_imp(line) {
   if (icur == "" || ibytes >= ichunk) next_imp()
-  print line > icur; fflush(icur); ibytes += length(line) + 1
+  print line >> icur; fflush(icur); ibytes += length(line) + 1
 }
 function capped(   t, m) {
   for (t in drop) {
@@ -317,33 +419,124 @@ function capped(   t, m) {
   }
   for (t in cnt) delete cnt[t]
 }
-BEGIN { scrub_init(); n = n0 + 0; ni = i0 + 0; cur = ""; icur = ""; win = -1; buf = "main"; after = after + 0; wins = 0 }
+function run(s, p, set,   c) {
+  while ((c = substr(s, p, 1)) != "" && index(set, c)) p++
+  return p
+}
+function hdr(s,   p, q, c, k) {
+  for (p = 1; p <= 15; p++) {
+    c = substr(s, p, 1); k = substr("dd-dd dd:dd:dd.", p, 1)
+    if (k == "d") { if (c == "" || !index(DIG, c)) return 0 } else if (c != k) return 0
+  }
+  if ((q = run(s, 16, DIG)) == 16) return 0
+  if ((p = run(s, q, " ")) == q) return 0
+  q = p
+  while ((c = substr(s, q, 1)) != "" && c != " ") q++
+  if (q == p) return 0
+  if ((p = run(s, q, " ")) == q) return 0
+  if ((q = run(s, p, DIG)) == p) return 0
+  if ((p = run(s, q, " ")) == q) return 0
+  if ((q = run(s, p, DIG)) == p) return 0
+  c = substr(s, q + 1, 1)
+  if (substr(s, q, 1) != " " || c == "" || !index("VDIWEFSA", c) || substr(s, q + 2, 1) != " ") return 0
+  return q + 2
+}
+function khdr(s,   p, q) {
+  if (substr(s, 1, 1) != "[") return 0
+  p = run(s, 2, " ")
+  if ((q = run(s, p, DIG)) == p || substr(s, q, 1) != ".") return 0
+  p = q + 1
+  if ((q = run(s, p, DIG)) == p || substr(s, q, 1) != "]") return 0
+  return q
+}
+function cut(s,   k, i, m) {
+  m = 0
+  for (k = 1; k <= 4; k++) if ((i = index(s, substr(" :[(", k, 1))) > 0 && (m == 0 || i < m)) m = i
+  return m ? substr(s, 1, m - 1) : s
+}
+function isimp(t) {
+  if (!(t in IMPC)) {
+    if (++nimpc > IMPC_MAX) { split("", IMPC); nimpc = 1 }
+    IMPC[t] = (t ~ imp) ? 1 : 0
+  }
+  return IMPC[t]
+}
+function seen(f,   r, x) { r = (getline x < f); close(f); return r >= 0 }
+function newest(st, k) {
+  while (seen(sprintf("%s/%s.%06d.txt", dir, st, k + 1)) || seen(sprintf("%s/%s.%06d.txt.gz", dir, st, k + 1))) k++
+  return k
+}
+function save(   t, co, ci) {
+  co = cur != "" ? 1 : 0; ci = icur != "" ? 1 : 0
+  printf "s\034%d\034%d\034%d\034%d\034%d\034%d\034%d\034%d\034%s\034%s\034%s\n", n, bytes, co, ni, ibytes, ci, win, wins, buf, last, stamp > state
+  for (t in cnt) printf "c\034%s\034%d\n", t, cnt[t] > state
+  for (t in drop) printf "d\034%s\034%d\n", t, drop[t] > state
+  close(state)
+}
+function load(   l, a, k, ok) {
+  ok = 0
+  while ((getline l < state) > 0) {
+    k = split(l, a, "\034")
+    if (a[1] == "s" && k == 12) {
+      n = a[2] + 0; bytes = a[3] + 0; ni = a[5] + 0; ibytes = a[6] + 0; win = a[8] + 0; wins = a[9] + 0
+      buf = a[10]; last = a[11]; stamp = a[12]
+      cur = a[4] == 1 ? sprintf("%s/%s.%06d.txt", dir, stream, n) : ""
+      icur = a[7] == 1 ? sprintf("%s/imp.%06d.txt", dir, ni) : ""
+      ok = 1
+    } else if (a[1] == "c" && k == 3) cnt[a[2]] = a[3] + 0
+    else if (a[1] == "d" && k == 3) drop[a[2]] = a[3] + 0
+  }
+  close(state)
+  if (!ok) { split("", cnt); split("", drop); n = newest(stream, n); ni = newest("imp", ni) }
+}
+BEGIN {
+  scrub_init(); n = n0 + 0; ni = i0 + 0; cur = ""; icur = ""; win = -1; buf = "main"; after = after + 0; wins = 0
+  DIG = "0123456789"; IMPC_MAX = 4096; NEXT_LINE = "\001lumen-logkeep next writer\001"
+  if (gen + 0 > 1) load()
+}
 {
   line = $0; tag = ""; lvl = ""; w = win
+  if (line == NEXT_LINE) { save(); rotated = 1; exit }
   if (stream == "log") {
     if (substr(line, 1, 10) == "--------- ") {
-      buf = line; sub(/^--------- (beginning of|switch to) /, "", buf)
+      if (substr(line, 11, 13) == "beginning of ") buf = substr(line, 24)
+      else if (substr(line, 11, 10) == "switch to ") buf = substr(line, 21)
+      else buf = line
       put(line); next
     }
-    if (match(line, /^[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]\.[0-9]+ +[^ ]+ +[0-9]+ +[0-9]+ [VDIWEFSA] /)) {
-      lvl = substr(line, RLENGTH - 1, 1); rest = substr(line, RLENGTH + 1)
-      c = index(rest, ": "); tag = c ? substr(rest, 1, c - 1) : rest; sub(/ +$/, "", tag)
+    if ((h = hdr(line)) > 0) {
+      lvl = substr(line, h - 1, 1); rest = substr(line, h + 1)
+      c = index(rest, ": "); tag = c ? substr(rest, 1, c - 1) : rest
+      while (substr(tag, length(tag), 1) == " ") tag = substr(tag, 1, length(tag) - 1)
       w = substr(line, 7, 2) * 60 + substr(line, 10, 2); stamp = substr(line, 1, 18)
     }
-  } else if (match(line, /^\[ *[0-9]+\.[0-9]+\]/)) {
-    ts = substr(line, 2, RLENGTH - 2) + 0
+  } else if ((h = khdr(line)) > 0) {
+    ts = substr(line, 2, h - 2) + 0
     if (ts <= after) next
-    w = int(ts / 60); tag = substr(line, RLENGTH + 2); sub(/[ :\[(].*$/, "", tag); tag = substr(tag, 1, 32)
+    w = int(ts / 60); tag = substr(cut(substr(line, h + 2)), 1, 32)
   }
   if (w != win) { if (win >= 0) capped(); win = w; wins++ }
   if (stamp != "") last = stamp
-  keep = buf == "crash" || (tag != "" && tag ~ imp)
+  keep = buf == "crash" || (tag != "" && isimp(tag))
   if (tag != "" && !keep && wins > open && ++cnt[tag] > cap) { drop[tag]++; next }
   line = scrub(line)
   put(line)
   if (stream == "log" && (keep || lvl == "E" || lvl == "F")) put_imp(line)
 }
-END { if (win >= 0) capped() }'
+END { if (!rotated && win >= 0) capped() }'
+
+# the relay: stdin to the current writer, line by line (every line flushed); after rot lines it hands the writer
+# NEXT_LINE, waits until it has ended and starts the next one (sh SELF writer STREAM GEN N0 I0 OPEN AFTER DIR). It
+# matches no regular expression, so it does not grow, and no writer lives longer than rot lines: nothing is lost and
+# nothing read twice, logcat and dmesg go on as one stream.
+RELAY_AWK='
+function start() { g++; cmd = "exec sh \047" self "\047 writer " stream " " g " " n0 " " i0 " " open " " after " \047" dir "\047" }
+BEGIN { NEXT_LINE = "\001lumen-logkeep next writer\001"; g = 0; k = 0; start() }
+{
+  if (k >= rot) { print NEXT_LINE | cmd; close(cmd); start(); k = 0 }
+  print | cmd; fflush(cmd); k++
+}
+END { close(cmd) }'
 
 # eviction order: "<bytes> <path>" of every kept file in, "<class> <start> <index> <bytes> <path>" out (class 1 goes
 # first); -v cur (this start's folder) head tail. The head and tail chunks and info.txt of this start never appear.
@@ -466,15 +659,21 @@ lk_evict() {
 }
 
 # finished chunks (every one but the newest of each stream of this start) into .gz: written whole and synced before
-# the plain file goes, so a power cut leaves one of the two complete
+# the plain file goes, so a power cut leaves one of the two complete. The list of chunks is taken first and the newest
+# of each stream after it: taken the other way round, a chunk a writer had just started was in the list but not yet
+# the newest, and went into .gz while the writer still added to it (those lines were lost).
 lk_compress() {
+  lk_compress_in "$LK"/b[0-9]*/*.txt
+}
+lk_compress_in() {
   ol=$(lk_last "$D" log) oi=$(lk_last "$D" imp) ok=$(lk_last "$D" kernel) os=$(lk_last "$D" snap)
-  set --
-  for f in "$LK"/b[0-9]*/*.txt; do
+  nf=$#
+  for f in "$@"; do
     [ -f "$f" ] || continue
     case "$f" in "$ol"|"$oi"|"$ok"|"$os"|*/info.txt) continue ;; esac
     if nice -n 19 gzip -6 -c "$f" > "$f.gz.part" 2> /dev/null; then set -- "$@" "$f"; else rm -f "$f.gz.part"; fi
   done
+  shift "$nf"
   [ $# -gt 0 ] || return 0
   sync
   for f in "$@"; do mv -f "$f.gz.part" "$f.gz" && rm -f "$f"; done
@@ -516,23 +715,73 @@ lk_completed() {
   echo "next_boot_reason_last=$(getprop sys.boot.reason.last)" >> "$p/info.txt"
 }
 
-lk_writers() {
-  nl=$(lk_last "$D" log) nk=$(lk_last "$D" kernel)
-  T= A=0 O=$OPEN_MIN
+# the log writer and the kernel writer of this start: logcat / dmesg -w into a relay (RELAY_AWK) that feeds the
+# writers. RESUME=1 (a restart in the same start): the cap from the first line on, logcat from the last kept line, the
+# kernel log after the last kept time.
+lk_wlog() {
+  nl=$(lk_last "$D" log) T= O=$OPEN_MIN
   if [ "$RESUME" = 1 ]; then
     O=0
     T=$(lk_last_line "$nl" | awk '/^[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]\.[0-9]+ / { print $1 " " $2 }')
+  fi
+  rm -f "$LK/.wstate.log" "$LK/.wpid.log"
+  if [ -n "$T" ]; then logcat $LOGCAT_ARGS -T "$T" 2> /dev/null; else logcat $LOGCAT_ARGS 2> /dev/null; fi \
+    | awk -v self="$SELF" -v stream=log -v rot="$ROTATE_LINES" -v n0="$(lk_num "$nl")" \
+        -v i0="$(lk_num "$(lk_last "$D" imp)")" -v open="$O" -v after=0 -v dir="$D" "$RELAY_AWK" &
+  LW=$!
+}
+lk_wkernel() {
+  nk=$(lk_last "$D" kernel) A=0 O=$OPEN_MIN
+  if [ "$RESUME" = 1 ]; then
+    O=0
     A=$(lk_last_line "$nk" | awk 'match($0, /^\[ *[0-9]+\.[0-9]+\]/) { print substr($0, 2, RLENGTH - 2) + 0 }')
   fi
-  W=$SCRUB_LIB$WRITER_AWK
-  if [ -n "$T" ]; then logcat $LOGCAT_ARGS -T "$T" 2> /dev/null; else logcat $LOGCAT_ARGS 2> /dev/null; fi \
-    | awk -v dir="$D" -v stream=log -v chunk="$CHUNK_LOG" -v ichunk="$CHUNK_SMALL" -v n0="$(lk_num "$nl")" \
-        -v i0="$(lk_num "$(lk_last "$D" imp)")" -v cap="$TAG_CAP" -v open="$O" -v imp="$IMP" "$W" &
-  LW=$!
+  rm -f "$LK/.wstate.kernel" "$LK/.wpid.kernel"
   dmesg -w 2> /dev/null \
-    | awk -v dir="$D" -v stream=kernel -v chunk="$CHUNK_SMALL" -v ichunk="$CHUNK_SMALL" -v n0="$(lk_num "$nk")" \
-        -v i0=0 -v cap="$TAG_CAP" -v open="$O" -v after="${A:-0}" -v imp="$IMP" "$W" &
+    | awk -v self="$SELF" -v stream=kernel -v rot="$ROTATE_LINES" -v n0="$(lk_num "$nk")" -v i0=0 -v open="$O" \
+        -v after="${A:-0}" -v dir="$D" "$RELAY_AWK" &
   KW=$!
+}
+
+# one writer (sh lumen_report.sh writer STREAM GEN N0 I0 OPEN AFTER DIR, started by the relay): its pid in
+# LK/.wpid.STREAM for the guard, then the awk itself
+writer() {
+  case "$1" in log) c=$CHUNK_LOG ;; kernel) c=$CHUNK_SMALL ;; *) exit 1 ;; esac
+  echo "$$" > "$LK/.wpid.$1"
+  exec awk -v dir="$7" -v stream="$1" -v chunk="$c" -v ichunk="$CHUNK_SMALL" -v n0="$3" -v i0="$4" -v cap="$TAG_CAP" \
+    -v open="$5" -v after="$6" -v imp="$IMP" -v state="$LK/.wstate.$1" -v gen="$2" "$SCRUB_LIB$WRITER_AWK"
+}
+
+# PID's resident memory (kB) and parent from /proc: RSS and PPID, 0 and empty when it is gone
+lk_proc() {
+  RSS=0 PPID_=
+  [ -n "$1" ] && [ -r "$PROC/$1/status" ] || return 0
+  while read -r k v _; do
+    case "$k" in VmRSS:) RSS=$v ;; PPid:) PPID_=$v ;; esac
+  done < "$PROC/$1/status"
+  case "$RSS" in ''|*[!0-9]*) RSS=0 ;; esac
+}
+
+# the guard: a relay or its writer over RSS_K (RSS_K_LOWRAM on a low-RAM unit) is ended, one line goes to the log
+# and the caller starts that stream again (RESUME); returns 1 while both are within the limit
+lk_guard() {  # lk_guard STREAM RELAY_PID
+  lim=$RSS_K
+  [ "$LOW" = 1 ] && [ "$lim" -gt "$RSS_K_LOWRAM" ] && lim=$RSS_K_LOWRAM
+  wp=
+  [ -f "$LK/.wpid.$1" ] && read -r wp < "$LK/.wpid.$1"
+  lk_proc "$wp"
+  [ "$PPID_" = "$2" ] || wp=
+  top=$RSS who=writer
+  [ -n "$wp" ] || top=0
+  lk_proc "$2"
+  [ "$RSS" -gt "$top" ] && top=$RSS who=relay
+  [ "$top" -gt "$lim" ] || return 1
+  log -p w -t lumen-logkeep "$1 $who at $top kB resident, over $lim kB: restarted after its last kept line" 2> /dev/null
+  # no wait for the relay: sh waits for its whole pipeline, and an idle logcat or dmesg -w ends only at its next line
+  kill "$2" $wp 2> /dev/null
+  n=0
+  while [ -n "$wp" ] && [ "$n" -lt 20 ] && kill -0 "$wp" 2> /dev/null; do sleep 0.1; n=$((n + 1)); done
+  return 0
 }
 
 keep() {
@@ -544,7 +793,8 @@ keep() {
   SYNCF=0
   sync -d "$D/info.txt" 2> /dev/null && SYNCF=1
   lk_budget
-  lk_writers
+  lk_wlog
+  lk_wkernel
   t=0 house=$HOUSE_S snap= rounds=${LUMEN_LOGKEEP_ROUNDS:-0} r=0 SP=
   [ "$RESUME" = 1 ] && [ "$(getprop sys.boot_completed)" = 1 ] && snap=$SNAP_FIRST_S
   while :; do
@@ -566,17 +816,32 @@ keep() {
       SP=$!
       if [ "$LOW" = 1 ]; then snap=$((t + SNAP_S_LOWRAM)); else snap=$((t + SNAP_S)); fi
     fi
+    if lk_guard log "$LW"; then RESUME=1; lk_wlog; fi
+    if lk_guard kernel "$KW"; then RESUME=1; lk_wkernel; fi
     kill -0 "$LW" 2> /dev/null || break             # logcat ended (logd restarted): init starts us again
     r=$((r + 1))
     [ "$rounds" -gt 0 ] && [ "$r" -ge "$rounds" ] && break
   done
   kill "$LW" "$KW" 2> /dev/null
+  lk_drain
   [ -n "$SP" ] && wait "$SP" 2> /dev/null
   lk_sync
   exit 0
 }
 
+# the writers end on their own once their relay is gone (they write what they read, then the cap lines): wait for
+# them (at most 2 s), so a keeper started again goes on after their last line
+lk_drain() {
+  for s in log kernel; do
+    wp=
+    [ -f "$LK/.wpid.$s" ] && read -r wp < "$LK/.wpid.$s"
+    n=0
+    while [ -n "$wp" ] && [ "$n" -lt 20 ] && kill -0 "$wp" 2> /dev/null; do sleep 0.1; n=$((n + 1)); done
+  done
+}
+
 [ "${1:-}" = keep ] && keep
+[ "${1:-}" = writer ] && { shift; writer "$@"; }
 
 req=$(getprop sys.lumen.report.req)
 valid "$req" || exit 0

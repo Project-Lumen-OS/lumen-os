@@ -29,36 +29,96 @@ public final class Ui {
         return w <= 0 ? 1f : w / DESIGN_W;
     }
 
-    /** A theme size (design px) in real px, rounded. */
-    public static int px(Context c, @ThemeDimen float design) {
+    /** A size in design px (a token, or the geometry of a drawing) in real px, rounded. */
+    public static int px(Context c, float design) {
         return Math.round(design * scale(c));
     }
 
-    /** A theme size (design px) in real px. */
-    public static float pxf(Context c, @ThemeDimen float design) {
+    /** A size in design px (a token, or the geometry of a drawing) in real px. */
+    public static float pxf(Context c, float design) {
         return design * scale(c);
     }
 
-    /** Inter at a text role: the face of {@link Inter#of} for the role's weight and size. */
+    /** Inter at a text role: the face of {@link Inter#of} for the role's weight and optical size. */
     public static Typeface font(Context c, TextStyle s) {
-        return Inter.of(c, s.weight, s.size);
+        return Inter.of(c, s.weight, s.opticalSize());
     }
 
-    /** A text view in a text role and colour: size in real px, Inter at the role's weight. */
+    /** A text role's size in real px (a paint, a measure, a text fitted to a box). */
+    public static float size(Context c, TextStyle s) {
+        return pxf(c, s.size);
+    }
+
+    /**
+     * A text view in a text role and colour: size in real px, Inter at the role's weight, the role's line height and
+     * letter spacing. The size stays as designed whatever the user's text size: menus, cards and panels over the
+     * picture, whose boxes are fixed. A full screen page of reading text takes {@link #textSp} (the one font scale
+     * rule rule 4).
+     */
     public static void text(TextView t, TextStyle s, @ThemeColor int color) {
         Context c = t.getContext();
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, pxf(c, s.size));
         t.setTypeface(font(c, s));
         t.setTextColor(color);
+        if (s.line != 0f) t.setLineSpacing(0f, s.line);
+        if (s.tracking != 0f) t.setLetterSpacing(s.tracking);
     }
 
-    /** A paint for drawn text in a text role and colour. */
+    /**
+     * A theme size (design px) in sp ({@link TextStyle#sp}): for a text size that follows the user's text size
+     * (Android's font scale, non-linear for big text since Android 14). At font scale 1 it gives the real px of
+     * {@link #pxf}.
+     */
+    public static float sp(Context c, @ThemeDimen float design) {
+        return TextStyle.sp(design, scale(c), c.getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * {@link #text} for a screen whose text follows the user's text size, as a size in sp does: the role's size is
+     * handed over in sp ({@link #sp}). At font scale 1 the pixels equal {@link #text}. Use it where the screen sized
+     * its text in sp before the theme.
+     */
+    public static void textSp(TextView t, TextStyle s, @ThemeColor int color) {
+        text(t, s, color);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp(t.getContext(), s.size));
+    }
+
+    /**
+     * The real px of a text role that follows the user's text size: what a text view sized with {@link #textSp} gets
+     * (Android's sp, non-linear for big text since Android 14). For drawn text (a paint) on such a screen.
+     */
+    public static float sizeSp(Context c, TextStyle s) {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp(c, s.size), c.getResources().getDisplayMetrics());
+    }
+
+    /** A new text view in a text role and colour that follows the user's text size ({@link #textSp}). */
+    public static TextView label(Context c, CharSequence s, TextStyle style, @ThemeColor int color) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        textSp(t, style, color);
+        return t;
+    }
+
+    /** {@link #label} with a gravity (a centred line). */
+    public static TextView label(Context c, CharSequence s, TextStyle style, @ThemeColor int color, int gravity) {
+        TextView t = label(c, s, style, color);
+        t.setGravity(gravity);
+        return t;
+    }
+
+    /** A paint for drawn text in a text role and colour (the role's letter spacing too). */
     public static TextPaint paint(Context c, TextStyle s, @ThemeColor int color) {
         TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG | TextPaint.SUBPIXEL_TEXT_FLAG);
-        p.setTextSize(pxf(c, s.size));
-        p.setTypeface(font(c, s));
+        style(c, p, s);
         p.setColor(color);
         return p;
+    }
+
+    /** An existing paint in a text role: size in real px, Inter at the role's weight, the role's letter spacing. */
+    public static void style(Context c, android.graphics.Paint p, TextStyle s) {
+        p.setTextSize(pxf(c, s.size));
+        p.setTypeface(font(c, s));
+        if (s.tracking != 0f) p.setLetterSpacing(s.tracking);
     }
 
     /** True when the user turned animations off (animator scale 0): moves and scales become Motion.REDUCED fades. */

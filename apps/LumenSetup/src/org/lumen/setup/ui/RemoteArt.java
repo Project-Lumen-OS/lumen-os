@@ -10,6 +10,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import org.lumen.setup.R;
+import org.lumen.ui.theme.Theme;
 
 /**
  * The XGIMI remote (Lumen OS 1.0 remote step; the projector's remote-lost prompt draws the same):
@@ -21,8 +22,6 @@ import org.lumen.setup.R;
  * while attached and visible.
  */
 public class RemoteArt extends FrameLayout {
-    /** The warm accent of the lit keys (text that refers to them uses it too). */
-    public static final int LIT = 0xFFF2B26B;
     private static final long PULSE_MS = 1_100;
 
     private final ImageView mGlow;
@@ -56,8 +55,8 @@ public class RemoteArt extends FrameLayout {
     public void setConnected(boolean c) {
         if (mConnected == c) return;
         mConnected = c;
-        mKeys.animate().alpha(c ? 0f : 1f).setDuration(320).start();
-        if (c) mGlow.animate().alpha(0f).setDuration(320).start();
+        mKeys.animate().alpha(c ? 0f : 1f).setDuration(Theme.Motion.MS320).start();
+        if (c) mGlow.animate().alpha(0f).setDuration(Theme.Motion.MS320).start();
         update();
     }
 
@@ -66,9 +65,9 @@ public class RemoteArt extends FrameLayout {
         if (mLost == lost) return;
         mLost = lost;
         stopPulse();
-        animate().alpha(lost ? 0.55f : 1f).setDuration(320).start();
-        mGlow.animate().alpha(lost || mConnected ? 0f : 1f).setDuration(320).start();
-        mKeys.animate().alpha(lost || mConnected ? 0f : 1f).setDuration(320).start();
+        animate().alpha(lost ? Theme.Alpha.DIM_SETUP_LOST : 1f).setDuration(Theme.Motion.MS320).start();
+        mGlow.animate().alpha(lost || mConnected ? 0f : 1f).setDuration(Theme.Motion.MS320).start();
+        mKeys.animate().alpha(lost || mConnected ? 0f : 1f).setDuration(Theme.Motion.MS320).start();
         update();
     }
 
@@ -76,7 +75,7 @@ public class RemoteArt extends FrameLayout {
     public void setAwaitOk(boolean a) {
         if (mAwaitOk == a) return;
         mAwaitOk = a;
-        if (!a) mOk.animate().alpha(0f).setDuration(320).start();
+        if (!a) mOk.animate().alpha(0f).setDuration(Theme.Motion.MS320).start();
         update();
     }
 
@@ -120,7 +119,7 @@ public class RemoteArt extends FrameLayout {
         if (mPulse == null) return;
         mPulse.cancel();
         mPulse = null;
-        if (mPulsing == mGlow && !mConnected) mGlow.setAlpha(0.6f);
+        if (mPulsing == mGlow && !mConnected) mGlow.setAlpha(Theme.Alpha.GLOW);
         if (mPulsing == mOk && mAwaitOk) mOk.setAlpha(1f);   // lit, just not pulsing (detached / hidden)
         mPulsing = null;
     }

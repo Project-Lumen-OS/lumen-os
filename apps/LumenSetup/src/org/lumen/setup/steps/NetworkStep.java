@@ -299,16 +299,16 @@ public class NetworkStep extends Step {
         LinearLayout v = Ui.vbox(ctx());
         LinearLayout card = Ui.hbox(ctx());
         card.setBackground(Ui.card(Theme.Radius.TILE_SETUP));
-        card.setPadding(Ui.px(28), Ui.px(24), Ui.px(28), Ui.px(24));
+        card.setPadding(Ui.px(Theme.Space.CARD_PAD_H_SETUP_DONE), Ui.px(Theme.Space.CARD_PAD_V), Ui.px(Theme.Space.CARD_PAD_H_SETUP_DONE), Ui.px(Theme.Space.CARD_PAD_V));
         boolean eth = host.net != null && host.net.defaultIsEthernet();
         Icon ic = new Icon(ctx(), eth ? Icon.ETHERNET : Icon.WIFI).color(Ui.TEXT);
         card.addView(ic, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
-        TextView t = Ui.text(ctx(), 30, Ui.TEXT, Ui.W_STATUS);
+        TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         t.setText(s(R.string.net_connected, currentName()));
         t.setMaxLines(2);
         t.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tl.setMarginStart(Ui.px(24));
+        tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_CONNECTED));
         card.addView(t, tl);
         Icon ok = new Icon(ctx(), Icon.DONE).color(Ui.OK);
         card.addView(ok, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
@@ -323,9 +323,9 @@ public class NetworkStep extends Step {
         change.setOnClickListener(x -> showList());
         btns.addView(cont);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cl.setMarginStart(Ui.px(16));
+        cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
         btns.addView(change, cl);
-        v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 36));
+        v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP));
         showPage(v, cont);
     }
 
@@ -340,30 +340,29 @@ public class NetworkStep extends Step {
         mListPage = v;
         // Wi-Fi switching on / first scan: a status line with the turning icon
         LinearLayout head = Ui.hbox(ctx());
-        head.setPaddingRelative(Ui.px(28), 0, 0, Ui.px(12));
+        head.setPaddingRelative(Ui.px(Theme.Space.PAGE_PAD_H_SETUP_FIELD), 0, 0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_LIST));
         mListSpinner = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
         head.addView(mListSpinner, new LinearLayout.LayoutParams(Ui.px(32), Ui.px(32)));
-        mListStatus = Ui.text(ctx(), 24, Ui.TEXT_DIM, Ui.W_STATUS);
+        mListStatus = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT_DIM);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sl.setMarginStart(Ui.px(16));
+        sl.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
         head.addView(mListStatus, sl);
         mListHead = head;
         v.addView(head);
         // no network found: the disc with wifi_off, the title, the hint 760 wide, rows 40 below
         LinearLayout empty = Ui.vbox(ctx());
-        empty.setPaddingRelative(Ui.px(28), 0, Ui.px(28), Ui.px(40));
+        empty.setPaddingRelative(Ui.px(Theme.Space.LIST_PAD_SETUP_EMPTY), 0, Ui.px(Theme.Space.LIST_PAD_SETUP_EMPTY), Ui.px(Theme.Space.LIST_PAD_SETUP_LIST_EMPTY));
         FrameLayout disc = new FrameLayout(ctx());
-        disc.setBackground(Ui.roundRect(org.lumen.ui.Palette.alpha(Ui.TEXT, Ui.P.dark ? 0.12f : 0.06f), 52));
+        disc.setBackground(Ui.roundRect(org.lumen.ui.Palette.alpha(Ui.TEXT, Ui.P.dark ? Theme.Alpha.TINT : Theme.Alpha.TINT_SETUP_LIST), Theme.Radius.PILL));
         Icon off = new Icon(ctx(), Icon.WIFI_OFF).color(Ui.TEXT);
         disc.addView(off, new FrameLayout.LayoutParams(Ui.px(52), Ui.px(52), Gravity.CENTER));
         empty.addView(disc, new LinearLayout.LayoutParams(Ui.px(104), Ui.px(104)));
-        TextView et = Ui.text(ctx(), 34, Ui.TEXT, 650);
-        et.setLetterSpacing(-0.4f / 34f);
+        TextView et = Ui.text(ctx(), Theme.Text.TITLE, Ui.TEXT);
         et.setText(s(R.string.net_none_found));
-        empty.addView(et, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
-        TextView eh = Ui.body(ctx(), s(R.string.net_none_hint), 24);
+        empty.addView(et, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_LIST));
+        TextView eh = Ui.body(ctx(), s(R.string.net_none_hint), Theme.Text.BODY);
         eh.setMaxWidth(Ui.px(760));
-        empty.addView(eh, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 12));
+        empty.addView(eh, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_LIST));
         mEmpty = empty;
         v.addView(empty);
         mHeader = Ui.header(ctx(), s(R.string.net_nearby));
@@ -413,7 +412,7 @@ public class NetworkStep extends Step {
 
     private static LinearLayout.LayoutParams rowLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.px(6);
+        lp.bottomMargin = Ui.px(Theme.Space.SECTION_GAP_SETUP_BOTTOM);
         return lp;
     }
 
@@ -582,9 +581,9 @@ public class NetworkStep extends Step {
         setPage(P_PASSWORD);
         LinearLayout v = Ui.vbox(ctx());
         v.setLayoutParams(pageLp(TOP_PASSWORD));
-        TextView cap = Ui.text(ctx(), 20, Ui.TEXT3, 600);
+        TextView cap = Ui.text(ctx(), Theme.Text.CAPTION, Ui.TEXT3);
         cap.setText(s(R.string.net_password_hint));
-        cap.setPaddingRelative(Ui.px(28 + org.lumen.setup.ui.Ring.INSET), 0, 0, Ui.px(10));
+        cap.setPaddingRelative(Ui.px(Theme.Space.INSET_SETUP_HEADER + org.lumen.setup.ui.Ring.INSET), 0, 0, Ui.px(Theme.Space.TEXT_GAP_SETUP_PASSWORD));
         v.addView(cap);
         mPw = new Field(ctx(), null, true);
         mPw.setError(error != null);
@@ -595,15 +594,15 @@ public class NetworkStep extends Step {
         v.addView(mPw, fl);
         LinearLayout err = Ui.hbox(ctx());
         err.addView(new Icon(ctx(), Icon.ALERT).color(Ui.ERROR), new LinearLayout.LayoutParams(Ui.px(30), Ui.px(30)));
-        mPwError = Ui.text(ctx(), 24, Ui.ERROR, 600);
+        mPwError = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.ERROR);
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        el.setMarginStart(Ui.px(12));
+        el.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_PASSWORD));
         err.addView(mPwError, el);
         err.setVisibility(error == null ? View.GONE : View.VISIBLE);
         if (error != null) mPwError.setText(error);
         mPwErrorRow = err;
         v.addView(err, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                18 - org.lumen.setup.ui.Ring.INSET));
+                Theme.Space.SECTION_GAP_SETUP_PASSWORD - org.lumen.setup.ui.Ring.INSET));
         LinearLayout rows = Ui.vbox(ctx());
         Row show = new Row(ctx(), s(R.string.net_show_password));
         show.startIcon(new Icon(ctx(), Icon.VISIBILITY), 32);
@@ -622,7 +621,7 @@ public class NetworkStep extends Step {
         other.startIcon(new Icon(ctx(), Icon.BACK), 32);
         other.setOnClickListener(x -> showList());
         rows.addView(other, rowLp());
-        v.addView(rows, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 34));
+        v.addView(rows, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_PASSWORD));
         mPw.setOnEditorActionListener((tv, actionId, ev) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO
                     || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_UP)) {
@@ -658,11 +657,11 @@ public class NetworkStep extends Step {
     private void showManual() {
         setPage(P_MANUAL);
         LinearLayout v = Ui.vbox(ctx());
-        TextView t = Ui.text(ctx(), 34, Ui.TEXT, Ui.regular());
+        TextView t = Ui.text(ctx(), Theme.Text.BODY, Ui.TEXT);
         t.setText(s(R.string.net_add_manual));
         v.addView(t);
         mManSsid = new Field(ctx(), s(R.string.net_ssid_hint), false);
-        v.addView(mManSsid, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
+        v.addView(mManSsid, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_LIST));
         Row sec = new Row(ctx(), s(R.string.net_security));
         mManPw = new Field(ctx(), s(R.string.net_password_hint), true);
         Runnable bindSec = () -> {
@@ -674,11 +673,11 @@ public class NetworkStep extends Step {
             bindSec.run();
         });
         bindSec.run();
-        v.addView(sec, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 12));
-        v.addView(mManPw, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 12));
-        mManError = Ui.text(ctx(), 26, Ui.ERROR, Ui.regular());
+        v.addView(sec, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_MANUAL));
+        v.addView(mManPw, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP));
+        mManError = Ui.text(ctx(), Theme.Text.BODY, Ui.ERROR);
         mManError.setVisibility(View.GONE);
-        v.addView(mManError, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 12));
+        v.addView(mManError, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_LIST));
         LinearLayout btns = Ui.hbox(ctx());
         Pill connect = new Pill(ctx(), s(R.string.net_connect), true);
         connect.setOnClickListener(x -> submitManual());
@@ -686,9 +685,9 @@ public class NetworkStep extends Step {
         cancel.setOnClickListener(x -> showList());
         btns.addView(connect);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cl.setMarginStart(Ui.px(20));
+        cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_MANUAL));
         btns.addView(cancel, cl);
-        v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
+        v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED));
         mManSsid.setOnEditorActionListener((tv, id, ev) -> {
             mManSsid.hideIme();
             if (mManSec != WifiUtil.SEC_OPEN) mManPw.requestFocus();
@@ -925,7 +924,7 @@ public class NetworkStep extends Step {
     private void showStatusPage() {
         setPage(P_STATUS);
         LinearLayout v = Ui.vbox(ctx());
-        mStTitle = Ui.text(ctx(), 30, Ui.TEXT, Ui.W_STATUS);
+        mStTitle = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         mStTitle.setText(mASsid);
         mStTitle.setMaxLines(2);
         mStTitle.setEllipsize(TextUtils.TruncateAt.END);
@@ -933,16 +932,16 @@ public class NetworkStep extends Step {
         LinearLayout row = Ui.hbox(ctx());
         mStIcon = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
         row.addView(mStIcon, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
-        mStText = Ui.text(ctx(), 26, Ui.TEXT, Ui.W_STATUS);
+        mStText = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tl.setMarginStart(Ui.px(16));
+        tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
         row.addView(mStText, tl);
-        v.addView(row, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 32));
+        v.addView(row, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED_TOP));
         mStMsg = Ui.body(ctx(), "");
         mStMsg.setVisibility(View.GONE);
-        v.addView(mStMsg, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 16));
+        v.addView(mStMsg, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP));
         mStButtons = Ui.hbox(ctx());
-        v.addView(mStButtons, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 36));
+        v.addView(mStButtons, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP));
         // focus holder while connecting: a quiet Cancel
         Pill cancel = new Pill(ctx(), s(R.string.action_cancel), false);
         cancel.setOnClickListener(x -> chooseOther());
@@ -970,7 +969,7 @@ public class NetworkStep extends Step {
             Pill pb = new Pill(ctx(), b, false);
             pb.setOnClickListener(lb);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cl.setMarginStart(Ui.px(16));
+            cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
             mStButtons.addView(pb, cl);
         }
         pa.requestFocus();

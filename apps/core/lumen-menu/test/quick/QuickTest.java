@@ -464,6 +464,13 @@ public final class QuickTest {
         at.add("picture.pq.contrast");
         at.add("picture.memc");
         ok("add: a new tile goes above the sliders", at.layout().indexOf("picture.memc") < at.layout().indexOf("picture.pq.contrast"));
+        QuickEditor after = new QuickEditor(x, d, topOnly(d));
+        after.add("picture.pq.contrast");
+        after.add("picture.dynamic_black");
+        after.add("picture.memc");
+        ok("add: a new tile goes right after the last tile, still above the sliders",
+                after.layout().indexOf("picture.memc") == after.layout().indexOf("picture.dynamic_black") + 1
+                        && after.layout().indexOf("picture.memc") < after.layout().indexOf("picture.pq.contrast"));
         ok("editor: the groups in the rail order (General first, option B)", x.groups().indexOf("general") == 0
                 && x.groups().indexOf("keystone") < x.groups().indexOf("picture"));
         List<QuickItem> pic = x.group("picture");

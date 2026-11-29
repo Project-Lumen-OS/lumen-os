@@ -69,6 +69,8 @@ import android.system.OsConstants;
 import android.util.Log;
 import android.view.Surface;
 
+import org.lumen.ui.theme.Ui;
+
 import java.io.File;
 import java.net.Inet4Address;
 import java.util.ArrayList;
@@ -566,12 +568,11 @@ public final class AirPlayService extends Service {
     }
 
     /**
-     * Largest cover side kept by decodeCover: 1024 px, or the on-screen cover (MirrorActivity.COVER_DP)
-     * when that is larger (Lumen OS 1.0.1: 1200 px at 4K; 600 px at 1080p and 801 px at 2K keep 1024).
+     * Largest cover side kept by decodeCover: 1024 px, or the on-screen cover (MirrorActivity.COVER, design px)
+     * when that is larger (Lumen OS 1.0.1: 1200 px at 4K; 600 px at 1080p and 800 px at 2K keep 1024).
      */
     int coverMaxPx() {
-        float density = getResources().getDisplayMetrics().density;
-        return Math.max(1024, Math.round(MirrorActivity.COVER_DP * density));
+        return Math.max(1024, Ui.px(this, MirrorActivity.COVER));
     }
 
     private static Bitmap decodeCover(byte[] data, int maxPx) {

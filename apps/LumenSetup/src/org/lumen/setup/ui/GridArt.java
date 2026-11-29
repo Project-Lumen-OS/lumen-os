@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.view.View;
 
 import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Picture step field: the theme's field with a 120 px grid (text1 at 7 % on the light field,
@@ -18,10 +19,10 @@ public class GridArt extends View {
 
     public GridArt(Context c) {
         super(c);
-        mLine.setColor(Palette.alpha(Ui.TEXT, Ui.P.dark ? 0.10f : 0.07f));
-        mLine.setStrokeWidth(Math.max(1f, Ui.pxf(2)));
-        mMark.setColor(Palette.alpha(Ui.TEXT, 0.85f));
-        mMark.setStrokeWidth(Math.max(2f, Ui.pxf(4)));
+        mLine.setColor(Palette.alpha(Ui.TEXT, Ui.P.dark ? Theme.Alpha.HAIRLINE : Theme.Alpha.HAIRLINE_SETUP_GRID_ART));
+        mLine.setStrokeWidth(Math.max(1f, Ui.pxf(Theme.Stroke.W2)));
+        mMark.setColor(Palette.alpha(Ui.TEXT, Theme.Alpha.ART_SETUP));
+        mMark.setStrokeWidth(Math.max(Theme.Stroke.W2, Ui.pxf(Theme.Stroke.W4)));
         mMark.setStrokeCap(Paint.Cap.SQUARE);
     }
 

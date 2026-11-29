@@ -72,7 +72,6 @@
     <string name="lumen_gm_kind_computer">computer</string>
     <string name="lumen_gm_licences_d">Autori dei materiali usati da Lumen OS</string>
     <string name="lumen_gm_credits_intro">Le immagini dei controller nel menu di gioco vengono da questi modelli 3D:</string>
-    <string name="lumen_gm_so">Spostamento schermo</string>
     <string name="lumen_gm_so_value">Regola</string>
     <string name="lumen_gm_so_move">▲▼ Regola la posizione</string>
     <string name="lumen_gm_so_reset">Tieni premuto OK per ripristinare</string>

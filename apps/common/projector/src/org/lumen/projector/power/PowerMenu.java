@@ -18,6 +18,8 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.RoundTile;
 import org.lumen.projector.ui.RoundTilePanel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
 
 /**
  * MODULE "power" (v6.2): the power menu of the gmpf and Play 6 families (a short POWER press by default, the hold with
@@ -188,16 +190,16 @@ public final class PowerMenu extends RoundTilePanel {
                 ((ViewGroup) card).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
             }
             card.animate().cancel();
-            card.animate().alpha(0f).scaleX(0.96f).scaleY(0.96f).setDuration(140)
+            card.animate().alpha(0f).scaleX(Focus.POPUP_FROM).scaleY(Focus.POPUP_FROM).setDuration(Motion.MS140)
                     .withEndAction(() -> stage.removeView(card)).start();
         }
         updateTimerTile(c);
         tiles.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         tiles.setVisibility(View.VISIBLE);
         tiles.setAlpha(0f);
-        tiles.setScaleX(1.04f);
-        tiles.setScaleY(1.04f);
-        tiles.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(60).setDuration(240)
+        tiles.setScaleX(Focus.PANEL_FROM);
+        tiles.setScaleY(Focus.PANEL_FROM);
+        tiles.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(Motion.MS60).setDuration(Motion.MS240)
                 .setInterpolator(Theme.panelInterpolator()).start();
         timerTile.requestFocus();
     }
@@ -211,12 +213,13 @@ public final class PowerMenu extends RoundTilePanel {
         stage.addView(timerCard, lp);
         tiles.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         tiles.animate().cancel();
-        tiles.animate().alpha(0f).scaleX(0.96f).scaleY(0.96f).setStartDelay(0).setDuration(140)
+        tiles.animate().alpha(0f).scaleX(Focus.POPUP_FROM).scaleY(Focus.POPUP_FROM).setStartDelay(0)
+                .setDuration(Motion.MS140)
                 .withEndAction(() -> { if (timerPage) tiles.setVisibility(View.INVISIBLE); }).start();
         timerCard.setAlpha(0f);
-        timerCard.setScaleX(1.04f);
-        timerCard.setScaleY(1.04f);
-        timerCard.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(60).setDuration(240)
+        timerCard.setScaleX(Focus.PANEL_FROM);
+        timerCard.setScaleY(Focus.PANEL_FROM);
+        timerCard.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(Motion.MS60).setDuration(Motion.MS240)
                 .setInterpolator(Theme.panelInterpolator()).start();
         View first = ((ViewGroup) timerCard).getChildAt(SleepTimerCard.FIRST_ROW);
         if (first != null) first.requestFocus();

@@ -12,9 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
-import android.graphics.PixelFormat;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.service.quicksettings.TileService;
@@ -29,6 +27,7 @@ import org.lumen.info.data.Collector;
 import org.lumen.info.data.Snapshot;
 import org.lumen.info.ui.OverlayView;
 import org.lumen.info.ui.Rows;
+import org.lumen.ui.theme.Overlays;
 
 /**
  * Owns the overlay window while "Show overlay" is on (foreground service, type specialUse). One
@@ -157,15 +156,11 @@ public final class OverlayService extends Service implements Collector.Listener,
         view = new OverlayView(this);
         view.setSize(prefs.size());
         view.setVisibility(View.GONE);
-        int f = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
-                | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-        lp = new WindowManager.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, f, PixelFormat.TRANSLUCENT);
+        // never takes keys, full colour (trusted: the system uid holds INTERNAL_SYSTEM_WINDOW)
+        lp = Overlays.passive(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         lp.windowAnimations = 0;
         lp.setTitle("LumenInfoOverlay");
-        if (checkSelfPermission("android.permission.INTERNAL_SYSTEM_WINDOW") == PackageManager.PERMISSION_GRANTED) {
-            try { lp.setTrustedOverlay(); } catch (Throwable ignored) { }
-        }
         try { lp.setFitInsetsTypes(0); } catch (Throwable ignored) { }
         place();
         try {

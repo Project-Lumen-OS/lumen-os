@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Ночная защита</string>
     <string name="lumen_cec_night_off">Выкл.</string>
     <string name="lumen_cec_night_desc">В эти часы HDMI-устройства не могут включить проектор.</string>
-    <string name="lumen_cec_paused">Приостановлено после нескольких включений без изображения. Возобновится, когда вы воспользуетесь пультом.</string>
     <string name="lumen_cec_switch">Переключаться на устройство при его включении</string>
     <string name="lumen_cec_send_standby">Выключать HDMI-устройства вместе с проектором</string>
     <string name="lumen_cec_follow_info">Когда устройство, которое вы смотрите, выключается, проектор тоже засыпает.</string>

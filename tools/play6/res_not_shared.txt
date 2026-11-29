@@ -14,7 +14,6 @@ res/drawable/brand_icon_projector.xml	single source apps/common/brand (brand/syn
 res/drawable/brand_banner_projector.xml	single source apps/common/brand (brand/sync.sh), not in FILES
 res/drawable/banner.xml	not referenced by the Z9X code or manifest
 res/drawable/ic_projector.xml	not referenced by the Z9X code or manifest
-res/drawable/notice_bg.xml	not referenced by the Z9X code or manifest
 res/drawable/ic_tile_manual_keystone.xml	not referenced by the Z9X code or manifest
 res/xml/dream_clock.xml	dreams (P2)
 res/values*/strings_pro.xml	Z9X 1.0.4 professional picture page; the Play 6 picture rows have their own text in strings_p6.xml

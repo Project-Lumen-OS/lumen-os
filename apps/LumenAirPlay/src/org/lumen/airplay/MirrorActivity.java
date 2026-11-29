@@ -15,14 +15,11 @@ package org.lumen.airplay;
 
 import android.app.Activity;
 import android.content.res.Configuration;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.SurfaceHolder;
@@ -37,14 +34,31 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.ThemeDimen;
+import org.lumen.ui.theme.Ui;
+
 public final class MirrorActivity extends Activity implements AirPlayService.Listener, SurfaceHolder.Callback {
     private static final int MODE_IDLE = 0, MODE_PIN = 1, MODE_MIRROR = 2, MODE_VIDEO = 3, MODE_AUDIO = 4,
             MODE_FAILED = 5, MODE_ENDED = 6, MODE_LOCKED = 7;
     private static final long IDLE_FINISH_MS = 4000;
     private static final long ENDED_FINISH_MS = 1500;
     private static final long TICK_MS = 1000;
-    /** Size of the cover on the "now playing" screen (AirPlayService decodes covers for it). */
-    static final int COVER_DP = 300;
+    /** Size of the cover on the "now playing" screen, design px (AirPlayService decodes covers for it). */
+    static final int COVER = 600;
+    /** The texts of the code box and the "now playing" screen. */
+    private static final TextStyle STATUS = Theme.Text.BODY_AIRPLAY_STATUS,
+            PIN_CAPTION = Theme.Text.HEADLINE,
+            PIN_CODE = Theme.Text.DISPLAY_AIRPLAY_PIN,
+            PIN_HINT = Theme.Text.HINT,
+            TRACK = Theme.Text.HEADLINE,
+            ARTIST = Theme.Text.TITLE_AIRPLAY_ARTIST,
+            ALBUM = Theme.Text.BODY_AIRPLAY_ALBUM,
+            TIME = Theme.Text.CAPTION_AIRPLAY_TIME;
+    /** Geometry (design px): the spinner, the track progress bar's height. */
+    private static final int SPINNER = 112, PROGRESS_H = 12;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private AirPlayService svc;
@@ -356,29 +370,27 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
 
     // ------------------------------------------------------------------ views
 
-    private int dp(float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+    private int px(@ThemeDimen float design) {
+        return Ui.px(this, design);
     }
 
-    private TextView text(float sp, int color, boolean bold) {
+    private TextView text(TextStyle style, int color) {
         TextView t = new TextView(this);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(color);
+        Ui.textSp(t, style, color);
         t.setGravity(Gravity.CENTER_HORIZONTAL);
-        if (bold) t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         return t;
     }
 
     private View buildViews() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Theme.Color.BLACK);
 
         video = new AspectSurfaceView(this);
         root.addView(video, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
 
         curtain = new View(this);
-        curtain.setBackgroundColor(Color.BLACK);
+        curtain.setBackgroundColor(Theme.Color.BLACK);
         root.addView(curtain, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -386,27 +398,28 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
         return root;
     }
 
-    /** The code / status box and the "now playing" screen over the picture (sizes in dp / sp). */
+    /** The code / status box and the "now playing" screen over the picture (theme sizes, design px). */
     private void buildOverlays(FrameLayout root) {
-        final int white = Color.WHITE, dim = 0xB3FFFFFF;
+        final int white = Theme.Color.WHITE, dim = Theme.Color.WHITE_MUTED_AIRPLAY;
 
         centerBox = new LinearLayout(this);
         centerBox.setOrientation(LinearLayout.VERTICAL);
         centerBox.setGravity(Gravity.CENTER);
-        centerBox.setPadding(dp(32), dp(24), dp(32), dp(24));
+        centerBox.setPadding(px(Theme.Space.CARD_PAD_H_AIRPLAY_OVERLAYS), px(Theme.Space.CARD_PAD_V_AIRPLAY_CENTER_BOX), px(Theme.Space.CARD_PAD_H_AIRPLAY_OVERLAYS), px(Theme.Space.CARD_PAD_V_AIRPLAY_CENTER_BOX));
         spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleLarge);
-        centerBox.addView(spinner, new LinearLayout.LayoutParams(dp(56), dp(56)));
-        status = text(22, white, false);
-        status.setPadding(0, dp(16), 0, 0);
+        centerBox.addView(spinner, new LinearLayout.LayoutParams(px(SPINNER), px(SPINNER)));
+        status = text(STATUS, white);
+        status.setPadding(0, px(Theme.Space.BUTTON_PAD_V_AIRPLAY), 0, 0);
         centerBox.addView(status);
-        pinCaption = text(26, white, false);
+        pinCaption = text(PIN_CAPTION, white);
         pinCaption.setText(R.string.pin_title);
         centerBox.addView(pinCaption);
-        pinCode = text(110, white, true);
+        pinCode = text(PIN_CODE, white);
+        pinCode.setTextDirection(View.TEXT_DIRECTION_LTR);     // digits keep their order in a right to left language
         pinCode.setLetterSpacing(0.15f);
-        pinCode.setPadding(0, dp(12), 0, dp(12));
+        pinCode.setPadding(0, px(Theme.Space.CARD_PAD_V), 0, px(Theme.Space.CARD_PAD_V));
         centerBox.addView(pinCode);
-        pinHint = text(18, dim, false);
+        pinHint = text(PIN_HINT, dim);
         pinHint.setText(R.string.pin_back);
         centerBox.addView(pinHint);
         root.addView(centerBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -415,38 +428,39 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
         audioBox = new LinearLayout(this);
         audioBox.setOrientation(LinearLayout.HORIZONTAL);
         audioBox.setGravity(Gravity.CENTER_VERTICAL);
-        audioBox.setPadding(dp(64), dp(48), dp(64), dp(48));
+        audioBox.setPadding(px(Theme.Space.CARD_PAD_H_AIRPLAY_AUDIO_BOX), px(Theme.Space.CARD_PAD_V_AIRPLAY_AUDIO_BOX), px(Theme.Space.CARD_PAD_H_AIRPLAY_AUDIO_BOX), px(Theme.Space.CARD_PAD_V_AIRPLAY_AUDIO_BOX));
         cover = new ImageView(this);
-        cover.setBackgroundColor(0xFF1E1E1E);
+        cover.setBackgroundColor(LumenTheme.DARK.surface);
         cover.setClipToOutline(true);
-        audioBox.addView(cover, new LinearLayout.LayoutParams(dp(COVER_DP), dp(COVER_DP)));
+        audioBox.addView(cover, new LinearLayout.LayoutParams(px(COVER), px(COVER)));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(48), 0, 0, 0);
-        title = text(34, white, true);
-        title.setGravity(Gravity.START);
+        col.setPaddingRelative(px(Theme.Space.PAGE_PAD_H), 0, 0, 0);    // the gap on the cover's side in every language
+        title = text(TRACK, white);
+        title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(title);
-        artist = text(24, white, false);
-        artist.setGravity(Gravity.START);
+        artist = text(ARTIST, white);
+        artist.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         artist.setSingleLine(true);
         artist.setEllipsize(TextUtils.TruncateAt.END);
-        artist.setPadding(0, dp(8), 0, 0);
+        artist.setPadding(0, px(Theme.Space.CARD_PAD_V_AIRPLAY_ARTIST), 0, 0);
         col.addView(artist);
-        album = text(20, dim, false);
-        album.setGravity(Gravity.START);
+        album = text(ALBUM, dim);
+        album.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         album.setSingleLine(true);
         album.setEllipsize(TextUtils.TruncateAt.END);
-        album.setPadding(0, dp(4), 0, 0);
+        album.setPadding(0, px(Theme.Space.CARD_PAD_V_AIRPLAY_OVERLAYS), 0, 0);
         col.addView(album);
         audioProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
-        pl.topMargin = dp(32);
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(PROGRESS_H));
+        pl.topMargin = px(Theme.Space.SECTION_GAP_AIRPLAY);
         col.addView(audioProgress, pl);
-        time = text(16, dim, false);
-        time.setGravity(Gravity.START);
-        time.setPadding(0, dp(8), 0, 0);
+        time = text(TIME, dim);
+        time.setTextDirection(View.TEXT_DIRECTION_LTR);        // "2:16 / 5:55" in that order in every language
+        time.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        time.setPadding(0, px(Theme.Space.CARD_PAD_V_AIRPLAY_ARTIST), 0, 0);
         col.addView(time);
         audioBox.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(audioBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,

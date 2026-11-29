@@ -4,7 +4,13 @@
 # every model. The Z9X and HB images keep their pinned / own Z9xTvInput / HbTvInput APKs.
 # compose_x50.sh puts the build (stage/X50TvInput.apk) in place of the base's /system/app/Z9xTvInput/Z9xTvInput.apk.
 app       X50TvInput
+# the theme of every Lumen screen and the one Inter file, as apps/LumenTvInput/app.layers takes them
+module    lumen-ui
+# the Lumen icon set: the Back key of the automatic switch tip (PlugTipWindow)
+module    lumen-icons
+file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
+file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
 base      apps/LumenTvInput
 top       apps/X50TvInput
 # never part of an app tree: build output, APKs, notes, the build version (read by tools/devices/build_apps.sh)
-skip      build/ *.apk CHANGES*.md README*.md SYNCED.txt .DS_Store BUILD_VERSION
+skip      build/ *.apk CHANGES*.md README*.md SYNCED.txt .DS_Store BUILD_VERSION app.layers

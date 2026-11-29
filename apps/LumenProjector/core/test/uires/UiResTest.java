@@ -81,6 +81,7 @@ public final class UiResTest {
         eq("label 1440", "2K", UiRes.label(1440));
         eq("label 2160", "4K", UiRes.label(2160));
         eq("size 1440", "2560 × 1440", UiRes.size(1440));
+        eq("size on screen: a left to right isolate", "\u20663840 × 2160\u2069", UiRes.sizeLtr(2160));
 
         // ---- the setting's summary: a fallback only from the uires lane's own properties
         UiRes.Status s = UiRes.status("", "2160", 2160, "ok");

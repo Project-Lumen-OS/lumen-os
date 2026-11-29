@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Ochrona nocna</string>
     <string name="lumen_cec_night_off">Wył.</string>
     <string name="lumen_cec_night_desc">W tych godzinach urządzenia HDMI nie mogą włączyć projektora.</string>
-    <string name="lumen_cec_paused">Wstrzymano po kilku włączeniach bez obrazu. Użycie pilota przywróci tę funkcję.</string>
     <string name="lumen_cec_switch">Przełączaj na urządzenie, gdy się włącza</string>
     <string name="lumen_cec_send_standby">Wyłączaj urządzenia HDMI razem z projektorem</string>
     <string name="lumen_cec_follow_info">Gdy oglądane urządzenie się wyłączy, projektor też przejdzie w uśpienie.</string>

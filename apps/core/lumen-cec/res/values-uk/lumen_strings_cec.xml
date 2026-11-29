@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Нічний захист</string>
     <string name="lumen_cec_night_off">Вимк.</string>
     <string name="lumen_cec_night_desc">У ці години HDMI-пристрої не можуть увімкнути проєктор.</string>
-    <string name="lumen_cec_paused">Призупинено після кількох увімкнень без зображення. Відновиться, коли ви скористаєтеся пультом.</string>
     <string name="lumen_cec_switch">Перемикатися на пристрій, коли він вмикається</string>
     <string name="lumen_cec_send_standby">Вимикати HDMI-пристрої разом із проєктором</string>
     <string name="lumen_cec_follow_info">Коли пристрій, який ви дивитеся, вимикається, проєктор теж засинає.</string>

@@ -218,6 +218,7 @@ public final class ScreensTest {
     /** Review only: the range picture in the LensActivity card (title, tabs, picture, hint) with the X50 app texts. */
     static BufferedImage page(String tag, BufferedImage pic, String what) throws Exception {
         File d = new File(root, "apps/LumenProjector/host/activity/res/" + (tag.equals("en") ? "values" : "values-ru") + "/strings_zoom.xml");
+        if (!d.isFile()) d = new File(root, "apps/LumenProjector/host/activity/res/values/strings_zoom.xml");   // no Russian copy yet
         Map<String, String> s = new HashMap<>();
         Matcher mm = STR.matcher(new String(Files.readAllBytes(d.toPath()), StandardCharsets.UTF_8));
         while (mm.find()) s.put(mm.group(1), mm.group(2));

@@ -1,25 +1,49 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Gate mutants of lumen-menu: each mutant weakens the "absent feature = no row" rule, the
-profile checks or the window hosts (section 11); test/run.sh must turn red for every one. Works on a scratch copy of
-the module, never in place.
+profile checks or the window hosts (section 11); test/run.sh must turn red for every one. Each mutant runs in a
+scratch gsi/ of links to the repo's files (test/scratch.py), only the mutated file a copy, never in place; the
+unmutated scratch tree must be green first.
+
+A mutant's path is relative to the module; ../../../devices/<codename>/menu.json names a model's profile, and the
+mutant edits the one layer of that model's chain whose file holds the text (menu_layers.layer_with: the layers the
+build merges), so it follows a row that moved between the model, its family and the base.
 
   python3 apps/core/lumen-menu/test/mutate.py [NAME_PREFIX]
   MUT_ONLY=REGEX python3 apps/core/lumen-menu/test/mutate.py   only the mutants whose name matches (a quick re-run)
+  MUT_SHARD=I/N python3 apps/core/lumen-menu/test/mutate.py    every N-th mutant from the I-th (0-based), N parallel runs
+  python3 apps/core/lumen-menu/test/mutate.py --anchors        every anchor found once, no test run (seconds)
 """
-import glob, json, os, re, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.dirname(HERE)
 G = os.path.dirname(os.path.dirname(os.path.dirname(MOD)))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
+sys.path.insert(0, HERE)
 import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+import scratch  # noqa: E402  (the scratch gsi/ of links the module's mutators share)
+SUITE = "apps/core/lumen-menu/test/run.sh"
 S = "src/org/lumen/menu/"
 MC = "src/org/lumen/projector/panel/MenuController.java"
 UI = "src/org/lumen/projector/ui/"
 MS = "src/org/lumen/projector/panel/ModuleScreens.java"
 QS = "src/org/lumen/menu/quick/"
 MUTANTS = [
+    ("rainbow mode: device greys ignored", S + "SignalRule.java", " || state != null && state.greyed(feature, o)) out.add(o);", ") out.add(o);"),
+    ("rainbow mode: device greys close the value set now", S + "SignalRule.java", "            if (o.equals(current)) continue;\n", ""),
+    ("rainbow mode: a live part drops the device greys", S + "MenuState.java", "part.greyed.isEmpty() ? greyed : part.greyed", "part.greyed"),
+    ("rainbow mode: greyIf ignores yes", S + "MenuState.java", "if (yes && feature != null && token != null)", "if (feature != null && token != null)"),
+    ("rainbow mode: enhanced shows the standard label", "src/org/lumen/projector/panel/MenuLabels.java",
+     'case "picture.anti_rbe_mode|enhanced": return R.string.lumen_m_anti_rbe_enhanced;', 'case "picture.anti_rbe_mode|enhanced": return R.string.lumen_m_panel_pm_standard;'),
+    ("rainbow mode: a stepping row drops greyed Enhanced", MC, "set(FeatureId.PROJECTION_MODE, FeatureId.PICTURE_ANTI_RBE_MODE);",
+     "set(FeatureId.PROJECTION_MODE);"),
+    ("rainbow mode: the mode shown sent again", MC, "            FeatureId.PICTURE_3D, FeatureId.PICTURE_ANTI_RBE_MODE);",
+     "            FeatureId.PICTURE_3D);"),
+    # the TITAN family layer switches the row off (the row itself is the X50 family's, x50.menu.json)
+    ("rainbow mode: TITAN mode row dropped", "../../../devices/h0061/menu.json",
+     '  "off": {\n    "settings.parental": "not on the TITAN',
+     '  "off": {\n    "picture.anti_rbe_mode": "the mutant",\n    "settings.parental": "not on the TITAN'),
     ("optical: the row needs a connected device", "src/org/lumen/menu/sound/SoundOutputs.java", " && !OPTICAL.equals(k) && !listed.contains(k)) {", " && !listed.contains(k)) {"),
     ("optical: no format on the card", "src/org/lumen/menu/sound/SoundOutputs.java", " || OPTICAL.equals(now.kind)) ? format", ") ? format"),
     ("optical: unknown token", "src/org/lumen/menu/sound/SoundOutputs.java", "Arrays.asList(AUTO, SPEAKER, OPTICAL, ARC,", "Arrays.asList(AUTO, SPEAKER, ARC,"),
@@ -109,15 +133,14 @@ MUTANTS = [
      "{\"more\", FeatureId.SETTINGS_ADVANCED},", "{null, FeatureId.SETTINGS_ADVANCED},"),
     ("advanced: Advanced is no module page", S + "MenuSpec.java",
      "FeatureId.SETTINGS_ADVANCED, FeatureId.SETTINGS_POWER_ON_OFF));", "FeatureId.SETTINGS_POWER_ON_OFF));"),
-    ("advanced: BACK into a page resets its row", "src/org/lumen/projector/panel/QpdPanel.java",
-     "if (f >= 0) PageAccess.setFocusIndex(stack.peek(), f);", "PageAccess.setFocusIndex(stack.peek(), f);"),
+    # BACK into a page keeps its row: QpdPanel.refreshPage, test/qpd/mutate.py
     ("advanced: no title for the Advanced page", MC.replace("MenuController", "MenuLabels"),
      '            case "settings.advanced": return R.string.lumen_m_advanced;\n', ""),
     ("optb: Language and time without its header", S + "MenuSpec.java",
      "{LANGUAGE_TIME, FeatureId.SETTINGS_LANGUAGE,", "{null, FeatureId.SETTINGS_LANGUAGE,"),
     # ---- TITAN testers: the menu's side and size (MenuLook), the menu kept across the input's restart (Rehost),
     # the picture settings open in game mode except the delay rows (PictureSettingsRule.GAME_LATENCY)
-    ("look: junk side is right", S + "MenuLook.java", "return RIGHT.equals(stored) ? RIGHT : LEFT;", "return LEFT.equals(stored) ? LEFT : RIGHT;"),
+    ("look: junk side is right", S + "MenuLook.java", "? stored : rtl ? RIGHT : LEFT;", "? stored : RIGHT;"),
     ("look: right never", S + "MenuLook.java", "public static boolean right(String stored) { return RIGHT.equals(side(stored)); }",
      "public static boolean right(String stored) { return false; }"),
     ("look: junk size is compact", S + "MenuLook.java", "return COMPACT.equals(stored) ? COMPACT : NORMAL;", "return NORMAL.equals(stored) ? NORMAL : COMPACT;"),
@@ -148,7 +171,7 @@ MUTANTS = [
     ("game: delay rows open", S + "PictureSettingsRule.java", "if (gameLatency(f) && Boolean.TRUE.equals(gameOn.get())) return NOTE_GAME;", ""),
     ("game: memc open", S + "PictureSettingsRule.java", "EnumSet.of(FeatureId.PICTURE_MEMC,\n            FeatureId.PICTURE_NOISE,", "EnumSet.of(\n            FeatureId.PICTURE_NOISE,"),
     ("game: ultra120 open", S + "PictureSettingsRule.java", ", FeatureId.PICTURE_ULTRA120));", "));"),
-    ("game: a slider of a delay row open", S + "PictureSettingsRule.java", "GAME_LATENCY.contains(f.parent != null ? f.parent : f)", "GAME_LATENCY.contains(f)"),
+    # (no "a slider of a delay row" mutant: the only sliders with a parent are picture.pq's, no delay row has one)
     # ---- user picture modes (stock CustomizeDataManager, user-picture-modes)
     ("custom: ten modes not full", S + "CustomModes.java", "return modes.size() >= MAX;", "return modes.size() > MAX;"),
     ("custom: duplicate id taken", S + "CustomModes.java", "of(m.value) != null || ", ""),
@@ -218,7 +241,7 @@ MUTANTS = [
      'if (v == null) problem("game_menu.vrr_top_speed must be true or false");'),
     ("vrr_top_speed of a broken profile", S + "MenuProfile.java", "public boolean gameVrrTopSpeed() { return gameMenu() && vrrTopSpeed; }",
      "public boolean gameVrrTopSpeed() { return vrrTopSpeed; }"),
-    ("vrr_top_speed an unknown game key", S + "MenuProfile.java", '"sound",\n            "vrr_top_speed");', '"sound",\n            "vrr_speed");'),
+    ("vrr_top_speed an unknown game key", S + "MenuProfile.java", '"sound",\n            "vrr_top_speed",', '"sound",\n            "vrr_speed",'),
     # ---- the shared "Turn off screen" (LampOff)
     ("power key passes while the light is off", S + "LampOff.java", "if (key == LampOffKey.POWER && off && down && repeatCount == 0) {",
      "if (false) {"),
@@ -260,11 +283,12 @@ MUTANTS = [
      "boolean armed = !held;"),
     ("power UP after the hold sleeps", S + "PowerPress.java", "boolean armed = eventDownTime == downTime && !held;",
      "boolean armed = eventDownTime == downTime;"),
-    ("canceled power UP acts", S + "PowerPress.java", "return armed && !canceled ? choice().shortPress() : PowerAction.NONE;",
-     "return armed ? choice().shortPress() : PowerAction.NONE;"),
+    ("canceled power UP acts", S + "PowerPress.java", "return armed && !canceled ? choice().shortPress(",
+     "return armed ? choice().shortPress("),
     # the setting (2026-11-26): the short press as the user picked it, the hold the other action, stock by default
     ("power short press ignores the setting", S + "PowerPress.java",
-     "return armed && !canceled ? choice().shortPress() : PowerAction.NONE;", "return armed && !canceled ? PowerAction.SLEEP : PowerAction.NONE;"),
+     "return armed && !canceled ? choice().shortPress(menuOpen != null && menuOpen.getAsBoolean()) : PowerAction.NONE;",
+     "return armed && !canceled ? PowerAction.SLEEP : PowerAction.NONE;"),
     ("power hold ignores the setting", S + "PowerPress.java", "            held = true;\n            return choice().hold();",
      "            held = true;\n            return PowerAction.MENU;"),
     ("power hold does the short press action", S + "PowerPress.java", "            held = true;\n            return choice().hold();",
@@ -342,12 +366,12 @@ MUTANTS = [
      "if (down) sliderOff.key(onLamp && k == towardsStart);", "if (down) sliderOff.key(true);"),
     ("lamp slider: OK on the slider keeps the question", MC,
      "if (down) sliderOff.key(onLamp && k == towardsStart);", "if (down) sliderOff.key(onLamp);"),
-    ('lamp slider: the question is dropped after the early returns', 'src/org/lumen/projector/panel/MenuController.java',
-     "        if (down) sliderOff.key(onLamp && k == towardsStart);    // any other key drops the light-off question\n        int towardsEnd = towardsStart == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;\n        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStart ? -1 : 0;\n        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too\n        if (edit != null && panel != null && panel.hasSide()) return edit.onKey(ev);   // the pencil editor's keys\n        // BACK while an equalizer band is being adjusted only ends adjusting\n        if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing() && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {\n            if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) ((EqBandsRow) f).stopEditing();\n            return true;\n        }\n",
-     "        int towardsEnd = towardsStart == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;\n        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStart ? -1 : 0;\n        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too\n        if (edit != null && panel != null && panel.hasSide()) return edit.onKey(ev);   // the pencil editor's keys\n        // BACK while an equalizer band is being adjusted only ends adjusting\n        if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing() && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {\n            if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) ((EqBandsRow) f).stopEditing();\n            return true;\n        }\n        if (down) sliderOff.key(onLamp && k == towardsStart);    // any other key drops the light-off question\n"),
+    ("lamp slider: the question is dropped after the early returns", MC,
+     "        if (down) sliderOff.key(onLamp && k == towardsStart);    // any other key drops the light-off question\n        int towardsEnd = towardsStart == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;\n        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStart ? -1 : 0;\n        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too\n        if (edit != null && panel != null && panel.hasSide()) return edit.onKey(ev);   // the pencil editor's keys\n        if (fullEdit != null && panel != null && fullEdit.onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor\n        if (adjust().onKey(ev, f)) return true;               // OK on a picture setting: the strip, its UP / DOWN / OK / BACK\n        // BACK while an equalizer band is being adjusted only ends adjusting\n        if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing() && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {\n            if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) ((EqBandsRow) f).stopEditing();\n            return true;\n        }\n",
+     "        int towardsEnd = towardsStart == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;\n        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStart ? -1 : 0;\n        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too\n        if (edit != null && panel != null && panel.hasSide()) return edit.onKey(ev);   // the pencil editor's keys\n        if (fullEdit != null && panel != null && fullEdit.onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor\n        if (adjust().onKey(ev, f)) return true;               // OK on a picture setting: the strip, its UP / DOWN / OK / BACK\n        // BACK while an equalizer band is being adjusted only ends adjusting\n        if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing() && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {\n            if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) ((EqBandsRow) f).stopEditing();\n            return true;\n        }\n        if (down) sliderOff.key(onLamp && k == towardsStart);    // any other key drops the light-off question\n"),
     ("lamp slider: a closed menu keeps the question (menu)", MC, "            boostAsk.cancel();\n            sliderOff.cancel();\n",
      "            boostAsk.cancel();\n"),
-    ("lamp slider: the hint counts only Boost's 3 s", MC, "new SliderOff(Theme.NOTIFY_SLIDE_MS + Theme.NOTIFY_HOLD_MS)",
+    ("lamp slider: the hint counts only Boost's 3 s", MC, "new SliderOff(Theme.Motion.XGIMI_NOTIFY_SLIDE + Theme.Motion.XGIMI_NOTIFY_HOLD)",
      "new SliderOff(BOOST_PRESS_WINDOW_MS)"),
     ("boost: one press is enough", MC, "if (boostAsk.press(dir, SystemClock.uptimeMillis())) {", "if (true) {"),
     ("boost: other keys keep the Boost question", MC, "        if (down) boostAsk.key(sliderDir);", "        if (false) boostAsk.key(sliderDir);"),
@@ -411,19 +435,21 @@ MUTANTS = [
     # the stock 1.3.38 rail (X50 live audit 2026-11-24)
     ("rail: Eye protection a category again", S + "MenuSpec.java", "MOVABLE = {FOCUS, PROJECTION, EYE};", "MOVABLE = {FOCUS, PROJECTION};"),
     ("rail: Projection a category again", S + "MenuSpec.java", "MOVABLE = {FOCUS, PROJECTION, EYE};", "MOVABLE = {FOCUS, EYE};"),
-    ("rail: no Network category", S + "MenuSpec.java", "PROJECTION, NETWORK, SOURCE, BLUETOOTH, SOUND,", "PROJECTION, SOURCE, BLUETOOTH, SOUND,"),
-    ("rail: no Input source category", S + "MenuSpec.java", "PROJECTION, NETWORK, SOURCE, BLUETOOTH, SOUND,", "PROJECTION, NETWORK, BLUETOOTH, SOUND,"),
-    ("rail: temperature back in General", S + "MenuSpec.java", "FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS}}},",
-     "FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE}}},"),
+    ("rail: no Network category", S + "MenuSpec.java", "PROJECTION, NETWORK, SOURCE, BLUETOOTH,\n", "PROJECTION, SOURCE, BLUETOOTH,\n"),
+    ("rail: no Input source category", S + "MenuSpec.java", "PROJECTION, NETWORK, SOURCE, BLUETOOTH,\n", "PROJECTION, NETWORK, BLUETOOTH,\n"),
+    ("rail: temperature back in General", S + "MenuSpec.java", "FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS,\n",
+     "FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE,\n"),
     ("rail: the Bluetooth page without its tile", S + "MenuSpec.java", "{{FeatureId.BLUETOOTH_ADD, FeatureId.BLUETOOTH},\n", "{\n"),
     ("rail: the projection rows not on the keystone page", S + "MenuSpec.java", "            {KEYSTONE, FeatureId.PROJECTION_MODE}, {KEYSTONE, FeatureId.PROJECTION_REAR}};", "            };"),
     ("rail: General shown as a popup", "test/MenuSnapshot.java", " || MenuSpec.allSettingsOnly(sec)) continue;", ") continue;"),
-    ("developer page not in All settings", S + "MenuSpec.java", "EYE, GENERAL, DEVELOPER};", "EYE, GENERAL};"),
-    ("developer page before General", S + "MenuSpec.java", "EYE, GENERAL, DEVELOPER};", "EYE, DEVELOPER, GENERAL};"),
+    ("developer page not in All settings", S + "MenuSpec.java", "            SOUND, EYE, DEVELOPER};", "            SOUND, EYE};"),
+    ("developer page before General", S + "MenuSpec.java",
+     "ALL_SETTINGS = {GENERAL, KEYSTONE, FOCUS, PICTURE, PROJECTION, NETWORK, SOURCE, BLUETOOTH,\n            SOUND, EYE, DEVELOPER};",
+     "ALL_SETTINGS = {DEVELOPER, GENERAL, KEYSTONE, FOCUS, PICTURE, PROJECTION, NETWORK, SOURCE, BLUETOOTH,\n            SOUND, EYE};"),
     ("developer rows back in General", S + "MenuSpec.java",
-     "FeatureId.VOICE_KEY}}},\n", "FeatureId.VOICE_KEY},\n                    {\"developer\", FeatureId.SIGNAL_PANEL}}},\n"),
+     "FeatureId.SETTINGS_SYSTEM}}},\n", "FeatureId.SETTINGS_SYSTEM},\n                    {\"developer\", FeatureId.SIGNAL_PANEL}}},\n"),
     ("developer page without the diagnostics", S + "MenuSpec.java",
-     "FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS}}},", "FeatureId.SETTINGS_TEMPERATURE}}},"),
+     "FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS,\n", "FeatureId.SETTINGS_TEMPERATURE,\n"),
     ("developer page opens as a popup", S + "MenuSpec.java",
      "return GENERAL.equals(section) || DEVELOPER.equals(section) || SOURCE.equals(section);",
      "return GENERAL.equals(section) || SOURCE.equals(section);"),
@@ -486,7 +512,7 @@ MUTANTS = [
     ("game sound list of the profile dropped", S + "MenuProfile.java",
      "else { gameSounds.clear(); gameSounds.addAll(snd); gameSoundNamed = true; }", "else { gameSoundNamed = true; }"),
     ("activity host claims layers over the game", UI + "ActivityPanelHost.java",
-     "@Override public boolean hasStaticLayers() { return false; }", "@Override public boolean hasStaticLayers() { return true; }"),
+     "@Override public boolean hasStaticLayers() { return layers != null; }", "@Override public boolean hasStaticLayers() { return true; }"),
     ("duplicate keys accepted", S + "MenuJson.java", "if (m.containsKey(k)) throw err(", "if (false) throw err("),
     # section 11: windows only through the PanelHost, the overlay host the default (Z9X, HB unchanged)
     ("menu note past its host", MC, "        if (title == null || title.length() == 0) host.note(text);",
@@ -502,8 +528,8 @@ MUTANTS = [
     ("a failing gate opens the activity host", UI + "ActivityPanelHost.java",
      "            Log.w(TAG, \"gate: \" + t);\n            return false;", "            Log.w(TAG, \"gate: \" + t);\n            return true;"),
     ("activity host adds an overlay window", UI + "ActivityPanelHost.java",
-     "    @Override public void removeStatic(View v) { }",
-     "    @Override public void removeStatic(View v) { int t = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY; }"),
+     "    @Override public void removeStatic(View v) { if (layers != null) layers.remove(v); }",
+     "    @Override public void removeStatic(View v) { if (layers != null) layers.remove(v); int t = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY; }"),
     # ---- the Bluetooth / Network tiles: their pages through lumen-system (its own test/mutate.py covers the chains)
     ("bluetooth tile opens the Wi-Fi page", MC, "closeThen(() -> openSystemPage(SettingsPage.BLUETOOTH));",
      "closeThen(() -> openSystemPage(SettingsPage.NETWORK));"),
@@ -523,21 +549,21 @@ MUTANTS = [
      "if (ok) e.getKey().setVisibility(shown ? View.VISIBLE : View.GONE);",
      "if (ok) e.getKey().setVisibility(View.VISIBLE);"),
     # ---- options that follow the content (stock support lists, SignalRule)
-    ("support lists ignored", S + "SignalRule.java", "if (!offered(profile.support(feature, o), now) && !o.equals(current))", "if (false)"),
+    ("support lists ignored", S + "SignalRule.java", "if (bySignal && !offered(profile.support(feature, o), now) || state", "if (state"),
     ("support lists read backwards", S + "SignalRule.java", ": support.contains(now);", ": !support.contains(now);"),
     ("Dolby Vision keeps the unlisted modes", S + "SignalRule.java", "support.isEmpty() ? now != Signal.DOLBY :",
      "support.isEmpty() ? true :"),
     ("every content closes the unlisted modes", S + "SignalRule.java", "support.isEmpty() ? now != Signal.DOLBY :",
      "support.isEmpty() ? false :"),
-    ("the mode set now greyed", S + "SignalRule.java", " && !o.equals(current)) out.add(o);", ") out.add(o);"),
-    ("the hdr read drops the content kind", S + "MenuState.java", "return format(f).signal(f == null ? null : f.kind);",
+    ("the mode set now greyed", S + "SignalRule.java", "if (o.equals(current)) continue;", "if (o.equals(current) && !bySignal) continue;"),
+    ("the hdr read drops the content kind", S + "MenuState.java", "return format(f).signal(Signal.of(f, imax));",
      "return format(f);"),
     ("content not read offers every mode", S + "SignalRule.java",
      "Signal now = state == null || state.signal() == null ? Signal.SDR : state.signal();",
      "Signal now = state == null || state.signal() == null ? Signal.HDR_VIVID : state.signal();"),
-    ("HLG counted as SDR", S + "Signal.java", "            default: return HDR;", "            default: return SDR;"),
-    ("HDR Vivid read as HDR10", S + "Signal.java", "            case HDR_TYPE_VIVID: return HDR_VIVID;",
-     "            case HDR_TYPE_VIVID: return HDR10;"),
+    ("HLG counted as SDR", S + "HdrFormat.java", "            case TYPE_HLG: return HLG;", "            case TYPE_HLG: return SDR;"),
+    ("HDR Vivid read as HDR10", S + "HdrFormat.java", "            case TYPE_VIVID: return HDR_VIVID;",
+     "            case TYPE_VIVID: return HDR10;"),
     ("support lists not kept", S + "MenuProfile.java", '                    par.put("support", readSupport(id, opts, par.get("support")));\n', ""),
     ("support of an unknown option passes", S + "MenuProfile.java",
      '            if (!opts.contains(opt)) problem(id + ".support: " + opt + " is not one of the options");\n', ""),
@@ -741,7 +767,7 @@ MUTANTS = [
      "f.setDivider(prev == QpdRowFrame.RADIO && f.kind == QpdRowFrame.NAV || f.isLine());",
      "f.setDivider(prev == QpdRowFrame.RADIO && f.kind == QpdRowFrame.NAV);"),
     ("keystone order: Z9X real-time keystone after Auto keystone now", "../../../devices/horse_popular/menu.json",
-     '{"rows": ["keystone.realtime", "keystone.ak_now", "keystone.fit_now"]}', '{"rows": ["keystone.ak_now", "keystone.realtime", "keystone.fit_now"]}'),
+     '"keystone.realtime",\n            "keystone.ak_now",', '"keystone.ak_now",\n            "keystone.realtime",'),
     ("keystone order: HB zoom under the Smart title", "../../../devices/goat_elegant/menu.json",
      '{"header": "size_position", "rows": ["zoom"', '{"header": "smart", "rows": ["zoom"'),
     ('keystone order: X50 lens memory without the Smart title', '../../../devices/g0111/menu.json',
@@ -809,14 +835,17 @@ MUTANTS = [
     ("picture stock: TITAN tuning under clarity", "../../../devices/h0062/menu.json",
      '"picture.dynamic_black", "picture.black_tuning"]}, {"header": "clarity", "rows": ["picture.noise", "picture.super_res"]}',
      '"picture.dynamic_black"]}, {"header": "clarity", "rows": ["picture.black_tuning", "picture.noise", "picture.super_res"]}'),
+    # a row the RS30 tree lacks, added in the model's own layer (the family layers are shared with the X50 line)
     ("picture stock: RS30 gets the tuning", "../../../devices/g0155/menu.json",
-     '"picture.dynamic_black": {},', '"picture.dynamic_black": {},\n    "picture.black_tuning": {"min": -40, "max": 40},'),
+     '    "network.hotspot": {"name": "Lumen RS30 Ultra Max Flagship", "iface": "ap0"},\n',
+     '    "network.hotspot": {"name": "Lumen RS30 Ultra Max Flagship", "iface": "ap0"},\n    "picture.black_tuning": {"min": -40, "max": 40},\n'),
     ("picture stock: X50 Ultra Max 3D after the style filter", "../../../devices/g0100/menu.json",
-     '"rows": ["picture.3d", "picture.style_filter", "picture.anti_rbe"]', '"rows": ["picture.style_filter", "picture.3d", "picture.anti_rbe"]'),
+     '"rows": ["picture.3d", "picture.style_filter", "picture.anti_rbe", ', '"rows": ["picture.style_filter", "picture.3d", "picture.anti_rbe", '),
     ("picture stock: X50 tuning range -20..20", "../../../devices/g0111/menu.json",
      '"picture.black_tuning": {"min": -40, "max": 40},', '"picture.black_tuning": {"min": -20, "max": 20},'),
     ("picture stock: RS30 gets the Boost", "../../../devices/g0155/menu.json",
-     '    "lamp.off": {},', '    "boost": {"level": 11},\n    "lamp.off": {},'),
+     '    "network.hotspot": {"name": "Lumen RS30 Ultra Max Flagship", "iface": "ap0"},\n',
+     '    "network.hotspot": {"name": "Lumen RS30 Ultra Max Flagship", "iface": "ap0"},\n    "boost": {"level": 11},\n'),
     ("picture stock: the stock map drops the tuning", "test/stock_picture.py",
      '"image_mode_vibrant_correct": (ROW, ["picture.black_tuning"]),', '"image_mode_vibrant_correct": (ELSEWHERE, "x"),'),
     ("picture stock: the stock map puts the light level elsewhere", "test/stock_picture.py",
@@ -829,7 +858,8 @@ MUTANTS = [
     ("format: a failed read named SDR", S + "HdrFormat.java", "if (type == null || type < TYPE_SDR) return null;", "if (type == null) return null;"),
     ("format: a live update drops the shown format", S + "MenuState.java", "b.format = part.format != null ? part.format : format;", "b.format = part.format;"),
     ("format: Dolby Vision labelled HDR", "res/values/lumen_strings_menu.xml", ">Dolby Vision</string>", ">HDR</string>"),
-    ("format: the content kind keeps its own table", S + "Signal.java", "return f == null ? null : f.kind;", "return f == null ? null : f == HdrFormat.HLG ? SDR : f.kind;"),
+    ("format: the content kind keeps its own table", S + "Signal.java", "// one table of the vendor values\n        return f == null ? null : f.kind;",
+     "// one table of the vendor values\n        return f == null ? null : f == HdrFormat.HLG ? SDR : f.kind;"),
     # ---- every setting of the full menu in the quick menu, the catalogue from one place (2026-11-24): the rows
     # of the full spec, the model's rows only, all of them in the editor's list, a switch a tile, no developer circle
     ("any tile: All settings rows left out", QS + "QuickCatalog.java",
@@ -852,8 +882,8 @@ MUTANTS = [
     ("editor: the full menu rows only behind a detour (the card's own items listed)", QS + "QuickCatalog.java",
      "        for (QuickItem i : items.values()) if (i.group.equals(group)) out.add(i);",
      "        for (QuickItem i : items.values()) if (i.group.equals(group) && i.section == null) out.add(i);"),
-    ("editor: a group of the catalogue not listed", QS + "QuickCatalog.java",
-     "        for (QuickItem i : items.values()) if (!out.contains(i.group)) out.add(i.group);\n", ""),
+    # (no "a group of the catalogue not listed" mutant: every item's group is an All settings category or one of GROUPS,
+    # QuickCatalog.groupOf, so groups() never reaches its fallback line)
     ("editor: the groups not in the rail order", QS + "QuickCatalog.java",
      "        List<String> order = new ArrayList<>(spec.allSettings);\n        for (String g : GROUPS) if (!order.contains(g)) order.add(g);",
      "        List<String> order = new ArrayList<>(GROUPS);\n        for (String g : spec.allSettings) if (!order.contains(g)) order.add(g);"),
@@ -878,68 +908,73 @@ MUTANTS = [
 ]
 
 
+def chosen():
+    prefix = next((a for a in sys.argv[1:] if not a.startswith("--")), "")   # a name prefix: the mutants of one change
+    only = os.environ.get("MUT_ONLY", "")
+    shard = os.environ.get("MUT_SHARD", "")
+    i, n = (int(x) for x in shard.split("/")) if shard else (0, 1)
+    return [m for k, m in enumerate(MUTANTS) if k % n == i and m[0].startswith(prefix) and (not only or re.search(only, m[0]))]
+
+
+def target(rel, old):
+    """The file a mutant edits, relative to gsi/ (a model's profile: the layer that holds the text), and None or why
+    the text is not found exactly once there."""
+    t = os.path.relpath(os.path.normpath(os.path.join(MOD, rel)), G)
+    if menu_layers.is_profile(os.path.join(G, t)):
+        try:
+            t = os.path.relpath(menu_layers.layer_with(os.path.join(G, t), old), G)
+        except menu_layers.LayerError as e:
+            return t, str(e)
+    p = os.path.join(G, t)
+    n = open(p, encoding="utf-8").read().count(old) if os.path.isfile(p) else -1
+    return t, None if n == 1 else "%s %s" % (t, "missing" if n < 0 else "text found %d times" % n)
+
+
+def anchors():
+    """--anchors: every mutant's text found exactly once where it edits, no test run; exit 1 naming each stale one."""
+    names, stale = set(), []
+    for name, rel, old, new in chosen():
+        if name in names:
+            stale.append("%s: the name twice" % name)
+        names.add(name)
+        why = target(rel, old)[1]
+        if why:
+            stale.append("%s: %s" % (name, why))
+    for s in stale:
+        print("STALE " + s)
+    print("lumen-menu anchors: %d mutants, %d stale" % (len(chosen()), len(stale)))
+    sys.exit(1 if stale else 0)
+
+
 def main():
-    base = subprocess.run(["sh", os.path.join(HERE, "run.sh")], capture_output=True, text=True)
-    if base.returncode != 0:
-        print("the unmutated tree is red already: fix test/run.sh first")
-        print(base.stdout[-2000:])
+    if "--anchors" in sys.argv[1:]:
+        anchors()
+    tmp = tempfile.mkdtemp(prefix="lumen_menu_mut.")
+    try:
+        rc, out = scratch.run(scratch.tree(tmp), SUITE)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if rc != 0:
+        print("the unmutated scratch tree is red already: fix test/run.sh or the scratch tree (test/scratch.py) first")
+        print(out[-2000:])
         sys.exit(2)
     killed, survived = 0, []
-    prefix = sys.argv[1] if len(sys.argv) > 1 else ""     # a name prefix: the targeted mutants of one change
-    only = os.environ.get("MUT_ONLY", "")
-    for name, rel, old, new in MUTANTS:
-        if not name.startswith(prefix):
-            continue
-        if only and not re.search(only, name):
+    for name, rel, old, new in chosen():
+        t, why = target(rel, old)
+        if why:
+            print("BROKEN mutant (%s): %s" % (why, name))
+            survived.append(name)
             continue
         tmp = tempfile.mkdtemp(prefix="lumen_menu_mut.")
         try:
-            root = os.path.join(tmp, "gsi")
-            dst = os.path.join(root, "apps", "core", "lumen-menu")
-            shutil.copytree(MOD, dst)
-            os.makedirs(os.path.join(root, "devices"))
-            for c in sorted(os.listdir(os.path.join(G, "devices"))):
-                j = os.path.join(G, "devices", c, "menu.json")
-                if os.path.isfile(j):
-                    os.makedirs(os.path.join(root, "devices", c))
-                    menu_layers.copy_profile(j, os.path.join(root, "devices", c, "menu.json"))
-            # the focus page's remote table (FocusGuideTest)
-            os.makedirs(os.path.join(root, "devices", "_remotes"))
-            shutil.copy(os.path.join(G, "devices", "_remotes", "focus_guide.tsv"), os.path.join(root, "devices", "_remotes"))
-            # the hotspot permission check reads every projector app's manifest
-            for extra in ("devices/goat_elegant/app/HbProjector.manifest.diff", "tools/devices/patch_file.py"):   # not rel: the mutant's file
-                os.makedirs(os.path.dirname(os.path.join(root, extra)), exist_ok=True)
-                shutil.copy(os.path.join(G, extra), os.path.join(root, extra))
-            for app in ("LumenProjector/core", "LumenProjector/host/activity"):   # the Play 6 manifest is model data now
-                os.makedirs(os.path.join(root, "apps", app), exist_ok=True)
-                shutil.copy(os.path.join(G, "apps", app, "AndroidManifest.xml"), os.path.join(root, "apps", app))
-            # the adapters the profiles name and their *Rows sections (read by the contract test)
-            for c in os.listdir(os.path.join(root, "devices")):
-                if not os.path.isfile(os.path.join(root, "devices", c, "menu.json")):
-                    continue
-                ad = json.load(open(os.path.join(root, "devices", c, "menu.json"))).get("adapter", "")
-                if ad and os.path.isfile(os.path.join(G, ad)):
-                    d = os.path.dirname(ad)
-                    os.makedirs(os.path.join(root, d), exist_ok=True)
-                    for f in [ad] + glob.glob(os.path.join(G, d, "*Rows.java")):
-                        shutil.copy(os.path.join(G, f), os.path.join(root, d))
-            # the shared settings rows the Z9X-family adapters delegate to (MenuSpecTest.sections reads them too), else
-            # every mutant is red on their rows and a mutant that the tests miss counts as killed
-            rows = os.path.join("apps", "common", "projector", "src", "org", "lumen", "projector", "panel", "SettingsRows.java")
-            if os.path.isfile(os.path.join(G, rows)):
-                os.makedirs(os.path.dirname(os.path.join(root, rows)), exist_ok=True)
-                shutil.copy(os.path.join(G, rows), os.path.join(root, rows))
-            p = os.path.join(dst, rel)
+            root = scratch.tree(tmp, t)
+            p = os.path.join(root, t)
             src = open(p, encoding="utf-8").read()
-            if src.count(old) != 1:
-                print("BROKEN mutant (pattern %d times): %s" % (src.count(old), name))
-                survived.append(name)
-                continue
             open(p, "w", encoding="utf-8").write(src.replace(old, new))
-            r = subprocess.run(["sh", os.path.join(dst, "test", "run.sh")], capture_output=True, text=True)
-            if r.returncode != 0:
+            rc, out = scratch.run(root, SUITE)
+            if rc != 0:
                 killed += 1
-                why = next((l for l in r.stdout.splitlines() if l.startswith("FAIL")), "red")
+                why = next((l for l in out.splitlines() if l.startswith("FAIL")), "red")
                 print("killed   %-45s %s" % (name, why[:110]))
             else:
                 survived.append(name)

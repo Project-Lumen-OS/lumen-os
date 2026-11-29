@@ -8,7 +8,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.graphics.Point;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -40,9 +39,15 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * The magnetic lens mode of the Play 6 ("Creative optical filter", the stock star mirror app): with a lens
@@ -86,7 +91,8 @@ public final class LensMode extends Panel {
     private static final String K_RESTORE = "restore";
     static final long STILL_MAX_MS = 1_500;
     static final long CROSSFADE_MS = 1_500;
-    private static final long DIP_MS = 350, REVEAL_MS = 800, SHOW_MS = 600, HIDE_MS = 300;
+    private static final long DIP_MS = Motion.MS350, REVEAL_MS = Motion.MS800, SHOW_MS = Motion.MS600,
+            HIDE_MS = Motion.MS300;
     private static final long AUDIO_FADE_MS = 900;
     private static final long CAPTION_MS = 5_000, LEVEL_MS = 2_000;
     private static final long RECOVER_DELAY_MS = 7_000;
@@ -313,7 +319,7 @@ public final class LensMode extends Panel {
     @Override
     protected View onCreateView(Context c) {
         root = new FrameLayout(c);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(org.lumen.ui.theme.Theme.Color.BLACK);
         surface = new SurfaceView(c);
         surface.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override public void surfaceCreated(SurfaceHolder h) {
@@ -332,7 +338,7 @@ public final class LensMode extends Panel {
         });
         root.addView(surface, full());
         cover = new View(c);
-        cover.setBackgroundColor(Color.BLACK);
+        cover.setBackgroundColor(org.lumen.ui.theme.Theme.Color.BLACK);
         root.addView(cover, full());
         back = still(c);
         front = still(c);
@@ -341,20 +347,21 @@ public final class LensMode extends Panel {
 
         caption = new LinearLayout(c);
         caption.setOrientation(LinearLayout.VERTICAL);
-        caption.setPadding(Theme.px(c, 96), 0, Theme.px(c, 96), Theme.px(c, 80));
-        TextView title = text(c, 56, Theme.TEXT);
+        caption.setPadding(Theme.px(c, Space.PAGE_PAD_H), 0, Theme.px(c, Space.PAGE_PAD_H), Theme.px(c, Space.PAGE_PAD_V_PANEL_CAPTION));
+        TextView title = text(c, Text.HEADLINE.size, Theme.TEXT);
         title.setText(nameRes(lens));
         caption.addView(title);
-        TextView hint = text(c, 26, Theme.TEXT_DIM);
+        TextView hint = text(c, Text.HINT.size, Theme.TEXT_DIM);
         hint.setText(R.string.p6_lens_hint);
-        hint.setPadding(0, Theme.px(c, 12), 0, 0);
+        hint.setPadding(0, Theme.px(c, Space.CARD_PAD_V_PANEL), 0, 0);
         caption.addView(hint);
         caption.setAlpha(0f);
         root.addView(caption, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
 
-        level = text(c, 34, Theme.TEXT);
-        level.setPadding(Theme.px(c, 36), Theme.px(c, 18), Theme.px(c, 36), Theme.px(c, 18));
+        level = text(c, Text.BODY_STRONG.size, Theme.TEXT);
+        level.setPadding(Theme.px(c, Space.INSET_PANEL), Theme.px(c, Space.TEXT_GAP_PANEL), Theme.px(c, Space.INSET_PANEL),
+                Theme.px(c, Space.TEXT_GAP_PANEL));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(Theme.NOTIFY_BG);
         bg.setCornerRadius(Theme.pxf(c, Theme.NOTIFY_RADIUS));
@@ -362,7 +369,7 @@ public final class LensMode extends Panel {
         level.setAlpha(0f);
         FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        llp.setMargins(0, Theme.px(c, 64), Theme.px(c, 64), 0);
+        llp.setMargins(0, Theme.px(c, Space.EDGE_PANEL), Theme.px(c, Space.EDGE_PANEL), 0);
         root.addView(level, llp);
         return root;
     }
@@ -382,7 +389,7 @@ public final class LensMode extends Panel {
         TextView t = new TextView(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, designSize));
         t.setTextColor(color);
-        t.setShadowLayer(Theme.pxf(c, 6), 0, 0, 0xCC000000);
+        t.setShadowLayer(Theme.pxf(c, Elevation.E6), 0, 0, Color.BLACK_SHADOW_PANEL);
         return t;
     }
 

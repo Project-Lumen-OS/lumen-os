@@ -20,9 +20,10 @@ import java.util.Locale;
  *  - Xbox: OSD name contains "xbox";
  *  - Nintendo: OSD name contains "nintendo" or is "Switch" / "Switch 2".
  * The Microsoft and Nintendo CEC vendor ids and the exact console OSD names are UNVERIFIED: every
- * device seen is logged (tag Z9xGame) so they can be confirmed on the device. Pure functions.
+ * device seen is logged (tag Z9xGame) so they can be confirmed on the device. Pure functions. Public for the families
+ * without GameProfile (the MT9681 non game close, X50NonGameClose): {@link #console}.
  */
-final class ConsoleMatcher {
+public final class ConsoleMatcher {
     static final int VENDOR_SONY = 0x080046;
     static final int VENDOR_SELF_MTK = 0x6D746B;
 
@@ -66,6 +67,11 @@ final class ConsoleMatcher {
             }
         }
         return null;
+    }
+
+    /** True when a console is known behind {@code port} (stock GameModeApi.isGameDevice). Never throws. */
+    public static boolean console(List<HdmiDeviceInfo> devices, int port) {
+        return find(devices, port) != null;
     }
 
     /** True when a CEC device (any kind, except ourselves) is known behind {@code port}. */

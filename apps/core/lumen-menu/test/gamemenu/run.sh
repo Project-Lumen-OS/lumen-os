@@ -56,6 +56,15 @@ has "$GM" 'static String themeKey(int port) { return "theme_hdmi" + port; }' "Ga
 has "$GM" '            sThemes = prefThemes(c);' "GameMenu: install keeps the menu theme only in memory"
 has "$VIEW" 'case "t:theme": return R.drawable.lumen_gm_ic_theme;' "GmView: no theme tile icon"
 has "$VIEW" 'GmModel.isConsole(ctl.autoTheme) ? ' "GmView: the card's kind follows a picked theme instead of the device"
+# a tile's value never runs past its tile: MENU_VALUE, smaller down to MENU_HINT where it needs (QpdLayout.fitSize), a
+# value still too wide fades out at its end with a paint gradient (no layer per tile and frame) and stops at its box
+has "$VIEW" 'float size = QpdLayout.fitSize(p.measureText(t), boxW, Theme.Text.MENU_VALUE.size, Theme.Text.MENU_HINT.size);' "GmView: a tile value does not fit its tile"
+has "$VIEW" 'c.clipRect(x, base - 40, x + boxW, base + 12);' "GmView: a tile value too wide is drawn past its tile"
+has "$VIEW" 'float valW = tr.width() - 15 - 8;' "GmView: a tile value's box is not the tile's inner width"
+has "$VIEW" 'drawValue(c, ctl.pending.contains(k) ? val + " \u2026" : val, tValue, tr.left + 15, valW, valY);' "GmView: a tile value is drawn without its fit"
+has "$VIEW" 'drawValue(c, val, tValueBold, tr.left + 15 + 9, w - 18, valY);' "GmView: a lit tile's value is drawn without its fit"
+has "$VIEW" 'float w = Math.min(valW, tValueBold.measureText(val) + 18 + 1);' "GmView: a lit tile's chip is wider than its tile"
+has "$VIEW" 'while (size > Theme.Text.MENU_HINT.size && p.measureText(t) > boxW) {' "GmView: a tile value's fit can land just over its box (and fade)"
 python3 - "$HERE/src/org/lumen/menu/MenuProfile.java" "$HERE/src/org/lumen/projector/panel/GmModel.java" <<'EOF' || fail "MenuProfile.GAME_ITEMS differs from GmModel.ORDER"
 import re, sys
 p = re.search(r'GAME_ITEMS = Collections.unmodifiableList\(Arrays.asList\(([^)]*)\)', open(sys.argv[1]).read()).group(1)

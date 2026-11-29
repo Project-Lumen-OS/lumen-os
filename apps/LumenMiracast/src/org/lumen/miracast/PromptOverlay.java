@@ -2,11 +2,11 @@
 package org.lumen.miracast;
 
 import android.content.Context;
-import android.graphics.PixelFormat;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -16,12 +16,27 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.theme.Overlays;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
+
 /**
  * The small card in the corner: "X wants to show its screen" with Allow / Decline, or the PIN to type
- * on the phone. A system overlay window (TYPE_APPLICATION_OVERLAY; SYSTEM_ALERT_WINDOW is granted to
- * the platform-signed app), so it shows over any app without taking the screen. Main thread only.
+ * on the phone. An overlay window of the theme (Overlays.panel while it asks, Overlays.passive for the PIN and a
+ * note: never dimmed; SYSTEM_ALERT_WINDOW is granted to the platform-signed app), so it shows over any app without
+ * taking the screen. The dark card of the quick menu, sizes in design px. Main thread only.
  */
 final class PromptOverlay {
+    private static final TextStyle TITLE = Theme.Text.TITLE_CAST_PROMPT,
+            HINT = Theme.Text.HINT,
+            LINE = Theme.Text.HINT,
+            PIN = Theme.Text.DISPLAY_CAST_PIN,
+            BUTTON = Theme.Text.BUTTON_CAST_PROMPT;
+    /** Geometry (design px): the card's narrowest width, its text column, a button's narrowest width. */
+    private static final int CARD_MIN_W = 720, TEXT_MAX_W = 920, BUTTON_MIN_W = 240;
+
     interface Answer {
         void onAnswer(boolean allow);
     }
@@ -54,16 +69,16 @@ final class PromptOverlay {
         hide();
         pending = answer;
         LinearLayout card = card();
-        card.addView(text(ctx.getString(R.string.prompt_title, who), 20, true));
-        card.addView(text(ctx.getString(R.string.prompt_hint), 15, false));
+        card.addView(text(ctx.getString(R.string.prompt_title, who), TITLE));
+        card.addView(text(ctx.getString(R.string.prompt_hint), HINT));
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(14), 0, 0);
+        row.setPadding(0, Ui.px(ctx, Theme.Space.ROW_PAD_V_CAST), 0, 0);
         Button allow = button(R.string.prompt_allow, true);
         Button decline = button(R.string.prompt_decline, false);
         row.addView(allow);
         View gap = new View(ctx);
-        row.addView(gap, new LinearLayout.LayoutParams(dp(12), 1));
+        row.addView(gap, new LinearLayout.LayoutParams(Ui.px(ctx, Theme.Space.ITEM_GAP_CAST_ASK), 1));
         row.addView(decline);
         card.addView(row);
         card.setOnKeyListener((v, code, e) -> {
@@ -102,8 +117,9 @@ final class PromptOverlay {
     void showPin(String who, String pin) {
         hide();
         LinearLayout card = card();
-        card.addView(text(ctx.getString(R.string.pin_title, who), 18, false));
-        TextView digits = text(spaced(pin), 44, true);
+        card.addView(text(ctx.getString(R.string.pin_title, who), LINE));
+        TextView digits = text(spaced(pin), PIN);
+        digits.setTextDirection(View.TEXT_DIRECTION_LTR);      // the groups keep their order in a right to left language
         digits.setLetterSpacing(0.08f);
         card.addView(digits);
         show(card, false);
@@ -115,7 +131,7 @@ final class PromptOverlay {
         if (pending != null) return;
         hide();
         LinearLayout card = card();
-        card.addView(text(msg, 18, false));
+        card.addView(text(msg, LINE));
         show(card, false);
         main.postDelayed(this::hide, 4000);
     }
@@ -151,15 +167,11 @@ final class PromptOverlay {
     }
 
     private void show(View v, boolean focusable) {
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                (focusable ? 0 : WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT);
+        int w = ViewGroup.LayoutParams.WRAP_CONTENT, flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
+        WindowManager.LayoutParams lp = focusable ? Overlays.panel(w, w, flags) : Overlays.passive(ctx, w, w, flags);
         lp.gravity = Gravity.BOTTOM | Gravity.END;
-        lp.x = dp(40);
-        lp.y = dp(40);
+        lp.x = Ui.px(ctx, Theme.Space.EDGE_CAST);
+        lp.y = Ui.px(ctx, Theme.Space.EDGE_CAST);
         lp.setTitle("LumenMiracastPrompt");
         try {
             wm.addView(v, lp);
@@ -173,25 +185,24 @@ final class PromptOverlay {
     private LinearLayout card() {
         LinearLayout l = new LinearLayout(ctx);
         l.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(22);
+        int p = Ui.px(ctx, Theme.Space.CARD_PAD_H_CAST_CARD_A);
         l.setPadding(p, p, p, p);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xF0181B20);
-        bg.setCornerRadius(dp(16));
-        bg.setStroke(dp(1), 0x33FFFFFF);
+        bg.setColor(LumenTheme.DARK.menuPanel);
+        bg.setCornerRadius(Ui.pxf(ctx, Theme.Radius.CARD_CAST));
+        bg.setStroke(Ui.px(ctx, Theme.Stroke.W2), Theme.Color.WHITE_HAIRLINE_CAST);
         l.setBackground(bg);
-        l.setMinimumWidth(dp(360));
+        l.setMinimumWidth(Ui.px(ctx, CARD_MIN_W));
         l.setFocusable(false);
         return l;
     }
 
-    private TextView text(String s, int sp, boolean bold) {
+    /** A text of the card: a bold one white, the others white at 80 %. */
+    private TextView text(String s, TextStyle style) {
         TextView t = new TextView(ctx);
         t.setText(s);
-        t.setTextColor(bold ? 0xFFFFFFFF : 0xCCFFFFFF);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        if (bold) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
-        t.setMaxWidth(dp(460));
+        Ui.textSp(t, style, style == TITLE || style == PIN ? Theme.Color.WHITE : Theme.Color.WHITE_MUTED_CAST);
+        t.setMaxWidth(Ui.px(ctx, TEXT_MAX_W));
         return t;
     }
 
@@ -199,20 +210,20 @@ final class PromptOverlay {
         Button b = new Button(ctx);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        Ui.textSp(b, BUTTON, Theme.Color.WHITE);
         b.setFocusable(true);
         b.setFocusableInTouchMode(true);
-        b.setMinWidth(dp(120));
-        android.content.res.ColorStateList text = new android.content.res.ColorStateList(
-                new int[][] {{android.R.attr.state_focused}, {}}, new int[] {0xFF101214, 0xFFFFFFFF});
-        b.setTextColor(text);
-        android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
+        b.setMinWidth(Ui.px(ctx, BUTTON_MIN_W));
+        // the focused pill of a dark panel (Palette pfocus / onPfocus), a white glass pill otherwise
+        b.setTextColor(new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}},
+                new int[] {LumenTheme.DARK.onPfocus, Theme.Color.WHITE}));
+        StateListDrawable sl = new StateListDrawable();
         GradientDrawable on = new GradientDrawable();
-        on.setColor(0xFFF2EEE6);
-        on.setCornerRadius(dp(22));
+        on.setColor(LumenTheme.DARK.pfocus);
+        on.setCornerRadius(Ui.pxf(ctx, Theme.Radius.BUTTON_CAST));
         GradientDrawable off = new GradientDrawable();
-        off.setColor(primary ? 0x33FFFFFF : 0x1FFFFFFF);
-        off.setCornerRadius(dp(22));
+        off.setColor(primary ? Theme.Color.WHITE_TINT_CAST : Theme.Color.WHITE_TINT);
+        off.setCornerRadius(Ui.pxf(ctx, Theme.Radius.BUTTON_CAST));
         sl.addState(new int[] {android.R.attr.state_focused}, on);
         sl.addState(new int[] {}, off);
         b.setBackground(sl);
@@ -228,9 +239,5 @@ final class PromptOverlay {
             sb.append(pin.charAt(i));
         }
         return sb.toString();
-    }
-
-    private int dp(int v) {
-        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.getResources().getDisplayMetrics());
     }
 }

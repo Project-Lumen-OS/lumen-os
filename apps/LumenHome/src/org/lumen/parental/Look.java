@@ -18,6 +18,7 @@ import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Type;
 import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.Theme;
 
 /**
  * The parental screens' look: Lumen's warm night page of the theme (Theme.Color.PARENTAL_BG, NIGHT_*), cream focus,
@@ -27,9 +28,8 @@ final class Look {
     static final int BG = Color.PARENTAL_BG, CARD = Color.NIGHT_CARD, TEXT = Color.NIGHT_TEXT, SUB = Color.NIGHT_SUB,
             FOCUS = Color.NIGHT_FOCUS, FOCUS_TEXT = Color.NIGHT_ON_FOCUS;
     /** The page title (PIN), the rest title, the hint and rest lines, a button. */
-    static final TextStyle TITLE = new TextStyle(Type.T52, Weight.MEDIUM), REST_TITLE = new TextStyle(Type.T60, Weight.MEDIUM),
-            HINT = new TextStyle(Type.T30, Weight.REGULAR), LINE = new TextStyle(Type.T32, Weight.REGULAR),
-            BUTTON = new TextStyle(Type.T30, Weight.MEDIUM);
+    static final TextStyle TITLE = Theme.Text.HEADLINE, REST_TITLE = Theme.Text.HEADLINE,
+            HINT = Theme.Text.HINT, LINE = Theme.Text.BODY, BUTTON = Theme.Text.BUTTON;
 
     private Look() {}
 
@@ -40,8 +40,7 @@ final class Look {
     static TextView text(Context c, CharSequence s, TextStyle style, int color) {
         TextView t = new TextView(c);
         t.setText(s);
-        Ui.text(t, style, color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, t.getTextSize() / c.getResources().getDisplayMetrics().density);
+        Ui.textSp(t, style, color);
         return t;
     }
 
@@ -50,9 +49,9 @@ final class Look {
         TextView b = text(c, s, BUTTON, TEXT);
         b.setFocusable(true);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(Ui.px(c, Space.S56), Ui.px(c, Space.S20), Ui.px(c, Space.S56), Ui.px(c, Space.S20));
+        b.setPadding(Ui.px(c, Space.BUTTON_PAD_H_PARENTAL), Ui.px(c, Space.BUTTON_PAD_V_PARENTAL), Ui.px(c, Space.BUTTON_PAD_H_PARENTAL), Ui.px(c, Space.BUTTON_PAD_V_PARENTAL));
         View.OnFocusChangeListener l = (v, f) -> {
-            b.setBackground(TvFocus.card(f ? FOCUS : CARD, Ui.px(c, Radius.R44), 0));
+            b.setBackground(TvFocus.card(f ? FOCUS : CARD, Ui.px(c, Radius.BUTTON_PARENTAL), 0));
             b.setTextColor(f ? FOCUS_TEXT : TEXT);
         };
         b.setOnFocusChangeListener(l);

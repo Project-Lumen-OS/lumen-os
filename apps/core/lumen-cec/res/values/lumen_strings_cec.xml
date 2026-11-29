@@ -16,7 +16,6 @@
     <!-- %1$s / %2$s: start / end time of the night guard, e.g. 01:00 and 07:00 -->
     <string name="lumen_cec_night_range" translatable="false">%1$s–%2$s</string>
     <string name="lumen_cec_night_desc">During these hours HDMI devices cannot turn the projector on.</string>
-    <string name="lumen_cec_paused">Paused after several wake-ups without a picture. Using the remote turns it back on.</string>
     <string name="lumen_cec_switch">Switch to a device when it turns on</string>
     <string name="lumen_cec_send_standby">Turn off HDMI devices with the projector</string>
     <string name="lumen_cec_follow_info">When the device you are watching turns off, the projector goes to sleep too.</string>

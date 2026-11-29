@@ -7,6 +7,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.View;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * The classic Android TV home screen as a schematic (the design notes launcher: blocks only, no Google artwork) on its
  * own dark grey: two header pills on the left, a row of six app tiles, two rows of four wide cards. Drawn at the
@@ -14,10 +16,10 @@ import android.view.View;
  * (res/drawable*-nodpi/setup_home_preview_*.jpg).
  */
 public class LauncherPreview extends View {
-    private static final float W = 820f, GAP = 14f;
-    private static final int BG = 0xFF202124;
-    private static final int[] TILES = {0xFF3C4043, 0xFF5F6368, 0xFF3C4043, 0xFF4A4E52, 0xFF3C4043, 0xFF5F6368};
-    private static final int[] WIDE = {0xFF2D3134, 0xFF3C4043, 0xFF2D3134, 0xFF3C4043};
+    private static final float W = 820f, GAP = Theme.Space.ITEM_GAP_SETUP_GAP;
+    private static final int BG = 0xFF202124; // theme: the stock launcher sketched in its own greys, not the Lumen look
+    private static final int[] TILES = {0xFF3C4043, 0xFF5F6368, 0xFF3C4043, 0xFF4A4E52, 0xFF3C4043, 0xFF5F6368}; // theme: the stock launcher sketched in its own greys, not the Lumen look
+    private static final int[] WIDE = {0xFF2D3134, 0xFF3C4043, 0xFF2D3134, 0xFF3C4043}; // theme: the stock launcher sketched in its own greys, not the Lumen look
     private final Paint mP = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mR = new RectF();
 
@@ -37,8 +39,8 @@ public class LauncherPreview extends View {
         float k = getWidth() / W;
         c.drawColor(BG);
         float x = 44, y = 40;
-        rr(c, k, x, y, 120, 20, 10, 0xFF5F6368);
-        rr(c, k, x + 132, y, 60, 20, 10, 0xFF3C4043);
+        rr(c, k, x, y, 120, 20, 10, 0xFF5F6368); // theme: the stock launcher sketched in its own greys, not the Lumen look
+        rr(c, k, x + 132, y, 60, 20, 10, 0xFF3C4043); // theme: the stock launcher sketched in its own greys, not the Lumen look
         y += 20 + 40;
         // the rows fill the width between the 44 margins (the spec's flex rows shrink 118 / 180 wide blocks to fit)
         float inner = W - 2 * x, tw = (inner - (TILES.length - 1) * GAP) / TILES.length, ww = (inner - (WIDE.length - 1) * GAP) / WIDE.length;

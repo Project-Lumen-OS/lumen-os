@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.os.LocaleList;
 import android.view.KeyEvent;
 import android.view.View;
@@ -22,6 +23,9 @@ import org.lumen.ui.theme.Theme.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.Theme.Text;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * Lumen Home's own on-screen keyboard for search (review 2026-10-07), now the fallback: the image's keyboard is
@@ -45,6 +49,8 @@ final class TvKeyboard extends View {
     }
 
     private static final int T_TEXT = 0, T_SPACE = 1, T_BKSP = 2, T_LANG = 3, T_SYM = 4, T_ACTION = 5;
+    /** A letter on a key (the Lumen Keyboard's letter) and a word on a key (ABC, ?123, Search). */
+    private static final TextStyle LETTER = Text.KEYBOARD, WORD = Text.LABEL;
     private static final int P_NATIVE = 0, P_LATIN = 1, P_SYM = 2;
 
     /** Letter rows per Cyrillic language (standard ЙЦУКЕН layouts of each language). */
@@ -83,6 +89,7 @@ final class TvKeyboard extends View {
     private final Paint mKeyP = new Paint(Paint.ANTI_ALIAS_FLAG), mTextP = new Paint(Paint.ANTI_ALIAS_FLAG),
             mBgP = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path mIcon = new Path();
+    private final Typeface mLetterFace, mWordFace;
     private final String mActionLabel;
     private int mLaidW = -1, mLaidH = -1;
 
@@ -97,7 +104,8 @@ final class TvKeyboard extends View {
         mRows = mNative;
         mActionLabel = c.getString(R.string.search);
         mBgP.setColor(Theme.SURFACE);
-        mTextP.setTypeface(Theme.REGULAR);
+        mLetterFace = Ui.font(c, LETTER);
+        mWordFace = Ui.font(c, WORD);
         mTextP.setTextAlign(Paint.Align.CENTER);
         setFocusable(false);
         setContentDescription(c.getString(R.string.kb_title));
@@ -178,7 +186,7 @@ final class TvKeyboard extends View {
         return 32 + mRows.size() * (KEY_H + GAP) - GAP + 32;
     }
 
-    private static final int KEY_H = 76, GAP = Space.S12, MAX_KEY_W = 112;
+    private static final int KEY_H = 76, GAP = Space.ITEM_GAP_HOME_DESIGN_HEIGHT, MAX_KEY_W = 112;
 
     void reset() {
         setPage(P_NATIVE);
@@ -236,7 +244,6 @@ final class TvKeyboard extends View {
         if (mLaidW != getWidth()) layoutKeys(getWidth());
         float rad = Theme.pxf(Theme.RADIUS);
         c.drawRoundRect(0, 0, getWidth(), getHeight() + rad, rad * 2, rad * 2, mBgP);
-        mTextP.setTextSize(Theme.pxf(Type.T34));
         for (int i = 0; i < mRows.size(); i++) {
             List<Key> row = mRows.get(i);
             for (int j = 0; j < row.size(); j++) {
@@ -259,25 +266,18 @@ final class TvKeyboard extends View {
 
     private void drawLabel(Canvas c, Key k) {
         float cx = k.r.centerX(), cy = k.r.centerY();
-        float base = cy - (mTextP.descent() + mTextP.ascent()) / 2f;
         switch (k.type) {
             case T_TEXT:
-                c.drawText(k.text, cx, base, mTextP);
+                word(c, k.text, LETTER, mLetterFace, cx, cy);
                 break;
             case T_LANG:
-                mTextP.setTextSize(Theme.pxf(Type.T26));
-                c.drawText(mPage == P_NATIVE ? "ABC" : mNativeLabel, cx, cy - (mTextP.descent() + mTextP.ascent()) / 2f, mTextP);
-                mTextP.setTextSize(Theme.pxf(Type.T34));
+                word(c, mPage == P_NATIVE ? "ABC" : mNativeLabel, WORD, mWordFace, cx, cy);
                 break;
             case T_SYM:
-                mTextP.setTextSize(Theme.pxf(Type.T26));
-                c.drawText(mPage == P_SYM ? mNativeLabel : "?123", cx, cy - (mTextP.descent() + mTextP.ascent()) / 2f, mTextP);
-                mTextP.setTextSize(Theme.pxf(Type.T34));
+                word(c, mPage == P_SYM ? mNativeLabel : "?123", WORD, mWordFace, cx, cy);
                 break;
             case T_ACTION:
-                mTextP.setTextSize(Theme.pxf(Type.T28));
-                c.drawText(mActionLabel, cx, cy - (mTextP.descent() + mTextP.ascent()) / 2f, mTextP);
-                mTextP.setTextSize(Theme.pxf(Type.T34));
+                word(c, mActionLabel, WORD, mWordFace, cx, cy);
                 break;
             case T_SPACE: {
                 float hw = Math.min(k.r.width() * 0.3f, Theme.pxf(120)), y = cy + Theme.pxf(8);
@@ -336,6 +336,13 @@ final class TvKeyboard extends View {
                 press(k);
                 return true;
         }
+    }
+
+    /** {@code text} centred on the key in {@code style} (its size and face). */
+    private void word(Canvas c, String text, TextStyle style, Typeface face, float cx, float cy) {
+        mTextP.setTypeface(face);
+        mTextP.setTextSize(Theme.pxf(style.size));
+        c.drawText(text, cx, cy - (mTextP.descent() + mTextP.ascent()) / 2f, mTextP);
     }
 
     private void press(Key k) {

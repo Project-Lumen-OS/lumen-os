@@ -43,6 +43,10 @@ while read -r c app; do
   expect "family_${c}_$app" 0 'files (bases' --device "$c" --app "$app"
 done < "$W/family_recipes"
 [ -s "$W/family_recipes" ] || { echo "FAIL no family recipe found"; FAIL=$((FAIL + 1)); }
+# --modules: every module folder the recipe takes (the list the mutators' scratch copies take)
+expect modules_own 0 '^apps/core/lumen-gmpf$' --device goat_elegant --app HbProjector --modules
+expect modules_family 0 '^apps/core/lumen-cec$' --device g0111 --app X50Projector --modules
+expect modules_no_recipe 1 'no recipe' --device g0111 --app NoSuchApp --modules
 
 # a small two-layer app in the scratch dir: base B (a, b, c/d), top T
 mkdir -p "$W/B/c" "$W/T"
@@ -152,6 +156,9 @@ mkdir -p "$W/M/lumen-x/res/drawable"; echo '<shape/>' > "$W/M/lumen-x/res/drawab
 mrecipe
 expect module_unprefixed_file 1 'is not named lumen_' "$W/r.layers"
 rm -r "$W/M/lumen-x/res/drawable"
+printf '%s\n' "module ${W#/}/M/lumen-x" > "$W/frag.modules"
+printf '%s\n' "app Test" "include ${W#/}/frag.modules" "top ${W#/}/T2" > "$W/r.layers"
+expect modules_through_include 0 "^${W#/}/M/lumen-x\$" "$W/r.layers" --modules
 rm "$W/M/lumen-x/module.conf"
 mrecipe
 expect module_no_conf 1 'has no module.conf' "$W/r.layers"

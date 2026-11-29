@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """hb_audio_mutate.py: mutation check of the HB slider flicker fix (panel/SlideCoalescer and its wiring in ProPicture /
 HbMenuFeatures / SlideMain) and the 3.5 mm output (HbAudioRules jack rules, HbOutputRows jack row, HbWiredJack
-over lumen-audio JackOutput, AudioOutputChoice.apply order, the AudioPathReporter adapter of the shared switch, HbFeatures WIRED_HEADPHONE; the
+over lumen-audio JackOutput, AudioOutputChoice.apply order, the HB family's audio device callback for the shared switch, HbFeatures WIRED_HEADPHONE; the
 path switch and the chip levels are lumen-audio's, mutated by apps/core/lumen-audio/test/mutate.py). Each
-mutant breaks one rule in a scratch copy of apps/HbProjector; test/slider, test/audio and test/features must turn red,
+mutant breaks one rule in a scratch copy of the HB app as its recipe assembles it (apps/LumenProjector core and the
+aidl-gmpf family, at apps/HbProjector of the copy); test/slider, test/audio and test/features must turn red,
 and the unmutated copy must pass.  python3 tools/devices/test/hb_audio_mutate.py   (MUT_ONLY="sc_ ar_" to filter)"""
 import os, shutil, subprocess, sys, tempfile
 
@@ -16,11 +17,12 @@ QP_HbPictureRows = 'src/org/lumen/projector/panel/HbPictureRows.java'
 AR, ROWS, OPT, AOC = A + "HbAudioRules.java", A + "HbOutputRows.java", A + "HbOutputOptions.java", A + "AudioOutputChoice.java"
 APR, JACK = A + "AudioPathReporter.java", A + "HbWiredJack.java"
 FEAT = "src/org/lumen/projector/hal/HbFeatures.java"
+FAM = "src/org/lumen/projector/Family.java"                 # the HB family adapter: its audio device callback
 BTRC = "../../devices/goat_elegant/image/hb_bt.rc"
 MUT = [
     # ---- the stock split lives in lumen-audio (StockVolume / PathSwitch, mutated by its own mutate.py); the HB adapter
     ("apr_own_switch", APR, "        PathSwitch.install(sApp, VENDOR);\n", ""),
-    ("apr_policy_wait", APR, "        if (am != null) am.registerAudioDeviceCallback(cb, h);\n", ""),
+    ("apr_policy_wait", FAM, "        if (am != null) am.registerAudioDeviceCallback(cb, h);\n", ""),
     ("rc_absvol_on", BTRC, "    setprop persist.bluetooth.disableabsvol true\n", "    setprop persist.bluetooth.disableabsvol false\n"),
     # ---- SlideCoalescer (flicker on a fast slide)
     ("sc_stock_gap_50", SC, "STOCK_GAP_MS = 100L;", "STOCK_GAP_MS = 50L;"),
@@ -52,12 +54,12 @@ MUT = [
     ("rows_3arg_jack", ROWS, "return kinds(connected, soundbarKnown, chosen, false);", "return kinds(connected, soundbarKnown, chosen, true);"),
     ("opt_no_jack", OPT, "HbOutputRows.kinds(connected, known, chosen, HbWiredJack.offered())", "HbOutputRows.kinds(connected, known, chosen, false)"),
     # ---- the 3.5 mm wiring (the jack rule is lumen-audio JackOutput, mutated by its own mutate.py)
-    ("aoc_no_wait", AOC, "            if (HbWiredJack.keep(am, media, k, why)) return;", "            HbWiredJack.keep(am, media, k, why);"),
-    ("aoc_jack_after_device", AOC, [("            if (HbWiredJack.keep(am, media, k, why)) return;      // \"devices added\" evaluates again with the output listed\n", ""),
-                                    ("            if (route(am, media, app, k, why)) HbWiredJack.settle(am, media, k, why);\n",
-                                     "            if (route(am, media, app, k, why)) HbWiredJack.settle(am, media, k, why);\n            if (HbWiredJack.keep(am, media, k, why)) return;\n")], None),
-    ("aoc_no_settle", AOC, "if (route(am, media, app, k, why)) HbWiredJack.settle(am, media, k, why);", "route(am, media, app, k, why);"),
-    ("aoc_auto_with_jack", AOC, "AutoOutput.device(am, HbWiredJack.SENSED)", "AutoOutput.device(am, true)"),
+    ("aoc_no_wait", AOC, "            if (Family.jackKeep(am, media, k, why)) return;", "            Family.jackKeep(am, media, k, why);"),
+    ("aoc_jack_after_device", AOC, [("            if (Family.jackKeep(am, media, k, why)) return;       // \"devices added\" evaluates again with the output listed\n", ""),
+                                    ("            if (route(am, media, app, k, why)) Family.jackSettle(am, media, k, why);\n",
+                                     "            if (route(am, media, app, k, why)) Family.jackSettle(am, media, k, why);\n            if (Family.jackKeep(am, media, k, why)) return;\n")], None),
+    ("aoc_no_settle", AOC, "if (route(am, media, app, k, why)) Family.jackSettle(am, media, k, why);", "route(am, media, app, k, why);"),
+    ("aoc_auto_with_jack", AOC, "AutoOutput.device(am, Family.JACK_SENSED)", "AutoOutput.device(am, true)"),
     ("jack_sensed", JACK, "static final boolean SENSED = false;", "static final boolean SENSED = true;"),
     ("jack_always_chosen", JACK, "return offered() && JackOutput.keep(am, media, chosen == AudioOutputKind.WIRED, why);",
      "return offered() && JackOutput.keep(am, media, true, why);"),
@@ -71,6 +73,11 @@ SUITES = ["test/slider/run.sh", "test/audio/run.sh", "test/features/run.sh"]
 
 
 def tree(dst):
+    # the HB app as its recipe assembles it (the one projector app: core, aidl-gmpf family, modules, test folders)
+    r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/assemble_app.py"), "--root", G, "--device", "goat_elegant",
+                        "--app", "HbProjector", "--out", os.path.join(dst, "apps/HbProjector"), "--quiet"], capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("assemble_app: " + r.stdout + r.stderr)
     # HbAudioRules asks lumen-audio SoundbarMode, check_wiring reads PathSwitch
     shutil.copytree(os.path.join(G, "apps/core/lumen-audio"), os.path.join(dst, "apps/core/lumen-audio"))
     # test/audio/check_wiring.py reads the stock Bluetooth absolute volume line of hb_bt.rc
@@ -84,7 +91,8 @@ def tree(dst):
 
 def run(root):
     for s in SUITES:
-        r = subprocess.run(["sh", os.path.join(root, "apps/HbProjector", s)], capture_output=True, text=True)
+        r = subprocess.run(["sh", os.path.join(root, "apps/HbProjector", s)], capture_output=True, text=True,
+                           env=dict(os.environ, LUMEN_GSI=root))
         if r.returncode != 0: return False
     return True
 

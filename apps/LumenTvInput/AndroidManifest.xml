@@ -52,6 +52,13 @@
          auto-switch / key launches; the persistent process is already allowed by
          BackgroundActivityStartController (procState <= PERSISTENT_UI). -->
     <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+    <!-- The automatic switch tip (PlugTipWindow, stock XRMService HDMITipWindowManager): an app overlay window that
+         takes the keys while the tip is up. signature|setup|appop|installer|pre23|development: granted with the
+         platform key. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Before the tip the open Lumen menus close (stock sendXgimiMenuHide): ACTION_CLOSE_SYSTEM_DIALOGS from an app
+         with no visible window needs it since Android 12. signature|privileged. -->
+    <uses-permission android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS" />
 
     <!-- Package visibility (targetSdk 34): AppsFilter has no platform-signature exemption, so
          without this resolveActivity()/getPackageInfo() on tvlauncher would come back empty.

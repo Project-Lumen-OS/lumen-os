@@ -27,7 +27,7 @@ public class ToggleRow extends Row {
     public ToggleRow(Context c, CharSequence title, OnToggle l) {
         super(c, title);
         listener = l;
-        knob = Theme.fill(0xFFFFFFFF);
+        knob = Theme.fill(org.lumen.ui.theme.Theme.Color.WHITE);
         tw = Theme.pxf(c, 64);
         th = Theme.pxf(c, 36);
     }

@@ -5,10 +5,4 @@
 <resources>
     <!-- the source of the shared text lumen_hdmi_input_options (apps/core/lumen-common-strings/vocabulary.tsv) -->
     <string name="cec_hdmi_options">@string/lumen_hdmi_input_options</string>
-    <!-- Card after a wake by an HDMI device with no picture and no remote key -->
-    <string name="cec_unattended_title">Turned on by an HDMI device</string>
-    <!-- %1$s = the device's name, or cec_device_generic -->
-    <string name="cec_unattended_msg">%1$s turned the projector on, but there is no picture. The projector goes back to sleep in 30 seconds.</string>
-    <string name="cec_stay_on">Stay on</string>
-    <string name="cec_device_generic">An HDMI device</string>
 </resources>

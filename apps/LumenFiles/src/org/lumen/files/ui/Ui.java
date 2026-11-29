@@ -3,40 +3,33 @@ package org.lumen.files.ui;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
-import android.util.TypedValue;
 import android.widget.TextView;
 
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
+import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.ThemeDimen;
+import org.lumen.ui.theme.ThemeWeight;
 
 /**
- * The Lumen look of Files: the shared palette ({@link LumenTheme}: Sand light, dark, auto), Inter, sizes in px of the
- * 1920x1080 UI ("design px") scaled to the real display. The colour fields follow the palette on screen.
+ * The Lumen look of Files, a thin facade over the theme (org.lumen.ui.theme): the shared palette ({@link LumenTheme}:
+ * Sand light, dark, auto), Inter at a text role, sizes in px of the 1920x1080 UI ("design px") scaled to the real
+ * display by the theme's scale. The colour fields follow the palette on screen.
  */
 public final class Ui {
-    public static final int SAFE = Theme.Space.SAFE, MARGIN = 116;
+    public static final int SAFE = Theme.Space.SAFE, MARGIN = Theme.Space.PAGE_MARGIN;
     public static Palette P = LumenTheme.DARK;
     public static int TEXT1, TEXT2, TEXT3;
-    public static Typeface REGULAR, MEDIUM, SEMIBOLD, DISPLAY;
     private static float sScale = 1f;
 
     private Ui() {}
 
     public static void init(Activity a) {
-        DisplayMetrics m = a.getResources().getDisplayMetrics();
-        sScale = Math.max(m.widthPixels, m.heightPixels) / 1920f;
+        sScale = org.lumen.ui.theme.Ui.scale(a);
         apply(LumenTheme.palette(a));
-        if (REGULAR == null) {
-            REGULAR = inter(a, 400);
-            MEDIUM = inter(a, 500);
-            SEMIBOLD = inter(a, 600);
-            DISPLAY = inter(a, 680);
-        }
     }
 
     public static void apply(Palette p) {
@@ -44,15 +37,6 @@ public final class Ui {
         TEXT1 = p.text1;
         TEXT2 = p.text2;
         TEXT3 = p.text3;
-    }
-
-    private static Typeface inter(Context c, int weight) {
-        try {
-            return new Typeface.Builder(c.getAssets(), "fonts/InterVariable.ttf")
-                    .setFontVariationSettings("'wght' " + weight).build();
-        } catch (Throwable t) {
-            return Typeface.DEFAULT;
-        }
     }
 
     public static float scale() {
@@ -67,17 +51,16 @@ public final class Ui {
         return design * sScale;
     }
 
-    public static void text(TextView t, float size, Typeface tf, int color) {
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, pxf(size));
-        t.setTypeface(tf);
-        t.setTextColor(color);
+    /** A text in a size and Inter weight of the theme (org.lumen.ui.theme.Ui.text), no font padding. */
+    public static void text(TextView t, TextStyle style, int color) {
+        org.lumen.ui.theme.Ui.text(t, style, color);
         t.setIncludeFontPadding(false);
     }
 
     /** One line, cut at the end. */
-    public static TextView line(Context c, CharSequence s, float size, Typeface tf, int color) {
+    public static TextView line(Context c, CharSequence s, TextStyle style, int color) {
         TextView t = new TextView(c);
-        text(t, size, tf, color);
+        text(t, style, color);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setText(s);

@@ -36,6 +36,9 @@ if [ -z "${SH-}" ]; then
   done
   exit $rc
 fi
+# ksh93 (the Mac's ksh) has a builtin sleep the run drops; a ksh that is mksh (Debian's ksh, the device's own shell)
+# has none and runs the scripts as they are
+KSH93=; [ "${SH##*/}" = ksh ] && ksh -c 'builtin -d sleep' 2>/dev/null && KSH93=1
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/lumen_ota_parity.XXXXXX") || exit 1
 trap 'chmod -R u+w "$WORK" 2>/dev/null; rm -rf "$WORK"' EXIT
@@ -69,7 +72,7 @@ begin() {  # impl: fresh root as tools/ota/test/run.sh begin(): slot B runs, bot
 }
 gate() {
   if [ "$IMPL" = z9x ]; then s=$ZIMG/z9x_ota.sh; else s=$LIMG/lumen_ota.sh; fi
-  if [ "${SH##*/}" = ksh ]; then
+  if [ -n "$KSH93" ]; then
     env Z9X_ROOT="$R" LUMEN_OTA_ROOT="$R" Z9X_T="$T" BOOTCTL_INNER="$ZSTUBS/bootctl" PATH="$BIN:$PATH" ksh -c 'builtin -d sleep; f=$1; shift; . "$f"' ksh "$s" "$@" >> "$T/out" 2>&1
   else env Z9X_ROOT="$R" LUMEN_OTA_ROOT="$R" Z9X_T="$T" BOOTCTL_INNER="$ZSTUBS/bootctl" PATH="$BIN:$PATH" $SH "$s" "$@" >> "$T/out" 2>&1; fi
   case "$1" in count|decide|verifier) ;; *) trace "gate $1" ;; esac   # a start is traced as one step

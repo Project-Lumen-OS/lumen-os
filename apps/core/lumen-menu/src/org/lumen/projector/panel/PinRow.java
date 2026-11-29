@@ -10,7 +10,8 @@ import android.view.KeyEvent;
 import android.view.View;
 
 import org.lumen.parental.PinCode;
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * The child lock password as a row of a menu page (PinPage): four slots, each pressed arrow key drawn as its arrow
@@ -24,7 +25,7 @@ final class PinRow extends View {
         void ok();
     }
 
-    private static final float SLOT = 96, GAP = 20, HEIGHT = 132;
+    private static final float SLOT = 96, GAP = Theme.Space.MENU_ITEM_GAP_PIN, HEIGHT = 132;
     private final Keys keys;
     private final Paint card = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG),
             arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -36,14 +37,14 @@ final class PinRow extends View {
         super(c);
         this.keys = keys;
         setFocusable(true);
-        card.setColor(0x1FFFFFFF);
+        card.setColor(Theme.Color.WHITE_TINT);
         ring.setStyle(Paint.Style.STROKE);
-        ring.setStrokeWidth(Theme.pxf(c, 3));
-        ring.setColor(0xFFFFFFFF);
+        ring.setStrokeWidth(Ui.pxf(c, Theme.Stroke.W3));
+        ring.setColor(Theme.Color.WHITE);
         arrow.setStyle(Paint.Style.STROKE);
         arrow.setStrokeCap(Paint.Cap.ROUND);
         arrow.setStrokeJoin(Paint.Join.ROUND);
-        arrow.setColor(0xFFFFFFFF);
+        arrow.setColor(Theme.Color.WHITE);
         up.moveTo(12, 19);                 // lucide arrow-up: M12 19V5 M5 12l7-7 7 7
         up.lineTo(12, 5);
         up.moveTo(5, 12);
@@ -59,12 +60,12 @@ final class PinRow extends View {
     String entered() { return entered; }
 
     @Override protected void onMeasure(int w, int h) {
-        setMeasuredDimension(MeasureSpec.getSize(w), Theme.px(getContext(), HEIGHT));
+        setMeasuredDimension(MeasureSpec.getSize(w), Ui.px(getContext(), HEIGHT));
     }
 
     @Override protected void onDraw(Canvas c) {
-        float slot = Theme.pxf(getContext(), SLOT), gap = Theme.pxf(getContext(), GAP);
-        float x = Theme.pxf(getContext(), 8), y = (getHeight() - slot) / 2f;
+        float slot = Ui.pxf(getContext(), SLOT), gap = Ui.pxf(getContext(), GAP);
+        float x = Ui.pxf(getContext(), 8), y = (getHeight() - slot) / 2f;
         for (int i = 0; i < PinCode.LENGTH; i++) {
             r.set(x, y, x + slot, y + slot);
             c.drawRoundRect(r, slot / 5f, slot / 5f, card);
@@ -76,7 +77,7 @@ final class PinRow extends View {
 
     private void drawArrow(Canvas c, char k, RectF box) {
         float s = box.width() * 0.6f / 24f;
-        arrow.setStrokeWidth(2f);
+        arrow.setStrokeWidth(2f); // theme: the lucide arrow's own stroke in its 24 unit box
         c.save();
         c.translate(box.centerX(), box.centerY());
         c.rotate(k == PinCode.RIGHT ? 90 : k == PinCode.DOWN ? 180 : k == PinCode.LEFT ? 270 : 0);

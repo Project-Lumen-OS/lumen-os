@@ -47,13 +47,13 @@ public class ContextPanel extends ViewGroup {
     public ContextPanel(Context c) {
         super(c);
         mScrim = new View(c);
-        mScrim.setBackgroundColor(Color.BLACK_A40);
+        mScrim.setBackgroundColor(Color.BLACK_SCRIM_HOME_CONTEXT_PANEL);
         addView(mScrim);
         mPanel = new ListPanel(c);
         mPanel.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View v, android.graphics.Outline o) {
-                float r = Theme.pxf(Radius.R32);
+                float r = Theme.pxf(Radius.PANEL_HOME);
                 boolean rtl = Theme.rtl(v);
                 o.setRoundRect(rtl ? (int) -r : 0, 0, rtl ? v.getWidth() : (int) (v.getWidth() + r), v.getHeight(), r);
             }

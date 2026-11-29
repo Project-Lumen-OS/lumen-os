@@ -50,14 +50,14 @@ public class BackdropView extends FrameLayout {
      * at 70 % of the width (FRAME: 62 % to 20 %).
      */
     private static final int SCRIM = LumenTheme.DARK.scrim;
-    private static final int[] SCRIM_FULL = { a(Alpha.A80), a(Alpha.A55), a(Alpha.A12), a(Alpha.A00) };
+    private static final int[] SCRIM_FULL = { a(Alpha.SCRIM_HOME_F), a(Alpha.SCRIM), a(Alpha.SCRIM_HOME_A), a(Alpha.TRANSPARENT) };
     private static final float[] SCRIM_FULL_AT = { 0f, 0.30f, 0.56f, 0.70f };
-    private static final int[] SCRIM_FRAME = { a(Alpha.A62), a(Alpha.A35), a(Alpha.A20) };
+    private static final int[] SCRIM_FRAME = { a(Alpha.SCRIM_HOME_E), a(Alpha.SCRIM_HOME_C), a(Alpha.SCRIM_HOME_B) };
     private static final float[] SCRIM_FRAME_AT = { 0f, 0.45f, 1f };
-    private static final int TOP_SCRIM = Color.BLACK_A42, TOP_SCRIM_H = 200;
-    private static final float FADE_MID_DARK = Alpha.A78, FADE_MID_LIGHT = Alpha.A66;
+    private static final int TOP_SCRIM = Color.BLACK_SCRIM_HOME_TOP_SCRIM, TOP_SCRIM_H = 200;
+    private static final float FADE_MID_DARK = Alpha.SCRIM_HOME_FADE_MID_DARK, FADE_MID_LIGHT = Alpha.SCRIM_HOME_FADE_MID_LIGHT;
     private static final float FRAME_BLUR_ZOOM = 1.15f, FRAME_SATURATION = 0.65f, FRAME_BRIGHTNESS = 0.85f;
-    private static final int STILL_R = Radius.R20, BAR_INSET = Space.S20, BAR_H = 6;
+    private static final int STILL_R = Radius.TILE, BAR_INSET = Space.INSET_HOME_BAR_INSET, BAR_H = 6;
 
     private final Face[] mFace = new Face[2];
     private int mFront;
@@ -178,7 +178,7 @@ public class BackdropView extends FrameLayout {
     protected void dispatchDraw(Canvas c) {
         super.dispatchDraw(c);
         if (mVeil > 0f) {
-            mVeilPaint.setColor(Theme.alpha(Theme.BG, Alpha.A92 * mVeil));
+            mVeilPaint.setColor(Theme.alpha(Theme.BG, Alpha.SCRIM_HOME_VEIL_PAINT * mVeil));
             c.drawRect(0, 0, getWidth(), getHeight(), mVeilPaint);
         }
     }
@@ -240,7 +240,7 @@ public class BackdropView extends FrameLayout {
                     float y0 = Theme.pxf(Grid.ART_BLUR_FROM), y1 = Theme.pxf(Grid.ART_BLUR_TO);
                     int sc = c.saveLayer(0, y0, w, h, null);
                     cover(c, mBlur, w, h, 1f, false, mBmp);
-                    mMask.setShader(new LinearGradient(0, y0, 0, y1, Color.BLACK_A00, Theme.BLACK, Shader.TileMode.CLAMP));
+                    mMask.setShader(new LinearGradient(0, y0, 0, y1, Color.BLACK_TRANSPARENT, Theme.BLACK, Shader.TileMode.CLAMP));
                     c.drawRect(0, y0, w, h, mMask);
                     mMask.setShader(null);
                     c.restoreToCount(sc);
@@ -290,7 +290,7 @@ public class BackdropView extends FrameLayout {
             float x = right - fw, y = Theme.pxf(mStillY) + (boxH - fh) / 2f, r = Theme.pxf(STILL_R);
             mR.set(x, y, x + fw, y + fh);
             mP.setColor(Theme.BLACK);
-            mP.setShadowLayer(Theme.pxf(Elevation.E35), 0, Theme.pxf(Elevation.E30), Color.BLACK_A45);
+            mP.setShadowLayer(Theme.pxf(Elevation.E35), 0, Theme.pxf(Elevation.E30), Color.BLACK_SHADOW_HOME_STILL);
             c.drawRoundRect(mR, r, r, mP);
             mP.clearShadowLayer();
             mClip.reset();
@@ -303,7 +303,7 @@ public class BackdropView extends FrameLayout {
             c.drawBitmap(mSharp, mM, mBmp);
             if (mProgress >= 0) {
                 float l = Theme.pxf(BAR_INSET), bh2 = Theme.pxf(BAR_H), by = y + fh - l - bh2, rr = bh2 / 2;
-                mP.setColor(Color.WHITE_A28);
+                mP.setColor(Color.WHITE_TINT_HOME_STILL);
                 mR.set(x + l, by, x + fw - l, by + bh2);
                 c.drawRoundRect(mR, rr, rr, mP);
                 mP.setColor(Theme.WHITE);
@@ -313,7 +313,7 @@ public class BackdropView extends FrameLayout {
             c.restore();
             mP.setStyle(Paint.Style.STROKE);
             mP.setStrokeWidth(Math.max(1f, Theme.pxf(1)));
-            mP.setColor(Color.WHITE_A12);
+            mP.setColor(Color.WHITE_TINT);
             mR.set(x, y, x + fw, y + fh);
             c.drawRoundRect(mR, r, r, mP);
             mP.setStyle(Paint.Style.FILL);

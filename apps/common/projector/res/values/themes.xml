@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Z9x.Settings" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/z9x_bg</item>
+        <item name="android:colorAccent">@color/z9x_accent</item>
     </style>
     <style name="Theme.Z9x.Overlay" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>

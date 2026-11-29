@@ -11,6 +11,8 @@ import android.widget.TextView;
 
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
 
 /**
  * The shared pieces of the geometry cards (zoom and shift, rotation): the full-screen window and the card. The picture
@@ -42,7 +44,7 @@ final class EdgeGrid {
         card.setPadding(pad, pad, pad, pad);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Theme.PANEL_BG);
-        bg.setCornerRadius(Theme.px(c, 24));
+        bg.setCornerRadius(Theme.px(c, Radius.PANEL_PANEL));
         card.setBackground(bg);
         return card;
     }
@@ -53,7 +55,7 @@ final class EdgeGrid {
         t.setTextColor(color);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, Theme.px(c, 6), 0, Theme.px(c, 6));
+        t.setPadding(0, Theme.px(c, Space.LIST_PAD_PANEL), 0, Theme.px(c, Space.LIST_PAD_PANEL));
         return t;
     }
 }

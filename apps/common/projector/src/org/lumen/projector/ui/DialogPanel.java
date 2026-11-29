@@ -9,6 +9,9 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Text;
+
 /**
  * Centred XGIMI-style confirmation card (title, message, up to two buttons). It is a Panel, so it
  * replaces the current panel; to confirm INSIDE the quick panel instead, push
@@ -57,7 +60,7 @@ public class DialogPanel extends Panel {
         card.setPadding(pad, pad, pad, pad);
         LinearLayout.LayoutParams wrap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (title != null) card.addView(new TextRow(c, title, Theme.PANEL_TITLE_SIZE * 0.9f, Theme.TEXT), wrap);
+        if (title != null) card.addView(new TextRow(c, title, Text.XGIMI_DIALOG_TITLE, Theme.TEXT), wrap);
         if (message != null) card.addView(new TextRow(c, message), wrap);
         View spacer = new View(c);
         card.addView(spacer, new LinearLayout.LayoutParams(1, Theme.px(c, 16)));
@@ -79,8 +82,8 @@ public class DialogPanel extends Panel {
     @Override
     protected void onShown(View root) {
         root.setAlpha(0f);
-        root.setScaleX(0.96f);
-        root.setScaleY(0.96f);
+        root.setScaleX(Focus.POPUP_FROM);
+        root.setScaleY(Focus.POPUP_FROM);
         root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Theme.PANEL_FADE_MS)
                 .setInterpolator(Theme.panelInterpolator()).start();
     }

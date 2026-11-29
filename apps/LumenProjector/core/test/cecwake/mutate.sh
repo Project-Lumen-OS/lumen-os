@@ -23,11 +23,6 @@ EOF
 }
 mutant 'return !androidWoke;' 'return true;' "app request after every wake"
 mutant 'return !androidWoke;' 'return false;' "no app request after the standby exit"
-mutant 'if (cecWakeAt < 0 || byHdmiDevice) return null;' 'if (cecWakeAt < 0) return null;' "HDMI device sleeps count"
-mutant 'if (since < 0 || since >= QUICK_SLEEP_MS) return null;' 'if (since < 0 || since > QUICK_SLEEP_MS) return null;' "quick sleep bound"
-mutant 'if (bad.size() > STORM_MAX) paused = true;' 'if (bad.size() >= STORM_MAX) paused = true;' "storm limit off by one"
-mutant 'now - bad.peekFirst() > STORM_WINDOW_MS' 'now - bad.peekFirst() > STORM_WINDOW_MS * 4' "storm window"
-mutant 'paused = false;' '' "a remote key does not end the pause"
 # the wake reason (HB beta30: a silent helper made every remote wake a CEC wake)
 mutant 'if (!armed || now == null || !now.toLowerCase(Locale.ROOT).contains("cec")) return null;' \
        'if (now == null) return armed ? "PM51 unknown (wake reason helper did not answer)" : null; if (!armed || !now.toLowerCase(Locale.ROOT).contains("cec")) return null;' \
@@ -60,6 +55,8 @@ pmutant 'String now = helper ? queryPmWakeName() : null;' 'String now = queryPmW
 pmutant 'sPmNameAtOff = wakeHelper() ? queryPmWakeName() : null;' 'sPmNameAtOff = queryPmWakeName();' "the sleep waits for a helper the image lacks"
 pmutant 'if (lampOn == null || !sArmedAtSleep || !wakeHelper()) return false;' 'if (lampOn == null || !sArmedAtSleep) return false;' "the lamp waits for a verdict nothing can give"
 pmutant 'String src = WakeRules.cecWake(sArmedAtSleep, before, now);' 'String src = now == null && sArmedAtSleep ? "PM51 unknown (wake reason helper did not answer)" : WakeRules.cecWake(sArmedAtSleep, before, now);' "CecPolicy turns a silent helper into a CEC wake"
+pmutant 'if (NightGuard.off(CecSettings.nightChoice(sApp))) return false;   // stock: the lamp at once' '' "the lamp waits for a verdict with the night guard off"
+pmutant 'if (!Boolean.TRUE.equals(CecSettings.wakeOn(sApp))) return "turn on with an HDMI device is off";' 'if (!Boolean.TRUE.equals(CecSettings.wakeOn(sApp))) return "turn on with an HDMI device is off"; if (sCecWakeAt > 0) StandbyController.enter(sApp, "cec_unattended");' "an automatic sleep after a CEC wake is back"
 # the night guard (lumen-cec NightGuard): the same replay must fail
 N=$HERE/../../core/lumen-cec/src/org/lumen/projector/cec/NightGuard.java
 cp "$N" "$T/NightGuard.java.orig"
@@ -79,7 +76,22 @@ EOF
 nmutant 'public static final int DEFAULT = 0;' 'public static final int DEFAULT = 4;' "old default 01:00-07:00"
 nmutant 'return stored != null && stored >= 0 && stored < CHOICES.length ? stored : DEFAULT;' 'return DEFAULT;' "a stored choice ignored"
 nmutant 'if (r[0] < 0) return false;' '' "off refuses"
+nmutant 'return CHOICES[choice(i)][0] < 0;' 'return false;' "the night guard never reads as off"
+nmutant 'return CHOICES[choice(i)][0] < 0;' 'return CHOICES[i < 0 ? 0 : i % CHOICES.length][0] < 0 && i < CHOICES.length;' "a nonsense choice is not clamped"
 nmutant '(hourOfDay >= r[0] && hourOfDay < r[1])' '(hourOfDay >= r[0] && hourOfDay <= r[1])' "end hour included"
 nmutant '(hourOfDay >= r[0] || hourOfDay < r[1])' '(hourOfDay >= r[0] && hourOfDay < r[1])' "midnight span"
+F=$HERE/src/org/lumen/projector/cec/CecFrameworkWake.java
+cp "$F" "$T/CecFrameworkWake.java.orig"
+trap 'cp "$T/WakeRules.java.orig" "$W"; cp "$T/CecPolicy.java.orig" "$P"; cp "$T/NightGuard.java.orig" "$N"; cp "$T/CecFrameworkWake.java.orig" "$F"; rm -rf "$T"' EXIT
+python3 -c '
+import sys
+p = sys.argv[1]
+t = open(p).read()
+old = "LampStandby.shutdownInFlight() ? \"power-off in progress\" : null;"
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, "LampStandby.shutdownInFlight() ? \"power-off in progress\" : !takeWakeSlot() ? \"storm\" : null;"))
+' "$F"
+if sh "$HERE/test/cecwake/run.sh" >/dev/null 2>&1; then alive=$((alive + 1)); echo "ALIVE the Play 6 wake limit is back"; else killed=$((killed + 1)); fi
+cp "$T/CecFrameworkWake.java.orig" "$F"
 echo "cec wake mutants: $killed killed, $alive alive"
 [ "$alive" -eq 0 ]

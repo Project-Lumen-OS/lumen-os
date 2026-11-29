@@ -7,6 +7,8 @@
 #  2. every module source compiles against Android 34 (android.jar + the framework headers, a stub R of the module
 #     resources), so the Android side is checked without a device;
 #  3. report_helper_test.sh: the image's root log helper (tokens, refusals, scrub, caps, file modes, cleanup);
+#     logkeep_test.sh: the persistent log of the last starts; logkeep_rss_test.sh: its writers' memory under the
+#     device awk (one-true-awk 20231124, built once from source: needs cc, curl and bison, or LUMEN_TEST_AWK);
 #  4. check_repo.py: texts in every language, the wiring of every projector app, the menu row, the consent lines, the
 #     log helper wiring (no log access dialog path, every report app may read it, staged for every image).
 #  5. ui/guard_test.py: the key walk sends only to a running fake server on this host and stops on anything else.
@@ -63,6 +65,7 @@ I=$G/apps/core/lumen-icons
 echo "ok   android: $(ls "$S"/*.java | wc -l | tr -d ' ') module sources compile against android-34"
 bash "$HERE/test/report_helper_test.sh"
 bash "$HERE/test/logkeep_test.sh"
+bash "$HERE/test/logkeep_rss_test.sh"
 python3 -B "$HERE/tools/report_icons.py" check
 python3 -B "$HERE/test/check_repo.py" "$G"
 python3 -B "$HERE/test/ui/guard_test.py"

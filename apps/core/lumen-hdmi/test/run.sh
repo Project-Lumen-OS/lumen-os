@@ -5,6 +5,8 @@
 # platform headers, and the wiring of every model (Z9X and HB through source/GmpfRelinkHost, the X50 family through
 # X50RelinkHost and its HdmiHal.EDID): sh apps/core/lumen-hdmi/test/run.sh
 # HdmiAudioKeys (the stock audio HAL keys of the HDMI input) runs with the rules, HdmiAudio compiles with the relink.
+# SwitchBlank (the stock player's screen blank around a source switch) in virtual time, AreaReset (the player start's
+# display area check) against the stock integer math.
 # SourceOff replays test/source_off_traces.tsv (the owner's PS5 rest and power off, Yandex Station cases).
 # Targeted mutants: python3 apps/core/lumen-hdmi/test/mutate.py
 set -eu
@@ -22,6 +24,13 @@ mkdir -p "$OUT/rules" "$OUT/glue"
 "$JAVA_HOME/bin/java" -cp "$OUT/rules" org.lumen.hdmi.HdmiLinkTest
 "$JAVA_HOME/bin/java" -cp "$OUT/rules" org.lumen.hdmi.EdidModesTest
 "$JAVA_HOME/bin/java" -cp "$OUT/rules" org.lumen.hdmi.HdmiAudioKeysTest
+# SwitchBlank (the stock player's screen blank around a source switch, the models whose feature.xml asks for it)
+mkdir -p "$OUT/blank"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/blank" "$S/SwitchBlank.java" "$HERE/SwitchBlankTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/blank" org.lumen.hdmi.SwitchBlankTest
+# AreaReset (the stock player start's display area check: restoreWinByAspRatio when the area is not full)
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/blank" "$S/AreaReset.java" "$HERE/AreaResetTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/blank" org.lumen.hdmi.AreaResetTest
 # SourceOff (the watched HDMI source turned off: the projector follows it) with the live PS5 traces replayed
 mkdir -p "$OUT/off"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/off" "$S/SourceOff.java" "$HERE/SourceOffTest.java"
@@ -41,7 +50,7 @@ mkdir -p "$OUT/replay"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/glue" -cp "$HJ:$AJ" "$S/HdmiLink.java" \
   "$S/EdidModes.java" "$S/RelinkHost.java" "$S/HdmiRelink.java" "$S/HdmiAudioKeys.java" "$S/HdmiAudio.java" \
   "$S/SourceOff.java" "$S/SourceFollow.java" "$S/CecLog.java" "$S/SleepCec.java" "$S/InactiveSleep.java" \
-  "$S/SleepSource.java"
+  "$S/SleepSource.java" "$S/SwitchBlank.java" "$S/AreaReset.java"
 echo "HdmiRelink, HdmiAudio and SourceFollow: compile against the platform headers"
 
 # wiring: each line FILE<TAB>TEXT must be found (fixed string) in FILE; FILE<TAB>!TEXT must not be in FILE

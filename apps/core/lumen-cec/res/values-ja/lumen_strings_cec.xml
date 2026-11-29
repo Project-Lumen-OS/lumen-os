@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">夜間ガード</string>
     <string name="lumen_cec_night_off">オフ</string>
     <string name="lumen_cec_night_desc">この時間帯は、HDMI 機器からプロジェクターの電源を入れることはできません。</string>
-    <string name="lumen_cec_paused">映像のない起動が続いたため一時停止しています。リモコンを使うと再開します。</string>
     <string name="lumen_cec_switch">機器の電源が入ったらその機器に切り替える</string>
     <string name="lumen_cec_send_standby">プロジェクターと一緒に HDMI 機器の電源を切る</string>
     <string name="lumen_cec_follow_info">視聴中の機器の電源が切れると、プロジェクターもスリープします。</string>

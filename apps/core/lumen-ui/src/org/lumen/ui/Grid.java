@@ -53,8 +53,8 @@ public final class Grid {
     /** How the art fades: the bottom blur 560..700, the field 600..790 (78 % at 690, 66 % in the light theme). */
     public static final int ART_BLUR_FROM = 560, ART_BLUR_TO = 700, ART_FADE_FROM = 600, ART_FADE_MID = 690,
             ART_FADE_TO = 790;
-    /** The Apps page: title line, first line of tiles, line pitch (tile, name, gap). */
-    public static final int APPS_TITLE_Y = 88, APPS_GRID_Y = 184, APPS_PITCH = 232;
+    /** The Apps page: first line of tiles (its title and hint stand on it), line pitch (tile, name, gap). */
+    public static final int APPS_GRID_Y = 184, APPS_PITCH = 232;
 
     private Grid() {}
 

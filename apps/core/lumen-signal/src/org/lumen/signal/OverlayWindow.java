@@ -24,12 +24,14 @@ import org.lumen.remote.keys.KeyHook;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Overlays;
+import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * The one window of every developer overlay (the signal panel, the sensor card, the diagnostics sheet), a
@@ -56,9 +58,11 @@ public final class OverlayWindow {
         void collapse();
     }
 
-    public static final int RADIUS = Theme.Radius.OVERLAY_CARD, HINT = Theme.Type.OVERLAY_SMALL,
-            TITLE = Theme.Type.OVERLAY_TITLE, LABEL = Theme.Type.OVERLAY_LABEL, VALUE = Theme.Type.OVERLAY_VALUE,
-            SMALL = Theme.Type.OVERLAY_SMALL, SECTION = Theme.Type.OVERLAY_SECTION, ROW_H = 32;
+    public static final int RADIUS = Theme.Radius.OVERLAY_CARD, ROW_H = 32;
+    /** The text roles of the developer cards (signal, sensors): Inter at the role's weight, tabular digits. */
+    public static final TextStyle HINT = Theme.Text.MENU_HINT, TITLE = Theme.Text.TITLE,
+            LABEL = Theme.Text.MENU_CAPTION, VALUE = Theme.Text.MENU_VALUE, SMALL = Theme.Text.MENU_CAPTION,
+            KEY = Theme.Text.MENU_CHIP, SECTION = Theme.Text.MENU_SECTION;
     private static final int SCROLL_STEP = 120;
     /** Every overlay on screen: a Lumen panel coming or going changes whether they may take the keys. */
     private static final Set<OverlayWindow> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
@@ -85,7 +89,7 @@ public final class OverlayWindow {
     /** the small card's last size (px), where the sheet grows from and folds into */
     private int cardW, cardH;
     private float px = 1f;
-    private Typeface regular, medium, bold;
+    private final android.util.SparseArray<Typeface> faces = new android.util.SparseArray<>();
 
     /** {@code title}: the window title (dumpsys window); {@code cardHeight}: design px of a card never measured. */
     public OverlayWindow(Context c, String title, int cardHeight, Keys keys) {
@@ -325,7 +329,7 @@ public final class OverlayWindow {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
-        l.addView(text(SignalPanel.text(c, SignalText.HINT_HOLD), HINT, regular(), look.mute), margins(0, 0, 10, 0));
+        l.addView(text(SignalPanel.text(c, SignalText.HINT_HOLD), HINT, look.mute), margins(0, 0, 10, 0));
         l.addView(hints(look, new int[] {R.drawable.lumen_ic_radio_on, R.drawable.lumen_ic_arrow_back},
                 new String[] {SignalPanel.text(c, SignalText.HINT_MORE), SignalPanel.text(c, SignalText.HINT_GONE)}));
         return l;
@@ -341,20 +345,20 @@ public final class OverlayWindow {
             key.setBackground(round(look.key, 14));
             key.addView(icon(icons[i], 18, look.ink), new FrameLayout.LayoutParams(d(18), d(18), Gravity.CENTER));
             l.addView(key, new LinearLayout.LayoutParams(d(28), d(28)));
-            l.addView(text(texts[i], HINT, regular(), look.mute), margins(9, 0, i + 1 < icons.length ? 16 : 0, 0));
+            l.addView(text(texts[i], HINT, look.mute), margins(9, 0, i + 1 < icons.length ? 16 : 0, 0));
         }
         return l;
     }
 
     /** An icon, then {@code s} filling the rest of the line. */
-    public LinearLayout iconLine(int icon, String s, int size, Typeface tf, int ink, int iconInk) {
+    public LinearLayout iconLine(int icon, String s, TextStyle st, int ink, int iconInk) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
-        l.addView(icon(icon, size + 4, iconInk));
-        TextView t = text(s, size, tf, ink);
+        l.addView(icon(icon, st.size + 4, iconInk));
+        TextView t = text(s, st, ink);
         l.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        ((LinearLayout.LayoutParams) t.getLayoutParams()).setMarginStart(d(Theme.Space.S10));
+        ((LinearLayout.LayoutParams) t.getLayoutParams()).setMarginStart(d(Theme.Space.MENU_ITEM_GAP_OVERLAY_ICON_LINE));
         return l;
     }
 
@@ -390,7 +394,19 @@ public final class OverlayWindow {
         return v;
     }
 
-    public TextView text(String s, int size, Typeface tf, int color) {
+    /** A text in a role: size, the role's Inter weight, its letter spacing. */
+    public TextView text(String s, TextStyle st, int color) {
+        TextView t = text(s, st.size, face(st.weight), color);
+        if (st.tracking != 0f) t.setLetterSpacing(st.tracking);
+        return t;
+    }
+
+    /** Raw data in the fixed-width face (sensor lines) at a role's size. */
+    public TextView mono(String s, TextStyle st, int color) {
+        return text(s, st.size, Typeface.MONOSPACE, color); // theme: raw sensor lines keep the fixed-width face
+    }
+
+    private TextView text(String s, int size, Typeface tf, int color) {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * px);
@@ -431,26 +447,14 @@ public final class OverlayWindow {
     /** Design px at 1920x1080 on this screen. */
     public int d(int designPx) { return Math.round(designPx * px); }
 
-    public Typeface regular() {
-        return regular != null ? regular : (regular = font(Theme.Weight.W450, Typeface.DEFAULT));
-    }
-
-    public Typeface medium() {
-        return medium != null ? medium : (medium = font(Theme.Weight.W540, Typeface.DEFAULT));
-    }
-
-    public Typeface bold() {
-        return bold != null ? bold : (bold = font(Theme.Weight.W620, Typeface.DEFAULT_BOLD)); // theme: fallback face
-    }
-
-    /** Inter (the menu's font, assets of lumen-menu) at a weight; the system font when the app has none. */
-    private Typeface font(int weight, Typeface fallback) {
-        try {
-            Typeface t = new Typeface.Builder(c.getAssets(), Theme.Type.FAMILY)
-                    .setFontVariationSettings("'wght' " + weight).build();
-            return t != null ? t : fallback;
-        } catch (Throwable t) {
-            return fallback;
+    /** Inter at a role's weight, one face per weight; a semibold or heavier role falls back to the bold system face. */
+    private Typeface face(int weight) {
+        Typeface t = faces.get(weight);
+        if (t == null) {
+            t = Inter.of(c, weight, Inter.OPSZ_MIN); // the cards keep Inter's default optical size
+            faces.put(weight, t);
         }
+        return t;
     }
+
 }

@@ -15,8 +15,9 @@ python3 -B "$G/tools/control/gen_vcontrol.py" --check
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
 HJ=$G/apps/sdk/framework-full-headers.jar
 ST=$G/apps/core/lumen-stats/src/org/lumen/stats
-find "$HERE/src" "$HERE/test/org" -name '*.java' > "$OUT/sources"
-printf '%s\n' "$ST/Device.java" "$ST/Models.java" "$ST/Release.java" "$ST/Ping.java" >> "$OUT/sources"
+# a javac argument file, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+find "$HERE/src" "$HERE/test/org" -name '*.java' | sed 's/.*/"&"/' > "$OUT/sources"
+printf '"%s"\n' "$ST/Device.java" "$ST/Models.java" "$ST/Release.java" "$ST/Ping.java" >> "$OUT/sources"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -Xlint:all -Werror -Xlint:-options -Xlint:-classfile -proc:none -source 11 -target 11 \
   -d "$OUT/classes" -cp "$HJ:$AJ" @"$OUT/sources"
 "$JAVA_HOME/bin/java" -cp "$OUT/classes:$AJ" org.lumen.control.vcontrol.VcontrolTest "$G"

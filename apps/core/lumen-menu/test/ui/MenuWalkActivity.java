@@ -40,6 +40,7 @@ public class MenuWalkActivity extends Activity {
         v.setBackgroundColor(0xFF808080);
         setContentView(v);
         echoRows(getIntent().getStringExtra("echo"));
+        echoRules(getIntent().getStringExtra("echo_hide"), getIntent().getStringExtra("echo_grey"));
         ProjectorFeatures dev = (ProjectorFeatures) Proxy.newProxyInstance(getClassLoader(),
                 new Class<?>[]{ProjectorFeatures.class}, (p, m, a) -> {
                     switch (m.getName()) {
@@ -75,9 +76,12 @@ public class MenuWalkActivity extends Activity {
 
     /**
      * Device rows of the stand-in that answer as a real adapter does (test/ui/async_rows_walk.py): {@code echo} names
-     * them (comma list of feature ids), each starts on its first option ("on" for a switch); a write stores the value
-     * and answers 150 ms later with the adapter's own read-back of its device rows alone (Result.done(read), as
-     * SettingsRows.set and every family's adapter), which carries none of the menu's own values.
+     * them (comma list of feature ids), each starts on its first option ("on" for a switch) or on {@code id=value}; a
+     * write stores the value and answers 150 ms later with the adapter's own read-back of its device rows alone
+     * (Result.done(read), as SettingsRows.set and every family's adapter), which carries none of the menu's own values.
+     * {@code echo_hide} (comma list of row:switch) hides a row while its switch is off, {@code echo_grey} (comma list of
+     * id|option) closes options as the device does (MenuState greyIf): the TITAN rainbow reduction mode
+     * (test/ui/rbe_mode_walk.py).
      */
     private final java.util.Map<FeatureId, String> echo = new java.util.LinkedHashMap<>();
     private boolean late;
@@ -87,10 +91,27 @@ public class MenuWalkActivity extends Activity {
         late = true;
         org.lumen.menu.MenuProfile p = MenuController.profile(getApplicationContext());
         for (String id : ids.split(",")) {
-            FeatureId f = FeatureId.of(id.trim());
+            String[] kv = id.trim().split("=", 2);
+            FeatureId f = FeatureId.of(kv[0]);
             if (f == null) continue;
             List<String> o = p.options(f);
-            echo.put(f, o == null || o.isEmpty() ? "on" : o.get(0));
+            echo.put(f, kv.length > 1 ? kv[1] : o == null || o.isEmpty() ? "on" : o.get(0));
+        }
+    }
+
+    private final java.util.Map<FeatureId, FeatureId> hideOff = new java.util.LinkedHashMap<>();
+    private final List<String[]> grey = new java.util.ArrayList<>();
+
+    private void echoRules(String hide, String greys) {
+        if (hide != null && !hide.isEmpty()) for (String h : hide.split(",")) {
+            String[] rs = h.trim().split(":", 2);
+            if (rs.length == 2 && FeatureId.of(rs[0]) != null && FeatureId.of(rs[1]) != null) {
+                hideOff.put(FeatureId.of(rs[0]), FeatureId.of(rs[1]));
+            }
+        }
+        if (greys != null && !greys.isEmpty()) for (String g : greys.split(",")) {
+            String[] ft = g.trim().split("\\|", 2);
+            if (ft.length == 2 && FeatureId.of(ft[0]) != null) grey.add(ft);
         }
     }
 
@@ -98,10 +119,16 @@ public class MenuWalkActivity extends Activity {
         MenuState.Builder b = MenuState.builder();
         org.lumen.menu.MenuProfile p = MenuController.profile(getApplicationContext());
         for (java.util.Map.Entry<FeatureId, String> e : echo.entrySet()) {
+            FeatureId sw = hideOff.get(e.getKey());
+            if (sw != null && "off".equals(echo.get(sw))) {               // hidden, no value: as the adapter reads it
+                b.hide(e.getKey());
+                continue;
+            }
             List<String> o = p.options(e.getKey());
             if (o != null && !o.isEmpty()) b.options(e.getKey(), o);
             b.put(e.getKey(), e.getValue());
         }
+        for (String[] g : grey) b.greyIf(FeatureId.of(g[0]), g[1], true);
         return b.build();
     }
 
@@ -145,6 +172,15 @@ public class MenuWalkActivity extends Activity {
             if (all instanceof java.util.Map) {
                 for (java.util.Map.Entry<?, ?> e : ((java.util.Map<?, ?>) all).entrySet()) {
                     w.println("walk.all f=" + ((FeatureId) e.getKey()).id + " " + describe((View) e.getValue()));
+                }
+            }
+            Object radios = field(menu, "inline");                     // the inline radio rows of a choice, in order
+            if (radios instanceof java.util.Map) {
+                for (java.util.Map.Entry<?, ?> e : ((java.util.Map<?, ?>) radios).entrySet()) {
+                    List<?> l = (List<?>) e.getValue();
+                    for (int i = 0; i < l.size(); i++) {
+                        w.println("walk.radio f=" + ((FeatureId) e.getKey()).id + " i=" + i + " " + describe((View) l.get(i)));
+                    }
                 }
             }
         };
@@ -233,7 +269,9 @@ public class MenuWalkActivity extends Activity {
 
     private static String describe(View v) {
         if (v == null) return "none";
-        StringBuilder s = new StringBuilder("class=" + v.getClass().getSimpleName() + " focused=" + v.isFocused());
+        StringBuilder s = new StringBuilder("class=" + v.getClass().getSimpleName() + " focused=" + v.isFocused()
+                + " vis=" + (v.getVisibility() == View.VISIBLE) + " on="
+                + (v instanceof org.lumen.projector.ui.Row ? ((org.lumen.projector.ui.Row) v).isRowEnabled() : v.isEnabled()));
         for (String n : new String[]{"key", "title", "value", "text", "checked", "index", "known"}) {
             Object o = field(v, n);
             if (o != null) s.append(' ').append(n).append('=').append(String.valueOf(o).replace('\n', ' '));

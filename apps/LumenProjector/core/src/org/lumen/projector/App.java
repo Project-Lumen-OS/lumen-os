@@ -158,6 +158,19 @@ public final class App extends Application {
             org.lumen.hdmi.HdmiAudio.install(this, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
             AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiAudio::onTvEvent);
         } catch (Throwable t) { Log.e(TAG, "HdmiAudio.install", t); }
+        // the vendor's audio events to the audio HAL (as the stock system service of every family), each connection
+        try {
+            org.lumen.audio.VendorAudioRelay.install(this);
+            Hal.addConnectedListener(() -> Hal.run((g, g2) -> {
+                if (!g.hasAudioListener()) return;
+                try {
+                    g.setAudioListener(org.lumen.audio.VendorAudioRelay::onAudioEvent);
+                    Log.i(TAG, "vendor audio event callback registered");
+                } catch (Throwable t) {
+                    Log.w(TAG, "vendor audio event callback: " + t);
+                }
+            }));
+        } catch (Throwable t) { Log.e(TAG, "VendorAudioRelay.install", t); }
         // ===== v6.3 manual keystone: resume real-time keystone if a session could not (paused marker) =====
         try { org.lumen.projector.panel.ManualKeystonePanel.install(this); } catch (Throwable t) { Log.e(TAG, "ManualKeystonePanel.install", t); }
         // ===== Lumen OS 1.0: SetupBridge events, Recents boot-clean at user unlock =====

@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">彩虹效應抑制</string>
+    <string name="lumen_m_anti_rbe_mode">彩虹效應抑制模式</string>
+    <string name="lumen_m_anti_rbe_enhanced">增強</string>
     <string name="lumen_m_zoom_move">畫面位移</string>
     <string name="lumen_gm_rule_vrr_speed">請先開啟極速</string>
     <string name="lumen_gm_rule_hdr_signal">請確認訊號源設備輸出HDR訊號</string>

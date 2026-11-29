@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.animation.LinearInterpolator;
 
 import org.lumen.setup.R;
+import org.lumen.ui.theme.Theme;
 
 /**
  * An icon of the Lumen set (apps/core/lumen-icons, Material Symbols Rounded vectors): never a hand-drawn glyph. The
@@ -117,7 +118,7 @@ public class Icon extends View {
         boolean want = mType == SPINNER && isAttachedToWindow() && isShown();
         if (want && mSpin == null) {
             mSpin = ValueAnimator.ofFloat(0f, 360f);
-            mSpin.setDuration(1000);
+            mSpin.setDuration(Theme.Motion.MS1000);
             mSpin.setRepeatCount(ValueAnimator.INFINITE);
             mSpin.setInterpolator(new LinearInterpolator());
             mSpin.addUpdateListener(a -> {

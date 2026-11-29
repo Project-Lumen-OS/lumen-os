@@ -25,4 +25,6 @@
     <string name="back_key_guide">RETOUR contrôle maintenant l\'appareil connecté. Appuyez sur ACCUEIL pour quitter.</string>
     <string name="toast_no_input">%1$s n\'est pas disponible</string>
     <string name="toast_setup_running">Terminez d\'abord la configuration</string>
+    <string name="plug_tip_switch">Basculement vers %1$s, appuyez sur @ pour annuler</string>
+    <string name="plug_tip_cancelled">Changement annulé</string>
 </resources>

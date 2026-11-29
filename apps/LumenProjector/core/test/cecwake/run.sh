@@ -27,4 +27,14 @@ for w in 'String now = helper ? queryPmWakeName() : null;' \
   grep -qF "$w" "$P" || { echo "FAIL CecPolicy wiring, missing: $w"; exit 1; }
 done
 if grep -q 'did not answer)"' "$P"; then echo "FAIL CecPolicy: a silent wake reason helper makes a CEC wake again"; exit 1; fi
+# stock: nothing puts the projector back to sleep after a CEC wake (no unattended return, no storm limit); the only
+# sleep CecPolicy starts is the night guard's veto, and the lamp waits for a verdict only while the night guard is on
+for w in 'if (NightGuard.off(CecSettings.nightChoice(sApp))) return false;' \
+         'StandbyController.enter(sApp, "cec_veto: " + block)'; do
+  grep -qF "$w" "$P" || { echo "FAIL CecPolicy stock wiring, missing: $w"; exit 1; }
+done
+if [ "$(grep -c 'StandbyController.enter(sApp' "$P")" -ne 1 ]; then echo "FAIL CecPolicy: a sleep path other than the night guard veto"; exit 1; fi
+if grep -qE 'cec_unattended|Storm|stormPaused|UNATTENDED' "$P" "$C/WakeRules.java"; then echo "FAIL CecPolicy: the unattended return or the storm limit is back"; exit 1; fi
+F=$C/CecFrameworkWake.java
+if grep -qE 'takeWakeSlot|MAX_WAKES|WINDOW_MS' "$F"; then echo "FAIL CecFrameworkWake: the Play 6 wake limit is back"; exit 1; fi
 echo "cec wake wiring: ok"

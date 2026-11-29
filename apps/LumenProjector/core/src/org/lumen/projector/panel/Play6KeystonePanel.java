@@ -17,6 +17,7 @@ import android.view.WindowManager;
 
 import org.lumen.menu.EdgeFrame;
 import org.lumen.menu.FocusChart;
+import org.lumen.menu.OkPress;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
@@ -26,8 +27,11 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Stroke;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Manual 4-point keystone of the Play 6. A fork of Z9xProjector panel/ManualKeystonePanel.java
@@ -78,8 +82,8 @@ public final class Play6KeystonePanel extends Panel {
     /** Direction from each corner (TL, TR, BR, BL) into the picture (drawing). */
     private static final int[] IN_X = {1, -1, -1, 1}, IN_Y = {1, 1, -1, -1};
     /** Default view: a lit alignment grid over the whole frame (grey, not white: a white frame dazzles). */
-    private static final int GRID_BG = 0xFF8A8A8A, GRID_LINE = 0xFFE6E6E6;
-    private static final float GRID_CELL = 120, GRID_PX = 2, GRID_CENTRE_PX = 4;
+    private static final int GRID_BG = Color.KEYSTONE_GRID, GRID_LINE = Color.KEYSTONE_GRID_LINE;
+    private static final float GRID_CELL = 120, GRID_PX = Stroke.W2, GRID_CENTRE_PX = Stroke.W4;
     /** MENU cycles these views. */
     private static final int VIEW_FRAME = 0, VIEW_CHART = 1, VIEW_PREVIEW = 2, VIEW_QUAD = 3, VIEWS = 4;
     private static final String[] VIEW_NAMES = {"grid", "chart", "preview", "quad"};
@@ -119,6 +123,7 @@ public final class Play6KeystonePanel extends Panel {
     private int viewMode = VIEW_FRAME;                           // main thread; MENU cycles it
     private int state = STATE_WAIT;                              // main thread
     private boolean backExit, refusedReturn;
+    private final OkPress okPress = new OkPress();
     private long lastLimitNote;
     private int moveSeq;                                         // main thread writes under lock
     private long pendingSince;                                   // under lock: uptime of the oldest move not sent yet (0 = none)
@@ -861,8 +866,10 @@ public final class Play6KeystonePanel extends Panel {
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                // OK = next corner on release; holding it does nothing (no full-frame reset on the Play 6)
-                if (action == KeyEvent.ACTION_UP && !ev.isCanceled() && ev.getEventTime() - ev.getDownTime() < 800) nextCorner();
+                // OK = next corner (a short press, as every geometry screen); holding it does nothing (no full-frame reset
+                // on the Play 6), a lone release whose DOWN went elsewhere is nothing
+                if (okPress.feed(action, ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled())
+                        == OkPress.SHORT) nextCorner();
                 return true;
             case KeyEvent.KEYCODE_MENU:
                 // View only. Grid -> the test chart (the model's focus chart) -> frame over the picture below ->
@@ -973,7 +980,7 @@ public final class Play6KeystonePanel extends Panel {
             // move the visible edge inwards. Rects on whole pixels only.
             edge = new Paint();
             edge.setStyle(Paint.Style.FILL);
-            edge.setColor(0xFFFFFFFF);
+            edge.setColor(org.lumen.ui.theme.Theme.Color.WHITE);
             mark = new Paint(edge);
             gridLine = new Paint(edge);
             gridLine.setColor(GRID_LINE);
@@ -981,12 +988,12 @@ public final class Play6KeystonePanel extends Panel {
             markSel.setColor(Theme.ACCENT);
             quadEdge = new Paint(Paint.ANTI_ALIAS_FLAG);       // diagnostic quad only
             quadEdge.setStyle(Paint.Style.STROKE);
-            quadEdge.setStrokeWidth(Theme.pxf(c, 4));
-            quadEdge.setColor(0xFFFFD000);
+            quadEdge.setStrokeWidth(Theme.pxf(c, Stroke.W4));
+            quadEdge.setColor(Color.KEYSTONE_EDGE);
             arrowFill = Theme.fill(Theme.ACCENT);
-            title = Theme.text(c, Theme.ROW_TITLE_SIZE, Theme.TEXT, true);
-            sub = Theme.text(c, Theme.ROW_VALUE_SIZE, Theme.ACCENT, true);
-            hint = Theme.text(c, Theme.NOTIFY_DESC_SIZE, Theme.TEXT_DIM, false);
+            title = Theme.text(c, Theme.ROW_TITLE_BOLD, Theme.TEXT);
+            sub = Theme.text(c, Theme.ROW_VALUE_BOLD, Theme.ACCENT);
+            hint = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT_DIM);
             titleText = c.getString(R.string.panel_kst_manual);
             hintMove = c.getString(R.string.kst_hint_move);
             hintBack = c.getString(R.string.p6_kst_hint_back);

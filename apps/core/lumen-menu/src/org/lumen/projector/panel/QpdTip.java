@@ -17,7 +17,8 @@ import android.view.View;
 
 import org.lumen.menu.ProjectionSetup;
 import org.lumen.projector.R;
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * Hint block at the top of a popup: a picture and a short text. Only for the items the stock settings show a hint
@@ -27,8 +28,11 @@ import org.lumen.projector.ui.Theme;
  * back now, redrawn by {@link #show} on every change.
  */
 final class QpdTip extends View {
-    private static final int BODY = 0xFFB9C2D0, LENS = 0xFF3B78E7, STAND = 0xFF5A6476, ROOM = 0x14FFFFFF,
-            ROOM_LINE = 0x33FFFFFF, SCREEN = 0xFFEFF3FA, PERSON = 0xFFF4F4F6, GAZE = 0x80F4F4F6, GHOST = 0x66FFFFFF;
+    private static final int LENS = Theme.Color.LUMEN_BLUE, ROOM = Theme.Color.WHITE_ART_TIP_ROOM,
+            ROOM_LINE = Theme.Color.WHITE_ART, GHOST = Theme.Color.WHITE_ART_TIP_PICTURE_MODES;
+    // the drawing's own colours, like an icon's: the projector's body and stand, the screen, the viewer and his gaze
+    private static final int BODY = 0xFFB9C2D0, STAND = 0xFF5A6476, SCREEN = 0xFFEFF3FA; // theme: hint illustration art
+    private static final int PERSON = 0xFFF4F4F6, GAZE = 0x80F4F4F6;                     // theme: hint illustration art
 
     private final HintPicture kind;
     private CharSequence text;
@@ -55,8 +59,8 @@ final class QpdTip extends View {
         this.text = text == null ? "" : text;
         this.title = title;
         // popup: .pdesc 18 px; All settings card: .td 19 px under a 24 px / 650 title (.tt)
-        tp = QpdStyle.text(c, title == null ? 18 : 19, 450, QpdStyle.MUTE);
-        titleP = QpdStyle.text(c, 24, 650, QpdStyle.INK);
+        tp = QpdStyle.text(c, Theme.Text.MENU_BODY, QpdStyle.MUTE);
+        titleP = QpdStyle.text(c, Theme.Text.MENU_LABEL, QpdStyle.INK);   // a tip's title: a line over its text
         setFocusable(false);
     }
 
@@ -89,7 +93,7 @@ final class QpdTip extends View {
         return t;
     }
 
-    private float px(float d) { return Theme.pxf(getContext(), d); }
+    private float px(float d) { return Ui.pxf(getContext(), d); }
 
     private int imgH(int w) { return Math.round(w * 9f / 16f); }
 
@@ -100,7 +104,7 @@ final class QpdTip extends View {
         int tw = Math.max(1, w - Math.round(2 * inset()));
         if (layout == null || layoutW != tw) {
             layout = StaticLayout.Builder.obtain(text, 0, text.length(), tp, tw)
-                    .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, title == null ? 1.45f : 1.5f)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, Theme.Text.MENU_BODY.lineSpacing())
                     .setIncludePad(false).build();
             if (title != null) {
                 titleLayout = StaticLayout.Builder.obtain(title, 0, title.length(), titleP, tw)
@@ -157,9 +161,9 @@ final class QpdTip extends View {
     /** Three takes of one landscape: cool and soft, natural, warm and vivid. */
     private void drawPictureModes(Canvas c, int w, int h) {
         int[][] grades = {
-                {0xFF3C4E6B, 0xFF8BA3C2, 0xFFDDE6EE, 0xFF4A5E57, 0xFF2F3F3A},
-                {0xFF2C5DA8, 0xFF7FB2E8, 0xFFFFE9A8, 0xFF3F8A5A, 0xFF27613E},
-                {0xFF7A2E52, 0xFFF08A4B, 0xFFFFD36B, 0xFF6E8F2A, 0xFF3E5A16}};
+                {0xFF3C4E6B, 0xFF8BA3C2, 0xFFDDE6EE, 0xFF4A5E57, 0xFF2F3F3A},  // theme: hint illustration art
+                {0xFF2C5DA8, 0xFF7FB2E8, 0xFFFFE9A8, 0xFF3F8A5A, 0xFF27613E},  // theme: hint illustration art
+                {0xFF7A2E52, 0xFFF08A4B, 0xFFFFD36B, 0xFF6E8F2A, 0xFF3E5A16}};  // theme: hint illustration art
         float pw = w / 3f;
         for (int i = 0; i < 3; i++) {
             int[] g = grades[i];
@@ -187,8 +191,8 @@ final class QpdTip extends View {
             path.close();
             c.drawPath(path, p);
         }
-        p.setColor(0x66000000);
-        p.setStrokeWidth(px(3));
+        p.setColor(Theme.Color.BLACK_ART_TIP_PICTURE_MODES);
+        p.setStrokeWidth(px(Theme.Stroke.W3));
         for (int i = 1; i < 3; i++) c.drawLine(i * pw, 0, i * pw, h, p);
     }
 
@@ -198,7 +202,7 @@ final class QpdTip extends View {
      * both places faint with a turn arrow and no beam (stock shows no orientation under Auto).
      */
     private void drawProjection(Canvas c, int w, int h) {
-        p.setShader(new LinearGradient(0, 0, w, h, 0xFF1D2433, 0xFF10131A, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, 0, w, h, Theme.Color.HINT_PICTURE_A, Theme.Color.HINT_PICTURE_B, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
         ProjectionSetup s = setup;
@@ -220,7 +224,7 @@ final class QpdTip extends View {
         }
         p.setColor(SCREEN);
         r.set(sx - px(5), h * 0.2f, sx + px(5), h * 0.74f);
-        c.drawRoundRect(r, px(4), px(4), p);
+        c.drawRoundRect(r, px(Theme.Radius.ART_TIP), px(Theme.Radius.ART_TIP), p);
         drawViewer(c, w, h);
     }
 
@@ -235,7 +239,7 @@ final class QpdTip extends View {
 
     private void drawBeam(Canvas c, int w, int h, boolean rear, boolean ceiling) {
         float d = dir(rear), lx = nearEnd(w, rear), ly = bodyY(h, ceiling), face = w * 0.55f + d * px(5);
-        p.setShader(new LinearGradient(lx, 0, face, 0, 0x553B78E7, 0xCC9CC3FF, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(lx, 0, face, 0, 0x553B78E7, 0xCC9CC3FF, Shader.TileMode.CLAMP)); // theme: hint illustration art (the beam)
         path.reset();
         path.moveTo(lx, ly - h * 0.03f);
         path.lineTo(face, h * 0.22f);
@@ -263,7 +267,7 @@ final class QpdTip extends View {
         }
         p.setColor(ghost ? BODY & GHOST : BODY);
         r.set(left, cy - half, right, cy + half);
-        c.drawRoundRect(r, px(8), px(8), p);
+        c.drawRoundRect(r, px(Theme.Radius.ART), px(Theme.Radius.ART), p);
         p.setColor(ghost ? LENS & GHOST : LENS);
         c.drawCircle(near + d * px(12), cy, h * 0.035f, p);
     }
@@ -274,7 +278,7 @@ final class QpdTip extends View {
         float top = bodyY(h, true), bottom = bodyY(h, false), rad = (bottom - top) / 2f;
         p.setColor(LENS);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(px(4));
+        p.setStrokeWidth(px(Theme.Stroke.W4));
         r.set(x - rad, top, x + rad, bottom);
         path.reset();
         path.arcTo(r, rear ? 110f : -70f, 140f);
@@ -300,7 +304,7 @@ final class QpdTip extends View {
         c.drawRoundRect(r, body, body, p);
         c.drawCircle(vx, hy, head, p);
         p.setColor(GAZE);
-        p.setStrokeWidth(px(3));
+        p.setStrokeWidth(px(Theme.Stroke.W3));
         p.setPathEffect(new DashPathEffect(new float[]{px(8), px(8)}, 0));
         c.drawLine(vx + head + px(6), hy, w * 0.55f - px(14), hy, p);
         p.setPathEffect(null);
@@ -308,7 +312,7 @@ final class QpdTip extends View {
 
     /** The model's remote with its focus key (res/drawable/lumen_focus_guide_remote_front / _side.xml), centred. */
     private void drawRemoteFocus(Canvas c, int w, int h, int picture) {
-        p.setShader(new LinearGradient(0, 0, w, h, 0xFF1D2433, 0xFF10131A, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, 0, w, h, Theme.Color.HINT_PICTURE_A, Theme.Color.HINT_PICTURE_B, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
         android.graphics.drawable.Drawable d = getContext().getDrawable(picture);

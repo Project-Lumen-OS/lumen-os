@@ -25,6 +25,9 @@ import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Right-side panel with a title and a focusable list (context menu, weather popover, Customize pages).
@@ -109,16 +112,16 @@ public class ListPanel extends ViewGroup {
 
     public ListPanel(Context c) {
         super(c);
-        mPad = Theme.px(Space.S40);
-        mPadEdge = Theme.px(Theme.SAFE + Space.S10); // the panel sits at the screen's end edge
-        setBackgroundColor(Theme.alpha(Theme.SURFACE, Alpha.A98));
+        mPad = Theme.px(Space.LIST_PAD_HOME);
+        mPadEdge = Theme.px(Theme.SAFE + Space.EDGE_HOME_LIST_PANEL); // the panel sits at the screen's end edge
+        setBackgroundColor(Theme.alpha(Theme.SURFACE, Alpha.SURFACE));
         mTitle = new TextView(c);
-        Theme.text(mTitle, Type.T40, Theme.DISPLAY, Theme.TEXT1);
+        Theme.text(mTitle, Text.TITLE, Theme.TEXT1);
         mTitle.setMaxLines(2);
         mTitle.setEllipsize(TextUtils.TruncateAt.END);
         addView(mTitle);
         mSub = new TextView(c);
-        Theme.text(mSub, Type.T24, Theme.REGULAR, Theme.TEXT2);
+        Theme.text(mSub, Text.BODY, Theme.TEXT2);
         // up to 6 lines: a setting's explanation (cz_continue_sub: 4 lines in most languages in the safe
         // area's 536 px, 6 at font scale 1.3) must not lose its last sentence
         mSub.setMaxLines(6);
@@ -239,7 +242,7 @@ public class ListPanel extends ViewGroup {
 
     /** The theme changed while the panel is shown: its surface, texts and icons take the new palette. */
     public void restyle() {
-        setBackgroundColor(Theme.alpha(Theme.SURFACE, Alpha.A98));
+        setBackgroundColor(Theme.alpha(Theme.SURFACE, Alpha.SURFACE));
         mTitle.setTextColor(Theme.TEXT1);
         mSub.setTextColor(Theme.TEXT2);
         for (ItemView v : mViews) v.restyle();
@@ -485,10 +488,9 @@ public class ListPanel extends ViewGroup {
 
         ItemView(Context c, Item it) {
             super(c);
-            float fs = Theme.fontScale(c);
-            mText.setTextSize(Theme.pxf(Type.T28) * fs);
-            mValue.setTextSize(Theme.pxf(Type.T22) * fs);
-            mValue.setTypeface(Theme.REGULAR);
+            mText.setTextSize(Ui.sizeSp(c, Text.LABEL));
+            mValue.setTextSize(Ui.sizeSp(c, Text.VALUE));
+            mValue.setTypeface(Ui.font(c, Text.VALUE));
             tint();
             bind(it);
         }
@@ -516,7 +518,7 @@ public class ListPanel extends ViewGroup {
                 mIcon = it.icon != 0 ? Theme.icon(getContext(), it.icon, it.rawIcon ? 0 : Theme.TEXT1) : null;
                 mIconF = it.icon != 0 ? Theme.icon(getContext(), it.icon, it.rawIcon ? 0 : Theme.ON_FOCUS) : null;
             }
-            mText.setTypeface(it.kind == HEADER ? Theme.MEDIUM : (it.kind == INFO ? Theme.REGULAR : Theme.MEDIUM));
+            mText.setTypeface(Ui.font(getContext(), role(it)));
             mL1 = null;
             setContentDescription(it.text + (it.value.length() > 0 ? ", " + it.value : ""));
             requestLayout();
@@ -540,13 +542,26 @@ public class ListPanel extends ViewGroup {
             return Math.max(10, w - left - right);
         }
 
+        /** The text role of a row: a header, an info line or an item. */
+        private static TextStyle role(Item it) {
+            return it.kind == HEADER ? Text.SECTION
+                    : it.kind == INFO ? Text.BODY : Text.LABEL;
+        }
+
+        /**
+         * Lines of a row's text: an info line up to 6, an item or a header every line it needs (the row grows), never
+         * cut: a long translation at the user's text size wraps (ru «Продолжить просмотр на главн…» was cut at two).
+         */
+        static int maxLines(int kind) {
+            return kind == INFO ? 6 : Integer.MAX_VALUE;
+        }
+
         @Override
         protected void onMeasure(int wms, int hms) {
             int w = MeasureSpec.getSize(wms);
-            mText.setTextSize(Theme.pxf(mIt.kind == INFO ? Type.T24 : (mIt.kind == HEADER ? Type.T22 : Type.T28))
-                    * Theme.fontScale(getContext()));
+            mText.setTextSize(Ui.sizeSp(getContext(), role(mIt)));
             mL1 = StaticLayout.Builder.obtain(mIt.text, 0, mIt.text.length(), mText, textWidth(w))
-                    .setMaxLines(mIt.kind == INFO ? 6 : 2).setEllipsize(TextUtils.TruncateAt.END)
+                    .setMaxLines(maxLines(mIt.kind)).setEllipsize(TextUtils.TruncateAt.END)
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).build();
             int h = mL1.getHeight() + (mIt.value.length() > 0 ? Theme.px(30) : 0) + Theme.px(mIt.kind == HEADER ? 22 : 34);
             if (mIt.kind != INFO && mIt.kind != HEADER) h = Math.max(h, Theme.px(84));
@@ -560,7 +575,7 @@ public class ListPanel extends ViewGroup {
             if (mFocused || mPicked) {
                 mR.set(0, 0, w, h);
                 mFill.setColor(mPicked ? Theme.ACCENT : Theme.FOCUS);
-                c.drawRoundRect(mR, Theme.pxf(Radius.R24), Theme.pxf(Radius.R24), mFill);
+                c.drawRoundRect(mR, Theme.pxf(Radius.CARD_HOME), Theme.pxf(Radius.CARD_HOME), mFill);
             }
             boolean f = mFocused || mPicked;
             int tc = f ? Theme.ON_FOCUS : (mIt.kind == INFO || mIt.kind == HEADER ? Theme.TEXT2 : (mIt.enabled ? Theme.TEXT1 : Theme.TEXT3));
@@ -610,14 +625,14 @@ public class ListPanel extends ViewGroup {
             mR.set(x0, cy - th / 2, x1, cy + th / 2);
             // off: a quiet ink track and thumb from the palette (the focused row is filled with FOCUS, ink ON_FOCUS)
             int track = mIt.on ? Theme.ACCENT_STRONG
-                    : focused ? Theme.alpha(Theme.ON_FOCUS, Alpha.A20) : Theme.alpha(Theme.TEXT1, Theme.dark() ? Alpha.A30 : Alpha.A16);
+                    : focused ? Theme.alpha(Theme.ON_FOCUS, Alpha.TRACK_HOME_TRACK) : Theme.alpha(Theme.TEXT1, Theme.dark() ? Alpha.TRACK : Alpha.TRACK_HOME_SWITCH);
             mFill.setColor(track);
             c.drawRoundRect(mR, th / 2, th / 2, mFill);
             float r = th / 2 - Theme.pxf(4);
             boolean right = mIt.on != rtl;
             float cx = right ? x1 - th / 2 : x0 + th / 2;
-            mFill.setColor(mIt.on ? Theme.WHITE : focused ? org.lumen.ui.Palette.mix(Theme.FOCUS, Theme.ON_FOCUS, Alpha.A60)
-                    : Theme.dark() ? org.lumen.ui.Palette.mix(Theme.SURFACE, Theme.TEXT1, Alpha.A85) : Theme.TEXT3);
+            mFill.setColor(mIt.on ? Theme.WHITE : focused ? org.lumen.ui.Palette.mix(Theme.FOCUS, Theme.ON_FOCUS, Alpha.TRACK_HOME_SWITCH_A)
+                    : Theme.dark() ? org.lumen.ui.Palette.mix(Theme.SURFACE, Theme.TEXT1, Alpha.TRACK_HOME_SWITCH_B) : Theme.TEXT3);
             c.drawCircle(cx, cy, r, mFill);
         }
     }

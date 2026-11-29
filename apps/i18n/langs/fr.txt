@@ -125,6 +125,8 @@ state_waking=Allumage…
 back_key_guide=RETOUR contrôle maintenant l'appareil connecté. Appuyez sur ACCUEIL pour quitter.
 toast_no_input=%1$s n'est pas disponible
 toast_setup_running=Terminez d'abord la configuration
+plug_tip_switch=Basculement vers %1$s, appuyez sur @ pour annuler
+plug_tip_cancelled=Changement annulé
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -552,12 +554,6 @@ google_sign_in_sub=Vous aurez besoin de votre téléphone ou de votre mot de pas
 google_help_sub=Que faire si Google demande un enregistrement
 done_stats_short=Modèle, version et pays. L’adresse IP n’est pas conservée.
 theme_subtitle=L’apparence de Lumen. Vous pourrez la changer plus tard dans le menu rapide.
-@projector/strings_cec.xml
-cec_unattended_title=Allumé par un appareil HDMI
-cec_unattended_msg=%1$s a allumé le projecteur, mais il n’y a pas d’image. Le projecteur se remettra en veille dans 30 secondes.
-cec_stay_on=Rester allumé
-cec_device_generic=Un appareil HDMI
-
 @projector/strings_pro.xml
 pro_color=Couleur
 pro_wb_point=Niveau

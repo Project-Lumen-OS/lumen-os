@@ -33,7 +33,7 @@ public final class FocusFill extends Drawable {
         mIdleStroke = idleStroke;
         mRadius = Ui.pxf(radiusDesign);
         mStroke.setStyle(Paint.Style.STROKE);
-        mStroke.setStrokeWidth(Math.max(1f, Ui.pxf(2)));
+        mStroke.setStrokeWidth(Math.max(1f, Ui.pxf(Theme.Stroke.W2)));
     }
 
     @Override
@@ -70,18 +70,18 @@ public final class FocusFill extends Drawable {
         Palette p = Ui.P;
         if (mT > 0f) {
             mFill.setColor(Palette.alpha(Ui.FOCUS, mT));
-            mFill.setShadowLayer(Ui.pxf(p.shadowBlur) / 2f, 0f, Ui.pxf(p.shadowY) / 2f,
-                    Palette.alpha(p.shadow, ((p.shadow >>> 24) / 255f) * mT));
+            mFill.setShadowLayer(Ui.pxf(p.shadowBlur) / 2f, 0f, Ui.pxf(p.shadowY) / 2f, // theme: >>> 24 reads the alpha byte
+                    Palette.alpha(p.shadow, ((p.shadow >>> 24) / 255f) * mT)); // theme: >>> 24 reads the alpha byte
             c.drawRoundRect(mR, mRadius, mRadius, mFill);
             mFill.clearShadowLayer();
         }
         if (mT < 1f) {
             if ((mIdle >>> 24) != 0) {
-                mFill.setColor(Palette.alpha(mIdle, ((mIdle >>> 24) / 255f) * (1f - mT)));
+                mFill.setColor(Palette.alpha(mIdle, ((mIdle >>> 24) / 255f) * (1f - mT))); // theme: >>> 24 reads the alpha byte
                 c.drawRoundRect(mR, mRadius, mRadius, mFill);
             }
             if ((mIdleStroke >>> 24) != 0) {
-                mStroke.setColor(Palette.alpha(mIdleStroke, ((mIdleStroke >>> 24) / 255f) * (1f - mT)));
+                mStroke.setColor(Palette.alpha(mIdleStroke, ((mIdleStroke >>> 24) / 255f) * (1f - mT))); // theme: >>> 24 reads the alpha byte
                 float h = mStroke.getStrokeWidth() / 2f;
                 mR.inset(h, h);
                 c.drawRoundRect(mR, mRadius, mRadius, mStroke);

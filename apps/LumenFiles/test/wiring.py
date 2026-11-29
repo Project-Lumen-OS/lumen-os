@@ -96,6 +96,9 @@ ok("text = Math.max(text, s.getPaint().measureText(sub.toString()));" in fa
 ok("        fitStripHeight();\n    }" in fa and "h = Math.max(h, c.getMeasuredHeight());" in fa
    and "int want = Math.max(Ui.px(STRIP_H), h + mStripScroll.getPaddingTop() + mStripScroll.getPaddingBottom());" in fa,
    "the place strip is as tall as its tallest card (the free space line is never clipped at the bottom)")
+ok("int headH = Ui.px(64);" in fa and "head.setMinimumHeight(headH);" in fa and "col.addView(head, new LinearLayout.LayoutParams(-1, -2));" in fa,
+   "the header row grows with the page title (a 56 px title in a fixed 64 px row loses its descenders)")
+ok('mHint = Ui.line(this, "", Theme.Text.CAPTION, p.text2);' in fa, "the key hint at the bottom is a caption (HINT 32 is 45 % larger)")
 for cat in ("VIDEO", "MUSIC", "PHOTO", "APK", "ARCHIVE"):
     ok(re.search(r"\b%s\(Kind\.%s\)" % (cat, cat), src("model/Category.java")), "kind view " + cat)
 

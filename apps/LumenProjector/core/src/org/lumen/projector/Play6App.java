@@ -202,6 +202,8 @@ public final class Play6App {
         step("SensorPanel.install", () -> org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.Play6SensorReader()));
         // connected hook + focus listener (no HAL call here): the SetupBridge's "hal" / "af" events for Lumen Setup
         step("SetupEvents.install", () -> SetupEvents.install(app));
+        // the vendor's own HDMI-CEC wake flag (lumen-cec CecSettings): one-time sync, power-off hold, its own thread
+        step("CecFrameworkWake.install", () -> org.lumen.projector.cec.CecFrameworkWake.install(app));
         // connected hook (no HAL call here): the stock AI picture quality, scene 16 over AI (XRMService AIPQ)
         step("AiScenePolicy.install", () -> AiScenePolicy.install(app));
         step("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app)));

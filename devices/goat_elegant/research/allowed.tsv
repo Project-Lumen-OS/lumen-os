@@ -25,6 +25,7 @@ DisplayManager	16	getCorrectKeystoneFullPiont	getKeystonePoints [Z9X IGmpf 186]
 DisplayManager	27	setScreenOnOff	setScreenOn [Z9X IGmpf 195]
 DisplayManager	28	getScreenOnOff	getScreenOn [Z9X IGmpf 196]
 DisplayManager	38	correctKeystoneReset	resetKeystoneForTopSpeedGame [Z9X IGmpf 207]; hb-t5 also resetKeystoneStock (9.7): (0) only, stock V3DisplayManager.setIChipReset (newsettings classes3 198d44 +0x05, SystemUI classes2)
+DisplayManager	57	getOutputTimingInfo	getDispSize (source/HdmiSource -> HbAreaReset): read, stock xhplayer InputActivity.checkAndResetDisplayArea disp_width / disp_height (HB G0130 / G0148)
 DisplayManager	61	setHumanDetectOnOff	setEyeProtection [Z9X IGmpf 152]
 DisplayManager	62	getHumanDetectOnOff	getEyeProtection [Z9X IGmpf 151]
 DisplayManager	63	zoomControl	zoomHome [Z9X IGmpf 153]; hb-t5: (5, 10) only, stock KeyStoneManager$resetKeyStone$1 (newsettings classes3 1e6804 +0x33), resetOpticalZoomAndZoom$1, SystemUI AuxiliaryCurtainAlignDialog$resetKeyStone$1; hb-t6: also (12, 10) = the limit step count (read), stock ZoomStateView.getLimitStep (newsettings ZoomStateView constructor / initZoom)
@@ -74,6 +75,7 @@ GmFactoryManager	36	setPowerOnMode	setPowerOnMode [Z9X IGmpf 543]; EXCEPTION row
 GmFactoryManager	37	getPowerOnMode	getPowerOnMode [Z9X IGmpf 544]; EXCEPTION row of banned.tsv (read of that row with the menu)
 GmFactoryManager	45	savePowerOnAKFlag	setPowerOnAk [Z9X IGmpf 552]; EXCEPTION row of banned.tsv (boot auto keystone switch)
 GmFactoryManager	46	getPowerOnAKFlag	getPowerOnAk [Z9X IGmpf 553]; EXCEPTION row of banned.tsv (boot auto keystone switch)
+GmAudioManager	1	setAudioCallback	setAudioListener [Z9X IGmpf 67 setAudioListener]
 GmTvManager	1	setGmTvCallback	setTvListener [Z9X IGmpf 702 setGmTvListener]
 GmTvManager	3	switchInputSource	switchInputSource [Z9X IGmpf 698] (hb-t9 HDMI black screen: Gmpf 25 switchInputSourceWithCallingPid is unimplemented on the HB vendor, never sent); 0 Android / 1 HDMI1 / 2 HDMI2 only (GmpfClient); stock xhplayer TV.switchInputSource TV.smali:1568 (inputToInt: HDMI1TVINPUTSERVICE 1, HDMI2TVINPUTSERVICE 2) and TV.switchToMM TV.smali:1603 (0); IGmTvManager$Stub$Proxy.switchInputSource writeInt, transact 3, readBoolean
 GmTvManager	4	getCurrentInputSource	getCurrentInputSource [Z9X IGmpf 696]
@@ -110,6 +112,8 @@ GmTvManager	39	getEdidVersion	getEdidVersion [Z9X IGmpf 661]
 GmTvManager	40	setEdidVersion	setEdidVersion [Z9X IGmpf 660]
 GmTvManager	45	setUcdLevel	setLocalContrast [Z9X IGmpf 655]
 GmTvManager	49	getUcdLevel	getLocalContrast [Z9X IGmpf 651]
+GmTvManager	52	setCecWakeUp	cec vendor wake (lumen-cec CecSettings: the HDMI-CEC page's wake and master rows, the one-time sync, the power-off hold) [Z9X IGmpf 646]; stock newsettings SignalRepository.setDeviceAutoStart / setCEC(false); the vendor CEC HAL drops a received <Standby> while it is off (xgimi_hdmi_cec.mt5873.so gmTvEvent @0x14590)
+GmTvManager	53	getCecWakeUpState	cec vendor wake read [Z9X IGmpf 645]; stock newsettings SignalRepository.isDeviceAutoStart
 GmTvManager	58	getWakeUpSource	getWakeUpSource [Z9X IGmpf 639]
 GmTvManager	63	setHdmiRange	setHdmiRange [Z9X IGmpf 635]
 GmTvManager	64	getHdmiRange	getHdmiRange [Z9X IGmpf 634]
@@ -136,11 +140,13 @@ GmTvManager	147	setGamePictureMode	setGamePicture [-]; game bar game picture, (0
 GmTvManager	148	getGamePictureMode	getGamePicture [-]; (HDMI 1 | 2), -1 read as 0, stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) GameModeApi.getPictureMode
 GmTvManager	149	setDarkBoostOnoff	setDarkBoost [-]; game bar dark enhance, (bool, game picture 0..4, HDMI 1 | 2), stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) OtherViewModel.setDarkEnhance
 GmTvManager	150	getDarkBoostState	getDarkBoost [-]; (game picture 0..4, HDMI 1 | 2), stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) OtherViewModel.getDarkEnhance
+GmTvManager	151	getDisplayArea	getDisplayArea (HbAreaReset): read, stock xhplayer InputActivity.checkAndResetDisplayArea (HB G0130 / G0148)
 GmTvManager	153	getHdmiHwConfig	getHdmiHwConfig [-]; read only by shape (no set counterpart), LumenInfo reads it already (allowed_lumeninfo.tsv); signal panel port row (CEC, ARC, physical address)
 GmTvManager	163	getExtDecInfo	getExtDecInfo [Z9X IGmpf2 279]; read only, keys "format&isimax" and "format&isfmm" only (Gmpf2Base refuses any other); signal panel IMAX Enhanced and Filmmaker Mode rows
 GmTvManager	164	ResetPictureToDefault	resetPicture [Z9X IGmpf2 278]
 GmTvManager	165	setOneOfMultiPointWB	setMultiPointWb [Z9X IGmpf2 282]
 GmTvManager	166	getOneOfMultiPointWB	getMultiPointWb [Z9X IGmpf2 281]
+GmTvManager	171	restoreWinByAspRatio	restoreWinByAspRatio (HbAreaReset): stock xhplayer InputActivity.checkAndResetDisplayArea with getAspectRatio(), at the HDMI player start
 GmTvManager	173	getAmdFreeSyncState	getFreeSync [Z9X IGmpf2 271]; read only, signal panel FreeSync row
 GmTvManager	174	ToggleHDRDyToneMapping	setHdrDynamicToneMapping [Z9X IGmpf2 270]
 GmTvManager	175	GetHDRDyToneMappingStatus	getHdrDynamicToneMapping [Z9X IGmpf2 269]

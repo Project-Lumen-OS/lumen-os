@@ -8,7 +8,10 @@
 - x50old (X50, RS30 RemotePair): every remote the old code bonded or connected is bonded or connected by the shared
   engine too, and a scenario that ended connected ends connected (nothing accepted before is refused now), except the
   scenarios in X50_CHANGED where the shared engine follows the Z9X reference on purpose;
-- NEW: scenarios that only the shared engine runs (cross-model and generic remotes) with their expected outcome.
+- NEW: scenarios that only the shared engine runs (cross-model and generic remotes) with their expected outcome;
+- LOST: scenarios that only the shared engine runs about which bond is the remote (the live X50 / HB units of
+  2026-11-29 with an old bond next to the remote in use, a remote known only by its input device's HID ids): the
+  remote-lost prompts and checkpoints they must give.
 Exit 1 on any difference. usage: parity.py GOLDEN_Z9X GOLDEN_X50 TRACE_SHARED
 """
 import re
@@ -44,6 +47,15 @@ NEW = {
     "S31": ("nobond", "<mac>"),
     "S32": ("nobond", "<mac>"),
     "S33": ("bond", "<mac>"),
+}
+# which bond is the remote (scenarios only the shared engine runs): the remote-lost prompts in order (a part of each
+# reason) and every checkpoint in order (a part of each state)
+LOST = {
+    "S34": ([], ["connected=true bonded=2"]),
+    "S35": ([], ["connected=true bonded=2", "connected=true bonded=2"]),
+    "S36": (["no XGIMI remote connected"], ["connected=true bonded=1", "connected=false bonded=1"]),
+    "S37": (["no XGIMI remote connected"], ["connected=false bonded=1"]),
+    "S38": (["no XGIMI remote bonded any more"], ["connected=false bonded=0"]),
 }
 
 
@@ -118,9 +130,19 @@ def main(gz, gx, ts):
         bonded = addr in addrs(new, "createBond")
         if (kind == "bond") != bonded:
             bad.append("%s: expected %s of %s, trace %s" % (sid, kind, addr, decisions(new)))
+    for sid, (prompts, checks) in LOST.items():
+        new = s.get(sid)
+        if new is None:
+            bad.append("%s: missing in the shared trace" % sid)
+            continue
+        got_p = [l.split(" prompt ", 1)[1] for l in new if re.match(r"^\s*[0-9.]+ prompt ", l)]
+        got_c = [l.split(": ", 1)[1] for l in new if re.match(r"^\s*[0-9.]+ check ", l)]
+        if len(got_p) != len(prompts) or any(w not in g for w, g in zip(prompts, got_p)) \
+                or len(got_c) != len(checks) or any(w not in g for w, g in zip(checks, got_c)):
+            bad.append("%s: expected prompts %s and checkpoints %s, trace %s" % (sid, prompts, checks, decisions(new)))
     for b in bad:
         print("PARITY FAIL " + b)
-    n = len(set(z) | set(x) | set(NEW))
+    n = len(set(z) | set(x) | set(NEW) | set(LOST))
     print("parity: %d scenarios, %d z9x wider, %d z9x + HID connect, %d x50 changed on purpose, %d failures"
           % (n, len(Z9X_WIDER), len(Z9X_HID), len(X50_CHANGED), len(bad)))
     return 1 if bad else 0

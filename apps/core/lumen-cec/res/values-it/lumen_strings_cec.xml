@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Protezione notturna</string>
     <string name="lumen_cec_night_off">Disattivata</string>
     <string name="lumen_cec_night_desc">In queste ore i dispositivi HDMI non possono accendere il proiettore.</string>
-    <string name="lumen_cec_paused">In pausa dopo diverse accensioni senza immagine. Si riattiva quando usi il telecomando.</string>
     <string name="lumen_cec_switch">Passa a un dispositivo quando si accende</string>
     <string name="lumen_cec_send_standby">Spegni i dispositivi HDMI con il proiettore</string>
     <string name="lumen_cec_follow_info">Quando il dispositivo che stai guardando si spegne, anche il proiettore va in standby.</string>

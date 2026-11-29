@@ -125,6 +125,8 @@ state_waking=Açılıyor…
 back_key_guide=GERİ artık bağlı cihazı kontrol eder. Çıkmak için ANA SAYFA tuşuna basın.
 toast_no_input=%1$s kullanılamıyor
 toast_setup_running=Önce kurulumu tamamlayın
+plug_tip_switch=Birazdan %1$s girişine geçilecek, iptal için @ tuşuna basın
+plug_tip_cancelled=Geçiş iptal edildi
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -551,12 +553,6 @@ google_sign_in_sub=Telefonunuz veya şifreniz gerekecek
 google_help_sub=Google kayıt isterse ne yapmalı
 done_stats_short=Model, sürüm ve ülke. IP adresi saklanmaz.
 theme_subtitle=Lumen nasıl görünecek. Bunu daha sonra hızlı menüden değiştirebilirsiniz.
-@projector/strings_cec.xml
-cec_unattended_title=Bir HDMI cihazı tarafından açıldı
-cec_unattended_msg=%1$s projektörü açtı ancak görüntü yok. Projektör 30 saniye içinde yeniden uyku moduna geçecek.
-cec_stay_on=Açık kalsın
-cec_device_generic=Bir HDMI cihazı
-
 @projector/strings_pro.xml
 pro_color=Renk
 pro_wb_point=Seviye

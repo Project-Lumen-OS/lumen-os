@@ -25,4 +25,6 @@
     <string name="back_key_guide">이제 뒤로 버튼으로 연결된 기기를 조작합니다. 나가려면 홈을 누르세요.</string>
     <string name="toast_no_input">%1$s을(를) 사용할 수 없습니다</string>
     <string name="toast_setup_running">먼저 설정을 완료하세요</string>
+    <string name="plug_tip_switch">곧 %1$s(으)로 전환됩니다. @를 눌러 취소</string>
+    <string name="plug_tip_cancelled">전환이 취소되었습니다</string>
 </resources>

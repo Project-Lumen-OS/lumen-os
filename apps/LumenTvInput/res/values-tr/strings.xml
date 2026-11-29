@@ -25,4 +25,6 @@
     <string name="back_key_guide">GERİ artık bağlı cihazı kontrol eder. Çıkmak için ANA SAYFA tuşuna basın.</string>
     <string name="toast_no_input">%1$s kullanılamıyor</string>
     <string name="toast_setup_running">Önce kurulumu tamamlayın</string>
+    <string name="plug_tip_switch">Birazdan %1$s girişine geçilecek, iptal için @ tuşuna basın</string>
+    <string name="plug_tip_cancelled">Geçiş iptal edildi</string>
 </resources>

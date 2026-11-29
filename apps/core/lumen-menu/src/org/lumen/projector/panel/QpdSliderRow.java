@@ -17,8 +17,9 @@ import android.text.TextPaint;
 
 import org.lumen.projector.R;
 import org.lumen.projector.ui.SliderRow;
-import org.lumen.projector.ui.Theme;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * A slider tile of layout D (MenuSpec.sliders, bottom of the card): the brightness slider (alone as the remote
@@ -57,14 +58,14 @@ final class QpdSliderRow extends SliderRow {
     QpdSliderRow(Context c, CharSequence title, int min, int max, OnSlide l, int icon) {
         super(c, title, min, max, l);
         name = title == null ? "" : title;
-        nameP = QpdStyle.text(c, 18, 600, QpdStyle.MUTE);
+        nameP = QpdStyle.text(c, Theme.Text.MENU_SECTION, QpdStyle.MUTE);   // the small name over the track
         boostWord = c.getString(R.string.lumen_m_panel_boost);
         tile.setColor(QpdStyle.TILE);
         ring.setStyle(Paint.Style.STROKE);
-        ring.setStrokeWidth(Theme.pxf(c, 2.5f));
+        ring.setStrokeWidth(Ui.pxf(c, Theme.Stroke.W2_5));
         track.setColor(QpdStyle.TRACK);
-        knobP.setShadowLayer(Theme.pxf(c, 8), 0, Theme.pxf(c, 2), 0x59000000);
-        num = QpdStyle.text(c, 22, 600, QpdStyle.INK);
+        knobP.setShadowLayer(Ui.pxf(c, Theme.Elevation.E8), 0, Ui.pxf(c, Theme.Elevation.E2), Theme.Color.BLACK_SHADOW_SLIDER);
+        num = QpdStyle.text(c, Theme.Text.MENU_VALUE, QpdStyle.INK);
         num.setTextAlign(Paint.Align.RIGHT);
         num.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
         sun = new QpdStyle.Icon(this, icon);
@@ -129,7 +130,7 @@ final class QpdSliderRow extends SliderRow {
         });
         focusAnim.start();
         knobAnim = ValueAnimator.ofFloat(knob, gain ? 1f : 0f);
-        knobAnim.setDuration(260);
+        knobAnim.setDuration(Theme.Motion.MS260);
         knobAnim.setInterpolator(gain ? Curves.SPRING : Curves.EASE_OUT);
         knobAnim.addUpdateListener(a -> { knob = Math.max(0f, (float) a.getAnimatedValue()); invalidate(); });
         knobAnim.start();
@@ -149,7 +150,7 @@ final class QpdSliderRow extends SliderRow {
         invalidate();
     }
 
-    private float px(float d) { return Theme.pxf(getContext(), d); }
+    private float px(float d) { return Ui.pxf(getContext(), d); }
 
     private Integer level() { return isKnown() ? getValue() : null; }
 

@@ -25,4 +25,6 @@
     <string name="back_key_guide">戻るボタンで接続中の機器を操作します。終了するにはホームを押します。</string>
     <string name="toast_no_input">%1$s は使用できません</string>
     <string name="toast_setup_running">先にセットアップを完了してください</string>
+    <string name="plug_tip_switch">まもなく %1$s に切り替わります。@ を押すとキャンセルします</string>
+    <string name="plug_tip_cancelled">切り替えがキャンセルされました</string>
 </resources>

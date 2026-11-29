@@ -9,6 +9,7 @@ import android.view.View;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,7 @@ final class AdjustMode {
         List<View> pageRows();
     }
 
-    private static final long SLIDE_MS = 160;
+    private static final long SLIDE_MS = Theme.Motion.MS160;
 
     private final Context app;
     private final Menu menu;

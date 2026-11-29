@@ -4,7 +4,7 @@ apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	                bootEve
 apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	        bootEvent("start");
 apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	if (!mBootWindow.openNow(SystemClock.uptimeMillis(), listed)) return;
 apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	if (mBootWindow.blocks(now, powerOnSource)) return
-apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	commonSkipReason(REASON_PLUG.equals(reason), REASON_BOOT.equals(reason))
+apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	commonSkipReason(isPlug(reason), REASON_BOOT.equals(reason))
 apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	String skip = commonSkipReason(true, false);
 # no timer of its own: the open follows the port input (stock has no fixed wait)
 apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	!BootWindow.OPEN_BY_MS)
@@ -15,3 +15,27 @@ apps/LumenTvInput/src/org/lumen/tvinput/HdmiSession.java	!post("deviceSelect"
 apps/LumenTvInput/src/org/lumen/tvinput/CecHelper.java	if (Route.forMain(deviceId, on, direct) == Route.PORT) {
 apps/LumenTvInput/src/org/lumen/tvinput/CecHelper.java	boolean on = d != null && d.getDevicePowerStatus() == HdmiControlManager.POWER_STATUS_ON;
 apps/LumenTvInput/src/org/lumen/tvinput/CecHelper.java	boolean direct = p != null && d.getPhysicalAddress() == p.getAddress();
+# HdmiFocus: the viewer asks for the audio focus on every resume and gives it back on stop (stock xhplayer)
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	Safe.run(TAG, "onResume", () -> focus(mFocus.onResume()));
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	Safe.run(TAG, "onStop", () -> focus(mFocus.onStop()));
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	new AudioFocusRequest.Builder(HdmiFocus.GAIN)
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	.setUsage(HdmiFocus.USAGE_MEDIA)
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	.setContentType(HdmiFocus.CONTENT_MOVIE)
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	int r = action == HdmiFocus.REQUEST ? am.requestAudioFocus(mFocusRequest)
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	: am.abandonAudioFocusRequest(mFocusRequest);
+apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java	!setOnAudioFocusChangeListener
+apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	            String no = PlugSwitch.skipReason(inputId, showing);
+# PlugTip: the plug shows the stock tip and switches only when its time is up; a signal out, screen off and standby
+# reach it; the window takes Back only and closes the menus first (stock XRMService HDMITipWindowManager)
+apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	            PlugTipWindow.get(mContext).show(inputId, id -> tryOpen(id, REASON_PLUG_TIP));
+apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	if (prev != null && prev == TvInputManager.INPUT_STATE_CONNECTED) tip().onSignalOut(inputId);
+apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	        tip().dismiss(why);
+apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	HdmiInputs.openViewer(mContext, inputId, isPlug(reason) ? REASON_PLUG : reason);
+apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java	return REASON_PLUG.equals(reason) || REASON_PLUG_TIP.equals(reason);
+apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java	used[0] = mTip.onKey(e.getKeyCode(),
+apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java	mTip.onCloseSystemDialogs(intent == null ? null : intent.getStringExtra("reason"))
+apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java	static final String REASON_MENU_HIDE = "lumen_plug_tip";
+apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java	mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java	mLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java	mTip.show(inputId, HdmiInputs.labelOf(mApp, inputId));
+apps/LumenTvInput/AndroidManifest.xml	android.permission.SYSTEM_ALERT_WINDOW

@@ -9,6 +9,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Theme.Space;
+
 /**
  * The one-time statistics notice (Notice): a small card over the home screen with what is sent and two buttons.
  * "OK" has the focus and is also BACK (statistics stay on); "Turn off" turns the shared switch off. Shown once:
@@ -24,22 +27,22 @@ public final class NoticeActivity extends Activity {
         st.setNoticeDue(false);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0x99000000);
+        root.setBackgroundColor(Theme.Color.BLACK_SCRIM_UPDATER);
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        int p = Ui.dp(this, 32);
-        card.setPadding(p, Ui.dp(this, 28), p, Ui.dp(this, 28));
-        card.setBackground(Ui.round(Ui.SURFACE, Ui.dp(this, 20)));
+        int p = Ui.px(this, Space.CARD_PAD_H_UPDATER_A);
+        card.setPadding(p, Ui.px(this, Space.CARD_PAD_V_UPDATER), p, Ui.px(this, Space.CARD_PAD_V_UPDATER));
+        card.setBackground(Ui.round(Ui.SURFACE, Ui.px(this, Theme.Radius.CARD_UPDATER_CARD_A)));
 
-        TextView brand = Ui.text(this, "Lumen OS", 13, Ui.ACCENT, 500);   // the brand mark stays mixed case
+        TextView brand = Ui.text(this, "Lumen OS", Ui.BRAND, Ui.ACCENT);   // the brand mark stays mixed case
         brand.setLetterSpacing(0.32f);
-        card.addView(brand, Ui.margins(Ui.wrap(), 0, 0, 0, Ui.dp(this, 10)));
-        card.addView(Ui.text(this, getString(R.string.notice_title), 26, Ui.TEXT, 400),
-                Ui.margins(Ui.match(), 0, 0, 0, Ui.dp(this, 12)));
-        card.addView(Ui.text(this, getString(R.string.notice_body), 17, Ui.TEXT, 400),
-                Ui.margins(Ui.match(), 0, 0, 0, Ui.dp(this, 10)));
-        card.addView(Ui.text(this, getString(R.string.notice_where, getString(R.string.app_name)), 14, Ui.DIM, 400),
-                Ui.margins(Ui.match(), 0, 0, 0, Ui.dp(this, 22)));
+        card.addView(brand, Ui.margins(Ui.wrap(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BODY)));
+        card.addView(Ui.text(this, getString(R.string.notice_title), Ui.NOTICE_TITLE, Ui.TEXT),
+                Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN)));
+        card.addView(Ui.text(this, getString(R.string.notice_body), Ui.CARD_TEXT, Ui.TEXT),
+                Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.SECTION_GAP_UPDATER_PROBLEM)));
+        card.addView(Ui.text(this, getString(R.string.notice_where, getString(R.string.app_name)), Ui.HINT, Ui.DIM),
+                Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.SECTION_GAP_UPDATER_BOTTOM)));
 
         LinearLayout buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
@@ -50,13 +53,13 @@ public final class NoticeActivity extends Activity {
             st.setStatsOn(false);
             finish();
         });
-        buttons.addView(ok, Ui.margins(Ui.wrap(), 0, 0, Ui.dp(this, 14), 0));
+        buttons.addView(ok, Ui.margins(Ui.wrap(), 0, 0, Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0));
         buttons.addView(off, Ui.wrap());
         card.addView(buttons, Ui.wrap());
         card.setClipChildren(false);
         card.setClipToPadding(false);
 
-        int w = Math.min(Ui.dp(this, 620), getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 48));
+        int w = Math.min(Ui.px(this, Theme.Size.UPDATE_NOTICE_W), getResources().getDisplayMetrics().widthPixels - Ui.px(this, Space.EDGE));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         root.addView(card, lp);
         setContentView(root);

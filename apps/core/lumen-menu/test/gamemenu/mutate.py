@@ -258,6 +258,16 @@ MUTANTS = [
     ('HDR rule not in refuse', MOD, '        int p = popupRefused(k, s);\n        if (p != OK) return p;\n', ''),
     ('controller opens the HDR popup without the rule', CTL, 'int r = GmModel.popupRefused(k, state);', 'int r = GmModel.OK;'),
     ('controller never learns the HDR type', CTL, '        state.hdr = s.hdr;\n', ''),
+    ('tile value at full size past its tile', VIEW,
+     'float size = QpdLayout.fitSize(p.measureText(t), boxW, Theme.Text.MENU_VALUE.size, Theme.Text.MENU_HINT.size);',
+     'float size = Theme.Text.MENU_VALUE.size;'),
+    ('tile value drawn past its tile', VIEW, '            c.clipRect(x, base - 40, x + boxW, base + 12);\n', ''),
+    ('tile value drawn without its fit', VIEW, 'drawValue(c, ctl.pending.contains(k) ? val + " \\u2026" : val, tValue, tr.left + 15, valW, valY);',
+     'c.drawText(ctl.pending.contains(k) ? val + " \\u2026" : val, tr.left + 15, valY, tValue);'),
+    ('lit chip wider than its tile', VIEW, 'float w = Math.min(valW, tValueBold.measureText(val) + 18 + 1);',
+     'float w = tValueBold.measureText(val) + 18 + 1;'),
+    ('tile value fit lands over its box', VIEW, 'while (size > Theme.Text.MENU_HINT.size && p.measureText(t) > boxW) {',
+     'while (false) {'),
     ('HDR refusal without its text', CTL, 'case GmModel.R_HDR_SIGNAL: return app.getString(R.string.lumen_gm_rule_hdr_signal);', ''),
 ]
 

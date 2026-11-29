@@ -828,6 +828,18 @@ C getBootReason()() s2
 C getBootReason()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 230 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 5
+C getCecWakeUp()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = true
+C getCecWakeUp()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = false
+C getCecWakeUp()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = true
+C getCecWakeUp()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = true
 C getColorOptimization()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 330 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -2778,6 +2790,22 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAudioListener()() s0
+  = true
+C hasAudioListener()() s1
+  = true
+C hasAudioListener()() s2
+  = true
+C hasAudioListener()() s3
+  = true
+C hasCecWakeUp()() s0
+  = true
+C hasCecWakeUp()() s1
+  = true
+C hasCecWakeUp()() s2
+  = true
+C hasCecWakeUp()() s3
+  = true
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -3519,6 +3547,18 @@ C setBootAnimFinished()() s2
   = null
 C setBootAnimFinished()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 395 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  = null
+C setCecWakeUp(boolean)(false) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
+  = null
+C setCecWakeUp(boolean)(false) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
+  = null
+C setCecWakeUp(boolean)(true) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:true
+  = null
+C setCecWakeUp(boolean)(true) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:true
   = null
 C setColorOptimization(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 323 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false
@@ -11491,6 +11531,18 @@ C getBootReason()() s2
 C getBootReason()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 230 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 5
+C getCecWakeUp()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = true
+C getCecWakeUp()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = false
+C getCecWakeUp()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = true
+C getCecWakeUp()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 645 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = true
 C getColorOptimization()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 330 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -13441,6 +13493,22 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAudioListener()() s0
+  = true
+C hasAudioListener()() s1
+  = true
+C hasAudioListener()() s2
+  = true
+C hasAudioListener()() s3
+  = true
+C hasCecWakeUp()() s0
+  = true
+C hasCecWakeUp()() s1
+  = true
+C hasCecWakeUp()() s2
+  = true
+C hasCecWakeUp()() s3
+  = true
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -14186,6 +14254,18 @@ C setBootAnimFinished()() s2
   = null
 C setBootAnimFinished()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 395 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  = null
+C setCecWakeUp(boolean)(false) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
+  = null
+C setCecWakeUp(boolean)(false) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
+  = null
+C setCecWakeUp(boolean)(true) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:true
+  = null
+C setCecWakeUp(boolean)(true) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 646 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:true
   = null
 C setColorOptimization(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 323 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false

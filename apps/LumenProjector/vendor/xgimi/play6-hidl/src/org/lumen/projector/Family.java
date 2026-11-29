@@ -230,6 +230,14 @@ public final class Family {
         org.lumen.projector.source.HdmiSource.onHdmiEvent(ctx, intent);
     }
 
+    /**
+     * cec/CecFrameworkWake (lumen-cec CecSettings): the vendor's own "turn on with an HDMI device" flag, IGmpf 645 / 646
+     * (devices/dragon_healthy/hal/codes.tsv), the stock calls of newsettings SignalRepository.
+     */
+    public static org.lumen.cec.CecWakeFlag.Vendor cecVendorWake() {
+        return org.lumen.projector.cec.Play6CecWake.INSTANCE;
+    }
+
     /** remote/ProjectorRemoteHost: this wake came from an HDMI device over CEC (cec/CecFrameworkWake). */
     public static boolean cecWakeActive() {
         return org.lumen.projector.cec.CecFrameworkWake.cecWakeActive();

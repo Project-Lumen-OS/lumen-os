@@ -26,6 +26,8 @@ import org.lumen.ui.theme.Ui;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Emergency home after 3 crashes within 60 s: a plain A-Z list of apps, Settings, "Switch to
@@ -40,19 +42,19 @@ final class SafeModeView extends ScrollView {
         setFillViewport(true);
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        int pad = Ui.px(c, Space.S96);
-        col.setPadding(pad, Ui.px(c, Space.S64), pad, Ui.px(c, Space.S64));
+        int pad = Ui.px(c, Space.PAGE_PAD_H);
+        col.setPadding(pad, Ui.px(c, Space.PAGE_PAD_V_HOME_SAFE), pad, Ui.px(c, Space.PAGE_PAD_V_HOME_SAFE));
         addView(col);
         TextView t = new TextView(c);
         t.setText(R.string.safe_mode_title);
-        size(t, Type.T52);
+        size(t, Theme.Text.HEADLINE);
         t.setTextColor(Color.NIGHT_TEXT);
         col.addView(t);
         TextView s = new TextView(c);
         s.setText(R.string.safe_mode_desc);
-        size(s, Type.T30);
-        s.setTextColor(Color.SAFE_MODE_SUB);
-        s.setPadding(0, Ui.px(c, Space.S16), 0, Ui.px(c, Space.S32));
+        size(s, Theme.Text.BODY);
+        s.setTextColor(Color.NIGHT_BODY);
+        s.setPadding(0, Ui.px(c, Space.TEXT_GAP), 0, Ui.px(c, Space.TEXT_GAP_HOME_SAFE_SAFE_MODE));
         col.addView(s);
         Button first = button(c, col, c.getString(R.string.safe_mode_retry), v -> retry.run());
         button(c, col, c.getString(R.string.tile_android_settings), v -> ProjectorBridge.openAndroidSettings(c));
@@ -74,19 +76,23 @@ final class SafeModeView extends ScrollView {
         Button b = new Button(c);
         b.setText(text);
         b.setAllCaps(false);
-        size(b, Type.T34);
+        size(b, Theme.Text.BUTTON_HOME_SAFE);
         b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        b.setPadding(Ui.px(c, Space.S40), 0, Ui.px(c, Space.S40), 0);
+        b.setPadding(Ui.px(c, Space.BUTTON_PAD_H), Ui.px(c, Space.BUTTON_PAD_V), Ui.px(c, Space.BUTTON_PAD_H),
+                Ui.px(c, Space.BUTTON_PAD_V));
+        int minH = Ui.px(c, 88);           // a long name at a large system text size wraps: the row grows
+        b.setMinimumHeight(minH);
+        b.setMinHeight(minH);
         b.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
                 new int[]{Color.NIGHT_BG, Color.NIGHT_TEXT}));
         StateListDrawable sl = new StateListDrawable();
-        int r = Ui.px(c, Radius.R44);
+        int r = Ui.px(c, Radius.BUTTON_HOME_SAFE);
         sl.addState(new int[]{android.R.attr.state_focused}, TvFocus.card(Color.NIGHT_TEXT, r, 0));
         sl.addState(new int[]{}, TvFocus.card(Color.NIGHT_CARD, r, 0));
         b.setBackground(sl);
         b.setOnClickListener(l);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(c, 840), Ui.px(c, 88));
-        lp.topMargin = Ui.px(c, Space.S12);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(c, 840), LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.px(c, Space.TEXT_GAP_HOME_SAFE_BUTTON);
         col.addView(b, lp);
         return b;
     }
@@ -95,7 +101,8 @@ final class SafeModeView extends ScrollView {
      * A theme text size (design px) handed to Android in sp (real px over the density), so the user's text size scales it
      * as before (non-linearly for big text since Android 14); the face stays the system font.
      */
-    private static void size(TextView t, @ThemeDimen int design) {
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.pxf(t.getContext(), design) / t.getResources().getDisplayMetrics().density);
+    /** The size of a role in sp (the one font scale rule); the page keeps the system face. */
+    private static void size(TextView t, TextStyle s) {
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(t.getContext(), s.size));
     }
 }

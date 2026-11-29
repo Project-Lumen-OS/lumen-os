@@ -125,6 +125,8 @@ state_waking=Encendiendo…
 back_key_guide=ATRÁS ahora controla el dispositivo conectado. Pulse INICIO para salir.
 toast_no_input=%1$s no está disponible
 toast_setup_running=Primero termina la configuración
+plug_tip_switch=A punto de cambiar a %1$s, presiona @ para cancelar
+plug_tip_cancelled=Cambio cancelado
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -552,12 +554,6 @@ google_sign_in_sub=Necesitarás tu teléfono o tu contraseña
 google_help_sub=Qué hacer si Google pide un registro
 done_stats_short=Modelo, versión y país. La dirección IP no se guarda.
 theme_subtitle=Cómo se verá Lumen. Puedes cambiarlo más tarde en el menú rápido.
-@projector/strings_cec.xml
-cec_unattended_title=Encendido por un dispositivo HDMI
-cec_unattended_msg=%1$s ha encendido el proyector, pero no hay imagen. El proyector volverá al reposo en 30 segundos.
-cec_stay_on=Seguir encendido
-cec_device_generic=Un dispositivo HDMI
-
 @projector/strings_pro.xml
 pro_color=Color
 pro_wb_point=Nivel

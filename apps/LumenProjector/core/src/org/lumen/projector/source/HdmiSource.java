@@ -38,6 +38,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  *    black screen. A switch back to 0 is sent at once.
  * A ReplyException is not retried (the call reached the HAL); a call that was not delivered is not counted
  * as sent, so the next event or connect tries again. One Z9xHdmi line per 698 call with its result.
+ * A switch from a non HDMI source to a port first runs the family's player start check (Family.onHdmiPlayerStart: the
+ * HB display area check, HbAreaReset; nothing on the Z9X, whose player has none).
  * GameProfile and the quick panel keep their own 696 / tvinput checks; 696 now reads the shown port, which
  * their per-source rules always expected.
  *
@@ -118,6 +120,11 @@ public final class HdmiSource {
         }
     }
 
+    /** A vendor source of an HDMI port (one of {@link #sourceOf}). */
+    static boolean isPort(int source) {
+        return source >= 0 && (source == sourceOf(1) || source == sourceOf(2));
+    }
+
     /**
      * z9x-hal: HDMI port shown -> its source, none -> 0; 698 only when that differs from the last value sent
      * (or from 696 when nothing was sent on this connection, or always against 696 when {@code against696}).
@@ -149,6 +156,14 @@ public final class HdmiSource {
             sLastSent = target;
             return;
         }
+        // the stock player starting on a port: the family's display area check first (HB: onCreate, before checkInSignal)
+        if (isPort(target) && !isPort(now)) {
+            try {
+                org.lumen.projector.Family.onHdmiPlayerStart(app, g);
+            } catch (Throwable e) {
+                Log.w(TAG, "player start check: " + e);
+            }
+        }
         send(g, target, why + (now < 0 ? "" : ", was " + now));
     }
 
@@ -165,7 +180,7 @@ public final class HdmiSource {
         Context app = sApp;
         if (app == null) return;
         int cur = read696(g);
-        if (cur != GmpfClient.SOURCE_HDMI1 && cur != GmpfClient.SOURCE_HDMI2) {
+        if (!isPort(cur)) {
             if (cur >= 0) sLastSent = cur;
             return;
         }

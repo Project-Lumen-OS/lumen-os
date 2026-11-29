@@ -10,7 +10,6 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
-import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.text.Layout;
 import android.text.StaticLayout;
@@ -19,6 +18,15 @@ import android.text.TextUtils;
 import android.view.View;
 
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Theme.Alpha;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * The assistant, the way Siri looks since iOS 27 (2026-10-22: "as Siri in iOS 27, not 18"; MacStories review:
@@ -36,7 +44,8 @@ import org.lumen.projector.ui.Theme;
  */
 public final class OrbView extends View {
     public static final int LISTEN = 0, THINK = 1, REPLY = 2;
-    private static final int[] WAVES = {0xFF4C8DFF, 0xFFFF5E9C, 0xFFA86BFF, 0xFFFFA24C};
+    private static final int[] WAVES = {Color.VOICE_BLUE, Color.VOICE_PINK, Color.VOICE_PURPLE,
+            Color.VOICE_ORANGE};
 
     private final float s;                 // design px -> real px (1920 wide design)
     private final boolean lowPower;
@@ -55,14 +64,18 @@ public final class OrbView extends View {
     private final android.graphics.Matrix mx = new android.graphics.Matrix();
     private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
     // shaders built once in unit space and placed with a local matrix every frame (no allocation per frame)
-    private final LinearGradient glassShader = new LinearGradient(0, 0, 0, 1, 0xF51D1D25, 0xF00A0A0F, Shader.TileMode.CLAMP);
-    private final LinearGradient shineShader = new LinearGradient(0, 0, 0, 1, new int[] {0x26FFFFFF, 0x00FFFFFF, 0x00FFFFFF},
+    private final LinearGradient glassShader = new LinearGradient(0, 0, 0, 1, Color.VOICE_GLASS_TOP,
+            Color.VOICE_GLASS_BOTTOM, Shader.TileMode.CLAMP);
+    private final LinearGradient shineShader = new LinearGradient(0, 0, 0, 1,
+            new int[] {Color.WHITE_GLOW_VOICE_A, Color.WHITE_TRANSPARENT, Color.WHITE_TRANSPARENT},
             new float[] {0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
     private final LinearGradient[] waveShaders = new LinearGradient[WAVES.length];
-    private final LinearGradient lineShader = new LinearGradient(0, 0, 1, 0, new int[] {0x00FFFFFF, 0xCCFFFFFF, 0x00FFFFFF},
+    private final LinearGradient lineShader = new LinearGradient(0, 0, 1, 0,
+            new int[] {Color.WHITE_TRANSPARENT, Color.WHITE_GLOW_VOICE_B, Color.WHITE_TRANSPARENT},
             null, Shader.TileMode.CLAMP);
-    private final SweepGradient ringShader = new SweepGradient(0, 0, new int[] {0x004C8DFF, 0xFF4C8DFF, 0xFFA86BFF, 0xFFFF5E9C,
-            0xFFFFA24C}, null);
+    private final SweepGradient ringShader = new SweepGradient(0, 0,
+            new int[] {Color.VOICE_BLUE_CLEAR, Color.VOICE_BLUE, Color.VOICE_PURPLE, Color.VOICE_PINK,
+                    Color.VOICE_ORANGE}, null);
     private final float[] ys = new float[65];
 
     // spring state of the capsule: centre x, top, width, height (real px)
@@ -83,31 +96,29 @@ public final class OrbView extends View {
         this.lowPower = lowPower;
         s = Theme.scale(c);
         rim.setStyle(Paint.Style.STROKE);
-        rim.setStrokeWidth(Math.max(1f, 1.5f * s));
-        rim.setColor(0x33FFFFFF);
+        rim.setStrokeWidth(Math.max(1f, Stroke.W1_5 * s));
+        rim.setColor(Color.WHITE_HAIRLINE_VOICE);
         wave.setStyle(Paint.Style.FILL);
         wave.setBlendMode(BlendMode.PLUS);
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeCap(Paint.Cap.ROUND);
-        plate.setColor(0xB80C0C10);
-        Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-        Typeface regular = Typeface.create("sans-serif", Typeface.NORMAL);
-        replyPaint.setTypeface(medium);
-        replyPaint.setTextSize(40 * s);
-        replyPaint.setColor(0xFFFFFFFF);
-        heardPaint.setTypeface(regular);
-        heardPaint.setTextSize(28 * s);
-        heardPaint.setColor(0x99FFFFFF);
-        livePaint.setTypeface(regular);
-        livePaint.setTextSize(34 * s);
-        livePaint.setColor(0xFFFFFFFF);
+        plate.setColor(Color.VOICE_PLATE);
+        replyPaint.setTypeface(Ui.font(c, Text.BODY_STRONG_VOICE));
+        replyPaint.setTextSize(Text.BODY_STRONG_VOICE.size * s);
+        replyPaint.setColor(org.lumen.ui.theme.Theme.Color.WHITE);
+        heardPaint.setTypeface(Ui.font(c, Text.CAPTION));
+        heardPaint.setTextSize(Text.CAPTION.size * s);
+        heardPaint.setColor(Color.WHITE_MUTED_VOICE);
+        livePaint.setTypeface(Ui.font(c, Text.BODY));
+        livePaint.setTextSize(Text.BODY.size * s);
+        livePaint.setColor(org.lumen.ui.theme.Theme.Color.WHITE);
         for (int i = 0; i < WAVES.length; i++) {
             waveShaders[i] = new LinearGradient(0, -1, 0, 1, new int[] {WAVES[i] & 0x00FFFFFF, WAVES[i], WAVES[i] & 0x00FFFFFF},
                     null, Shader.TileMode.CLAMP);
         }
         glass.setShader(glassShader);
         shine.setShader(shineShader);
-        shadow.setColor(0xFF000000);
+        shadow.setColor(org.lumen.ui.theme.Theme.Color.BLACK);
     }
 
     // ------------------------------------------------------------------ API (main thread)
@@ -251,14 +262,14 @@ public final class OrbView extends View {
             mx.postTranslate(cx, cy);
             ringShader.setLocalMatrix(mx);
             ring.setShader(ringShader);
-            ring.setStrokeWidth(5 * s);
+            ring.setStrokeWidth(Stroke.W5 * s);
             ring.setAlpha(a);
             c.drawArc(cx - rr, cy - rr, cx + rr, cy + rr, 0, 360, false, ring);
         } else if (mode == REPLY && !hiding) {
             float y = r.top + 38 * s;
             int ta = (int) (a * textAlpha);
             if (heardLayout != null) {
-                heardPaint.setAlpha((int) (ta * 0.6f));
+                heardPaint.setAlpha((int) (ta * Alpha.MUTED_VOICE));
                 c.save();
                 c.translate(r.centerX() - heardLayout.getWidth() / 2f, y);
                 heardLayout.draw(c);
@@ -284,8 +295,8 @@ public final class OrbView extends View {
             float pw = liveLayout.getWidth() + 56 * s, ph = liveLayout.getHeight() + 30 * s;
             float px = w / 2f - pw / 2f, py = r.bottom + 22 * s;
             plate.setAlpha((int) (0xB8 * liveAlpha * alpha));
-            c.drawRoundRect(px, py, px + pw, py + ph, 26 * s, 26 * s, plate);
-            livePaint.setAlpha((int) (255 * liveAlpha * alpha * (liveDim ? 0.6f : 1f)));
+            c.drawRoundRect(px, py, px + pw, py + ph, Radius.PANEL_VOICE * s, Radius.PANEL_VOICE * s, plate);
+            livePaint.setAlpha((int) (255 * liveAlpha * alpha * (liveDim ? Alpha.DIM : 1f)));
             c.save();
             c.translate(w / 2f - liveLayout.getWidth() / 2f, py + 15 * s);
             liveLayout.draw(c);
@@ -324,7 +335,7 @@ public final class OrbView extends View {
             mx.postTranslate(0, mid);
             waveShaders[i].setLocalMatrix(mx);
             wave.setShader(waveShaders[i]);
-            wave.setAlpha((int) (a * 0.85f));
+            wave.setAlpha((int) (a * Alpha.ART_VOICE_WAVES_B));
             c.drawPath(path, wave);
         }
         // the thin bright middle line (visible when silent)
@@ -332,7 +343,7 @@ public final class OrbView extends View {
         mx.postTranslate(x0, 0);
         lineShader.setLocalMatrix(mx);
         wave.setShader(lineShader);
-        wave.setAlpha((int) (a * (0.5f - 0.3f * level)));
+        wave.setAlpha((int) (a * (Alpha.ART_VOICE_WAVES_A - Alpha.ART_VOICE_WAVES * level)));
         c.drawRect(x0, mid - 1.2f * s, x1, mid + 1.2f * s, wave);
     }
 }

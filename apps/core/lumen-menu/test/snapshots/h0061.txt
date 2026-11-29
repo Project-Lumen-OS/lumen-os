@@ -53,6 +53,7 @@ section picture  (stock order: settings_tree_product_dianahy image (the H0062 V1
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d, frame_packing]
   choice picture.style_filter [original, custom]
   toggle picture.anti_rbe
+  choice picture.anti_rbe_mode [standard, enhanced]
   -- hdmi
   choice hdmi.range [auto, full, limited]
   choice hdmi.edid [hdmi_1_4, hdmi_2_0]
@@ -238,6 +239,7 @@ popup picture (rows with a tile of their own left out)
   -- image_more
   picture.style_filter
   picture.anti_rbe
+  picture.anti_rbe_mode
   -- hdmi
   hdmi.range
   hdmi.edid

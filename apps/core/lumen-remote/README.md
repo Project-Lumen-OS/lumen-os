@@ -72,8 +72,15 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
 
 ## Rules (RemoteMatch)
 
-- A remote is an advertised name that contains a name of a `ble_remote` row, ignoring case (stock RcPair:
-  `String.contains`; Lumen OS 1.0 Z9X: prefix `XGIMI RC`; both stay accepted).
+- A remote is an advertised name that contains a name of a `ble_remote` row, ignoring case and reading `-` and `_`
+  as spaces (stock RcPair: `String.contains`; Lumen OS 1.0 Z9X: prefix `XGIMI RC`; both stay accepted). The remotes
+  of the X50 and HB families advertise `Xgimi-RC-<model>` (`Xgimi-RC-X50`, `Xgimi-RC-Z9XHB`, `Xgimi-RC-S3R`, HID
+  000d:3843), names no stock name list has: they are table names, and any other `Xgimi-RC-<model>` is an `XGIMI RC`.
+- Which bond is the remote (remote-lost prompt, setup state, reconnect): a bond with a table name, an address
+  lumen-remote bonded, or a bond whose input device is up with the HID ids of a `ble_remote` row (then remembered, so
+  it stays the remote while it sleeps). The prompt waits for any of them: an old bond of a remote that is gone does
+  not hide the one in use (live 2026-11-29: an X50 and an HB showed "Reconnect your remote" while `Xgimi-RC-X50` /
+  `Xgimi-RC-Z9XHB` worked, scenarios S34 to S38).
 - Unattended windows (first-run setup, no remote bonded, remote lost, the recover window after boot or screen on):
   connectable, not this projector's own name, and either the stock RcPair pairing advert (the HID service plus the
   manufacturer data of company 0x000D starting `38 38 02 00 00`, flags ignored, a table name or no name at all) or a

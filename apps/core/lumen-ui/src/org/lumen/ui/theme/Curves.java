@@ -43,4 +43,10 @@ public final class Curves {
 
     /** An acceleration out. */
     public static final Interpolator ACCEL = new PathInterpolator(0.3f, 0f, 1f, 1f);
+
+    /**
+     * Ease-out cubic, 1 - (1 - t)^3 (Android DecelerateInterpolator(1.5)): the stock notifier sliding in, the
+     * keystone done ring drawing itself, Lumen Keyboard's focus moving between keys.
+     */
+    public static final Interpolator OUT_CUBIC = new PathInterpolator(0.33f, 1f, 0.68f, 1f);
 }

@@ -10,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 
 /**
@@ -26,23 +27,23 @@ public class Sheet extends FrameLayout {
 
     public Sheet(Context c, CharSequence title, CharSequence text) {
         super(c);
-        setBackgroundColor(org.lumen.ui.Palette.alpha(Ui.P.scrim, 0.6f));
+        setBackgroundColor(org.lumen.ui.Palette.alpha(Ui.P.scrim, Theme.Alpha.SCRIM_SETUP));
         setClickable(true);
         card = Ui.vbox(c);
         card.setBackground(Ui.cardOpaque(Theme.Radius.PANEL));
-        card.setPadding(Ui.px(48), Ui.px(44), Ui.px(48), Ui.px(40));
-        TextView t = Ui.text(c, 34, Ui.TEXT, 650);
+        card.setPadding(Ui.px(Theme.Space.CARD_PAD_H), Ui.px(Theme.Space.CARD_PAD_V_SETUP_CARD), Ui.px(Theme.Space.CARD_PAD_H), Ui.px(Theme.Space.CARD_PAD_V_SETUP_SHEET));
+        TextView t = Ui.text(c, Theme.Text.TITLE, Ui.TEXT);
         t.setText(title);
         card.addView(t);
         if (text != null) {
             TextView b = Ui.body(c, text);
-            card.addView(b, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 20));
+            card.addView(b, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_SHEET));
         }
         body = Ui.vbox(c);
-        card.addView(body, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 24));
+        card.addView(body, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_SHEET));
         buttons = Ui.hbox(c);
         buttons.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        card.addView(buttons, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
+        card.addView(buttons, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED));
         LayoutParams lp = new LayoutParams(Ui.px(860), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         addView(card, lp);
     }
@@ -51,7 +52,7 @@ public class Sheet extends FrameLayout {
         Pill p = new Pill(getContext(), label, primary);
         p.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (buttons.getChildCount() > 0) lp.setMarginStart(Ui.px(20));
+        if (buttons.getChildCount() > 0) lp.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_MANUAL));
         buttons.addView(p, lp);
         return p;
     }
@@ -69,7 +70,7 @@ public class Sheet extends FrameLayout {
         sv.setFadingEdgeLength(Ui.px(40));
         sv.setClipToPadding(false);
         LinearLayout list = Ui.vbox(getContext());
-        list.setPadding(0, Ui.px(4), 0, Ui.px(4));
+        list.setPadding(0, Ui.px(Theme.Space.LIST_PAD_SETUP_LIST), 0, Ui.px(Theme.Space.LIST_PAD_SETUP_LIST));
         sv.addView(list);
         body.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return list;
@@ -80,10 +81,10 @@ public class Sheet extends FrameLayout {
     public void show(ViewGroup parent, View focus) {
         parent.addView(this, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setAlpha(0f);
-        card.setScaleX(0.96f);
-        card.setScaleY(0.96f);
-        animate().alpha(1f).setDuration(180).setInterpolator(Ui.decel()).start();
-        card.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(Ui.decel()).start();
+        card.setScaleX(Theme.Focus.POPUP_FROM);
+        card.setScaleY(Theme.Focus.POPUP_FROM);
+        animate().alpha(1f).setDuration(Theme.Motion.MS180).setInterpolator(Curves.EMPHASIZED).start();
+        card.animate().scaleX(1f).scaleY(1f).setDuration(Theme.Motion.MS260).setInterpolator(Curves.EMPHASIZED).start();
         if (focus != null) focus.requestFocus();
         else if (buttons.getChildCount() > 0) buttons.getChildAt(0).requestFocus();
     }
@@ -93,7 +94,7 @@ public class Sheet extends FrameLayout {
     public void dismiss() {
         if (mDismissed) return;
         mDismissed = true;
-        animate().alpha(0f).setDuration(140).withEndAction(() -> {
+        animate().alpha(0f).setDuration(Theme.Motion.MS140).withEndAction(() -> {
             ViewGroup p = (ViewGroup) getParent();
             if (p != null) p.removeView(this);
         }).start();

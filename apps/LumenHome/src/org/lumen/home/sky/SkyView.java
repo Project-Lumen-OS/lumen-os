@@ -305,7 +305,7 @@ public final class SkyView extends View {
         mScrimLeft = l;
         mScrimBottom = b;
         mScrimL.setShader(l <= 0 ? null : new LinearGradient(0, 0, 1460, 0,
-                new int[]{SkyLook.alpha(BG, Theme.Alpha.A94 * l), SkyLook.alpha(BG, Theme.Alpha.A80 * l), SkyLook.alpha(BG, Theme.Alpha.A22 * l),
+                new int[]{SkyLook.alpha(BG, Theme.Alpha.SCRIM_SKY_SCRIM_B * l), SkyLook.alpha(BG, Theme.Alpha.SCRIM_SKY_SCRIM_A * l), SkyLook.alpha(BG, Theme.Alpha.SCRIM_SKY_SCRIM * l),
                         SkyLook.alpha(BG, 0)},
                 new float[]{0, 0.27f / 0.76f, 0.57f / 0.76f, 1}, Shader.TileMode.CLAMP));
         mScrimTop = 1080 - 620 * b;
@@ -1137,7 +1137,7 @@ public final class SkyView extends View {
                 if (mix) mDot.setColor(under(k.glintColor, scrimAt(x + mGlintW[i] / 2, y + 1.5f)));
                 mDot.setAlpha(Math.round(255 * o));
                 mDst.set(x, y, x + mGlintW[i], y + 3);
-                c.drawRoundRect(mDst, Theme.Radius.R1_5, Theme.Radius.R1_5, mDot);
+                c.drawRoundRect(mDst, Theme.Radius.ART_SKY, Theme.Radius.ART_SKY, mDot);
             }
         }
         // fog bands sway (prototype lw-fog: +-60 px over 30..50 s)

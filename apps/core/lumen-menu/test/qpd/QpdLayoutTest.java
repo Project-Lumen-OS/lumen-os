@@ -271,6 +271,18 @@ public final class QpdLayoutTest {
         check("fits: no marquee", !QpdLayout.needsMarquee(100f, 100f));
         check("2 px over: still no marquee", !QpdLayout.needsMarquee(102f, 100f));
         check("3 px over: marquee", QpdLayout.needsMarquee(103f, 100f));
+        // right to left rows: a box keeps its distance from the start edge, which is the right edge
+        eq("ltr: a box sits at its start offset", 20f, QpdLayout.atStart(false, 600f, 20f, 40f));
+        eq("rtl: the same box sits as far from the right edge", 540f, QpdLayout.atStart(true, 600f, 20f, 40f));
+        eq("rtl: a full width box stays", 0f, QpdLayout.atStart(true, 600f, 0f, 600f));
+        eq("ltr: a text starts at the box's left edge", 0f, QpdLayout.startDx(false, 80f, 100f, 0f));
+        eq("rtl: a short text ends at the box's right edge", 20f, QpdLayout.startDx(true, 80f, 100f, 0f));
+        eq("rtl: a long text shows its start (right), its end is cut at the left", -30f,
+                QpdLayout.startDx(true, 130f, 100f, 0f));
+        eq("rtl: a running text runs back to its end", 4f,
+                QpdLayout.startDx(true, 130f, 100f, QpdLayout.marqueeShift(130f, 100f)));
+        eq("ltr: a running text keeps the marquee shift", -34f,
+                QpdLayout.startDx(false, 130f, 100f, QpdLayout.marqueeShift(130f, 100f)));
         eq("shift = over + 4, to the left", -34f, QpdLayout.marqueeShift(130f, 100f));
         eq("no shift when it fits", 0f, QpdLayout.marqueeShift(90f, 100f));
         eq("duration 1.6 s + 25 ms per design px", 1600L + 750L, QpdLayout.marqueeMs(130f, 100f, 1f));
@@ -330,6 +342,24 @@ public final class QpdLayoutTest {
         eq("fits: one line", 1, QpdLayout.titleMode(200f, 300f, 1));
         eq("too long: two lines", 2, QpdLayout.titleMode(400f, 300f, 2));
         eq("longer than two lines: runs", 0, QpdLayout.titleMode(900f, 300f, 3));
+        // ---- wide tile titles (the card): one line, two lines when they and the value fit the 120 px tile, else run
+        eq("wide: fits on one line", 1, QpdLayout.wideTitleMode(176f, 176f, 1, false, 29f, 120f, 14f));
+        eq("wide: 2 px over still one line", 1, QpdLayout.wideTitleMode(178f, 176f, 2, false, 58f, 120f, 14f));
+        eq("wide: «Игровой режим» on two lines", 2, QpdLayout.wideTitleMode(186f, 176f, 2, false, 58f, 120f, 14f));
+        eq("wide: two lines and the value", 2, QpdLayout.wideTitleMode(300f, 176f, 2, false, 86f, 120f, 14f));
+        eq("wide: no room for the value: runs", 0, QpdLayout.wideTitleMode(300f, 176f, 2, false, 93f, 120f, 14f));
+        eq("wide: a cut word: runs", 0, QpdLayout.wideTitleMode(240f, 176f, 2, true, 58f, 120f, 14f));
+        eq("wide: three lines: runs", 0, QpdLayout.wideTitleMode(500f, 176f, 3, false, 87f, 120f, 14f));
+        check("cut: a line after a space", !QpdLayout.cutsWord("Игровой режим", 8));
+        check("cut: in the middle of a word", QpdLayout.cutsWord("Trapezkorrektur", 9));
+        check("cut: after a hyphen", !QpdLayout.cutsWord("3D-Modus an", 3));
+        check("cut: after a soft hyphen", !QpdLayout.cutsWord("Trapez\u00ADkorrektur", 7));
+        check("cut: between two CJK characters", !QpdLayout.cutsWord("游戏模式", 2));
+        check("cut: the text's end", !QpdLayout.cutsWord("Spielmodus", 10));
+        // ---- a value that fits its box keeps its size, else smaller in proportion down to the smaller role
+        eq("fit: fits", 19f, QpdLayout.fitSize(70f, 74f, 19f, 15f));
+        eq("fit: «Настроить» 84 px in 74", 19f * 74f / 84f, QpdLayout.fitSize(84f, 74f, 19f, 15f));
+        eq("fit: never below the smaller role", 15f, QpdLayout.fitSize(140f, 74f, 19f, 15f));
         eq("row min height", 72f, QpdLayout.rowHeight(29f, 72f, 14f));
         eq("two-line row grows", 86f, QpdLayout.rowHeight(58f, 72f, 14f));
         // ---- All settings: the rail fits the window, UP / DOWN without wrapping
@@ -357,7 +387,7 @@ public final class QpdLayoutTest {
         check("a middle row does not jump to the top", !QpdLayout.listEnd(hb, 2, false));
         // ---- prototype sizes (proto_d3.py .po / .tg / .dot / #pop)
         eq("row 72 / 24 px / radius 22 / padding 18", "72/24/22/18",
-                QpdLayout.ROW_MIN_H + "/" + QpdLayout.ROW_TITLE + "/" + QpdLayout.ROW_RADIUS + "/" + QpdLayout.ROW_PAD);
+                QpdLayout.ROW_MIN_H + "/" + org.lumen.ui.theme.Theme.Text.MENU_LABEL.size + "/" + QpdLayout.ROW_RADIUS + "/" + QpdLayout.ROW_PAD);
         eq("switch 56 x 32, knob 26", "56/32/26", QpdLayout.SWITCH_W + "/" + QpdLayout.SWITCH_H + "/" + QpdLayout.KNOB);
         eq("radio dot 22, ring 7 when chosen", "22/7", QpdLayout.DOT + "/" + QpdLayout.DOT_SEL);
         eq("rows come in 22 ms apart over 260 ms", "22/260", QpdLayout.ROW_STAGGER_MS + "/" + QpdLayout.ROW_IN_MS);

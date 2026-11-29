@@ -13,6 +13,7 @@ import android.widget.TextView;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Type;
 import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.Theme.Text;
 
 
 /**
@@ -31,7 +32,7 @@ public class CalmView extends LinearLayout {
         addView(mGreet);
         mClock = new TextView(c);
         LayoutParams cp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        cp.topMargin = Theme.px(Space.S6);
+        cp.topMargin = Theme.px(Space.TEXT_GAP_HOME_CALM);
         addView(mClock, cp);
         LinearLayout day = new LinearLayout(c);
         day.setOrientation(HORIZONTAL);
@@ -48,28 +49,28 @@ public class CalmView extends LinearLayout {
             }
         };
         LayoutParams dp = new LayoutParams(Theme.px(6), Theme.px(6));
-        dp.setMarginStart(Theme.px(Space.S14));
-        dp.setMarginEnd(Theme.px(Space.S14));
+        dp.setMarginStart(Theme.px(Space.ICON_GAP_HOME_B));
+        dp.setMarginEnd(Theme.px(Space.ICON_GAP_HOME_B));
         day.addView(mDot, dp);
         mWxIcon = new ImageView(c);
         day.addView(mWxIcon, new LayoutParams(Theme.px(32), Theme.px(32)));
         mWx = new TextView(c);
         LayoutParams wp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        wp.setMarginStart(Theme.px(Space.S10));
+        wp.setMarginStart(Theme.px(Space.ICON_GAP_HOME_STATUS));
         day.addView(mWx, wp);
         LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Theme.px(Space.S12);
+        lp.topMargin = Theme.px(Space.ROW_GAP_HOME_A);
         addView(day, lp);
         restyle();
     }
 
     public void restyle() {
-        Theme.style(mGreet, Type.T30, Weight.W520, Theme.TEXT2, 0);
-        Theme.style(mClock, Type.CLOCK, Weight.CLOCK, Theme.TEXT1, -6f);
+        Theme.text(mGreet, Text.BODY, Theme.TEXT2);
+        Theme.text(mClock, Text.CLOCK, Theme.TEXT1);
         mClock.setFontFeatureSettings("tnum");
-        mClock.setLineHeight(Theme.px(Type.CLOCK));
-        Theme.style(mDay, Type.T26, Weight.W520, Theme.TEXT2, 0);
-        Theme.style(mWx, Type.T26, Weight.W520, Theme.TEXT2, 0);
+        mClock.setLineHeight(Theme.px(Text.CLOCK.size));
+        Theme.text(mDay, Text.CAPTION, Theme.TEXT2);
+        Theme.text(mWx, Text.CAPTION, Theme.TEXT2);
         mWxIcon.setColorFilter(Theme.TEXT2);
         mDot.invalidate();
     }

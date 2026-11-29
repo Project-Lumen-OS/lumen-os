@@ -9,6 +9,8 @@ module    lumen-common-strings
 module    lumen-stats
 # the Lumen icon set (apps/core/lumen-icons, its R class named in the top layer R_EXTRA_PACKAGES)
 module    lumen-icons
+# the one theme (apps/core/lumen-ui: Theme, Ui; the update screens' colours, sizes and text)
+module    lumen-ui
 # the XGIMI set update_engine copies, checked before an install (apps/core/lumen-fwcopy, one with the installer)
 module    lumen-fwcopy
 # the QR codes of the update screen (apps/core/lumen-qr)

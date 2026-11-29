@@ -46,6 +46,7 @@ public final class LayoutTest {
         net();
         backup();
         wiring();
+        textPlaces();
         System.out.println("layout: " + checks + " checks, " + fails + " failed");
         if (fails > 0) System.exit(1);
     }
@@ -323,5 +324,33 @@ public final class LayoutTest {
                 "the permissions free memory needs");
         check(man.contains("org.lumen.home.action.CUSTOMIZE"), "the projector menu can open the backup page");
         check(act.contains("R.string.apps_hint"), "the held OK is taught on the Apps page");
+    }
+
+    /** Text places of the theme render sweep: room from the layout, and today's size where the role is far off. */
+    static void textPlaces() throws Exception {
+        String act = read("src/org/lumen/home/HomeActivity.java");
+        check(act.contains("appsHead.addView(mAppsTitle);") && act.contains("appsHead.addView(mAppsHint);")
+                && act.contains("appsHead.setGravity(android.view.Gravity.BOTTOM")
+                && act.contains("mAppsGrid.addView(appsHead, at(-2, Theme.px(Grid.APPS_GRID_Y - Space.TEXT_GAP)"),
+                "Apps page: title and hint in one column standing on the grid (it grows upward, never into the tiles)");
+        check(!act.contains("mAppsTitle.setLineHeight("), "Apps page: the title's line height is the role's own");
+        check(act.contains("Theme.text(mAppsHint, Text.CAPTION,"), "Apps page: the hint is a caption (HINT 32 hit the tiles)");
+        String safe = read("src/org/lumen/home/SafeModeView.java");
+        check(safe.contains("new LinearLayout.LayoutParams(Ui.px(c, 840), LinearLayout.LayoutParams.WRAP_CONTENT)")
+                && safe.contains("b.setMinimumHeight(minH);") && safe.contains("b.setMinHeight(minH);"),
+                "safe mode: a row grows with a name that wraps");
+        check(safe.contains("size(b, Theme.Text.BUTTON_HOME_SAFE);"), "safe mode rows keep their size (34)");
+        String search = read("src/org/lumen/home/search/SearchActivity.java");
+        check(search.contains("mRoot.addView(mKb, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));"),
+                "search: the on-screen keyboard is a sheet at the bottom, not under the field");
+        String kb = read("src/org/lumen/home/search/TvKeyboard.java");
+        check(kb.contains("LETTER = Text.KEYBOARD, WORD = Text.LABEL;") && kb.contains("word(c, k.text, LETTER,"),
+                "search keyboard: a letter on a key is the keyboard's letter (36), not a 22 px label");
+        check(read("src/org/lumen/home/ui/StatusView.java").contains("Theme.text(mClock, Text.VALUE_HOME_CLOCK, t1);"),
+                "Home's clock keeps its size (34)");
+        check(read("src/org/lumen/home/ui/StatusView.java").contains("mClock.setTextDirection(View.TEXT_DIRECTION_LTR);"),
+                "Home's clock is laid out left to right (Arabic cut its last digit)");
+        check(read("src/org/lumen/home/sky/SkyDreamService.java").contains("style(mClock, Theme.Text.DISPLAY_SKY_CLOCK,"),
+                "the screensaver clock keeps its size (132, thin)");
     }
 }

@@ -61,8 +61,8 @@ public final class PinActivity extends Activity {
         slots.setGravity(Gravity.CENTER);
         root.addView(title, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.topMargin = Ui.px(this, Space.S56);
-        lp.bottomMargin = Ui.px(this, Space.S44);
+        lp.topMargin = Ui.px(this, Space.ROW_GAP_PARENTAL_A);
+        lp.bottomMargin = Ui.px(this, Space.ROW_GAP_PARENTAL_BOTTOM);
         root.addView(slots, lp);
         root.addView(hint, new LinearLayout.LayoutParams(-2, -2));
         setContentView(root);
@@ -77,15 +77,15 @@ public final class PinActivity extends Activity {
         slots.removeAllViews();
         for (int i = 0; i < PinCode.LENGTH; i++) {
             ImageView v = new ImageView(this);
-            v.setBackground(TvFocus.card(Look.CARD, Ui.px(this, Radius.R28), 0));
-            int pad = Ui.px(this, Space.S28);
+            v.setBackground(TvFocus.card(Look.CARD, Ui.px(this, Radius.BUTTON), 0));
+            int pad = Ui.px(this, Space.PAGE_PAD_H_PARENTAL);
             v.setPadding(pad, pad, pad, pad);
             if (i < keys.length()) {
                 v.setImageResource(arrow(keys.charAt(i)));
                 v.setColorFilter(Look.FOCUS);
             }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(this, 128), Ui.px(this, 128));
-            lp.leftMargin = lp.rightMargin = Ui.px(this, Space.S16);
+            lp.leftMargin = lp.rightMargin = Ui.px(this, Space.ITEM_GAP);
             slots.addView(v, lp);
         }
     }
@@ -184,7 +184,7 @@ public final class PinActivity extends Activity {
         for (int i = 0; i < answers.length; i++) {
             answers[i] = Look.button(this, Integer.toString(quiz.choices[i]));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.leftMargin = lp.rightMargin = Ui.px(this, Space.S16);
+            lp.leftMargin = lp.rightMargin = Ui.px(this, Space.ITEM_GAP);
             slots.addView(answers[i], lp);
         }
         pick = 0;

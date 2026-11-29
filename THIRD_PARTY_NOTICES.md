@@ -11,36 +11,36 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/LumenKeyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (523):
+- Files (530):
   - `apps/HbFrameworkOverlay/` (1)
-  - `apps/HbFrameworkOverlay/res/` (5)
+  - `apps/HbFrameworkOverlay/res/` (6)
   - `apps/LumenKeyboard/` (2)
-  - `apps/LumenKeyboard/res/` (262)
+  - `apps/LumenKeyboard/res/` (263)
   - `apps/LumenKeyboard/src/` (10)
   - `apps/LumenPackageInstallerOverlay/` (1)
-  - `apps/LumenPackageInstallerOverlay/res/` (11)
+  - `apps/LumenPackageInstallerOverlay/res/` (12)
   - `apps/LumenSystemUIOverlay/` (1)
   - `apps/LumenSystemUIOverlay/res/` (1)
   - `apps/LumenWifiP2pOverlay/` (1)
   - `apps/LumenWifiP2pOverlay/res/` (1)
   - `apps/Play6FrameworkOverlay/` (1)
-  - `apps/Play6FrameworkOverlay/res/` (5)
+  - `apps/Play6FrameworkOverlay/res/` (6)
   - `apps/Play6TvSettingsOverlay/` (1)
   - `apps/Play6TvSettingsOverlay/res/` (2)
   - `apps/Z9xDeviceConfigOverlay/` (1)
   - `apps/Z9xDeviceConfigOverlay/res/` (1)
   - `apps/Z9xFrameworkKeysOverlay/` (1)
-  - `apps/Z9xFrameworkKeysOverlay/res/` (5)
+  - `apps/Z9xFrameworkKeysOverlay/res/` (6)
   - `apps/Z9xLineagePlatformOverlay/` (1)
   - `apps/Z9xLineagePlatformOverlay/res/` (55)
   - `apps/Z9xTvSettingsHdrOverlay/` (1)
   - `apps/Z9xTvSettingsHdrOverlay/res/` (3)
-  - `apps/common/overlay/` (3)
+  - `apps/common/overlay/` (4)
   - `apps/core/lumen-updater/` (6)
   - `apps/sdk/testkeys/` (2)
   - `devices/g0111/test/` (16)
   - `lineage/patches/` (1)
-  - `lineage/patches/hdmi/` (1)
+  - `lineage/patches/hdmi/` (2)
   - `lineage/patches/play6/` (6)
   - `lineage/patches/wifi/` (1)
   - `lineage/patches/z9x/` (1)
@@ -108,11 +108,11 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: android-airplay-server by jqssun; UxPlay; and the authors listed in apps/LumenAirPlay/NOTICE
 - Source: https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay
 - What: the whole app adapts GPL code, so all of it stays under the GPL
-- Files (106):
+- Files (104):
   - `apps/LumenAirPlay/` (6)
   - `apps/LumenAirPlay/assets/` (12)
   - `apps/LumenAirPlay/jni/` (33)
-  - `apps/LumenAirPlay/res/` (24)
+  - `apps/LumenAirPlay/res/` (22)
   - `apps/LumenAirPlay/src/` (20)
   - `apps/LumenAirPlay/test/` (10)
   - `apps/LumenAirPlay/tools/` (1)

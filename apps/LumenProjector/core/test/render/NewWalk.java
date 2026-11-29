@@ -62,7 +62,8 @@ public final class NewWalk {
     }
 
     /** MenuController.INLINE_RADIOS (run.sh checks the source still says so). */
-    static final java.util.Set<FeatureId> INLINE_RADIOS = java.util.Collections.singleton(FeatureId.PROJECTION_MODE);
+    static final java.util.Set<FeatureId> INLINE_RADIOS =
+            java.util.EnumSet.of(FeatureId.PROJECTION_MODE, FeatureId.PICTURE_ANTI_RBE_MODE);
 
     static Map<String, Object> env;
     static Z9xMenuRules.In in;

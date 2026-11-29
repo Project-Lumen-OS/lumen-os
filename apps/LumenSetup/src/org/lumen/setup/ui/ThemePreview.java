@@ -24,7 +24,7 @@ import org.lumen.ui.theme.Theme;
  * Theme.Motion.THEME (350 ms, linear here, the theme cross fade time): all light, all dark, or half and half for Авто.
  */
 public class ThemePreview extends View {
-    private static final float RADIUS = 24f, SLANT = 0.25f;
+    private static final float RADIUS = Theme.Radius.TILE_SETUP, SLANT = 0.25f;
     private final Bitmap mLight, mDark;
     private final Paint mBmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint mLine = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -38,8 +38,8 @@ public class ThemePreview extends View {
         mLight = BitmapFactory.decodeResource(c.getResources(), R.drawable.setup_home_preview_light);
         mDark = BitmapFactory.decodeResource(c.getResources(), R.drawable.setup_home_preview_dark);
         mLine.setStyle(Paint.Style.STROKE);
-        mLine.setStrokeWidth(Math.max(1f, Ui.pxf(2)));
-        mLine.setColor(Palette.alpha(Ui.TEXT, 0.35f));
+        mLine.setStrokeWidth(Math.max(1f, Ui.pxf(Theme.Stroke.W2)));
+        mLine.setColor(Palette.alpha(Ui.TEXT, Theme.Alpha.HAIRLINE_SETUP_THEME_PREVIEW));
         setClipToOutline(true);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
@@ -47,7 +47,7 @@ public class ThemePreview extends View {
                 o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.pxf(RADIUS));
             }
         });
-        setElevation(Ui.pxf(10));
+        setElevation(Ui.pxf(Theme.Elevation.E10));
     }
 
     /** The share of the light picture (ThemeChoice.lightShare); animated unless {@code animate} is false. */

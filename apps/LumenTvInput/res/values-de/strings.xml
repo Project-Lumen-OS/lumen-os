@@ -25,4 +25,6 @@
     <string name="back_key_guide">ZURÜCK steuert jetzt das angeschlossene Gerät. Zum Beenden HOME drücken.</string>
     <string name="toast_no_input">%1$s ist nicht verfügbar</string>
     <string name="toast_setup_running">Zuerst die Einrichtung abschließen</string>
+    <string name="plug_tip_switch">Wechselt gleich zu %1$s, drücken Sie @ zum Abbrechen</string>
+    <string name="plug_tip_cancelled">Umschalten abgebrochen</string>
 </resources>

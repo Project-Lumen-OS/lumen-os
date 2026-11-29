@@ -22,6 +22,7 @@ import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * "Источник сигнала" (SourceMenu): a 540 px panel under the header's source button. Rows of 80 px: icon,
@@ -63,7 +64,7 @@ public class SourceMenu extends FrameLayout {
         mPanel.setElevation(Theme.pxf(Elevation.E40));
         LayoutParams lp = new LayoutParams(Theme.px(Size.PANEL_W), LayoutParams.WRAP_CONTENT,
                 Gravity.END | Gravity.TOP);
-        lp.topMargin = Theme.px(Space.S124);
+        lp.topMargin = Theme.px(Space.EDGE_HOME_SOURCE_MENU);
         lp.setMarginEnd(Theme.px(Space.MARGIN));
         addView(mPanel, lp);
         setVisibility(GONE);
@@ -126,9 +127,9 @@ public class SourceMenu extends FrameLayout {
         bg.setStroke(Math.max(1, Theme.px(1)), Theme.PANEL_LINE);
         mPanel.setBackground(bg);
         TextView h = new TextView(c);
-        Theme.style(h, Type.CAPTION, Weight.SEMIBOLD, Theme.PTEXT3, 0);
+        Theme.text(h, Text.SECTION, Theme.PTEXT3);
         h.setText(R.string.source_title);
-        h.setPadding(Theme.px(Space.S18), Theme.px(Space.S14), Theme.px(Space.S18), Theme.px(Space.S10));
+        h.setPadding(Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP_HOME_TOP), Theme.px(Space.INSET_HOME_A), Theme.px(Space.TITLE_GAP_HOME));
         mPanel.addView(h);
         for (int i = 0; i < mEntries.size(); i++) {
             Entry e = mEntries.get(i);
@@ -136,13 +137,13 @@ public class SourceMenu extends FrameLayout {
                 View sep = new View(c);
                 sep.setBackgroundColor(Theme.PANEL_LINE);
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, Math.max(1, Theme.px(1)));
-                sp.setMargins(Theme.px(Space.S18), Theme.px(Space.S8), Theme.px(Space.S18), Theme.px(Space.S8));
+                sp.setMargins(Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP_HOME_A), Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP_HOME_A));
                 mPanel.addView(sep, sp);
             }
             LinearLayout row = new LinearLayout(c);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(Theme.px(Space.S20), 0, Theme.px(Space.S20), 0);
+            row.setPadding(Theme.px(Space.ROW_PAD_H_HOME), 0, Theme.px(Space.ROW_PAD_H_HOME), 0);
             ImageView ic = new ImageView(c);
             ic.setImageDrawable(c.getDrawable(e.icon).mutate());
             row.addView(ic, new LinearLayout.LayoutParams(Theme.px(32), Theme.px(32)));
@@ -157,11 +158,11 @@ public class SourceMenu extends FrameLayout {
                 s.setText(e.sub);
                 s.setSingleLine(true);
                 LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-                slp.topMargin = Theme.px(Space.S3);
+                slp.topMargin = Theme.px(Space.TEXT_GAP_HOME_TOP);
                 tx.addView(s, slp);
             }
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
-            tp.setMarginStart(Theme.px(Space.S18));
+            tp.setMarginStart(Theme.px(Space.ITEM_GAP_HOME_START));
             row.addView(tx, tp);
             if (e.current || e.chevron) {
                 ImageView r = new ImageView(c);
@@ -197,9 +198,9 @@ public class SourceMenu extends FrameLayout {
             ImageView ic = (ImageView) row.getChildAt(0);
             ic.getDrawable().setTint(f ? Theme.ON_PFOCUS : Theme.PTEXT2);
             LinearLayout tx = (LinearLayout) row.getChildAt(1);
-            Theme.style((TextView) tx.getChildAt(0), Type.LABEL, Weight.LABEL, f ? Theme.ON_PFOCUS : Theme.PTEXT1, 0);
+            Theme.text((TextView) tx.getChildAt(0), Text.LABEL, f ? Theme.ON_PFOCUS : Theme.PTEXT1);
             if (tx.getChildCount() > 1) {
-                Theme.style((TextView) tx.getChildAt(1), Type.CAPTION, Weight.MEDIUM, f ? Theme.ON_PFOCUS : Theme.PTEXT2, 0);
+                Theme.text((TextView) tx.getChildAt(1), Text.CAPTION, f ? Theme.ON_PFOCUS : Theme.PTEXT2);
             }
             if (row.getChildCount() > 2) {
                 Drawable d = ((ImageView) row.getChildAt(2)).getDrawable();

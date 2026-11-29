@@ -7,6 +7,8 @@ files on top", and this script writes the full tree into a scratch folder for th
   assemble_app.py [--root DIR] RECIPE [--out DIR] [--compare DIR] [--list FILE] [--release] [--quiet]
   assemble_app.py [--root DIR] --device CODENAME --app NAME [same options]   (finds the device's recipe: recipes())
   assemble_app.py [--root DIR] --device CODENAME --app NAME --show   the recipe with {codename} and {device}/ resolved
+  assemble_app.py [--root DIR] (RECIPE | --device CODENAME --app NAME) --modules   the folder of every module the
+                 recipe takes (includes read), one per line relative to gsi/: the list a test's scratch copy takes
   assemble_app.py [--root DIR] --recipes CODENAME   APP<TAB>recipe path of every app recipe the device sees
 
   --out DIR      write the tree there (the folder is emptied first; it may not lie inside a layer, except in a
@@ -680,7 +682,7 @@ def main(argv):
                 return 2
             opts[a] = argv[i + 1]
             i += 2
-        elif a in ("--release", "--quiet", "--show"):
+        elif a in ("--release", "--quiet", "--show", "--modules"):
             opts[a] = True
             i += 1
         else:
@@ -704,6 +706,14 @@ def main(argv):
     else:
         print(__doc__)
         return 2
+    if opts.get("--modules"):
+        try:
+            r = parse(root, recipe, opts.get("--device"))
+        except (RecipeError, devices.RegistryError, OSError) as e:
+            print("assemble_app: ERROR %s" % e)
+            return 1
+        print("\n".join(b[1] for b in r["bases"] if b[0] == "module"))
+        return 0
     try:
         files, st, warnings, errors = assemble(root, recipe, release=bool(opts.get("--release")),
                                                codename=opts.get("--device"))

@@ -17,8 +17,9 @@
 #   keys:  common/overlay/xml/global_keys.xml -> APP_DIR/res/xml/global_keys.xml: every framework RRO whose
 #                      family keeps the shared key routing (Z9X, HB, Play 6; the X50 family has its own)
 #   power: common/overlay/values/lumen_power_menu.xml -> APP_DIR/res/values/lumen_power_menu.xml (the Android power
-#          menu's entries) and common/overlay/layout/shutdown_dialog.xml -> APP_DIR/res/layout/shutdown_dialog.xml
-#          (the power off / restart screen): every framework RRO, one per family
+#          menu's entries), common/overlay/layout/shutdown_dialog.xml -> APP_DIR/res/layout/shutdown_dialog.xml
+#          (the power off / restart screen) and its theme values common/overlay/values/lumen_shutdown.xml ->
+#          APP_DIR/res/values/lumen_shutdown.xml (tools/theme/gen_theme.py writes them all): every framework RRO
 # Never edit the copies; edit apps/common/* and re-run this with `keys power` (`power` for the X50 family) for every
 # framework RRO; apps/common/test/power_menu_test.py lists them.
 # No projector app keeps copies of `hal` or `projector` any more: their recipes take
@@ -67,7 +68,8 @@ for w in $WHAT; do
     keys)   one "$HERE/overlay/xml/global_keys.xml" "$APP/res/xml/global_keys.xml" ;;
     power)
       one "$HERE/overlay/values/lumen_power_menu.xml" "$APP/res/values/lumen_power_menu.xml"
-      one "$HERE/overlay/layout/shutdown_dialog.xml" "$APP/res/layout/shutdown_dialog.xml" ;;
+      one "$HERE/overlay/layout/shutdown_dialog.xml" "$APP/res/layout/shutdown_dialog.xml"
+      one "$HERE/overlay/values/lumen_shutdown.xml" "$APP/res/values/lumen_shutdown.xml" ;;
     *) echo "sync: unknown item $w" >&2; exit 2 ;;
   esac
 done

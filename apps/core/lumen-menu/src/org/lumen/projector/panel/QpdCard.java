@@ -17,7 +17,8 @@ import org.lumen.menu.quick.Placement;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.menu.quick.QuickLayout;
 import org.lumen.menu.quick.QuickPacker;
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -58,14 +59,14 @@ final class QpdCard extends ViewGroup {
         setClipChildren(false);
         setClipToPadding(false);
         ring.setStyle(Paint.Style.STROKE);
-        ring.setStrokeWidth(Theme.pxf(c, 3));
+        ring.setStrokeWidth(Ui.pxf(c, Theme.Stroke.W3));
         clock = new Clock(c);
         addView(clock);
-        setElevation(Theme.pxf(c, 30));
+        setElevation(Ui.pxf(c, Theme.Elevation.E30));
         setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View v, android.graphics.Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Theme.pxf(v.getContext(), QpdLayout.CARD_RADIUS));
-                o.setAlpha(0.55f);
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.pxf(v.getContext(), QpdLayout.CARD_RADIUS));
+                o.setAlpha(Theme.Alpha.SHADOW);
             }
         });
     }
@@ -229,7 +230,7 @@ final class QpdCard extends ViewGroup {
     }
 
     // ------------------------------------------------------------------ layout (design px)
-    private int px(float d) { return Theme.px(getContext(), d); }
+    private int px(float d) { return Ui.px(getContext(), d); }
 
     /** The slots of the packed card in design px: circles right in the top row, lines, footer. */
     private void place() {
@@ -321,7 +322,7 @@ final class QpdCard extends ViewGroup {
     protected void onDraw(Canvas c) {
         bg.setColor(QpdStyle.PANEL);
         rect.set(0, 0, getWidth(), getHeight());
-        float rad = Theme.pxf(getContext(), QpdLayout.CARD_RADIUS);
+        float rad = Ui.pxf(getContext(), QpdLayout.CARD_RADIUS);
         c.drawRoundRect(rect, rad, rad, bg);
     }
 
@@ -330,8 +331,8 @@ final class QpdCard extends ViewGroup {
         super.dispatchDraw(c);
         QpdSliderRow s = marked == null ? null : sliders.get(marked);
         if (s == null || s.getVisibility() != VISIBLE) return;      // a slider's ring (tiles draw their own)
-        ring.setColor(markKind == QpdTile.MARK_MOVING ? 0xFFFFFFFF : QpdStyle.SELECTED);
-        float in = ring.getStrokeWidth() / 2f, rad = Theme.pxf(getContext(), QpdLayout.TILE_RADIUS);
+        ring.setColor(markKind == QpdTile.MARK_MOVING ? Theme.Color.WHITE : QpdStyle.SELECTED);
+        float in = ring.getStrokeWidth() / 2f, rad = Ui.pxf(getContext(), QpdLayout.TILE_RADIUS);
         rect.set(s.getLeft() + in, s.getTop() + in, s.getRight() - in, s.getBottom() - in);
         c.drawRoundRect(rect, rad, rad, ring);
     }
@@ -346,15 +347,12 @@ final class QpdCard extends ViewGroup {
 
         Clock(Context c) {
             super(c);
-            time = QpdStyle.text(c, 64, 300, QpdStyle.INK);
-            time.setLetterSpacing(-1.5f / 64f);
+            time = QpdStyle.text(c, Theme.Text.MENU_DISPLAY, QpdStyle.INK);
             time.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
-            date = QpdStyle.text(c, 19, 450, QpdStyle.MUTE);
-            date.setLetterSpacing(0.1f / 19f);
-            line = QpdStyle.text(c, 19, 600, QpdStyle.INK);
-            head = QpdStyle.text(c, 34, 650, QpdStyle.INK);
-            head.setLetterSpacing(-0.4f / 34f);
-            sub = QpdStyle.text(c, 19, 450, QpdStyle.MUTE);
+            date = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
+            line = QpdStyle.text(c, Theme.Text.MENU_LABEL, QpdStyle.INK);
+            head = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.INK);
+            sub = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
         }
 
         void setLine(CharSequence t) {
@@ -374,11 +372,11 @@ final class QpdCard extends ViewGroup {
             if (heading != null) {
                 head.setColor(QpdStyle.INK);
                 sub.setColor(QpdStyle.MUTE);
-                float hb = Theme.pxf(ctx, 12) - head.ascent();
-                QpdStyle.drawFaded(c, heading, head, 0, getWidth(), 0, getHeight(), hb, 0f, Theme.pxf(ctx, QpdLayout.FADE));
+                float hb = Ui.pxf(ctx, 12) - head.ascent();
+                QpdStyle.drawFaded(c, heading, head, 0, getWidth(), 0, getHeight(), hb, 0f, Ui.pxf(ctx, QpdLayout.FADE));
                 if (subline != null) {
-                    float sb = hb + head.descent() + Theme.pxf(ctx, 10) - sub.ascent();
-                    QpdStyle.drawFaded(c, subline, sub, 0, getWidth(), 0, getHeight(), sb, 0f, Theme.pxf(ctx, QpdLayout.FADE));
+                    float sb = hb + head.descent() + Ui.pxf(ctx, 10) - sub.ascent();
+                    QpdStyle.drawFaded(c, subline, sub, 0, getWidth(), 0, getHeight(), sb, 0f, Ui.pxf(ctx, QpdLayout.FADE));
                 }
                 return;
             }
@@ -398,11 +396,11 @@ final class QpdCard extends ViewGroup {
             c.scale(fit, fit, 0, clockBase);
             c.drawText(t, 0, clockBase, time);
             c.restore();
-            float dateBase = asc * 0.95f + desc * 0.4f + Theme.pxf(ctx, 10) - date.ascent();
+            float dateBase = asc * 0.95f + desc * 0.4f + Ui.pxf(ctx, 10) - date.ascent();
             CharSequence under = focusLine != null ? focusLine : d;
             TextPaint p = focusLine != null ? line : date;
             float base = Math.min(getHeight() - p.descent(), dateBase);
-            QpdStyle.drawFaded(c, under, p, 0, getWidth(), 0, getHeight(), base, 0f, Theme.pxf(ctx, QpdLayout.FADE));
+            QpdStyle.drawFaded(c, under, p, 0, getWidth(), 0, getHeight(), base, 0f, Ui.pxf(ctx, QpdLayout.FADE));
         }
     }
 }

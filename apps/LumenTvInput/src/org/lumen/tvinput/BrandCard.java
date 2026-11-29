@@ -5,12 +5,9 @@
 package org.lumen.tvinput;
 
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Layout;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,13 +15,19 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.Palette;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
+
 /**
  * The viewer's card (PassthroughActivity: the banner at the top and the state card in the middle): our glyph for
  * the device's kind on an accent tile (Brands), a title and a smaller line. Plain views on a rounded dark
- * background: no blur, no shadow, no animation of its own.
+ * background: no blur, no shadow, no animation of its own. Every look value is a theme token (sizes in design px).
  *
- * <p>Sized to its text: as wide as the widest line plus paddings, at least {@link #MIN_DP} (narrower content is
- * centred), the text column at most {@link #TEXT_MAX_DP}. Longer text wraps with balanced line breaks (title at
+ * <p>Sized to its text: as wide as the widest line plus paddings, at least {@link #MIN_W} (narrower content is
+ * centred), the text column at most {@link #TEXT_MAX_W}. Longer text wraps with balanced line breaks (title at
  * most 2 lines, the line at most 3) and the card grows in height, the tile centred against the text; an ellipsis
  * only past those limits. Both text views are WRAP_CONTENT: a vertical LinearLayout gives its children
  * MATCH_PARENT by default, and a TextView that is not WRAP_CONTENT keeps its old width when its text changes
@@ -32,26 +35,33 @@ import android.widget.TextView;
  * "PlayStation is asleep") was cut with an ellipsis at the old width.
  */
 final class BrandCard extends LinearLayout {
-    /** Narrowest card (dp). */
-    private static final int MIN_DP = 180;
-    /** Widest text column (dp): longer text wraps instead of running across the picture. */
-    private static final int TEXT_MAX_DP = 480;
+    /** The state card's title (in the middle of the picture) and the banner's (at the top). */
+    static final TextStyle STATE_TITLE = Theme.Text.HEADLINE,
+            BANNER_TITLE = Theme.Text.HEADLINE;
+    /** The smaller line under the title. */
+    private static final TextStyle LINE = Theme.Text.BODY;
+    /** Narrowest card (design px). */
+    private static final int MIN_W = 360;
+    /** Widest text column (design px): longer text wraps instead of running across the picture. */
+    private static final int TEXT_MAX_W = 960;
+    /** The kind glyph's tile (design px). */
+    private static final int TILE = 104;
 
     private final ImageView mIcon;
     private final TextView mTitle;
     private final TextView mLine;
     private final GradientDrawable mBg = new GradientDrawable();
     private final GradientDrawable mTile = new GradientDrawable();
-    private final float mTitleSp;
+    private final TextStyle mTitleStyle;
     /** Title, line, kind and accent last set (a refresh with the same content touches nothing). */
     private String mKey;
 
-    BrandCard(Context c, float titleSp) {
+    BrandCard(Context c, TextStyle title) {
         super(c);
-        mTitleSp = titleSp;
+        mTitleStyle = title;
         setOrientation(LinearLayout.HORIZONTAL);
         setGravity(Gravity.CENTER);
-        mBg.setColor(0xE6121417);
+        mBg.setColor(Palette.alpha(LumenTheme.DARK.bg, Theme.Alpha.CARD_OVER_VIDEO_INPUT));
         setBackground(mBg);
         setVisibility(View.GONE);
         mIcon = new ImageView(c);
@@ -61,12 +71,9 @@ final class BrandCard extends LinearLayout {
         LinearLayout texts = new LinearLayout(c);
         texts.setOrientation(LinearLayout.VERTICAL);
         mTitle = new FitText(c);
-        mTitle.setTextColor(Color.WHITE);
-        mTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         mTitle.setMaxLines(2);
         mTitle.setEllipsize(TextUtils.TruncateAt.END);
         mLine = new FitText(c);
-        mLine.setTextColor(0xB3FFFFFF);
         mLine.setMaxLines(3);
         mLine.setEllipsize(TextUtils.TruncateAt.END);
         texts.addView(mTitle, new LinearLayout.LayoutParams(
@@ -78,22 +85,25 @@ final class BrandCard extends LinearLayout {
         size();
     }
 
-    /** dp / sp sizes (px once set): call again after a density change. */
+    /** Theme sizes in px of the display now (px once set): call again after a density change. */
     void size() {
-        mBg.setCornerRadius(dp(18));
-        setPaddingRelative(dp(14), dp(14), dp(16), dp(14));
-        setMinimumWidth(dp(MIN_DP));
-        mTile.setCornerRadius(dp(13));
-        mIcon.setPadding(dp(10), dp(10), dp(10), dp(10));
+        Context c = getContext();
+        mBg.setCornerRadius(Ui.pxf(c, Theme.Radius.CARD_INPUT));
+        int pad = Ui.px(c, Theme.Space.CARD_PAD_H_INPUT_A);
+        setPaddingRelative(pad, pad, Ui.px(c, Theme.Space.CARD_PAD_H_INPUT_END), pad);
+        setMinimumWidth(Ui.px(c, MIN_W));
+        mTile.setCornerRadius(Ui.pxf(c, Theme.Radius.TILE_INPUT));
+        int in = Ui.px(c, Theme.Space.ITEM_GAP_INPUT);
+        mIcon.setPadding(in, in, in, in);
         LinearLayout.LayoutParams il = (LinearLayout.LayoutParams) mIcon.getLayoutParams();
-        il.width = dp(52);
-        il.height = dp(52);
-        il.setMarginEnd(dp(16));
+        il.width = Ui.px(c, TILE);
+        il.height = Ui.px(c, TILE);
+        il.setMarginEnd(Ui.px(c, Theme.Space.ICON_GAP_INPUT));
         mIcon.setLayoutParams(il);
-        mTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, mTitleSp);
-        mTitle.setMaxWidth(dp(TEXT_MAX_DP));
-        mLine.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        mLine.setMaxWidth(dp(TEXT_MAX_DP));
+        Ui.textSp(mTitle, mTitleStyle, Theme.Color.WHITE);
+        mTitle.setMaxWidth(Ui.px(c, TEXT_MAX_W));
+        Ui.textSp(mLine, LINE, Theme.Color.WHITE_MUTED_INPUT);
+        mLine.setMaxWidth(Ui.px(c, TEXT_MAX_W));
     }
 
     /**
@@ -111,10 +121,6 @@ final class BrandCard extends LinearLayout {
         mIcon.setImageResource(kind == Brands.KIND_CONSOLE ? R.drawable.ic_banner_console
                 : kind == Brands.KIND_PLAYER ? R.drawable.ic_banner_player : R.drawable.ic_banner_hdmi);
         return true;
-    }
-
-    private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     /**

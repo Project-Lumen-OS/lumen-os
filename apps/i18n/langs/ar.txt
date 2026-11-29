@@ -127,6 +127,8 @@ state_waking=جارٍ التشغيل…
 back_key_guide=زر الرجوع يتحكم الآن بالجهاز المتصل. اضغط الرئيسية للخروج.
 toast_no_input=%1$s غير متاح
 toast_setup_running=أكمل الإعداد أولاً
+plug_tip_switch=على وشك التبديل إلى %1$s، اضغط @ للإلغاء
+plug_tip_cancelled=تم إلغاء التبديل
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -557,12 +559,6 @@ google_sign_in_sub=ستحتاج إلى هاتفك أو كلمة المرور
 google_help_sub=ماذا تفعل إذا طلبت Google التسجيل
 done_stats_short=الطراز والإصدار والبلد. لا يتم حفظ عنوان IP.
 theme_subtitle=مظهر Lumen. يمكنك تغييره لاحقًا من القائمة السريعة.
-@projector/strings_cec.xml
-cec_unattended_title=تم التشغيل بواسطة جهاز HDMI
-cec_unattended_msg=%1$s: تم تشغيل جهاز العرض، لكن لا توجد صورة. سيعود جهاز العرض إلى السكون خلال 30 ثانية.
-cec_stay_on=إبقاء التشغيل
-cec_device_generic=جهاز HDMI
-
 @projector/strings_pro.xml
 pro_color=اللون
 pro_wb_point=المستوى

@@ -15,6 +15,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Our own layers over the game (no vendor call): the crosshair (10 styles, 5 colours, moved in 6 px steps) and the
@@ -52,12 +53,12 @@ final class GmOverlays {
         this.app = app;
         prefs = app.getSharedPreferences(GameMenu.PREFS, Context.MODE_PRIVATE);
         dash.setStyle(Paint.Style.STROKE);
-        dash.setStrokeWidth(2f);
-        dash.setColor(0x80FFFFFF);
+        dash.setStrokeWidth(Theme.Stroke.W2);
+        dash.setColor(Theme.Color.WHITE_ART_GAME_GM_OVERLAYS);
         dash.setPathEffect(new DashPathEffect(new float[] {7, 6}, 0));
-        pill.setColor(0xB80A0A0E);
-        big = GmView.paint(app, 30, 650, 0xFFF4F4F6);
-        unit = GmView.paint(app, 16, 550, 0x8FF4F4F6);
+        pill.setColor(Theme.Color.GAME_PILL);
+        big = GmView.paint(app, Theme.Text.TITLE, GmView.INK);      // the counter's big digits: its card's title line
+        unit = GmView.paint(app, Theme.Text.MENU_CAPTION, GmView.MUTE);
         big.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
     }
 
@@ -149,10 +150,10 @@ final class GmOverlays {
         c.scale(s, s);
         p.setAntiAlias(true);
         p.setColor(colour);
-        p.setStrokeWidth(3.2f);
+        p.setStrokeWidth(Theme.Stroke.W3_2);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setStrokeJoin(Paint.Join.ROUND);
-        if (shadow) p.setShadowLayer(2f, 0, 0, 0xCC000000); else p.clearShadowLayer();
+        if (shadow) p.setShadowLayer(Theme.Elevation.E2, 0, 0, Theme.Color.BLACK_SHADOW_GAME); else p.clearShadowLayer();
         switch (style) {
             case 0: lines(c, p, 32, 10, 32, 25, 32, 39, 32, 54, 10, 32, 25, 32, 39, 32, 54, 32); break;
             case 1: lines(c, p, 32, 12, 32, 25, 32, 39, 32, 52, 12, 32, 25, 32, 39, 32, 52, 32); dot(c, p, 2.6f); break;
@@ -195,7 +196,7 @@ final class GmOverlays {
             drawAim(c, aimStyle(), GmModel.AIM_COLOURS[aimColour()], x, y, 64, aim, true);
             if (moving) {
                 r.set(x - 42, y - 42, x + 42, y + 42);
-                c.drawRoundRect(r, 8, 8, dash);
+                c.drawRoundRect(r, Theme.Radius.ART, Theme.Radius.ART, dash);
             }
         }
         int pos = fpsPos();
@@ -205,7 +206,7 @@ final class GmOverlays {
             float w = 18 + big.measureText(n) + 8 + unit.measureText(u) + 18;
             float x0 = pos == GmModel.FPS_LEFT ? 40 : pos == GmModel.FPS_RIGHT ? 1880 - w : 960 - w / 2;
             r.set(x0, 28, x0 + w, 80);
-            c.drawRoundRect(r, 26, 26, pill);
+            c.drawRoundRect(r, Theme.Radius.MENU_CHIP_GAME_A, Theme.Radius.MENU_CHIP_GAME_A, pill);
             c.drawText(n, x0 + 18, 65, big);
             c.drawText(u, x0 + 18 + big.measureText(n) + 8, 65, unit);
         }

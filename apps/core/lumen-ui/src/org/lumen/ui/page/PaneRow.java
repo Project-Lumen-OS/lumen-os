@@ -67,18 +67,18 @@ public final class PaneRow extends LinearLayout {
 
         LinearLayout texts = new LinearLayout(c);
         texts.setOrientation(VERTICAL);
-        title = PaneStyle.text(c, PaneStyle.ROW_TITLE, PaneStyle.W_ROW_TITLE, p.text1, 0);
+        title = PaneStyle.text(c, PaneStyle.ROW_TITLE, p.text1, 0);
         texts.addView(title);
         title.setText(label);
         if (second != null) {
-            sub = PaneStyle.text(c, PaneStyle.ROW_SUB, Theme.Weight.REGULAR, p.text3, 0);
+            sub = PaneStyle.text(c, PaneStyle.ROW_SUB, p.text3, 0);
             sub.setText(second);
             LayoutParams slp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             slp.topMargin = Ui.px(c, PaneStyle.ROW_SUB_GAP);
             texts.addView(sub, slp);
         }
         LayoutParams tlp = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.topMargin = tlp.bottomMargin = Ui.px(c, Theme.Space.S16);
+        tlp.topMargin = tlp.bottomMargin = Ui.px(c, Theme.Space.ROW_GAP_PANE_BOTTOM);
         addView(texts, tlp);
         paint(false);
     }
@@ -174,8 +174,8 @@ public final class PaneRow extends LinearLayout {
                 track = f ? pal.onFocus : pal.text1;
                 knob = f ? pal.focus : pal.onFocus;
             } else {
-                track = f ? Palette.alpha(pal.onFocus, Theme.Alpha.A25) : pal.panelLine;
-                knob = f ? Palette.alpha(pal.onFocus, Theme.Alpha.A60) : pal.text3;
+                track = f ? Palette.alpha(pal.onFocus, Theme.Alpha.TRACK_PANE_TRACK) : pal.panelLine;
+                knob = f ? Palette.alpha(pal.onFocus, Theme.Alpha.TRACK_PANE_KNOB) : pal.text3;
             }
             float w = getWidth(), h = getHeight(), r = h / 2f;
             paint.setColor(track);

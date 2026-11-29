@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Кемпірқосақ әсерін азайту</string>
+    <string name="lumen_m_anti_rbe_mode">Кемпірқосақ әсерін азайту режимі</string>
+    <string name="lumen_m_anti_rbe_enhanced">Жақсартылған</string>
     <string name="lumen_m_zoom_move">Кескінді жылжыту</string>
     <string name="lumen_gm_rule_vrr_speed">Алдымен Турбоны қосыңыз</string>
     <string name="lumen_gm_rule_hdr_signal">Құрылғы HDR сигналын беретініне көз жеткізіңіз</string>

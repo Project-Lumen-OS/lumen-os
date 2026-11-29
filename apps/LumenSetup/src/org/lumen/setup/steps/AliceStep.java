@@ -64,7 +64,7 @@ public class AliceStep extends Step {
         LinearLayout v = Ui.hbox(ctx());
         v.setGravity(Gravity.TOP);
         FrameLayout card = new FrameLayout(ctx());
-        card.setBackground(Ui.roundRect(Theme.Color.QR_CARD, 28));
+        card.setBackground(Ui.roundRect(Theme.Color.QR_CARD, Theme.Radius.CARD_SETUP_B));
         card.setElevation(Ui.pxf(Ui.P.shadowBlur) / 4f);
         String url = b == null ? null : b.getString("url");
         if (url != null) {
@@ -72,20 +72,18 @@ public class AliceStep extends Step {
         }
         v.addView(card, new LinearLayout.LayoutParams(Ui.px(CARD), Ui.px(CARD)));
         LinearLayout col = Ui.vbox(ctx());
-        col.setPadding(0, Ui.px(40), 0, 0);
-        TextView scan = Ui.text(ctx(), 28, Ui.TEXT, Ui.W_STATUS);
-        scan.setLetterSpacing(-0.3f / 28f);
+        col.setPadding(0, Ui.px(Theme.Space.PAGE_PAD_V), 0, 0);
+        TextView scan = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         scan.setText(s(R.string.alice_scan));
         col.addView(scan);
         String code = b == null ? null : b.getString("code");
         if (code != null) {
             TextView label = Ui.body(ctx(), s(R.string.alice_code_label));
-            col.addView(label, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 20));
-            TextView c = Ui.text(ctx(), 44, Ui.TEXT, 650);
-            c.setLetterSpacing(4f / 44f);
+            col.addView(label, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_SHEET));
+            TextView c = Ui.text(ctx(), Theme.Text.DISPLAY, Ui.TEXT);
             c.setFontFeatureSettings("'tnum'");
             c.setText(code);
-            col.addView(c, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10));
+            col.addView(c, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_TOP));
         }
         LinearLayout btns = Ui.hbox(ctx());
         mContinue = new Pill(ctx(), s(R.string.action_continue), false);
@@ -94,11 +92,11 @@ public class AliceStep extends Step {
         Pill skip = new Pill(ctx(), s(R.string.action_skip), false);
         skip.setOnClickListener(x -> host.next("skip"));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sl.setMarginStart(Ui.px(16));
+        sl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
         btns.addView(skip, sl);
-        col.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 48));
+        col.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_C));
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cl.setMarginStart(Ui.px(56));
+        cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_A));
         v.addView(col, cl);
         return v;
     }

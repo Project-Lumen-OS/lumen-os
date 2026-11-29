@@ -33,10 +33,11 @@ import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.PagedPanel;
 import org.lumen.projector.ui.SliderRow;
-import org.lumen.projector.ui.Theme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -298,7 +299,7 @@ final class QpdPanel extends PagedPanel {
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        int w = Math.min(c.getResources().getDisplayMetrics().widthPixels, Theme.px(c, QpdLayout.WINDOW_W));
+        int w = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.px(c, QpdLayout.WINDOW_W));
         int side = MenuLookPrefs.right(c) ? Gravity.RIGHT : Gravity.LEFT;     // the user's side (MenuLook)
         return OverlayHost.params(w, ViewGroup.LayoutParams.MATCH_PARENT, side | Gravity.TOP);
     }
@@ -355,7 +356,7 @@ final class QpdPanel extends PagedPanel {
     }
 
     // ------------------------------------------------------------------ views
-    private int px(float d) { return Theme.px(ctx, d); }
+    private int px(float d) { return Ui.px(ctx, d); }
 
     @Override
     protected View onCreateView(Context c) {
@@ -367,7 +368,7 @@ final class QpdPanel extends PagedPanel {
         fade = ThemeFade.follow(root, host::onTheme);
         if (!bar) {
             // scrim: the video darkens towards the panel (prototype .scrim, 0 % .5 to nothing at 60 % of the screen)
-            final float scrimW = Theme.pxf(c, QpdLayout.SCRIM_W);
+            final float scrimW = Ui.pxf(c, QpdLayout.SCRIM_W);
             ShapeDrawable sd = new ShapeDrawable(new RectShape());
             sd.setShaderFactory(new ShapeDrawable.ShaderFactory() {
                 @Override public Shader resize(int w, int h) {
@@ -417,13 +418,13 @@ final class QpdPanel extends PagedPanel {
         if (!isAllMode()) {
             card.setPivotX(right ? card.getWidth() : 0f);
             card.setAlpha(0f);
-            card.setTranslationX(edge(Theme.pxf(ctx, 30)));
+            card.setTranslationX(edge(Ui.pxf(ctx, 30)));
             card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
         }
         if (root.getBackground() != null) {
             root.getBackground().setAlpha(0);
             android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(0, 255);
-            a.setDuration(300);
+            a.setDuration(Theme.Motion.MS300);
             a.addUpdateListener(x -> { if (root.getBackground() != null) root.getBackground().setAlpha((int) x.getAnimatedValue()); });
             a.start();
         }
@@ -434,8 +435,8 @@ final class QpdPanel extends PagedPanel {
     @Override
     protected void animateOut(View v, Runnable end) {
         v.animate().cancel();
-        v.animate().alpha(0f).translationX(edge(Theme.pxf(v.getContext(), 30))).setDuration(CLOSE_MS)
-                .setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 1f, 1f))
+        v.animate().alpha(0f).translationX(edge(Ui.pxf(v.getContext(), 30))).setDuration(CLOSE_MS)
+                .setInterpolator(Curves.EXIT)
                 .withLayer().withEndAction(end).start();
     }
 
@@ -569,7 +570,7 @@ final class QpdPanel extends PagedPanel {
             lp.topMargin = px(QpdLayout.MARGIN);
             root.addView(v, lp);
             v.setAlpha(0f);
-            v.setTranslationX(edge(Theme.pxf(ctx, QpdLayout.POP_SHIFT)));
+            v.setTranslationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT)));
             v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
                     .start();
         }
@@ -669,10 +670,10 @@ final class QpdPanel extends PagedPanel {
         });
         if (!wasOpen) showPopup();
         else if (direction != 0) {
-            float dx = Theme.pxf(ctx, 40) * deeper(direction);
+            float dx = Ui.pxf(ctx, 40) * deeper(direction);
             popup.body.setTranslationX(dx);
             popup.body.setAlpha(0f);
-            popup.body.animate().translationX(0f).alpha(1f).setDuration(Theme.PAGE_SWITCH_MS)
+            popup.body.animate().translationX(0f).alpha(1f).setDuration(Theme.Motion.XGIMI_PAGE_SWITCH)
                     .setInterpolator(Curves.EASE_OUT).start();
         }
     }
@@ -698,7 +699,7 @@ final class QpdPanel extends PagedPanel {
             root.addView(v, lp);
             sheet = v;
             v.setAlpha(0f);
-            v.setTranslationX(edge(Theme.pxf(ctx, QpdLayout.POP_SHIFT)) * (direction < 0 ? -1 : 1));
+            v.setTranslationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT)) * (direction < 0 ? -1 : 1));
             v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
                     .start();
         }
@@ -736,20 +737,20 @@ final class QpdPanel extends PagedPanel {
 
     private void showAll() {
         card.animate().cancel();
-        card.animate().alpha(0f).translationX(edge(Theme.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
+        card.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
                 .setInterpolator(Curves.EASE_OUT).withEndAction(() -> {
                     if (isAllMode()) card.setVisibility(View.INVISIBLE);
                 }).start();
         all.animate().cancel();
         all.setVisibility(View.VISIBLE);
         all.setAlpha(0f);
-        all.setTranslationX(edge(Theme.pxf(ctx, 30)));
+        all.setTranslationX(edge(Ui.pxf(ctx, 30)));
         all.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
     }
 
     private void hideAll() {
         all.animate().cancel();
-        all.animate().alpha(0f).translationX(edge(Theme.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
+        all.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
                 .setInterpolator(Curves.EASE_OUT).withEndAction(() -> {
                     if (!isAllMode()) {
                         all.setVisibility(View.GONE);
@@ -793,7 +794,7 @@ final class QpdPanel extends PagedPanel {
         popup.animate().cancel();
         popup.setVisibility(View.VISIBLE);
         popup.setAlpha(0f);
-        popup.setTranslationX(edge(Theme.pxf(ctx, QpdLayout.POP_SHIFT)));
+        popup.setTranslationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT)));
         popup.setScaleX(QpdLayout.POP_SCALE_FROM);
         popup.setScaleY(QpdLayout.POP_SCALE_FROM);
         popup.animate().translationX(0f).scaleX(1f).scaleY(1f).setDuration(QpdLayout.POP_GROW_MS)
@@ -810,7 +811,7 @@ final class QpdPanel extends PagedPanel {
         clearAccent();
         if (popup.getVisibility() != View.VISIBLE) return;
         popup.animate().cancel();
-        popup.animate().alpha(0f).translationX(edge(Theme.pxf(ctx, QpdLayout.POP_SHIFT))).setDuration(CLOSE_MS)
+        popup.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT))).setDuration(CLOSE_MS)
                 .withEndAction(() -> {
                     if (stack.size() <= 1 || isAllMode()) {
                         popup.setVisibility(View.GONE);
@@ -821,7 +822,7 @@ final class QpdPanel extends PagedPanel {
 
     /** Rows of a new popup or list come in one after the other (prototype rowin: 260 ms, 22 ms apart, 8 px). */
     static void stagger(LinearLayout list, Context c, boolean right) {
-        float dx = (right ? 1 : -1) * Theme.pxf(c, QpdLayout.ROW_SHIFT);
+        float dx = (right ? 1 : -1) * Ui.pxf(c, QpdLayout.ROW_SHIFT);
         int k = 0;
         for (int i = 0; i < list.getChildCount(); i++) {
             View r = list.getChildAt(i);
@@ -931,11 +932,11 @@ final class QpdPanel extends PagedPanel {
         Popup(Context c) {
             super(c);
             bg.setColor(QpdStyle.PANEL);
-            bg.setCornerRadius(Theme.pxf(c, QpdLayout.SIDE_RADIUS));
+            bg.setCornerRadius(Ui.pxf(c, QpdLayout.SIDE_RADIUS));
             setBackground(bg);
-            setElevation(Theme.pxf(c, 30));
-            setPadding(Theme.px(c, QpdLayout.SIDE_PAD_H), Theme.px(c, QpdLayout.SIDE_PAD_TOP), Theme.px(c, QpdLayout.SIDE_PAD_H),
-                    Theme.px(c, QpdLayout.SIDE_PAD_BOTTOM));
+            setElevation(Ui.pxf(c, Theme.Elevation.E30));
+            setPadding(Ui.px(c, QpdLayout.SIDE_PAD_H), Ui.px(c, QpdLayout.SIDE_PAD_TOP), Ui.px(c, QpdLayout.SIDE_PAD_H),
+                    Ui.px(c, QpdLayout.SIDE_PAD_BOTTOM));
             setFocusable(false);
             setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
             body = new LinearLayout(c);
@@ -947,7 +948,7 @@ final class QpdPanel extends PagedPanel {
             scroll.setVerticalScrollBarEnabled(false);
             scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
             scroll.setVerticalFadingEdgeEnabled(true);
-            scroll.setFadingEdgeLength(Theme.px(c, 48));
+            scroll.setFadingEdgeLength(Ui.px(c, 48));
             scroll.setClipChildren(false);
             scroll.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -994,8 +995,8 @@ final class QpdPanel extends PagedPanel {
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            int w = Theme.px(getContext(), QpdLayout.SIDE_W);
-            int h = Math.min(maxH, Theme.px(getContext(), QpdLayout.SIDE_H));
+            int w = Ui.px(getContext(), QpdLayout.SIDE_W);
+            int h = Math.min(maxH, Ui.px(getContext(), QpdLayout.SIDE_H));
             body.measure(MeasureSpec.makeMeasureSpec(w - getPaddingLeft() - getPaddingRight(), MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(h - getPaddingTop() - getPaddingBottom(), MeasureSpec.EXACTLY));
             setMeasuredDimension(w, h);

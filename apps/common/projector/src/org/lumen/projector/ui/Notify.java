@@ -20,10 +20,11 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.Toast;
 
 import org.lumen.icons.IconText;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Space;
 
 import java.util.Locale;
 
@@ -66,10 +67,10 @@ public final class Notify {
     private static final float MIN_W = 360;
     /** Widest card: longer text wraps instead of running across the picture. */
     private static final float MAX_W = 760;
-    private static final float PAD_H = 32;
-    private static final float PAD_V = 28;
-    private static final float ICON_GAP = 24;
-    private static final float LINE_GAP = 6;
+    private static final float PAD_H = Space.CARD_PAD_H_NOTIFY;
+    private static final float PAD_V = Space.CARD_PAD_V_NOTIFY;
+    private static final float ICON_GAP = Space.ICON_GAP_NOTIFY;
+    private static final float LINE_GAP = Space.TEXT_GAP_NOTIFY;
     private static final int TITLE_LINES = 2;
     private static final int DESC_LINES = 3;
 
@@ -169,7 +170,7 @@ public final class Notify {
         }
         sCard.animate().cancel();
         sCard.animate().translationX(0f).setDuration(Theme.NOTIFY_SLIDE_MS)
-                .setInterpolator(new DecelerateInterpolator(1.5f)).setListener(null).start();
+                .setInterpolator(Curves.OUT_CUBIC).setListener(null).start();
         MAIN.postDelayed(HIDE, Theme.NOTIFY_SLIDE_MS + Theme.NOTIFY_HOLD_MS);
     }
 
@@ -216,7 +217,7 @@ public final class Notify {
         float dx = sLp != null ? sLp.width : card.getWidth();
         card.animate().cancel();
         card.animate().translationX(dx).setDuration(Theme.NOTIFY_SLIDE_MS)
-                .setInterpolator(new DecelerateInterpolator(1.5f))
+                .setInterpolator(Curves.OUT_CUBIC)
                 .setListener(new AnimatorListenerAdapter() {
                     private boolean cancelled;
                     @Override public void onAnimationCancel(Animator a) { cancelled = true; }
@@ -257,8 +258,8 @@ public final class Notify {
         CardView(Context c) {
             super(c);
             stroke = Theme.stroke(c, Theme.NOTIFY_STROKE, Theme.STROKE);
-            titlePaint = Theme.text(c, Theme.NOTIFY_TITLE_SIZE, Theme.NOTIFY_TITLE, true);
-            descPaint = Theme.text(c, Theme.NOTIFY_DESC_SIZE, Theme.NOTIFY_DESC, false);
+            titlePaint = Theme.text(c, Theme.NOTIFY_TITLE_TEXT, Theme.NOTIFY_TITLE);
+            descPaint = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.NOTIFY_DESC);
             radius = Theme.pxf(c, Theme.NOTIFY_RADIUS);
             padH = Theme.pxf(c, PAD_H);
             padV = Theme.pxf(c, PAD_V);

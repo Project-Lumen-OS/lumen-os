@@ -37,8 +37,8 @@ public final class RestActivity extends Activity {
         TextView line = Look.text(this, getString(daily ? R.string.lumen_lp_rest_daily : R.string.lumen_lp_rest_session), Look.LINE,
                 Look.SUB);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.topMargin = Ui.px(this, Space.S24);
-        lp.bottomMargin = Ui.px(this, Space.S60);
+        lp.topMargin = Ui.px(this, Space.ROW_GAP_PARENTAL_TOP);
+        lp.bottomMargin = Ui.px(this, Space.ROW_GAP_PARENTAL_B);
         root.addView(line, lp);
         TextView unlock = Look.button(this, getString(R.string.lumen_lp_rest_unlock));
         unlock.setOnClickListener(v -> startActivityForResult(PinActivity.forResult(this, PinActivity.VERIFY), ASK_PIN));

@@ -10,6 +10,9 @@ A table holds every HAL code the Lumen apps of one device send, one named consta
                                          name the codes, e.g. a read schedule)
   stock<TAB>INTERFACE|*<TAB>TABLE[<TAB>PROXY]   the stock code table the rows of INTERFACE (* = every AIDL service) are
                                          proven against; several lines for one interface = every table must agree
+  variant<TAB>SUFFIX<TAB>TABLE[<TAB>PROXY]   an older firmware whose table puts a method at another code: a row NAME
+                                         that ends in _SUFFIX is that firmware's code of the method, proven against
+                                         TABLE only (not the stock lines), unique among the rows of that variant
   # ...                                  comments
   INTERFACE NAME CODE METHOD ARGS KIND APPS SOURCE   (tab separated)
 
@@ -41,6 +44,7 @@ IBASE = {0x0f43484e: "interfaceChain", 0x0f444247: "debug", 0x0f445343: "interfa
          0x0f524546: "getDebugInfo", 0x0f535953: "notifySyspropsChanged"}
 NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 INT_RE = re.compile(r"^(0x[0-9a-fA-F]+|\d+)$")
+VARIANT_RE = re.compile(r"^V\d+$")
 
 
 class TableError(Exception):
@@ -65,8 +69,9 @@ def tables(root):
 
 
 def read(path):
-    """{'java': [(app, rel path)], 'stock': [(iface, rel table, proxy)], 'rows': [dict]} or TableError."""
-    java, stock, rows, errs, public = [], [], [], [], set()
+    """{'java': [(app, rel path)], 'stock': [(iface, rel table, proxy)], 'variant': {suffix: (rel table, proxy)},
+    'rows': [dict]} or TableError."""
+    java, stock, rows, errs, public, variant = [], [], [], [], set(), {}
     seen_header = False
     for n, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
         if not line:
@@ -91,6 +96,12 @@ def read(path):
             else:
                 stock.append((f[1], f[2], f[3] if len(f) == 4 else ""))
             continue
+        if f[0] == "variant":
+            if len(f) not in (3, 4) or not VARIANT_RE.match(f[1]) or f[1] in variant:
+                errs.append("%s:%d: variant line needs a new SUFFIX (V + digits) and TABLE [PROXY]" % (path, n))
+            else:
+                variant[f[1]] = (f[2], f[3] if len(f) == 4 else "")
+            continue
         if not seen_header:
             errs.append("%s:%d: a row before the header line %r" % (path, n, HEADER))
             continue
@@ -107,7 +118,7 @@ def read(path):
         errs.append("%s: no header line %r" % (path, HEADER))
     if errs:
         raise TableError("\n".join(errs))
-    return {"java": java, "stock": stock, "rows": rows, "public": public}
+    return {"java": java, "stock": stock, "variant": variant, "rows": rows, "public": public}
 
 
 def name_ok(iface, name, method):
@@ -153,18 +164,27 @@ def validate(root, codename, table):
             stocks.setdefault(iface, []).append((t, _stock_table(root, t, proxy)))
         except TableError as e:
             errs.append("%s: %s" % (rel, e))
+    variants = {}
+    for suffix, (t, proxy) in table.get("variant", {}).items():
+        try:
+            variants[suffix] = [(t, _stock_table(root, t, proxy))]
+        except TableError as e:
+            errs.append("%s: %s" % (rel, e))
     for r in table["rows"]:
         where = "%s:%d %s" % (rel, r["line"], r["name"])
         if r["iface"] not in PREFIXES:
             errs.append("%s: unknown interface %r" % (where, r["iface"]))
             continue
-        if not name_ok(r["iface"], r["name"], r["method"]):
+        # a row of an older firmware's table (variant line): its own name rule, codes and stock proof
+        v = next((x for x in table.get("variant", {}) if r["name"].endswith("_" + x)), None)
+        base = r["name"][:-len(v) - 1] if v else r["name"]
+        if not name_ok(r["iface"], base, r["method"]):
             errs.append("%s: the name must be %s_ + %s in capitals (underscores only for reading)"
                         % (where, PREFIXES[r["iface"]], r["method"]))
         if r["name"] in names:
             errs.append("%s: name used twice (line %d)" % (where, names[r["name"]]))
         names[r["name"]] = r["line"]
-        k = (r["iface"], r["code"])
+        k = (v, r["iface"], r["code"])
         if k in keys:
             errs.append("%s: %s %d is already line %d" % (where, r["iface"], r["code"], keys[k]))
         keys[k] = r["line"]
@@ -184,7 +204,7 @@ def validate(root, codename, table):
             if IBASE.get(r["code"]) != r["method"]:
                 errs.append("%s: IBase code 0x%08x is not %s (it is %s)" % (where, r["code"], r["method"], IBASE.get(r["code"])))
             continue
-        cands = stocks.get(r["iface"]) or stocks.get("*") or []
+        cands = variants.get(v, []) if v else stocks.get(r["iface"]) or stocks.get("*") or []
         if not cands:
             errs.append("%s: no stock line for interface %s" % (where, r["iface"]))
         for t, st in cands:

@@ -18,6 +18,7 @@ import android.text.TextUtils;
 
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * Renders app art on an image worker thread (direction D):
@@ -52,7 +53,7 @@ final class AppArt {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         if (banner != null) {
-            cv.drawColor(Theme.Color.BANNER_UNDER);
+            cv.drawColor(Theme.Color.SURFACE_1X);
             int iw = banner.getIntrinsicWidth(), ih = banner.getIntrinsicHeight();
             if (iw > 0 && ih > 0) {
                 // cover the card, keep the banner's aspect (most are 16:9 = card aspect)
@@ -73,8 +74,7 @@ final class AppArt {
         int ix = (w - is) / 2, iy = Math.round(h * 0.16f);
         if (icon != null) drawFitted(cv, icon, ix, iy, is, is);
         TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        Typeface tf = org.lumen.home.ui.Theme.SEMIBOLD;
-        tp.setTypeface(tf != null ? tf : Inter.fallback(Theme.Weight.SEMIBOLD));
+        tp.setTypeface(Ui.font(c, Theme.Text.LABEL));
         tp.setTextSize(h * 0.14f); // theme: the drawn name scales with its banner, 14 % of its height
         tp.setColor(Theme.Color.NIGHT_TEXT);
         CharSequence t = TextUtils.ellipsize(label == null ? "" : label, tp, w * 0.86f, TextUtils.TruncateAt.END);

@@ -9,6 +9,7 @@ import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.view.View;
+import org.lumen.ui.theme.TextStyle;
 
 /** Multi-line, non-focusable text (dialog message, hints). */
 public class TextRow extends View {
@@ -22,13 +23,13 @@ public class TextRow extends View {
     private int layoutWidth = -1;
 
     public TextRow(Context c, CharSequence text) {
-        this(c, text, Theme.ROW_VALUE_SIZE, Theme.TEXT_DIM);
+        this(c, text, Theme.ROW_VALUE, Theme.TEXT_DIM);
     }
 
-    public TextRow(Context c, CharSequence text, float designSize, int color) {
+    public TextRow(Context c, CharSequence text, TextStyle style, int color) {
         super(c);
         this.text = text == null ? "" : text;
-        paint = Theme.text(c, designSize, color, false);
+        paint = Theme.text(c, style, color);
         baseColor = color;
         padH = Theme.pxf(c, Theme.ROW_PAD_H);
         padV = Theme.pxf(c, 12);

@@ -27,16 +27,16 @@ public class Field extends EditText {
         super(c);
         setHint(hint);
         setSingleLine(true);
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(30));
-        setTypeface(Ui.font(Ui.W_REGULAR, 30));
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(Theme.Text.BODY.size));
+        setTypeface(Ui.font(Theme.Text.BODY.weight, Theme.Text.BODY.size));
         setTextColor(Ui.TEXT);
         setHintTextColor(Ui.TEXT3);
         setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         setTextAlignment(TEXT_ALIGNMENT_VIEW_START);
         int in = Ui.px(Ring.INSET);
-        setPadding(in + Ui.px(28), 0, in + Ui.px(28), 0);
-        setMinHeight(Ui.px(84) + 2 * in);
-        setHighlightColor(org.lumen.ui.Palette.alpha(Ui.ACCENT, 0.4f));
+        setPadding(in + Ui.px(Theme.Space.PAGE_PAD_H_SETUP_FIELD), 0, in + Ui.px(Theme.Space.PAGE_PAD_H_SETUP_FIELD), 0);
+        setMinHeight(Ui.px(Theme.Size.FIELD_H) + 2 * in);
+        setHighlightColor(org.lumen.ui.Palette.alpha(Ui.ACCENT, Theme.Alpha.TINT_SETUP_FIELD));
         mRing = new Ring(Ui.SURFACE, Ui.P.dark ? 0 : Ui.FIELD_LINE, Theme.Radius.FIELD);
         setBackground(mRing);
         setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
@@ -98,7 +98,7 @@ public class Field extends EditText {
         } else {
             setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         }
-        setTypeface(Ui.font(Ui.W_REGULAR, 30));
+        setTypeface(Ui.font(Theme.Text.BODY.weight, Theme.Text.BODY.size));
         if (sel >= 0 && sel <= length()) setSelection(sel);
     }
 

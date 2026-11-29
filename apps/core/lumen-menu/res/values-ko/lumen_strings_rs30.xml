@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">레인보우 감소</string>
+    <string name="lumen_m_anti_rbe_mode">레인보우 감소 모드</string>
+    <string name="lumen_m_anti_rbe_enhanced">향상</string>
     <string name="lumen_m_zoom_move">화면 이동</string>
     <string name="lumen_gm_rule_vrr_speed">먼저 터보를 켜세요</string>
     <string name="lumen_gm_rule_hdr_signal">기기가 HDR 신호를 출력하는지 확인하세요</string>

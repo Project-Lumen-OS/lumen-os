@@ -123,6 +123,7 @@ catalogue
     picture.reset_all action wide/small/round
     picture.style_filter choice wide/small/round
     picture.anti_rbe toggle small/wide/round
+    picture.anti_rbe_mode choice wide/small/round
     hdmi.range choice wide/small/round
     hdmi.edid choice wide/small/round
     picture.aspect choice wide/small/round

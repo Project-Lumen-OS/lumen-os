@@ -30,21 +30,21 @@ public class Tile extends LinearLayout {
         setClickable(true);
         setFocusableInTouchMode(false);
         int in = Ui.px(Ring.INSET);
-        setPadding(in + Ui.px(26), in + Ui.px(26), in + Ui.px(26), in + Ui.px(22));
+        setPadding(in + Ui.px(Theme.Space.PAGE_PAD_H_SETUP_TILE), in + Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TILE_TOP), in + Ui.px(Theme.Space.PAGE_PAD_H_SETUP_TILE), in + Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TILE));
         setBackground(new Ring(Ui.SURFACE, Ui.P.dark ? 0 : Ui.PANEL_LINE, Theme.Radius.TILE_SETUP));
         Icon i = new Icon(c, icon).color(Ui.TEXT);
         addView(i, new LayoutParams(Ui.px(52), Ui.px(52)));
         addView(new android.view.View(c), new LayoutParams(1, 0, 1f));
-        title = Ui.text(c, 24, Ui.TEXT, Ui.W_BUTTON);
+        title = Ui.text(c, Theme.Text.LABEL, Ui.TEXT);
         title.setText(name);
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         addView(title);
-        sub = Ui.text(c, 20, Ui.TEXT3, Ui.W_CAPTION);
+        sub = Ui.text(c, Theme.Text.CAPTION, Ui.TEXT3);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         sub.setVisibility(GONE);
-        addView(sub, Ui.lpTop(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, 4));
+        addView(sub, Ui.lpTop(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP_SETUP_ROW));
         setGravity(Gravity.START);
     }
 
@@ -62,7 +62,7 @@ public class Tile extends LinearLayout {
 
     public void setBusy(boolean busy) {
         mBusy = busy;
-        setAlpha(busy ? 0.45f : 1f);
+        setAlpha(busy ? Theme.Alpha.DIM_SETUP_BUSY : 1f);
     }
 
     @Override

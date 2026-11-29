@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Gece koruması</string>
     <string name="lumen_cec_night_off">Kapalı</string>
     <string name="lumen_cec_night_desc">Bu saatlerde HDMI cihazları projektörü açamaz.</string>
-    <string name="lumen_cec_paused">Görüntü olmadan birkaç kez açıldığı için duraklatıldı. Kumandayı kullandığınızda yeniden etkinleşir.</string>
     <string name="lumen_cec_switch">Açıldığında cihaza geç</string>
     <string name="lumen_cec_send_standby">HDMI cihazlarını projektörle birlikte kapat</string>
     <string name="lumen_cec_follow_info">İzlediğiniz cihaz kapandığında projektör de uyku moduna geçer.</string>

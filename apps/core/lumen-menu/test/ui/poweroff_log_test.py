@@ -37,6 +37,8 @@ key = "11-27 18:00:00.050  1000  1237  2794 I intercept_power: [ACTION_DOWN,0,1]
 check("only the Halt line: called (the call was made, the system stayed up)", pl.verdict([halt]) == "called")
 check("Halt then ShutdownThread: off", pl.verdict([halt, down]) == "off")
 check("a power key sleep wins over a later shutdown", pl.verdict([key, halt, down]) == "sleep")
+sleep = "11-27 18:00:00.060  1000  1237  1290 I PowerManagerService: Going to sleep due to power_button (uid 1000)..."
+check("PowerManagerService's power key sleep alone is a sleep", pl.verdict([sleep, halt, down]) == "sleep")
 check("nothing: none", pl.verdict(["11-27 18:00:00.000 I ActivityManager: idle"]) == "none")
 print("poweroff_log_test: " + ("all green" if not FAILS else "%d FAIL" % len(FAILS)))
 sys.exit(1 if FAILS else 0)

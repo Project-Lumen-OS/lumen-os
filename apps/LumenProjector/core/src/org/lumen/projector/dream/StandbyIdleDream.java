@@ -9,6 +9,7 @@ import android.view.View;
 
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.power.StandbyController;
+import org.lumen.ui.theme.Theme;
 
 /**
  * MODULE "screensaver" (v6.5): the blank "dream" that is active while the user has the screensaver
@@ -49,9 +50,9 @@ public final class StandbyIdleDream extends DreamService {
             setInteractive(false);
             setFullscreen(true);
             setScreenBright(true);
-            if (getWindow() != null) getWindow().setBackgroundDrawable(new ColorDrawable(0xFF000000));
+            if (getWindow() != null) getWindow().setBackgroundDrawable(new ColorDrawable(Theme.Color.BLACK));
             View v = new View(this);
-            v.setBackgroundColor(0xFF000000);
+            v.setBackgroundColor(Theme.Color.BLACK);
             setContentView(v);
         } catch (Throwable t) {
             Log.e(TAG, "attach", t);

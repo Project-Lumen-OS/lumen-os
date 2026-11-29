@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">夜間保護</string>
     <string name="lumen_cec_night_off">關閉</string>
     <string name="lumen_cec_night_desc">在這些時段內，HDMI 裝置無法開啟投影機。</string>
-    <string name="lumen_cec_paused">多次開機都沒有畫面，已暫停。使用遙控器後即會恢復。</string>
     <string name="lumen_cec_switch">裝置開機時切換到該裝置</string>
     <string name="lumen_cec_send_standby">投影機關閉時一併關閉 HDMI 裝置</string>
     <string name="lumen_cec_follow_info">當您正在觀看的裝置關閉時，投影機也會進入睡眠。</string>

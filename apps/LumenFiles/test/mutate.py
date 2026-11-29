@@ -12,13 +12,18 @@ F = "apps/LumenFiles/src/org/lumen/files/"
 H = "apps/LumenHome/"
 COPY = ["apps/LumenFiles", "apps/core/lumen-icons/res", H + "AndroidManifest.xml", H + "src/org/lumen/home/FilesLink.java",
         H + "src/org/lumen/home/Launch.java", H + "src/org/lumen/home/data/HomeLoader.java", H + "src/org/lumen/home/data/ServersHandOff.java",
-        "tools/play6/build_play6.sh", "tools/devices/layered.py", "devices/_family"]
+        "tools/play6/build_play6.sh", "tools/devices/layered.py", "devices/_family", "devices/_vendor"]
 
 MUTANTS = [
     ("card never grows", M + "Fit.java", "return Math.max(min, Math.min(max, need));", "return min;"),
     ("card grows past the cap", M + "Fit.java", "return Math.max(min, Math.min(max, need));", "return Math.max(min, need);"),
     ("card cuts the rounding", M + "Fit.java", "int need = pad + (int) Math.ceil(text);", "int need = pad + (int) text;"),
     ("strip height fixed again", F + "ui/FilesActivity.java", "        fitStripHeight();\n    }", "    }"),
+    ("header row fixed again", F + "ui/FilesActivity.java", "col.addView(head, new LinearLayout.LayoutParams(-1, -2));",
+     "col.addView(head, new LinearLayout.LayoutParams(-1, Ui.px(64)));"),
+    ("header row loses its least height", F + "ui/FilesActivity.java", "        head.setMinimumHeight(headH);\n", ""),
+    ("key hint as a hint line", F + "ui/FilesActivity.java", 'mHint = Ui.line(this, "", Theme.Text.CAPTION, p.text2);',
+     'mHint = Ui.line(this, "", Theme.Text.HINT, p.text2);'),
     ("strip ignores its paddings", F + "ui/FilesActivity.java",
      "int want = Math.max(Ui.px(STRIP_H), h + mStripScroll.getPaddingTop() + mStripScroll.getPaddingBottom());",
      "int want = Math.max(Ui.px(STRIP_H), h);"),

@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">야간 보호</string>
     <string name="lumen_cec_night_off">끄기</string>
     <string name="lumen_cec_night_desc">이 시간에는 HDMI 기기가 프로젝터를 켤 수 없습니다.</string>
-    <string name="lumen_cec_paused">화면 없이 여러 번 켜져서 일시 중지되었습니다. 리모컨을 사용하면 다시 작동합니다.</string>
     <string name="lumen_cec_switch">기기가 켜지면 해당 기기로 전환</string>
     <string name="lumen_cec_send_standby">프로젝터와 함께 HDMI 기기 끄기</string>
     <string name="lumen_cec_follow_info">보고 있는 기기가 꺼지면 프로젝터도 절전 모드로 전환됩니다.</string>

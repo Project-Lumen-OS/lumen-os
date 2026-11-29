@@ -197,6 +197,163 @@ def role_line(cls, name, doc, ann, kind, v, scale, scale_names, need_scale):
     return "        /** %s */\n        %spublic static final %s %s = %s;" % (doc, ann, kind, name, rhs)
 
 
+# ------------------------------------------------------------------------------------------------------ text roles
+class Style:
+    """One text role or variant: size (a Type step), weight (a named Weight), line height (a Type.L step or 0) and
+    letter spacing (em, or {"px": v} = v / size em, the form the screens wrote it in; 0 = none)."""
+
+    def __init__(self, tok, name, size, weight, opts):
+        ty = tok["type"]
+        if size not in ty["scale"]:
+            raise TokenError("Text.%s: size %r is not on the Type scale" % (name, size))
+        wn = {v: n for n, v in ty["weights"]}
+        if weight not in wn:
+            raise TokenError("Text.%s: weight %r is not a named Weight" % (name, weight))
+        extra = set(opts) - {"line", "track", "opsz"}
+        if extra:
+            raise TokenError("Text.%s: unknown option %s" % (name, sorted(extra)))
+        self.size, self.weight, self.wname = size, weight, wn[weight]
+        self.line = opts.get("line", 0)
+        if self.line and self.line not in ty.get("lines", []):
+            raise TokenError("Text.%s: line height %r is not a Type.L step" % (name, self.line))
+        self.track = opts.get("track", 0)
+        self.opsz = opts.get("opsz", 0)
+        if self.opsz and (self.opsz not in ty["scale"] or self.opsz == size):
+            raise TokenError("Text.%s: opsz %r is not a Type step other than the size" % (name, self.opsz))
+        if isinstance(self.track, dict) and set(self.track) != {"px"}:
+            raise TokenError("Text.%s: track is an em number or {\"px\": value}" % name)
+
+    def key(self):
+        return (self.size, self.weight, self.line, json.dumps(self.track, sort_keys=True), self.opsz)
+
+    def java(self):
+        args = ["Type.T%s" % num_name(self.size), "Weight.%s" % self.wname]
+        if self.line or self.track or self.opsz:
+            args.append("Type.L%s" % num_name(self.line) if self.line else "0f")
+            if isinstance(self.track, dict):
+                args.append("%sf / %df" % (jnum(self.track["px"], "float").rstrip("f"), self.size))
+            else:
+                args.append(jnum(self.track, "float") if self.track else "0f")
+        if self.opsz:
+            args.append("Type.T%s" % num_name(self.opsz))
+        return "new TextStyle(%s)" % ", ".join(args)
+
+    def describe(self):
+        d = "(%d px, %s %d" % (self.size, self.wname.lower(), self.weight)
+        if self.line:
+            d += ", line %g" % self.line
+        if self.track:
+            d += ", tracking %s" % (("%g px" % self.track["px"]) if isinstance(self.track, dict) else "%g em" % self.track)
+        if self.opsz:
+            d += ", optical size %d" % self.opsz
+        return d + ")"
+
+
+def text_styles(tok, unify=False):
+    """[(NAME, ROLE, Style, doc)] of every text role, then every variant. A variant is a stock copy (text.exact) or a
+    step its role cannot be (a fit floor or start size, a user size setting); it must differ (else it is the role) and
+    its name starts with its role's. With unify the variants take their role's value (text.exact stays): a preview."""
+    tx = tok["text"]
+    unify = unify is True or (bool(unify) and unifies(dict(tok, _unify=unify), "text"))
+    roles, out = {}, []
+    for r in tx["roles"]:
+        name, size, weight, doc = r[:4]
+        st = Style(tok, name, size, weight, r[4] if len(r) > 4 else {})
+        roles[name] = st
+        out.append((name, name, st, doc))
+    for v in tx.get("variants", []):
+        name, role, size, weight, where = v[:5]
+        if role not in roles:
+            raise TokenError("Text.%s: no role %s" % (name, role))
+        if not name.startswith(role + "_"):
+            raise TokenError("Text.%s: a variant's name starts with its role's (%s_)" % (name, role))
+        st = Style(tok, name, size, weight, v[5] if len(v) > 5 else {})
+        if st.key() == roles[role].key():
+            raise TokenError("Text.%s: equal to %s, use the role" % (name, role))
+        if unify and not role.startswith(tuple(tx.get("exact", []))):
+            st = roles[role]
+        out.append((name, role, st, "Variant of %s: %s" % (role, where)))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------ role variants
+DIM_KINDS = (("alpha", "Alpha", "A"), ("radius", "Radius", "R"), ("stroke", "Stroke", "W"), ("space", "Space", "S"),
+             ("elevation", "Elevation", "E"), ("size", "Size", ""))
+
+
+def unifies(tok, kind):
+    """--unify: True = every kind, else the kinds listed (the preview of a unification, never committed)."""
+    u = tok.get("_unify", False)
+    return u is True or (isinstance(u, (list, tuple, set)) and kind in u)
+
+
+def is_exact(name, exact):
+    """A place kept exact (a stock XGIMI copy, the AOSP keyboard): its name holds one of the kind's exact tags."""
+    return any(("_%s_" % e) in "_%s_" % name for e in exact)
+
+
+def dim_variants(tok, key, cls):
+    """[(NAME, ROLE, value, where, opts, exact)] of a kind's variants: a place whose value differs from its role
+    today (zero visual change proposes the role's value for it). The name starts with its role's; the value
+    differs from the role's unless the place is kept exact (a stock copy keeps its value when the role moves).
+    Under --unify a variant takes its role's value, an exact place stays."""
+    t = tok[key]
+    roles = {r[0]: r[1] for r in t["roles"]}
+    exact = tuple(t.get("exact", []))
+    out = []
+    for v in t.get("variants", []):
+        if len(v) not in (4, 5):
+            raise TokenError("%s variant %r: [NAME, ROLE, value, where, {opts}]" % (cls, v))
+        name, role, val, where = v[:4]
+        opts = v[4] if len(v) > 4 else {}
+        if role not in roles:
+            raise TokenError("%s.%s: no role %s" % (cls, name, role))
+        if isinstance(roles[role], dict) or isinstance(val, dict):
+            raise TokenError("%s.%s: a variant is a number of a number role" % (cls, name))
+        if name[:len(role) + 1] != role + "_":
+            raise TokenError("%s.%s: a variant's name starts with its role's (%s_)" % (cls, name, role))
+        ex = is_exact(name, exact)
+        if not ex and abs(float(val) - float(roles[role])) < 1e-9:
+            raise TokenError("%s.%s: equal to %s, use the role" % (cls, name, role))
+        if key == "alpha":
+            alpha_name(val)
+        if unifies(tok, key) and not ex:
+            val = roles[role]
+        out.append((name, role, val, where, opts, ex))
+    return out
+
+
+def dim_kind(key, v):
+    """The Java type of a kind's constant: alpha is float, sizes int or float by their value."""
+    return "float" if key == "alpha" or not is_int(v) else "int"
+
+
+def variant_line(cls, key, ann, name, role, val, typed, where):
+    """One variant constant; its Java type stays the type of its value today (typed), also under --unify."""
+    kind = dim_kind(key, typed)
+    v = round(float(val)) if kind == "int" else val
+    doc = "Variant of %s: %s." % (role, where.rstrip("."))
+    return wrap(doc, "        /** ", " */", cont="         * ") + ["        @%s public static final %s %s = %s;" % (ann, kind, name, jnum(v, kind))]
+
+
+def ladder_names(tok):
+    """[(BASE, ALPHA NAME, alpha)] of the white / black colours named by an alpha role or variant ({\"ladder\":
+    [\"WHITE\", \"BLACK\"]}): Theme.Color.WHITE_<NAME> is white at that role's opacity."""
+    al = tok["alpha"]
+    out = []
+    for r in al["roles"]:
+        for base in (r[3] if len(r) > 3 else {}).get("ladder", []):
+            out.append((base, r[0], r[1]))
+    raw = {v[0]: v for v in al.get("variants", [])}
+    for name, role, val, _, opts, _ in dim_variants(tok, "alpha", "Alpha"):
+        for base in opts.get("ladder", []):
+            out.append((base, name, val))
+    for base, _, _ in out:
+        if base not in ("WHITE", "BLACK"):
+            raise TokenError("alpha ladder %r: WHITE or BLACK" % base)
+    return out
+
+
 def gen_theme(tok):
     o = Out()
     w = o.L.append
@@ -235,6 +392,14 @@ def gen_theme(tok):
             o.add("Color", "%s_%s" % (base, alpha_name(a)),
                   "        @ThemeColor public static final int %s_%s = %s;" % (base, alpha_name(a),
                                                                             hexc((java_round_alpha(a) << 24) | rgb)))
+    lad_named = ladder_names(tok)
+    if lad_named:
+        o.L += wrap("White or black at a named opacity (an Alpha role or variant): the colour follows its role.",
+                    "        // ")
+    for base, name, a in lad_named:
+        rgb = int(lad[base][1:], 16)
+        o.add("Color", "%s_%s" % (base, name), "        @ThemeColor public static final int %s_%s = %s;" % (
+            base, name, hexc((java_round_alpha(a) << 24) | rgb)))
     end(o)
 
     # alpha
@@ -243,36 +408,43 @@ def gen_theme(tok):
     for a in alphas:
         o.add("Alpha", alpha_name(a), "        @ThemeAlpha public static final float %s = %s;" % (alpha_name(a), jnum(a, "float")))
     names = [alpha_name(a) for a in alphas]
-    for name, v, doc in al["roles"]:
+    for r in al["roles"]:
+        name, v, doc = r[:3]
         o.add("Alpha", name, role_line("Alpha", name, doc, "ThemeAlpha", "float", v, alphas, names, False))
+    raw = {v[0]: v[2] for v in al.get("variants", [])}
+    for name, role, v, where, _, _ in dim_variants(tok, "alpha", "Alpha"):
+        o.add("Alpha", name, "\n".join(variant_line("Alpha", "alpha", "ThemeAlpha", name, role, v, raw[name], where)))
     end(o)
 
     # type
     ty = tok["type"]
-    section(o, "Type", ty["doc"] + " Sizes; the weights are Weight, both together TextStyle (Text).")
+    section(o, "Type", ty["doc"] + " The size, line height and letter spacing steps the text roles (Text) are made of: code"
+            " outside the theme takes a role, never a step (check_theme.py, category step).")
     o.L.append("        /** The Inter asset of every app that draws the Lumen look. */")
     o.L.append("        public static final String FAMILY = \"%s\";" % ty["family"])
+    for name, face, doc in ty.get("faces", []):
+        if not NAME.match(name) or not re.match(r"^[a-z][a-z-]*$", face):
+            raise TokenError("Type face %r: an UPPER_SNAKE name and a system family name" % (name,))
+        o.L += wrap(doc, "        /** ", " */", cont="         * ")
+        o.L.append("        public static final String %s = \"%s\";" % (name, face))
     scale_block(o, "Type", "T", ty["scale"], "ThemeDimen")
-    tnames = ["T" + num_name(v) for v in ty["scale"]]
-    for name, size, weight, doc in ty["roles"]:
-        o.add("Type", name, role_line("Type", name, doc, "ThemeDimen", "int", size, ty["scale"], tnames, True))
+    if ty.get("lines"):
+        o.L.append("        // Line height steps L<value>: a multiple of the font's own line (StaticLayout, setLineSpacing).")
+        scale_block(o, "Type", "L", ty["lines"], "ThemeScale")
+    if ty.get("tracking"):
+        o.L.append("        // Letter spacing steps TRACK<value>: an em fraction (setLetterSpacing, android:letterSpacing).")
+        scale_block(o, "Type", "TRACK", ty["tracking"], "ThemeScale")
     end(o)
-    section(o, "Weight", "Inter weights (100..900); a role's weight has the role's name.")
-    wn = {}
+    section(o, "Weight", "Inter weights (100..900): the steps the text roles are made of.")
     for name, v in ty["weights"]:
-        wn[v] = name
         o.add("Weight", name, "        @ThemeWeight public static final int %s = %d;" % (name, v))
-    for name, size, weight, doc in ty["roles"]:
-        if weight not in wn:
-            raise TokenError("Type.%s: weight %r is not a named Weight" % (name, weight))
-        o.add("Weight", name,
-              "        @ThemeWeight public static final int %s = %d; // %s" % (name, weight, wn[weight]))
     end(o)
-    section(o, "Text", "The text roles as one value each: size and weight (Ui.text, Ui.paint).")
-    for name, size, weight, doc in ty["roles"]:
-        line = "        public static final TextStyle %s = new TextStyle(Type.%s, Weight.%s);" % (name, name, name)
+    section(o, "Text", tok["text"]["doc"])
+    for name, role, st, doc in text_styles(tok, tok.get("_unify", False)):
+        o.L += wrap(doc + " " + st.describe(), "        /** ", " */", cont="         * ")
+        line = "        public static final TextStyle %s = %s;" % (name, st.java())
         if len(line) > 118:
-            line = "        public static final TextStyle %s =\n                new TextStyle(Type.%s, Weight.%s);" % (name, name, name)
+            line = "        public static final TextStyle %s =\n                %s;" % (name, st.java())
         o.add("Text", name, line)
     end(o)
 
@@ -286,6 +458,9 @@ def gen_theme(tok):
         for name, v, doc in t["roles"]:
             kind = "int" if (isinstance(v, dict) or is_int(v)) else "float"
             o.add(cls, name, role_line(cls, name, doc, "ThemeDimen", kind, v, t["scale"], snames, False))
+        raw = {v[0]: v[2] for v in t.get("variants", [])}
+        for name, role, v, where, _, _ in dim_variants(tok, key, cls):
+            o.add(cls, name, "\n".join(variant_line(cls, key, "ThemeDimen", name, role, v, raw[name], where)))
         end(o)
 
     # sizes
@@ -293,6 +468,9 @@ def gen_theme(tok):
     section(o, "Size", sz["doc"])
     for name, v, doc in sz["roles"]:
         o.add("Size", name, role_line("Size", name, doc, "ThemeDimen", "int", v, [], [], False))
+    raw = {v[0]: v[2] for v in sz.get("variants", [])}
+    for name, role, v, where, _, _ in dim_variants(tok, "size", "Size"):
+        o.add("Size", name, "\n".join(variant_line("Size", "size", "ThemeDimen", name, role, v, raw[name], where)))
     end(o)
 
     # motion
@@ -356,39 +534,131 @@ def scale_block(o, cls, prefix, scale, ann):
 
 
 # ------------------------------------------------------------------------------------------------------ xml
-def gen_xml(tok, out):
-    pal = resolve_palette(tok)
-    L = ['<?xml version="1.0" encoding="utf-8"?>', "<!--",
-         "  Lumen OS colour tokens for resource XML. GENERATED by tools/theme/gen_theme.py from",
-         "  tools/theme/tokens.json: edit tokens.json, never this file.",
-         "  lumen_light_* (Светлая, the default, the Песок palette) and lumen_dark_* (Тёмная), switched from code by",
-         "  org.lumen.ui.LumenTheme, never by values-night; Java reads the same values from org.lumen.ui.Palette and",
-         "  org.lumen.ui.theme.Theme. z9x_*: the 1.x colours the screens not yet moved to 2.0 read.",
-         "-->", "<resources>"]
-    if out.get("palette"):
-        for theme, title in (("light", "2.0 Светлая (default)"), ("dark", "2.0 Тёмная")):
-            L.append("    <!-- %s -->" % title)
-            for g in tok["palette"]["groups"]:
-                if g.get("xml") is False:
-                    continue
-                for f in g["fields"]:
-                    n = f[0]
-                    v = pal[theme][n]
-                    rn = "lumen_%s_%s" % (theme, snake(n))
-                    if n in ("shadowY", "shadowBlur"):
-                        L.append('    <integer name="%s">%d</integer>' % (rn, v))
-                    else:
-                        L.append('    <color name="%s">#%08X</color>' % (rn, v & 0xFFFFFFFF))
-    if out.get("legacy"):
-        L.append("    <!-- 1.x -->")
-        for n, v in out["legacy"]:
-            L.append('    <color name="%s">#%08X</color>' % (n, argb(v)))
+def token_values(tok):
+    """{'Class.NAME': value} of every Theme constant an app's resource output may name: the fixed colours and their
+    white / black ladders (ARGB ints), text sizes, radii, strokes, spacing, elevation and sizes (design px), plus
+    'light.<field>' / 'dark.<field>' for a palette colour."""
+    v = {}
+    c = tok["color"]
+    for name, val, _ in c["values"]:
+        v["Color." + name] = argb(val)
+    for base in ("WHITE", "BLACK"):
+        rgb = int(c["ladders"][base][1:], 16)
+        for a in tok["alpha"]["scale"]:
+            v["Color.%s_%s" % (base, alpha_name(a))] = (java_round_alpha(a) << 24) | rgb
+    ty = tok["type"]
+    for s in ty["scale"]:
+        v["Type.T" + num_name(s)] = s
+    for name, _, st, _ in text_styles(tok):
+        v["Text." + name] = st.size
+    for name, face, _ in ty.get("faces", []):
+        v["Type." + name] = face
+    for name, w in ty["weights"]:
+        v["Weight." + name] = w
+    for prefix, key in (("L", "lines"), ("TRACK", "tracking")):
+        for s in ty.get(key, []):
+            v["Type." + prefix + num_name(s)] = float(s)
+    for a in tok["alpha"]["scale"]:
+        v["Alpha." + alpha_name(a)] = float(a)
+    for r in tok["alpha"]["roles"]:
+        v["Alpha." + r[0]] = float(r[1])
+    for base, name, a in ladder_names(tok):
+        rgb = int(c["ladders"][base][1:], 16)
+        v["Color.%s_%s" % (base, name)] = (java_round_alpha(a) << 24) | rgb
+    for key, cls, _ in DIM_KINDS:
+        for name, _, val, _, _, _ in dim_variants(tok, key, cls):
+            v["%s.%s" % (cls, name)] = float(val) if key == "alpha" else val
+    for key, cls, prefix in (("radius", "Radius", "R"), ("stroke", "Stroke", "W"), ("space", "Space", "S"),
+                             ("elevation", "Elevation", "E")):
+        for s in tok[key]["scale"]:
+            v["%s.%s%s" % (cls, prefix, num_name(s))] = s
+        for name, val, _ in tok[key]["roles"]:
+            if not isinstance(val, dict):
+                v["%s.%s" % (cls, name)] = val
+    for name, val, _ in tok["size"]["roles"]:
+        if not isinstance(val, dict):
+            v["Size." + name] = val
+    for theme, fields in resolve_palette(tok).items():
+        for n, val in fields.items():
+            v["%s.%s" % (theme, n)] = val
+    return v
+
+
+COLOUR_REF = ("Color.", "light.", "dark.")
+SIZE_REF = ("Type.T", "Text.", "Radius.", "Stroke.", "Space.", "Elevation.", "Size.")
+
+
+NOT_TEXT = ' translatable="false"'
+
+
+def res_value(kind, ref, values):
+    """One resource value of an app output as (tag, extra attributes, text). Kinds:
+    color   a colour token or palette field, '#AARRGGBB'; 'REF@Alpha.X' = that colour at an Alpha token
+    dimen   a size in the resource unit (design px / 2: a text size in sp, every other size in dp), so XML and Ui.px
+            give the same pixels
+    px      a size in px, 1 design px = 1 px (a screen that is laid out on the 1920x1080 interface in px)
+    integer a Weight token (textFontWeight)
+    float   an Alpha token (alpha), a line height (Type.L*) or a letter spacing (Type.TRACK*)
+    wght    a Weight token as fontVariationSettings ('wght' N)
+    string  a Type face (fontFamily)
+A wght or string value is a name, not a text: translatable="false" keeps it out of the translation checks."""
+    alpha = None
+    if kind == "color" and "@" in ref:
+        ref, aref = ref.split("@", 1)
+        if not aref.startswith("Alpha.") or aref not in values:
+            raise TokenError("xml colour %r: the alpha after @ must be an Alpha token" % aref)
+        alpha = values[aref]
+    if ref not in values:
+        raise TokenError("xml value %r: no such token" % ref)
+    v = values[ref]
+    if kind == "color":
+        if not (ref.startswith(COLOUR_REF) and isinstance(v, int)):
+            raise TokenError("xml colour %r: name a colour token" % ref)
+        if alpha is not None:
+            v = (java_round_alpha(alpha) << 24) | (v & 0xFFFFFF)
+        return "color", "", "#%08X" % (v & 0xFFFFFFFF)
+    if kind in ("dimen", "px"):
+        if not (ref.startswith(SIZE_REF) or (ref.startswith("Type.") and isinstance(v, (int, float))
+                                             and not isinstance(v, bool))) or isinstance(v, str):
+            raise TokenError("xml %s %r: name a size token" % (kind, ref))
+        if kind == "px":
+            return "dimen", "", "%gpx" % v
+        return "dimen", "", "%g%s" % (v / 2.0, "sp" if ref.startswith(("Type.", "Text.")) else "dp")
+    if kind in ("integer", "wght"):
+        if not ref.startswith("Weight."):
+            raise TokenError("xml %s %r: name a Weight token" % (kind, ref))
+        if kind == "wght":
+            return "string", NOT_TEXT, "\"'wght' %d\"" % v
+        return "integer", "", "%d" % v
+    if kind == "float":
+        if not (ref.startswith("Alpha.") or re.match(r"^Type\.(L|TRACK)\d", ref)):
+            raise TokenError("xml float %r: name an Alpha, line height or letter spacing token" % ref)
+        return "item", ' format="float" type="dimen"', "%g" % v
+    if kind == "string":
+        if not (ref.startswith("Type.") and isinstance(v, str)):
+            raise TokenError("xml string %r: name a Type face" % ref)
+        return "string", NOT_TEXT, v
+    raise TokenError("xml value kind %r: color, dimen, px, integer, float, wght or string" % kind)
+
+
+def gen_app_xml(tok, out):
+    """An app's own resource values (out["values"]: [kind, name, token, doc]), each one a token of the theme."""
+    values = token_values(tok)
+    L = ['<?xml version="1.0" encoding="utf-8"?>', "<!--"]
+    L += wrap(out["about"] + " " + NOTE, "  ")
+    L += ["-->", "<resources>"]
+    for kind, name, ref, doc in out["values"]:
+        tag, attrs, text = res_value(kind, ref, values)
+        L.append("    <!-- %s (%s) -->" % (doc, ref))
+        L.append('    <%s name="%s"%s>%s</%s>' % (tag, name, attrs, text, tag))
     L.append("</resources>")
     return "\n".join(L) + "\n"
 
 
-def snake(n):
-    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", n).lower().replace("surface_2", "surface2")
+def gen_xml(tok, out):
+    if "values" not in out:
+        raise TokenError("xml output %s: list its values ([kind, name, token, doc])" % out.get("path"))
+    return gen_app_xml(tok, out)
 
 
 # ------------------------------------------------------------------------------------------------------ text helpers
@@ -458,6 +728,22 @@ def _table(head, rows):
     return out + [""]
 
 
+# the kinds whose numbered steps code may no longer name (scan.STEP_KINDS)
+STEP_FREE = ("alpha", "radius", "space")
+
+
+def _dim_table(tok, key, cls):
+    """A kind's roles, then its variants (a place that differs from its role today) when it has any."""
+    t = tok[key]
+    var = dim_variants(tok, key, cls)
+    if not var:
+        return _table(["role", "value", "use"], [("`%s`" % r[0], r[1], r[2]) for r in t["roles"]])
+    rows = [("`%s`" % r[0], "", r[1], r[2]) for r in t["roles"]]
+    rows += [("`%s`" % n, "`%s`" % role, v, where + (" (kept exact)" if ex else ""))
+             for n, role, v, where, _, ex in var]
+    return _table(["role", "variant of", "value", "use"], rows)
+
+
 def gen_design(tok, head):
     """The token table of the design notes (every role, every palette field, the scale steps) under the head kept as is."""
     if DESIGN_MARK not in head:
@@ -468,32 +754,53 @@ def gen_design(tok, head):
     L += ["### Theme.Color (fixed colours, both themes)", ""]
     L += _table(["token", "ARGB", "use"], [("`%s`" % n, v, d) for n, v, d in c["values"]])
     L += ["Ladders: `Theme.Color.WHITE_Axx` and `BLACK_Axx` = white / black at every `Theme.Alpha` step (`WHITE_A20` ="
-          " white at .20).", ""]
+          " white at .20): they only build the named ones, code takes `Theme.Color.WHITE_<ALPHA ROLE OR VARIANT>`: " +
+          ", ".join("`%s_%s`" % (b, n) for b, n, _ in ladder_names(tok)) + ".", ""]
     L += ["### Palette (follows the light / dark theme: `LumenTheme.palette(context)`)", ""]
     L += _table(["field", "light", "dark", "group"],
                 [("`%s`" % f[0], f[1], f[2], g["doc"].split(":")[0].split(".")[0][:70])
                  for g in tok["palette"]["groups"] for f in g["fields"]])
-    L += ["XML: `@color/lumen_light_<field>` / `@color/lumen_dark_<field>` in `apps/common/tokens.xml` (snake case), plus"
-          " the `z9x_*` colours of the 1.x screens.", ""]
+    L += ["XML: the colours listed in the `apps/common/tokens.xml` output of tokens.json (`lumen_light_*`,"
+          " `lumen_dark_*`, `z9x_*`), each one a token; a layout that needs another colour adds its row.", ""]
     al = tok["alpha"]
     L += ["### Theme.Alpha (opacity)", ""]
-    L += _table(["role", "value", "use"], [("`%s`" % r[0], r[1], r[2]) for r in al["roles"]])
-    L += ["Steps `A03` .. `A98`: " + steps(al["scale"]), ""]
+    L += _dim_table(tok, "alpha", "Alpha")
+    L += ["Steps `A03` .. `A98`: " + steps(al["scale"]) + " Code takes a role or a variant, never a step (check_theme,"
+          " category step); a named white / black is `Theme.Color.WHITE_<NAME>` (an alpha role or variant with"
+          " a `ladder`).", ""]
     ty = tok["type"]
-    L += ["### Theme.Type, Theme.Weight, Theme.Text (text)", "",
-          "Family `Theme.Type.FAMILY` = `%s`. A role is a size (`Type.X`), a weight (`Weight.X`) and both together"
-          " (`Text.X`, a `TextStyle`)." % ty["family"], ""]
-    L += _table(["role", "size", "weight", "use"], [("`%s`" % r[0], r[1], r[2], r[3]) for r in ty["roles"]])
+    L += ["### Theme.Text (text roles), Theme.Type and Theme.Weight (their steps)", "",
+          "Family `Theme.Type.FAMILY` = `%s`. A text role is one `TextStyle` (`Text.X`): size, Inter weight, line"
+          " height and letter spacing. Code takes a role; the steps below only build the roles. A variant"
+          " (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start"
+          " size, a size a user setting picks, or a place whose role is 30 %% or more from its size today and no role of"
+          " its purpose is near it (kept at that size until the owner picks a value); every other place takes its role"
+          " (owner, 2026-11-29)."
+          % ty["family"], ""]
+    rows = []
+    for name, role, st, doc in text_styles(tok):
+        rows.append(("`%s`" % name, "" if role == name else "`%s`" % role, st.size, st.weight,
+                     ("%g" % st.line) if st.line else "", (("%g px" % st.track["px"]) if isinstance(st.track, dict)
+                                                          else "%g em" % st.track) if st.track else "",
+                     doc.split(": ", 1)[1] if role != name else doc))
+    L += _table(["text", "variant of", "size", "weight", "line", "tracking", "use"], rows)
     L += ["Size steps `T<size>`: " + steps(ty["scale"]),
+          "Line height steps `L<value>` (`L1_45` = 1.45 times the font's own line): " + steps(ty.get("lines", [])),
+          "Letter spacing steps `TRACK<value>` (`TRACK0_08` = 0.08 em): " + steps(ty.get("tracking", [])),
           "Weights: " + ", ".join("`%s` %s" % (w[0], w[1]) for w in ty["weights"]) + ".", ""]
+    if ty.get("faces"):
+        L += ["System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): " + "; ".join(
+            "`%s` %s: %s" % (n, f, d.rstrip(".")) for n, f, d in ty["faces"]) + ".", ""]
     for key, cls, pre in (("radius", "Radius", "R"), ("stroke", "Stroke", "W"), ("space", "Space", "S"),
                           ("elevation", "Elevation", "E")):
         x = tok[key]
         L += ["### Theme.%s (%s)" % (cls, x["doc"].split(".")[0].split(" (")[0].lower()), ""]
-        L += _table(["role", "value", "use"], [("`%s`" % r[0], r[1], r[2]) for r in x["roles"]])
-        L += ["Steps `%s<value>` (`%s1_5` = 1.5): " % (pre, pre) + steps(x["scale"]), ""]
+        L += _dim_table(tok, key, cls)
+        L += ["Steps `%s<value>` (`%s1_5` = 1.5): " % (pre, pre) + steps(x["scale"]) +
+              (" Code takes a role or a variant, never a step (check_theme, category step)."
+               if key in STEP_FREE else ""), ""]
     L += ["### Theme.Size (component sizes, roles only)", ""]
-    L += _table(["role", "value", "use"], [("`%s`" % r[0], r[1], r[2]) for r in tok["size"]["roles"]])
+    L += _dim_table(tok, "size", "Size")
     mo = tok["motion"]
     L += ["### Theme.Motion (durations, ms)", ""]
     L += _table(["role", "ms", "use"], [("`%s`" % r[0], r[1], r[2]) for r in mo["roles"]])
@@ -507,12 +814,15 @@ def gen_design(tok, head):
 
 
 # ------------------------------------------------------------------------------------------------------ main
-def outputs(root):
+def outputs(root, unify=False):
     with open(os.path.join(root, TOKENS), encoding="utf-8") as f:
         tok = json.load(f)
+    tok["_unify"] = unify
     res = {THEME_JAVA: gen_theme(tok), CURVES_JAVA: gen_curves(tok), PALETTE_JAVA: gen_palette(tok)}
     for out in tok["xml"]["outputs"]:
         res[out["path"]] = gen_xml(tok, out)
+        for copy in out.get("copies", []):              # a byte copy where a synced folder needs the file too
+            res[copy] = res[out["path"]]
     with open(os.path.join(root, DESIGN_MD), encoding="utf-8") as f:
         res[DESIGN_MD] = gen_design(tok, f.read())
     return res
@@ -524,9 +834,13 @@ def main(argv=None):
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     ap.add_argument("--root", default=ROOT)
+    ap.add_argument("--unify", nargs="?", const="text", default="",
+                    help="every variant of the kinds listed (comma separated: text, alpha, radius, space, size; "
+                         "default text) takes its role's value: the unified preview for ROLES.md renders, written "
+                         "into a scratch tree, never committed")
     a = ap.parse_args(argv)
     try:
-        res = outputs(a.root)
+        res = outputs(a.root, [k for k in a.unify.split(",") if k] if a.unify else False)
     except (TokenError, KeyError, ValueError) as e:
         print("gen_theme: %s" % e, file=sys.stderr)
         return 2

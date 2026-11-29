@@ -18,6 +18,7 @@ import org.lumen.hal.gmpf.GmpfOp;
 import org.lumen.hal.gmpf.GmpfRules;
 import org.lumen.hal.gmpf.GmpfWire;
 import org.lumen.hal.gmpf.TvEventSink;
+import org.lumen.hal.gmpf.AudioEventSink;
 import org.lumen.hal.gmpf.ZoomGuard;
 import org.lumen.hal.gmpf.utils.ReadBudget;
 
@@ -142,6 +143,19 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
      */
     public void setTvListener(TvEventSink sink) throws RemoteException {
         wire.tvCallback(key(has(SET_GM_TV_CALLBACK) ? SET_GM_TV_CALLBACK : SET_GM_TV_LISTENER), sink);
+    }
+
+    // ------------------------------------------------------------------ audio event listener
+    /** True where this HAL can send the vendor's audio events (the stock GmAudioManager listener of XgimiServices). */
+    public boolean hasAudioListener() { return has(SET_AUDIO_CALLBACK) || has(SET_AUDIO_LISTENER); }
+
+    /**
+     * The stock registration of the audio event callback: GmAudioManager setAudioCallback(callback) on the AIDL HALs,
+     * IGmpf setAudioListener(pid, callback) on the HIDL ones. The events go to sink on a binder thread (the transport's
+     * one callback object, so a second call only moves the sink).
+     */
+    public void setAudioListener(AudioEventSink sink) throws RemoteException {
+        wire.audioCallback(key(has(SET_AUDIO_CALLBACK) ? SET_AUDIO_CALLBACK : SET_AUDIO_LISTENER), sink);
     }
 
     // ------------------------------------------------------------------ boot handshake
@@ -759,6 +773,16 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     /** The stock "Power-on music", kept in the vendor's settings store. */
     public boolean getPowerOnMusic() throws RemoteException { return wire.retBool(key(IS_POWER_ON_MUSIC_ENABLED)); }
     public void setPowerOnMusic(boolean on) throws RemoteException { wire.bool(key(ENABLE_POWER_ON_MUSIC), on); }
+
+    /**
+     * The vendor's own "turn on with an HDMI device" flag (stock newsettings SignalRepository.setDeviceAutoStart /
+     * setCEC through GmDeviceManager.setCecWakeUp): the vendor HDMI-CEC HAL drops a received {@code <Standby>} while it
+     * is off, and it arms the PM CEC wake source. Only lumen-cec CecSettings writes it (the HDMI-CEC page's rule).
+     */
+    public boolean getCecWakeUp() throws RemoteException { return wire.retBool(key(GET_CEC_WAKE_UP_STATE)); }
+    public void setCecWakeUp(boolean on) throws RemoteException { wire.boolRetBool(key(SET_CEC_WAKE_UP), on); }
+    /** Whether this projector's HAL has the flag (both rows of its code table). */
+    public boolean hasCecWakeUp() { return has(GET_CEC_WAKE_UP_STATE) && has(SET_CEC_WAKE_UP); }
 
     // ------------------------------------------------------------------ power diagnostics (read-only, logging only)
     public int getBootReason() throws RemoteException { return wire.retI8(key(GET_BOOT_REASON)); }

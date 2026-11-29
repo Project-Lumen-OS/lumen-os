@@ -3,20 +3,25 @@ package org.lumen.projector;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.TextView;
+import android.widget.FrameLayout;
 
+import org.lumen.icons.KeyHintView;
 import org.lumen.menu.FocusChart;
 import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ToolActivity;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Translucent manual-focus overlay: small bottom panel "Manual focus  ◀ ▶   OK/Back: done".
@@ -44,6 +49,7 @@ public final class ManualFocusActivity extends ToolActivity {
     private static ManualFocusActivity sOpen;
 
     private MotorController motor;
+    private KeyHintView hint;
     private FocusChartView chart;
     /** Closing because an autofocus starts: leave the 17 mode without manualFocus(2). */
     private boolean closingForAf;
@@ -79,20 +85,50 @@ public final class ManualFocusActivity extends ToolActivity {
         super.onCreate(b);
         try {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            setContentView(R.layout.activity_manual_focus);
+            setContentView(hintRoot());
             // the model's stock chart (profile focus.manual chart) behind the panel from the first frame, as stock
             String style = FocusChart.style(MenuController.profile(this));
             chart = new FocusChartView(this, FocusChart.drawn(style));
             chart.setVisibility(FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE);
             ((ViewGroup) findViewById(android.R.id.content)).addView(chart, 0,
                     new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            ((TextView) findViewById(R.id.panel)).setText(getString(R.string.manual_focus_panel) + "     "
+            hint.setText(getString(R.string.manual_focus_panel) + "     "
                     + getString(R.string.lumen_focus_chart_hint));
             motor = Family.focusMotor(this);
         } catch (Throwable t) {
             Log.e(TAG, "onCreate", t);
             finish();
         }
+    }
+
+    /** The key hint pill at the bottom centre over the chart (1.x look: the KEY_HINT_* colours). */
+    private View hintRoot() {
+        hint = new KeyHintView(this);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Theme.Color.KEY_HINT_BG);
+        bg.setCornerRadius(dp(Theme.Radius.CHIP_FOCUS / 2));
+        bg.setStroke(dp(Theme.Stroke.W2 / 2), Theme.Color.KEY_HINT_EDGE);
+        hint.setBackground(bg);
+        hint.setPaddingRelative(dp(Theme.Space.CHIP_PAD_H_FOCUS / 2), dp(Theme.Space.CHIP_PAD_V_FOCUS / 2), dp(Theme.Space.CHIP_PAD_H_FOCUS / 2),
+                dp(Theme.Space.CHIP_PAD_V_FOCUS / 2));
+        hint.setTextColor(Theme.Color.KEY_HINT_TEXT);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, org.lumen.ui.theme.Ui.sizeSp(this, Theme.Text.HINT));
+        FrameLayout root = new FrameLayout(this);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = dp(Theme.Space.EDGE / 2);
+        root.addView(hint, lp);
+        return root;
+    }
+
+    private int dp(int v) {
+        return px(TypedValue.COMPLEX_UNIT_DIP, v);
+    }
+
+    /** A size in whole pixels, rounded as a resource dimension is (getDimensionPixelSize). */
+    private int px(int unit, int v) {
+        int p = (int) (TypedValue.applyDimension(unit, v, getResources().getDisplayMetrics()) + 0.5f);
+        return p != 0 || v == 0 ? p : 1;
     }
 
     @Override

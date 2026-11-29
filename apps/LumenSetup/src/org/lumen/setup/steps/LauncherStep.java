@@ -19,6 +19,7 @@ import org.lumen.setup.ui.Icon;
 import org.lumen.setup.ui.LauncherPreview;
 import org.lumen.setup.ui.Ring;
 import org.lumen.setup.ui.Ui;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Home screen choice: two big cards, Lumen Home (recommended, focused by
@@ -58,7 +59,7 @@ public class LauncherStep extends Step {
         v.addView(t);
         TextView sub = Ui.subtitle(ctx());
         sub.setText(s(R.string.launcher_subtitle));
-        v.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 22));
+        v.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP));
         LinearLayout cards = Ui.hbox(ctx());
         cards.setGravity(Gravity.TOP | Gravity.START);
         boolean classic = SetupState.LAUNCHER_CLASSIC.equals(host.state.launcher());
@@ -69,12 +70,12 @@ public class LauncherStep extends Step {
         int in = Ui.px(Ring.INSET);
         cards.addView(mLumenCard, new LinearLayout.LayoutParams(Ui.px(CARD_W) + 2 * in, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.px(CARD_W) + 2 * in, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cl.setMarginStart(Ui.px(88) - 2 * in);
+        cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_C) - 2 * in);
         cards.addView(mClassicCard, cl);
-        LinearLayout.LayoutParams sl = Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 64);
+        LinearLayout.LayoutParams sl = Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_B);
         sl.setMarginStart(-in);
         v.addView(cards, sl);
-        v.setPadding(0, Ui.px(18), 0, 0);
+        v.setPadding(0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TOP), 0, 0);
         return v;
     }
 
@@ -104,15 +105,14 @@ public class LauncherStep extends Step {
         p.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline o) {
-                o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), Ui.pxf(24));
+                o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), Ui.pxf(Theme.Radius.TILE_SETUP));
             }
         });
         pv.addView(p, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         c.addView(pv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(PREVIEW_H) + 2 * in));
         LinearLayout head = Ui.hbox(ctx());
-        head.setPaddingRelative(in + Ui.px(6), 0, in + Ui.px(6), 0);
-        TextView tt = Ui.text(ctx(), 30, Ui.TEXT, 650);
-        tt.setLetterSpacing(-0.3f / 30f);
+        head.setPaddingRelative(in + Ui.px(Theme.Space.INSET_SETUP_HEAD), 0, in + Ui.px(Theme.Space.INSET_SETUP_HEAD), 0);
+        TextView tt = Ui.text(ctx(), Theme.Text.TITLE, Ui.TEXT);
         tt.setText(title);
         tt.setSingleLine(true);
         tt.setEllipsize(TextUtils.TruncateAt.END);
@@ -120,25 +120,25 @@ public class LauncherStep extends Step {
         ttl.weight = 0f;
         head.addView(tt, ttl);
         if (recommended) {
-            TextView badge = Ui.text(ctx(), 18, Ui.BG, 650);
+            TextView badge = Ui.text(ctx(), Theme.Text.CHIP, Ui.BG);
             badge.setText(s(R.string.launcher_recommended));
-            badge.setBackground(Ui.roundRect(Ui.TEXT, 10));
-            badge.setPadding(Ui.px(12), Ui.px(6), Ui.px(12), Ui.px(6));
+            badge.setBackground(Ui.roundRect(Ui.TEXT, Theme.Radius.CHIP));
+            badge.setPadding(Ui.px(Theme.Space.CHIP_PAD_H_SETUP), Ui.px(Theme.Space.CHIP_PAD_V), Ui.px(Theme.Space.CHIP_PAD_H_SETUP), Ui.px(Theme.Space.CHIP_PAD_V));
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            bl.setMarginStart(Ui.px(14));
+            bl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_START));
             head.addView(badge, bl);
         }
         // the choice mark sits at the end of the caption: on the picture it covered the header of the home screen
         head.addView(new View(ctx()), new LinearLayout.LayoutParams(0, 1, 1f));
         Icon radio = new Icon(ctx(), chosen ? Icon.RADIO_ON : Icon.RADIO_OFF).color(Ui.TEXT);
         head.addView(radio, new LinearLayout.LayoutParams(Ui.px(36), Ui.px(36)));
-        c.addView(head, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 26));
-        TextView dd = Ui.text(ctx(), 24, Ui.TEXT_DIM, Ui.W_REGULAR);
+        c.addView(head, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_A));
+        TextView dd = Ui.text(ctx(), Theme.Text.BODY, Ui.TEXT_DIM);
         dd.setText(desc);
         dd.setMaxLines(2);
         dd.setEllipsize(TextUtils.TruncateAt.END);
-        dd.setPaddingRelative(in + Ui.px(6), 0, in + Ui.px(6), 0);
-        c.addView(dd, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8));
+        dd.setPaddingRelative(in + Ui.px(Theme.Space.INSET_SETUP_HEAD), 0, in + Ui.px(Theme.Space.INSET_SETUP_HEAD), 0);
+        c.addView(dd, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_TOP));
         c.setOnClickListener(x -> {
             host.state.setLauncher(value);
             L.i("launcher choice=" + value);

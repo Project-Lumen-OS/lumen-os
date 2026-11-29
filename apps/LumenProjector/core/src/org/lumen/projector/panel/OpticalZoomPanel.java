@@ -31,6 +31,11 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Manual OPTICAL zoom (Z9X zoom lens), stock V6.15.62 ZoomStateView / ZoomUtils / KeyStoneManager logic. A full-screen
@@ -89,7 +94,7 @@ public final class OpticalZoomPanel extends Panel {
     private static final String PREFS = "z9x_zoom";
     private static final String K_OPEN = "session_open";
 
-    private static final long MIN_STEP_GAP_MS = 220;     // at most one move per 220 ms, every key down (stock fastClickTime)
+    private static final long MIN_STEP_GAP_MS = 220;     // one move per 220 ms (stock fastClickTime)
     private static final int MAX_PENDING = 2;            // presses waiting behind the running move
     private static final long AUTO_HIDE_MS = 60_000;
     private static final long RECOVER_DELAY_MS = 6_000;
@@ -540,22 +545,23 @@ public final class OpticalZoomPanel extends Panel {
         card.setPadding(pad, pad, pad, pad);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Theme.PANEL_BG);
-        bg.setCornerRadius(Theme.px(c, 24));
+        bg.setCornerRadius(Theme.px(c, Radius.CARD_PANEL));
         card.setBackground(bg);
-        card.addView(text(c, c.getString(R.string.panel_optical_zoom), 40, Theme.TEXT));
-        card.addView(text(c, c.getString(R.string.panel_optical_zoom_summary), 26, Theme.TEXT_DIM));
+        card.addView(text(c, c.getString(R.string.panel_optical_zoom), Text.TITLE_PANEL.size, Theme.TEXT));
+        card.addView(text(c, c.getString(R.string.panel_optical_zoom_summary), Text.HINT.size, Theme.TEXT_DIM));
         bar = new SizeBar(c);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Theme.px(c, 760), Theme.px(c, 44));
-        blp.topMargin = Theme.px(c, 8);
-        blp.bottomMargin = Theme.px(c, 8);
+        blp.topMargin = Theme.px(c, Space.SECTION_GAP_PANEL);
+        blp.bottomMargin = Theme.px(c, Space.SECTION_GAP_PANEL);
         card.addView(bar, blp);
-        value = text(c, c.getString(R.string.zoom_wait), 30, Theme.TEXT_DIM);
+        value = text(c, c.getString(R.string.zoom_wait), Text.BODY.size, Theme.TEXT_DIM);
         card.addView(value);
-        hint = text(c, c.getString(Family.ZOOM_SHIFT ? R.string.zs_hint_size : R.string.zoom_hint), 30, Theme.TEXT_DIM);
+        hint = text(c, c.getString(Family.ZOOM_SHIFT ? R.string.zs_hint_size : R.string.zoom_hint), Text.BODY.size,
+                Theme.TEXT_DIM);
         card.addView(hint);
-        card.addView(text(c, c.getString(R.string.lumen_focus_chart_hint), 26, Theme.TEXT_DIM));
-        card.addView(text(c, c.getString(R.string.zoom_reset_hint), 26, Theme.TEXT_DIM));
-        status = text(c, "", 28, Theme.TEXT_DIM);
+        card.addView(text(c, c.getString(R.string.lumen_focus_chart_hint), Text.HINT.size, Theme.TEXT_DIM));
+        card.addView(text(c, c.getString(R.string.zoom_reset_hint), Text.HINT.size, Theme.TEXT_DIM));
+        status = text(c, "", Text.HINT.size, Theme.TEXT_DIM);
         card.addView(status);
         root.addView(card, new FrameLayout.LayoutParams(Theme.px(c, 900), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
@@ -568,7 +574,7 @@ public final class OpticalZoomPanel extends Panel {
         t.setTextColor(color);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, Theme.px(c, 6), 0, Theme.px(c, 6));
+        t.setPadding(0, Theme.px(c, Space.ROW_PAD_V_PANEL), 0, Theme.px(c, Space.ROW_PAD_V_PANEL));
         return t;
     }
 
@@ -615,7 +621,7 @@ public final class OpticalZoomPanel extends Panel {
         SizeBar(Context c) {
             super(c);
             on.setColor(Theme.TEXT);
-            off.setColor(0x40FFFFFF);
+            off.setColor(Color.WHITE_TRACK_PANEL_SIZE_BAR);
         }
 
         void set(int position, int lastPos) {

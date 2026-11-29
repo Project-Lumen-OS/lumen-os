@@ -22,6 +22,14 @@ public final class NightGuard {
         return stored != null && stored >= 0 && stored < CHOICES.length ? stored : DEFAULT;
     }
 
+    /**
+     * True when choice {@code i} is off: then nothing can refuse a CEC wake the sleep before it allowed, so the lamp
+     * never waits for a verdict (stock has no guard at all).
+     */
+    public static boolean off(int i) {
+        return CHOICES[choice(i)][0] < 0;
+    }
+
     /** True when choice {@code i} refuses a CEC wake at {@code hourOfDay} (0-23, local time). */
     public static boolean blocks(int i, int hourOfDay) {
         int[] r = CHOICES[choice(i)];

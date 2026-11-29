@@ -185,12 +185,12 @@ def patch_lines(root, c):
     """[("patch", FIX, RULE, RESULT)] of what the model's image takes from tools/base_patch, and errors.
     A base APK fix (patches.tsv row; every image signs its base APKs through base_patch.patched_apk): RULE = its row and
     its source folder <id>/, RESULT = its pinned classes.dex. The services.jar fix of the model's base (build.conf
-    framework=): RULE = the base's framework.tsv rows, services_hdmi/, the services* tools and the LineageOS patch it is
+    framework=): RULE = the base's framework.tsv rows, services_hdmi/, the services* tools and the LineageOS patches it is
     written from, RESULT = the patched pins of its files. 'tool': the other files that build and swap every fix.
     Errors: a built result in this checkout (build/base_patch/...) whose bytes differ from its pin."""
     bp, sv = base_patch(root)
     _, layered, _ = devices(root)
-    lineage = os.path.relpath(sv.PATCH, bp.G)
+    lineage = os.path.relpath(sv.PATCH_DIR, bp.G)
     tracked = set(subprocess.run(["git", "ls-files", "--", BP, lineage], cwd=root, capture_output=True,
                                  text=True).stdout.split("\n"))
 

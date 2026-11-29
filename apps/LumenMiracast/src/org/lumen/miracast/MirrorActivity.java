@@ -2,10 +2,8 @@
 package org.lumen.miracast;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.SurfaceHolder;
@@ -15,6 +13,9 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import org.lumen.miracast.core.Diag;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * The mirrored picture, full screen, aspect kept. BACK (or leaving the screen once it was shown, HOME
@@ -33,13 +34,12 @@ public final class MirrorActivity extends Activity implements MiracastService.Ui
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setTurnScreenOn(true);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Theme.Color.BLACK);
         surface = new AspectSurfaceView(this);
         root.addView(surface, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         status = new TextView(this);
-        status.setTextColor(0xCCFFFFFF);
-        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        Ui.textSp(status, Theme.Text.BODY_MIRACAST_STATUS, Theme.Color.WHITE_MUTED_MIRACAST);
         status.setGravity(Gravity.CENTER);
         root.addView(status, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));

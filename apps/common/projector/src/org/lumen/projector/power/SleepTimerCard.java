@@ -12,6 +12,9 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * The sleep timer card of the in-process timer ({@link SleepTimer}): 15 min, 30 min, Custom (LEFT / RIGHT change it in
@@ -56,13 +59,13 @@ final class SleepTimerCard {
         bg.setCornerRadius(Theme.pxf(c, Theme.PANEL_RADIUS));
         bg.setStroke(Theme.px(c, Theme.STROKE), Theme.PANEL_STROKE);
         card.setBackground(bg);
-        int ph = Theme.px(c, 24);
-        card.setPadding(ph, Theme.px(c, 36), ph, Theme.px(c, 24));
+        int ph = Theme.px(c, Space.PAGE_PAD_H_SLEEP);
+        card.setPadding(ph, Theme.px(c, Space.CARD_PAD_V_SLEEP), ph, Theme.px(c, Space.CARD_PAD_V));
 
         TextView title = new TextView(c);
         title.setText(R.string.lumen_m_sleep_timer);
         title.setTextColor(Theme.TEXT);
-        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, 38));
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, Text.TITLE.size));
         title.setPadding(Theme.px(c, Theme.ROW_PAD_H), 0, Theme.px(c, Theme.ROW_PAD_H), 0);
         card.addView(title);
 
@@ -71,8 +74,9 @@ final class SleepTimerCard {
         sub.setText(running ? c.getString(R.string.power_timer_running, SleepTimer.endClock(c))
                 : c.getString(R.string.power_timer_hint));
         sub.setTextColor(Theme.TEXT_DIM);
-        sub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, 24));
-        sub.setPadding(Theme.px(c, Theme.ROW_PAD_H), Theme.px(c, 6), Theme.px(c, Theme.ROW_PAD_H), Theme.px(c, 18));
+        sub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, Text.CAPTION.size));
+        sub.setPadding(Theme.px(c, Theme.ROW_PAD_H), Theme.px(c, Space.BUTTON_PAD_V_SLEEP_SUB), Theme.px(c, Theme.ROW_PAD_H),
+                Theme.px(c, Space.BUTTON_PAD_V_SLEEP_SUB_BOTTOM));
         card.addView(sub);
 
         for (int m : PRESETS) {

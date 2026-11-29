@@ -137,11 +137,21 @@ hold, at most 5 GiB; Lumen OS Live 5 % and at most 1 GiB; half the ceiling on a 
 `ro.config.low_ram`); never below 1 GiB free on /data. Over it go first the middle chunks of older starts' logs, then
 of this start's log, then the other streams' middles of older starts, whole older starts, the other streams' middles
 of this start; the first 2 and the last 2 chunks of this start stay. `persist.lumen.logkeep=off` switches it off.
+Memory: `/system/bin/awk` of the images (one-true-awk 20231124; 20240311 on Android 15) leaks on every regular
+expression match (its `set_gototab` appends instead of inserting, about 1 KB a line for a writer that matches every
+line: 566 MB after 12 h on a Z9X before this was found). So each stream is one logcat / `dmesg -w` read by a relay awk
+that matches nothing, feeding a writer awk that ends after 10,000 lines and hands its state (chunk numbers and sizes,
+the minute, the tag counts) to the next one: the files are the ones a single writer would write. The writer parses
+with substr/index and runs a scrub rule's expression only when an `index()` test finds what the rule needs. A guard
+checks the resident memory of every relay and writer every round: over 32 MiB (16 MiB on a low-RAM unit) it logs one
+`lumen-logkeep` line and starts that stream again after its last kept line.
 A report request also gets the kept files: hard links in `/data/misc/lumen_logs/export` (0750, group = the report app)
 listed in `persist.txt`; the app (`BootLogs`) picks the chunks per start, filters (`LogcatFilter`) and scrubs
 (`Scrubber`) every line again, and the helper waits up to 10 minutes for its ack. A report over 5 MB goes in parts
 (`ReportUploader.parts`, `PartUpload`, upload id = the start of the zip's sha256, so a try from the queue resumes it).
-Tests: `test/logkeep_test.sh` (host), mutants `keep` and `bootlogs` of `test/mutate.py`.
+Tests: `test/logkeep_test.sh` (host), `test/logkeep_rss_test.sh` (the writers' memory under one-true-awk 20231124
+built from source; `LUMEN_LOGKEEP_RSS_LINES=2000000` for the long run), mutants `keep` and `bootlogs` of
+`test/mutate.py`.
 
 ## Where it goes
 

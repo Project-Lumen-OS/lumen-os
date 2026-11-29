@@ -10,7 +10,9 @@ import android.graphics.RectF;
 import android.view.View;
 
 import org.lumen.menu.ShiftRange;
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * The range picture of the lens shift page, drawn as the stock newsettings DisplacementCell (its 460 design px scene,
@@ -22,8 +24,8 @@ import org.lumen.projector.ui.Theme;
  */
 public final class ShiftRangeView extends View {
     static final float SIZE = 520, REACH_X = 72, REACH_Y = 96, PIC_W = 290, PIC_H = 166;
-    static final int AXIS = 0x59FFFFFF, TICK = 0xFFFFFFFF, TICK_DIM = 0x4DFFFFFF, OUTLINE = 0x66FFFFFF,
-            ARROW = 0xE6FFFFFF, ARROW_SPENT = 0x40FFFFFF, PIC_FILL = 0x2E3B78E7;
+    static final int AXIS = Theme.Color.WHITE_ART_SHIFT_AXIS, TICK = Theme.Color.WHITE, TICK_DIM = Theme.Color.WHITE_ART_SHIFT_TICK_DIM, OUTLINE = Theme.Color.WHITE_ART_SHIFT_OUTLINE,
+            ARROW = Theme.Color.WHITE_ART_SHIFT_ARROW, ARROW_SPENT = Theme.Color.WHITE_ART_SHIFT_ARROW_SPENT, PIC_FILL = Palette.alpha(Theme.Color.LUMEN_BLUE, Theme.Alpha.ART_SHIFT_PIC_FILL);
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -43,7 +45,7 @@ public final class ShiftRangeView extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        int side = Math.round(Theme.pxf(getContext(), 300));
+        int side = Math.round(Ui.pxf(getContext(), 300));
         setMeasuredDimension(side, side);
     }
 
@@ -78,7 +80,7 @@ public final class ShiftRangeView extends View {
         fill.setColor(PIC_FILL);
         c.drawRect(r, fill);
         line.setColor(QpdStyle.ACCENT);
-        line.setStrokeWidth(Math.max(1f, s * 4));
+        line.setStrokeWidth(Math.max(1f, s * Theme.Stroke.W4));
         c.drawRect(r, line);
         float d = 240 * s, a = 12 * s;
         arrow(c, m, m - d, 0, -1, a, at.atTop());

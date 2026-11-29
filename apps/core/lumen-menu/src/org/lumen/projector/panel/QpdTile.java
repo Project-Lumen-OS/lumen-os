@@ -14,6 +14,9 @@ import android.graphics.drawable.Animatable;
 import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.Log;
@@ -21,8 +24,9 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 
-import org.lumen.projector.ui.Theme;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * One cell of the quick panel layout D: a wide tile (icon, title, value line; the title runs left and right when it
@@ -63,6 +67,11 @@ final class QpdTile extends View {
     private ValueAnimator focusAnim, liftAnim, labelAnim;
     /** Marquee: start of the current focus (uptime ms), -1 while unfocused. */
     private long marqueeStart = -1;
+    /** A wide tile's title on two lines (wideTitle), kept while its text, box and direction stay. */
+    private StaticLayout twoLines;
+    private CharSequence twoText;
+    private int twoW = -1;
+    private boolean twoRtl;
 
     QpdTile(Context c, String key, int kind, int iconRes, CharSequence title, Runnable onOk) {
         super(c);
@@ -74,11 +83,10 @@ final class QpdTile extends View {
         setFocusableInTouchMode(false);
         setDefaultFocusHighlightEnabled(false);
         setContentDescription(this.title);
-        radius = Theme.pxf(c, kind == ROUND ? QpdLayout.ROUND / 2f : kind == LIST ? QpdLayout.ROW_RADIUS : QpdLayout.TILE_RADIUS);
-        titleP = QpdStyle.text(c, 22, 600, QpdStyle.INK);
-        titleP.setLetterSpacing(-0.2f / 22f);
-        valueP = QpdStyle.text(c, 18, 450, QpdStyle.MUTE);
-        labelP = QpdStyle.text(c, 15, 600, 0xFFFFFFFF);
+        radius = Ui.pxf(c, kind == ROUND ? QpdLayout.ROUND / 2f : kind == LIST ? QpdLayout.ROW_RADIUS : QpdLayout.TILE_RADIUS);
+        titleP = QpdStyle.text(c, Theme.Text.MENU_LABEL, QpdStyle.INK);
+        valueP = QpdStyle.text(c, Theme.Text.MENU_VALUE, QpdStyle.MUTE);
+        labelP = QpdStyle.text(c, Theme.Text.MENU_CHIP, Theme.Color.WHITE);
         labelP.setTextAlign(Paint.Align.CENTER);
         setIcon(iconRes);
         setOutlineProvider(new ViewOutlineProvider() {
@@ -139,7 +147,7 @@ final class QpdTile extends View {
     }
 
     /** The dimming of a greyed row (Row.setRowEnabled). */
-    static final float USABLE_OFF_ALPHA = 0.4f;
+    static final float USABLE_OFF_ALPHA = Theme.Alpha.DIM_TILE;
 
     /** The icon's motion once more (a new value on a focused or lit tile), never while animations are off. */
     void playIcon() {
@@ -210,7 +218,7 @@ final class QpdTile extends View {
             float s = 1f + (focusScale() - 1f) * v;
             setScaleX(s);
             setScaleY(s);
-            setElevation(kind == ROUND ? 0f : Theme.pxf(getContext(), 14) * v);
+            setElevation(kind == ROUND ? 0f : Ui.pxf(getContext(), Theme.Elevation.E14) * v);
         });
         if (kind == SMALL) {
             liftAnim = run(liftAnim, lift, on ? 1f : 0f, on ? 360 : 220, on ? Curves.SPRING : Curves.EASE_OUT,
@@ -270,13 +278,13 @@ final class QpdTile extends View {
         float s = f ? focusScale() : 1f;
         setScaleX(s);
         setScaleY(s);
-        setElevation(f && kind != ROUND ? Theme.pxf(getContext(), 14) : 0f);
+        setElevation(f && kind != ROUND ? Ui.pxf(getContext(), Theme.Elevation.E14) : 0f);
         if (!f) resetIcon();
         invalidate();
     }
 
     // ------------------------------------------------------------------ drawing
-    private float px(float design) { return Theme.pxf(getContext(), design); }
+    private float px(float design) { return Ui.pxf(getContext(), design); }
 
     @Override
     protected void onDraw(Canvas c) {
@@ -290,7 +298,7 @@ final class QpdTile extends View {
         else if (kind == LIST) drawList(c, w, h);
         else drawIcon(c, w / 2f, h / 2f, px(28), 1f);
         if (mark != 0) {                                   // the editor: the item chosen (ring) or moving (white ring)
-            markP.setColor(mark == MARK_MOVING ? 0xFFFFFFFF : QpdStyle.SELECTED);
+            markP.setColor(mark == MARK_MOVING ? Theme.Color.WHITE : QpdStyle.SELECTED);
             float in = markP.getStrokeWidth() / 2f;
             rect.set(in, in, w - in, h - in);
             c.drawRoundRect(rect, rad - in, rad - in, markP);
@@ -302,7 +310,7 @@ final class QpdTile extends View {
     private final Paint markP = new Paint(Paint.ANTI_ALIAS_FLAG);
     {
         markP.setStyle(Paint.Style.STROKE);
-        markP.setStrokeWidth(Theme.pxf(getContext(), 3));
+        markP.setStrokeWidth(Ui.pxf(getContext(), Theme.Stroke.W3));
     }
 
     /** The pencil editor's mark on this tile: 0, {@link #MARK_SELECTED} or {@link #MARK_MOVING}. */
@@ -324,36 +332,41 @@ final class QpdTile extends View {
     }
 
     private void drawList(Canvas c, int w, int h) {
+        // a right to left language mirrors the row (icon and name at the right, value and chevron at the left); the
+        // language's direction, since the menu's root is laid out left to right (QpdStyle.rtl)
+        boolean rtl = QpdStyle.rtl(getContext());
         float pad = px(22), iconSize = px(30), gap = px(18);
         if (chevron) {
             chevronP.setStyle(Paint.Style.STROKE);
-            chevronP.setStrokeWidth(px(2.5f));
+            chevronP.setStrokeWidth(px(Theme.Stroke.W2_5));
             chevronP.setStrokeCap(Paint.Cap.ROUND);
             chevronP.setStrokeJoin(Paint.Join.ROUND);
-            chevronP.setColor(QpdStyle.lerp(QpdStyle.MUTE, 0xFFFFFFFF, focus));
+            chevronP.setColor(QpdStyle.lerp(QpdStyle.MUTE, Theme.Color.WHITE, focus));
             float cx = w - pad - px(4), cy = h / 2f, d = px(6);
-            boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
             float s = rtl ? -1f : 1f;
             if (rtl) cx = pad + px(4);
             c.drawLine(cx - s * d, cy - d, cx, cy, chevronP);
             c.drawLine(cx, cy, cx - s * d, cy + d, chevronP);
             pad += px(24);
         }
-        drawIcon(c, pad + iconSize / 2f, h / 2f, iconSize, 1f);
+        drawIcon(c, QpdLayout.atStart(rtl, w, pad, iconSize) + iconSize / 2f, h / 2f, iconSize, 1f);
         float x0 = pad + iconSize + gap;
-        titleP.setColor(QpdStyle.lerp(QpdStyle.INK, 0xFFFFFFFF, focus));
+        titleP.setColor(QpdStyle.lerp(QpdStyle.INK, Theme.Color.WHITE, focus));
         float size = titleP.getTextSize();
-        titleP.setTextSize(px(21));
+        titleP.setTextSize(px(Theme.Text.MENU_LABEL.size));
         float base = h / 2f - (titleP.descent() + titleP.ascent()) / 2f;
         float vw = 0f;
         if (value != null && value.length() > 0) {
             valueP.setColor(QpdStyle.lerp(QpdStyle.MUTE, QpdStyle.VALUE_FOCUSED, focus));
-            vw = Math.min(valueP.measureText(value, 0, value.length()), (w - x0 - pad) * 0.5f);
-            QpdStyle.drawFaded(c, value, valueP, w - pad - vw, vw, 0, h, h / 2f - (valueP.descent() + valueP.ascent()) / 2f,
-                    0f, px(QpdLayout.FADE));
+            float tw = valueP.measureText(value, 0, value.length());
+            vw = Math.min(tw, (w - x0 - pad) * 0.5f);
+            QpdStyle.drawFaded(c, value, valueP, QpdLayout.atStart(rtl, w, w - pad - vw, vw), vw, 0, h,
+                    h / 2f - (valueP.descent() + valueP.ascent()) / 2f, QpdLayout.startDx(rtl, tw, vw, 0f), px(QpdLayout.FADE));
             vw += px(16);
         }
-        QpdStyle.drawFaded(c, title, titleP, x0, Math.max(1f, w - pad - vw - x0), 0, h, base, 0f, px(QpdLayout.FADE));
+        float boxW = Math.max(1f, w - pad - vw - x0);
+        QpdStyle.drawFaded(c, title, titleP, QpdLayout.atStart(rtl, w, x0, boxW), boxW, 0, h, base,
+                QpdLayout.startDx(rtl, titleP.measureText(title, 0, title.length()), boxW, 0f), px(QpdLayout.FADE));
         titleP.setTextSize(size);
     }
 
@@ -362,7 +375,7 @@ final class QpdTile extends View {
         if (icon == null) return;
         int half = Math.round(size / 2f);
         icon.setBounds(0, 0, 2 * half, 2 * half);
-        icon.setTint(QpdStyle.lerp(QpdStyle.ICON, 0xFFFFFFFF, focus));
+        icon.setTint(QpdStyle.lerp(QpdStyle.ICON, Theme.Color.WHITE, focus));
         int save = c.save();
         c.translate(cx, cy);
         if (scale != 1f) c.scale(scale, scale);
@@ -375,7 +388,7 @@ final class QpdTile extends View {
         float iconSize = px(36);
         drawIcon(c, w / 2f, h / 2f - px(13) * lift, iconSize, 1f - 0.1f * lift);
         if (active) {
-            dotP.setColor(QpdStyle.lerp(QpdStyle.ACCENT, 0xFFFFFFFF, focus));
+            dotP.setColor(QpdStyle.lerp(QpdStyle.ACCENT, Theme.Color.WHITE, focus));
             c.drawCircle(w - px(QpdLayout.ACTIVE_DOT_INSET), px(QpdLayout.ACTIVE_DOT_INSET), px(QpdLayout.ACTIVE_DOT) / 2f, dotP);
         }
         if (label <= 0.001f) return;
@@ -395,7 +408,7 @@ final class QpdTile extends View {
         if (marqueeStart >= 0) {
             long t = SystemClock.uptimeMillis() - marqueeStart;
             dx = QpdLayout.marqueeShift(tw, room) * QpdLayout.marqueePhase(Math.max(0, t),
-                    QpdLayout.marqueeMs(tw, room, Theme.scale(getContext())));
+                    QpdLayout.marqueeMs(tw, room, Ui.scale(getContext())));
             postInvalidateOnAnimation();
         }
         labelP.setTextAlign(Paint.Align.LEFT);
@@ -405,53 +418,85 @@ final class QpdTile extends View {
     }
 
     private void drawWide(Canvas c, int w, int h) {
+        boolean rtl = QpdStyle.rtl(getContext());           // mirrored: the icon at the right, the text right-aligned
         float pad = px(22), iconSize = px(36), gap = px(16);
-        drawIcon(c, pad + iconSize / 2f, h / 2f, iconSize, 1f);
-        float x0 = pad + iconSize + gap;
-        float boxW = Math.max(1f, w - pad - x0);
+        drawIcon(c, QpdLayout.atStart(rtl, w, pad, iconSize) + iconSize / 2f, h / 2f, iconSize, 1f);
+        float boxW = Math.max(1f, w - pad - (pad + iconSize + gap));
+        float x0 = QpdLayout.atStart(rtl, w, pad + iconSize + gap, boxW);
         boolean hasValue = value != null && value.length() > 0;
-        float titleH = -titleP.ascent() + titleP.descent();
         float valueH = hasValue ? px(5) - valueP.ascent() + valueP.descent() : 0f;
+        float tw = titleP.measureText(title, 0, title.length());
+        StaticLayout two = wideTitle(tw, boxW, valueH, h, rtl);
+        float titleH = two != null ? two.getHeight() : -titleP.ascent() + titleP.descent();
         float top = (h - titleH - valueH) / 2f;
         float tBase = top - titleP.ascent();
-        titleP.setColor(QpdStyle.lerp(QpdStyle.INK, 0xFFFFFFFF, focus));
-        float tw = titleP.measureText(title, 0, title.length());
+        titleP.setColor(QpdStyle.lerp(QpdStyle.INK, Theme.Color.WHITE, focus));
         int save = c.save();
         c.clipRect(x0, 0, x0 + boxW, h);
-        if (QpdLayout.needsMarquee(tw, boxW)) {
+        if (two != null) {
+            c.translate(x0, top);
+            two.draw(c);
+        } else if (QpdLayout.needsMarquee(tw, boxW)) {
             if (marqueeStart >= 0) {
                 long t = SystemClock.uptimeMillis() - marqueeStart;
-                long oneWay = QpdLayout.marqueeMs(tw, boxW, Theme.scale(getContext()));
+                long oneWay = QpdLayout.marqueeMs(tw, boxW, Ui.scale(getContext()));
                 float dx = QpdLayout.marqueeShift(tw, boxW) * QpdLayout.marqueePhase(Math.max(0, t), oneWay);
                 titleP.setShader(null);
                 // soft edges where the running title is cut (prototype mask), never a hard clip
-                QpdStyle.drawFaded(c, title, titleP, x0, boxW, 0, h, tBase, dx, px(QpdLayout.FADE));
+                QpdStyle.drawFaded(c, title, titleP, x0, boxW, 0, h, tBase, QpdLayout.startDx(rtl, tw, boxW, dx),
+                        px(QpdLayout.FADE));
                 postInvalidateOnAnimation();
             } else {
-                // unfocused: the end fades out (prototype mask from 80 %)
-                titleP.setShader(new LinearGradient(x0 + boxW * 0.8f, 0, x0 + boxW, 0, titleP.getColor(),
+                // unfocused: the end fades out (prototype mask from 80 %; its left end right to left)
+                float from = rtl ? x0 + boxW * 0.2f : x0 + boxW * 0.8f, to = rtl ? x0 : x0 + boxW;
+                titleP.setShader(new LinearGradient(from, 0, to, 0, titleP.getColor(),
                         titleP.getColor() & 0x00FFFFFF, Shader.TileMode.CLAMP));
-                c.drawText(title, 0, title.length(), x0, tBase, titleP);
+                c.drawText(title, 0, title.length(), x0 + QpdLayout.startDx(rtl, tw, boxW, 0f), tBase, titleP);
                 titleP.setShader(null);
             }
         } else {
-            c.drawText(title, 0, title.length(), x0, tBase, titleP);
+            c.drawText(title, 0, title.length(), x0 + QpdLayout.startDx(rtl, tw, boxW, 0f), tBase, titleP);
         }
         c.restoreToCount(save);
         if (hasValue) {
             valueP.setColor(QpdStyle.lerp(QpdStyle.MUTE, QpdStyle.VALUE_FOCUSED, focus));
-            float vBase = tBase + titleP.descent() + px(5) - valueP.ascent();
+            float vBase = top + titleH + px(5) - valueP.ascent();
             float vw = valueP.measureText(value, 0, value.length());
             float dx = 0f;
             if (QpdLayout.needsMarquee(vw, boxW) && marqueeStart >= 0) {
                 // a long value runs like the title (never an ellipsis), soft edges
                 long t = SystemClock.uptimeMillis() - marqueeStart;
                 dx = QpdLayout.marqueeShift(vw, boxW) * QpdLayout.marqueePhase(Math.max(0, t),
-                        QpdLayout.marqueeMs(vw, boxW, Theme.scale(getContext())));
+                        QpdLayout.marqueeMs(vw, boxW, Ui.scale(getContext())));
                 postInvalidateOnAnimation();
             }
             QpdStyle.drawFaded(c, value, valueP, x0, boxW, vBase + valueP.ascent() - px(4), vBase + valueP.descent() + px(4),
-                    vBase, dx, px(QpdLayout.FADE));
+                    vBase, QpdLayout.startDx(rtl, vw, boxW, dx), px(QpdLayout.FADE));
         }
+    }
+
+    /**
+     * The title on two lines where one does not hold it (a list row's rule, QpdLayout.wideTitleMode): Russian «Игровой
+     * режим» at MENU_LABEL. Null when it fits on one line, or two would cut a word or not leave the value its room:
+     * then it fades out at its end and runs on focus.
+     */
+    private StaticLayout wideTitle(float tw, float boxW, float valueH, int h, boolean rtl) {
+        if (!QpdLayout.needsMarquee(tw, boxW)) return null;
+        int avail = Math.max(1, Math.round(boxW));
+        if (twoLines == null || avail != twoW || rtl != twoRtl || !TextUtils.equals(title, twoText)) {
+            twoText = title;
+            twoW = avail;
+            twoRtl = rtl;
+            twoLines = StaticLayout.Builder.obtain(title, 0, title.length(), titleP, avail)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false)
+                    .setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.FIRSTSTRONG_LTR)
+                    .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
+                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                    .setLineSpacing(0f, Theme.Text.MENU_LABEL.lineSpacing()).build();
+        }
+        boolean cut = false;
+        for (int i = 0; i < twoLines.getLineCount() - 1; i++) cut |= QpdLayout.cutsWord(title, twoLines.getLineEnd(i));
+        return QpdLayout.wideTitleMode(tw, boxW, twoLines.getLineCount(), cut, twoLines.getHeight() + valueH, h,
+                px(QpdLayout.ROW_VPAD)) == 2 ? twoLines : null;
     }
 }

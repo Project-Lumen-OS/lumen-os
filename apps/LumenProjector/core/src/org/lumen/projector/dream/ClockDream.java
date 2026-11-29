@@ -11,6 +11,7 @@ import android.service.dreams.DreamService;
 import android.util.Log;
 
 import org.lumen.projector.SafeHandler;
+import org.lumen.ui.theme.Theme;
 
 /**
  * MODULE "screensaver" (v6.2, requirement 6). Our own screensaver: a minimal clock + date on pure
@@ -37,8 +38,8 @@ public final class ClockDream extends DreamService {
     private static final String TAG = "Z9xDream";
 
     private static final long DIM_DELAY_MS = 300;
-    private static final long FADE_IN_MS = 1400;
-    private static final long WAKE_FADE_MS = 200;
+    private static final long FADE_IN_MS = Theme.Motion.MS1400;
+    private static final long WAKE_FADE_MS = Theme.Motion.MS200;
     private static final long WAKE_FINISH_FALLBACK_MS = 400;
     private static final long TICK_SLACK_MS = 40;
 
@@ -82,7 +83,7 @@ public final class ClockDream extends DreamService {
             setInteractive(false);
             setFullscreen(true);
             setScreenBright(true);    // Android backlight is not the DLP LED (unverified): dim via 176
-            if (getWindow() != null) getWindow().setBackgroundDrawable(new ColorDrawable(0xFF000000));
+            if (getWindow() != null) getWindow().setBackgroundDrawable(new ColorDrawable(Theme.Color.BLACK));
             mView = new ClockView(this);
             mView.setAlpha(0f);
             setContentView(mView);

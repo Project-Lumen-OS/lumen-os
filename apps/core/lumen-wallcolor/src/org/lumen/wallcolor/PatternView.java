@@ -6,9 +6,12 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.View;
+
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * Draws WallColorPattern: the measured picture (full screen, animated from {@link #start}) or, with {@code preview},
@@ -32,7 +35,7 @@ final class PatternView extends View {
         this.running = running;
         text.setColor(WallColorPattern.TEXT);
         text.setTextAlign(Paint.Align.CENTER);
-        text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        text.setTypeface(Ui.font(c, Theme.Text.LABEL));
     }
 
     void start() {
@@ -65,7 +68,7 @@ final class PatternView extends View {
     }
 
     private void canvasBlack(Canvas c) {
-        c.drawColor(0xFF000000);
+        c.drawColor(0xFF000000);   // theme: the measured test pattern's black ground
     }
 
     private void loop(Canvas c, float sx, float sy, float frame, float alpha, boolean pill) {
@@ -79,7 +82,7 @@ final class PatternView extends View {
             paint.setAlpha(a);
             c.drawRoundRect(r, WallColorPattern.SWATCH_R * sx, WallColorPattern.SWATCH_R * sy, paint);
         }
-        paint.setColor(0xFFFFFFFF);
+        paint.setColor(0xFFFFFFFF); // theme: the measured corner marks
         paint.setAlpha(Math.round(a * WallColorPattern.cornerAlpha(frame)));
         for (float[] at : WallColorPattern.CORNER_AT) {
             corner.rewind();

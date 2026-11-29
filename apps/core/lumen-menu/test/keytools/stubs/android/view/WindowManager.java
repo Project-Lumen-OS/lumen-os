@@ -12,7 +12,7 @@ public interface WindowManager {
     class LayoutParams extends ViewGroup.LayoutParams {
         public static final int FLAG_NOT_FOCUSABLE = 0x8, FLAG_NOT_TOUCHABLE = 0x10, FLAG_NOT_TOUCH_MODAL = 0x20,
                 FLAG_LAYOUT_IN_SCREEN = 0x100, FLAG_LAYOUT_NO_LIMITS = 0x200, FLAG_HARDWARE_ACCELERATED = 0x01000000;
-        public static final int TYPE_APPLICATION = 2, TYPE_APPLICATION_OVERLAY = 2038;
+        public static final int TYPE_APPLICATION = 2, TYPE_SYSTEM_OVERLAY = 2006, TYPE_APPLICATION_OVERLAY = 2038;
         public static final int LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS = 3;
         public int type, flags, format, gravity, x, y, windowAnimations, layoutInDisplayCutoutMode;
         private CharSequence title = "";

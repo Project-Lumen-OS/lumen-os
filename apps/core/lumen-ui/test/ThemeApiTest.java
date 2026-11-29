@@ -4,6 +4,7 @@ package org.lumen.ui.theme;
 import org.lumen.testkit.Check;
 import org.lumen.ui.Palette;
 
+import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -11,7 +12,8 @@ import java.lang.reflect.Modifier;
 /**
  * Host checks of the theme API (org.lumen.ui.theme.Theme, generated from tools/theme/tokens.json): plain Java (this
  * suite compiles it without the Android classes), every token a constant of its kind and range, every text role the
- * size and weight of its name, the white and black ladders the alpha scale over white and black.
+ * size and weight of its name, the white and black ladders the alpha scale over white and black, and text that follows
+ * the user's text size (Ui.textSp). Argument: the gsi tree (for the wiring of Ui.textSp and its screens).
  */
 public final class ThemeApiTest {
     private static Check c;
@@ -22,6 +24,7 @@ public final class ThemeApiTest {
         values();
         textRoles();
         ladders();
+        fontScale(new File(args.length > 0 ? args[0] : "."));
         c.done();
     }
 
@@ -71,15 +74,30 @@ public final class ThemeApiTest {
         c.ok("the overlay card is a little see-through", Theme.Alpha.CARD_OVER_VIDEO == 0.95f);
     }
 
-    /** Text.X = (Type.X, Weight.X) for every role. */
+    /** Every Text role is made of steps: a Type size, a named Weight, a Type.L line height (or none), an opsz step. */
     static void textRoles() throws Exception {
         Field[] roles = Theme.Text.class.getFields();
         c.ok("text roles (" + roles.length + ")", roles.length >= 12);
         for (Field f : roles) {
             TextStyle s = (TextStyle) f.get(null);
-            c.eq("Text." + f.getName() + " size", Theme.Type.class.getField(f.getName()).getInt(null), s.size);
-            c.eq("Text." + f.getName() + " weight", Theme.Weight.class.getField(f.getName()).getInt(null), s.weight);
+            String n = "Text." + f.getName();
+            c.ok(n + " size " + s.size + " is a Type step", has(Theme.Type.class, "T" + s.size));
+            c.ok(n + " weight " + s.weight + " is a Weight", stepOf(Theme.Weight.class, s.weight));
+            c.ok(n + " line " + s.line + " is 0 or a Type.L step", s.line == 0f || stepOf(Theme.Type.class, s.line));
+            c.ok(n + " opsz " + s.opsz + " is 0 or a Type step", s.opsz == 0 || has(Theme.Type.class, "T" + s.opsz));
+            c.ok(n + " line spacing is its line, or the font's own (1) when it names none",
+                    s.lineSpacing() == (s.line == 0f ? 1f : s.line));
         }
+    }
+
+    /** True when a public static field of the group holds the value. */
+    private static boolean stepOf(Class<?> g, float v) throws Exception {
+        for (Field f : g.getFields()) {
+            Class<?> t = f.getType();
+            if (t == int.class && f.getInt(null) == v) return true;
+            if (t == float.class && f.getFloat(null) == v) return true;
+        }
+        return false;
     }
 
     /** WHITE_Ann / BLACK_Ann are Palette.alpha(white or black, Alpha.Ann) for every alpha step. */
@@ -95,6 +113,87 @@ public final class ThemeApiTest {
             n++;
         }
         c.ok("ladders cover the alpha scale (" + n + " steps)", n >= 20);
+    }
+
+    /** Screens that sized their text in sp before the theme: they keep following the user's text size (Ui.textSp). */
+    static final String[] SP_SCREENS = {
+        "apps/LumenAirPlay/src/org/lumen/airplay/AirPlayDialogs.java",
+        "apps/LumenAirPlay/src/org/lumen/airplay/MirrorActivity.java",
+        "apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java",
+        "apps/LumenInfo/src/org/lumen/info/MainActivity.java",
+        "apps/LumenKeyboard/src/org/lumen/keyboard/LanguagesActivity.java",
+        "apps/LumenMiracast/src/org/lumen/miracast/MirrorActivity.java",
+        "apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java",
+        "apps/LumenTvInput/src/org/lumen/tvinput/BrandCard.java",
+        "apps/core/lumen-ui/src/org/lumen/ui/TvFocus.java",
+        "apps/core/lumen-updater/src/org/lumen/updater/Ui.java",
+    };
+
+    /**
+     * Text that follows the user's text size: a design size handed over in sp (TextStyle.sp) is the real px of Ui.text
+     * at font scale 1 on every screen, so only the user's font scale moves it; Ui.textSp sets the role, then that size
+     * in sp; every screen that used sp before the theme sizes its text through it.
+     */
+    static void fontScale(File gsi) throws Exception {
+        float[][] screens = {{1f, 1f}, {1f, 2f}, {2f, 4f}, {2f, 2f}, {1.5f, 2.625f}}; // real px per design px, density
+        int bad = 0, n = 0;
+        for (float[] s : screens) {
+            for (Field f : Theme.Text.class.getFields()) {
+                int size = ((TextStyle) f.get(null)).size;
+                if (Math.abs(TextStyle.sp(size, s[0], s[1]) * s[1] - size * s[0]) > 1e-3f) bad++;
+                n++;
+            }
+        }
+        c.ok("every text role in sp is its real px at font scale 1 (" + n + " role x screen pairs)", bad == 0 && n > 0);
+        c.eq("T26 = 13 sp on the 1080p UI (1 dp = 2 design px)", 13f, TextStyle.sp(Theme.Type.T26, 1f, 2f));
+        c.eq("T26 = 13 sp at the 4K default", 13f, TextStyle.sp(Theme.Type.T26, 2f, 4f));
+        String ui = Check.read(new File(gsi, "apps/core/lumen-ui/src/org/lumen/ui/theme/Ui.java"));
+        c.ok("Ui.sp is TextStyle.sp of the screen's scale and density",
+                ui.contains("return TextStyle.sp(design, scale(c), c.getResources().getDisplayMetrics().density);"));
+        int at = ui.indexOf("public static void textSp(");
+        String body = at < 0 ? "" : ui.substring(at, ui.indexOf("\n    }", at));
+        c.ok("Ui.textSp sets the role, then its size in sp", body.indexOf("text(t, s, color);") > 0
+                && body.indexOf("t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp(t.getContext(), s.size));")
+                > body.indexOf("text(t, s, color);"));
+        String inter = Check.read(new File(gsi, "apps/core/lumen-ui/src/org/lumen/ui/Inter.java"));
+        int b = inter.indexOf("new Typeface.Builder(");
+        String chain = b < 0 ? "" : inter.substring(b, inter.indexOf(";", b));
+        c.ok("Inter.of reports the weight: a glyph Inter lacks (Arabic, Chinese) falls back at the role's weight",
+                chain.contains(".setWeight(weight)"));
+        int copies = 0;
+        try (java.util.stream.Stream<java.nio.file.Path> all = java.nio.file.Files.walk(new File(gsi, "apps").toPath())) {
+            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) all::iterator) {
+                String rel = gsi.toPath().relativize(p).toString();
+                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/LumenInstaller/")
+                        || rel.endsWith("org/lumen/ui/Inter.java")) continue;
+                if (Check.read(p.toFile()).contains("new Typeface.Builder(")) {
+                    copies++;
+                    System.out.println("  own Inter face builder: " + rel);
+                }
+            }
+        }
+        c.ok("one Inter path: no screen builds the face itself (Inter.of / Ui.font)", copies == 0);
+        int raw = 0;
+        java.util.regex.Pattern line = java.util.regex.Pattern.compile("setLineSpacing\\([^;]*\\.line\\)");
+        try (java.util.stream.Stream<java.nio.file.Path> all = java.nio.file.Files.walk(new File(gsi, "apps").toPath())) {
+            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) all::iterator) {
+                String rel = gsi.toPath().relativize(p).toString();
+                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/LumenInstaller/")) continue;
+                for (String l : Check.read(p.toFile()).split("\n")) {
+                    if (line.matcher(l).find() && !l.contains(".line != 0f)")) {
+                        raw++;
+                        System.out.println("  a role's line handed to setLineSpacing as is: " + rel + ": " + l.trim());
+                    }
+                }
+            }
+        }
+        c.ok("a role's line height reaches setLineSpacing through TextStyle.lineSpacing() (0 = the font's own, never a 0"
+                + " multiplier that stacks wrapped lines)", raw == 0);
+        for (String rel : SP_SCREENS) {
+            String src = Check.read(new File(gsi, rel));
+            c.ok(rel + ": text follows the user's text size", (src.contains("Ui.textSp(") || src.contains("Ui.sp("))
+                    && !src.contains("Ui.text(") && !src.contains("COMPLEX_UNIT_PX"));
+        }
     }
 
     private static boolean has(Class<?> g, String name) {

@@ -114,6 +114,8 @@ import java.util.Set;
  * gmpf HAL.
  *
  * <b>Lumen OS 1.0 (remote pairing UX)</b>:
+ *  - Which bond is the remote: a table name (RemoteMatch), an address bonded here earlier (KEY_BONDED), or a bond
+ *    whose input device is up with a table remote's HID ids (then remembered); see isXgimiRemote.
  *  - "Connected" for the first-run setup and the prompt ({@link #state}) means a bonded XGIMI remote
  *    that is ACL connected AND whose HID input device is up (hidUp: the input device with its
  *    Bluetooth address, or an external one with an XGIMI remote vendor id), i.e. its keys reach
@@ -1205,16 +1207,45 @@ public final class RemotePairing {
         return new boolean[] {bonded, conn};
     }
 
-    /** Bonded/known device that is a remote: a remote name of the table (RemoteMatch) or bonded by us earlier. */
+    /**
+     * Bonded/known device that is a remote: a remote name of the table (RemoteMatch), bonded by us earlier, or its
+     * input device is up with a table remote's HID ids (then remembered: it stays the remote while it sleeps). The
+     * remote in use is found whatever name it advertises, next to an old bond of a remote that is gone.
+     */
     private static boolean isXgimiRemote(BluetoothDevice d) {
         try {
             if (RemoteMatch.isRemoteName(d.getName())) return true;
         } catch (Throwable ignored) { }
+        String addr;
         try {
-            return prefs().getStringSet(KEY_BONDED, new HashSet<>()).contains(d.getAddress());
+            addr = d.getAddress();
         } catch (Throwable t) {
             return false;
         }
+        if (knownRemote(addr)) return true;
+        if (!remoteInput(addr)) return false;
+        Log.i(TAG, "bonded " + addr + ": its input device has a remote's HID ids, tracked as a remote");
+        rememberBonded(addr);
+        return true;
+    }
+
+    /** An external input device of this Bluetooth address with the HID ids of a table remote is up. Any thread. */
+    private static boolean remoteInput(String addr) {
+        if (addr == null || sApp == null) return false;
+        try {
+            InputManager im = sApp.getSystemService(InputManager.class);
+            if (im == null) return false;
+            for (int id : im.getInputDeviceIds()) {
+                InputDevice dev = im.getInputDevice(id);
+                if (dev == null || !dev.isExternal()) continue;
+                String a = null;
+                try { a = dev.getBluetoothAddress(); } catch (Throwable ignored) { }
+                if (addr.equalsIgnoreCase(a) && RemoteMatch.isRemoteHid(dev.getVendorId(), dev.getProductId())) return true;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "input devices: " + t);
+        }
+        return false;
     }
 
     /** An address we bonded (or re-paired) earlier. */

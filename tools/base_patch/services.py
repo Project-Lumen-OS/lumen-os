@@ -42,7 +42,9 @@ HERE = bp.HERE
 FIX = "services_hdmi"
 OUTERS = ["Lcom/android/server/hdmi/HdmiCecLocalDeviceTv;", "Lcom/android/server/hdmi/RequestArcInitiationAction;"]
 NEW = ["Lcom/android/server/hdmi/VendorEarc;"]
-PATCH = os.path.join(bp.G, "lineage", "patches", "hdmi", "0001-hdmi-vendor-earc-link.patch")
+# the LineageOS 21 patches of the HDMI service, applied in name order (0001 the eARC link, 0002 the stock <Standby> rule)
+PATCH_DIR = os.path.join(bp.G, "lineage", "patches", "hdmi")
+PATCHES = sorted(os.path.join(PATCH_DIR, n) for n in os.listdir(PATCH_DIR) if n[:1].isdigit() and n.endswith(".patch"))
 OUT_DIR = os.path.join(bp.G, "build", "base_patch", "services")
 JAR = "system/framework/services.jar"
 LOC_JAR = "system/framework/com.android.location.provider.jar"
@@ -253,7 +255,8 @@ def build(name, sysdir, hostout, boot, profiles, out_dir):
         os.makedirs(lay)
         for f in glob.glob(os.path.join(src, "*.java")):
             shutil.copy(f, lay)
-        bp.run(["patch", "-p1", "-s", "--no-backup-if-mismatch", "-d", w("tree"), "-i", PATCH])
+        for p in PATCHES:
+            bp.run(["patch", "-p1", "-s", "--no-backup-if-mismatch", "-d", w("tree"), "-i", p])
         fixed = compile_dex(lay, cp, work, "fix")
         lib = bp.pinned_jar("smali-dexlib2-3.0.10.jar") + os.pathsep + bp.pinned_jar("guava-31.1-android.jar")
         os.makedirs(w("tool"))

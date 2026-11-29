@@ -1,0 +1,22 @@
+# evleo790 LR-ETTRBV (Z9X HB G0148, stock vendor 6.17.12, Lumen 1.0.10-beta31, report 2026-11-29 14:14 local UTC+4):
+# the vendor CEC HAL's received frames (CEC_HAL "gmtv callback: RX_CEC_MSG"), its flag reads (GM_DISP_HALTV CALLJUDGE
+# getCecWakeUpState, one per received frame) and the framework's received frames (HDMI "[R]:") around the Yandex
+# module's "Alice, turn off" at 14:07:23.580 (boots/start-0/log.txt:190541-190900) and 14:14:01.052 (logcat.txt).
+# opcode is decimal: 54 = 0x36 <Standby> from 11 (0xB, the module), 143 = 0x8F <Give Device Power Status> from 5
+# (the soundbar). Read by WakeFlagTest (replay): every frame but the <Standby> reaches the framework 1-2 ms later.
+11-29 14:07:22.764  1000   883  1488 D CEC_HAL : gmtv callback: RX_CEC_MSG, info is size:2,initiator:5,destination:0,opcode:143,operand:
+11-29 14:07:22.764  root   708  1842 I GM_DISP_HALTV: CALLJUDGE [getCecWakeUpState:800] in
+11-29 14:07:22.765  1000  1015  1015 D HDMI    : [R]:<Give Device Power Status> 50:8F
+11-29 14:07:23.580  1000   883  1488 D CEC_HAL : gmtv callback: RX_CEC_MSG, info is size:2,initiator:11,destination:0,opcode:54,operand:
+11-29 14:07:23.580  root   708  1842 I GM_DISP_HALTV: CALLJUDGE [getCecWakeUpState:800] in
+11-29 14:07:24.804  1000   883  1488 D CEC_HAL : gmtv callback: RX_CEC_MSG, info is size:2,initiator:5,destination:0,opcode:143,operand:
+11-29 14:07:24.804  root   708  1842 I GM_DISP_HALTV: CALLJUDGE [getCecWakeUpState:800] in
+11-29 14:07:24.806  1000  1015  1015 D HDMI    : [R]:<Give Device Power Status> 50:8F
+11-29 14:07:26.904  1000   883  1488 D CEC_HAL : gmtv callback: RX_CEC_MSG, info is size:2,initiator:5,destination:0,opcode:143,operand:
+11-29 14:07:26.904  root   708  1842 I GM_DISP_HALTV: CALLJUDGE [getCecWakeUpState:800] in
+11-29 14:07:26.905  1000  1015  1015 D HDMI    : [R]:<Give Device Power Status> 50:8F
+11-29 14:14:00.644  1000   883  1489 D CEC_HAL : gmtv callback: RX_CEC_MSG, info is size:2,initiator:5,destination:0,opcode:143,operand:
+11-29 14:14:00.645  root   708  1842 I GM_DISP_HALTV: CALLJUDGE [getCecWakeUpState:800] in
+11-29 14:14:00.646  1000  1015  1015 D HDMI    : [R]:<Give Device Power Status> 50:8F
+11-29 14:14:01.052  1000   883  1489 D CEC_HAL : gmtv callback: RX_CEC_MSG, info is size:2,initiator:11,destination:0,opcode:54,operand:
+11-29 14:14:01.052  root   708  1842 I GM_DISP_HALTV: CALLJUDGE [getCecWakeUpState:800] in

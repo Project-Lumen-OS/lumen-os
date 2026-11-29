@@ -28,15 +28,12 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
-import org.lumen.projector.ui.Theme;
+import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
-import org.lumen.ui.theme.Theme.Focus;
-import org.lumen.ui.theme.Theme.Motion;
-import org.lumen.ui.theme.Theme.Radius;
-import org.lumen.ui.theme.Theme.Size;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * The full-screen "Reconnect your remote" prompt (RemotePairing decides when), in the Lumen 2.0 look shared with Home
@@ -66,9 +63,8 @@ public final class RemotePrompt extends Panel {
     /** OK is ignored this long after the prompt opened (a press meant for something else). */
     private static final long OK_GUARD_MS = 400;
 
-    private static final String FONT = "fonts/InterVariable.ttf";
     /** Layout of the prompt in design px (1920x1080), the type and button sizes are lumen-ui Theme. */
-    private static final int ART_W = 250, ART_H = 840, COL_W = 820, COL_GAP = 140, DOT = 16, MARK = 40;
+    private static final int ART_W = 250, ART_H = 840, COL_W = 820, COL_GAP = Theme.Space.ITEM_GAP_REMOTE, DOT = 16, MARK = 40;
 
     private static RemotePrompt sShown;
 
@@ -163,16 +159,14 @@ public final class RemotePrompt extends Panel {
         lc.setMarginStart(px(ctx, COL_GAP));
         row.addView(col, lc);
 
-        TextView title = text(ctx, Type.SETUP_TITLE, p.text1, font(ctx, Weight.SETUP_TITLE));
+        TextView title = text(ctx, Theme.Text.HEADLINE, p.text1);
         title.setText(R.string.lumen_remote_lost_title);
         title.setMaxLines(2);
-        title.setLetterSpacing(-0.01f);
         col.addView(title);
 
-        TextView how = text(ctx, Type.BODY_L, p.text2, font(ctx, Weight.BODY_L));
+        TextView how = text(ctx, Theme.Text.BODY, p.text2);
         how.setText(R.string.lumen_remote_lost_text);
-        how.setLineSpacing(0f, 1.45f);
-        col.addView(how, top(ctx, 28));
+        col.addView(how, top(ctx, Theme.Space.TEXT_GAP_REMOTE_B));
 
         LinearLayout st = new LinearLayout(ctx);
         st.setOrientation(LinearLayout.HORIZONTAL);
@@ -190,40 +184,40 @@ public final class RemotePrompt extends Panel {
         statusMark.setVisibility(View.GONE);
         mark.addView(statusMark, new FrameLayout.LayoutParams(px(ctx, MARK), px(ctx, MARK), Gravity.CENTER));
         st.addView(mark, new LinearLayout.LayoutParams(px(ctx, MARK), px(ctx, MARK)));
-        status = text(ctx, Type.LABEL + 4, p.text1, font(ctx, Weight.LABEL));
+        status = text(ctx, Theme.Text.BODY_STRONG, p.text1);
         status.setText(R.string.lumen_remote_pair_searching);
         status.setSingleLine(true);
         status.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams ls = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        ls.setMarginStart(px(ctx, 16));
+        ls.setMarginStart(px(ctx, Theme.Space.ICON_GAP));
         st.addView(status, ls);
-        col.addView(st, top(ctx, 48));
+        col.addView(st, top(ctx, Theme.Space.SECTION_GAP_REMOTE));
 
-        TextView battery = text(ctx, Type.CAPTION + 2, p.text3, font(ctx, Weight.BODY));
+        TextView battery = text(ctx, Theme.Text.CAPTION, p.text3);
         battery.setText(R.string.lumen_remote_lost_battery);
-        col.addView(battery, top(ctx, 20));
+        col.addView(battery, top(ctx, Theme.Space.TEXT_GAP_REMOTE_A));
 
-        button = text(ctx, Type.LABEL, p.text1, font(ctx, Weight.LABEL));
+        button = text(ctx, Theme.Text.BUTTON, p.text1);
         button.setText(R.string.lumen_remote_lost_dismiss);
         button.setTextColor(new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}},
                 new int[] {p.onFocus, p.text1}));
         button.setGravity(Gravity.CENTER);
-        button.setMinWidth(px(ctx, 220));
-        button.setMinHeight(px(ctx, Size.BUTTON_H));
-        button.setPadding(px(ctx, 40), 0, px(ctx, 40), 0);
+        button.setMinWidth(px(ctx, Theme.Size.BUTTON_MIN_W));
+        button.setMinHeight(px(ctx, Theme.Size.BUTTON_H));
+        button.setPadding(px(ctx, Theme.Space.BUTTON_PAD_H), 0, px(ctx, Theme.Space.BUTTON_PAD_H), 0);
         button.setBackground(buttonBg(ctx, p));
         button.setFocusable(true);
         button.setClickable(true);
         button.setOnClickListener(v -> close(CLOSED_USER));
         button.setOnFocusChangeListener((v, has) -> {
-            float s = has ? Focus.BUTTON : 1f;
-            v.animate().scaleX(s).scaleY(s).setDuration(has ? Motion.FOCUS_IN : Motion.FOCUS_OUT)
-                    .setInterpolator(Theme.panelInterpolator()).start();
+            float s = has ? Theme.Focus.BUTTON : 1f;
+            v.animate().scaleX(s).scaleY(s).setDuration(has ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
+                    .setInterpolator(Curves.ENTER).start();
         });
         LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lb.topMargin = px(ctx, 56);
+        lb.topMargin = px(ctx, Theme.Space.TEXT_GAP_REMOTE_TOP);
         col.addView(button, lb);
         col.setClipChildren(false);
         row.setClipChildren(false);
@@ -241,7 +235,7 @@ public final class RemotePrompt extends Panel {
     @Override
     protected void onShown(View root) {
         root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(260).setInterpolator(Theme.panelInterpolator()).withLayer().start();
+        root.animate().alpha(1f).setDuration(Theme.Motion.MS260).setInterpolator(Curves.ENTER).withLayer().start();
         if (button != null) button.requestFocus();
         if (statusDot != null) pulseDot(true);
         Ui.main().removeCallbacks(poll);
@@ -252,7 +246,7 @@ public final class RemotePrompt extends Panel {
     @Override
     protected void animateOut(View root, Runnable end) {
         root.animate().cancel();
-        root.animate().alpha(0f).setDuration(200).withLayer().withEndAction(end).start();
+        root.animate().alpha(0f).setDuration(Theme.Motion.MS200).withLayer().withEndAction(end).start();
     }
 
     @Override
@@ -332,7 +326,7 @@ public final class RemotePrompt extends Panel {
     /** The status dot breathes with the illustration's glow (alpha only, stopped when closed). */
     private void pulseDot(boolean dim) {
         if (statusDot == null || connected || !isShowing()) return;
-        statusDot.animate().alpha(dim ? 0.25f : 1f).setDuration(1_100)
+        statusDot.animate().alpha(dim ? Theme.Alpha.DIM_REMOTE : 1f).setDuration(Theme.Motion.MS1100)
                 .withEndAction(() -> pulseDot(!dim)).start();
     }
 
@@ -344,29 +338,22 @@ public final class RemotePrompt extends Panel {
 
     // =================================================================== views
 
-    private static int px(Context c, float design) { return Theme.px(c, design); }
+    private static int px(Context c, float design) { return org.lumen.ui.theme.Ui.px(c, design); }
 
-    private static TextView text(Context c, float size, int color, Typeface tf) {
+    /** A text in a role: Inter at the role's weight and the face's smallest optical size (this page's look). */
+    private static TextView text(Context c, TextStyle s, int color) {
         TextView t = new TextView(c);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, org.lumen.ui.theme.Ui.pxf(c, s.size));
         t.setTextColor(color);
-        t.setTypeface(tf);
+        t.setTypeface(Inter.of(c, s.weight, Inter.OPSZ_MIN));
+        if (s.line != 0f) t.setLineSpacing(0f, s.line);
+        if (s.tracking != 0f) t.setLetterSpacing(s.tracking);
         t.setIncludeFontPadding(false);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;
     }
 
-    /** Inter at a weight (the menus' font, assets of lumen-menu); the system font when the app has none. */
-    private static Typeface font(Context c, int weight) {
-        try {
-            Typeface t = new Typeface.Builder(c.getAssets(), FONT).setFontVariationSettings("'wght' " + weight).build();
-            if (t != null) return t;
-        } catch (Throwable ignored) {
-            // no Inter in this app: the system font below
-        }
-        return Typeface.create("sans-serif", weight >= 600 ? Typeface.BOLD : Typeface.NORMAL);
-    }
-
+    /** Inter at a weight (the menus' font) at its default optical size; the system font when the app has none. */
     private static LinearLayout.LayoutParams top(Context c, float margin) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -376,19 +363,19 @@ public final class RemotePrompt extends Panel {
 
     /** The 2.0 button: the palette's focus fill when focused (its text colour onFocus), a quiet tile otherwise. */
     private static Drawable buttonBg(Context c, Palette p) {
-        float r = Theme.pxf(c, Radius.BUTTON);
+        float r = org.lumen.ui.theme.Ui.pxf(c, Theme.Radius.BUTTON);
         GradientDrawable on = new GradientDrawable();
         on.setColor(p.focus);
         on.setCornerRadius(r);
         GradientDrawable off = new GradientDrawable();
         off.setColor(p.surface);
         off.setCornerRadius(r);
-        off.setStroke(Math.max(1, Theme.px(c, 2)), p.panelLine);
+        off.setStroke(Math.max(1, px(c, Theme.Stroke.W2)), p.panelLine);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_focused}, on);
         s.addState(new int[] {}, off);
-        s.setEnterFadeDuration(Motion.FOCUS_IN);
-        s.setExitFadeDuration(Motion.FOCUS_OUT);
+        s.setEnterFadeDuration(Theme.Motion.FOCUS_IN);
+        s.setExitFadeDuration(Theme.Motion.FOCUS_OUT);
         return s;
     }
 }

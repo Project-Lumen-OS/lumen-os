@@ -43,7 +43,7 @@ public class LeanbackKeyboardController implements LeanbackKeyboardContainer.Voi
     /**
      * The amount of time to block movement after a button down was detected.
      */
-    public static final int CLICK_MOVEMENT_BLOCK_DURATION_MS = 500;
+    public static final int CLICK_MOVEMENT_BLOCK_DURATION_MS = 500; // theme: key timing, not motion
 
     /**
      * The minimum distance in pixels before the view will transition to the

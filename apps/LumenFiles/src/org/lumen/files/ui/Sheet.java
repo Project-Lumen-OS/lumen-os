@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import org.lumen.icons.Icons;
 import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme;
 
 import java.util.List;
 
@@ -44,13 +45,13 @@ public final class Sheet extends FrameLayout {
         setClickable(true);
         mPanel = new LinearLayout(c);
         mPanel.setOrientation(LinearLayout.VERTICAL);
-        mPanel.setPadding(Ui.px(40), Ui.px(Ui.SAFE), Ui.px(40), Ui.px(Ui.SAFE));
-        mTitle = Ui.line(c, "", 30, Ui.SEMIBOLD, Ui.P.ptext1);
-        mSub = Ui.line(c, "", 22, Ui.REGULAR, Ui.P.ptext2);
+        mPanel.setPadding(Ui.px(Theme.Space.CARD_PAD_H_FILES_SHEET), Ui.px(Ui.SAFE), Ui.px(Theme.Space.CARD_PAD_H_FILES_SHEET), Ui.px(Ui.SAFE));
+        mTitle = Ui.line(c, "", Theme.Text.TITLE, Ui.P.ptext1);
+        mSub = Ui.line(c, "", Theme.Text.CAPTION, Ui.P.ptext2);
         mPanel.addView(mTitle);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
-        sl.topMargin = Ui.px(8);
-        sl.bottomMargin = Ui.px(28);
+        sl.topMargin = Ui.px(Theme.Space.TITLE_GAP_FILES);
+        sl.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_FILES_SHEET);
         mPanel.addView(mSub, sl);
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
@@ -65,7 +66,7 @@ public final class Sheet extends FrameLayout {
 
     public void restyle() {
         Palette p = Ui.P;
-        setBackgroundColor(Palette.alpha(p.scrim, 0.45f));
+        setBackgroundColor(Palette.alpha(p.scrim, Theme.Alpha.SCRIM_FILES_A));
         mPanel.setBackground(Ui.round(p.panel, 0));
         mTitle.setTextColor(p.ptext1);
         mSub.setTextColor(p.ptext2);
@@ -89,12 +90,12 @@ public final class Sheet extends FrameLayout {
             b.ring = false;
             b.radius = 14;
             b.setGravity(Gravity.CENTER_VERTICAL);
-            b.setPadding(Ui.px(20), 0, Ui.px(20), 0);
+            b.setPadding(Ui.px(Theme.Space.CARD_PAD_H_FILES_A), 0, Ui.px(Theme.Space.CARD_PAD_H_FILES_A), 0);
             ImageView i = Icons.view(c, a.icon, 24);
             b.addView(b.inked(i), new LinearLayout.LayoutParams(Ui.px(32), Ui.px(32)));
-            TextView t = Ui.line(c, a.label, 24, Ui.MEDIUM, Ui.P.ptext1);
+            TextView t = Ui.line(c, a.label, Theme.Text.LABEL, Ui.P.ptext1);
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
-            tl.setMarginStart(Ui.px(20));
+            tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_FILES_INFO));
             b.addView(b.inked(t), tl);
             b.look(0, Ui.P.pfocus, Ui.P.ptext1, Ui.P.onPfocus);
             b.setOnClickListener(v -> {
@@ -106,7 +107,7 @@ public final class Sheet extends FrameLayout {
         }
         setVisibility(VISIBLE);
         setAlpha(0f);
-        animate().alpha(1f).setDuration(160).start();
+        animate().alpha(1f).setDuration(Theme.Motion.MS160).start();
         if (first != null) first.requestFocus();
     }
 

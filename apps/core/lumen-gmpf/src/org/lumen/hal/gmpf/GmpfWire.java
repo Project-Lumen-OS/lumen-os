@@ -66,6 +66,11 @@ public interface GmpfWire<K> {
         throw new RemoteException(name(k) + ": no TV event callback on this transport");
     }
 
+    /** Registers the transport's one audio event callback object (the vendor's audio events to sink) with the vendor. */
+    default void audioCallback(K k, AudioEventSink sink) throws RemoteException {
+        throw new RemoteException(name(k) + ": no audio event callback on this transport");
+    }
+
     /** An int32 return, then a struct of n int32: {ret, f0 .. fn-1}. */
     int[] i32Struct(K k, int n) throws RemoteException;
 

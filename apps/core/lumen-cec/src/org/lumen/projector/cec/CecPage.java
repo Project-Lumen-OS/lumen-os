@@ -63,7 +63,7 @@ public final class CecPage {
     private final Page page;
     private final ToggleRow master, wake, sendStandby, soundbar, avrOn, otp, control, internalExit;
     private final ChoiceRow night;
-    private final TextRow paused, unavailable, name;
+    private final TextRow unavailable, name;
     private final HeaderRow devicesHeader;
     private final List<View> deviceRows = new ArrayList<>();
     /** Device list shown now (rows are rebuilt only when it changes). */
@@ -74,7 +74,7 @@ public final class CecPage {
     /** Values read on the worker for one apply on the main thread. */
     private static final class Values {
         Boolean master, wake, sendStandby, soundbar, otp, control, internalExit;
-        boolean avrOn, paused;
+        boolean avrOn;
         int night;
         String deviceName;
         List<CecDevices.Dev> devices;
@@ -106,11 +106,8 @@ public final class CecPage {
                     run(() -> CecSettings.setNightChoice(app, i))));
             night.setCommitDelay(NIGHT_COMMIT_MS);
             page.add(new TextRow(app, s(R.string.lumen_cec_night_desc)));
-            paused = page.add(new TextRow(app, s(R.string.lumen_cec_paused)));
-            paused.setVisibility(View.GONE);
         } else {
             night = null;
-            paused = null;
         }
         otp = toggle(CecRow.SWITCH, R.string.lumen_cec_switch, w -> CecSettings.setTvinputPref(app, CecSettings.TV_OTP, w));
         sendStandby = toggle(CecRow.SEND_STANDBY, R.string.lumen_cec_send_standby, w -> CecSettings.setSendStandby(app, w));
@@ -215,10 +212,7 @@ public final class CecPage {
         if (sendStandby != null) v.sendStandby = CecSettings.sendStandbyOn(app);
         if (soundbar != null) v.soundbar = CecSettings.soundbarOn(app);
         if (avrOn != null) v.avrOn = CecSettings.avrOn(app);
-        if (night != null) {
-            v.night = CecSettings.nightChoice(app);
-            v.paused = driver.wakePaused();
-        }
+        if (night != null) v.night = CecSettings.nightChoice(app);
         if (otp != null || control != null || internalExit != null) {
             Bundle tp = CecSettings.tvinputPrefs(app);
             if (tp != null) {
@@ -262,7 +256,6 @@ public final class CecPage {
             if (r instanceof Row) ((Row) r).setRowEnabled(usable);
         }
         if (avrOn != null) avrOn.setRowEnabled(usable && Boolean.TRUE.equals(v.soundbar));
-        if (paused != null) paused.setVisibility(on && v.paused ? View.VISIBLE : View.GONE);
         if (devicesHeader == null) return;
         name.setText(app.getString(R.string.lumen_cec_name_on_hdmi,
                 TextUtils.isEmpty(v.deviceName) ? android.os.Build.MODEL : v.deviceName));

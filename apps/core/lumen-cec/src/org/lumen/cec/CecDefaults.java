@@ -164,25 +164,7 @@ public final class CecDefaults {
         boolean done = true;
         for (CecSetting s : CecSetting.values()) {
             if (!stockAgain(s)) continue;
-            boolean stock = "1".equals(stock(device, s));
-            Boolean now = u.on(s);
-            if (now == null) {
-                log.add(s.key + ": unknown now, again at the next start");
-                done = false;
-                continue;
-            }
-            boolean held = u.heldOff(s);
-            if ((now || held) == stock) {
-                log.add(s.key + ": already stock (" + (stock ? 1 : 0) + ")");
-                continue;
-            }
-            if (now != stock && !u.set(s, stock)) {
-                log.add(s.key + ": refused, again at the next start");
-                done = false;
-                continue;
-            }
-            if (held) u.dropHold(s);
-            log.add(s.key + ": " + (now || held ? 1 : 0) + " -> stock " + (stock ? 1 : 0) + " (owner value back to stock, once)");
+            done &= toStock(s, "1".equals(stock(device, s)), u, log, " (owner value back to stock, once)");
         }
         return done;
     }
@@ -224,26 +206,33 @@ public final class CecDefaults {
                 log.add(s.key + ": kept, the user chose it in the menu");
                 continue;
             }
-            Boolean now = u.on(s);
-            if (now == null) {
-                log.add(s.key + ": unknown now, again at the next start");
-                done = false;
-                continue;
-            }
-            boolean held = u.heldOff(s);
-            if ((now || held) == stock) {
-                log.add(s.key + ": already stock (" + (stock ? 1 : 0) + ")");
-                continue;
-            }
-            if (now != stock && !u.set(s, stock)) {
-                log.add(s.key + ": refused, again at the next start");
-                done = false;
-                continue;
-            }
-            if (held) u.dropHold(s);
-            log.add(s.key + ": " + (now || held ? 1 : 0) + " -> stock " + (stock ? 1 : 0));
+            done &= toStock(s, stock, u, log, "");
         }
         return done;
+    }
+
+    /**
+     * One switch to its stock value (a held switch-off counts as on, the hold is dropped). False = unknown now or
+     * refused: the caller runs its step again at the next start. Every decision to log, {@code why} after a change.
+     */
+    private static boolean toStock(CecSetting s, boolean stock, Unit u, List<String> log, String why) {
+        Boolean now = u.on(s);
+        if (now == null) {
+            log.add(s.key + ": unknown now, again at the next start");
+            return false;
+        }
+        boolean held = u.heldOff(s);
+        if ((now || held) == stock) {
+            log.add(s.key + ": already stock (" + (stock ? 1 : 0) + ")");
+            return true;
+        }
+        if (now != stock && !u.set(s, stock)) {
+            log.add(s.key + ": refused, again at the next start");
+            return false;
+        }
+        if (held) u.dropHold(s);
+        log.add(s.key + ": " + (now || held ? 1 : 0) + " -> stock " + (stock ? 1 : 0) + why);
+        return true;
     }
 
     /**

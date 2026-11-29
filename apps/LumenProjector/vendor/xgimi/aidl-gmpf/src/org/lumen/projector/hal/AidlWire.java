@@ -8,6 +8,7 @@ import android.util.Log;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.HashRule;
 import org.lumen.hal.gmpf.GmpfWire;
+import org.lumen.hal.gmpf.AudioEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 
 /**
@@ -167,6 +168,14 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
      */
     @Override public void tvCallback(GmpfCall k, TvEventSink sink) throws RemoteException {
         sendCallback(k, PKG + "IGmTvCallback", sink == null ? null : sink::onTvEvent);
+    }
+
+    /**
+     * GmAudioManager 1 setAudioCallback(cb), the stock registration of the vendor's audio events (XgimiServices
+     * registerAudioEvent -> GmAudioManagerService.setAudioCallback): events 1 and 6 go to the audio HAL (VendorAudioRelay).
+     */
+    @Override public void audioCallback(GmpfCall k, AudioEventSink sink) throws RemoteException {
+        sendCallback(k, PKG + "IAudioCallback", sink == null ? null : sink::onAudioEvent);
     }
 
     @Override public int[] i32Struct(GmpfCall k, int n) throws RemoteException {

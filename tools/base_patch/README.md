@@ -13,6 +13,10 @@ base APK's dex at signing time and refuses anything it was not written for.
 | `tools.tsv` | dexlib2 (Google Maven) and guava (Maven Central), fetched to `~/.cache/lumen/base_patch`, sha256 pinned |
 | `test/` | `run.sh` (host tests), `mutate.py` (mutants, all must die) |
 
+Every image proves it ships the result: `devices/_image/checks/base_fixes.py check` in each recipe compares the
+`classes.dex` of every base file of `patches.tsv` in the composed image with the last pin of its chain
+(`tools/build/README.md`, "The fixes of base APKs"). A platform set signed before a new row stops the build there.
+
 The release gate (`tools/release/gate.py`) records every fix per model as a `patch` line: a row of `patches.tsv`
 (its row and its folder) in every model, the services.jar fix of the model's base (its `framework.tsv` rows,
 `services_hdmi/`, the `services*` tools, the LineageOS patch) and `tool` (the other files). A new or changed fix is
@@ -99,8 +103,9 @@ and the fixed test APK (emulator only, never in an image).
 
 ## services.jar (`services.py`, `framework.tsv`)
 
-The same idea for the framework: `services_hdmi` is the stock XGIMI eARC link of `lineage/patches/hdmi/0001` in the HDMI
-service. A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
+The same idea for the framework: `services_hdmi` is the HDMI service of LineageOS 21 with the patches of
+`lineage/patches/hdmi/` in name order: 0001 the stock XGIMI eARC link, 0002 the stock rule for which `<Standby>` puts the
+projector to sleep (any device's; `ro.lumen.cec.standby_rule=active_seen` on the Z9X image: the Z9X 6.15.62 rule). A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
 in every build, and the jar is R8-shrunk), so `services.py build BASE` (builder-llm, docker) swaps the patched classes
 into the base jar instead and pins every result per base in `framework.tsv` (z9x: Z9X, X50 family, TITAN, RS 20;
 p6: HB, Play 6; rs30: RS30 lines, MIRA). Proofs in one run: the base build's own soong dexpreopt command
@@ -136,7 +141,7 @@ bash tools/base_patch/wifi_dexpreopt.sh ~/lumen-builder-backup/lineage-out/host/
 
 IN holds the class loader jars (three from system/framework, the APEXes of the other ten). Proof (2026-11-28): the base
 jar d7118f07 with the Z9X 1.0.9 base's own jars gives the shipped odex 064178eb and vdex 42e21396 byte for byte, twice.
-The image files: the patched jar 5be60c45 with the image's services.jar 92388c8f (framework.tsv z9x) give odex 751c241d
-and vdex 683a088c (the vdex holds the patched classes.dex checksum, the odex the image's services.jar checksum), staged
+The image files: the patched jar 5be60c45 with the image's services.jar 6c9ab76c (framework.tsv z9x, patches 0001 and
+0002) give odex 646f7833 and vdex 683a088c (the vdex holds the patched classes.dex checksum, the odex the image's services.jar checksum), staged
 from `build/wifi_apex/arm64/` and pinned in build.conf (WIFI_ODEX_SHA, WIFI_VDEX_SHA). `build.py check` refuses any
 recipe that removes a file below framework/oat (`removes_dexpreopt`, replay: tools/devices/test/first_boot_oat_test.py).

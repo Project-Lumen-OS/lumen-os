@@ -6,8 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.PowerManager;
 import android.os.SystemClock;
@@ -30,6 +28,8 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Theme;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -414,7 +414,7 @@ public final class EyeGuard {
 
         MaskView(Context c) {
             super(c);
-            setBackgroundColor(Color.BLACK);
+            setBackgroundColor(Theme.Color.BLACK);
             setFocusable(true);
             setFocusableInTouchMode(true);
             setDefaultFocusHighlightEnabled(false);
@@ -427,7 +427,7 @@ public final class EyeGuard {
             FrameLayout disc = new FrameLayout(c);
             GradientDrawable circle = new GradientDrawable();
             circle.setShape(GradientDrawable.OVAL);
-            circle.setColor(0xFF242424);
+            circle.setColor(Theme.Color.EYE_MASK_DISC);
             disc.setBackground(circle);
             ImageView eye = new ImageView(c);
             eye.setImageResource(R.drawable.ic_eye_mask);
@@ -439,17 +439,20 @@ public final class EyeGuard {
             col.addView(disc, dlp);
 
             int maxW = Math.round(1400 * s);
-            col.addView(text(c, R.string.eye_mask_title, 0xFFB3B3B3, 40 * s, true, Math.round(60 * s), maxW));
-            col.addView(text(c, R.string.eye_mask_desc, 0xFF999999, 30 * s, false, Math.round(24 * s), maxW));
+            col.addView(text(c, R.string.eye_mask_title, Theme.Color.EYE_MASK_TITLE, Theme.Text.EYE_MASK.size * s, true,
+                    Math.round(Theme.Space.ITEM_GAP_EYE_MASK_MASK_A * s), maxW));
+            col.addView(text(c, R.string.eye_mask_desc, Theme.Color.EYE_MASK_TEXT, Theme.Text.EYE_MASK_TEXT.size * s, false,
+                    Math.round(Theme.Space.ITEM_GAP_EYE_MASK_MASK * s), maxW));
             FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
                     LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-            clp.bottomMargin = Math.round(60 * s);                     // disc centre near y=459 like stock
+            clp.bottomMargin = Math.round(Theme.Space.ROW_GAP_EYE_MASK * s);        // disc centre near y=459 like stock
             addView(col, clp);
 
-            TextView hint = text(c, R.string.eye_mask_hint, 0xFF808080, 28 * s, false, 0, Math.round(1600 * s));
+            TextView hint = text(c, R.string.eye_mask_hint, Theme.Color.EYE_MASK_HINT, Theme.Text.EYE_MASK_HINT.size * s, false, 0,
+                    Math.round(1600 * s));
             FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
                     LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            hp.bottomMargin = Math.round(56 * s);
+            hp.bottomMargin = Math.round(Theme.Space.TEXT_GAP_EYE_MASK * s);
             addView(hint, hp);
         }
 
@@ -461,7 +464,7 @@ public final class EyeGuard {
             t.setGravity(Gravity.CENTER);
             t.setMaxWidth(maxW);
             t.setMaxLines(3);
-            if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            if (bold) t.setTypeface(Inter.of(c, Theme.Text.EYE_MASK.weight, px / org.lumen.ui.theme.Ui.scale(c)));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = top;

@@ -32,6 +32,8 @@ import org.lumen.ui.theme.Theme;
  * Hidden when the bridge is missing.
  */
 public class PictureStep extends Step {
+    /** Where the picture step's parts sit on the 1920x1080 design (y, design px). */
+    private static final int HEAD_Y = 196, TILES_Y = 520, SWITCHES_Y = 800, CONTINUE_Y = 860;
     public static final String ID = "picture";
     private static final long POLL_MS = 500;
     private static final long READY_GIVE_UP_MS = 20_000;
@@ -78,19 +80,19 @@ public class PictureStep extends Step {
         head.addView(t);
         TextView sub = Ui.subtitle(ctx());
         sub.setText(s(R.string.pic_subtitle));
-        head.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 22));
+        head.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP));
         LinearLayout st = Ui.hbox(ctx());
         mStIcon = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT_DIM);
         st.addView(mStIcon, new LinearLayout.LayoutParams(Ui.px(28), Ui.px(28)));
-        mSt = Ui.text(ctx(), 22, Ui.TEXT_DIM, Ui.W_LABEL);
+        mSt = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT_DIM);
         mSt.setMaxLines(2);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        sl.setMarginStart(Ui.px(12));
+        sl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_PASSWORD));
         st.addView(mSt, sl);
-        head.addView(st, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 20));
-        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(Ui.px(660), ViewGroup.LayoutParams.WRAP_CONTENT);
+        head.addView(st, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_TOP));
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(Ui.px(Theme.Size.SETUP_LEFT_W), ViewGroup.LayoutParams.WRAP_CONTENT);
         hl.setMarginStart(Ui.px(Theme.Space.MARGIN));
-        hl.topMargin = Ui.px(196);
+        hl.topMargin = Ui.px(HEAD_Y);
         root.addView(head, hl);
 
         LinearLayout tiles = Ui.hbox(ctx());
@@ -108,7 +110,7 @@ public class PictureStep extends Step {
         mFocusManual = action(tiles, Icon.FOCUS_WEAK, R.string.pic_focus_manual, () -> Bridge.focusManual(host, this::onActionReply));
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.setMarginStart(Ui.px(Theme.Space.MARGIN - Ring.INSET));
-        tl.topMargin = Ui.px(520 - Ring.INSET);
+        tl.topMargin = Ui.px(TILES_Y - Ring.INSET);
         root.addView(tiles, tl);
 
         LinearLayout sw = Ui.vbox(ctx());
@@ -120,7 +122,7 @@ public class PictureStep extends Step {
         mMoveAk.setVisibility(View.GONE);
         FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(Ui.px(760), ViewGroup.LayoutParams.WRAP_CONTENT);
         wl.setMarginStart(Ui.px(Theme.Space.MARGIN));
-        wl.topMargin = Ui.px(800);
+        wl.topMargin = Ui.px(SWITCHES_Y);
         root.addView(sw, wl);
 
         mContinue = new Pill(ctx(), s(R.string.action_continue), false);
@@ -128,7 +130,7 @@ public class PictureStep extends Step {
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
         cl.setMarginEnd(Ui.px(Theme.Space.MARGIN));
-        cl.topMargin = Ui.px(860);
+        cl.topMargin = Ui.px(CONTINUE_Y);
         root.addView(mContinue, cl);
         bindState();
         return root;
@@ -144,7 +146,7 @@ public class PictureStep extends Step {
             r.run();
         });
         LinearLayout.LayoutParams lp = Tile.lp();
-        if (tiles.getChildCount() > 0) lp.setMarginStart(Ui.px(28 - 2 * Ring.INSET));
+        if (tiles.getChildCount() > 0) lp.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_ACTION - 2 * Ring.INSET));
         tiles.addView(t, lp);
         return t;
     }
@@ -166,7 +168,7 @@ public class PictureStep extends Step {
 
     private static LinearLayout.LayoutParams rowLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.px(6);
+        lp.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_SETUP_A);
         return lp;
     }
 

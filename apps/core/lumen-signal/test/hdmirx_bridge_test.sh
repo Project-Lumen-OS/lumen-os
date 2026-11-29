@@ -124,6 +124,14 @@ for model in G0111 G0100 G0155 G0170 H0061 H0062 H0063; do
   check "X50 family $model: the node was never written" '[ -z "$(node)" ]'
 done
 check "Z9X capture: the SPD packet and the link state kept" 'grep -qE "^SPD packet Byte 0: 0x53 *$" "$R/dev/lumen_hdmirx/info.txt" && grep -qE "^SPD packet Byte 24: 0x8 *$" "$R/dev/lumen_hdmirx/info.txt" && grep -qE "^u8FRLRate +4 +is +FRL_8G_4L *$" "$R/dev/lumen_hdmirx/info.txt"'
+# the RS 20 line (the Z9X family app, the same stock receiver module): the same read path on the Z9X capture
+for model in G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089; do
+  setup "rs20_$model" read "$model"
+  tok="rs20-$(echo "$model" | tr A-Z a-z)"
+  ask "$tok"
+  check "RS 20 $model: answered ok by the read" '[ "$(done_)" = "$tok ok" ] && grep -qx "trigger read" "$R/dev/lumen_hdmirx/info.txt"'
+  check "RS 20 $model: the node was never written" '[ -z "$(node)" ]'
+done
 setup hb_g0118 read G0118 "$HB_DUMP"
 ask hb-g0118
 check "HB G0118 (another amplifier, no dump yet): refused" '[ "$(done_)" = "hb-g0118 refused" ] && [ ! -f "$R/was_read" ]'

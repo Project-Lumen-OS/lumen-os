@@ -29,6 +29,7 @@ import org.lumen.setup.ui.ScrollBox;
 import org.lumen.setup.ui.Sheet;
 import org.lumen.setup.ui.SwitchView;
 import org.lumen.setup.ui.Ui;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -162,9 +163,9 @@ public class DoneStep extends Step {
         mStart = new Pill(ctx(), s(R.string.done_start), false).icon(Icon.PLAY);
         mStart.setOnClickListener(x -> host.finishSetup());
         LinearLayout btns = Ui.hbox(ctx());
-        btns.setPaddingRelative(Ui.px(28), 0, 0, 0);
+        btns.setPaddingRelative(Ui.px(Theme.Space.BUTTON_PAD_H_SETUP_START), 0, 0, 0);
         btns.addView(mStart);
-        v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 30));
+        v.addView(btns, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_B));
         return root;
     }
 
@@ -181,18 +182,18 @@ public class DoneStep extends Step {
     private View note(int icon, String text) {
         LinearLayout n = Ui.hbox(ctx());
         n.setGravity(Gravity.TOP);
-        n.setPadding(Ui.px(24), Ui.px(14), Ui.px(24), Ui.px(8));
+        n.setPadding(Ui.px(Theme.Space.PAGE_PAD_H_SETUP_NOTE), Ui.px(Theme.Space.PAGE_PAD_V_SETUP_NOTE_TOP), Ui.px(Theme.Space.PAGE_PAD_H_SETUP_NOTE), Ui.px(Theme.Space.PAGE_PAD_V_SETUP_NOTE));
         n.addView(new Icon(ctx(), icon).color(Ui.TEXT_DIM), new LinearLayout.LayoutParams(Ui.px(30), Ui.px(30)));
-        TextView t = Ui.body(ctx(), text, 24);
+        TextView t = Ui.body(ctx(), text, Theme.Text.BODY);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMarginStart(Ui.px(16));
+        lp.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
         n.addView(t, lp);
         return n;
     }
 
     private static LinearLayout.LayoutParams rowLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.px(2);
+        lp.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_SETUP_BOTTOM);
         return lp;
     }
 

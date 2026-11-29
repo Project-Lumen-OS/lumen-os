@@ -13,8 +13,44 @@ W = 'apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java'
 R = 'apps/LumenTvInput/src/org/lumen/tvinput/Route.java'
 H = 'apps/LumenTvInput/src/org/lumen/tvinput/CecHelper.java'
 S = 'apps/LumenTvInput/src/org/lumen/tvinput/HdmiSession.java'
+F = 'apps/LumenTvInput/src/org/lumen/tvinput/HdmiFocus.java'
+P = 'apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java'
+PS = 'apps/LumenTvInput/src/org/lumen/tvinput/PlugSwitch.java'
+PT = 'apps/LumenTvInput/src/org/lumen/tvinput/PlugTip.java'
+PW = 'apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java'
 
 MUTANTS = [
+    ('tip: a 2 s tip', PT, 'SWITCH_MS = 3000;', 'SWITCH_MS = 2000;'),
+    ('tip: the cancel card stays 5 s', PT, 'CANCELLED_MS = 3000;', 'CANCELLED_MS = 5000;'),
+    ('tip: switch without the time', PT, '        out.tip(name);\n        out.post(SWITCH_MS);', '        out.tip(name);\n        out.switchTo(inputId);\n        out.post(SWITCH_MS);'),
+    ('tip: the switch at the end is lost', PT, '            out.switchTo(id);\n', ''),
+    ('tip: Back DOWN cancels', PT, '        if (down) {\n            if (repeat == 0) backDown = true;\n            return true;\n        }', '        if (down) {\n            cancel("Back");\n            return true;\n        }'),
+    ('tip: a lone Back UP cancels', PT, '        if (!backDown) {\n            out.log("Back up without its down: ignored");\n            return true;\n        }\n', ''),
+    ('tip: Back is not consumed', PT, '        backDown = false;\n        cancel("Back");\n        return true;', '        backDown = false;\n        cancel("Back");\n        return false;'),
+    ('tip: every key consumed', PT, '        if (keyCode != KEYCODE_BACK) return false;', '        if (keyCode != KEYCODE_BACK) return phase == Phase.TIP;'),
+    ('tip: OK cancels too', PT, '        if (keyCode != KEYCODE_BACK) return false;', '        if (keyCode != KEYCODE_BACK && keyCode != 23) return false;'),
+    ('tip: any close-dialogs reason cancels', PT, '        if (!REASON_HOME.equals(reason) && !REASON_RECENTS.equals(reason)) return;\n', ''),
+    ('tip: recent apps does not cancel', PT, '        if (!REASON_HOME.equals(reason) && !REASON_RECENTS.equals(reason)) return;', '        if (!REASON_HOME.equals(reason)) return;'),
+    ('tip: signal out ignored', PT, '        cancel("signal out of " + inputId);', '        out.log(inputId);'),
+    ('tip: a cancel card shows twice', PT, '        } else if (phase == Phase.CANCELLED) {\n            close();\n        }\n    }\n\n    private void close()', '        }\n    }\n\n    private void close()'),
+    ('tip: cancel keeps the switch timer', PT, '        if (phase == Phase.TIP) {\n            out.unpost();\n            phase = Phase.CANCELLED;', '        if (phase == Phase.TIP) {\n            phase = Phase.CANCELLED;'),
+    ('tip: dismiss keeps the tip', PT, '        out.log("dismissed: " + why);\n        close();', '        out.log("dismissed: " + why);'),
+    ('tip: a newer plug keeps the old time', PT, '    void show(String inputId, String name) {\n        out.unpost();', '    void show(String inputId, String name) {\n        if (phase == Phase.TIP) { input = inputId; out.tip(name); return; }\n        out.unpost();'),
+    ('tip: the watcher opens at once again', W, '            PlugTipWindow.get(mContext).show(inputId, id -> tryOpen(id, REASON_PLUG_TIP));\n            return;', '            HdmiInputs.openViewer(mContext, inputId, reason);\n            return;'),
+    ('tip: signal out not wired', W, 'if (prev != null && prev == TvInputManager.INPUT_STATE_CONNECTED) tip().onSignalOut(inputId);', ''),
+    ('tip: screen off keeps the tip', W, '        tip().dismiss(why);\n', ''),
+    ('tip: the window keeps the keys on the cancel card', PW, 'mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;', 'mLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;'),
+    ('plug: switches over another HDMI input on screen', PS, '        if (showing.equals(inputId)) return "already showing " + inputId;\n        return "an HDMI', '        if (showing.equals(inputId)) return "already showing " + inputId;\n        if (true) return null;\n        return "an HDMI'),
+    ('plug: never switches', PS, '        if (showing == null) return null;', '        if (showing == null) return "never";'),
+    ('plug: the watcher does not ask PlugSwitch', W, '            String no = PlugSwitch.skipReason(inputId, showing);', '            String no = null;'),
+    ('focus: transient gain instead of the stock GAIN', F, 'GAIN = 1, USAGE_MEDIA = 1, CONTENT_MOVIE = 3;', 'GAIN = 2, USAGE_MEDIA = 1, CONTENT_MOVIE = 3;'),
+    ('focus: content music instead of movie', F, 'GAIN = 1, USAGE_MEDIA = 1, CONTENT_MOVIE = 3;', 'GAIN = 1, USAGE_MEDIA = 1, CONTENT_MOVIE = 2;'),
+    ('focus: resume asks only once', F, '        held = true;\n        return REQUEST;', '        if (held) return NONE;\n        held = true;\n        return REQUEST;'),
+    ('focus: stop never abandons', F, '        held = false;\n        return ABANDON;', '        held = false;\n        return NONE;'),
+    ('focus: stop abandons without a request', F, '        if (!held) return NONE;\n', ''),
+    ('focus: the viewer never asks', P, 'Safe.run(TAG, "onResume", () -> focus(mFocus.onResume()));', 'Safe.run(TAG, "onResume", () -> { });'),
+    ('focus: the viewer never gives it back', P, 'Safe.run(TAG, "onStop", () -> focus(mFocus.onStop()));', 'Safe.run(TAG, "onStop", () -> { });'),
+    ('focus: abandon becomes a second request', P, ': am.abandonAudioFocusRequest(mFocusRequest);', ': am.requestAudioFocus(mFocusRequest);'),
     ('route: deviceSelect for every child input again (LR-5MVYWT two Set Stream Path)', R,
      'if (deviceId < 0 || on && direct) return PORT;', 'if (deviceId < 0) return PORT;'),
     ('route: portSelect for a box in standby', R, 'if (deviceId < 0 || on && direct) return PORT;', 'if (deviceId < 0 || direct) return PORT;'),
@@ -43,8 +79,8 @@ MUTANTS = [
     ('the watcher does not ask at an input added', W, '                bootEvent("input added");\n', ''),
     ('the watcher does not ask at its start', W, '        bootEvent("start");\n', ''),
     ('the power-on source is held by the settle window in tryOpen', W,
-     'commonSkipReason(REASON_PLUG.equals(reason), REASON_BOOT.equals(reason))',
-     'commonSkipReason(REASON_PLUG.equals(reason), false)'),
+     'commonSkipReason(isPlug(reason), REASON_BOOT.equals(reason))',
+     'commonSkipReason(isPlug(reason), false)'),
     ('a plug passes as the power-on source', W, 'String skip = commonSkipReason(true, false);',
      'String skip = commonSkipReason(true, true);'),
     ('the watcher keeps a timer again', W, '        bootEvent("start");\n',

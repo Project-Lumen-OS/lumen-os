@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class Hit {
     /** Below this alpha (the view times its parents) a view is faded out, not a target. */
-    static final float MIN_ALPHA = Alpha.A05;
+    static final float MIN_ALPHA = Alpha.FADED;
 
     private Hit() { }
 

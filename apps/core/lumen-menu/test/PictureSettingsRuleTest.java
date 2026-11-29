@@ -215,13 +215,15 @@ public final class PictureSettingsRuleTest {
      * as the vendor reports it (getPictureMode reads 10 while any AI scene runs, vendor logs of the Z9X, HB and X50),
      * game off, SDR. Refused exactly when the row sits on that model's stock picture settings page (tree
      * image_mode_setting, Z9X image_mode_basic_setting / image_mode_prof_setting), with that page's text. The rows
-     * outside it (light, Boost, iris, picture mode, reset all, 3D, aspect, anti rainbow, Dolby curtain, colour filter)
-     * and every sound row stay free: no stock newsettings has an AI sound rule. The Play 6 keeps its own dayao rule.
+     * outside it (light, Boost, iris, picture mode, reset all, 3D, aspect, anti rainbow and its TITAN mode, Dolby curtain,
+     * colour filter) and every sound row stay free: no stock newsettings has an AI sound rule. The Play 6 keeps its own
+     * dayao rule.
      */
     private static void aiParity(File g, String ai, String aiBasic) throws Exception {
         if (g == null || !new File(g, "devices").isDirectory()) return;
         java.util.Set<String> x50Off = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.3d",
-                "picture.anti_rbe", "picture.aspect", "picture.dv_screen", "picture.dv_screen.gain", "picture.dv_screen.size",
+                "picture.anti_rbe", "picture.anti_rbe_mode", "picture.aspect", "picture.dv_screen", "picture.dv_screen.gain",
+                "picture.dv_screen.size",
                 "picture.iris", "picture.reset_all", "picture.settings", "picture.style_filter", "picture.custom_new"));
         java.util.Set<String> hbOff = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.aspect",
                 "picture.reset_all", "picture.anti_rbe", "picture.custom_new"));

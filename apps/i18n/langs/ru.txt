@@ -462,12 +462,6 @@ google_sign_in_sub=Понадобится телефон или пароль
 google_help_sub=Что делать, если Google просит регистрацию
 done_stats_short=Модель, версия и страна. IP-адрес не хранится.
 theme_subtitle=Как будет выглядеть Lumen. Потом это можно поменять в быстром меню.
-@projector/strings_cec.xml
-cec_unattended_title=Включён HDMI-устройством
-cec_unattended_msg=%1$s: проектор включён, но изображения нет. Через 30 секунд проектор снова уснёт.
-cec_stay_on=Не выключать
-cec_device_generic=HDMI-устройство
-
 @projector/strings_pro.xml
 pro_color=Цвет
 pro_wb_point=Уровень

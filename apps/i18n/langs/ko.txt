@@ -125,6 +125,8 @@ state_waking=켜는 중…
 back_key_guide=이제 뒤로 버튼으로 연결된 기기를 조작합니다. 나가려면 홈을 누르세요.
 toast_no_input=%1$s을(를) 사용할 수 없습니다
 toast_setup_running=먼저 설정을 완료하세요
+plug_tip_switch=곧 %1$s(으)로 전환됩니다. @를 눌러 취소
+plug_tip_cancelled=전환이 취소되었습니다
 
 # v6.3 manual keystone
 @projector/strings_kst.xml
@@ -550,12 +552,6 @@ google_sign_in_sub=휴대전화나 비밀번호가 필요합니다
 google_help_sub=Google이 등록을 요청할 때 할 일
 done_stats_short=모델, 버전, 국가. IP 주소는 저장되지 않습니다.
 theme_subtitle=Lumen의 모습입니다. 나중에 빠른 메뉴에서 바꿀 수 있습니다.
-@projector/strings_cec.xml
-cec_unattended_title=HDMI 기기가 프로젝터를 켰습니다
-cec_unattended_msg=%1$s에서 프로젝터를 켰지만 화면이 없습니다. 30초 후 프로젝터가 다시 절전 모드로 전환됩니다.
-cec_stay_on=켜 두기
-cec_device_generic=HDMI 기기
-
 @projector/strings_pro.xml
 pro_color=색상
 pro_wb_point=레벨

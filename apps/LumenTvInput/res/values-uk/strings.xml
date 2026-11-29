@@ -25,4 +25,6 @@
     <string name="back_key_guide">Кнопка «Назад» тепер керує підключеним пристроєм. Щоб вийти, натисніть «Додому».</string>
     <string name="toast_no_input">%1$s недоступний</string>
     <string name="toast_setup_running">Спершу завершіть налаштування</string>
+    <string name="plug_tip_switch">Незабаром перемкнеться на %1$s, натисніть @ для скасування</string>
+    <string name="plug_tip_cancelled">Перемикання скасовано</string>
 </resources>

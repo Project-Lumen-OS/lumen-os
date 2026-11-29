@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Emulator check of the automatic switch tip (test/emu/run.sh), never shipped: the real PlugTip and PlugTipWindow of
+     LumenTvInput with a stub HdmiInputs.labelOf, a control receiver and an activity below the tip that logs every key it
+     gets. Rights as Z9xTvInput: SYSTEM_ALERT_WINDOW (appops on the emulator) and BROADCAST_CLOSE_SYSTEM_DIALOGS (granted
+     only with the emulator image's platform key, like the platform key on the projectors). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.lumen.plugtipcheck">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS" />
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <application android:label="PlugTipCheck" android:supportsRtl="true">
+        <receiver android:name=".Ctl" android:exported="true" />
+        <activity android:name=".Below" android:exported="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

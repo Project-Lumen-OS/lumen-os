@@ -21,7 +21,11 @@ MUTANTS = {
     "match_first_run_never": (S + "RemoteMatch.java", "(a.flags < 0 || firstRun)) return true;", "(a.flags < 0)) return true;"),
     "match_connectable": (S + "RemoteMatch.java", "if (!a.connectable || ownName(a, ownName)) return false;\n        if (a.stockPairingMark())", "if (ownName(a, ownName)) return false;\n        if (a.stockPairingMark())"),
     "match_own_name": (S + "RemoteMatch.java", "if (!a.connectable || ownName(a, ownName)) return false;\n        if (a.stockPairingMark())", "if (!a.connectable) return false;\n        if (a.stockPairingMark())"),
-    "match_case": (S + "RemoteMatch.java", "if (up.contains(n.toUpperCase(Locale.ROOT))) return r;", "if (name.contains(n)) return r;"),
+    "match_case": (S + "RemoteMatch.java", "return s.toUpperCase(Locale.ROOT).replace('-', ' ').replace('_', ' ');", "return s.replace('-', ' ').replace('_', ' ');"),
+    "match_separators": (S + "RemoteMatch.java", "return s.toUpperCase(Locale.ROOT).replace('-', ' ').replace('_', ' ');", "return s.toUpperCase(Locale.ROOT);"),
+    "match_first_row": (S + "RemoteMatch.java", "if (f.length() > bestLen && up.contains(f)) {", "if (best == null && up.contains(f)) {"),
+    "match_hid_kind": (S + "RemoteMatch.java", "return r != null && r.kind == RemoteKind.BLE_REMOTE;", "return r != null;"),
+    "match_hid_unknown": (S + "RemoteMatch.java", "RemoteCatalog.Row r = vendor > 0 ? byHid(vendor, product) : null;", "RemoteCatalog.Row r = byHid(vendor, product);"),
     "match_kind": (S + "RemoteMatch.java", "if (r.kind != RemoteKind.BLE_REMOTE) continue;\n            for (String n", "for (String n"),
     "match_vendor_ir": (S + "RemoteMatch.java", "(r.kind == RemoteKind.BLE_REMOTE || r.kind == RemoteKind.USB_DONGLE) && ", ""),
     "match_manual_hid": (S + "RemoteMatch.java", "return a.hid && pairingMode(a, false, false);", "return false;"),
@@ -55,6 +59,9 @@ MUTANTS = {
     "pair_manual_window": (S + "RemotePairing.java", "MANUAL_MS = 120_000", "MANUAL_MS = 60_000"),
     "pair_bond_timeout": (S + "RemotePairing.java", "BOND_TIMEOUT_MS = 45_000", "BOND_TIMEOUT_MS = 30_000"),
     "pair_known_remote": (S + "RemotePairing.java", "if (RemoteMatch.isRemoteName(d.getName())) return true;", ""),
+    "pair_hid_identity": (S + "RemotePairing.java", "        if (!remoteInput(addr)) return false;\n", "        if (true) return false;\n"),
+    "pair_hid_remember": (S + "RemotePairing.java", "tracked as a remote\");\n        rememberBonded(addr);\n", "tracked as a remote\");\n"),
+    "pair_hid_address": (S + "RemotePairing.java", "if (addr.equalsIgnoreCase(a) && RemoteMatch.isRemoteHid(", "if (RemoteMatch.isRemoteHid("),
 }
 
 
@@ -64,6 +71,9 @@ def run(name, f, old, new):
         root = os.path.join(tmp, "g")
         for rel in ("apps/core/lumen-remote", "tools/remotes", "devices/_remotes"):
             shutil.copytree(os.path.join(G, rel), os.path.join(root, rel))
+        # gen_catalog.py --check (run.sh) imports the licence header helper
+        os.makedirs(os.path.join(root, "tools/ota"))
+        shutil.copy2(os.path.join(G, "tools/ota/licences.py"), os.path.join(root, "tools/ota/licences.py"))
         path = os.path.join(root, "apps/core/lumen-remote", f)
         text = open(path, encoding="utf-8").read()
         if text.count(old) != 1:

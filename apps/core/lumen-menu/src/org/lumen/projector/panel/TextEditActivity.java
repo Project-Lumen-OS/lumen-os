@@ -21,10 +21,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.projector.R;
-import org.lumen.projector.ui.Theme;
 import org.lumen.projector.ui.ToolActivity;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.TvFocus;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.TextStyle;
 
 /**
  * The one text edit screen of the menu (the hotspot name and password; stock: a text dialog over the page): a card
@@ -36,7 +38,7 @@ public final class TextEditActivity extends ToolActivity {
     private static final String TAG = "LumenTextEdit";
     static final String EXTRA_FIELD = "org.lumen.projector.extra.TEXT_FIELD";
     /** The dim over the picture (prototype hotspot_edit: rgba(0,0,0,.45)). */
-    private static final int SCRIM = 0x73000000;
+    private static final int SCRIM = Theme.Color.BLACK_SCRIM_FIELD;
     private TextField field;
     private EditText edit;
     private TextView note;
@@ -69,12 +71,12 @@ public final class TextEditActivity extends ToolActivity {
         edit.requestFocus();
     }
 
-    private int px(float design) { return Math.round(Theme.pxf(this, design)); }
+    private int px(float design) { return Math.round(Ui.pxf(this, design)); }
 
-    private TextView text(float size, int weight, int color) {
+    private TextView text(TextStyle s, int color) {
         TextView t = new TextView(this);
-        t.setTypeface(QpdStyle.inter(this, weight, Math.round(size)));
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.pxf(this, size));
+        t.setTypeface(Ui.font(this, s));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(this, s.size));
         t.setTextColor(color);
         return t;
     }
@@ -86,27 +88,27 @@ public final class TextEditActivity extends ToolActivity {
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(QpdStyle.PANEL);
-        bg.setCornerRadius(px(32));
+        bg.setCornerRadius(px(Theme.Radius.MENU_PANEL));
         card.setBackground(bg);
-        card.setPadding(px(40), px(34), px(40), px(30));
-        TextView title = text(22, 600, QpdStyle.INK);
+        card.setPadding(px(Theme.Space.MENU_CARD_PAD_H_FIELD), px(Theme.Space.MENU_CARD_PAD_V_FIELD_CARD_TOP), px(Theme.Space.MENU_CARD_PAD_H_FIELD), px(Theme.Space.MENU_CARD_PAD_V_FIELD_CARD));
+        TextView title = text(Theme.Text.MENU_LABEL, QpdStyle.INK);      // the field's name over it
         title.setText(field.title());
         card.addView(title);
         edit = new EditText(this);
-        edit.setTypeface(QpdStyle.inter(this, 400, 28));
-        edit.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.pxf(this, 28));
+        edit.setTypeface(Ui.font(this, Theme.Text.BODY));
+        edit.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(this, Theme.Text.BODY.size));
         edit.setTextColor(QpdStyle.INK);
         edit.setHighlightColor(QpdStyle.SELECTED);
         GradientDrawable box = new GradientDrawable();
         box.setColor(QpdStyle.TILE);
-        box.setCornerRadius(px(16));
-        box.setStroke(px(2), QpdStyle.RING);
+        box.setCornerRadius(px(Theme.Radius.MENU_FIELD));
+        box.setStroke(px(Theme.Stroke.W2), QpdStyle.RING);
         edit.setBackground(box);
         GradientDrawable caret = new GradientDrawable();
         caret.setColor(QpdStyle.RING);
         caret.setSize(px(2), px(32));
         edit.setTextCursorDrawable(caret);
-        edit.setPadding(px(24), px(16), px(24), px(16));
+        edit.setPadding(px(Theme.Space.MENU_PAGE_PAD_H), px(Theme.Space.MENU_PAGE_PAD_V), px(Theme.Space.MENU_PAGE_PAD_H), px(Theme.Space.MENU_PAGE_PAD_V));
         edit.setSingleLine(true);
         edit.setFilters(field.filters(this));
         edit.setInputType(field.inputType());
@@ -131,17 +133,17 @@ public final class TextEditActivity extends ToolActivity {
         });
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        fl.topMargin = px(22);
+        fl.topMargin = px(Theme.Space.MENU_TEXT_GAP_FIELD_A);
         card.addView(edit, fl);
-        note = text(15, 400, QpdStyle.MUTE);
+        note = text(Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        nl.topMargin = px(14);
+        nl.topMargin = px(Theme.Space.MENU_TEXT_GAP_FIELD_TOP);
         card.addView(note, nl);
         showHint();
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(px(976), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        cl.topMargin = px(150);
+        cl.topMargin = px(Theme.Space.MENU_EDGE_FIELD);
         root.addView(card, cl);
         return root;
     }

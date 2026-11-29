@@ -6,7 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,6 +32,22 @@ public final class MenuSpecTest {
         List<String> out = new ArrayList<>();
         Matcher m = Pattern.compile("[a-z0-9_]+(\\.[a-z0-9_]+)*").matcher(snap);
         while (m.find()) out.add(m.group());
+        return out;
+    }
+
+    /** {"feature|token": the string MenuLabels.option returns} of every case of option() (cases stacked on one return). */
+    private static Map<String, String> optionTexts(String labels) {
+        Map<String, String> out = new HashMap<>();
+        int at = labels.indexOf("static int option(String feature, String token) {");
+        if (at < 0) return out;
+        String body = labels.substring(at, labels.indexOf("\n    }\n", at));
+        List<String> open = new ArrayList<>();
+        Matcher m = Pattern.compile("case \"([^\"]+)\":|return ([A-Za-z0-9_.]+);").matcher(body);
+        while (m.find()) {
+            if (m.group(1) != null) { open.add(m.group(1)); continue; }
+            for (String c : open) out.put(c, m.group(2));
+            open.clear();
+        }
         return out;
     }
 
@@ -78,14 +96,26 @@ public final class MenuSpecTest {
             String formats = fs < 0 ? "" : labels.substring(fs, labels.indexOf("\n    }\n", fs));
             int os = labels.indexOf("static boolean ownLabels(");
             String own = os < 0 ? "" : labels.substring(os, labels.indexOf("\n    }\n", os));
+            // a row's title is a case of title(): the icon table has the same case texts (picture.black_tuning has both)
+            int ts = labels.indexOf("static int title(String id) {");
+            String titles = ts < 0 ? "" : labels.substring(ts, labels.indexOf("\n    }\n", ts));
+            Map<String, String> optionText = optionTexts(labels);
             for (FeatureId id : p.features()) {
                 for (String o : p.options(id)) check(labels.contains("case \"" + id + "|" + o + "\":")
                                 || o.matches("[0-9]{1,6}") && formats.contains("case \"" + id + "\":")
                                 || o.matches("[a-z]|[0-9]{1,2}") && own.contains("case \"" + id + "\": return true;"),
                         dev + ": no label for " + id + " option " + o);
+                // two options of one row never show the same text (the user could not tell them apart)
+                Map<String, String> seen = new HashMap<>();
+                for (String o : p.options(id)) {
+                    String t = optionText.get(id + "|" + o);
+                    if (t == null) continue;
+                    String before = seen.put(t, o);
+                    check(before == null, dev + ": " + id + " options " + before + " and " + o + " both show " + t);
+                }
                 FeatureKind kind = id.kind;
                 if (kind != FeatureKind.TILE && FeatureId.LAMP != id && FeatureId.PICTURE_PQ != id) {
-                    check(labels.contains("case \"" + id + "\":"), dev + ": no title for " + id);
+                    check(titles.contains("case \"" + id + "\":"), dev + ": no title for " + id);
                 }
             }
             // every group header of the profile's pages has its text (a line has none, HDMI is its own name)

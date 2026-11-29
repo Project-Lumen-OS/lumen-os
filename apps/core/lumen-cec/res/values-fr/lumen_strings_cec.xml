@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Protection nocturne</string>
     <string name="lumen_cec_night_off">Désactivée</string>
     <string name="lumen_cec_night_desc">Pendant ces heures, les appareils HDMI ne peuvent pas allumer le projecteur.</string>
-    <string name="lumen_cec_paused">En pause après plusieurs allumages sans image. Utiliser la télécommande la réactive.</string>
     <string name="lumen_cec_switch">Basculer vers un appareil quand il s’allume</string>
     <string name="lumen_cec_send_standby">Éteindre les appareils HDMI avec le projecteur</string>
     <string name="lumen_cec_follow_info">Quand l’appareil que vous regardez s’éteint, le projecteur se met aussi en veille.</string>

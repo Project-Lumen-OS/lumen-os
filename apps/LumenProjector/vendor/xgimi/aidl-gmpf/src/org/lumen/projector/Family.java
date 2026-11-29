@@ -193,6 +193,14 @@ public final class Family {
     public static void useStockRules() {
     }
 
+    /**
+     * core source/HdmiSource, HAL thread: the video window goes from a non HDMI source to a port. The HB player start's
+     * display area check (stock xhplayer checkAndResetDisplayArea of G0130 / G0148: 151, 57, 36, 171).
+     */
+    public static void onHdmiPlayerStart(Context app, org.lumen.projector.hal.GmpfClient g) {
+        org.lumen.projector.source.HbAreaReset.onPlayerStart(app, g);
+    }
+
     /** App: the console profile writes game settings by itself: only with HbFeatures.F.GAME_MODE ON. */
     public static boolean gameMode() {
         return HbFeatures.on(HbFeatures.F.GAME_MODE);
@@ -557,6 +565,14 @@ public final class Family {
     /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game profile (game/HdmiEvents). */
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
+    }
+
+    /**
+     * cec/CecPolicy (lumen-cec CecSettings): the vendor's own "turn on with an HDMI device" flag, GmTvManager 53 / 52 (devices/goat_elegant/hal/codes.tsv),
+     * the stock calls of newsettings SignalRepository.
+     */
+    public static org.lumen.cec.CecWakeFlag.Vendor cecVendorWake() {
+        return org.lumen.projector.cec.GmpfCecWake.INSTANCE;
     }
 
     /** remote/ProjectorRemoteHost: this wake came from an HDMI device over CEC (cec/CecPolicy). */

@@ -9,6 +9,9 @@ import android.graphics.RectF;
 import android.text.TextPaint;
 import android.view.View;
 
+import org.lumen.ui.theme.Theme;
+
+
 /**
  * The picture adjustment strip of every model (stock newsettings: a picture setting chosen on its page hides the big
  * menu, the picture comes back at full brightness and a small three row panel at the bottom centre adjusts it). The
@@ -50,7 +53,7 @@ public final class AdjustStrip extends View {
     }
 
     /** Design px at 1920 x 1080: the strip's width, the rows, the padding, the corner. */
-    static final int W = 880, ROW_H = 64, CUR_H = 116, PAD = 18, RADIUS = 34, BOTTOM = 56;
+    static final int W = 880, ROW_H = 64, CUR_H = 116, PAD = Theme.Space.MENU_ROW_PAD_H_STRIP, RADIUS = Theme.Radius.MENU_ROW_STRIP, BOTTOM = 56;
     static final int H = 2 * PAD + 2 * ROW_H + CUR_H;
     private static final String UNKNOWN = "\u2026";
 
@@ -63,10 +66,10 @@ public final class AdjustStrip extends View {
 
     public AdjustStrip(Context c) {
         super(c);
-        title = QpdStyle.text(c, 30, 600, QpdStyle.INK);
-        value = QpdStyle.text(c, 30, 600, QpdStyle.ACCENT);
-        side = QpdStyle.text(c, 24, 400, QpdStyle.MUTE);
-        sideValue = QpdStyle.text(c, 24, 400, QpdStyle.MUTE);
+        title = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.INK);
+        value = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.ACCENT);     // the value as large as its title
+        side = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
+        sideValue = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
     }
 
     /** The three rows (null: none on that side); redraws. */

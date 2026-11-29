@@ -7,10 +7,13 @@ Per model: the registry entry, its own identity apart from the X50 Ultra / Ultra
 in-trial installer's rows (check and dry run; LIVE on v1.3.38, 2026-11-29), the updates of the X50 family recipe
 (titan-open-1129: wire id = installer id, ota.conf, otacerts.zip, the prop file's update lines), the X50 family table and its hash rule, the menu
 profile (the stock dianahypro / dianahymax tree: the X50 Ultra's rows on the Pro, the Ultra Max's on the Max, the
-TITAN picture modes on both), the v1.2.99 code table, the model properties, the build descriptor of the X50 family
-recipe, and the installer list and catalog: neither code is listed while installer_index.OTHER_LETTER_CODES is off
-(Lumen Installer 1.0.3 refuses a whole catalog with a code of another letter), and once on each catalog entry is trial
-only on every stock version, install closed. Read only, no network.
+TITAN picture modes on both, the rainbow reduction mode of the stock mode page), the v1.2.99 code table, the model
+properties, the build descriptor of the X50 family recipe, and the installer list and catalog the X50 way (beta-1129b, the first TITAN releases with updates): installer.conf
+with the beta channel and the model's own OTA certificates, catalog.conf naming the updates release image and the same
+beta channel, each entry install open on v1.3.38 only (the LIVE rows), trial on every stock version; only
+catalog-v2.json carries the code (Lumen Installer 1.0.3 refuses a whole catalog.json with a code of another letter).
+The old list devices.json (Lumen Installer 1.0 to 1.0.2) is built with the entry but not published again. Read only,
+no network.
 
     python3 tools/devices/test/titan_test.py
 """
@@ -48,6 +51,14 @@ TITAN_IMAX = {"imax": ["imax", "hdr10"]}
 # the same stock list (image_mode_4_state of dianahy, dianahypro and dianahymax in v1.2.99 and v1.3.38) ends with
 # image_mode_picture_dolby_bright and image_mode_picture_dolby_soft, support DOLBY only, as on the X50 Ultra
 TITAN_DV = {"dv_bright": ["dolby"], "dv_dark": ["dolby"]}
+# the rainbow reduction mode (Standard / Enhanced) stands only where the stock tree has the mode page: the last column of
+# devices/_menu/stock_anti_rbe.tsv per profile (the dianahy* trees of TITAN yes, the X50 dianapro / dianamax no)
+RBE_MODE = "picture.anti_rbe_mode"
+RBE_PAGE = {}
+for _f in (x.split("\t") for x in (G / "devices" / "_menu" / "stock_anti_rbe.tsv").read_text(encoding="utf-8").splitlines()
+           if x.strip() and not x.startswith("#")):
+    if _f[5] == "open":
+        RBE_PAGE[_f[0]] = RBE_PAGE.get(_f[0], False) or _f[7] == "yes"
 FAILED = []
 HAL = G / "apps" / "core" / "lumen-hal" / "src" / "org" / "lumen" / "hal"
 
@@ -163,6 +174,12 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     ha, hb = dict(a.pop("network.hotspot", {})), dict(b.pop("network.hotspot", {}))
     check(ha.pop("name", "") in ("Lumen TITAN Noir", "Lumen TITAN Noir Pro", "Lumen TITAN Noir Max") and hb.pop("name", None) and ha == hb,
           "%s: the hotspot row as on %s, with its own TITAN name" % (c, twin))
+    # the one row the stock trees differ in: the rainbow reduction mode page (stock_anti_rbe.tsv), Standard / Enhanced
+    ra, rb = a.pop(RBE_MODE, None), b.pop(RBE_MODE, None)
+    rbe = {"options": ["standard", "enhanced"]}
+    check(c in RBE_PAGE and twin in RBE_PAGE and ra == (rbe if RBE_PAGE[c] else None) and rb == (rbe if RBE_PAGE[twin] else None),
+          "%s: the rainbow reduction mode row iff the stock tree has the mode page (stock_anti_rbe.tsv %s %s, %s %s): %s, %s"
+          % (c, c, RBE_PAGE.get(c), twin, RBE_PAGE.get(twin), ra, rb))
     check(a == b and m.get("hints") == mx.get("hints") and m.get("keys") == mx.get("keys"),
           "%s: every other row, hint and key as on its X50 counterpart %s" % (c, twin))
     check(all(k in a for k in ("lamp", "picture.iris", "picture.dynamic_black")),
@@ -227,12 +244,21 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
 def catalog_cases(c, mc, iid, prod, *_):
     D = G / "devices" / c
     conf = ic.read_conf(D / "catalog.conf")
-    check(conf.get("tag") == iid + "-{version}" and conf.get("image") == "system_dsu.img"
-          and conf.get("certs") == "devices/%s/certs/ota.x509.pem devices/%s/certs/ota_next.x509.pem" % (c, c),
-          "%s catalog: its own tag, the trial copy, its own OTA certificates" % c)
-    check(not (D / "installer.conf").exists(), "no installer.conf (trial only)")
+    chan = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-beta.json" % iid
+    check(conf.get("tag") == iid + "-{version}" and conf.get("image") == "lumen-os-%s-{version}-nogms-system.img" % iid
+          and conf.get("beta_manifest") == chan and "certs" not in conf,
+          "%s catalog: its own tag, the updates release image, its own beta channel (certificates in installer.conf)" % c)
+    inst = ix.read_conf(D / "installer.conf") if (D / "installer.conf").exists() else {}
+    check(inst.get("status") == "supported" and inst.get("profile") == iid and inst.get("beta_manifest") == chan
+          and inst.get("beta_channel") == iid + "-beta" and inst.get("beta_device") == iid
+          and inst.get("beta_image") == "lumen-os-%s-{version}-nogms-system.img" % iid
+          and inst.get("certs") == "devices/%s/certs/ota.x509.pem devices/%s/certs/ota_next.x509.pem" % (c, c)
+          and not any(k.startswith("stable_") for k in inst),
+          "%s installer.conf: supported, profile %s, a beta channel only, its own OTA certificates" % (c, iid))
     idx = ix.build(serial=1)
-    check(all(e["model"] != mc for e in idx["models"]), "the old installer list (devices.json) has no " + mc)
+    st = [e.get("stock") for e in idx["models"] if e["model"] == mc]
+    check(len(st) == 1 and [(x["version"], x["install"]) for x in st[0]] == [("v1.2.99", False), ("v1.2.54", False), ("v1.3.38", True)],
+          "the installer list has one %s entry, install on v1.3.38 only: %s" % (mc, st))
     cat = ic.build(serial=1, net=ic.Net(str(HERE / "catalog_fixture")), trial_rules=False)
     v1, v2 = ic.for_file(cat, 1), ic.for_file(cat, 2)
     check(all(e["model"] != mc for e in v2["models"]), "nothing published in the fixture: catalog-v2.json has no " + mc)
@@ -249,8 +275,8 @@ def catalog_cases(c, mc, iid, prod, *_):
     check(len(e) == 1 and e[0]["model"] == mc and e[0]["board"] == "mt9681" and e[0]["platform"] == "mt5877",
           "one %s entry, board mt9681" % mc)
     check(e and e[0]["stock"] == [{"version": "v1.2.99", "install": False}, {"version": "v1.2.54", "install": False},
-                                  {"version": "v1.3.38", "install": False}],
-          "trial only on v1.2.99, v1.2.54 and v1.3.38, install closed: %s" % (e[0]["stock"] if e else None))
+                                  {"version": "v1.3.38", "install": True}],
+          "trial on v1.2.99, v1.2.54 and v1.3.38, install open on v1.3.38 only: %s" % (e[0]["stock"] if e else None))
     check(e and len(e[0]["certs"]) == 2, "its two OTA certificates")
 
 

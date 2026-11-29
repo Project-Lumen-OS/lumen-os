@@ -14,6 +14,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import org.lumen.menu.PowerCountdown;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Motion;
 
 /**
  * The round power menu of every projector (Lumen OS 1.0, the stock-like look the owner keeps): {@link RoundTile}s in
@@ -200,7 +202,7 @@ public abstract class RoundTilePanel extends Panel {
         openedAt = SystemClock.uptimeMillis();
         stage = new FrameLayout(ctx);
         GradientDrawable scrim = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x8C000000, 0xB3000000, 0xD9000000});
+                new int[]{Color.BLACK_SCRIM, Color.BLACK_SCRIM_POWER_A, Color.BLACK_SCRIM_POWER_B});
         stage.setBackground(scrim);
         stage.setClipChildren(false);
         tiles = new LinearLayout(ctx);
@@ -223,7 +225,7 @@ public abstract class RoundTilePanel extends Panel {
 
     @Override protected void onShown(View root) {
         root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(200).start();
+        root.animate().alpha(1f).setDuration(Motion.MS200).start();
         float dy = Theme.pxf(root.getContext(), 36);
         int n = tiles.getChildCount();
         if (focusHolder != null) focusHolder.requestFocus();
@@ -232,7 +234,8 @@ public abstract class RoundTilePanel extends Panel {
             t.setAlpha(0f);
             t.setTranslationY(dy);
             android.view.ViewPropertyAnimator a = t.animate().alpha(1f).translationY(0f)
-                    .setStartDelay(60 + 40L * i).setDuration(320).setInterpolator(Theme.panelInterpolator());
+                    .setStartDelay(Motion.MS60 + (long) Motion.MS40 * i).setDuration(Motion.MS320)
+                    .setInterpolator(Theme.panelInterpolator());
             if (i == n - 1) a.withEndAction(this::makeReady);      // fully visible: focus the initial tile
             a.start();
         }
@@ -243,7 +246,7 @@ public abstract class RoundTilePanel extends Panel {
 
     @Override protected void animateOut(View root, Runnable end) {
         root.animate().cancel();
-        root.animate().alpha(0f).setDuration(180).withEndAction(end).start();
+        root.animate().alpha(0f).setDuration(Motion.MS180).withEndAction(end).start();
     }
 
     @Override protected void onDismissed() {

@@ -9,7 +9,6 @@
     <string name="lumen_cec_night">Proteção noturna</string>
     <string name="lumen_cec_night_off">Desativada</string>
     <string name="lumen_cec_night_desc">Nesses horários, os dispositivos HDMI não podem ligar o projetor.</string>
-    <string name="lumen_cec_paused">Pausado após várias vezes ligado sem imagem. Usar o controle remoto reativa.</string>
     <string name="lumen_cec_switch">Mudar para um dispositivo quando ele ligar</string>
     <string name="lumen_cec_send_standby">Desligar os dispositivos HDMI com o projetor</string>
     <string name="lumen_cec_follow_info">Quando o dispositivo que você está assistindo desliga, o projetor também entra em repouso.</string>

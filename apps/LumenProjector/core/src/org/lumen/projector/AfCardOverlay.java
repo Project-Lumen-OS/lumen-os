@@ -267,9 +267,9 @@ final class AfCardOverlay {
             if (vw <= 0 || vh <= 0) return;
             c.save();
             c.scale(vw / W, vh / H);
-            c.drawColor(0xFF4A4A4A);
+            c.drawColor(0xFF4A4A4A); // theme: stock AF card pattern
             // fine grid (stock card: a faint 24 px grid over the grey)
-            line.setColor(0xFF555555);
+            line.setColor(0xFF555555); // theme: stock AF card pattern
             line.setStrokeWidth(1f);
             for (float x = 0; x <= W; x += 24) c.drawLine(x, 0, x, H, line);
             for (float y = 0; y <= H; y += 24) c.drawLine(0, y, W, y, line);
@@ -289,9 +289,9 @@ final class AfCardOverlay {
             c.translate(x, y);
             c.rotate(rot);
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(Color.BLACK);
+            fill.setColor(Color.BLACK); // theme: stock AF card pattern
             c.drawRect(0, 0, size, size, fill);
-            fill.setColor(Color.WHITE);
+            fill.setColor(Color.WHITE); // theme: stock AF card pattern
             final int spokes = 24;                                // white / black pairs over 90 degrees
             float step = 90f / spokes;
             oval.set(-size * 1.42f, -size * 1.42f, size * 1.42f, size * 1.42f);
@@ -305,10 +305,10 @@ final class AfCardOverlay {
                 c.drawPath(wedge, fill);
             }
             // dash ring
-            fill.setColor(Color.BLACK);
+            fill.setColor(Color.BLACK); // theme: stock AF card pattern
             oval.set(-ringOut, -ringOut, ringOut, ringOut);
             c.drawArc(oval, 0, 90, true, fill);
-            fill.setColor(Color.WHITE);
+            fill.setColor(Color.WHITE); // theme: stock AF card pattern
             for (int i = 0; i < 8; i++) {
                 wedge.reset();
                 oval.set(-ringOut, -ringOut, ringOut, ringOut);
@@ -318,7 +318,7 @@ final class AfCardOverlay {
                 wedge.close();
                 c.drawPath(wedge, fill);
             }
-            fill.setColor(0xFFDDDDDD);
+            fill.setColor(0xFFDDDDDD); // theme: stock AF card pattern
             oval.set(-hub, -hub, hub, hub);
             c.drawArc(oval, 0, 90, true, fill);
             c.restore();
@@ -328,34 +328,34 @@ final class AfCardOverlay {
         /** Centre rings: outer arcs, a dash ring, a fine tick ring and a dark disc with a cross. */
         private void centre(Canvas c, float cx, float cy) {
             fill.setStyle(Paint.Style.FILL);
-            line.setColor(Color.WHITE);
+            line.setColor(Color.WHITE); // theme: stock AF card pattern
             // outer arcs (4, with gaps)
-            line.setStrokeWidth(8f);
+            line.setStrokeWidth(8f); // theme: stock AF card pattern
             line.setStrokeCap(Paint.Cap.ROUND);
             oval.set(cx - 205, cy - 205, cx + 205, cy + 205);
             for (int i = 0; i < 4; i++) c.drawArc(oval, i * 90 + 12, 66, false, line);
             line.setStrokeCap(Paint.Cap.BUTT);
             // dash ring
-            line.setStrokeWidth(12f);
+            line.setStrokeWidth(12f); // theme: stock AF card pattern
             oval.set(cx - 180, cy - 180, cx + 180, cy + 180);
             for (int i = 0; i < 36; i++) c.drawArc(oval, i * 10, 6, false, line);
             // fine tick ring
-            line.setStrokeWidth(3f);
+            line.setStrokeWidth(3f); // theme: stock AF card pattern
             for (int i = 0; i < 120; i++) {
                 double a = Math.toRadians(i * 3);
                 float co = (float) Math.cos(a), si = (float) Math.sin(a);
                 c.drawLine(cx + co * 128, cy + si * 128, cx + co * 160, cy + si * 160, line);
             }
             // dark disc with a cross and a ring
-            fill.setColor(0xFF1E1E1E);
+            fill.setColor(0xFF1E1E1E); // theme: stock AF card pattern
             c.drawCircle(cx, cy, 120, fill);
-            line.setStrokeWidth(4f);
+            line.setStrokeWidth(4f); // theme: stock AF card pattern
             c.drawCircle(cx, cy, 46, line);
             c.drawLine(cx - 70, cy, cx - 24, cy, line);
             c.drawLine(cx + 24, cy, cx + 70, cy, line);
             c.drawLine(cx, cy - 70, cx, cy - 24, line);
             c.drawLine(cx, cy + 24, cx, cy + 70, line);
-            fill.setColor(Color.WHITE);
+            fill.setColor(Color.WHITE); // theme: stock AF card pattern
             c.drawCircle(cx, cy, 5, fill);
         }
     }

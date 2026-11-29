@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Redução do arco-íris</string>
+    <string name="lumen_m_anti_rbe_mode">Modo de redução do arco-íris</string>
+    <string name="lumen_m_anti_rbe_enhanced">Aprimorado</string>
     <string name="lumen_m_zoom_move">Deslocamento da imagem</string>
     <string name="lumen_gm_rule_vrr_speed">Primeiro ligue o Turbo</string>
     <string name="lumen_gm_rule_hdr_signal">Confirme se o dispositivo está enviando um sinal HDR</string>

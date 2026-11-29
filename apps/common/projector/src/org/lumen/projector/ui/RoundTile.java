@@ -12,7 +12,13 @@ import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.animation.PathInterpolator;
+
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * One focusable Canvas tile of the round power menu (the long-press menu of Lumen OS 1.0, the stock-like look the
@@ -53,11 +59,11 @@ public final class RoundTile extends View {
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
-        line.setStrokeWidth(Theme.pxf(c, 4.5f));
-        ring = Theme.stroke(c, 0x24FFFFFF, 2);
-        text = Theme.text(c, 28, Theme.TEXT_DIM, false);
+        line.setStrokeWidth(Theme.pxf(c, Stroke.W4_5));
+        ring = Theme.stroke(c, Color.WHITE_HAIRLINE_POWER, Stroke.W2);
+        text = Theme.text(c, Text.LABEL, Theme.TEXT_DIM);
         text.setTextAlign(Paint.Align.CENTER);
-        small = Theme.text(c, 22, Theme.TEXT_FAINT, false);
+        small = Theme.text(c, Text.CAPTION, Theme.TEXT_FAINT);
         small.setTextAlign(Paint.Align.CENTER);
         discR = Theme.pxf(c, 70);
         iconR = Theme.pxf(c, 28);
@@ -68,8 +74,8 @@ public final class RoundTile extends View {
         super.onFocusChanged(gain, dir, prev);
         if (focusAnim != null) focusAnim.cancel();
         focusAnim = ValueAnimator.ofFloat(focus, gain ? 1f : 0f);
-        focusAnim.setDuration(160);
-        focusAnim.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));
+        focusAnim.setDuration(Motion.FOCUS_IN);
+        focusAnim.setInterpolator(Curves.EMPHASIZED);
         focusAnim.addUpdateListener(a -> { focus = (float) a.getAnimatedValue(); invalidate(); });
         focusAnim.start();
     }
@@ -115,12 +121,12 @@ public final class RoundTile extends View {
             ring.setAlpha(Math.round(0x24 * (1f - f)));
             c.drawCircle(cx, cy, discR * k, ring);
         }
-        line.setColor(blend(0xE5FFFFFF, 0xE5000000, f));
+        line.setColor(blend(Theme.TEXT, Theme.TEXT_FOCUSED, f));
         c.save();
         c.scale(k, k, cx, cy);
         c.drawPath(p, line);
         c.restore();
-        text.setColor(blend(Theme.TEXT_DIM, 0xFFFFFFFF, f));
+        text.setColor(blend(Theme.TEXT_DIM, org.lumen.ui.theme.Theme.Color.WHITE, f));
         float maxW = w - Theme.pxf(getContext(), 8);
         if (shownLines == null) shownLines = lines(label, text, maxW);
         float ty = cy + discR * 1.08f + Theme.pxf(getContext(), 50);
@@ -174,7 +180,7 @@ public final class RoundTile extends View {
             p.lineTo(cx + s * 0.45f, cy + s * 0.22f);
         } else if (icon == ICON_SCREEN_OFF) {                       // screen with a stroke through it (Turn off screen)
             r.set(cx - s * 1.1f, cy - s * 0.72f, cx + s * 1.1f, cy + s * 0.62f);
-            p.addRoundRect(r, s * 0.16f, s * 0.16f, Path.Direction.CW);
+            p.addRoundRect(r, s * 0.16f, s * 0.16f, Path.Direction.CW); // theme: the icon's own drawing
             p.moveTo(cx - s * 0.42f, cy + s * 0.98f);
             p.lineTo(cx + s * 0.42f, cy + s * 0.98f);
             p.moveTo(cx - s * 0.78f, cy - s * 1.05f);

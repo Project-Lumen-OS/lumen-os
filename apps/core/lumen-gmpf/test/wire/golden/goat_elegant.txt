@@ -937,6 +937,18 @@ C getBootReason()() s2
   ! NotOnHbException: getBootReason: not on the Z9X HB, nothing sent
 C getBootReason()() s3
   ! NotOnHbException: getBootReason: not on the Z9X HB, nothing sent
+C getCecWakeUp()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
+C getCecWakeUp()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = false
+C getCecWakeUp()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
+C getCecWakeUp()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
 C getColorOptimization()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 112 f0 0
   = true
@@ -1671,6 +1683,30 @@ C getDarkScenes(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C getDarkScenes(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
+C getDispSize()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (1)
+C getDispSize()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: null parcelable in the reply
+C getDispSize()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (2)
+C getDispSize()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (1)
+C getDisplayArea()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (1)
+C getDisplayArea()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: null parcelable in the reply
+C getDisplayArea()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (2)
+C getDisplayArea()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (1)
 C getDolbyVisionPicMode()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 75 f0 
   = 1
@@ -2901,6 +2937,22 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAudioListener()() s0
+  = true
+C hasAudioListener()() s1
+  = true
+C hasAudioListener()() s2
+  = true
+C hasAudioListener()() s3
+  = true
+C hasCecWakeUp()() s0
+  = true
+C hasCecWakeUp()() s1
+  = true
+C hasCecWakeUp()() s2
+  = true
+C hasCecWakeUp()() s3
+  = true
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -3225,6 +3277,96 @@ C restoreEyeProtectionScreen()() s2
   ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
 C restoreEyeProtectionScreen()() s3
   ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+C restoreWinByAspRatio(int)(-1) s0
+  ! IllegalArgumentException: restoreWinByAspRatio -1
+C restoreWinByAspRatio(int)(-1) s2
+  ! IllegalArgumentException: restoreWinByAspRatio -1
+C restoreWinByAspRatio(int)(0) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 0
+  = true
+C restoreWinByAspRatio(int)(0) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 0
+  = true
+C restoreWinByAspRatio(int)(1) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 1
+  = true
+C restoreWinByAspRatio(int)(1) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 1
+  = true
+C restoreWinByAspRatio(int)(2) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 2
+  = true
+C restoreWinByAspRatio(int)(2) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 2
+  = true
+C restoreWinByAspRatio(int)(3) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 3
+C restoreWinByAspRatio(int)(3) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 3
+C restoreWinByAspRatio(int)(5) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 5
+  = true
+C restoreWinByAspRatio(int)(5) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 5
+  = true
+C restoreWinByAspRatio(int)(6) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 6
+  = true
+C restoreWinByAspRatio(int)(6) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 6
+  = true
+C restoreWinByAspRatio(int)(10) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 10
+C restoreWinByAspRatio(int)(10) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 10
+C restoreWinByAspRatio(int)(12) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 12
+C restoreWinByAspRatio(int)(12) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 12
+C restoreWinByAspRatio(int)(13) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 13
+C restoreWinByAspRatio(int)(13) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 13
+C restoreWinByAspRatio(int)(17) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 17
+C restoreWinByAspRatio(int)(17) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 17
+C restoreWinByAspRatio(int)(44) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 44
+C restoreWinByAspRatio(int)(44) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 44
+C restoreWinByAspRatio(int)(50) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 50
+C restoreWinByAspRatio(int)(50) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 50
+C restoreWinByAspRatio(int)(100) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 100
+C restoreWinByAspRatio(int)(100) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 100
+C restoreWinByAspRatio(int)(101) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 101
+C restoreWinByAspRatio(int)(101) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 101
+C restoreWinByAspRatio(int)(106) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 106
+C restoreWinByAspRatio(int)(106) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 106
+C restoreWinByAspRatio(int)(160) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 160
+C restoreWinByAspRatio(int)(160) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 160
+C restoreWinByAspRatio(int)(192) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 192
+C restoreWinByAspRatio(int)(192) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 192
+C restoreWinByAspRatio(int)(500) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 500
+C restoreWinByAspRatio(int)(500) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 500
+C restoreWinByAspRatio(int)(20000) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 20000
+C restoreWinByAspRatio(int)(20000) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 20000
 C rotateScreen(boolean,float)(false,0.0) s0
   GATE ROTATION setScreenRotation
   ! IllegalArgumentException: rotation step 0.0
@@ -3678,6 +3820,18 @@ C setBootAnimRunning()() s2
   = null
 C setBootAnimRunning()() s3
   TX xgimi.hardware.gmpf.ISystemManager 32 f0 1
+  = null
+C setCecWakeUp(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 0
+  = null
+C setCecWakeUp(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 0
+  = null
+C setCecWakeUp(boolean)(true) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 1
+  = null
+C setCecWakeUp(boolean)(true) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 1
   = null
 C setColorOptimization(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 119 f0 0 0
@@ -11960,6 +12114,18 @@ C getBootReason()() s2
   ! NotOnHbException: getBootReason: not on the Z9X HB, nothing sent
 C getBootReason()() s3
   ! NotOnHbException: getBootReason: not on the Z9X HB, nothing sent
+C getCecWakeUp()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
+C getCecWakeUp()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = false
+C getCecWakeUp()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
+C getCecWakeUp()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
 C getColorOptimization()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 112 f0 0
   = true
@@ -12694,6 +12860,30 @@ C getDarkScenes(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C getDarkScenes(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
+C getDispSize()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (1)
+C getDispSize()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: null parcelable in the reply
+C getDispSize()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (2)
+C getDispSize()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (1)
+C getDisplayArea()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (1)
+C getDisplayArea()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: null parcelable in the reply
+C getDisplayArea()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (2)
+C getDisplayArea()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (1)
 C getDolbyVisionPicMode()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 75 f0 
   = 1
@@ -13916,6 +14106,22 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAudioListener()() s0
+  = true
+C hasAudioListener()() s1
+  = true
+C hasAudioListener()() s2
+  = true
+C hasAudioListener()() s3
+  = true
+C hasCecWakeUp()() s0
+  = true
+C hasCecWakeUp()() s1
+  = true
+C hasCecWakeUp()() s2
+  = true
+C hasCecWakeUp()() s3
+  = true
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -14244,6 +14450,96 @@ C restoreEyeProtectionScreen()() s2
 C restoreEyeProtectionScreen()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 66 f0 1
   = true
+C restoreWinByAspRatio(int)(-1) s0
+  ! IllegalArgumentException: restoreWinByAspRatio -1
+C restoreWinByAspRatio(int)(-1) s2
+  ! IllegalArgumentException: restoreWinByAspRatio -1
+C restoreWinByAspRatio(int)(0) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 0
+  = true
+C restoreWinByAspRatio(int)(0) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 0
+  = true
+C restoreWinByAspRatio(int)(1) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 1
+  = true
+C restoreWinByAspRatio(int)(1) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 1
+  = true
+C restoreWinByAspRatio(int)(2) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 2
+  = true
+C restoreWinByAspRatio(int)(2) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 2
+  = true
+C restoreWinByAspRatio(int)(3) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 3
+C restoreWinByAspRatio(int)(3) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 3
+C restoreWinByAspRatio(int)(5) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 5
+  = true
+C restoreWinByAspRatio(int)(5) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 5
+  = true
+C restoreWinByAspRatio(int)(6) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 6
+  = true
+C restoreWinByAspRatio(int)(6) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 6
+  = true
+C restoreWinByAspRatio(int)(10) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 10
+C restoreWinByAspRatio(int)(10) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 10
+C restoreWinByAspRatio(int)(12) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 12
+C restoreWinByAspRatio(int)(12) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 12
+C restoreWinByAspRatio(int)(13) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 13
+C restoreWinByAspRatio(int)(13) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 13
+C restoreWinByAspRatio(int)(17) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 17
+C restoreWinByAspRatio(int)(17) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 17
+C restoreWinByAspRatio(int)(44) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 44
+C restoreWinByAspRatio(int)(44) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 44
+C restoreWinByAspRatio(int)(50) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 50
+C restoreWinByAspRatio(int)(50) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 50
+C restoreWinByAspRatio(int)(100) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 100
+C restoreWinByAspRatio(int)(100) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 100
+C restoreWinByAspRatio(int)(101) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 101
+C restoreWinByAspRatio(int)(101) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 101
+C restoreWinByAspRatio(int)(106) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 106
+C restoreWinByAspRatio(int)(106) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 106
+C restoreWinByAspRatio(int)(160) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 160
+C restoreWinByAspRatio(int)(160) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 160
+C restoreWinByAspRatio(int)(192) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 192
+C restoreWinByAspRatio(int)(192) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 192
+C restoreWinByAspRatio(int)(500) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 500
+C restoreWinByAspRatio(int)(500) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 500
+C restoreWinByAspRatio(int)(20000) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 20000
+C restoreWinByAspRatio(int)(20000) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 20000
 C rotateScreen(boolean,float)(false,0.0) s0
   GATE ROTATION setScreenRotation
   ! IllegalArgumentException: rotation step 0.0
@@ -14697,6 +14993,18 @@ C setBootAnimRunning()() s2
   = null
 C setBootAnimRunning()() s3
   TX xgimi.hardware.gmpf.ISystemManager 32 f0 1
+  = null
+C setCecWakeUp(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 0
+  = null
+C setCecWakeUp(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 0
+  = null
+C setCecWakeUp(boolean)(true) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 1
+  = null
+C setCecWakeUp(boolean)(true) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 1
   = null
 C setColorOptimization(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 119 f0 0 0
@@ -22971,6 +23279,18 @@ C getBootReason()() s2
   ! NotOnHbException: getBootReason: not on the Z9X HB, nothing sent
 C getBootReason()() s3
   ! NotOnHbException: getBootReason: not on the Z9X HB, nothing sent
+C getCecWakeUp()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
+C getCecWakeUp()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = false
+C getCecWakeUp()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
+C getCecWakeUp()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 53 f0 
+  = true
 C getColorOptimization()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 112 f0 0
   = true
@@ -23705,6 +24025,30 @@ C getDarkScenes(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C getDarkScenes(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
+C getDispSize()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (1)
+C getDispSize()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: null parcelable in the reply
+C getDispSize()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (2)
+C getDispSize()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 57 f0 
+  ! ReplyException: reply of getOutputTimingInfo: java.lang.IllegalStateException: parcelable too small (1)
+C getDisplayArea()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (1)
+C getDisplayArea()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: null parcelable in the reply
+C getDisplayArea()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (2)
+C getDisplayArea()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 151 f0 
+  ! ReplyException: reply of getDisplayArea: java.lang.IllegalStateException: parcelable too small (1)
 C getDolbyVisionPicMode()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 75 f0 
   = 1
@@ -24903,6 +25247,22 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAudioListener()() s0
+  = true
+C hasAudioListener()() s1
+  = true
+C hasAudioListener()() s2
+  = true
+C hasAudioListener()() s3
+  = true
+C hasCecWakeUp()() s0
+  = true
+C hasCecWakeUp()() s1
+  = true
+C hasCecWakeUp()() s2
+  = true
+C hasCecWakeUp()() s3
+  = true
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -25211,6 +25571,96 @@ C restoreEyeProtectionScreen()() s2
 C restoreEyeProtectionScreen()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 66 f0 1
   = true
+C restoreWinByAspRatio(int)(-1) s0
+  ! IllegalArgumentException: restoreWinByAspRatio -1
+C restoreWinByAspRatio(int)(-1) s2
+  ! IllegalArgumentException: restoreWinByAspRatio -1
+C restoreWinByAspRatio(int)(0) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 0
+  = true
+C restoreWinByAspRatio(int)(0) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 0
+  = true
+C restoreWinByAspRatio(int)(1) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 1
+  = true
+C restoreWinByAspRatio(int)(1) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 1
+  = true
+C restoreWinByAspRatio(int)(2) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 2
+  = true
+C restoreWinByAspRatio(int)(2) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 2
+  = true
+C restoreWinByAspRatio(int)(3) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 3
+C restoreWinByAspRatio(int)(3) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 3
+C restoreWinByAspRatio(int)(5) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 5
+  = true
+C restoreWinByAspRatio(int)(5) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 5
+  = true
+C restoreWinByAspRatio(int)(6) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 6
+  = true
+C restoreWinByAspRatio(int)(6) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 171 f0 6
+  = true
+C restoreWinByAspRatio(int)(10) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 10
+C restoreWinByAspRatio(int)(10) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 10
+C restoreWinByAspRatio(int)(12) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 12
+C restoreWinByAspRatio(int)(12) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 12
+C restoreWinByAspRatio(int)(13) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 13
+C restoreWinByAspRatio(int)(13) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 13
+C restoreWinByAspRatio(int)(17) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 17
+C restoreWinByAspRatio(int)(17) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 17
+C restoreWinByAspRatio(int)(44) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 44
+C restoreWinByAspRatio(int)(44) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 44
+C restoreWinByAspRatio(int)(50) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 50
+C restoreWinByAspRatio(int)(50) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 50
+C restoreWinByAspRatio(int)(100) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 100
+C restoreWinByAspRatio(int)(100) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 100
+C restoreWinByAspRatio(int)(101) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 101
+C restoreWinByAspRatio(int)(101) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 101
+C restoreWinByAspRatio(int)(106) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 106
+C restoreWinByAspRatio(int)(106) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 106
+C restoreWinByAspRatio(int)(160) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 160
+C restoreWinByAspRatio(int)(160) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 160
+C restoreWinByAspRatio(int)(192) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 192
+C restoreWinByAspRatio(int)(192) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 192
+C restoreWinByAspRatio(int)(500) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 500
+C restoreWinByAspRatio(int)(500) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 500
+C restoreWinByAspRatio(int)(20000) s0
+  ! IllegalArgumentException: restoreWinByAspRatio 20000
+C restoreWinByAspRatio(int)(20000) s2
+  ! IllegalArgumentException: restoreWinByAspRatio 20000
 C rotateScreen(boolean,float)(false,0.0) s0
   GATE ROTATION setScreenRotation
   ! NotOnHbException: setScreenRotation (ROTATION is OFF): not on the Z9X HB, nothing sent
@@ -25654,6 +26104,18 @@ C setBootAnimRunning()() s2
   = null
 C setBootAnimRunning()() s3
   TX xgimi.hardware.gmpf.ISystemManager 32 f0 1
+  = null
+C setCecWakeUp(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 0
+  = null
+C setCecWakeUp(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 0
+  = null
+C setCecWakeUp(boolean)(true) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 1
+  = null
+C setCecWakeUp(boolean)(true) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 52 f0 1
   = null
 C setColorOptimization(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 119 f0 0 0

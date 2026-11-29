@@ -8,18 +8,22 @@
 #   sh tools/devices/test/gmpf_model_mutate.sh
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
-W=$(mktemp -d)
+W=$(mktemp -d "${TMPDIR:-/tmp}/gmpf_model_mutate.XXXXXX") || exit 2
 trap 'rm -rf "$W"' EXIT
 PASS=0
 FAIL=0
 H=apps/core/lumen-hal/src/org/lumen/hal
+# a scratch tree: the apps the edits touch are copies (the X50 menu app is apps/LumenProjector/host/activity with its
+# vendor part, the one projector app since 0c325f033), every other app folder and tools are links to this tree
 setup() {
-  rm -rf "$W/t"; mkdir -p "$W/t/apps/core"
-  for a in X50EyeGuard X50Projector X50TvInput LumenTvInput; do cp -R "$G/apps/$a" "$W/t/apps/$a"; rm -rf "$W/t/apps/$a/build"; done
-  cp -R "$G/apps/core/." "$W/t/apps/core/"
+  : "${W:?}"
+  rm -rf "$W/t"; mkdir -p "$W/t/apps"
+  for a in X50EyeGuard LumenProjector X50TvInput LumenTvInput core common; do
+    cp -R "$G/apps/$a" "$W/t/apps/$a"
+    find "$W/t/apps/$a" -type d -name build -prune -exec rm -rf {} +
+  done
+  for a in "$G"/apps/*; do [ -e "$W/t/apps/${a##*/}" ] || ln -s "$a" "$W/t/apps/${a##*/}"; done
   cp -R "$G/devices" "$W/t/devices"
-  mkdir -p "$W/t/apps/common" && cp -R "$G/apps/common/projector" "$W/t/apps/common/"
-  for a in Play6Projector LumenProjector/core; do mkdir -p "$W/t/apps/$a" && cp -R "$G/apps/$a/res" "$W/t/apps/$a/"; done
   ln -s "$G/tools" "$W/t/tools"
 }
 suites() {

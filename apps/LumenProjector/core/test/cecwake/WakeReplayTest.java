@@ -45,7 +45,7 @@ public final class WakeReplayTest {
     public static void main(String[] a) throws IOException {
         Map<String, String> table = defaults(a[0]);
         wakeReplay(table);
-        stormReplay();
+        stockAfterCecWake();
         noRelinkNoEarcRestart();
         if (a.length > 1) nightGuardReplay(a[1]);
         if (a.length > 2) wakeReason(a[2]);
@@ -155,43 +155,20 @@ public final class WakeReplayTest {
                 WakeRules.appSystemAudioRequest(false));
     }
 
-    /** evleo790: "Alice, turn on" / "Alice, turn off" a few times; then a CEC wake must still be allowed. */
-    static void stormReplay() {
-        WakeRules.Storm s = new WakeRules.Storm();
-        long t = 1_000_000;
-        for (int i = 0; i < 6; i++) {
-            long wake = t;
-            t += 60_000;                                        // watched a minute, then the module's <Standby>
-            s.onSleep(t, wake, true);
-            t += 120_000;
+    /**
+     * evleo790 (HB beta29/30, 2026-11-28): the projector went off about two minutes after "Alice, turn on". Stock XGIMI
+     * (services.jar, XRMService, XgimiService, newsettings of G0082, G0148, G0111, G0155, G0058) has no timer, card or
+     * limit after a CEC wake: the projector stays on until someone turns it off. The night guard is the only Lumen guard
+     * left, off unless the user picks hours, and only it can refuse a wake the sleep allowed (the lamp waits for a
+     * verdict only then).
+     */
+    static void stockAfterCecWake() {
+        eq("night guard off by default: no veto possible, the lamp comes on at once", true,
+                NightGuard.off(NightGuard.choice(null)));
+        for (int i = 1; i < NightGuard.CHOICES.length; i++) {
+            eq("night guard " + NightGuard.describe(i) + " picked by the user: a veto is possible", false, NightGuard.off(i));
         }
-        eq("six on/off cycles by the HDMI device in 18 min: CEC wake not paused", false, s.paused());
-        eq("those cycles count as no unwanted wake", 0, s.count());
-
-        WakeRules.Storm u = new WakeRules.Storm();
-        t = 1_000_000;
-        for (int i = 0; i < 4; i++) {
-            long wake = t;
-            t += 30_000;                                        // the user turns it off with the remote
-            u.onSleep(t, wake, false);
-            t += 60_000;
-        }
-        eq("four CEC wakes the user turned off within 2 min: paused (storm limit kept)", true, u.paused());
-        eq("a remote key ends the pause", true, u.onUserKey());
-        eq("after the key: not paused", false, u.paused());
-
-        WakeRules.Storm late = new WakeRules.Storm();
-        eq("a sleep 2 min or later after the CEC wake does not count", null,
-                late.onSleep(1_000_000 + WakeRules.QUICK_SLEEP_MS, 1_000_000, false));
-        eq("a sleep with no CEC wake does not count", null, late.onSleep(5_000_000, -1, false));
-        WakeRules.Storm three = new WakeRules.Storm();
-        for (int i = 0; i < 3; i++) three.onNobodyThere(1_000_000 + i * 1_000L);
-        eq("three unwanted wakes: not yet paused", false, three.paused());
-        three.onNobodyThere(1_004_000);
-        eq("the fourth within 30 min: paused", true, three.paused());
-        WakeRules.Storm spread = new WakeRules.Storm();
-        for (int i = 0; i < 4; i++) spread.onNobodyThere(1_000_000 + i * (WakeRules.STORM_WINDOW_MS / 2 + 1));
-        eq("four unwanted wakes spread over more than 30 min: not paused", false, spread.paused());
+        eq("a stored nonsense choice reads as off", true, NightGuard.off(99));
     }
 
     /** The wake itself must not re-open the HDMI port or restart ARC on the app's side. */

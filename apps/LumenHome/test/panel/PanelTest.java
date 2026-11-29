@@ -116,5 +116,8 @@ public final class PanelTest {
                 && method(act, "private void saveBackup(BackupPlaces.Place pl)").contains("backupPage(true)"),
                 "saving keeps the backup page and offers the new file");
         check(act.contains("public void dump(String prefix"), "dumpsys shows Home and the panel (test/ui reads it)");
+        check(method(list, "static int maxLines(int kind)").contains("Integer.MAX_VALUE")
+                        && list.contains(".setMaxLines(maxLines(mIt.kind))"),
+                "a row's text wraps to every line it needs, never cut (ru Continue watching on Home)");
     }
 }

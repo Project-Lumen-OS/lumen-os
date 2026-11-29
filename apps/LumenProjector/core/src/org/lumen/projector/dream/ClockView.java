@@ -12,13 +12,21 @@ import android.text.TextPaint;
 import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.View;
-import android.view.animation.PathInterpolator;
 
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.Date;
 import java.util.Locale;
 import java.util.Random;
+import org.lumen.ui.theme.Ui;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * MODULE "screensaver" (v6.2). The clock + date of {@link ClockDream}, drawn on Canvas (no XML,
@@ -37,11 +45,11 @@ import java.util.Random;
 final class ClockView extends View {
     private static final String TAG = "Z9xDream";
 
-    private static final float TIME_SIZE = 200f;
-    private static final float AMPM_SIZE = 44f;
-    private static final float DATE_SIZE = 34f;
-    private static final float AMPM_GAP = 18f;
-    private static final float DATE_GAP = 44f;          // time baseline -> date cap top
+    private static final float TIME_SIZE = Text.CLOCK.size;
+    private static final float AMPM_SIZE = Text.CAPTION_DREAM_AMPM.size;
+    private static final float DATE_SIZE = Text.CAPTION_DREAM_DATE.size;
+    private static final float AMPM_GAP = Space.TEXT_GAP_DREAM_AMPM_GAP;
+    private static final float DATE_GAP = Space.TEXT_GAP_DREAM_DATE_GAP;          // time baseline -> date cap top
     private static final float DRIFT_X = 96f, DRIFT_Y = 64f;
     private static final float STEP_X = 40f, STEP_Y = 28f, STEP_MIN = 16f;
 
@@ -69,12 +77,11 @@ final class ClockView extends View {
     ClockView(Context c) {
         super(c);
         mScale = Theme.scale(c);
-        Typeface base = Typeface.create("sans-serif", Typeface.NORMAL);
-        mTimePaint = paint(Typeface.create(base, 200, false), TIME_SIZE, 0xEBFFFFFF);
+        mTimePaint = paint(Ui.font(c, Text.CLOCK), TIME_SIZE, Color.WHITE_INK);
         mTimePaint.setFontFeatureSettings("tnum");
         mTimePaint.setLetterSpacing(-0.01f);
-        mAmPmPaint = paint(Typeface.create(base, 300, false), AMPM_SIZE, 0x8CFFFFFF);
-        mDatePaint = paint(Typeface.create(base, 400, false), DATE_SIZE, 0x8CFFFFFF);
+        mAmPmPaint = paint(Ui.font(c, Text.CAPTION_DREAM_AMPM), AMPM_SIZE, Color.WHITE_MUTED_DREAM);
+        mDatePaint = paint(Ui.font(c, Text.CAPTION_DREAM_DATE), DATE_SIZE, Color.WHITE_MUTED_DREAM);
         mDatePaint.setLetterSpacing(0.04f);
         setFocusable(false);
         setWillNotDraw(false);
@@ -209,12 +216,12 @@ final class ClockView extends View {
         setTranslationX(mOffX);
         setTranslationY(mOffY + 12f * mScale);
         animate().alpha(1f).translationY(mOffY).setDuration(ms)
-                .setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f)).start();
+                .setInterpolator(Curves.EMPHASIZED).start();
     }
 
     /** Minute change: fade out, new text + next drift offset, fade in. Main thread. */
     /** Fade-out of {@link #advance}; ClockDream starts the tick this much before the minute. */
-    static final long ADVANCE_OUT_MS = 450;
+    static final long ADVANCE_OUT_MS = Motion.MS450;
 
     /**
      * Minute change: fade out, new text, fade in. Started ADVANCE_OUT_MS before the minute, so the new
@@ -225,15 +232,15 @@ final class ClockView extends View {
         final long due = System.currentTimeMillis() + ADVANCE_OUT_MS;
         mShownFor = due;
         animate().cancel();
-        animate().alpha(0f).setDuration(ADVANCE_OUT_MS).setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f))
+        animate().alpha(0f).setDuration(ADVANCE_OUT_MS).setInterpolator(Curves.EXIT)
                 .withEndAction(() -> {
                     try {
                         updateAt(Math.max(System.currentTimeMillis(), due));
                         nextOffset();
                         setTranslationX(mOffX);
                         setTranslationY(mOffY);
-                        animate().alpha(1f).setDuration(900)
-                                .setInterpolator(new PathInterpolator(0f, 0f, 0.2f, 1f)).start();
+                        animate().alpha(1f).setDuration(Motion.MS900)
+                                .setInterpolator(Curves.DECEL).start();
                     } catch (Throwable t) {
                         Log.w(TAG, "advance: " + t);
                         setAlpha(1f);
@@ -244,7 +251,7 @@ final class ClockView extends View {
     /** Fade out on wake; {@code end} runs after it (main). */
     void fadeOut(long ms, Runnable end) {
         animate().cancel();
-        animate().alpha(0f).setDuration(ms).setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f))
+        animate().alpha(0f).setDuration(ms).setInterpolator(Curves.EXIT)
                 .withEndAction(end).start();
     }
 

@@ -199,9 +199,8 @@ public final class CecDefaultsTest {
                 && policy.indexOf("CecStockDefaults.applyOnce(sApp);", at) < policy.indexOf("restoreOtpPending(sApp)", at));
         String x50 = Check.read(new File(g, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java"));
         C.ok("X50 family: the step runs at the app start, off the main thread",
-                x50.indexOf("new Thread(() -> {") >= 0
-                        && x50.indexOf("org.lumen.projector.cec.CecStockDefaults.applyOnce(this);") > x50.indexOf("new Thread(() -> {")
-                        && x50.contains("}, \"x50-cec-defaults\").start();"));
+                x50.contains("new Thread(() -> org.lumen.projector.cec.CecStockDefaults.applyOnce(this), \"x50-cec-defaults\").start();"));
+        C.ok("X50 family: nothing else is written at the app start (stock reads TV 53 only)", !x50.contains("syncAtStart"));
         C.ok("the all-on step runs inside the start step of every family",
                 glue.contains("allOnOnce(c, table);") && glue.contains("K_ALL_ON = \"cec_defaults_v1_applied\""));
         C.ok("the stock-again step runs after the all-on step, once (its own flag)",

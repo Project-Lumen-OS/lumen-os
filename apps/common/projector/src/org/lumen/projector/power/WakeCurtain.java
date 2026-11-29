@@ -7,10 +7,7 @@ import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.util.Log;
 import android.view.Gravity;
@@ -18,11 +15,18 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.PathInterpolator;
 
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Overlays;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.Theme.Text;
 
 /**
  * MODULE "power" (v6.2). One full-screen black "curtain" window for the power transitions
@@ -59,8 +63,8 @@ public final class WakeCurtain {
     private static final long HARD_CAP_MS = 12_000;
     /** LED ramp margin after 195(true) before the wordmark appears (UNVERIFIED, tune on device). */
     private static final long LAMP_SETTLE_MS = 150;
-    private static final long MARK_IN_MS = 320;
-    private static final long MARK_HOLD_MS = 320;
+    private static final long MARK_IN_MS = Motion.MS320;
+    private static final long MARK_HOLD_MS = Motion.MS320;
     /** Picture fade-in after the wake (task: ~600 ms). */
     private static final long REVEAL_MS = 600;
     private static final long FAST_REVEAL_MS = 220;
@@ -104,8 +108,8 @@ public final class WakeCurtain {
         sAwaitingLamp = false;
         sFadingToBlack = true;
         final CurtainView v = sView;
-        TimeInterpolator ip = slow ? new PathInterpolator(0.45f, 0f, 0.85f, 0.55f)
-                : new PathInterpolator(0.4f, 0f, 0.2f, 1f);
+        TimeInterpolator ip = slow ? Curves.SWAY
+                : Curves.STANDARD;
         animate(v.black, 1f, v.mark, withMark ? 1f : 0f, ms, ip, () -> {
             sFadingToBlack = false;
             if (end != null) end.run();
@@ -159,7 +163,7 @@ public final class WakeCurtain {
             Ui.main().postDelayed(() -> {
                 if (sView != v || sFadingToBlack) return;
                 if (quick) {
-                    animate(v.black, 0f, v.mark, 0f, STANDBY_REVEAL_MS, new PathInterpolator(0.4f, 0f, 0.2f, 1f),
+                    animate(v.black, 0f, v.mark, 0f, STANDBY_REVEAL_MS, Curves.STANDARD,
                             WakeCurtain::remove);
                 } else {
                     reveal(false);
@@ -203,10 +207,10 @@ public final class WakeCurtain {
             return;
         }
         // thin wordmark on black, a short hold, then the picture fades in under it
-        animate(v.black, 1f, v.mark, 1f, MARK_IN_MS, new PathInterpolator(0.2f, 0f, 0f, 1f), () ->
+        animate(v.black, 1f, v.mark, 1f, MARK_IN_MS, Curves.EMPHASIZED, () ->
                 Ui.main().postDelayed(() -> {
                     if (sView == v && !sFadingToBlack) {
-                        animate(v.black, 0f, v.mark, 0f, REVEAL_MS, new PathInterpolator(0.4f, 0f, 0.2f, 1f),
+                        animate(v.black, 0f, v.mark, 0f, REVEAL_MS, Curves.STANDARD,
                                 WakeCurtain::remove);
                     }
                 }, MARK_HOLD_MS));
@@ -253,15 +257,10 @@ public final class WakeCurtain {
         try {
             Context app = ctx.getApplicationContext();
             CurtainView v = new CurtainView(app);
-            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            WindowManager.LayoutParams lp = Overlays.system(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                            | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                            | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                            | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                    PixelFormat.TRANSLUCENT);
+                            | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
             lp.gravity = Gravity.TOP | Gravity.START;
             lp.windowAnimations = 0;
             try { lp.setFitInsetsTypes(0); } catch (Throwable ignored) { }
@@ -314,15 +313,12 @@ public final class WakeCurtain {
 
         CurtainView(Context c) {
             super(c);
-            fill.setColor(Color.BLACK);
-            word = Theme.text(c, 84, 0xFFFFFFFF, false);
-            Typeface base = Typeface.create("sans-serif", Typeface.NORMAL);
-            word.setTypeface(Typeface.create(base, 200, false));
-            word.setLetterSpacing(0.42f);
+            fill.setColor(org.lumen.ui.theme.Theme.Color.BLACK);
+            word = Theme.text(c, Text.WORDMARK, org.lumen.ui.theme.Theme.Color.WHITE);
             word.setTextAlign(Paint.Align.CENTER);
             text = c.getString(org.lumen.projector.R.string.power_wordmark);
-            line.setColor(0xFFFFFFFF);
-            line.setStrokeWidth(Math.max(1f, Theme.pxf(c, 1.5f)));
+            line.setColor(org.lumen.ui.theme.Theme.Color.WHITE);
+            line.setStrokeWidth(Math.max(1f, Theme.pxf(c, Stroke.W1_5)));
             lineHalf = Theme.pxf(c, 28);
             lineGap = Theme.pxf(c, 34);
             setWillNotDraw(false);

@@ -116,8 +116,10 @@ public final class PingTest {
                 "devices/dragon_healthy/app/Play6Projector.layers", "devices/_family/mt9681/app/X50Projector.layers"}) {
             eq(rcp + " names lumen-stats", true, read(g.resolve(rcp)).contains("\nmodule    lumen-stats\n"));
         }
-        for (String app : new String[] {"Play6Projector", "LumenProjector/host/activity"}) {
-            String mf = read(g.resolve("apps/" + app + "/AndroidManifest.xml"));
+        // the Play 6 app is the one projector app with its own manifest (apps/Play6Projector is gone, 0c325f033)
+        for (String app : new String[] {"devices/dragon_healthy/app/Play6Projector.manifest.xml",
+                "apps/LumenProjector/host/activity/AndroidManifest.xml"}) {
+            String mf = read(g.resolve(app));
             eq(app + " declares StatsJob", true, mf.contains("android:name=\"org.lumen.stats.StatsJob\"")
                     && mf.contains("android:permission=\"android.permission.BIND_JOB_SERVICE\""));
             eq(app + " INTERNET", true, mf.contains("<uses-permission android:name=\"android.permission.INTERNET\" />"));

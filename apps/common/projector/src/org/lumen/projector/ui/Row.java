@@ -61,8 +61,8 @@ public abstract class Row extends View {
     protected Row(Context c, CharSequence title) {
         super(c);
         this.title = title == null ? "" : title;
-        titlePaint = Theme.text(c, Theme.ROW_TITLE_SIZE, Theme.TEXT, false);
-        valuePaint = Theme.text(c, Theme.ROW_VALUE_SIZE, Theme.TEXT_DIM, false);
+        titlePaint = Theme.text(c, Theme.ROW_TITLE, Theme.TEXT);
+        valuePaint = Theme.text(c, Theme.ROW_VALUE, Theme.TEXT_DIM);
         bgPaint = Theme.fill(Theme.ROW_BG_FOCUSED);
         chevronPaint = Theme.stroke(c, Theme.TEXT_DIM, 3);
         chevronPaint.setStrokeCap(Paint.Cap.ROUND);

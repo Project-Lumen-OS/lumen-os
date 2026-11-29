@@ -5,13 +5,15 @@
 #  tools/theme/tokens.json gives;
 #  tools/theme/test/theme_test.py: the generator, the raw value scanner and the ratchet check (their mutants:
 #  tools/theme/test/mutate.py).
-#  ThemeApiTest: the theme API is plain Java, every token of its kind and range, text roles, the alpha ladders.
+#  ThemeApiTest: the theme API is plain Java, every token of its kind and range, text roles, the alpha ladders, text
+#  that follows the user's text size (Ui.textSp, and the screens that sized text in sp before the theme use it).
 #  ThemeTest: the theme choice (Светлая default, Тёмная, Авто by sunrise and sunset), WCAG AA (4.5:1) of every text
 #  pair, colour helpers.
 #  ThemeFadeTest: the live theme cross fade (ThemeFollow rules with a recording screen) and the wiring of every screen
 #  that follows the theme through ThemeFade.
 #  ToastRuleTest: where a notice is drawn (the system's toast or the overlay card of an app that is not the system
-#  uid), its time and window, and the wiring of TvFocus.toast and ToastCard. Mutants: test/mutate.py.
+#  uid), its time and window, the wiring of TvFocus.toast and ToastCard, and the system window of the power curtain
+#  (Overlays.system). Mutants: test/mutate.py.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 GSI=$(cd "$HERE/../../.." && pwd)
@@ -33,4 +35,4 @@ tail -1 "$OUT/theme_test.log"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.ToastRuleTest "$GSI"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" -cp "$OUT" "$S/Grid.java" "$S/theme/"Theme*.java \
   "$S/theme/TextStyle.java" "$HERE/test/ThemeApiTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.theme.ThemeApiTest
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.theme.ThemeApiTest "$GSI"

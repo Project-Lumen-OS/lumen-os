@@ -1,0 +1,13 @@
+# Recipe of the HDMI input app (org.lumen.tvinput, APK name Z9xTvInput) for every model without its own one, read by
+# tools/devices/assemble_app.py (find_recipe falls back to it): the theme of every Lumen screen (apps/core/lumen-ui)
+# and the one Inter file of the shared menu with its licence, then the app. The HB and X50 recipes
+# (devices/goat_elegant/app/HbTvInput.layers, devices/_family/mt9681/app/X50TvInput.layers) build on the same layers.
+app       Z9xTvInput
+module    lumen-ui
+# the Lumen icon set: the Back key of the automatic switch tip (PlugTipWindow)
+module    lumen-icons
+file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
+file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
+top       apps/LumenTvInput
+# never part of an app tree: build output, APKs, notes, the build version (read by tools/devices/build_apps.sh)
+skip      build/ test/ *.apk CHANGES*.md README*.md SYNCED.txt .DS_Store BUILD_VERSION app.layers

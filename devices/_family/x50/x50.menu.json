@@ -9,6 +9,7 @@
     "keystone.color_uniformity": {},
     "picture.iris": {"options": ["dynamic", "f2", "f3", "f4", "f5_5", "f7"]},
     "picture.gamut": {"options": ["native", "bt2020", "p3", "bt709"]},
+    "picture.anti_rbe_mode": {"options": ["standard", "enhanced"]},
     "picture.db_page": {},
     "picture.db_page.switch": {},
     "picture.db_page.level": {"options": ["low", "high"]},
@@ -40,7 +41,7 @@
       "groups": [
         {"header": "projector_brightness", "rows": ["lamp", "picture.iris"]},
         {"header": "image", "rows": ["picture.mode", "picture.dv_screen", "picture.custom_new", {"page": "picture.settings", "groups": [{"rows": ["picture.custom_base"]}, {"header": "basic", "rows": ["picture.auto_switch", "picture.pq", "picture.memc"]}, {"header": "colour", "rows": ["picture.color_temp", "picture.wb", "picture.gamut", "picture.color_opt", "picture.cc"]}, {"header": "contrast", "rows": ["picture.gamma", "picture.gamma_index", "picture.hdr", "picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast", "picture.db_page", "picture.dynamic_black", "picture.black_tuning"]}, {"header": "clarity", "rows": ["picture.noise", "picture.super_res"]}, {"header": "image_more", "rows": ["picture.reset", "picture.custom_delete"]}]}, "picture.reset_all"]},
-        {"header": "image_more", "rows": ["picture.3d", "picture.style_filter", "picture.anti_rbe"]},
+        {"header": "image_more", "rows": ["picture.3d", "picture.style_filter", "picture.anti_rbe", "picture.anti_rbe_mode"]},
         {"header": "hdmi", "rows": ["hdmi.range", "hdmi.edid", "picture.aspect"]}
       ]
     }

@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Regenbogenreduzierung</string>
+    <string name="lumen_m_anti_rbe_mode">Modus der Regenbogenreduzierung</string>
+    <string name="lumen_m_anti_rbe_enhanced">Erweitert</string>
     <string name="lumen_m_zoom_move">Bildverschiebung</string>
     <string name="lumen_gm_rule_vrr_speed">Zuerst Turbo einschalten</string>
     <string name="lumen_gm_rule_hdr_signal">Prüfen Sie, ob das Gerät ein HDR-Signal ausgibt</string>

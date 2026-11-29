@@ -115,7 +115,7 @@ public final class FwCopyTests {
     static byte[] area(byte[] f, PostWrite w, int mark) {
         byte[] a = new byte[SZ];
         System.arraycopy(f, 0, a, 0, f.length);
-        if (!w.deviceWritten.isEmpty()) a[(int) w.deviceWritten.get(0)[0] + 4] ^= mark;
+        if (!w.deviceWritten.isEmpty()) a[(int) w.deviceWritten.get(0)[0] + 4] ^= (byte) mark;
         return a;
     }
 
