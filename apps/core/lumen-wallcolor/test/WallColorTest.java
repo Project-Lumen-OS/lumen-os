@@ -171,6 +171,28 @@ public final class WallColorTest {
         WallColorModel d = WallColorModel.read(new java.io.StringReader("# x\ntype=oops\n"));
         eq("bad type", 3, d.type); eq("default ambient", false, d.ambientLight);
 
+        // 5. the log lines (tag LumenWallColor, read from Lumen problem reports)
+        eq("log call", "call START", WallColorLog.call(WallColorStep.START));
+        eq("log answer", "AE_OFF ok=true", WallColorLog.answer(WallColorStep.AE_OFF, true));
+        eq("log answer refused", "START ok=false", WallColorLog.answer(WallColorStep.START, false));
+        eq("log failed result", "event result status=false code=3 raw=" + fail(3), WallColorLog.event(fail(3), ev(fail(3))));
+        eq("log matched result", "event result status=true code=0 raw=" + OK0, WallColorLog.event(OK0, ev(OK0)));
+        eq("log close", "event close trans=0 raw=" + CLOSE, WallColorLog.event(CLOSE, ev(CLOSE)));
+        eq("log show", "event show trans=100 raw=" + SHOW, WallColorLog.event(SHOW, ev(SHOW)));
+        eq("log not read", "event not read raw=not json", WallColorLog.event("not json", ev("not json")));
+        eq("log null", "event not read raw=null", WallColorLog.event(null, null));
+        StringBuilder big = new StringBuilder("{\"cmd\":\"show_detect\",\"trans\":80,\"points\":[");
+        while (big.length() < 260) big.append("[1810,1020],");
+        big.append("[0,0]]}");
+        String line = WallColorLog.event(big.toString(), ev(big.toString()));
+        eq("log long message cut at 200", "event show_detect trans=80 raw=" + big.substring(0, WallColorLog.RAW_MAX)
+                + "... (" + big.length() + " chars)", line);
+        eq("log 200 kept whole", 200, WallColorLog.raw(big.substring(0, 200)).length());
+        eq("log one line", "{\"cmd\":\"close\"} x", WallColorLog.raw("{\"cmd\":\"close\"}\nx"));
+        eq("log message", "shown message DISTANCE (code 3)", WallColorLog.message(WallColorMessage.failure(3)));
+        eq("log range", "shown message OUT_OF_RANGE (code -1)", WallColorLog.message(WallColorMessage.OUT_OF_RANGE));
+        eq("log shown", "shown result bar", WallColorLog.shown("result bar"));
+
         System.out.println((fails == 0 ? "PASS" : "FAIL") + " WallColorTest " + (checks - fails) + "/" + checks);
         System.exit(fails == 0 ? 0 : 1);
     }

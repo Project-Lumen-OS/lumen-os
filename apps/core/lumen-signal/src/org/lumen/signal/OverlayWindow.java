@@ -2,7 +2,6 @@
 package org.lumen.signal;
 
 import android.content.Context;
-import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -24,6 +23,8 @@ import org.lumen.projector.R;
 import org.lumen.remote.keys.KeyHook;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.theme.Overlays;
+import org.lumen.ui.theme.Theme;
 
 import java.util.Collections;
 import java.util.Set;
@@ -55,9 +56,9 @@ public final class OverlayWindow {
         void collapse();
     }
 
-    private static final String FONT = "fonts/InterVariable.ttf";
-    public static final int RADIUS = 24, HINT = 15, TITLE = 26, LABEL = 17, VALUE = 18, SMALL = 15, SECTION = 14,
-            ROW_H = 32;
+    public static final int RADIUS = Theme.Radius.OVERLAY_CARD, HINT = Theme.Type.OVERLAY_SMALL,
+            TITLE = Theme.Type.OVERLAY_TITLE, LABEL = Theme.Type.OVERLAY_LABEL, VALUE = Theme.Type.OVERLAY_VALUE,
+            SMALL = Theme.Type.OVERLAY_SMALL, SECTION = Theme.Type.OVERLAY_SECTION, ROW_H = 32;
     private static final int SCROLL_STEP = 120;
     /** Every overlay on screen: a Lumen panel coming or going changes whether they may take the keys. */
     private static final Set<OverlayWindow> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
@@ -281,14 +282,13 @@ public final class OverlayWindow {
 
     private WindowManager.LayoutParams params(boolean detail) {
         int w = d(detail ? SignalPlace.SHEET_W : SignalPlace.CARD_W);
-        int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+        int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
-        if (!detail) flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-        else flags = focusFlags(flags, takesKeys());
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(w,
-                detail ? SignalPlace.sheetHeight(c.getResources().getDisplayMetrics().heightPixels, px)
-                        : ViewGroup.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, PixelFormat.TRANSLUCENT);
+        WindowManager.LayoutParams p;
+        // the card never takes a key: the theme's passive overlay, at full colour (never dimmed to 0.8)
+        if (!detail) p = Overlays.passive(c, w, ViewGroup.LayoutParams.WRAP_CONTENT, flags);
+        else p = Overlays.panel(w, SignalPlace.sheetHeight(c.getResources().getDisplayMetrics().heightPixels, px),
+                focusFlags(flags, takesKeys()));
         p.gravity = Gravity.TOP | Gravity.END;
         p.x = d(detail ? SignalPlace.SHEET_RIGHT : SignalPlace.CARD_RIGHT);
         p.y = d(detail ? SignalPlace.SHEET_TOP : SignalPlace.CARD_TOP);
@@ -354,7 +354,7 @@ public final class OverlayWindow {
         l.addView(icon(icon, size + 4, iconInk));
         TextView t = text(s, size, tf, ink);
         l.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        ((LinearLayout.LayoutParams) t.getLayoutParams()).setMarginStart(d(10));
+        ((LinearLayout.LayoutParams) t.getLayoutParams()).setMarginStart(d(Theme.Space.S10));
         return l;
     }
 
@@ -431,16 +431,23 @@ public final class OverlayWindow {
     /** Design px at 1920x1080 on this screen. */
     public int d(int designPx) { return Math.round(designPx * px); }
 
-    public Typeface regular() { return regular != null ? regular : (regular = font(450, Typeface.DEFAULT)); }
+    public Typeface regular() {
+        return regular != null ? regular : (regular = font(Theme.Weight.W450, Typeface.DEFAULT));
+    }
 
-    public Typeface medium() { return medium != null ? medium : (medium = font(540, Typeface.DEFAULT)); }
+    public Typeface medium() {
+        return medium != null ? medium : (medium = font(Theme.Weight.W540, Typeface.DEFAULT));
+    }
 
-    public Typeface bold() { return bold != null ? bold : (bold = font(620, Typeface.DEFAULT_BOLD)); }
+    public Typeface bold() {
+        return bold != null ? bold : (bold = font(Theme.Weight.W620, Typeface.DEFAULT_BOLD)); // theme: fallback face
+    }
 
     /** Inter (the menu's font, assets of lumen-menu) at a weight; the system font when the app has none. */
     private Typeface font(int weight, Typeface fallback) {
         try {
-            Typeface t = new Typeface.Builder(c.getAssets(), FONT).setFontVariationSettings("'wght' " + weight).build();
+            Typeface t = new Typeface.Builder(c.getAssets(), Theme.Type.FAMILY)
+                    .setFontVariationSettings("'wght' " + weight).build();
             return t != null ? t : fallback;
         } catch (Throwable t) {
             return fallback;

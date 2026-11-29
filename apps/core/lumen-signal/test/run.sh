@@ -21,7 +21,9 @@ S="$HERE/src/org/lumen/signal"
   "$S/RowTone.java" "$S/SignalItems.java" "$S/SignalLook.java" "$S/ReadSpeed.java" "$S/SignalPlace.java" \
   "$S/HdmiRxInfo.java" "$S/InfoFrames.java" "$S/PacketLayout.java" "$S/FormatWatch.java" "$S/SignalRefresh.java" \
   "$S/OkHold.java" "$S/SteadyRate.java" \
-  "$HERE/../lumen-ui/src/org/lumen/ui/Palette.java" "$HERE/test/SignalTest.java" "$HERE/test/HdmiRxTest.java" \
+  "$HERE/../lumen-ui/src/org/lumen/ui/Palette.java" "$HERE/../lumen-ui/src/org/lumen/ui/Grid.java" \
+  "$HERE/../lumen-ui/src/org/lumen/ui/theme/"Theme*.java "$HERE/../lumen-ui/src/org/lumen/ui/theme/TextStyle.java" \
+  "$HERE/test/SignalTest.java" "$HERE/test/HdmiRxTest.java" \
   "$HERE/test/OkHoldTest.java"
 bad=0
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.signal.SignalTest || bad=1

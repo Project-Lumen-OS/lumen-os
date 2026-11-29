@@ -28,6 +28,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import org.lumen.home.R;
+import org.lumen.ui.theme.Theme;
 
 import java.util.TimeZone;
 
@@ -60,8 +61,8 @@ public final class SkyView extends View {
     public static final String AUTO = "auto";
 
     private static final String TAG = "Z9xSky";
-    private static final int BG = 0xFF0A0908;
-    private static final long FADE_MS = 700;
+    private static final int BG = Theme.Color.NIGHT_BG;
+    private static final long FADE_MS = Theme.Motion.MS700;
     private static final long RELEASE_HIDDEN_MS = 20_000;
     private static final long BACK_GRACE_MS = 120;   // a swapped-out frame may still be on screen
     private static final long RETRY_MS = 10_000;     // after a failed render (out of memory, ...)
@@ -304,7 +305,7 @@ public final class SkyView extends View {
         mScrimLeft = l;
         mScrimBottom = b;
         mScrimL.setShader(l <= 0 ? null : new LinearGradient(0, 0, 1460, 0,
-                new int[]{SkyLook.alpha(BG, 0.94f * l), SkyLook.alpha(BG, 0.8f * l), SkyLook.alpha(BG, 0.22f * l),
+                new int[]{SkyLook.alpha(BG, Theme.Alpha.A94 * l), SkyLook.alpha(BG, Theme.Alpha.A80 * l), SkyLook.alpha(BG, Theme.Alpha.A22 * l),
                         SkyLook.alpha(BG, 0)},
                 new float[]{0, 0.27f / 0.76f, 0.57f / 0.76f, 1}, Shader.TileMode.CLAMP));
         mScrimTop = 1080 - 620 * b;
@@ -640,7 +641,7 @@ public final class SkyView extends View {
         Bitmap b = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setShader(new RadialGradient(24, 24, 24, new int[]{0x99FFD678, 0x99FFD678, 0x00FFD678},
+        p.setShader(new RadialGradient(24, 24, 24, new int[]{0x99FFD678, 0x99FFD678, 0x00FFD678}, // theme: sky art
                 new float[]{0, 0.2f, 1}, Shader.TileMode.CLAMP));
         c.drawCircle(24, 24, 24, p);
         return b;
@@ -1051,10 +1052,10 @@ public final class SkyView extends View {
 
         // stars twinkle (prototype lw-twinkle: 0.2 .. 1 over 2..6 s)
         if ((g & G_STARS) != 0 && k.starA > 0.01f) {
-            mDot.setColor(0xFFFFFFFF);
+            mDot.setColor(Theme.Color.WHITE);
             for (int i = 0; i < STARS; i++) {
                 if (mix && mStarHid[i]) continue;
-                if (mix) mDot.setColor(under(0xFFFFFFFF, scrimAt(mStarX[i], mStarY[i])));
+                if (mix) mDot.setColor(under(Theme.Color.WHITE, scrimAt(mStarX[i], mStarY[i])));
                 float o = k.starA * (0.2f + 0.8f * wave(t, mStarP[i], mStarPh[i])) * a;
                 mDot.setAlpha(Math.round(255 * o));
                 c.drawCircle(mStarX[i], mStarY[i], mStarR[i], mDot);
@@ -1091,7 +1092,7 @@ public final class SkyView extends View {
             float bx = -300 + 2600 * q, by = -120 * q;
             mStroke.setColor(k.birdColor);
             mStroke.setAlpha(Math.round(255 * a));
-            mStroke.setStrokeWidth(2);
+            mStroke.setStrokeWidth(Theme.Stroke.W2);
             for (int i = 0; i < BIRDS; i++) {
                 float x = 80 + BIRD_DX[i] + bx, y = k.horizon - 330 + BIRD_DY[i] + by;
                 float s = 0.675f + 0.325f * (float) Math.cos(2 * Math.PI * cyc(t, 1.1f + (i % 3) * 0.15f, i * 0.3f));
@@ -1118,10 +1119,10 @@ public final class SkyView extends View {
             float[] l = Scenes.city().lights;
             for (int i = 0; i < l.length; i += 3) {
                 float on = cyc(t, 1.6f, l[i + 2]) < 0.2f ? 1f : 0.15f;
-                mDot.setColor(mix ? under(0xFFFF4A3D, scrimAt(l[i], l[i + 1])) : 0xFFFF4A3D);
+                mDot.setColor(mix ? under(0xFFFF4A3D, scrimAt(l[i], l[i + 1])) : 0xFFFF4A3D); // theme: sky art
                 mDot.setAlpha(Math.round(255 * on * k.windows * a));
                 c.drawCircle(l[i], l[i + 1], 2.5f, mDot);
-                mDot.setAlpha(Math.round(64 * on * k.windows * a));
+                mDot.setAlpha(Math.round(64 * on * k.windows * a)); // theme: sky art
                 c.drawCircle(l[i], l[i + 1], 7, mDot);
             }
         }
@@ -1136,7 +1137,7 @@ public final class SkyView extends View {
                 if (mix) mDot.setColor(under(k.glintColor, scrimAt(x + mGlintW[i] / 2, y + 1.5f)));
                 mDot.setAlpha(Math.round(255 * o));
                 mDst.set(x, y, x + mGlintW[i], y + 3);
-                c.drawRoundRect(mDst, 1.5f, 1.5f, mDot);
+                c.drawRoundRect(mDst, Theme.Radius.R1_5, Theme.Radius.R1_5, mDot);
             }
         }
         // fog bands sway (prototype lw-fog: +-60 px over 30..50 s)
@@ -1163,7 +1164,7 @@ public final class SkyView extends View {
                 mBmp.setAlpha(Math.round(mix ? 255 * o * (1 - sc) : 255 * o));
                 mDst.set(x - 21, y - 21, x + 27, y + 27);
                 c.drawBitmap(mGlow, null, mDst, mBmp);
-                mDot.setColor(mix ? under(0xFFFFE9A8, sc) : 0xFFFFE9A8);
+                mDot.setColor(mix ? under(0xFFFFE9A8, sc) : 0xFFFFE9A8); // theme: sky art
                 mDot.setAlpha(Math.round(255 * o));
                 c.drawCircle(x + 3, y + 3, 3, mDot);
             }
@@ -1180,24 +1181,24 @@ public final class SkyView extends View {
                 mRain[j + 2] = x - 3.5f;
                 mRain[j + 3] = y + 17;
             }
-            mStroke.setColor(0xFFD2E1F0);
-            mStroke.setAlpha(Math.round(128 * a));
-            mStroke.setStrokeWidth(2);
+            mStroke.setColor(0xFFD2E1F0); // theme: sky art
+            mStroke.setAlpha(Math.round(128 * a)); // theme: sky art
+            mStroke.setStrokeWidth(Theme.Stroke.W2);
             if (!mix) {
                 c.drawLines(mRain, 0, DROPS * 4, mStroke);
                 return;
             }
             for (int j = 0; j < DROPS * 4; j += 4) { // each streak in the scrims' darkening at its middle
-                mStroke.setColor(under(0xFFD2E1F0, scrimAt(mRain[j] - 3.5f, mRain[j + 1] + 17)));
-                mStroke.setAlpha(Math.round(128 * a));
+                mStroke.setColor(under(0xFFD2E1F0, scrimAt(mRain[j] - 3.5f, mRain[j + 1] + 17))); // theme: sky art
+                mStroke.setAlpha(Math.round(128 * a)); // theme: sky art
                 c.drawLine(mRain[j], mRain[j + 1], mRain[j + 2], mRain[j + 3], mStroke);
             }
         } else if (k.precip == SkyLook.SNOW) {
-            mDot.setColor(0xFFFFFFFF);
+            mDot.setColor(Theme.Color.WHITE);
             for (int i = 0; i < FLAKES; i++) {
                 float y = -60 + 1200 * cyc(t, mFlakeP[i], mFlakePh[i]);
                 float x = mFlakeX[i] - 14 + 28 * wave(t, mSwayP[i], mSwayPh[i]);
-                if (mix) mDot.setColor(under(0xFFFFFFFF, scrimAt(x, y)));
+                if (mix) mDot.setColor(under(Theme.Color.WHITE, scrimAt(x, y)));
                 mDot.setAlpha(Math.round(255 * mFlakeA[i] * a));
                 c.drawCircle(x, y, mFlakeR[i], mDot);
             }

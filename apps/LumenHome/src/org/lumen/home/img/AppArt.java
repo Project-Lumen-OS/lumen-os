@@ -16,6 +16,9 @@ import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.text.TextUtils;
 
+import org.lumen.ui.Inter;
+import org.lumen.ui.theme.Theme;
+
 /**
  * Renders app art on an image worker thread (direction D):
  *  - the app's own 16:9 Android TV banner (PackageManager.getActivityBanner, then getApplicationBanner;
@@ -29,7 +32,7 @@ import android.text.TextUtils;
 final class AppArt {
     private AppArt() {}
 
-    static Bitmap banner(Context c, String flatComponent, String label, int w, int h, int surface) {
+    static Bitmap banner(Context c, String flatComponent, String label, int w, int h) {
         PackageManager pm = c.getPackageManager();
         ComponentName cn = ComponentName.unflattenFromString(flatComponent);
         if (cn == null) return null;
@@ -49,7 +52,7 @@ final class AppArt {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         if (banner != null) {
-            cv.drawColor(surface);
+            cv.drawColor(Theme.Color.BANNER_UNDER);
             int iw = banner.getIntrinsicWidth(), ih = banner.getIntrinsicHeight();
             if (iw > 0 && ih > 0) {
                 // cover the card, keep the banner's aspect (most are 16:9 = card aspect)
@@ -71,9 +74,9 @@ final class AppArt {
         if (icon != null) drawFitted(cv, icon, ix, iy, is, is);
         TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         Typeface tf = org.lumen.home.ui.Theme.SEMIBOLD;
-        tp.setTypeface(tf != null ? tf : Typeface.create(Typeface.SANS_SERIF, 600, false));
-        tp.setTextSize(h * 0.14f);
-        tp.setColor(0xFFF4EFE6);
+        tp.setTypeface(tf != null ? tf : Inter.fallback(Theme.Weight.SEMIBOLD));
+        tp.setTextSize(h * 0.14f); // theme: the drawn name scales with its banner, 14 % of its height
+        tp.setColor(Theme.Color.NIGHT_TEXT);
         CharSequence t = TextUtils.ellipsize(label == null ? "" : label, tp, w * 0.86f, TextUtils.TruncateAt.END);
         float tw = tp.measureText(t, 0, t.length());
         cv.drawText(t, 0, t.length(), (w - tw) / 2f, h * 0.86f, tp);
@@ -145,14 +148,14 @@ final class AppArt {
 
     /** Most saturated colour of the icon, darkened for a tile background (warm neutral without one). */
     private static int tileColor(Drawable icon) {
-        if (icon == null) return 0xFF2A2520;
+        if (icon == null) return Theme.Color.BANNER_TILE;
         Bitmap s = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(s);
         icon.setBounds(0, 0, 24, 24);
         icon.draw(cv);
         int c = DominantColor.of(s);
         s.recycle();
-        if (c == 0) return 0xFF2A2520;
+        if (c == 0) return Theme.Color.BANNER_TILE;
         float[] hsv = new float[3];
         Color.colorToHSV(c, hsv);
         // deep, calm tones: yellow/olive hues get less saturation so they never turn muddy

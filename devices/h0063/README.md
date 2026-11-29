@@ -8,6 +8,10 @@ V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super
 
 - State 2026-11-13: trial image built, not published, no unit ever read. Own keys `~/.lumen-keys/h0063` (Mac only), public
   certificates in `certs/` (platform, OTA, APEX `certs/apex`).
+- Since titan-open-1129 (owner 2026-11-29, no unit read): the install from Lumen OS Live is LIVE on v1.3.38
+  (gsi-research/H0063_FW_1.3.38.md), and the public image carries the shared updater as the X50 does: wire id `titanmax`,
+  `ota.conf`, `image/otacerts.zip`, channel `update-titanmax-test.json` on the tag x50. The lines below on DRY rows and
+  trial only describe the state before.
 - Image: the X50 family recipe (`build.conf`, steps `devices/g0111/image/steps.tsv`) with this model's identity
   (`image/h0063_prop_pub.txt`, `image/h0063_model_prop.txt` = the stock H0063 file by the rule of `x50_props.py`). No tool names
   this model: `devices/g0111/image/x50_family.py` reads the family from the build descriptors.

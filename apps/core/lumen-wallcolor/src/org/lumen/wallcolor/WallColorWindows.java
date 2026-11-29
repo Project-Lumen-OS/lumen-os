@@ -62,6 +62,7 @@ final class WallColorWindows implements WallColorView {
 
     @Override public void showIntro() {
         if (intro != null) return;
+        Log.i(WallColor.TAG, WallColorLog.shown("card"));
         Palette p = LumenTheme.palette(c);
         FrameLayout root = keys(new FrameLayout(c), () -> flow.back());
         root.setBackgroundColor(Palette.alpha(p.scrim, 0.72f));
@@ -105,6 +106,7 @@ final class WallColorWindows implements WallColorView {
 
     @Override public void showPattern(float alpha) {
         if (pattern != null) remove(pattern);
+        Log.i(WallColor.TAG, WallColorLog.shown("pattern alpha=" + alpha));
         PatternView v = new PatternView(c, false, model.type, c.getString(R.string.lumen_wallcolor_running));
         v.setFocusable(true);
         v.setOnKeyListener((view, code, e) -> code != KeyEvent.KEYCODE_HOME && code != KeyEvent.KEYCODE_POWER);
@@ -123,6 +125,7 @@ final class WallColorWindows implements WallColorView {
         PatternView v = pattern;
         pattern = null;
         if (v == null) return;
+        Log.i(WallColor.TAG, "pattern closed" + (fade ? "" : " at once"));
         if (!fade) {
             remove(v);
             return;
@@ -136,6 +139,7 @@ final class WallColorWindows implements WallColorView {
 
     @Override public void showResult() {
         if (result != null) return;
+        Log.i(WallColor.TAG, WallColorLog.shown("result bar"));
         Palette p = LumenTheme.palette(c);
         LinearLayout bar = keys(new LinearLayout(c), () -> flow.backOnResult());
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -163,6 +167,7 @@ final class WallColorWindows implements WallColorView {
 
     @Override public void showSaveAsk() {
         if (ask != null) return;
+        Log.i(WallColor.TAG, WallColorLog.shown("save question"));
         Palette p = LumenTheme.palette(c);
         FrameLayout root = keys(new FrameLayout(c), () -> flow.backOnSaveAsk());
         root.setBackgroundColor(Palette.alpha(p.scrim, 0.5f));
@@ -194,6 +199,7 @@ final class WallColorWindows implements WallColorView {
     }
 
     @Override public void toast(WallColorMessage m) {
+        Log.i(WallColor.TAG, WallColorLog.message(m));
         TvFocus.toast(c, text(m), true);
     }
 

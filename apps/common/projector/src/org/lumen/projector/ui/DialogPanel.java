@@ -40,7 +40,7 @@ public class DialogPanel extends Panel {
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        return OverlayHost.params(true, Theme.px(c, Theme.DIALOG_WIDTH), ViewGroup.LayoutParams.WRAP_CONTENT,
+        return OverlayHost.params(Theme.px(c, Theme.DIALOG_WIDTH), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER);
     }
 

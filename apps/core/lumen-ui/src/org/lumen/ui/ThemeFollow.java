@@ -8,7 +8,7 @@ package org.lumen.ui;
  *   <li>a screen that is not on screen, or with the system animations removed, takes the new colours at once (nothing
  *       old is ever drawn again, so no wrong theme flashes in);</li>
  *   <li>a visible screen first freezes what is on screen now over the window, re-styles its views in place under it
- *       and then fades the frozen picture out ({@link Tokens#MS_THEME}, {@link Motion#STANDARD});</li>
+ *       and then fades the frozen picture out (Theme.Motion.THEME, Curves.STANDARD);</li>
  *   <li>a change during a fade freezes the mixed picture on screen and fades again from there, never jumping;</li>
  *   <li>a stop (onStop, window gone) ends a fade at once.</li>
  * </ul>

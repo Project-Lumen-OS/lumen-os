@@ -191,7 +191,7 @@ public abstract class RoundTilePanel extends Panel {
     @Override protected long autoHideMs() { return AUTO_HIDE_MS; }
 
     @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
-        return OverlayHost.params(true, ViewGroup.LayoutParams.MATCH_PARENT,
+        return OverlayHost.params(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER);
     }
 

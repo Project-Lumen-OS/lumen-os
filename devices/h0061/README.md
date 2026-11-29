@@ -9,6 +9,10 @@ config folder comparison: gsi-research/H0061_TITAN_NOIR.md.
 
 - State 2026-11-19: trial image only, no unit ever read. Own keys `~/.lumen-keys/h0061` (Mac only), public certificates in
   `certs/` (platform, OTA, APEX `certs/apex`).
+- Since titan-open-1129 (owner 2026-11-29, no unit read): the install from Lumen OS Live is LIVE on v1.3.38
+  (gsi-research/H0063_FW_1.3.38.md), and the public image carries the shared updater as the X50 does: wire id `titannoir`,
+  `ota.conf`, `image/otacerts.zip`, channel `update-titannoir-test.json` on the tag x50. The lines below on DRY rows and
+  trial only describe the state before.
 - Image: the X50 family recipe (`build.conf`, steps `devices/g0111/image/steps.tsv`) with this model's identity
   (`image/h0061_prop_pub.txt`, `image/h0061_model_prop.txt` = the stock H0061 file by the rule of `x50_props.py`; the stock file
   is the H0062 one with product dianahy).

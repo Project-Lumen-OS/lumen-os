@@ -269,10 +269,11 @@ public final class WatchTest {
 
     static void wiring() throws Exception {
         String sa = src("search/SearchActivity.java"), tile = src("ui/TileView.java"), home = src("HomeActivity.java");
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("static final int FIELD_Z = (\\d+);").matcher(sa);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("static final int FIELD_Z = Elevation\\.E(\\d+);").matcher(sa);
         int z = m.find() ? Integer.parseInt(m.group(1)) : 0;
         check(sa.contains("mField.setElevation(Theme.pxf(FIELD_Z))") && sa.contains("mMic.setElevation(Theme.pxf(FIELD_Z))")
-                && z > 10 && sa.contains("Theme.pxf(10) : Theme.pxf(2)"), "search: the query text sits above the field box (it hid the query)");
+                && z > 10 && sa.contains("Theme.pxf(Elevation.E10) : Theme.pxf(Elevation.E2)"),
+                "search: the query text sits above the field box (it hid the query)");
         check(sa.contains("content = Relevance.rank(content, k -> k.title, q);"), "search: results ranked by relevance");
         check(sa.contains("(caption ? CAPTION_H : 0)") && sa.contains("top += pitch(r);"), "search: room under the results for the focused caption (it ran into Искать в)");
         check(sa.contains("v.setAppIcon(o.icon)") && !sa.contains("v.setIcon(((Drawable) o[2]).mutate())"), "search: Искать в shows the real icon");

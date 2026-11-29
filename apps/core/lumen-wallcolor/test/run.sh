@@ -5,7 +5,9 @@
 #     every model file (devices/*/wallcolor.conf: card text variant, pattern type);
 #  2. every message has a text and every text key is in all 18 locale files of the module;
 #  3. the module never names a vendor call: the HAL is the app's (WallColorHal), the codes live in hal/codes.tsv;
-#  4. no model sends a factory calibration call (startAutoColorCalibration, its check, its data) anywhere in the apps.
+#  4. no model sends a factory calibration call (startAutoColorCalibration, its check, its data) anywhere in the apps;
+#  5. the log: every vendor call, answer, message and what the user is shown is logged under LumenWallColor, both
+#     projector parts log every vendor answer, and a problem report keeps the tag (log keeper IMP, org.lumen apps).
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
@@ -16,7 +18,7 @@ bad=0
 S=$HERE/src/org/lumen/wallcolor
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/WallColorStep.java" "$S/WallColorHal.java" \
   "$S/WallColorEvent.java" "$S/WallColorMessage.java" "$S/WallColorView.java" "$S/WallColorFlow.java" \
-  "$S/WallColorPattern.java" "$S/WallColorModel.java" "$HERE/test/WallColorTest.java"
+  "$S/WallColorPattern.java" "$S/WallColorModel.java" "$S/WallColorLog.java" "$HERE/test/WallColorTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.wallcolor.WallColorTest \
   "$G/devices/horse_popular/wallcolor.conf" false 3 "$G/devices/goat_elegant/wallcolor.conf" false 3 \
   "$G/devices/g0111/wallcolor.conf" true 3 "$G/devices/g0100/wallcolor.conf" true 3 \
@@ -57,5 +59,42 @@ if grep -rn -E "START_AUTO_COLOR_CALIBRATION|AUTO_COLOR_CALIBRATION_CHECK|GET_AU
 else
   echo "ok   no factory calibration call in any projector app or code table"
 fi
+python3 - "$G" <<'PY' || bad=1
+import os, re, sys
+g = sys.argv[1]
+def src(rel): return open(os.path.join(g, rel), encoding="utf-8").read()
+ok = True
+def check(what, cond):
+    global ok
+    if not cond: print("FAIL " + what); ok = False
+wc = src("apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColor.java")
+win = src("apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java")
+check("WallColor.TAG is LumenWallColor", 'public static final String TAG = "LumenWallColor";' in wc)
+check("every vendor call and answer logged", "Log.i(TAG, WallColorLog.call(call));" in wc and "Log.i(TAG, WallColorLog.answer(call, ok));" in wc)
+check("every vendor message logged read", "Log.i(TAG, WallColorLog.event(value, e));" in wc)
+check("every message shown logged", "Log.i(WallColor.TAG, WallColorLog.message(m));\n        TvFocus.toast(c, text(m), true);" in win)
+for what in ("card", "result bar", "save question"):
+    check("shown %s logged" % what, 'WallColorLog.shown("%s")' % what in win)
+for rel in ("apps/LumenProjector/core/src/org/lumen/projector/GmpfWallColor.java",
+            "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50WallColor.java"):
+    t = src(rel)
+    n = os.path.basename(rel)
+    check(n + " logs under the module tag", "private static final String TAG = WallColor.TAG;" in t)
+    for call in ("setAEOnOff(false) = ", "startAutoColor() = ", "setAutoColorCalibration() = ", "setAutoColorDefault() = "):
+        check(n + " logs " + call.strip(" ="), 'Log.i(TAG, "%s' % call in t)
+    check(n + " logs a failed call", 'Log.w(TAG, c + " failed: " + e);' in t and "done.done(ok);" in t)
+gm = src("apps/LumenProjector/core/src/org/lumen/projector/GmpfWallColor.java")
+check("GmpfWallColor answers a call the HAL skipped", 'Log.w(TAG, c + " skipped: the HAL is not connected");\n            done.done(false);' in gm
+      and "Hal.runDelayed((g, g2) -> {" in gm)
+check("GmpfWallColor answers a call never queued", 'Log.w(TAG, c + " not sent: no HAL controller");\n            done.done(false);' in gm)
+rep = src("apps/core/lumen-report/image/lumen_report.sh")
+imp = re.search(r"^IMP='([^']+)'", rep, re.M)
+check("log keeper never caps LumenWallColor nor LumenToast", imp is not None and all(re.match(imp.group(1), t) for t in ("LumenWallColor", "LumenToast")))
+check("the report's full log is main, system and events", "logcat -d -D -b main,system,events -v threadtime -v uid" in rep)
+own = src("apps/core/lumen-report/src/org/lumen/report/OwnApps.java")
+check("reports keep the lines of org.lumen apps (org.lumen.projector)", '"org.lumen."' in own)
+print(("ok  " if ok else "FAIL") + " the wall colour log and its place in problem reports")
+sys.exit(0 if ok else 1)
+PY
 [ $bad = 0 ] && echo "PASS lumen-wallcolor" || echo "FAIL lumen-wallcolor"
 exit $bad

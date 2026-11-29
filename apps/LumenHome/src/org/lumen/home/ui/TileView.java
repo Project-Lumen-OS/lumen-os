@@ -4,7 +4,6 @@ package org.lumen.home.ui;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Outline;
 import android.graphics.Paint;
@@ -17,10 +16,19 @@ import android.widget.FrameLayout;
 
 import org.lumen.ui.FocusRing;
 import org.lumen.ui.Grid;
-import org.lumen.ui.Motion;
 import org.lumen.ui.Palette;
 import org.lumen.ui.RingPaint;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Alpha;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Size;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 /**
  * One focusable item of a Home row: a "Continue" card (art, app badge, ONE progress bar or a
@@ -36,7 +44,7 @@ import org.lumen.ui.Tokens;
  */
 public class TileView extends FrameLayout {
     public static final int CARD = 0, BANNER = 1, INPUT = 2, REC = 3, DOCK = 4, UPNEXT = 5, CHIP = 6, ROUND = 7;
-    private static final float LIFT = 6, LIFT_SCALE = 1.12f, PILL_SCALE = 1.06f;
+    private static final float LIFT = Space.S6, LIFT_SCALE = Focus.LIFT, PILL_SCALE = Focus.TILE;
 
     public final int kind;
     private final int mW, mH, mRadius;
@@ -49,7 +57,7 @@ public class TileView extends FrameLayout {
     private boolean mFocused, mMoving;
     private CharSequence mTitle = "", mSub = "", mTagText = "";
     private Bitmap mBitmap, mBadge;
-    private int mProgress = -1, mPlaceholder = 0xFF2A2F38;
+    private int mProgress = -1, mPlaceholder = Color.ART_PLACEHOLDER;
     private boolean mTintIcon = true;
     private Drawable mIcon;
     private boolean mOff;
@@ -65,10 +73,10 @@ public class TileView extends FrameLayout {
         this.kind = kind;
         switch (kind) {
             case BANNER:
-                mW = Tokens.BANNER_W; mH = Tokens.BANNER_H; mRadius = Tokens.R_BANNER; mScale = Tokens.SCALE_BANNER;
+                mW = Size.BANNER_W; mH = Size.BANNER_H; mRadius = Radius.BANNER; mScale = Focus.BANNER;
                 break;
             case INPUT:
-                mW = Tokens.INPUT_W; mH = Tokens.INPUT_H; mRadius = Tokens.R_TILE; mScale = Tokens.SCALE_TILE;
+                mW = Size.INPUT_W; mH = Size.INPUT_H; mRadius = Radius.TILE; mScale = Focus.TILE;
                 break;
             case DOCK:
                 mW = Grid.DOCK_W; mH = Grid.DOCK_H; mRadius = 22; mScale = LIFT_SCALE;
@@ -83,7 +91,7 @@ public class TileView extends FrameLayout {
                 mW = Grid.ROUND; mH = Grid.ROUND; mRadius = Grid.ROUND / 2; mScale = PILL_SCALE;
                 break;
             default:
-                mW = Tokens.CARD_W; mH = Tokens.CARD_H; mRadius = Tokens.R_CARD; mScale = Tokens.SCALE_CARD;
+                mW = Size.CARD_W; mH = Size.CARD_H; mRadius = Radius.CARD; mScale = Focus.CARD;
         }
         setWillNotDraw(false);
         setClipChildren(false);
@@ -200,8 +208,8 @@ public class TileView extends FrameLayout {
             return;
         }
         mAnim = android.animation.ValueAnimator.ofFloat(mFocus, to);
-        mAnim.setDuration(showcase() ? Tokens.MS_SHOWCASE : on ? Theme.FOCUS_IN_MS : Theme.FOCUS_OUT_MS);
-        mAnim.setInterpolator(showcase() ? Motion.SHOWCASE : Theme.EMPHASIZED);
+        mAnim.setDuration(showcase() ? Motion.SHOWCASE : on ? Theme.FOCUS_IN_MS : Theme.FOCUS_OUT_MS);
+        mAnim.setInterpolator(showcase() ? Curves.EASE_OUT : Theme.EMPHASIZED);
         mAnim.addUpdateListener(a -> apply((Float) a.getAnimatedValue()));
         mAnim.start();
     }
@@ -247,13 +255,13 @@ public class TileView extends FrameLayout {
         if (mFocus > 0f) {
             mShadow.setColor(Theme.alpha(Theme.BG, 1f));
             mShadow.setShadowLayer(Theme.pxf(Theme.P.shadowBlur) / 2f, 0, Theme.pxf(Theme.P.shadowY),
-                    Theme.alpha(Theme.SHADOW, Color.alpha(Theme.SHADOW) / 255f * mFocus));
+                    Theme.alpha(Theme.SHADOW, android.graphics.Color.alpha(Theme.SHADOW) / 255f * mFocus));
             mR.set(0, 0, w, h);
             c.drawRoundRect(mR, r, r, mShadow);
         } else if (!Theme.dark()) {
             // resting elevation e1 of the light theme: the depth of the field comes from here
             mShadow.setColor(Theme.SURFACE);
-            mShadow.setShadowLayer(Theme.pxf(Tokens.E1_BLUR) / 2f, 0, Theme.pxf(Tokens.E1_Y), Theme.P.elevation);
+            mShadow.setShadowLayer(Theme.pxf(Elevation.E1_BLUR) / 2f, 0, Theme.pxf(Elevation.E1_Y), Theme.P.elevation);
             mR.set(0, 0, w, h);
             c.drawRoundRect(mR, r, r, mShadow);
         }
@@ -273,7 +281,8 @@ public class TileView extends FrameLayout {
         float w = getWidth(), h = getHeight(), r = Theme.pxf(mRadius), f = mFocus;
         boolean dark = Theme.dark();
         float y0 = lifts() ? 10 : 8, b0 = lifts() ? 24 : 22, y1 = lifts() ? 34 : 26, b1 = lifts() ? 60 : 56;
-        float a0 = lifts() ? (dark ? 0.28f : 0.14f) : (dark ? 0f : 0.08f), a1 = dark ? (lifts() ? 0.50f : 0.55f) : (lifts() ? 0.30f : 0.22f);
+        float a0 = lifts() ? (dark ? Alpha.A28 : Alpha.A14) : (dark ? 0f : Alpha.A08),
+                a1 = dark ? (lifts() ? Alpha.A50 : Alpha.A55) : (lifts() ? Alpha.A30 : Alpha.A22);
         float a = a0 + (a1 - a0) * f;
         if (a > 0.005f) {
             c.save();
@@ -282,9 +291,9 @@ public class TileView extends FrameLayout {
                 c.translate(0, mArt.getTranslationY());
                 c.scale(s, s, w / 2f, h / 2f);
             }
-            mShadow.setColor(dark ? 0xFF000000 : Theme.SURFACE);
+            mShadow.setColor(dark ? Theme.BLACK : Theme.SURFACE);
             mShadow.setShadowLayer(Theme.pxf(b0 + (b1 - b0) * f) / 2f, 0, Theme.pxf(y0 + (y1 - y0) * f),
-                    Theme.alpha(dark ? 0xFF000000 : 0xFF101828, a));
+                    Theme.alpha(dark ? Theme.BLACK : Color.TILE_SHADOW, a));
             mR.set(0, 0, w, h);
             c.drawRoundRect(mR, r, r, mShadow);
             c.restore();
@@ -292,7 +301,7 @@ public class TileView extends FrameLayout {
         super.dispatchDraw(c);
         ring(c, w, h, r);
         if (kind == DOCK && f > 0f && mTitle.length() > 0) {
-            TextPaint t = Ink.paint(24, 600, Theme.alpha(Theme.TEXT1, f));
+            TextPaint t = Ink.paint(Type.T24, Weight.SEMIBOLD, Theme.alpha(Theme.TEXT1, f));
             float tw = Ink.fitWidth(mTitle, w + Theme.pxf(80), t);
             Ink.fitLine(c, mTitle, (w - tw) / 2f, h + Theme.pxf(Grid.DOCK_LABEL_GAP) + Theme.pxf(24), w + Theme.pxf(80), t);
         }
@@ -311,11 +320,11 @@ public class TileView extends FrameLayout {
     }
 
     private void caption(Canvas c, float w, float h) {
-        TextPaint t = Ink.paint(Tokens.TYPE_LABEL, 620, Theme.alpha(Theme.TEXT1, mFocus));
+        TextPaint t = Ink.paint(Type.LABEL, Weight.W620, Theme.alpha(Theme.TEXT1, mFocus));
         float y = h + Theme.pxf(22) + Theme.pxf(22);
         Ink.line(c, mTitle, 0, y, w * 1.4f, t);
         if (mSub.length() > 0) {
-            TextPaint s = Ink.paint(Tokens.TYPE_CAPTION, 520, Theme.alpha(Theme.TEXT3, mFocus));
+            TextPaint s = Ink.paint(Type.CAPTION, Weight.CAPTION, Theme.alpha(Theme.TEXT3, mFocus));
             Ink.line(c, mSub, 0, y + Theme.pxf(28), w * 1.4f, s);
         }
     }
@@ -362,7 +371,7 @@ public class TileView extends FrameLayout {
                 drawFace(c, w, h);
                 return;
             }
-            c.drawColor(mBitmap == null ? (kind == BANNER ? Theme.SURFACE : mPlaceholder) : Color.BLACK);
+            c.drawColor(mBitmap == null ? (kind == BANNER ? Theme.SURFACE : mPlaceholder) : Theme.BLACK);
             if (mBitmap != null) {
                 float bw = mBitmap.getWidth(), bh = mBitmap.getHeight();
                 float s = Math.max(w / bw, h / bh);
@@ -370,14 +379,14 @@ public class TileView extends FrameLayout {
                 mM.postTranslate((w - bw * s) / 2f, (h - bh * s) / 2f);
                 c.drawBitmap(mBitmap, mM, mPaint);
             } else if (kind == BANNER || kind == REC || kind == CARD) {
-                TextPaint t = Ink.paint(Tokens.TYPE_LABEL, 600, kind == BANNER ? Theme.TEXT1 : 0xE6FFFFFF);
+                TextPaint t = Ink.paint(Type.LABEL, Weight.LABEL, kind == BANNER ? Theme.TEXT1 : Color.WHITE_A90);
                 float tw = Math.min(t.measureText(mTitle.toString()), w - Theme.pxf(32));
                 Ink.line(c, mTitle, (w - tw) / 2f, h / 2f + Theme.pxf(8), w - Theme.pxf(32), t);
             }
             if (kind == REC && mBadge != null) badge(c);
             if (kind == CARD) {
                 if (mBadge != null || mProgress >= 0 || mTagText.length() > 0) {
-                    mPaint.setShader(new android.graphics.LinearGradient(0, h * 0.58f, 0, h, 0x00000000, 0x8C000000,
+                    mPaint.setShader(new android.graphics.LinearGradient(0, h * 0.58f, 0, h, Color.BLACK_A00, Color.BLACK_A55,
                             android.graphics.Shader.TileMode.CLAMP));
                     c.drawRect(0, h * 0.58f, w, h, mPaint);
                     mPaint.setShader(null);
@@ -392,13 +401,13 @@ public class TileView extends FrameLayout {
                     mRr.set(l, y, l + (w - 2 * l) * mProgress / 1000f, y + bh);
                     c.drawRoundRect(mRr, rr, rr, mPaint);
                 } else if (mTagText.length() > 0) {
-                    TextPaint t = Ink.paint(Tokens.TYPE_CAPTION, 650, Color.WHITE);
+                    TextPaint t = Ink.paint(Type.CAPTION, Weight.W650, Theme.WHITE);
                     float tw = t.measureText(mTagText.toString()), px = Theme.pxf(12), py = Theme.pxf(6);
                     float x = Theme.pxf(16), bottom = h - Theme.pxf(14);
                     float th = Theme.pxf(20) * 1.25f;
-                    mPaint.setColor(0x80000000);
+                    mPaint.setColor(Color.BLACK_A50);
                     mRr.set(x, bottom - th - 2 * py, x + tw + 2 * px, bottom);
-                    c.drawRoundRect(mRr, Theme.pxf(10), Theme.pxf(10), mPaint);
+                    c.drawRoundRect(mRr, Theme.pxf(Radius.R10), Theme.pxf(Radius.R10), mPaint);
                     c.drawText(mTagText.toString(), x + px, bottom - py - Theme.pxf(5), t);
                 }
             }
@@ -418,7 +427,7 @@ public class TileView extends FrameLayout {
             float b = Theme.pxf(40), x = Theme.pxf(14);
             mRr.set(x, x, x + b, x + b);
             android.graphics.Path clip = new android.graphics.Path();
-            clip.addRoundRect(mRr, Theme.pxf(10), Theme.pxf(10), android.graphics.Path.Direction.CW);
+            clip.addRoundRect(mRr, Theme.pxf(Radius.R10), Theme.pxf(Radius.R10), android.graphics.Path.Direction.CW);
             c.save();
             c.clipPath(clip);
             c.drawBitmap(mBadge, null, mRr, mPaint);
@@ -430,39 +439,39 @@ public class TileView extends FrameLayout {
          * a hairline, the card's bar or tag over a soft bottom shade, the sheen while focused.
          */
         private void drawFace(Canvas c, float w, float h) {
-            c.drawColor(mBitmap == null ? (kind == DOCK ? Theme.SURFACE : mPlaceholder) : Color.BLACK);
+            c.drawColor(mBitmap == null ? (kind == DOCK ? Theme.SURFACE : mPlaceholder) : Theme.BLACK);
             if (mBitmap != null) {
                 float bw = mBitmap.getWidth(), bh = mBitmap.getHeight(), s = Math.max(w / bw, h / bh);
                 mM.setScale(s, s);
                 mM.postTranslate((w - bw * s) / 2f, (h - bh * s) / 2f);
                 c.drawBitmap(mBitmap, mM, mPaint);
             } else {
-                TextPaint t = Ink.paint(24, 620, kind == DOCK ? Theme.TEXT1 : 0xE6FFFFFF);
+                TextPaint t = Ink.paint(Type.T24, Weight.W620, kind == DOCK ? Theme.TEXT1 : Color.WHITE_A90);
                 float tw = Math.min(t.measureText(mTitle.toString()), w - Theme.pxf(32));
                 Ink.line(c, mTitle, (w - tw) / 2f, h / 2f + Theme.pxf(9), w - Theme.pxf(32), t);
             }
             if (kind == UPNEXT && (mProgress >= 0 || mTagText.length() > 0)) {
-                mPaint.setShader(new android.graphics.LinearGradient(0, h * 0.55f, 0, h, 0x00000000, 0x8C000000,
+                mPaint.setShader(new android.graphics.LinearGradient(0, h * 0.55f, 0, h, Color.BLACK_A00, Color.BLACK_A55,
                         android.graphics.Shader.TileMode.CLAMP));
                 c.drawRect(0, h * 0.55f, w, h, mPaint);
                 mPaint.setShader(null);
                 float l = Theme.pxf(14), bh = Theme.pxf(5), rr = bh / 2;
                 if (mProgress >= 0) {
                     float y = h - l - bh;
-                    mPaint.setColor(0x47FFFFFF);
+                    mPaint.setColor(Color.WHITE_A28);
                     mRr.set(l, y, w - l, y + bh);
                     c.drawRoundRect(mRr, rr, rr, mPaint);
-                    mPaint.setColor(0xFFFFFFFF);
+                    mPaint.setColor(Theme.WHITE);
                     mRr.set(l, y, l + (w - 2 * l) * mProgress / 1000f, y + bh);
                     c.drawRoundRect(mRr, rr, rr, mPaint);
                 } else {
-                    TextPaint t = Ink.paint(Tokens.TYPE_CAPTION, 650, Color.WHITE);
+                    TextPaint t = Ink.paint(Type.CAPTION, Weight.W650, Theme.WHITE);
                     Ink.line(c, mTagText, l, h - l, w - 2 * l, t);
                 }
             }
             if (mFocus > 0f) {
-                mPaint.setShader(new android.graphics.LinearGradient(w * 0.18f, 0, w * 0.82f, h, new int[] { 0x00FFFFFF,
-                        Theme.alpha(0xFFFFFFFF, 0.22f * mFocus), 0x00FFFFFF }, new float[] { 0.30f, 0.48f, 0.64f },
+                mPaint.setShader(new android.graphics.LinearGradient(w * 0.18f, 0, w * 0.82f, h, new int[] { Color.WHITE_A00,
+                        Theme.alpha(Theme.WHITE, Alpha.A22 * mFocus), Color.WHITE_A00 }, new float[] { 0.30f, 0.48f, 0.64f },
                         android.graphics.Shader.TileMode.CLAMP));
                 c.drawRect(0, 0, w, h, mPaint);
                 mPaint.setShader(null);
@@ -470,7 +479,7 @@ public class TileView extends FrameLayout {
             Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeWidth(Math.max(1f, Theme.pxf(1)));
-            line.setColor(Theme.dark() || mBitmap == null ? Theme.BANNER_LINE : 0x12FFFFFF);
+            line.setColor(Theme.dark() || mBitmap == null ? Theme.BANNER_LINE : Color.WHITE_A07);
             float r = Theme.pxf(mRadius), i = line.getStrokeWidth() / 2;
             mRr.set(i, i, w - i, h - i);
             c.drawRoundRect(mRr, r, r, line);
@@ -484,10 +493,9 @@ public class TileView extends FrameLayout {
         private void drawPill(Canvas c, float w, float h) {
             float f = mFocus;
             boolean dark = Theme.dark();
-            int rest = dark ? 0xFF1A1C20 : Theme.SURFACE;
-            c.drawColor(Palette.mix(rest, dark ? 0xFFFFFFFF : Theme.SURFACE2, f));
-            int t1 = Palette.mix(mOff ? Theme.TEXT3 : Theme.TEXT1, dark ? 0xFF0E1116 : Theme.TEXT1, f);
-            int t3 = Palette.mix(Theme.TEXT3, dark ? 0xFF5A6170 : Theme.TEXT3, f);
+            c.drawColor(Palette.mix(Theme.SURFACE, dark ? Theme.WHITE : Theme.SURFACE2, f));
+            int t1 = Palette.mix(mOff ? Theme.TEXT3 : Theme.TEXT1, dark ? Color.INK_ON_WHITE : Theme.TEXT1, f);
+            int t3 = Palette.mix(Theme.TEXT3, dark ? Color.INK_ON_WHITE_QUIET : Theme.TEXT3, f);
             float icon = Theme.pxf(32);
             if (kind == ROUND) {
                 if (mIcon != null) {
@@ -507,9 +515,9 @@ public class TileView extends FrameLayout {
                 x += icon + Theme.pxf(16);
             }
             float right = w - Theme.pxf(28);
-            TextPaint port = Ink.paint(24, 620, t1);
+            TextPaint port = Ink.paint(Type.T24, Weight.W620, t1);
             float base = h / 2f + Theme.pxf(8.5f);
-            TextPaint dev = Ink.paint(22, 480, t3);
+            TextPaint dev = Ink.paint(Type.T22, Weight.W480, t3);
             float gap = Theme.pxf(16), all = right - x;
             if (mSub.length() > 0) {                          // port and state fit together first, the state is not cut
                 float pw0 = port.measureText(mTitle.toString()), dw0 = dev.measureText(mSub.toString());
@@ -533,8 +541,8 @@ public class TileView extends FrameLayout {
                 x = pad + icon + Theme.pxf(20);
             }
             float maxW = w - x - pad;
-            TextPaint sub = Ink.paint(Tokens.TYPE_CAPTION, 520, Theme.TEXT3);
-            TextPaint t = Ink.paint(Tokens.TYPE_LABEL, 600, Theme.TEXT1);
+            TextPaint sub = Ink.paint(Type.CAPTION, Weight.CAPTION, Theme.TEXT3);
+            TextPaint t = Ink.paint(Type.LABEL, Weight.LABEL, Theme.TEXT1);
             boolean two = mSub.length() > 0;
             float block = Theme.pxf(two ? 28 + 4 + 24 : 28), top = (h - block) / 2f;
             Ink.fitLine(c, mTitle, x, top + Theme.pxf(21), maxW, t);

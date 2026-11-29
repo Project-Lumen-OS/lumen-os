@@ -154,7 +154,7 @@ ok("OverlayWindow: the one key rule, only the full sheet takes keys and never wh
 ok("OverlayWindow: the sheet has the keys only with its own window focus and by the rule",
    "public boolean hasKeys() { return shown() && takesKeys() && root.hasWindowFocus(); }" in ow)
 ok("OverlayWindow: a sheet is added not focusable while a Lumen panel is in front, asks the focus only by the rule",
-   "else flags = focusFlags(flags, takesKeys());" in body(ow, "private WindowManager.LayoutParams params(boolean detail)")
+   "focusFlags(flags, takesKeys()));" in body(ow, "private WindowManager.LayoutParams params(boolean detail)")
    and "if (takesKeys()) root.requestFocus();" in body(ow, "private boolean add(PanelMode mode)"))
 ok("OverlayWindow: a Lumen panel coming or going makes every sheet give up or take back the keys",
    "KeyHook.watch(OverlayWindow::panelsChanged);" in ow
@@ -205,9 +205,12 @@ OVERLAY_WINDOWS = {
     "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java": "private boolean takesKeys()",
     "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java": "KeyHook.front(p, true);",
     "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java": "if (focusable) KeyHook.front(host, true);",
-    "apps/core/lumen-source/src/org/lumen/source/SourceOsd.java": "int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE",
-    "apps/LumenProjector/core/src/org/lumen/projector/game/PlayCueView.java": "OverlayHost.params(false,",
+    "apps/LumenProjector/core/src/org/lumen/projector/game/PlayCueView.java": "OverlayHost.passive(ctx,",
     "apps/LumenInfo/src/org/lumen/info/OverlayService.java": "| WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE",
+    # the theme's overlay builder: passive windows (notice, signal and source cards) are never focusable, a panel
+    # window (Overlays.panel) is only the developer OverlayWindow's sheet, which reports when it takes the keys
+    "apps/core/lumen-ui/src/org/lumen/ui/theme/Overlays.java":
+        "return extra | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE",
     "apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java": None,   # another app: its own phone prompt
 }
 found = set()
@@ -222,6 +225,13 @@ ok("every overlay window is the shared OverlayWindow, a panel in front or never 
    found <= set(OVERLAY_WINDOWS))
 ok("the listed overlay windows keep their reason in the code: " + str([r for r, n in OVERLAY_WINDOWS.items() if n and n not in src(r)]),
    all(n is None or n in src(r) for r, n in OVERLAY_WINDOWS.items()))
+panel_users = sorted(os.path.relpath(os.path.join(dp, f), G) for dp, _dn, fn in os.walk(os.path.join(G, "apps"))
+                     for f in fn if f.endswith(".java") and "/test" not in dp and not f == "Overlays.java"
+                     and "Overlays.panel(" in open(os.path.join(dp, f), encoding="utf-8").read())
+ok("only OverlayHost (panels in front) and OverlayWindow build a key-taking theme overlay (Overlays.panel): %s"
+   % panel_users,
+   panel_users == ["apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
+                   "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java"])
 ok("no developer overlay keeps a window of its own (SignalWindow, SensorWindow draw into OverlayWindow)",
    not [r for r in found if r.endswith(("SignalWindow.java", "SensorWindow.java"))])
 kh = src("apps/core/lumen-remote/src/org/lumen/remote/keys/KeyHook.java")

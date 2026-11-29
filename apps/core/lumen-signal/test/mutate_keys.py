@@ -50,7 +50,7 @@ MUTANTS = [
     ("overlay takes keys under a panel in front", SIG + "OverlayWindow.java",
      "&& !folding && !KeyHook.appHasKeys(); }", "&& !folding; }"),
     ("overlay added focusable whatever is in front", SIG + "OverlayWindow.java",
-     "        else flags = focusFlags(flags, takesKeys());\n", ""),
+     "focusFlags(flags, takesKeys()));", "flags);"),
     ("overlay never takes the keys back", SIG + "OverlayWindow.java",
      "            okDown = false;\n            if (takesKeys()) root.requestFocus();\n", "            okDown = false;\n"),
     ("overlays not told of panels", SIG + "OverlayWindow.java", "        KeyHook.watch(OverlayWindow::panelsChanged);\n", ""),

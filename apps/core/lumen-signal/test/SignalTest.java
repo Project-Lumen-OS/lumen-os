@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.lumen.ui.theme.Theme;
+
 /** Host tests of the pure signal panel logic: formatting, judder, the button, the HAL budget, row hiding, items. */
 public final class SignalTest {
     private static int fails, oks;
@@ -600,7 +602,8 @@ public final class SignalTest {
         ok("Lumen light: light", !l.dark);
         eq("ink = the palette's panel text", lp.ptext1, l.ink);
         eq("accent = the palette's accent", dp.accent, d.accent);
-        eq("card = the palette's panel, a little see-through", (SignalLook.CARD_ALPHA << 24) | (lp.panel & 0xFFFFFF), l.card);
+        eq("card = the palette's panel, a little see-through",
+                org.lumen.ui.Palette.alpha(lp.panel, Theme.Alpha.CARD_OVER_VIDEO), l.card);
         eq("tone ok", d.ok, d.tone(RowTone.OK));
         eq("tone plain", d.ink, d.tone(RowTone.PLAIN));
         ok("no old blue accent", l.accent != 0xFF3B78E7 && d.accent != 0xFF3B78E7);

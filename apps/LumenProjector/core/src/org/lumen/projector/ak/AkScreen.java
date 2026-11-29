@@ -592,7 +592,7 @@ public final class AkScreen {
         sRoot.addView(sMainLayer, new FrameLayout.LayoutParams(mp));
         Bitmap b = sBitmap;
         if (b != null) sWarp.setPattern(b);
-        sLp = OverlayHost.fullscreenParams(true);
+        sLp = OverlayHost.fullscreenParams();
         sLp.setTitle("Z9xAkOverlay");
     }
 

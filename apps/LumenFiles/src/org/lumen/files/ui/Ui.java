@@ -12,14 +12,14 @@ import android.widget.TextView;
 
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme;
 
 /**
  * The Lumen look of Files: the shared palette ({@link LumenTheme}: Sand light, dark, auto), Inter, sizes in px of the
  * 1920x1080 UI ("design px") scaled to the real display. The colour fields follow the palette on screen.
  */
 public final class Ui {
-    public static final int SAFE = Tokens.SAFE, MARGIN = 116;
+    public static final int SAFE = Theme.Space.SAFE, MARGIN = 116;
     public static Palette P = LumenTheme.DARK;
     public static int TEXT1, TEXT2, TEXT3;
     public static Typeface REGULAR, MEDIUM, SEMIBOLD, DISPLAY;

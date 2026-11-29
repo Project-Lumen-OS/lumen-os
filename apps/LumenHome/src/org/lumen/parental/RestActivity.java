@@ -10,6 +10,9 @@ import android.view.KeyEvent;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Ui;
+
 /**
  * The stock time limit screen (TimeLimitActivity: 休息一会再回来吧, 解锁继续观看): a session over its limit asks for a
  * 10 minute break, the day's time ends viewing; the parent's password lets the child go on.
@@ -29,12 +32,13 @@ public final class RestActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setBackgroundColor(Look.BG);
-        root.addView(Look.text(this, getString(R.string.lumen_lp_rest_title), 30, Look.TEXT, true),
+        root.addView(Look.text(this, getString(R.string.lumen_lp_rest_title), Look.REST_TITLE, Look.TEXT),
                 new LinearLayout.LayoutParams(-2, -2));
-        TextView line = Look.text(this, getString(daily ? R.string.lumen_lp_rest_daily : R.string.lumen_lp_rest_session), 16, Look.SUB, false);
+        TextView line = Look.text(this, getString(daily ? R.string.lumen_lp_rest_daily : R.string.lumen_lp_rest_session), Look.LINE,
+                Look.SUB);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.topMargin = Look.dp(this, 12);
-        lp.bottomMargin = Look.dp(this, 30);
+        lp.topMargin = Ui.px(this, Space.S24);
+        lp.bottomMargin = Ui.px(this, Space.S60);
         root.addView(line, lp);
         TextView unlock = Look.button(this, getString(R.string.lumen_lp_rest_unlock));
         unlock.setOnClickListener(v -> startActivityForResult(PinActivity.forResult(this, PinActivity.VERIFY), ASK_PIN));

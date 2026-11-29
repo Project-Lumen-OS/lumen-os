@@ -19,6 +19,7 @@ import org.lumen.signal.PanelMode;
 import org.lumen.signal.SignalLook;
 import org.lumen.signal.SignalPanel;
 import org.lumen.signal.SignalText;
+import org.lumen.ui.theme.Theme;
 
 /**
  * What the developer overlays of this module show in their overlay window (lumen-signal OverlayWindow: the window,
@@ -27,7 +28,8 @@ import org.lumen.signal.SignalText;
  * scroll), or a text sheet (diagnostics). Same places, type and Lumen 2.0 colours as the signal panel.
  */
 final class SensorWindow {
-    private static final int CARD_TITLE = 17, CARD_LABEL = 15, CARD_VALUE = 17, CARD_ROW_H = 28, MONO = 15;
+    private static final int CARD_TITLE = Theme.Type.T17, CARD_LABEL = Theme.Type.T15, CARD_VALUE = Theme.Type.T17,
+            CARD_ROW_H = 28, MONO = Theme.Type.T15;
 
     private final Context c;
     private final OverlayWindow w;
@@ -80,8 +82,8 @@ final class SensorWindow {
             LinearLayout list = new LinearLayout(c);
             list.setOrientation(LinearLayout.VERTICAL);
             for (String line : text.split("\n")) {
-                TextView t = w.text(line, MONO, Typeface.MONOSPACE, look.ink);
-                t.setPadding(0, w.d(3), 0, w.d(3));
+                TextView t = w.text(line, MONO, Typeface.MONOSPACE, look.ink); // theme: raw sensor lines
+                t.setPadding(0, w.d(Theme.Space.S3), 0, w.d(Theme.Space.S3));
                 list.addView(t);
             }
             SensorSheet.Words words = SensorPanel.words(c);
@@ -91,7 +93,7 @@ final class SensorWindow {
 
     private View card(SensorSheet s, SignalLook look, SensorSheet.Words t) {
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(22), w.d(18), w.d(22), w.d(18));
+        box.setPadding(w.d(Theme.Space.S22), w.d(Theme.Space.S18), w.d(Theme.Space.S22), w.d(Theme.Space.S18));
         box.addView(w.iconLine(R.drawable.lumen_ic_info, t.get("title"), CARD_TITLE, w.medium(), look.mute, look.mute),
                 w.margins(0, 0, 0, 10));
         for (SensorSheet.Row r : s.cardRows) box.addView(row(r, look, CARD_LABEL, CARD_VALUE, CARD_ROW_H, false));
@@ -120,7 +122,7 @@ final class SensorWindow {
     /** The full sheet: {@code okHint} next to the OK action's icon (null = no such hint), {@code backHint} BACK's. */
     private View sheet(String title, View content, SignalLook look, String okHint, String backHint) {
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(28), w.d(24), w.d(28), w.d(20));
+        box.setPadding(w.d(Theme.Space.S28), w.d(Theme.Space.S24), w.d(Theme.Space.S28), w.d(Theme.Space.S20));
         box.addView(w.text(title, TITLE, w.bold(), look.ink));
         box.addView(w.scroll(content), OverlayWindow.rest());
         box.addView(okHint == null ? w.hints(look, new int[] {R.drawable.lumen_ic_arrow_back}, new String[] {backHint})

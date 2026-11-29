@@ -60,7 +60,7 @@ import org.lumen.airplay.cast.Receiver;
 import org.lumen.icons.Icons;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -294,22 +294,22 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         root.setBackgroundColor(pal.bg);
         LinearLayout cols = new LinearLayout(this);
         cols.setOrientation(LinearLayout.HORIZONTAL);
-        cols.setPadding(px(Tokens.MARGIN), px(80), px(Tokens.MARGIN), px(64));
+        cols.setPadding(px(Theme.Space.MARGIN), px(80), px(Theme.Space.MARGIN), px(64));
         root.addView(cols, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         cols.addView(left, new LinearLayout.LayoutParams(px(720), -1));
-        left.addView(text(getString(R.string.cast_title), Tokens.TYPE_SETUP_TITLE, Tokens.W_SETUP_TITLE, pal.text1));
-        TextView sub = text(getString(R.string.cast_subtitle), Tokens.TYPE_BODY_L, Tokens.W_BODY_L, pal.text2);
+        left.addView(text(getString(R.string.cast_title), Theme.Type.SETUP_TITLE, Theme.Weight.SETUP_TITLE, pal.text1));
+        TextView sub = text(getString(R.string.cast_subtitle), Theme.Type.BODY_L, Theme.Weight.BODY_L, pal.text2);
         sub.setPadding(0, px(12), 0, 0);
         left.addView(sub);
-        TextView cap = text(getString(R.string.cast_name_caption), Tokens.TYPE_CAPTION, Tokens.W_CAPTION, pal.text3);
+        TextView cap = text(getString(R.string.cast_name_caption), Theme.Type.CAPTION, Theme.Weight.CAPTION, pal.text3);
         cap.setPadding(0, px(40), 0, 0);
         left.addView(cap);
         nameView = text("", 48, 700, pal.text1);
         left.addView(nameView);
-        headline = text("", Tokens.TYPE_BODY, 520, pal.text2);
+        headline = text("", Theme.Type.BODY, 520, pal.text2);
         headline.setPadding(0, px(8), 0, px(28));
         left.addView(headline);
         rows = new LinearLayout(this);
@@ -379,7 +379,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         c.setPadding(px(36), px(28), px(36), px(28));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(pal.surface);
-        bg.setCornerRadius(px(Tokens.R_CARD));
+        bg.setCornerRadius(px(Theme.Radius.CARD));
         if (pal.dark) bg.setStroke(Math.max(1, px(1)), pal.panelLine);
         c.setBackground(bg);
         LinearLayout top = new LinearLayout(this);
@@ -387,14 +387,14 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         ImageView iv = Icons.view(this, icon, 0);
         iv.setImageDrawable(Icons.drawable(this, icon, pal.text1));
         top.addView(iv, new LinearLayout.LayoutParams(px(44), px(44)));
-        TextView t = text(getString(title), Tokens.TYPE_TITLE, Tokens.W_TITLE, pal.text1);
+        TextView t = text(getString(title), Theme.Type.TITLE, Theme.Weight.TITLE, pal.text1);
         t.setPadding(px(20), 0, px(12), 0);
         top.addView(t);
-        top.addView(text(getString(devices), Tokens.TYPE_CAPTION, Tokens.W_CAPTION, pal.text3),
+        top.addView(text(getString(devices), Theme.Type.CAPTION, Theme.Weight.CAPTION, pal.text3),
                 new LinearLayout.LayoutParams(0, -2, 1f));
         top.addView(chip(st));
         c.addView(top);
-        TextView h = text(how, Tokens.TYPE_BODY, Tokens.W_BODY, pal.text2);
+        TextView h = text(how, Theme.Type.BODY, Theme.Weight.BODY, pal.text2);
         h.setLineSpacing(0, 1.2f);
         h.setPadding(0, px(16), 0, 0);
         c.addView(h);
@@ -404,11 +404,11 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
     }
 
     private TextView chip(CardState st) {
-        TextView v = text(getString(stateText(st)), Tokens.TYPE_CAPTION, 600,
+        TextView v = text(getString(stateText(st)), Theme.Type.CAPTION, 600,
                 CastRules.good(st) ? pal.ok : st == CardState.ERROR ? pal.error : pal.text2);
         v.setPadding(px(18), px(6), px(18), px(6));
         GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(px(Tokens.R_BUTTON));
+        g.setCornerRadius(px(Theme.Radius.BUTTON));
         g.setStroke(Math.max(1, px(2)), CastRules.good(st) ? pal.ok : pal.panelLine);
         v.setBackground(g);
         return v;
@@ -519,7 +519,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
 
     /** The caption over a group of rows, as the menu's section headers. */
     private void header(String s) {
-        TextView h = text(s, Tokens.TYPE_CAPTION, Tokens.W_CAPTION, pal.text3);
+        TextView h = text(s, Theme.Type.CAPTION, Theme.Weight.CAPTION, pal.text3);
         h.setPadding(px(24), px(28), px(24), px(10));
         rows.addView(h, new LinearLayout.LayoutParams(-1, -2));
     }
@@ -538,9 +538,9 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         String tag = label;
         for (int n = 2; rows.findViewWithTag(tag) != null; n++) tag = label + "#" + n;   // two groups, one label
         r.setTag(tag);
-        TextView l = text(label, Tokens.TYPE_LABEL + 2, Tokens.W_LABEL, pal.text1);
+        TextView l = text(label, Theme.Type.LABEL + 2, Theme.Weight.LABEL, pal.text1);
         r.addView(l, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView v = value == null ? null : text(value, Tokens.TYPE_LABEL, 500, pal.text2);
+        TextView v = value == null ? null : text(value, Theme.Type.LABEL, 500, pal.text2);
         if (v != null) r.addView(v);
         ImageView end = null;
         if (kind > 0) {
@@ -555,7 +555,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         final int endKind = kind;
         View.OnFocusChangeListener paint = (x, has) -> {
             GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(px(Tokens.R_ROW));
+            g.setCornerRadius(px(Theme.Radius.ROW));
             g.setColor(has ? pal.focusFill : 0);
             r.setBackground(g);
             l.setTextColor(has ? Color.WHITE : pal.text1);

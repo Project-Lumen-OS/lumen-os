@@ -22,6 +22,7 @@ import android.view.View;
 import android.view.ViewOutlineProvider;
 
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Curves;
 
 /**
  * One cell of the quick panel layout D: a wide tile (icon, title, value line; the title runs left and right when it
@@ -204,7 +205,7 @@ final class QpdTile extends View {
     }
 
     private void animateFocus(boolean on) {
-        focusAnim = run(focusAnim, focus, on ? 1f : 0f, QpdLayout.FOCUS_MS, QpdStyle.ease(), v -> {
+        focusAnim = run(focusAnim, focus, on ? 1f : 0f, QpdLayout.FOCUS_MS, Curves.EASE_OUT, v -> {
             focus = v;
             float s = 1f + (focusScale() - 1f) * v;
             setScaleX(s);
@@ -212,9 +213,9 @@ final class QpdTile extends View {
             setElevation(kind == ROUND ? 0f : Theme.pxf(getContext(), 14) * v);
         });
         if (kind == SMALL) {
-            liftAnim = run(liftAnim, lift, on ? 1f : 0f, on ? 360 : 220, on ? QpdStyle.spring() : QpdStyle.ease(),
+            liftAnim = run(liftAnim, lift, on ? 1f : 0f, on ? 360 : 220, on ? Curves.SPRING : Curves.EASE_OUT,
                     v -> lift = v);
-            labelAnim = run(labelAnim, label, on ? 1f : 0f, on ? 300 : 160, QpdStyle.ease(), v -> label = v);
+            labelAnim = run(labelAnim, label, on ? 1f : 0f, on ? 300 : 160, Curves.EASE_OUT, v -> label = v);
         }
         if (on) {
             startIcon();

@@ -14,10 +14,22 @@ import android.view.View;
 import android.view.animation.Interpolator;
 import android.widget.TextView;
 
+import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
-import org.lumen.ui.Motion;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.ThemeAlpha;
+import org.lumen.ui.theme.ThemeColor;
+import org.lumen.ui.theme.ThemeDimen;
+import org.lumen.ui.theme.ThemeWeight;
+import org.lumen.ui.theme.Ui;
 
 import java.util.Locale;
 
@@ -25,13 +37,16 @@ import java.util.Locale;
  * Lumen Home 2.0 look: the shared palette of org.lumen.ui ({@link LumenTheme}: Светлая by default,
  * Тёмная, Авто) and Inter for every text. Every size is in px of the 1920x1080 UI ("design px"), scaled to the real
  * display with {@link #px} ({@link UiScale}). The colour fields are filled by {@link #apply} from the palette on
- * screen, so Files, the panels and search follow the theme with Home.
+ * screen, so Files, the panels and search follow the theme with Home. Every value comes from the one Lumen theme
+ * ({@link org.lumen.ui.theme.Theme}, tools/theme/tokens.json): the helpers below take its tokens, never a number.
  */
 public final class Theme {
     private Theme() {}
 
     // ------------------------------------------------------------------ colours of the palette on screen
     public static Palette P = LumenTheme.LIGHT;
+    /** White and black, the same in both themes (over art, the dark field's focus): the theme's own values. */
+    public static final int WHITE = org.lumen.ui.theme.Theme.Color.WHITE, BLACK = org.lumen.ui.theme.Theme.Color.BLACK;
     public static int BG, BG_GLOW, BG_LOW, SURFACE, SURFACE2, SURFACE3, PANEL, PANEL_LINE, TEXT1, TEXT2, TEXT3,
             TEXT_DIM, PTEXT1, PTEXT2, PTEXT3, FOCUS, ON_FOCUS, PFOCUS, ON_PFOCUS, RING, RING_GAP, ACCENT,
             ACCENT_STRONG, ACCENT_ON_BG, PROGRESS, TRACK, LIVE, OK, ERROR, SHADOW, SCRIM, BANNER_LINE, PILL,
@@ -41,19 +56,19 @@ public final class Theme {
     public static Typeface REGULAR, MEDIUM, SEMIBOLD, BOLD, LIGHT, DISPLAY;
 
     // ------------------------------------------------------------------ geometry (design px)
-    public static final int MARGIN = Tokens.MARGIN, SAFE = Tokens.SAFE, GAP = 24, RADIUS = Tokens.R_CARD,
-            RADIUS_APP = Tokens.R_BANNER;
-    public static final float FOCUS_SCALE = Tokens.SCALE_TILE;
+    public static final int MARGIN = Space.MARGIN, SAFE = Space.SAFE, GAP = Space.S24, RADIUS = Radius.CARD,
+            RADIUS_APP = Radius.BANNER;
+    public static final float FOCUS_SCALE = Focus.TILE;
 
     // ------------------------------------------------------------------ motion
-    public static final Interpolator EMPHASIZED = Motion.EMPHASIZED;
-    public static final Interpolator DECEL = Motion.ENTER;
-    public static final long FOCUS_IN_MS = Tokens.MS_FOCUS_IN, FOCUS_OUT_MS = Tokens.MS_FOCUS_OUT,
-            ROW_SCROLL_MS = Tokens.MS_ROW_SCROLL, ROW_REPEAT_MS = Tokens.MS_KEY_REPEAT,
-            PAGE_SCROLL_MS = Tokens.MS_PAGE_SCROLL, BAR_FADE_MS = Tokens.MS_HEADER, PANEL_MS = Tokens.MS_PANEL,
-            BACKDROP_DWELL_MS = Tokens.MS_BACKDROP_DWELL;
+    public static final Interpolator EMPHASIZED = Curves.EMPHASIZED;
+    public static final Interpolator DECEL = Curves.ENTER;
+    public static final long FOCUS_IN_MS = Motion.FOCUS_IN, FOCUS_OUT_MS = Motion.FOCUS_OUT,
+            ROW_SCROLL_MS = Motion.ROW_SCROLL, ROW_REPEAT_MS = Motion.KEY_REPEAT,
+            PAGE_SCROLL_MS = Motion.PAGE_SCROLL, BAR_FADE_MS = Motion.HEADER, PANEL_MS = Motion.PANEL,
+            BACKDROP_DWELL_MS = Motion.BACKDROP_DWELL;
 
-    private static final String FONT = "fonts/InterVariable.ttf";
+    private static final String FONT = Type.FAMILY;
     private static final SparseArray<Typeface> sFonts = new SparseArray<>();
     private static AssetManager sAssets;
     private static boolean sInter;
@@ -66,16 +81,16 @@ public final class Theme {
         DisplayMetrics dm = r.getDisplayMetrics();
         sScale = UiScale.scale(dm.widthPixels, dm.heightPixels);
         sDensity = dm.density;
-        sReduced = Motion.reduced(c);
+        sReduced = Ui.reducedMotion(c);
         if (sAssets == null) {
             sAssets = c.getApplicationContext().getAssets();
             sInter = hasAsset(sAssets, FONT);
-            LIGHT = font(300, 24);
-            REGULAR = font(400, 24);
-            MEDIUM = font(520, 22);
-            SEMIBOLD = font(600, 22);
-            BOLD = font(700, 28);
-            DISPLAY = font(700, 32);
+            LIGHT = font(Weight.LIGHT, Type.T24);
+            REGULAR = font(Weight.REGULAR, Type.T24);
+            MEDIUM = font(Weight.W520, Type.T22);
+            SEMIBOLD = font(Weight.SEMIBOLD, Type.T22);
+            BOLD = font(Weight.BOLD, Type.T28);
+            DISPLAY = font(Weight.BOLD, Type.T32);
         }
         apply(LumenTheme.palette(c));
     }
@@ -100,9 +115,10 @@ public final class Theme {
     /**
      * Inter at a weight with its optical size axis set to the text size (design px, Inter's opsz runs 14..32): the
      * browser does the same in the approved renders, and a fixed opsz makes text visibly wider (menu D lesson).
+     * Without the font asset the one system fallback of lumen-ui ({@link Inter#fallback}).
      */
-    public static Typeface font(int weight, float sizeDesign) {
-        int opsz = Math.round(Math.max(14f, Math.min(32f, sizeDesign)));
+    public static Typeface font(@ThemeWeight int weight, @ThemeDimen float sizeDesign) {
+        int opsz = Math.round(Math.max(Inter.OPSZ_MIN, Math.min(Inter.OPSZ_MAX, sizeDesign)));
         int key = weight * 100 + opsz;
         Typeface t = sFonts.get(key);
         if (t != null) return t;
@@ -114,7 +130,7 @@ public final class Theme {
                 Log.w("Z9xHome", "font " + weight + "/" + opsz + ": " + e);
             }
         }
-        if (t == null) t = Typeface.create(Typeface.SANS_SERIF, Math.max(100, Math.min(900, weight)), false);
+        if (t == null) t = Inter.fallback(weight);
         sFonts.put(key, t);
         return t;
     }
@@ -149,11 +165,11 @@ public final class Theme {
 
     /** Focus ring width (design 4 px). */
     public static float ring() {
-        return pxf(Tokens.RING_W);
+        return pxf(Stroke.RING);
     }
 
     /** Text in design px, set as COMPLEX_UNIT_PX: a font scale above 1.3 cannot grow layouts. */
-    public static void text(TextView t, float designPx, Typeface tf, int color) {
+    public static void text(TextView t, float designPx, Typeface tf, @ThemeColor int color) {
         float fs = fontScale(t.getContext());
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, pxf(designPx) * fs);
         t.setTypeface(tf);
@@ -163,12 +179,13 @@ public final class Theme {
     }
 
     /** A text style of the 2.0 type scale: size, weight (opsz follows the size), colour, tracking in design px. */
-    public static void style(TextView t, float size, int weight, int color, float trackingPx) {
+    public static void style(TextView t, @ThemeDimen float size, @ThemeWeight int weight, @ThemeColor int color,
+                             float trackingPx) {
         text(t, size, font(weight, size), color);
         if (trackingPx != 0) t.setLetterSpacing(trackingPx / size);
     }
 
-    public static void heading(TextView t, float designPx, int color) {
+    public static void heading(TextView t, @ThemeDimen float designPx, @ThemeColor int color) {
         text(t, designPx, SEMIBOLD, color);
     }
 
@@ -180,7 +197,7 @@ public final class Theme {
         return Math.min(1.3f, Math.max(0.85f, c.getResources().getConfiguration().fontScale));
     }
 
-    public static Drawable icon(Context c, int res, int tint) {
+    public static Drawable icon(Context c, int res, @ThemeColor int tint) {
         Drawable d = c.getDrawable(res);
         if (d == null) return null;
         d = d.mutate();
@@ -192,7 +209,7 @@ public final class Theme {
         return v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
 
-    public static int alpha(int color, float a) {
+    public static int alpha(@ThemeColor int color, @ThemeAlpha float a) {
         return Palette.alpha(color, a);
     }
 

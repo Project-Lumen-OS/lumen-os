@@ -19,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.projector.R;
+import org.lumen.ui.theme.Theme;
 
 /**
  * What the signal panel shows in its overlay window (OverlayWindow: the window, its keys and the one key rule are
@@ -29,8 +30,8 @@ import org.lumen.projector.R;
  */
 final class SignalWindow {
     /** Type of the small card (design px): small and calm, 2026-11-18. */
-    private static final int CARD_PORT = 17, CARD_BIG = 30, CHIP = 16, CHIP_H = 30, CARD_LINE = 17, CARD_LABEL = 15,
-            CARD_ROW_H = 28;
+    private static final int CARD_PORT = Theme.Type.T17, CARD_BIG = Theme.Type.T30, CHIP = Theme.Type.T16, CHIP_H = 30,
+            CARD_LINE = Theme.Type.T17, CARD_LABEL = Theme.Type.T15, CARD_ROW_H = 28;
 
     private final Context c;
     private final OverlayWindow w;
@@ -66,7 +67,7 @@ final class SignalWindow {
 
     private View card(SignalSheet s, SignalLook look, boolean pinned) {
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(22), w.d(18), w.d(22), w.d(18));
+        box.setPadding(w.d(Theme.Space.S22), w.d(Theme.Space.S18), w.d(Theme.Space.S22), w.d(Theme.Space.S18));
         LinearLayout top = w.iconLine(R.drawable.lumen_ic_hdmi, s.port, CARD_PORT, w.medium(), look.mute, look.mute);
         if (pinned) top.addView(w.icon(R.drawable.lumen_ic_pin, CARD_PORT + 4, look.mute));   // kept on screen
         box.addView(top);
@@ -86,7 +87,7 @@ final class SignalWindow {
     private View sheet(SignalSheet s, SignalLook look, boolean popupOn, boolean held) {
         SignalText.Words t = SignalPanel.words(c);
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(28), w.d(24), w.d(28), w.d(20));
+        box.setPadding(w.d(Theme.Space.S28), w.d(Theme.Space.S24), w.d(Theme.Space.S28), w.d(Theme.Space.S20));
         box.addView(w.text(t.get(SignalText.TITLE), TITLE, w.bold(), look.ink));
         box.addView(w.text(s.port, LABEL, w.regular(), look.mute), w.margins(0, 2, 0, 0));
         if (!s.chips.isEmpty()) box.addView(chips(s, look), w.fill(12, 0));
@@ -116,7 +117,7 @@ final class SignalWindow {
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
         l.setMinimumHeight(w.d(ROW_H));
-        l.setPadding(0, w.d(3), 0, w.d(3));
+        l.setPadding(0, w.d(Theme.Space.S3), 0, w.d(Theme.Space.S3));
         l.addView(w.text(r.label, LABEL, w.regular(), look.mute), new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (r.small != null) l.addView(w.text(r.small, SMALL, w.regular(), look.mute), w.margins(8, 0, 8, 0));
@@ -147,30 +148,30 @@ final class SignalWindow {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
-        l.setPadding(w.d(14), w.d(8), w.d(10), w.d(8));
+        l.setPadding(w.d(Theme.Space.S14), w.d(Theme.Space.S8), w.d(Theme.Space.S10), w.d(Theme.Space.S8));
         l.setBackground(w.round(look.chip, 14));
         l.addView(w.text(t.get(SignalText.POPUP_ROW), LABEL, w.medium(), look.ink),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView key = w.text("OK", SMALL, w.bold(), look.ink);
         key.setGravity(Gravity.CENTER);
         key.setBackground(w.round(look.key, 15));
-        key.setPadding(w.d(9), 0, w.d(9), 0);
+        key.setPadding(w.d(Theme.Space.S9), 0, w.d(Theme.Space.S9), 0);
         l.addView(key, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, w.d(30)));
         ImageView sw = w.icon(on ? R.drawable.lumen_ic_toggle_on : R.drawable.lumen_ic_toggle_off, 36, on ? look.accent : look.mute);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w.d(36), w.d(36));
-        lp.setMarginStart(w.d(10));
+        lp.setMarginStart(w.d(Theme.Space.S10));
         l.addView(sw, lp);
         return l;
     }
 
     /** The badges, wrapped onto a second line when they do not fit (never cut). */
     private View chips(SignalSheet s, SignalLook look) {
-        Flow l = new Flow(c, w.d(6));
+        Flow l = new Flow(c, w.d(Theme.Space.S6));
         for (SignalSheet.Chip ch : s.chips) {
             TextView t = w.text(ch.text, CHIP, w.medium(), ch.accent ? look.onAccent : look.chipInk);
             t.setGravity(Gravity.CENTER);
             t.setSingleLine(true);
-            t.setPadding(w.d(12), 0, w.d(12), 0);
+            t.setPadding(w.d(Theme.Space.S12), 0, w.d(Theme.Space.S12), 0);
             t.setBackground(w.round(ch.accent ? look.accent : look.chip, CHIP_H / 2));
             l.addView(t, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, w.d(CHIP_H)));
         }
@@ -182,7 +183,7 @@ final class SignalWindow {
         LinearLayout l = w.iconLine(ok ? R.drawable.lumen_ic_check_circle : R.drawable.lumen_ic_warning, s.verdict, CARD_LINE,
                 w.medium(), look.ink, ok ? look.ok : look.warn);
         l.setGravity(ok ? Gravity.CENTER_VERTICAL : Gravity.TOP);
-        l.setPadding(w.d(12), w.d(9), w.d(12), w.d(9));
+        l.setPadding(w.d(Theme.Space.S12), w.d(Theme.Space.S9), w.d(Theme.Space.S12), w.d(Theme.Space.S9));
         l.setBackground(w.round(ok ? look.okBg : look.warnBg, 12));
         return l;
     }

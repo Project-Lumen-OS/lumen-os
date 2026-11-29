@@ -6,6 +6,11 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,19 +47,19 @@ public class ContextPanel extends ViewGroup {
     public ContextPanel(Context c) {
         super(c);
         mScrim = new View(c);
-        mScrim.setBackgroundColor(0x66000000);
+        mScrim.setBackgroundColor(Color.BLACK_A40);
         addView(mScrim);
         mPanel = new ListPanel(c);
         mPanel.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View v, android.graphics.Outline o) {
-                float r = Theme.pxf(32);
+                float r = Theme.pxf(Radius.R32);
                 boolean rtl = Theme.rtl(v);
                 o.setRoundRect(rtl ? (int) -r : 0, 0, rtl ? v.getWidth() : (int) (v.getWidth() + r), v.getHeight(), r);
             }
         });
         mPanel.setClipToOutline(true);
-        mPanel.setElevation(Theme.pxf(24));
+        mPanel.setElevation(Theme.pxf(Elevation.E24));
         addView(mPanel);
         setVisibility(GONE);
     }
@@ -166,11 +171,11 @@ public class ContextPanel extends ViewGroup {
         mStack.clear();
         mPanel.setEditor(null);
         float dx = Theme.rtl(this) ? -Theme.pxf(mWidthDesign) : Theme.pxf(mWidthDesign);
-        mPanel.animate().translationX(dx).alpha(0).setDuration(200).setInterpolator(Theme.EMPHASIZED)
+        mPanel.animate().translationX(dx).alpha(0).setDuration(Motion.MS200).setInterpolator(Theme.EMPHASIZED)
                 .withEndAction(() -> {
                     if (!mOpen) setVisibility(GONE);
                 }).start();
-        mScrim.animate().alpha(0).setDuration(200).start();
+        mScrim.animate().alpha(0).setDuration(Motion.MS200).start();
         if (mOnClosed != null) mOnClosed.onClosed();
     }
 

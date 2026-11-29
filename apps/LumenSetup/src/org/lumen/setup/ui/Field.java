@@ -11,6 +11,8 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * Text field for passwords, SSIDs and names: 84 high, radius 16, surface fill, the card focus ring
  * when focused, a 3 px error line before the ring after a wrong entry ({@link #setError(boolean)}), system IME.
@@ -35,7 +37,7 @@ public class Field extends EditText {
         setPadding(in + Ui.px(28), 0, in + Ui.px(28), 0);
         setMinHeight(Ui.px(84) + 2 * in);
         setHighlightColor(org.lumen.ui.Palette.alpha(Ui.ACCENT, 0.4f));
-        mRing = new Ring(Ui.SURFACE, Ui.P.dark ? 0 : Ui.FIELD_LINE, org.lumen.ui.Tokens.R_FIELD);
+        mRing = new Ring(Ui.SURFACE, Ui.P.dark ? 0 : Ui.FIELD_LINE, Theme.Radius.FIELD);
         setBackground(mRing);
         setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         setPassword(password, false);

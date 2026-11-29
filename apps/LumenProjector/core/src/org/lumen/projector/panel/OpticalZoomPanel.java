@@ -513,7 +513,7 @@ public final class OpticalZoomPanel extends Panel {
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         try {
             android.graphics.Point real = new android.graphics.Point();
             c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);

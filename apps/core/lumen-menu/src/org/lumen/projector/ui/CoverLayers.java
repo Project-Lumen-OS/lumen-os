@@ -14,7 +14,7 @@ import android.view.WindowManager;
  * Layers over the game for a host whose panels are activities (ActivityPanelHost, the X50 family): the game menu's
  * crosshair and frame counter (GmOverlays). Stock xhplayer draws them inside its HDMI activity (InputActivity GameView),
  * so whatever covers the HDMI picture covers them too. Here they are windows of the projector app
- * (OverlayHost.fullscreenParams(false): TYPE_APPLICATION_OVERLAY, translucent, no keys, no touches); an overlay always
+ * (OverlayHost.fullscreenPassive: TYPE_APPLICATION_OVERLAY, translucent, no keys, no touches); an overlay always
  * draws above every activity, so while the device's cover is the front task (X50: X50EyeGuard's black CoverActivity),
  * or the front task is unknown, every layer is taken off the screen, and put back when the cover is gone (LayerSet).
  * The cover is checked on every front task change (ITaskStackListener; the app is android.uid.system), no polling.

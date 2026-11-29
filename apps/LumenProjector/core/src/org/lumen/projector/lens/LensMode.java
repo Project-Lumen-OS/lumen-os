@@ -289,7 +289,7 @@ public final class LensMode extends Panel {
     // ================================================================== window
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         try {
             Point real = new Point();
             c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);

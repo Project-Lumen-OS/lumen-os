@@ -53,7 +53,13 @@ fi
 [ "$(latest)" = "$LATEST" ] || die "Latest is not $LATEST"
 if [ "$KIND" = ota ]; then
   mkdir -p "$K/live_before"
-  for f in $CHANNELS; do fetch "$B/$MANIFEST_TAG/$f" "$K/live_before/$f" || die "live $MANIFEST_TAG/$f"; done
+  for f in $CHANNELS; do
+    # a channel file that answers 404 twice is not live yet: the model's first release with updates
+    c1=$(curl -sL -m 60 -o /dev/null -w '%{http_code}' "$B/$MANIFEST_TAG/$f?t=$RANDOM$RANDOM"); sleep 5
+    c2=$(curl -sL -m 60 -o /dev/null -w '%{http_code}' "$B/$MANIFEST_TAG/$f?t=$RANDOM$RANDOM")
+    if [ "$c1$c2" = 404404 ]; then log "note: $MANIFEST_TAG/$f is not live yet (first release of this channel)"; continue; fi
+    fetch "$B/$MANIFEST_TAG/$f" "$K/live_before/$f" || die "live $MANIFEST_TAG/$f"
+  done
   log "ok live $MANIFEST_TAG channel files saved in live_before (the rollback)"
   if [ -d "$K/channel" ]; then
     python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do case $f in *.json) echo "$K/channel/$f" ;; esac; done) \

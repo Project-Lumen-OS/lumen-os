@@ -55,17 +55,17 @@ public final class QpdLayoutTest {
     /**
      * A disabled row is an obvious grey on both menus (2026-11-26: picture modes the content does not allow stay
      * listed, clearly grey): opaque and neutral, readable on the card over dark and bright video, and far from both
-     * the enabled title (ink) and the enabled value line (MUTE). Dark colours from QpdStyle's DARK row (run.sh passes
-     * them), the light ones are QpdStyle.light(Palette.of(false)): card = panel .97, ink = ptext1, MUTE = ink .68.
+     * the enabled title (ink) and the enabled value line (MUTE): the quick menu colours of the theme's Palette
+     * (QpdStyle takes them; light: card = panel .97, ink = ptext1, MUTE = ink .68).
      */
     static void disabledGrey() {
-        String[] d = System.getProperty("qpd.dark", "").split(",");
-        check("disabled: run.sh passes the dark panel, ink and MUTE", d.length == 3);
-        if (d.length != 3) return;
-        org.lumen.ui.Palette lp = org.lumen.ui.Palette.of(false);
+        org.lumen.ui.Palette dp = org.lumen.ui.Palette.of(true), lp = org.lumen.ui.Palette.of(false);
+        check("disabled: the light menu is made from the Sand palette (card = panel .97, MUTE = ink .68)",
+                lp.menuPanel == org.lumen.ui.Palette.alpha(lp.panel, 0.97f) && lp.menuInk == lp.ptext1
+                        && lp.menuMute == org.lumen.ui.Palette.alpha(lp.ptext1, 0.68f));
         int[][] themes = {
-                {(int) Long.parseLong(d[0], 16), (int) Long.parseLong(d[1], 16), (int) Long.parseLong(d[2], 16), QpdLayout.disabled(false)},
-                {org.lumen.ui.Palette.alpha(lp.panel, 0.97f), lp.ptext1, org.lumen.ui.Palette.alpha(lp.ptext1, 0.68f), QpdLayout.disabled(true)}};
+                {dp.menuPanel, dp.menuInk, dp.menuMute, QpdLayout.disabled(false)},
+                {lp.menuPanel, lp.menuInk, lp.menuMute, QpdLayout.disabled(true)}};
         String[] names = {"dark", "light"};
         check("disabled: the two menus have their own grey", QpdLayout.disabled(false) != QpdLayout.disabled(true));
         for (int t = 0; t < 2; t++) {

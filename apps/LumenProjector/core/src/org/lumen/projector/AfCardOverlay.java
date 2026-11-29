@@ -140,7 +140,7 @@ final class AfCardOverlay {
         if (hc == null) return;
         Context app = hc.appContext();
         if (sCard == null) sCard = new Card(app);
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         lp.setTitle("Z9xAfCard");
         OverlayHost host = OverlayHost.get(app);
         // a quick panel shown now comes back after the card (a queued runAfterCard action wins)

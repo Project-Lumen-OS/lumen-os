@@ -15,6 +15,9 @@ import android.view.inputmethod.InputMethodSubtype;
 
 import org.lumen.home.R;
 import org.lumen.home.ui.Theme;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Stroke;
+import org.lumen.ui.theme.Theme.Type;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -175,7 +178,7 @@ final class TvKeyboard extends View {
         return 32 + mRows.size() * (KEY_H + GAP) - GAP + 32;
     }
 
-    private static final int KEY_H = 76, GAP = 12, MAX_KEY_W = 112;
+    private static final int KEY_H = 76, GAP = Space.S12, MAX_KEY_W = 112;
 
     void reset() {
         setPage(P_NATIVE);
@@ -233,7 +236,7 @@ final class TvKeyboard extends View {
         if (mLaidW != getWidth()) layoutKeys(getWidth());
         float rad = Theme.pxf(Theme.RADIUS);
         c.drawRoundRect(0, 0, getWidth(), getHeight() + rad, rad * 2, rad * 2, mBgP);
-        mTextP.setTextSize(Theme.pxf(34));
+        mTextP.setTextSize(Theme.pxf(Type.T34));
         for (int i = 0; i < mRows.size(); i++) {
             List<Key> row = mRows.get(i);
             for (int j = 0; j < row.size(); j++) {
@@ -262,23 +265,23 @@ final class TvKeyboard extends View {
                 c.drawText(k.text, cx, base, mTextP);
                 break;
             case T_LANG:
-                mTextP.setTextSize(Theme.pxf(26));
+                mTextP.setTextSize(Theme.pxf(Type.T26));
                 c.drawText(mPage == P_NATIVE ? "ABC" : mNativeLabel, cx, cy - (mTextP.descent() + mTextP.ascent()) / 2f, mTextP);
-                mTextP.setTextSize(Theme.pxf(34));
+                mTextP.setTextSize(Theme.pxf(Type.T34));
                 break;
             case T_SYM:
-                mTextP.setTextSize(Theme.pxf(26));
+                mTextP.setTextSize(Theme.pxf(Type.T26));
                 c.drawText(mPage == P_SYM ? mNativeLabel : "?123", cx, cy - (mTextP.descent() + mTextP.ascent()) / 2f, mTextP);
-                mTextP.setTextSize(Theme.pxf(34));
+                mTextP.setTextSize(Theme.pxf(Type.T34));
                 break;
             case T_ACTION:
-                mTextP.setTextSize(Theme.pxf(28));
+                mTextP.setTextSize(Theme.pxf(Type.T28));
                 c.drawText(mActionLabel, cx, cy - (mTextP.descent() + mTextP.ascent()) / 2f, mTextP);
-                mTextP.setTextSize(Theme.pxf(34));
+                mTextP.setTextSize(Theme.pxf(Type.T34));
                 break;
             case T_SPACE: {
                 float hw = Math.min(k.r.width() * 0.3f, Theme.pxf(120)), y = cy + Theme.pxf(8);
-                mTextP.setStrokeWidth(Theme.pxf(3));
+                mTextP.setStrokeWidth(Theme.pxf(Stroke.W3));
                 c.drawLine(cx - hw, y, cx + hw, y, mTextP);
                 c.drawLine(cx - hw, y, cx - hw, y - Theme.pxf(10), mTextP);
                 c.drawLine(cx + hw, y, cx + hw, y - Theme.pxf(10), mTextP);
@@ -295,7 +298,7 @@ final class TvKeyboard extends View {
                 mIcon.close();
                 Paint.Style st = mTextP.getStyle();
                 mTextP.setStyle(Paint.Style.STROKE);
-                mTextP.setStrokeWidth(Theme.pxf(3));
+                mTextP.setStrokeWidth(Theme.pxf(Stroke.W3));
                 c.drawPath(mIcon, mTextP);
                 c.drawLine(cx - 0.1f * s, cy - 0.45f * s, cx + 0.8f * s, cy + 0.45f * s, mTextP);
                 c.drawLine(cx - 0.1f * s, cy + 0.45f * s, cx + 0.8f * s, cy - 0.45f * s, mTextP);

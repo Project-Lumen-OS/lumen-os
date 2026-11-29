@@ -25,6 +25,7 @@ import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.Theme;
 import org.lumen.projector.ui.ToggleRow;
+import org.lumen.ui.theme.Curves;
 
 import java.util.Objects;
 
@@ -385,7 +386,7 @@ final class QpdRowFrame extends ViewGroup {
         }
         focusAnim = ValueAnimator.ofFloat(focusT, on ? 1f : 0f);
         focusAnim.setDuration(QpdLayout.ROW_FOCUS_MS);
-        focusAnim.setInterpolator(QpdStyle.ease());
+        focusAnim.setInterpolator(Curves.EASE_OUT);
         focusAnim.addUpdateListener(a -> {
             focusT = (float) a.getAnimatedValue();
             invalidate();
@@ -403,7 +404,7 @@ final class QpdRowFrame extends ViewGroup {
         }
         knobAnim = ValueAnimator.ofFloat(knobT, to);
         knobAnim.setDuration(QpdLayout.SWITCH_MS);
-        knobAnim.setInterpolator(QpdStyle.spring());
+        knobAnim.setInterpolator(Curves.SPRING);
         knobAnim.addUpdateListener(a -> {
             knobT = (float) a.getAnimatedValue();
             invalidate();

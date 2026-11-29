@@ -7,6 +7,8 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * Pill button of the wizard: 64 high, radius 32, label 24 / 620; the quiet pill fill of the theme at
  * rest, the focus fill with its shadow and scale 1.05 when focused. An optional 28 px icon before the label.
@@ -27,9 +29,9 @@ public class Pill extends TextView {
         setTypeface(Ui.font(Ui.W_BUTTON, 24));
         setIncludeFontPadding(false);
         setTextColor(Ui.focusText());
-        setMinHeight(Ui.px(org.lumen.ui.Tokens.BUTTON_H_SETUP));
+        setMinHeight(Ui.px(Theme.Size.BUTTON_H_SETUP));
         setPadding(Ui.px(34), 0, Ui.px(34), 0);
-        setBackground(Ui.focusBg(Ui.BUTTON_IDLE, org.lumen.ui.Tokens.R_BUTTON_SETUP, 0));
+        setBackground(Ui.focusBg(Ui.BUTTON_IDLE, Theme.Radius.BUTTON_SETUP, 0));
     }
 
     /** A 28 px icon of the Lumen set before the label (Icon type), in the label's colour. */
@@ -45,7 +47,7 @@ public class Pill extends TextView {
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previous) {
         super.onFocusChanged(gainFocus, direction, previous);
-        Ui.focusScale(this, gainFocus, org.lumen.ui.Tokens.SCALE_BUTTON);
+        Ui.focusScale(this, gainFocus, Theme.Focus.BUTTON);
     }
 
     /** A busy pill keeps its focus but ignores clicks and looks dimmed. */

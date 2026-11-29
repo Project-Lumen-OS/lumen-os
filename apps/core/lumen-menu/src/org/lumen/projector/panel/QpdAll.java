@@ -24,6 +24,7 @@ import android.widget.TextView;
 
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Curves;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -165,7 +166,7 @@ final class QpdAll extends ViewGroup {
             list.setTranslationX(dx);
             list.setAlpha(0f);
             list.animate().translationX(0f).alpha(1f).setDuration(Theme.PAGE_SWITCH_MS)
-                    .setInterpolator(QpdStyle.ease()).start();
+                    .setInterpolator(Curves.EASE_OUT).start();
         } else {
             list.animate().cancel();
             list.setTranslationX(0f);
@@ -252,7 +253,7 @@ final class QpdAll extends ViewGroup {
         tipCard.setVisibility(VISIBLE);
         tipCard.setAlpha(0f);
         tipCard.setTranslationX(panel.isRight() ? px(14) : -px(14));
-        tipCard.animate().alpha(1f).translationX(0f).setDuration(320).setInterpolator(QpdStyle.ease()).start();
+        tipCard.animate().alpha(1f).translationX(0f).setDuration(320).setInterpolator(Curves.EASE_OUT).start();
     }
 
     // ------------------------------------------------------------------ layout (design px)
@@ -343,8 +344,8 @@ final class QpdAll extends ViewGroup {
         @Override
         protected void onFocusChanged(boolean gain, int direction, android.graphics.Rect prev) {
             super.onFocusChanged(gain, direction, prev);
-            focusAnim = run(focusAnim, focus, gain ? 1f : 0f, 260, QpdStyle.ease(), v -> focus = v);
-            growAnim = run(growAnim, grow, gain ? 1f : 0f, 300, gain ? QpdStyle.spring() : QpdStyle.ease(), v -> grow = v);
+            focusAnim = run(focusAnim, focus, gain ? 1f : 0f, 260, Curves.EASE_OUT, v -> focus = v);
+            growAnim = run(growAnim, grow, gain ? 1f : 0f, 300, gain ? Curves.SPRING : Curves.EASE_OUT, v -> grow = v);
             if (gain) icon.start();
             else icon.rest();
         }

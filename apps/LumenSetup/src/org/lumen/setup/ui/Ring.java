@@ -8,7 +8,8 @@ import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme;
+
 
 /**
  * Background of a tile, a card preview or an input field: the fill sits {@link #INSET} design px
@@ -18,7 +19,7 @@ import org.lumen.ui.Tokens;
  */
 public final class Ring extends Drawable {
     /** Design px between the bounds and the fill: error line + gap + ring. */
-    public static final int INSET = 3 + Tokens.RING_GAP + Tokens.RING_W;
+    public static final int INSET = 3 + Theme.Stroke.RING_GAP + Theme.Stroke.RING;
 
     private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mLine = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -75,8 +76,8 @@ public final class Ring extends Drawable {
             out = Ui.pxf(3);
         }
         if (mFocused) {
-            stroke(c, Ui.RING_GAP, Ui.pxf(Tokens.RING_GAP), out);
-            stroke(c, Ui.RING, Ui.pxf(Tokens.RING_W), out + Ui.pxf(Tokens.RING_GAP));
+            stroke(c, Ui.RING_GAP, Ui.pxf(Theme.Stroke.RING_GAP), out);
+            stroke(c, Ui.RING, Ui.pxf(Theme.Stroke.RING), out + Ui.pxf(Theme.Stroke.RING_GAP));
         }
     }
 

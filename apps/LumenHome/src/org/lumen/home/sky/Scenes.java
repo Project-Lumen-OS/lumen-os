@@ -8,6 +8,8 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * The six landscapes, drawn with Paths in design px (1920x1080) into the land layer on the render
  * thread. Geometry is built once per scene from fixed seeds (every render matches), colours come from
@@ -94,7 +96,7 @@ final class Scenes {
     private void mountains(Canvas c, SkyLook k) {
         buildMountains();
         float lx = lightX(k);
-        int shade = SkyLook.alpha(0xFF000000, 0.1f * k.landLight);
+        int shade = SkyLook.alpha(Theme.Color.BLACK, 0.1f * k.landLight); // theme: sky art
 
         fill(c, mFarPath, k.far);
         facets(c, mFarRidge, FAR.length / 2, 820, lx, shade);
@@ -104,24 +106,24 @@ final class Scenes {
         // the lake mirrors the sky (prototype lw-mirror at 0.92), then the ranges upside down
         mFill.setShader(new LinearGradient(0, LAKE_Y, 0, 1080, new int[]{k.skyLow, k.skyMid, k.skyTop},
                 new float[]{0, 0.5f, 1}, Shader.TileMode.CLAMP));
-        mFill.setAlpha(235);
+        mFill.setAlpha(235); // theme: sky art
         c.drawRect(0, LAKE_Y, 1920, 1080, mFill);
         mFill.setShader(null);
         mFill.setAlpha(255);
         c.save();
         c.clipRect(0, LAKE_Y, 1920, 1080);
         c.scale(1, -1, 0, LAKE_Y);
-        fill(c, mFarPath, SkyLook.alpha(SkyLook.mix(k.far, k.skyLow, 0.35f), 0.55f));
-        fill(c, mMidPath, SkyLook.alpha(SkyLook.mix(k.mid, k.skyLow, 0.25f), 0.7f));
+        fill(c, mFarPath, SkyLook.alpha(SkyLook.mix(k.far, k.skyLow, 0.35f), 0.55f)); // theme: sky art
+        fill(c, mMidPath, SkyLook.alpha(SkyLook.mix(k.mid, k.skyLow, 0.25f), 0.7f)); // theme: sky art
         c.restore();
         // wind ripples break the mirror
-        mFill.setColor(SkyLook.alpha(SkyLook.mix(k.skyLow, 0xFFFFFFFF, 0.15f), 0.05f + 0.06f * k.light));
+        mFill.setColor(SkyLook.alpha(SkyLook.mix(k.skyLow, Theme.Color.WHITE, 0.15f), 0.05f + 0.06f * k.light)); // theme: sky art
         for (int i = 0; i < mRipples.length; i += 4) {
             float x = mRipples[i], y = mRipples[i + 1], w = mRipples[i + 2], h = mRipples[i + 3];
             mR.set(x, y, x + w, y + h);
             c.drawRoundRect(mR, h / 2, h / 2, mFill);
         }
-        fill(c, mShore, SkyLook.alpha(SkyLook.mix(k.mid, k.near, 0.5f), 0.9f));
+        fill(c, mShore, SkyLook.alpha(SkyLook.mix(k.mid, k.near, 0.5f), 0.9f)); // theme: sky art
         fill(c, mBankL, k.near);
         fill(c, mBankR, k.near);
         fill(c, mBankTreePath, k.conifer);
@@ -222,13 +224,13 @@ final class Scenes {
         mFill.setShader(new LinearGradient(0, 690, 0, 1080, k.seaTop, k.seaBottom, Shader.TileMode.CLAMP));
         c.drawRect(0, 690, 1920, 1080, mFill);
         // haze where the sea meets the sky
-        mFill.setShader(new LinearGradient(0, 689, 0, 736, SkyLook.alpha(k.skyLow, 0.35f), SkyLook.alpha(k.skyLow, 0),
+        mFill.setShader(new LinearGradient(0, 689, 0, 736, SkyLook.alpha(k.skyLow, 0.35f), SkyLook.alpha(k.skyLow, 0), // theme: sky art
                 Shader.TileMode.CLAMP));
         c.drawRect(0, 689, 1920, 736, mFill);
         mFill.setShader(null);
         // swell: light crests and dark troughs, wider towards the viewer
-        int crest = SkyLook.alpha(SkyLook.mix(k.skyMid, k.skyLow, 0.5f), 0.05f + 0.05f * k.light);
-        int trough = SkyLook.alpha(k.seaBottom, 0.16f);
+        int crest = SkyLook.alpha(SkyLook.mix(k.skyMid, k.skyLow, 0.5f), 0.05f + 0.05f * k.light); // theme: sky art
+        int trough = SkyLook.alpha(k.seaBottom, 0.16f); // theme: sky art
         for (int i = 0; i < mSwell.length; i += 4) {
             float x = mSwell[i], y = mSwell[i + 1], w = mSwell[i + 2], h = mSwell[i + 3];
             mFill.setColor((i & 4) == 0 ? crest : trough);
@@ -287,8 +289,8 @@ final class Scenes {
     private void hills(Canvas c, SkyLook k) {
         buildHills();
         vfill(c, mHillFar, SkyLook.mix(k.far, k.skyLow, 0.18f), k.far, 690, 900);
-        vfill(c, mHillMid, k.mid, SkyLook.mix(k.mid, 0xFF000000, 0.18f), 800, 1080);
-        vfill(c, mHillNear, k.near, SkyLook.mix(k.near, 0xFF000000, 0.2f), 930, 1080);
+        vfill(c, mHillMid, k.mid, SkyLook.mix(k.mid, Theme.Color.BLACK, 0.18f), 800, 1080);
+        vfill(c, mHillNear, k.near, SkyLook.mix(k.near, Theme.Color.BLACK, 0.2f), 930, 1080);
 
         // the lone tree: bare in winter, a crown the rest of the year (thinner in spring)
         float[] s = k.season;
@@ -299,7 +301,8 @@ final class Scenes {
         for (int i = 0; i < mBranchN; i++) {
             int b = i * 6;
             if (!bare && mBranch[b + 5] > 1) continue;
-            mLine.setStrokeWidth(Math.max(1f, mBranch[b + 4]));
+            float width = mBranch[b + 4];
+            mLine.setStrokeWidth(Math.max(1f, width));
             c.drawLine(mBranch[b], mBranch[b + 1], mBranch[b + 2], mBranch[b + 3], mLine);
         }
         if (!bare) {
@@ -384,10 +387,10 @@ final class Scenes {
         mFill.setColor(SkyLook.mix(k.cityFar, k.skyLow, 0.35f));
         for (int i = 0; i < g.far.length; i += 4) c.drawRect(g.far[i], g.far[i + 1], g.far[i] + g.far[i + 2], 1000, mFill);
         float lx = lightX(k);
-        int edge = SkyLook.alpha(0xFFFFFFFF, 0.08f * k.light);
+        int edge = SkyLook.alpha(Theme.Color.WHITE, 0.08f * k.light); // theme: sky art
         for (int i = 0; i < g.towers.length; i += 5) {
             float sh = g.towers[i + 4], x = g.towers[i], w = g.towers[i + 2];
-            mFill.setColor(SkyLook.mix(k.cityMid, sh > 0 ? 0xFFFFFFFF : 0xFF000000, Math.abs(sh)));
+            mFill.setColor(SkyLook.mix(k.cityMid, sh > 0 ? Theme.Color.WHITE : Theme.Color.BLACK, Math.abs(sh)));
             c.drawRect(x, g.towers[i + 1], x + w, 1000, mFill);
             if (k.light > 0.05f) { // the side towards the sun catches light
                 mFill.setColor(edge);
@@ -401,15 +404,15 @@ final class Scenes {
         }
         // windows light up as it gets dark (prototype rule), some go out late at night
         // by day the unlit panes only catch the sky a little
-        int warm = SkyLook.mix(0xFFF6C27C, 0xFFFFE2B0, 0.5f);
-        int glass = SkyLook.alpha(SkyLook.mix(k.skyMid, k.cityMid, 0.4f), 0.35f * k.light);
+        int warm = SkyLook.mix(0xFFF6C27C, 0xFFFFE2B0, 0.5f); // theme: sky art
+        int glass = SkyLook.alpha(SkyLook.mix(k.skyMid, k.cityMid, 0.4f), 0.35f * k.light); // theme: sky art
         for (int i = 0; i < g.win.length; i += 6) {
             float thr = g.win[i + 2];
             float o;
             if (k.windows > thr * 1.2f && g.win[i + 4] >= k.late) o = g.win[i + 3];
             else if (k.light < 0.6f && thr < 0.08f) o = 0.5f;
             else o = 0;
-            if (o > 0) mFill.setColor(SkyLook.alpha(SkyLook.mix(0xFFF6C27C, warm, g.win[i + 5]), o));
+            if (o > 0) mFill.setColor(SkyLook.alpha(SkyLook.mix(0xFFF6C27C, warm, g.win[i + 5]), o)); // theme: sky art
             else if (k.light > 0.05f) mFill.setColor(glass);
             else continue;
             c.drawRect(g.win[i], g.win[i + 1], g.win[i] + 6, g.win[i + 1] + 8, mFill);
@@ -448,14 +451,14 @@ final class Scenes {
         float l = k.landLight;
         float snow = k.weather == SkyLook.SNOW ? 0.45f : 0f;
         float cool = 0.15f * k.season[SkyLook.WINTER];
-        duneFill(c, k, mDune1, 0xFF2A2B38, 0xFF22232F, 0xFFD8A374, 0xFFC08656, l, k.warm * 1.2f, snow, cool, litLeft, 610, 1080);
+        duneFill(c, k, mDune1, 0xFF2A2B38, 0xFF22232F, 0xFFD8A374, 0xFFC08656, l, k.warm * 1.2f, snow, cool, litLeft, 610, 1080); // theme: sky art
         duneLine(c, mCrest1, k, 0.3f);
-        duneFill(c, k, mDune2, 0xFF1E1E29, 0xFF181822, 0xFFB07448, 0xFF94603A, l, k.warm * 0.8f, snow, cool, litLeft, 720, 1080);
+        duneFill(c, k, mDune2, 0xFF1E1E29, 0xFF181822, 0xFFB07448, 0xFF94603A, l, k.warm * 0.8f, snow, cool, litLeft, 720, 1080); // theme: sky art
         duneLine(c, mCrest2, k, 0.5f);
-        duneFill(c, k, mDune3, 0xFF121219, 0xFF0D0D12, 0xFF6E4229, 0xFF55311E, l, k.warm * 0.4f, snow, cool, litLeft, 860, 1080);
+        duneFill(c, k, mDune3, 0xFF121219, 0xFF0D0D12, 0xFF6E4229, 0xFF55311E, l, k.warm * 0.4f, snow, cool, litLeft, 860, 1080); // theme: sky art
         // wind ripples
-        mLine.setStrokeWidth(1.5f);
-        mLine.setColor(SkyLook.alpha(0xFF000000, 0.04f + 0.03f * l));
+        mLine.setStrokeWidth(Theme.Stroke.W1_5);
+        mLine.setColor(SkyLook.alpha(Theme.Color.BLACK, 0.04f + 0.03f * l)); // theme: sky art
         for (int i = 0; i < mDuneRipples.length; i += 4) {
             float x = mDuneRipples[i], y = mDuneRipples[i + 1], w = mDuneRipples[i + 2], b = mDuneRipples[i + 3];
             Path p = mTmp;
@@ -468,15 +471,15 @@ final class Scenes {
 
     private void duneFill(Canvas c, SkyLook k, Path p, int nightA, int nightB, int dayA, int dayB, float l,
                           float warm, float snow, float cool, boolean litLeft, float y0, float y1) {
-        int a = SkyLook.mix(SkyLook.mix(nightA, dayA, l), 0xFFE0905A, warm);
-        int b = SkyLook.mix(SkyLook.mix(nightB, dayB, l), 0xFFE0905A, warm * 0.6f);
-        a = SkyLook.mix(SkyLook.mix(a, 0xFF8A93A0, cool), 0xFFDDE5EB, snow * l);
-        b = SkyLook.mix(SkyLook.mix(b, 0xFF8A93A0, cool), 0xFFDDE5EB, snow * l);
+        int a = SkyLook.mix(SkyLook.mix(nightA, dayA, l), 0xFFE0905A, warm); // theme: sky art
+        int b = SkyLook.mix(SkyLook.mix(nightB, dayB, l), 0xFFE0905A, warm * 0.6f); // theme: sky art
+        a = SkyLook.mix(SkyLook.mix(a, 0xFF8A93A0, cool), 0xFFDDE5EB, snow * l); // theme: sky art
+        b = SkyLook.mix(SkyLook.mix(b, 0xFF8A93A0, cool), 0xFFDDE5EB, snow * l); // theme: sky art
         // lit flank towards the light, the far one in its own shadow; slightly darker at the foot
         int left = litLeft ? a : b, right = litLeft ? b : a;
         mFill.setShader(new LinearGradient(0, 0, 1920, 0, left, right, Shader.TileMode.CLAMP));
         c.drawPath(p, mFill);
-        mFill.setShader(new LinearGradient(0, y0, 0, y1, 0, SkyLook.alpha(0xFF000000, 0.18f), Shader.TileMode.CLAMP));
+        mFill.setShader(new LinearGradient(0, y0, 0, y1, 0, SkyLook.alpha(Theme.Color.BLACK, 0.18f), Shader.TileMode.CLAMP)); // theme: sky art
         c.drawPath(p, mFill);
         mFill.setShader(null);
     }
@@ -484,8 +487,8 @@ final class Scenes {
     private void duneLine(Canvas c, Path crest, SkyLook k, float strength) {
         float a = strength * SkyLook.clamp01((k.el + 2) / 6f) * (k.clear > 0 ? 1f : 0.4f);
         if (a <= 0.01f) return;
-        mLine.setStrokeWidth(3);
-        mLine.setColor(SkyLook.alpha(SkyLook.mix(k.sunColor, 0xFFF3C79A, 0.5f), a));
+        mLine.setStrokeWidth(Theme.Stroke.W3);
+        mLine.setColor(SkyLook.alpha(SkyLook.mix(k.sunColor, 0xFFF3C79A, 0.5f), a)); // theme: sky art
         c.drawPath(crest, mLine);
     }
 

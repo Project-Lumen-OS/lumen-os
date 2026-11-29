@@ -49,7 +49,7 @@ import org.lumen.setup.ui.Wordmark;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -476,7 +476,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mSplit.setOrientation(LinearLayout.HORIZONTAL);
         mSplit.setClipChildren(false);   // focused rows scale and cast their shadow past the column edge
         mSplit.setClipToPadding(false);
-        mSplit.setPaddingRelative(Ui.px(Tokens.MARGIN), 0, Ui.px(Tokens.MARGIN), 0);
+        mSplit.setPaddingRelative(Ui.px(Theme.Space.MARGIN), 0, Ui.px(Theme.Space.MARGIN), 0);
         mLeft = Ui.vbox(this);
         mLeft.setGravity(Gravity.TOP);
         mLeft.setPadding(0, Ui.px(300), 0, Ui.px(110));
@@ -489,7 +489,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mLeft.addView(mSub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 22));
         mLeft.addView(mLeftExtra, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 28));
         LinearLayout.LayoutParams lpLeft = new LinearLayout.LayoutParams(Ui.px(660), ViewGroup.LayoutParams.MATCH_PARENT);
-        lpLeft.setMarginEnd(Ui.px(Tokens.SETUP_SPLIT_X - Tokens.MARGIN - 660));
+        lpLeft.setMarginEnd(Ui.px(Theme.Size.SETUP_SPLIT_X - Theme.Space.MARGIN - 660));
         mSplit.addView(mLeft, lpLeft);
         mRight = new FrameLayout(this);
         mRight.setClipChildren(false);
@@ -503,7 +503,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mRoot.addView(mFull, match());
 
         mTop = Ui.hbox(this);
-        mTop.setPaddingRelative(Ui.px(Tokens.MARGIN), 0, Ui.px(Tokens.MARGIN), 0);
+        mTop.setPaddingRelative(Ui.px(Theme.Space.MARGIN), 0, Ui.px(Theme.Space.MARGIN), 0);
         mWordmark = new Wordmark(this);
         mTop.addView(mWordmark);
         mTop.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
@@ -516,7 +516,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mFoot = Ui.text(this, 20, Ui.TEXT3, Ui.W_CAPTION);
         FrameLayout.LayoutParams lf = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-        lf.setMarginStart(Ui.px(Tokens.MARGIN));
+        lf.setMarginStart(Ui.px(Theme.Space.MARGIN));
         lf.bottomMargin = Ui.px(56);
         mRoot.addView(mFoot, lf);
         if (mFrame == null) {
@@ -729,8 +729,8 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             ViewGroup op = (ViewGroup) old.getParent();
             if (old instanceof ViewGroup) ((ViewGroup) old).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
             old.animate().cancel();
-            old.animate().alpha(0f).translationX(mReduced ? 0f : -Ui.pxf(Tokens.STEP_SLIDE) * dir)
-                    .setDuration(mReduced ? Tokens.MS_REDUCED : Tokens.MS_SETUP_STEP / 2).withLayer()
+            old.animate().alpha(0f).translationX(mReduced ? 0f : -Ui.pxf(Theme.Space.STEP_SLIDE) * dir)
+                    .setDuration(mReduced ? Theme.Motion.REDUCED : Theme.Motion.SETUP_STEP / 2).withLayer()
                     .setInterpolator(Ui.standard())
                     .withEndAction(() -> {
                         if (op != null) op.removeView(old);
@@ -745,8 +745,9 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         target.addView(content, lp);
         if (animate) {
             content.setAlpha(0f);
-            content.setTranslationX(mReduced ? 0f : Ui.pxf(Tokens.STEP_SLIDE) * dir);
-            content.animate().alpha(1f).translationX(0f).setDuration(mReduced ? Tokens.MS_REDUCED : Tokens.MS_SETUP_STEP)
+            content.setTranslationX(mReduced ? 0f : Ui.pxf(Theme.Space.STEP_SLIDE) * dir);
+            content.animate().alpha(1f).translationX(0f)
+                    .setDuration(mReduced ? Theme.Motion.REDUCED : Theme.Motion.SETUP_STEP)
                     .setStartDelay(60).withLayer()
                     .setInterpolator(Ui.decel()).start();
         }

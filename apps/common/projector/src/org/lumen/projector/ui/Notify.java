@@ -151,7 +151,7 @@ public final class Notify {
         }
         if (sCard == null) {
             sCard = new CardView(app);
-            sLp = OverlayHost.params(false, 1, 1, Gravity.TOP | Gravity.RIGHT);
+            sLp = OverlayHost.passive(app, 1, 1, Gravity.TOP | Gravity.RIGHT);
             sLp.x = 0;                                        // the window touches the screen edge
             sLp.y = Theme.px(app, Theme.NOTIFY_MARGIN);
             sLp.setTitle("Z9xNotify");

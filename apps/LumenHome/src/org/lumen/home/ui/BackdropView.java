@@ -20,8 +20,14 @@ import android.widget.FrameLayout;
 
 import org.lumen.home.model.ArtRule;
 import org.lumen.ui.Grid;
-import org.lumen.ui.Motion;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Alpha;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
 
 /**
  * The Витрина's art (Home A, the approved mock home-v3 A_vitrina): the whole screen behind the shelf, chosen by
@@ -39,16 +45,19 @@ import org.lumen.ui.Tokens;
  * The Apps page lays the field over it ({@link #setVeil}).
  */
 public class BackdropView extends FrameLayout {
-    /** The left scrim: rgba(8, 9, 11) from 80 % to nothing at 70 % of the width (FRAME: 62 % to 20 %). */
-    private static final int SCRIM = 0x08090B;
-    private static final int[] SCRIM_FULL = { a(0.80f), a(0.55f), a(0.12f), a(0f) };
+    /**
+     * The left scrim: the dark theme's scrim over art in both themes (art is always shown dark), from 80 % to nothing
+     * at 70 % of the width (FRAME: 62 % to 20 %).
+     */
+    private static final int SCRIM = LumenTheme.DARK.scrim;
+    private static final int[] SCRIM_FULL = { a(Alpha.A80), a(Alpha.A55), a(Alpha.A12), a(Alpha.A00) };
     private static final float[] SCRIM_FULL_AT = { 0f, 0.30f, 0.56f, 0.70f };
-    private static final int[] SCRIM_FRAME = { a(0.62f), a(0.35f), a(0.20f) };
+    private static final int[] SCRIM_FRAME = { a(Alpha.A62), a(Alpha.A35), a(Alpha.A20) };
     private static final float[] SCRIM_FRAME_AT = { 0f, 0.45f, 1f };
-    private static final int TOP_SCRIM = 0x6B000000, TOP_SCRIM_H = 200;
-    private static final float FADE_MID_DARK = 0.78f, FADE_MID_LIGHT = 0.66f;
+    private static final int TOP_SCRIM = Color.BLACK_A42, TOP_SCRIM_H = 200;
+    private static final float FADE_MID_DARK = Alpha.A78, FADE_MID_LIGHT = Alpha.A66;
     private static final float FRAME_BLUR_ZOOM = 1.15f, FRAME_SATURATION = 0.65f, FRAME_BRIGHTNESS = 0.85f;
-    private static final int STILL_R = 20, BAR_INSET = 20, BAR_H = 6;
+    private static final int STILL_R = Radius.R20, BAR_INSET = Space.S20, BAR_H = 6;
 
     private final Face[] mFace = new Face[2];
     private int mFront;
@@ -68,7 +77,7 @@ public class BackdropView extends FrameLayout {
     }
 
     private static int a(float alpha) {
-        return Math.round(alpha * 255f) << 24 | SCRIM;
+        return Theme.alpha(SCRIM, alpha);
     }
 
     /** The mode on screen (the newest art): the shelf picks its ink from it. */
@@ -107,7 +116,7 @@ public class BackdropView extends FrameLayout {
      */
     private void crossFade(Face out, Face in) {
         in.setAlpha(0f);
-        in.animate().alpha(1f).setDuration(Tokens.MS_HERO_FADE).setInterpolator(Motion.STANDARD).withLayer()
+        in.animate().alpha(1f).setDuration(Motion.HERO_FADE).setInterpolator(Curves.STANDARD).withLayer()
                 .withEndAction(() -> out.setAlpha(0f)).start();
     }
 
@@ -169,7 +178,7 @@ public class BackdropView extends FrameLayout {
     protected void dispatchDraw(Canvas c) {
         super.dispatchDraw(c);
         if (mVeil > 0f) {
-            mVeilPaint.setColor(Theme.alpha(Theme.BG, 0.92f * mVeil));
+            mVeilPaint.setColor(Theme.alpha(Theme.BG, Alpha.A92 * mVeil));
             c.drawRect(0, 0, getWidth(), getHeight(), mVeilPaint);
         }
     }
@@ -231,7 +240,7 @@ public class BackdropView extends FrameLayout {
                     float y0 = Theme.pxf(Grid.ART_BLUR_FROM), y1 = Theme.pxf(Grid.ART_BLUR_TO);
                     int sc = c.saveLayer(0, y0, w, h, null);
                     cover(c, mBlur, w, h, 1f, false, mBmp);
-                    mMask.setShader(new LinearGradient(0, y0, 0, y1, 0x00000000, 0xFF000000, Shader.TileMode.CLAMP));
+                    mMask.setShader(new LinearGradient(0, y0, 0, y1, Color.BLACK_A00, Theme.BLACK, Shader.TileMode.CLAMP));
                     c.drawRect(0, y0, w, h, mMask);
                     mMask.setShader(null);
                     c.restoreToCount(sc);
@@ -280,8 +289,8 @@ public class BackdropView extends FrameLayout {
             float fw = mFrameW > 0 ? mFrameW : boxW, fh = mFrameH > 0 ? mFrameH : boxH;
             float x = right - fw, y = Theme.pxf(mStillY) + (boxH - fh) / 2f, r = Theme.pxf(STILL_R);
             mR.set(x, y, x + fw, y + fh);
-            mP.setColor(0xFF000000);
-            mP.setShadowLayer(Theme.pxf(35), 0, Theme.pxf(30), 0x73000000);
+            mP.setColor(Theme.BLACK);
+            mP.setShadowLayer(Theme.pxf(Elevation.E35), 0, Theme.pxf(Elevation.E30), Color.BLACK_A45);
             c.drawRoundRect(mR, r, r, mP);
             mP.clearShadowLayer();
             mClip.reset();
@@ -294,17 +303,17 @@ public class BackdropView extends FrameLayout {
             c.drawBitmap(mSharp, mM, mBmp);
             if (mProgress >= 0) {
                 float l = Theme.pxf(BAR_INSET), bh2 = Theme.pxf(BAR_H), by = y + fh - l - bh2, rr = bh2 / 2;
-                mP.setColor(0x47FFFFFF);
+                mP.setColor(Color.WHITE_A28);
                 mR.set(x + l, by, x + fw - l, by + bh2);
                 c.drawRoundRect(mR, rr, rr, mP);
-                mP.setColor(0xFFFFFFFF);
+                mP.setColor(Theme.WHITE);
                 mR.set(x + l, by, x + l + (fw - 2 * l) * mProgress / 1000f, by + bh2);
                 c.drawRoundRect(mR, rr, rr, mP);
             }
             c.restore();
             mP.setStyle(Paint.Style.STROKE);
             mP.setStrokeWidth(Math.max(1f, Theme.pxf(1)));
-            mP.setColor(0x1FFFFFFF);
+            mP.setColor(Color.WHITE_A12);
             mR.set(x, y, x + fw, y + fh);
             c.drawRoundRect(mR, r, r, mP);
             mP.setStyle(Paint.Style.FILL);

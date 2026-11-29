@@ -3,6 +3,8 @@ package org.lumen.home.ui;
 
 import android.view.View;
 
+import org.lumen.ui.theme.Theme.Alpha;
+
 import java.util.List;
 
 /**
@@ -11,7 +13,7 @@ import java.util.List;
  */
 public final class Hit {
     /** Below this alpha (the view times its parents) a view is faded out, not a target. */
-    static final float MIN_ALPHA = 0.05f;
+    static final float MIN_ALPHA = Alpha.A05;
 
     private Hit() { }
 

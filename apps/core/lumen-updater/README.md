@@ -45,12 +45,12 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 ## The models
 
-| | Z9X G0082 | HB G0130/G0148 | Play 6 G0058 | X50 family G0111/G0100/H0062/H0063 |
+| | Z9X G0082 | HB G0130/G0148 | Play 6 G0058 | X50 family G0111/G0100/H0061/H0062/H0063 |
 |---|---|---|---|---|
 | layer | apps/Z9xUpdater | apps/LumenUpdater (neutral) | apps/Play6Updater | apps/LumenUpdater (neutral) |
 | manifest file | apps/LumenUpdater (same file, recipe `file`) | apps/LumenUpdater | apps/Play6Updater (system uid, RECOVERY) | apps/LumenUpdater |
 | props | ro.z9x | ro.lumen | ro.lumen | ro.lumen |
-| wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), the registry installer_id of a later model |
+| wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063): the registry installer_id |
 | versions | LEGACY | O1 | LEGACY | O1 (ro.lumen.version_code) |
 | channel | FIXED: z9x/update-public-nogms.json, beta z9x/update-public-beta.json | PAIR: z9x-hb/update-hb-nogms.json + update-hb-test.json | FIXED: play6/update-play6.json, no beta | PAIR: x50/update-x50-test.json (beta, what beta images read) + update-x50-nogms.json; never the installer's update-x50-beta.json |
 | install | UPDATE_ENGINE | UPDATE_ENGINE | RECOVERY | UPDATE_ENGINE |
@@ -58,7 +58,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | DSU hand-over | no | yes | no | yes |
 | OTA certificate | ~/.lumen-keys ota (otacerts.zip) | goat_elegant ota | Play 6 ota | devices/<codename>/certs/ota.x509.pem (g0111: CN Lumen OS g0111 OTA, RSA-4096; g0100 its own) |
 | signing | Z9X platform key | HB platform key | Play 6 platform key | the model's platform key |
-| snapshots (STORAGE) | not checked (Z9X_GATE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max |
+| snapshots (STORAGE) | not checked (Z9X_GATE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max titannoir titanpro titanmax |
 
 ## Which channel, which update
 
@@ -99,19 +99,21 @@ screen only call it.
   download, offline and online, a stale cached copy then the fresh one, a json ahead of its .sig, a 404, a build at the
   Install press, the installed build, a lower stable channel, beta off and a beta15 download left over after the unit was updated another way.
 
-## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max)
+## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since titan-open-1129 on the three TITAN)
 
-The X50 updater is the neutral recipe (devices/g0111/app/LumenUpdater.layers and devices/g0100/app, byte copies) and
-devices/<codename>/ota.conf (tools/devices/ota, like the HB): wire id x50 (G0111) or x50max (G0100), super group
+The X50 updater is the neutral recipe (one family recipe devices/_family/x50/app/LumenUpdater.layers, a byte copy of
+apps/LumenUpdater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) and devices/<codename>/ota.conf
+(tools/devices/ota, like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
+(H0063), super group
 group_oem 4613734400, lz4 snapshots, manifests on the tag x50, ab_ota_partitions = optee owl satf xgimiconfig (what the
 in-trial install itself writes into the Lumen slot). The public image (build.conf derive=ota:pub, steps.tsv flag ota)
 carries the updater in /system/app/LumenUpdater, otacerts.zip with the model's OTA certificates, the neutral boot gate
 (lumen_ota.rc / lumen_ota.sh / update_verifier.rc, devices/g0111/image/ota_gate.conf: hal=aidl) in place of the base's
 Z9X gate, and reads update-<wire id>-test.json (beta images; never the installer's update-<wire id>-beta.json). An
 update goes through update_engine into the other slot, which on an installed X50 is the stock slot a: the first
-update replaces the stock system there, the XGIMI USB stick is the way back. LumenDsuInstall's X50 and X50MAX profiles
-(updatesToStockSlot=true) give the stock vbmeta flags 3 after the switch so that first update boots; the TITAN Noir
-models have no updater yet and keep refusing an image with an update channel.
+update replaces the stock system there, the XGIMI USB stick is the way back. LumenDsuInstall gives the stock vbmeta flags 3 after the switch on every
+model (every image of the family carries the updater) so that first update boots. A TITAN installed from a build before
+titan-open-1129 has no updater in its image, so it is not offered newer builds.
 
 The X50 vendor declares compressed snapshots (ro.virtual_ab.compression.enabled, userspace snapshots, io_uring, xor)
 and its boot ramdisk starts snapuserd, so its payloads are VABC lz4. update_engine of the running Lumen wrote such a
@@ -120,7 +122,7 @@ booted and the merge ended (MergeCompleted in 20 s, no COW in /data). 1.0.10-bet
 check, which refuses compression: their cloud and USB stick installs stop at "compression on". A unit on them takes
 the fixed updater as an update of the system app (adb install), then updates over the cloud. The updater's
 versionCode (apps/LumenUpdater/BUILD_VERSION) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
-of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type and is 6 since the deltas: raise it with every later change of the updater, or a copy installed
+of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas and is 7 since the TITAN wire ids: raise it with every later change of the updater, or a copy installed
 that way stays in front of the image's own.
 
 ## The download

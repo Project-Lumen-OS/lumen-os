@@ -14,9 +14,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.lumen.ui.Motion;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * One action of a {@link TwoPane}: icon, title, optional second line and at the end a switch or a chevron (the stock
@@ -37,13 +38,13 @@ public final class PaneRow extends LinearLayout {
         pal = p;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setMinimumHeight(PaneStyle.px(c, PaneStyle.ROW_H));
-        int pad = PaneStyle.px(c, PaneStyle.ROW_PAD);
+        setMinimumHeight(Ui.px(c, PaneStyle.ROW_H));
+        int pad = Ui.px(c, PaneStyle.ROW_PAD);
         setPaddingRelative(pad, 0, pad, 0);
         setFocusable(true);
         setClickable(true);
         setDefaultFocusHighlightEnabled(false);
-        final int radius = PaneStyle.px(c, PaneStyle.ROW_RADIUS);
+        final int radius = Ui.px(c, PaneStyle.ROW_RADIUS);
         fill.setCornerRadius(radius);
         fill.setColor(0);
         setBackground(fill);
@@ -59,9 +60,9 @@ public final class PaneRow extends LinearLayout {
 
         icon = new ImageView(c);
         icon.setImageDrawable(ic == null ? null : ic.mutate());
-        int is = PaneStyle.px(c, PaneStyle.ROW_ICON);
+        int is = Ui.px(c, PaneStyle.ROW_ICON);
         LayoutParams ilp = new LayoutParams(is, is);
-        ilp.setMarginEnd(PaneStyle.px(c, PaneStyle.ROW_ICON_GAP));
+        ilp.setMarginEnd(Ui.px(c, PaneStyle.ROW_ICON_GAP));
         addView(icon, ilp);
 
         LinearLayout texts = new LinearLayout(c);
@@ -70,14 +71,14 @@ public final class PaneRow extends LinearLayout {
         texts.addView(title);
         title.setText(label);
         if (second != null) {
-            sub = PaneStyle.text(c, PaneStyle.ROW_SUB, 400, p.text3, 0);
+            sub = PaneStyle.text(c, PaneStyle.ROW_SUB, Theme.Weight.REGULAR, p.text3, 0);
             sub.setText(second);
             LayoutParams slp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            slp.topMargin = PaneStyle.px(c, PaneStyle.ROW_SUB_GAP);
+            slp.topMargin = Ui.px(c, PaneStyle.ROW_SUB_GAP);
             texts.addView(sub, slp);
         }
         LayoutParams tlp = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.topMargin = tlp.bottomMargin = PaneStyle.px(c, 16);
+        tlp.topMargin = tlp.bottomMargin = Ui.px(c, Theme.Space.S16);
         addView(texts, tlp);
         paint(false);
     }
@@ -87,8 +88,8 @@ public final class PaneRow extends LinearLayout {
         Context c = getContext();
         toggle = new Toggle(c);
         toggle.on = on;
-        LayoutParams lp = new LayoutParams(PaneStyle.px(c, PaneStyle.SWITCH_W), PaneStyle.px(c, PaneStyle.SWITCH_H));
-        lp.setMarginStart(PaneStyle.px(c, PaneStyle.ROW_ICON_GAP));
+        LayoutParams lp = new LayoutParams(Ui.px(c, PaneStyle.SWITCH_W), Ui.px(c, PaneStyle.SWITCH_H));
+        lp.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
         addView(toggle, lp);
         paint(isFocused());
         return this;
@@ -99,9 +100,9 @@ public final class PaneRow extends LinearLayout {
         Context c = getContext();
         chevron = new ImageView(c);
         chevron.setImageDrawable(d.mutate());
-        int s = PaneStyle.px(c, PaneStyle.CHEVRON);
+        int s = Ui.px(c, PaneStyle.CHEVRON);
         LayoutParams lp = new LayoutParams(s, s);
-        lp.setMarginStart(PaneStyle.px(c, PaneStyle.ROW_ICON_GAP));
+        lp.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
         addView(chevron, lp);
         paint(isFocused());
         return this;
@@ -127,11 +128,11 @@ public final class PaneRow extends LinearLayout {
         super.onFocusChanged(focused, direction, previous);
         paint(focused);
         float s = focused ? PaneStyle.ROW_FOCUS_SCALE : 1f;
-        boolean still = Motion.reduced(getContext());
+        boolean still = Ui.reducedMotion(getContext());
         animate().scaleX(s).scaleY(s).translationZ(0)
-                .setDuration(still ? 0 : focused ? Tokens.MS_FOCUS_IN : Tokens.MS_FOCUS_OUT)
-                .setInterpolator(Motion.STANDARD).start();
-        setElevation(focused ? PaneStyle.px(getContext(), PaneStyle.ROW_ELEVATION) : 0);
+                .setDuration(still ? 0 : focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
+                .setInterpolator(Curves.STANDARD).start();
+        setElevation(focused ? Ui.px(getContext(), PaneStyle.ROW_ELEVATION) : 0);
     }
 
     private void paint(boolean focused) {
@@ -173,13 +174,13 @@ public final class PaneRow extends LinearLayout {
                 track = f ? pal.onFocus : pal.text1;
                 knob = f ? pal.focus : pal.onFocus;
             } else {
-                track = f ? Palette.alpha(pal.onFocus, 0.25f) : pal.panelLine;
-                knob = f ? Palette.alpha(pal.onFocus, 0.6f) : pal.text3;
+                track = f ? Palette.alpha(pal.onFocus, Theme.Alpha.A25) : pal.panelLine;
+                knob = f ? Palette.alpha(pal.onFocus, Theme.Alpha.A60) : pal.text3;
             }
             float w = getWidth(), h = getHeight(), r = h / 2f;
             paint.setColor(track);
             cv.drawRoundRect(0, 0, w, h, r, r, paint);
-            float k = PaneStyle.px(getContext(), PaneStyle.KNOB) / 2f, in = PaneStyle.px(getContext(), PaneStyle.KNOB_INSET);
+            float k = Ui.px(getContext(), PaneStyle.KNOB) / 2f, in = Ui.px(getContext(), PaneStyle.KNOB_INSET);
             boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
             boolean end = on != rtl;
             float cx = end ? w - in - k : in + k;

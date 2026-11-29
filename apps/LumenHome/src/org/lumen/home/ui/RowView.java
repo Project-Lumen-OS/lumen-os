@@ -10,7 +10,9 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import org.lumen.home.model.FocusMap;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +68,8 @@ public class RowView extends FrameLayout {
             lp.setMarginStart(Theme.px(i * (mItemW + mGap)));
             mStrip.addView(t, lp);
         }
-        ((LayoutParams) mStrip.getLayoutParams()).topMargin = mTitleText.length() == 0 ? 0 : Theme.px(TITLE_H + Tokens.ROW_TITLE_GAP);
+        ((LayoutParams) mStrip.getLayoutParams()).topMargin =
+                mTitleText.length() == 0 ? 0 : Theme.px(TITLE_H + Space.ROW_TITLE_GAP);
         mFirst = -1;
     }
 
@@ -89,7 +92,7 @@ public class RowView extends FrameLayout {
 
     /** Design height: title, gap, tiles. */
     public int designHeight() {
-        return TITLE_H + Tokens.ROW_TITLE_GAP + mItemH;
+        return TITLE_H + Space.ROW_TITLE_GAP + mItemH;
     }
 
     /** Tiles left of the first one shown fade out (the Витрина's rows: only the right end peeks). */
@@ -121,7 +124,7 @@ public class RowView extends FrameLayout {
 
     public void restyle() {
         mTitle.setVisibility(mTitleText.length() == 0 ? GONE : VISIBLE);
-        Theme.style(mTitle, Tokens.TYPE_TITLE, Tokens.W_TITLE, Theme.TEXT1, -0.3f);
+        Theme.style(mTitle, Type.TITLE, Weight.TITLE, Theme.TEXT1, -0.3f);
         mTitle.setLineHeight(Theme.px(TITLE_H));
         if (mTitleSub.length() > 0) {
             SpannableStringBuilder b = new SpannableStringBuilder(mTitleText).append("  ");

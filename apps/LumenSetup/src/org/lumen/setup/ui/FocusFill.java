@@ -9,9 +9,9 @@ import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 
-import org.lumen.ui.Motion;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Background of a pill button or a list row: the idle fill (or nothing) at rest, the focus fill with
@@ -47,8 +47,8 @@ public final class FocusFill extends Drawable {
         mFocused = f;
         if (mAnim != null) mAnim.cancel();
         mAnim = ValueAnimator.ofFloat(mT, f ? 1f : 0f);
-        mAnim.setDuration(f ? Tokens.MS_FOCUS_IN : Tokens.MS_FOCUS_OUT);
-        mAnim.setInterpolator(Motion.EMPHASIZED);
+        mAnim.setDuration(f ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT);
+        mAnim.setInterpolator(Curves.EMPHASIZED);
         mAnim.addUpdateListener(a -> {
             mT = (float) a.getAnimatedValue();
             invalidateSelf();

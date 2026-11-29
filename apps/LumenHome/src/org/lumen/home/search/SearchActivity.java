@@ -52,7 +52,13 @@ import org.lumen.home.watch.WatchLaunch;
 import org.lumen.home.watch.WatchPick;
 import org.lumen.ui.FocusRing;
 import org.lumen.ui.RingPaint;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme.Alpha;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,9 +84,9 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     /** Zones: the mic, the field, then the visible result rows. */
     private static final int Z_MIC = -1, Z_FIELD = 0;
     /** The field's text and the mic sit above the field box, whose own elevation (up to 10) once hid the query. */
-    static final int FIELD_Z = 12;
+    static final int FIELD_Z = Elevation.E12;
     /** Gap between result rows, and the room under a row of results for the focused tile's two caption lines. */
-    static final int ROW_GAP = 76, CAPTION_H = 64;
+    static final int ROW_GAP = Space.S76, CAPTION_H = 64;
 
     private FrameLayout mRoot, mResults;
     private EditText mField;
@@ -189,13 +195,13 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mRoot.addView(new FieldView(this), new FrameLayout.LayoutParams(-1, -1));
         mFieldBg = new FieldBox(this);
         FrameLayout.LayoutParams fb = new FrameLayout.LayoutParams(Theme.px(1728), Theme.px(88));
-        fb.setMarginStart(Theme.px(Tokens.MARGIN));
-        fb.topMargin = Theme.px(72);
+        fb.setMarginStart(Theme.px(Space.MARGIN));
+        fb.topMargin = Theme.px(Space.S72);
         mRoot.addView(mFieldBg, fb);
         mMic = new Mic(this);
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(Theme.px(64), Theme.px(64));
-        ml.setMarginStart(Theme.px(Tokens.MARGIN + 12));
-        ml.topMargin = Theme.px(84);
+        ml.setMarginStart(Theme.px(Space.MARGIN + Space.S12));
+        ml.topMargin = Theme.px(Space.S84);
         mMic.setOnClickListener(v -> {
             setZone(Z_MIC);
             startVoice(0);
@@ -204,7 +210,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mRoot.addView(mMic, ml);
         mField = new EditText(this);
         mField.setBackground(null);
-        Theme.style(mField, 34, 450, Theme.TEXT1, 0);
+        Theme.style(mField, Type.T34, Weight.W450, Theme.TEXT1, 0);
         mField.setHintTextColor(Theme.TEXT3);
         mField.setHint(R.string.search_hint);
         mField.setSingleLine(true);
@@ -233,17 +239,17 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             return true;
         });
         FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(Theme.px(1560), Theme.px(88));
-        fl.setMarginStart(Theme.px(Tokens.MARGIN + 100));
-        fl.topMargin = Theme.px(72);
+        fl.setMarginStart(Theme.px(Space.MARGIN + Space.S100));
+        fl.topMargin = Theme.px(Space.S72);
         mField.setElevation(Theme.pxf(FIELD_Z));
         mRoot.addView(mField, fl);
         mStatus = new TextView(this);
-        Theme.style(mStatus, Tokens.TYPE_BODY, 450, Theme.TEXT2, 0);
+        Theme.style(mStatus, Type.BODY, Weight.W450, Theme.TEXT2, 0);
         mStatus.setSingleLine(true);
         mStatus.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(Theme.px(1728), -2);
-        sl.setMarginStart(Theme.px(Tokens.MARGIN + 8));
-        sl.topMargin = Theme.px(180);
+        sl.setMarginStart(Theme.px(Space.MARGIN + Space.S8));
+        sl.topMargin = Theme.px(Space.S180);
         mRoot.addView(mStatus, sl);
         mResults = new FrameLayout(this);
         mResults.setClipChildren(false);
@@ -266,7 +272,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     private void setZone(int z) {
         mZone = z;
         mFieldBg.setRing(z == Z_FIELD);
-        mFieldBg.setElevation(z == Z_FIELD ? Theme.pxf(10) : Theme.pxf(2));
+        mFieldBg.setElevation(z == Z_FIELD ? Theme.pxf(Elevation.E10) : Theme.pxf(Elevation.E2));
         mMic.setFocusedState(z == Z_MIC);
         if (z == Z_FIELD) mField.requestFocus();
         else mField.clearFocus();
@@ -425,7 +431,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             for (Card k : content) {
                 TileView v = new TileView(this, TileView.REC);
                 v.setTitle(k.title, k.appLabel);
-                v.setPlaceholder(k.color != 0 ? k.color : 0xFF2A2F38);
+                v.setPlaceholder(k.color != 0 ? k.color : Color.ART_PLACEHOLDER);
                 String u = k.image != null && ArtUrl.isKeyArt(k.image) ? ArtUrl.landscapeCard(k.image) : k.image;
                 load(v, u, ImageLoader.KIND_POSTER, k.pkg, k.title);
                 badge(v, k.pkg);
@@ -516,7 +522,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         }
         rv.setTiles(tiles);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2);
-        lp.setMarginStart(Theme.px(Tokens.MARGIN));
+        lp.setMarginStart(Theme.px(Space.MARGIN));
         mResults.addView(rv, lp);
         mRows.add(rv);
         mActs.add(acts);
@@ -772,7 +778,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         FieldBox(Context c) {
             super(c);
             GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(Theme.pxf(44));
+            g.setCornerRadius(Theme.pxf(Radius.R44));
             g.setColor(Theme.SURFACE);
             setBackground(g);
         }
@@ -823,10 +829,10 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         protected void onDraw(Canvas c) {
             float w = getWidth(), r = w / 2f;
             if (mListening) {
-                mP.setColor(Theme.alpha(Theme.ACCENT, 0.25f));
+                mP.setColor(Theme.alpha(Theme.ACCENT, Alpha.A25));
                 c.drawCircle(r, r, r * (0.9f + 0.25f * mLevel), mP);
             }
-            mP.setColor(mFocused || mListening ? Theme.FOCUS : Theme.alpha(Theme.TEXT1, 0.08f));
+            mP.setColor(mFocused || mListening ? Theme.FOCUS : Theme.alpha(Theme.TEXT1, Alpha.A08));
             c.drawCircle(r, r, r * 0.86f, mP);
             int s = Theme.px(34), o = (int) (r - s / 2f);
             mIcon.setTint(mFocused || mListening ? Theme.ON_FOCUS : Theme.TEXT1);

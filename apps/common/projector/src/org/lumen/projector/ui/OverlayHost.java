@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -18,6 +17,7 @@ import android.widget.FrameLayout;
 
 import org.lumen.menu.KeyTools;
 import org.lumen.remote.keys.KeyHook;
+import org.lumen.ui.theme.Overlays;
 
 import java.util.ArrayList;
 
@@ -99,32 +99,40 @@ public final class OverlayHost implements KeyTools.Host {
     public Context context() { return app; }
 
     // ================================================================== layout params
+    private static final int FLAGS = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
+
+    /** A panel window: takes D-pad focus, touches only on its own area (lumen-ui Overlays.panel). */
+    public static WindowManager.LayoutParams params(int w, int h, int gravity) {
+        return placed(Overlays.panel(w, h, FLAGS), gravity);
+    }
+
     /**
-     * Overlay window params. focusable=true: takes D-pad focus (panels). focusable=false: neither
-     * focusable nor touchable (notification card, AK overlay); keys keep going to the app below.
+     * A window that never takes keys or touches (notification card, AK overlay): keys keep going to the app below,
+     * drawn at full colour as a trusted overlay (lumen-ui Overlays.passive; an untrusted one is dimmed to 0.8).
      */
-    public static WindowManager.LayoutParams params(boolean focusable, int w, int h, int gravity) {
-        int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-                | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
-        if (focusable) {
-            flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
-        } else {
-            flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                    | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-        }
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(w, h,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, PixelFormat.TRANSLUCENT);
+    public static WindowManager.LayoutParams passive(Context c, int w, int h, int gravity) {
+        return placed(Overlays.passive(c, w, h, FLAGS), gravity);
+    }
+
+    /** A full-screen panel window (keystone, lens, eye guard screens). */
+    public static WindowManager.LayoutParams fullscreenParams() {
+        return params(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.TOP | Gravity.START);
+    }
+
+    /** A full-screen window that never takes keys or touches (AK overlay, key-less layers). */
+    public static WindowManager.LayoutParams fullscreenPassive(Context c) {
+        return passive(c, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.TOP | Gravity.START);
+    }
+
+    private static WindowManager.LayoutParams placed(WindowManager.LayoutParams lp, int gravity) {
         lp.gravity = gravity;
         lp.windowAnimations = 0;                      // we animate the content ourselves
         try { lp.setFitInsetsTypes(0); } catch (Throwable ignored) { }
         lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         return lp;
-    }
-
-    /** Full-screen non-focusable params (AK overlay, key-less layers). */
-    public static WindowManager.LayoutParams fullscreenParams(boolean focusable) {
-        return params(focusable, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
-                Gravity.TOP | Gravity.START);
     }
 
     // ================================================================== panels

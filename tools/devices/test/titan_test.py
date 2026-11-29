@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""titan_test.py: the data of the XGIMI TITAN Noir Pro and Max (devices/h0062, devices/h0063,
+"""titan_test.py: the data of the XGIMI TITAN Noir, Noir Pro and Noir Max (devices/h0061, h0062, h0063,
 the design notes).
 
 Per model: the registry entry, its own identity apart from the X50 Ultra / Ultra Max, the other TITAN and the Z9X, the
-in-trial installer's rows (check and dry run only; the Max H0063 LIVE on v1.3.38, 2026-11-29), the X50 family table and its hash rule, the menu
+in-trial installer's rows (check and dry run; LIVE on v1.3.38, 2026-11-29), the updates of the X50 family recipe
+(titan-open-1129: wire id = installer id, ota.conf, otacerts.zip, the prop file's update lines), the X50 family table and its hash rule, the menu
 profile (the stock dianahypro / dianahymax tree: the X50 Ultra's rows on the Pro, the Ultra Max's on the Max, the
 TITAN picture modes on both), the v1.2.99 code table, the model properties, the build descriptor of the X50 family
 recipe, and the installer list and catalog: neither code is listed while installer_index.OTHER_LETTER_CODES is off
@@ -23,6 +24,7 @@ from pathlib import Path
 HERE = Path(os.path.abspath(__file__)).parent
 G = HERE.parents[2]
 sys.path.insert(0, str(G / "tools" / "devices"))
+sys.path.insert(0, str(G / "tools" / "devices" / "ota"))
 import menu_layers  # noqa: E402
 sys.path.insert(0, str(G / "devices" / "g0111" / "image"))
 sys.path.insert(0, str(HERE))
@@ -84,9 +86,9 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
     others = [x for cc, x in registry.load(root).items() if cc != c]
     check(all(mc not in x["models"] for x in others), "no other entry holds " + mc)
     check(all(x[k] != d[k] for x in others for k in ("installer_id", "app_prefix", "keys_dir")), "own installer id, app prefix, keys")
-    check(d["installer_id"] == iid and d["channel"] == [iid] and d["ota_wire_id"] == "none"
-          and d["ota_engine"] == "none" and d["keys_dir"] == "~/.lumen-keys/" + c,
-          "%s id and channel, no OTA, its own keys" % iid)
+    check(d["installer_id"] == iid and d["channel"] == [iid + "-nogms", iid + "-test", iid + "-beta"] and d["ota_wire_id"] == iid
+          and d["ota_engine"] == "update_engine" and d.get("ota_tools") == "tools/devices/ota" and d["keys_dir"] == "~/.lumen-keys/" + c,
+          "%s id, channels and OTA wire id (titan-open-1129: updates as on the X50), its own keys" % iid)
     check(d["vendor_firmware"] == ["v1.2.99", "v1.2.54", "v1.3.38"], "stock v1.2.99, v1.2.54 and the overseas v1.3.38")
     check("devices/h0062/research/aidl_codes_v1299.tsv" in d["hal_codes_also"], "the v1.2.99 code table is checked too")
     check("devices/g0111/research/aidl_codes_v1338.tsv" in d["hal_codes_also"],
@@ -95,17 +97,15 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
 
 def revisions_cases(c, mc, iid, prod, *_):
     rows = dsu_revisions.rows(iid)
-    # 2026-11-29: the Max H0063 installs on v1.3.38 (gsi-research/H0063_FW_1.3.38.md), the others stay check only
-    v1338 = "live" if mc == "H0063" else "dry"
-    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), (v1338, mc, "v1.3.38"), ("refuse", mc, None)],
-          "%s in-trial rows: DRY on v1.2.99 and v1.2.54, %s on v1.3.38, every other version refused: %s" % (mc, v1338.upper(), rows))
+    # 2026-11-29: the three TITAN install on v1.3.38 (gsi-research/H0063_FW_1.3.38.md, sections 1 to 6)
+    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), ("live", mc, "v1.3.38"), ("refuse", mc, None)],
+          "%s in-trial rows: DRY on v1.2.99 and v1.2.54, LIVE on v1.3.38, every other version refused: %s" % (mc, rows))
     t = ix.table(iid)
     check([r[3] for r in t] == [prod, prod, prod, None], "the stock product of the rows that run: " + prod)
-    check([r[2] for r in t if r[0] == "live"] == (["v1.3.38"] if mc == "H0063" else []),
-          "LIVE rows: v1.3.38 on the H0063 only, the install stays closed on the other TITAN")
+    check([r[2] for r in t if r[0] == "live"] == ["v1.3.38"], "LIVE rows: v1.3.38 only")
     fw = registry.get(str(G), c)["vendor_firmware"]
     check(all(r[2] in fw for r in rows if r[2]), "every row version is a registry stock version")
-    for p in ("x50", "x50max", "z9x", "hb", "titanpro", "titanmax"):
+    for p in ("x50", "x50max", "z9x", "hb", "titannoir", "titanpro", "titanmax"):
         if p != iid:
             check(all(m != mc for _, m, _ in dsu_revisions.rows(p)), "%s is in no %s row" % (mc, p))
 
@@ -191,9 +191,23 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
     check(not [x for x in kv if x.startswith(("ro.z9x.", "ro.lumen."))], "no Z9X or Lumen identity in the stock model props")
     check(len(keys) == len(set(keys)) == 25, "25 lines, each key once: %d" % len(keys))
     pub = [x for x in (D / "image" / ("%s_prop_pub.txt" % c)).read_text(encoding="utf-8").splitlines() if x and not x.startswith("#")]
-    for need in ("+ro.lumen.device=" + c, "+ro.lumen.model=" + mc, "ro.z9x.device=x50", "ro.lumen.version=%s-@V@" % iid,
-                 "ro.z9x.build_id=lumen-%s-@V@-@BID@" % iid):
+    url = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-test.json" % iid
+    for need in ("+ro.lumen.device=" + c, "+ro.lumen.model=" + mc, "ro.z9x.device=x50", "ro.lumen.version=@V@",
+                 "ro.z9x.build_id=lumen-%s-@V@-@BID@" % iid, "+ro.lumen.version_code=@VC@", "+ro.lumen.ota.gate=1",
+                 "+ro.lumen.ota.device=" + iid, "+ro.lumen.ota.manifest_url=" + url, "-ro.z9x.ota.manifest_url",
+                 "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig"):
         check(need in pub, "%s prop file: %s" % (c, need))
+    # the updates of the X50 family recipe (titan-open-1129): the build derives the ota flag for the public image, the
+    # OTA data names this model's wire id, channels and package tag, otacerts.zip is the model's own two certificates
+    import ota_conf
+    oc = ota_conf.device(str(G), c)["ota"]
+    check(oc["wire_id"] == iid and oc["manifest_tag"] == "x50" and oc["package_tag"] == iid + "-{version}"
+          and oc.get("stage_channel") == iid + "-test", "%s ota.conf: wire id, tag x50, package tag, stage channel %s" % (c, oc))
+    eff = x50_family.read_conf(str(D / "build.conf"))
+    check(eff.get("ota_channel.pub") == iid + "-test", "%s build.conf: the public image reads %s-test" % (c, iid))
+    r = subprocess.run([sys.executable, "-B", str(G / "tools/devices/ota/make_otacerts.py"), "--device", c, "--root", str(G),
+                        "--check", str(D / "image" / "otacerts.zip")], capture_output=True, text=True)
+    check(r.returncode == 0, "%s otacerts.zip = its ota + ota_next certificates: %s" % (c, (r.stdout + r.stderr).strip()[-200:]))
     check(not [x for x in pub if re.search(r"adb\.tcp|adb\.secure=0|G0100|G0111|x50max|dianamax|dianapro", x)], "%s prop file: public, no X50 name" % c)
     fam = x50_family.members(str(G)).get(c)
     check(fam is not None and fam["model"] == mc and fam["prefix"] == iid and fam["keys"] == c and fam["remote_dir"] == iid + "-out",

@@ -17,9 +17,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.ui.LumenTheme;
-import org.lumen.ui.Motion;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -41,8 +41,9 @@ public final class Ui {
     public static final int[] EMPTY = {};
 
     /** Weights of the type scale. */
-    public static final int W_REGULAR = Tokens.W_BODY, W_BODY_L = Tokens.W_BODY_L, W_CAPTION = Tokens.W_CAPTION,
-            W_LABEL = Tokens.W_LABEL, W_BUTTON = 620, W_TITLE = Tokens.W_SETUP_TITLE, W_STATUS = 600;
+    public static final int W_REGULAR = Theme.Weight.BODY, W_BODY_L = Theme.Weight.BODY_L,
+            W_CAPTION = Theme.Weight.CAPTION,
+            W_LABEL = Theme.Weight.LABEL, W_BUTTON = 620, W_TITLE = Theme.Weight.SETUP_TITLE, W_STATUS = 600;
 
     /** The palette on screen, cached once per process (a theme change restarts the wizard's views). */
     public static Palette P = LumenTheme.LIGHT;
@@ -145,13 +146,13 @@ public final class Ui {
 
     public static Typeface thin() { return sThin; }
 
-    /** Every step and focus motion: cubic-bezier(0.2, 0, 0, 1) (Motion.EMPHASIZED). */
+    /** Every step and focus motion: cubic-bezier(0.2, 0, 0, 1) (Curves.EMPHASIZED). */
     public static PathInterpolator decel() { return new PathInterpolator(0.2f, 0f, 0f, 1f); }
 
     public static PathInterpolator standard() { return new PathInterpolator(0.2f, 0f, 0f, 1f); }
 
     /** The system "remove animations" switch: scales and slides become short fades. */
-    public static boolean reduced(Context c) { return Motion.reduced(c); }
+    public static boolean reduced(Context c) { return org.lumen.ui.theme.Ui.reducedMotion(c); }
 
     public static boolean isRtl(View v) { return v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; }
 
@@ -166,8 +167,8 @@ public final class Ui {
         if (reduced(v.getContext())) return;
         float s = focused ? scale : 1f;
         v.animate().cancel();
-        v.animate().scaleX(s).scaleY(s).setDuration(focused ? Tokens.MS_FOCUS_IN : Tokens.MS_FOCUS_OUT)
-                .setInterpolator(Motion.EMPHASIZED).start();
+        v.animate().scaleX(s).scaleY(s).setDuration(focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
+                .setInterpolator(Curves.EMPHASIZED).start();
     }
 
     // ------------------------------------------------------------------ text
@@ -219,10 +220,10 @@ public final class Ui {
 
     /** Step title: 56 px, weight 680, line height 1.08, tracking -1.2 px, up to 3 lines. */
     public static TextView title(Context c) {
-        TextView t = text(c, Tokens.TYPE_SETUP_TITLE, TEXT, W_TITLE);
+        TextView t = text(c, Theme.Type.SETUP_TITLE, TEXT, W_TITLE);
         t.setMaxLines(3);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setLetterSpacing(-1.2f / Tokens.TYPE_SETUP_TITLE);
+        t.setLetterSpacing(-1.2f / Theme.Type.SETUP_TITLE);
         lineHeight(t, LH_TITLE);
         return t;
     }
@@ -234,15 +235,15 @@ public final class Ui {
     public static CharSequence fitTitleWord(CharSequence word, float widthDesign) {
         if (word == null) return null;
         android.text.TextPaint p = new android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        p.setTextSize(pxf(Tokens.TYPE_SETUP_TITLE));
-        p.setTypeface(font(W_TITLE, Tokens.TYPE_SETUP_TITLE));
-        p.setLetterSpacing(-1.2f / Tokens.TYPE_SETUP_TITLE);
+        p.setTextSize(pxf(Theme.Type.SETUP_TITLE));
+        p.setTypeface(font(W_TITLE, Theme.Type.SETUP_TITLE));
+        p.setLetterSpacing(-1.2f / Theme.Type.SETUP_TITLE);
         return TextUtils.ellipsize(word, p, pxf(widthDesign), TextUtils.TruncateAt.END);
     }
 
     /** Step explanation: 26 px, weight 420, text2, line height 1.45. */
     public static TextView subtitle(Context c) {
-        TextView t = text(c, Tokens.TYPE_BODY_L, TEXT_DIM, W_BODY_L);
+        TextView t = text(c, Theme.Type.BODY_L, TEXT_DIM, W_BODY_L);
         t.setMaxLines(5);
         t.setEllipsize(TextUtils.TruncateAt.END);
         lineHeight(t, LH_BODY);
@@ -250,7 +251,7 @@ public final class Ui {
     }
 
     public static TextView body(Context c, CharSequence s) {
-        return body(c, s, Tokens.TYPE_BODY_L);
+        return body(c, s, Theme.Type.BODY_L);
     }
 
     /** Body text at a size of the scale (26 setup subtitles, 24 descriptions), text2, line height 1.45. */
@@ -263,7 +264,7 @@ public final class Ui {
 
     /** A short list header ("Wi-Fi networks nearby"): 22 px, weight 600, text3. */
     public static TextView header(Context c, CharSequence s) {
-        TextView t = text(c, Tokens.TYPE_LABEL, TEXT3, W_LABEL);
+        TextView t = text(c, Theme.Type.LABEL, TEXT3, W_LABEL);
         t.setText(s);
         t.setPaddingRelative(px(28), 0, px(28), px(12));
         return t;
@@ -277,7 +278,7 @@ public final class Ui {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(28), px(28));
         ip.topMargin = px(2);
         l.addView(i, ip);
-        TextView t = text(c, Tokens.TYPE_LABEL, TEXT3, 500);
+        TextView t = text(c, Theme.Type.LABEL, TEXT3, 500);
         t.setText(s);
         lineHeight(t, LH_BODY);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);

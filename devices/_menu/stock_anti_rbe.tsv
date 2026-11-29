@@ -1,0 +1,36 @@
+# devices/_menu/stock_anti_rbe.tsv: the stock facts behind the rainbow reduction row (picture.anti_rbe) of every model,
+# held against the menu data by tools/devices/test/anti_rbe_models.py. Stock newsettings shows the row only where the
+# model's settings tree has the picture_anti_rbe node AND its feature.xml says supported_rainbow_reduction=true
+# (PictureFactory: FeatureUtils.getSupportAntiRainbow, absent = false); the switch is DisplayManager 205
+# setRainbowReductionStatus(on ? 1 : 0), read back 203 == 1. Trees: each model's own newsettings and the newsettings of
+# the X50 family firmwares v1.2.64, v1.2.99, v1.3.38 and RS30 Ultra v1.2.5 (they carry every tree); feature.xml of the
+# xgimiconfig partition of each firmware. Columns: profile, model code, stock tree, node (yes/no), feature.xml value
+# (- = absent), lumen (open, or closed = Lumen does not run on this code yet), evidence.
+horse_popular	G0082	dapeng	no	-	open	Z9X own tree
+goat_elegant	G0130	dapengse	no	-	open	HB trees of 6.16.24 and 6.17.12
+goat_elegant	G0148	dapengfhm	yes	true	open	HB 6.17.12 tree and feature.xml, dlp.ini RAINBOW_REDUCTION is_support 1
+goat_elegant	G0118	dapenghm	yes	true	closed	HB 6.17.12 (6.16.24: tree dapengse, no key); no unit dump yet
+dragon_healthy	G0058	dayao	no	-	open	Play 6 own tree
+g0111	G0111	dianapro	yes	true	open	X50 v1.2.64 and v1.3.38
+g0100	G0100	dianamax	yes	true	open	X50 v1.2.64 and v1.3.38
+h0061	H0061	dianahy	yes	true	open	TITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)
+h0062	H0062	dianahypro	yes	true	open	TITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)
+h0063	H0063	dianahymax	yes	true	open	TITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)
+g0155	G0155	athena35ultramax	yes	true	open	RS30 Ultra Max v1.1.42
+g0170	G0170	athena35ultrahl	yes	true	open	RS30 Ultra v1.2.5
+g0114	G0114	athena3ultra	no	-	open	RS30 old line v1.2.27
+g0115	G0115	athena3ultramax	no	-	open	RS30 old line v1.2.27
+g0124	G0124	athena3promax	no	-	open	RS30 old line v1.2.27
+g0125	G0125	athena3pro	no	-	open	RS30 old line v1.2.27
+g0104	G0104	oscar	yes	-	open	AURA 3 Max v1.3.1: node in the tree, no feature key, no DisplayManager 203 / 205 in its gmpf table
+g0109	G0109	bollywood	no	-	open	MIRA v1.3.1
+g0110	G0110	bollywoodpro	no	-	open	MIRA v1.3.1
+g0063	G0063	athena	no	-	open	RS 20 line
+g0067	G0067	athenaultra	no	-	open	RS 20 line
+g0077	G0077	athenapromaster	no	-	open	RS 20 line
+g0078	G0078	athenaultramax	no	-	open	RS 20 line
+g0079	G0079	athenasupreme	no	-	open	RS 20 line
+g0086	G0086	athenamaster	no	-	open	RS 20 line
+g0087	G0087	athenayouth	no	-	open	RS 20 line
+g0088	G0088	athenamasterhl	no	-	open	RS 20 line
+g0089	G0089	athenapromasterhl	no	-	open	RS 20 line

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """dsu_x50_mutate.py: mutants of the X50 family's install from the trial (apps/LumenDsuInstall: the x50 / x50max /
-titanpro / titanmax rows of Revisions, Profile.X50 / X50MAX / TITAN_PRO / TITAN_MAX, the eye and stock-vbmeta rules of Engine, the write guard of vbmeta_s, the image
-check). Each mutant breaks one rule in a scratch copy of the app; the "x50" cases of DsuTests (X50Tests.java and the
+titannoir / titanpro / titanmax rows of Revisions, Profile.X50 / X50MAX / TITAN_NOIR / TITAN_PRO / TITAN_MAX, the eye and
+stock-vbmeta rules of Engine, the write guard of vbmeta_s, the image check). Each mutant breaks one rule in a scratch copy of the app; the "x50" cases of DsuTests (X50Tests.java and the
 X50 cases of DsuTests.java, -Donly=x50) must turn red for every one of them. Never touches the tree it reads.
 
     python3 tools/devices/test/dsu_x50_mutate.py              every mutant
@@ -26,13 +26,16 @@ M1338 = 'row("x50max", "G0100", X50MAX, "1.3.38", G0100_LIVE ? RevisionVerdict.L
 T99 = 'row("titanpro", "H0062", TITAN, "1.2.99", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,'
 T54 = 'row("titanpro", "H0062", TITAN, "1.2.54", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,'
 TANY = 'row("titanpro", "H0062", TITAN, ANY, RevisionVerdict.REFUSE, null, null,'
-XP = '16 << 20, "aidl", "f2fs", true, ALLOW_X50, true, true, "g0111");'
+XP = '16 << 20, "aidl", "f2fs", true, ALLOW_X50, true, "g0111");'
 # the shared XGIMI set (apps/core/lumen-fwcopy), named relative to the app copy
 FWM = dsu_z9x_mutate.FWCOPY_SRC + "FwModel.java"
-TP = 'TITAN_PRO = x50Family("titanpro", "H0062", "XGIMI TITAN Noir Pro", "h0062", false);'
-TM = 'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063", false);'
+TP = 'TITAN_PRO = x50Family("titanpro", "H0062", "XGIMI TITAN Noir Pro", "h0062");'
+TM = 'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063");'
+TN = 'TITAN_NOIR = x50Family("titannoir", "H0061", "XGIMI TITAN Noir", "h0061");'
 M99 = 'row("titanmax", "H0063", TITAN_MAX, "1.2.99", RevisionVerdict.DRY, "Product_dianahymax", X50_BLOBS_SET,'
 M1338T = 'row("titanmax", "H0063", TITAN_MAX, "1.3.38", RevisionVerdict.LIVE, "Product_dianahymax", X50_BLOBS_SET,'
+P1338T = 'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.LIVE, "Product_dianahypro", X50_BLOBS_SET,'
+N1338T = 'row("titannoir", "H0061", TITAN_NOIR, "1.3.38", RevisionVerdict.LIVE, "Product_dianahy", X50_BLOBS_SET,'
 
 # name, file, old, new (one anchor each, must occur exactly once)
 MUTANTS = [
@@ -69,42 +72,42 @@ MUTANTS = [
     ("rev_tm1338_gone", R, M1338T, M1338T.replace('"1.3.38"', '"1.3.39"')),
     ("rev_tm1338_pro_product", R, M1338T, M1338T.replace('"Product_dianahymax"', '"Product_dianahypro"')),
     ("rev_tm1338_any_blobs_set", R, M1338T, M1338T.replace("X50_BLOBS_SET,", "null,")),
-    ("prof_titan_max_updates", P, 'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063", false);',
-     'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063", true);'),
+    ("rev_tp1338_dry", R, P1338T, P1338T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_tp1338_max_product", R, P1338T, P1338T.replace('"Product_dianahypro"', '"Product_dianahymax"')),
+    ("rev_tp1338_any_blobs_set", R, P1338T, P1338T.replace("X50_BLOBS_SET,", "null,")),
+    ("rev_tn1338_dry", R, N1338T, N1338T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_tn1338_gone", R, N1338T, N1338T.replace('"1.3.38"', '"1.3.39"')),
+    ("rev_tn1338_pro_product", R, N1338T, N1338T.replace('"Product_dianahy"', '"Product_dianahypro"')),
     # ---- the profiles
-    ("prof_no_updates_to_stock", P, XP, XP.replace("ALLOW_X50, true, true,", "ALLOW_X50, false, true,")),
-    ("prof_no_eye", P, XP, XP.replace("ALLOW_X50, true, true,", "ALLOW_X50, true, false,")),
+    ("prof_no_eye", P, XP, XP.replace("ALLOW_X50, true,", "ALLOW_X50, false,")),
     ("set_x50_keeps_mboot", FWM, 'MT5877_PAIRS,\n            list(""), null, "G0111', 'MT5877_PAIRS,\n            list("mboot"), null, "G0111'),
-    ("set_x50_no_h0063", FWM, 'list("G0111,G0100,H0062,H0063")', 'list("G0111,G0100,H0062")'),
+    ("set_x50_no_h0063", FWM, 'list("G0111,G0100,H0061,H0062,H0063")', 'list("G0111,G0100,H0061,H0062")'),
+    ("set_x50_no_h0061", FWM, 'list("G0111,G0100,H0061,H0062,H0063")', 'list("G0111,G0100,H0062,H0063")'),
     ("prof_share_no_product", P, 'Arrays.asList("vendor", "product", "system_ext"),\n            Collections.singletonList("z9x_gapps"),\n            16 << 20',
      'Arrays.asList("vendor", "system_ext"),\n            Collections.singletonList("z9x_gapps"),\n            16 << 20'),
     ("prof_blobs_4m", P, XP, XP.replace("16 << 20", "4 << 20")),
     ("prof_family_own_blobs", P, "X50.share, X50.drop, X50.blobsSize, X50.hal,", "X50.share, X50.drop, 4 << 20, X50.hal,"),
-    ("prof_family_updates", P, "updates, X50.eyeSwitch, image);", "true, X50.eyeSwitch, image);"),
-    ("prof_family_no_eye", P, "updates, X50.eyeSwitch, image);", "updates, false, image);"),
-    ("prof_family_default_no_updates", P, "return x50Family(id, model, name, image, X50.updatesToStockSlot);",
-     "return x50Family(id, model, name, image, false);"),
-    ("prof_titan_updates", P, TP, TP.replace(", false);", ", true);")),
-    ("prof_titan_max_updates", P, TM, TM.replace(", false);", ", true);")),
+    ("prof_family_no_eye", P, "                X50.eyeSwitch, image);", "                false, image);"),
     ("prof_family_image_any", P, "if (!familyImage.equals(dev)) return", "if (false) return"),
     ("prof_family_not_x50_build", P, 'if (!"x50".equals(d.prop("ro.z9x.device"))) return "the running image is not an X50 build',
      'if (false) return "the running image is not an X50 build'),
     ("prof_max_image_none", P, '"XGIMI X50 Ultra Max", "g0100");', '"XGIMI X50 Ultra Max", null);'),
     ("prof_max_image_ultra", P, '"XGIMI X50 Ultra Max", "g0100");', '"XGIMI X50 Ultra Max", "g0111");'),
     ("prof_ultra_image_none", P, XP, XP.replace('"g0111");', "null);")),
-    ("prof_titan_image_ultra", P, TP, TP.replace('"h0062", false);', '"g0111", false);')),
-    ("prof_titan_image_none", P, TP, TP.replace('"h0062", false);', "null, false);")),
+    ("prof_titan_image_ultra", P, TP, TP.replace('"h0062");', '"g0111");')),
+    ("prof_titan_image_none", P, TP, TP.replace('"h0062");', "null);")),
     ("prof_titan_model_ultra", P, TP, TP.replace('"H0062"', '"G0111"')),
-    ("prof_titan_unknown", P, "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_PRO, TITAN_MAX)", "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_MAX)"),
-    ("prof_titan_max_unknown", P, "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_PRO, TITAN_MAX)", "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_PRO)"),
-    ("prof_titan_max_image_pro", P, TM, TM.replace('"h0063", false);', '"h0062", false);')),
-    ("prof_titan_max_image_ultra_max", P, TM, TM.replace('"h0063", false);', '"g0100", false);')),
+    ("prof_titan_noir_image_pro", P, TN, TN.replace('"h0061");', '"h0062");')),
+    ("prof_titan_noir_unknown", P, "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_NOIR, TITAN_PRO, TITAN_MAX)", "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_PRO, TITAN_MAX)"),
+    ("prof_titan_unknown", P, "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_NOIR, TITAN_PRO, TITAN_MAX)", "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_NOIR, TITAN_MAX)"),
+    ("prof_titan_max_unknown", P, "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_NOIR, TITAN_PRO, TITAN_MAX)", "Arrays.asList(HB, Z9X, X50, X50MAX, TITAN_NOIR, TITAN_PRO)"),
+    ("prof_titan_max_image_pro", P, TM, TM.replace('"h0063");', '"h0062");')),
+    ("prof_titan_max_image_ultra_max", P, TM, TM.replace('"h0063");', '"g0100");')),
     ("prof_titan_max_model_pro", P, TM, TM.replace('"H0063"', '"H0062"')),
     # ---- the engine
     ("eng_eye_by_id", E, "        if (p.profile.eyeSwitch) {", '        if ("x50".equals(p.profile.id)) {'),
     ("eng_eye_off", E, "        if (p.profile.eyeSwitch) {", "        if (false) {"),
-    ("eng_stock_vbmeta_always", E, "p.vbmetaStockNew = p.profile.updatesToStockSlot && p.vbmetaFlagsStock", "p.vbmetaStockNew = p.vbmetaFlagsStock"),
-    ("eng_channel_check_off", E, "if (!p.profile.updatesToStockSlot && !chan.isEmpty()) {", "if (false) {"),
+    ("eng_stock_vbmeta_never", E, "p.vbmetaStockNew = p.vbmetaFlagsStock != Avb.flags(p.vbmetaNew) ? p.vbmetaNew : null;", "p.vbmetaStockNew = null;"),
     ("eng_dry_row_writes", E, "            if (r.verdict != RevisionVerdict.LIVE)\n", "            if (r.verdict == RevisionVerdict.REFUSE)\n"),
     ("eng_no_gate", E, "            String gate = writeGate(p.profile);\n", "            String gate = null;\n"),
     ("guard_vbmeta_s_unplanned", E, ': p.vbmetaStockNew == null ? "vbmeta" + p.s + " of stock is not in the plan', ': false ? "vbmeta" + p.s + " of stock is not in the plan'),

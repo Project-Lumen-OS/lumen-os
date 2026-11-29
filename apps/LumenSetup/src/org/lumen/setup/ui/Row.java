@@ -8,6 +8,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * List row: [start icon 32] title 24 / subtitle 20 [end: radio, switch, chevron or value].
  * 84 px tall, radius 20, the focus fill with its shadow and scale 1.02 on focus. Children use duplicateParentState
@@ -29,7 +31,7 @@ public class Row extends LinearLayout {
         setClickable(true);
         setMinimumHeight(Ui.px(84));
         setPadding(Ui.px(28), Ui.px(12), Ui.px(28), Ui.px(12));
-        setBackground(Ui.focusBg(0x00000000, org.lumen.ui.Tokens.R_ROW, 0));
+        setBackground(Ui.focusBg(0x00000000, Theme.Radius.ROW, 0));
         setClipChildren(false);
         LinearLayout texts = Ui.vbox(c);
         texts.setDuplicateParentStateEnabled(true);
@@ -60,7 +62,7 @@ public class Row extends LinearLayout {
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previous) {
         super.onFocusChanged(gainFocus, direction, previous);
-        Ui.focusScale(this, gainFocus, org.lumen.ui.Tokens.SCALE_ROW);
+        Ui.focusScale(this, gainFocus, Theme.Focus.ROW);
     }
 
     public Row subtitle(CharSequence s) {

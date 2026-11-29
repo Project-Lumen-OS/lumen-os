@@ -31,7 +31,12 @@ import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Size;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 /**
  * The full-screen "Reconnect your remote" prompt (RemotePairing decides when), in the Lumen 2.0 look shared with Home
@@ -62,7 +67,7 @@ public final class RemotePrompt extends Panel {
     private static final long OK_GUARD_MS = 400;
 
     private static final String FONT = "fonts/InterVariable.ttf";
-    /** Layout of the prompt in design px (1920x1080), the type and button sizes are lumen-ui Tokens. */
+    /** Layout of the prompt in design px (1920x1080), the type and button sizes are lumen-ui Theme. */
     private static final int ART_W = 250, ART_H = 840, COL_W = 820, COL_GAP = 140, DOT = 16, MARK = 40;
 
     private static RemotePrompt sShown;
@@ -158,13 +163,13 @@ public final class RemotePrompt extends Panel {
         lc.setMarginStart(px(ctx, COL_GAP));
         row.addView(col, lc);
 
-        TextView title = text(ctx, Tokens.TYPE_SETUP_TITLE, p.text1, font(ctx, Tokens.W_SETUP_TITLE));
+        TextView title = text(ctx, Type.SETUP_TITLE, p.text1, font(ctx, Weight.SETUP_TITLE));
         title.setText(R.string.lumen_remote_lost_title);
         title.setMaxLines(2);
         title.setLetterSpacing(-0.01f);
         col.addView(title);
 
-        TextView how = text(ctx, Tokens.TYPE_BODY_L, p.text2, font(ctx, Tokens.W_BODY_L));
+        TextView how = text(ctx, Type.BODY_L, p.text2, font(ctx, Weight.BODY_L));
         how.setText(R.string.lumen_remote_lost_text);
         how.setLineSpacing(0f, 1.45f);
         col.addView(how, top(ctx, 28));
@@ -185,7 +190,7 @@ public final class RemotePrompt extends Panel {
         statusMark.setVisibility(View.GONE);
         mark.addView(statusMark, new FrameLayout.LayoutParams(px(ctx, MARK), px(ctx, MARK), Gravity.CENTER));
         st.addView(mark, new LinearLayout.LayoutParams(px(ctx, MARK), px(ctx, MARK)));
-        status = text(ctx, Tokens.TYPE_LABEL + 4, p.text1, font(ctx, Tokens.W_LABEL));
+        status = text(ctx, Type.LABEL + 4, p.text1, font(ctx, Weight.LABEL));
         status.setText(R.string.lumen_remote_pair_searching);
         status.setSingleLine(true);
         status.setEllipsize(TextUtils.TruncateAt.END);
@@ -195,25 +200,25 @@ public final class RemotePrompt extends Panel {
         st.addView(status, ls);
         col.addView(st, top(ctx, 48));
 
-        TextView battery = text(ctx, Tokens.TYPE_CAPTION + 2, p.text3, font(ctx, Tokens.W_BODY));
+        TextView battery = text(ctx, Type.CAPTION + 2, p.text3, font(ctx, Weight.BODY));
         battery.setText(R.string.lumen_remote_lost_battery);
         col.addView(battery, top(ctx, 20));
 
-        button = text(ctx, Tokens.TYPE_LABEL, p.text1, font(ctx, Tokens.W_LABEL));
+        button = text(ctx, Type.LABEL, p.text1, font(ctx, Weight.LABEL));
         button.setText(R.string.lumen_remote_lost_dismiss);
         button.setTextColor(new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}},
                 new int[] {p.onFocus, p.text1}));
         button.setGravity(Gravity.CENTER);
         button.setMinWidth(px(ctx, 220));
-        button.setMinHeight(px(ctx, Tokens.BUTTON_H));
+        button.setMinHeight(px(ctx, Size.BUTTON_H));
         button.setPadding(px(ctx, 40), 0, px(ctx, 40), 0);
         button.setBackground(buttonBg(ctx, p));
         button.setFocusable(true);
         button.setClickable(true);
         button.setOnClickListener(v -> close(CLOSED_USER));
         button.setOnFocusChangeListener((v, has) -> {
-            float s = has ? Tokens.SCALE_BUTTON : 1f;
-            v.animate().scaleX(s).scaleY(s).setDuration(has ? Tokens.MS_FOCUS_IN : Tokens.MS_FOCUS_OUT)
+            float s = has ? Focus.BUTTON : 1f;
+            v.animate().scaleX(s).scaleY(s).setDuration(has ? Motion.FOCUS_IN : Motion.FOCUS_OUT)
                     .setInterpolator(Theme.panelInterpolator()).start();
         });
         LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -227,7 +232,7 @@ public final class RemotePrompt extends Panel {
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
-        return OverlayHost.fullscreenParams(true);
+        return OverlayHost.fullscreenParams();
     }
 
     @Override
@@ -371,7 +376,7 @@ public final class RemotePrompt extends Panel {
 
     /** The 2.0 button: the palette's focus fill when focused (its text colour onFocus), a quiet tile otherwise. */
     private static Drawable buttonBg(Context c, Palette p) {
-        float r = Theme.pxf(c, Tokens.R_BUTTON);
+        float r = Theme.pxf(c, Radius.BUTTON);
         GradientDrawable on = new GradientDrawable();
         on.setColor(p.focus);
         on.setCornerRadius(r);
@@ -382,8 +387,8 @@ public final class RemotePrompt extends Panel {
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_focused}, on);
         s.addState(new int[] {}, off);
-        s.setEnterFadeDuration(Tokens.MS_FOCUS_IN);
-        s.setExitFadeDuration(Tokens.MS_FOCUS_OUT);
+        s.setEnterFadeDuration(Motion.FOCUS_IN);
+        s.setExitFadeDuration(Motion.FOCUS_OUT);
         return s;
     }
 }

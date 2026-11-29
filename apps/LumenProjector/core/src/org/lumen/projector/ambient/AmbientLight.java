@@ -289,7 +289,7 @@ public final class AmbientLight extends Panel {
 
     /** Full-screen focusable overlay over the real display size, screen kept on (also the speaker mode's). */
     public static WindowManager.LayoutParams fullscreen(Context c) {
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         try {
             android.graphics.Point real = new android.graphics.Point();
             c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);

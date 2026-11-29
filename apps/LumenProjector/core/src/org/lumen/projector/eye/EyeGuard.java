@@ -261,7 +261,7 @@ public final class EyeGuard {
         if (sMode == mode) return;
         if (sMode != MODE_NONE) hide("replaced");
         View v = mode == MODE_MASK ? new MaskView(sApp) : new KeyLayer(sApp);
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         lp.setTitle(mode == MODE_MASK ? Family.TAG_PREFIX + "EyeMask" : Family.TAG_PREFIX + "EyeLayer");
         OverlayHost host = OverlayHost.get(sApp);
         host.dismissAll(false);                                     // the mask must get key focus

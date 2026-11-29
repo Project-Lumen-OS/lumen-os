@@ -9,7 +9,8 @@ import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
-import android.view.animation.PathInterpolator;
+
+import org.lumen.ui.theme.Curves;
 
 /**
  * The developer cards' open and fold motion (2026-11-19: smooth, calm): the full panel's rounded box grows out
@@ -18,7 +19,6 @@ import android.view.animation.PathInterpolator;
  */
 public final class PanelMotion {
     public static final long GROW_MS = 280L, FOLD_MS = 220L;
-    private static final PathInterpolator EASE = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
     private PanelMotion() {}
 
@@ -56,7 +56,7 @@ public final class PanelMotion {
         }
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
         a.setDuration(ms);
-        a.setInterpolator(EASE);
+        a.setInterpolator(Curves.EMPHASIZED);
         a.addUpdateListener(an -> {
             float t = (float) an.getAnimatedValue(), f = grow ? t : 1f - t;
             int w = box.getWidth(), h = box.getHeight();

@@ -13,6 +13,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * The two-pane settings page of Lumen (the Android TV settings shape, owner pick 2026-11-26 for the problem report):
@@ -34,7 +36,7 @@ public final class TwoPane extends FrameLayout {
         GradientDrawable field = new GradientDrawable();
         field.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         field.setGradientCenter(PaneStyle.GLOW_X, PaneStyle.GLOW_Y);
-        field.setGradientRadius(PaneStyle.px(c, PaneStyle.GLOW_R));
+        field.setGradientRadius(Ui.px(c, PaneStyle.GLOW_R));
         field.setColors(new int[] {p.bgGlow, p.bg});
         setBackground(field);
 
@@ -52,9 +54,9 @@ public final class TwoPane extends FrameLayout {
         title = PaneStyle.text(c, PaneStyle.TITLE, PaneStyle.W_TITLE, p.text1, PaneStyle.TITLE_LH);
         title.setLetterSpacing(PaneStyle.TITLE_TRACK);
         guide.addView(title, top(PaneStyle.CRUMB_GAP));
-        body = PaneStyle.text(c, PaneStyle.BODY, 400, p.text2, PaneStyle.BODY_LH);
+        body = PaneStyle.text(c, PaneStyle.BODY, Theme.Weight.REGULAR, p.text2, PaneStyle.BODY_LH);
         guide.addView(body, top(PaneStyle.BODY_GAP));
-        metaLabel = PaneStyle.text(c, PaneStyle.META_LABEL, 400, p.text3, 0);
+        metaLabel = PaneStyle.text(c, PaneStyle.META_LABEL, Theme.Weight.REGULAR, p.text3, 0);
         guide.addView(metaLabel, top(PaneStyle.META_GAP));
         metaValue = PaneStyle.text(c, PaneStyle.META_VALUE, PaneStyle.W_META, p.text2, 0);
         guide.addView(metaValue, top(PaneStyle.META_VALUE_GAP));
@@ -77,7 +79,7 @@ public final class TwoPane extends FrameLayout {
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(fi, fi);
         ilp.setMarginEnd(px(PaneStyle.FOOT_GAP));
         foot.addView(footIcon, ilp);
-        footText = PaneStyle.text(c, PaneStyle.FOOT, 400, p.text3, PaneStyle.FOOT_LH);
+        footText = PaneStyle.text(c, PaneStyle.FOOT, Theme.Weight.REGULAR, p.text3, PaneStyle.FOOT_LH);
         foot.addView(footText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LayoutParams flp = new LayoutParams(px(PaneStyle.FOOT_W), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.START);
@@ -88,7 +90,7 @@ public final class TwoPane extends FrameLayout {
     }
 
     private int px(float d) {
-        return PaneStyle.px(getContext(), d);
+        return Ui.px(getContext(), d);
     }
 
     private LinearLayout.LayoutParams top(float d) {
@@ -181,7 +183,7 @@ public final class TwoPane extends FrameLayout {
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(s, s);
         ilp.setMarginEnd(px(PaneStyle.ITEM_GAP));
         line.addView(i, ilp);
-        TextView t = PaneStyle.text(c, PaneStyle.ITEM, 400, pal.text2, 0);
+        TextView t = PaneStyle.text(c, PaneStyle.ITEM, Theme.Weight.REGULAR, pal.text2, 0);
         t.setText(text);
         line.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         pane.addView(line, next(0));
@@ -210,7 +212,7 @@ public final class TwoPane extends FrameLayout {
         box.setBackground(bg);
         int ph = px(PaneStyle.CODE_PAD_H), pv = px(PaneStyle.CODE_PAD_V);
         box.setPaddingRelative(ph, pv, ph, pv);
-        TextView k = PaneStyle.text(c, PaneStyle.CODE_LABEL, 400, pal.text3, 0);
+        TextView k = PaneStyle.text(c, PaneStyle.CODE_LABEL, Theme.Weight.REGULAR, pal.text3, 0);
         k.setText(label);
         box.addView(k);
         TextView v = PaneStyle.text(c, PaneStyle.CODE, PaneStyle.W_CODE, pal.text1, 0);

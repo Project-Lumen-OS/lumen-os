@@ -2,7 +2,6 @@
 package org.lumen.source;
 
 import android.content.Context;
-import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
@@ -23,10 +22,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.ui.LumenTheme;
-import org.lumen.ui.Motion;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Overlays;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
 
 /**
  * The small card of the Source key: one line at the top left, where the stock signal card and our HDMI viewer's
@@ -37,11 +38,10 @@ import org.lumen.ui.Tokens;
  */
 final class SourceOsd {
     /** Design px at 1920 wide: the viewer banner's place (32 dp, 24 dp at 320 dpi), a Home chip's height. */
-    static final int X = 64, Y = 48, H = 72, ICON_BOX = 48, ICON = 28, PAD_START = 12, PAD_END = 28, GAP = 16,
-            TEXT_MAX = 960, NAME_WEIGHT = 600, LINE_WEIGHT = 450;
-    static final int CARD_ALPHA = 0xF2;
-    static final int MS_IN = 200, MS_OUT = 160;
-    private static final String FONT = "fonts/InterVariable.ttf";
+    static final int X = 64, Y = 48, H = 72, ICON_BOX = 48, ICON = 28, PAD_START = Theme.Space.S12,
+            PAD_END = Theme.Space.S28, GAP = Theme.Space.S16, TEXT_MAX = 960, NAME_WEIGHT = Theme.Weight.SEMIBOLD,
+            LINE_WEIGHT = Theme.Weight.W450;
+    static final int MS_IN = Theme.Motion.MS200, MS_OUT = Theme.Motion.MS160;
 
     private final Context c;
     private final WindowManager wm;
@@ -72,10 +72,13 @@ final class SourceOsd {
         icon.setImageResource(iconRes);
         text.setText(spans(line, name));
         if (fresh) {
-            boolean still = Motion.reduced(c);
+            boolean still = Ui.reducedMotion(c);
             card.setAlpha(still ? 1f : 0f);
-            card.setTranslationX(still ? 0f : -d(Tokens.PANEL_SLIDE));
-            if (!still) card.animate().alpha(1f).translationX(0f).setDuration(MS_IN).setInterpolator(Motion.ENTER).start();
+            card.setTranslationX(still ? 0f : -d(Theme.Space.PANEL_SLIDE));
+            if (!still) {
+                card.animate().alpha(1f).translationX(0f).setDuration(MS_IN).setInterpolator(Curves.ENTER)
+                        .start();
+            }
         } else {
             card.setAlpha(1f);
             card.setTranslationX(0f);
@@ -103,8 +106,9 @@ final class SourceOsd {
 
     private void fadeOut() {
         if (root == null) return;
-        if (Motion.reduced(c)) { hideNow(); return; }
-        card.animate().alpha(0f).setDuration(MS_OUT).setInterpolator(Motion.ENTER).withEndAction(this::hideNow).start();
+        if (Ui.reducedMotion(c)) { hideNow(); return; }
+        card.animate().alpha(0f).setDuration(MS_OUT).setInterpolator(Curves.ENTER).withEndAction(this::hideNow)
+                .start();
     }
 
     private boolean build(Palette p) {
@@ -124,7 +128,7 @@ final class SourceOsd {
         text.setSingleLine(true);
         text.setEllipsize(TextUtils.TruncateAt.END);
         text.setMaxWidth(d(TEXT_MAX));
-        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, d(Tokens.TYPE_BODY_L));
+        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, d(Theme.Type.BODY_L));
         text.setTypeface(regular());
         text.setIncludeFontPadding(false);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -152,7 +156,7 @@ final class SourceOsd {
     private void paint(Palette p) {
         palette = p;
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor((CARD_ALPHA << 24) | (p.panel & 0xFFFFFF));
+        bg.setColor(Palette.alpha(p.panel, Theme.Alpha.CARD_OVER_VIDEO));
         bg.setCornerRadius(d(H) / 2f);
         bg.setStroke(Math.max(1, d(1)), p.panelLine);
         card.setBackground(bg);
@@ -173,11 +177,9 @@ final class SourceOsd {
     }
 
     private WindowManager.LayoutParams params() {
-        int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags,
-                PixelFormat.TRANSLUCENT);
+        WindowManager.LayoutParams p = Overlays.passive(c, ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                        | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         p.gravity = Gravity.TOP | Gravity.START;
         p.y = d(Y);
         p.windowAnimations = 0;
@@ -189,12 +191,15 @@ final class SourceOsd {
 
     private Typeface regular() { return regular != null ? regular : (regular = font(LINE_WEIGHT, Typeface.DEFAULT)); }
 
-    private Typeface medium() { return medium != null ? medium : (medium = font(NAME_WEIGHT, Typeface.DEFAULT_BOLD)); }
+    private Typeface medium() {
+        return medium != null ? medium : (medium = font(NAME_WEIGHT, Typeface.DEFAULT_BOLD)); // theme: fallback face
+    }
 
     /** Inter (assets of lumen-menu, in every projector app) at a weight; the system font when the app has none. */
     private Typeface font(int weight, Typeface fallback) {
         try {
-            Typeface t = new Typeface.Builder(c.getAssets(), FONT).setFontVariationSettings("'wght' " + weight).build();
+            Typeface t = new Typeface.Builder(c.getAssets(), Theme.Type.FAMILY)
+                    .setFontVariationSettings("'wght' " + weight).build();
             return t != null ? t : fallback;
         } catch (Throwable t) {
             return fallback;

@@ -18,6 +18,7 @@ import android.text.TextPaint;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Curves;
 
 /**
  * A slider tile of layout D (MenuSpec.sliders, bottom of the card): the brightness slider (alone as the remote
@@ -118,7 +119,7 @@ final class QpdSliderRow extends SliderRow {
         if (!isAttachedToWindow()) { settle(); return; }
         focusAnim = ValueAnimator.ofFloat(focus, gain ? 1f : 0f);
         focusAnim.setDuration(QpdLayout.FOCUS_MS);
-        focusAnim.setInterpolator(QpdStyle.ease());
+        focusAnim.setInterpolator(Curves.EASE_OUT);
         focusAnim.addUpdateListener(a -> {
             focus = (float) a.getAnimatedValue();
             float s = 1f + (QpdLayout.SLIDER_FOCUS_SCALE - 1f) * focus;
@@ -129,7 +130,7 @@ final class QpdSliderRow extends SliderRow {
         focusAnim.start();
         knobAnim = ValueAnimator.ofFloat(knob, gain ? 1f : 0f);
         knobAnim.setDuration(260);
-        knobAnim.setInterpolator(gain ? QpdStyle.spring() : QpdStyle.ease());
+        knobAnim.setInterpolator(gain ? Curves.SPRING : Curves.EASE_OUT);
         knobAnim.addUpdateListener(a -> { knob = Math.max(0f, (float) a.getAnimatedValue()); invalidate(); });
         knobAnim.start();
         if (gain) sun.start();
@@ -220,7 +221,7 @@ final class QpdSliderRow extends SliderRow {
         if (shown < 0f) { shown = target; animTo = target; return target; }
         if (target != animTo) { animFrom = shown; animTo = target; animAt = now; }
         float t = Math.min(1f, (now - animAt) / 200f);
-        shown = animFrom + (animTo - animFrom) * QpdStyle.ease().getInterpolation(t);
+        shown = animFrom + (animTo - animFrom) * Curves.EASE_OUT.getInterpolation(t);
         if (t < 1f) postInvalidateOnAnimation();
         else shown = animTo;
         return shown;

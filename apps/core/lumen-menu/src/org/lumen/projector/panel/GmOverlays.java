@@ -109,7 +109,7 @@ final class GmOverlays {
             if (wanted()) {
                 if (!added) {
                     layer = new Layer(app);
-                    WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(false);
+                    WindowManager.LayoutParams lp = OverlayHost.fullscreenPassive(app);
                     lp.setTitle("Z9xGameLayer");
                     // a host without static layers (the activity host) answers false: nothing is drawn
                     added = GameMenu.sHost != null && GameMenu.sHost.addStatic(layer, lp);

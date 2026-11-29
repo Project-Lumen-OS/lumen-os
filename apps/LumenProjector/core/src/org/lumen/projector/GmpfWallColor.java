@@ -11,10 +11,11 @@ import org.lumen.wallcolor.WallColorHal;
 /**
  * The gmpf apps' part of the wall colour adaptation (apps/core/lumen-wallcolor), Z9X and HB alike: the four stock
  * calls through the shared clients (GmpfBase / Gmpf2Base) on the HAL thread, the vendor's focus events (already
- * registered by the app) routed to the module.
+ * registered by the app) routed to the module. Every call answers exactly once, also when the HAL is not connected
+ * (the task is skipped) or the call throws, and each vendor answer is logged under the module's tag.
  */
 public final class GmpfWallColor implements WallColorHal {
-    private static final String TAG = "LumenWallColor";
+    private static final String TAG = WallColor.TAG;
 
     /** App.onCreate: the module with this HAL. */
     public static void install(Context app) {
@@ -23,29 +24,38 @@ public final class GmpfWallColor implements WallColorHal {
     }
 
     @Override public void call(WallColorStep c, Done done) {
-        boolean queued = Hal.run((g, g2) -> {
+        boolean queued = Hal.runDelayed((g, g2) -> {
             boolean ok = false;
             try {
                 switch (c) {
                     case AE_OFF:
-                        g2.setAutoExposure(false);
+                        Log.i(TAG, "setAEOnOff(false) = " + g2.setAutoExposure(false));
                         ok = true;
                         break;
                     case START:
                         ok = g.startAutoColor();
+                        Log.i(TAG, "startAutoColor() = " + ok);
                         break;
                     case USE_MATCHED:
                         ok = g.useAutoColorMatched();
+                        Log.i(TAG, "setAutoColorCalibration() = " + ok);
                         break;
                     default:
                         ok = g.useAutoColorOriginal();
+                        Log.i(TAG, "setAutoColorDefault() = " + ok);
                 }
             } catch (Exception e) {
-                Log.w(TAG, c + ": " + e);
+                Log.w(TAG, c + " failed: " + e);
             } finally {
                 done.done(ok);
             }
+        }, 0, () -> {
+            Log.w(TAG, c + " skipped: the HAL is not connected");
+            done.done(false);
         });
-        if (!queued) done.done(false);
+        if (!queued) {
+            Log.w(TAG, c + " not sent: no HAL controller");
+            done.done(false);
+        }
     }
 }

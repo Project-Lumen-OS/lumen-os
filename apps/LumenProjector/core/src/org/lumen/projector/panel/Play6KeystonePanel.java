@@ -888,7 +888,7 @@ public final class Play6KeystonePanel extends Panel {
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
         // Stock KeyStoneWind: a window of exactly the display size at (0,0), so the edge line sits on
         // the real first/last pixel row/column of the composed UI frame (= the picture edge after the warp).
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         try {
             android.graphics.Point real = new android.graphics.Point();
             c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);

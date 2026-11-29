@@ -21,13 +21,17 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
+import org.lumen.ui.theme.Ui;
+
 /**
  * The ONE live theme switch of every Lumen screen that follows {@link LumenTheme} (Home, Setup, the quick menu, the
  * projector overlays). It observes the setting ({@link ThemeWatcher}: the choice, the place, the clock and the next
  * Авто flip, no restart needed) and switches with a cross fade: what is on screen is frozen into a picture over the
  * window (the root's ViewOverlay, no view added, focus and scroll stay), the app re-styles its views in place under
- * it, and the picture fades out over {@link Tokens#MS_THEME} on {@link Motion#STANDARD}. Hidden, stopped or with the
- * system animations removed it switches at once. The rules are {@link ThemeFollow}.
+ * it, and the picture fades out over {@link Theme.Motion#THEME} on {@link Theme.Motion#STANDARD}. Hidden, stopped or
+ * with the system animations removed it switches at once. The rules are {@link ThemeFollow}.
  * <p>
  * Activity: {@link #activity} in onCreate (after the views are styled with {@link LumenTheme#palette}), start() in
  * onStart, stop() in onStop. Overlay window: {@link #follow} on its root, it starts and stops with the window. The app
@@ -150,7 +154,7 @@ public final class ThemeFade implements ThemeWatcher.Listener, ThemeFollow.Scree
 
     @Override
     public boolean animations() {
-        return !Motion.reduced(mRoot.getContext());
+        return !Ui.reducedMotion(mRoot.getContext());
     }
 
     @Override
@@ -230,8 +234,8 @@ public final class ThemeFade implements ThemeWatcher.Listener, ThemeFollow.Scree
         final Drawable bg = mTranslucent && mRoot.getBackground() != null ? mRoot.getBackground().mutate() : null;
         if (bg != null) bg.setAlpha(0);
         ValueAnimator a = ValueAnimator.ofInt(255, 0);
-        a.setDuration(Tokens.MS_THEME);
-        a.setInterpolator(Motion.STANDARD);
+        a.setDuration(Theme.Motion.THEME);
+        a.setInterpolator(Curves.STANDARD);
         a.addUpdateListener(v -> {
             int al = (Integer) v.getAnimatedValue();
             if (d != null) d.setAlpha(al);

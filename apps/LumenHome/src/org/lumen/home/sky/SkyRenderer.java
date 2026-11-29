@@ -16,6 +16,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 
 import org.lumen.home.ui.UiScale;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Renders the static layers of one minute on the render thread (software canvas into bitmaps that
@@ -33,8 +34,8 @@ import org.lumen.home.ui.UiScale;
  */
 final class SkyRenderer {
     static final float CLOUD_W = 820, CLOUD_H = 320, CLOUD_BASE = 215;
-    static final float FOG_W = 2500, FOG_H = 320, FOG_PAD = 90;
-    static final float MOON_R = 34, MOON_BOX = 80;
+    static final float FOG_W = 2500, FOG_H = 320, FOG_PAD = 90; // theme: sky art
+    static final float MOON_R = 34, MOON_BOX = 80; // theme: sky art
     static final int MAX_CLOUDS = 5;
 
     /** What to render (built on the UI thread). */
@@ -118,7 +119,7 @@ final class SkyRenderer {
         // an opaque paint: the shaders' own colours only. moon() leaves mPaint at a 10 % colour, and a paint's
         // alpha multiplies its shader: every sky after the first frame with a moon came out at 10 % (a dark
         // charcoal sky over a daylit land, "day, then suddenly night" in the screensaver's first minute)
-        mPaint.setColor(0xFF000000);
+        mPaint.setColor(Theme.Color.BLACK);
         mPaint.setShader(new LinearGradient(0, 0, 0, 1080, new int[]{k.skyTop, k.skyMid, k.skyLow, k.skyLow},
                 new float[]{0, k.midStop, k.lowStop, 1}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, 1920, 1080, mPaint);
@@ -130,7 +131,7 @@ final class SkyRenderer {
         if (k.moonShow && k.moonGlowA > 0.005f) {
             float a = k.moonGlowA;
             mPaint.setShader(new RadialGradient(k.moonX, k.moonY, 320,
-                    new int[]{SkyLook.alpha(0xFFE8EEF2, a), SkyLook.alpha(0xFF9FB6C6, a * 0.33f), SkyLook.alpha(0xFF9FB6C6, 0)},
+                    new int[]{SkyLook.alpha(0xFFE8EEF2, a), SkyLook.alpha(0xFF9FB6C6, a * 0.33f), SkyLook.alpha(0xFF9FB6C6, 0)}, // theme: sky art
                     new float[]{0, 0.25f, 1}, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, 1920, 1080, mPaint);
         }
@@ -170,7 +171,7 @@ final class SkyRenderer {
         boolean flat = k.weather >= SkyLook.FOG;
         float sx = r.range(0.85f, 1.1f);
         mBlur.setMaskFilter(mCloudBlur);
-        mBlur.setColor(SkyLook.mix(k.cloudColor, 0xFFFFFFFF, 0.06f));
+        mBlur.setColor(SkyLook.mix(k.cloudColor, Theme.Color.WHITE, 0.06f));
         int n = 5 + (int) (r.next() * 3);
         for (int j = 0; j < n; j++) {
             float f = j / (float) (n - 1);
@@ -178,7 +179,7 @@ final class SkyRenderer {
             float x = 410 + (f - 0.5f) * 460 * sx + r.range(-24, 24);
             ellipse(c, x, CLOUD_BASE - rad * 0.5f, rad * (flat ? 1.6f : 1.05f), rad * (flat ? 0.55f : 0.85f));
         }
-        mBlur.setColor(SkyLook.mix(k.cloudColor, 0xFF000000, 0.1f));
+        mBlur.setColor(SkyLook.mix(k.cloudColor, Theme.Color.BLACK, 0.1f));
         ellipse(c, 410, CLOUD_BASE + 6, 300 * sx, flat ? 30 : 38);
         float rim = Math.min(1f, k.rimA / Math.max(0.01f, k.cloudA));
         if (rim > 0.01f) {
@@ -207,7 +208,7 @@ final class SkyRenderer {
         c.rotate((float) Math.toDegrees(k.moonAngle));
         float r = MOON_R;
         if (k.dark > 0) {
-            mPaint.setColor(SkyLook.alpha(SkyLook.mix(k.skyTop, 0xFFFFFFFF, 0.1f), 0.5f * k.dark));
+            mPaint.setColor(SkyLook.alpha(SkyLook.mix(k.skyTop, Theme.Color.WHITE, 0.1f), 0.5f * k.dark)); // theme: sky art
             c.drawCircle(0, 0, r, mPaint);
         }
         float kk = k.moonK;
@@ -218,11 +219,11 @@ final class SkyRenderer {
         mR.set(-bx, -r, bx, r);
         mPath.arcTo(mR, 90, kk < 0.5f ? -180 : 180, false);
         mPath.close();
-        mPaint.setColor(0xFFEEF2F2);
+        mPaint.setColor(0xFFEEF2F2); // theme: sky art
         c.drawPath(mPath, mPaint);
         c.save();
         c.clipPath(mPath);
-        mPaint.setColor(0x1A5A6470);
+        mPaint.setColor(0x1A5A6470); // theme: sky art
         mR.set(-14, -18, 6, -2);
         c.drawOval(mR, mPaint);
         mR.set(2, -4, 22, 14);
@@ -240,7 +241,7 @@ final class SkyRenderer {
         mBlur.setMaskFilter(mFogBlur);
         mBlur.setColor(k.mist);
         mR.set(FOG_PAD, FOG_PAD, FOG_W - FOG_PAD, FOG_H - FOG_PAD);
-        c.drawRoundRect(mR, 70, 70, mBlur);
+        c.drawRoundRect(mR, 70, 70, mBlur); // theme: sky art
         mBlur.setMaskFilter(null);
     }
 
@@ -299,9 +300,9 @@ final class SkyRenderer {
     private void ensureShared() {
         if (mCloudBlur != null) return;
         // BlurMaskFilter radius -> sigma is 0.577 r + 0.5 and follows the canvas scale (design px)
-        mCloudBlur = new BlurMaskFilter(30f, BlurMaskFilter.Blur.NORMAL);
-        mRimBlur = new BlurMaskFilter(30f, BlurMaskFilter.Blur.NORMAL);
-        mFogBlur = new BlurMaskFilter(51f, BlurMaskFilter.Blur.NORMAL);
+        mCloudBlur = new BlurMaskFilter(30f, BlurMaskFilter.Blur.NORMAL); // theme: sky art
+        mRimBlur = new BlurMaskFilter(30f, BlurMaskFilter.Blur.NORMAL); // theme: sky art
+        mFogBlur = new BlurMaskFilter(51f, BlurMaskFilter.Blur.NORMAL); // theme: sky art
         int n = 128;
         int[] px = new int[n * n];
         Rnd r = new Rnd(3);
@@ -311,7 +312,7 @@ final class SkyRenderer {
         }
         Bitmap tile = Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888);
         mGrain.setShader(new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
-        mGrain.setAlpha(128); // the sky is upscaled 2x: half strength, or the specks show
+        mGrain.setAlpha(128); // theme: sky art, the sky is upscaled 2x: half strength, or the specks show
         mLandGrain = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
         mGrainAtop.setShader(mLandGrain);
         mGrainAtop.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));

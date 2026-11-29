@@ -4,7 +4,7 @@ package org.lumen.updater;
 /**
  * The neutral facts of the shared updater (apps/core/lumen-updater, UpdateTarget):
  * the values come from the image's ro.lumen.* properties, one table is keyed by wire id (below). The HB (goat_elegant)
- * and the X50 family (g0111, g0100, h0062, h0063) ship it; their images differ only in their properties:
+ * and the X50 family (g0111, g0100, h0061, h0062, h0063) ship it; their images differ only in their properties:
  * ro.lumen.ota.device (wire id, empty = no update and no settings row), ro.lumen.ota.manifest_url (the channel;
  * update-&lt;device&gt;-nogms.json and -test.json form a stable / beta pair, any other file is read alone),
  * ro.lumen.ota.guide, ro.lumen.version_code, and ro.lumen.ota.boot_gate (the boot gate the image carries and so
@@ -26,6 +26,6 @@ final class Target {
             .checksFrom("ro.lumen.ota.boot_gate", InstallChecks.LUMEN_GATE)
             .dsuHandover(true)
             .hideWithoutDevice(true)
-            .compressedSnapshots("x50", "x50max")
+            .compressedSnapshots("titanmax", "titannoir", "titanpro", "x50", "x50max")
             .build();
 }

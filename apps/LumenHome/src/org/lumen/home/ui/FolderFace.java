@@ -11,6 +11,9 @@ import android.graphics.RectF;
 import org.lumen.home.data.Card;
 import org.lumen.home.img.ImageLoader;
 
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+
 import java.util.List;
 
 /**
@@ -19,7 +22,7 @@ import java.util.List;
  * Each banner comes in through the image loader and is painted into its cell when it arrives.
  */
 public final class FolderFace {
-    private static final int PAD = 14, GAP = 8, RADIUS = 8, CELLS = 4;
+    private static final int PAD = Space.S14, GAP = Space.S8, RADIUS = Radius.R8, CELLS = 4;
 
     private FolderFace() {}
 

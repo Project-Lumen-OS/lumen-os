@@ -469,7 +469,7 @@ public final class BatteryNotices {
         }
 
         boolean start() {
-            WindowManager.LayoutParams lp = OverlayHost.params(false, ViewGroup.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams lp = OverlayHost.passive(app, ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
             lp.setTitle("P6BatteryCountdown");
             if (!OverlayHost.get(app).addStatic(band, lp)) return false;

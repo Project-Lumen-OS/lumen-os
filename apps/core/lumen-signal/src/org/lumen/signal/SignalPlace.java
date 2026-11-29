@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.signal;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * Where the panel sits, in design px of the 1920x1080 interface (scaled to the screen by SignalWindow). Owner
  * 2026-11-18: a compact card with small, calm type (a 100 inch picture reads it well), inside the title safe area and
@@ -10,10 +12,10 @@ public final class SignalPlace {
     private SignalPlace() {}
 
     public static final int SCREEN_W = 1920, SCREEN_H = 1080;
-    /** Title safe area (EBU R 95: 5 % of the width and of the height, lumen-ui Tokens.MARGIN / SAFE). */
-    public static final int SAFE_X = 96, SAFE_Y = 54;
-    /** The lowest app header we know: Lumen Home 2.0 (Tokens.HEADER_Y 48 + HEADER_H 64), plus a gap. */
-    public static final int HEADER_BOTTOM = 112, HEADER_GAP = 24;
+    /** Title safe area (EBU R 95: 5 % of the width and of the height, lumen-ui Theme.Space.MARGIN / SAFE). */
+    public static final int SAFE_X = Theme.Space.MARGIN, SAFE_Y = Theme.Space.SAFE;
+    /** The lowest app header we know: Lumen Home 2.0 (its bottom at 112 when measured), plus a gap. */
+    public static final int HEADER_BOTTOM = 112, HEADER_GAP = Theme.Space.S24;
     /** The small card: top right, below the header. */
     public static final int CARD_W = 440, CARD_TOP = HEADER_BOTTOM + HEADER_GAP, CARD_RIGHT = SAFE_X;
     /** The full panel: right side, the whole title safe height (it takes the keys while open). */

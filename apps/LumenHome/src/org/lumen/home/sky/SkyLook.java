@@ -8,7 +8,9 @@ import org.lumen.ui.SolarCalc;
  * sky colours keyed by the sun elevation, daylight, season, weather, land colours, which motion layers
  * are on. Ported from the approved prototype D_Live (palette keyframes, overlays, season palettes);
  * coordinates are design px of a 1920x1080 frame. One instance per rendered frame; filled on the
- * render thread, then only read on the UI thread.
+ * render thread, then only read on the UI thread. The sky's colours are the picture itself (scene data like the pixels
+ * of a photo), not the UI look: their lines carry {@code // theme: sky art}; the screensaver's text, scrims and fades
+ * take the Lumen theme.
  */
 final class SkyLook {
     static final int MOUNTAINS = 0, SEA = 1, HILLS = 2, CITY = 3, DUNES = 4, FOREST = 5, SCENE_COUNT = 6;
@@ -101,12 +103,12 @@ final class SkyLook {
         int over;
         float overA;
         switch (weather) {
-            case CLOUDS: over = 0xFF6A737D; overA = 0.32f; break;
-            case FOG: over = 0xFF8C949B; overA = 0.42f; break;
-            case RAIN: over = 0xFF3A424C; overA = 0.55f; break;
-            case SNOW: over = 0xFF9AA3AC; overA = 0.42f; break;
+            case CLOUDS: over = 0xFF6A737D; overA = 0.32f; break; // theme: sky art
+            case FOG: over = 0xFF8C949B; overA = 0.42f; break; // theme: sky art
+            case RAIN: over = 0xFF3A424C; overA = 0.55f; break; // theme: sky art
+            case SNOW: over = 0xFF9AA3AC; overA = 0.42f; break; // theme: sky art
             // a closed cloud deck: a light grey day keyed to the sun behind it, slate at dusk, dark at night
-            case OVERCAST: over = mix(0xFF262B31, 0xFFC5CBD1, clamp01((el + 6) / 22f)); overA = 0.86f; break;
+            case OVERCAST: over = mix(0xFF262B31, 0xFFC5CBD1, clamp01((el + 6) / 22f)); overA = 0.86f; break; // theme: sky art
             default: over = 0; overA = 0;
         }
         if (overA > 0) {
@@ -127,8 +129,8 @@ final class SkyLook {
         sunX = axX(az);
         sunY = horizon - el * 11;
         sunShow = el > -1.2f && clear > 0;
-        sunColor = mix(0xFFFF9F5E, 0xFFFFF4E2, el / 18f);
-        glowColor = mix(0xFFF29A5A, 0xFFFFF4E2, el / 25f);
+        sunColor = mix(0xFFFF9F5E, 0xFFFFF4E2, el / 18f); // theme: sky art
+        glowColor = mix(0xFFF29A5A, 0xFFFFF4E2, el / 25f); // theme: sky art
         glowA = (0.2f + 0.6f * clear) * clamp01((el + 6) / 8f);
 
         // moon: the real one, pale by day, its lit limb towards the sun
@@ -154,30 +156,30 @@ final class SkyLook {
         float moonLit = moonEl > 0 && clear > 0 ? 0.06f * moonK * dark : 0f;
         landLight = clamp01(light * wl + moonLit);
         float l = landLight;
-        far = mix(mix(blend(FAR0), blend(FAR1), l), 0xFFF2A070, warm * 0.5f);
-        mid = mix(mix(blend(MID0), blend(MID1), l), 0xFFD08050, warm * 0.3f);
+        far = mix(mix(blend(FAR0), blend(FAR1), l), 0xFFF2A070, warm * 0.5f); // theme: sky art
+        mid = mix(mix(blend(MID0), blend(MID1), l), 0xFFD08050, warm * 0.3f); // theme: sky art
         near = mix(blend(NEAR0), blend(NEAR1), l * 0.8f);
         tree = mix(blend(TREE0), blend(TREE1), l * 0.7f);
         // prototype caps (#AFBAC4 .. white by daylight), dimmed further at night so snow does not glow
-        cap = mix(mix(0xFF3A4656, 0xFFAFBAC4, clamp01(l * 3)), 0xFFFFFFFF, l);
-        conifer = mix(mix(0xFF070B0E, 0xFF2E4A36, l * 0.7f), mix(0xFF1B2633, 0xFFC9D5DE, l), 0.22f * snow);
-        mist = mix(0xFF5A626B, 0xFFE6EAED, light);
+        cap = mix(mix(0xFF3A4656, 0xFFAFBAC4, clamp01(l * 3)), 0xFFFFFFFF, l); // theme: sky art
+        conifer = mix(mix(0xFF070B0E, 0xFF2E4A36, l * 0.7f), mix(0xFF1B2633, 0xFFC9D5DE, l), 0.22f * snow); // theme: sky art
+        mist = mix(0xFF5A626B, 0xFFE6EAED, light); // theme: sky art
         // city: concrete instead of the season greens of the prototype's land.mid
-        cityFar = mix(mix(0xFF141A24, 0xFF7A8796, l), 0xFFF2A070, warm * 0.4f);
-        cityMid = mix(mix(0xFF0E131A, 0xFF5E6A78, l), 0xFFD08050, warm * 0.25f);
-        cityGround = mix(near, mix(0xFF0E1116, 0xFF3A3F46, l), 0.75f); // pavement, white in winter
+        cityFar = mix(mix(0xFF141A24, 0xFF7A8796, l), 0xFFF2A070, warm * 0.4f); // theme: sky art
+        cityMid = mix(mix(0xFF0E131A, 0xFF5E6A78, l), 0xFFD08050, warm * 0.25f); // theme: sky art
+        cityGround = mix(near, mix(0xFF0E1116, 0xFF3A3F46, l), 0.75f); // theme: sky art, pavement, white in winter
         if (scene == FOREST) {
             skyMid = mix(skyMid, mist, 0.25f);
             skyLow = mix(skyLow, mist, 0.3f);
         }
-        seaTop = mix(skyLow, 0xFF0B1A26, 0.5f);
-        seaBottom = mix(skyTop, 0xFF03060A, 0.55f);
+        seaTop = mix(skyLow, 0xFF0B1A26, 0.5f); // theme: sky art
+        seaBottom = mix(skyTop, 0xFF03060A, 0.55f); // theme: sky art
 
         // clouds (lit from below by a low sun), fog, birds, stars, glints, fireflies, precipitation
         cloudN = weather == CLEAR ? 1 : weather == CLOUDS ? 4 : weather == FOG ? 2 : 5;
-        cloudColor = mix(0xFF1E2530, 0xFFF4F5F7, light);
-        if (weather == RAIN) cloudColor = mix(cloudColor, 0xFF3A424C, 0.4f);
-        if (weather == OVERCAST) cloudColor = mix(cloudColor, 0xFF8F979F, 0.35f); // grey streaks in the deck
+        cloudColor = mix(0xFF1E2530, 0xFFF4F5F7, light); // theme: sky art
+        if (weather == RAIN) cloudColor = mix(cloudColor, 0xFF3A424C, 0.4f); // theme: sky art
+        if (weather == OVERCAST) cloudColor = mix(cloudColor, 0xFF8F979F, 0.35f); // theme: sky art, grey streaks in the deck
         cloudColor = mix(cloudColor, glowColor, warm * 1.6f * (clear > 0 ? 1f : 0.4f)); // dusk tints them
         cloudA = weather == CLEAR ? 0.35f : 0.6f;
         rimColor = sunColor;
@@ -200,18 +202,18 @@ final class SkyLook {
 
         birds = el > 3 && (weather == CLEAR || weather == CLOUDS || weather == OVERCAST) && season[WINTER] < 0.5f
                 && scene != CITY;
-        birdColor = mix(0xFF2A3138, 0xFF4A5560, light);
+        birdColor = mix(0xFF2A3138, 0xFF4A5560, light); // theme: sky art
         starA = clear > 0 ? clamp01((-el - 6) / 6f) * (0.25f + 0.75f * clear) : 0f;
 
         glintN = 0;
         if (scene == SEA || scene == MOUNTAINS) {
             if (sunShow) {
                 glintX = sunX;
-                glintColor = el > 0 ? 0xFFFFF1D6 : 0xFFFFD0A0;
+                glintColor = el > 0 ? 0xFFFFF1D6 : 0xFFFFD0A0; // theme: sky art
                 glintA = 1f;
             } else if (moonShow && dark > 0.3f) {
                 glintX = moonX;
-                glintColor = 0xFFDCE6EC;
+                glintColor = 0xFFDCE6EC; // theme: sky art
                 glintA = Math.min(1f, 0.25f + moonK) * moonA;
             } else {
                 glintA = 0;
@@ -281,21 +283,21 @@ final class SkyLook {
     // prototype sky keyframes: elevation -> top, middle, low
     private static final float[] KEY_EL = {-90, -18, -12, -6, -2, 1, 5, 12, 25, 90};
     private static final int[][] KEY_SKY = {
-            {0xFF03060C, 0xFF07101C, 0xFF0C1A2A}, {0xFF03060C, 0xFF07101C, 0xFF0C1A2A},
-            {0xFF060D1A, 0xFF122238, 0xFF22344C}, {0xFF141E36, 0xFF3A3E62, 0xFF7A5E78},
-            {0xFF26304E, 0xFF8C6A7E, 0xFFE59A72}, {0xFF2F3D5E, 0xFFC9887A, 0xFFF6B47E},
-            {0xFF3E5F8A, 0xFFD9A68A, 0xFFF6D2A2}, {0xFF4C7FB0, 0xFF9EC0D8, 0xFFE6E6D8},
-            {0xFF3F7DB5, 0xFF86B7DD, 0xFFD7EAF4}, {0xFF336FAA, 0xFF7FB2DA, 0xFFCFE6F4}};
+            {0xFF03060C, 0xFF07101C, 0xFF0C1A2A}, {0xFF03060C, 0xFF07101C, 0xFF0C1A2A}, // theme: sky art
+            {0xFF060D1A, 0xFF122238, 0xFF22344C}, {0xFF141E36, 0xFF3A3E62, 0xFF7A5E78}, // theme: sky art
+            {0xFF26304E, 0xFF8C6A7E, 0xFFE59A72}, {0xFF2F3D5E, 0xFFC9887A, 0xFFF6B47E}, // theme: sky art
+            {0xFF3E5F8A, 0xFFD9A68A, 0xFFF6D2A2}, {0xFF4C7FB0, 0xFF9EC0D8, 0xFFE6E6D8}, // theme: sky art
+            {0xFF3F7DB5, 0xFF86B7DD, 0xFFD7EAF4}, {0xFF336FAA, 0xFF7FB2DA, 0xFFCFE6F4}}; // theme: sky art
 
     // prototype season palettes (winter, spring, summer, autumn), night and day ends
-    private static final int[] FAR0 = {0xFF1B2633, 0xFF1A2532, 0xFF1A2532, 0xFF1C2430};
-    private static final int[] FAR1 = {0xFFAFC0CF, 0xFF7D97AE, 0xFF728DA5, 0xFF8A8FA0};
-    private static final int[] MID0 = {0xFF121A24, 0xFF111A22, 0xFF101A1E, 0xFF141716};
-    private static final int[] MID1 = {0xFFC9D5DE, 0xFF6C8F5E, 0xFF4E7A48, 0xFF9A7A44};
-    private static final int[] NEAR0 = {0xFF0B1118, 0xFF0A1016, 0xFF091014, 0xFF0D0F0E};
-    private static final int[] NEAR1 = {0xFFDDE5EB, 0xFF4F7A43, 0xFF36603A, 0xFF7A5232};
-    private static final int[] TREE0 = {0xFF080C11, 0xFF070B0E, 0xFF060A0C, 0xFF0A0B0A};
-    private static final int[] TREE1 = {0xFF3B4652, 0xFF3D5E34, 0xFF2B4A2C, 0xFF9A5A2A};
+    private static final int[] FAR0 = {0xFF1B2633, 0xFF1A2532, 0xFF1A2532, 0xFF1C2430}; // theme: sky art
+    private static final int[] FAR1 = {0xFFAFC0CF, 0xFF7D97AE, 0xFF728DA5, 0xFF8A8FA0}; // theme: sky art
+    private static final int[] MID0 = {0xFF121A24, 0xFF111A22, 0xFF101A1E, 0xFF141716}; // theme: sky art
+    private static final int[] MID1 = {0xFFC9D5DE, 0xFF6C8F5E, 0xFF4E7A48, 0xFF9A7A44}; // theme: sky art
+    private static final int[] NEAR0 = {0xFF0B1118, 0xFF0A1016, 0xFF091014, 0xFF0D0F0E}; // theme: sky art
+    private static final int[] NEAR1 = {0xFFDDE5EB, 0xFF4F7A43, 0xFF36603A, 0xFF7A5232}; // theme: sky art
+    private static final int[] TREE0 = {0xFF080C11, 0xFF070B0E, 0xFF060A0C, 0xFF0A0B0A}; // theme: sky art
+    private static final int[] TREE1 = {0xFF3B4652, 0xFF3D5E34, 0xFF2B4A2C, 0xFF9A5A2A}; // theme: sky art
 
     // season keypoints (northern day of year): plateaus with month-long transitions
     private static final int[] SEASON_DAY = {69, 100, 140, 156, 237, 258, 305, 335};

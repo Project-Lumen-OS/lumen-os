@@ -67,7 +67,7 @@ public final class HbSleepTimerPanel extends Panel {
     @Override protected long autoHideMs() { return 30_000; }
 
     @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
-        return OverlayHost.params(true, ViewGroup.LayoutParams.MATCH_PARENT,
+        return OverlayHost.params(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER);
     }
 

@@ -10,6 +10,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * Modal card over the wizard (dialogs and pickers): dark scrim, surface card 860 px wide, title,
  * optional text, a body (list or field) and buttons. The host blocks focus behind it and routes
@@ -27,7 +29,7 @@ public class Sheet extends FrameLayout {
         setBackgroundColor(org.lumen.ui.Palette.alpha(Ui.P.scrim, 0.6f));
         setClickable(true);
         card = Ui.vbox(c);
-        card.setBackground(Ui.cardOpaque(org.lumen.ui.Tokens.R_PANEL));
+        card.setBackground(Ui.cardOpaque(Theme.Radius.PANEL));
         card.setPadding(Ui.px(48), Ui.px(44), Ui.px(48), Ui.px(40));
         TextView t = Ui.text(c, 34, Ui.TEXT, 650);
         t.setText(title);

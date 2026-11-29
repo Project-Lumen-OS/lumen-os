@@ -4,6 +4,14 @@ The TV look of every Lumen app that is not frozen: `org.lumen.ui.TvFocus` (D-pad
 own toast view, focusable panels, unclip of a scaled button) and `org.lumen.ui.Tokens` (the colours; accent #3B78E7,
 owner decision D3).
 
+Notices (`TvFocus.toast`): the system shows an app's own toast view only while the app has a resumed activity, or for
+the system uid. The X50 family's app is the system uid and keeps the toast. The gmpf projector app (org.lumen.projector
+on Z9X, HB, Play 6) is not, and posts most notices from its overlay panels, so it shows the same card in an overlay
+window of its own (`ToastRule`, `ToastCard`: bottom centre, the toast's fade, 2 s or 3.5 s, a new notice replaces the
+last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps full colour). Tests `test/run.sh`
+(ToastRuleTest), mutants `test/mutate.py`, on a running emulator `test/emu/run.sh SERIAL OUT` (a notice posted from an
+overlay panel with no activity: the old custom toast is dropped, the card shows for its time, in ru and ar).
+
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-ui` and
 `tools/devices/assemble_app.py` copies `src/` (and `res/`, if any) into the app tree before `apps/build_apk.sh` runs.
 Modules are closed: an app never shadows or drops a module file. Resources of a module are named `lumen_*`.

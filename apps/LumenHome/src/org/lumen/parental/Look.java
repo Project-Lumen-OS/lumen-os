@@ -2,8 +2,7 @@
 package org.lumen.parental;
 
 import android.content.Context;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,39 +10,49 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The parental screens' look: Lumen's warm dark page, cream focus, rows in the Android TV settings shape. */
+import org.lumen.ui.TvFocus;
+import org.lumen.ui.theme.TextStyle;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
+import org.lumen.ui.theme.Ui;
+
+/**
+ * The parental screens' look: Lumen's warm night page of the theme (Theme.Color.PARENTAL_BG, NIGHT_*), cream focus,
+ * rows in the Android TV settings shape. Sizes are theme design px ({@link Ui#px}), text a theme size in Inter.
+ */
 final class Look {
-    static final int BG = 0xFF14110F, CARD = 0xFF221D1A, TEXT = 0xFFF2EDE6, SUB = 0xFFA79E94, FOCUS = 0xFFF3E3C3,
-            FOCUS_TEXT = 0xFF1B1613, WARN = 0xFFE8A07A;
+    static final int BG = Color.PARENTAL_BG, CARD = Color.NIGHT_CARD, TEXT = Color.NIGHT_TEXT, SUB = Color.NIGHT_SUB,
+            FOCUS = Color.NIGHT_FOCUS, FOCUS_TEXT = Color.NIGHT_ON_FOCUS;
+    /** The page title (PIN), the rest title, the hint and rest lines, a button. */
+    static final TextStyle TITLE = new TextStyle(Type.T52, Weight.MEDIUM), REST_TITLE = new TextStyle(Type.T60, Weight.MEDIUM),
+            HINT = new TextStyle(Type.T30, Weight.REGULAR), LINE = new TextStyle(Type.T32, Weight.REGULAR),
+            BUTTON = new TextStyle(Type.T30, Weight.MEDIUM);
 
     private Look() {}
 
-    static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
-
-    static TextView text(Context c, CharSequence s, float sp, int color, boolean bold) {
+    /**
+     * A text in a theme text role and colour. The size is handed to Android in sp (the role's real px over the density),
+     * so the user's text size scales it as before, non-linearly for big text since Android 14.
+     */
+    static TextView text(Context c, CharSequence s, TextStyle style, int color) {
         TextView t = new TextView(c);
         t.setText(s);
-        t.setTextSize(sp);
-        t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        Ui.text(t, style, color);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, t.getTextSize() / c.getResources().getDisplayMetrics().density);
         return t;
-    }
-
-    static GradientDrawable round(int color, float radius) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(radius);
-        return g;
     }
 
     /** A pill button of a dialog screen. */
     static TextView button(Context c, CharSequence s) {
-        TextView b = text(c, s, 15, TEXT, true);
+        TextView b = text(c, s, BUTTON, TEXT);
         b.setFocusable(true);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(c, 28), dp(c, 10), dp(c, 28), dp(c, 10));
+        b.setPadding(Ui.px(c, Space.S56), Ui.px(c, Space.S20), Ui.px(c, Space.S56), Ui.px(c, Space.S20));
         View.OnFocusChangeListener l = (v, f) -> {
-            b.setBackground(round(f ? FOCUS : CARD, dp(c, 22)));
+            b.setBackground(TvFocus.card(f ? FOCUS : CARD, Ui.px(c, Radius.R44), 0));
             b.setTextColor(f ? FOCUS_TEXT : TEXT);
         };
         b.setOnFocusChangeListener(l);

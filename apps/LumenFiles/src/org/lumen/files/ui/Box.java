@@ -14,9 +14,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.ui.FocusRing;
-import org.lumen.ui.Motion;
 import org.lumen.ui.RingPaint;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,8 +82,8 @@ public class Box extends LinearLayout {
         super.onFocusChanged(focused, dir, prev);
         if (mAnim != null) mAnim.cancel();
         mAnim = ValueAnimator.ofFloat(mFocus, focused ? 1f : 0f);
-        mAnim.setDuration(focused ? Tokens.MS_FOCUS_IN : Tokens.MS_FOCUS_OUT);
-        mAnim.setInterpolator(Motion.STANDARD);
+        mAnim.setDuration(focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT);
+        mAnim.setInterpolator(Curves.STANDARD);
         mAnim.addUpdateListener(a -> {
             mFocus = (float) a.getAnimatedValue();
             float s = 1f + (lift - 1f) * mFocus;

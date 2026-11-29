@@ -21,6 +21,7 @@ find "$T/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/stubs.txt"   # paths wi
   "$M/org/lumen/menu/KeyTools.java" "$M/org/lumen/menu/Rehost.java" "$C/org/lumen/projector/ui/OverlayHost.java" "$C/org/lumen/projector/ui/Panel.java" \
   "$M/org/lumen/projector/ui/PanelHost.java" "$M/org/lumen/projector/ui/ActivityPanelHost.java" \
   "$M/org/lumen/projector/ui/PanelKeys.java" "$G/apps/core/lumen-ui/src/org/lumen/ui/KeySound.java" \
+  "$G/apps/core/lumen-ui/src/org/lumen/ui/theme/Overlays.java" "$G/apps/core/lumen-ui/src/org/lumen/ui/theme/OverlayRule.java" \
   "$M/org/lumen/projector/ui/PanelActivity.java" "$M/org/lumen/projector/ui/ToolActivity.java" \
   "$G/apps/core/lumen-remote/src/org/lumen/remote/keys/KeyHook.java" "$T/KeyToolsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.ui.KeyToolsTest

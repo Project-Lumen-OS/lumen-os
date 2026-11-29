@@ -440,7 +440,7 @@ public final class ImageLoader {
                 String comp = u.substring(4);
                 int bar = comp.indexOf('|');
                 if (bar > 0) comp = comp.substring(0, bar);
-                Bitmap sw = AppArt.banner(mApp, comp, j.label, j.w, j.h, 0xFF1E232C);
+                Bitmap sw = AppArt.banner(mApp, comp, j.label, j.w, j.h);
                 if (sw == null) return null;
                 f = mDisk.put(j.key, sw, true);
                 Bitmap hw = sw.copy(Bitmap.Config.HARDWARE, false);

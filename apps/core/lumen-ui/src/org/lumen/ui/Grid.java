@@ -27,7 +27,7 @@ public final class Grid {
     /** Input tile (HDMI, mirroring, USB), 3 columns. */
     public static final int INPUT_W = 392, INPUT_H = 120;
 
-    // ------------------------------------------------------------------ rows of the other TV screens (Tokens)
+    // ------------------------------------------------------------------ rows of the other TV screens (Theme)
     public static final int HEADER_Y = 56, HEADER_H = 64;
     /** Row title line, title to cards, between rows. */
     public static final int ROW_TITLE_H = 32, ROW_TITLE_GAP = 24, ROW_GAP = 48;

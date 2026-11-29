@@ -28,7 +28,7 @@ public final class HeroMotionTest {
         check(a == null ? b == null : a.equals(b), what + ": got [" + a + "] want [" + b + "]");
     }
 
-    /** The motion tokens of lumen-ui Tokens.java (read from the source: Tokens needs the Android theme classes). */
+    /** The motion tokens of lumen-ui theme/Theme.java (read from the source, as the other wiring checks). */
     static final class Tokens {
         static int MS_HERO_PAGE = 8_000, MS_HERO_FADE = 800, MS_HERO_TEXT_OUT = 220, MS_HERO_TEXT_IN = 480;
         static boolean read;
@@ -36,13 +36,13 @@ public final class HeroMotionTest {
         static void load() throws Exception {
             String dir = System.getProperty("home.src");
             if (dir == null) return;
-            String f = dir + "/../../../../../core/lumen-ui/src/org/lumen/ui/Tokens.java";
+            String f = dir + "/../../../../../core/lumen-ui/src/org/lumen/ui/theme/Theme.java";
             if (!Files.exists(Paths.get(f))) return;
             String src = read(f);
-            MS_HERO_PAGE = token(src, "MS_HERO_PAGE");
-            MS_HERO_FADE = token(src, "MS_HERO_FADE");
-            MS_HERO_TEXT_OUT = token(src, "MS_HERO_TEXT_OUT");
-            MS_HERO_TEXT_IN = token(src, "MS_HERO_TEXT_IN");
+            MS_HERO_PAGE = token(src, "HERO_PAGE");
+            MS_HERO_FADE = token(src, "HERO_FADE");
+            MS_HERO_TEXT_OUT = token(src, "HERO_TEXT_OUT");
+            MS_HERO_TEXT_IN = token(src, "HERO_TEXT_IN");
             read = true;
         }
 
@@ -65,7 +65,7 @@ public final class HeroMotionTest {
     }
 
     static void tokens() {
-        check(Tokens.read || System.getProperty("home.src") == null, "the motion tokens were read from Tokens.java");
+        check(Tokens.read || System.getProperty("home.src") == null, "the motion tokens were read from Theme.java");
         eq(Tokens.MS_HERO_PAGE, 8_000, "a page stays 8 s");
         check(Tokens.MS_HERO_FADE >= 700 && Tokens.MS_HERO_FADE <= 900, "the cross fade takes about 0.8 s");
         check(Tokens.MS_HERO_TEXT_OUT + Tokens.MS_HERO_TEXT_IN <= Tokens.MS_HERO_FADE,
@@ -193,7 +193,7 @@ public final class HeroMotionTest {
     }
 
     /**
-     * The fade curve, cubic-bezier(0.4, 0, 0.2, 1) (lumen-ui Motion.STANDARD, read from the source): a gentle start
+     * The fade curve, cubic-bezier(0.4, 0, 0.2, 1) (lumen-ui Curves.STANDARD, read from the source): a gentle start
      * (no jump in the first frames), never back, a soft landing. The picture is a straight mix of the two pages at
      * this progress, so the mean brightness moves one way from the old page to the new one.
      */
@@ -201,9 +201,9 @@ public final class HeroMotionTest {
         float[] p = { 0.4f, 0f, 0.2f, 1f };
         String dir = System.getProperty("home.src");
         if (dir != null) {
-            String m = read(dir + "/../../../../../core/lumen-ui/src/org/lumen/ui/Motion.java");
+            String m = read(dir + "/../../../../../core/lumen-ui/src/org/lumen/ui/theme/Curves.java");
             Matcher x = Pattern.compile("STANDARD = new PathInterpolator\\(([0-9.f, ]+)\\)").matcher(m);
-            check(x.find(), "Motion.STANDARD is a cubic bezier");
+            check(x.find(), "Curves.STANDARD is a cubic bezier");
             if (x.find(0)) {
                 String[] v = x.group(1).replace("f", "").split(",");
                 for (int i = 0; i < 4; i++) p[i] = Float.parseFloat(v[i].trim());
@@ -281,9 +281,9 @@ public final class HeroMotionTest {
         check(body(act, "private void heroContent(boolean animate)").contains("if (!mShelf.swapping()) bindHeroPage();"),
                 "wiring: a focus move does not bind the next text mid swap");
         String fade = body(back, "private void crossFade(Face out, Face in)");
-        check(fade.contains("in.setAlpha(0f)") && fade.contains("in.animate().alpha(1f).setDuration(Tokens.MS_HERO_FADE)"),
+        check(fade.contains("in.setAlpha(0f)") && fade.contains("in.animate().alpha(1f).setDuration(Motion.HERO_FADE)"),
                 "wiring: the new page fades in over 800 ms");
-        check(fade.contains(".setInterpolator(Motion.STANDARD)"), "wiring: the fade runs on the standard curve");
+        check(fade.contains(".setInterpolator(Curves.STANDARD)"), "wiring: the fade runs on the standard curve");
         check(fade.contains(".withEndAction(() -> out.setAlpha(0f))") && !fade.contains("out.animate()"),
                 "wiring: the old page stays opaque under the new one until the end (no dip to the field)");
         check(fade.contains(".withLayer()"), "wiring: the new page fades as one layer (scrims and art together)");
@@ -294,7 +294,7 @@ public final class HeroMotionTest {
         for (String src : new String[] { act, back })
             check(!src.contains("RenderEffect") && !src.contains("RuntimeShader") && !src.contains("lumen_hero_motion")
                     && !src.contains("HeroMotion"), "no shader, style setting or frame judge in the activity and backdrop");
-        check(body(act, "private void pageHero(int delta)").contains("mRotation.shown(SystemClock.uptimeMillis() + Tokens.MS_HERO_FADE)"),
+        check(body(act, "private void pageHero(int delta)").contains("mRotation.shown(SystemClock.uptimeMillis() + Motion.HERO_FADE)"),
                 "wiring: the dwell starts when the fade ends");
         check(img.contains("else if (kind == KIND_HERO) putHero(key, result);"),
                 "wiring: hero art goes to its own small LRU, cards keep theirs");

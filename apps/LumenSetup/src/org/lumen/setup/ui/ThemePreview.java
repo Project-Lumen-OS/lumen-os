@@ -16,12 +16,12 @@ import android.view.animation.LinearInterpolator;
 
 import org.lumen.setup.R;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Live preview of the theme step: the real Lumen Home picture in the light and in the dark theme (the launcher step's
  * res/drawable{,-ru}-nodpi previews), split by a diagonal. {@link #show} moves the split to the focused choice in
- * Tokens.MS_THEME (350 ms, linear here, the theme cross fade time): all light, all dark, or half and half for Авто.
+ * Theme.Motion.THEME (350 ms, linear here, the theme cross fade time): all light, all dark, or half and half for Авто.
  */
 public class ThemePreview extends View {
     private static final float RADIUS = 24f, SLANT = 0.25f;
@@ -60,7 +60,7 @@ public class ThemePreview extends View {
             return;
         }
         mAnim = ValueAnimator.ofFloat(mShare, share);
-        mAnim.setDuration(Tokens.MS_THEME);
+        mAnim.setDuration(Theme.Motion.THEME);
         mAnim.setInterpolator(new LinearInterpolator());
         mAnim.addUpdateListener(a -> {
             mShare = (float) a.getAnimatedValue();

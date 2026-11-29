@@ -29,5 +29,9 @@ public interface WindowManager {
         public void setTitle(CharSequence t) { title = t; }
 
         public CharSequence getTitle() { return title; }
+
+        public boolean trusted;
+
+        public void setTrustedOverlay() { trusted = true; }
     }
 }

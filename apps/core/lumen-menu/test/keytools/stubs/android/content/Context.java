@@ -27,4 +27,7 @@ public class Context {
     public Object getSystemService(String name) { return null; }
 
     public String getPackageName() { return "org.lumen.test"; }
+
+    /** The test app holds no permission (an untrusted overlay). */
+    public int checkSelfPermission(String permission) { return android.content.pm.PackageManager.PERMISSION_DENIED; }
 }

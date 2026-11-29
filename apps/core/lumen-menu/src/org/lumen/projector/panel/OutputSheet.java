@@ -19,7 +19,10 @@ import android.widget.TextView;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.Theme;
 import org.lumen.ui.Palette;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +85,7 @@ final class OutputSheet extends FrameLayout {
         this.pal = pal;
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(pal.panel);
-        bg.setCornerRadius(pxf(Tokens.R_PANEL));
+        bg.setCornerRadius(pxf(Radius.PANEL));
         bg.setStroke(Math.max(1, px(1)), pal.panelLine);
         setBackground(bg);
         setElevation(pxf(30));
@@ -231,7 +234,7 @@ final class OutputSheet extends FrameLayout {
         r.setClickable(true);
         r.setDefaultFocusHighlightEnabled(false);
         final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(pxf(Tokens.R_ROW));
+        bg.setCornerRadius(pxf(Radius.ROW));
         bg.setColor(0);
         r.setBackground(bg);
         final int base = it.offline ? pal.ptext3 : pal.ptext1, soft = it.offline ? pal.ptext3 : pal.ptext2;
@@ -278,9 +281,9 @@ final class OutputSheet extends FrameLayout {
             if (val != null) val.setTextColor(has ? fg : pal.ptext2);
             if (end != null) tint(end, has ? fg : it.radio && it.selected ? pal.accent : pal.ptext3);
             if (chip != null) styleChip(chip, has);
-            float sc = has ? Tokens.SCALE_ROW : 1f;
-            r.animate().scaleX(sc).scaleY(sc).setDuration(has ? Tokens.MS_FOCUS_IN : Tokens.MS_FOCUS_OUT)
-                    .setInterpolator(org.lumen.ui.Motion.EMPHASIZED).start();
+            float sc = has ? Focus.ROW : 1f;
+            r.animate().scaleX(sc).scaleY(sc).setDuration(has ? Motion.FOCUS_IN : Motion.FOCUS_OUT)
+                    .setInterpolator(Curves.EMPHASIZED).start();
         });
         return r;
     }

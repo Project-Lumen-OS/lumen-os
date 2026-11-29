@@ -159,7 +159,7 @@ public final class GameMenu {
         @Override protected View onCreateView(Context c) { return ctl.view(); }
 
         @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-            return OverlayHost.params(true, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+            return OverlayHost.params(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
                     Gravity.TOP | Gravity.START);
         }
 

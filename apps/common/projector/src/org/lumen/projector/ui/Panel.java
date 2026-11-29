@@ -43,7 +43,7 @@ public abstract class Panel {
     /** Window parameters. Default: right side, full height, 0.34 x W wide, focusable. */
     protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
         int w = Math.round(ctx.getResources().getDisplayMetrics().widthPixels * Theme.PANEL_WIDTH_FRACTION);
-        return OverlayHost.params(true, w, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.TOP);
+        return OverlayHost.params(w, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.TOP);
     }
 
     /** Milliseconds without a key after which the panel closes; 0 = never. */

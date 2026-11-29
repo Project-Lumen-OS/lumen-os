@@ -386,7 +386,7 @@ public final class SleepTimer {
             };
             v.setFocusable(true);
             v.setFocusableInTouchMode(true);
-            WindowManager.LayoutParams lp = OverlayHost.params(true, 1, 1, Gravity.TOP | Gravity.START);
+            WindowManager.LayoutParams lp = OverlayHost.params(1, 1, Gravity.TOP | Gravity.START);
             lp.setTitle(Family.TAG_PREFIX + "TimerKeys");
             if (OverlayHost.get(app).addStatic(v, lp)) {
                 sCatcher = v;

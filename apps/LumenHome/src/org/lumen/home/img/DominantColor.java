@@ -38,7 +38,7 @@ public final class DominantColor {
             }
         }
         if (n == 0) return 0;
-        int c = bestScore > 0.12f ? best : Color.rgb((int) (r / n), (int) (g / n), (int) (b / n));
+        int c = bestScore > 0.12f ? best : Color.rgb((int) (r / n), (int) (g / n), (int) (b / n)); // theme: the icon's average
         return tame(c);
     }
 

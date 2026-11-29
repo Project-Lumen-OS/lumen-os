@@ -594,10 +594,9 @@ public final class Assistant {
         root.addView(sWave, new FrameLayout.LayoutParams(-1, -1));
         // only the top of the screen (the capsule, the words, the answer): a small window is cheap to compose at 4K
         float sc = org.lumen.projector.ui.Theme.scale(c);
-        WindowManager.LayoutParams lp = OverlayHost.params(false, WindowManager.LayoutParams.MATCH_PARENT,
+        // a passive overlay of the theme: full colour (an untrusted untouchable one is capped at 80 %, dull glass)
+        WindowManager.LayoutParams lp = OverlayHost.passive(c, WindowManager.LayoutParams.MATCH_PARENT,
                 (int) (560 * sc), android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
-        // touchable (a TV has no touch): Android caps untouchable overlays at 80 % opacity, which dulls the glass
-        lp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         lp.setTitle("LumenAssistant");
         if (!OverlayHost.get(c).addStatic(root, lp)) {
             sWave = null;

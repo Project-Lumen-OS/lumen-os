@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.ui;
 
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -11,8 +10,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Host checks of the shared theme: the choice, the Авто rule, tokens.xml equal to Palette, WCAG AA of every text pair,
+ * Host checks of the shared theme: the choice, the Авто rule, WCAG AA of every text pair,
  * 3:1 for the focus ring, the Sand light set (2026-11-19) and no light colour copies outside lumen-ui.
+ * tokens.xml and Palette.java are both written from tools/theme/tokens.json
+ * (tools/theme/gen_theme.py --check in run.sh).
  */
 public final class ThemeTest {
     private static int fails, checks;
@@ -23,7 +24,6 @@ public final class ThemeTest {
         autoWithoutPlace();
         autoWithPlace();
         geo();
-        xmlEqualsPalette(a[0]);
         contrast("light", Palette.light());
         contrast("dark", Palette.dark());
         ring("light", Palette.light());
@@ -100,40 +100,6 @@ public final class ThemeTest {
         check(g != null && g[0] == 55.75 && g[1] == 37.62, "geo round trip two decimals");
     }
 
-    static void xmlEqualsPalette(String xmlPath) throws Exception {
-        String xml = new String(Files.readAllBytes(Paths.get(xmlPath)), StandardCharsets.UTF_8);
-        Matcher m = Pattern.compile("<(color|integer) name=\"lumen_(light|dark)_([a-z0-9_]+)\">#?([0-9A-Fa-f]+)</").matcher(xml);
-        int n = 0;
-        int fields = 0;
-        for (Field f : Palette.class.getFields()) if (f.getType() == int.class) fields++;
-        while (m.find()) {
-            n++;
-            Palette p = m.group(2).equals("light") ? Palette.light() : Palette.dark();
-            String camel = camel(m.group(3));
-            int want = m.group(1).equals("color") ? (int) Long.parseLong(m.group(4), 16) : Integer.parseInt(m.group(4));
-            try {
-                Field f = Palette.class.getField(camel);
-                check(f.getInt(p) == want, "tokens.xml lumen_" + m.group(2) + "_" + m.group(3) + " equals Palette." + camel);
-            } catch (NoSuchFieldException e) {
-                check(false, "tokens.xml lumen_" + m.group(2) + "_" + m.group(3) + " has no Palette field");
-            }
-        }
-        check(n == 2 * fields, "tokens.xml carries every Palette value of both themes (" + n + " of " + 2 * fields + ")");
-    }
-
-    static String camel(String s) {
-        StringBuilder b = new StringBuilder();
-        boolean up = false;
-        for (char c : s.toCharArray()) {
-            if (c == '_') up = true;
-            else {
-                b.append(up ? Character.toUpperCase(c) : c);
-                up = false;
-            }
-        }
-        return b.toString();
-    }
-
     static void contrast(String t, Palette p) {
         int[][] pairs = {
                 { p.text1, p.bg }, { p.text2, p.bg }, { p.text3, p.bg }, { p.text1, p.surface }, { p.text2, p.surface },
@@ -143,7 +109,8 @@ public final class ThemeTest {
                 { p.text3, p.bgGlow }, { p.text1, p.bgLow }, { p.text2, p.bgLow }, { p.ptext3, p.surface2 },
                 { p.accent, p.surface }, { p.okPanel, p.panel }, { p.warn, p.panel }, { p.warn, over(p.panel, 0xF2, 0xFF000000) },
                 { p.text1, p.surface2 }, { p.onFocus, p.accent },
-                // the quick menu's quiet text (QpdStyle.light: panel ink at .68) on its card, the panel at .97 over black video
+                // the quick menu's quiet text (Palette.menuMute: ink at .68) on its card
+                // (the panel at .97 over black video)
                 { over(p.ptext1, p.dark ? 0x8F : 0xAD, over(p.panel, 0xF7, 0xFF000000)), over(p.panel, 0xF7, 0xFF000000) },
         };
         for (int i = 0; i < pairs.length; i++) {
@@ -204,7 +171,7 @@ public final class ThemeTest {
 
     /**
      * The quick menu's filled focus (2026-11-19): on the light menu white text and the value lines (.88 white,
-     * lumen-menu QpdStyle.LIGHT_VALUE_FOCUSED) on the deeper Lumen blue reach AA; the dark menu keeps #3B78E7.
+     * Palette.menuValueFocused) on the deeper Lumen blue reach AA; the dark menu keeps #3B78E7.
      */
     static void fill(Palette light, Palette dark) {
         check(light.focusFill == 0xFF2F62D0, "light focus fill is the deeper Lumen blue #2F62D0");
@@ -245,9 +212,12 @@ public final class ThemeTest {
             for (int i = 1; i < f.length; i++) check(!src.contains(f[i]), f[0] + " has no light copy " + f[i]);
         }
         String qpd = new String(Files.readAllBytes(Paths.get(gsi, files[0][0])), StandardCharsets.UTF_8);
-        check(qpd.contains("LIGHT = light(Palette.of(false))"), "the light quick menu is made from the lumen-ui palette");
-        check(!qpd.contains("ACCENT = Theme.ACCENT") && qpd.contains("p.focusFill, LIGHT_VALUE_FOCUSED")
-                && qpd.contains("LIGHT_VALUE_FOCUSED = 0xE0FFFFFF"), "the quick menu's filled focus follows the theme (Palette.focusFill)");
+        check(qpd.contains("Palette p = Palette.of(!lightNow);") && qpd.contains("PANEL = p.menuPanel;"),
+                "the quick menu takes its colours from the lumen-ui palette");
+        Palette light = Palette.of(false), dark = Palette.of(true);
+        check(qpd.contains("ACCENT = p.menuAccent;") && light.menuAccent == light.focusFill
+                && dark.menuAccent == dark.focusFill && light.menuValueFocused == 0xE0FFFFFF,
+                "the quick menu's filled focus follows the theme (Palette.focusFill)");
     }
 
     static void mix() {

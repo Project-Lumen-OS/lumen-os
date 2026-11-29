@@ -1122,7 +1122,7 @@ public final class ManualKeystonePanel extends Panel {
         // edge line must sit on the real first/last pixel row/column of the composed UI frame (any
         // interface resolution) (= the picture edge after the warp), so pin the size to the REAL display size and
         // allow layout outside any decor/inset area (KstView.onLayout logs a MISMATCH otherwise).
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         try {
             android.graphics.Point real = new android.graphics.Point();
             c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);

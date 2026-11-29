@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Emulator check of lumen-ui notices (test/emu/run.sh), never shipped. Same rights as org.lumen.projector:
+     SYSTEM_ALERT_WINDOW (granted by appops on the emulator) and INTERNAL_SYSTEM_WINDOW (granted only when the APK
+     carries the emulator image's platform key), no sharedUserId, target SDK 34. POST_NOTIFICATIONS (granted by run.sh)
+     as the projector app has it: without it the system drops any toast of the app first ("Suppressing toast"). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.lumen.toastcheck">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- the system language of a run (Post how=locale) -->
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <application android:label="ToastCheck" android:supportsRtl="true">
+        <receiver android:name=".Post" android:exported="true" />
+    </application>
+</manifest>

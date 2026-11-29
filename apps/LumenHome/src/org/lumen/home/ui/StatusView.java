@@ -8,6 +8,12 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
+
 /**
  * The Витрина's corner: weather (icon 32, 26/500) and the clock (34/600, tabular digits), right aligned on the
  * margin at y 56. White with a soft shadow over art, the theme's ink on the bare field.
@@ -28,7 +34,7 @@ public class StatusView extends LinearLayout {
         mVpn.setImageResource(org.lumen.icons.R.drawable.lumen_ic_vpn);
         mVpn.setVisibility(GONE);
         LayoutParams vp = new LayoutParams(Theme.px(24), Theme.px(24));
-        vp.setMarginStart(Theme.px(4));
+        vp.setMarginStart(Theme.px(Space.S4));
         addView(mVpn, vp);
         View gap = new View(c);
         addView(gap, new LayoutParams(Theme.px(24), 1));
@@ -37,8 +43,8 @@ public class StatusView extends LinearLayout {
         addView(mWxIcon, new LayoutParams(Theme.px(32), Theme.px(32)));
         mWx = new TextView(c);
         LayoutParams wp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        wp.setMarginStart(Theme.px(10));
-        wp.setMarginEnd(Theme.px(24));
+        wp.setMarginStart(Theme.px(Space.S10));
+        wp.setMarginEnd(Theme.px(Space.S24));
         addView(mWx, wp);
         mClock = new TextView(c);
         addView(mClock);
@@ -52,17 +58,17 @@ public class StatusView extends LinearLayout {
     }
 
     public void restyle() {
-        int t1 = mOnArt ? 0xFFFFFFFF : Theme.TEXT1, t2 = mOnArt ? 0xE6FFFFFF : Theme.TEXT2;
-        Theme.style(mWx, 26, 500, t2, 0);
+        int t1 = mOnArt ? Theme.WHITE : Theme.TEXT1, t2 = mOnArt ? Color.WHITE_A90 : Theme.TEXT2;
+        Theme.style(mWx, Type.T26, Weight.MEDIUM, t2, 0);
         mWx.setFontFeatureSettings("tnum");
-        Theme.style(mClock, 34, 600, t1, -0.6f);
+        Theme.style(mClock, Type.T34, Weight.SEMIBOLD, t1, -0.6f);
         mClock.setFontFeatureSettings("tnum");
         mWxIcon.setColorFilter(t2);
         mNet.setColorFilter(t2);
         mVpn.setColorFilter(t2);
-        float r = mOnArt ? Theme.pxf(5) : 0;
-        mWx.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? 0x59000000 : 0);
-        mClock.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? 0x59000000 : 0);
+        float r = mOnArt ? Theme.pxf(Elevation.E5) : 0;
+        mWx.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_A35 : 0);
+        mClock.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_A35 : 0);
     }
 
     /** The network mark: {@link org.lumen.home.model.NetIcon} icon, and the VPN key beside it. */

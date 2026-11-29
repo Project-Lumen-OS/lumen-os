@@ -14,6 +14,7 @@ import org.lumen.setup.SetupActivity;
 import org.lumen.setup.ui.Pill;
 import org.lumen.setup.ui.Ui;
 import org.lumen.qr.QrView;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Alice link: a placeholder slot. Hidden in Lumen OS 1.0 (user decision: Alice via Yaha
@@ -63,7 +64,7 @@ public class AliceStep extends Step {
         LinearLayout v = Ui.hbox(ctx());
         v.setGravity(Gravity.TOP);
         FrameLayout card = new FrameLayout(ctx());
-        card.setBackground(Ui.roundRect(org.lumen.ui.Tokens.QR_CARD, 28));
+        card.setBackground(Ui.roundRect(Theme.Color.QR_CARD, 28));
         card.setElevation(Ui.pxf(Ui.P.shadowBlur) / 4f);
         String url = b == null ? null : b.getString("url");
         if (url != null) {

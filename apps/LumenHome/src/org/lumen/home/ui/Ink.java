@@ -6,11 +6,15 @@ import android.graphics.Paint;
 import android.text.TextPaint;
 import android.text.TextUtils;
 
+import org.lumen.ui.theme.ThemeColor;
+import org.lumen.ui.theme.ThemeDimen;
+import org.lumen.ui.theme.ThemeWeight;
+
 /** Canvas text of the 2.0 type scale: a paint per style, single lines ellipsized to a width. */
 public final class Ink {
     private Ink() {}
 
-    public static TextPaint paint(float sizeDesign, int weight, int color) {
+    public static TextPaint paint(@ThemeDimen float sizeDesign, @ThemeWeight int weight, @ThemeColor int color) {
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setTypeface(Theme.font(weight, sizeDesign));
         p.setTextSize(Theme.pxf(sizeDesign));

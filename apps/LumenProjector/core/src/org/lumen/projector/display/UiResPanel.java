@@ -114,7 +114,7 @@ final class UiResPanel extends Panel {
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
-        return OverlayHost.fullscreenParams(true);
+        return OverlayHost.fullscreenParams();
     }
 
     @Override

@@ -128,7 +128,7 @@ public final class KeyToolsTest {
         @Override protected View onCreateView(Context c) { created++; return new FrameLayout(c); }
 
         @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-            return OverlayHost.params(true, 600, ViewGroup.LayoutParams.MATCH_PARENT, android.view.Gravity.END);
+            return OverlayHost.params(600, ViewGroup.LayoutParams.MATCH_PARENT, android.view.Gravity.END);
         }
 
         @Override protected boolean onKeyEvent(KeyEvent e) { keys.add(e.toString()); return true; }
@@ -303,7 +303,7 @@ public final class KeyToolsTest {
         t3.performResume();
         scr.addActivity(t3.window);
         View card = new FrameLayout(app);
-        host.addStatic(card, OverlayHost.fullscreenParams(true));
+        host.addStatic(card, OverlayHost.fullscreenParams());
         Looper.advance(1_000);                                     // manual focus stays in front a while
         ok("overlay: a menu aside stays open while the tool is in front", kept.isShowing());
         t3.performPause();

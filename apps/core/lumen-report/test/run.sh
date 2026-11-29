@@ -43,7 +43,7 @@ mkdir -p "$OUT/pure" "$OUT/android/org/lumen/projector" "$OUT/android/org/lumen/
   echo "  }"
   echo "}"
 } > "$OUT/android/org/lumen/projector/R.java"
-# the shared look the screen is drawn in (apps/core/lumen-ui: palette, theme follow, the two-pane page)
+# the shared look the screen is drawn in (apps/core/lumen-ui: palette, theme follow, the two-pane page, the theme)
 U=$G/apps/core/lumen-ui/src/org/lumen/ui
 # the shared icon set the screen draws its list bullets with (apps/core/lumen-icons): its sources and a stub R of them
 I=$G/apps/core/lumen-icons
@@ -59,7 +59,7 @@ I=$G/apps/core/lumen-icons
 } > "$OUT/android/org/lumen/icons/R.java"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -source 17 -target 17 -d "$OUT/android" -cp "$HJ:$AJ" \
   "$OUT/android/org/lumen/projector/R.java" "$OUT/android/org/lumen/icons/R.java" "$S"/*.java "$I"/src/org/lumen/icons/*.java \
-  "$U"/*.java "$U"/page/*.java
+  "$U"/*.java "$U"/page/*.java "$U"/theme/*.java
 echo "ok   android: $(ls "$S"/*.java | wc -l | tr -d ' ') module sources compile against android-34"
 bash "$HERE/test/report_helper_test.sh"
 bash "$HERE/test/logkeep_test.sh"

@@ -8,7 +8,8 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme;
+
 
 /**
  * Tile of the picture step: a 52 px icon at the top, the name
@@ -30,7 +31,7 @@ public class Tile extends LinearLayout {
         setFocusableInTouchMode(false);
         int in = Ui.px(Ring.INSET);
         setPadding(in + Ui.px(26), in + Ui.px(26), in + Ui.px(26), in + Ui.px(22));
-        setBackground(new Ring(Ui.SURFACE, Ui.P.dark ? 0 : Ui.PANEL_LINE, Tokens.R_TILE_SETUP));
+        setBackground(new Ring(Ui.SURFACE, Ui.P.dark ? 0 : Ui.PANEL_LINE, Theme.Radius.TILE_SETUP));
         Icon i = new Icon(c, icon).color(Ui.TEXT);
         addView(i, new LayoutParams(Ui.px(52), Ui.px(52)));
         addView(new android.view.View(c), new LayoutParams(1, 0, 1f));
@@ -73,6 +74,6 @@ public class Tile extends LinearLayout {
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, Rect previous) {
         super.onFocusChanged(gainFocus, direction, previous);
-        Ui.focusScale(this, gainFocus, Tokens.SCALE_TILE);
+        Ui.focusScale(this, gainFocus, Theme.Focus.TILE);
     }
 }

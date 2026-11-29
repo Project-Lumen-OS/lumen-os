@@ -4,6 +4,7 @@ package org.lumen.home.data;
 import org.lumen.home.img.HeroArt;
 import org.lumen.home.ui.Theme;
 import org.lumen.home.ui.UiScale;
+import org.lumen.ui.theme.Theme.Size;
 
 /**
  * The three UI modes of 1.0.1 (1080p @ 320, 2K @ 427 = the default, 4K @ 640; the same 960x540 dp):
@@ -50,7 +51,7 @@ public final class ResolutionTest {
             // the weather and clock corner inside the safe area
             T.ok(UiScale.px(org.lumen.ui.Grid.STATUS_Y, s) >= sa, m + "status corner in the safe area");
             // art at real pixels
-            T.eq(UiScale.px(org.lumen.ui.Tokens.CARD_W, s) + "x" + UiScale.px(org.lumen.ui.Tokens.CARD_H, s), card[i],
+            T.eq(UiScale.px(Size.CARD_W, s) + "x" + UiScale.px(Size.CARD_H, s), card[i],
                     m + "16:9 row card art px (Theme.artW/artH)");
             T.eq(UiScale.px(640, s) + "x" + UiScale.px(360, s), heroCard[i], m + "hero 16:9 card box px");
             int mw = UiScale.masterW(w, h), mh = UiScale.masterH(w, h);

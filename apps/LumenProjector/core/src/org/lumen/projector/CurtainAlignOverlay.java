@@ -65,7 +65,7 @@ final class CurtainAlignOverlay {
         if (hc == null) return;
         Context app = hc.appContext();
         if (sCard == null) sCard = new Card(app);
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         lp.setTitle("Z9xFitGuide");
         OverlayHost host = OverlayHost.get(app);
         host.dismissAll(false);                               // stock BaseExclusionDialog: the other dialogs go

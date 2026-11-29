@@ -188,11 +188,11 @@ public final class ThemeFadeTest {
                         && fade.indexOf("snapshot(w, h)") < fade.indexOf("new Picture()"));
         c.ok("fade: an overlay window's own background fades in under the picture, never drawn twice",
                 fade.contains("bg.setAlpha(255 - al)") && fade.contains("getBackground().setAlpha(255)"));
-        c.ok("fade: theme time and the standard curve", fade.contains("Tokens.MS_THEME")
-                && fade.contains("Motion.STANDARD"));
-        c.ok("fade: removed animations make it instant", fade.contains("Motion.reduced("));
-        String tokens = Check.read(new File(gsi, ui + "Tokens.java"));
-        c.ok("tokens: MS_THEME is 350 ms", tokens.contains("MS_THEME = 350"));
+        c.ok("fade: theme time and the standard curve", fade.contains("a.setDuration(Theme.Motion.THEME);")
+                && fade.contains("a.setInterpolator(Curves.STANDARD);"));
+        c.ok("fade: removed animations make it instant", fade.contains("Ui.reducedMotion("));
+        String theme = Check.read(new File(gsi, ui + "theme/Theme.java"));
+        c.ok("theme: Motion.THEME is 350 ms", theme.contains("public static final int THEME = 350;"));
 
         String[][] users = {
                 {"apps/LumenHome/src/org/lumen/home/HomeActivity.java", "ThemeFade.activity(this, this::restyle)"},

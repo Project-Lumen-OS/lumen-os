@@ -16,14 +16,6 @@ trap 'rm -rf "$OUT" "$TREE"' EXIT
 G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/src/org/lumen/projector/panel/QpdLayout.java" "$HERE/src/org/lumen/ui/Palette.java" "$T/QpdLayoutTest.java"
-# the dark menu's card, ink and MUTE (QpdStyle DARK entries 0, 3, 4) for the disabled grey's contrast checks
-DARK=$(python3 - "$HERE/src/org/lumen/projector/panel/QpdStyle.java" <<'EOF'
-import re, sys
-row = re.search(r'int\[\] DARK = \{(.*?)\};', open(sys.argv[1]).read(), re.S).group(1)
-v = re.findall(r'0x([0-9A-Fa-f]{8})', row)
-print(','.join([v[0], v[3], v[4]]))
-EOF
-)
 # the light range of every profile (min, max, Boost level or -1): the slider spans exactly that range
 RANGES=$(python3 - "$G/devices" <<'EOF'
 import glob, json, os, sys
@@ -36,7 +28,7 @@ for p in sorted(glob.glob(os.path.join(sys.argv[1], "*", "menu.json"))):
 print(",".join(out))
 EOF
 )
-"$JAVA_HOME/bin/java" -Dlamp.ranges="$RANGES" -Dqpd.dark="$DARK" -cp "$OUT" org.lumen.projector.panel.QpdLayoutTest
+"$JAVA_HOME/bin/java" -Dlamp.ranges="$RANGES" -cp "$OUT" org.lumen.projector.panel.QpdLayoutTest
 # All settings pages of every profile as list models: greyed rows at the end come into view, headers never alone
 FP=$(mktemp -d)
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$FP" "$HERE/src/org/lumen/projector/panel/QpdLayout.java" \

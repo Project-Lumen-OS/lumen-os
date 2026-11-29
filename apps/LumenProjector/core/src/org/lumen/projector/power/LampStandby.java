@@ -368,7 +368,7 @@ public final class LampStandby {
         }
 
         @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
-            WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+            WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
             lp.setTitle("P6StandbyKeys");
             return lp;
         }

@@ -25,6 +25,7 @@ import org.lumen.setup.ui.Pill;
 import org.lumen.setup.ui.Row;
 import org.lumen.setup.ui.Ui;
 import org.lumen.qr.QrView;
+import org.lumen.ui.theme.Theme;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -163,7 +164,7 @@ public class GoogleStep extends Step {
         mPage = P_DONE;
         LinearLayout v = Ui.vbox(ctx());
         LinearLayout card = Ui.hbox(ctx());
-        card.setBackground(Ui.card(org.lumen.ui.Tokens.R_TILE_SETUP));
+        card.setBackground(Ui.card(Theme.Radius.TILE_SETUP));
         card.setPadding(Ui.px(28), Ui.px(24), Ui.px(28), Ui.px(24));
         TextView t = Ui.text(ctx(), 26, Ui.TEXT, Ui.W_STATUS);
         t.setText(s(R.string.google_signed_in, mAccount));
@@ -215,7 +216,7 @@ public class GoogleStep extends Step {
         v.setGravity(Gravity.TOP);
         QrView qr = new QrView(ctx(), UNCERTIFIED_URL);
         FrameLayout qrCard = new FrameLayout(ctx());
-        qrCard.setBackground(Ui.roundRect(org.lumen.ui.Tokens.QR_CARD, 24));
+        qrCard.setBackground(Ui.roundRect(Theme.Color.QR_CARD, 24));
         qrCard.setPadding(Ui.px(20), Ui.px(20), Ui.px(20), Ui.px(20));
         qrCard.addView(qr, new FrameLayout.LayoutParams(Ui.px(260), Ui.px(260)));
         v.addView(qrCard, new LinearLayout.LayoutParams(Ui.px(300), Ui.px(300)));

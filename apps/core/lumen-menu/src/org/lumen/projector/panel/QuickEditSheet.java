@@ -20,6 +20,7 @@ import android.widget.ScrollView;
 
 import org.lumen.projector.R;
 import org.lumen.projector.ui.Theme;
+import org.lumen.ui.theme.Curves;
 
 import java.util.List;
 
@@ -362,7 +363,7 @@ final class QuickEditSheet extends FrameLayout {
             }
             anim = ValueAnimator.ofFloat(focus, gain ? 1f : 0f);
             anim.setDuration(QpdLayout.ROW_FOCUS_MS);
-            anim.setInterpolator(QpdStyle.ease());
+            anim.setInterpolator(Curves.EASE_OUT);
             anim.addUpdateListener(a -> { focus = (float) a.getAnimatedValue(); apply(); });
             anim.start();
         }

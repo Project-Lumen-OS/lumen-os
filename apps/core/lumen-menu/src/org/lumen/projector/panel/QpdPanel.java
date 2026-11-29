@@ -36,6 +36,7 @@ import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.Theme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.theme.Curves;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -299,7 +300,7 @@ final class QpdPanel extends PagedPanel {
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
         int w = Math.min(c.getResources().getDisplayMetrics().widthPixels, Theme.px(c, QpdLayout.WINDOW_W));
         int side = MenuLookPrefs.right(c) ? Gravity.RIGHT : Gravity.LEFT;     // the user's side (MenuLook)
-        return OverlayHost.params(true, w, ViewGroup.LayoutParams.MATCH_PARENT, side | Gravity.TOP);
+        return OverlayHost.params(w, ViewGroup.LayoutParams.MATCH_PARENT, side | Gravity.TOP);
     }
 
     // ------------------------------------------------------------------ All settings
@@ -417,7 +418,7 @@ final class QpdPanel extends PagedPanel {
             card.setPivotX(right ? card.getWidth() : 0f);
             card.setAlpha(0f);
             card.setTranslationX(edge(Theme.pxf(ctx, 30)));
-            card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(QpdStyle.ease()).start();
+            card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
         }
         if (root.getBackground() != null) {
             root.getBackground().setAlpha(0);
@@ -569,7 +570,8 @@ final class QpdPanel extends PagedPanel {
             root.addView(v, lp);
             v.setAlpha(0f);
             v.setTranslationX(edge(Theme.pxf(ctx, QpdLayout.POP_SHIFT)));
-            v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(QpdStyle.ease()).start();
+            v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
+                    .start();
         }
         side = v;
         card.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
@@ -671,7 +673,7 @@ final class QpdPanel extends PagedPanel {
             popup.body.setTranslationX(dx);
             popup.body.setAlpha(0f);
             popup.body.animate().translationX(0f).alpha(1f).setDuration(Theme.PAGE_SWITCH_MS)
-                    .setInterpolator(QpdStyle.ease()).start();
+                    .setInterpolator(Curves.EASE_OUT).start();
         }
     }
 
@@ -697,7 +699,8 @@ final class QpdPanel extends PagedPanel {
             sheet = v;
             v.setAlpha(0f);
             v.setTranslationX(edge(Theme.pxf(ctx, QpdLayout.POP_SHIFT)) * (direction < 0 ? -1 : 1));
-            v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(QpdStyle.ease()).start();
+            v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
+                    .start();
         }
         safeShown(top);
         v.post(() -> { if (v.isAttachedToWindow() && stack.peek() == top && !v.hasFocus()) v.focusFirst(); });
@@ -734,20 +737,20 @@ final class QpdPanel extends PagedPanel {
     private void showAll() {
         card.animate().cancel();
         card.animate().alpha(0f).translationX(edge(Theme.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
-                .setInterpolator(QpdStyle.ease()).withEndAction(() -> {
+                .setInterpolator(Curves.EASE_OUT).withEndAction(() -> {
                     if (isAllMode()) card.setVisibility(View.INVISIBLE);
                 }).start();
         all.animate().cancel();
         all.setVisibility(View.VISIBLE);
         all.setAlpha(0f);
         all.setTranslationX(edge(Theme.pxf(ctx, 30)));
-        all.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(QpdStyle.ease()).start();
+        all.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
     }
 
     private void hideAll() {
         all.animate().cancel();
         all.animate().alpha(0f).translationX(edge(Theme.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
-                .setInterpolator(QpdStyle.ease()).withEndAction(() -> {
+                .setInterpolator(Curves.EASE_OUT).withEndAction(() -> {
                     if (!isAllMode()) {
                         all.setVisibility(View.GONE);
                         all.clear();
@@ -756,7 +759,7 @@ final class QpdPanel extends PagedPanel {
         if (allAnchor != null) card.remember(allAnchor);
         card.animate().cancel();
         card.setVisibility(View.VISIBLE);
-        card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(QpdStyle.ease()).start();
+        card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
     }
 
     private void safeShown(Page p) {
@@ -794,10 +797,10 @@ final class QpdPanel extends PagedPanel {
         popup.setScaleX(QpdLayout.POP_SCALE_FROM);
         popup.setScaleY(QpdLayout.POP_SCALE_FROM);
         popup.animate().translationX(0f).scaleX(1f).scaleY(1f).setDuration(QpdLayout.POP_GROW_MS)
-                .setInterpolator(QpdStyle.ease()).start();
+                .setInterpolator(Curves.EASE_OUT).start();
         android.animation.ObjectAnimator fade = android.animation.ObjectAnimator.ofFloat(popup, View.ALPHA, 0f, 1f);
         fade.setDuration(QpdLayout.POP_FADE_MS);
-        fade.setInterpolator(QpdStyle.ease());
+        fade.setInterpolator(Curves.EASE_OUT);
         fade.start();
         popup.staggerRows();
     }
@@ -827,7 +830,7 @@ final class QpdPanel extends PagedPanel {
             r.setTranslationX(dx);
             r.setAlpha(0f);
             r.animate().translationX(0f).alpha(1f).setStartDelay(k++ * QpdLayout.ROW_STAGGER_MS)
-                    .setDuration(QpdLayout.ROW_IN_MS).setInterpolator(QpdStyle.ease()).start();
+                    .setDuration(QpdLayout.ROW_IN_MS).setInterpolator(Curves.EASE_OUT).start();
         }
     }
 

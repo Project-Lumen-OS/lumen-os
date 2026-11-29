@@ -3,7 +3,6 @@ package org.lumen.ui;
 
 import android.app.AlertDialog;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -11,19 +10,22 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 
+import org.lumen.ui.theme.Theme;
+
 /**
  * The D-pad focus look of every Lumen TV app (module lumen-ui; it replaced six copies in LumenInstaller, LumenFlasher,
  * LumenDsuInstall, X50EyeGuard, X50Projector and X50TvInput): the focused button is an accent fill with a white
  * outline, white text and a 1.04 scale; the others are a muted dark pill with grey text and no outline. Dialogs and
  * short notices get a dark card with light text as well. Every colour is set here, none comes from the theme: the
  * DeviceDefault dialog buttons and the system text toast of our images drew a light (cyan) fill with white text,
- * unreadable (X50 t13 live). The colours are the tokens of {@link Tokens}.
+ * unreadable (X50 t13 live). The colours are {@link Theme.Color}.
  */
 public final class TvFocus {
-    public static final int ACCENT = Tokens.ACCENT, ACCENT_PRESSED = Tokens.ACCENT_PRESSED, IDLE = Tokens.IDLE,
-            IDLE_TEXT = Tokens.IDLE_TEXT, OFF = Tokens.OFF, OFF_TEXT = Tokens.OFF_TEXT, PANEL = Tokens.PANEL,
-            TITLE = Tokens.TITLE, BODY = Tokens.BODY;
-    public static final float SCALE = 1.04f;
+    public static final int ACCENT = Theme.Color.LUMEN_BLUE, ACCENT_PRESSED = Theme.Color.LUMEN_BLUE_PRESSED,
+            IDLE = Theme.Color.IDLE, IDLE_TEXT = Theme.Color.IDLE_TEXT, OFF = Theme.Color.OFF,
+            OFF_TEXT = Theme.Color.OFF_TEXT, PANEL = Theme.Color.PANEL_1X, TITLE = Theme.Color.TITLE_1X,
+            BODY = Theme.Color.BODY_1X;
+    public static final float SCALE = Theme.Focus.TV_BUTTON;
 
     private TvFocus() {}
 
@@ -38,7 +40,7 @@ public final class TvFocus {
         b.setBackground(bg);
         b.setTextColor(new ColorStateList(
                 new int[][] { { -android.R.attr.state_enabled }, { android.R.attr.state_focused }, { android.R.attr.state_pressed }, {} },
-                new int[] { OFF_TEXT, Color.WHITE, Color.WHITE, IDLE_TEXT }));
+                new int[] { OFF_TEXT, Theme.Color.WHITE, Theme.Color.WHITE, IDLE_TEXT }));
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setAllCaps(false);
         b.setStateListAnimator(null);
@@ -119,31 +121,56 @@ public final class TvFocus {
         }
     }
 
+    static final String TAG = "LumenToast";
     /** The notice on screen: a newer one replaces it, as the stock tips do (the system would queue it behind). */
     private static android.widget.Toast shown;
 
     /**
      * A short notice at the bottom, drawn by this app (a dark pill with white text) instead of the system text toast.
-     * Main thread. A custom toast view is allowed from the background for this app because it runs as
-     * android.uid.system (NotificationManagerService treats a system caller's toast as a system toast).
+     * Any thread (it is shown from the main thread). The system shows an app's own toast view only while the app has a
+     * resumed activity, or for the system uid (NotificationManagerService blockToast): an app that may draw overlays
+     * and is not the system uid (the gmpf projector app, posting from its overlay panels) shows the same card in an
+     * overlay window instead, same place, same time ({@link ToastRule}, {@link ToastCard}).
      */
     public static void toast(android.content.Context c, CharSequence text, boolean longer) {
         android.content.Context app = c.getApplicationContext();
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> toast(app, text, longer));
+            return;
+        }
+        if (shown != null) shown.cancel();
+        shown = null;
+        ToastCard.hide();
+        ToastRule.Way way = ToastRule.way(android.os.Process.myUid(), android.provider.Settings.canDrawOverlays(app));
+        if (way == ToastRule.Way.CARD) {
+            android.widget.TextView t = notice(app, text);
+            if (ToastCard.show(app, t, dp(t, 48), ToastRule.ms(longer))) {
+                t.announceForAccessibility(text);                    // the system does this for a toast
+                android.util.Log.i(TAG, "card " + (longer ? "long" : "short"));
+                return;
+            }
+        }
+        android.widget.TextView t = notice(app, text);
+        android.widget.Toast n = new android.widget.Toast(app);
+        n.setView(t);
+        n.setDuration(longer ? android.widget.Toast.LENGTH_LONG : android.widget.Toast.LENGTH_SHORT);
+        n.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL, 0, dp(t, 48));
+        shown = n;
+        n.show();
+        android.util.Log.i(TAG, "toast " + (longer ? "long" : "short") + (way == ToastRule.Way.CARD ? " (no card window)" : ""));
+    }
+
+    /** The notice's card: a dark pill with white text, the same in the toast and in the overlay window. */
+    private static android.widget.TextView notice(android.content.Context app, CharSequence text) {
         android.widget.TextView t = new android.widget.TextView(app);
         t.setText(text);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(Theme.Color.WHITE);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         int h = dp(t, 24), v = dp(t, 12);
         t.setPadding(h, v, h, v);
         t.setBackground(card(PANEL, dp(t, 24), dp(t, 2), IDLE));
-        android.widget.Toast n = new android.widget.Toast(app);
-        n.setView(t);
-        n.setDuration(longer ? android.widget.Toast.LENGTH_LONG : android.widget.Toast.LENGTH_SHORT);
-        n.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL, 0, dp(t, 48));
-        if (shown != null) shown.cancel();
-        shown = n;
-        n.show();
+        return t;
     }
 
     public static void toast(android.content.Context c, int text, boolean longer) {
@@ -154,20 +181,24 @@ public final class TvFocus {
     public static void panel(View v) {
         int r = dp(v, 10);
         StateListDrawable bg = new StateListDrawable();
-        bg.addState(new int[] { android.R.attr.state_focused }, card(PANEL, r, dp(v, 2), Color.WHITE));
+        bg.addState(new int[] { android.R.attr.state_focused }, card(PANEL, r, dp(v, 2), Theme.Color.WHITE));
         bg.addState(new int[0], card(PANEL, r, 0, 0));
         v.setBackground(bg);
     }
 
     public static void scale(View v, boolean has) {
         float s = has ? SCALE : 1f;
-        v.animate().scaleX(s).scaleY(s).setDuration(90).start();
+        v.animate().scaleX(s).scaleY(s).setDuration(Theme.Motion.MS90).start();
     }
 
-    public static GradientDrawable pill(int color, int r, int stroke) { return card(color, r, stroke, Color.WHITE); }
+    public static GradientDrawable pill(int color, int r, int stroke) {
+        return card(color, r, stroke, Theme.Color.WHITE);
+    }
 
     /** A rounded fill, with a white outline of stroke px when stroke > 0 (the same as {@link #pill}). */
-    public static GradientDrawable card(int color, int r, int stroke) { return card(color, r, stroke, Color.WHITE); }
+    public static GradientDrawable card(int color, int r, int stroke) {
+        return card(color, r, stroke, Theme.Color.WHITE);
+    }
 
     public static GradientDrawable card(int color, int r, int stroke, int strokeColor) {
         GradientDrawable g = new GradientDrawable();

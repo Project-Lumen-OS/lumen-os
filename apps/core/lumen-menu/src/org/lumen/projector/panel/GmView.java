@@ -20,6 +20,7 @@ import android.view.View;
 
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
+import org.lumen.ui.theme.Curves;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -113,7 +114,7 @@ final class GmView extends View implements Gm3dView.Listener {
         enterAt = SystemClock.uptimeMillis();
         View fade = fadeTarget();
         fade.setAlpha(0f);
-        fade.animate().alpha(1f).setDuration(240).setInterpolator(QpdStyle.ease()).start();
+        fade.animate().alpha(1f).setDuration(240).setInterpolator(Curves.EASE_OUT).start();
         if (!ctl.theme.equals(framesTheme)) startPicture(ctl.theme);   // a first draw before enter() may have started it
         startIcon(ctl.focusId());
         invalidate();
@@ -124,7 +125,8 @@ final class GmView extends View implements Gm3dView.Listener {
         exitEnd = end;
         View fade = fadeTarget();
         fade.animate().cancel();
-        fade.animate().alpha(0f).setDuration(200).setInterpolator(QpdStyle.ease()).withEndAction(this::finishExit).start();
+        fade.animate().alpha(0f).setDuration(200).setInterpolator(Curves.EASE_OUT).withEndAction(this::finishExit)
+                .start();
         postDelayed(this::finishExit, 400);
     }
 

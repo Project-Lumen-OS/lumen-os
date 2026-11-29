@@ -17,6 +17,12 @@ import android.widget.TextClock;
 import android.widget.TextView;
 
 import org.lumen.home.weather.Weather;
+import org.lumen.ui.Palette;
+import org.lumen.ui.theme.Theme.Alpha;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -29,13 +35,13 @@ import java.util.Locale;
  * dims to 55 %. Not interactive: any key wakes the projector (DreamService default).
  */
 public class SkyDreamService extends DreamService {
-    private static final int BG = 0xFF0A0908;
-    private static final int TEXT = 0xFFF4EFE6;
-    private static final int DATE = 0xFFEADFCF;     // D_Saver date line
-    private static final int CAPTION = 0xC7F4EFE6;  // 78 % text over the bottom scrim
-    private static final int SHADOW = 0x8C000000;
+    private static final int BG = Color.NIGHT_BG;
+    private static final int TEXT = Color.NIGHT_TEXT;
+    private static final int DATE = Color.NIGHT_DATE;                         // D_Saver date line
+    private static final int CAPTION = Palette.alpha(Color.NIGHT_TEXT, Alpha.A78);  // text over the bottom scrim
+    private static final int SHADOW = Color.BLACK_A55;
     private static final long DIM_AFTER_MS = 5 * 60_000L, DIM_MS = 4000;
-    private static final float DIM_ALPHA = 0.45f;
+    private static final float DIM_ALPHA = Alpha.A45;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT, MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
 
     private final Handler mH = new Handler(Looper.getMainLooper());
@@ -72,26 +78,26 @@ public class SkyDreamService extends DreamService {
         Locale loc = Locale.getDefault();
         mClock.setFormat24Hour(DateFormat.getBestDateTimePattern(loc, "Hm"));
         mClock.setFormat12Hour(noAmPm(DateFormat.getBestDateTimePattern(loc, "hm")));
-        style(mClock, 132, SkyFonts.display(this), TEXT);
+        style(mClock, Type.T132, SkyFonts.display(this), TEXT);
         mClock.setLetterSpacing(-0.015f);
         col.addView(mClock, new LinearLayout.LayoutParams(WRAP, WRAP));
         mDate = new TextView(this);
-        style(mDate, 28 * fs, SkyFonts.ui(this), DATE);
+        style(mDate, Type.T28 * fs, SkyFonts.ui(this), DATE);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(WRAP, WRAP);
-        dl.topMargin = px(16);
+        dl.topMargin = px(Space.S16);
         col.addView(mDate, dl);
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(WRAP, WRAP,
                 Gravity.BOTTOM | Gravity.START);
-        cl.setMarginStart(px(110));
-        cl.bottomMargin = px(96);
+        cl.setMarginStart(px(Space.S110));
+        cl.bottomMargin = px(Space.S96);
         root.addView(col, cl);
 
         mCaption = new TextView(this);
-        style(mCaption, 22 * fs, SkyFonts.ui(this), CAPTION);
+        style(mCaption, Type.T22 * fs, SkyFonts.ui(this), CAPTION);
         FrameLayout.LayoutParams capl = new FrameLayout.LayoutParams(WRAP, WRAP,
                 Gravity.BOTTOM | Gravity.END);
-        capl.setMarginEnd(px(110));
-        capl.bottomMargin = px(104);
+        capl.setMarginEnd(px(Space.S110));
+        capl.bottomMargin = px(Space.S104);
         root.addView(mCaption, capl);
 
         mDim = new View(this);
@@ -191,7 +197,7 @@ public class SkyDreamService extends DreamService {
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
         t.setSingleLine(true);
-        t.setShadowLayer(12 * mScale, 0, 2 * mScale, SHADOW);
+        t.setShadowLayer(Elevation.E12 * mScale, 0, Elevation.E2 * mScale, SHADOW);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
     }
 

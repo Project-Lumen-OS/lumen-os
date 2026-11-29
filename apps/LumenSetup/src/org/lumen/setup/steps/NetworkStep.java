@@ -36,6 +36,7 @@ import org.lumen.setup.ui.SwitchView;
 import org.lumen.setup.ui.Ui;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemPages;
+import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -297,7 +298,7 @@ public class NetworkStep extends Step {
         setPage(P_CONNECTED);
         LinearLayout v = Ui.vbox(ctx());
         LinearLayout card = Ui.hbox(ctx());
-        card.setBackground(Ui.card(org.lumen.ui.Tokens.R_TILE_SETUP));
+        card.setBackground(Ui.card(Theme.Radius.TILE_SETUP));
         card.setPadding(Ui.px(28), Ui.px(24), Ui.px(28), Ui.px(24));
         boolean eth = host.net != null && host.net.defaultIsEthernet();
         Icon ic = new Icon(ctx(), eth ? Icon.ETHERNET : Icon.WIFI).color(Ui.TEXT);

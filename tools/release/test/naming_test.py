@@ -28,8 +28,9 @@ class Naming(unittest.TestCase):
         self.assertEqual(naming.title("goat_elegant", "1.0.10-beta24"),
                          "Lumen OS 1.0.10-beta24 \u00b7 Z9X HB (G0130, G0148)")
         self.assertEqual(naming.title("dragon_healthy", "1.0.10"), "Lumen OS 1.0.10 \u00b7 Play 6 (G0058)")
-        self.assertEqual(naming.title("h0063", "1.0.10-beta7"),
-                         "Lumen OS 1.0.10-beta7 \u00b7 TITAN Noir Max (H0063) \u00b7 Live")
+        # the TITAN have the install and updates since titan-open-1129: no Live mark any more
+        self.assertEqual(naming.title("h0063", "1.0.10-beta16"),
+                         "Lumen OS 1.0.10-beta16 \u00b7 TITAN Noir Max (H0063)")
         # the code in the registry name is not repeated
         self.assertEqual(naming.title("g0114", "1.0.10-beta1"),
                          "Lumen OS 1.0.10-beta1 \u00b7 RS30 Ultra (G0114) \u00b7 Live")

@@ -11,6 +11,11 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.ui.TvFocus;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Ui;
+
 import java.util.Random;
 
 /**
@@ -50,14 +55,14 @@ public final class PinActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setBackgroundColor(Look.BG);
-        title = Look.text(this, "", 26, Look.TEXT, true);
-        hint = Look.text(this, "", 15, Look.SUB, false);
+        title = Look.text(this, "", Look.TITLE, Look.TEXT);
+        hint = Look.text(this, "", Look.HINT, Look.SUB);
         slots = new LinearLayout(this);
         slots.setGravity(Gravity.CENTER);
         root.addView(title, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.topMargin = Look.dp(this, 28);
-        lp.bottomMargin = Look.dp(this, 22);
+        lp.topMargin = Ui.px(this, Space.S56);
+        lp.bottomMargin = Ui.px(this, Space.S44);
         root.addView(slots, lp);
         root.addView(hint, new LinearLayout.LayoutParams(-2, -2));
         setContentView(root);
@@ -72,15 +77,15 @@ public final class PinActivity extends Activity {
         slots.removeAllViews();
         for (int i = 0; i < PinCode.LENGTH; i++) {
             ImageView v = new ImageView(this);
-            v.setBackground(Look.round(Look.CARD, Look.dp(this, 14)));
-            int pad = Look.dp(this, 14);
+            v.setBackground(TvFocus.card(Look.CARD, Ui.px(this, Radius.R28), 0));
+            int pad = Ui.px(this, Space.S28);
             v.setPadding(pad, pad, pad, pad);
             if (i < keys.length()) {
                 v.setImageResource(arrow(keys.charAt(i)));
                 v.setColorFilter(Look.FOCUS);
             }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Look.dp(this, 64), Look.dp(this, 64));
-            lp.leftMargin = lp.rightMargin = Look.dp(this, 8);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(this, 128), Ui.px(this, 128));
+            lp.leftMargin = lp.rightMargin = Ui.px(this, Space.S16);
             slots.addView(v, lp);
         }
     }
@@ -179,7 +184,7 @@ public final class PinActivity extends Activity {
         for (int i = 0; i < answers.length; i++) {
             answers[i] = Look.button(this, Integer.toString(quiz.choices[i]));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.leftMargin = lp.rightMargin = Look.dp(this, 8);
+            lp.leftMargin = lp.rightMargin = Ui.px(this, Space.S16);
             slots.addView(answers[i], lp);
         }
         pick = 0;

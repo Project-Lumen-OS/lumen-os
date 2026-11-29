@@ -16,7 +16,6 @@ import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.Interpolator;
-import android.view.animation.PathInterpolator;
 import android.view.ViewOutlineProvider;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -25,9 +24,17 @@ import android.widget.TextView;
 import org.lumen.home.R;
 import org.lumen.ui.FocusRing;
 import org.lumen.ui.Grid;
-import org.lumen.ui.Motion;
 import org.lumen.ui.RingPaint;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.Theme.Alpha;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Elevation;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Motion;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 /**
  * The shelf of the Витрина (Home A): bottom left over the art, 9 columns wide. Eyebrow (the app's icon, \"Lumen Play ·
@@ -38,9 +45,10 @@ import org.lumen.ui.Tokens;
  */
 public class ShelfView extends LinearLayout {
     public static final int BUTTON_H = 64;
-    static final int EYEBROW_H = 32, BADGE = 32, TITLE = 80, TITLE_LINE = 88, META = 28, META_LINE = 36, LEFT = 24,
+    static final int EYEBROW_H = 32, BADGE = 32, TITLE = Type.HERO, TITLE_LINE = 88, META = Type.T28, META_LINE = 36,
+            LEFT = Type.T24,
             LINE = 32, BAR_W = 248, BAR_H = 6;
-    private static final float FOCUS_SCALE = 1.06f;
+    private static final float FOCUS_SCALE = Focus.HERO_BUTTON;
 
     private final LinearLayout mEyebrow, mProgressLine, mButtons;
     private final ImageView mBadge;
@@ -68,39 +76,39 @@ public class ShelfView extends LinearLayout {
         mBadge.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Theme.pxf(8));
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Theme.pxf(Radius.R8));
             }
         });
         mBadge.setClipToOutline(true);
         LayoutParams bp = new LayoutParams(Theme.px(BADGE), Theme.px(BADGE));
-        bp.setMarginEnd(Theme.px(12));
+        bp.setMarginEnd(Theme.px(Space.S12));
         mEyebrow.addView(mBadge, bp);
         mEyebrowText = new TextView(c);
         mEyebrowText.setSingleLine(true);
         mEyebrow.addView(mEyebrowText);
         addView(mEyebrow, new LayoutParams(LayoutParams.WRAP_CONTENT, Theme.px(EYEBROW_H)));
         // Android puts a line's whole height under its first baseline, CSS splits it: 9 here is the mock's 16
-        mTitle = text(c, 9);
-        mMeta = text(c, 16);
+        mTitle = text(c, Space.S9);
+        mMeta = text(c, Space.S16);
         mProgressLine = new LinearLayout(c);
         mProgressLine.setOrientation(HORIZONTAL);
         mProgressLine.setGravity(Gravity.CENTER_VERTICAL);
         mBar = new Bar(c);
         LayoutParams barLp = new LayoutParams(Theme.px(BAR_W), Theme.px(BAR_H));
-        barLp.setMarginEnd(Theme.px(16));
+        barLp.setMarginEnd(Theme.px(Space.S16));
         mProgressLine.addView(mBar, barLp);
         mLeft = new TextView(c);
         mLeft.setSingleLine(true);
         mProgressLine.addView(mLeft);
         LayoutParams pl = new LayoutParams(LayoutParams.MATCH_PARENT, Theme.px(LINE));
-        pl.topMargin = Theme.px(8);
+        pl.topMargin = Theme.px(Space.S8);
         addView(mProgressLine, pl);
         mButtons = new LinearLayout(c);
         mButtons.setOrientation(HORIZONTAL);
         mButtons.setClipChildren(false);
         mButtons.setClipToPadding(false);
         LayoutParams blp = new LayoutParams(LayoutParams.WRAP_CONTENT, Theme.px(BUTTON_H));
-        blp.topMargin = Theme.px(28);
+        blp.topMargin = Theme.px(Space.S28);
         addView(mButtons, blp);
         int[] icons = { org.lumen.icons.R.drawable.lumen_ic_play, org.lumen.icons.R.drawable.lumen_ic_info };
         int[] labels = { R.string.hero_resume, R.string.hero_more };
@@ -118,24 +126,24 @@ public class ShelfView extends LinearLayout {
             b.setGravity(Gravity.CENTER_VERTICAL);
             b.setText(labels[i]);
             b.setSingleLine(true);
-            b.setCompoundDrawablePadding(Theme.px(12));
+            b.setCompoundDrawablePadding(Theme.px(Space.S12));
             Drawable d = c.getDrawable(icons[i]).mutate();
             int s = Theme.px(i == 0 ? 34 : 30);
             d.setBounds(0, 0, s, s);
             b.setCompoundDrawablesRelative(d, null, null, null);
-            b.setPaddingRelative(Theme.px(26), 0, Theme.px(34), 0);
+            b.setPaddingRelative(Theme.px(Space.S26), 0, Theme.px(Space.S34), 0);
             b.setTag(10 + i);
             b.setOnClickListener(click);
             b.setFocusable(false); // the focus is Home's own (FocusMap), the framework never holds it on a button
             LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT);
-            if (i > 0) lp.setMarginStart(Theme.px(16));
+            if (i > 0) lp.setMarginStart(Theme.px(Space.S16));
             mButtons.addView(b, lp);
             mBtn[i] = b;
         }
         mDots = new Dots(c);
         mDots.setVisibility(GONE);
         LayoutParams dl = new LayoutParams(Theme.px(DOTS_W), Theme.px(10));
-        dl.setMarginStart(Theme.px(32));
+        dl.setMarginStart(Theme.px(Space.S32));
         dl.gravity = Gravity.CENTER_VERTICAL;
         mButtons.addView(mDots, dl);
         restyle();
@@ -152,7 +160,7 @@ public class ShelfView extends LinearLayout {
     }
 
     /** The small shelf of a look (Minimal, or rows of apps taking the room): a smaller title, no season line. */
-    private static final int TITLE_SMALL = 52, TITLE_SMALL_LINE = 60;
+    private static final int TITLE_SMALL = Type.HERO_SMALL, TITLE_SMALL_LINE = 60;
     private boolean mSmall;
 
     public void setSmall(boolean small) {
@@ -170,26 +178,26 @@ public class ShelfView extends LinearLayout {
     }
 
     public void restyle() {
-        int t1 = mOnArt ? 0xFFFFFFFF : Theme.TEXT1, t2 = mOnArt ? 0xE0FFFFFF : Theme.TEXT2,
-                t3 = mOnArt ? 0xD1FFFFFF : Theme.TEXT2;
-        Theme.style(mEyebrowText, 22, 600, t2, 0);
+        int t1 = mOnArt ? Theme.WHITE : Theme.TEXT1, t2 = mOnArt ? Color.WHITE_A88 : Theme.TEXT2,
+                t3 = mOnArt ? Color.WHITE_A82 : Theme.TEXT2;
+        Theme.style(mEyebrowText, Type.LABEL, Weight.LABEL, t2, 0);
         mEyebrowText.setLineHeight(Theme.px(28));
         setEyebrowText();
-        Theme.style(mTitle, mSmall ? TITLE_SMALL : TITLE, 700, t1, mSmall ? -1.4f : -2.2f);
+        Theme.style(mTitle, mSmall ? TITLE_SMALL : TITLE, Weight.HERO, t1, mSmall ? -1.4f : -2.2f);
         mTitle.setLineHeight(Theme.px(mSmall ? TITLE_SMALL_LINE : TITLE_LINE));
-        Theme.style(mMeta, META, 600, t1, -0.2f);
+        Theme.style(mMeta, META, Weight.SEMIBOLD, t1, -0.2f);
         mMeta.setLineHeight(Theme.px(META_LINE));
-        Theme.style(mLeft, LEFT, 450, t3, 0);
+        Theme.style(mLeft, LEFT, Weight.W450, t3, 0);
         mLeft.setLineHeight(Theme.px(LINE));
         mLeft.setFontFeatureSettings("tnum");
         if (mOnArt) {
-            mTitle.setShadowLayer(Theme.pxf(12), 0, Theme.pxf(2), 0x40000000);
-            mMeta.setShadowLayer(Theme.pxf(8), 0, Theme.pxf(1), 0x33000000);
+            mTitle.setShadowLayer(Theme.pxf(Elevation.E12), 0, Theme.pxf(Elevation.E2), Color.BLACK_A25);
+            mMeta.setShadowLayer(Theme.pxf(Elevation.E8), 0, Theme.pxf(1), Color.BLACK_A20);
         } else {
             mTitle.setShadowLayer(0, 0, 0, 0);
             mMeta.setShadowLayer(0, 0, 0, 0);
         }
-        for (TextView b : mBtn) Theme.style(b, 25, 620, 0xFFFFFFFF, 0);
+        for (TextView b : mBtn) Theme.style(b, Type.HERO_BUTTON, Weight.HERO_BUTTON, Theme.WHITE, 0);
         mBar.invalidate();
         mDots.invalidate();
         setButtonFocus(mFocus, false);
@@ -201,7 +209,7 @@ public class ShelfView extends LinearLayout {
             if (b.length() > 0) {
                 int s = b.length();
                 b.append("  ·  ");
-                int col = mOnArt ? 0x73FFFFFF : Theme.TEXT3;
+                int col = mOnArt ? Color.WHITE_A45 : Theme.TEXT3;
                 b.setSpan(new ForegroundColorSpan(col), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             b.append(mEyebrowTail);
@@ -267,10 +275,10 @@ public class ShelfView extends LinearLayout {
             g.setCornerRadius(Theme.pxf(BUTTON_H / 2f));
             int bg, fg;
             if (mOnArt) {
-                bg = f ? 0xFFFFFFFF : 0x29FFFFFF;
-                fg = f ? 0xFF0E1116 : 0xFFFFFFFF;
+                bg = f ? Theme.WHITE : Color.WHITE_A16;
+                fg = f ? Color.INK_ON_WHITE : Theme.WHITE;
             } else {
-                bg = f ? Theme.FOCUS : Theme.dark() ? 0x1FFFFFFF : Theme.SURFACE;
+                bg = f ? Theme.FOCUS : Theme.dark() ? Color.WHITE_A12 : Theme.SURFACE;
                 fg = f ? Theme.ON_FOCUS : Theme.TEXT1;
             }
             g.setColor(bg);
@@ -278,10 +286,10 @@ public class ShelfView extends LinearLayout {
             b.setTextColor(fg);
             Drawable d = b.getCompoundDrawablesRelative()[0];
             if (d != null) d.setTint(fg);
-            b.setElevation(f ? Theme.pxf(14) : !mOnArt && !Theme.dark() ? Theme.pxf(2) : 0);
+            b.setElevation(f ? Theme.pxf(Elevation.E14) : !mOnArt && !Theme.dark() ? Theme.pxf(Elevation.E2) : 0);
             b.invalidate(); // the accent ring (draw) follows mFocus
             float s = f && Theme.animations() ? FOCUS_SCALE : 1f;
-            b.animate().scaleX(s).scaleY(s).setDuration(animate ? Tokens.MS_SHOWCASE : 0).setInterpolator(Motion.SHOWCASE)
+            b.animate().scaleX(s).scaleY(s).setDuration(animate ? Motion.SHOWCASE : 0).setInterpolator(Curves.EASE_OUT)
                     .start();
         }
     }
@@ -311,10 +319,10 @@ public class ShelfView extends LinearLayout {
             return;
         }
         mSwapping = true;
-        animate().alpha(0f).setDuration(Tokens.MS_HERO_TEXT_OUT).setInterpolator(TEXT_OUT).withEndAction(() -> {
+        animate().alpha(0f).setDuration(Motion.HERO_TEXT_OUT).setInterpolator(TEXT_OUT).withEndAction(() -> {
             mSwapping = false;
             bind.run();
-            animate().alpha(1f).setDuration(Tokens.MS_HERO_TEXT_IN).setInterpolator(Theme.DECEL).start();
+            animate().alpha(1f).setDuration(Motion.HERO_TEXT_IN).setInterpolator(Theme.DECEL).start();
         }).start();
     }
 
@@ -322,7 +330,7 @@ public class ShelfView extends LinearLayout {
         return mSwapping;
     }
 
-    private static final Interpolator TEXT_OUT = new PathInterpolator(0.3f, 0f, 1f, 1f);
+    private static final Interpolator TEXT_OUT = Curves.ACCEL;
     private boolean mSwapping;
 
     /** Design height of the shelf with its buttons (for the Continue row variant without them, minus the buttons). */
@@ -358,7 +366,7 @@ public class ShelfView extends LinearLayout {
             float h = getHeight(), r = h / 2, x = 0;
             for (int i = 0; i < mPages; i++) {
                 float w = Theme.pxf(i == mPage ? 34 : 10);
-                int on = mOnArt ? 0xFFFFFFFF : Theme.TEXT1, off = mOnArt ? 0x73FFFFFF : Theme.alpha(Theme.TEXT1, 0.28f);
+                int on = mOnArt ? Theme.WHITE : Theme.TEXT1, off = mOnArt ? Color.WHITE_A45 : Theme.alpha(Theme.TEXT1, Alpha.A28);
                 mP.setColor(i == mPage ? on : off);
                 mR.set(x, 0, x + w, h);
                 c.drawRoundRect(mR, r, r, mP);
@@ -385,11 +393,11 @@ public class ShelfView extends LinearLayout {
         @Override
         protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            mP.setColor(mOnArt ? 0x47FFFFFF : Theme.alpha(Theme.TEXT1, 0.14f));
+            mP.setColor(mOnArt ? Color.WHITE_A28 : Theme.alpha(Theme.TEXT1, Alpha.A14));
             mR.set(0, 0, w, h);
             c.drawRoundRect(mR, r, r, mP);
             if (mPermille < 0) return;
-            mP.setColor(mOnArt ? 0xFFFFFFFF : Theme.PROGRESS);
+            mP.setColor(mOnArt ? Theme.WHITE : Theme.PROGRESS);
             mR.set(0, 0, w * Math.min(1000, mPermille) / 1000f, h);
             c.drawRoundRect(mR, r, r, mP);
         }

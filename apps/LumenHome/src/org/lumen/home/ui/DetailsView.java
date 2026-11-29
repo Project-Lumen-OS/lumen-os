@@ -10,7 +10,14 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.home.R;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme.Alpha;
+import org.lumen.ui.theme.Theme.Color;
+import org.lumen.ui.theme.Theme.Focus;
+import org.lumen.ui.theme.Theme.Radius;
+import org.lumen.ui.theme.Theme.Size;
+import org.lumen.ui.theme.Theme.Space;
+import org.lumen.ui.theme.Theme.Type;
+import org.lumen.ui.theme.Theme.Weight;
 
 /**
  * "Подробнее" over the showcase: the whole description, the facts line (year, genres, length, age), the TMDB rating
@@ -31,30 +38,31 @@ public class DetailsView extends FrameLayout {
         mCol.setOrientation(LinearLayout.VERTICAL);
         mCol.setClipChildren(false);
         LayoutParams lp = new LayoutParams(Theme.px(1040), LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL);
-        lp.setMarginStart(Theme.px(Tokens.MARGIN + 48));
+        lp.setMarginStart(Theme.px(Space.MARGIN + Space.S48));
         addView(mCol, lp);
         mTitle = add(c, 0);
-        mMeta = add(c, 18);
-        mFacts = add(c, 10);
-        mBody = add(c, 24);
+        mMeta = add(c, Space.S18);
+        mFacts = add(c, Space.S10);
+        mBody = add(c, Space.S24);
         LinearLayout btns = new LinearLayout(c);
         btns.setClipChildren(false);
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, Theme.px(Tokens.BUTTON_H));
-        bl.topMargin = Theme.px(36);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
+                Theme.px(Size.BUTTON_H));
+        bl.topMargin = Theme.px(Space.S36);
         mCol.addView(btns, bl);
         int[] labels = { R.string.hero_watch, R.string.close };
         for (int i = 0; i < 2; i++) {
             TextView b = new TextView(c);
             b.setText(labels[i]);
             b.setGravity(Gravity.CENTER);
-            b.setPadding(Theme.px(30), 0, Theme.px(30), 0);
+            b.setPadding(Theme.px(Space.S30), 0, Theme.px(Space.S30), 0);
             final int k = i;
             b.setOnClickListener(v -> {
                 mFocus = k;
                 act();
             });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT);
-            if (i > 0) p.setMarginStart(Theme.px(16));
+            if (i > 0) p.setMarginStart(Theme.px(Space.S16));
             btns.addView(b, p);
             mBtn[i] = b;
         }
@@ -76,19 +84,19 @@ public class DetailsView extends FrameLayout {
 
     /** {@code rating} and {@code where} are whole lines ("" = none), {@code watchLabel} the button (null = Смотреть). */
     public void open(String title, String meta, String body, String rating, String where, String watchLabel, Runnable watch) {
-        setBackgroundColor(Theme.alpha(Theme.SCRIM, 0.92f));
-        Theme.style(mTitle, Tokens.TYPE_SETUP_TITLE, 700, 0xFFFFFFFF, -1.2f);
+        setBackgroundColor(Theme.alpha(Theme.SCRIM, Alpha.A92));
+        Theme.style(mTitle, Type.SETUP_TITLE, Weight.BOLD, Theme.WHITE, -1.2f);
         mTitle.setMaxLines(2);
         mTitle.setEllipsize(TextUtils.TruncateAt.END);
-        Theme.style(mMeta, Tokens.TYPE_BODY, 520, 0xD6FFFFFF, 0);
-        Theme.style(mFacts, Tokens.TYPE_BODY, 520, 0xD6FFFFFF, 0);
+        Theme.style(mMeta, Type.BODY, Weight.W520, Color.WHITE_A84, 0);
+        Theme.style(mFacts, Type.BODY, Weight.W520, Color.WHITE_A84, 0);
         mFacts.setMaxLines(2);
         mFacts.setEllipsize(TextUtils.TruncateAt.END);
-        Theme.style(mBody, Tokens.TYPE_BODY_L, Tokens.W_BODY_L, 0xEBFFFFFF, 0);
-        mBody.setLineHeight(Math.round(Theme.pxf(Tokens.TYPE_BODY_L) * 1.45f));
+        Theme.style(mBody, Type.BODY_L, Weight.BODY_L, Color.WHITE_A92, 0);
+        mBody.setLineHeight(Math.round(Theme.pxf(Type.BODY_L) * 1.45f));
         mBody.setMaxLines(9);
         mBody.setEllipsize(TextUtils.TruncateAt.END);
-        Theme.style(mNote, Tokens.TYPE_CAPTION, 520, 0x99FFFFFF, 0);
+        Theme.style(mNote, Type.CAPTION, Weight.CAPTION, Color.WHITE_A60, 0);
         mTitle.setText(title);
         mMeta.setText(meta);
         String facts = rating.isEmpty() ? where : where.isEmpty() ? rating : rating + "\n" + where;
@@ -128,11 +136,11 @@ public class DetailsView extends FrameLayout {
         for (int i = 0; i < 2; i++) {
             boolean f = i == mFocus;
             GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(Theme.pxf(Tokens.R_BUTTON));
-            g.setColor(f ? 0xFFFFFFFF : 0x2EFFFFFF);
+            g.setCornerRadius(Theme.pxf(Radius.BUTTON));
+            g.setColor(f ? Theme.WHITE : Color.WHITE_A18);
             mBtn[i].setBackground(g);
-            Theme.style(mBtn[i], Tokens.TYPE_LABEL, 600, f ? 0xFF141A27 : 0xFFFFFFFF, 0);
-            float s = f ? Tokens.SCALE_BUTTON : 1f;
+            Theme.style(mBtn[i], Type.LABEL, Weight.LABEL, f ? Color.FILM_BUTTON_INK : Theme.WHITE, 0);
+            float s = f ? Focus.BUTTON : 1f;
             mBtn[i].animate().scaleX(s).scaleY(s).setDuration(Theme.FOCUS_IN_MS).start();
         }
     }

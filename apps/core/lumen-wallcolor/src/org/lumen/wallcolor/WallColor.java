@@ -19,7 +19,8 @@ import java.nio.charset.StandardCharsets;
  * off / on and HOME (ACTION_CLOSE_SYSTEM_DIALOGS reason homekey) reach the flow here, as the stock SystemUI does.
  */
 public final class WallColor {
-    static final String TAG = "LumenWallColor";
+    /** The tag of every line of the feature (WallColorLog), the projector apps' parts included. */
+    public static final String TAG = "LumenWallColor";
     private static final String MODEL = "lumen_wallcolor/model.conf";
     private static final String REASON = "reason", HOME_KEY = "homekey";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -37,9 +38,9 @@ public final class WallColor {
             return;
         }
         WallColorHal onMain = (call, done) -> {
-            Log.i(TAG, "call " + call);
+            Log.i(TAG, WallColorLog.call(call));
             hal.call(call, ok -> {
-                Log.i(TAG, call + " -> " + ok);
+                Log.i(TAG, WallColorLog.answer(call, ok));
                 MAIN.post(() -> done.done(ok));
             });
         };
@@ -86,7 +87,7 @@ public final class WallColor {
     public static boolean onFocusEvent(int type, String value) {
         if (type != WallColorEvent.TYPE) return false;
         WallColorEvent e = WallColorEvent.parse(value);
-        Log.i(TAG, "event " + value + (e == null ? " (not read)" : ""));
+        Log.i(TAG, WallColorLog.event(value, e));
         WallColorFlow f = sFlow;
         if (f != null && e != null) MAIN.post(() -> f.onEvent(e));
         return true;

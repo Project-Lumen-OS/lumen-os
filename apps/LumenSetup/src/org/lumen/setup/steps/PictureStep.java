@@ -22,7 +22,7 @@ import org.lumen.setup.ui.SwitchView;
 import org.lumen.setup.ui.Ring;
 import org.lumen.setup.ui.Tile;
 import org.lumen.setup.ui.Ui;
-import org.lumen.ui.Tokens;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Picture: autofocus + keystone (2.0 look the design notes FULL: grid field, five tiles, two switches). Every action is
@@ -89,7 +89,7 @@ public class PictureStep extends Step {
         st.addView(mSt, sl);
         head.addView(st, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 20));
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(Ui.px(660), ViewGroup.LayoutParams.WRAP_CONTENT);
-        hl.setMarginStart(Ui.px(Tokens.MARGIN));
+        hl.setMarginStart(Ui.px(Theme.Space.MARGIN));
         hl.topMargin = Ui.px(196);
         root.addView(head, hl);
 
@@ -107,7 +107,7 @@ public class PictureStep extends Step {
         mKstManual = action(tiles, Icon.TRANSFORM, R.string.pic_kst_manual, () -> Bridge.kstManual(host, this::onActionReply));
         mFocusManual = action(tiles, Icon.FOCUS_WEAK, R.string.pic_focus_manual, () -> Bridge.focusManual(host, this::onActionReply));
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.setMarginStart(Ui.px(Tokens.MARGIN - Ring.INSET));
+        tl.setMarginStart(Ui.px(Theme.Space.MARGIN - Ring.INSET));
         tl.topMargin = Ui.px(520 - Ring.INSET);
         root.addView(tiles, tl);
 
@@ -119,7 +119,7 @@ public class PictureStep extends Step {
         mPowerOnAf.setVisibility(View.GONE);
         mMoveAk.setVisibility(View.GONE);
         FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(Ui.px(760), ViewGroup.LayoutParams.WRAP_CONTENT);
-        wl.setMarginStart(Ui.px(Tokens.MARGIN));
+        wl.setMarginStart(Ui.px(Theme.Space.MARGIN));
         wl.topMargin = Ui.px(800);
         root.addView(sw, wl);
 
@@ -127,7 +127,7 @@ public class PictureStep extends Step {
         mContinue.setOnClickListener(x -> host.next("next"));
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        cl.setMarginEnd(Ui.px(Tokens.MARGIN));
+        cl.setMarginEnd(Ui.px(Theme.Space.MARGIN));
         cl.topMargin = Ui.px(860);
         root.addView(mContinue, cl);
         bindState();

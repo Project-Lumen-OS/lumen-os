@@ -20,7 +20,7 @@ final class EdgeGrid {
     private EdgeGrid() {}
 
     static WindowManager.LayoutParams fullscreen(Context c, String tag) {
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams(true);
+        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         try {
             android.graphics.Point real = new android.graphics.Point();
             c.getSystemService(WindowManager.class).getDefaultDisplay().getRealSize(real);

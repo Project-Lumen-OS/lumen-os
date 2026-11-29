@@ -292,6 +292,11 @@ if [ $rc = 0 ]; then say "  gen.py --check-only: $(printf '%s' "$out" | tail -1)
 out=$(python3 -B tools/devices/assemble_app.py --device horse_popular --app Z9xProjector --out "$W/hal_tree" --quiet 2>&1 &&
   python3 -B apps/check_hal_callers.py "$W/hal_tree/src" 2>&1); rc=$?
 if [ $rc = 0 ]; then say "  $out"; else red "$out"; fi
+# ---------------------------------------------------------------- 6. the theme: the generated
+# Theme, Curves, Palette and tokens.xml are what tools/theme/tokens.json gives, and no file holds more raw UI values
+# than tools/theme/baseline.tsv allows (the ratchet; check_theme.py --strict once every app is migrated)
+out=$(python3 -B tools/theme/gen_theme.py --check 2>&1 && python3 -B tools/theme/check_theme.py 2>&1); rc=$?
+if [ $rc = 0 ]; then say "  $(printf '%s' "$out" | tail -1)"; else red "theme: $out"; fi
 
 # ---------------------------------------------------------------- inputs unchanged during the run
 hash_inputs "$W/inputs.end"

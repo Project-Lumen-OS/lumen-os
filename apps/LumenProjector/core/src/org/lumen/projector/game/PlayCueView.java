@@ -97,7 +97,7 @@ final class PlayCueView extends View {
         try {
             hide();
             PlayCueView v = new PlayCueView(ctx.getApplicationContext(), title, chips);
-            WindowManager.LayoutParams lp = OverlayHost.params(false, Math.round(v.winW), Math.round(v.winH),
+            WindowManager.LayoutParams lp = OverlayHost.passive(ctx, Math.round(v.winW), Math.round(v.winH),
                     Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             lp.y = Math.round((BOTTOM_GAP - MARGIN) * v.s);
             lp.setTitle("Z9xPlayCue");

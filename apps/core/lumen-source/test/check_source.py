@@ -76,8 +76,10 @@ ok(show.count(".translationX(0f).setDuration(MS_IN)") == 1 and show.index("if (f
 ok(show.count("card.animate().cancel();") == 1 and "card.setAlpha(1f);\n            card.setTranslationX(0f);" in show,
    "SourceOsd.show: an update stops a fade and stands still")
 ok("main.removeCallbacks(hide);\n        main.postDelayed(hide, ms);" in show, "SourceOsd.show: every press restarts the timer")
-ok("new WindowManager.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT," in osd, "SourceOsd: full width window, a longer text never resizes it")
-ok("FLAG_NOT_FOCUSABLE" in osd and "FLAG_NOT_TOUCHABLE" in osd, "SourceOsd: never takes keys")
+ok("Overlays.passive(c, ViewGroup.LayoutParams.MATCH_PARENT," in osd,
+   "SourceOsd: full width window, a longer text never resizes it")
+ok("Overlays.passive(" in osd and "FLAG_NOT_FOCUSABLE" not in osd,
+   "SourceOsd: never takes keys (the theme's passive overlay)")
 ok("LumenTheme.palette(c)" in osd, "SourceOsd: the palette of the one theme switch")
 
 # nothing of the old right side list is left

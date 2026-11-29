@@ -17,6 +17,7 @@ import org.lumen.setup.ui.ThemePreview;
 import org.lumen.setup.ui.Ui;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeMode;
+import org.lumen.ui.theme.Theme;
 
 /**
  * Theme (right after the language, 2026-11-19): Светлая (the default, focused first), Тёмная, Авто. The preview
@@ -88,7 +89,7 @@ public class ThemeStep extends Step {
 
         mPreview.show(ThemeChoice.lightShare(ThemeChoice.ORDER[first]), false);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(Ui.px(PREVIEW_W), Ui.px(PREVIEW_H));
-        pl.setMarginStart(Ui.px(org.lumen.ui.Tokens.SETUP_SPLIT_X - org.lumen.ui.Tokens.MARGIN - LEFT_W));
+        pl.setMarginStart(Ui.px(Theme.Size.SETUP_SPLIT_X - Theme.Space.MARGIN - LEFT_W));
         v.addView(mPreview, pl);
         return v;
     }
