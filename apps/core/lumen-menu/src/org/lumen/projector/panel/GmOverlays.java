@@ -20,7 +20,9 @@ import org.lumen.projector.ui.OverlayHost;
  * Our own layers over the game (no vendor call): the crosshair (10 styles, 5 colours, moved in 6 px steps) and the
  * frame counter (left / centre / right; frames per second of the HDMI signal from 662, read every 2 s). One
  * full-screen window that takes no keys and no touches, shown only while game mode runs on the HDMI input on screen
- * (GameMenu.Watch) and something is switched on. Settings persist (prefs z9x_gamemenu). Main thread only.
+ * (GameMenu.Watch) and something is switched on. While the game menu is open it draws them under itself
+ * ({@link #drawUnderMenu}, GmModel.layerAim / layerFps / menuAim), as the stock menu covers its HDMI activity's.
+ * Settings persist (prefs z9x_gamemenu). Main thread only.
  */
 final class GmOverlays {
     private static GmOverlays sInstance;
@@ -35,6 +37,11 @@ final class GmOverlays {
     private boolean added, game, moving;
     private int fps = -1;
     private final Runnable fpsTick = this::pollFps;
+    private final Paint aim = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dash = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint pill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint big, unit;
+    private final RectF r = new RectF();
 
     static synchronized GmOverlays get(Context c) {
         if (sInstance == null) sInstance = new GmOverlays(c.getApplicationContext());
@@ -44,6 +51,14 @@ final class GmOverlays {
     private GmOverlays(Context app) {
         this.app = app;
         prefs = app.getSharedPreferences(GameMenu.PREFS, Context.MODE_PRIVATE);
+        dash.setStyle(Paint.Style.STROKE);
+        dash.setStrokeWidth(2f);
+        dash.setColor(0x80FFFFFF);
+        dash.setPathEffect(new DashPathEffect(new float[] {7, 6}, 0));
+        pill.setColor(0xB80A0A0E);
+        big = GmView.paint(app, 30, 650, 0xFFF4F4F6);
+        unit = GmView.paint(app, 16, 550, 0x8FF4F4F6);
+        big.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
     }
 
     boolean aimOn() { return prefs.getBoolean(K_AIM, false); }
@@ -120,6 +135,7 @@ final class GmOverlays {
         io.fps(v -> {
             fps = v == null ? -1 : v;
             if (layer != null) layer.invalidate();
+            GameMenu.redraw();
         });
         main.postDelayed(fpsTick, FPS_POLL_MS);
     }
@@ -169,50 +185,45 @@ final class GmOverlays {
         c.drawCircle(32, 32, r, p);
     }
 
-    /** The layer window: crosshair and frame counter in 1920 x 1080 design units. */
-    private final class Layer extends View {
-        private final Paint aim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint dash = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint pill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint big, unit;
-        private final RectF r = new RectF();
+    /** The open menu's bottom layer (GmView.onDraw, the canvas already in 1920 x 1080 design units). */
+    void drawUnderMenu(Canvas c) { paint(c, GmModel.menuAim(moving, aimOn()), fpsPos() != 0); }
 
+    /** The crosshair (with the move frame while moving) and the frame counter, in 1920 x 1080 design units. */
+    private void paint(Canvas c, boolean withAim, boolean withFps) {
+        if (withAim) {
+            float x = aimX(), y = aimY();
+            drawAim(c, aimStyle(), GmModel.AIM_COLOURS[aimColour()], x, y, 64, aim, true);
+            if (moving) {
+                r.set(x - 42, y - 42, x + 42, y + 42);
+                c.drawRoundRect(r, 8, 8, dash);
+            }
+        }
+        int pos = fpsPos();
+        if (withFps && pos != 0) {
+            String n = fps > 0 ? Integer.toString(fps) : "--";
+            String u = app.getString(R.string.lumen_gm_fps_unit);
+            float w = 18 + big.measureText(n) + 8 + unit.measureText(u) + 18;
+            float x0 = pos == GmModel.FPS_LEFT ? 40 : pos == GmModel.FPS_RIGHT ? 1880 - w : 960 - w / 2;
+            r.set(x0, 28, x0 + w, 80);
+            c.drawRoundRect(r, 26, 26, pill);
+            c.drawText(n, x0 + 18, 65, big);
+            c.drawText(u, x0 + 18 + big.measureText(n) + 8, 65, unit);
+        }
+    }
+
+    /** The layer window over the game: what GmModel.layerAim / layerFps leave to it. */
+    private final class Layer extends View {
         Layer(Context c) {
             super(c);
-            dash.setStyle(Paint.Style.STROKE);
-            dash.setStrokeWidth(2f);
-            dash.setColor(0x80FFFFFF);
-            dash.setPathEffect(new DashPathEffect(new float[] {7, 6}, 0));
-            pill.setColor(0xB80A0A0E);
-            big = GmView.paint(c, 30, 650, 0xFFF4F4F6);
-            unit = GmView.paint(c, 16, 550, 0x8FF4F4F6);
-            big.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
         }
 
         @Override protected void onDraw(Canvas c) {
             float k = getWidth() / 1920f;
             if (k <= 0) return;
+            boolean menu = GameMenu.isShowing();
             c.save();
             c.scale(k, k);
-            if (aimOn() || moving) {
-                float x = aimX(), y = aimY();
-                drawAim(c, aimStyle(), GmModel.AIM_COLOURS[aimColour()], x, y, 64, aim, true);
-                if (moving) {
-                    r.set(x - 42, y - 42, x + 42, y + 42);
-                    c.drawRoundRect(r, 8, 8, dash);
-                }
-            }
-            int pos = fpsPos();
-            if (pos != 0) {
-                String n = fps > 0 ? Integer.toString(fps) : "--";
-                String u = getContext().getString(R.string.lumen_gm_fps_unit);
-                float w = 18 + big.measureText(n) + 8 + unit.measureText(u) + 18;
-                float x0 = pos == GmModel.FPS_LEFT ? 40 : pos == GmModel.FPS_RIGHT ? 1880 - w : 960 - w / 2;
-                r.set(x0, 28, x0 + w, 80);
-                c.drawRoundRect(r, 26, 26, pill);
-                c.drawText(n, x0 + 18, 65, big);
-                c.drawText(u, x0 + 18 + big.measureText(n) + 8, 65, unit);
-            }
+            paint(c, GmModel.layerAim(menu, moving, aimOn()), GmModel.layerFps(menu, fpsPos()));
             c.restore();
         }
     }

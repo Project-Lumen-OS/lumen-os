@@ -22,6 +22,8 @@
     <string name="lumen_gm_off">Kapalı</string>
     <string name="lumen_gm_on">Açık</string>
     <string name="lumen_gm_auto">Otomatik</string>
+    <string name="lumen_gm_theme_default">Varsayılan</string>
+    <string name="lumen_gm_theme_mecha">Mecha</string>
     <string name="lumen_gm_pic">Görüntü modu</string>
     <string name="lumen_gm_pic_4">Spor</string>
     <string name="lumen_gm_pic_d0">Her oyun için.</string>
@@ -75,4 +77,6 @@
     <string name="lumen_gm_so_move">▲▼ Konumu ayarla</string>
     <string name="lumen_gm_so_reset">Sıfırlamak için OK tuşunu basılı tutun</string>
     <string name="lumen_gm_rule_so_ratio">Ekran kaydırma yalnızca 21:9 veya 32:9 en boy oranında çalışır</string>
+    <string name="lumen_gm_need_source">Bir sinyal kaynağı bağlayıp tekrar deneyin</string>
+    <string name="lumen_gm_need_game_mode">Oyun modunu açıp tekrar deneyin</string>
 </resources>

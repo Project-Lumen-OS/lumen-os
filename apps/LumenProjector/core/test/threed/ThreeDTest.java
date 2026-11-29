@@ -180,8 +180,28 @@ public final class ThreeDTest {
                 && "sound".equals(MenuRequest.place("org.lumen.projector.action.SHOW_PANEL", "sound")), "SHOW_PANEL as before");
         check(MenuRequest.ours(MenuRequest.QUICK_3D) && !MenuRequest.ours("org.lumen.projector.action.SHOW_PANEL")
                 && !MenuRequest.ours(null), "ours");
+        // the other stock custom-key functions (titan-user-1128): picture pro = the whole picture page, brightness = the
+        // light bar, game mode = the game section, game menu = GameMenu.onRequest; each a key place, all answered
+        check((MenuRequest.PAGE + MenuSpec.PICTURE).equals(MenuRequest.place(MenuRequest.PICTURE_PRO, "sound"))
+                && MenuSpec.LAMP.equals(MenuRequest.place(MenuRequest.BRIGHTNESS, null))
+                && MenuSpec.GAME.equals(MenuRequest.place(MenuRequest.GAME_MODE, null))
+                && MenuRequest.GAME_MENU_PLACE.equals(MenuRequest.place(MenuRequest.GAME_MENU, null)), "key action places");
+        String[] keyActs = {MenuRequest.PICTURE_PRO, MenuRequest.BRIGHTNESS, MenuRequest.GAME_MODE, MenuRequest.GAME_MENU};
+        for (String act : keyActs) {
+            check(MenuRequest.ours(act) && MenuRequest.keyPlace(MenuRequest.place(act, null)), "ours and a key place: " + act);
+        }
+        check(!MenuRequest.keyPlace(null) && !MenuRequest.keyPlace("sound"), "a Home section is not a key place");
         String man = read(g.resolve("apps/LumenProjector/core/AndroidManifest.xml"));
         int r = man.indexOf("android:name=\".home.PanelRequestReceiver\""), end = man.indexOf("</receiver>", r);
+        String x50 = read(g.resolve("apps/LumenProjector/host/activity/AndroidManifest.xml"));
+        int xr = x50.indexOf("android:name=\".PanelReceiver\""), xend = x50.indexOf("</receiver>", xr);
+        for (String act : keyActs) {
+            check(r > 0 && man.substring(r, end).contains("<action android:name=\"" + act + "\" />"), "Z9X receiver takes " + act);
+            check(xr > 0 && x50.substring(xr, xend).contains("<action android:name=\"" + act + "\" />"), "X50 receiver takes " + act);
+        }
+        check(read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java")).contains(
+                "if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }"),
+                "a page place opens the whole page");
         check(r > 0 && man.substring(r, end).contains("<action android:name=\"" + MenuRequest.QUICK_3D + "\" />"),
                 "the Z9X panel receiver takes the 3D key");
         String qpc = read(g.resolve("apps/LumenProjector/core/src/org/lumen/projector/panel/QuickPanelController.java"));

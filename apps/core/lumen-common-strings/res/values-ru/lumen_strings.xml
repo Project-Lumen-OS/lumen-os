@@ -92,6 +92,7 @@
     <string name="lumen_game">Игра</string>
     <string name="lumen_game_hdmi">Игры (HDMI)</string>
     <string name="lumen_game_mode">Игровой режим</string>
+    <string name="lumen_game_menu">Меню игры</string>
     <string name="lumen_game_mode_2">Игровой режим</string>
     <string name="lumen_game_mode_on">Игровой режим включён</string>
     <string name="lumen_game_speed">Скорость отклика</string>

@@ -140,6 +140,11 @@ public final class SignalSheet {
         if (gamut != null) s.cardRows.add(gamut);
         // the picture mode and motion smoothing as the menu reads and names them (over apps too)
         Row picture = menuRow(w, items, SignalItem.PICTURE_MODE, MENU_PICTURE_MODE, v.pictureMode);
+        // the game mode keeps the picture mode (X50 family stock: game mode is independent of it, the vendor reports
+        // the same mode, e.g. Filmmaker, while a game runs; TITAN report 2026-11-28): the row says the game mode runs
+        if (picture != null && Boolean.TRUE.equals(flag(hdmi, items, SignalItem.GAME, v.game))) {
+            picture = new Row(false, picture.key, picture.label, picture.value, w.get(SignalText.R_GAME_MODE), picture.tone);
+        }
         Row memc = menuRow(w, items, SignalItem.MEMC, MENU_MEMC, v.memc);
         if (picture != null) s.cardRows.add(picture);
 

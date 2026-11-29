@@ -252,6 +252,7 @@ final class GmView extends View implements Gm3dView.Listener {
             case "t:snd": return R.drawable.lumen_gm_ic_snd;
             case "t:aim": return R.drawable.lumen_gm_ic_aim;
             case "t:fps": return R.drawable.lumen_gm_ic_fps;
+            case "t:theme": return R.drawable.lumen_gm_ic_theme;
             case "p:1": return R.drawable.lumen_gm_ic_sliders;
             case "p:2": return R.drawable.lumen_gm_ic_film;
             case "info": return R.drawable.lumen_gm_ic_info;
@@ -331,6 +332,7 @@ final class GmView extends View implements Gm3dView.Listener {
         if (k <= 0) return;
         c.save();
         c.scale(k, k);
+        if (ctl.overlays != null) ctl.overlays.drawUnderMenu(c);   // the game layers under the menu, as stock
         if (!ctl.theme.equals(framesTheme)) startPicture(ctl.theme);
         if (gate.timedOut(now)) toFrames("no first frame in " + Gm3dGate.READY_MS + " ms");
         if (ctl.shifting) {
@@ -400,8 +402,9 @@ final class GmView extends View implements Gm3dView.Listener {
     private void drawStatus(Canvas c, long now) {
         Context cx = getContext();
         String name = ctl.cecName != null ? ctl.cecName : "HDMI " + ctl.port;
-        String sub = "HDMI " + ctl.port + (GmModel.isConsole(ctl.theme) ? ", " + cx.getString(R.string.lumen_gm_kind_console)
-                : GmModel.isKnownComputer(ctl.theme) ? ", " + cx.getString(R.string.lumen_gm_kind_computer) : "");
+        // what the device is comes from the device itself, never from a theme picked in the menu
+        String sub = "HDMI " + ctl.port + (GmModel.isConsole(ctl.autoTheme) ? ", " + cx.getString(R.string.lumen_gm_kind_console)
+                : GmModel.isKnownComputer(ctl.autoTheme) ? ", " + cx.getString(R.string.lumen_gm_kind_computer) : "");
         List<Chip> chips = chips();
         float chipsW = 0;
         for (Chip ch : chips) chipsW += ch.w + 8;
@@ -595,7 +598,8 @@ final class GmView extends View implements Gm3dView.Listener {
         Context cx = getContext();
         // the group of the focused tile has a white label, also while its popup is open (prototype .gl.cur)
         String focused = ctl.zone == GmModel.Z_DOCK ? ctl.focusedTile() : null;
-        int[] groupNames = {R.string.lumen_gm_group_speed, R.string.lumen_gm_group_picture, R.string.lumen_gm_group_sound, R.string.lumen_gm_group_overlay};
+        int[] groupNames = {R.string.lumen_gm_group_speed, R.string.lumen_gm_group_picture, R.string.lumen_gm_group_sound,
+                R.string.lumen_gm_group_overlay, R.string.lumen_m_hdr_menu};
         for (String[] row : GmModel.visibleGroups(GameMenu.CAPS)) {
             RectF first = tileRects.get(row[1]);
             boolean cur = false;
@@ -659,31 +663,45 @@ final class GmView extends View implements Gm3dView.Listener {
 
     private final Map<String, StaticLayout> titleCache = new HashMap<>();
 
+    /**
+     * A tile title: two lines at the largest size from 17 down to 12, else three lines (15 tiles on the X50 leave 74 px
+     * for long single words: Russian, German, French). A line may end only at a space, a hyphen, a soft hyphen or a
+     * hyphen the layout drew itself (the paint carries the UI language, so its hyphenator splits a long word), never a
+     * word cut in the middle.
+     */
     private StaticLayout fitTitle(String t, float w) {
         String key = t + "|" + Math.round(w);
         StaticLayout l = titleCache.get(key);
         if (l != null) return l;
-        for (float size = 17; size >= 13; size -= 1) {
-            TextPaint p = new TextPaint(tTitle);
-            p.setTextSize(size);
-            l = StaticLayout.Builder.obtain(t, 0, t.length(), p, Math.max(1, Math.round(w)))
-                    .setLineSpacing(0, 1.12f).setIncludePad(false)
-                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
-                    .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY).build();
-            boolean fits = l.getLineCount() <= 2;
-            for (int i = 0; i < l.getLineCount() && fits; i++) {
-                if (l.getLineWidth(i) > w + 0.5f) fits = false;
-                // a line may only end at a space, a hyphen or a soft hyphen: never a word cut in the middle
-                int end = l.getLineEnd(i);
-                if (i < l.getLineCount() - 1 && end > 0 && end < t.length()) {
-                    char ch = t.charAt(end - 1);
-                    if (!Character.isWhitespace(ch) && ch != '-' && ch != '\u00AD' && !isCjk(t.charAt(end))) fits = false;
-                }
+        TextPaint p = new TextPaint(tTitle);
+        p.setTextLocales(getContext().getResources().getConfiguration().getLocales());
+        outer:
+        for (int lines = 2; lines <= 3; lines++) {
+            for (float size = lines == 2 ? 17 : 15; size >= 12; size -= 1) {
+                p.setTextSize(size);
+                l = StaticLayout.Builder.obtain(t, 0, t.length(), p, Math.max(1, Math.round(w)))
+                        .setLineSpacing(0, 1.12f).setIncludePad(false)
+                        .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
+                        .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY).build();
+                if (titleFits(l, t, p, w, lines)) break outer;
             }
-            if (fits) break;
         }
         titleCache.put(key, l);
         return l;
+    }
+
+    private static boolean titleFits(StaticLayout l, String t, TextPaint p, float w, int lines) {
+        if (l.getLineCount() > lines) return false;
+        for (int i = 0; i < l.getLineCount(); i++) {
+            if (l.getLineWidth(i) > w + 0.5f) return false;
+            int end = l.getLineEnd(i);
+            if (i < l.getLineCount() - 1 && end > 0 && end < t.length()) {
+                char ch = t.charAt(end - 1);
+                boolean drawnHyphen = l.getLineWidth(i) - p.measureText(t, l.getLineStart(i), end) > p.getTextSize() * 0.15f;
+                if (!Character.isWhitespace(ch) && ch != '-' && ch != '\u00AD' && !isCjk(t.charAt(end)) && !drawnHyphen) return false;
+            }
+        }
+        return true;
     }
 
     private static boolean isCjk(char c) {
@@ -707,6 +725,7 @@ final class GmView extends View implements Gm3dView.Listener {
             case GmModel.SO: return R.string.lumen_gm_so;
             case GmModel.SND: return R.string.lumen_gm_snd;
             case GmModel.AIM: return R.string.lumen_gm_aim;
+            case GmModel.TH: return R.string.lumen_theme;
             default: return R.string.lumen_gm_fps;
         }
     }
@@ -748,6 +767,20 @@ final class GmView extends View implements Gm3dView.Listener {
                 int[] p = {R.string.lumen_gm_off, R.string.lumen_gm_fps_1, R.string.lumen_gm_fps_2, R.string.lumen_gm_fps_3};
                 return v >= 0 && v < p.length ? c.getString(p[v]) : "";
             }
+            case GmModel.TH: return themeName(c, v);
+            default: return "";
+        }
+    }
+
+    /** Stock theme names: the console names as brands (stock "Switch", "Play Station", "Xbox"), the rest translated. */
+    static String themeName(Context c, int v) {
+        switch (v) {
+            case GmModel.THEME_DEFAULT: return c.getString(R.string.lumen_gm_theme_default);
+            case GmModel.THEME_SWITCH: return "Switch";
+            case GmModel.THEME_PS: return "PlayStation";
+            case GmModel.THEME_XBOX: return "Xbox";
+            case GmModel.THEME_MECHA: return c.getString(R.string.lumen_gm_theme_mecha);
+            case GmModel.THEME_AUTO: return c.getString(R.string.lumen_gm_auto);
             default: return "";
         }
     }
@@ -779,7 +812,8 @@ final class GmView extends View implements Gm3dView.Listener {
                     : v == 1 ? R.string.lumen_gm_ar_d1 : R.string.lumen_gm_ar_d0);
             case GmModel.SND: return c.getString(v == 0 ? R.string.lumen_gm_snd_d0 : R.string.lumen_gm_snd_d1);
             case GmModel.FPS: return c.getString(R.string.lumen_gm_fps_d);
-            case GmModel.CS: case GmModel.HDR: case GmModel.FS: return "";  // the stock bar has no description for these
+            case GmModel.CS: case GmModel.HDR: case GmModel.FS: case GmModel.TH:
+                return "";  // the stock bar has no description for these
             default: return c.getString(R.string.lumen_gm_aim_d);
         }
     }

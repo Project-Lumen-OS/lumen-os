@@ -161,6 +161,15 @@ lumen	run	model_props.py	check	{in}	hb_model_props.tsv	V130={V130}	V148={V148}
 lumen	install	0644	hb_model_props.rc	{sys}/etc/init/hb_model_props.rc
 lumen	install	0644	z9x_nui.rc	{sys}/etc/init/z9x_nui.rc
 lumen	install	0755	z9x_nui.sh	{sys}/etc/xgimi/z9x_nui.sh
+# the wake reason helper of the shared CEC wake (cec/CecPolicy asks it at every sleep and wake), the Z9X files
+# unchanged: the HB kernel has /sys/mtk_pm/wakeup_reason/name (root only) and wakeup_source/cec0 (G0130 6.17.12 read
+# only 2026-11-29; stock mtk-pm.ko), so a wake by the remote is no longer taken for an HDMI-CEC wake and cec0 follows
+# the CEC wake setting at every sleep as on the Z9X
+lumen	need	z9x_power_cec.rc	z9x_power_wake.sh
+lumen	sh_n	z9x_power_wake.sh
+lumen	line	z9x_power_cec.rc	service z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh
+lumen	install	0644	z9x_power_cec.rc	{sys}/etc/init/z9x_power_cec.rc
+lumen	install	0755	z9x_power_wake.sh	{sys}/etc/xgimi/z9x_power_wake.sh
 lumen	mkdir	0755	{sys}/etc/z9x	{sys}/etc/z9x/gapps	{sys}/etc/z9x/gapps/sysconfig
 lumen	install	0644	z9x_gapps.rc	{sys}/etc/init/z9x_gapps.rc
 lumen	install	0755	z9x_gapps.sh	{sys}/etc/z9x/z9x_gapps.sh

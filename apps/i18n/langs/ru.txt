@@ -679,6 +679,7 @@ lumen_front_ceiling=Спереди, потолок
 lumen_full=Полный
 lumen_game=Игра
 lumen_game_hdmi=Игры (HDMI)
+lumen_game_menu=Меню игры
 lumen_game_mode=Игровой режим
 lumen_game_mode_2=Игровой режим
 lumen_game_mode_on=Игровой режим включён

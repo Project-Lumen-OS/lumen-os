@@ -22,6 +22,8 @@
     <string name="lumen_gm_off">No</string>
     <string name="lumen_gm_on">Sì</string>
     <string name="lumen_gm_auto">Auto</string>
+    <string name="lumen_gm_theme_default">Predefinito</string>
+    <string name="lumen_gm_theme_mecha">Mecha</string>
     <string name="lumen_gm_pic">Modalità immagine</string>
     <string name="lumen_gm_pic_4">Sport</string>
     <string name="lumen_gm_pic_d0">Per ogni gioco.</string>
@@ -75,4 +77,6 @@
     <string name="lumen_gm_so_move">▲▼ Regola la posizione</string>
     <string name="lumen_gm_so_reset">Tieni premuto OK per ripristinare</string>
     <string name="lumen_gm_rule_so_ratio">Lo spostamento schermo funziona solo con 21:9 o 32:9</string>
+    <string name="lumen_gm_need_source">Collega una sorgente di segnale e riprova</string>
+    <string name="lumen_gm_need_game_mode">Attiva la modalità gioco e riprova</string>
 </resources>

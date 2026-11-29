@@ -23,6 +23,25 @@ final class GameMenu {
         Integer fs;
     }
 
+    /** Same shape as the real store; tests replace it (an in-memory map per port). */
+    interface Themes {
+        String get(int port);
+
+        void put(int port, String token);
+    }
+
+    static Themes sThemes = mem();
+
+    static Themes mem() {
+        return new Themes() {
+            private final java.util.Map<Integer, String> t = new java.util.HashMap<>();
+
+            @Override public String get(int port) { return t.get(port); }
+
+            @Override public void put(int port, String token) { t.put(port, token); }
+        };
+    }
+
     interface Io {
         void read(int port, Consumer<Snap> cb);
         void apply(String key, int value, int port, Snap now, ApplyResult cb);

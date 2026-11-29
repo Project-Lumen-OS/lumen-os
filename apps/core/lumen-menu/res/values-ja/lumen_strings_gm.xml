@@ -22,6 +22,8 @@
     <string name="lumen_gm_off">オフ</string>
     <string name="lumen_gm_on">オン</string>
     <string name="lumen_gm_auto">自動</string>
+    <string name="lumen_gm_theme_default">デフォルト</string>
+    <string name="lumen_gm_theme_mecha">メカ</string>
     <string name="lumen_gm_pic">映像モード</string>
     <string name="lumen_gm_pic_4">スポーツ</string>
     <string name="lumen_gm_pic_d0">どのゲームにも。</string>
@@ -75,4 +77,6 @@
     <string name="lumen_gm_so_move">▲▼ 位置を調整</string>
     <string name="lumen_gm_so_reset">OK長押しでリセット</string>
     <string name="lumen_gm_rule_so_ratio">画面シフトは21:9または32:9の画面比でのみ使えます</string>
+    <string name="lumen_gm_need_source">信号源を接続してからもう一度お試しください</string>
+    <string name="lumen_gm_need_game_mode">ゲームモードをオンにしてからもう一度お試しください</string>
 </resources>

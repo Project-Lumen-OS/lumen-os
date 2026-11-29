@@ -13,5 +13,18 @@ C=$HERE/src/org/lumen/projector/cec
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$C/WakeRules.java" "$C/EarcRules.java" "$C/EarcStep.java" \
   "$G/apps/core/lumen-cec/src/org/lumen/projector/cec/NightGuard.java" \
   "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiLink.java" "$HERE/test/cecwake/WakeReplayTest.java"
-# the second argument: the wake lines of evleo790's LR-9MEQZP journal (night guard replay)
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.cec.WakeReplayTest "$TABLE" "$HERE/test/cecwake/lr_9meqzp_wake.txt"
+# the second argument: the wake lines of evleo790's LR-9MEQZP journal (night guard replay); the third: the repository
+# root (the wake reason helper's real init file)
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.cec.WakeReplayTest "$TABLE" "$HERE/test/cecwake/lr_9meqzp_wake.txt" "$G"
+# CecPolicy needs Android, so its use of WakeRules around a wake is checked by its lines: the wake reason only from the
+# helper's answer, nothing asked or held when the image has no helper
+P=$C/CecPolicy.java
+for w in 'String now = helper ? queryPmWakeName() : null;' \
+         'String src = WakeRules.cecWake(sArmedAtSleep, before, now);' \
+         'sPmNameAtOff = wakeHelper() ? queryPmWakeName() : null;' \
+         'if (lampOn == null || !sArmedAtSleep || !wakeHelper()) return false;' \
+         'h = WakeRules.wakeHelperInImage("");'; do
+  grep -qF "$w" "$P" || { echo "FAIL CecPolicy wiring, missing: $w"; exit 1; }
+done
+if grep -q 'did not answer)"' "$P"; then echo "FAIL CecPolicy: a silent wake reason helper makes a CEC wake again"; exit 1; fi
+echo "cec wake wiring: ok"

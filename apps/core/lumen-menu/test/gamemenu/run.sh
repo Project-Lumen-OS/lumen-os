@@ -49,6 +49,22 @@ HC="$SRC/hal/HalCodes.java"          # the named codes, generated from devices/h
 bad=0
 fail() { echo "FAIL $1"; bad=1; }
 has() { grep -qF -- "$2" "$1" || fail "$3"; }
+# game-theme: the stock MENU_THEME row is kept per HDMI port in the menu's preferences, the profile order is the dock order
+has "$GM" 'return prefs.getString(themeKey(port), null);' "GameMenu: the menu theme is not read from the preferences"
+has "$GM" 'prefs.edit().putString(themeKey(port), token).apply();' "GameMenu: the menu theme is not stored"
+has "$GM" 'static String themeKey(int port) { return "theme_hdmi" + port; }' "GameMenu: the menu theme is not kept per HDMI port"
+has "$GM" '            sThemes = prefThemes(c);' "GameMenu: install keeps the menu theme only in memory"
+has "$VIEW" 'case "t:theme": return R.drawable.lumen_gm_ic_theme;' "GmView: no theme tile icon"
+has "$VIEW" 'GmModel.isConsole(ctl.autoTheme) ? ' "GmView: the card's kind follows a picked theme instead of the device"
+python3 - "$HERE/src/org/lumen/menu/MenuProfile.java" "$HERE/src/org/lumen/projector/panel/GmModel.java" <<'EOF' || fail "MenuProfile.GAME_ITEMS differs from GmModel.ORDER"
+import re, sys
+p = re.search(r'GAME_ITEMS = Collections.unmodifiableList\(Arrays.asList\(([^)]*)\)', open(sys.argv[1]).read()).group(1)
+g = re.search(r'String\[\] ORDER = \{([^}]*)\}', open(sys.argv[2]).read()).group(1)
+names = dict(re.findall(r'(\b[A-Z]+) = "(\w+)"', open(sys.argv[2]).read()))
+a = re.findall(r'"(\w+)"', p)
+b = [names.get(x.strip(), '?') for x in g.split(',')]
+sys.exit(0 if a == b else 1)
+EOF
 # rs30-menu: the profile's VRR rule (game_menu.vrr_top_speed) reaches GmModel, and its refusal has its own text
 has "$GM" 'GmModel.setVrrTopSpeed(p.gameVrrTopSpeed());' "GameMenu: the profile's VRR rule is not installed"
 has "$SRC/panel/GmController.java" 'case GmModel.R_VRR_SPEED: return app.getString(R.string.lumen_gm_rule_vrr_speed);' "GmController: no text for the VRR speed rule"
@@ -76,8 +92,9 @@ fi
 has "$GM" 'if (!hdmiPort(port)) { fallback.run(); return; }' "onGearLong: shows off HDMI"
 has "$GM" 'static boolean hdmiPort(int port) { return port >= 1 && port <= (sIo == null ? 2 : sIo.hdmiPorts()); }' \
   "HDMI ports not from the device (Io.hdmiPorts)"
-has "$GM" 'if (Boolean.TRUE.equals(running) && sIo.activePort() == port) show(app, port, false);' \
-  "onGearLong: shows without game mode running (55) on the HDMI on screen"
+# the gear long press and the remote's game menu key both open only while game mode runs on the HDMI on screen
+[ "$(grep -cF -- 'if (Boolean.TRUE.equals(running) && sIo.activePort() == port) show(app, port, false);' "$GM")" = 2 ] || \
+  fail "onGearLong / the game menu key: shows without game mode running (55) on the HDMI on screen"
 [ $Z9X = 1 ] && has "$IO" 'return p != null && p.length >= 1 && p[0] == 0;' "game mode running is not 55 state 0"
 has "$GM" 'sHost.dismissAll();' "a second long press does not close the menu"
 # ---- windows only through the PanelHost of install: the overlay host unless the device gives one
@@ -89,6 +106,11 @@ has "$GM" 'if (out.remove(GmModel.AIM) | out.remove(GmModel.FPS)) {' "a host wit
 has "$GM" 'GmModel.setSounds(p.gameSounds().size());' "game sound values not from the profile (game_menu.sound)"
 has "$GM" 'private final String[] logged = new String[sources.length];' "CEC log slots fewer than the HDMI ports"
 grep -nE 'OverlayHost\.get\(' "$GM" "$SRC/panel/GmOverlays.java" && fail "game menu windows bypass the PanelHost"
+awk '/c.scale\(k, k\);/{s=NR} /ctl.overlays.drawUnderMenu\(c\);/{if (s && NR == s + 1) ok=1} END{exit !ok}' "$SRC/panel/GmView.java" \
+  || fail "the game layers are not the menu's bottom layer (stock menu covers them)"
+has "$SRC/panel/GmOverlays.java" 'paint(c, GmModel.layerAim(menu, moving, aimOn()), GmModel.layerFps(menu, fpsPos()));' \
+  "the layer window does not leave the crosshair and frame counter to the open menu"
+has "$SRC/panel/GmOverlays.java" 'GameMenu.redraw();' "the menu does not redraw on a new frame rate"
 # ---- auto show once on the first game mode entry, auto hide 30 s then, 10 s by the key
 has "$GM" 'if (!prefs.getBoolean(K_FIRST_SHOWN, false)) firstPending = true;' "auto show not once"
 has "$GM" 'prefs.edit().putBoolean(K_FIRST_SHOWN, true).apply();' "auto show not remembered"

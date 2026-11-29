@@ -3,11 +3,23 @@ package android.view;
 
 import android.content.Context;
 
-/** Host stub (test/gamemenu): counts redraw requests. */
+/** Host stub (test/gamemenu): counts redraw requests, records the focus flags and focus requests. */
 public class View {
     public int invalidations;
+    public boolean focusable, focusableInTouchMode, highlight = true, focused, sounds = true;
 
     public View(Context c) { }
 
     public void invalidate() { invalidations++; }
+
+    public void setFocusable(boolean f) { focusable = f; }
+
+    public void setFocusableInTouchMode(boolean f) { focusableInTouchMode = f; if (f) focusable = true; }
+
+    public void setDefaultFocusHighlightEnabled(boolean on) { highlight = on; }
+
+    public void setSoundEffectsEnabled(boolean on) { sounds = on; }
+
+    /** As Android: only a focusable view takes the focus. */
+    public boolean requestFocus() { focused = focusable; return focused; }
 }

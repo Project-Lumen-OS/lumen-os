@@ -71,6 +71,7 @@ public final class GmControllerTest {
 
     private static GmController shown(boolean allm, GmModel.Source src, boolean marked) {
         GameMenu.CAPS = new GmModel.Caps();
+        GameMenu.sThemes = GameMenu.mem();
         GmController c = new GmController(new Context(), new FakeIo(allm), 1, false, src, marked);
         c.overlays = new GmOverlays();
         c.view();
@@ -84,13 +85,30 @@ public final class GmControllerTest {
 
     private static int redraws(GmController c) { return c.gmView().invalidations; }
 
+    /**
+     * The menu takes the key focus itself (TITAN report 2026-11-28: the D-pad did nothing in the game menu). In the X50
+     * family's activity host a key reaches the panel only down the focus chain, so the drawn view must be focusable,
+     * also in touch mode, without the default focus highlight, and ask for the focus when it shows.
+     */
+    static void keyFocus() {
+        GmController c = shown(true, GmModel.Source.NONE, false);
+        GmView v = c.gmView();
+        ok(v.focusable, "the game menu view is focusable");
+        ok(v.focusableInTouchMode, "the game menu view is focusable in touch mode");
+        ok(!v.highlight, "no default focus highlight over the drawn menu");
+        ok(!v.sounds, "no click of the host on OK, as before the focus");
+        ok(v.focused, "the game menu asks for the key focus when it shows");
+    }
+
     public static void main(String[] a) {
+        keyFocus();
         popups();
         hdrRule();
         freeSyncRule();
         shiftItem();
         everyKeyRedraws();
         device();
+        menuTheme();
         System.out.println("GmControllerTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
@@ -234,7 +252,7 @@ public final class GmControllerTest {
     static void popups() {
         GmController probe = shown(false, GmModel.Source.NONE, false);
         List<String> tiles = probe.tiles();
-        eq(tiles.size(), 11, "all eleven tiles visible with every getter answering (screen shift with the aspect tile)");
+        eq(tiles.size(), 12, "all twelve tiles visible with every getter answering (screen shift with the aspect tile, the theme)");
         for (int t = 0; t < tiles.size(); t++) {
             String k = tiles.get(t);
             if (GmModel.SO.equals(k)) continue;           // no popup: its band (shiftItem)
@@ -304,6 +322,72 @@ public final class GmControllerTest {
         ok(handled > 1500, "random walk handled keys (" + handled + ")");
         ok(confirms > 0, "random walk reached the Turbo question (" + confirms + " keys there)");
         eq(missed, 0, "handled keys without a redraw");
+    }
+
+    /** Opens the popup of {@code item} by keys from the first tile. */
+    private static void openTile(GmController c, String item) {
+        int at = c.tiles().indexOf(item);
+        for (int i = 0; i < at; i++) key(c, KeyEvent.KEYCODE_DPAD_RIGHT);
+        eq(c.focusId(), "t:" + item, "focus on the " + item + " tile");
+        key(c, KeyEvent.KEYCODE_DPAD_CENTER);
+    }
+
+    /**
+     * The menu theme row (stock MENU_THEME, OtherViewModel.setMenuTheme): Auto unless picked, the list offers what has
+     * art, a pick changes the card's picture at once and is kept for that HDMI port only; the card still names the
+     * device and what it is.
+     */
+    static void menuTheme() {
+        GmController c = shown(false, new GmModel.Source("MacBook Pro", 0, false), false);
+        eq(c.menuTheme, GmModel.THEME_AUTO, "nothing stored: Auto");
+        eq(c.theme, GmModel.TH_APPLE, "Auto: the device's own picture");
+        eq(c.state.get(GmModel.TH), GmModel.THEME_AUTO, "the tile shows Auto");
+        openTile(c, GmModel.TH);
+        eq(c.popup, GmModel.TH, "OK on the theme tile opens its list");
+        eq(c.prow, 3, "the list opens on Auto (4th of Switch, PlayStation, Xbox, Auto)");
+        key(c, KeyEvent.KEYCODE_DPAD_UP);
+        key(c, KeyEvent.KEYCODE_DPAD_UP);
+        int before = redraws(c);
+        key(c, KeyEvent.KEYCODE_DPAD_CENTER);
+        eq(c.menuTheme, GmModel.THEME_PS, "UP UP OK picks PlayStation");
+        eq(c.theme, GmModel.TH_PS, "the card shows the PS controller at once");
+        ok(redraws(c) > before, "the pick redraws the menu");
+        eq(c.autoTheme, GmModel.TH_APPLE, "the device is still known as a Mac");
+        eq(c.cecName, "MacBook Pro", "the card still names the device");
+        eq(GameMenu.sThemes.get(1), "ps", "stored for HDMI 1");
+        eq(GameMenu.sThemes.get(2), null, "HDMI 2 untouched");
+        eq(c.popup, GmModel.TH, "the list stays open after a pick, as every other list");
+        c.onSource(new GmModel.Source("Xbox Series X", 0, true));
+        eq(c.theme, GmModel.TH_PS, "a picked theme holds when the device changes");
+        eq(c.autoTheme, GmModel.TH_XBOX, "the device itself is read on");
+
+        GmController again = new GmController(new Context(), new FakeIo(false), 1, false, GmModel.Source.NONE, false);
+        eq(again.menuTheme, GmModel.THEME_PS, "the next menu on HDMI 1 starts with the stored PlayStation");
+        eq(again.theme, GmModel.TH_PS, "and its picture");
+        GmController other = new GmController(new Context(), new FakeIo(false), 2, false, GmModel.Source.NONE, false);
+        eq(other.menuTheme, GmModel.THEME_AUTO, "HDMI 2 keeps Auto");
+
+        key(c, KeyEvent.KEYCODE_DPAD_DOWN);
+        key(c, KeyEvent.KEYCODE_DPAD_DOWN);
+        key(c, KeyEvent.KEYCODE_DPAD_CENTER);
+        eq(c.menuTheme, GmModel.THEME_AUTO, "DOWN DOWN OK back to Auto");
+        eq(c.theme, GmModel.TH_XBOX, "Auto follows the device again");
+        eq(GameMenu.sThemes.get(1), "auto", "Auto stored");
+
+        GmController sony = shown(false, new GmModel.Source("Playback_1", GmModel.VENDOR_SONY, true), false);
+        sony.choose(GmModel.TH, GmModel.THEME_XBOX);
+        eq(sony.theme, GmModel.TH_XBOX, "nameless PS5 with Xbox picked: Xbox picture");
+        eq(sony.cecName, "PlayStation", "its card still says PlayStation (the brand of the device, not of the theme)");
+
+        GameMenu.sThemes.put(1, "mecha");
+        GmController hidden = new GmController(new Context(), new FakeIo(false), 1, false, GmModel.Source.NONE, false);
+        eq(hidden.theme, GmModel.THEME_PLACEHOLDER, "a stored Mecha shows the placeholder until its art lands");
+        int writes = c.pending.size();
+        c.choose(GmModel.TH, GmModel.THEME_MECHA);
+        eq(c.menuTheme, GmModel.THEME_AUTO, "a hidden value cannot be picked");
+        eq(c.pending.size(), writes, "the theme never writes to the projector");
+        ok(c.back(), "BACK is taken by the open list");
+        eq(c.popup, null, "BACK closes the list");
     }
 
     /** The picture follows the CEC list and ALLM while the menu is open. */

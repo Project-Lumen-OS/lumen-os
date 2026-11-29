@@ -25,7 +25,6 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * MODULE "cec" (Lumen OS 1.0, HDMI-CEC phase 1: cec spec, adapted to real STR).
@@ -50,8 +49,10 @@ import java.util.Locale;
  *       hours that begin during the sleep). The PM51 wakes the SoC, Android wakes (vendor KEY_POWER),
  *       PowerPolicy lights the lamp after the verdict ({@link #holdLampOn}). {@link #onScreenOn} asks the root helper z9x_power_wake
  *       (z9x_power_cec.rc: the app cannot read /sys/mtk_pm) for /sys/mtk_pm/wakeup_reason/name: "cec*"
- *       after an armed sleep = a CEC wake. Android's own wake reason is not readable by apps
- *       (PowerManager has no getLastWakeup on Android 14) and an STR wake is a KEY_POWER wake anyway. The
+ *       after an armed sleep = a CEC wake ({@link WakeRules#cecWake}). Android's own wake reason is not readable by apps
+ *       (PowerManager has no getLastWakeup on Android 14) and an STR wake is a KEY_POWER wake anyway. A wake the
+ *       helper does not name (no helper in the image, no answer in time) is the user's, as on stock; a real CEC
+ *       wake is then still seen by the framework path below. The
  *       guards are checked again: a wake they refuse (night hours reached during the sleep) goes back to
  *       sleep at once (StandbyController.enter("cec_veto: ...")); a second wake within {@value
  *       #VETO_GRACE_MS} ms of a veto is always the user's (a stale PM51 name can never lock the user
@@ -143,6 +144,8 @@ public final class CecPolicy {
     private static volatile boolean sArmedAtSleep;
     private static volatile long sScreenOnAt = -CEC_AFTER_WAKE_MS;
     private static int sQuerySeq;
+    /** The image ships the wake reason helper ({@link WakeRules#wakeHelperInImage}); null = not read yet. */
+    private static volatile Boolean sWakeHelper;
 
     private static final Runnable sUnattendedRun = CecPolicy::unattendedCheck;
     private static final Object AVR_TOKEN = new Object();
@@ -347,7 +350,7 @@ public final class CecPolicy {
             if (block != null) suspendOtp(block);
             sWorker.removeCallbacksAndMessages(RECHECK_TOKEN);
             if (block == null) sWorker.postDelayed(CecPolicy::recheckAsleep, RECHECK_TOKEN, RECHECK_MS);
-            sPmNameAtOff = queryPmWakeName();
+            sPmNameAtOff = wakeHelper() ? queryPmWakeName() : null;
             boolean tx = Boolean.TRUE.equals(CecSettings.masterOn(sApp)) && Boolean.TRUE.equals(CecSettings.sendStandbyOn(sApp))
                     && CecDevices.any(sApp);
             if (!tx) releaseTx();                           // nothing to send: suspend at once
@@ -409,12 +412,13 @@ public final class CecPolicy {
      * {@link #recheckAsleep} cannot run). Then the lamp waits for the verdict instead of lighting for
      * 1-3 s before the veto: returns true and runs {@code lampOn} once the wake is accepted (user or
      * allowed CEC), drops it on a veto (StandbyController.enter then sends 195(false) if the vendor resume
-     * relit the lamp). At most {@value #LAMP_HOLD_MAX_MS} ms. False = not held, the caller lights now.
+     * relit the lamp). At most {@value #LAMP_HOLD_MAX_MS} ms. False = not held, the caller lights now; also when the
+     * image has no wake reason helper (nothing can name a CEC wake then, so nothing is vetoed).
      */
     public static boolean holdLampOn(Context ctx, Runnable lampOn) {
         try {
             install(ctx);
-            if (lampOn == null || !sArmedAtSleep) return false;
+            if (lampOn == null || !sArmedAtSleep || !wakeHelper()) return false;
             if (SystemClock.uptimeMillis() - sLastVetoAt < VETO_GRACE_MS) return false;   // the user insisting
             Ui.main().removeCallbacks(sHoldTimeout);
             sHeldLampOn = lampOn;
@@ -699,22 +703,32 @@ public final class CecPolicy {
     }
 
     /**
-     * z9x-cec: was this wake HDMI-CEC? Null = a user wake (or unknown). Only an ARMED sleep can end in a
-     * PM51 CEC wake (cec0 is 0 otherwise); the fresh /sys/mtk_pm/wakeup_reason/name then says "cec*".
-     * A name that did not change since the sleep (the previous wake was CEC too, or the node is only
-     * updated at boot) still counts, the veto grace protects the user from a stale value.
+     * z9x-cec: was this wake HDMI-CEC? Null = the user's wake. {@link WakeRules#cecWake} decides from the PM51 wake name
+     * at the sleep and now; a wake the helper does not name (no helper in this image, no answer) is the user's.
      */
     private static String cecWakeSource() {
         String before = sPmNameAtOff;
-        String now = queryPmWakeName();
-        if (now == null) {
-            // no answer: after an ARMED sleep it may well be the CEC wake, so it goes through the guards
-            // (a refused one is vetoed, the veto grace still protects a real user); else a user wake
-            return sArmedAtSleep ? "PM51 unknown (wake reason helper did not answer)" : null;
+        boolean helper = wakeHelper();
+        String now = helper ? queryPmWakeName() : null;
+        if (now != null && !now.equals(before)) Log.i(TAG, "PM51 wake reason '" + before + "' -> '" + now + "'");
+        String src = WakeRules.cecWake(sArmedAtSleep, before, now);
+        if (now == null && sArmedAtSleep) {
+            Log.i(TAG, "wake after an armed sleep, reason unknown (" + (helper ? "the wake reason helper did not answer"
+                    : "no wake reason helper in this image") + "): the user's wake");
         }
-        if (!now.equals(before)) Log.i(TAG, "PM51 wake reason '" + before + "' -> '" + now + "'");
-        if (!sArmedAtSleep || !now.toLowerCase(Locale.ROOT).contains("cec")) return null;
-        return "PM51 " + now + (now.equals(before) ? ", unchanged since the sleep" : "");
+        return src;
+    }
+
+    /** The image ships the wake reason helper (init file + the script it runs); read once, any thread. */
+    private static boolean wakeHelper() {
+        Boolean h = sWakeHelper;
+        if (h == null) {
+            h = WakeRules.wakeHelperInImage("");
+            sWakeHelper = h;
+            Log.i(TAG, h ? "wake reason helper: in the image" : "wake reason helper: not in this image ("
+                    + WakeRules.WAKE_HELPER_RC + "), an STR wake is the user's unless a CEC source turns active right after it");
+        }
+        return h;
     }
 
     /**

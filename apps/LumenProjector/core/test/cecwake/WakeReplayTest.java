@@ -6,6 +6,7 @@ import org.lumen.hdmi.HdmiLink;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,8 +48,74 @@ public final class WakeReplayTest {
         stormReplay();
         noRelinkNoEarcRestart();
         if (a.length > 1) nightGuardReplay(a[1]);
+        if (a.length > 2) wakeReason(a[2]);
         System.out.println("cec wake replay: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
+    }
+
+    /**
+     * Which STR wake is a CEC wake (WakeRules.cecWake, wakeHelperInImage). Evidence: HB G0130 beta30 (hb-live-1128
+     * cyc1..3, unattended_stream.txt): the image had no wake reason helper, every query ended in "wake reason helper:
+     * no answer (sys.z9x.wake_now='')" and every BLE remote wake after an armed sleep was taken for a CEC wake (card
+     * "Turned on by an HDMI device" after 90 s, sleep 30 s later, storm pause after the fourth). Z9X beta (beta-1126c
+     * live_z9x): the helper answers "(null)" at the sleep and "keypad0" after a remote wake. Arg: the repository root
+     * (the real overlay/v1/z9x_power_cec.rc names the script).
+     */
+    static void wakeReason(String repo) throws IOException {
+        eq("helper silent after an armed sleep (HB beta30, BLE wake): the user's wake", null,
+                WakeRules.cecWake(true, null, null));
+        eq("helper silent, name known at the sleep: the user's wake", null, WakeRules.cecWake(true, "keypad0", null));
+        eq("helper answers cec0 after an armed sleep: a CEC wake", "PM51 cec0", WakeRules.cecWake(true, "keypad0", "cec0"));
+        eq("helper answers CEC0 (case): a CEC wake", "PM51 CEC0", WakeRules.cecWake(true, "(null)", "CEC0"));
+        eq("helper answers cec0 twice in a row: still a CEC wake", "PM51 cec0, unchanged since the sleep",
+                WakeRules.cecWake(true, "cec0", "cec0"));
+        eq("helper answers keypad0 (Z9X remote wake): the user's wake", null, WakeRules.cecWake(true, "(null)", "keypad0"));
+        eq("helper answers bt-gpio (HB BLE wake, id 0x2C): the user's wake", null, WakeRules.cecWake(true, "cec0", "bt-gpio"));
+        eq("helper answers ir0: the user's wake", null, WakeRules.cecWake(true, "cec0", "ir0"));
+        eq("helper answers an empty name (node absent): the user's wake", null, WakeRules.cecWake(true, "", ""));
+        eq("cec0 after a sleep that was not armed: the user's wake", null, WakeRules.cecWake(false, "keypad0", "cec0"));
+        eq("silent helper after a sleep that was not armed: the user's wake", null, WakeRules.cecWake(false, null, null));
+
+        String rc = new String(Files.readAllBytes(Paths.get(repo, "overlay/v1/z9x_power_cec.rc")), StandardCharsets.UTF_8);
+        String script = WakeRules.wakeHelperScript(rc);
+        eq("the real z9x_power_cec.rc runs its script from /system/etc", true, script != null && script.startsWith("/system/etc/"));
+        eq("the script the rc runs is overlay/v1/z9x_power_wake.sh by name", true,
+                script != null && script.endsWith("/z9x_power_wake.sh"));
+        eq("an rc without the service names no script", null, WakeRules.wakeHelperScript("on boot\n    write /x 1\n"));
+        eq("another service of the same shape is not the helper", null,
+                WakeRules.wakeHelperScript("service other_helper /system/bin/sh /system/etc/x.sh\n"));
+        eq("the helper service run by another program names no script", null,
+                WakeRules.wakeHelperScript("service z9x_power_wake /system/bin/toybox /system/etc/a/w.sh\n"));
+        eq("the helper service after another one is found", "/system/etc/a/w.sh", WakeRules.wakeHelperScript(
+                "service other_helper /system/bin/sh /system/etc/x.sh\nservice z9x_power_wake /system/bin/sh /system/etc/a/w.sh\n"));
+        eq("no rc text: no script", null, WakeRules.wakeHelperScript(null));
+
+        Path img = Files.createTempDirectory("wakehelper");
+        try {
+            eq("helper absent (no rc, no script: the HB beta30 image): not in the image", false,
+                    WakeRules.wakeHelperInImage(img.toString()));
+            put(img, script, "#!/system/bin/sh\n");
+            eq("only the script, no rc: not in the image", false, WakeRules.wakeHelperInImage(img.toString()));
+            put(img, WakeRules.WAKE_HELPER_RC, rc);
+            eq("rc and the script at the path the rc runs (Z9X image): in the image", true,
+                    WakeRules.wakeHelperInImage(img.toString()));
+            Files.delete(img.resolve(script.substring(1)));
+            put(img, "/system/etc/z9x_power_wake.sh", "#!/system/bin/sh\n");
+            eq("rc with the script at another path (the export path system/etc/): not in the image", false,
+                    WakeRules.wakeHelperInImage(img.toString()));
+            put(img, WakeRules.WAKE_HELPER_RC, "on boot\n");
+            eq("an rc without the helper service: not in the image", false, WakeRules.wakeHelperInImage(img.toString()));
+        } finally {
+            try (java.util.stream.Stream<Path> s = Files.walk(img)) {
+                s.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+            }
+        }
+    }
+
+    static void put(Path root, String abs, String text) throws IOException {
+        Path p = root.resolve(abs.substring(1));
+        Files.createDirectories(p.getParent());
+        Files.write(p, text.getBytes(StandardCharsets.UTF_8));
     }
 
     /** One wake: what reaches the CEC bus and how often the HB vendor rewrites the inputs' EDID. */

@@ -32,6 +32,7 @@ FWM = dsu_z9x_mutate.FWCOPY_SRC + "FwModel.java"
 TP = 'TITAN_PRO = x50Family("titanpro", "H0062", "XGIMI TITAN Noir Pro", "h0062", false);'
 TM = 'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063", false);'
 M99 = 'row("titanmax", "H0063", TITAN_MAX, "1.2.99", RevisionVerdict.DRY, "Product_dianahymax", X50_BLOBS_SET,'
+M1338T = 'row("titanmax", "H0063", TITAN_MAX, "1.3.38", RevisionVerdict.LIVE, "Product_dianahymax", X50_BLOBS_SET,'
 
 # name, file, old, new (one anchor each, must occur exactly once)
 MUTANTS = [
@@ -64,6 +65,12 @@ MUTANTS = [
     ("rev_m1338_gone", R, M1338, M1338.replace('"1.3.38"', '"1.3.39"')),
     ("rev_u1338_max_product", R, U1338, U1338.replace('"Product_dianapro"', '"Product_dianamax"')),
     ("rev_u1338_any_blobs_set", R, U1338, U1338.replace("X50_BLOBS_SET,", "null,")),
+    ("rev_tm1338_dry", R, M1338T, M1338T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_tm1338_gone", R, M1338T, M1338T.replace('"1.3.38"', '"1.3.39"')),
+    ("rev_tm1338_pro_product", R, M1338T, M1338T.replace('"Product_dianahymax"', '"Product_dianahypro"')),
+    ("rev_tm1338_any_blobs_set", R, M1338T, M1338T.replace("X50_BLOBS_SET,", "null,")),
+    ("prof_titan_max_updates", P, 'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063", false);',
+     'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063", true);'),
     # ---- the profiles
     ("prof_no_updates_to_stock", P, XP, XP.replace("ALLOW_X50, true, true,", "ALLOW_X50, false, true,")),
     ("prof_no_eye", P, XP, XP.replace("ALLOW_X50, true, true,", "ALLOW_X50, true, false,")),

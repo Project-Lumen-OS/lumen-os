@@ -1418,6 +1418,8 @@ public final class MenuController {
 
     /** Opens the card, or the popup of a section ("general" = All settings, "lamp" = the light bar). */
     public void show(String section) {
+        if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }
+        if (MenuRequest.GAME_MENU_PLACE.equals(section)) { if (profile.gameMenu()) GameMenu.onRequest(app); return; }
         if (FeatureId.SETTINGS_HDMI.id.equals(section)) { showHdmiPage(); return; }
         if (MenuRequest.XGIMI_SYSTEM.equals(section)) { showXgimiSystem(); return; }
         if (FeatureId.SETTINGS_PARENTAL.id.equals(section)) {   // the parental controls' old address

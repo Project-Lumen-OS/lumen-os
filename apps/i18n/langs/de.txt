@@ -769,6 +769,7 @@ lumen_front_ceiling=Vorne, Decke
 lumen_full=Voll
 lumen_game=Spiel
 lumen_game_hdmi=Spiele (HDMI)
+lumen_game_menu=Spielmenü
 lumen_game_mode=Spielmodus
 lumen_game_mode_2=Spielmodus
 lumen_game_mode_on=Spielmodus an

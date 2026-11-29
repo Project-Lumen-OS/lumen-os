@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 
+import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
@@ -26,7 +27,7 @@ import java.util.function.Consumer;
 
 /**
  * Lumen game menu, design A (decisions 2026-11-11): a bottom dock over the game with the live status card, the
- * three presets and the ten tiles in four groups (GmModel / GmView), opened by a LONG press of the gear while game mode
+ * three presets and the tiles in their groups (GmModel / GmView), opened by a LONG press of the gear while game mode
  * runs on HDMI (instead of Android settings, as the stock xhplayer: gear long press = KEYCODE_MENU -> GameMenuActivity),
  * and once by itself on the first entry into game mode (stock isFirstShowGameMenu), then it hides 30 s after the last
  * key; opened by the key it hides after 10 s.
@@ -108,6 +109,38 @@ public final class GameMenu {
     /** Where the menu's windows live (install; the overlay host unless the device gives another). */
     static PanelHost sHost;
 
+    /**
+     * The menu theme picked on each HDMI port (GmModel.THEMES tokens, null = never picked: Auto). Stock keeps it per
+     * HDMI input name in its own storage (GameMenuUtils menuTheme_<hdmi name>); here the menu's preferences.
+     */
+    interface Themes {
+        String get(int port);
+
+        void put(int port, String token);
+    }
+
+    /** Until install: kept for this process only. */
+    static Themes sThemes = new Themes() {
+        private final String[] t = new String[8];
+
+        @Override public String get(int port) { return port >= 0 && port < t.length ? t[port] : null; }
+
+        @Override public void put(int port, String token) { if (port >= 0 && port < t.length) t[port] = token; }
+    };
+
+    /** The menu theme of every HDMI port in the menu's preferences (install; the render harness). */
+    static Themes prefThemes(Context c) {
+        final SharedPreferences prefs = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return new Themes() {
+            @Override public String get(int port) { return prefs.getString(themeKey(port), null); }
+
+            @Override public void put(int port, String token) { prefs.edit().putString(themeKey(port), token).apply(); }
+        };
+    }
+
+    /** The preferences key of the theme of HDMI {@code port}. */
+    static String themeKey(int port) { return "theme_hdmi" + port; }
+
     /** {@code port} is an HDMI port of this projector (1..Io.hdmiPorts). */
     static boolean hdmiPort(int port) { return port >= 1 && port <= (sIo == null ? 2 : sIo.hdmiPorts()); }
 
@@ -153,6 +186,12 @@ public final class GameMenu {
     /** The menu is on screen. Main thread. */
     static boolean isShowing() { return sPanel != null && sPanel.isShowing(); }
 
+    /** The open menu draws again (its bottom layer changed: GmOverlays' frame rate). Main thread. */
+    static void redraw() {
+        MenuPanel p = sPanel;
+        if (p != null && p.isShowing()) p.ctl.invalidate();
+    }
+
     /** Shows the menu on HDMI {@code port}. Main thread. */
     static void show(Context c, int port, boolean first) {
         Context app = c.getApplicationContext();
@@ -196,6 +235,27 @@ public final class GameMenu {
         }
     }
 
+    /**
+     * A remote key given "Game menu" (stock custom-key function 1013, rmanager starts GameMenuActivity; its stock
+     * description: on a signal source with the game mode on = the game menu, on a source with it off = "turn on the
+     * game mode and try again", no source = "connect a signal source and try again"). Main thread.
+     */
+    static void onRequest(Context c) {
+        if (sIo == null || sHost == null) return;
+        try {
+            Context app = c.getApplicationContext();
+            if (isShowing()) return;
+            final int port = sIo.activePort();
+            if (!hdmiPort(port)) { sHost.note(app.getString(R.string.lumen_gm_need_source)); return; }
+            sIo.gameRunning(running -> {
+                if (Boolean.TRUE.equals(running) && sIo.activePort() == port) show(app, port, false);
+                else sHost.note(app.getString(R.string.lumen_gm_need_game_mode));
+            });
+        } catch (Throwable t) {
+            Log.e(TAG, "game menu key", t);
+        }
+    }
+
     /** App.onCreate: the game mode watcher (no HAL call while no HDMI session is on screen), overlay host. */
     public static void install(Context c, Io io) {
         install(c, io, null);
@@ -207,6 +267,7 @@ public final class GameMenu {
             if (io == null) return;                          // no game menu on this device
             sHost = host != null ? host : OverlayPanelHost.get(c);
             sIo = io;
+            sThemes = prefThemes(c);
             org.lumen.menu.MenuProfile p = MenuController.profile(c);
             CAPS.allow(items(p.gameItems(), sHost.hasStaticLayers())); // only the items of devices/<c>/menu.json
             CAPS.gate(p.gameGated());          // and those its game_menu.gated names only once their getter answers

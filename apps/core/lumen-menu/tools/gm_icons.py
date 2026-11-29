@@ -105,6 +105,18 @@ ICONS['film'] = ([
     P('p_fl', 'M7,4v16M17,4v16M3,9h4M3,15h4M17,9h4M17,15h4'),
 ], [A('p_fl', 'trimPathEnd', 0, 1, 520)])
 
+# Menu theme: the palette turns in, its colour wells pop one after the other
+PALETTE = ('M12,3a9,9 0 0 0 0,18c1.1,0 1.8,-0.8 1.8,-1.7c0,-0.5 -0.2,-0.9 -0.5,-1.2c-0.3,-0.3 -0.5,-0.7 -0.5,-1.2'
+           'c0,-0.9 0.8,-1.7 1.7,-1.7h2c2.6,0 4.5,-2 4.5,-4.5C21,6.6 17,3 12,3z')
+ICONS['theme'] = ([
+    G('g_pl', 12, 12, [P('p_pl', PALETTE, 'both', fa=0.18)]),
+] + [G(f'g_w{i}', x, y, [P(f'p_w{i}', circ(x, y, 1.45), 'fill')])
+     for i, (x, y) in enumerate(((7.4, 12.2), (9.2, 7.8), (13.9, 7), (17.3, 10.1)))],
+    [A('g_pl', 'rotation', -30, 0, 620, 0, 'spring')]
+    + sum([[hold(f'g_w{i}', 'scaleX', 0), hold(f'g_w{i}', 'scaleY', 0),
+            A(f'g_w{i}', 'scaleX', 0, 1, 360, 140 + 70 * i, 'spring'), A(f'g_w{i}', 'scaleY', 0, 1, 360, 140 + 70 * i, 'spring')]
+           for i in range(4)], []))
+
 # Static glyphs of the popups and notes
 ICONS['move'] = ([P('p_mv', 'M12,3v18M3,12h18M12,3l-2.5,2.5M12,3l2.5,2.5M12,21l-2.5,-2.5M12,21l2.5,-2.5M3,12l2.5,-2.5'
                      'M3,12l2.5,2.5M21,12l-2.5,-2.5M21,12l-2.5,2.5')], [])

@@ -22,6 +22,8 @@
     <string name="lumen_gm_off">Вимк</string>
     <string name="lumen_gm_on">Увімк</string>
     <string name="lumen_gm_auto">Авто</string>
+    <string name="lumen_gm_theme_default">Стандартна</string>
+    <string name="lumen_gm_theme_mecha">Меха</string>
     <string name="lumen_gm_pic">Режим зображення</string>
     <string name="lumen_gm_pic_4">Спорт</string>
     <string name="lumen_gm_pic_d0">Для будь яких ігор.</string>
@@ -75,4 +77,6 @@
     <string name="lumen_gm_so_move">▲▼ Налаштувати положення</string>
     <string name="lumen_gm_so_reset">Довге натискання OK: скидання</string>
     <string name="lumen_gm_rule_so_ratio">Зсув екрана працює лише з форматом 21:9 або 32:9</string>
+    <string name="lumen_gm_need_source">Підключіть джерело сигналу та спробуйте ще раз</string>
+    <string name="lumen_gm_need_game_mode">Увімкніть ігровий режим і спробуйте ще раз</string>
 </resources>

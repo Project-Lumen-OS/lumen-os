@@ -768,6 +768,7 @@ lumen_front_ceiling=전면, 천장
 lumen_full=전체
 lumen_game=게임
 lumen_game_hdmi=게임(HDMI)
+lumen_game_menu=게임 메뉴
 lumen_game_mode=게임 모드
 lumen_game_mode_2=게임 모드
 lumen_game_mode_on=게임 모드 켜짐

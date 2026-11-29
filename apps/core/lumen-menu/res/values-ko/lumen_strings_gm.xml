@@ -22,6 +22,8 @@
     <string name="lumen_gm_off">끄기</string>
     <string name="lumen_gm_on">켜기</string>
     <string name="lumen_gm_auto">자동</string>
+    <string name="lumen_gm_theme_default">기본</string>
+    <string name="lumen_gm_theme_mecha">메카</string>
     <string name="lumen_gm_pic">화면 모드</string>
     <string name="lumen_gm_pic_4">스포츠</string>
     <string name="lumen_gm_pic_d0">모든 게임용.</string>
@@ -75,4 +77,6 @@
     <string name="lumen_gm_so_move">▲▼ 위치 조정</string>
     <string name="lumen_gm_so_reset">OK를 길게 눌러 초기화</string>
     <string name="lumen_gm_rule_so_ratio">화면 이동은 21:9 또는 32:9 화면비에서만 됩니다</string>
+    <string name="lumen_gm_need_source">신호 소스를 연결한 후 다시 시도하세요</string>
+    <string name="lumen_gm_need_game_mode">게임 모드를 켠 후 다시 시도하세요</string>
 </resources>

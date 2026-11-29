@@ -92,6 +92,7 @@
     <string name="lumen_game">Gioco</string>
     <string name="lumen_game_hdmi">Giochi (HDMI)</string>
     <string name="lumen_game_mode">Modalità gioco</string>
+    <string name="lumen_game_menu">Menu di gioco</string>
     <string name="lumen_game_mode_2">Modalità gioco</string>
     <string name="lumen_game_mode_on">Modalità gioco attiva</string>
     <string name="lumen_game_speed">Reattività</string>

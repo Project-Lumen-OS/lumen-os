@@ -22,6 +22,8 @@
     <string name="lumen_gm_off">关</string>
     <string name="lumen_gm_on">开</string>
     <string name="lumen_gm_auto">自动</string>
+    <string name="lumen_gm_theme_default">默认</string>
+    <string name="lumen_gm_theme_mecha">机甲</string>
     <string name="lumen_gm_pic">画面模式</string>
     <string name="lumen_gm_pic_4">运动</string>
     <string name="lumen_gm_pic_d0">适合任何游戏。</string>
@@ -75,4 +77,6 @@
     <string name="lumen_gm_so_move">▲▼ 调整位置</string>
     <string name="lumen_gm_so_reset">长按 OK 复位</string>
     <string name="lumen_gm_rule_so_ratio">仅在21:9或32:9画面比例下支持位移</string>
+    <string name="lumen_gm_need_source">请接入信号源重试</string>
+    <string name="lumen_gm_need_game_mode">请打开游戏增强模式后重试</string>
 </resources>

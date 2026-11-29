@@ -775,6 +775,7 @@ lumen_front_ceiling=أمامي، سقف
 lumen_full=كامل
 lumen_game=لعبة
 lumen_game_hdmi=الألعاب (HDMI)
+lumen_game_menu=قائمة الألعاب
 lumen_game_mode=وضع اللعب
 lumen_game_mode_2=وضع اللعب
 lumen_game_mode_on=وضع اللعب مفعّل

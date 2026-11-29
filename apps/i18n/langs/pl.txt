@@ -771,6 +771,7 @@ lumen_front_ceiling=Przód, sufit
 lumen_full=Pełny
 lumen_game=Gra
 lumen_game_hdmi=Gry (HDMI)
+lumen_game_menu=Menu gry
 lumen_game_mode=Tryb gry
 lumen_game_mode_2=Tryb gry
 lumen_game_mode_on=Tryb gry włączony

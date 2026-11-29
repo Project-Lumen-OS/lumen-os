@@ -47,6 +47,7 @@ final class QuickPanelController {
     static String sectionOf(String section) {
         if (section == null) return null;
         if (Family.HAS_3D && FeatureId.PICTURE_3D.id.equals(section)) return section;     // the 3D popup (MenuRequest.QUICK_3D)
+        if (org.lumen.menu.MenuRequest.keyPlace(section)) return section;     // the other key actions' places
         switch (section) {
             case QuickPanel.SECTION_PROJECTION: return MenuSpec.KEYSTONE;          // the v6.1 keystone page name
             case QuickPanel.SECTION_PROJECTION_MODE: return MenuSpec.PROJECTION;

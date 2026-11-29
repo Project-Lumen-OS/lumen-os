@@ -42,6 +42,7 @@ public final class GmModelTest {
         aim();
         shift();
         theme();
+        menuTheme();
         frames();
         timers();
         System.out.println("GmModelTest: " + pass + " passed, " + fail + " failed");
@@ -88,14 +89,14 @@ public final class GmModelTest {
     }
 
     static void items() {
-        eq(GmModel.ORDER.length, 14, "14 tiles (v3: colour space and HDR of the HB bar; X50 stock FreeSync, screen shift)");
-        eq(String.join(",", GmModel.ORDER), "lat,vrr,hfr,fs,pic,cs,dark,sr,ar,so,hdr,snd,aim,fps", "dock order of the prototype, FreeSync in Speed, screen shift after the aspect");
-        eq(GmModel.GROUPS.length, 4, "4 groups");
+        eq(GmModel.ORDER.length, 15, "15 tiles (v3: colour space and HDR of the HB bar; X50 stock FreeSync, screen shift, theme)");
+        eq(String.join(",", GmModel.ORDER), "lat,vrr,hfr,fs,pic,cs,dark,sr,ar,so,hdr,snd,aim,fps,theme", "dock order of the prototype, FreeSync in Speed, screen shift after the aspect, the theme last as stock");
+        eq(GmModel.GROUPS.length, 5, "5 groups (the theme in its own Menu group)");
         int n = 0;
         StringBuilder sb = new StringBuilder();
         for (String[] g : GmModel.GROUPS) { n += g.length; for (String k : g) sb.append(k).append(','); }
-        eq(n, 14, "groups hold the 14 tiles");
-        eq(sb.toString(), "lat,vrr,hfr,fs,pic,cs,dark,sr,ar,so,hdr,snd,aim,fps,", "groups in dock order");
+        eq(n, 15, "groups hold the 15 tiles");
+        eq(sb.toString(), "lat,vrr,hfr,fs,pic,cs,dark,sr,ar,so,hdr,snd,aim,fps,theme,", "groups in dock order");
         eq(GmModel.count(GmModel.PIC), 5, "5 game pictures");
         eq(GmModel.count(GmModel.SND), 3, "3 game sounds");
         eq(GmModel.count(GmModel.FPS), 4, "frame counter off/left/centre/right");
@@ -137,7 +138,7 @@ public final class GmModelTest {
         GmModel.Caps c = new GmModel.Caps();
         for (String k : GmModel.GATED) ok(!c.visible(k), "gated hidden before any read: " + k);
         for (String k : GmModel.PROVEN) ok(c.visible(k), "proven always visible: " + k);
-        eq(GmModel.visibleOrder(c).toString(), "[lat, hfr, sr, ar, so, aim, fps]", "dock without the gated items");
+        eq(GmModel.visibleOrder(c).toString(), "[lat, hfr, sr, ar, so, aim, fps, theme]", "dock without the gated items");
         c.onRead(GmModel.VRR, 7);
         ok(!c.visible(GmModel.VRR), "VRR read 7 (outside the stock range) stays hidden");
         c.onRead(GmModel.VRR, -1);
@@ -166,12 +167,12 @@ public final class GmModelTest {
         ok(!c.onReadBack(GmModel.SR, 1, 0), "proven item mismatch reported");
         ok(c.visible(GmModel.SR), "a proven item is never hidden by a mismatch");
         GmModel.Caps all = allCaps();
-        eq(GmModel.visibleOrder(all).size(), 11, "all 11 after good reads");
+        eq(GmModel.visibleOrder(all).size(), 12, "all 12 after good reads");
         List<String[]> g = GmModel.visibleGroups(new GmModel.Caps());
-        eq(g.size(), 3, "without the gated items the Sound group is empty and left out");
+        eq(g.size(), 4, "without the gated items the Sound group is empty and left out");
         StringBuilder sb = new StringBuilder();
         for (String[] r : g) sb.append(String.join("|", r)).append(' ');
-        eq(sb.toString().trim(), "0|lat|hfr 1|sr|ar|so 3|aim|fps", "empty Sound group left out");
+        eq(sb.toString().trim(), "0|lat|hfr 1|sr|ar|so 3|aim|fps 4|theme", "empty Sound group left out");
     }
 
     static void rawValues() {
@@ -416,6 +417,46 @@ public final class GmModelTest {
         eq(arr(GmModel.aimNudge(1840, 1000, GmModel.RIGHT)), "[1840, 1000]", "right edge kept");
         eq(arr(GmModel.aimNudge(1840, 1000, GmModel.DOWN)), "[1840, 1000]", "bottom edge kept");
         eq(arr(GmModel.aimNudge(83, 500, GmModel.LEFT)), "[80, 500]", "clamped at the left");
+        // stock draws both in its HDMI activity under the game menu activity: the open menu covers them
+        ok(GmModel.layerAim(false, false, true), "menu closed: the layer draws the crosshair");
+        ok(!GmModel.layerAim(true, false, true), "menu open: not the layer, the menu draws it under itself");
+        ok(GmModel.layerAim(true, true, false) && GmModel.layerAim(true, true, true), "moving: the layer draws it");
+        ok(!GmModel.layerAim(false, false, false), "crosshair off: nothing");
+        ok(GmModel.layerFps(false, GmModel.FPS_LEFT) && !GmModel.layerFps(true, GmModel.FPS_LEFT), "frame counter: layer only with the menu closed");
+        ok(!GmModel.layerFps(false, 0), "frame counter off: nothing");
+        ok(GmModel.menuAim(false, true) && !GmModel.menuAim(true, true) && !GmModel.menuAim(false, false), "under the menu: on and not moving");
+    }
+
+    /**
+     * The menu theme row (stock xhplayer MENU_THEME): values in the stock order, Auto when nothing (or something
+     * unknown) is stored, Default and Mecha hidden until their own art lands, the picture of each value.
+     */
+    static void menuTheme() {
+        eq(String.join(",", GmModel.THEMES), "default,switch,ps,xbox,mecha,auto", "stock order: Default, Switch, Play Station, Xbox, Mecha, Auto");
+        eq(GmModel.count(GmModel.TH), 6, "six theme values");
+        eq(GmModel.options(GmModel.TH).toString(), "[1, 2, 3, 5]", "offered now: Switch, PlayStation, Xbox, Auto (Default and Mecha wait for their art)");
+        ok(!GmModel.optionOffered(GmModel.TH, GmModel.THEME_DEFAULT), "Default hidden");
+        ok(!GmModel.optionOffered(GmModel.TH, GmModel.THEME_MECHA), "Mecha hidden");
+        eq(GmModel.refuse(GmModel.TH, GmModel.THEME_MECHA, state(0, 0, 1, 0, 0, 0, 0, 190)), GmModel.R_NOT_OFFERED, "a hidden theme is refused");
+        eq(GmModel.refuse(GmModel.TH, GmModel.THEME_PS, state(0, 0, 1, 0, 0, 0, 0, 190)), GmModel.OK, "PlayStation may be picked");
+        eq(GmModel.popupRefused(GmModel.TH, state(0, 1, 1, 0, 0, 0, 0, 190)), GmModel.OK, "the theme row opens in any state");
+        eq(GmModel.themeIndex(null), GmModel.THEME_AUTO, "nothing stored: Auto (stock default menu_theme.auto)");
+        eq(GmModel.themeIndex("bogus"), GmModel.THEME_AUTO, "unknown token: Auto");
+        for (int i = 0; i < GmModel.THEMES.length; i++) eq(GmModel.themeIndex(GmModel.themeToken(i)), i, "token round trip " + i);
+        eq(GmModel.picture(GmModel.THEME_AUTO, GmModel.TH_APPLE), GmModel.TH_APPLE, "Auto keeps the device's own picture");
+        eq(GmModel.picture(GmModel.THEME_AUTO, GmModel.TH_PS), GmModel.TH_PS, "Auto with a PS5: PS");
+        eq(GmModel.picture(GmModel.THEME_PS, GmModel.TH_XBOX), GmModel.TH_PS, "PlayStation picked on an Xbox: PS");
+        eq(GmModel.picture(GmModel.THEME_XBOX, GmModel.TH_COMPUTER), GmModel.TH_XBOX, "Xbox picked: Xbox");
+        eq(GmModel.picture(GmModel.THEME_SWITCH, GmModel.TH_PS), GmModel.TH_SWITCH, "Switch picked: Switch");
+        eq(GmModel.picture(GmModel.THEME_DEFAULT, GmModel.TH_PS), GmModel.THEME_PLACEHOLDER, "Default: placeholder until its art");
+        eq(GmModel.picture(GmModel.THEME_MECHA, GmModel.TH_PS), GmModel.THEME_PLACEHOLDER, "Mecha: placeholder until its art");
+        ok(GmModel.isConsole(GmModel.THEME_PLACEHOLDER), "the placeholder has controller frames");
+        GmModel.Caps c = new GmModel.Caps();
+        ok(c.visible(GmModel.TH), "not gated: shown wherever the profile names it");
+        ok(!GmModel.isGated(GmModel.TH), "no vendor call behind the theme");
+        c.allow(java.util.Arrays.asList(GmModel.LAT, GmModel.AIM));
+        ok(!c.visible(GmModel.TH), "a profile without theme (Z9X, HB) shows no theme tile");
+        eq(GmModel.visibleGroups(c).size(), 2, "no empty Menu group");
     }
 
     static void theme() {

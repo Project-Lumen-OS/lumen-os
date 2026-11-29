@@ -4,7 +4,7 @@
 the design notes).
 
 Per model: the registry entry, its own identity apart from the X50 Ultra / Ultra Max, the other TITAN and the Z9X, the
-in-trial installer's rows (check and dry run only, never LIVE), the X50 family table and its hash rule, the menu
+in-trial installer's rows (check and dry run only; the Max H0063 LIVE on v1.3.38, 2026-11-29), the X50 family table and its hash rule, the menu
 profile (the stock dianahypro / dianahymax tree: the X50 Ultra's rows on the Pro, the Ultra Max's on the Max, the
 TITAN picture modes on both), the v1.2.99 code table, the model properties, the build descriptor of the X50 family
 recipe, and the installer list and catalog: neither code is listed while installer_index.OTHER_LETTER_CODES is off
@@ -95,11 +95,14 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
 
 def revisions_cases(c, mc, iid, prod, *_):
     rows = dsu_revisions.rows(iid)
-    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), ("dry", mc, "v1.3.38"), ("refuse", mc, None)],
-          "%s in-trial rows: DRY on v1.2.99, v1.2.54 and v1.3.38, every other version refused: %s" % (mc, rows))
+    # 2026-11-29: the Max H0063 installs on v1.3.38 (gsi-research/H0063_FW_1.3.38.md), the others stay check only
+    v1338 = "live" if mc == "H0063" else "dry"
+    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), (v1338, mc, "v1.3.38"), ("refuse", mc, None)],
+          "%s in-trial rows: DRY on v1.2.99 and v1.2.54, %s on v1.3.38, every other version refused: %s" % (mc, v1338.upper(), rows))
     t = ix.table(iid)
     check([r[3] for r in t] == [prod, prod, prod, None], "the stock product of the rows that run: " + prod)
-    check(all(r[0] != "live" for r in t), "no LIVE row: the install stays closed")
+    check([r[2] for r in t if r[0] == "live"] == (["v1.3.38"] if mc == "H0063" else []),
+          "LIVE rows: v1.3.38 on the H0063 only, the install stays closed on the other TITAN")
     fw = registry.get(str(G), c)["vendor_firmware"]
     check(all(r[2] in fw for r in rows if r[2]), "every row version is a registry stock version")
     for p in ("x50", "x50max", "z9x", "hb", "titanpro", "titanmax"):

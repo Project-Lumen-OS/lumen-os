@@ -36,7 +36,7 @@ public final class MenuProfile {
     public static final Set<String> EYE_GEAR_SHORT = set("restore", "restore_off");
     /** Game menu dock items in their fixed order (GmModel.ORDER) and controller themes (GmModel.TH_*). */
     public static final List<String> GAME_ITEMS = Collections.unmodifiableList(Arrays.asList(
-            "lat", "vrr", "hfr", "fs", "pic", "cs", "dark", "sr", "ar", "so", "hdr", "snd", "aim", "fps"));
+            "lat", "vrr", "hfr", "fs", "pic", "cs", "dark", "sr", "ar", "so", "hdr", "snd", "aim", "fps", "theme"));
     /** Game menu colour spaces in menu order (GmModel.CS_TOKENS); a profile's game_menu.cs is a subset in this order. */
     public static final List<String> GAME_CS = Collections.unmodifiableList(Arrays.asList(
             "native", "bt2020", "adobe", "p3", "bt709"));

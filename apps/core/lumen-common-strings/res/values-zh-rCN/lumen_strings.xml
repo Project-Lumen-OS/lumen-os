@@ -92,6 +92,7 @@
     <string name="lumen_game">游戏</string>
     <string name="lumen_game_hdmi">游戏（HDMI）</string>
     <string name="lumen_game_mode">游戏模式</string>
+    <string name="lumen_game_menu">游戏菜单</string>
     <string name="lumen_game_mode_2">游戏模式</string>
     <string name="lumen_game_mode_on">游戏模式已开启</string>
     <string name="lumen_game_speed">响应速度</string>

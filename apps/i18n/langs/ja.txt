@@ -768,6 +768,7 @@ lumen_front_ceiling=フロント・天吊り
 lumen_full=フル
 lumen_game=ゲーム
 lumen_game_hdmi=ゲーム（HDMI）
+lumen_game_menu=ゲームメニュー
 lumen_game_mode=ゲームモード
 lumen_game_mode_2=ゲームモード
 lumen_game_mode_on=ゲームモード オン

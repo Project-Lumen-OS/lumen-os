@@ -770,6 +770,7 @@ lumen_front_ceiling=Avant, plafond
 lumen_full=Complète
 lumen_game=Jeu
 lumen_game_hdmi=Jeu (HDMI)
+lumen_game_menu=Menu du jeu
 lumen_game_mode=Mode jeu
 lumen_game_mode_2=Mode jeu
 lumen_game_mode_on=Mode jeu activé

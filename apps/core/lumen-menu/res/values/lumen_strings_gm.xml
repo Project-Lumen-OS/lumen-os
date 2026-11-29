@@ -28,6 +28,8 @@
     <string name="lumen_gm_off">Off</string>
     <string name="lumen_gm_on">On</string>
     <string name="lumen_gm_auto">Auto</string>
+    <string name="lumen_gm_theme_default">Default</string>
+    <string name="lumen_gm_theme_mecha">Mecha</string>
     <string name="lumen_gm_pic">Picture mode</string>
     <string name="lumen_gm_pic_0">@string/lumen_standard_2</string>
     <string name="lumen_gm_pic_4">Sports</string>
@@ -85,4 +87,6 @@
     <string name="lumen_gm_so_move">▲▼ Adjust position</string>
     <string name="lumen_gm_so_reset">Long press OK to reset</string>
     <string name="lumen_gm_rule_so_ratio">Screen shift works only with the 21:9 or 32:9 aspect ratio</string>
+    <string name="lumen_gm_need_source">Connect a signal source and try again</string>
+    <string name="lumen_gm_need_game_mode">Turn on the game mode and try again</string>
 </resources>

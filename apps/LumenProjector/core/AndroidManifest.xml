@@ -312,6 +312,11 @@
                 <action android:name="org.lumen.projector.action.SHOW_PANEL" />
                 <!-- the remote's 3D key (lumen-remote key action "3d", org.lumen.menu.MenuRequest.QUICK_3D) -->
                 <action android:name="org.lumen.projector.action.QUICK_3D" />
+                <!-- the other stock custom-key functions (lumen-remote key actions, org.lumen.menu.MenuRequest) -->
+                <action android:name="org.lumen.projector.action.PICTURE_PRO" />
+                <action android:name="org.lumen.projector.action.BRIGHTNESS" />
+                <action android:name="org.lumen.projector.action.GAME_MODE" />
+                <action android:name="org.lumen.projector.action.GAME_MENU" />
             </intent-filter>
         </receiver>
         <receiver

@@ -455,6 +455,14 @@ public final class SignalTest {
                 s.rows.subList(sec, sec + 3).toString());
         ok("no picture mode among the input rows", k.indexOf("picture_mode") > k.indexOf("r_freesync"));
         eq("without menu words: no rows (never a raw token)", false, keys(SignalSheet.build(v, allItems(), WORDS)).contains("picture_mode"));
+        v.game = true;
+        s = SignalSheet.build(v, allItems(), MENU);
+        ok("game mode on: the picture mode row says the game mode runs beside the kept picture mode",
+                s.cardRows.toString().contains("M:picture.mode = picture.mode=standard") && s.cardRows.toString().contains("r_game_mode"));
+        v.game = false;
+        ok("game mode off: no game note on the picture mode row",
+                !SignalSheet.build(v, allItems(), MENU).cardRows.toString().contains("r_game_mode"));
+        v.game = null;
         v.pictureMode = "x";
         v.memc = null;
         s = SignalSheet.build(v, allItems(), MENU);

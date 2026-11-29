@@ -56,11 +56,17 @@ final class GmModel {
      * aspect ratio is 21:9 or 32:9 (MutexManager toast_not_support_screen_offset); shown only where the aspect item is.
      */
     static final String SO = "so";
-    /** Dock groups of the prototype: Speed, Picture, Sound, Over the game. */
-    static final String[][] GROUPS = {{LAT, VRR, HFR, FS}, {PIC, CS, DARK, SR, AR, SO, HDR}, {SND}, {AIM, FPS}};
-    static final String[] ORDER = {LAT, VRR, HFR, FS, PIC, CS, DARK, SR, AR, SO, HDR, SND, AIM, FPS};
+    /**
+     * Menu theme (stock xhplayer MENU_THEME, the last row of every stock list): which console picture the status card
+     * shows. Auto (the default) picks it from the device behind the port; a manual pick is kept per HDMI port. No
+     * vendor call.
+     */
+    static final String TH = "theme";
+    /** Dock groups of the prototype: Speed, Picture, Sound, Over the game, then Menu (the theme). */
+    static final String[][] GROUPS = {{LAT, VRR, HFR, FS}, {PIC, CS, DARK, SR, AR, SO, HDR}, {SND}, {AIM, FPS}, {TH}};
+    static final String[] ORDER = {LAT, VRR, HFR, FS, PIC, CS, DARK, SR, AR, SO, HDR, SND, AIM, FPS, TH};
     /** Items whose vendor calls Lumen already used and proved, or that need no vendor call. */
-    static final String[] PROVEN = {LAT, HFR, SR, AR, AIM, FPS};
+    static final String[] PROVEN = {LAT, HFR, SR, AR, AIM, FPS, TH};
     /** Items with vendor calls new in Lumen (the stock menu sends them): behind the capability check. */
     static final String[] GATED = {VRR, PIC, DARK, SND, CS, HDR, FS};
 
@@ -81,6 +87,7 @@ final class GmModel {
             case FPS: return 4;
             case AR: return 4;          // Auto, 16:9, 21:9, 32:9 (the wide two only with the profile's ar_wide)
             case AIM: case SO: return 0;
+            case TH: return THEMES.length;
             default: return 2;
         }
     }
@@ -261,6 +268,7 @@ final class GmModel {
     /** Whether option {@code i} of item {@code k} is offered on this device. */
     static boolean optionOffered(String k, int i) {
         if (AR.equals(k)) return arWire(i) >= 0;
+        if (TH.equals(k)) return i >= 0 && i < THEMES.length && THEME_DRAWN[i];
         if (CS.equals(k)) return i >= 0 && i < csOffered.length && csOffered[i];
         return i >= 0 && i < count(k);
     }
@@ -512,6 +520,21 @@ final class GmModel {
     }
 
     /** Crosshair position in design px (1920 x 1080), 6 px per key, kept 80 px off the edges. */
+    /**
+     * Where the crosshair and the frame counter are drawn. Stock xhplayer draws them inside its HDMI activity
+     * (InputActivity GameView: CrossHairCell, FpsCell; their visibility is their own switch only) and its game menu is a
+     * translucent activity above it (GameMenuActivity), so the open menu covers them. Here the layer window draws them
+     * while the menu is closed; while it is open the menu draws them as its bottom layer (GmView: under the shade, the
+     * cards, the dock and the popups) and the layer keeps only the crosshair being moved (Lumen's move mode).
+     */
+    static boolean layerAim(boolean menu, boolean moving, boolean aimOn) { return moving || (aimOn && !menu); }
+
+    /** The frame counter of the layer window: only while the menu is closed (the menu draws it under itself). */
+    static boolean layerFps(boolean menu, int fpsPos) { return fpsPos != 0 && !menu; }
+
+    /** The crosshair the open menu draws under itself: switched on and not being moved (the layer shows that one). */
+    static boolean menuAim(boolean moving, boolean aimOn) { return aimOn && !moving; }
+
     static final int AIM_STEP = 6, AIM_MIN_X = 80, AIM_MAX_X = 1840, AIM_MIN_Y = 80, AIM_MAX_Y = 1000;
 
     static int[] aimNudge(int x, int y, int key) {
@@ -642,6 +665,46 @@ final class GmModel {
             case TH_APPLE: return 0xFFB9C3D6;
             case TH_WINDOWS: return 0xFF2D8CFF;
             default: return 0xFF3B78E7;
+        }
+    }
+
+    // ---- the menu theme row (stock MENU_THEME)
+    /**
+     * Theme values in the stock list order (xhplayer BaseConfigKt.MENU_THEME: Default, Switch, Play Station, Xbox,
+     * Mecha, Auto); stored per HDMI port by these tokens (stock GameMenuUtils menuTheme_<hdmi name>, Auto when unset).
+     */
+    static final String[] THEMES = {"default", "switch", "ps", "xbox", "mecha", "auto"};
+    static final int THEME_DEFAULT = 0, THEME_SWITCH = 1, THEME_PS = 2, THEME_XBOX = 3, THEME_MECHA = 4, THEME_AUTO = 5;
+    /**
+     * Themes with our own art. Default and Mecha wait for the owner's pick of their art (2026-11-28): hidden from the
+     * list until then, and a stored value of theirs shows the PLACEHOLDER picture below.
+     */
+    static final boolean[] THEME_DRAWN = {false, true, true, true, false, true};
+    /** PLACEHOLDER picture of Default and Mecha until their own art lands: the generic pad. */
+    static final String THEME_PLACEHOLDER = TH_PAD;
+
+    /** Menu value of a stored token: Auto for none or an unknown token. */
+    static int themeIndex(String token) {
+        for (int i = 0; i < THEMES.length; i++) if (THEMES[i].equals(token)) return i;
+        return THEME_AUTO;
+    }
+
+    static String themeToken(int v) {
+        if (v < 0 || v >= THEMES.length) throw new IllegalArgumentException("theme " + v);
+        return THEMES[v];
+    }
+
+    /**
+     * The card's picture for menu theme {@code v}: Auto keeps {@code auto} (the device's own picture, {@link #theme});
+     * a console theme its controller; Default and Mecha the placeholder until their art lands.
+     */
+    static String picture(int v, String auto) {
+        switch (v) {
+            case THEME_SWITCH: return TH_SWITCH;
+            case THEME_PS: return TH_PS;
+            case THEME_XBOX: return TH_XBOX;
+            case THEME_DEFAULT: case THEME_MECHA: return THEME_PLACEHOLDER;
+            default: return auto;
         }
     }
 

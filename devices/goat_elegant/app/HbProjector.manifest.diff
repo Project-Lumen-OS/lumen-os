@@ -130,7 +130,7 @@
              android:exported="true"
              android:label="@string/recents_title"
              android:theme="@style/Theme.Z9x.Recents"
-@@ -291,31 +301,38 @@
+@@ -291,27 +301,31 @@
               permission is checked in call(). -->
          <provider
              android:name=".setup.SetupBridgeProvider"
@@ -150,11 +150,12 @@
                  <action android:name="org.lumen.projector.action.SET_LAUNCHER" />
              </intent-filter>
          </receiver>
+-        <receiver
+-            android:name=".home.PanelRequestReceiver"
 +        <!-- HB (hb-t5): HbPanelRequestReceiver in place of the shared home.PanelRequestReceiver: the sleep timer
 +             tile opens the timer card, and the power tiles are refused right after a standby wake; every other
 +             request goes to PanelRequestReceiver unchanged. -->
-         <receiver
--            android:name=".home.PanelRequestReceiver"
++        <receiver
 +            android:name=".home.HbPanelRequestReceiver"
 +            android:directBootAware="false"
              android:exported="true"
@@ -163,6 +164,11 @@
                  <action android:name="org.lumen.projector.action.SHOW_PANEL" />
 -                <!-- the remote's 3D key (lumen-remote key action "3d", org.lumen.menu.MenuRequest.QUICK_3D) -->
 -                <action android:name="org.lumen.projector.action.QUICK_3D" />
+                 <!-- the other stock custom-key functions (lumen-remote key actions, org.lumen.menu.MenuRequest) -->
+                 <action android:name="org.lumen.projector.action.PICTURE_PRO" />
+                 <action android:name="org.lumen.projector.action.BRIGHTNESS" />
+@@ -319,8 +333,11 @@
+                 <action android:name="org.lumen.projector.action.GAME_MENU" />
              </intent-filter>
          </receiver>
 +        <!-- HB OTA (OTA_CLIENT.md S5): org.lumen.updater (LumenUpdater, Ota.setBusy) reports busy / restart when
@@ -173,25 +179,25 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.OTA_STATE">
              <intent-filter>
-@@ -325,8 +342,17 @@
+@@ -330,8 +347,17 @@
  
          <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
               standby_state; the signature permission STANDBY_STATE is checked in call()). -->
 +        <!-- Z9X HB: the Lumen Home tiles this projector does not offer (caps) and "no battery", for Lumen Home
 +             (apps/LumenHome ProjectorBridge; the Play 6 contract): read only, no HAL call, so no permission. -->
-         <provider
++        <provider
 +            android:name=".device.DeviceStateProvider"
 +            android:directBootAware="false"
 +            android:authorities="org.lumen.projector.device"
 +            android:exported="true" />
 +
-+        <provider
+         <provider
              android:name=".power.StandbyStateProvider"
 +            android:directBootAware="false"
              android:authorities="org.lumen.projector.standbystate"
              android:exported="true"
              android:permission="org.lumen.projector.permission.STANDBY_STATE" />
-@@ -334,11 +360,13 @@
+@@ -339,11 +365,13 @@
          <!-- GLOBAL_BUTTON from PhoneWindowManager (explicit, protected): no intent-filter. -->
          <receiver
              android:name=".KeyReceiver"
@@ -205,7 +211,7 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.SHOW_SOURCE">
              <intent-filter>
-@@ -349,6 +377,7 @@
+@@ -354,6 +382,7 @@
          <!-- Shared notification card on request of org.lumen.tvinput (signature permission). -->
          <receiver
              android:name=".ui.NotifyRequestReceiver"
@@ -213,7 +219,7 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.NOTIFY">
              <intent-filter>
-@@ -359,6 +388,7 @@
+@@ -364,6 +393,7 @@
          <!-- ===== v6.2 module "game" BEGIN: HDMI session / CEC events from org.lumen.tvinput ===== -->
          <receiver
              android:name=".game.HdmiEventReceiver"
@@ -221,7 +227,7 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.HDMI_EVENT">
              <intent-filter>
-@@ -367,9 +397,11 @@
+@@ -372,9 +402,11 @@
          </receiver>
          <!-- ===== v6.2 module "game" END ===== -->
  
@@ -234,7 +240,7 @@
              android:exported="false">
              <intent-filter>
                  <action android:name="android.intent.action.BOOT_COMPLETED" />
-@@ -384,6 +416,7 @@
+@@ -389,6 +421,7 @@
               No new permission: WRITE_DREAM_STATE / WRITE_SECURE_SETTINGS / WRITE_SETTINGS are held. -->
          <service
              android:name=".dream.ClockDream"
@@ -242,7 +248,7 @@
              android:exported="true"
              android:label="@string/dream_label"
              android:permission="android.permission.BIND_DREAM_SERVICE">
-@@ -401,6 +434,7 @@
+@@ -406,6 +439,7 @@
               BIND_DREAM_SERVICE permission, Lineage 21 DreamManagerService.java:580-593). -->
          <service
              android:name=".dream.StandbyIdleDream"

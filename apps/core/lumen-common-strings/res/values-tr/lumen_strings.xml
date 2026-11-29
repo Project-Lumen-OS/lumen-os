@@ -92,6 +92,7 @@
     <string name="lumen_game">Oyun</string>
     <string name="lumen_game_hdmi">Oyun (HDMI)</string>
     <string name="lumen_game_mode">Oyun modu</string>
+    <string name="lumen_game_menu">Oyun menüsü</string>
     <string name="lumen_game_mode_2">Oyun modu</string>
     <string name="lumen_game_mode_on">Oyun modu açık</string>
     <string name="lumen_game_speed">Tepki hızı</string>

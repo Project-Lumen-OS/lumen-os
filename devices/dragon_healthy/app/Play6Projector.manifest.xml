@@ -258,6 +258,11 @@
             android:permission="org.lumen.projector.permission.SHOW_PANEL">
             <intent-filter>
                 <action android:name="org.lumen.projector.action.SHOW_PANEL" />
+                <!-- the other stock custom-key functions (lumen-remote key actions, org.lumen.menu.MenuRequest) -->
+                <action android:name="org.lumen.projector.action.PICTURE_PRO" />
+                <action android:name="org.lumen.projector.action.BRIGHTNESS" />
+                <action android:name="org.lumen.projector.action.GAME_MODE" />
+                <action android:name="org.lumen.projector.action.GAME_MENU" />
             </intent-filter>
         </receiver>
 

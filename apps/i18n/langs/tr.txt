@@ -769,6 +769,7 @@ lumen_front_ceiling=Önden, tavan
 lumen_full=Tam
 lumen_game=Oyun
 lumen_game_hdmi=Oyun (HDMI)
+lumen_game_menu=Oyun menüsü
 lumen_game_mode=Oyun modu
 lumen_game_mode_2=Oyun modu
 lumen_game_mode_on=Oyun modu açık

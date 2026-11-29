@@ -768,6 +768,7 @@ lumen_front_ceiling=正投吊掛
 lumen_full=完整
 lumen_game=遊戲
 lumen_game_hdmi=遊戲（HDMI）
+lumen_game_menu=遊戲選單
 lumen_game_mode=遊戲模式
 lumen_game_mode_2=遊戲模式
 lumen_game_mode_on=遊戲模式已開啟

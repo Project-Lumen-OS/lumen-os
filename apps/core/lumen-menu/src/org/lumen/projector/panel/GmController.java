@@ -27,8 +27,13 @@ final class GmController {
     GmModel.Source source;
     /** The user marked this input as a console (GameProfile, Projector settings). */
     final boolean consolePort;
-    /** Name on the card (GmModel.shownName, null = the port) and picture theme, from source and the ALLM read. */
-    String cecName, theme;
+    /**
+     * Name on the card (GmModel.shownName, null = the port), the device's own picture (autoTheme, from source and the
+     * ALLM read) and the picture shown (theme: autoTheme unless the menu theme row names another).
+     */
+    String cecName, theme, autoTheme;
+    /** The menu theme row (GmModel.THEMES index), kept per HDMI port (GameMenu.sThemes); Auto unless picked. */
+    int menuTheme;
     GmOverlays overlays;
 
     final GmModel.State state = new GmModel.State();
@@ -64,6 +69,8 @@ final class GmController {
         this.first = first;
         this.source = source == null ? GmModel.Source.NONE : source;
         this.consolePort = consolePort;
+        menuTheme = GmModel.themeIndex(GameMenu.sThemes.get(port));
+        state.set(GmModel.TH, menuTheme);
         updateTheme();
     }
 
@@ -74,10 +81,15 @@ final class GmController {
      */
     private void updateTheme() {
         boolean hint = consolePort || (snap != null && Boolean.TRUE.equals(snap.allm));
-        String t = GmModel.theme(source, hint);
-        if (!t.equals(theme)) Log.i(GameMenu.TAG, "HDMI " + port + " device " + source + (hint ? " (console hint)" : "") + ": " + t);
+        String a = GmModel.theme(source, hint);
+        String t = GmModel.picture(menuTheme, a);
+        if (!t.equals(theme) || !a.equals(autoTheme)) {
+            Log.i(GameMenu.TAG, "HDMI " + port + " device " + source + (hint ? " (console hint)" : "") + ": " + a
+                    + (t.equals(a) ? "" : ", menu theme " + GmModel.themeToken(menuTheme) + ": " + t));
+        }
+        autoTheme = a;
         theme = t;
-        cecName = GmModel.shownName(source.name, theme);
+        cecName = GmModel.shownName(source.name, autoTheme);
     }
 
     /** A fresh CEC read of the port (GameMenu.Watch). Main thread. */
@@ -91,6 +103,12 @@ final class GmController {
     View view() {
         if (root == null) {
             view = new GmView(app, this);
+            // The menu is one drawn view with no focusable child. A host whose window hands keys down the focus chain
+            // (ActivityPanelHost, the X50 family's menu activity) gives a key only to a focused view, so the menu
+            // takes the focus itself; without it the D-pad and OK reached nothing on TITAN and only BACK worked.
+            view.setFocusableInTouchMode(true);              // focusable, also after a mouse or touch input
+            view.setDefaultFocusHighlightEnabled(false);
+            view.setSoundEffectsEnabled(false);              // as before: the host's OK click never sounded here
             root = GmStage.wrap(app, view);
         }
         return root;
@@ -111,6 +129,7 @@ final class GmController {
     // ================================================================== lifecycle
     void onShown() {
         shownAt = SystemClock.uptimeMillis();
+        gmView().requestFocus();
         gmView().enter();
         refresh();
     }
@@ -412,6 +431,15 @@ final class GmController {
     // ================================================================== writes
     /** A value picked in a popup: stock rules, the Turbo question, then the write and its read-back. */
     void choose(String k, int v) {
+        if (GmModel.TH.equals(k)) {               // stock OtherViewModel.setMenuTheme: stored, the menu changes at once
+            if (!GmModel.optionOffered(k, v) || v == menuTheme) return;
+            menuTheme = v;
+            state.set(k, v);
+            GameMenu.sThemes.put(port, GmModel.themeToken(v));
+            updateTheme();
+            invalidate();
+            return;
+        }
         if (GmModel.FPS.equals(k)) {
             if (overlays != null) overlays.setFps(v);
             state.set(k, v);

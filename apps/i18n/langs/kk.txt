@@ -769,6 +769,7 @@ lumen_front_ceiling=Алдыңғы, төбе
 lumen_full=Толық
 lumen_game=Ойын
 lumen_game_hdmi=Ойындар (HDMI)
+lumen_game_menu=Ойын мәзірі
 lumen_game_mode=Ойын режимі
 lumen_game_mode_2=Ойын режимі
 lumen_game_mode_on=Ойын режимі қосулы
