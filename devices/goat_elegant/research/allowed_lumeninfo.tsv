@@ -6,6 +6,9 @@
 # and signature, none a BANNED / REVIEW row of banned.tsv, none in allowed.tsv, and every PLAN row must be in
 # allowed.tsv or here. DISPLAY 26 isPlayingHDRVideo of the maintainer's list is NOT here: banned.tsv has it BANNED
 # (P6-NoteA, Z9X IGmpf 194 forbidden); it stays out until its own decision.
+# A row HbProjector starts to send leaves this file for allowed.tsv, and LumenInfo keeps it as a row there: TV 153
+# getHdmiHwConfig (2026-11-18, signal panel port row), DISPLAY 57 getOutputTimingInfo (2026-11-29, the HB player
+# start area check as stock xhplayer InputActivity.checkAndResetDisplayArea).
 #
 # Read-only proof per row: the signature (aidl_codes.tsv) has no setter shape (only a port / device selector or the
 # DISPLAY 103 source + picture mode as arguments, a value or an out-struct back); the stock callers only read the
@@ -21,7 +24,6 @@ GmTvManager	70	getHdmiConnectStatus	boolean(byte)	cable on an HDMI port; proxy w
 GmTvManager	122	getVideoInfo	boolean(stVideoInfo)	out struct width/height/frameRate/bHdmiOrDvi/videoType; proxy writes token only, reads boolean then flag + stVideoInfo.readFromParcel; stock gmuiapi GmTvManager.getVideoInfo (SystemUI manager:742) reads the fields
 GmTvManager	135	isHdrVividPlaying	boolean()	HDR Vivid playing flag; proxy reads boolean; stock MiddlewareManager (newsettings:268) via GmDisplayManager.isHdrVividPlaying
 DisplayManager	31	getScreenResolution	ScreenResolution()	digital zoom/shift state Center/Horizontal/verticality; proxy readTypedObject(ScreenResolution); stock KeyStoneManager.getScreenResolution (newsettings keystone:220) reads Center
-DisplayManager	57	getOutputTimingInfo	boolean(OutputTimingInfo)	out struct user_timing_idx/disp_width/disp_height/curr_timing_idx/curr_hres/curr_vres/vfreq; proxy reads boolean then flag + struct; stock GmTrapzoidUtils (newsettings utils:96), V3DisplayManager.isHighFrameRateOn / getOutputTiming (newsettings api3:247/259)
 DisplayManager	145	getColorSpaceInfo	boolean(int, int, ColorSpaceInfo_st)	out struct colorSpaceType/colorSpaceLevel for (source, picture mode); proxy writeInt x2, reads boolean then flag + struct; stock V3DisplayManager.getColorSpaceInfo (newsettings api3:578-593)
 GmAudioManager	13	getAudioDelay	int()	audio delay ms; proxy reads int; stock GmAudioManagerWrapper.getAudioDelay (SystemUI middle:64)
 GmAudioManager	28	getARCType	byte()	ARC output type, 0 = none; proxy reads byte; stock GimiAudioService (XgimiService common:450/459/530) tests > 0

@@ -150,6 +150,24 @@ public final class ProjectorBridge {
         return s != null && (s.equals("ready") || s.equals("downloaded") || s.equals("reboot_required"));
     }
 
+    /**
+     * The updater's state and the version it offers, {state, version} (io thread): the update chip of Home's corner
+     * (UpdateOffer). null when the updater is missing or refuses (no OTA_STATE permission).
+     */
+    public static String[] updateState(Context c) {
+        try (ContentProviderClient cl = c.getContentResolver().acquireUnstableContentProviderClient(UPDATER_URI)) {
+            if (cl == null) return null;
+            Bundle b = cl.call("state", null, null);
+            if (b == null) return null;
+            return new String[] {b.getString("state"), b.getString("version", "")};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The updater says its state changed (a nudge only: Home reads the state again from the provider). */
+    public static final String ACTION_UPDATE_STATE = "org.lumen.updater.action.OTA_STATE";
+
     public static void openUpdater(Context c) {
         try {
             c.startActivity(new Intent("android.settings.SYSTEM_UPDATE_SETTINGS").setPackage(UPDATER)

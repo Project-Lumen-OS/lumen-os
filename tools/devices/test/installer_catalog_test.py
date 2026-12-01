@@ -227,8 +227,8 @@ def titan_cases(c, t):
         img = "lumen-os-%s-nogms-system.img" % tag
         check(set(got or {}) == {"beta"} and b["version"] == ver and b["image"] == GH + tag + "/" + img
               and b["size"] == 1086758912 and b["sha256"] == sha and b["sums"] == GH + tag + "/SHA256SUMS" and b["way"] == "trial"
-              and b["install"] and not b["clears_leftovers"] and b["stock"] == ["v1.2.99", "v1.2.54", "v1.3.38"],
-              "TITAN %s beta %s from %s (the updates release image)" % (code, ver, tag))
+              and b["install"] and b["clears_leftovers"] and b["stock"] == ["v1.2.99", "v1.2.54", "v1.3.38"],
+              "TITAN %s beta %s from %s (the updates release image, its install clears the XGIMI update leftovers)" % (code, ver, tag))
     try:
         ic.strict(v2, 2)
         check(True, "TITAN: catalog-v2.json with both rows passes the strict format")
@@ -619,9 +619,9 @@ def main():
     _, h48 = builds(c, "G0148")
     clears = {(e["model"], b["channel"]): b["clears_leftovers"] for e in c["models"] for b in e["builds"]}
     check(clears == {("G0082", "beta"): True, ("G0130", "beta"): True, ("G0148", "beta"): True, ("G0111", "beta"): False,
-                     ("G0100", "beta"): False, ("G0155", "beta"): False, ("G0058", "stable"): False, ("H0061", "beta"): False,
-                     ("H0062", "beta"): False, ("H0063", "beta"): False},
-          "leftovers cleared by the Z9X and HB betas only: %s" % clears)
+                     ("G0100", "beta"): False, ("G0155", "beta"): False, ("G0058", "stable"): False, ("H0061", "beta"): True,
+                     ("H0062", "beta"): True, ("H0063", "beta"): True},
+          "leftovers cleared by the Z9X, HB and TITAN betas only: %s" % clears)
     check(h48["refused"][0]["version"] == "v6.16.24" and "6.17.12" in h48["refused"][0]["message"]["en"] and h48["config_check"],
           "G0148 on 6.16.24 refused with its text")
     _, rs = builds(c, "G0155")

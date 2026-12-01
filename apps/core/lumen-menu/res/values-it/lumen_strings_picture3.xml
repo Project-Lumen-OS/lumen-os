@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Altro</string>
     <string name="lumen_m_picture_settings">Impostazioni professionali</string>
     <string name="lumen_m_black_tuning">Regolazione dinamica del livello del nero</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Immagine su tutti gli ingressi</string>
+    <string name="lumen_m_inputs_same">Stesse impostazioni su tutti gli ingressi</string>
+    <string name="lumen_m_inputs_same_ask">Le impostazioni di %1$s (%2$s) di questo ingresso passano ora a tutti gli altri ingressi, e così ogni modifica successiva. Continuare?</string>
+    <string name="lumen_m_inputs_copy">Copia su tutti gli ingressi</string>
+    <string name="lumen_m_inputs_copy_ask">Le impostazioni di %1$s (%2$s) di questo ingresso passano a tutti gli altri ingressi. Ogni ingresso le riceve la prossima volta che mostra questa modalità con questo tipo di segnale. Continuare?</string>
+    <string name="lumen_m_inputs_copied">Copiato. Gli altri ingressi ricevono queste impostazioni quando mostrano questa modalità.</string>
+    <string name="lumen_m_inputs_undo">Annulla copia</string>
+    <string name="lumen_m_inputs_undo_ask">Ogni ingresso riottiene le impostazioni di %1$s (%2$s) che aveva prima della copia. Continuare?</string>
+    <string name="lumen_m_inputs_undone">Le impostazioni precedenti sono tornate.</string>
 </resources>

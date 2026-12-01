@@ -3,7 +3,7 @@ package org.lumen.sensors;
 
 /** What the last reads gave. A read that failed or answered out of range leaves its field empty: no row. Pure. */
 public final class SensorValues {
-    public Integer tempSystem, tempLight, tempSoc, cpuPercent, ramPercent;
+    public Integer tempSystem, tempLight, tempDmd, tempSoc, cpuPercent, ramPercent;
     /** distance to the wall in mm */
     public Integer tofMm;
     /** accelerometer x, y, z in 1/1000 g and gyroscope x, y, z (raw counts), as the vendor reports them */
@@ -15,6 +15,7 @@ public final class SensorValues {
             switch (i) {
                 case TEMP_SYSTEM: tempSystem = fresh.tempSystem; break;
                 case TEMP_LIGHT: tempLight = fresh.tempLight; break;
+                case TEMP_DMD: tempDmd = fresh.tempDmd; break;
                 case TOF: tofMm = fresh.tofMm; break;
                 case MOTION: accel = fresh.accel; gyro = fresh.gyro; break;
                 case TEMP_SOC: tempSoc = fresh.tempSoc; break;

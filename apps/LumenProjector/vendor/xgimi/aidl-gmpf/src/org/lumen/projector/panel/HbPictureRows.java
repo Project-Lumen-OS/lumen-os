@@ -45,7 +45,7 @@ final class HbPictureRows extends HbRows {
                 }
                 Boolean db = dynamicBlack(g2);
                 g.setLampLevel(v);                                              // DISPLAY 6
-                dynamicBlackOff(g2, db, R.string.panel_lamp);
+                dynamicBlackOff(g, g2, db, R.string.panel_lamp);
                 return null;
             }
             case BOOST:
@@ -57,7 +57,7 @@ final class HbPictureRows extends HbRows {
                 if (w == null) throw new IllegalArgumentException("colour temperature " + value);
                 Boolean db = dynamicBlack(g2);
                 g.setColorTemp(w == 0 ? ColorTemp.STANDARD : ColorTemp.MOVIE);   // DISPLAY 4
-                dynamicBlackOff(g2, db, R.string.panel_color_temp);
+                dynamicBlackOff(g, g2, db, R.string.panel_color_temp);
                 return null;
             }
             case PICTURE_MEMC: {
@@ -137,7 +137,7 @@ final class HbPictureRows extends HbRows {
         Log.i(TAG, "151(" + (on ? 1 : 0) + ") -> " + ret + ", 152 -> " + lensAfter + ", picture mode " + pmAfter + ": " + o);
         if (o == BoostOutcome.LOCKED_BY_PICTURE_MODE) return boostLocked(pmAfter);
         if (o == BoostOutcome.FAILED) throw new IllegalStateException("151 returned " + ret + ", 152 reads " + lensAfter);
-        dynamicBlackOff(g2, db, R.string.panel_boost);
+        dynamicBlackOff(g, g2, db, R.string.panel_boost);
         return null;
     }
 
@@ -193,7 +193,7 @@ final class HbPictureRows extends HbRows {
         return null;
     }
 
-    /** Picture sliders: through the HB slide coalescer (newest value, one write in flight), as the HB panel did. */
+    /** Picture sliders: the menu's slider commits the final value 200 ms after the last step; one write, read back. */
     void setPq(String item, String value, Consumer<Result> cb) {
         PqItem it;
         switch (item) {
@@ -220,8 +220,13 @@ final class HbPictureRows extends HbRows {
         return prefs.getInt(QuickPanel.KEY_GAME_MODE, -1) == 1 && hdmiNow(g);
     }
 
-    /** HAL thread: the stock notice when the vendor turned dynamic black off after our setter (event 19 DB_OFF). */
-    private void dynamicBlackOff(Gmpf2Client g2, Boolean before, int causeRes) {
+    /**
+     * HAL thread, after our setter of the light, the colour temperature or Boost: the dynamic black on screen is the one
+     * the user's option Same contrast and DBLE everywhere holds now (the vendor's DB_OFF wins, as stock), then the stock
+     * notice when the vendor turned dynamic black off (event 19 DB_OFF).
+     */
+    private void dynamicBlackOff(GmpfClient g, Gmpf2Client g2, Boolean before, int causeRes) {
+        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
         if (!Boolean.TRUE.equals(before)) return;
         if (!Boolean.FALSE.equals(dynamicBlack(g2))) return;
         Log.i(TAG, "dynamic black turned off by the vendor after " + app.getString(causeRes));

@@ -14,6 +14,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.home.App;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;
@@ -190,12 +191,8 @@ public final class HomeLoader {
     private static void inputs(Context c, Prefs p, HomeData d) {
         Resources r = c.getResources();
         for (Card k : InputSource.inputs(c, p.map(Prefs.K_INPUT_LABELS))) {
-            boolean none = org.lumen.home.data.PortChip.off(k.state);
-            String port = k.desc != null && !k.desc.isEmpty() ? k.desc : k.title;
-            String dev = k.desc != null && !k.desc.isEmpty() ? k.title : "";
-            k.title = port;
-            k.meta = none || dev.isEmpty() ? r.getString(R.string.nothing_connected) : dev;
-            if (!none && dev.isEmpty()) k.meta = InputSource.stateText(c, k.state);
+            // the port's name over the device's or the state's word (the one wording, lumen-hdmiports)
+            PortChip.lines(k, state -> HdmiPorts.words(c, state));
             k.icon = R.drawable.ic_hdmi;
             d.inputs.add(k);
         }

@@ -1,6 +1,7 @@
 # The XGIMI gmpf value types (apps/LumenProjector/vendor/xgimi/gmpf) the Play 6 projector takes for the shared gmpf
 # clients (devices/dragon_healthy/app/Play6Projector.layers; the HIDL transport is the whole vendor/xgimi/hidl layer): the
-# vendor value types the shared bodies name, with the same values on the Play 6 (its picture modes and picture styles are its own: hal/PictureMode, hal/ColorTemp).
+# vendor value types the shared bodies name, with the same values on the Play 6 (its picture modes and picture styles are its own: hal/PictureMode, hal/ColorTemp), and the one table of the
+# option Same contrast and DBLE everywhere with its wiring (picture/ContrastFields, picture/ContrastHold).
 src/org/lumen/projector/audio/WakeReapply.java
 src/org/lumen/projector/hal/AudioPath.java
 src/org/lumen/projector/hal/BootStage.java
@@ -20,3 +21,5 @@ src/org/lumen/projector/hal/ShiftDir.java
 src/org/lumen/projector/hal/SoundEffect.java
 src/org/lumen/projector/hal/SoundProcess.java
 src/org/lumen/projector/hal/WbItem.java
+src/org/lumen/projector/picture/ContrastFields.java
+src/org/lumen/projector/picture/ContrastHold.java

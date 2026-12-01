@@ -49,6 +49,17 @@ public final class QrView extends View {
         invalidate();
     }
 
+    /**
+     * The white card's corner in real px. The default is {@code CARD_RADIUS_DP} in Android dp, right for a screen laid
+     * out in dp (Lumen Installer on the stock 240 dpi); a screen sized by the width passes Radius.CARD in its own px, so
+     * the corner keeps its pixels at any density.
+     */
+    public QrView corner(float px) {
+        card.setCornerRadius(px);
+        invalidate();
+        return this;
+    }
+
     /** Modules of white around the code inside the view; 0 draws a plain white square for a card that has its own. */
     public QrView quiet(int modules) {
         quiet = Math.max(0, modules);

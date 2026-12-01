@@ -20,6 +20,7 @@ catalogue
     settings.menu_density choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.gear_key choice wide/small/round
     settings.casting action wide/small/round
     settings.parental action wide/small/round
     settings.advanced action wide/small/round
@@ -103,11 +104,17 @@ catalogue
     picture.dynamic_contrast toggle small/wide/round
     picture.ai_contrast toggle small/wide/round
     picture.dynamic_black toggle small/wide/round
+    picture.keep_contrast toggle small/wide/round
     picture.noise choice wide/small/round
     picture.super_res toggle small/wide/round
     picture.reset action wide/small/round
+    picture.inputs action wide/small/round
+    picture.inputs.same toggle small/wide/round
+    picture.inputs.copy action wide/small/round
+    picture.inputs.undo action wide/small/round
     picture.custom_delete action wide/small/round
     picture.reset_all action wide/small/round
+    picture.dble_off_3d toggle small/wide/round
     picture.style_filter choice wide/small/round
     hdmi.range choice wide/small/round
     hdmi.edid choice wide/small/round

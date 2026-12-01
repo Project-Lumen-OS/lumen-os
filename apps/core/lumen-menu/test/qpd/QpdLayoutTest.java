@@ -375,6 +375,13 @@ public final class QpdLayoutTest {
         eq("rail bottom stays", -1, QpdLayout.railMove(6, 7, QpdLayout.DOWN));
         eq("rail empty", -1, QpdLayout.railMove(0, 0, QpdLayout.DOWN));
         eq("rail left is not a move", -1, QpdLayout.railMove(2, 7, QpdLayout.LEFT));
+        // ---- All settings BACK: one level (TITAN tester 2026-11-30: BACK left All settings from a page it opened)
+        eq("BACK on a page the list opened, focus in its list: that page closes", QpdLayout.BACK_POP, QpdLayout.backStep(3, true));
+        eq("BACK on a page the list opened, nothing to focus (focus on the rail): still only that page",
+                QpdLayout.BACK_POP, QpdLayout.backStep(3, false));
+        eq("BACK two pages deep: one page", QpdLayout.BACK_POP, QpdLayout.backStep(4, false));
+        eq("BACK in a category list: to the rail", QpdLayout.BACK_RAIL, QpdLayout.backStep(2, true));
+        eq("BACK on the rail: All settings closes to the card", QpdLayout.BACK_CLOSE, QpdLayout.backStep(2, false));
         // ---- All settings list: greyed rows never take focus, the list shows its end at the last usable row
         boolean[] hb = {false, true, true, true, false, false, false, false};   // note, 3 rows, header, 3 greyed rows
         eq("list down to the next usable row", 2, QpdLayout.listTarget(hb, 1, true));

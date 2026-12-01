@@ -4,17 +4,19 @@
 # /system/product/etc/init/init.lineage.atv.scaling.rc, Lumen's replacement of the LineageOS ATV file of
 # that name, as root, u:r:su:s0). Since 1.0.1 (2026-10-09): the Android UI runs at 4K (3840x2160,
 # the default, 1:1 on the panel) or 1080p, picked in Projector settings. 2K (2560x1440) is not offered: it
-# is a hidden debug mode (the file /metadata/z9x_uires/debug, adb root). Every mode has the same 960x540 dp
-# layout (density 640 / 320 / 427). A start the projector cannot show correctly falls back to 1080p by
-# itself: no remote, no user.
+# is a hidden debug mode (the file /metadata/z9x_uires/debug, adb root). The density is not a mode value:
+# WindowManager takes the one stock value of every image (ro.config.density_override=240 in the product
+# build.prop, devices/_image/first_start_prop.txt), so the dp box is 1280x720 at 1080p and larger in a 4K or
+# 2K start (2560x1440 / 1707x960 dp); this lane is off on every image (ro.z9x.uires.allow=0, 2026-10-09).
+# A start the projector cannot show correctly falls back to 1080p by itself: no remote, no user.
 #
 #   z9x_uires.sh fs      exec at 'on fs': choose this start's mode. For 4K (and debug 2K) put a RAM copy of
 #                        the active panel ini whose osdWidth / osdHeight are the mode over the vendor file
 #                        (bind mount from a tmpfs of its own, read-only; the vendor partition is never
 #                        written); without it the start is 1080p. Publish the mode's values in
 #                        sys.z9x.ui_res.*; the rc then sets vendor.display-size,
-#                        vendor.mstar.resize.framebuffer, ro.config.size_override and
-#                        ro.config.density_override from them (the 1080p values when nothing was published).
+#                        vendor.mstar.resize.framebuffer and ro.config.size_override from them (the 1080p
+#                        values when nothing was published).
 #                        File reads, a few awk passes over a 21 KB file, three mount calls (the tmpfs, its
 #                        read-only remount, the bind) and setprops, no sleep: 'on fs' blocks init before
 #                        early-boot, and the vendor PWM watchdog reboots the projector when early-boot is late.
@@ -45,7 +47,7 @@
 #    as the vendor's 'mount_all --early' that mounts /vendor/tvconfig, after it, and before post-fs) binds a
 #    copy whose region equals the mode: region = display-size, Dst = the panel.
 #  - SurfaceFlinger's client target cap (ro.surface_flinger.max_graphics_*, raised to 3840x2160 by the
-#    product build.prop) and WindowManager (ro.config.size_override / density_override) must agree too.
+#    product build.prop) and WindowManager (ro.config.size_override) must agree too.
 #  - vendor.mstar.resize.framebuffer is 1 (stock) in every mode: no test showed it changing Dst, and 1 with
 #    region = display-size is exactly the stock relation (1920x1080 both). 'check' decides on the device.
 #
@@ -82,7 +84,7 @@
 #   sys.z9x.ui_res.failed   modes with a recorded fallback, space separated (empty = none)
 #   sys.z9x.ui_res.osd      the OSD region in effect: WxH (the bind mount, or the vendor ini already had it)
 #                           | stock (vendor ini untouched)
-#   sys.z9x.ui_res.display_size / .resize_fb / .size_override / .density_override   this start's values
+#   sys.z9x.ui_res.display_size / .resize_fb / .size_override   this start's values
 # Restart reason of a fallback ('check' or 'watch', at most one per start): reboot,z9x-uires (an orderly
 # reboot for the projector app's boot classes).
 # Kill switch: ro.z9x.uires.allow=0 (image) or the file /metadata/z9x_uires/off: 1080p, no check.
@@ -112,11 +114,11 @@ TAG=z9x_uires
 NL='
 '
 # mode  OSD region = panel ini osdWidth x osdHeight (- = the vendor's ini, no bind mount)  vendor.display-size
-#       vendor.mstar.resize.framebuffer  ro.config.size_override  ro.config.density_override  picked by
+#       vendor.mstar.resize.framebuffer  ro.config.size_override  picked by
 #       (app = persist.z9x.ui_res from Projector settings; debug = only the file /metadata/z9x_uires/debug)
-MODES='1080 - 1920x1080 1 1920,1080 320 app
-2160 3840x2160 3840x2160 1 3840,2160 640 app
-1440 2560x1440 2560x1440 1 2560,1440 427 debug'
+MODES='1080 - 1920x1080 1 1920,1080 app
+2160 3840x2160 3840x2160 1 3840,2160 app
+1440 2560x1440 2560x1440 1 2560,1440 debug'
 
 say() {
   log -t "$TAG" "$*"
@@ -126,13 +128,13 @@ say() {
 
 cur=$(getprop ro.boot.slot_suffix)
 
-row() {  # row MODE: OS DS RF SO DN WHO = its table row; 1 = MODE is not in the table
+row() {  # row MODE: OS DS RF SO WHO = its table row; 1 = MODE is not in the table
   case "$1" in ''|*[!0-9]*) return 1 ;; esac
   rq=$1; ifs_=$IFS; IFS=$NL
   for l in $MODES; do
     IFS=$ifs_
     set -- $l
-    if [ $# -eq 7 ] && [ "$1" = "$rq" ]; then OS=$2; DS=$3; RF=$4; SO=$5; DN=$6; WHO=$7; return 0; fi
+    if [ $# -eq 6 ] && [ "$1" = "$rq" ]; then OS=$2; DS=$3; RF=$4; SO=$5; WHO=$6; return 0; fi
   done
   IFS=$ifs_
   return 1
@@ -171,7 +173,6 @@ publish() {  # the values of the current row for the rc's 'on fs' setprops
   setprop sys.z9x.ui_res.display_size "$DS"
   setprop sys.z9x.ui_res.resize_fb "$RF"
   setprop sys.z9x.ui_res.size_override "$SO"
-  setprop sys.z9x.ui_res.density_override "$DN"
 }
 
 restart() {  # the fallback restart; an update install (sys.z9x.ota.busy=1) is not cut, for at most BUSY_MAX x 10 s
@@ -469,7 +470,7 @@ fs)
   [ -n "$why" ] && setwhy "$why"
   failed_list
   [ -n "$FL" ] && setprop sys.z9x.ui_res.failed "$FL"
-  say "start on ${cur:-?}: $mode (OSD $osdr, display $DS, resize_fb $RF, wm $SO @ $DN dpi), want $want${DBG:+ (debug file)}${why:+: $why}"
+  say "start on ${cur:-?}: $mode (OSD $osdr, display $DS, resize_fb $RF, wm $SO), want $want${DBG:+ (debug file)}${why:+: $why}"
   ;;
 pick)
   mkdir -p "$D" 2>/dev/null
@@ -608,7 +609,7 @@ state)
     echo "ini: no panel ini (${CUST##*/}: '$(printf '%.40s' "$PNRAW")')"
   fi
   m=$(mnt "$RAM"); echo "ram: $RAM ${m:-not mounted}"
-  for p in active want why check failed osd display_size resize_fb size_override density_override; do
+  for p in active want why check failed osd display_size resize_fb size_override; do
     echo "sys.z9x.ui_res.$p=$(getprop sys.z9x.ui_res.$p)"
   done
   for p in persist.z9x.ui_res ro.z9x.uires.allow vendor.display-size vendor.mstar.resize.framebuffer \

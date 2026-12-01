@@ -77,7 +77,9 @@ ok("adapter present", bool(mf) and bool(gi) and bool(hm))
 # ---- gates at every entry
 imp = body(mf, "public Set<FeatureId> implemented()")
 ok("implemented() = HbMenuGates read against HbFeatures", "HbMenuGates.implemented(" in imp and "HbFeatures.on(" in imp)
-for sig, guard in (("public void set(FeatureId feature, String value, Consumer<Result> cb)", "if (!implemented().contains(feature))"),
+# set(): a picture slider passes by its picture.pq row (ProjectorFeatures.offers): the gate on the item itself refused
+# every slider step unseen (Z9X HB G0130 2026-11-30, sharpness 13 then 50 after the brightness)
+for sig, guard in (("public void set(FeatureId feature, String value, Consumer<Result> cb)", "if (!ProjectorFeatures.offers(implemented(), feature))"),
                    ("public void run(FeatureId action, Consumer<Result> cb)", "if (!implemented().contains(action))"),
                    ("public boolean open(FeatureId screen, Runnable back)", "if (!implemented().contains(screen)) return false;")):
     b = body(mf, sig)

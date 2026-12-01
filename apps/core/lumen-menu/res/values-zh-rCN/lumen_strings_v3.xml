@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">动态</string>
     <string name="lumen_m_iris_lamp_dynamic">光圈为动态时无法调节亮度。</string>
     <string name="lumen_m_iris_lamp_held">此光圈设置下无法调节亮度。</string>
+    <string name="lumen_m_iris_light">允许在 F5.5 和 F7 时降低亮度</string>
+    <string name="lumen_m_iris_light_note">绝不超过出厂亮度</string>
 </resources>

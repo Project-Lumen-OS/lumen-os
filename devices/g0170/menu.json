@@ -6,6 +6,9 @@
   "features": {
     "network.hotspot": {"name": "Lumen RS30 Ultra Highlight", "iface": "ap0"}
   },
+  "off": {
+    "picture.iris_light": "the single iris: its narrow stop is f/5.0 (settings_t_chain aperture_f_num 50 -> lumens_level 10), not the option's f/5.5 / f/7 (devices/_menu/stock_iris_light.tsv)"
+  },
   "sections": {
     "keystone": {
       "stock": "settings_tree_product_athena35ultrahl projection_screen (G0170 V1.2.5, newsettings 6.03.06.03), test/stock/projection_screen.json"

@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Mehr</string>
     <string name="lumen_m_picture_settings">Professionelle Einstellungen</string>
     <string name="lumen_m_black_tuning">Dynamische Schwarzpegelanpassung</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Bild an allen Eingängen</string>
+    <string name="lumen_m_inputs_same">Gleiche Einstellungen an allen Eingängen</string>
+    <string name="lumen_m_inputs_same_ask">Die Einstellungen von %1$s (%2$s) an diesem Eingang gehen jetzt an alle anderen Eingänge, und jede spätere Änderung ebenso. Fortfahren?</string>
+    <string name="lumen_m_inputs_copy">Auf alle Eingänge kopieren</string>
+    <string name="lumen_m_inputs_copy_ask">Die Einstellungen von %1$s (%2$s) an diesem Eingang gehen an alle anderen Eingänge. Jeder Eingang übernimmt sie, wenn er diesen Modus das nächste Mal mit diesem Signaltyp zeigt. Fortfahren?</string>
+    <string name="lumen_m_inputs_copied">Kopiert. Die anderen Eingänge übernehmen diese Einstellungen, wenn sie diesen Modus zeigen.</string>
+    <string name="lumen_m_inputs_undo">Kopieren rückgängig machen</string>
+    <string name="lumen_m_inputs_undo_ask">Jeder Eingang erhält die Einstellungen von %1$s (%2$s) zurück, die er vor dem Kopieren hatte. Fortfahren?</string>
+    <string name="lumen_m_inputs_undone">Die vorherigen Einstellungen sind zurück.</string>
 </resources>

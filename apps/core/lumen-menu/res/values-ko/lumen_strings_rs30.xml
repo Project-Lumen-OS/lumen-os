@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">레인보우 감소</string>
+    <string name="lumen_m_keep_contrast">어디서나 같은 명암비와 DBLE</string>
+    <string name="lumen_m_keep_contrast_note">AI 명암, 다이내믹 블랙, 로컬 명암비와 다이내믹 명암비가 어디서나 같게 유지됩니다. SDR과 HDR, 모든 화면 모드, 모든 입력에서 같습니다. 하나를 바꾸면 모든 곳에 적용됩니다.</string>
     <string name="lumen_m_anti_rbe_mode">레인보우 감소 모드</string>
     <string name="lumen_m_anti_rbe_enhanced">향상</string>
     <string name="lumen_m_zoom_move">화면 이동</string>

@@ -23,8 +23,10 @@ Checks (every failure is listed, exit 1 if any):
   ota       (unless --no-ota-plumbing) the OTA init files of tools/ota/image are in the tar, byte-identical
   uires     (1.0.1) z9x_uires.sh and the replaced init.lineage.atv.scaling.rc byte-identical to
             overlay/v1/z9x_uires; effective ro.surface_flinger.max_graphics_width/height 3840/2160;
-            ro.config.size_override / density_override, vendor.display-size and
-            vendor.mstar.resize.framebuffer set once by that rc and by no build.prop or other init file;
+            ro.config.size_override, vendor.display-size and vendor.mstar.resize.framebuffer set once
+            by that rc and by no build.prop or other init file; effective ro.config.density_override is
+            the one value of every image (devices/_image/first_start_prop.txt, product build.prop) and
+            no init file sets it;
             ro.z9x.build_id = lumen-<ro.z9x.version>-<yyyymmdd>[suffix]. 20261009c (4K default, the OSD
             region by a RAM copy of the panel ini bound read-only at 'on fs'): the exec of
             'z9x_uires.sh fs' is in 'on fs' of the PRODUCT rc (init's parse order puts it after the
@@ -161,8 +163,20 @@ UIRES_FILES = {
     "init.lineage.atv.scaling.rc": "system/product/etc/init/init.lineage.atv.scaling.rc",
 }
 # set by the uires rc only (ro.config.* can be set once; a build.prop line would beat the rc's choice)
-UIRES_MODE_PROPS = ("ro.config.size_override", "ro.config.density_override", "vendor.display-size",
-                    "vendor.mstar.resize.framebuffer")
+UIRES_MODE_PROPS = ("ro.config.size_override", "vendor.display-size", "vendor.mstar.resize.framebuffer")
+# the UI density: the one stock value of every image, a line of the first-start block (product build.prop, read
+# before any rc runs, so no init file can change it and none may try)
+DENSITY_PROP = "ro.config.density_override"
+FIRST_START = os.path.join(GSI, "devices", "_image", "first_start_prop.txt")
+
+
+def first_start_density():
+    """The UI density of the first-start block (read when an image is checked: tools import this module for tables)."""
+    try:
+        return next((l.split("=", 1)[1].strip() for l in open(FIRST_START, encoding="utf-8")
+                     if l.startswith(DENSITY_PROP + "=")), None)
+    except OSError:
+        return None
 INIT_DIRS = ("system/etc/init/", "system/product/etc/init/", "system/system_ext/etc/init/")
 # our scripts (z9x_uires.sh is the only one that may touch /vendor/tvconfig)
 SCRIPT_DIRS = ("system/etc/z9x/", "system/etc/xgimi/")
@@ -502,6 +516,10 @@ def main():
     for k, v in (("ro.surface_flinger.max_graphics_width", "3840"), ("ro.surface_flinger.max_graphics_height", "2160")):
         if p.get(k) != v:
             errs.append(f"props: effective {k}={p.get(k)!r}, expected {v!r} (overlay/v1/z9x_uires/product_prop.txt)")
+    density = first_start_density()
+    if density is None or p.get(DENSITY_PROP) != density:
+        errs.append(f"props: effective {DENSITY_PROP}={p.get(DENSITY_PROP)!r}, expected {density!r} "
+                    "(devices/_image/first_start_prop.txt)")
     if p.get("ro.z9x.uires.allow") not in ("0", "1"):
         errs.append(f"props: ro.z9x.uires.allow={p.get('ro.z9x.uires.allow')!r}, expected 1 (or the kill switch 0)")
     for f in PROP_FILES:
@@ -575,6 +593,12 @@ def main():
             w = line.split()
             if len(w) >= 2 and w[0] == "setprop" and w[1] in UIRES_MODE_PROPS:
                 errs.append(f"uires: {n} sets {w[1]} (only {rc} may)")
+    for n in sorted(data):
+        if n.startswith(INIT_DIRS):
+            for line in data[n].decode("utf-8", "replace").splitlines():
+                w = line.split()
+                if len(w) >= 2 and w[0] == "setprop" and w[1] == DENSITY_PROP:
+                    errs.append(f"uires: {n} sets {DENSITY_PROP} (the image's one value is in the product build.prop)")
     rcl = [l.split()[:2] for l in data.get(rc, b"").decode("utf-8", "replace").splitlines() if l.split()[:1] == ["setprop"]]
     for k in UIRES_MODE_PROPS:
         if rcl.count(["setprop", k]) != 1:

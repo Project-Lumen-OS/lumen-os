@@ -18,6 +18,7 @@ import org.lumen.projector.hal.NoiseReduction;
 import org.lumen.projector.hal.OutputTiming;
 import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.hal.WbItem;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
@@ -34,7 +35,8 @@ import java.util.Locale;
  *             optimisation, Colour correction (own page: 7 colours x hue, saturation, lightness)
  *   Contrast: Gamma (the curve of the signal: BT.1886 SDR, HLG, ST.2084 HDR, or Manual) and Gamma value
  *             1.8..2.6 (Manual only), HDR dynamic tone mapping (HDR10 only), Local contrast, Dynamic
- *             contrast, Dynamic black enhancement
+ *             contrast, Dynamic black enhancement, then the user's option Same contrast and DBLE everywhere
+ *             (picture/ContrastHold, off = stock) with its note, where the projector holds a setting
  *   Motion:   Original frame rate (turns Ultra 120 Hz off as stock; motion smoothing waits while it is on)
  *   Clarity:  Noise reduction
  *   Reset professional settings (IGmpf2 278 (0, 0, 2), the stock triple)
@@ -83,6 +85,8 @@ final class ProPicture {
     static final class State {
         Integer hdr, colorSpace, gamma, localContrast, noise, pictureMode, source;
         Boolean colorOpt, hdrMapping, dynContrast, dynBlack, nativeFps;
+        /** The projector holds a setting of the option Same contrast and DBLE everywhere (ContrastHold.offered). */
+        boolean hold;
         final Integer[] wb = new Integer[WB_ORDER.length];
         /** [HsyType][colour], null when 324 failed for any type. */
         int[][] hsy;
@@ -103,6 +107,8 @@ final class ProPicture {
     private final NavRow wb2Nav, wb11Nav;
     private final ChoiceRow colorSpace, gamma, gammaValue, localContrast, noise, wbPoint, ccColor;
     private final ToggleRow colorOpt, hdrMapping, dynContrast, dynBlack, nativeFps;
+    /** The option Same contrast and DBLE everywhere and its note. */
+    private final KeepContrastRow keep;
     private final NavRow ccNav;
     /** The stock reset rows of the white balance and colour correction pages (Family.PRO_WB_PAGES), else null. */
     private final NavRow wb2Reset, wb11Reset, ccReset;
@@ -208,7 +214,7 @@ final class ProPicture {
         page = new Page(s(R.string.pro_title));
         page.setOnShown(this::refresh);
         page.add(new HeaderRow(app, s(R.string.pro_color)));
-        page.add(new NavRow(app, s(R.string.pro_wb), safe("wb page", () -> host.push(wbPage))));
+        NavRow wbNav = page.add(new NavRow(app, s(R.string.pro_wb), safe("wb page", () -> host.push(wbPage))));
         CharSequence[] csLabels = {s(R.string.pro_cs_native), "BT.2020", "Adobe RGB", "DCI-P3", "Rec.709"};
         colorSpace = page.add(new ChoiceRow(app, s(R.string.pro_color_space), csLabels, (row, i) -> safe("cs", () -> {
             if (i < 0 || i >= CS_ORDER.length) return;
@@ -236,25 +242,39 @@ final class ProPicture {
             change("IGmpf2 327 gamma index " + i, (g, g2) -> bool(g2.setGamma(i), "327"));
         }).run()));
         gammaValue.setCommitDelay(CHOICE_COMMIT_MS);
+        // written in game mode with HDR10 it is the game mode's HDR pick (core GameHdr, the family's driver)
         hdrMapping = page.add(new ToggleRow(app, s(R.string.pro_hdr_mapping), (row, w) -> safe("270", () ->
-                change("IGmpf2 270 HDR tone mapping " + w, (g, g2) -> bool(g2.setHdrDynamicToneMapping(w), "270"))).run()));
+                change("IGmpf2 270 HDR tone mapping " + w, (g, g2) -> {
+                    bool(g2.setHdrDynamicToneMapping(w), "270");
+                    Family.gameHdrPicked(g, g2);
+                })).run()));
         // off / low / medium / high of the family's stock (HB hb-t8b: the map of image_mode_part_constrast_ratio and
         // image_mode_noise_reduct, Выкл / Слабый / Средний / Сильный / Авто)
         CharSequence[] olmh = labels(java.util.Arrays.copyOf(Family.PRO_LEVELS, 4));
         localContrast = page.add(new ChoiceRow(app, s(R.string.pro_local_contrast), olmh, (row, i) -> safe("655", () -> {
             if (i < 0 || i > 3) return;
-            change("655 local contrast " + i, (g, g2) -> bool(g.setLocalContrast(i), "655"));
+            change("655 local contrast " + i, (g, g2) -> {
+                bool(g.setLocalContrast(i), "655");
+                ContrastHold.chose(ContrastHold.LOCAL, g, g2);            // the held value of the user's option
+            });
         }).run()));
         localContrast.setCommitDelay(CHOICE_COMMIT_MS);
         dynContrast = page.add(new ToggleRow(app, s(R.string.pro_dynamic_contrast), (row, w) -> safe("329", () ->
-                change("IGmpf2 329 dynamic contrast " + w, (g, g2) -> bool(g2.setDynamicContrast(w), "329"))).run()));
+                change("IGmpf2 329 dynamic contrast " + w, (g, g2) -> {
+                    bool(g2.setDynamicContrast(w), "329");
+                    ContrastHold.chose(ContrastHold.DYNAMIC, g, g2);
+                })).run()));
         dynBlack = page.add(new ToggleRow(app, s(Family.PRO_DYN_BLACK), (row, w) -> safe("31", () -> {
             final CharSequence title = row.getTitle();
             change("IGmpf2 31 dynamic black " + w, (g, g2) -> {
                 if (Family.proDynamicBlackRefused(app, title, g, TAG)) return;
                 bool(g2.setDynamicBlack(w), "31");
+                ContrastHold.chose(ContrastHold.BLACK, g, g2);
             });
         }).run()));
+        // the user's option Same contrast and DBLE everywhere (off = stock) and its note, after the contrast rows as on
+        // every projector: stored at once, the values on screen held on the HAL thread (ContrastHold)
+        keep = new KeepContrastRow(app, page, () -> apply(state));
 
         // original frame rate only where the stock has it (Family.proNativeFps: not in the HB tree)
         final boolean fps = Family.proNativeFps();
@@ -288,6 +308,19 @@ final class ProPicture {
                 host.confirm(Family.PRO_RESET, s(R.string.pro_reset_msg), R.string.panel_reset,
                         () -> change("IGmpf2 278 reset professional",
                                 (g, g2) -> bool(g2.resetPicture(PictureReset.PROFESSIONAL), "278")))))).setChevron(false);
+        // the rows' names outside the menu: a remote key given one of these settings (lumen-menu ProKeys)
+        wbNav.setKey("white_balance");
+        colorSpace.setKey("color_space");
+        colorOpt.setKey("color_opt");
+        ccNav.setKey("color_correction");
+        gamma.setKey("gamma");
+        gammaValue.setKey("gamma_value");
+        hdrMapping.setKey("hdr_mapping");
+        localContrast.setKey("local_contrast");
+        dynContrast.setKey("dynamic_contrast");
+        dynBlack.setKey("dynamic_black");
+        nativeFps.setKey("native_fps");
+        noise.setKey("noise");
     }
 
     // ================================================================== read / show
@@ -333,6 +366,7 @@ final class ProPicture {
         s.dynContrast = opt("g2 328", g2::getDynamicContrast);
         s.dynBlack = opt("g2 29", g2::getDynamicBlack);
         s.nativeFps = opt("g2 283", g2::getNativeFrameRate);
+        s.hold = ContrastHold.offered(g, g2);
         int[][] h = new int[HSY_ORDER.length][];
         boolean hsyOk = true;
         for (int t = 0; t < HSY_ORDER.length && hsyOk; t++) {
@@ -357,12 +391,17 @@ final class ProPicture {
         // colour optimisation, local contrast and dynamic contrast hide while an HDR signal plays; 620 stands for the
         // banned isPlayingHDRVideo (DISPLAY 26) here, as for the HDR tone mapping row
         boolean sdrNow = !Family.PRO_HDR_HIDES || !ok || st.hdr == null || st.hdr == GmpfClient.HDR_SDR;
+        int hdr = ok && st.hdr != null ? st.hdr : GmpfClient.HDR_SDR;
+        boolean hdr10 = hdr == GmpfClient.HDR_HDR10;
+        // with the user's option on, local and dynamic contrast stay under HDR10 too, so its one value can be set there
+        // (the X50 family the same)
+        boolean holdOn = ContrastHold.on();
+        boolean held = sdrNow || holdOn && hdr10;
         showToggle(colorOpt, ok ? st.colorOpt : null, sdrNow);
         ccNav.setVisibility(ok && st.hsy != null ? View.VISIBLE : View.GONE);
         // gamma: the curve list follows the signal, as stock PictureViewModel.freshGammaValue (:4914): SDR BT.1886;
         // HLG both HLG and ST.2084 (isHlg and isPlayingHdr) with Family.PRO_HLG_PQ, else HLG; every other HDR type
         // ST.2084; then Manual
-        int hdr = ok && st.hdr != null ? st.hdr : GmpfClient.HDR_SDR;
         int[] curves = hdr == GmpfClient.HDR_SDR ? new int[]{GAMMA_BT1886}
                 : hdr == GmpfClient.HDR_HLG ? (Family.PRO_HLG_PQ ? new int[]{GAMMA_HLG, GAMMA_ST2084} : new int[]{GAMMA_HLG})
                 : new int[]{GAMMA_ST2084};
@@ -377,11 +416,12 @@ final class ProPicture {
         int gsel = gk >= 0 && gk <= 8 ? gammaKeys.length - 1 : indexOf(gammaKeys, gk);
         showChoice(gamma, gsel, ok && st.gamma != null && gsel >= 0);
         showChoice(gammaValue, gk, ok && gk >= 0 && gk <= 8);
-        showToggle(hdrMapping, ok ? st.hdrMapping : null, hdr == GmpfClient.HDR_HDR10);   // stock: HDR10 only
+        showToggle(hdrMapping, ok ? st.hdrMapping : null, hdr10);                     // stock: HDR10 only
         showChoice(localContrast, ok && st.localContrast != null ? st.localContrast : -1,
-                ok && st.localContrast != null && st.localContrast >= 0 && st.localContrast <= 3 && sdrNow);
-        showToggle(dynContrast, ok ? st.dynContrast : null, sdrNow);
+                ok && st.localContrast != null && st.localContrast >= 0 && st.localContrast <= 3 && held);
+        showToggle(dynContrast, ok ? st.dynContrast : null, held);
         showToggle(dynBlack, ok ? st.dynBlack : null, true);
+        keep.show(ok && st.hold);
         showToggle(nativeFps, ok ? st.nativeFps : null, true);
         showChoice(noise, ok && st.noise != null ? st.noise : -1, ok && st.noise != null && st.noise >= 0 && st.noise <= 4);
         // white balance
@@ -418,6 +458,7 @@ final class ProPicture {
             hsy[t].setRowEnabled(v != null);
         }
         shown(ccReset, ok && st.hsy != null);
+        page.valuesShown();                                   // a remote key waiting for these values (ProKeys)
     }
 
     // ================================================================== helpers

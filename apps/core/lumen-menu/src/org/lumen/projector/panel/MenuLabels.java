@@ -39,6 +39,7 @@ final class MenuLabels {
             case "settings.power_on_off": return R.string.lumen_m_power_on_off;
             case "settings.menu_density": return R.string.lumen_m_menu_density;
             case "settings.power_key": return R.string.lumen_m_power_key_short;
+            case "settings.gear_key": return R.string.lumen_m_gear_key_short;
             case "settings.language": return R.string.lumen_m_language;
             case "settings.date_time": return R.string.lumen_m_date_time;
             case "settings.storage": return R.string.lumen_m_storage;
@@ -86,6 +87,8 @@ final class MenuLabels {
             case "picture.local_contrast": return R.string.lumen_m_local_contrast;
             case "picture.color_opt": return R.string.lumen_m_color_opt;
             case "picture.hdr_mapping": return R.string.lumen_m_hdr_mapping;
+            case "picture.keep_contrast": return R.string.lumen_m_keep_contrast;
+            case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d;
             case "picture.hdr": return R.string.lumen_m_hdr_enh;
             case "picture.hdr.screen_size": return R.string.lumen_m_screen_size;
             case "picture.hdr.screen_gain": return R.string.lumen_m_screen_gain;
@@ -132,6 +135,7 @@ final class MenuLabels {
             case "picture.black_tuning": return R.string.lumen_m_black_tuning;
             case "picture.settings": return R.string.lumen_m_picture_settings;
             case "picture.iris": return R.string.lumen_m_iris;
+            case "picture.iris_light": return R.string.lumen_m_iris_light;
             case "settings.sleep_timer": return R.string.lumen_m_sleep_timer;
             case "settings.remote": return R.string.lumen_m_remote;
             case "settings.remote_keys": return R.string.lumen_remote_keys_title;
@@ -168,6 +172,10 @@ final class MenuLabels {
             case "picture.memc": return R.string.lumen_m_panel_memc;
             case "picture.mode": return R.string.lumen_m_panel_picture_mode;
             case "picture.pro": return R.string.lumen_m_pro_title;
+            case "picture.inputs": return R.string.lumen_m_inputs;
+            case "picture.inputs.same": return R.string.lumen_m_inputs_same;
+            case "picture.inputs.copy": return R.string.lumen_m_inputs_copy;
+            case "picture.inputs.undo": return R.string.lumen_m_inputs_undo;
             case "picture.reset": return R.string.lumen_m_panel_picture_reset;
             case "picture.reset_all": return R.string.lumen_m_picture_reset_all;
             case "picture.super_res": return R.string.lumen_m_panel_super_resolution;
@@ -202,6 +210,9 @@ final class MenuLabels {
             case "boost": return R.string.lumen_m_boost_effect;
             case "lamp": return R.string.lumen_m_panel_lamp_hint;
             case "signal.refresh": return R.string.lumen_m_signal_refresh_note;
+            case "picture.keep_contrast": return R.string.lumen_m_keep_contrast_note;
+            case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d_note;
+            case "picture.iris_light": return R.string.lumen_m_iris_light_note;
             default: return 0;
         }
     }
@@ -334,7 +345,8 @@ final class MenuLabels {
             case "network": return R.drawable.lumen_qpd_ic_wifi;
             case "picture": return R.drawable.lumen_qpd_ic_pic;
             case "picture.3d": return R.drawable.lumen_qpd_ic_3d;
-            case "picture.iris": return R.drawable.lumen_qpd_ic_iris;
+            case "picture.dble_off_3d": return R.drawable.lumen_qpd_ic_3d;
+            case "picture.iris": case "picture.iris_light": return R.drawable.lumen_qpd_ic_iris;
             case "projection": return R.drawable.lumen_qpd_ic_proj;
             case "sound": return R.drawable.lumen_qpd_ic_snd;
             case "theme": return R.drawable.lumen_qpd_ic_theme_light;
@@ -362,7 +374,8 @@ final class MenuLabels {
             case "picture.db_page":
             case "picture.black_tuning": return R.drawable.lumen_qpd_ic_black;
             case "picture.dynamic_contrast":
-            case "picture.local_contrast": return R.drawable.lumen_qpd_ic_dcontrast;
+            case "picture.local_contrast":
+            case "picture.keep_contrast": return R.drawable.lumen_qpd_ic_dcontrast;
             case "picture.color_temp": return R.drawable.lumen_qpd_ic_ctemp;
             case "picture.gamma":
             case "picture.gamma_index": return R.drawable.lumen_qpd_ic_gamma;
@@ -408,6 +421,8 @@ final class MenuLabels {
             case "settings.menu_density|compact": return R.string.lumen_m_menu_compact;
             case "settings.power_key|power_menu": return R.string.lumen_m_power_key_menu;
             case "settings.power_key|sleep": return R.string.lumen_m_power_key_sleep;
+            case "settings.gear_key|quick_menu": return R.string.lumen_m_gear_key_quick;
+            case "settings.gear_key|picture": return R.string.lumen_m_gear_key_picture;
             case "picture.color_temp|cool": return R.string.lumen_m_ct_cool;
             case "picture.color_temp|warm": return R.string.lumen_m_ct_warm;
             case "picture.color_temp|custom": return R.string.lumen_m_ct_custom;

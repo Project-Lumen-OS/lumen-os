@@ -86,6 +86,12 @@ public enum FeatureId {
      * network slot of the card (network becomes a round button on top), its popup and the last Picture row
      */
     PICTURE_3D("picture.3d", FeatureKind.CHOICE),
+    /**
+     * the user's option "Turn off DBLE in 3D" (org.lumen.aipq.ThreeDBlack), right under the 3D row, where the model has
+     * 3D and DBLE: on, DBLE goes off while 3D for glasses is on (DLP-Link glasses lose their sync light when DBLE dims
+     * the lasers) and comes back exactly as it was after; off = stock
+     */
+    PICTURE_DBLE_OFF_3D("picture.dble_off_3d", FeatureKind.TOGGLE),
     /** aspect ratio; options */
     PICTURE_ASPECT("picture.aspect", FeatureKind.CHOICE),
     /** HDMI colour range; options */
@@ -118,8 +124,8 @@ public enum FeatureId {
     /** Bluetooth absolute volume: persist.bluetooth.disableabsvol (stock more_bluetooth_switch, lumen-system BtAbsVolume) */
     BLUETOOTH_ABS_VOLUME("bluetooth.abs_volume", FeatureKind.TOGGLE),
     /**
-     * Stock Input source > the source list (signal_list): opens the sources the Input tile opens (the device's input
-     * popup, else the Source key's step). A module row of every model with the Input tile.
+     * Stock Input source > the source list (signal_list): the input picker the Input tile opens (MenuController
+     * SourcePage, the same on every model). A module row of every model with the Input tile.
      */
     SOURCE_LIST("source.list", FeatureKind.SCREEN),
     /** network settings */
@@ -186,6 +192,15 @@ public enum FeatureId {
      * f5_5, f7 in the stock order of the model. Dynamic, f5.5 and f7 hold the light level ({@link IrisRule})
      */
     PICTURE_IRIS("picture.iris", FeatureKind.CHOICE),
+    /**
+     * the user's option "Allow lowering brightness at F5.5 and F7" (MT9681 models whose stock iris has f5.5 and f7,
+     * whose xgimipq.db forces the light level 10 there: settings_t_chain aperture_f_num 55 / 70 -> lumens_level 10, and
+     * whose laser table at those stops was read: devices/_menu/stock_iris_light.tsv): on, the light level row stays open
+     * at f5.5 and f7 from 1 up to the device's top level there (MenuState.top: never above the stock light) and the
+     * adapter sends the user's one level for the narrow iris after each forced 10; the dynamic iris keeps holding it;
+     * off = stock ({@link IrisRule})
+     */
+    PICTURE_IRIS_LIGHT("picture.iris_light", FeatureKind.TOGGLE),
     /** sleep timer */
     SETTINGS_SLEEP_TIMER("settings.sleep_timer", FeatureKind.SCREEN),
     /**
@@ -295,6 +310,13 @@ public enum FeatureId {
     PICTURE_COLOR_OPT("picture.color_opt", FeatureKind.TOGGLE),
     /** HDR dynamic tone mapping, HDR10 content only (stock picture_enhanced_hdr_mapping) */
     PICTURE_HDR_MAPPING("picture.hdr_mapping", FeatureKind.TOGGLE),
+    /**
+     * the user's option "Same contrast and DBLE everywhere" (MT9681 family, org.lumen.aipq.PictureHold): on, AI contrast,
+     * dynamic black and its level, local contrast and dynamic contrast keep the user's values in every picture mode,
+     * for SDR and HDR10, on every input (the vendor stores them per key and moves them through its links: xgimipq.db,
+     * devices/_menu/stock_pq_hold.tsv), and the AI contrast and local contrast rows stay with HDR10 content; off = stock
+     */
+    PICTURE_KEEP_CONTRAST("picture.keep_contrast", FeatureKind.TOGGLE),
     /** the HDR enhancement page (stock picture_hdr_enhancement: tone mapping, screen size and gain), HDR content only */
     PICTURE_HDR("picture.hdr", FeatureKind.PAGE),
     /** the screen size the HDR tone mapping assumes, in inches (stock picture_hdr_curtain_size); options */
@@ -462,6 +484,11 @@ public enum FeatureId {
      * other one; the profile's keys.power_short is the default), a module setting of every model whose app has the key
      */
     SETTINGS_POWER_KEY("settings.power_key", FeatureKind.CHOICE),
+    /**
+     * what a short press of the remote's settings button opens (General, GearKeyChoice: quick_menu / picture, the hold
+     * keeps its own action; the profile's keys.gear_short is the default), a module setting of every model
+     */
+    SETTINGS_GEAR_KEY("settings.gear_key", FeatureKind.CHOICE),
     /** Android's language page (General, Language and time; the value is the system language), every model */
     SETTINGS_LANGUAGE("settings.language", FeatureKind.SCREEN),
     /** Android's date and time page (General, Language and time; the value says automatic or manual), every model */
@@ -478,6 +505,17 @@ public enum FeatureId {
     DEV_NETWORK_ADB("dev.network_adb", FeatureKind.TOGGLE),
     /** Android's developer options page (For developers, System), every model */
     DEV_ANDROID("dev.android", FeatureKind.SCREEN),
+    /**
+     * The picture settings of every input (TITAN owner wish 2026-11-30, an option, off = stock): stock keeps every
+     * picture value per input, picture mode and signal type ({@link InputCopy}). A page of the menu's own rows.
+     */
+    PICTURE_INPUTS("picture.inputs", FeatureKind.PAGE),
+    /** Same settings on all inputs: a change of a picture value goes to every input (off = stock, {@link InputCopy}). */
+    PICTURE_INPUTS_SAME("picture.inputs.same", FeatureKind.TOGGLE),
+    /** Copy the values of this picture mode and signal type to every other input, with a question and an undo. */
+    PICTURE_INPUTS_COPY("picture.inputs.copy", FeatureKind.ACTION),
+    /** Undo the last copy: every input gets back the values it had before it (shown only while there is one). */
+    PICTURE_INPUTS_UNDO("picture.inputs.undo", FeatureKind.ACTION),
     /** the brightness slider of {@link #PICTURE_PQ} */
     PQ_BRIGHTNESS(PICTURE_PQ, "brightness"),
     /** the contrast slider of {@link #PICTURE_PQ} */
@@ -526,6 +564,13 @@ public enum FeatureId {
 
     /** The picture slider of {@code item} ("contrast"), or null. */
     public static FeatureId pq(String item) { return item == null ? null : of(PICTURE_PQ.id + "." + item); }
+
+    /**
+     * The profile row of this id: {@link #PICTURE_PQ} for a picture slider, else the id itself. A profile, an adapter's
+     * {@link ProjectorFeatures#implemented()} and the stock page rules name rows; the sliders of a row cross the
+     * interface as ids of their own.
+     */
+    public FeatureId row() { return parent != null ? parent : this; }
 
     @Override public String toString() { return id; }
 }

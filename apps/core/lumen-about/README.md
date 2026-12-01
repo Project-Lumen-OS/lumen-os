@@ -17,7 +17,7 @@ stock rows. Without the provider (an image without this module) the page stays a
 | Startup firmware | 01.01.260325 | `ro.bootloader` (the MediaTek boot loader's version), only in the form NN.NN.NNNNNN: HB's 123456789 and Play 6's 20170621 are placeholders |
 | XGIMI interface | GMUI 6.17.200.03 | `ro.xgimi.gmui.version` of the vendor (Titan's `overseas_` prefix dropped), what the stock settings show as GMUI |
 | MediaTek platform | t-apollo-mp-2101-cnu-mt9681-55-001-112 | `export VERSION :=` of `/vendor/etc/version.txt` |
-| DLP controller | TI DLPC8445, firmware 9.4.128 | `DlpType` of `/mnt/vendor/xgimiconfig/<model>/dlp/dlp.ini`, named by the enum in that file's own comments, and `DlpFlashImageVersion` of `dlp/DlpFlashImageInfo.ini` (the controller image the XGIMI firmware carries) |
+| DLP controller | TI DLPC8455, firmware 9.4.128 (else Texas Instruments, firmware 11.4.16) | the part from the model's `dlp_controller` in the registry (`DlpParts`, below), only where a published fact names it; else the maker, when `DlpType` of `/mnt/vendor/xgimiconfig/<model>/dlp/dlp.ini` is a TI value of the enum in that file's own comments; and `DlpFlashImageVersion` of `dlp/DlpFlashImageInfo.ini` (the controller image the XGIMI firmware carries) |
 | FPGA | 160T, firmware 1.3.5.8 | `extFPGAType` of the same dlp.ini, named by its comments (`E_FPGA_DEV_TYPE_*`), none for type NONE; the firmware from the projector HAL (below) |
 | Remote | B940D, firmware 1.0.3 | `persist.xgimi.rc.version` (XGIMI's Bluetooth service stores the remote paired last: model, then `_V` and its firmware) |
 | Wi-Fi | MT7920, firmware 20260205002547 | `vendor.wlan.firmware.version` (the MediaTek Wi-Fi firmware: chip and build stamp) |
@@ -35,12 +35,36 @@ call: the stock firmware names none in a property or a readable file, so no row.
 `test/models/` and `AboutTest.modelTests`.
 
 A unit without a model code gets no rows. The firmware row is left out when the vendor names no version. The DLP
-controller and FPGA rows (`LightEngine`) are left out when the model's config does not name them: no model data in the
-code, the unit's own file is the data. From the firmware dumps (2026-11-18): Z9X G0082 TI DLPC8445 (no flash image
-file, no FPGA), Z9X HB G0148 TI DLPC8445 firmware 6.12.12 (no FPGA), X50 Ultra G0111 TI DLPC8445 9.4.128 FPGA 160T,
-X50 Ultra Max G0100 9.3.128 to 9.3.130 FPGA 160T, TITAN H0062 9.4.4 to 9.4.7 and H0063 9.3.51 to 9.3.63 FPGA 160T,
-RS30 Ultra Max G0155 TI DLPC8445 11.4.16 FPGA PH1A400, Play 6 G0058 TI DLPC3436 (`DlpType = 9`, its FPGA line not
-seen yet). Not read live yet: whether each image's SELinux policy lets the app read `dlp/` (like `system.ini`, the
+controller and FPGA rows (`LightEngine`) are left out when the model's config does not name them.
+
+The DLP controller's part number is never read from the unit (a TITAN Noir Max user, 2026-11-30: About and Lumen
+Installer said TI DLPC8445 on a DLPC8455). `DlpType` is the vendor's driver, one value for several chips: every
+MT9681 and MT5877 model says 13 (`EN_DLP_TI8445`), the X50 Ultra and TITAN lines on the DLPC8455 and the AURA 3 on
+two DLPC8555 alike; the panel files of the same folder even say `DLPC6540`; the DLP image names TI's `DLPC84xx`
+application (`dlpc8430_app`), and no stock file, property or vendor library names DLPC8455 or a DMD. Nor does the
+chip get asked: TI's controllers answer `Read Controller ID` (40h) and `Read DMD ID` (41h), but the stock vendor
+library of every family (X50/TITAN, RS30, MIRA, Z9X, HB) never sends them; its only ID read is the DLPC343x `D4h` that
+picks DLPC3439 or DLPC3440 for older DlpType values, there is no DLP kernel driver, property or node, and the only way
+to send an arbitrary command is the vendor's debug command (`dlpDebug`), which Lumen never calls
+(`~/lumen-build-tmp/signal-dlpc-1130/PROOF.md`, call sites of every stock `libxgimi.so`). So the part comes, as the
+LAST fallback, from a published fact of the model, the registry key `dlp_controller` (`devices/<c>/device.conf` or its
+family file, the evidence in its comment, `2 x` for two chips), which `tools/devices/dlp_parts.py write` turns into
+`DlpParts.java` (`test/run.sh` runs `dlp_parts.py check`); every other model shows the maker, Texas Instruments, which
+the enum names. What the chip does report is its firmware: the controller firmware comes from the chip (below), the
+image info file is only the fallback.
+
+| model | controller shown | evidence |
+|---|---|---|
+| X50 Ultra G0111, Ultra Max G0100 | TI DLPC8455 | XGIMI launch 2026-04-29: TI's 0.47 inch SST DMD DLP473TE; TI DLP473TE datasheet: only with the DLPC8455 (or two DLPC8555); the unit's image is the single DLPC84xx app |
+| TITAN Noir H0061, Noir Pro H0062, Noir Max H0063 | TI DLPC8455 | XGIMI spec: 0.47 inch DMD (SST), the overseas X50 Ultra line, the same images (9.4.x, 9.3.x); XGIMI's TITAN Noir Max review names the DLPC8455 |
+| AURA 3 Max G0104 | 2 x TI DLPC8555 | XGIMI's AURA 3 product sheet: 0.47 inch SST DMD, dual DLPC 8555 |
+| MIRA 4K G0109, 4K Pro G0110 | Texas Instruments | XGIMI spec: 0.39 inch DMD, TI pairs its DLP391TP with the DLPC8445 or DLPC8445V: not one part |
+| RS30 line, Z9X, Z9X HB, RS 20 line, Play 6 | Texas Instruments | no published DMD or controller |
+
+From the firmware dumps (2026-11-18): controller firmware Z9X HB G0148 6.12.12 (G0130 6.9.4), X50 Ultra G0111
+9.4.128, Ultra Max G0100 9.3.128 to 9.3.130, TITAN H0062 9.4.4 to 9.4.7 and H0063 9.3.51 to 9.3.63, RS30 Ultra Max
+G0155 11.4.16 (Z9X G0082 and TITAN H0061: no flash image file); FPGA 160T on the X50 and TITAN lines, PH1A400 on the
+RS30 Ultra Max; Play 6 G0058 `DlpType = 9` (`EN_DLP_TI3436`, the driver again). Not read live yet: whether each image's SELinux policy lets the app read `dlp/` (like `system.ini`, the
 rows simply stay hidden when it does not). The stock settings app shows none of this: its system info screen has no
 DLP or FPGA row, and the only getter of a device version is a factory call, which Lumen never makes.
 
@@ -49,13 +73,18 @@ FPGA firmware: the projector HAL's display service answers `getDlpImageVersion`
 model's table) with the light engine line, `CRISubType:255,ext-fpga version:1.3.5.8 flash version:9.4.128` on the
 X50 Ultra G0111 v1.3.38 (read 2026-11-21 as uid shell). It is the line the stock factory app takes its FPGA version
 from (the text after `fpga version:`); the stock settings show it nowhere. The installer asks it once per start, only
-when the model's dlp.ini names an FPGA, as an ordinary app (every stock firmware runs SELinux permissive), and waits
-at most 1.5 s; `LightEngine.withFpgaFirmware` takes only a version that follows the words `fpga version:`, else the
-row keeps the type alone. The About page of Lumen OS shows it too (tester ask 2026-11-23: About
+when the model's dlp.ini names a TI controller or an FPGA, as an ordinary app (every stock firmware runs SELinux permissive), and waits
+at most 1.5 s; `LightEngine.withChipVersions` takes only a version that follows the words `fpga version:`, else the
+row keeps the type alone. The same line carries the controller's own firmware: the vendor's `Dlp8445Chip::GetDlpVersion`
+asks the chip (TI `Read Flash Version`, 48h) and writes its answer after `flash version:`. It replaces the version of
+`DlpFlashImageInfo.ini`, which is only the image the vendor would flash: on the Z9X HB G0130 the file says 6.9.4 while
+the chip runs 6.13.7 (`CRISubType:-1,ext-fpga version:NULL flash version:6.13.7`, read 2026-11-30). So the line is
+asked for every model whose config names a TI controller or an FPGA (DisplayManager 37 is `getDlpImageVersion` in every
+AIDL table: X50, RS30, MIRA, HB); the Z9X has no AIDL display service and keeps the file's version. The About page of Lumen OS shows it too (tester ask 2026-11-23: About
 showed 160T without the version the Installer shows): the projector app that carries this module answers
 `AboutHost.dlpImageLine` from its own HAL transport (X50Projector: `Gmpf.dlpImageVersion`, allowed in
-`allowed_x50projector.tsv`), the provider waits at most 1.5 s, and an app without `AboutHost` keeps the type alone. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
-H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live on G0111 only.
+`allowed_x50projector.tsv`), the provider waits at most 1.5 s, and an app without `AboutHost` (the Z9X and Z9X HB projector app today) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
+H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live on G0111 and (the controller only) on the Z9X HB G0130.
 
 ## Back to the XGIMI system
 

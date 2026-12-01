@@ -2,6 +2,8 @@
 <resources>
     <string name="lumen_m_hdmi_auto_switch">Автопереключение при подключении HDMI</string>
     <string name="lumen_m_hdmi_return_home">Возврат на главный экран при отключении источника</string>
+    <string name="lumen_m_hdmi_back_leaves">Выход с HDMI кнопкой «Назад»</string>
+    <string name="lumen_m_hdmi_back_leaves_note">Если выключить, выйти с HDMI можно только кнопкой «Домой». Кнопка «Назад» по-прежнему закрывает меню.</string>
     <string name="lumen_m_hdmi_boot_source">Источник при включении</string>
     <string name="lumen_m_hdmi_boot_note">Если проектор включило устройство по HDMI-CEC, откроется его вход.</string>
     <string name="lumen_m_hdmi_inputs">Входы</string>

@@ -240,6 +240,8 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     public boolean setAiContrast(boolean on) throws RemoteException {
         return wire.i32I32RetBool(key(TOGGLE_AI_CONTRAST), WINDOW_MAIN, on ? ON : OFF);
     }
+    /** Whether this projector has both AI contrast calls (a table row of the contrast hold; no vendor call). */
+    public boolean hasAiContrast() { return has(GET_AI_CONTRAST_STATUS) && has(TOGGLE_AI_CONTRAST); }
 
     // ------------------------------------------------------------------ professional picture settings (window 0, read back by the panel)
     /** getTvGammaLevel(0) -> 0..8 (gamma 1.8..2.6) or 10..17 (curves). */
@@ -268,12 +270,18 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     /** getDynamicBlackType() == 1 ("dynamic black enhancement"). */
     public boolean getDynamicBlack() throws RemoteException { return wire.retI32(key(GET_DYNAMIC_BLACK_TYPE)) == ON; }
     public boolean setDynamicBlack(boolean on) throws RemoteException { return wire.i32RetBool(key(SET_DYNAMIC_BLACK_TYPE), on ? ON : OFF); }
+    /** Whether this projector has both dynamic black switch calls (a table row of the contrast hold; no vendor call). */
+    public boolean hasDynamicBlack() { return has(GET_DYNAMIC_BLACK_TYPE) && has(SET_DYNAMIC_BLACK_TYPE); }
 
     public boolean getDynamicContrast() throws RemoteException {
         return wire.i32RetBool(key(GET_TV_DYNAMIC_CONTRAST_ENABLE), WINDOW_MAIN);
     }
     public boolean setDynamicContrast(boolean on) throws RemoteException {
         return wire.i32BoolRetBool(key(SET_TV_DYNAMIC_CONTRAST_ENABLE), WINDOW_MAIN, on);
+    }
+    /** Whether this projector has both dynamic contrast calls (a table row of the contrast hold; no vendor call). */
+    public boolean hasDynamicContrast() {
+        return has(GET_TV_DYNAMIC_CONTRAST_ENABLE) && has(SET_TV_DYNAMIC_CONTRAST_ENABLE);
     }
 
     /** getHsyPictureModeEnable(0) ("colour optimisation"). */

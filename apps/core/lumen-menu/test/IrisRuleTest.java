@@ -72,6 +72,81 @@ public final class IrisRuleTest {
         check(note(null, FeatureId.LAMP, iris("dynamic")) == null, "no profile: allowed");
         check("lumen_m_iris_lamp_dynamic".equals(IrisRule.heldNote("dynamic")) && IrisRule.heldNote("f2") == null
                 && IrisRule.heldNote(null) == null, "heldNote for the adapters");
+        // ---- the level the light rows show (TITAN tester 2026-11-30: the last level stayed on the slider under the
+        // dynamic iris): none while the iris holds the light, as stock BrightFactory clears the brightness row's value
+        MenuState held7 = MenuState.builder().put(FeatureId.PICTURE_IRIS, "dynamic").number(FeatureId.LAMP, 7).build();
+        MenuState free7 = MenuState.builder().put(FeatureId.PICTURE_IRIS, "f2").number(FeatureId.LAMP, 7).build();
+        check(IrisRule.holdsLight(both, held7) && IrisRule.shownLevel(both, held7) == null, "dynamic iris: no level shown");
+        for (String h : new String[] {"f5_5", "f7"}) {
+            MenuState s = MenuState.builder().put(FeatureId.PICTURE_IRIS, h).number(FeatureId.LAMP, 4).build();
+            check(IrisRule.holdsLight(both, s) && IrisRule.shownLevel(both, s) == null, h + ": no level shown");
+        }
+        MenuState single5 = MenuState.builder().put(FeatureId.PICTURE_IRIS, "f5").number(FeatureId.LAMP, 3).build();
+        check(IrisRule.shownLevel(single, single5) == null, "single iris f/5.0: no level shown");
+        check(!IrisRule.holdsLight(both, free7) && Integer.valueOf(7).equals(IrisRule.shownLevel(both, free7)),
+                "f/2.0: the level read is shown");
+        MenuState lamp7 = MenuState.builder().number(FeatureId.LAMP, 7).build();
+        check(Integer.valueOf(7).equals(IrisRule.shownLevel(both, lamp7)), "iris not read: the level read is shown");
+        check(Integer.valueOf(7).equals(IrisRule.shownLevel(lampOnly, held7)) && !IrisRule.holdsLight(lampOnly, held7),
+                "a model without the iris row shows its level");
+        check(IrisRule.shownLevel(both, null) == null && !IrisRule.holdsLight(both, null), "nothing read: no level, open");
+        check(IrisRule.shownLevel(both, MenuState.builder().put(FeatureId.PICTURE_IRIS, "f2").build()) == null,
+                "level not read: none shown");
+        // the closed look: the light rows under a holding iris, nothing else (the device's own locks stay its own)
+        check(LockedRow.locked(null, both, FeatureId.LAMP, held7), "light row closed under the dynamic iris");
+        check(!LockedRow.locked(null, both, FeatureId.LAMP, free7), "light row open at f/2.0");
+        check(!LockedRow.locked(null, both, FeatureId.PICTURE_IRIS, held7) && !LockedRow.locked(null, both, FeatureId.PQ_BRIGHTNESS, held7),
+                "the iris row and the picture brightness stay open");
+        check(!LockedRow.locked(null, lampOnly, FeatureId.LAMP, held7), "no iris row: the light row stays open");
+        // ---- iris-laser-2-1130: the option "Allow lowering brightness at F5.5 and F7" (picture.iris_light, off = stock)
+        // frees the light level at f/5.5 and f/7 only, up to the device's top there; the dynamic iris and the single
+        // iris' f/5.0 keep holding it
+        MenuProfile opt = parse("\"lamp\": {\"min\": 1, \"max\": 10}, "
+                + "\"picture.iris\": {\"options\": [\"dynamic\", \"f2\", \"f3\", \"f4\", \"f5_5\", \"f7\"]}, \"picture.iris_light\": {}");
+        check(opt.ok(), "a profile with the option is valid " + opt.problems());
+        for (String h : new String[] {"f5_5", "f7"}) {
+            MenuState on = MenuState.builder().put(FeatureId.PICTURE_IRIS, h).on(FeatureId.PICTURE_IRIS_LIGHT, true)
+                    .number(FeatureId.LAMP, 6).top(FeatureId.LAMP, 7).build();
+            MenuState noTop = MenuState.builder().put(FeatureId.PICTURE_IRIS, h).on(FeatureId.PICTURE_IRIS_LIGHT, true)
+                    .number(FeatureId.LAMP, 6).build();
+            MenuState off = MenuState.builder().put(FeatureId.PICTURE_IRIS, h).on(FeatureId.PICTURE_IRIS_LIGHT, false)
+                    .number(FeatureId.LAMP, 6).top(FeatureId.LAMP, 7).build();
+            MenuState unread = MenuState.builder().put(FeatureId.PICTURE_IRIS, h).number(FeatureId.LAMP, 6).build();
+            check(note(opt, FeatureId.LAMP, on) == null && !IrisRule.holdsLight(opt, on)
+                    && Integer.valueOf(6).equals(IrisRule.shownLevel(opt, on)) && !LockedRow.locked(null, opt, FeatureId.LAMP, on)
+                    && IrisRule.narrowFree(opt, on, h), h + ", option on: the light row open with its level");
+            check("lumen_m_iris_lamp_held".equals(note(opt, FeatureId.LAMP, off)) && IrisRule.shownLevel(opt, off) == null
+                    && LockedRow.locked(null, opt, FeatureId.LAMP, off), h + ", option off: held as stock");
+            check("lumen_m_iris_lamp_held".equals(note(opt, FeatureId.LAMP, unread)), h + ", option not read: held");
+            check("lumen_m_iris_lamp_held".equals(note(opt, FeatureId.LAMP, noTop)) && !IrisRule.narrowFree(opt, noTop, h),
+                    h + ", option on but no top from the device (no laser table for this picture mode): held as stock");
+            check("lumen_m_iris_lamp_held".equals(note(both, FeatureId.LAMP, on)), h + ": a profile without the option row holds it");
+        }
+        MenuState dynOn = MenuState.builder().put(FeatureId.PICTURE_IRIS, "dynamic").on(FeatureId.PICTURE_IRIS_LIGHT, true)
+                .top(FeatureId.LAMP, 7).build();
+        check("lumen_m_iris_lamp_dynamic".equals(note(opt, FeatureId.LAMP, dynOn)) && !IrisRule.narrowFree(opt, dynOn, "dynamic"),
+                "the dynamic iris holds the light with the option on");
+        MenuProfile singleOpt = parse("\"lamp\": {\"min\": 1, \"max\": 10}, "
+                + "\"picture.iris\": {\"options\": [\"f2\", \"f3_5\", \"f5\", \"dynamic\"]}, \"picture.iris_light\": {}");
+        MenuState f5On = MenuState.builder().put(FeatureId.PICTURE_IRIS, "f5").on(FeatureId.PICTURE_IRIS_LIGHT, true).build();
+        check("lumen_m_iris_lamp_held".equals(note(singleOpt, FeatureId.LAMP, f5On)), "the single iris' f/5.0 stays held");
+        check(!IrisRule.narrowFree(null, f5On, "f5_5") && !IrisRule.narrowFree(opt, null, "f5_5"), "no profile or state: not free");
+        // the top level a slider takes: the device's top (never above the stock light), else the profile's max
+        MenuState top7 = MenuState.builder().put(FeatureId.PICTURE_IRIS, "f7").on(FeatureId.PICTURE_IRIS_LIGHT, true)
+                .number(FeatureId.LAMP, 6).top(FeatureId.LAMP, 7).build();
+        check(IrisRule.lampTop(top7, 1, 10) == 7 && Integer.valueOf(7).equals(top7.top(FeatureId.LAMP)), "the device's top: 7");
+        check(IrisRule.lampTop(f5On, 1, 10) == 10 && IrisRule.lampTop(null, 1, 10) == 10, "no top: the profile's max");
+        check(IrisRule.lampTop(MenuState.builder().top(FeatureId.LAMP, 12).build(), 1, 10) == 10
+                && IrisRule.lampTop(MenuState.builder().top(FeatureId.LAMP, 0).build(), 1, 10) == 1, "a top within min..max");
+        check(!IrisRule.boostPastEnd(top7, 1, 10) && IrisRule.boostPastEnd(f5On, 1, 10) && IrisRule.boostPastEnd(null, 1, 10)
+                && IrisRule.boostPastEnd(MenuState.builder().top(FeatureId.LAMP, 10).build(), 1, 10),
+                "Boost past the end only where the end is the profile's top, never past the device's 7");
+        MenuState kept = top7.with(MenuState.builder().put(FeatureId.PICTURE_IRIS_LIGHT, "on").build());
+        MenuState opened = top7.with(MenuState.builder().put(FeatureId.PICTURE_IRIS, "f4").number(FeatureId.LAMP, 4).build());
+        MenuState narrowed = opened.with(MenuState.builder().number(FeatureId.LAMP, 5).top(FeatureId.LAMP, 8).build());
+        check(Integer.valueOf(7).equals(kept.top(FeatureId.LAMP)) && opened.top(FeatureId.LAMP) == null
+                && Integer.valueOf(8).equals(narrowed.top(FeatureId.LAMP)),
+                "a live part keeps the top, a new light level brings its own top (none = the max) " + opened);
         // ---- the place: first row of the picture page, before the picture mode (stock image page)
         MenuProfile pic = parse("\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.mode\": {\"options\": [\"ai\", \"soft\"]}, "
                 + "\"picture.iris\": {\"options\": [\"dynamic\", \"f2\", \"f3\", \"f4\", \"f5_5\", \"f7\"]}");
@@ -90,11 +165,20 @@ public final class IrisRuleTest {
                 "g0111 iris options = the stock picture_iris_ring_adjustment_diana map order");
         // its stock image page (sections.picture): the light level, the iris right under it, then the mode
         List<FeatureId> ur = MenuSpec.of(u).rowsOf(MenuSpec.PICTURE);
-        check(ur.size() > 2 && ur.get(0) == FeatureId.LAMP && ur.get(1) == FeatureId.PICTURE_IRIS && ur.get(2) == FeatureId.PICTURE_MODE,
-                "g0111: the light level, then the iris, then the mode " + ur);
+        check(ur.size() > 3 && ur.get(0) == FeatureId.LAMP && ur.get(1) == FeatureId.PICTURE_IRIS
+                && ur.get(2) == FeatureId.PICTURE_IRIS_LIGHT && ur.get(3) == FeatureId.PICTURE_MODE,
+                "g0111: the light level, then the iris, the option under it, then the mode " + ur);
+        MenuProfile pico = parse("\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.mode\": {\"options\": [\"ai\", \"soft\"]}, "
+                + "\"picture.iris\": {\"options\": [\"dynamic\", \"f2\", \"f3\", \"f4\", \"f5_5\", \"f7\"]}, \"picture.iris_light\": {}");
+        List<FeatureId> ro = MenuSpec.of(pico).rowsOf(MenuSpec.PICTURE);
+        check(ro.size() > 2 && ro.get(0) == FeatureId.PICTURE_IRIS && ro.get(1) == FeatureId.PICTURE_IRIS_LIGHT
+                && ro.get(2) == FeatureId.PICTURE_MODE, "the option sits right under the iris " + ro);
         // ---- labels: every option token of every profile's iris row has a label, the strings exist in every locale
         String labels = read(mod.resolve("src/org/lumen/projector/panel/MenuLabels.java"));
         check(labels.contains("case \"picture.iris\": return R.string.lumen_m_iris;"), "MenuLabels titles the iris row");
+        check(labels.contains("case \"picture.iris_light\": return R.string.lumen_m_iris_light;")
+                && labels.contains("case \"picture.iris\": case \"picture.iris_light\": return R.drawable.lumen_qpd_ic_iris;"),
+                "MenuLabels titles the option row, the iris icon");
         for (String o : pic.options(FeatureId.PICTURE_IRIS)) {
             check(labels.contains("case \"picture.iris|" + o + "\": return R.string.lumen_m_iris_" + o + ";"), "label of iris option " + o);
         }
@@ -109,7 +193,8 @@ public final class IrisRuleTest {
             }
         }
         Pattern str = Pattern.compile("<string name=\"(lumen_m_iris[a-z0-9_]*)\"([^>]*)>([^<]*)</string>");
-        String[] translated = {"lumen_m_iris", "lumen_m_iris_dynamic", "lumen_m_iris_lamp_dynamic", "lumen_m_iris_lamp_held"};
+        String[] translated = {"lumen_m_iris", "lumen_m_iris_dynamic", "lumen_m_iris_lamp_dynamic", "lumen_m_iris_lamp_held",
+                "lumen_m_iris_light"};
         int locales = 0;
         for (File d : mod.resolve("res").toFile().listFiles()) {
             if (!d.getName().equals("values") && !d.getName().startsWith("values-")) continue;
@@ -134,6 +219,12 @@ public final class IrisRuleTest {
                     "<string name=\"lumen_m_iris\">" + w[1] + "</string>"), w[0] + ": the iris row is " + w[1]);
         }
         String def = read(mod.resolve("res/values/lumen_strings_v3.xml"));
+        // the owner's words for the option and its hint (2026-11-30: lower only)
+        String ru = read(mod.resolve("res/values-ru/lumen_strings_v3.xml"));
+        check(def.contains("<string name=\"lumen_m_iris_light\">Allow lowering brightness at F5.5 and F7</string>")
+                && def.contains("<string name=\"lumen_m_iris_light_note\">Never above the stock light level</string>")
+                && ru.contains("<string name=\"lumen_m_iris_light\">Разрешить уменьшать яркость на F5.5 и F7</string>")
+                && ru.contains("<string name=\"lumen_m_iris_light_note\">"), "the option's EN / RU text and hint");
         String[][] stops = {{"f2", "f/2.0"}, {"f3", "f/3.0"}, {"f4", "f/4.0"}, {"f5_5", "f/5.5"}, {"f7", "f/7.0"},
                 {"f3_5", "f/3.5"}, {"f5", "f/5.0"}};
         for (String[] f : stops) {

@@ -15,6 +15,7 @@ public final class ServiceManager {
             if (code == 0x00FFFFFF) { r.writeInt(1); r.setDataPosition(0); return true; }
             if (code == 0x00FFFFFE) { r.writeString(Wire.PROPS.getOrDefault("hash", "908de964b7da427ad21df846e629b80ffdc183ab")); r.setDataPosition(0); return true; }
             if (Wire.unimplementedNext) { Wire.unimplementedNext = false; return false; }
+            if (Wire.vendor != null) Wire.vendor.answer(d, code, q.payload());
             r.generate();
             return true;
         }

@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Plus</string>
     <string name="lumen_m_picture_settings">Paramètres professionnels</string>
     <string name="lumen_m_black_tuning">Réglage dynamique du niveau de noir</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Image sur toutes les entrées</string>
+    <string name="lumen_m_inputs_same">Mêmes réglages sur toutes les entrées</string>
+    <string name="lumen_m_inputs_same_ask">Les réglages de %1$s (%2$s) de cette entrée passent maintenant à toutes les autres entrées, ainsi que chaque modification suivante. Continuer ?</string>
+    <string name="lumen_m_inputs_copy">Copier sur toutes les entrées</string>
+    <string name="lumen_m_inputs_copy_ask">Les réglages de %1$s (%2$s) de cette entrée passent à toutes les autres entrées. Chaque entrée les reprend la prochaine fois qu’elle affiche ce mode avec ce type de signal. Continuer ?</string>
+    <string name="lumen_m_inputs_copied">Copié. Les autres entrées reprennent ces réglages quand elles affichent ce mode.</string>
+    <string name="lumen_m_inputs_undo">Annuler la copie</string>
+    <string name="lumen_m_inputs_undo_ask">Chaque entrée retrouve les réglages de %1$s (%2$s) qu’elle avait avant la copie. Continuer ?</string>
+    <string name="lumen_m_inputs_undone">Les réglages précédents sont rétablis.</string>
 </resources>

@@ -16,7 +16,7 @@ final class QrRow extends FrameLayout {
 
     QrRow(Context c) {
         super(c);
-        code = new QrView(c, "");
+        code = new QrView(c, "").corner(org.lumen.ui.theme.Ui.pxf(c, org.lumen.ui.theme.Theme.Radius.CARD));
         int side = Theme.px(c, SIDE), pad = Theme.px(c, 12);
         setPadding(pad, pad, pad, pad);
         addView(code, new LayoutParams(side, side, Gravity.START | Gravity.CENTER_VERTICAL));

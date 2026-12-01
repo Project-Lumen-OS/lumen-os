@@ -41,6 +41,12 @@ public final class QuickPacker {
             return u;
         }
 
+        /** True when a tile of look {@code as} still fits this line: four units, one wide tile at most. */
+        public boolean takes(Presentation as) {
+            return kind == LineKind.TILES && units() + (as == Presentation.WIDE ? 2 : 1) <= UNITS
+                    && !(as == Presentation.WIDE && hasWide());
+        }
+
         boolean hasWide() {
             for (Placement p : cells) if (p.as == Presentation.WIDE) return true;
             return false;

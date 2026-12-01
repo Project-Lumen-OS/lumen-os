@@ -21,6 +21,7 @@ catalogue
     settings.menu_density choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.gear_key choice wide/small/round
     voice.speak toggle small/wide/round
     voice.key action wide/small/round
     settings.launcher choice wide/small/round

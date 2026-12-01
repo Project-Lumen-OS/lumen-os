@@ -57,11 +57,13 @@ public final class Store implements Newest.Offers {
     }
 
     public void setState(UpdateState s) {
+        boolean moved = s != state();
         SharedPreferences.Editor e = p.edit().putString("state", s.name());
         // 2026-11-04: READY / INSTALLING remember their boot (Outcome.staleBootState)
         if (s == UpdateState.READY || s == UpdateState.INSTALLING) e.putString("state_boot", bootId()); else e.remove("state_boot");
         e.apply();
         changed();
+        if (moved) Ota.announce(app, s);   // Lumen Home's update chip reads the state again
     }
 
     /** The boot that saved READY / INSTALLING ("" = none saved). */
@@ -97,6 +99,7 @@ public final class Store implements Newest.Offers {
                 .putBoolean("usb", usb).putString("usb_path", usbPath)
                 .putLong("dl_bytes", 0).putString("dl_etag", "").apply();
         changed();
+        Ota.announce(app, state());   // a newer offer: the chip names its version
     }
 
     public String manifestJson() { return p.getString("manifest", ""); }

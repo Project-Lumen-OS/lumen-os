@@ -124,6 +124,8 @@ public final class App extends Application {
         try { org.lumen.projector.panel.RotatePanel.install(this); } catch (Throwable t) { Log.e(TAG, "RotatePanel.install", t); }
         // the family's stock rule sets (Z9X: the stock 3D rule order of the shared menu's picture.3d, the AF card keys)
         try { Family.useStockRules(); } catch (Throwable t) { Log.e(TAG, "family stock rules", t); }
+        // remote keys given a professional picture setting (lumen-menu ProKeys): this family's menu answers them
+        try { org.lumen.projector.panel.ProjectorMenu.installKeys(this); } catch (Throwable t) { Log.e(TAG, "ProKeys", t); }
         // ===== v6.2 module "screensaver": lamp dim/restore guard (marker recovery, SCREEN_OFF restore) =====
         try { org.lumen.projector.dream.DreamLamp.install(this); } catch (Throwable t) { Log.e(TAG, "DreamLamp.install", t); }
         // ===== v6.5: the idle timeout is ours (dream, never an Android sleep; screensaver turn-off -> standby) =====
@@ -132,7 +134,14 @@ public final class App extends Application {
         // the automatic console profile writes game settings by itself, so it starts only where the family's game mode
         // is on (Z9X HB: its GAME_MODE feature, since 2026-11-04, stock HB wires checked)
         if (Family.gameMode()) {
+            // an old build's game mode Manual back to Auto once per HDMI input (core GameTypeAuto), where the family's Lumen
+            // wrote Manual on console sessions; the console profile and the non game check run it, so it comes first
+            if (Family.GAME_TYPE_AUTO_ONCE) {
+                try { Family.installGameTypeOnce(this); } catch (Throwable t) { Log.e(TAG, "game type once", t); }
+            }
             try { org.lumen.projector.game.GameProfile.install(this); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }
+            // the game mode's HDR pick (core GameHdr): the tone mapping the user set in a game, back after the vendor's start
+            try { Family.installGameHdr(this); } catch (Throwable t) { Log.e(TAG, "game HDR pick", t); }
             // the shared game menu (apps/core/lumen-menu) with the family's io, when the profile and this unit have it
             try { org.lumen.projector.panel.ProjectorMenu.installGameMenu(this); } catch (Throwable t) { Log.e(TAG, "GameMenu.install", t); }
             // the signal panel (apps/core/lumen-signal): this app's gmpf reader, a stable new HDMI signal may show the card
@@ -158,6 +167,12 @@ public final class App extends Application {
             org.lumen.hdmi.HdmiAudio.install(this, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
             AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiAudio::onTvEvent);
         } catch (Throwable t) { Log.e(TAG, "HdmiAudio.install", t); }
+        // the picture values of every input (lumen-menu InputPictures, an option): a stable signal or a picture mode
+        // event lets the input on screen take what a copy left for it; nothing stored = nothing read
+        try {
+            org.lumen.projector.panel.ProjectorMenu.installInputs(this);
+            AiScenePolicy.addTvEventSink(org.lumen.projector.panel.ProjectorMenu::onTvEvent);
+        } catch (Throwable t) { Log.e(TAG, "ProjectorMenu.installInputs", t); }
         // the vendor's audio events to the audio HAL (as the stock system service of every family), each connection
         try {
             org.lumen.audio.VendorAudioRelay.install(this);

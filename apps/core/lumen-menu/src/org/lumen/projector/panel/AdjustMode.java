@@ -163,6 +163,7 @@ final class AdjustMode {
     static AdjustStrip.Item item(View v) {
         if (v instanceof SliderRow) {
             SliderRow s = (SliderRow) v;
+            if (s.isBlank()) return AdjustStrip.Item.slider(s.getTitle(), s.getMin(), s.getMax(), s.getMin(), true, "", false);
             return AdjustStrip.Item.slider(s.getTitle(), s.getMin(), s.getMax(), s.getValue(), s.isKnown(), s.valueText(), s.isRowEnabled());
         }
         ChoiceRow c = (ChoiceRow) v;

@@ -5,3 +5,4 @@
 item	call	note
 temp_system	TemperatureManager 6 getSystemTemperature	temperature inside
 temp_light	TemperatureManager 7 getTemperatureFromSensor	red laser sensor 5 (the signal panel reads the same)
+temp_dmd	TemperatureManager 7 getTemperatureFromSensor	DMD sensor 2: entry 2 "DMD" of the vendor's tempctrl_pid.json on every MT9681 model, full sheet only

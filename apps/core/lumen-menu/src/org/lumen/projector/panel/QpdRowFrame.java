@@ -50,9 +50,12 @@ final class QpdRowFrame extends ViewGroup {
     static final float NATIVE_SCALE = Theme.Focus.MENU_NATIVE;
     private static final CharSequence UNKNOWN = "\u2026";
 
-    /** A radio row of layout D's own (Source popup): selected state, a value on the right, a status dot. */
+    /**
+     * A radio row of layout D's own (the input picker): selected state, a value on the right, a status dot. Its own
+     * name for the selected state: a row is a View, whose isSelected() is Android's selection, not the radio's.
+     */
     interface Radio {
-        boolean isSelected();
+        boolean radioSelected();
         /** Text on the right (state), or null. */
         CharSequence radioValue();
         /** Status dot before the value: 1 = signal (green), 0 = none (grey), -1 = no dot. */
@@ -520,6 +523,10 @@ final class QpdRowFrame extends ViewGroup {
             float rad = px(QpdLayout.ROW_RADIUS);
             c.drawRoundRect(r, rad, rad, fill);
         }
+        // a closed row (LockedRow sets the row's alpha below 1): this frame draws the row itself, so that alpha never
+        // showed. Unfocused, its title, value and track take the disabled grey (one opaque ink, as a disabled row);
+        // focused, it keeps the focus look and a press gives the stock note
+        int closed = row.getAlpha() < 1f && f < 0.5f ? c.saveLayer(0, 0, w, h, QpdStyle.disabledLayer()) : -1;
         boolean rtl = QpdStyle.rtl(getContext());
         float pad = px(QpdLayout.ROW_PAD);
         float lineH = h - (kind == SLIDER ? px(26) : 0f);
@@ -566,10 +573,11 @@ final class QpdRowFrame extends ViewGroup {
             }
         }
         if (kind == SLIDER) drawTrack(c, w, h, f);
+        if (closed >= 0) c.restoreToCount(closed);
     }
 
     private void drawDot(Canvas c, float cx, float cy, float f) {
-        boolean sel = row instanceof Radio ? ((Radio) row).isSelected() : ((CheckRow) row).isChecked();
+        boolean sel = row instanceof Radio ? ((Radio) row).radioSelected() : ((CheckRow) row).isChecked();
         float d = px(QpdLayout.DOT);
         if (sel) {
             float ring = px(QpdLayout.DOT_SEL);

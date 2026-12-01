@@ -1,0 +1,33 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The page Picture on every input (InputPictures), key walk on an EMULATOR (never a user's projector): builds the menu
+# walk APK of each model given (test/ui/build.sh, MenuWalkActivity) and runs test/ui/inputs_walk.py in every language
+# (the switch off by default, Copy to all inputs and Undo copy with their questions, the switch with its question).
+# The page and the questions go to OUT/<device>_<lang>/ as PNG. Any android-34 AVD.
+#   sh apps/core/lumen-menu/test/ui/run_inputs.sh SERIAL [OUT] [DEVICE:APP ...]   LANGS="en ru ar" by default
+set -eu
+SERIAL=${1:?serial}; shift
+OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
+: "${OUT:?}"
+ADB=${ADB:-adb}
+export ADB
+HERE=$(cd "$(dirname "$0")" && pwd)
+# one model of each family adapter: TITAN (X50 family), HB, Z9X, Play 6
+[ $# -gt 0 ] || set -- h0063:X50Projector goat_elegant:HbProjector horse_popular:Z9xProjector dragon_healthy:Play6Projector
+"$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
+"$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
+bad=0
+for m in "$@"; do
+  d=${m%%:*}; app=${m#*:}
+  bash "$HERE/build.sh" "$OUT/$d" "$d" "$app" >/dev/null
+  "$ADB" -s "$SERIAL" install -r -g "$OUT/$d/walk.apk" >/dev/null </dev/null
+  p=$(cat "$OUT/$d/package")
+  for l in ${LANGS:-en ru ar}; do
+    "$ADB" -s "$SERIAL" shell pm clear "$p" >/dev/null </dev/null     # every language starts with nothing stored (stock)
+    "$ADB" -s "$SERIAL" shell cmd locale set-app-locales "$p" --locales "$l" >/dev/null </dev/null
+    echo "== $d $l"
+    python3 "$HERE/inputs_walk.py" "$SERIAL" "$p" "$OUT/$d/tree" --shots "$OUT/${d}_${l}" </dev/null || bad=1
+  done
+  "$ADB" -s "$SERIAL" shell cmd locale set-app-locales "$p" --locales en >/dev/null </dev/null
+done
+exit $bad

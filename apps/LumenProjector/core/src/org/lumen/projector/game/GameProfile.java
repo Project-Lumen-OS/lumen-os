@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.hdmi.HdmiLink;
+import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
@@ -70,7 +71,8 @@ import java.util.Set;
  * <h3>Apply</h3> (one Hal.run task, stock DisplayManager.setGameMode(1) order, stock analysis):
  * gate (tvinput still reports a session on that port, read on z9x-game right before queuing; 696
  * getCurrentInputSource == that port, because the vendor keeps game type / state / option per input
- * source and writes them for its current source; 3D off); snapshot 647 and 55 (see {@link #readGameState};
+ * source and writes them for its current source; 3D off); the input's one-time move of an old build's Manual to
+ * Auto ({@link #typeMoved}); snapshot 647 and 55 (see {@link #readGameState};
  * when 55 does not fit, the quick panel's persisted game mode). The snapshot is
  * committed on z9x-game BEFORE the second HAL task writes anything (write-ahead, no fsync on z9x-hal).
  * One snapshot slot per HDMI port (prefs keys suffixed "_1" / "_2"): the vendor state is per source,
@@ -854,6 +856,8 @@ public final class GameProfile {
                 });
                 return;
             }
+            // an old build's Manual to Auto once: the close below sees Auto
+            typeMoved(port, Family.gameTypeOnce(gm, g2, port));
             // the gmpf families' calls of the shared check: 647, 55, 311, 310, 57(1)
             NonGameClose.Vendor v = new NonGameClose.Vendor() {
                 @Override public int option() throws Exception {
@@ -1044,7 +1048,10 @@ public final class GameProfile {
         }
     }
 
-    /** z9x-hal thread, read only: the gate and the snapshot values. null (with o.refused) = no apply. */
+    /**
+     * z9x-hal thread: the gate and the snapshot values, read only but for the input's one-time move to Auto
+     * ({@link #typeMoved}). null (with o.refused) = no apply.
+     */
     private Snap readForApplyOnHal(GmpfClient gm, Gmpf2Client g2, int port, int g, int[] ports,
                                    HdmiSignal sig, boolean topAllowed, boolean hfr, Outcome o)
             throws Exception {
@@ -1078,6 +1085,8 @@ public final class GameProfile {
             o.refuse("3d", "3D active (192=" + fmt3d + ")");
             return null;
         }
+        // an old build's Manual to Auto once, before the snapshot reads it
+        typeMoved(port, Family.gameTypeOnce(gm, g2, port));
         Snap sn = new Snap();
         sn.prevOpt = gm.getGameModeOption();                        // 647
         if (sn.prevOpt == null) {
@@ -1303,6 +1312,15 @@ public final class GameProfile {
      */
     static boolean keepsType(int prevState) {
         return prevState == MODE_AUTO;
+    }
+
+    /**
+     * z9x-hal, HDMI {@code port} is the vendor's current source with a stable picture: the input's one-time move of an
+     * old build's Manual to Auto (the family's driver, installed where the family's Lumen wrote Manual), first in the
+     * apply's and the non game check's task so the snapshot and the stock close read the input's new type.
+     */
+    private static void typeMoved(int port, String r) {
+        if (r != null) Log.i(TAG, "HDMI " + port + " game mode type: " + r);
     }
 
     /** HAL thread: MODE_* from 55 when the reading fits the 647 read just before, else MODE_UNKNOWN. */

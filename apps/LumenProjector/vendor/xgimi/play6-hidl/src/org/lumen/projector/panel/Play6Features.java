@@ -2,9 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.menu.FeatureId;
@@ -25,6 +23,7 @@ import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.power.PowerMenu;
+import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Set;
 import java.util.function.Consumer;
@@ -150,6 +149,11 @@ public final class Play6Features implements ProjectorFeatures {
         Hal.query((g, g2) -> g.getHdrType(), hdr -> cb.accept(HdrFormat.ofHdrType(hdr)));
     }
 
+    /** The input on screen (TV 4 getCurrentInputSource), InputCopy's key: null when it could not be read. */
+    @Override public void readInput(Consumer<Integer> cb) {
+        Hal.query((g, g2) -> g.getCurrentInputSource(), in -> cb.accept(in));
+    }
+
     /** Main thread: the plain values of a snapshot, plus the Android-side ones (outputs, home screen). */
     private Play6MenuGates.Read convert(Play6Snapshot sn) {
         Play6MenuGates.Read r = new Play6MenuGates.Read();
@@ -213,7 +217,7 @@ public final class Play6Features implements ProjectorFeatures {
 
     @Override
     public void set(FeatureId feature, String value, Consumer<Result> cb) {
-        if (!implemented().contains(feature) && feature.parent != FeatureId.PICTURE_PQ) { refuse(cb, null); return; }
+        if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row
         if (rows.set(feature, value, this, cb)) return;
         if (!Hal.isReady()) { Ui.main().post(() -> cb.accept(Result.notReady())); return; }
         Play6MenuGates.Read r = last;
@@ -308,12 +312,12 @@ public final class Play6Features implements ProjectorFeatures {
             case FOCUS_MANUAL:
                 Hal.openManualFocus(app);
                 return true;
-            case INPUT:
-                if (!setupDone("input")) return false;
-                org.lumen.source.SourceKey.press(app, "quick_menu");                   // the Source key's step and its card
-                return true;
             case SETTINGS_SYSTEM:
-                return setupDone("system settings") && start(new Intent(Settings.ACTION_SETTINGS));
+                if (!setupDone("system settings")) return false;
+                Ui.wakeFromDream(app);
+                if (ScreenReturnActivity.androidSettings(app, Play6Menu.holdFor(app, back))) return true;
+                Ui.toast(app, R.string.toast_failed);
+                return false;
             case SETTINGS_RECENTS:
                 if (!setupDone("recent apps")) return false;
                 org.lumen.projector.recents.RecentsActivity.open(app);
@@ -323,7 +327,8 @@ public final class Play6Features implements ProjectorFeatures {
                 return true;
             case BLUETOOTH:
             case NETWORK:
-                // the menu's own tiles: it opens their Android pages itself, never this adapter
+            case INPUT:
+                // the menu's own tiles: it opens their Android pages and its input picker itself, never this adapter
                 Log.i(TAG, "open " + screen + ": a tile the menu opens itself, not a screen");
                 return false;
             case PICTURE_PRO:
@@ -351,23 +356,5 @@ public final class Play6Features implements ProjectorFeatures {
         Log.i(TAG, "setup not complete: " + what + " ignored");
         Ui.toast(app, R.string.toast_setup_running);
         return false;
-    }
-
-    private boolean start(Intent i) {
-        try {
-            Ui.wakeFromDream(app);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (i.resolveActivity(app.getPackageManager()) == null) {
-                Log.w(TAG, "nothing handles " + i);
-                Ui.toast(app, R.string.toast_failed);
-                return false;
-            }
-            app.startActivity(i);
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "start " + i + ": " + t);
-            Ui.toast(app, R.string.toast_failed);
-            return false;
-        }
     }
 }

@@ -3,22 +3,15 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import org.lumen.menu.OkPress;
-import org.lumen.menu.EdgeFrame;
+import org.lumen.menu.PictureSpot;
+import org.lumen.menu.ZoomDial;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
@@ -30,24 +23,25 @@ import org.lumen.projector.hal.ShiftDir;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
-import org.lumen.projector.ui.Theme;
-import org.lumen.ui.theme.Theme.Color;
-import org.lumen.ui.theme.Theme.Radius;
-import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Manual OPTICAL zoom (Z9X zoom lens), stock V6.15.62 ZoomStateView / ZoomUtils / KeyStoneManager logic. A full-screen
- * overlay with the stock picture edge frame (EdgeFrame GUIDES: black, the white edge on the outermost pixels, the guides): RIGHT / UP =
- * bigger, LEFT / DOWN = smaller (held: at most one move per 220 ms), MENU = zoom reset, BACK = done.
- * Lumen OS 1.0.8: OK switches to the picture position (141 shift, see {@link #shiftMode}) and back.
+ * overlay drawn as the stock zoom_and_move screen (lumen-menu ZoomStage: the edge frame with its guides, the Size /
+ * Position tabs, the zoom dial, the picture in the panel, the arrows at the edges, the part's name and the key guide;
+ * the design notes): RIGHT / UP = bigger, LEFT / DOWN = smaller (held: at most one move per
+ * 220 ms), MENU = zoom reset, BACK = done. Hold OK switches to the picture position (141 shift, see {@link #shiftMode})
+ * and back, OK shows the test chart.
+ * The digital tail (Family.ZOOM_DIGITAL, the Z9X): after the last lens step the dial goes on as stock with the digital
+ * zoom, 118 setDigitalZoomStep(digital +- 1) over the 117 digital range (0..36 on G0082), the picture smaller
+ * inside the panel; then the Position page moves it into the free pixels. The pad shows where the picture stands (186
+ * corners) and the arrows the ways it can still go (the stock four way 141 check), read after every digital move and
+ * every shift.
  *
  * Positions as the stock dial (Lumen OS 1.0.8, zoom audit F1 / F3
  * 2026-10-30; the same model as the HB fork, device-tested there 2026-10-29): progress 0 = the
  * biggest picture. limitTotal "limit" positions (153(12,10), stock ZoomStateView.getLimitStep :606-609; 1 expected on
  * the Z9X, zoom.ini zoomLimitStepEn = 1, zoomMotorLimitStep = 129) beyond optical index 0, then the optical indexes
- * 0..max (117, 0..12): 14 positions, "Size N of 14".
+ * 0..max (117, 0..12): 14 positions ("size N of 14" in the log).
  *   progress = limitTotal + IGmpf2 13 (0 or -1..-limitTotal) while 116 = 0, else 116 + limitTotal (initZoom :509-510).
  * One press (ZoomStateView.setZoom :685-694 smaller, :846-853 bigger):
  *   smaller: progress < limitTotal -> IGmpf2 14(13 + 1), else 119(116 + 1) (KeyStoneManager.zoomControl(0, 10));
@@ -66,7 +60,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Keys as stock ZoomStateView (zoom audit F5): at most one move per 220 ms for EVERY key down, and every arrow key up
  * drops the queued moves (stock handler.removeCallbacksAndMessages).
  * Zoom reset (decision 2026-10-30, zoom only): MENU (on release) sends 153(5,10), the lens home, which leaves it
- * IN the limit position (motor -129, the vendor's m_zoomInLimitPos 1): read back it shows "Size 14 of 14", and the
+ * IN the limit position (motor -129, the vendor's m_zoomInLimitPos 1): read back it is the biggest picture (position 0), and the
  * next "smaller" is one IGmpf2 14(0) as stock. On the Z9X zoom_and_move screen stock MENU runs the FULL resetKeyStone
  * (setIChipReset, 181(50), 153(5,10); ZoomMoveView.java:576-580); Lumen sends only its zoom part, by
  * decision (zoom audit F6). The full reset is the quick panel's "Restore default picture".
@@ -117,21 +111,21 @@ public final class OpticalZoomPanel extends Panel {
     private final java.util.concurrent.atomic.AtomicBoolean session = new java.util.concurrent.atomic.AtomicBoolean();
     // HAL thread writes, UI reads
     private volatile int max = -1, limitTotal = 0, progress = -1, startProgress = -1;
+    /** The dial's zoom ratios x100 (stock getEndRation / getLimitEndRation), 0 = unknown: a scale without labels. */
+    private volatile int endRatio, limitRatio;
     /** HAL thread writes at enter (and when the HB dial drops a refused end), UI reads. */
     private volatile ZoomScale scale;
     /** HAL thread: 116 optical step read at open (stock isOpticalCurStep); -1 = unknown, no AF on close. */
     private int startOptical = -1;
     private volatile boolean resetting;                  // MENU zoom reset queued or running (main sets, HAL clears)
-    private TextView value, status, hint;
-    private EdgeFrameView frame;
+    private ZoomStage stage;
     private final OkPress okPress = new OkPress();
-    private SizeBar bar;
     /**
-     * Lumen OS 1.0.8 (parity keystone item 10): OK switches the arrows between size (the lens) and position (the
+     * Lumen OS 1.0.8 (parity keystone item 10): hold OK switches the arrows between size (the lens) and position (the
      * picture shift of stock zoom_and_move, PtzViewModel.java:215-262: 141 translationKst(dir, true) as a check,
      * then 141(dir, false) when it answers 0; real-time keystone paused with 573(2,false) meanwhile). The vendor
-     * moves the picture inside the panel, so it moves only while the picture is smaller than the panel (after a
-     * zoom in or a keystone). No digital zoom (118): G0082 has none. Main thread writes shiftMode.
+     * moves the picture inside the panel, so it moves only while the picture is smaller than the panel (after the
+     * digital tail of the zoom or a keystone). Main thread writes shiftMode.
      */
     private volatile boolean shiftMode, shiftInFlight;
     // HAL thread: a shift moved the picture (158 at the end) / we paused real-time keystone (573(2,true) owed)
@@ -190,7 +184,7 @@ public final class OpticalZoomPanel extends Panel {
 
     /**
      * QuickPanelController.resetKeystone, HAL thread, right after its 153(5,10) (stock resetKeyStone): the lens is in
-     * the limit position, the next open shows "Size 14 of 14". Nothing kept since 1.0.8 (no saved zoom, no mode). Log only.
+     * the limit position, the next open shows the biggest picture. Nothing kept since 1.0.8 (no saved zoom, no mode). Log only.
      */
     public static void onLensHome(Context ctx) {
         Log.i(TAG, "keystone reset walked the lens home (limit position; nothing kept)");
@@ -221,14 +215,32 @@ public final class OpticalZoomPanel extends Panel {
                 throw new IllegalStateException("unexpected zoom range");
             }
             if (lim < 0 || lim > ZoomScale.MAX_LIMIT) Log.w(TAG, "limit positions " + lim + " not plausible: none used");
-            scale = new ZoomScale(range[2], Family.zoomHasLimit(g2) ? lim : 0);
+            scale = new ZoomScale(range[2], Family.zoomHasLimit(g2) ? lim : 0, digitalSteps(range));
             max = scale.max();
             limitTotal = scale.limit();
+            try {   // the ratios the stock dial writes on its lens part (getParams; zoom.ini 130 / 132 on the Z9X and HB)
+                int end = g.getZoomEndRatio(), lr = limitTotal > 0 ? g.getZoomLimitRatio() : end;
+                endRatio = ZoomDial.ratio(end);
+                limitRatio = ZoomDial.ratio(lr);
+                Log.i(TAG, "ratios: end " + end + ", limit " + lr + " -> dial " + endRatio + " / " + limitRatio);
+            } catch (Throwable t) {
+                endRatio = limitRatio = 0;                   // a scale without labels
+                Log.w(TAG, "ratio reads: " + t);
+            }
+            if (scale.digital() > 0) {   // a digital step away from the lens end (stock never makes one) goes back to 0
+                int[] z = g.getZoomStep();
+                if (z[2] != 0 && z[1] != max) {
+                    int home = g.digitalZoomHome(z[2]);
+                    Log.w(TAG, "digital " + z[2] + " at optical " + z[1] + ": walked back to " + home);
+                }
+            }
             progress = startProgress = readProgress(g, g2);
             startOptical = readOptical(g);
-            Log.i(TAG, "enter: position " + progress + " of 0.." + (limitTotal + max) + ", optical " + startOptical);
+            Log.i(TAG, "enter: position " + progress + " of 0.." + scale.last() + " (lossless 0.." + scale.opticalLast()
+                    + "), optical " + startOptical);
             state = READY;
-            ui(this::render);
+            final PictureSpot spot = Family.ZOOM_SHIFT ? noted(Family.zoomPicture(g, TAG)) : null;
+            ui(() -> { render(); showSpot(spot); });
             if (closed && session.compareAndSet(true, false)) close(app, g, g2);   // dismissed while entering
         } catch (Throwable t) {
             Log.w(TAG, "enter failed: " + t);
@@ -239,11 +251,35 @@ public final class OpticalZoomPanel extends Panel {
 
     /** 116 then IGmpf2 13 (both fresh for the client guards), as the stock dial position (initZoom). */
     private int readProgress(GmpfClient g, Gmpf2Client g2) throws Exception {
-        int cur = g.getZoomStep()[1];
+        int[] z = g.getZoomStep();
+        int cur = z[1], dig = scale.digital() > 0 ? z[2] : 0;
         int lim = limitTotal > 0 ? Family.zoomLimitStep(g, g2) : 0;
-        int p = scale.progress(cur, lim);
-        if (p < 0) throw new IllegalStateException("optical " + cur + ", limit " + lim + " outside 0.." + scale.last());
+        int p = scale.progress(cur, lim, dig);
+        if (p < 0) {
+            throw new IllegalStateException("optical " + cur + ", limit " + lim + ", digital " + dig + " outside 0.."
+                    + scale.last());
+        }
         return p;
+    }
+
+    /**
+     * The digital steps of the dial from the 117 range {ret, optical min, max, digital min, max}: the digital max when
+     * the family has the tail and the range starts at 0 (stock dial: |digital min - max| after the lens), else none.
+     */
+    private static int digitalSteps(int[] range) {
+        if (!Family.ZOOM_DIGITAL) return 0;
+        if (range.length < 5 || range[3] != 0 || range[4] < 1 || range[4] > ZoomScale.MAX_DIGITAL) {
+            Log.w(TAG, "digital range not plausible: no digital tail");
+            return 0;
+        }
+        return range[4];
+    }
+
+    /** The picture read (Family.zoomPicture: the corners in the panel, the four ways) in the log; the read itself. */
+    private static PictureSpot noted(PictureSpot s) {
+        String fill = s.known() ? "fill " + Math.round(s.fill() * 100) + " %" : "corners unknown";
+        Log.i(TAG, "picture: " + fill + ", ways " + s.ways());
+        return s;
     }
 
     /** 116 optical step alone (stock KeyStoneManager.getCurOpticalCurZoomStep), -1 when the read fails. */
@@ -281,11 +317,14 @@ public final class OpticalZoomPanel extends Panel {
                 return;
             }
             long t0 = SystemClock.uptimeMillis();
-            boolean limitMove = mv[0] == ZoomScale.LIMIT;
-            int r = limitMove ? Family.zoomLimitMove(g, g2, mv[1]) : g.setOpticalZoomStep(mv[1]);
-            String what = (limitMove ? Family.ZOOM_LIMIT_CALL : Family.ZOOM_OPTICAL_CALL) + "(" + mv[1] + ")";
+            boolean limitMove = mv[0] == ZoomScale.LIMIT, digitalMove = mv[0] == ZoomScale.DIGITAL;
+            int r = limitMove ? Family.zoomLimitMove(g, g2, mv[1])
+                    : digitalMove ? g.setDigitalZoomStep(mv[1]) : g.setOpticalZoomStep(mv[1]);
+            String what = (limitMove ? Family.ZOOM_LIMIT_CALL : digitalMove ? Family.ZOOM_DIGITAL_CALL
+                    : Family.ZOOM_OPTICAL_CALL) + "(" + mv[1] + ")";
             int after = readProgress(g, g2);
-            Log.i(TAG, what + " -> " + r + " in " + (SystemClock.uptimeMillis() - t0) + " ms, position " + now + " -> " + after);
+            Log.i(TAG, what + " -> " + r + " in " + (SystemClock.uptimeMillis() - t0) + " ms, position " + now + " -> " + after
+                    + " (size " + scale.sizeNumber(after) + " of " + scale.positions() + ")");
             if (Family.ZOOM_JUMP_STOP && Math.abs(after - now) > 1) {
                 // F4 safety for one release: a move is one position; a jump means XGIMI's counter is not ours
                 Log.e(TAG, "position jumped " + now + " -> " + after + " on one move: stopped");
@@ -308,7 +347,8 @@ public final class OpticalZoomPanel extends Panel {
                 return;
             }
             if (r != 0) { pending.set(0); ui(() -> { render(); say(R.string.zoom_refused); }); return; }
-            ui(this::render);
+            final PictureSpot spot = Family.ZOOM_SHIFT && digitalMove ? noted(Family.zoomPicture(g, TAG)) : null;
+            ui(() -> { render(); showSpot(spot); });
         } catch (Throwable t) {
             Log.w(TAG, "step failed: " + t);
             pending.set(0);
@@ -317,20 +357,24 @@ public final class OpticalZoomPanel extends Panel {
     }
 
     /**
-     * MENU: 153(5,10) (the lens home, the biggest picture, in the limit position), then 116 / 13 for the counter
-     * ("Size 14 of 14" expected; zoom audit F6). Inside the 121 session, holding {@code draining} so no move runs at
-     * the same time.
+     * MENU: the digital zoom back to 0 (118 neighbour steps, when the dial has the tail), then 153(5,10) (the lens
+     * home, the biggest picture, in the limit position), then 116 / 13 for the dial (the biggest picture on a dial
+     * without the tail; zoom audit F6). Inside the 121 session, holding {@code draining} so no move runs at the same
+     * time.
      */
     private void resetZoom(GmpfClient g, Gmpf2Client g2) {
         try {
             if (closed || state != READY) return;
             long t0 = SystemClock.uptimeMillis();
+            int dig = scale.digital() > 0 ? g.getZoomStep()[2] : 0;
+            if (dig > 0) Log.i(TAG, "MENU zoom reset: digital " + dig + " -> " + g.digitalZoomHome(dig));
             int r = g.zoomHome();
             int after = readProgress(g, g2);
             Log.i(TAG, "MENU zoom reset: lens home -> " + r + " in " + (SystemClock.uptimeMillis() - t0)
                     + " ms, position " + progress + " -> " + after);
             progress = after;
-            ui(() -> { render(); say(R.string.zoom_reset_done); });
+            final PictureSpot spot = Family.ZOOM_SHIFT ? noted(Family.zoomPicture(g, TAG)) : null;
+            ui(() -> { render(); showSpot(spot); say(R.string.zoom_reset_done); });
         } catch (Throwable t) {
             Log.w(TAG, "zoom reset failed: " + t);
             ui(() -> say(R.string.zoom_refused));
@@ -380,12 +424,15 @@ public final class OpticalZoomPanel extends Panel {
         if (OkPress.isOk(code)) {
             // OK: the test chart on / off; hold OK: size <-> position, not while lens moves are queued or running
             int press = okPress.feed(ev.getAction(), ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(), ev.isCanceled());
-            if (press == OkPress.SHORT && frame != null) frame.toggleChart();
+            if (press == OkPress.SHORT && stage != null) stage.toggleChart();
             else if (press == OkPress.HOLD && Family.ZOOM_SHIFT && !resetting && state == READY && pending.get() == 0
                     && !draining.get()) {
                 shiftMode = !shiftMode;
                 Log.i(TAG, "hold OK: " + (shiftMode ? "position (shift)" : "size (zoom)"));
                 render();
+                if (shiftMode) {
+                    Hal.run((g, g2) -> { PictureSpot s = noted(Family.zoomPicture(g, TAG)); ui(() -> showSpot(s)); });
+                }
             }
             return true;
         }
@@ -436,7 +483,11 @@ public final class OpticalZoomPanel extends Panel {
             int r = check == 0 ? g.shiftPicture(d, false) : check;
             Log.i(TAG, "141(" + d + ") check " + check + " -> " + r);
             if (check == 0 && r != -1) shifted = true;
-            ui(() -> { if (check != 0) say(R.string.zs_edge); else if (status != null) status.setText(""); });
+            final PictureSpot spot = noted(Family.zoomPicture(g, TAG));   // stock: the four ways checked again
+            ui(() -> {
+                showSpot(spot);
+                if (check != 0) say(R.string.zs_edge); else if (stage != null) stage.status("");
+            });
         } catch (Throwable t) {
             Log.w(TAG, "shift step failed: " + t);
             ui(() -> say(R.string.zs_refused));
@@ -534,66 +585,30 @@ public final class OpticalZoomPanel extends Panel {
 
     @Override
     protected View onCreateView(Context c) {
-        FrameLayout root = new FrameLayout(c);
-        frame = new EdgeFrameView(c, EdgeFrame.GUIDES).withChart();
-        root.addView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        LinearLayout card = new LinearLayout(c);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = Theme.px(c, 36);
-        card.setPadding(pad, pad, pad, pad);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Theme.PANEL_BG);
-        bg.setCornerRadius(Theme.px(c, Radius.CARD_PANEL));
-        card.setBackground(bg);
-        card.addView(text(c, c.getString(R.string.panel_optical_zoom), Text.TITLE_PANEL.size, Theme.TEXT));
-        card.addView(text(c, c.getString(R.string.panel_optical_zoom_summary), Text.HINT.size, Theme.TEXT_DIM));
-        bar = new SizeBar(c);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Theme.px(c, 760), Theme.px(c, 44));
-        blp.topMargin = Theme.px(c, Space.SECTION_GAP_PANEL);
-        blp.bottomMargin = Theme.px(c, Space.SECTION_GAP_PANEL);
-        card.addView(bar, blp);
-        value = text(c, c.getString(R.string.zoom_wait), Text.BODY.size, Theme.TEXT_DIM);
-        card.addView(value);
-        hint = text(c, c.getString(Family.ZOOM_SHIFT ? R.string.zs_hint_size : R.string.zoom_hint), Text.BODY.size,
-                Theme.TEXT_DIM);
-        card.addView(hint);
-        card.addView(text(c, c.getString(R.string.lumen_focus_chart_hint), Text.HINT.size, Theme.TEXT_DIM));
-        card.addView(text(c, c.getString(R.string.zoom_reset_hint), Text.HINT.size, Theme.TEXT_DIM));
-        status = text(c, "", Text.HINT.size, Theme.TEXT_DIM);
-        card.addView(status);
-        root.addView(card, new FrameLayout.LayoutParams(Theme.px(c, 900), ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER));
-        return root;
+        stage = new ZoomStage(c, Family.ZOOM_SHIFT);
+        stage.status(c.getString(R.string.zoom_wait));
+        return stage;
     }
 
-    private static TextView text(Context c, CharSequence s, float size, int color) {
-        TextView t = new TextView(c);
-        t.setText(s);
-        t.setTextColor(color);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, Theme.px(c, Space.ROW_PAD_V_PANEL), 0, Theme.px(c, Space.ROW_PAD_V_PANEL));
-        return t;
-    }
-
-    /** Bar (left small, right big) and "Size N of M" over all stock positions (the limit one included, M = 14). */
+    /** The dial over all stock positions (the limit one and the digital tail included) with its ratios, the page. */
     private void render() {
         ZoomScale sc = scale;
-        if (value == null || state != READY || sc == null || progress < 0) return;
-        if (hint != null && Family.ZOOM_SHIFT) {
-            hint.setText(app.getString(shiftMode ? R.string.zs_hint_shift : R.string.zs_hint_size));
-        }
+        if (stage == null || state != READY || sc == null || progress < 0) return;
         int last = sc.last();
         int p = Math.min(progress, last);
-        value.setText(app.getString(R.string.zoom_position, sc.sizeNumber(p), sc.positions()));
-        bar.set(last - p, last);
-        if (!resetting) status.setText("");
+        stage.scale(sc.limit(), sc.opticalLast(), last, endRatio, limitRatio);
+        stage.zoom(p, last, sc.isDigital(p));
+        stage.page(shiftMode);
+        if (!resetting) stage.status("");
+    }
+
+    /** Main thread: the picture in the panel and the Position page's arrows (null = not read). */
+    private void showSpot(PictureSpot spot) {
+        if (spot != null && stage != null) stage.picture(spot);
     }
 
     private void say(int res) {
-        if (status != null) status.setText(app.getString(res));
+        if (stage != null) stage.status(app.getString(res));
     }
 
     private static void ui(Runnable r) { Ui.main().post(r); }
@@ -611,36 +626,5 @@ public final class OpticalZoomPanel extends Panel {
     /** Synchronous: the marker is on disk before 121 is sent. */
     private static void setMarker(Context app, boolean on) {
         try { prefs(app).edit().putBoolean(K_OPEN, on).commit(); } catch (Throwable t) { Log.w(TAG, "marker: " + t); }
-    }
-
-    /** One segment per lens position, filled up to the current one; left = smaller, right = bigger. */
-    private static final class SizeBar extends View {
-        private final Paint on = new Paint(Paint.ANTI_ALIAS_FLAG), off = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private int pos = -1, last = 0;
-
-        SizeBar(Context c) {
-            super(c);
-            on.setColor(Theme.TEXT);
-            off.setColor(Color.WHITE_TRACK_PANEL_SIZE_BAR);
-        }
-
-        void set(int position, int lastPos) {
-            pos = position;
-            last = lastPos;
-            invalidate();
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            int n = last + 1;
-            if (pos < 0 || n <= 0) return;
-            float w = getWidth(), h = getHeight(), gap = Math.max(2f, w / n * 0.18f);
-            float seg = (w - gap * (n - 1)) / n, r = Math.min(seg, h) / 4f;
-            for (int i = 0; i < n; i++) {
-                float x = i * (seg + gap);
-                float sh = h * (0.45f + 0.55f * i / Math.max(1, n - 1));
-                c.drawRoundRect(x, h - sh, x + seg, h, r, r, i <= pos ? on : off);
-            }
-        }
     }
 }

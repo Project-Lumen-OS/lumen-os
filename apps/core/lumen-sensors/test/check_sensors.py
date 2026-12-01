@@ -47,6 +47,25 @@ for r in readers + glob.glob(os.path.join(M, "src/org/lumen/sensors/*.java")):
     for nm in names:
         if re.search(r"\b" + re.escape(nm) + r"\b", s):
             bad.append(f"{r}: calls the forbidden {nm}")
+# every HAL item a model's table names is read by its family's reader: in the reader's ITEMS and stored in its field
+FIELD = {"TEMP_SYSTEM": "tempSystem", "TEMP_LIGHT": "tempLight", "TEMP_DMD": "tempDmd", "TOF": "tofMm", "MOTION": "accel"}
+FAMILY_READER = {"devices/_family/mt9681/sensors.tsv": readers[2], "devices/horse_popular/sensors.tsv": readers[0],
+                 "devices/goat_elegant/sensors.tsv": readers[0], "devices/dragon_healthy/sensors.tsv": readers[1]}
+hal_tokens = {t: n for n, t in items if n in FIELD}
+for tsv, rd in FAMILY_READER.items():
+    if not os.path.exists(os.path.join(G, tsv)) or not os.path.exists(rd):
+        bad.append(f"missing {tsv} or {rd}")
+        continue
+    src = open(rd).read()
+    m = re.search(r"ITEMS\s*=[^;]*EnumSet\.of\(([^;]*)\)\);", src, re.S)
+    offered = set(re.findall(r"SensorItem\.([A-Z_]+)", m.group(1))) if m else set()
+    for n in offered:
+        if n in FIELD and not re.search(r"\bv\." + FIELD[n] + r"\s*=", src):
+            bad.append(f"{rd}: offers {n} but never stores v.{FIELD[n]}")
+    for line in open(os.path.join(G, tsv), encoding="utf-8"):
+        tok = line.split("\t")[0]
+        if tok in hal_tokens and hal_tokens[tok] not in offered:
+            bad.append(f"{tsv}: {tok} is not read by {os.path.basename(rd)}")
 def keys(p):
     return set(re.findall(r'name="(lumen_sensors_[a-z_]+)"', open(p, encoding="utf-8").read()))
 en, ru = keys(os.path.join(M, "res/values/lumen_sensors_strings.xml")), keys(os.path.join(M, "res/values-ru/lumen_sensors_strings.xml"))

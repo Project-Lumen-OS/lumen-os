@@ -29,6 +29,8 @@ src/org/lumen/projector/speaker/SpeakerMode.java
 src/org/lumen/projector/battery/BatteryNotices.java
 src/org/lumen/projector/battery/BatteryTestReceiver.java
 src/org/lumen/projector/game/GameConsole.java
+src/org/lumen/projector/game/GameTypeAuto.java
+src/org/lumen/projector/game/GameTypePrefs.java
 src/org/lumen/projector/game/HdmiEventReceiver.java
 src/org/lumen/projector/cec/CecFrameworkWake.java
 src/org/lumen/projector/ambient/AmbientLight.java
@@ -52,8 +54,10 @@ src/org/lumen/projector/panel/EdgeGrid.java
 src/org/lumen/projector/panel/Play6ZoomShiftPanel.java
 src/org/lumen/projector/panel/ZoomIo.java
 src/org/lumen/projector/panel/ShiftMove.java
-# the device pages of its menu (core feature menu-play6)
+# the device pages of its menu (core feature menu-play6), with the row of the option Same contrast and DBLE everywhere
+# they share with ProPicture (the Z9X and HB Professional page)
 src/org/lumen/projector/panel/Play6MenuPages.java
+src/org/lumen/projector/panel/KeepContrastRow.java
 # the 4-point corner card (core feature menu-play6; its corners extended by play6-hidl hal/Play6KstPoint)
 src/org/lumen/projector/panel/Play6KeystonePanel.java
 src/org/lumen/projector/panel/KeystoneIo.java

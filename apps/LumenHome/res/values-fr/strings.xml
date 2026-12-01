@@ -20,8 +20,6 @@
     <string name="hero_more">Plus d’infos</string>
     <string name="hero_kind_next">Épisode suivant</string>
     <string name="apps_install_usb">Installer depuis une clé USB</string>
-    <string name="input_standby">En veille</string>
-    <string name="input_on">Allumé</string>
     <string name="input_wake_hint">Appuyez sur OK pour l’allumer</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">« %1$s » · Prêt</string>
@@ -77,7 +75,6 @@
     <string name="source_title">Source d’entrée</string>
     <string name="mirror_sub">AirPlay et Miracast</string>
     <string name="usb_drive">Clé USB</string>
-    <string name="nothing_connected">Rien de branché</string>
     <string name="se_line">Saison %1$s, épisode %2$s</string>
     <string name="left_min">Encore %1$d min</string>
     <string name="left_h">Encore %1$d h</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">Note TMDB %1$s</string>
     <string name="details_where">Où regarder : %1$s</string>
     <string name="search_open_app">Ouvrir l’application</string>
+    <string name="update_chip">Mettre à jour vers Lumen OS %1$s</string>
+    <string name="update_chip_busy">Mise à jour vers Lumen OS %1$s</string>
+    <string name="update_chip_restart">Redémarrer pour mettre à jour</string>
+    <string name="update_hide">Masquer jusqu’à la prochaine version</string>
 </resources>

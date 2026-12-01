@@ -32,6 +32,7 @@ public final class SignalText {
             POPUP_ROW = "popup_row", HINT_HOLD = "hint_hold", HINT_FOLD = "hint_fold", HINT_HIDE = "hint_hide",
             HINT_CLOSE = "hint_close", HINT_MORE = "hint_more", HINT_GONE = "hint_gone",
             R_COLOR_FORMAT = "r_color_format", R_COLORIMETRY = "r_colorimetry", COLOR_DEFAULT = "color_default",
+            COLOR_PROJECTOR = "color_projector",
             R_DEPTH = "r_depth", DEPTH_BITS = "depth_bits", RANGE_AUTO_FULL = "range_auto_full",
             RANGE_AUTO_LIMITED = "range_auto_limited",
             R_DEVICE = "r_device", KIND_STB = "kind_stb", KIND_DVD = "kind_dvd", KIND_GAME = "kind_game",
@@ -50,8 +51,8 @@ public final class SignalText {
             VERDICT_SMOOTH, VERDICT_JUDDER, R_GAME_MODE, R_HGIG, R_TONE_MAP, R_DV_MODE, DV_BRIGHT, DV_DARK, R_TEMP_LIGHT,
             R_TEMP_SYSTEM, DEGREES, ON, OFF, R_OUT, OUT_SPEAKER, OUT_ARC, OUT_EARC, OUT_BT, OUT_USB, OUT_WIRED, OUT_HDMI,
             OUT_OTHER, R_SOUND_FORMAT, FMT_AUTO, FMT_PCM, FMT_PASS, FMT_MANUAL, SOUND_LINE, POPUP_ROW, HINT_HOLD,
-            HINT_FOLD, HINT_HIDE, HINT_CLOSE, HINT_MORE, HINT_GONE, R_COLOR_FORMAT, R_COLORIMETRY, COLOR_DEFAULT, R_DEPTH, DEPTH_BITS, RANGE_AUTO_FULL,
-            RANGE_AUTO_LIMITED, R_DEVICE, KIND_STB, KIND_DVD, KIND_GAME, KIND_PC, KIND_BLURAY, KIND_PLAYER, LINK_FRL,
+            HINT_FOLD, HINT_HIDE, HINT_CLOSE, HINT_MORE, HINT_GONE, R_COLOR_FORMAT, R_COLORIMETRY, COLOR_DEFAULT,
+            COLOR_PROJECTOR, R_DEPTH, DEPTH_BITS, RANGE_AUTO_FULL, RANGE_AUTO_LIMITED, R_DEVICE, KIND_STB, KIND_DVD, KIND_GAME, KIND_PC, KIND_BLURAY, KIND_PLAYER, LINK_FRL,
             LINK_TMDS, LINK_TMDS20, R_MASTERING, NITS, MASTER_MIN, R_LIGHT, LIGHT_BOTH, LIGHT_CLL, LIGHT_FALL};
 
     /** The texts of the current language. */

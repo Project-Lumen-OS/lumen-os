@@ -38,6 +38,8 @@
     <string name="lumen_remote_keys_do_sensors">@string/lumen_sensors</string>
     <string name="lumen_remote_keys_do_picture_pro">@string/lumen_professional_settings</string>
     <string name="lumen_remote_keys_do_brightness">@string/lumen_brightness</string>
+    <string name="lumen_remote_keys_do_iris">Iris setting</string>
     <string name="lumen_remote_keys_do_game_mode">@string/lumen_game_mode</string>
     <string name="lumen_remote_keys_do_game_menu">@string/lumen_game_menu</string>
+    <string name="lumen_remote_keys_do_pro_row">Professional: %1$s</string>
 </resources>

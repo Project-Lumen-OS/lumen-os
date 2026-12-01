@@ -26,6 +26,9 @@
     <string name="btn_download_install">下載並安裝</string>
     <string name="btn_install">立即安裝</string>
     <string name="btn_later">稍後</string>
+    <string name="live_note">這是 Lumen OS Live。它的更新透過 XGIMI 系統取得：有新版本時，重新啟動投影機，在那裡開啟 Lumen OS Live 並按 Prepare the new Lumen OS Live。</string>
+    <string name="live_newer_body">Lumen OS Live 透過 XGIMI 系統取得新版本：重新啟動投影機，在那裡開啟 Lumen OS Live 並按 Prepare the new Lumen OS Live。</string>
+    <string name="btn_live_install">永久安裝</string>
     <string name="dl_title">正在下載 Lumen OS %1$s</string>
     <string name="dl_progress">%1$s / %2$s · %3$s/秒</string>
     <plurals name="dl_eta">

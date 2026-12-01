@@ -12,7 +12,6 @@ import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.TextUtils;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -21,44 +20,38 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One state per HDMI port and the CEC source behind it, for the viewer and for other apps (HdmiStateProvider
- * "hdmi_state"). Device-neutral: it only combines what the framework and our own sessions report.
+ * One state per HDMI port and the device behind it, for the viewer and for other apps (HdmiStateProvider
+ * "hdmi_state"). Device-neutral: it only gathers what the framework and our own sessions report and hands it to the
+ * one rule, {@link PortRule} (states, when a port is connected, what the port is called).
  *
- * <ul>
- *   <li>{@link #ON}: a session on the port shows a picture; or, without one, the port has +5V and its CEC source
- *       (if any) is not asleep.</li>
- *   <li>{@link #ASLEEP}: a CEC source is listed on the port and its power status is standby or transient to
- *       standby, or the port has no +5V while the source is still listed (not transient to on).</li>
- *   <li>{@link #NO_SIGNAL}: +5V and a session on the port reports no video; or a listed source is waking up
- *       (transient to on) and +5V is not back yet.</li>
- *   <li>{@link #DISCONNECTED}: no +5V and no CEC source listed on the port.</li>
- *   <li>{@link #UNKNOWN}: the port has no input (yet).</li>
- * </ul>
- * Inputs: the port input's TIF state (TvInputHardwareManager: CONNECTED when the HDMI hotplug event says +5V,
- * CONNECTED_STANDBY when it does not; the vendor HAL reports cable status unknown, so there is no other cable
- * signal), the CEC device list of HdmiControlService (fresh on every computation) with each source's power
- * status, and our sessions (HdmiStateProvider counts: streaming, no signal).
+ * <p>Inputs: the port input's TIF state (TvInputHardwareManager: CONNECTED when the HDMI hotplug event says +5V,
+ * CONNECTED_STANDBY when it does not; the vendor HAL reports cable status unknown or connected, and no vendor node
+ * exposes +5V at runtime, so there is no other cable signal), the CEC device list of HdmiControlService (fresh on every
+ * computation) with the source and the audio system (ARC / eARC soundbar, AVR) on the port and their power status,
+ * and our sessions (HdmiStateProvider counts: streaming, no signal).
  *
- * <p>Why "no +5V while listed" is asleep: a source going to sleep drops +5V at once, but its CEC power status
- * can stay "on" for a while. On Android 14 a TV-side app cannot send &lt;Give Device Power Status&gt; on its own
+ * <p>Why "no +5V while listed" is asleep for a source: a source going to sleep drops +5V at once, but its CEC power
+ * status can stay "on" for a while. On Android 14 a TV-side app cannot send &lt;Give Device Power Status&gt; on its own
  * (IHdmiControlService has no raw send; powerOn/OffRemoteDevice need a playback or audio local device;
  * deviceSelect also routes and wakes), so the framework refreshes it: devices report changes (CEC 2.0), the TV
  * asks on a timer, and deviceSelect asks before it wakes a device. A device whose cable is pulled stays listed
- * until the framework's hotplug poll drops it (a few seconds), then the port is DISCONNECTED.
+ * until the framework's hotplug poll drops it (a few seconds), then the port is DISCONNECTED. An audio system is on
+ * no TV input (the framework gives only sources one), so it never routes, wakes or takes keys here: it only makes the
+ * port connected and names it.
  *
  * <p>Changes: {@link #changed} is called on every event the state depends on (port and child input states,
- * CEC device added / updated / removed, session video). It runs the in-process listeners and notifies
- * {@link #URI} for other apps, coalesced to one main-thread pass, and logs each port's transitions. Nothing
- * polls in the background.
+ * CEC device added / updated / removed, session video, an ARC / eARC audio device added or removed). It runs the
+ * in-process listeners and notifies {@link #URI} for other apps, coalesced to one main-thread pass, and logs each
+ * port's transitions. Nothing polls in the background.
  */
 final class PortState {
     private static final String TAG = "Z9xHdmiPortState";
 
-    static final int UNKNOWN = 0;
-    static final int ON = 1;
-    static final int ASLEEP = 2;
-    static final int NO_SIGNAL = 3;
-    static final int DISCONNECTED = 4;
+    static final int UNKNOWN = PortRule.UNKNOWN;
+    static final int ON = PortRule.ON;
+    static final int ASLEEP = PortRule.ASLEEP;
+    static final int NO_SIGNAL = PortRule.NO_SIGNAL;
+    static final int DISCONNECTED = PortRule.DISCONNECTED;
 
     /** Notified (ContentResolver.notifyChange) when a port state may have changed. */
     static final String URI = "content://org.lumen.tvinput.hdmistate/ports";
@@ -74,51 +67,33 @@ final class PortState {
         String childInputId;
         /** The CEC source on the port (fresh), or null. */
         HdmiDeviceInfo device;
+        /** The audio system on the port (an ARC / eARC soundbar, an AVR; fresh), or null. */
+        HdmiDeviceInfo audio;
         Brands.Brand brand;
-        /** What to call the device: the child's custom label, the brand, its own name; null without a name. */
+        /** What to call the device (PortRule.title): the child's custom label, the source's brand or own name, else the
+         *  audio system's own name; null without a name. */
         String title;
         int inputState = TvInputManager.INPUT_STATE_DISCONNECTED;
         boolean picture;
         int state = UNKNOWN;
 
         int power() {
-            return device == null ? HdmiControlManager.POWER_STATUS_UNKNOWN : device.getDevicePowerStatus();
+            return power(device);
+        }
+
+        int audioPower() {
+            return power(audio);
+        }
+
+        private static int power(HdmiDeviceInfo d) {
+            return d == null ? HdmiControlManager.POWER_STATUS_UNKNOWN : d.getDevicePowerStatus();
         }
     }
 
     private PortState() {}
 
     static String name(int state) {
-        switch (state) {
-            case ON:
-                return "on";
-            case ASLEEP:
-                return "asleep";
-            case NO_SIGNAL:
-                return "no_signal";
-            case DISCONNECTED:
-                return "disconnected";
-            default:
-                return "unknown";
-        }
-    }
-
-    /**
-     * The rule table (pure, see the class comment). {@code listed}: a CEC source is listed on the port;
-     * {@code power}: its CEC power status; {@code noSignal}: a session on the port reports no video.
-     */
-    static int classify(boolean portKnown, int inputState, boolean listed, int power, boolean picture,
-            boolean noSignal) {
-        if (!portKnown) return UNKNOWN;
-        if (picture) return ON;
-        boolean fiveVolt = inputState == TvInputManager.INPUT_STATE_CONNECTED;
-        if (listed) {
-            if (power == HdmiControlManager.POWER_STATUS_STANDBY
-                    || power == HdmiControlManager.POWER_STATUS_TRANSIENT_TO_STANDBY) return ASLEEP;
-            if (!fiveVolt && power != HdmiControlManager.POWER_STATUS_TRANSIENT_TO_ON) return ASLEEP;
-        }
-        if (fiveVolt) return noSignal ? NO_SIGNAL : ON;
-        return listed ? NO_SIGNAL : DISCONNECTED;
+        return PortRule.name(state);
     }
 
     /** The port of {@code inputId} (a port input or a CEC child input). Any thread; binder calls; never throws. */
@@ -133,6 +108,7 @@ final class PortState {
             s.portInputId = port != null ? port.getId() : null;
             s.portLabel = port != null ? HdmiInputs.labelOf(c, port) : HdmiInputs.defaultLabel(c, s.port);
             s.device = CecHelper.sourceFor(c, s.port, child ? info.getHdmiDeviceInfo() : null);
+            s.audio = CecHelper.audioFor(c, s.port);
             s.childInputId = child ? info.getId()
                     : s.device != null ? HdmiInputs.findChildInputId(c, s.device.getId()) : null;
             s.brand = Brands.of(s.device);
@@ -142,15 +118,12 @@ final class PortState {
                 if (childInfo != null) custom = childInfo.loadCustomLabel(c);
             } catch (Throwable ignored) {
             }
-            if (!TextUtils.isEmpty(custom)) {
-                s.title = custom.toString();
-            } else if (s.device != null) {
-                s.title = s.brand != null ? s.brand.name : Brands.realName(s.device);
-            }
+            s.title = PortRule.title(custom == null ? null : custom.toString(), s.device != null,
+                    s.brand != null ? s.brand.name : Brands.realName(s.device), Brands.realName(s.audio));
             s.inputState = HdmiInputs.stateOf(c, s.portInputId);
             s.picture = HdmiStateProvider.streaming(s.port);
-            s.state = classify(s.portInputId != null, s.inputState, s.device != null, s.power(), s.picture,
-                    HdmiStateProvider.noSignal(s.port));
+            s.state = PortRule.classify(s.portInputId != null, s.inputState, s.device != null, s.power(),
+                    s.audio != null, s.audioPower(), s.picture, HdmiStateProvider.noSignal(s.port));
         } catch (Throwable t) {
             Log.w(TAG, "of(" + inputId + "): " + t);
         }
@@ -184,7 +157,8 @@ final class PortState {
                 sLast.put(s.port, s.state);
                 Log.i(TAG, "HDMI " + s.port + ": " + (prev < 0 ? "-" : name(prev)) + " -> " + name(s.state)
                         + " (input state " + s.inputState + ", " + (s.device == null ? "no CEC source"
-                        : "CEC power " + s.power()) + (s.picture ? ", picture" : "") + ")");
+                        : "CEC power " + s.power()) + (s.audio == null ? "" : ", audio system power " + s.audioPower())
+                        + (s.picture ? ", picture" : "") + ")");
             }
         }
         for (Runnable r : new ArrayList<>(sListeners)) r.run();

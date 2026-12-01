@@ -13,6 +13,8 @@ import org.lumen.icons.IconText;
 import org.lumen.menu.ChoiceStep;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
+import org.lumen.menu.GearKeyChoice;
+import org.lumen.menu.HdrFormat;
 import org.lumen.menu.IrisRule;
 import org.lumen.menu.LockedRow;
 import org.lumen.menu.MenuProfile;
@@ -23,11 +25,13 @@ import org.lumen.menu.PressAgain;
 import org.lumen.menu.ProjectionSetup;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.menu.ResultKind;
 import org.lumen.menu.SignalRule;
 import org.lumen.menu.SliderOff;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.menu.quick.Density;
 import org.lumen.menu.quick.FullLayout;
+import org.lumen.menu.quick.ItemKind;
 import org.lumen.menu.quick.Placement;
 import org.lumen.menu.quick.Presentation;
 import org.lumen.menu.quick.QuickCatalog;
@@ -169,6 +173,8 @@ public final class MenuController {
     private final Map<String, Page> pages = new LinkedHashMap<>();       // section -> full page
     private final Map<FeatureId, Page> subPages = new HashMap<>();       // PAGE row -> its page
     private final CustomPictures custom;
+    /** The picture values of every input (InputPictures, an option, off = stock). */
+    private final InputPictures inputs;
     private final Map<String, Page> popups = new HashMap<>();            // wide tile -> radio popup, section tile -> popup
     private final Set<String> tilePopups = new HashSet<>();               // popups of tilePopup
     private final Map<FeatureId, View> rows = new LinkedHashMap<>();        // feature (picture.pq.<item>) -> row
@@ -297,6 +303,7 @@ public final class MenuController {
         this.host = host != null ? host : OverlayPanelHost.get(app);
         this.profile = profile(app);
         this.spec = MenuSpec.of(profile);
+        this.inputs = new InputPictures(app, dev, profile, inputsHost());
         for (FeatureId missing : missingInAdapter()) Log.e(TAG, "adapter lacks " + missing + ": its rows are not shown");
         for (String sec : spec.sections.keySet()) pages.put(sec, buildSection(sec));
         buildPopups();
@@ -444,6 +451,7 @@ public final class MenuController {
 
     private void onPageShown(String sec) {
         if (MenuSpec.BLUETOOTH.equals(sec) && pages.get(sec) != null) bt().fill(pages.get(sec));
+        if (MenuSpec.PICTURE.equals(sec)) checkInputs();             // this input takes its copies (none: no read)
         refresh();
         live(sec);
         watchSignal();
@@ -613,6 +621,7 @@ public final class MenuController {
                     for (String item : profile.items(f)) {
                         FeatureId id = FeatureId.pq(item);
                         SliderRow sr = p.add(new SliderRow(app, s(MenuLabels.pq(item)), mn, mx, slide(id)));
+                        sr.setKey(id.id);
                         rows.put(id, sr);
                         featureOf.put(sr, id);
                     }
@@ -649,6 +658,7 @@ public final class MenuController {
         if (rows.containsKey(f)) twins.computeIfAbsent(f, k -> new ArrayList<>()).add(row);   // a moved row's second page
         else rows.put(f, row);
         featureOf.put(row, f);
+        if (row instanceof Row) ((Row) row).setKey(f.id);   // its name outside the menu (a remote key, ProKeys)
         int sum = MenuLabels.summary(f);
         if (sum != 0) featureOf.put(p.add(new TextRow(app, s(sum))), f);
         if (switchWithModes(f) && !modes.containsKey(f)) addModes(p, f);   // the stock modes under the switch
@@ -690,6 +700,18 @@ public final class MenuController {
     }
 
     private static void touch(SliderRow r) { r.setTag(SystemClock.uptimeMillis()); }
+
+    /**
+     * A slider step the device did not take (ChoiceStep.forget: refused, failed, not ready): every slider of {@code f}
+     * shows the device's value with the read-back at once, never the value the user stepped to (a refused sharpness
+     * stayed at 13 under the finger and fell back to 50 only when another row was changed).
+     */
+    private void forgetSlide(FeatureId f) {
+        for (Map.Entry<View, FeatureId> e : featureOf.entrySet()) {
+            if (e.getValue() == f && e.getKey() instanceof SliderRow) e.getKey().setTag(null);
+        }
+        if (f == FeatureId.LAMP && lamp != null) lamp.setTag(null);
+    }
 
     /** Do not move a slider under the user's finger (a read-back of an older commit). */
     private static boolean sliderBusy(SliderRow r) {
@@ -929,7 +951,7 @@ public final class MenuController {
         boolean rowAbove = false;
         for (View v : full.rows()) {
             FeatureId f = featureOf.get(v);
-            if (f != null && !keep.contains(f.parent != null ? f.parent : f)) continue;
+            if (f != null && !keep.contains(f.row())) continue;
             if (v instanceof HeaderRow && !keepsTitle((HeaderRow) v, keep)) continue;
             if (lineAbove.containsKey(v) && !rowAbove) continue;                // a line never opens the popup
             if (f != null) rowAbove = true;
@@ -1048,7 +1070,7 @@ public final class MenuController {
     /** The range of a number slider the user added: the volume's stream steps, a picture slider's profile range. */
     private int[] quickRange(FeatureId f) {
         if (MenuSpec.EVERY_MODEL.contains(f)) return new int[]{0, ModuleScreens.max(app, f)};
-        FeatureId p = f.parent != null ? f.parent : f;
+        FeatureId p = f.row();
         return new int[]{profile.number(p, "min", 0), profile.number(p, "max", 100)};
     }
 
@@ -1140,7 +1162,9 @@ public final class MenuController {
      * OK on such an item does what OK on its row of the full menu does, through that row (2026-11-24, any
      * setting as a tile): a switch flips, a choice steps to its next option (held OK: its chooser), a slider opens
      * the stock three row strip at the bottom, a page, screen or action opens or runs; a row greyed or hidden now
-     * (signal, picture mode) only says so. Items without a row of their own open their panel right of the card.
+     * (signal, picture mode) only says so. Items without a row of their own open their panel right of the card. A
+     * choice the card can draw as a slider (the iris) opens its row beside the card in every tile look, as the light
+     * level opens its panel: a circle or a small tile shows no value, so a blind step would change it unseen.
      */
     private boolean openQuick(String id) {
         if (!quickItem(id)) return false;
@@ -1149,6 +1173,7 @@ public final class MenuController {
         if (row instanceof Row) {
             if (!rowOpen(row)) { host.toast(R.string.lumen_qe_unavailable); return true; }
             if (row instanceof SliderRow) { adjust().startOn(row, adjustWalk(row)); return true; }
+            if (row instanceof ChoiceRow && slides(id)) return openChooser(id);
             if (row instanceof ChoiceRow && !((ChoiceRow) row).opensOnCenter()) PageAccess.cycle((ChoiceRow) row);
             else PageAccess.activate((Row) row);
             applyQuickValues(state);
@@ -1157,6 +1182,12 @@ public final class MenuController {
         if (inline.containsKey(f)) { openPopup(MenuSpec.sectionOf(f)); return true; }   // a radio list of its section
         if (f.kind == FeatureKind.ACTION) { action(f); return true; }
         return openChooser(id);
+    }
+
+    /** An item of the slider kind (the light level, the iris, a picture slider): the card can draw it as a slider. */
+    private boolean slides(String id) {
+        QuickItem it = quickCatalog == null ? null : quickCatalog.get(id);
+        return it != null && it.kind == ItemKind.SLIDER;
     }
 
     /** The item's row alone in the panel right of the card (a choice tile's held OK, the light level's panel). */
@@ -1181,7 +1212,11 @@ public final class MenuController {
             String v = st == null ? null : st.get(f);
             CharSequence shown = null;
             View row = quickItem(t.key) ? rows.get(f) : null;
-            if (f == FeatureId.LAMP) shown = boostOn() ? s(R.string.lumen_m_panel_boost) : v;
+            if (f == FeatureId.LAMP) {                     // no level while the iris holds the light, as its rows
+                boolean held = IrisRule.holdsLight(profile, st);
+                t.setUsable(!held);
+                shown = held ? null : boostOn() ? s(R.string.lumen_m_panel_boost) : v;
+            }
             else if (row instanceof Row) shown = rowValue(t, row);   // what the full menu's row shows now
             else if (v != null && f.kind == FeatureKind.SLIDER) shown = v;
             else if (v != null && f.kind == FeatureKind.CHOICE) shown = optionLabel(f, v);
@@ -1289,8 +1324,7 @@ public final class MenuController {
         if (MenuSpec.GENERAL.equals(id) || MenuSpec.THEME.equals(id) || QuickCatalog.EDIT.equals(id)) return true;
         if (FeatureId.MIRRORING.id.equals(id)) return mirror != null;
         FeatureId f = FeatureId.of(id);
-        if (f != null && f.parent != null) return has(f.parent);         // a picture slider: the picture.pq row
-        return f != null ? has(f) : spec.hasSection(id);
+        return f != null ? has(f.row()) : spec.hasSection(id);          // a picture slider: the picture.pq row
     }
 
     private QpdTile tile(String id, int kind) {
@@ -1376,7 +1410,7 @@ public final class MenuController {
             @Override public void onChanging(SliderRow row, int value) { touch(row); }
             @Override public void onCommit(SliderRow row, int value) {
                 safe("lamp", () -> {
-                    if (boostOn() || value > lampMax() || value < lampMin()) return;
+                    if (boostOn() || value > IrisRule.lampTop(state, lampMin(), lampMax()) || value < lampMin()) return;
                     set(FeatureId.LAMP, Integer.toString(value));
                 });
             }
@@ -1395,8 +1429,10 @@ public final class MenuController {
                 case OFF: safe("lamp off", () -> action(FeatureId.LAMP_OFF)); return true;
                 default: break;
             }
-            // Boost only where this projector reads it: never a dead Boost step
-            if (dir > 0 && bl > 0 && has(FeatureId.BOOST) && !boostOn() && state != null && state.on(FeatureId.BOOST) != null) {
+            // Boost only where this projector reads it: never a dead Boost step, never past a device top below the
+            // profile's top (f/5.5 and f/7 under Allow lowering brightness: the end there is the stock light)
+            if (dir > 0 && bl > 0 && has(FeatureId.BOOST) && !boostOn() && state != null && state.on(FeatureId.BOOST) != null
+                    && IrisRule.boostPastEnd(state, lampMin(), lampMax())) {
                 safe("boost", () -> boostPress(1));
             }
             return true;
@@ -1423,6 +1459,8 @@ public final class MenuController {
     /** Opens the card, or the popup of a section ("general" = All settings, "lamp" = the light bar). */
     public void show(String section) {
         if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }
+        if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }
+        if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }
         if (MenuRequest.GAME_MENU_PLACE.equals(section)) { if (profile.gameMenu()) GameMenu.onRequest(app); return; }
         if (FeatureId.SETTINGS_HDMI.id.equals(section)) { showHdmiPage(); return; }
         if (MenuRequest.XGIMI_SYSTEM.equals(section)) { showXgimiSystem(); return; }
@@ -1448,6 +1486,101 @@ public final class MenuController {
         show(section, full.rows().get(0));
     }
 
+    /**
+     * The picture's professional settings (stock image/mode_setting: the remote's Professional settings action, the
+     * RS30 PRO_SETTING key): that page above the picture page on its row, so BACK goes there. Its stock refusal (the AI
+     * picture mode) shows on that row instead. A model without the page gets the picture page.
+     */
+    private void showProPage() {
+        for (FeatureId f : PRO_PAGES) {
+            View row = rows.get(f);
+            String sec = row == null ? null : lastSectionOf(f);
+            if (sec == null) continue;
+            if (refusedPage(sec)) return;
+            Note n = dev.blocked(f, null, state);
+            Page pro = n != null ? null : subPages.containsKey(f) ? subPages.get(f)
+                    : devicePages == null ? null : devicePages.page(f, this);
+            if (pro != null) pro.setInitialFocus(-1);
+            openSection(sec, row, pro);
+            if (n != null) note(n, f);
+            return;
+        }
+        showPage(MenuSpec.PICTURE);
+    }
+
+    // ================================================================== remote keys given a professional setting
+
+    private ProKeys proKeys;
+
+    /** The remote keys given a row of the professional settings page (ProKeys), made on first use. */
+    ProKeys proKeys() {
+        if (proKeys == null) proKeys = new ProKeys(new ProKeys.Menu() {
+            @Override public Page proPage() { return MenuController.this.proPage(); }
+
+            @Override public void read(Page page) {
+                refresh();                                    // the menu's state first (the page's own lock)
+                if (!subPages.containsValue(page)) PageAccess.shown(page);   // a device page reads its own rows
+            }
+
+            @Override public boolean refused() { return proRefused(); }
+
+            @Override public boolean locked(View row) {
+                FeatureId f = featureOf.get(row);
+                Note n = f == null ? null : dev.locked(f, state);
+                if (n == null) return false;
+                Note b = dev.blocked(f, null, state);         // the menu's answer to a press on a closed row
+                note(b != null ? b : n, f);
+                return true;
+            }
+
+            @Override public void openOn(View row) {
+                Page pro = proPage();
+                showProPage();
+                if (pro != null && panel != null && panel.isShowing() && panel.currentPage() == pro) {
+                    PageAccess.activate((Row) row);           // the row's own open: its page above, BACK to this one
+                }
+            }
+
+            @Override public PanelHost host() { return host; }
+
+            @Override public Context app() { return app; }
+        });
+        return proKeys;
+    }
+
+    /** The model's professional settings page as {@link #showProPage} opens it, null when the model has none. */
+    private Page proPage() {
+        for (FeatureId f : PRO_PAGES) {
+            if (rows.get(f) == null || lastSectionOf(f) == null) continue;
+            Page p = subPages.containsKey(f) ? subPages.get(f) : devicePages == null ? null : devicePages.page(f, this);
+            if (p != null) return p;
+        }
+        return null;
+    }
+
+    /** The professional page is closed as a whole now (its section's or its own stock refusal): the note, true. */
+    private boolean proRefused() {
+        for (FeatureId f : PRO_PAGES) {
+            String sec = rows.get(f) == null ? null : lastSectionOf(f);
+            if (sec == null) continue;
+            if (refusedPage(sec)) return true;
+            Note n = dev.blocked(f, null, state);
+            if (n != null) note(n, f);
+            return n != null;
+        }
+        return false;
+    }
+
+    /** One row of the menu focused where its section shows it (the remote's iris action), else the card. */
+    private void showRow(String id) {
+        FeatureId f = FeatureId.known(id);
+        View row = f == null ? null : rows.get(f);
+        String sec = row == null ? null : lastSectionOf(f);
+        if (sec == null) { show(null, null); return; }
+        if (refusedPage(sec)) return;
+        show(sec, row);
+    }
+
     /** {@code section}'s popup with the focus on {@code focusRow} (a row of that page), or on its first row. */
     private void show(String section, View focusRow) {
         if (MenuSpec.allSettingsOnly(section)) { openAll(section, focusRow); return; }
@@ -1458,7 +1591,7 @@ public final class MenuController {
 
     private Page popupPage(String key) {
         if (key == null) return null;
-        if (FeatureId.INPUT.id.equals(key)) return devicePages == null ? null : devicePages.page(FeatureId.INPUT, this);
+        if (FeatureId.INPUT.id.equals(key)) return sources().page;
         if (FeatureId.MIRRORING.id.equals(key)) return mirror == null ? null : mirror.page;
         if (MenuSpec.LAMP.equals(key) || MenuSpec.allSettingsOnly(key)) return null;
         if (MenuSpec.NETWORK.equals(key) && !rows.containsKey(FeatureId.NETWORK_HOTSPOT)) return null;   // Wi-Fi alone: no popup
@@ -1466,7 +1599,10 @@ public final class MenuController {
         return p != null ? p : pages.get(key);
     }
 
-    private void openSection(String key, View focusRow) {
+    private void openSection(String key, View focusRow) { openSection(key, focusRow, null); }
+
+    /** As {@link #openSection(String, View)} with {@code above} (a page that row opens) on top, BACK leads to the row. */
+    private void openSection(String key, View focusRow, Page above) {
         List<Page> open = new ArrayList<>();
         Page target = popupPage(key);
         popupUntouched = target != null && focusRow == null;
@@ -1484,16 +1620,22 @@ public final class MenuController {
                 open.add(target);
             }
             if (target == popups.get(MenuSpec.GAME)) refreshGamePopup();
+            if (above != null) open.add(above);
         }
+        // the page under above keeps its row: a push stores the focus the page shows, none before it was ever shown
+        Page under = above == null || open.size() < 2 ? null : open.get(open.size() - 2);
+        int underRow = PageAccess.focusIndex(under);
         if (ours() && !panel.isBar()) {
             while (panel.pop()) { /* back to the card */ }
             for (Page p : open) panel.push(p);
+            PageAccess.setFocusIndex(under, underRow);
             panel.resetAutoHide();
             return;
         }
         freshOpen();
         QpdPanel v = new QpdPanel(root, card, qpdHost, false);   // fresh page stack each open; rows are reused
         for (Page p : open) v.push(p);                          // before the window exists: no slide
+        PageAccess.setFocusIndex(under, underRow);
         card.settle();
         if (panel != null && panel.isShowing()) host.dismiss(panel);
         panel = v;
@@ -1514,8 +1656,35 @@ public final class MenuController {
         if (!host.show(v)) Log.w(TAG, "brightness bar window could not be added");
     }
 
-    /** Gear key, short press (profile keys.gear_short). */
-    public void onGearShort() { toggle(); }
+    /**
+     * Gear key, short press: what the user picked in General, Short press of the settings button (GearKeyPrefs; the
+     * profile's keys.gear_short until then): the card, or All settings on its Picture page. A second press closes
+     * either.
+     */
+    public void onGearShort() {
+        if (GearKeyPrefs.choice(app) == GearKeyChoice.PICTURE) togglePicture();
+        else toggle();
+    }
+
+    /**
+     * All settings on Picture with the focus on its first row (the stock settings window opened on a section, TITAN
+     * stock); closes the menu when it is open. A model without a Picture page, or a picture page the device refuses
+     * now (its note), gets the card / the note as {@link #show(String)}.
+     */
+    private void togglePicture() {
+        if (ours() && !panel.isBar()) {
+            host.dismiss(panel);
+            return;
+        }
+        if (!spec.allSettings.contains(MenuSpec.PICTURE) || pages.get(MenuSpec.PICTURE) == null) {
+            show(null);
+            return;
+        }
+        if (refusedPage(MenuSpec.PICTURE)) return;
+        loadFull(false);                                      // the user's own order: its first row
+        List<View> rows = pages.get(MenuSpec.PICTURE).rows();
+        openAll(MenuSpec.PICTURE, rows.isEmpty() ? null : rows.get(0));
+    }
 
     /** Gear key, long press (profile keys.gear_long): the game menu, the corner reset or nothing. */
     public void onGearLong(Runnable fallback) {
@@ -1593,12 +1762,8 @@ public final class MenuController {
                 case SENSORS_PANEL:
                     screen(f);
                     return;
-                case INPUT:
+                case INPUT:                                   // the input picker (SourcePage), every model
                     if (!setupDone(id)) return;
-                    if (popupPage(id) == null) {                  // no input popup of the device: the Source key's step
-                        closeThen(() -> { if (!dev.open(f, () -> show(null, null))) Log.w(TAG, "input cannot open now"); });
-                        return;
-                    }
                     break;
                 default:
                     break;
@@ -1651,7 +1816,7 @@ public final class MenuController {
             View v = r.get(i);
             if (v.getVisibility() != View.VISIBLE) continue;
             if (v instanceof CheckRow && ((CheckRow) v).isChecked()) return i;
-            if (v instanceof QpdRowFrame.Radio && ((QpdRowFrame.Radio) v).isSelected()) return i;
+            if (v instanceof QpdRowFrame.Radio && ((QpdRowFrame.Radio) v).radioSelected()) return i;
         }
         return -1;
     }
@@ -1694,11 +1859,42 @@ public final class MenuController {
         };
     }
 
-    /** The picture mode list (OK on the stepping row): the modes of this content, the current one marked. */
+    private InputPictures.Host inputsHost() {
+        return new InputPictures.Host() {
+            @Override public void confirm(CharSequence title, CharSequence msg, CharSequence ok, Runnable onOk) {
+                MenuController.this.confirm(title, msg, ok, onOk);
+            }
+            @Override public void toast(int res) { host.toast(res); }
+            @Override public void note(Note n, FeatureId f) { MenuController.this.note(n, f); }
+            @Override public void refresh() { MenuController.this.refresh(); }
+            @Override public MenuState state() { return state; }
+            @Override public CharSequence modeLabel(String token) { return optionLabel(FeatureId.PICTURE_MODE, token); }
+            @Override public CharSequence formatLabel(HdrFormat f) { return f == null ? "" : named(f.label); }
+            @Override public CharSequence text(int res, Object... args) { return app.getString(res, args); }
+        };
+    }
+
+    /** A copy or the switch of the picture values of every input is stored (cheap, no device: ProjectorMenu's events). */
+    public static boolean inputsStored(Context c) { return InputPictures.stored(c); }
+
+    /**
+     * The vendor's input, signal or picture mode event (ProjectorMenu.onTvEvent, main thread) or the menu opened: the
+     * input on screen takes the picture values it still has to take (InputPictures; nothing stored: no read).
+     */
+    public void checkInputs() {
+        if (InputPictures.on(profile) && dev.ready()) inputs.check();
+    }
+
+    /**
+     * The picture mode list (OK on the stepping row): the modes of this content, the current one marked. The device's
+     * refusal first (stock SettingMutexManager refuses the list while the game mode runs): its note, nothing opens.
+     */
     private void openModeList() {
         FeatureId f = FeatureId.PICTURE_MODE;
         String cur = state == null ? null : state.get(f);
         if (cur == null) { readyOrNote(); return; }
+        Note refused = dev.blocked(f, null, state);
+        if (refused != null) { note(refused, f); return; }
         Page p = new Page(s(MenuLabels.title(f)));
         int focus = -1;
         List<String> opts = listed(f, state);
@@ -1832,12 +2028,40 @@ public final class MenuController {
         if (p == null) return null;
         for (Map.Entry<String, Page> e : popups.entrySet()) if (e.getValue() == p) return e.getKey();
         if (mirror != null && p == mirror.page) return FeatureId.MIRRORING.id;
-        if (devicePages != null && p == devicePages.page(FeatureId.INPUT, this)) return FeatureId.INPUT.id;
+        if (sourcePage != null && p == sourcePage.page) return FeatureId.INPUT.id;
         for (Map.Entry<String, Page> e : pages.entrySet()) if (e.getValue() == p) return e.getKey();
         return null;
     }
 
-    /** BACK of a screen opened by the focused row of {@code section}: that page with the focus on that row. */
+    /**
+     * BACK of a screen opened by the focused row of {@code section} (a device screen, an Android settings page): that
+     * page with the focus on that row. After a new system language (the System language page) this menu's texts are
+     * old: the app's own menu request opens the section in a menu its owner builds anew.
+     */
+    private Runnable screenBack(String section) {
+        if (section == null) return null;
+        final Runnable row = backToRow(section);
+        final java.util.Locale was = locale();
+        return () -> {
+            if (was.equals(locale())) { row.run(); return; }
+            app.sendBroadcast(new android.content.Intent(MenuRequest.SHOW_PANEL).setPackage(app.getPackageName())
+                    .putExtra("section", section));
+        };
+    }
+
+    private java.util.Locale locale() { return app.getResources().getConfiguration().getLocales().get(0); }
+
+    private java.util.function.UnaryOperator<Runnable> screenHold;
+
+    /**
+     * An owner that drops this controller once its last window closed (Play 6, low memory) keeps it while a screen the
+     * menu opened is up: {@code hold} wraps the way back of that screen (runs on this controller again).
+     */
+    public void setScreenHold(java.util.function.UnaryOperator<Runnable> hold) { screenHold = hold; }
+
+    private Runnable held(Runnable back) { return back == null || screenHold == null ? back : screenHold.apply(back); }
+
+    /** {@code section}'s page with the focus on the row focused now (All settings when it is shown). */
     private Runnable backToRow(String section) {
         Page p = section == null ? null : pages.get(section);
         final View row = p == null ? null : focused(p);
@@ -1849,18 +2073,29 @@ public final class MenuController {
     }
 
     /**
-     * The Input source page's source list: what the Input tile opens (the device's input popup as a page, else the
-     * Source key's step), so the list exists once.
+     * All settings, Input source, Sources: the input picker the Input tile opens too (SourcePage, one for every model),
+     * on the input shown now.
      */
     private void openSources() {
         if (!setupDone(FeatureId.INPUT.id)) return;
-        Page p = popupPage(FeatureId.INPUT.id);
-        if (p != null) {
-            p.setInitialFocus(-1);
-            push(p);
-            return;
+        SourcePage sp = sources();
+        sp.page.setInitialFocus(sp.focusIndex());
+        popupUntouched = true;
+        push(sp.page);
+    }
+
+    private SourcePage sourcePage;
+
+    /** The input picker, built once per menu: its reads place the focus on the input shown until the first key. */
+    private SourcePage sources() {
+        if (sourcePage == null) {
+            sourcePage = new SourcePage(app, new SourcePage.Host() {
+                @Override public void refreshPage(Page page, int focus) { MenuController.this.refreshPage(page, focus); }
+                @Override public boolean untouched() { return popupUntouched; }
+                @Override public void closeThen(Runnable r) { MenuController.this.closeThen(r); }
+            });
         }
-        closeThen(() -> { if (!dev.open(FeatureId.INPUT, () -> show(null, null))) Log.w(TAG, "input cannot open now"); });
+        return sourcePage;
     }
 
     private BtPage btPage;
@@ -1997,6 +2232,11 @@ public final class MenuController {
     // ================================================================== user actions
 
     private void onToggle(FeatureId f, ToggleRow row, boolean wanted) {
+        if (FeatureId.PICTURE_INPUTS_SAME == f) {             // the menu's own switch: a question, then a copy
+            if (wanted) row.setChecked(false);                // until the question is answered and the copy is done
+            if (readyOrNote()) inputs.setSame(wanted);
+            return;
+        }
         String v = wanted ? "on" : "off";
         Note n = dev.blocked(f, v, state);
         if (n != null) {
@@ -2039,6 +2279,10 @@ public final class MenuController {
     private void action(FeatureId f) {
         if (FeatureId.PICTURE_CUSTOM_NEW == f) { custom.create(); return; }
         if (FeatureId.PICTURE_CUSTOM_DELETE == f) { custom.delete(); return; }
+        if (FeatureId.PICTURE_INPUTS_COPY == f || FeatureId.PICTURE_INPUTS_UNDO == f) {
+            if (readyOrNote()) inputs.action(f);
+            return;
+        }
         if (MenuSpec.module(f)) {                             // a module's own action (the hotspot restore default)
             if (!ModuleScreens.run(app, profile, f)) host.toast(R.string.lumen_m_toast_failed);
             refresh();
@@ -2063,11 +2307,12 @@ public final class MenuController {
         if (FeatureId.SETTINGS_PARENTAL == f) { parental().open(); return; }
         if (FeatureId.BLUETOOTH_ADD == f) { bt().openSearch(); return; }
         if (MenuSpec.MODULE_SCREENS.contains(f) && ModuleScreens.overMenu(f)) {   // the menu steps aside (KeyTools)
-            if (!ModuleScreens.open(app, f)) host.toast(R.string.lumen_m_toast_failed);
+            if (!ModuleScreens.open(app, f, null)) host.toast(R.string.lumen_m_toast_failed);
             return;
         }
-        if (MenuSpec.MODULE_SCREENS.contains(f)) {
-            closeThen(() -> { if (!ModuleScreens.open(app, f)) host.toast(R.string.lumen_m_toast_failed); });
+        if (MenuSpec.MODULE_SCREENS.contains(f)) {   // BACK on another app's screen: this page and row again, as stock
+            final Runnable back = held(screenBack(lastSectionOf(f)));
+            closeThen(() -> { if (!ModuleScreens.open(app, f, back)) host.toast(R.string.lumen_m_toast_failed); });
             return;
         }
         if (SETUP_GATED.contains(f) && !setupDone(f.id)) return;
@@ -2083,7 +2328,7 @@ public final class MenuController {
         // a screen row of a page inside a section (the X50 dynamic black page's subtitle masks): the panel waits under
         // the screen (KeyTools) and is back on that page and row by itself, BACK opens nothing, the card only when the
         // panel is gone by then
-        final Runnable back = section != null ? backToRow(section) : () -> { if (!ours()) show(null, null); };
+        final Runnable back = section != null ? screenBack(section) : () -> { if (!ours()) show(null, null); };
         if (CLOSE_FIRST.contains(f)) {
             closeThen(() -> { if (!dev.open(f, back)) Log.w(TAG, "screen " + f + " cannot open now"); });
             return;
@@ -2144,7 +2389,14 @@ public final class MenuController {
     private void after(FeatureId f, String value, ProjectorFeatures.Result r) {
         outputWatch.after(f);                                         // eARC or output: the link comes up later
         if (r == null) { refresh(); return; }
-        if (ChoiceStep.forget(r.kind)) steppedAt.remove(f);           // a step the device did not take: its value at once
+        if (r.kind == ResultKind.DONE && InputPictures.on(profile)) {
+            if (FeatureId.PICTURE_MODE == f) inputs.check();          // this input's copies of the new mode
+            else inputs.afterWrite(f, r.after);                       // Same settings on all inputs: shared
+        }
+        if (ChoiceStep.forget(r.kind)) {                              // a step the device did not take: its value at once
+            steppedAt.remove(f);
+            forgetSlide(f);
+        }
         switch (r.kind) {
             case REFUSED:
                 if (r.note != null) note(r.note, f);
@@ -2257,7 +2509,7 @@ public final class MenuController {
         }
         // a row stock keeps closed now (the picture settings page in AI): dimmed like a stock disabled cell, its
         // value kept, still focusable so a press says why. A disabled row keeps its own dimming
-        if (v instanceof Row && ((Row) v).isRowEnabled()) v.setAlpha(LockedRow.alpha(LockedRow.locked(dev, f, st)));
+        if (v instanceof Row && ((Row) v).isRowEnabled()) v.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, f, st)));
     }
 
     /**
@@ -2269,6 +2521,7 @@ public final class MenuController {
     private void apply(MenuState st) {
         st = ModuleScreens.merge(app, profile, st, rows.containsKey(FeatureId.NETWORK_HOTSPOT));
         if (has(FeatureId.PICTURE_CUSTOM_NEW)) st = CustomPictures.merge(app, profile, st);
+        if (InputPictures.on(profile)) st = inputs.merge(st);
         state = st;
         boolean ok = st != null;
         for (Map.Entry<FeatureId, View> e : rows.entrySet()) applyRow(e.getKey(), e.getValue(), st);
@@ -2335,6 +2588,7 @@ public final class MenuController {
             repaint.repaint(() -> p.refreshPage(QpdLayout.popupFocus(popupUntouched && !p.isAllMode(), checkedIndex(p.currentPage()), -1)));
         }
         if (adjust != null) adjust.sync();                    // the strip shows the values read back
+        for (Page p : subPages.values()) p.valuesShown();    // a remote key waiting for a page's values (ProKeys)
     }
 
     private AdjustMode adjust() {
@@ -2466,14 +2720,21 @@ public final class MenuController {
         }
     }
 
-    /** A light level slider: at the Boost step while Boost is on, else the level (1..max), greyed while unknown. */
+    /**
+     * A light level row: the level read (1..max, greyed while unknown; 1..the device's top where it names one: f/5.5
+     * and f/7 under the user's option Allow lowering brightness), Boost, or no level while the iris holds the light:
+     * blank, as stock BrightFactory writes an empty value (not the dots of a level not read yet), drawn closed then
+     * (LockedRow) and still focusable, so a press gives the stock note.
+     */
     private void applyLampRow(SliderRow r, MenuState st) {
-        boolean ok = st != null, boost = boostOn();
+        boolean ok = st != null, held = IrisRule.holdsLight(profile, st), boost = boostOn() && !held;
         if (!sliderBusy(r)) {
             if (boost) r.setRange(lampMin(), spec.boostLevel()).setValue(spec.boostLevel());
-            else r.setRange(lampMin(), lampMax()).setValue(ok ? st.number(FeatureId.LAMP) : null);
+            else if (held) r.setRange(lampMin(), lampMax()).setBlank();
+            else r.setRange(lampMin(), IrisRule.lampTop(st, lampMin(), lampMax())).setValue(IrisRule.shownLevel(profile, st));
         }
-        r.setRowEnabled(ok && (st.number(FeatureId.LAMP) != null || boost));
+        r.setRowEnabled(ok && (st.number(FeatureId.LAMP) != null || boostOn()));
+        if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, FeatureId.LAMP, st)));
     }
 
     private final Map<FeatureId, List<String>> radioTokens = new HashMap<>();
@@ -2505,7 +2766,7 @@ public final class MenuController {
             Integer step = st == null ? null : MenuSpec.sliderStep(profile.options(f), st.get(f));
             if (!sliderBusy(r)) r.setValue(step);
             r.setRowEnabled(step != null && !st.disabled(f));
-            if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, f, st)));
+            if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, f, st)));
             r.invalidate();
         }
     }

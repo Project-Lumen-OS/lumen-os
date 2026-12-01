@@ -29,7 +29,7 @@ public class SliderRow extends Row {
     public interface Formatter { CharSequence format(int value); }
 
     private int min, max, step = 1, value;
-    private boolean known;
+    private boolean known, blank;
     private OnSlide listener;
     private EdgeListener edge;
     private Formatter formatter;
@@ -70,6 +70,7 @@ public class SliderRow extends Row {
     /** Read-back value (no listener call). Pass null for unknown. */
     public SliderRow setValue(Integer v) {
         known = v != null;
+        blank = false;
         if (v != null) value = Math.max(min, Math.min(max, v));
         invalidate();
         return this;
@@ -78,6 +79,19 @@ public class SliderRow extends Row {
     public int getValue() { return value; }
 
     public boolean isKnown() { return known; }
+
+    /**
+     * No value on purpose (stock setStateText("")): nothing written, no bar fill, steps do nothing, until the next
+     * {@link #setValue}. A value not read yet is {@code setValue(null)}, drawn as a dash.
+     */
+    public SliderRow setBlank() {
+        known = false;
+        blank = true;
+        invalidate();
+        return this;
+    }
+
+    public boolean isBlank() { return blank; }
 
     public int getMin() { return min; }
 
@@ -93,6 +107,7 @@ public class SliderRow extends Row {
     protected float titleCenterY() { return getHeight() * 0.38f; }
 
     private CharSequence label() {
+        if (blank) return "";
         if (!known) return "—";
         return formatter != null ? formatter.format(value) : Integer.toString(value);
     }

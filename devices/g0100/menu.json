@@ -6,6 +6,9 @@
   "features": {
     "network.hotspot": {"name": "Lumen X50 Ultra Max", "iface": "ap0"}
   },
+  "off": {
+    "picture.iris_light": "the stock forces level 10 at f/5.5 and f/7, but no laser table of an X50 Ultra Max unit was read yet: the top level that keeps every laser at or below the stock light is unknown, so the stock lock stays (devices/_menu/stock_iris_light.tsv)"
+  },
   "sections": {
     "keystone": {
       "stock": "settings_tree_product_dianamax projection_screen (the G0111 V1.3.38 newsettings, X50 Ultra Max tree), test/stock/projection_screen.json"

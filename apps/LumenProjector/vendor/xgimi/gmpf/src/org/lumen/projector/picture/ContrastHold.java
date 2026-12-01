@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.picture;
+
+import android.content.Context;
+import android.util.Log;
+
+import org.lumen.aipq.PictureHold;
+import org.lumen.aipq.PictureHoldPrefs;
+import org.lumen.aipq.ThreeDBlack;
+import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.Hal;
+import org.lumen.projector.hal.Gmpf2Base;
+import org.lumen.projector.hal.GmpfBase;
+
+/**
+ * The user's option "Same contrast and DBLE everywhere" on the gmpf projectors (Z9X, RS 20, Z9X HB, Play 6): the one
+ * engine org.lumen.aipq.PictureHold over the one table ContrastFields, the app's own preferences (PictureHoldPrefs, off
+ * = stock: nothing read or written) and the same triggers as the X50 family's: the GmTvManager event 5 "picturemode:N"
+ * and event 0 "status:3" (AiScenePolicy, the vendor callback), the screen on, every HAL connection (the boot) and the
+ * app's own picture mode write. Each trigger schedules the engine's checks on the family's HAL thread. The rows call
+ * {@link #option}, {@link #chose} and {@link #mutex}. Where the family's stock refuses a row in a picture mode is its
+ * own ContrastModes (one per HAL family). The same store, triggers and dynamic black serve the option Turn off DBLE in
+ * 3D (org.lumen.aipq.ThreeDBlack, {@link #look}): a 3D write's read-back and the 3D watch hand the 3D they read to it.
+ */
+public final class ContrastHold {
+    private ContrastHold() {}
+
+    private static final String TAG = "LumenAiPq";
+    /** The held settings (ContrastFields), as the rows name them. */
+    public static final String AI = ContrastFields.AI, BLACK = ContrastFields.BLACK, LOCAL = ContrastFields.LOCAL,
+            DYNAMIC = ContrastFields.DYNAMIC;
+    private static volatile PictureHold sHold = new PictureHold(null);
+    private static volatile ThreeDBlack s3d = new ThreeDBlack(sHold, null);
+
+    /** App start, once (AiScenePolicy.install): the app's preferences (null context: off, nothing stored). */
+    public static void install(Context c) {
+        PictureHold.Store s = c == null ? null : new PictureHoldPrefs(c);
+        PictureHold h = new PictureHold(s);
+        s3d = new ThreeDBlack(h, s);
+        sHold = h;
+    }
+
+    /** Whether the option is on (any thread). */
+    public static boolean on() { return sHold.on(); }
+
+    /** Whether Turn off DBLE in 3D is on (any thread). */
+    public static boolean on3d() { return s3d.on(); }
+
+    /** This projector's table on its HAL clients (HAL thread). */
+    public static PictureHold.Field[] table(GmpfBase<?> g, Gmpf2Base<?> g2) {
+        return ContrastFields.table(g, g2, ContrastModes::writable, s3d);
+    }
+
+    /** Whether this projector holds any setting (HAL thread, no vendor call): the option's row is shown then. */
+    public static boolean offered(GmpfBase<?> g, Gmpf2Base<?> g2) { return table(g, g2).length > 0; }
+
+    /**
+     * The option's row (main thread): stored now (off forgets the held values); on, the HAL thread then takes every
+     * setting as it is on screen. False when the store did not take it.
+     */
+    public static boolean option(boolean on) {
+        if (!sHold.option(on, ContrastFields.shapes())) return false;
+        Log.i(TAG, "contrast hold: option " + (on ? "on" : "off"));
+        if (on) Hal.run((g, g2) -> sHold.option(true, table(g, g2)));
+        return true;
+    }
+
+    /** HAL thread, right after the user's write on a held setting's own row: its value (read back) is the held one. */
+    public static void chose(String field, GmpfBase<?> g, Gmpf2Base<?> g2) {
+        if (!sHold.on()) return;
+        PictureHold.Field f = ContrastFields.field(field, g, g2, ContrastModes::writable, s3d);
+        if (f == null) return;
+        try {
+            sHold.chose(f);
+        } catch (Exception e) {
+            Log.w(TAG, "contrast hold: " + field + " not read: " + e);   // the value held before stays
+        }
+    }
+
+    /**
+     * HAL thread, right after the user's own change of a setting stock keeps apart from dynamic black (the vendor's
+     * DB_OFF: light level, colour temperature, Boost, colour space, wall colour): the dynamic black now on screen is
+     * the held one. The user's last change wins, as stock: a check never turns dynamic black back on over it, which
+     * would put the light back to its maximum (LumensLevelMax:setDBon) or drop the wall colour (AC_OFF:setDBon).
+     */
+    public static void mutex(GmpfBase<?> g, Gmpf2Base<?> g2) { chose(BLACK, g, g2); }
+
+    /** A GmTvManager event (the vendor's binder thread): the checks of a trigger. */
+    public static void onTvEvent(int type, String msg) { sHold.onTvEvent(type, msg, ContrastHold::later); }
+
+    /** The screen on, a HAL connection (the boot) or the app's own picture mode write: the checks. */
+    public static void trigger() { sHold.screenOn(ContrastHold::later); }
+
+    private static void later(long ms) { Hal.runDelayed((g, g2) -> check(g, g2), ms); }
+
+    /**
+     * The row of Turn off DBLE in 3D (HAL thread): stored; on, a 3D that is on already is looked at now (DBLE off).
+     * False when the store did not take it.
+     */
+    public static boolean option3d(boolean on, GmpfBase<?> g, Gmpf2Base<?> g2) {
+        if (!s3d.option(on)) return false;
+        Log.i(TAG, "dble in 3d: option " + (on ? "on" : "off"));
+        if (on) look(read3d(g), g, g2);
+        return true;
+    }
+
+    /** HAL thread: the 3D now (IGmpf 192 / 193 as stock get3dModeToResult), null when a read fails. */
+    public static ThreeDMode read3d(GmpfBase<?> g) {
+        try {
+            return ThreeDMode.read(g.getCurrent3DFormat(), g.is3DTo2DEnabled());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * HAL thread: the 3D read now ({@code m}, null when unread) for Turn off DBLE in 3D: DBLE off with its row's setter
+     * when glasses 3D starts, given back on its key when it ends (ThreeDBlack.look).
+     */
+    public static void look(ThreeDMode m, GmpfBase<?> g, Gmpf2Base<?> g2) {
+        ThreeDBlack.Dble d = m == null ? null : ContrastFields.dble3d(g, g2, ContrastModes::writable);
+        if (d == null) return;
+        int r = s3d.look(m.glasses(), d);
+        if (r >= PictureHold.WRITTEN) {
+            Log.i(TAG, "dble in 3d: " + (r == PictureHold.FAILED ? "a write failed" : m.glasses() ? "off for 3D" : "given back"));
+        }
+    }
+
+    /** Any thread: the 3D a 3D write read back, looked at on the HAL thread. */
+    public static void seen(ThreeDMode m) { Hal.run((g, g2) -> look(m, g, g2)); }
+
+    /** HAL thread: one check after a trigger: Turn off DBLE in 3D first (while it has work), then the held settings. */
+    static void check(GmpfBase<?> g, Gmpf2Base<?> g2) {
+        if (s3d.active()) look(read3d(g), g, g2);
+        int r = sHold.checkAll(table(g, g2));
+        if (r >= PictureHold.WRITTEN) {
+            Log.i(TAG, "contrast hold: " + (r == PictureHold.WRITTEN ? "written back" : "a check failed"));
+        }
+    }
+}

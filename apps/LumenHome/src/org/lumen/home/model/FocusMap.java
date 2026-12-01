@@ -4,13 +4,14 @@ package org.lumen.home.model;
 /**
  * The D-pad map of the Витрина (Home A). Pure: the activity feeds keys, reads the zone and indexes back and moves the
  * views. Zones: the hero buttons (Продолжить, Подробнее) and the rows (the Continue row with 3 items or more, the app
- * dock, the bottom line of input chips and round buttons). There is no header: UP from the hero does nothing.
- * LEFT on a row's first item and RIGHT on its last do nothing (no jump into another row); LEFT on the first hero
+ * dock, the bottom line of input chips and round buttons), and the header: the update chip in the corner while the
+ * updater offers an update (UpdateOffer), the only thing UP from the hero (or from the first row without hero buttons)
+ * reaches; without the chip UP there does nothing. LEFT on a row's first item and RIGHT on its last do nothing (no jump into another row); LEFT on the first hero
  * button and RIGHT on the last page the hero; DOWN and UP between rows land on the item nearest on screen; BACK goes
  * from a row to the hero in one press (without hero buttons, to the first item of the first row).
  */
 public final class FocusMap {
-    public static final int HERO = 1, ROWS = 2;
+    public static final int HERO = 1, ROWS = 2, HEADER = 3;
     /** The two pages: Home and All apps. */
     public static final int H_HOME = 0, H_APPS = 1;
     public static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, BACK = 4;
@@ -55,6 +56,7 @@ public final class FocusMap {
     /** The page on screen (H_HOME or H_APPS). */
     public int page = H_HOME;
     private int mHeroButtons;
+    private boolean mHeader;
     private Row[] mRows = new Row[0];
     private int[] mItem = new int[0], mFirst = new int[0];
 
@@ -75,6 +77,22 @@ public final class FocusMap {
         if (zone == ROWS && mRows.length == 0) zone = HERO;
         if (zone == HERO && mHeroButtons == 0 && mRows.length > 0) zone = ROWS;
         row = Math.max(0, Math.min(row, mRows.length - 1));
+        if (zone == HEADER && !mHeader) leaveHeader();
+    }
+
+    /** The update chip in the corner is shown (UP reaches it) or gone (the focus on it goes down to the content). */
+    public void setHeader(boolean shown) {
+        mHeader = shown;
+        if (zone == HEADER && !shown) leaveHeader();
+    }
+
+    public boolean header() {
+        return mHeader;
+    }
+
+    /** The update chip has the focus. */
+    public boolean headerFocused() {
+        return page == H_HOME && zone == HEADER;
     }
 
     public int rows() {
@@ -160,6 +178,7 @@ public final class FocusMap {
     }
 
     public int move(int key) {
+        if (zone == HEADER) return header(key);
         if (zone == HERO) return hero(key);
         if (mRows.length == 0) return NONE;
         return rows(key);
@@ -190,8 +209,32 @@ public final class FocusMap {
                 zone = ROWS;
                 row = 0;
                 return MOVED;
+            case UP:
+                if (!mHeader) return NONE;
+                zone = HEADER;
+                return MOVED;
             default:
                 return NONE;
+        }
+    }
+
+    /** On the update chip: DOWN and BACK go back to the content below (the first hero button, else the first row). */
+    private int header(int key) {
+        if (key != DOWN && key != BACK) return NONE;
+        if (mHeroButtons == 0 && mRows.length == 0) return NONE;
+        leaveHeader();
+        return MOVED;
+    }
+
+    private void leaveHeader() {
+        if (mHeroButtons > 0) {
+            zone = HERO;
+            heroBtn = 0;
+        } else if (mRows.length > 0) {
+            zone = ROWS;
+            row = 0;
+        } else {
+            zone = HERO;
         }
     }
 
@@ -215,7 +258,11 @@ public final class FocusMap {
                     jump(row - 1);
                     return MOVED;
                 }
-                if (mHeroButtons == 0) return NONE;
+                if (mHeroButtons == 0) {
+                    if (!mHeader) return NONE;
+                    zone = HEADER;
+                    return MOVED;
+                }
                 zone = HERO;
                 heroBtn = 0;
                 return MOVED;

@@ -20,8 +20,6 @@
     <string name="hero_more">Daha fazla bilgi</string>
     <string name="hero_kind_next">Sonraki bölüm</string>
     <string name="apps_install_usb">USB’den yükle</string>
-    <string name="input_standby">Beklemede</string>
-    <string name="input_on">Açık</string>
     <string name="input_wake_hint">Açmak için OK’e basın</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">“%1$s” · Hazır</string>
@@ -77,7 +75,6 @@
     <string name="source_title">Giriş kaynağı</string>
     <string name="mirror_sub">AirPlay ve Miracast</string>
     <string name="usb_drive">USB bellek</string>
-    <string name="nothing_connected">Bağlı cihaz yok</string>
     <string name="se_line">%1$s. sezon, %2$s. bölüm</string>
     <string name="left_min">%1$d dk kaldı</string>
     <string name="left_h">%1$d sa kaldı</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">TMDB puanı %1$s</string>
     <string name="details_where">Nerede izlenir: %1$s</string>
     <string name="search_open_app">Uygulamayı aç</string>
+    <string name="update_chip">Lumen OS %1$s sürümüne güncelle</string>
+    <string name="update_chip_busy">Lumen OS %1$s sürümüne güncelleniyor</string>
+    <string name="update_chip_restart">Güncellemek için yeniden başlat</string>
+    <string name="update_hide">Sonraki sürüme kadar gizle</string>
 </resources>

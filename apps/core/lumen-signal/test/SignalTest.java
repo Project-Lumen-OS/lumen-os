@@ -47,6 +47,8 @@ public final class SignalTest {
         look();
         steady();
         menuRows();
+        colorSpace();
+        hdmiMode();
         System.out.println((fails == 0 ? "ok   " : "FAIL ") + "SignalTest: " + oks + " ok, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -441,6 +443,71 @@ public final class SignalTest {
         }
     };
 
+    /** The receiver's report of a 3840x2160 signal on the given link (frl: Gbit/s per lane x lanes). */
+    static HdmiRxInfo link(String link, int gbps, int lanes) {
+        HdmiRxInfo rx = new HdmiRxInfo();
+        rx.port = 2; rx.width = 3840; rx.height = 2160; rx.format = HdmiRxInfo.RGB; rx.depth = 10;
+        rx.link = link; rx.frlGbps = gbps; rx.frlLanes = lanes;
+        return rx;
+    }
+
+    /**
+     * The HDMI mode on the card's chip and the full panel's row (a TITAN Noir Max user, 2026-11-30: an FRL 10 Gbit/s x 4
+     * link read HDMI 2.0). FRL exists only in HDMI 2.1, so an FRL link reads HDMI 2.1 whatever the stock setting reads
+     * (the vendor's game mode puts its 2.1 EDID on the port, getEdidVersion still says Enhanced = 2.0); TMDS and no
+     * report keep the setting as the stock menu names it.
+     */
+    static void hdmiMode() {
+        eq("FRL over Enhanced (2.0)", "2.1", SignalFormat.hdmiMode("2.0", HdmiRxInfo.LINK_FRL));
+        eq("FRL over Compatible (1.4)", "2.1", SignalFormat.hdmiMode("1.4", HdmiRxInfo.LINK_FRL));
+        eq("FRL while the game mode picks", "2.1", SignalFormat.hdmiMode("auto", HdmiRxInfo.LINK_FRL));
+        eq("FRL, setting not read", "2.1", SignalFormat.hdmiMode(null, HdmiRxInfo.LINK_FRL));
+        eq("TMDS above 3.4 Gbit/s: the setting", "2.0", SignalFormat.hdmiMode("2.0", HdmiRxInfo.LINK_TMDS20));
+        eq("TMDS: the setting", "1.4", SignalFormat.hdmiMode("1.4", HdmiRxInfo.LINK_TMDS));
+        eq("no report: the setting", "2.0", SignalFormat.hdmiMode("2.0", null));
+        eq("no report, nothing read", null, SignalFormat.hdmiMode(null, null));
+
+        Set<SignalItem> items = allItems();
+        SignalValues v = full();
+        v.rateCenti = 6000; v.edid = "2.0"; v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
+        SignalSheet s = SignalSheet.build(v, items, WORDS);
+        ok("FRL 10 x 4 with Enhanced: chip HDMI 2.1 (" + s.chips + ")", s.chips.toString().contains("edid_21")
+                && !s.chips.toString().contains("edid_20"));
+        String rows = s.valueRows().toString();
+        ok("FRL 10 x 4 with Enhanced: row HDMI 2.1 (" + rows + ")", rows.contains("r_edid = edid_21")
+                && rows.contains("r_link = link_hdmi (link_frl|10|4)"));
+        v.rx = link(HdmiRxInfo.LINK_TMDS20, 0, 0);
+        s = SignalSheet.build(v, items, WORDS);
+        ok("TMDS above 3.4 Gbit/s with Enhanced: HDMI 2.0 (" + s.chips + ")", s.chips.toString().contains("edid_20")
+                && s.valueRows().toString().contains("r_edid = edid_20"));
+        v.edid = "1.4"; v.rx = link(HdmiRxInfo.LINK_TMDS, 0, 0);
+        s = SignalSheet.build(v, items, WORDS);
+        ok("TMDS with Compatible: HDMI 1.4", s.chips.toString().contains("edid_14")
+                && s.valueRows().toString().contains("r_edid = edid_14"));
+        v.edid = "auto"; v.rx = link(HdmiRxInfo.LINK_FRL, 12, 4);
+        s = SignalSheet.build(v, items, WORDS);
+        ok("FRL while the game mode picks the EDID: chip and row HDMI 2.1 (" + s.chips + ")",
+                s.chips.toString().contains("edid_21") && s.valueRows().toString().contains("r_edid = edid_21"));
+        v.edid = "2.0"; v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
+        v.rx.width = 1920; v.rx.height = 1080;
+        s = SignalSheet.build(v, items, WORDS);
+        ok("a report of another size is stale: the setting (" + s.chips + ")", s.chips.toString().contains("edid_20")
+                && !s.chips.toString().contains("edid_21"));
+        Set<SignalItem> noEdid = EnumSet.copyOf(items);
+        noEdid.remove(SignalItem.EDID);
+        v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
+        s = SignalSheet.build(v, noEdid, WORDS);
+        ok("FRL on a model that reads no setting: still HDMI 2.1", s.chips.toString().contains("edid_21")
+                && s.valueRows().toString().contains("r_edid = edid_21"));
+        v.rx = link(HdmiRxInfo.LINK_TMDS20, 0, 0);
+        s = SignalSheet.build(v, noEdid, WORDS);
+        ok("TMDS on a model that reads no setting: no HDMI mode", !s.chips.toString().contains("edid_")
+                && !s.valueRows().toString().contains("r_edid"));
+        v.port = 0;
+        v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
+        ok("over apps: no HDMI mode", !SignalSheet.build(v, items, WORDS).chips.toString().contains("edid_"));
+    }
+
     /** Picture mode and motion smoothing (2026-11-19): the menu's reads and words, the card's last line. */
     static void menuRows() {
         SignalValues v = full();
@@ -487,29 +554,146 @@ public final class SignalTest {
         v.merge(fresh, List.of(SignalItem.PICTURE_MODE), 1);
         eq("merge picture mode", "sport", v.pictureMode);
         eq("merge leaves MEMC", "high", v.memc);
-        // x50-1338-menu: the stock OSD's colour space (X50 family on v1.3.38, GmTvManager 204) with the menu's gamut words
-        v = full();
-        v.pictureMode = null;
-        v.colorSpace = "bt2020";
-        s = SignalSheet.build(v, allItems(), MENU);
-        ok("colour space: on the card after the HDR kind and in the input rows", s.cardRows.toString().contains(
-                "r_hdr = hdr_dolby, M:picture.gamut = picture.gamut=bt2020") && keys(s).contains("color_space")
-                && keys(s).indexOf("color_space") > keys(s).indexOf("r_hdr"));
-        items = allItems();
-        items.remove(SignalItem.COLOR_SPACE);
-        ok("colour space: not on a model or firmware without the item", !keys(SignalSheet.build(v, items, MENU)).contains("color_space")
-                && !SignalSheet.build(v, items, MENU).cardRows.toString().contains("picture.gamut"));
-        v.colorSpace = null;
-        ok("colour space: nothing read, no row", !keys(SignalSheet.build(v, allItems(), MENU)).contains("color_space"));
-        v.colorSpace = "bt709";
-        v.port = 0;
-        ok("colour space: HDMI only", !keys(SignalSheet.build(v, allItems(), MENU)).contains("color_space"));
         ok("colour space: a slow card read of the HAL, HDMI only", SignalItem.COLOR_SPACE.card() && SignalItem.COLOR_SPACE.hal
                 && SignalItem.COLOR_SPACE.hdmiOnly);
         fresh = new SignalValues();
         fresh.colorSpace = "p3";
         v.merge(fresh, List.of(SignalItem.COLOR_SPACE), 1);
         eq("merge colour space", "p3", v.colorSpace);
+    }
+
+    /** The menu's words where its colour space row name is the panel's own Color space (as both are in every language). */
+    static final SignalText.Words SAME = new SignalText.Words() {
+        @Override public String get(String key, Object... args) { return WORDS.get(key, args); }
+
+        @Override public char decimal() { return ','; }
+
+        @Override public String menuTitle(String feature) {
+            return SignalSheet.MENU_GAMUT.equals(feature) ? WORDS.get(SignalText.R_COLORIMETRY) : "M:" + feature;
+        }
+
+        @Override public String menuOption(String feature, String token) { return MENU.menuOption(feature, token); }
+    };
+
+    /** An HDR10 film from the receiver: 4K YUV 4:2:0 10 bit with the colorimetry {@code space}. */
+    static SignalValues hdr10(String space, boolean byDefault) {
+        SignalValues v = full();
+        v.hdrType = 1;
+        v.pictureMode = null;
+        HdmiRxInfo rx = new HdmiRxInfo();
+        rx.port = 1; rx.width = 3840; rx.height = 2160; rx.format = HdmiRxInfo.YUV420; rx.depth = 10;
+        rx.colorimetry = space; rx.colorimetryDefault = byDefault; rx.quant = HdmiRxInfo.LIMITED;
+        v.rx = rx;
+        return v;
+    }
+
+    static List<String> labels(List<SignalSheet.Row> rows) {
+        List<String> out = new ArrayList<>();
+        for (SignalSheet.Row r : rows) if (!r.section) out.add(r.label);
+        return out;
+    }
+
+    static int count(List<String> l, String x) {
+        int n = 0;
+        for (String s : l) if (s.equals(x)) n++;
+        return n;
+    }
+
+    /**
+     * One Color space row (TITAN report 2026-11-30: it stood twice, once from the receiver's AVI InfoFrame and again
+     * after the HDR kind from the stock OSD's vendor read, GmTvManager 204, which reads the same AVI colorimetry): for
+     * every pair of reads a family has (Z9X, HB: the receiver; the X50 family on v1.3.38: both; TITAN H0061 or a
+     * receiver report of another signal: the vendor's; Play 6: none), the card and the full panel.
+     */
+    static void colorSpace() {
+        String cs = SignalText.R_COLORIMETRY;
+        // both reads name BT.2020: one row, the receiver's, nothing beside it
+        SignalValues v = hdr10(HdmiRxInfo.BT2020, false);
+        v.colorSpace = "bt2020";
+        SignalSheet s = SignalSheet.build(v, allItems(), SAME);
+        eq("both BT.2020: one Color space row in the full panel", 1, count(labels(s.rows), cs));
+        eq("both BT.2020: one on the card", 1, count(labels(s.cardRows), cs));
+        ok("both BT.2020: the receiver's name, no note", s.valueRows().get(keys(s).indexOf(cs)).toString().equals(cs + " = BT.2020"));
+        ok("no menu colour space row of its own any more", !keys(s).contains(SignalItem.COLOR_SPACE.token)
+                && !s.cardRows.toString().contains(SignalSheet.MENU_GAMUT));
+        ok("the row before the HDR kind (stock OSD order), card and panel", keys(s).indexOf(cs) < keys(s).indexOf(SignalText.R_HDR)
+                && s.cardRows.toString().indexOf(cs) < s.cardRows.toString().indexOf(SignalText.R_HDR + " ="));
+        v.rx.eotf = InfoFrames.EOTF_PQ;                                // the HDR packet: mastering display BT.2020
+        v.rx.masterMax = 1000;
+        v.rx.masterMin = 50;
+        v.rx.masterPrimaries = HdmiRxInfo.BT2020;
+        s = SignalSheet.build(v, allItems(), SAME);
+        eq("the mastering primaries stay in their own row", SignalText.R_MASTERING + " = nits|1000, BT.2020 (master_min|0,005)",
+                s.valueRows().get(keys(s).indexOf(SignalText.R_MASTERING)).toString());
+        eq("and the Color space row is still one", 1, count(labels(s.rows), cs));
+        // every label once in the input section, whatever the panel reads (the old duplicate had two rows, one label)
+        List<Set<SignalItem>> sets = new ArrayList<>();
+        Set<SignalItem> both = allItems(), rxOnly = allItems(), vendorOnly = allItems(), none = allItems();
+        rxOnly.remove(SignalItem.COLOR_SPACE);
+        vendorOnly.remove(SignalItem.HDMI_FORMAT);
+        none.remove(SignalItem.COLOR_SPACE);
+        none.remove(SignalItem.HDMI_FORMAT);
+        sets.add(both); sets.add(rxOnly); sets.add(vendorOnly); sets.add(none);
+        String[][] pairs = {{HdmiRxInfo.BT2020, "bt2020"}, {HdmiRxInfo.BT709, "native"}, {HdmiRxInfo.P3, "p3"},
+                {HdmiRxInfo.OPRGB, "adobe"}, {HdmiRxInfo.BT601, "bt709"}, {null, "bt2020"}, {HdmiRxInfo.BT2020, null}};
+        for (Set<SignalItem> set : sets) {
+            for (String[] p : pairs) {
+                v = hdr10(p[0], false);
+                v.colorSpace = p[1];
+                s = SignalSheet.build(v, set, SAME);
+                List<String> l = labels(s.rows), c = labels(s.cardRows);
+                boolean any = set.contains(SignalItem.HDMI_FORMAT) && p[0] != null || set.contains(SignalItem.COLOR_SPACE) && p[1] != null;
+                String what = set.size() + " items, " + p[0] + " / " + p[1];
+                eq("one Color space row or none: " + what, any ? 1 : 0, count(l, cs));
+                eq("on the card the same: " + what, any ? 1 : 0, count(c, cs));
+                ok("no label twice in the full panel: " + what, new java.util.HashSet<>(l).size() == l.size());
+            }
+        }
+        // the two reads disagree (no AVI colorimetry: the receiver's BT.709 by default, the vendor's Native): one row,
+        // the receiver's value, the projector's word in its note beside the default note
+        v = hdr10(HdmiRxInfo.BT709, true);
+        v.colorSpace = "native";
+        s = SignalSheet.build(v, allItems(), SAME);
+        eq("they disagree: one row, the receiver's value, both notes",
+                cs + " = BT.709 (color_default, color_projector|picture.gamut=native)", s.valueRows().get(keys(s).indexOf(cs)).toString());
+        ok("they disagree: the card shows the value alone", s.cardRows.toString().contains(cs + " = BT.709,")
+                || s.cardRows.toString().contains(cs + " = BT.709]"));
+        v = hdr10(HdmiRxInfo.BT601, false);
+        v.colorSpace = "bt709";
+        s = SignalSheet.build(v, allItems(), SAME);
+        eq("BT.601 against the vendor's BT.709: the note names it", cs + " = BT.601 (color_projector|picture.gamut=bt709)",
+                s.valueRows().get(keys(s).indexOf(cs)).toString());
+        // only the vendor's read (no receiver item, or a receiver report of another size): its menu word
+        v = hdr10(HdmiRxInfo.BT2020, false);
+        v.colorSpace = "bt2020";
+        s = SignalSheet.build(v, vendorOnly, SAME);
+        eq("vendor only: the row with the menu's word", cs + " = picture.gamut=bt2020", s.valueRows().get(keys(s).indexOf(cs)).toString());
+        v.rx.width = 1280;                                             // the receiver still reports the last signal
+        v.rx.height = 720;
+        s = SignalSheet.build(v, allItems(), SAME);
+        eq("a receiver report of another signal: the vendor's word", cs + " = picture.gamut=bt2020",
+                s.valueRows().get(keys(s).indexOf(cs)).toString());
+        // a vendor token the menu has no word for: the receiver's row as it is, no empty note
+        v = hdr10(HdmiRxInfo.BT2020, false);
+        v.colorSpace = "x";
+        s = SignalSheet.build(v, allItems(), SAME);
+        eq("a vendor word the menu lacks: the receiver's row alone", cs + " = BT.2020", s.valueRows().get(keys(s).indexOf(cs)).toString());
+        v.rx = null;
+        ok("a vendor word the menu lacks and no receiver: no row", !keys(SignalSheet.build(v, allItems(), SAME)).contains(cs));
+        // over the projector's apps: no HDMI colour space at all
+        v = hdr10(HdmiRxInfo.BT2020, false);
+        v.colorSpace = "bt2020";
+        v.port = 0;
+        s = SignalSheet.build(v, allItems(), SAME);
+        ok("over apps: no colour space row", !keys(s).contains(cs) && !labels(s.cardRows).contains(cs));
+        // the same standard in the two vocabularies, Native never
+        ok("same: BT.2020 and BT.2020 CL", SignalFormat.sameSpace(HdmiRxInfo.BT2020, "bt2020")
+                && SignalFormat.sameSpace(HdmiRxInfo.BT2020_CL, "bt2020"));
+        ok("same: P3, BT.709, Adobe RGB = opRGB", SignalFormat.sameSpace(HdmiRxInfo.P3, "p3")
+                && SignalFormat.sameSpace(HdmiRxInfo.BT709, "bt709") && SignalFormat.sameSpace(HdmiRxInfo.OPRGB, "adobe"));
+        ok("not the same: Native, another standard, nothing", !SignalFormat.sameSpace(HdmiRxInfo.BT709, "native")
+                && !SignalFormat.sameSpace(HdmiRxInfo.BT709, "bt2020") && !SignalFormat.sameSpace(HdmiRxInfo.BT601, "bt709")
+                && !SignalFormat.sameSpace(null, "bt709") && !SignalFormat.sameSpace(HdmiRxInfo.BT709, null));
     }
 
     /** One read of the input: w x h at centi (VRR on or off), the shown rate back. */

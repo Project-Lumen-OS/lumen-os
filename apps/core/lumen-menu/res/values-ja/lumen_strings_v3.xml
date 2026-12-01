@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">ダイナミック</string>
     <string name="lumen_m_iris_lamp_dynamic">絞りがダイナミックのときは明るさを変更できません。</string>
     <string name="lumen_m_iris_lamp_held">この絞りの設定では明るさを変更できません。</string>
+    <string name="lumen_m_iris_light">F5.5 と F7 で明るさを下げることを許可</string>
+    <string name="lumen_m_iris_light_note">工場出荷時の明るさを超えることはありません</string>
 </resources>

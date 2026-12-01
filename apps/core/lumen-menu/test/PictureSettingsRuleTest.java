@@ -126,7 +126,7 @@ public final class PictureSettingsRuleTest {
         check(!PictureSettingsRule.onPage(Z9X, FeatureId.PICTURE_HDR), "the Z9X tree has no HDR enhancement page");
 
         for (PictureSettingsRule.Layout l : new PictureSettingsRule.Layout[]{ONE, Z9X}) {
-            for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_MODE, FeatureId.LAMP, FeatureId.BOOST,
+            for (FeatureId f : new FeatureId[]{FeatureId.LAMP, FeatureId.BOOST,
                     FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_ASPECT, FeatureId.PICTURE_3D, FeatureId.HDMI_EDID,
                     FeatureId.HDMI_RANGE, FeatureId.SOUND_MODE, FeatureId.GAME_MODE, FeatureId.PICTURE_ANTI_RBE,
                     FeatureId.PICTURE_STYLE_FILTER, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE}) {
@@ -134,7 +134,9 @@ public final class PictureSettingsRuleTest {
                 eq(null, note(l, f, true, 10, 0), f + " never refused by the rule");
             }
             check(!PictureSettingsRule.onPage(l, null), "null is not on a page");
+            gamePictureMode(l, G);
         }
+        userSequence(G);
         aiParity(a.length > 0 ? new File(a[0]) : null, AI, AI_B);
         colorAccuracyParity(a.length > 0 ? new File(a[0]) : null, G);
 
@@ -211,26 +213,79 @@ public final class PictureSettingsRuleTest {
     }
 
     /**
+     * The picture mode list in game mode (stock SettingMutexManager image_mode_4_state / image_mode_3_state /
+     * image_mode_state, every family): refused with the game text while 148 / 55 reads state 0, in every picture mode
+     * and content kind, open otherwise; only the game state is read, and a missing read never refuses.
+     */
+    private static void gamePictureMode(PictureSettingsRule.Layout l, String g) throws Exception {
+        FeatureId pm = FeatureId.PICTURE_MODE;
+        check(PictureSettingsRule.gamePictureMode(pm), "the picture mode list is closed in game mode");
+        check(!PictureSettingsRule.onPage(l, pm), "the picture mode list is not on a picture settings page");
+        for (int m : new int[]{1, 2, 4, 5, 9, 10, 16, 29}) {
+            for (int hdr : new int[]{0, 1, 2, 6}) {
+                eq(g, note(l, pm, true, m, hdr), "game on: picture mode " + m + " content " + hdr + " refused");
+                eq(null, note(l, pm, false, m, hdr), "game off: picture mode " + m + " content " + hdr + " opens");
+            }
+        }
+        eq(null, note(l, pm, null, 2, 1), "game state not read: the list opens");
+        List<String> log = new ArrayList<>();
+        PictureSettingsRule.check(l, pm, () -> { log.add("game"); return true; }, () -> { log.add("mode"); return 2; },
+                () -> { log.add("hdr"); return 1; });
+        eq("game", String.join(",", log), "the picture mode list reads the game state only");
+        for (FeatureId f : FeatureId.values()) {
+            if (f != pm) check(!PictureSettingsRule.gamePictureMode(f), f + " is not the picture mode list");
+        }
+    }
+
+    /**
+     * The user's report (2026-11-30): HDR10, picture mode Cinema (2) with motion compensation on, then the game mode on.
+     * Stock closes the picture mode list and the professional page with motion compensation while the game runs; Lumen
+     * keeps the other rows of the page open (TITAN testers) but must close the picture mode list and motion compensation,
+     * so nothing can load the Cinema picture with its motion compensation under the running game mode. Game off: both
+     * open again.
+     */
+    private static void userSequence(String g) {
+        final int cinema = 2, hdr10 = 1;
+        for (PictureSettingsRule.Layout l : new PictureSettingsRule.Layout[]{PictureSettingsRule.ONE_PAGE,
+                PictureSettingsRule.BASIC_AND_PRO}) {
+            eq(null, note(l, FeatureId.PICTURE_MODE, false, cinema, hdr10), "HDR10 Cinema, game off: picture mode open");
+            eq(null, note(l, FeatureId.PICTURE_MEMC, false, cinema, hdr10), "HDR10 Cinema, game off: motion compensation open");
+            eq(g, note(l, FeatureId.PICTURE_MODE, true, cinema, hdr10), "HDR10 Cinema, game on: picture mode closed");
+            eq(g, note(l, FeatureId.PICTURE_MEMC, true, cinema, hdr10), "HDR10 Cinema, game on: motion compensation closed");
+            eq(g, note(l, FeatureId.PICTURE_MODE, true, 4, hdr10), "game on, the vendor's game picture: picture mode closed");
+            eq(null, note(l, FeatureId.PICTURE_MODE, false, cinema, hdr10), "game off again: picture mode open");
+        }
+    }
+
+    /**
      * AI parity per model: every row of devices/&lt;c&gt;/menu.json in the AI picture mode
      * as the vendor reports it (getPictureMode reads 10 while any AI scene runs, vendor logs of the Z9X, HB and X50),
      * game off, SDR. Refused exactly when the row sits on that model's stock picture settings page (tree
      * image_mode_setting, Z9X image_mode_basic_setting / image_mode_prof_setting), with that page's text. The rows
-     * outside it (light, Boost, iris, picture mode, reset all, 3D, aspect, anti rainbow and its TITAN mode, Dolby curtain,
-     * colour filter) and every sound row stay free: no stock newsettings has an AI sound rule. The Play 6 keeps its own
-     * dayao rule.
+     * outside it (light, Boost, iris, picture mode, reset all, 3D and Lumen's Turn off DBLE in 3D under it, aspect, anti
+     * rainbow and its TITAN mode, Dolby curtain, colour filter) and every sound row stay free: no stock newsettings has an
+     * AI sound rule. The Play 6 keeps its own dayao rule. The Lumen page Picture on all inputs is no stock row either: its
+     * switch always answers, and a copy or an undo in a closed page gives the stock note itself (InputCopy.lockOf,
+     * InputCopyTest 6).
      */
     private static void aiParity(File g, String ai, String aiBasic) throws Exception {
         if (g == null || !new File(g, "devices").isDirectory()) return;
         java.util.Set<String> x50Off = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.3d",
                 "picture.anti_rbe", "picture.anti_rbe_mode", "picture.aspect", "picture.dv_screen", "picture.dv_screen.gain",
                 "picture.dv_screen.size",
-                "picture.iris", "picture.reset_all", "picture.settings", "picture.style_filter", "picture.custom_new"));
+                "picture.iris", "picture.iris_light", "picture.reset_all", "picture.settings", "picture.style_filter",
+                "picture.custom_new", "picture.dble_off_3d"));
         java.util.Set<String> hbOff = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.aspect",
                 "picture.reset_all", "picture.anti_rbe", "picture.custom_new"));
         java.util.Set<String> z9xOff = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.3d",
-                "picture.aspect", "picture.reset_all"));
+                "picture.dble_off_3d", "picture.aspect", "picture.reset_all"));
         java.util.Set<String> z9xBasic = new java.util.HashSet<>(java.util.Arrays.asList("picture.pq", "picture.color_temp",
                 "picture.memc", "picture.reset", "picture.auto_switch"));
+        for (String in : new String[]{"picture.inputs", "picture.inputs.same", "picture.inputs.copy", "picture.inputs.undo"}) {
+            x50Off.add(in);
+            hbOff.add(in);
+            z9xOff.add(in);
+        }
         String[][] models = {{"g0111", "x50"}, {"g0100", "x50"}, {"g0155", "x50"}, {"g0170", "x50"}, {"h0061", "x50"}, {"h0062", "x50"}, {"h0063", "x50"},
                 {"goat_elegant", "hb"}, {"horse_popular", "z9x"}};
         Pattern key = Pattern.compile("\"((?:picture|sound|lamp|boost|game)[a-z0-9_.]*)\"\\s*:\\s*\\{");
@@ -306,9 +361,10 @@ public final class PictureSettingsRuleTest {
                         String at = model + " " + id + " in Colour accuracy, hdr type " + hdr;
                         eq(null, note(l, id, false, COLOR_ACCURACY, hdr), at + ", game off");
                         eq(null, note(l, id, null, COLOR_ACCURACY, hdr), at + ", game not read");
-                        eq(PictureSettingsRule.onPage(l, id) && PictureSettingsRule.gameLatency(id) ? game : null,
+                        eq(PictureSettingsRule.gamePictureMode(id)
+                                        || PictureSettingsRule.onPage(l, id) && PictureSettingsRule.gameLatency(id) ? game : null,
                                 note(l, id, true, COLOR_ACCURACY, hdr),
-                                at + ", game mode on (only the rows that add delay stay closed, TITAN testers 2026-11-19)");
+                                at + ", game mode on (the picture mode list and the rows that add delay stay closed)");
                     }
                     PictureSettingsRule.Reads r = PictureSettingsRule.Reads.read(() -> false, () -> COLOR_ACCURACY,
                             () -> { throw new IllegalStateException("content read outside AI and Performance"); });

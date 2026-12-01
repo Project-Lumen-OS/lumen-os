@@ -41,7 +41,11 @@
     "picture.custom_delete": "Play6Features has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
     "picture.anti_rbe": "Play6Features has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
     "eye.elder_color": "Play6Features has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
-    "settings.colour_vision": "the G0058 stock tree has no colour vision row (module row, kept off as before): open for the owner"
+    "settings.colour_vision": "the G0058 stock tree has no colour vision row (module row, kept off as before): open for the owner",
+    "picture.inputs": "Picture on all inputs stays off on the Play 6: no stock picture database of this model was read, so a per-input copy cannot be proven (copy-inputs-1130 RESULT, owner 2026-11-30)",
+    "picture.inputs.same": "a row of picture.inputs, off with its page",
+    "picture.inputs.copy": "a row of picture.inputs, off with its page",
+    "picture.inputs.undo": "a row of picture.inputs, off with its page"
   },
   "hints": {"game.mode": "game_mode"},
   "keys": {"gear_long": "none"},

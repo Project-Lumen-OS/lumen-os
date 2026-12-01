@@ -17,4 +17,6 @@
     <string name="lumen_m_3d_hdr">HDR動画では、3D設定はサポートされていません</string>
     <string name="lumen_m_3d_120hz">120Hz設定時は、3D再生は利用できません</string>
     <string name="lumen_m_3d_high_fps">高フレームレートでは、3D設定はサポートされていません</string>
+    <string name="lumen_m_dble_off_3d">3DではDBLEをオフにする</string>
+    <string name="lumen_m_dble_off_3d_note">DLP-Link対応3Dメガネ用</string>
 </resources>

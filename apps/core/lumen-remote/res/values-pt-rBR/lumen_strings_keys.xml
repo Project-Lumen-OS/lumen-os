@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">Tecla de contatos</string>
     <string name="lumen_remote_keys_name_calendar">Tecla da agenda</string>
     <string name="lumen_remote_keys_name_bookmarks">Tecla de favoritos</string>
+    <string name="lumen_remote_keys_do_iris">Ajuste da abertura</string>
+    <string name="lumen_remote_keys_do_pro_row">Ajuste profissional: %1$s</string>
 </resources>

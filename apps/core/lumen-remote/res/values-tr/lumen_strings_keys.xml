@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">Kişiler tuşu</string>
     <string name="lumen_remote_keys_name_calendar">Takvim tuşu</string>
     <string name="lumen_remote_keys_name_bookmarks">Yer imleri tuşu</string>
+    <string name="lumen_remote_keys_do_iris">IRIS ayarı</string>
+    <string name="lumen_remote_keys_do_pro_row">Profesyonel ayar: %1$s</string>
 </resources>

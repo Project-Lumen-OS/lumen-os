@@ -35,5 +35,5 @@
     <!-- the automatic switch tip of a newly plugged source (PlugTip; stock XRMService hdmi_switch_tip_v2 and
          hdmi_cancel_switch): the Back key is drawn where the text has @ -->
     <string name="plug_tip_switch">About to switch to %1$s, press @ to cancel</string>
-    <string name="plug_tip_cancelled">Switch cancelled</string>
+    <string name="plug_tip_cancelled">Switch canceled</string>
 </resources>

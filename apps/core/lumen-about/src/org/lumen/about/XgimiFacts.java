@@ -71,8 +71,8 @@ public final class XgimiFacts {
         return read(props, file, kernel, () -> null);
     }
 
-    /** The same with the HAL's light engine line (the FPGA firmware), asked only when the model's config names an
-     *  FPGA; dlpImage gives null when it cannot be read. */
+    /** The same with the HAL's light engine line (the versions the DLP controller and the FPGA report), asked only when
+     *  the model's config names a TI controller or an FPGA; dlpImage gives null when it cannot be read. */
     public static XgimiFacts read(Function<String, String> props, Function<String, String> file, String kernel,
                                   Supplier<String> dlpImage) {
         String m = model(props);
@@ -81,8 +81,8 @@ public final class XgimiFacts {
         // an ordinary app on an older XGIMI system may not see the vendor's property: the system names the same build
         if (fw.isEmpty() && xgimi) fw = firmware(props.apply(SYSTEM_FIRMWARE_PROP));
         if (m.isEmpty()) return new XgimiFacts(m, fw, "");
-        LightEngine le = LightEngine.parse(file.apply(CONFIG_ROOT + m + DLP_INI), file.apply(CONFIG_ROOT + m + DLP_FLASH_INI));
-        if (!le.fpga.isEmpty()) le = le.withFpgaFirmware(dlpImage.get());
+        LightEngine le = LightEngine.parse(m, file.apply(CONFIG_ROOT + m + DLP_INI), file.apply(CONFIG_ROOT + m + DLP_FLASH_INI));
+        if (!le.controller.isEmpty() || !le.fpga.isEmpty()) le = le.withChipVersions(dlpImage.get());
         String ini = file.apply(CONFIG_ROOT + m + "/" + SYSTEM_INI);
         FirmwareParts parts = FirmwareParts.parse(props, file.apply(PLATFORM_FILE), kernel, xgimi);
         return new XgimiFacts(m, fw, ini == null ? "" : updateBinName(ini), le, parts);

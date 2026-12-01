@@ -105,7 +105,8 @@ and the fixed test APK (emulator only, never in an image).
 
 The same idea for the framework: `services_hdmi` is the HDMI service of LineageOS 21 with the patches of
 `lineage/patches/hdmi/` in name order: 0001 the stock XGIMI eARC link, 0002 the stock rule for which `<Standby>` puts the
-projector to sleep (any device's; `ro.lumen.cec.standby_rule=active_seen` on the Z9X image: the Z9X 6.15.62 rule). A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
+projector to sleep (any device's; `ro.lumen.cec.standby_rule=active_seen` on the Z9X image: the Z9X 6.15.62 rule), 0003
+no `<Set Audio Volume Level>` from the projector (as stock: absolute volume on ARC is adjust-only). A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
 in every build, and the jar is R8-shrunk), so `services.py build BASE` (builder-llm, docker) swaps the patched classes
 into the base jar instead and pins every result per base in `framework.tsv` (z9x: Z9X, X50 family, TITAN, RS 20;
 p6: HB, Play 6; rs30: RS30 lines, MIRA). Proofs in one run: the base build's own soong dexpreopt command
@@ -141,7 +142,7 @@ bash tools/base_patch/wifi_dexpreopt.sh ~/lumen-builder-backup/lineage-out/host/
 
 IN holds the class loader jars (three from system/framework, the APEXes of the other ten). Proof (2026-11-28): the base
 jar d7118f07 with the Z9X 1.0.9 base's own jars gives the shipped odex 064178eb and vdex 42e21396 byte for byte, twice.
-The image files: the patched jar 5be60c45 with the image's services.jar 6c9ab76c (framework.tsv z9x, patches 0001 and
-0002) give odex 646f7833 and vdex 683a088c (the vdex holds the patched classes.dex checksum, the odex the image's services.jar checksum), staged
+The image files: the patched jar 5be60c45 with the image's services.jar 0ece6e8a (framework.tsv z9x, patches 0001 to
+0003) give odex b2f10892 and vdex 683a088c (the vdex holds the patched classes.dex checksum, the odex the image's services.jar checksum), staged
 from `build/wifi_apex/arm64/` and pinned in build.conf (WIFI_ODEX_SHA, WIFI_VDEX_SHA). `build.py check` refuses any
 recipe that removes a file below framework/oat (`removes_dexpreopt`, replay: tools/devices/test/first_boot_oat_test.py).

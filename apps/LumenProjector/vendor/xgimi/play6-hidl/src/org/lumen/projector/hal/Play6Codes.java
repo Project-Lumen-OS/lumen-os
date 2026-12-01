@@ -69,7 +69,8 @@ final class Play6Codes {
             .put(SET_ANG_TRIGGER_AF, HalCodes.GMPF_SET_ANG_TRIGGER_AF)
             .put(SET_ASPECT_RATIO, HalCodes.GMPF_SET_ASPECT_RATIO)
             .put(SET_AUDIO_OUTPUT, HalCodes.GMPF_SET_AUDIO_OUTPUT)
-            .put(SET_AUDIO_LISTENER, HalCodes.GMPF_SET_AUDIO_LISTENER)
+            // no SET_AUDIO_LISTENER (IGmpf 67, a stock row of codes.tsv): Play6App does not register the vendor audio
+            // events yet (core App does on Z9X / HB), and a row without a Play 6 caller fails check_play6_hal rule 6
             .put(SET_AUTO_REVERSE, HalCodes.GMPF_SET_AUTO_REVERSE)
             .put(SET_BOOT_ANIM_STATE, HalCodes.GMPF_SET_BOOT_ANIM_STATE)
             .put(SET_BRIGHTNESS, HalCodes.GMPF_SET_BRIGHTNESS)

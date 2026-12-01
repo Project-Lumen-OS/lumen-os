@@ -11,6 +11,7 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.projector.R;
+import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.report.ReportScreen;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
@@ -23,6 +24,7 @@ import org.lumen.system.NetworkAdb;
 import org.lumen.system.ScreensaverDelay;
 import org.lumen.system.ScreensaverStart;
 import org.lumen.system.SettingsPage;
+import org.lumen.system.SystemIntent;
 import org.lumen.system.SystemPages;
 import org.lumen.ui.TvFocus;
 import org.lumen.wallcolor.WallColor;
@@ -94,9 +96,12 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_SCREENSAVER_NOW || f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return true;
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return true;
         if (f == FeatureId.SETTINGS_POWER_KEY) return true;            // PowerKeyPrefs: the app has the power key
+        if (f == FeatureId.SETTINGS_GEAR_KEY) return true;             // GearKeyPrefs: every app has the gear
         if (f == FeatureId.POWER_ON_MUSIC) return true;                // BootSound: every image ships the sound and its rc
         if (f == FeatureId.SETTINGS_REMOTE || f == FeatureId.SETTINGS_REMOTE_KEYS) return true;
         if (MenuSpec.MODULE_PAGES.contains(f)) return true;           // the page row shows when a row of it is there
+        if (f == FeatureId.PICTURE_INPUTS_SAME || f == FeatureId.PICTURE_INPUTS_COPY) return true;   // InputPictures, the
+        if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;           // menu's own rows (Undo hides itself with no copy)
         if (MenuSpec.MODULE_INFO.contains(f)) return true;
         if (f == FeatureId.SENSORS_PANEL) return SensorPanel.available(c);
         if (f == FeatureId.MIRROR_DIAG) return MirrorDiagPage.available(c);
@@ -118,15 +123,15 @@ final class ModuleScreens {
         return f == FeatureId.NETWORK_HOTSPOT_NAME || f == FeatureId.NETWORK_HOTSPOT_PASSWORD;
     }
 
-    static boolean open(Context c, FeatureId f) {
-        if (f == FeatureId.NETWORK_WIFI) return SystemPages.open(c, SettingsPage.NETWORK);
-        if (page(f) != null) return SystemPages.open(c, page(f));
-        if (f == FeatureId.DEV_SYSTEM_INFO) {
-            android.content.Intent i = info(c);
-            if (i == null) return false;
-            c.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
-            return true;
-        }
+    /**
+     * Opens the module screen of {@code f}. A screen of another app (an Android settings page, Lumen Info, the casting
+     * page) goes through ScreenReturnActivity: BACK there runs {@code back} (the menu page it came from, as stock),
+     * null = nothing.
+     */
+    static boolean open(Context c, FeatureId f, Runnable back) {
+        if (f == FeatureId.NETWORK_WIFI) return ScreenReturnActivity.open(c, ways(SettingsPage.NETWORK), back);
+        if (page(f) != null) return ScreenReturnActivity.open(c, ways(page(f)), back);
+        if (f == FeatureId.DEV_SYSTEM_INFO) return ScreenReturnActivity.open(c, java.util.Collections.singletonList(info(c)), back);
         if (f == FeatureId.NETWORK_HOTSPOT_NAME) return TextEditActivity.open(c, TextFields.HOTSPOT_NAME);
         if (f == FeatureId.NETWORK_HOTSPOT_PASSWORD) return TextEditActivity.open(c, TextFields.HOTSPOT_PASSWORD);
         if (f == FeatureId.SIGNAL_PANEL) return SignalPanel.press(c);
@@ -137,19 +142,24 @@ final class ModuleScreens {
             org.lumen.remote.RemotePairing.startPairing(c);
             return true;
         }
-        if (f == FeatureId.SETTINGS_REMOTE_KEYS) {               // give a remote key an app
-            org.lumen.remote.keys.KeyBindActivity.open(c);
-            return true;
+        if (f == FeatureId.SETTINGS_REMOTE_KEYS) {               // give a remote key an app; BACK: this page again
+            return ScreenReturnActivity.open(c, java.util.Collections.singletonList(new android.content.Intent(c,
+                    org.lumen.remote.keys.KeyBindActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)), back);
         }
-        if (f == FeatureId.SETTINGS_CASTING) {
-            try {
-                c.startActivity(screen(f));
-                return true;
-            } catch (RuntimeException e) {
-                return false;
-            }
-        }
+        if (f == FeatureId.SETTINGS_CASTING) return ScreenReturnActivity.open(c, java.util.Collections.singletonList(screen(f)), back);
         return f == FeatureId.SETTINGS_REPORT && ReportScreen.open(c);
+    }
+
+    /** Every way to the Android settings screen {@code page}, best first (lumen-system's chain of ways). */
+    static java.util.List<android.content.Intent> ways(SettingsPage page) {
+        java.util.List<android.content.Intent> out = new java.util.ArrayList<>();
+        for (SystemIntent w : SystemIntent.chain(page)) {
+            android.content.Intent i = new android.content.Intent(w.action);
+            if (w.pkg != null) i.setPackage(w.pkg);
+            if (w.extra != null) i.putExtra(w.extra, w.value);
+            out.add(i);
+        }
+        return out;
     }
 
     /** A module action row: the hotspot's restore default (the first name and password again, stock network_ap_reset). */
@@ -182,6 +192,7 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return ScreensaverDelay.get(c);
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLookPrefs.get(c, f);
         if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
+        if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
         if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
         if (f == FeatureId.SOUND_VOLUME) {
@@ -214,6 +225,9 @@ final class ModuleScreens {
         }
         else if (f == FeatureId.SETTINGS_POWER_KEY) {              // the power key's short press, read back
             return PowerKeyPrefs.set(c, value) && value.equals(PowerKeyPrefs.get(c));
+        }
+        else if (f == FeatureId.SETTINGS_GEAR_KEY) {               // the settings button's short press, read back
+            return GearKeyPrefs.set(c, value) && value.equals(GearKeyPrefs.get(c));
         }
         else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back
         else if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.set(ON.equals(value));   // stock setBlueToothVolume

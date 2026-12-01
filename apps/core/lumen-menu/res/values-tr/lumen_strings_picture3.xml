@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Daha fazla</string>
     <string name="lumen_m_picture_settings">Profesyonel ayarlar</string>
     <string name="lumen_m_black_tuning">Dinamik siyah seviyesi ayarı</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Tüm girişlerde görüntü</string>
+    <string name="lumen_m_inputs_same">Tüm girişlerde aynı ayarlar</string>
+    <string name="lumen_m_inputs_same_ask">Bu girişteki %1$s (%2$s) ayarları şimdi diğer tüm girişlere geçer, sonraki her değişiklik de. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_copy">Tüm girişlere kopyala</string>
+    <string name="lumen_m_inputs_copy_ask">Bu girişteki %1$s (%2$s) ayarları diğer tüm girişlere geçer. Her giriş bu modu bu sinyal türüyle bir sonraki gösterişinde onları alır. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_copied">Kopyalandı. Diğer girişler bu modu gösterdiklerinde bu ayarları alır.</string>
+    <string name="lumen_m_inputs_undo">Kopyalamayı geri al</string>
+    <string name="lumen_m_inputs_undo_ask">Her giriş kopyalamadan önceki %1$s (%2$s) ayarlarını geri alır. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_undone">Önceki ayarlar geri geldi.</string>
 </resources>

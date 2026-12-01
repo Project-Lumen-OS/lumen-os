@@ -26,6 +26,7 @@ public final class NoticeActivity extends Activity {
         st.setStatsSeen(true);
         st.setNoticeDue(false);
 
+        Ui.init(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Theme.Color.BLACK_SCRIM_UPDATER);
         LinearLayout card = new LinearLayout(this);
@@ -34,12 +35,10 @@ public final class NoticeActivity extends Activity {
         card.setPadding(p, Ui.px(this, Space.CARD_PAD_V_UPDATER), p, Ui.px(this, Space.CARD_PAD_V_UPDATER));
         card.setBackground(Ui.round(Ui.SURFACE, Ui.px(this, Theme.Radius.CARD_UPDATER_CARD_A)));
 
-        TextView brand = Ui.text(this, "Lumen OS", Ui.BRAND, Ui.ACCENT);   // the brand mark stays mixed case
-        brand.setLetterSpacing(0.32f);
-        card.addView(brand, Ui.margins(Ui.wrap(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BODY)));
+        card.addView(Ui.brand(this), Ui.margins(Ui.wrap(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BODY)));
         card.addView(Ui.text(this, getString(R.string.notice_title), Ui.NOTICE_TITLE, Ui.TEXT),
                 Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN)));
-        card.addView(Ui.text(this, getString(R.string.notice_body), Ui.CARD_TEXT, Ui.TEXT),
+        card.addView(Ui.text(this, getString(R.string.notice_body), Ui.BODY, Ui.TEXT),
                 Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.SECTION_GAP_UPDATER_PROBLEM)));
         card.addView(Ui.text(this, getString(R.string.notice_where, getString(R.string.app_name)), Ui.HINT, Ui.DIM),
                 Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.SECTION_GAP_UPDATER_BOTTOM)));
@@ -48,8 +47,8 @@ public final class NoticeActivity extends Activity {
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setClipChildren(false);
         buttons.setClipToPadding(false);
-        TextView ok = Ui.button(this, getString(R.string.notice_ok), true, v -> finish());
-        TextView off = Ui.button(this, getString(R.string.notice_off), false, v -> {
+        TextView ok = Ui.button(this, getString(R.string.notice_ok), ButtonLook.Role.PRIMARY, 0, v -> finish());
+        TextView off = Ui.button(this, getString(R.string.notice_off), ButtonLook.Role.SECONDARY, 0, v -> {
             st.setStatsOn(false);
             finish();
         });

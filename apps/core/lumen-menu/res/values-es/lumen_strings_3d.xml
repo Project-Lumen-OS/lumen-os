@@ -17,4 +17,6 @@
     <string name="lumen_m_3d_hdr">Los ajustes 3D no son compatibles con el vídeo HDR</string>
     <string name="lumen_m_3d_120hz">La reproducción en 3D se deshabilita a 120 Hz</string>
     <string name="lumen_m_3d_high_fps">Los ajustes 3D no son compatibles con la alta velocidad de fotogramas</string>
+    <string name="lumen_m_dble_off_3d">Desactivar DBLE en 3D</string>
+    <string name="lumen_m_dble_off_3d_note">Para gafas 3D DLP-Link</string>
 </resources>

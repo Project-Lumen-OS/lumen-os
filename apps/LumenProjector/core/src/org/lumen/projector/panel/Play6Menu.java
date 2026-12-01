@@ -24,9 +24,9 @@ import java.util.Locale;
  *
  * Low memory: the controller is built when the
  * menu opens and dropped as soon as no menu window of it is left on screen (the root view of its window left the
- * window manager), unless a device screen opened from the menu will come back to it on BACK ({@link #holdFor}). The
- * menu is also built again when the language (the old one closed first, R7) or the eye protection presence (NUI
- * reader) changed. Main thread only.
+ * window manager), unless a device screen or an Android page opened from the menu will come back to it on BACK
+ * ({@link #holdFor}, MenuController.setScreenHold). The menu is also built again when the language (the old one
+ * closed first, R7) or the eye protection presence (NUI reader) changed. Main thread only.
  */
 public final class Play6Menu {
     private static final String TAG = "P6Menu";
@@ -50,10 +50,16 @@ public final class Play6Menu {
         }
         if (sMenu == null) {
             sMenu = new MenuController(app, new Play6Features(app, eye), new Play6MenuPages(app));
+            sMenu.setScreenHold(back -> holdFor(app, back));         // an Android page opened from the menu, BACK
             sLocale = now;
             sEye = eye;
         }
         return sMenu;
+    }
+
+    /** Process start: the professional settings rows become "Remote buttons" actions of this menu (lumen-menu ProKeys). */
+    public static void installKeys(Context c) {
+        ProKeys.install(c, Play6Menu::get);
     }
 
     /** The menu built now, or null (QuickPanel.addExtension: rows reach the built menu too). */
@@ -83,6 +89,13 @@ public final class Play6Menu {
     private static final String PANEL_TAG = "P6Panel";
 
     public static void quickToggle(Context c) { toggle(c); }
+
+    /** Gear short press: the user's choice, the card or Picture settings (MenuController.onGearShort), or close it. */
+    public static void quickGearShort(Context c) {
+        sHeld = false;
+        get(c).onGearShort();
+        watch(c.getApplicationContext());
+    }
 
     /** Not pages: SECTION_MANUAL_KEYSTONE opens the corner card, SECTION_INPUT the Source key. */
     public static void quickShow(Context ctx, String section) {

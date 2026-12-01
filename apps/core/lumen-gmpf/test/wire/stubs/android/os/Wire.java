@@ -20,6 +20,12 @@ public final class Wire {
     /** Every death recipient a transport linked, so a session can let the vendor die (die()). */
     public static final List<IBinder.DeathRecipient> DEATHS = new ArrayList<>();
     public static void die() { for (IBinder.DeathRecipient d : new ArrayList<>(DEATHS)) d.binderDied(); DEATHS.clear(); }
+    /**
+     * A vendor with state (ContrastTrace): told every transaction (interface, code, argument words) before the reply is
+     * read, it puts its reply words into SCRIPT. Null (every other trace): the scripted words and the seed's pattern.
+     */
+    public interface Vendor { void answer(String iface, int code, String args); }
+    public static Vendor vendor;
     /** The last callback binder the client sent (HIDL HwBinder or AIDL Binder). */
     public static Object lastBinder;
     private static int n;

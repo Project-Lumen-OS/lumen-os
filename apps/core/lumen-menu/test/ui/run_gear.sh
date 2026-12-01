@@ -1,0 +1,28 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Settings button walk on an EMULATOR (never a user's projector): builds the test APK of each model (test/ui/build.sh)
+# and runs test/ui/gear_walk.py (Short press of the settings button: the quick settings card or All settings on Picture).
+#   sh apps/core/lumen-menu/test/ui/run_gear.sh SERIAL [OUT] [DEVICE:APP[:FIRST] ...]   (FIRST: the stock start, quick_menu)
+set -eu
+SERIAL=${1:?serial}; shift
+OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
+: "${OUT:?}"
+ADB=${ADB:-adb}
+export ADB
+HERE=$(cd "$(dirname "$0")" && pwd)
+[ $# -gt 0 ] || set -- h0063:X50Projector:picture g0111:X50Projector g0155:X50Projector horse_popular:Z9xProjector \
+  goat_elegant:HbProjector dragon_healthy:Play6Projector
+"$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
+"$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
+bad=0
+for m in "$@"; do
+  d=${m%%:*} a=${m#*:} first=quick_menu
+  case $a in *:*) first=${a#*:} a=${a%%:*} ;; esac
+  EXTRA_SRC="org/lumen/projector/panel/GearKeyPrefs.java org/lumen/projector/panel/ModuleScreens.java" bash "$HERE/build.sh" "$OUT/$d" "$d" "$a" >/dev/null
+  "$ADB" -s "$SERIAL" install -r -g "$OUT/$d/walk.apk" >/dev/null </dev/null
+  p=$(cat "$OUT/$d/package")
+  "$ADB" -s "$SERIAL" shell cmd locale set-app-locales "$p" --locales en-US >/dev/null </dev/null
+  echo "== $d ($a, $p)"
+  SHOT_DIR=${SHOT_DIR:+$SHOT_DIR/$d} python3 "$HERE/gear_walk.py" "$SERIAL" "$p" "$first" </dev/null || bad=1
+done
+exit $bad

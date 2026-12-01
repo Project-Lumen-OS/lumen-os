@@ -33,7 +33,10 @@ for name, p, key in (("core manual focus", CORE + "ManualFocusActivity.java", "e
     ok(name + ": the OK hint shown", "R.string.lumen_focus_chart_hint" in s)
 ok("X50 manual focus: over the menu the chart stays full screen", "root.setPadding" not in read(X50 + "FocusActivity.java"))
 P = CORE + "panel/"
-for p, kind in ((P + "ZoomShiftPanel.java", "GUIDES"), (P + "OpticalZoomPanel.java", "GUIDES"), (P + "RotatePanel.java", "FRAME"),
+ZS = "apps/core/lumen-menu/src/org/lumen/projector/panel/ZoomStage.java"     # the optical zoom screen's look (z9x-zoom-shift)
+ok("optical zoom: the shared zoom stage", "stage = new ZoomStage(c, Family.ZOOM_SHIFT);" in read(P + "OpticalZoomPanel.java")
+   and "new EdgeFrameView(" not in read(P + "OpticalZoomPanel.java"))
+for p, kind in ((P + "ZoomShiftPanel.java", "GUIDES"), (ZS, "GUIDES"), (P + "RotatePanel.java", "FRAME"),
                 (P + "Play6ZoomShiftPanel.java", "FRAME"), (X50 + "LensActivity.java", "GUIDES"), (X50 + "MoveActivity.java", "FRAME"),
                 (X50 + "RotateActivity.java", "FRAME")):
     s = read(p)
@@ -55,11 +58,16 @@ for p, key, hold in ((P + "ZoomShiftPanel.java", "ev", True), (P + "OpticalZoomP
                      (X50 + "LensActivity.java", "e", True), (X50 + "MoveActivity.java", "e", False),
                      (X50 + "RotateActivity.java", "e", False)):
     s, name = read(p), os.path.basename(p)
+    if name == "OpticalZoomPanel.java":
+        s += read(ZS)                                     # its frame and chart are the shared ZoomStage's
     ok(name + ": the test chart on the edge frame", ".withChart()" in s)
     ok(name + ": every OK event fed to OkPress", "okPress.feed(%s.getAction(), %s.getRepeatCount(), %s.getDownTime(), "
        "%s.getEventTime(), %s.isCanceled())" % ((key,) * 5) in s)
-    ok(name + ": a short OK toggles the chart", re.search(r"== OkPress\.SHORT( && frame != null)?\) frame\.toggleChart\(\)", s) is not None)
-    ok(name + ": the OK hint line", "R.string.lumen_focus_chart_hint" in s)
+    ok(name + ": a short OK toggles the chart", re.search(r"== OkPress\.SHORT( && (frame|stage) != null)?\) (frame|stage)\.toggleChart\(\)", s) is not None)
+    if name == "OpticalZoomPanel.java":                  # the stage's key row: the OK cap, then "Test chart"
+        ok(name + ": the OK hint", "KeyCap.OK" in s and "R.string.lumen_test_chart" in s)
+    else:
+        ok(name + ": the OK hint line", "R.string.lumen_focus_chart_hint" in s)
     h = s.find("press == OkPress.HOLD")
     if hold:
         ok(name + ": hold OK switches Size / Position", h >= 0 and re.search(r"shiftMode = !shiftMode|switchPage\(\)", s[h:h + 260]) is not None)

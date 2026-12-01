@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS UI resolution. Image path /system/product/etc/init/init.lineage.atv.scaling.rc: it REPLACES the
 # LineageOS ATV file of that path (which set ro.config.size_override 1920,1080 and
-# ro.config.density_override 320 'on fs'), so these two are set exactly once, here. Script
+# ro.config.density_override 320 'on fs'), so the size is set exactly once, here. The density is not a mode
+# value: it is the one stock value of every image (ro.config.density_override=240,
+# devices/_image/first_start_prop.txt, product build.prop), set before any rc runs. Script
 # /system/etc/z9x/z9x_uires.sh 0755 (modes, state files, fallback: see its header).
 # This file must stay in /product/etc/init: init parses /vendor/etc/init before /product/etc/init, so this
 # 'on fs' runs after the vendor's 'on fs' (/vendor/etc/init/hw/init.common.rc: mount_all
@@ -13,7 +15,7 @@
 #   fs              z9x_uires.sh fs (exec, root): this start's mode (persist.z9x.ui_res mirrored in
 #                   /metadata, default 2160; 1080 after a recorded fallback or with the kill switch). For 4K
 #                   it bind-mounts a RAM copy of the panel ini with osdWidth/osdHeight 3840/2160 (read-only;
-#                   /vendor is never written). Then init sets the four props from what it published, or
+#                   /vendor is never written). Then init sets the three props from what it published, or
 #                   the 1080p values when it published nothing.
 #   persist         z9x_uires_pick: the projector app's choice -> /metadata (applies from the next start)
 #   pending         z9x_uires_watch (a 4K/2K start only): no boot_completed within 6 min -> records the
@@ -29,7 +31,6 @@ on fs
     setprop vendor.display-size ${sys.z9x.ui_res.display_size:-1920x1080}
     setprop vendor.mstar.resize.framebuffer ${sys.z9x.ui_res.resize_fb:-1}
     setprop ro.config.size_override ${sys.z9x.ui_res.size_override:-1920,1080}
-    setprop ro.config.density_override ${sys.z9x.ui_res.density_override:-320}
 
 on property:persist.z9x.ui_res=*
     start z9x_uires_pick

@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">Клавіша контактів</string>
     <string name="lumen_remote_keys_name_calendar">Клавіша календаря</string>
     <string name="lumen_remote_keys_name_bookmarks">Клавіша закладок</string>
+    <string name="lumen_remote_keys_do_iris">Налаштування IRIS</string>
+    <string name="lumen_remote_keys_do_pro_row">Проф. налаштування: %1$s</string>
 </resources>

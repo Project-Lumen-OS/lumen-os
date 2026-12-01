@@ -31,6 +31,104 @@ TS=$HERE/test/org/lumen/updater
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/jobs" "$S/ServiceJob.java" "$S/JobRunner.java" \
   "$TS/JobRunnerTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/jobs" org.lumen.updater.JobRunnerTest
+# Lumen OS Live: "Check for updates" checks, a newer version is news with its way through the XGIMI system
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/live" "$S/UpdateState.java" "$S/LiveScreen.java" \
+  "$TS/LiveScreenTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/live" org.lumen.updater.LiveScreenTest
+# one focus language for every button of the update screens (2026-11-30) and the notes list
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/look" "$S/ButtonLook.java" "$S/Changelog.java" \
+  "$TS/UiLookTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/look" org.lumen.updater.UiLookTest
+# the screens use it: each button names its role, each screen opens on ButtonLook's first focus (the consent on Allow,
+# never a destructive button), the buttons come before the notes, the button kit fills only the focused state
+python3 -B - "$S/UpdaterActivity.java" "$S/Ui.java" "$S/Store.java" "$S/Ota.java" <<'EOP'
+import re, sys
+a = open(sys.argv[1], encoding="utf-8").read()
+ui = open(sys.argv[2], encoding="utf-8").read()
+store = open(sys.argv[3], encoding="utf-8").read()
+ota = open(sys.argv[4], encoding="utf-8").read()
+bad = []
+calls = re.findall(r"addButton\(row,([^;]*?)ButtonLook\.Role\.(\w+)", a, re.S)
+if len(calls) != len(re.findall(r"addButton\(row,\s*(?:R\.string|s ==)", a)):
+    bad.append("an addButton call without a ButtonLook.Role")
+role = {}
+for labels, r in calls:
+    for label in re.findall(r"R\.string\.\w+", labels):
+        role.setdefault(label, set()).add(r)
+for label in ("R.string.btn_cancel", "R.string.btn_cancel_update"):
+    if role.get(label) != {"DESTRUCTIVE"}:
+        bad.append("%s must be DESTRUCTIVE everywhere (got %s)" % (label, role.get(label)))
+for label in ("R.string.btn_download_install", "R.string.consent_allow", "R.string.btn_restart_now", "R.string.btn_check"):
+    if role.get(label) != {"PRIMARY"}:
+        bad.append("%s must be PRIMARY (got %s)" % (label, role.get(label)))
+consent = a[a.index("private View renderConsent()"):]
+consent = consent[:consent.index("\n    }\n")]
+if consent.index("R.string.consent_allow") > consent.index("R.string.consent_deny"):
+    bad.append("consent: Allow must come first")
+if "return firstFocus();" not in consent:
+    bad.append("consent: must open on firstFocus()")
+main = a[a.index("private View renderMain("):]
+main = main[:main.index("\n    }\n")]
+avail = main[main.index("case DOWNLOADED: {"):main.index("case DOWNLOADING:")]
+if avail.index("row = buttons();") > avail.index("changelog(m)"):
+    bad.append("offer: the buttons must come before the notes")
+if "return deny" in a or "View deny" in a:
+    bad.append("a screen opens on the deny button")
+# while it installs nothing offers the install again: Close (not destructive) first and focused, Cancel after it
+inst = main[main.index("case INSTALLING:"):main.index("case READY:")]
+ib = re.findall(r"addButton\(row, R\.string\.(\w+), ButtonLook\.Role\.(\w+)", inst)
+if ib != [("btn_close", "SECONDARY"), ("btn_cancel", "DESTRUCTIVE")] or "return firstFocus();" not in inst:
+    bad.append("installing: Close then Cancel, opening on firstFocus (got %s)" % ib)
+# one body size on the page: the notes in their card use the page's body role
+notes = a[a.index("private void changelog("):]
+notes = notes[:notes.index("\n    }\n")]
+if "Ui.text(this, sb, Ui.BODY," not in notes or "CARD_TEXT" in a + ui:
+    bad.append("the notes must use the page's body role Ui.BODY (no second body size)")
+# the per cent figure keeps its reading order in Arabic and Hebrew
+if "figure.setTextDirection(View.TEXT_DIRECTION_LTR);" not in a:
+    bad.append("the progress figure must be laid out LTR")
+# Lumen Home's update chip follows the updater: every state move and every new offer nudges it, only through the
+# signature permission (the chip then reads the state from StateProvider)
+sst = store[store.index("public void setState(UpdateState s) {"):]
+sst = sst[:sst.index("\n    }\n")]
+sof = store[store.index("public void setOffer("):]
+sof = sof[:sof.index("\n    }\n")]
+if "boolean moved = s != state();" not in sst or "if (moved) Ota.announce(app, s);" not in sst:
+    bad.append("Store.setState must announce every state move to the chip")
+if "Ota.announce(app, state());" not in sof:
+    bad.append("Store.setOffer must announce a new offer to the chip")
+ann = ota[ota.index("static void announce("):]
+ann = ann[:ann.index("\n    }\n")]
+if "c.sendBroadcast(i, PERM_STATE);" not in ann or "new Intent(ACTION_STATE)" not in ann:
+    bad.append("Ota.announce must send ACTION_STATE only to holders of PERM_STATE")
+btn = ui[ui.index("static TextView button("):]
+btn = btn[:btn.index("\n    }\n")]
+if "sl.addState(REST, face(c, role, false, r));" not in btn or "sl.addState(FOCUSED, face(c, role, true, r));" not in btn:
+    bad.append("Ui.button: the rest and focus faces must come from ButtonLook")
+# Lumen OS Live (LiveScreen): the screen opens (no hand-over that closes it), checks, and offers no download or install
+oc = a[a.index("protected void onCreate(Bundle b) {"):]
+oc = oc[:oc.index("\n    }\n")]
+if "live = Ota.T.dsuHandover && Dsu.running();" not in oc or "finish()" in oc:
+    bad.append("Lumen OS Live: onCreate must set live and keep the screen open")
+if "if (live) {" not in main or main.index("if (live) {") > main.index("switch (s) {") \
+        or "if (v == LiveScreen.NEWER || v == LiveScreen.CURRENT) return renderLive(st, v, m);" not in main:
+    bad.append("Lumen OS Live: renderMain must hand NEWER and CURRENT to renderLive before the job screens")
+lv = a[a.index("private View renderLive("):]
+lv = lv[:lv.index("\n    }\n")]
+li = a[a.index("private void liveInstall("):]
+li = li[:li.index("\n    }\n")]
+for word in ("UpdateService", "install()", "btn_download_install", "btn_install", "btn_resume", "startInstall"):
+    if word in lv or word in li:
+        bad.append("Lumen OS Live: %s on the Live screen" % word)
+if "R.string.live_newer_body" not in lv or "R.string.live_note" not in lv or "b -> check()" not in lv or lv.count("liveInstall(row);") != 2:
+    bad.append("Lumen OS Live: the newer text, the note, the check button and Install permanently on both screens")
+if "if (Dsu.installer(this))" not in li or "b -> Dsu.openInstaller(this)" not in li:
+    bad.append("Lumen OS Live: Install permanently only when the installer is there, and it opens it")
+if bad:
+    sys.exit("FAIL update screens: " + "; ".join(bad))
+print("ok   update screens: roles on every button, first focus by ButtonLook, buttons before the notes")
+print("ok   update screens in Lumen OS Live: the check and its answer, Install permanently, no download or install")
+EOP
 python3 -B "$HERE/test/strings_parity.py" "$HERE" "$HERE/res"
 # a row title without a value, or over its value (stacked, the side column), wraps and takes the row's width: a long
 # title is never cut at the card's edge (ru "Установить с USB-накопителя" at a large text size)

@@ -23,11 +23,11 @@ import org.lumen.ui.theme.TextStyle;
 /**
  * XGIMI look for every overlay of the app. All sizes are XGIMI "design px" of a 1920-wide screen
  * (stock SystemUI / newsettings layouts), scaled by displayWidth / 1920 with {@link #px}. They are
- * NOT Android dp: on the stock 1080p UI (1920x1080, density 320) 1 design px = 1 real px, while 1 dp = 2 px.
- * Lumen OS 1.0.1 interface resolution: at 4K (3840x2160, 640 dpi, the default) and 2K (2560x1440,
- * 427 dpi, testing only) both scale together (1 design px = 2 / 1.33 real px, 1 dp = 2 design px still),
- * so every overlay keeps its size and layout on the screen; only sharper. Nothing here may assume
- * 1 design px = 1 px (it is 2 px at the 4K default).
+ * NOT Android dp: on the 1080p UI (1920x1080, density 240 as stock) 1 design px = 1 real px, 1 dp = 1.5 px.
+ * The 4K / 2K interface resolution (off, overlay/v1/z9x_uires) keeps the density: design px follow the
+ * width (1 design px = 2 / 1.33 real px), so every overlay keeps its size and layout on the screen, only
+ * sharper, while dp sizes get smaller. Nothing here may assume
+ * 1 design px = 1 px (it is 2 px at 4K).
  *
  * Sources (stock analysis):
  *  - 1.2 capsule notifier: 468x156, #FA292929, radius 36, stroke 3 #1AFFFFFF, icon 72, title bold

@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Réduction de l\'effet arc-en-ciel</string>
+    <string name="lumen_m_keep_contrast">Même contraste et DBLE partout</string>
+    <string name="lumen_m_keep_contrast_note">Le contraste IA, le noir dynamique et les contrastes local et dynamique restent les mêmes partout : SDR et HDR, chaque mode d\'image et chaque entrée. Si vous en changez un, il s\'applique partout.</string>
     <string name="lumen_m_anti_rbe_mode">Mode de réduction de l\'effet arc-en-ciel</string>
     <string name="lumen_m_anti_rbe_enhanced">Amélioré</string>
     <string name="lumen_m_zoom_move">Décalage de l\'image</string>

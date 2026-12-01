@@ -7,6 +7,7 @@ import android.util.Log;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.Family;
+import org.lumen.projector.Ui;
 import org.lumen.projector.ui.PanelHost;
 
 import java.util.Locale;
@@ -20,7 +21,8 @@ import java.util.Locale;
  * the game menu's; a family whose menu is not rebuilt by its owner on a locale change (Family.MENU_LOCALE_REBUILD)
  * gets a new menu here on the first use in the new locale. Main thread only.
  *
- * Keys (profile keys): gear short = the quick menu (QuickPanel.toggle), gear long = the profile's gear long action
+ * Keys (profile keys): gear short = the user's choice, the quick menu or Picture settings (QuickPanel.gearShort,
+ * MenuController.onGearShort), gear long = the profile's gear long action
  * (the game menu while game mode runs on the HDMI input on screen), else the fallback (TV settings): KeyReceiver
  * calls {@link #gearLong}.
  */
@@ -52,8 +54,45 @@ public final class ProjectorMenu {
     /** The menu if it was built, else null (no build just to refresh). */
     public static MenuController built() { return sMenu; }
 
+    /** The vendor's events settle before the input on screen takes its picture copies (the stock signal card's wait). */
+    static final long INPUTS_SETTLE_MS = 1_500;
+    private static Context sInputsApp;
+    private static final Runnable INPUTS_CHECK = () -> {
+        Context c = sInputsApp;
+        if (c == null || !MenuController.inputsStored(c)) return;      // nothing stored: stock, no menu built
+        try {
+            get(c).checkInputs();
+        } catch (Throwable t) {
+            Log.w(TAG, "picture values of every input: " + t);
+        }
+    };
+
+    /** App start: the vendor's events ({@link #onTvEvent}) let the input on screen take its picture copies. */
+    public static void installInputs(Context c) { sInputsApp = c.getApplicationContext(); }
+
+    /**
+     * A TV event of the vendor HAL (any thread, it only posts): a stable new signal (type 0 "status:3", after an input or
+     * format change) or a picture mode event (5); 1.5 s later the input on screen takes the picture values a copy left
+     * for it (lumen-menu InputPictures), only when one is stored.
+     */
+    public static void onTvEvent(int type, String msg) {
+        if (sInputsApp == null) return;
+        boolean stable = type == 0 && msg != null && msg.trim().startsWith("status:3");
+        if (!stable && type != 5) return;
+        Ui.main().removeCallbacks(INPUTS_CHECK);
+        Ui.main().postDelayed(INPUTS_CHECK, INPUTS_SETTLE_MS);
+    }
+
     /** Locale changed: the next use builds the menu again with the new texts. */
     static void reset() { sMenu = null; }
+
+    /**
+     * App.onCreate: the rows of the professional settings page become "Remote buttons" actions that this menu answers
+     * (lumen-menu ProKeys; the menu is built when the list or a key first needs it).
+     */
+    public static void installKeys(Context c) {
+        ProKeys.install(c, ProjectorMenu::get);
+    }
 
     /** App.onCreate: the game menu watcher with the family's io, or none (no game menu in the profile or on this unit). */
     public static void installGameMenu(Context c) {

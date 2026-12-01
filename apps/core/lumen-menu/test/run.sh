@@ -16,9 +16,10 @@ G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")  
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE"/src/org/lumen/menu/*.java "$HERE"/src/org/lumen/menu/utils/*.java "$HERE/test/MenuSpecTest.java" "$HERE/test/MenuSnapshot.java" \
   "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/PowerPressTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SleepRuleTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
-  "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" \
+  "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
-  "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/HdmiRangeRuleTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" \
+  "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/HdmiRangeRuleTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
+  "$HERE/test/ProKeyRuleTest.java" \
   "$HERE"/src/org/lumen/menu/quick/*.java "$HERE/test/quick/QuickTest.java" "$HERE/test/quick/FullLayoutTest.java"
 bad=0
 n=0
@@ -48,7 +49,7 @@ sed 's/{"rows": \["keystone.realtime", /{"rows": ["keystone.realtme", /' "$G/dev
 if cmp -s "$G/devices/horse_popular/menu.json" "$OUT/typo2.json" || python3 "$IDS" "$FID" "$OUT/typo2.json" 2>/dev/null; then
   echo "FAIL menu_ids: a typo in a stock order row passed"; bad=1
 else echo "ok   menu_ids: a typo in a stock order row fails"; fi
-sed 's/"picture.dynamic_black", "picture.black_tuning"\]/"picture.dynamic_black", "picture.black_tunng"]/' "$G/devices/g0111/menu.json" > "$OUT/typo3.json"
+sed 's/"picture.black_tuning", "picture.keep_contrast"\]/"picture.black_tunng", "picture.keep_contrast"]/' "$G/devices/g0111/menu.json" > "$OUT/typo3.json"
 if cmp -s "$G/devices/g0111/menu.json" "$OUT/typo3.json" || python3 "$IDS" "$FID" "$OUT/typo3.json" 2>/dev/null; then
   echo "FAIL menu_ids: a typo in a row of a stock sub page passed"; bad=1
 else echo "ok   menu_ids: a typo in a row of a stock sub page fails"; fi
@@ -58,7 +59,26 @@ else echo "ok   menu_ids: a typo in a row of a stock sub page fails"; fi
 if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" --update || bad=1
 else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" || bad=1; fi
 # the gear key: one shared press rule (GearPress); that every app runs it is checked by tools/devices/test/keylayout_gear_test.py
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest || bad=1
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest "$G" || bad=1   # with every profile: the settings button
+# its short press goes to the user's choice (General, Short press of the settings button): the card, or All settings on
+# Picture with the focus in its list; a second press closes either; the choice is stored by the menu's own module row
+# (test/ui/gear_walk.py proves it with keys on the emulator)
+GMC="$HERE/src/org/lumen/projector/panel/MenuController.java" GMS="$HERE/src/org/lumen/projector/panel/ModuleScreens.java"
+for w in '        if (GearKeyPrefs.choice(app) == GearKeyChoice.PICTURE) togglePicture();' '        else toggle();'; do
+  grep -qxF -- "$w" "$GMC" || { echo "FAIL gear: MenuController.onGearShort lost: $w"; bad=1; }
+done
+tp=$(awk '/^    private void togglePicture\(\) \{$/ { on = 1 } on { print } on && /^    }$/ { exit }' "$GMC")
+for w in '        if (ours() && !panel.isBar()) {' '            host.dismiss(panel);' '        if (refusedPage(MenuSpec.PICTURE)) return;' \
+         '        openAll(MenuSpec.PICTURE, rows.isEmpty() ? null : rows.get(0));'; do
+  printf '%s\n' "$tp" | grep -qxF -- "$w" || { echo "FAIL gear: Picture settings (togglePicture) lost: $w"; bad=1; }
+done
+for w in '        if (f == FeatureId.SETTINGS_GEAR_KEY) return true;             // GearKeyPrefs: every app has the gear' \
+         '        if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);' \
+         '            return GearKeyPrefs.set(c, value) && value.equals(GearKeyPrefs.get(c));'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL gear: ModuleScreens lost: $w"; bad=1; }
+done
+grep -qF 'c -> c.token, MenuProfile::gearShortChoice, GearKeyChoice.QUICK_MENU);' \
+  "$HERE/src/org/lumen/projector/panel/GearKeyPrefs.java" || { echo "FAIL gear: GearKeyPrefs does not start on the profile's choice"; bad=1; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.FullLayoutTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ElderColorRuleTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GeneralChoicesTest || bad=1
@@ -66,12 +86,25 @@ else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" || bad
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.FocusGuideTest "$G" || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChartTest "$G" || bad=1
 python3 -B "$HERE/test/chart/chart_wiring.py" "$LAYERS_ROOT" > "$OUT/chart_wiring.txt" || { cat "$OUT/chart_wiring.txt"; bad=1; }
+# the zoom and shift screen: the stock dial scale, the picture in the panel, the families' wiring (z9x-zoom-shift-1129)
+sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoomstage.txt"; bad=1; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.utils.MenuValuesTest || bad=1
-# a stepped choice the device refused shows its value at once (ChoiceStep, HB output row 2026-11-14)
+# a stepped choice the device refused shows its value at once (ChoiceStep, HB output row 2026-11-14), a slider step too
+# (Z9X HB 2026-11-30: a refused sharpness stayed at 13 under the finger, then fell back to 50 when brightness moved;
+# emulator proof with remote keys on one model of every family: test/ui/run_pq.sh)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChoiceStepTest || bad=1
-grep -qxF '        if (ChoiceStep.forget(r.kind)) steppedAt.remove(f);           // a step the device did not take: its value at once' \
-  "$HERE/src/org/lumen/projector/panel/MenuController.java" \
+MC_AFTER=$(sed -n '/    private void after(FeatureId f, String value, ProjectorFeatures.Result r) {/,/^    }/p' \
+  "$HERE/src/org/lumen/projector/panel/MenuController.java")
+printf '%s\n' "$MC_AFTER" | grep -qxF '        if (ChoiceStep.forget(r.kind)) {                              // a step the device did not take: its value at once' \
+  && printf '%s\n' "$MC_AFTER" | grep -qxF '            steppedAt.remove(f);' \
   || { echo "FAIL choice step: MenuController keeps a refused step on the row"; bad=1; }
+printf '%s\n' "$MC_AFTER" | grep -qxF '            forgetSlide(f);' \
+  || { echo "FAIL slider step: MenuController keeps a refused slider value under the finger"; bad=1; }
+sed -n '/    private void forgetSlide(FeatureId f) {/,/^    }/p' "$HERE/src/org/lumen/projector/panel/MenuController.java" \
+  | grep -qF 'if (e.getValue() == f && e.getKey() instanceof SliderRow) e.getKey().setTag(null);' \
+  || { echo "FAIL slider step: forgetSlide leaves the sliders of the row busy"; bad=1; }
+# a picture slider passes an adapter's gate by its picture.pq row (ProjectorFeatures.offers, FeatureId.row)
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.OffersTest "$G" || bad=1
 # section headers never stand without rows: MenuSpec.headerShown, the rule MenuController.apply runs
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.HeaderTest "$G" || bad=1
 SMC="$HERE/src/org/lumen/projector/panel/MenuController.java"
@@ -134,6 +167,27 @@ for w in '            Note n = feat == null ? null : IrisRule.blocked(profile, f
          '            if (n == null && feat != null) n = dev.blocked(feat, null, state);'; do
   grep -qxF -- "$w" "$SMC" || { echo "FAIL iris rule: MenuController lost: $w"; bad=1; }
 done
+# while the iris holds the light (TITAN tester 2026-11-30) every light row shows no level and is drawn closed: the
+# card and bar slider, the All settings rows and a light tile the user put on the card
+for w in '        boolean ok = st != null, held = IrisRule.holdsLight(profile, st), boost = boostOn() && !held;' \
+         '            else if (held) r.setRange(lampMin(), lampMax()).setBlank();' \
+         '            else r.setRange(lampMin(), IrisRule.lampTop(st, lampMin(), lampMax())).setValue(IrisRule.shownLevel(profile, st));' \
+         '                    if (boostOn() || value > IrisRule.lampTop(state, lampMin(), lampMax()) || value < lampMin()) return;' \
+         '        if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, FeatureId.LAMP, st)));' \
+         '        for (SliderRow r : pageLamps) applyLampRow(r, st);' \
+         '        applyLampRow(lamp, st);' \
+         '                boolean held = IrisRule.holdsLight(profile, st);' \
+         '                t.setUsable(!held);' \
+         '                shown = held ? null : boostOn() ? s(R.string.lumen_m_panel_boost) : v;' \
+         '        if (v instanceof Row && ((Row) v).isRowEnabled()) v.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, f, st)));'; do
+  grep -qxF -- "$w" "$SMC" || { echo "FAIL iris light rows: MenuController lost: $w"; bad=1; }
+done
+# held, the row's value is blank as stock BrightFactory's setStateText(""), never the dots of a level not read yet:
+# in the row, in a tile that shows the row and in the adjustment strip
+grep -qxF '        if (r.isBlank()) return "";' "$HERE/src/org/lumen/projector/ui/PageAccess.java" \
+  || { echo "FAIL iris light rows: PageAccess.sliderLabel lost the blank value"; bad=1; }
+grep -qxF '            if (s.isBlank()) return AdjustStrip.Item.slider(s.getTitle(), s.getMin(), s.getMax(), s.getMin(), true, "", false);' \
+  "$HERE/src/org/lumen/projector/panel/AdjustMode.java" || { echo "FAIL iris light rows: the strip lost the blank value"; bad=1; }
 # a locked row never shows a value the device did not take (Slava's HB, beta15, AI mode: the colour temperature row
 # stepped Standard / Movie under the refusal): a slider or choice step asks the adapter BEFORE the row moves, a refusal
 # at the commit drops the step and the slider's touch at once
@@ -150,8 +204,13 @@ done
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.LockedRowTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.HdmiRangeRuleTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.CustomModesTest || bad=1
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.InputCopyTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.TitanUxMenuTest "$G" || bad=1
-grep -qxF '        if (v instanceof Row && ((Row) v).isRowEnabled()) v.setAlpha(LockedRow.alpha(LockedRow.locked(dev, f, st)));' "$SMC" \
+# remote keys given one professional picture setting (2026-11-30): the rule, every row of each profile page
+# (PRO_KEYS_TABLE=path keeps the per-model table), the device pages through test/prokeys/pages.py
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ProKeyRuleTest "$G" ${PRO_KEYS_TABLE:+"$PRO_KEYS_TABLE"} || bad=1
+python3 -B "$HERE/test/prokeys/pages.py" "$LAYERS_ROOT" || bad=1
+grep -qxF '        if (v instanceof Row && ((Row) v).isRowEnabled()) v.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, f, st)));' "$SMC" \
   || { echo "FAIL locked row: MenuController.apply does not draw closed rows dimmed"; bad=1; }
 # (one row's look in applyRow, called for every row and every twin of a row moved onto a second page)
 grep -qxF '        for (Map.Entry<FeatureId, View> e : rows.entrySet()) applyRow(e.getKey(), e.getValue(), st);' "$SMC" \
@@ -217,6 +276,10 @@ lw '        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStar
   "the Boost question's keys: towards the end enters, towards the start leaves"
 lw '        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too' \
   "any other key drops the Boost question"
+# iris-laser-2-1130: a device top below the profile's top (f/5.5 and f/7 under Allow lowering brightness) is the stock
+# light: the Boost step never follows it (IrisRule.boostPastEnd, IrisRuleTest)
+lw '                    && IrisRule.boostPastEnd(state, lampMin(), lampMax())) {' \
+  "the Boost step only past the profile's own top, never past a device top"
 # x50fam-parity: the TITAN rainbow reduction mode is the stock page's two radio rows under the switch, so Enhanced stays
 # listed and grey in Boost (a stepping row drops a greyed option); choosing the mode shown sends nothing
 grep -qxF '    static final Set<FeatureId> INLINE_RADIOS = set(FeatureId.PROJECTION_MODE, FeatureId.PICTURE_ANTI_RBE_MODE);' "$LMC" \
@@ -241,6 +304,9 @@ if [ -f "$SRW" ]; then
   for w in '            if (min < 0 && max > 0) {                 // a two-way slider (stock TwoTowardProgressComponent): from 0' \
            '                r.left = Math.min(zero, at);' '                r.right = Math.max(zero, at);'; do
     grep -qxF -- "$w" "$SRW" || { echo "FAIL two-way slider: SliderRow lost: $w"; bad=1; }
+  done
+  for w in '        if (blank) return "";' '        blank = false;'; do
+    grep -qxF -- "$w" "$SRW" || { echo "FAIL blank slider: SliderRow lost: $w"; bad=1; }
   done
 fi
 first=$(awk '/private boolean onKey\(KeyEvent ev\) \{/ { on = 1 } on && /boostAsk\.key\(/ { print "key"; exit } on && /return / { print "return"; exit }' "$LMC")
@@ -374,7 +440,7 @@ for w in '        if (MenuSpec.HOTSPOT_ROWS.contains(f)) return Hotspot.supporte
          '            if (ON.equals(value)) Hotspot.start(c, hotspotNotes(c));' \
          '            else Hotspot.stop(c, hotspotNotes(c));' \
          '        return f == FeatureId.NETWORK_HOTSPOT_NAME || f == FeatureId.NETWORK_HOTSPOT_PASSWORD;' \
-         '        if (f == FeatureId.NETWORK_WIFI) return SystemPages.open(c, SettingsPage.NETWORK);'; do
+         '        if (f == FeatureId.NETWORK_WIFI) return ScreenReturnActivity.open(c, ways(SettingsPage.NETWORK), back);'; do
   grep -qxF -- "$w" "$MSC" || { echo "FAIL hotspot: ModuleScreens lost: $w"; bad=1; }
 done
 # every device state (a read, a write's read-back Result.after) reaches the rows through apply(), whose first line
@@ -500,6 +566,8 @@ mkdir -p "$OUT/halt"
   "$HERE/test/halt/stubs/android/util/Log.java" "$HERE/test/halt/HaltTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/halt" org.lumen.projector.panel.HaltTest || bad=1
 if [ -d "$G/apps/LumenProjector/vendor" ]; then python3 "$HERE/test/poweroff_wiring.py" "$G" || bad=1; fi
+# BACK on another app's screen (System language, Android settings) comes back to the menu page, every family
+if [ -d "$G/apps/LumenProjector/vendor" ]; then python3 "$HERE/test/screen_return_wiring.py" "$G" || bad=1; fi
 python3 "$HERE/test/ui/poweroff_log_test.py" || bad=1
 for s in "$HERE"/test/snapshots/*.txt; do
   [ -f "$s" ] || continue

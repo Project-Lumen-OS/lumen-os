@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Больше</string>
     <string name="lumen_m_picture_settings">Профессиональные настройки</string>
     <string name="lumen_m_black_tuning">Динамическая настройка уровня черного</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Изображение на всех входах</string>
+    <string name="lumen_m_inputs_same">Одинаковые настройки на всех входах</string>
+    <string name="lumen_m_inputs_same_ask">Настройки режима %1$s (%2$s) с этого входа сейчас перейдут на все остальные входы, и каждое следующее изменение тоже. Продолжить?</string>
+    <string name="lumen_m_inputs_copy">Копировать на все входы</string>
+    <string name="lumen_m_inputs_copy_ask">Настройки режима %1$s (%2$s) с этого входа перейдут на все остальные входы. Каждый вход получит их, когда в следующий раз покажет этот режим с этим типом сигнала. Продолжить?</string>
+    <string name="lumen_m_inputs_copied">Скопировано. Другие входы получат эти настройки, когда покажут этот режим.</string>
+    <string name="lumen_m_inputs_undo">Отменить копирование</string>
+    <string name="lumen_m_inputs_undo_ask">Все входы вернут настройки режима %1$s (%2$s), которые были до копирования. Продолжить?</string>
+    <string name="lumen_m_inputs_undone">Прежние настройки возвращены.</string>
 </resources>

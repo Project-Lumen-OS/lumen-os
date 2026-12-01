@@ -2,6 +2,8 @@
 <resources>
     <string name="lumen_m_hdmi_auto_switch">Құрылғы жалғанғанда HDMI-ға автоматты ауысу</string>
     <string name="lumen_m_hdmi_return_home">Көз ажыратылғанда негізгі экранға оралу</string>
+    <string name="lumen_m_hdmi_back_leaves">«Артқа» түймесімен HDMI-дан шығу</string>
+    <string name="lumen_m_hdmi_back_leaves_note">Өшірілсе, HDMI-дан тек «Басты бет» түймесімен шығуға болады. «Артқа» түймесі мәзірді бұрынғыдай жабады.</string>
     <string name="lumen_m_hdmi_boot_source">Қосылғандағы көз</string>
     <string name="lumen_m_hdmi_boot_note">Проекторды құрылғы HDMI-CEC арқылы қосса, оның кірісі ашылады.</string>
     <string name="lumen_m_hdmi_inputs">Кірістер</string>

@@ -8,12 +8,14 @@ import java.util.List;
  * Host test of holding OK or BACK on a developer card (OkHold, PanelToggle.expand / collapse / dismiss): a short press
  * passes exactly once and unchanged, a held OK opens the panel once, a held BACK hides the card, the timing edges, the
  * full panel's own OK, who has the keys (the full panel only with its own focus, the card never under a window of this
- * app), and with no card on screen nothing at all is taken.
+ * app), BACK on the home screen (the card's whole press, it goes on the release), and with no card on screen nothing at
+ * all is taken.
  */
 public final class OkHoldTest {
     private static int fails, checks;
     private static final int OK = 23, ENTER = 66, UP_KEY = 19, BACK = 4;
-    private static final OkHold.Shown NONE = OkHold.Shown.NONE, CARD = OkHold.Shown.CARD, SHEET = OkHold.Shown.SHEET;
+    private static final OkHold.Shown NONE = OkHold.Shown.NONE, CARD = OkHold.Shown.CARD, SHEET = OkHold.Shown.SHEET,
+            HOME = OkHold.Shown.HOME_CARD;
 
     private static void ok(String what, boolean cond) {
         checks++;
@@ -214,6 +216,7 @@ public final class OkHoldTest {
             boolean shortOk = true;
             for (OkHold.Shown s : OkHold.Shown.values()) {
                 for (OkHold.Key k : new OkHold.Key[] {OkHold.Key.BACK, OkHold.Key.OTHER}) {
+                    if (s == HOME && k == OkHold.Key.BACK) continue;     // the home screen's BACK: below
                     OkHold g = new OkHold();
                     shortOk &= !g.key(k, true, 0, s, t0).consume && !g.key(k, false, 0, s, t0).consume
                             && g.timer(s, t0 + 9000) == OkHold.Act.NONE;
@@ -223,7 +226,8 @@ public final class OkHoldTest {
                 shortOk &= !g.key(OkHold.Key.OK, true, 0, s, t0).consume && !g.key(OkHold.Key.OK, false, 0, s, t0).consume
                         && g.timer(s, t0 + 9000) == OkHold.Act.NONE;
             }
-            ok("short OK (no full panel with the keys) and short BACK pass unchanged, nothing acts", shortOk);
+            ok("short OK (no full panel with the keys) and short BACK (not over the home screen) pass unchanged, nothing acts",
+                    shortOk);
         }
         // hold BACK on the small card: it goes, the app's keys stay untouched (the card takes the press by focus)
         {
@@ -250,6 +254,61 @@ public final class OkHoldTest {
             h.key(true, true, 0, CARD, t0);
             ok("back: the UP of BACK does not end an OK hold", !h.key(OkHold.Key.BACK, false, 0, CARD, t0).consume
                     && h.timer(CARD, t0 + 600) == OkHold.Act.EXPAND);
+        }
+        // BACK over the home screen (2026-11-30, X50 beta24: the sensor card stayed on Home, three BACK presses did
+        // nothing): the home screen has no use for BACK, so the whole press is the card's and the card goes on its
+        // release; everywhere else a short BACK stays the app's and only a held one hides the card (above)
+        {
+            ok("home: the small card over the home screen", OkHold.shown(PanelMode.COMPACT, false, false, true) == HOME
+                    && OkHold.shown(PanelMode.POPUP, false, false, true) == HOME);
+            ok("home: a Lumen panel in front keeps every key its own",
+                    OkHold.shown(PanelMode.COMPACT, false, true, true) == NONE);
+            ok("home: the full panel stays its own window's", OkHold.shown(PanelMode.DETAIL, true, false, true) == SHEET
+                    && OkHold.shown(PanelMode.DETAIL, false, false, true) == NONE);
+            ok("home: no card, nothing", OkHold.shown(PanelMode.HIDDEN, false, false, true) == NONE);
+            ok("home: another screen in front, the card as before", OkHold.shown(PanelMode.COMPACT, false, false, false) == CARD
+                    && OkHold.shown(PanelMode.COMPACT, false, false) == CARD);
+            for (long held : new long[] {1, 120, 599, 600, 2500}) {
+                OkHold h = new OkHold();
+                List<OkHold.Act> acts = new ArrayList<>();
+                OkHold.Step d = h.key(OkHold.Key.BACK, true, 0, HOME, t0);
+                ok("home BACK " + held + " ms: DOWN taken, nothing armed, nothing yet", d.consume && d.due < 0
+                        && d.act == OkHold.Act.NONE);
+                // the filter asks for the home screen only at a BACK press's first DOWN: later events see CARD
+                boolean reps = true;
+                for (int r = 1; r <= held / 50; r++) reps &= h.key(OkHold.Key.BACK, true, r, CARD, t0).consume;
+                ok("home BACK " + held + " ms: every repeat taken", reps);
+                ok("home BACK " + held + " ms: no timer act", h.timer(CARD, t0 + held) == OkHold.Act.NONE
+                        && h.timer(HOME, t0 + held) == OkHold.Act.NONE && h.due() < 0);
+                OkHold.Step u = h.key(OkHold.Key.BACK, false, 0, CARD, t0);
+                if (u.act != OkHold.Act.NONE) acts.add(u.act);
+                ok("home BACK " + held + " ms: UP taken, the card closes on it once", u.consume
+                        && acts.equals(List.of(OkHold.Act.CLOSE)) && !h.busy());
+                ok("home BACK " + held + " ms: the next key is no part of it", !h.key(OkHold.Key.BACK, false, 0, CARD, t0).consume
+                        && !h.key(false, true, 0, NONE, t0 + 3000).consume);
+            }
+            {
+                OkHold h = new OkHold();
+                OkHold.Step d = h.key(OkHold.Key.OK, true, 0, HOME, t0);
+                ok("home: a short OK still reaches Home at once, armed for the hold", !d.consume && d.due == t0 + 600);
+                ok("home: a held OK still opens the full panel", h.timer(CARD, t0 + 600) == OkHold.Act.EXPAND);
+                OkHold g = new OkHold();
+                g.key(OkHold.Key.OK, true, 0, HOME, t0);
+                ok("home: a held OK opens it with the home screen seen at its timer too", g.timer(HOME, t0 + 600) == OkHold.Act.EXPAND);
+                ok("home: that OK's repeats and UP pass", !h.key(true, true, 2, CARD, t0).consume
+                        && !h.key(true, false, 0, CARD, t0).consume);
+                h = new OkHold();
+                ok("home: other keys pass (Home moves its focus)", !h.key(OkHold.Key.OTHER, true, 0, HOME, t0).consume
+                        && !h.key(OkHold.Key.OTHER, false, 0, HOME, t0).consume);
+                h = new OkHold();
+                h.key(OkHold.Key.BACK, true, 0, HOME, t0);
+                ok("home: an arrow during the BACK press passes, the press stays the card's",
+                        !h.key(OkHold.Key.OTHER, true, 0, CARD, t0 + 50).consume
+                        && h.key(OkHold.Key.BACK, false, 0, CARD, t0 + 90).act == OkHold.Act.CLOSE);
+                h = new OkHold();
+                ok("home: a lone BACK UP (its DOWN went elsewhere) passes, closes nothing",
+                        !h.key(OkHold.Key.BACK, false, 0, CARD, t0).consume);
+            }
         }
         // a filter that ran late (busy main loop): the timer never runs before the filter saw the press
         ok("timer: due in the future stays", OkHold.timerAt(t0 + 600, t0 + 10) == t0 + 600);

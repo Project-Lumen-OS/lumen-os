@@ -341,6 +341,186 @@ C deleteCustomPictureMode(int)(20000) s0
 C deleteCustomPictureMode(int)(20000) s2
   TX xgimi.hardware.gmpf.IGmTvManager 196 f0 20000
   = 400
+C digitalZoomHome(int)(-1) s0
+  = -1
+C digitalZoomHome(int)(-1) s2
+  = -1
+C digitalZoomHome(int)(0) s0
+  = 0
+C digitalZoomHome(int)(0) s2
+  = 0
+C digitalZoomHome(int)(1) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(1) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(2) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(2) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(3) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(3) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(5) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(5) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(6) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(6) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(10) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(10) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(12) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(12) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(13) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(13) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(17) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(17) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(44) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(44) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(50) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(50) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(100) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(100) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(101) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(101) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(106) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(106) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(160) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(160) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(192) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(192) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(500) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(500) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(20000) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
+C digitalZoomHome(int)(20000) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C disablePushPullScreenForCeiling()() s0
   TX xgimi.hardware.gmpf.ISystemManager 140 f0 0
   = true
@@ -2865,6 +3045,38 @@ C getWb(WbItem)(null) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
 C getWb(WbItem)(null) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+C getZoomEndRatio()() s0
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 1
+C getZoomEndRatio()() s1
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 0
+C getZoomEndRatio()() s2
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 400
+C getZoomEndRatio()() s3
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 5
+C getZoomLimitRatio()() s0
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 1
+C getZoomLimitRatio()() s1
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 0
+C getZoomLimitRatio()() s2
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 400
+C getZoomLimitRatio()() s3
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 5
 C getZoomLimitStep()() s0
   GATE OPTICAL_ZOOM GetCurrentZoomLimitStep
   TX xgimi.hardware.gmpf.IDisplayManager 190 f0 
@@ -2937,6 +3149,14 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAiContrast()() s0
+  = false
+C hasAiContrast()() s1
+  = false
+C hasAiContrast()() s2
+  = false
+C hasAiContrast()() s3
+  = false
 C hasAudioListener()() s0
   = true
 C hasAudioListener()() s1
@@ -2952,6 +3172,30 @@ C hasCecWakeUp()() s1
 C hasCecWakeUp()() s2
   = true
 C hasCecWakeUp()() s3
+  = true
+C hasDynamicBlack()() s0
+  = true
+C hasDynamicBlack()() s1
+  = true
+C hasDynamicBlack()() s2
+  = true
+C hasDynamicBlack()() s3
+  = true
+C hasDynamicContrast()() s0
+  = true
+C hasDynamicContrast()() s1
+  = true
+C hasDynamicContrast()() s2
+  = true
+C hasDynamicContrast()() s3
+  = true
+C hasLocalContrast()() s0
+  = true
+C hasLocalContrast()() s1
+  = true
+C hasLocalContrast()() s2
+  = true
+C hasLocalContrast()() s3
   = true
 C hasStrPrepareSleep()() s0
   = true
@@ -10549,6 +10793,46 @@ C setWb(WbItem,int)(null,160) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
 C setWb(WbItem,int)(null,160) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+C shiftChecks()() s0
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [1, 1, 1, 1]
+C shiftChecks()() s1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [0, 0, 0, 0]
+C shiftChecks()() s2
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [400, 3, 2, 1]
+C shiftChecks()() s3
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [5, 10, 1, 16]
 C shiftPicture(ShiftDir,boolean)(UP,false) s0
   GATE ZOOM_SHIFT translationKst
   TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 0
@@ -11526,6 +11810,186 @@ C deleteCustomPictureMode(int)(20000) s0
 C deleteCustomPictureMode(int)(20000) s2
   TX xgimi.hardware.gmpf.IGmTvManager 196 f0 20000
   = 400
+C digitalZoomHome(int)(-1) s0
+  = -1
+C digitalZoomHome(int)(-1) s2
+  = -1
+C digitalZoomHome(int)(0) s0
+  = 0
+C digitalZoomHome(int)(0) s2
+  = 0
+C digitalZoomHome(int)(1) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(1) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(2) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(2) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(3) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(3) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(5) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(5) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(6) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(6) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(10) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(10) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(12) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(12) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(13) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(13) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(17) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(17) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(44) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(44) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(50) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(50) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(100) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(100) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(101) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(101) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(106) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(106) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(160) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(160) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(192) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(192) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
+  TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
+  ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
+C digitalZoomHome(int)(500) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(500) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(20000) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
+C digitalZoomHome(int)(20000) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C disablePushPullScreenForCeiling()() s0
   TX xgimi.hardware.gmpf.ISystemManager 140 f0 0
   = true
@@ -14034,6 +14498,38 @@ C getWb(WbItem)(null) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
 C getWb(WbItem)(null) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+C getZoomEndRatio()() s0
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 1
+C getZoomEndRatio()() s1
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 0
+C getZoomEndRatio()() s2
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 400
+C getZoomEndRatio()() s3
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
+  = 5
+C getZoomLimitRatio()() s0
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 1
+C getZoomLimitRatio()() s1
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 0
+C getZoomLimitRatio()() s2
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 400
+C getZoomLimitRatio()() s3
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  TX xgimi.hardware.gmpf.IDisplayManager 63 f0 13 10
+  = 5
 C getZoomLimitStep()() s0
   GATE OPTICAL_ZOOM GetCurrentZoomLimitStep
   TX xgimi.hardware.gmpf.IDisplayManager 190 f0 
@@ -14106,6 +14602,14 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAiContrast()() s0
+  = false
+C hasAiContrast()() s1
+  = false
+C hasAiContrast()() s2
+  = false
+C hasAiContrast()() s3
+  = false
 C hasAudioListener()() s0
   = true
 C hasAudioListener()() s1
@@ -14121,6 +14625,30 @@ C hasCecWakeUp()() s1
 C hasCecWakeUp()() s2
   = true
 C hasCecWakeUp()() s3
+  = true
+C hasDynamicBlack()() s0
+  = true
+C hasDynamicBlack()() s1
+  = true
+C hasDynamicBlack()() s2
+  = true
+C hasDynamicBlack()() s3
+  = true
+C hasDynamicContrast()() s0
+  = true
+C hasDynamicContrast()() s1
+  = true
+C hasDynamicContrast()() s2
+  = true
+C hasDynamicContrast()() s3
+  = true
+C hasLocalContrast()() s0
+  = true
+C hasLocalContrast()() s1
+  = true
+C hasLocalContrast()() s2
+  = true
+C hasLocalContrast()() s3
   = true
 C hasStrPrepareSleep()() s0
   = true
@@ -21726,6 +22254,46 @@ C setWb(WbItem,int)(null,160) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
 C setWb(WbItem,int)(null,160) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+C shiftChecks()() s0
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [1, 1, 1, 1]
+C shiftChecks()() s1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [0, 0, 0, 0]
+C shiftChecks()() s2
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [400, 3, 2, 1]
+C shiftChecks()() s3
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 2 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 3 1
+  GATE ZOOM_SHIFT translationKst
+  TX xgimi.hardware.gmpf.IDisplayManager 72 f0 4 1
+  = [5, 10, 1, 16]
 C shiftPicture(ShiftDir,boolean)(UP,false) s0
   GATE ZOOM_SHIFT translationKst
   TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 0
@@ -22691,6 +23259,122 @@ C deleteCustomPictureMode(int)(20000) s0
 C deleteCustomPictureMode(int)(20000) s2
   TX xgimi.hardware.gmpf.IGmTvManager 196 f0 20000
   = 400
+C digitalZoomHome(int)(-1) s0
+  = -1
+C digitalZoomHome(int)(-1) s2
+  = -1
+C digitalZoomHome(int)(0) s0
+  = 0
+C digitalZoomHome(int)(0) s2
+  = 0
+C digitalZoomHome(int)(1) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(1) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(2) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(2) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(3) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(3) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(5) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(5) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(6) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(6) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(10) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(10) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(12) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(12) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(13) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(13) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(17) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(17) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(44) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(44) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(50) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(50) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(100) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(100) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(101) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(101) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(106) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(106) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(160) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(160) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(192) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(192) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(500) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(500) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(20000) s0
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+C digitalZoomHome(int)(20000) s2
+  GATE ZOOM_SHIFT setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
 C disablePushPullScreenForCeiling()() s0
   TX xgimi.hardware.gmpf.ISystemManager 140 f0 0
   = true
@@ -25183,6 +25867,30 @@ C getWb(WbItem)(null) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
 C getWb(WbItem)(null) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+C getZoomEndRatio()() s0
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  ! NotOnHbException: zoomControl(11, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+C getZoomEndRatio()() s1
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  ! NotOnHbException: zoomControl(11, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+C getZoomEndRatio()() s2
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  ! NotOnHbException: zoomControl(11, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+C getZoomEndRatio()() s3
+  GATE OPTICAL_ZOOM zoomControl(11, 10)
+  ! NotOnHbException: zoomControl(11, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+C getZoomLimitRatio()() s0
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  ! NotOnHbException: zoomControl(13, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+C getZoomLimitRatio()() s1
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  ! NotOnHbException: zoomControl(13, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+C getZoomLimitRatio()() s2
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  ! NotOnHbException: zoomControl(13, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
+C getZoomLimitRatio()() s3
+  GATE OPTICAL_ZOOM zoomControl(13, 10)
+  ! NotOnHbException: zoomControl(13, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C getZoomLimitStep()() s0
   GATE OPTICAL_ZOOM GetCurrentZoomLimitStep
   ! NotOnHbException: GetCurrentZoomLimitStep (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
@@ -25247,6 +25955,14 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAiContrast()() s0
+  = false
+C hasAiContrast()() s1
+  = false
+C hasAiContrast()() s2
+  = false
+C hasAiContrast()() s3
+  = false
 C hasAudioListener()() s0
   = true
 C hasAudioListener()() s1
@@ -25262,6 +25978,30 @@ C hasCecWakeUp()() s1
 C hasCecWakeUp()() s2
   = true
 C hasCecWakeUp()() s3
+  = true
+C hasDynamicBlack()() s0
+  = true
+C hasDynamicBlack()() s1
+  = true
+C hasDynamicBlack()() s2
+  = true
+C hasDynamicBlack()() s3
+  = true
+C hasDynamicContrast()() s0
+  = true
+C hasDynamicContrast()() s1
+  = true
+C hasDynamicContrast()() s2
+  = true
+C hasDynamicContrast()() s3
+  = true
+C hasLocalContrast()() s0
+  = true
+C hasLocalContrast()() s1
+  = true
+C hasLocalContrast()() s2
+  = true
+C hasLocalContrast()() s3
   = true
 C hasStrPrepareSleep()() s0
   = true
@@ -32783,6 +33523,30 @@ C setWb(WbItem,int)(null,160) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
 C setWb(WbItem,int)(null,160) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+C shiftChecks()() s0
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  = [-2, -2, -2, -2]
+C shiftChecks()() s1
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  = [-2, -2, -2, -2]
+C shiftChecks()() s2
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  = [-2, -2, -2, -2]
+C shiftChecks()() s3
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  GATE ZOOM_SHIFT translationKst
+  = [-2, -2, -2, -2]
 C shiftPicture(ShiftDir,boolean)(UP,false) s0
   GATE ZOOM_SHIFT translationKst
   ! NotOnHbException: translationKst (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent

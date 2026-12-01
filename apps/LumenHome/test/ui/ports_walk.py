@@ -4,8 +4,7 @@
 apps/core/lumen-hdmiports/test/ui/build_fake.sh answers as org.lumen.tvinput's hdmi_state provider and logs every
 read. While Home is in front, a port plugged, unplugged or renamed by CEC (the HDMI app's change announcement) makes
 Home read the ports again within seconds; while another app is in front Home does not watch; back on Home it reads
-again. The emulator has no TV inputs, so the chips themselves are not drawn: the walk proves the reload path, the chip
-state rule is PortChipTest.
+again. The chips' texts are chips_walk.py (Home builds them from the provider alone), their rule PortChipTest.
 
     python3 ports_walk.py SERIAL   (adb from $ADB; Home and the fake port app installed)"""
 import os

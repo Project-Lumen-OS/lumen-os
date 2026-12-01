@@ -42,7 +42,8 @@ HERE = bp.HERE
 FIX = "services_hdmi"
 OUTERS = ["Lcom/android/server/hdmi/HdmiCecLocalDeviceTv;", "Lcom/android/server/hdmi/RequestArcInitiationAction;"]
 NEW = ["Lcom/android/server/hdmi/VendorEarc;"]
-# the LineageOS 21 patches of the HDMI service, applied in name order (0001 the eARC link, 0002 the stock <Standby> rule)
+# the LineageOS 21 patches of the HDMI service, applied in name order (0001 the eARC link, 0002 the stock <Standby> rule,
+# 0003 no <Set Audio Volume Level>)
 PATCH_DIR = os.path.join(bp.G, "lineage", "patches", "hdmi")
 PATCHES = sorted(os.path.join(PATCH_DIR, n) for n in os.listdir(PATCH_DIR) if n[:1].isdigit() and n.endswith(".patch"))
 OUT_DIR = os.path.join(bp.G, "build", "base_patch", "services")

@@ -61,8 +61,8 @@ MUTANTS = [
      "{SMALL, FeatureId.NETWORK, FeatureId.PICTURE_3D}"),
     ("network right of the gear", M + "MenuSpec.java", "ROUND_TILES = {FeatureId.NETWORK, THEME, GENERAL};",
      "ROUND_TILES = {THEME, GENERAL, FeatureId.NETWORK};"),
-    ("3D not a Picture row", M + "MenuSpec.java", "FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D}",
-     "FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE}"),
+    ("3D not a Picture row", M + "MenuSpec.java", "FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D,\n",
+     "FeatureId.PICTURE_ANTI_RBE_MODE,\n"),
     # the controller's card is QuickDefaults.of(spec, tilePresent) since the quick menu editor
     ("the controller ignores the runtime round row", M + "quick/QuickDefaults.java",
      "for (MenuSpec.Tile t : spec.roundRow(usable)) {",
@@ -85,9 +85,9 @@ MUTANTS = [
     # ---- the Z9X adapter
     ("Z9X never reads 3D", "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java", "if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);", ""),
     ("Z9X reads at once (inside the black frame)", "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
-     "ThreeD.READBACK_DELAY_MS, in -> ThreeD.watchIfOn", "0, in -> ThreeD.watchIfOn"),
+     "}, ThreeD.READBACK_DELAY_MS, in -> {\n", "}, 0, in -> {\n"),
     ("no watch for the end of the video", "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
-     "in -> ThreeD.watchIfOn(ThreeDMode.read(in.fmt3d, in.is3dTo2d))", "in -> { }"),
+     "                    ThreeD.watchIfOn(now);\n", ""),
     # ---- the remote's 3D request
     ("the 3D key opens the card", M + "MenuRequest.java", "        if (QUICK_3D.equals(action)) return FeatureId.PICTURE_3D.id;\n", ""),
     ("the receiver ignores the 3D key", M + "MenuRequest.java", "        return QUICK_3D.equals(action) || PICTURE_PRO.equals(action)",
@@ -96,6 +96,24 @@ MUTANTS = [
      "        if (Family.HAS_3D && FeatureId.PICTURE_3D.id.equals(section)) return section;     // the 3D popup (MenuRequest.QUICK_3D)\n", ""),
     ("the Z9X receiver does not take the 3D key", "apps/LumenProjector/core/AndroidManifest.xml",
      '                <action android:name="org.lumen.projector.action.QUICK_3D" />\n', ""),
+    # ---- the professional settings and iris key actions (qmenu-fix-1130)
+    ("the Professional settings action opens the whole picture page again", M + "MenuRequest.java",
+     "        if (PICTURE_PRO.equals(action)) return PRO_PAGE;\n", "        if (PICTURE_PRO.equals(action)) return PAGE + MenuSpec.PICTURE;\n"),
+    ("the iris action opens the card", M + "MenuRequest.java",
+     "        if (IRIS.equals(action)) return ROW + FeatureId.PICTURE_IRIS.id;\n", ""),
+    ("the iris action is no key place", M + "MenuRequest.java", " || PRO_PAGE.equals(place) || place.startsWith(ROW));",
+     " || PRO_PAGE.equals(place));"),
+    ("the receiver ignores the iris action", M + "MenuRequest.java", " || GAME_MENU.equals(action) || IRIS.equals(action);",
+     " || GAME_MENU.equals(action);"),
+    ("the menu does not answer the professional settings place", "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java",
+     "        if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }\n", ""),
+    ("BACK from the professional settings page loses its row",
+     "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java",
+     "        for (Page p : open) v.push(p);                          // before the window exists: no slide\n"
+     "        PageAccess.setFocusIndex(under, underRow);\n",
+     "        for (Page p : open) v.push(p);                          // before the window exists: no slide\n"),
+    ("the X50 receiver does not take the iris action", "apps/LumenProjector/host/activity/AndroidManifest.xml",
+     '                <action android:name="org.lumen.projector.action.IRIS" />\n', ""),
     # ---- the profiles: the stock list per model
     ("Z9X modes out of stock order", "devices/horse_popular/menu.json", '"off",\n        "sbs",\n        "tb",\n        "sbs_2d",',
      '"off",\n        "tb",\n        "sbs",\n        "sbs_2d",'),

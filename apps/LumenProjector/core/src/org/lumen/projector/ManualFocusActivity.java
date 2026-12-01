@@ -122,13 +122,7 @@ public final class ManualFocusActivity extends ToolActivity {
     }
 
     private int dp(int v) {
-        return px(TypedValue.COMPLEX_UNIT_DIP, v);
-    }
-
-    /** A size in whole pixels, rounded as a resource dimension is (getDimensionPixelSize). */
-    private int px(int unit, int v) {
-        int p = (int) (TypedValue.applyDimension(unit, v, getResources().getDisplayMetrics()) + 0.5f);
-        return p != 0 || v == 0 ? p : 1;
+        return org.lumen.ui.theme.Ui.boxDp(this, v); // the 960x540 dp box: keeps its pixels at the stock density
     }
 
     @Override

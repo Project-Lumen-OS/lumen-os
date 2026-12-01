@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Redukcja efektu tęczy</string>
+    <string name="lumen_m_keep_contrast">Ten sam kontrast i DBLE wszędzie</string>
+    <string name="lumen_m_keep_contrast_note">Kontrast AI, dynamiczna czerń oraz kontrast lokalny i dynamiczny są wszędzie takie same: w SDR i HDR, w każdym trybie obrazu i na każdym wejściu. Zmień jedno, a zadziała wszędzie.</string>
     <string name="lumen_m_anti_rbe_mode">Tryb redukcji efektu tęczy</string>
     <string name="lumen_m_anti_rbe_enhanced">Ulepszony</string>
     <string name="lumen_m_zoom_move">Przesunięcie obrazu</string>

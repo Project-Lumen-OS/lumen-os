@@ -93,6 +93,7 @@
     <string name="lumen_signal_r_color_format">Color format</string>
     <string name="lumen_signal_r_colorimetry">Color space</string>
     <string name="lumen_signal_color_default">by default</string>
+    <string name="lumen_signal_color_projector">projector: %1$s</string>
     <string name="lumen_signal_r_depth">Color depth</string>
     <string name="lumen_signal_depth_bits">%1$s-bit</string>
     <string name="lumen_signal_range_auto_full">Auto (Full)</string>

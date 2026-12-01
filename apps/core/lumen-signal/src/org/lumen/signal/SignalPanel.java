@@ -77,6 +77,8 @@ public final class SignalPanel {
             if (sWindow == null) apply(TOGGLE.dismiss());
             else sWindow.takeKeys(() -> apply(TOGGLE.dismiss()));
         }
+
+        @Override public void close() { apply(TOGGLE.dismiss()); }
     };
 
     /** A card shown by a signal change goes after POPUP_MS (again after the full panel folded back into it). */

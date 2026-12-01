@@ -7,6 +7,7 @@
     <string name="lumen_sensors_sec_system">Система</string>
     <string name="lumen_sensors_temp_system">Внутри проектора</string>
     <string name="lumen_sensors_temp_light">Источник света</string>
+    <string name="lumen_sensors_temp_dmd">Чип DMD</string>
     <string name="lumen_sensors_temp_soc">Процессор</string>
     <string name="lumen_sensors_tof">Расстояние до стены</string>
     <string name="lumen_sensors_accel">Акселерометр, g</string>

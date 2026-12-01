@@ -6,7 +6,7 @@ import android.graphics.Canvas;
 
 /** Host stub of a View: measure, layout and draw by hand; counts the redraw and relayout requests. */
 public class View {
-    public static final int VISIBLE = 0, INVISIBLE = 4, GONE = 8;
+    public static final int VISIBLE = 0, INVISIBLE = 4, GONE = 8, LAYOUT_DIRECTION_LTR = 0, LAYOUT_DIRECTION_RTL = 1;
     private final Context context;
     private int visibility = VISIBLE, width, height, measuredW, measuredH;
     public int invalidates, layoutRequests;
@@ -18,6 +18,10 @@ public class View {
     public void setFocusable(boolean focusable) {}
 
     public void invalidate() { invalidates++; }
+
+    public void postInvalidateOnAnimation() { invalidates++; }
+
+    public void setLayoutDirection(int d) {}
 
     public void requestLayout() { layoutRequests++; }
 

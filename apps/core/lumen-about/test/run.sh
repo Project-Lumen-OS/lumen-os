@@ -7,7 +7,8 @@
 #     texts, the lumen-qr sources);
 #  3. check_repo.py: texts in every language, the wiring of every projector app, the TvSettings fix's side of the
 #     contract, the list certificate, read only;
-#  4. no install jargon in any text of any app (tools/i18n/ui_words.py).
+#  4. no install jargon in any text of any app (tools/i18n/ui_words.py);
+#  5. the DLP controller table DlpParts equals the registry's dlp_controller keys (tools/devices/dlp_parts.py check).
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
@@ -18,7 +19,7 @@ JSON=$G/apps/core/lumen-updater/test/parity/json
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_about.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 S=$HERE/src/org/lumen/about
-PURE="XgimiFacts LightEngine FirmwareParts OfficialFile RestoreCatalog AboutRow AboutRows RowText Guide WayBack"
+PURE="XgimiFacts LightEngine DlpParts FirmwareParts OfficialFile RestoreCatalog AboutRow AboutRows RowText Guide WayBack"
 set --
 for c in $PURE; do set -- "$@" "$S/$c.java"; done
 mkdir -p "$OUT/pure" "$OUT/android/org/lumen/projector"
@@ -40,4 +41,5 @@ find "$JSON" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
 echo "ok   android: $(ls "$S"/*.java | wc -l | tr -d ' ') module sources compile against android-34"
 python3 -B "$HERE/test/check_repo.py" "$G"
 python3 -B "$G/tools/i18n/ui_words.py" "$G"
+python3 -B "$G/tools/devices/dlp_parts.py" --root "$G" check
 echo "lumen-about tests: OK"

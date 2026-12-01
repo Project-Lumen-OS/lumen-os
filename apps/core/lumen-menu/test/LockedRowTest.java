@@ -61,6 +61,22 @@ public final class LockedRowTest {
             @Override public void run(FeatureId action, Consumer<Result> cb) { }
             @Override public boolean open(FeatureId screen, Runnable back) { return false; }
         }, FeatureId.PQ_BRIGHTNESS, read));
+        // the light rows: the iris rule adds to the device's own lock, never replaces it
+        MenuProfile iris = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"a\", \"features\": "
+                + "{\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.iris\": {\"options\": [\"dynamic\", \"f2\"]}}, "
+                + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
+        MenuState f2 = MenuState.builder().put(FeatureId.PICTURE_IRIS, "f2").number(FeatureId.LAMP, 7).build();
+        ProjectorFeatures lampLocked = new ProjectorFeatures() {
+            @Override public Set<FeatureId> implemented() { return Collections.emptySet(); }
+            @Override public boolean ready() { return true; }
+            @Override public void read(Consumer<MenuState> cb) { }
+            @Override public void set(FeatureId feature, String value, Consumer<Result> cb) { }
+            @Override public void run(FeatureId action, Consumer<Result> cb) { }
+            @Override public boolean open(FeatureId screen, Runnable back) { return false; }
+            @Override public Note locked(FeatureId f, MenuState now) { return f == FeatureId.LAMP ? Note.of("x") : null; }
+        };
+        ok("light row: the device's own lock stays with an open iris", LockedRow.locked(lampLocked, iris, FeatureId.LAMP, f2));
+        ok("light row: open iris, no device lock: open", !LockedRow.locked(ai, iris, FeatureId.LAMP, f2));
         System.out.println("LockedRowTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

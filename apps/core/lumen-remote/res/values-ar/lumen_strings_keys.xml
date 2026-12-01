@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">مفتاح جهات الاتصال</string>
     <string name="lumen_remote_keys_name_calendar">مفتاح التقويم</string>
     <string name="lumen_remote_keys_name_bookmarks">مفتاح الإشارات المرجعية</string>
+    <string name="lumen_remote_keys_do_iris">إعداد IRIS</string>
+    <string name="lumen_remote_keys_do_pro_row">إعداد احترافي: %1$s</string>
 </resources>

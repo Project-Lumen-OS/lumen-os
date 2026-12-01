@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Придушення веселки</string>
+    <string name="lumen_m_keep_contrast">Однаковий контраст і DBLE всюди</string>
+    <string name="lumen_m_keep_contrast_note">AI-контраст, динамічний чорний, локальний і динамічний контраст будуть однаковими всюди: у SDR і HDR, у всіх режимах і на всіх входах. Змінюєте налаштування, і воно одразу діє всюди.</string>
     <string name="lumen_m_anti_rbe_mode">Режим придушення веселки</string>
     <string name="lumen_m_anti_rbe_enhanced">Покращений</string>
     <string name="lumen_m_zoom_move">Зсув зображення</string>

@@ -3,29 +3,38 @@ package org.lumen.home.data;
 
 import org.lumen.hdmiports.HdmiPort;
 
+import java.util.function.IntFunction;
+
 /**
- * The state of an Inputs chip from the HDMI app's port state (lumen-hdmiports HdmiPort) and the one rule for when a
- * chip says "Not connected": only a port with nothing on it (no +5V and no CEC source), or another TV input's input
- * the framework calls disconnected. Plain Java, host-tested (PortChipTest).
+ * An Inputs chip from the one port state (lumen-hdmiports HdmiPort, made by org.lumen.tvinput PortRule): when it is
+ * greyed (nothing connected, HdmiPort.connected) and its two lines, the port's name over the device's name while
+ * something is connected, else the state's word. Home decides no state and words none on its own. Plain Java,
+ * host-tested (PortChipTest).
  */
 public final class PortChip {
-    /** TvInputManager.INPUT_STATE_DISCONNECTED: another TV input's input without a device. */
-    static final int TIF_DISCONNECTED = 2;
+    /** TvInputManager.INPUT_STATE_CONNECTED / CONNECTED_STANDBY. */
+    private static final int TIF_CONNECTED = 0, TIF_STANDBY = 1;
 
     private PortChip() {}
 
-    /** The card state (Card.DEV_*) of a port state. */
-    public static int state(int portState) {
-        switch (portState) {
-            case HdmiPort.ON: return Card.DEV_ON;
-            case HdmiPort.ASLEEP: return Card.DEV_ASLEEP;
-            case HdmiPort.NO_SIGNAL: return Card.DEV_NO_SIGNAL;
-            default: return Card.DEV_DISCONNECTED;
-        }
+    /** Another TV input's input (not an HDMI port of ours): its framework state as a port state. */
+    public static int ofTif(int tif) {
+        return tif == TIF_CONNECTED ? HdmiPort.ON : tif == TIF_STANDBY ? HdmiPort.ASLEEP : HdmiPort.DISCONNECTED;
     }
 
-    /** The chip is greyed and says "Not connected". */
-    public static boolean off(int cardState) {
-        return cardState == Card.DEV_DISCONNECTED || cardState == TIF_DISCONNECTED;
+    /** The chip is greyed: nothing on the port. */
+    public static boolean off(int state) {
+        return !HdmiPort.connected(state);
+    }
+
+    /**
+     * The chip's lines of an INPUT card from InputSource ({@code desc}: the port's name, {@code title}: the name of
+     * what is on it, empty without one): the port's name on top, below it that name while something is connected, else
+     * the state's word ({@code words}: HdmiPorts.words, the one wording).
+     */
+    public static void lines(Card k, IntFunction<String> words) {
+        String name = k.title == null ? "" : k.title.trim();
+        k.title = k.desc == null || k.desc.isEmpty() ? name : k.desc;
+        k.meta = off(k.state) || name.isEmpty() ? words.apply(k.state) : name;
     }
 }

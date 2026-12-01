@@ -20,8 +20,6 @@
     <string name="hero_more">Докладніше</string>
     <string name="hero_kind_next">Наступна серія</string>
     <string name="apps_install_usb">Установити з USB</string>
-    <string name="input_standby">Режим очікування</string>
-    <string name="input_on">Увімкнено</string>
     <string name="input_wake_hint">Натисніть OK, щоб увімкнути</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Готово</string>
@@ -77,7 +75,6 @@
     <string name="source_title">Джерело сигналу</string>
     <string name="mirror_sub">AirPlay і Miracast</string>
     <string name="usb_drive">USB-накопичувач</string>
-    <string name="nothing_connected">Нічого не під’єднано</string>
     <string name="se_line">Сезон %1$s, серія %2$s</string>
     <string name="left_min">Залишилося %1$d хв</string>
     <string name="left_h">Залишилося %1$d год</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">Рейтинг TMDB %1$s</string>
     <string name="details_where">Де дивитися: %1$s</string>
     <string name="search_open_app">Відкрити застосунок</string>
+    <string name="update_chip">Оновити Lumen OS %1$s</string>
+    <string name="update_chip_busy">Оновлення до Lumen OS %1$s</string>
+    <string name="update_chip_restart">Перезапустити для оновлення</string>
+    <string name="update_hide">Сховати до наступної версії</string>
 </resources>

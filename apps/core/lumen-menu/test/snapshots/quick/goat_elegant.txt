@@ -19,6 +19,7 @@ catalogue
     settings.menu_density choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.gear_key choice wide/small/round
     voice.speak toggle small/wide/round
     voice.key action wide/small/round
     settings.launcher choice wide/small/round
@@ -69,6 +70,10 @@ catalogue
     picture.memc choice wide/small/round
     picture.pro action wide/small/round
     picture.reset action wide/small/round
+    picture.inputs action wide/small/round
+    picture.inputs.same toggle small/wide/round
+    picture.inputs.copy action wide/small/round
+    picture.inputs.undo action wide/small/round
     picture.custom_delete action wide/small/round
     picture.reset_all action wide/small/round
     picture.anti_rbe toggle small/wide/round

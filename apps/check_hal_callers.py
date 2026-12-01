@@ -65,13 +65,15 @@ EXCEPTIONS = {
     },
 }
 # 153 zoomControl: only the stock home walk (mode 5, steps 10: stock's "restore default picture" and auto keystone's
-# zoomReset, GmpfClient.zoomHome, Lumen OS 1.0.4) and the limit count read (mode 12, steps 10: stock
-# ZoomStateView.getLimitStep, GmpfClient.getZoomLimitTotal, Lumen OS 1.0.8 zoom audit F1); every other mode stays a
-# large / factory move
+# zoomReset, GmpfClient.zoomHome, Lumen OS 1.0.4), the limit count read (mode 12, steps 10: stock
+# ZoomStateView.getLimitStep, GmpfClient.getZoomLimitTotal, Lumen OS 1.0.8 zoom audit F1) and the two ratio reads of
+# the stock dial (modes 11 and 13, steps 10: ZoomStateView.getEndRation / getLimitEndRation on every open of the stock
+# zoom screen, GmpfClient.getZoomEndRatio / getZoomLimitRatio, z9x-zoom-shift-1129); every other mode stays a large /
+# factory move
 # 241 goToSleep: only (0, 0), stock PowerManagerService.xgimiPrepareSleep's vendor step once per STR sleep
 # (GmpfBase.strPrepareSleep, power/VendorSleep; GitHub issue 5: without it the vendor keeps gmpf_wake_lock after the
 # first STR wake); mode 1 (reboot), type 1 (the power HAL's own step) and the light standby (4, 2) stay out
-ONLY_ARGS = {"GmpfClient.java": {153: {(5, 10), (12, 10)}, 241: {(0, 0)}}}
+ONLY_ARGS = {"GmpfClient.java": {153: {(5, 10), (11, 10), (12, 10), (13, 10)}, 241: {(0, 0)}}}
 CONST = re.compile(r"\bstatic\s+final\s+int\s+(\w+)\s*=\s*(0x[0-9a-fA-F]+|\d+)\s*;")
 CODE_ARG = re.compile(r"\bcall(?:[A-Z]\w*)?\s*\(\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?|0x[0-9a-fA-F]+|\d+)\s*[,)]")
 GENERATED = "HalCodes.java"   # the generated code table of the app (hal/HalCodes.java), constants used as HalCodes.NAME

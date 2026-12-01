@@ -90,7 +90,8 @@
 #     layout, picked in Projector settings, automatic fallback to 1080p (overlay/v1/z9x_uires/README.md):
 #     /system/etc/z9x/z9x_uires.sh (0755) is added and system/product/etc/init/init.lineage.atv.scaling.rc
 #     is REPLACED by the uires rc (LineageOS's file set ro.config.size_override 1920,1080 and
-#     density_override 320 'on fs'; the uires rc sets them once, from the script's choice, 1080p defaults);
+#     density_override 320 'on fs'; the uires rc sets the size once, from the script's choice, 1080p default;
+#     since 2026-11-30 the density is the one stock value of every image, 240, in the first-start block);
 #     overlay/v1/z9x_uires/product_prop.txt goes into the product build.prop after product_prop_v1.txt
 #     (ro.surface_flinger.max_graphics_* 3840x2160 over the vendor's 1920x1080 cap, ro.z9x.uires.allow=1).
 #     Preflight runs its host tests. BUILD_ID_SUFFIX (e.g. b): build id lumen-$VER-<date><suffix>, so a
@@ -609,9 +610,10 @@ preflight() {
   [ "$(nocomment "$UIRES/init.lineage.atv.scaling.rc" | awk '/^on /{t=$0} /^ setprop (vendor\.display-size|vendor\.mstar\.resize\.framebuffer|ro\.config\.)/{print t "|" $0}')" = \
     "$(printf '%s\n' 'on fs| setprop vendor.display-size ${sys.z9x.ui_res.display_size:-1920x1080}' \
        'on fs| setprop vendor.mstar.resize.framebuffer ${sys.z9x.ui_res.resize_fb:-1}' \
-       'on fs| setprop ro.config.size_override ${sys.z9x.ui_res.size_override:-1920,1080}' \
-       'on fs| setprop ro.config.density_override ${sys.z9x.ui_res.density_override:-320}')" ] \
-    || die "init.lineage.atv.scaling.rc: the four mode props must be set once, 'on fs', with the stock 1080p defaults"
+       'on fs| setprop ro.config.size_override ${sys.z9x.ui_res.size_override:-1920,1080}')" ] \
+    || die "init.lineage.atv.scaling.rc: the three mode props must be set once, 'on fs', with the stock 1080p defaults"
+  ! nocomment "$UIRES/init.lineage.atv.scaling.rc" | grep -q density_override \
+    || die "init.lineage.atv.scaling.rc: the density is the image's one value (devices/_image/first_start_prop.txt)"
   nocomment "$UIRES/init.lineage.atv.scaling.rc" | awk '/^on fs$/{f=1; next} /^on /{f=0} f && /^ exec /{e=NR} f && /^ setprop /{if (!s) s=NR} END{exit !(e && s && e < s)}' \
     || die "init.lineage.atv.scaling.rc: the z9x_uires.sh exec must come before the setprops of 'on fs'"
   for l in ro.surface_flinger.max_graphics_width=3840 ro.surface_flinger.max_graphics_height=2160; do
@@ -1324,8 +1326,8 @@ stage_prep() {
   # the LineageOS file z9x_uires replaces: still exactly its two 'on fs' setprops (a rebase that changes it
   # is noticed before the replacement hides it)
   tarcat "$BASE" "$UIRES_RC" > "$WORK/base_scaling.rc"
-  [ "$(nocomment "$WORK/base_scaling.rc")" = \
-    "$(printf '%s\n' 'on fs' ' setprop ro.config.size_override 1920,1080' ' setprop ro.config.density_override 320')" ] \
+  [ "$(nocomment "$WORK/base_scaling.rc" | awk '/^on /{t=$2} $1 == "setprop" {print t ":" $2 "=" $3}' | tr '\n' ' ')" = \
+    "fs:ro.config.size_override=1920,1080 fs:ro.config.density_override=320 " ] \
     || die "base $UIRES_RC is not LineageOS's 'on fs' 1920,1080 @ 320 file (z9x_uires replaces it)"
   echo "base $UIRES_RC: LineageOS's 1920,1080 @ 320 (replaced by z9x_uires)"
   if [ "$VARIANT" = public ]; then public_base_check; fi
@@ -1469,7 +1471,7 @@ ro.adb.secure=1'
     'T system/product/etc/build.prop ro.surface_flinger.max_graphics_width=3840' \
     'T system/product/etc/build.prop ro.surface_flinger.max_graphics_height=2160' \
     "T system/product/etc/build.prop $(grep -xE 'ro\.z9x\.uires\.allow=[01]' "$UIRES/product_prop.txt")" \
-    "X $UIRES_RC     setprop ro.config.size_override 1920,1080" "X $UIRES_RC     setprop ro.config.density_override 320" \
+    "X $UIRES_RC     setprop ro.config.size_override 1920,1080" \
     'T system/product/etc/build.prop ro.product.product.model=XGIMI Z9X' \
     'X system/system_ext/etc/build.prop ro.setupwizard.mode=DISABLED' \
     'T system/system_ext/etc/build.prop ro.adb.secure=1' 'X system/system_ext/etc/build.prop ro.adb.secure=0' \

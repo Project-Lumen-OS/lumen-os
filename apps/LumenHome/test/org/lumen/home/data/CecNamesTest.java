@@ -15,7 +15,6 @@ final class CecNamesTest {
         T.ok(contrast(soft, SURFACE2) >= 4.0, "a softened accent stays readable on the card");
         T.ok(CecNames.mix(0xFF000000, 0xFFFFFFFF, 0f) == 0xFF000000, "mix 0 keeps the first colour");
         T.ok(CecNames.mix(0xFF000000, 0xFFFFFFFF, 1f) == 0xFFFFFFFF, "mix 1 is the second colour");
-        PortChipTest.run();
     }
 
     private static double lum(int c) {

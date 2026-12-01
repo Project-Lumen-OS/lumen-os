@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Падаўленне вясёлкі</string>
+    <string name="lumen_m_keep_contrast">Аднолькавы кантраст і DBLE усюды</string>
+    <string name="lumen_m_keep_contrast_note">AI-кантраст, дынамічны чорны, лакальны і дынамічны кантраст будуць аднолькавымі паўсюль: у SDR і HDR, ва ўсіх рэжымах і на ўсіх уваходах. Змяняеце наладу, і яна адразу дзейнічае паўсюль.</string>
     <string name="lumen_m_anti_rbe_mode">Рэжым падаўлення вясёлкі</string>
     <string name="lumen_m_anti_rbe_enhanced">Палепшаны</string>
     <string name="lumen_m_zoom_move">Зрух выявы</string>

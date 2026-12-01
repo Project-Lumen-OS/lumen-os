@@ -17,7 +17,8 @@ import java.util.TreeSet;
  * failed), {@link #options} subsets of a choice (picture modes of this content, the connected sound outputs),
  * {@link #label} texts of runtime tokens (an output's device name, "AI · Music"), {@link #shownAs} module labels of
  * another token for an option (Auto of the HDMI colour range with the range in use), a {@link #placeholder} for a choice
- * whose value matches no option, {@link #tile} value lines of the card and {@link #note} lines under a row.
+ * whose value matches no option, {@link #tile} value lines of the card, {@link #note} lines under a row and the
+ * {@link #top} level a slider may take now.
  */
 public final class MenuState {
     private final Map<String, String> values;
@@ -30,6 +31,7 @@ public final class MenuState {
     private final Map<String, String> notes;
     private final Set<String> disabled;
     private final Set<String> greyed;
+    private final Map<String, Integer> tops;
     private final Signal signal;
     private final HdrFormat format;
 
@@ -44,6 +46,7 @@ public final class MenuState {
         notes = Collections.unmodifiableMap(new TreeMap<>(b.notes));
         disabled = Collections.unmodifiableSet(new TreeSet<>(b.disabled));
         greyed = Collections.unmodifiableSet(new TreeSet<>(b.greyed));
+        tops = Collections.unmodifiableMap(new TreeMap<>(b.tops));
         signal = b.signal;
         format = b.format;
     }
@@ -107,6 +110,12 @@ public final class MenuState {
      */
     public boolean greyed(FeatureId feature, String token) { return greyed.contains(feature + "|" + token); }
 
+    /**
+     * The highest value a slider may take now, below the profile's max (the light level at f/5.5 and f/7 under the
+     * user's option Allow lowering brightness: never above the stock light), or null = the profile's max.
+     */
+    public Integer top(FeatureId feature) { return tops.get(key(feature)); }
+
     /** The kind of content on screen ({@link SignalRule}), or null when the device did not read it. */
     public Signal signal() { return signal; }
 
@@ -121,6 +130,7 @@ public final class MenuState {
     @Override public String toString() {
         return values + (hidden.isEmpty() ? "" : " hidden " + hidden) + (options.isEmpty() ? "" : " options " + options)
                 + (tiles.isEmpty() ? "" : " tiles " + tiles) + (notes.isEmpty() ? "" : " notes " + notes)
+                + (tops.isEmpty() ? "" : " tops " + tops)
                 + (signal == null ? "" : " signal " + signal.token) + (format == null ? "" : " format " + format);
     }
     /**
@@ -149,6 +159,8 @@ public final class MenuState {
         b.disabled.addAll(disabled);
         b.disabled.addAll(part.disabled);
         b.greyed.addAll(part.greyed.isEmpty() ? greyed : part.greyed);
+        tops.forEach((k, t) -> { if (!part.values.containsKey(k)) b.tops.put(k, t); });   // a new value: its own top
+        b.tops.putAll(part.tops);
         b.signal = part.signal != null ? part.signal : signal;
         b.format = part.format != null ? part.format : format;
         return b.build();
@@ -166,6 +178,7 @@ public final class MenuState {
         private final TreeMap<String, String> notes = new TreeMap<>();
         private final TreeSet<String> disabled = new TreeSet<>();
         private final TreeSet<String> greyed = new TreeSet<>();
+        private final TreeMap<String, Integer> tops = new TreeMap<>();
         private Signal signal;
         private HdrFormat format;
 
@@ -180,6 +193,12 @@ public final class MenuState {
 
         public Builder number(FeatureId feature, Integer value) {
             return value == null ? this : put(feature, Integer.toString(value));
+        }
+
+        /** The highest value the slider of {@code feature} may take now ({@link MenuState#top}); null: none. */
+        public Builder top(FeatureId feature, Integer value) {
+            if (feature != null && value != null) tops.put(feature.id, value);
+            return this;
         }
 
         /** The row (or tile) of {@code feature} is not shown now. */

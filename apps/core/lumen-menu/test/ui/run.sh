@@ -4,7 +4,9 @@
 # the test APK of each (test/ui/build.sh: the model's real assembled app with the walk activity), installs it and runs
 # test/ui/general_walk.py.   sh apps/core/lumen-menu/test/ui/run.sh SERIAL [OUT] [DEVICE:APP ...]
 set -eu
-SERIAL=${1:?serial}; shift
+# an emulator suite: without a serial it is skipped (exit 77, tools/arch/suites.sh reports SKIP), never red
+[ -n "${1:-}" ] || { echo "SKIP: an emulator walk, give the serial of an emulator: sh $0 SERIAL [OUT] [DEVICE:APP ...]"; exit 77; }
+SERIAL=$1; shift
 OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
 ADB=${ADB:-adb}
 export ADB

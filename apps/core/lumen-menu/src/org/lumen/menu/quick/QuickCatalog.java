@@ -127,7 +127,7 @@ public final class QuickCatalog {
         if (f == FeatureId.SOUND_VOLUME) return MenuSpec.SOUND;
         if (f == FeatureId.LAMP) return MenuSpec.PICTURE;
         if (spec.allSettings.contains(id) || f == null && GROUPS.contains(id)) return id;
-        String s = f == null ? null : MenuSpec.sectionOf(f.parent != null ? f.parent : f);
+        String s = f == null ? null : MenuSpec.sectionOf(f.row());
         return s != null && (GROUPS.contains(s) || spec.allSettings.contains(s)) ? s : MenuSpec.GENERAL;
     }
 

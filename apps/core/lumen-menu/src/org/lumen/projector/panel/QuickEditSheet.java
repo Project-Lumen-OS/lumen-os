@@ -121,10 +121,15 @@ final class QuickEditSheet extends FrameLayout {
         return row;
     }
 
-    /** Closes a pair holding one card: an empty half keeps the card half wide (the 2 x 2 grid of the mock). */
+    /**
+     * Closes a pair holding one card: an empty half keeps the card half wide (the 2 x 2 grid of the mock). The half
+     * matches the row's height like the cards: a row whose children are not all MATCH_PARENT takes only the others'
+     * heights, so a fixed 1 px half squeezed a lone card (the third look, Circle) to 1 px and its text ran over the
+     * cards above (beta17).
+     */
     void endPair(LinearLayout pair) {
         if (pair == null || pair.getChildCount() != 1) return;
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         lp.setMarginStart(px(Theme.Space.MENU_ITEM_GAP));
         pair.addView(new View(getContext()), lp);
     }

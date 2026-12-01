@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">تقليل تأثير قوس قزح</string>
+    <string name="lumen_m_keep_contrast">نفس التباين وDBLE في كل مكان</string>
+    <string name="lumen_m_keep_contrast_note">يبقى التباين بالذكاء الاصطناعي والأسود الديناميكي والتباين المحلي والديناميكي كما هو في كل مكان: في SDR وHDR، وفي كل أوضاع الصورة وعلى كل المداخل. غيّر أحدها فيُطبَّق في كل مكان.</string>
     <string name="lumen_m_anti_rbe_mode">وضع تقليل تأثير قوس قزح</string>
     <string name="lumen_m_anti_rbe_enhanced">مُحسَّن</string>
     <string name="lumen_m_zoom_move">إزاحة الصورة</string>

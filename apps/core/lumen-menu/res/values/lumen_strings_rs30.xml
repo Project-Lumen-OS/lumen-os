@@ -10,6 +10,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Rainbow reduction</string>
+    <string name="lumen_m_keep_contrast">Same contrast &amp; DBLE everywhere</string>
+    <string name="lumen_m_keep_contrast_note">AI contrast, dynamic black, local and dynamic contrast stay the same everywhere: SDR and HDR, every picture mode and every input. Change one, and it applies everywhere.</string>
     <string name="lumen_m_anti_rbe_mode">Rainbow reduction mode</string>
     <string name="lumen_m_anti_rbe_enhanced">Enhanced</string>
     <string name="lumen_m_zoom_move">Screen shift</string>

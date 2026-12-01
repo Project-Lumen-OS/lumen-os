@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">Dynamisch</string>
     <string name="lumen_m_iris_lamp_dynamic">Bei dynamischer Blende lässt sich die Helligkeit nicht ändern.</string>
     <string name="lumen_m_iris_lamp_held">Bei dieser Blendeneinstellung lässt sich die Helligkeit nicht ändern.</string>
+    <string name="lumen_m_iris_light">Helligkeit bei F5.5 und F7 verringern erlauben</string>
+    <string name="lumen_m_iris_light_note">Nie heller als ab Werk</string>
 </resources>

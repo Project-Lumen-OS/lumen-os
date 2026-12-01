@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""first_start.py: the one first-start setting of every Lumen OS image: language, time and time zone (and the stock
-refresh-rate rule of SurfaceFlinger, the other key every image shares).
+"""first_start.py: the one first-start setting of every Lumen OS image: language, time and time zone (and the other keys
+every image shares: the stock refresh-rate rule of SurfaceFlinger and the stock UI density 240).
 
 The setting is devices/_image/first_start_prop.txt (2026-11-13: English, time and time zone from the network,
 no fixed zone, the same on every model). The image builder stages it and this script for every device
@@ -24,7 +24,10 @@ image passes only when:
   - with that order every key of PROP resolves to its PROP value, and zygote's locale (AndroidRuntime.cpp readLocale)
     is PROP's ro.product.locale;
   - no init rc or shell script of the image sets a first-start key to a value of its own (clearing it, setprop KEY "",
-    is allowed) or writes the automatic time settings (settings put ... auto_time, auto_time_zone, time_zone);
+    is allowed) or writes the automatic time settings (settings put ... auto_time, auto_time_zone, time_zone). A ro.
+    key of PROP is the exception: init sets it from the product build.prop before it runs any rc, and init refuses a
+    second set of a ro. key, so such a line of a base file (LineageOS's setprop ro.config.density_override 320 at
+    'on fs') can never win: it is listed as refused, not an error. The repository lint has no such exception;
   - no overlay APK of the image (product, system_ext and system overlay folders) carries the SettingsProvider
     defaults def_auto_time or def_auto_time_zone (so the AOSP defaults, both true, stay).
 Standard library only. As root on a tree or a mounted image (some folders are root only).
@@ -224,7 +227,7 @@ def check(prop_path, src):
     elif read_locale(hostile) != loc:
         bad.append("zygote's locale with a vendor that sets every key is %r, not %r" % (read_locale(hostile), loc))
     # init rc files, shell scripts, overlays
-    rx, nrc, nov = setprop_rx(keys), 0, 0
+    rx, nrc, nov, refused = setprop_rx(keys), 0, 0, []
     for rel in img.files():
         if rel.endswith((".rc", ".sh")):
             nrc += 1
@@ -233,7 +236,11 @@ def check(prop_path, src):
                 if s.startswith("#"):
                     continue
                 for m in rx.finditer(s):
-                    if m.group(2) not in EMPTY:
+                    if m.group(2) in EMPTY:
+                        continue
+                    if m.group(1) in want and m.group(1).startswith("ro."):
+                        refused.append("%s:%d" % (rel, n))
+                    else:
                         bad.append("%s:%d sets %s to its own value: %s" % (rel, n, m.group(1), s))
                 if SETTINGS_RX.search(s):
                     bad.append("%s:%d writes the automatic time settings: %s" % (rel, n, s))
@@ -249,9 +256,10 @@ def check(prop_path, src):
                 bad.append("%s: an overlay with def_auto_time or def_auto_time_zone (the AOSP defaults must stay)" % rel)
     if not bad:
         print("first_start: OK %s: product build.prop lines %d-%d, locale %s with a stock vendor, time zone %s, "
-              "%d rc and sh files, %d overlays" % (where, at + 1, at + len(block), loc,
-                                                    want.get("persist.sys.timezone") or "none (from the network)",
-                                                    nrc, nov))
+              "%d rc and sh files, %d overlays%s" % (where, at + 1, at + len(block), loc,
+                                                      want.get("persist.sys.timezone") or "none (from the network)",
+                                                      nrc, nov, ("; refused at boot (ro. already set): " +
+                                                                 " ".join(refused)) if refused else ""))
     return bad
 
 
@@ -259,7 +267,7 @@ def check(prop_path, src):
 # folders no image is built from: proof records, stock analysis and survey dumps, notes, the frozen v6.5 setup rc (read by no
 # recipe since the first-start setting), the tests (their fixtures set first-start keys on purpose)
 LINT_SKIP = re.compile(r"^(devices/_baseline/|devices/[^/]+/(research|survey[^/]*|live|offline|probe|telegram)/|"
-                       r"overlay/v65/|tools/[^/]+/test/|tools/[^/]+/[^/]+/test/|devices/[^/]+/test/)")
+                       r"overlay/v65/|overlay/[^/]+/[^/]+/test/|tools/[^/]+/test/|tools/[^/]+/[^/]+/test/|devices/[^/]+/test/)")
 LINT_TOPS = ("devices", "overlay", "tools", "apps")
 SELF = ("devices/_image/first_start_prop.txt", "devices/_image/checks/first_start.py")
 

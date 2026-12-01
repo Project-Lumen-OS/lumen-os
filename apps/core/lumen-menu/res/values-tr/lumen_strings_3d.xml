@@ -17,4 +17,6 @@
     <string name="lumen_m_3d_hdr">3D ayarları HDR videoda desteklenmiyor</string>
     <string name="lumen_m_3d_120hz">3D oynatma 120 Hz\'de devre dışıdır</string>
     <string name="lumen_m_3d_high_fps">3D ayarları yüksek kare hızında desteklenmiyor</string>
+    <string name="lumen_m_dble_off_3d">3D\'de DBLE\'yi kapat</string>
+    <string name="lumen_m_dble_off_3d_note">DLP-Link 3D gözlükler için</string>
 </resources>

@@ -6,9 +6,11 @@ import android.media.AudioDeviceCallback;
 import android.os.Handler;
 import android.util.Log;
 
+import org.lumen.menu.PictureSpot;
 import org.lumen.projector.audio.AudioPorts;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.SoundProcess;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.RefusalReason;
@@ -211,6 +213,37 @@ public final class Family {
     }
 
     /**
+     * App (game/GmpfGameType): Lumen builds of this family before integ 8b0d93eac (2026-11-29) wrote the game mode type
+     * Manual (IGmpf2 56(0)) on every console session, and the vendor ignores ALLM on a Manual input (getAllmEnableState
+     * false); each HDMI input goes back to Auto, the stock default, once (core game/GameTypeAuto, 2026-11-30).
+     */
+    public static final boolean GAME_TYPE_AUTO_ONCE = true;
+
+    /** App start, where GAME_TYPE_AUTO_ONCE: the store of the one-time move of an old build's Manual (GmpfGameType). */
+    public static void installGameTypeOnce(Context c) {
+        org.lumen.projector.game.GmpfGameType.install(c);
+    }
+
+    /**
+     * Core GameProfile, HAL thread, HDMI {@code port} is the vendor's current source with a stable picture: the input's
+     * one-time move to Auto (GmpfGameType.once); what it did, null when nothing.
+     */
+    public static String gameTypeOnce(GmpfClient g, Gmpf2Client g2, int port) {
+        return org.lumen.projector.game.GmpfGameType.once(g, g2, port);
+    }
+
+    /** App start: the game mode's HDR pick (core GameHdr, GmpfGameHdr) and the vendor's events that re-send it. */
+    public static void installGameHdr(Context c) {
+        org.lumen.projector.game.GmpfGameHdr.install(c);
+        AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameHdr::onTvEvent);
+    }
+
+    /** Core ProPicture, HAL thread: the tone mapping row was written; in game mode with HDR10 it is the HDR pick. */
+    public static void gameHdrPicked(GmpfClient g, Gmpf2Client g2) throws Exception {
+        org.lumen.projector.game.GmpfGameHdr.picked(g, g2);
+    }
+
+    /**
      * core source/HdmiSource, HAL thread: the video window goes from a non HDMI source to a port. Nothing on this
      * family: the Z9X player has no display area check at its start (xhplayer V6.15.62: no checkAndResetDisplayArea).
      */
@@ -281,6 +314,9 @@ public final class Family {
             return;
         }
         g.setColorSpace(cs);
+        // the vendor's DB_OFF:switchCS (stock reads 174 again, PictureViewModel refreshBlackEnhance): the dynamic black
+        // on screen is the one the user's option Same contrast and DBLE everywhere holds now
+        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
     }
 
     /** panel.ProPicture, HAL thread: 2026-11-04 (stock image_dynamic_black_bit_enhancement): refused in Office (666 6 or 25). */
@@ -306,14 +342,43 @@ public final class Family {
     }
 
     // ---- panel.OpticalZoomPanel: the Z9X lens (stock V6.15.62 ZoomStateView)
-    /** OK switches the arrows to the picture position (141 shift) and back (Lumen OS 1.0.8, parity keystone item 10). */
+    /**
+     * Hold OK switches the arrows to the picture position (141 shift) and back (Lumen OS 1.0.8, parity keystone item 10);
+     * the Position page shows where the picture stands in the panel (186 corners, the stock four way 141 check).
+     */
     public static final boolean ZOOM_SHIFT = true;
+    /**
+     * The stock digital tail after the last lens step (zoom_and_move):
+     * 118 setDigitalZoomStep(digital +- 1) over the 117 digital range (a test Z9X: 0..36), the picture smaller
+     * inside the panel, so the shift has free pixels to move into.
+     */
+    public static final boolean ZOOM_DIGITAL = true;
     /** A move whose read-back jumps more than one position stops the screen (zoom audit F4). */
     public static final boolean ZOOM_JUMP_STOP = true;
     /** A refused end position stays on the dial. */
     public static final boolean ZOOM_END_SHRINK = false;
-    /** The log names of a limit position move and an optical one. */
-    public static final String ZOOM_LIMIT_CALL = "IGmpf2 14", ZOOM_OPTICAL_CALL = "119";
+    /** The log names of a limit position move, an optical one and a digital one. */
+    public static final String ZOOM_LIMIT_CALL = "IGmpf2 14", ZOOM_OPTICAL_CALL = "119", ZOOM_DIGITAL_CALL = "118";
+
+    /**
+     * panel.OpticalZoomPanel, HAL thread: where the picture stands in the panel and the ways it can still go. The
+     * corners are 186 getCorrectKeystoneFullPiont(mode 0), the picture's four corners in the 3840 x 2160 panel (stock
+     * PtzViewModel reads the same at open and close); the ways the stock four way 141 check. Corners unknown when the
+     * read fails.
+     */
+    public static PictureSpot zoomPicture(GmpfClient g, String tag) {
+        int[] c = null;
+        try {
+            KstPoint k = g.getKeystonePoints();
+            c = new int[] {k.x(KstPoint.TL), k.y(KstPoint.TL), k.x(KstPoint.TR), k.y(KstPoint.TR),
+                    k.x(KstPoint.BR), k.y(KstPoint.BR), k.x(KstPoint.BL), k.y(KstPoint.BL)};
+            Log.i(tag, "186 corners " + java.util.Arrays.toString(c));
+        } catch (Throwable t) {
+            Log.w(tag, "186 read: " + t);
+        }
+        int[] w = g.shiftChecks();
+        return PictureSpot.of(c, KstPoint.PANEL_W, KstPoint.PANEL_H, PictureSpot.ways(w[0], w[1], w[2], w[3]));
+    }
 
     /** panel.OpticalZoomPanel, main thread: the 1.0.8 keystone refusal rules (fresh reads), then {@code open}. */
     public static void zoomOpen(Context app, String tag, Runnable open) {
@@ -589,6 +654,8 @@ public final class Family {
 
     // ---- the quick menu behind core QuickPanel: the shared menu through QuickPanelOwner / QuickPanelController
     public static void menuToggle(Context c) { org.lumen.projector.panel.QuickPanelOwner.toggle(c); }
+
+    public static void menuGearShort(Context c) { org.lumen.projector.panel.QuickPanelOwner.gearShort(c); }
 
     public static void menuShow(Context c, String section) { org.lumen.projector.panel.QuickPanelOwner.show(c, section); }
 

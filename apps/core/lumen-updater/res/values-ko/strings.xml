@@ -26,6 +26,9 @@
     <string name="btn_download_install">다운로드 및 설치</string>
     <string name="btn_install">지금 설치</string>
     <string name="btn_later">나중에</string>
+    <string name="live_note">이것은 Lumen OS Live입니다. 업데이트는 XGIMI 시스템을 통해 받습니다. 새 버전이 나오면 프로젝터를 다시 시작하고 그곳에서 Lumen OS Live를 열어 Prepare the new Lumen OS Live를 누르세요.</string>
+    <string name="live_newer_body">Lumen OS Live는 XGIMI 시스템을 통해 받습니다. 프로젝터를 다시 시작하고 그곳에서 Lumen OS Live를 열어 Prepare the new Lumen OS Live를 누르세요.</string>
+    <string name="btn_live_install">영구 설치</string>
     <string name="dl_title">Lumen OS %1$s 다운로드 중</string>
     <string name="dl_progress">%1$s / %2$s · %3$s/초</string>
     <plurals name="dl_eta">

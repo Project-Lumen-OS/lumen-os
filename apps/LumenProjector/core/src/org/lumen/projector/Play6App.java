@@ -110,6 +110,7 @@ public final class Play6App {
                 return;
             }
             Hal.init(app);
+            try { org.lumen.projector.panel.Play6Menu.installKeys(app); } catch (Throwable t) { Log.e(TAG, "ProKeys", t); }
             // wiped data: the setup flags are Lumen Setup's; only without a setup app are they set here
             Hal.worker().post(() -> step("provisioning", () -> provisionIfNoSetup(app)));
             // the power key, the wake curtain and the screen hooks: receivers only, no HAL, no prefs
@@ -204,6 +205,7 @@ public final class Play6App {
         step("SetupEvents.install", () -> SetupEvents.install(app));
         // the vendor's own HDMI-CEC wake flag (lumen-cec CecSettings): one-time sync, power-off hold, its own thread
         step("CecFrameworkWake.install", () -> org.lumen.projector.cec.CecFrameworkWake.install(app));
+        // no Picture on all inputs here: the page is off on the Play 6 (devices/dragon_healthy/menu.json)
         // connected hook (no HAL call here): the stock AI picture quality, scene 16 over AI (XRMService AIPQ)
         step("AiScenePolicy.install", () -> AiScenePolicy.install(app));
         step("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app)));

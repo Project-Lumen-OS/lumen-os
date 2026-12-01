@@ -18,6 +18,10 @@ public final class QuickPanelOwner {
         ctl(ctx).toggle();
     }
 
+    public static void gearShort(Context ctx) {
+        ctl(ctx).gearShort();
+    }
+
     public static void show(Context ctx, String section) {
         ctl(ctx).show(section);
     }

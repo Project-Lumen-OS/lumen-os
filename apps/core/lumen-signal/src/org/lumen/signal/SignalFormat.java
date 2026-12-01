@@ -151,6 +151,16 @@ public final class SignalFormat {
         return null;
     }
 
+    /**
+     * The HDMI mode the card and the panel name (a TITAN Noir Max user, 2026-11-30): FRL exists only in HDMI 2.1, so an
+     * FRL link reads 2.1 whatever the port's setting says (in game mode the vendor puts its own 2.1 EDID on the port
+     * while getEdidVersion still reads Enhanced, the stock menu's "HDMI 2.0"). On TMDS, or with no receiver report, the
+     * setting as the stock menu names it (Compatible 1.4, Enhanced 2.0). link: HdmiRxInfo.link, null when unknown.
+     */
+    public static String hdmiMode(String edidToken, String link) {
+        return HdmiRxInfo.LINK_FRL.equals(link) ? EDID_21 : edidToken;
+    }
+
     /** Vendor getEdidVersion: 0 HDMI 1.4, 1 HDMI 2.0, 2 chosen by the game mode, 3 HDMI 2.1 (Z9X, HB, X50, Play 6). */
     public static String edidToken(int v) {
         switch (v) {
@@ -207,7 +217,6 @@ public final class SignalFormat {
         }
     }
 
-    /** HdmiRxInfo colorimetry -> its standard name (not translated); null for unknown. */
     /** "0.005" for a mastering black of 50 (1/10000 cd/m2), with the language's decimal separator. */
     public static String minNits(int tenThousandths, char dec) {
         return java.math.BigDecimal.valueOf(tenThousandths, 4).stripTrailingZeros().toPlainString().replace('.', dec);
@@ -219,6 +228,7 @@ public final class SignalFormat {
         return product == null ? vendor : vendor + " " + product;
     }
 
+    /** HdmiRxInfo colorimetry -> its standard name (not translated); null for unknown. */
     public static String colorimetry(String token) {
         if (token == null) return null;
         switch (token) {
@@ -233,6 +243,23 @@ public final class SignalFormat {
             case HdmiRxInfo.OPRGB: return "opRGB";
             case HdmiRxInfo.P3: return "DCI-P3";
             default: return null;
+        }
+    }
+
+    /**
+     * True when the vendor's colour space read (SignalItem.COLOR_SPACE, the menu's gamut tokens bt2020 p3 bt709 adobe
+     * native) names the receiver's colorimetry {@code rx} (HdmiRxInfo tokens): both read the same AVI InfoFrame (the
+     * vendor's PlatformInputSource::getHdmiColorSpaceInfo in libporting.so logs its eColorimetry and eExtColorimetry
+     * and maps them to its own colour space list), so one row says it. Native names no standard: never the same.
+     */
+    public static boolean sameSpace(String rx, String vendor) {
+        if (rx == null || vendor == null) return false;
+        switch (vendor) {
+            case "bt2020": return HdmiRxInfo.BT2020.equals(rx) || HdmiRxInfo.BT2020_CL.equals(rx);
+            case "p3": return HdmiRxInfo.P3.equals(rx);
+            case "bt709": return HdmiRxInfo.BT709.equals(rx);
+            case "adobe": return HdmiRxInfo.OPRGB.equals(rx);
+            default: return false;
         }
     }
 

@@ -32,7 +32,7 @@ import android.util.Log;
  * "get_cec_prefs" -> {cec_one_touch_play, cec_control, cec_internal_on_exit}; "set_cec_pref", arg = one
  * of those keys, extras {value: boolean} -> {ok}.
  * The HDMI options (the menu's HDMI page, lumen-hdmiports): "get_hdmi_prefs" -> {auto_switch_on_plug,
- * return_home_on_unplug: boolean, boot_source: int (0 home, else the HDMI port)}; "set_hdmi_pref", arg = one of those
+ * return_home_on_unplug, back_leaves_input: boolean, boot_source: int (0 home, else the HDMI port)}; "set_hdmi_pref", arg = one of those
  * keys, extras {value: boolean or int} -> {ok}.
  * Authority org.lumen.tvinput.hdmistate, exported, guarded by the signature permission
  * org.lumen.tvinput.permission.HDMI_STATE (checked by hand in call(): the framework enforces the
@@ -47,7 +47,7 @@ public final class HdmiStateProvider extends ContentProvider {
     private static final String METHOD_SET_CEC = "set_cec_pref";
     private static final String METHOD_GET_HDMI = "get_hdmi_prefs";
     private static final String METHOD_SET_HDMI = "set_hdmi_pref";
-    private static final String[] HDMI_KEYS = {Prefs.AUTO_SWITCH, Prefs.RETURN_HOME};
+    private static final String[] HDMI_KEYS = {Prefs.AUTO_SWITCH, Prefs.RETURN_HOME, Prefs.BACK_LEAVES};
     private static final String[] CEC_KEYS = {Prefs.CEC_ONE_TOUCH_PLAY, Prefs.CEC_CONTROL, Prefs.CEC_INTERNAL_ON_EXIT};
 
     /** Open-session count per HDMI port (index = port id; the Z9X has ports 1 and 2). */

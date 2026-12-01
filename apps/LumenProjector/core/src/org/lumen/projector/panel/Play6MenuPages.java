@@ -9,6 +9,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
@@ -22,7 +23,8 @@ import org.lumen.projector.ui.ToggleRow;
  *  - picture.pro: the stock dayao rows of the current picture mode (noise reduction 670 / 671, white balance gains
  *    and offsets 672-683 with the Custom temperature, gamma IGmpf2 228 / 229, local contrast 651 / 655, HDR 649 / 650,
  *    picture style 175 / 174 with the R / G / B light levels 179 / 178 and the light reset 176(10)); a row the mode
- *    does not have is GONE (rule), never disabled;
+ *    does not have is GONE (rule), never disabled; after local contrast the user's option Same contrast and DBLE
+ *    everywhere (picture/ContrastHold, off = stock) with its note;
  *  - sound.eq: the Lumen equalizer presets on the Play 6 speaker (audio/P6SoundEq), only while it can work;
  *  - settings.ambient_speaker (pending in menu.json until the module has the id): the stock ambient speaker page.
  * Built once per menu (Play6Menu drops the menu, and these pages with it, when its window closes); the menu's pages API
@@ -46,6 +48,8 @@ final class Play6MenuPages implements MenuController.Pages {
     private final SliderRow[] wbRows = new SliderRow[6];
     private final SliderRow[] rgbRows = new SliderRow[3];
     private ToggleRow hdrRow;
+    /** The option Same contrast and DBLE everywhere and its note. */
+    private KeepContrastRow keep;
     private NavRow rgbReset;
     private TextRow proEmpty;
     // sound.eq
@@ -153,8 +157,14 @@ final class Play6MenuPages implements MenuController.Pages {
         lcRow = p.add(new P6ChoiceRow(app, s(R.string.pro_local_contrast), labels(app, R.string.panel_off, R.string.panel_low,
                 R.string.panel_medium, R.string.panel_high), (row, i) -> {
                     if (!Play6MenuGates.memcMode(snap.pictureMode) || i < 0 || i > 3) { refresh(Play6Snapshot.PICTURE); return; }
-                    change("655 local contrast " + i, Play6Snapshot.PICTURE, (g, g2) -> g.setLocalContrast(i));
+                    change("655 local contrast " + i, Play6Snapshot.PICTURE, (g, g2) -> {
+                        g.setLocalContrast(i);
+                        ContrastHold.chose(ContrastHold.LOCAL, g, g2);
+                    });
                 }));
+        // the user's option Same contrast and DBLE everywhere (off = stock) and its note, after the contrast row as on
+        // every projector: stored at once, the values on screen held on the HAL thread (ContrastHold)
+        keep = new KeepContrastRow(app, p, this::applyPro);
         // stock PictureViewModel: no HDR change on the HDMI input in HDMI 1.4 mode (EDID 1), a notice instead
         hdrRow = p.add(new ToggleRow(app, s(R.string.p6_hdr), (row, w) ->
                 change("650 HDR auto " + w, Play6Snapshot.PICTURE, (g, g2) -> {
@@ -183,7 +193,18 @@ final class Play6MenuPages implements MenuController.Pages {
         }).setChevron(false));
         proEmpty = p.add(new TextRow(app, s(R.string.p6_pic_game_hint)));
         for (ChoiceRow r : new ChoiceRow[] {nrRow, gammaRow, lcRow, styleRow}) r.setCommitDelay(CHOICE_COMMIT_MS);
+        // the rows' names outside the menu: a remote key given one of these settings (lumen-menu ProKeys)
+        nrRow.setKey("noise");
+        String[] wbKeys = {"red_gain", "green_gain", "blue_gain", "red_offset", "green_offset", "blue_offset"};
+        for (int k = 0; k < wbRows.length; k++) wbRows[k].setKey(wbKeys[k]);
+        gammaRow.setKey("gamma");
+        lcRow.setKey("local_contrast");
+        hdrRow.setKey("hdr");
+        styleRow.setKey("style");
+        String[] rgbKeys = {"light_red", "light_green", "light_blue"};
+        for (int k = 0; k < rgbRows.length; k++) rgbRows[k].setKey(rgbKeys[k]);
         for (View v : new View[] {nrRow, gammaRow, lcRow, hdrRow, styleRow, rgbReset, proEmpty}) v.setVisibility(View.GONE);
+        keep.show(false);
         for (SliderRow r : wbRows) r.setVisibility(View.GONE);
         for (SliderRow r : rgbRows) r.setVisibility(View.GONE);
         p.setOnShown(() -> refresh(Play6Snapshot.PICTURE));
@@ -230,6 +251,8 @@ final class Play6MenuPages implements MenuController.Pages {
         }
         choiceIf(gammaRow, custom && g2 ? sn.gamma : null, 8);
         choiceIf(lcRow, memcOk ? sn.localContrast : null, 3);
+        // the option of every mode but Game (where the page has none of its rows, proEmpty)
+        keep.show(ok && !Play6MenuGates.gamePicture(sn.pictureMode));
         Boolean hdr = ok && Play6MenuGates.hdrMode(sn.pictureMode) ? sn.hdrAuto : null;
         visible(hdrRow, hdr != null);
         if (hdr != null) {
@@ -250,6 +273,7 @@ final class Play6MenuPages implements MenuController.Pages {
         visible(rgbReset, rgb);
         // the Game picture mode (666 = 4) has none of these rows: the stock hint says how to leave it
         visible(proEmpty, ok && Play6MenuGates.gamePicture(sn.pictureMode));
+        pro.valuesShown();                                    // a remote key waiting for these values (ProKeys)
     }
 
     private static int indexOf(int[] arr, Integer v) {

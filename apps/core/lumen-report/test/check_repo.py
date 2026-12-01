@@ -129,7 +129,7 @@ for p in profiles:
 MC = read(os.path.join(G, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"))
 # ModuleScreens.available takes the profile since hotspot (5b81d69f): a module row may read its profile options
 for w in ["if (MenuSpec.module(f)) return profile.has(f) && ModuleScreens.available(app, profile, f);",
-          "closeThen(() -> { if (!ModuleScreens.open(app, f)) host.toast(R.string.lumen_m_toast_failed); });"]:
+          "closeThen(() -> { if (!ModuleScreens.open(app, f, back)) host.toast(R.string.lumen_m_toast_failed); });"]:
     if w not in MC:
         fail("MenuController lost: " + w)
 if "ReportScreen.open(c)" not in read(os.path.join(G, "apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.java")):

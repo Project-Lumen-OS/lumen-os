@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.view.View;
 
+import org.lumen.menu.PictureSpot;
 import org.lumen.menu.ShiftRange;
 import org.lumen.projector.R;
 
@@ -57,6 +58,7 @@ public final class ScreensTest {
             corner(tag);
             shift(tag);
         }
+        picture();
         everyLocale(res);
         System.out.println(fails == 0 ? "ok   screens: " + checks + " checks" : "screens: " + fails + " of " + checks + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -213,6 +215,44 @@ public final class ScreensTest {
             png(page(tag, right, "right"), "shift_right_end_" + tag);
             png(page(tag, corner, "corner"), "shift_top_left_end_" + tag);
         }
+    }
+
+    /** PICTURE kind (gmpf digital zoom and shift): the panel outline and the picture where the vendor's corners put it. */
+    static BufferedImage draw(ShiftRangeView v) {
+        BufferedImage img = new BufferedImage(520, 520, BufferedImage.TYPE_INT_ARGB);
+        fill(img, QpdStyle.PANEL);
+        v.draw(new Canvas(img));
+        return img;
+    }
+
+    static void picture() {
+        // panel 384 x 216 in the 520 scene: x 68..452, y 152..368; the right half of the panel = x 260..452
+        int[] rightHalf = {1920, 0, 3840, 0, 3840, 2160, 1920, 2160}, leftHalf = {0, 0, 1920, 0, 1920, 2160, 0, 2160};
+        android.os.SystemClock.now = 1000;
+        ShiftRangeView v = new ShiftRangeView(CTX);
+        v.layout(0, 0, 520, 520);
+        v.show(PictureSpot.of(rightHalf, 3840, 2160, PictureSpot.LEFT));
+        BufferedImage a = draw(v);
+        check(isAccent(a.getRGB(452, 260)) && isAccent(a.getRGB(260, 180)), "picture: the lossless frame on the right half");
+        check(!isAccent(a.getRGB(68, 180)), "picture: nothing of the frame on the free left half");
+        check(alpha(a, 260 + 240, 260) < alpha(a, 260 - 240, 260), "picture: only LEFT possible, the right arrow spent");
+        v.show(PictureSpot.of(leftHalf, 3840, 2160, PictureSpot.RIGHT));
+        int before = v.invalidates;
+        BufferedImage b = draw(v);
+        check(isAccent(b.getRGB(452, 260)) && !isAccent(b.getRGB(68, 180)), "picture: a new read glides, the first frame stays");
+        check(v.invalidates > before, "picture: a glide asks for the next frame");
+        android.os.SystemClock.now += ShiftRangeView.GLIDE_MS;
+        BufferedImage c = draw(v);
+        check(isAccent(c.getRGB(68, 180)) && !isAccent(c.getRGB(452, 180)), "picture: after the glide the frame is on the left half");
+        before = v.invalidates;
+        draw(v);
+        check(v.invalidates == before, "picture: no redraw asked once it stands");
+        v.digital(true);
+        BufferedImage d = draw(v);
+        check(bright(d.getRGB(68, 180)) && !isAccent(d.getRGB(68, 180)), "picture: the digital frame is white");
+        v.ownArrows(false);
+        BufferedImage e = draw(v);
+        check(alpha(e, 260 - 240, 260) == alpha(e, 260 - 240, 200), "picture: no own arrows where the screen draws them");
     }
 
     /** Review only: the range picture in the LensActivity card (title, tabs, picture, hint) with the X50 app texts. */

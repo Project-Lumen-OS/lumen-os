@@ -36,7 +36,7 @@ public final class MenuSpec {
     public static final String NETWORK = "network";
     /**
      * Stock Input source (root/signal of 1.3.38): the source list, the source at power-on, HDMI-CEC and the HDMI input
-     * options. A page of All settings only (the Input tile keeps opening the sources at once).
+     * options. A page of All settings only (the Input tile opens the input picker at once).
      */
     public static final String SOURCE = "source";
     /**
@@ -158,17 +158,19 @@ public final class MenuSpec {
                             FeatureId.FOCUS_GUIDE}}},
             {LAMP, new Object[][]{{null, FeatureId.LAMP, FeatureId.BOOST}}},
             {PICTURE, new Object[][]{                   // stock image page: the iris under the light level, then the mode
-                    {null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
+                    {null, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_IRIS_LIGHT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_DV_SCREEN,
                             FeatureId.PICTURE_CUSTOM_NEW,
                             FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP,
                             FeatureId.PICTURE_MEMC, FeatureId.PICTURE_WB, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT,
                             FeatureId.PICTURE_CC, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR,
                             FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST,
                             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING,
-                            FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
-                            FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_CUSTOM_DELETE,
+                            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
+                            FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_INPUTS,
+                            FeatureId.PICTURE_CUSTOM_DELETE,
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
-                            FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D},
+                            FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D,
+                            FeatureId.PICTURE_DBLE_OFF_3D},
                     {"hdmi", FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT}}},
             {SOUND, new Object[][]{
                     {null, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
@@ -193,8 +195,8 @@ public final class MenuSpec {
                     {DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION, FeatureId.SETTINGS_MENU_SIDE,
                             FeatureId.SETTINGS_MENU_DENSITY},
-                    {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS, FeatureId.VOICE_SPEAK,
-                            FeatureId.VOICE_KEY},
+                    {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
+                            FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY},
                     {"apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
                             FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL},
                     // stock small_title_more: Advanced settings (more_setting), its power on and off page behind it
@@ -247,7 +249,9 @@ public final class MenuSpec {
             FeatureId.NETWORK_HOTSPOT_PASSWORD, FeatureId.NETWORK_HOTSPOT_RESET, FeatureId.SOURCE_LIST,
             FeatureId.BLUETOOTH_ADD, FeatureId.SETTINGS_HDMI, FeatureId.MIRROR_DIAG, FeatureId.SETTINGS_LICENCES,
             FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE,
-            FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID));
+            FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID,
+            // the menu's own actions of the picture page of every input (InputCopy), as the hotspot's restore default
+            FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO));
 
     /**
      * Settings of shared modules the menu reads and writes itself (ModuleScreens, no device adapter): a profile names
@@ -260,7 +264,8 @@ public final class MenuSpec {
             FeatureId.SIGNAL_REFRESH, FeatureId.SOUND_KEY_TONE, FeatureId.SETTINGS_COLOUR_VISION,
             FeatureId.SETTINGS_SCREENSAVER_DELAY, FeatureId.NETWORK_HOTSPOT, FeatureId.POWER_ON_MUSIC,
             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
-            FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME));
+            FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
+            FeatureId.PICTURE_INPUTS_SAME));
 
     /**
      * Rows with no place in All settings that the quick menu editor still offers: picture off (option B 2026-11-26: it
@@ -291,7 +296,7 @@ public final class MenuSpec {
      * open behind them, so no device adapter has a part in the page row itself.
      */
     public static final Set<FeatureId> MODULE_PAGES = Collections.unmodifiableSet(EnumSet.of(FeatureId.FOCUS_SETTINGS,
-            FeatureId.SETTINGS_ADVANCED, FeatureId.SETTINGS_POWER_ON_OFF));
+            FeatureId.SETTINGS_ADVANCED, FeatureId.SETTINGS_POWER_ON_OFF, FeatureId.PICTURE_INPUTS));
 
     /**
      * Module settings every projector has, so no profile names them: the quick menu editor offers them (the volume,
@@ -343,6 +348,9 @@ public final class MenuSpec {
                     FeatureId.PICTURE_DV_SCREEN_GAIN}}},
             {FeatureId.PICTURE_DB_PAGE, new Object[][]{{null, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
                     FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET}}},
+            // the picture values of every input (InputCopy, an option, off = stock): the switch, the copy, its undo
+            {FeatureId.PICTURE_INPUTS, new Object[][]{{null, FeatureId.PICTURE_INPUTS_SAME, FeatureId.PICTURE_INPUTS_COPY,
+                    FeatureId.PICTURE_INPUTS_UNDO}}},
             // stock General > Advanced settings (more_setting) > Power on and off (boot_and_power_off_settings), in the
             // stock order: signal_boot_source_info, voice_boot_music, power_on; then the advanced page itself
             {FeatureId.SETTINGS_POWER_ON_OFF, new Object[][]{{null, FeatureId.POWER_BOOT_SOURCE, FeatureId.POWER_ON_MUSIC,

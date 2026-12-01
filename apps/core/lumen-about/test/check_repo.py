@@ -184,7 +184,7 @@ else:
     for f in sorted(want_files - set(os.path.relpath(f, M) for f in files)):
         fail("Lumen Installer is in a language this module has no texts for: %s" % f)
     want_files |= set("src/org/lumen/about/%s.java" % c for c in
-                      ("XgimiFacts", "LightEngine", "FirmwareParts", "AboutRow", "AboutRows", "RowText"))
+                      ("XgimiFacts", "LightEngine", "DlpParts", "FirmwareParts", "AboutRow", "AboutRows", "RowText"))
     if listed != want_files:
         fail("%s: lists %s, want %s" % (lst, sorted(listed ^ want_files), "the plain row classes and the text files of the app's languages"))
 for c in glob.glob(os.path.join(G, "apps/LumenInstaller/src/org/lumen/about/*.java")):
@@ -214,10 +214,17 @@ FORBID = (
     (r"XGIMI_[A-Z0-9][A-Z0-9_]*\.bin", "names a firmware file in the code"),
     (r"product-library\.static\.xgimi\.com/firmware/[A-Za-z]", "names an official address in the code"),
 )
+# the one table of model data: DlpParts.java, written from the registry's dlp_controller keys by
+# tools/devices/dlp_parts.py (run.sh checks it equals the registry); its model codes are the registry's, nothing else
+GENERATED = {"DlpParts.java": "names a model code in the code"}
 for p in sorted(glob.glob(os.path.join(S, "*.java"))):
     code = read(p)
     body = re.sub(r"/\*.*?\*/|//[^\n]*", "", code, flags=re.S)  # comments may name examples
+    if os.path.basename(p) in GENERATED and "Written by tools/devices/dlp_parts.py" not in code:
+        fail("%s is not the table tools/devices/dlp_parts.py writes" % os.path.basename(p))
     for rx, what in FORBID:
+        if GENERATED.get(os.path.basename(p)) == what:
+            continue
         if re.search(rx, body):
             fail("%s %s" % (os.path.basename(p), what))
     if os.path.basename(p) != "XgimiFacts.java" and re.search(r'"/[A-Za-z]', body):

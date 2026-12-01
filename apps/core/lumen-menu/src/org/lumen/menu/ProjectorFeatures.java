@@ -29,6 +29,16 @@ public interface ProjectorFeatures {
      */
     Set<FeatureId> implemented();
 
+    /**
+     * The gate every adapter puts before a write, an action or a screen: {@code f} belongs to a row it implements, a
+     * picture slider by its {@link FeatureId#PICTURE_PQ} row ({@link FeatureId#row()}). {@link #implemented()} names
+     * rows, never the slider items: a gate on the item itself refused every brightness, contrast, saturation and
+     * sharpness step without a word while the slider stayed where the user left it (Z9X HB, 2026-11-30).
+     */
+    static boolean offers(Set<FeatureId> implemented, FeatureId f) {
+        return f != null && implemented != null && implemented.contains(f.row());
+    }
+
     /** True when the device link answers right now (cheap, main thread). False: the menu shows "not ready". */
     boolean ready();
 
@@ -44,6 +54,13 @@ public interface ProjectorFeatures {
      * the app or of lumen-menu) so the menu can show it.
      */
     void set(FeatureId feature, String value, Consumer<Result> cb);
+
+    /**
+     * The vendor's input of the picture on screen (getCurrentInputSource: 0 the apps and the player, 1..3 an HDMI
+     * port), on the main thread; null when it could not be read. The picture values of every input ({@link
+     * InputCopy}) are keyed by it as the vendor keys them; an adapter without it answers null (nothing is copied).
+     */
+    default void readInput(Consumer<Integer> cb) { cb.accept(null); }
 
     /** Runs a one-shot action (kind ACTION: Auto keystone now, Autofocus now, picture reset, ...). */
     void run(FeatureId action, Consumer<Result> cb);

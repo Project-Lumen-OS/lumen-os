@@ -39,6 +39,19 @@ public final class Ui {
         return design * scale(c);
     }
 
+    /**
+     * Design px per dp of the screens laid out in Android dp before the stock density: they were drawn on the
+     * 960x540 dp box of the 1080p UI at density 320, 1 dp = 2 px. The UI runs at the stock 240 since 2026-11-30
+     * (devices/_image/first_start_prop.txt), where an Android dp is 1.5 px, so such a size goes through
+     * {@link #boxDp} and keeps its pixels: a Lumen screen sizes by the width, never by the density.
+     */
+    public static final float DESIGN_PX_PER_BOX_DP = 2f;
+
+    /** A size of a screen laid out in the 960x540 dp box ({@link #DESIGN_PX_PER_BOX_DP}) in real px, rounded. */
+    public static int boxDp(Context c, float dp) {
+        return px(c, dp * DESIGN_PX_PER_BOX_DP);
+    }
+
     /** Inter at a text role: the face of {@link Inter#of} for the role's weight and optical size. */
     public static Typeface font(Context c, TextStyle s) {
         return Inter.of(c, s.weight, s.opticalSize());

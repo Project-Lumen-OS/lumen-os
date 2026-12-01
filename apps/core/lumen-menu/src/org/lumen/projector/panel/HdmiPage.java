@@ -24,8 +24,9 @@ import java.util.concurrent.Executors;
 
 /**
  * The HDMI page of every projector (settings.hdmi, All settings, Input source; the HDMI-CEC page's HDMI options row
- * opens it too), in the menu's own rows: the two switches and the source at power-on of org.lumen.tvinput (the stock
- * signal page's signal_source_setting_auto and signal_boot_source_info), then every HDMI port with what is on it. The
+ * opens it too), in the menu's own rows: the switches and the source at power-on of org.lumen.tvinput (the stock
+ * signal page's signal_source_setting_auto and signal_boot_source_info, then Lumen's "Exit HDMI with the Back button":
+ * on as stock, off = only HOME leaves the input, a tester's wish), then every HDMI port with what is on it. The
  * options are the HDMI app's (lumen-hdmiports HdmiPorts.prefs), the port states the one PortState of that app, read
  * the same way Lumen Home's chips read them; OK on a port opens it. It replaces the HDMI app's own settings screen.
  */
@@ -41,7 +42,7 @@ final class HdmiPage {
     private final Context app;
     private final Host host;
     final Page page;
-    private final ToggleRow autoSwitch, returnHome;
+    private final ToggleRow autoSwitch, returnHome, backLeaves;
     private final ChoiceRow boot;
     private final HeaderRow portsHeader;
     private final List<View> portRows = new ArrayList<>();
@@ -58,6 +59,9 @@ final class HdmiPage {
                 (row, on) -> write(row, () -> HdmiPorts.setPref(app, HdmiPorts.AUTO_SWITCH, on))));
         returnHome = page.add(new ToggleRow(app, s(R.string.lumen_m_hdmi_return_home),
                 (row, on) -> write(row, () -> HdmiPorts.setPref(app, HdmiPorts.RETURN_HOME, on))));
+        backLeaves = page.add(new ToggleRow(app, s(R.string.lumen_m_hdmi_back_leaves),
+                (row, on) -> write(row, () -> HdmiPorts.setPref(app, HdmiPorts.BACK_LEAVES, on))));
+        page.add(new TextRow(app, s(R.string.lumen_m_hdmi_back_leaves_note)));
         boot = page.add(new ChoiceRow(app, s(R.string.lumen_m_hdmi_boot_source), new CharSequence[]{
                 s(R.string.lumen_home_screen)}, (row, i) -> {
                     int port = i <= 0 || i > bootPorts.size() ? HdmiPorts.BOOT_HOME : bootPorts.get(i - 1);
@@ -68,6 +72,7 @@ final class HdmiPage {
         portsHeader = page.add(new HeaderRow(app, s(R.string.lumen_m_hdmi_inputs)));
         autoSwitch.setPending(true);
         returnHome.setPending(true);
+        backLeaves.setPending(true);
         page.setOnShown(this::shown);
     }
 
@@ -108,6 +113,7 @@ final class HdmiPage {
     private void apply(Bundle prefs, List<HdmiPort> ports) {
         autoSwitch.setPending(false).setChecked(prefs == null ? null : prefs.getBoolean(HdmiPorts.AUTO_SWITCH));
         returnHome.setPending(false).setChecked(prefs == null ? null : prefs.getBoolean(HdmiPorts.RETURN_HOME));
+        backLeaves.setPending(false).setChecked(prefs == null ? null : prefs.getBoolean(HdmiPorts.BACK_LEAVES, true));
         bootPorts.clear();
         List<CharSequence> opts = new ArrayList<>();
         opts.add(s(R.string.lumen_home_screen));
@@ -146,14 +152,9 @@ final class HdmiPage {
         return p.title == null ? label : label + "  " + p.title;
     }
 
-    /** The one wording of a port state, the same on Lumen Home's chips (HdmiPort's states, lumen-common-strings). */
+    /** The one wording of a port state, the same on Lumen Home's chips (lumen-hdmiports HdmiPorts.words). */
     static String stateText(Context c, HdmiPort p) {
-        switch (p.state) {
-            case HdmiPort.ON: return c.getString(R.string.lumen_connected);
-            case HdmiPort.ASLEEP: return c.getString(R.string.lumen_asleep);
-            case HdmiPort.NO_SIGNAL: return c.getString(R.string.lumen_no_signal);
-            default: return c.getString(R.string.lumen_not_connected);
-        }
+        return HdmiPorts.words(c, p.state);
     }
 
     private static String sig(List<HdmiPort> ports) {

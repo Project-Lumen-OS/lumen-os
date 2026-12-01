@@ -601,11 +601,15 @@ public final class OldWalk {
         System.out.print(out);
     }
 
+    /** Scenario values only the 1.1 walk reads: Lumen's Turn off DBLE in 3D (no 1.0.10 row). */
+    static final java.util.Set<String> NEW_ONLY = new java.util.HashSet<>(Arrays.asList("dbleOff3d"));
+
     static O toO(Object o) throws Exception {
         if (o == null) return null;
         @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
         O in = new O();
         for (Map.Entry<String, Object> e : m.entrySet()) {
+            if (NEW_ONLY.contains(e.getKey())) continue;
             Field f = O.class.getDeclaredField(e.getKey());
             f.setAccessible(true);
             Object v = e.getValue();

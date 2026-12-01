@@ -19,6 +19,11 @@ public final class LockedRow {
         return dev != null && f != null && now != null && dev.locked(f, now) != null;
     }
 
+    /** {@link #locked} or the shared iris rule: the light level rows while the iris holds the light ({@link IrisRule}). */
+    public static boolean locked(ProjectorFeatures dev, MenuProfile profile, FeatureId f, MenuState now) {
+        return IrisRule.blocked(profile, f, now) != null || locked(dev, f, now);
+    }
+
     /** The alpha of an enabled row: dimmed while closed, full otherwise. */
     public static float alpha(boolean locked) { return locked ? ALPHA : 1f; }
 }

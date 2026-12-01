@@ -47,10 +47,11 @@ import java.util.List;
  * <p>Keys: BACK goes to the source while a CEC source on the port gives the picture (stock xhplayer
  * InputActivity.dispatchKeyEvent: hasSignal and isCEC, the same on the Z9X and the HB; the hint "HOME leaves" once per
  * visit where stock shows it, res bool tvinput_back_hint: stock gates it with ro.vendor.xgimi.system.isatv), else BACK
- * leaves, also when the source did not take it; MENU opens the source list; INFO (or OK when no CEC device consumes it)
- * shows the banner; OK on an asleep CEC source wakes it (deviceSelect, CEC control on); everything else goes
- * to TvView -> HdmiSession (forwarded over CEC when a CEC source is present). The SOURCE key never reaches
- * us: it is a global key (GlobalKeyReceiver).
+ * leaves at the UP of a press the viewer saw, also when the source did not take it, unless the HDMI option "Back leaves
+ * the input" is off (BackKey, Prefs.BACK_LEAVES: then only HOME leaves); MENU opens the source list; INFO (or OK
+ * when no CEC device consumes it) shows the banner; OK on an asleep CEC source wakes it (deviceSelect, CEC control
+ * on); everything else goes to TvView -> HdmiSession (forwarded over CEC when a CEC source is present). The SOURCE key
+ * never reaches us: it is a global key (GlobalKeyReceiver).
  *
  * <p>Banner (top start, BrandCard): the CEC device's brand (Brands) or name large, with our glyph for its kind on
  * an accent tile, and its port small ("HDMI 1"); without a device the port and its state. Shown on tune, on
@@ -111,6 +112,8 @@ public class PassthroughActivity extends Activity {
     private boolean mVideoAvailable;
     /** The "BACK controls the device, HOME leaves" hint was shown since the viewer came to the front. */
     private boolean mBackHintShown;
+    /** The viewer's own BACK press (BackKey: leaves at its UP unless Back is set not to leave the input). */
+    private final BackKey mBack = new BackKey();
     /** Session error to show instead of the port state (string id; 0 = none): failed, busy, unknown input. */
     private int mError;
     /** A "source unplugged -> home" countdown is running. */
@@ -596,16 +599,19 @@ public class PassthroughActivity extends Activity {
             switch (event.getKeyCode()) {
                 case KeyEvent.KEYCODE_BACK:
                     if (backGoesToSource()) {
+                        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                            mBack.down(event.getDownTime(), event.getRepeatCount());
+                        }
                         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !mBackHintShown
                                 && getResources().getBoolean(R.bool.tvinput_back_hint)) {
                             mBackHintShown = true;
                             Toast.makeText(this, R.string.back_key_guide, Toast.LENGTH_LONG).show();
                         }
-                        break;  // to TvView -> HdmiSession; not taken there -> onUnhandledInput leaves
+                        break;  // to TvView -> HdmiSession; not taken there -> onUnhandledInput (BackKey)
                     }
-                    // falls through: no CEC source on screen, BACK leaves
+                    // falls through: no CEC source on screen, BACK is the viewer's (BackKey)
                 case KeyEvent.KEYCODE_ESCAPE:
-                    if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) finish();
+                    back(event);
                     return true;
                 case KeyEvent.KEYCODE_MENU:
                 case KeyEvent.KEYCODE_TV_INPUT:
@@ -635,6 +641,19 @@ public class PassthroughActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
 
+    /**
+     * The viewer's own BACK (and ESCAPE): its DOWN is noted, its UP leaves the input unless the HDMI option "Back
+     * leaves the input" is off (BackKey); HOME always leaves.
+     */
+    private void back(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            mBack.down(e.getDownTime(), e.getRepeatCount());
+        } else if (e.getAction() == KeyEvent.ACTION_UP
+                && mBack.leaves(e.getDownTime(), e.isCanceled(), Prefs.get(this, Prefs.BACK_LEAVES))) {
+            finish();
+        }
+    }
+
     /** BACK is the source's key: a picture, CEC control on and a CEC source on the port (as HdmiSession forwards). */
     private boolean backGoesToSource() {
         if (!mVideoAvailable || mInputId == null || !Prefs.get(this, Prefs.CEC_CONTROL)) return false;
@@ -647,8 +666,8 @@ public class PassthroughActivity extends Activity {
             if (e instanceof KeyEvent) {
                 KeyEvent k = (KeyEvent) e;
                 if (k.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-                    // the source did not take BACK: it leaves, as without a CEC source
-                    if (k.getAction() == KeyEvent.ACTION_UP && !k.isCanceled()) finish();
+                    // the source did not take BACK: the viewer's BACK, as without a CEC source
+                    if (k.getAction() == KeyEvent.ACTION_UP) back(k);
                     return true;
                 }
                 if (k.getAction() == KeyEvent.ACTION_UP

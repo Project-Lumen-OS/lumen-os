@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+"""Settings button walk on an EMULATOR (test APK of test/ui/build.sh, never a projector): the short press of the remote's
+settings button (the gear) as the user's setting "Short press of the settings button" (General) picks it, with remote
+keys on the setting's row and the gear press the projector apps' key receivers hand to the menu (MenuWalkActivity GEAR
+broadcast = MenuController.onGearShort; that every family's receiver calls it is checked by test/keytools/wiring.py).
+
+    python3 gear_walk.py SERIAL PACKAGE [FIRST]   (adb from $ADB; run_gear.sh builds and installs the APKs)
+
+FIRST = the model's stock start, quick_menu (default) or picture (TITAN). Checks: a fresh install starts on FIRST and
+the gear opens that screen; General lists the row once, right after Remote buttons, on FIRST; one key on it gives the
+other choice and stores it, the gear opens that one; the key back gives FIRST again. The card: the gear opens it and
+closes it again. Picture: the gear opens All settings on Picture with the focus on a row of the Picture page (not the
+rail), a second press closes it, BACK goes up one level (list, rail, the card, closed). SHOT_DIR=dir saves a screenshot of the row and of
+Picture settings. One PASS/FAIL line per check, exit 1 on any failure.
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+
+ADB = os.environ.get("ADB", "adb")
+SERIAL, PKG = sys.argv[1], sys.argv[2]
+FIRST = sys.argv[3] if len(sys.argv) > 3 else "quick_menu"            # the model's stock start (keys.gear_short)
+ACT = "org.lumen.menu.walk.MenuWalkActivity"
+KEY = {"up": 19, "down": 20, "left": 21, "right": 22, "ok": 23, "back": 4}
+ROW, BUTTONS = "Short press of the settings button", "Remote buttons"
+OPTIONS = ("quick_menu", "picture")                                   # the row's options in the profile's order
+SHOT_DIR = os.environ.get("SHOT_DIR")
+FAILS = []
+
+
+def sh(cmd):
+    return subprocess.run([ADB, "-s", SERIAL, "shell", cmd], capture_output=True, text=True, timeout=40).stdout.replace("\r", "")
+
+
+def key(n, wait=1.0):
+    sh("input keyevent %d" % KEY[n])
+    time.sleep(wait)
+
+
+def gear(wait=2.5):
+    sh("am broadcast -a org.lumen.menu.walk.GEAR -p %s" % PKG)
+    time.sleep(wait)
+
+
+def state():
+    t = sh("dumpsys activity %s/%s" % (PKG, ACT))
+    s = {"rows": [], "raw": t, "menu": "", "focus": "", "gear": ""}
+    for line in t.splitlines():
+        line = line.strip()
+        for k in ("menu", "focus", "gear"):
+            if line.startswith("walk.%s " % k):
+                s[k] = line
+        if line.startswith("walk.row "):
+            s["rows"].append(line)
+    return s
+
+
+def check(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok or not detail else "  (" + detail[:400] + ")"))
+    if not ok:
+        FAILS.append(name)
+    return ok
+
+
+def titles(rows):
+    out = []
+    for r in rows:
+        m = re.search(r" title=(.*?)(?: value=| text=| desc=| checked=| index=| known=|$)", r)
+        out.append(m.group(1).strip() if m else "")
+    return out
+
+
+def showing(s):
+    return "showing=true" in s["menu"]
+
+
+def shot(name):
+    if SHOT_DIR:
+        os.makedirs(SHOT_DIR, exist_ok=True)
+        with open(os.path.join(SHOT_DIR, name + ".png"), "wb") as f:
+            f.write(subprocess.run([ADB, "-s", SERIAL, "exec-out", "screencap", "-p"], capture_output=True, timeout=40).stdout)
+
+
+def start(extra):
+    sh("am force-stop " + PKG)
+    sh("input keyevent 3")
+    time.sleep(1)
+    sh("am start -n %s/%s %s" % (PKG, ACT, extra))
+    time.sleep(4)
+
+
+def close_all():
+    for _ in range(5):
+        if not showing(state()):
+            return True
+        key("back", 1.2)
+    return not showing(state())
+
+
+def to_row():
+    """All settings > General with the focus on the settings button's row; the row's dump line, or None."""
+    start("--es section general")
+    s = state()
+    t = titles(s["rows"])
+    check("General lists Short press of the settings button once", t.count(ROW) == 1, ", ".join(t))
+    check("the row stands right after Remote buttons", ROW in t and BUTTONS in t and t.index(ROW) == t.index(BUTTONS) + 1,
+          ", ".join(t))
+    key("right")
+    for _ in range(len(t) + 3):
+        if "title=" + ROW in state()["focus"]:
+            break
+        key("down", 0.7)
+    s = state()
+    return s["focus"] if check("DOWN reaches the row", "title=" + ROW in s["focus"], s["focus"]) else None
+
+
+def index_of(line):
+    m = re.search(r" index=(\d+)", line)
+    return int(m.group(1)) if m else -1
+
+
+def step(k, want_index, want_token):
+    """One key on the focused choice row; it stands on option {want_index} and the setting stores {want_token}."""
+    key(k, 1.8)                                                       # a choice row commits 500 ms after the key
+    s = state()
+    check("%s moves the row to %s" % (k.upper(), OPTIONS[want_index]), "title=" + ROW in s["focus"]
+          and index_of(s["focus"]) == want_index, s["focus"])
+    check("the setting stores %s" % want_token, "choice=%s " % want_token in s["gear"] + " ", s["gear"])
+
+
+def picture_cycle():
+    """The gear opens All settings on Picture (focus on a row of the page), closes it, opens it again, BACK goes up."""
+    start("--ez idle true")
+    gear()
+    s = state()
+    check("the gear opens All settings on Picture", showing(s) and " all=picture" in s["gear"], s["menu"] + " " + s["gear"])
+    t = titles(s["rows"])
+    ft = re.search(r" title=(.*?)(?: value=| text=| desc=| checked=| index=| known=|$)", s["focus"])
+    check("the focus is on a row of the Picture page, not on the rail",
+          "RailItem" not in s["focus"] and ft is not None and ft.group(1).strip() in t, s["focus"] + " | " + ", ".join(t))
+    shot("02_gear_picture_settings")
+    gear()
+    check("the gear again closes Picture settings", not showing(state()), state()["menu"])
+    gear()
+    check("and opens it again", " all=picture" in state()["gear"], state()["gear"])
+    key("back", 1.2)
+    s = state()
+    check("BACK in the list: the rail (All settings stays)", showing(s) and " all=picture" in s["gear"] and "RailItem" in s["focus"],
+          s["focus"] + " " + s["gear"])
+    key("back", 1.5)
+    s = state()
+    check("BACK on the rail: the card", showing(s) and " all=none" in s["gear"], s["menu"] + " " + s["gear"])
+    key("back", 1.5)
+    check("BACK on the card: closed", not showing(state()), state()["menu"])
+
+
+def card_cycle(what):
+    """The gear opens the quick settings card and closes it again."""
+    start("--ez idle true")
+    gear()
+    s = state()
+    check("%s: the gear opens the quick settings card" % what, showing(s) and " all=none" in s["gear"]
+          and "panel=QpdPanel" in s["menu"], s["menu"] + " " + s["gear"])
+    gear()
+    check("%s: the gear again closes the card" % what, not showing(state()), state()["menu"])
+
+
+def cycle(token, what):
+    if token == "picture":
+        picture_cycle()
+    else:
+        card_cycle(what)
+
+
+def main():
+    sh("pm clear " + PKG)
+    start("--ez idle true")
+    s = state()
+    check("nothing open before the first press", not showing(s), s["menu"])
+    check("a fresh install starts as the model's stock: %s" % FIRST, "choice=%s " % FIRST in s["gear"] + " ", s["gear"])
+    cycle(FIRST, "fresh")
+
+    other = OPTIONS[1 - OPTIONS.index(FIRST)]
+    f = to_row()
+    if f is not None:
+        check("the row stands on %s" % FIRST, index_of(f) == OPTIONS.index(FIRST), f)
+        step("right" if FIRST == OPTIONS[0] else "left", OPTIONS.index(other), other)
+        shot("01_general_row_" + other)
+    check("BACK closes All settings", close_all())
+    cycle(other, "changed")
+
+    f = to_row()
+    if f is not None:
+        check("the row stands on %s" % other, index_of(f) == OPTIONS.index(other), f)
+        step("left" if FIRST == OPTIONS[0] else "right", OPTIONS.index(FIRST), FIRST)
+    close_all()
+    cycle(FIRST, "back")
+    sh("am force-stop " + PKG)
+    print("gear_walk %s: %s" % (PKG, "PASS" if not FAILS else "FAIL %d" % len(FAILS)))
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

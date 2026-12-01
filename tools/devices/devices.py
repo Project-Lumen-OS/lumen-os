@@ -78,6 +78,10 @@ platform and hardware):
   hal_family        optional: the HAL family adapter of the one projector app (apps/LumenProjector/vendor/<vendor>/<f>)
   ota_tools         optional, update_engine only: the folder of the device's OTA host tools, tools/ota (the
                     default when absent) or tools/devices/ota (they read the wire id from devices/<codename>/ota.conf)
+  dlp_controller    optional: the DLP controller as its maker names it (TI DLPC8455), only from a published fact of
+                    the model (the maker's spec of its DMD and the chip maker's datasheet pairing), never from the
+                    vendor config: its DlpType names the vendor's driver, one for several chips (tools/devices/
+                    dlp_parts.py writes the table the About rows read, apps/core/lumen-about DlpParts.java)
 
 devices/<codename>/build.conf, same format: the image build descriptor of tools/build/build.py (every key in
 tools/build/README.md); the registry reads its host keys, the builder checks the rest (build.py check):
@@ -102,7 +106,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
             "installer_id fastboot_product forks hal_check hal_app hal_codes hal_banned").split()
-OPTIONAL = ("vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_tools", "family", "status", "hal_codes_also", "hal_unbanned", "image")
+OPTIONAL = ("vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_tools", "family", "status", "hal_codes_also", "hal_unbanned", "image", "dlp_controller")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also")

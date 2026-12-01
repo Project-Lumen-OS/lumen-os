@@ -8,7 +8,7 @@ keys with adb and CHECKS after each step what test/ui/MenuWalkActivity dumps (pa
 Checks: the card opens; the gear (round General button of the top row) takes the focus with UP and RIGHT; OK opens
 All settings; General is reached with the D-pad in the category rail; its rows list Pair remote and, right after it, Remote buttons, each
 once; DOWN reaches Remote buttons; OK opens the Remote buttons screen (org.lumen.remote.keys.KeyBindActivity in front);
-BACK returns to the screen the menu was opened on. One PASS/FAIL line per check, exit 1 on any failure."""
+BACK comes back to All settings on that row. One PASS/FAIL line per check, exit 1 on any failure."""
 import os
 import re
 import subprocess
@@ -126,11 +126,13 @@ def open_buttons():
 
 def main():
     open_buttons()
-    key("back", 2.5)
+    key("back", 3.0)
     fr = front()
     check("BACK leaves the Remote buttons screen", not any("KeyBindActivity" in x for x in fr), str(fr))
-    check("BACK returns to the screen the menu was opened on (the menu closed before the screen opened, as every"
-          " screen row)", any(ACT in x for x in fr), str(fr))
+    s = state()
+    check("BACK comes back one level: All settings on the Remote buttons row (ScreenReturnActivity, TITAN tester"
+          " 2026-11-30)", "showing=true" in s.get("menu", "") and "depth=0" not in s.get("menu", "")
+          and "title=" + BUTTONS in s.get("focus", ""), s.get("menu", "") + " | " + s.get("focus", ""))
     sh("am force-stop " + PKG)
     print("general_walk %s: %s" % (PKG, "PASS" if not FAILS else "FAIL %d" % len(FAILS)))
     return 1 if FAILS else 0

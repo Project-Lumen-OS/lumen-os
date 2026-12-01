@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">そのほか</string>
     <string name="lumen_m_picture_settings">プロフェッショナルな設定</string>
     <string name="lumen_m_black_tuning">ダイナミック黒レベル調整</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">すべての入力の映像</string>
+    <string name="lumen_m_inputs_same">すべての入力で同じ設定</string>
+    <string name="lumen_m_inputs_same_ask">この入力の %1$s（%2$s）の設定を今すぐ他のすべての入力に適用し、以降の変更もすべて共有します。続行しますか？</string>
+    <string name="lumen_m_inputs_copy">すべての入力にコピー</string>
+    <string name="lumen_m_inputs_copy_ask">この入力の %1$s（%2$s）の設定を他のすべての入力に適用します。各入力は、次にこのモードをこの信号の種類で表示したときに設定を受け取ります。続行しますか？</string>
+    <string name="lumen_m_inputs_copied">コピーしました。他の入力はこのモードを表示したときにこの設定を受け取ります。</string>
+    <string name="lumen_m_inputs_undo">コピーを元に戻す</string>
+    <string name="lumen_m_inputs_undo_ask">各入力はコピー前の %1$s（%2$s）の設定に戻ります。続行しますか？</string>
+    <string name="lumen_m_inputs_undone">以前の設定に戻しました。</string>
 </resources>

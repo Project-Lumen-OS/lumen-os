@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Więcej</string>
     <string name="lumen_m_picture_settings">Ustawienia profesjonalne</string>
     <string name="lumen_m_black_tuning">Dynamiczne dopasowanie poziomu czerni</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Obraz na wszystkich wejściach</string>
+    <string name="lumen_m_inputs_same">Te same ustawienia na wszystkich wejściach</string>
+    <string name="lumen_m_inputs_same_ask">Ustawienia %1$s (%2$s) z tego wejścia przejdą teraz na wszystkie inne wejścia, tak samo każda późniejsza zmiana. Kontynuować?</string>
+    <string name="lumen_m_inputs_copy">Kopiuj na wszystkie wejścia</string>
+    <string name="lumen_m_inputs_copy_ask">Ustawienia %1$s (%2$s) z tego wejścia przejdą na wszystkie inne wejścia. Każde wejście przejmie je, gdy następnym razem pokaże ten tryb z tym typem sygnału. Kontynuować?</string>
+    <string name="lumen_m_inputs_copied">Skopiowano. Inne wejścia przejmą te ustawienia, gdy pokażą ten tryb.</string>
+    <string name="lumen_m_inputs_undo">Cofnij kopiowanie</string>
+    <string name="lumen_m_inputs_undo_ask">Każde wejście odzyska ustawienia %1$s (%2$s), które miało przed kopiowaniem. Kontynuować?</string>
+    <string name="lumen_m_inputs_undone">Poprzednie ustawienia przywrócone.</string>
 </resources>

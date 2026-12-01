@@ -42,6 +42,9 @@
     <string name="btn_download_install">Download and install</string>
     <string name="btn_install">Install now</string>
     <string name="btn_later">Later</string>
+    <string name="live_note">This is Lumen OS Live. Its updates come through the XGIMI system: when a newer version is out, restart the projector, open Lumen OS Live there and press Prepare the new Lumen OS Live.</string>
+    <string name="live_newer_body">Lumen OS Live gets it through the XGIMI system: restart the projector, open Lumen OS Live there and press Prepare the new Lumen OS Live.</string>
+    <string name="btn_live_install">Install permanently</string>
 
     <!-- downloading -->
     <string name="dl_title">Downloading Lumen OS %1$s</string>
@@ -56,6 +59,8 @@
     <string name="btn_pause">@string/lumen_pause</string>
     <string name="btn_resume">Resume</string>
     <string name="btn_cancel">@string/lumen_cancel</string>
+    <!-- the install runs on its own: the screen closes, the install goes on (the safe first button while installing) -->
+    <string name="btn_close">@string/lumen_close</string>
 
     <!-- installing -->
     <string name="inst_title">Installing Lumen OS %1$s</string>

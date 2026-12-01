@@ -2,6 +2,8 @@
 <resources>
     <string name="lumen_m_hdmi_auto_switch">Mudar para HDMI automaticamente ao conectar um dispositivo</string>
     <string name="lumen_m_hdmi_return_home">Voltar para a tela inicial quando a fonte for desconectada</string>
+    <string name="lumen_m_hdmi_back_leaves">Sair do HDMI com o botão Voltar</string>
+    <string name="lumen_m_hdmi_back_leaves_note">Se desativado, só o botão Início sai do HDMI. Voltar continua fechando os menus.</string>
     <string name="lumen_m_hdmi_boot_source">Fonte ao ligar</string>
     <string name="lumen_m_hdmi_boot_note">Se um dispositivo ligar o projetor por HDMI-CEC, abre-se a entrada dele.</string>
     <string name="lumen_m_hdmi_inputs">Entradas</string>

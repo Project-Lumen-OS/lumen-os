@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">Dinamik</string>
     <string name="lumen_m_iris_lamp_dynamic">IRIS dinamikken parlaklık değiştirilemez.</string>
     <string name="lumen_m_iris_lamp_held">Bu IRIS ayarında parlaklık değiştirilemez.</string>
+    <string name="lumen_m_iris_light">F5.5 ve F7\'de parlaklığı düşürmeye izin ver</string>
+    <string name="lumen_m_iris_light_note">Asla fabrika parlaklığının üzerine çıkmaz</string>
 </resources>

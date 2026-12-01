@@ -35,9 +35,18 @@ MUTANTS = {
     "config_without_model": (F, 'if (m.isEmpty()) return new XgimiFacts(m, fw, "");', ""),
     "dlp_wrong_folder": (F, "file.apply(CONFIG_ROOT + m + DLP_INI)", "file.apply(CONFIG_ROOT + DLP_INI)"),
     "flash_file_ignored": (F, "file.apply(CONFIG_ROOT + m + DLP_FLASH_INI)", "null"),
-    # the light engine: names only from the file's own enum, nothing for an unknown value
-    "dlp_any_name": (LE, 'new LightEngine(chip.isEmpty() ? "" : "TI DLPC" + chip, fw, fpga, "")', 'new LightEngine("TI DLPC" + chip, fw, fpga, "")'),
+    # the light engine: a TI controller only where the file's own enum names its value, the part only from a
+    # published fact (DlpParts), never from the vendor's driver enum (a TITAN Noir Max user, 2026-11-30: DLPC8445)
+    "dlp_any_name": (LE, 'String chip = !ti ? "" : part.isEmpty() ? MAKER : part;', 'String chip = part.isEmpty() ? MAKER : part;'),
     "dlp_enum_value_ignored": (LE, "if (n.group(2).equals(v.group(1))) return n.group(1);", "return n.group(1);"),
+    "dlp_part_from_driver_enum": (LE, 'String chip = !ti ? "" : part.isEmpty() ? MAKER : part;',
+                                  'String chip = !ti ? "" : "TI DLPC" + named(dlpIni, DLP_TYPE, DLP_ENUM);'),
+    "dlp_part_ignored": (LE, 'String chip = !ti ? "" : part.isEmpty() ? MAKER : part;', 'String chip = !ti ? "" : MAKER;'),
+    "dlp_part_any_model": (LE, "String part = DlpParts.of(model);", 'String part = DlpParts.of("H0063");'),
+    "dlp_model_not_passed": (F, "LightEngine.parse(m, file.apply(", 'LightEngine.parse("", file.apply('),
+    "dlp_table_drifts": ("apps/core/lumen-about/src/org/lumen/about/DlpParts.java", 'case "G0104": return "2 x TI DLPC8555";', 'case "G0104": return "TI DLPC8555";'),
+    "dlp_registry_drifts": ("devices/_family/titan/titan.device.conf", "dlp_controller=TI DLPC8455", "dlp_controller=TI DLPC8445"),
+    "installer_without_parts": ("apps/LumenInstaller/lumen-about.files", "src/org/lumen/about/DlpParts.java\n", ""),
     "dlp_commented_value": (LE, '"(?m)^\\\\s*DlpType', '"(?m)^.*DlpType'),
     "fpga_none_shown": (LE, 'if ("NONE".equals(fpga)) fpga = "";', ""),
     "firmware_without_chip": (LE, "if (!chip.isEmpty() && flashIni != null) {", "if (flashIni != null) {"),
@@ -45,10 +54,17 @@ MUTANTS = {
     # the FPGA firmware: only from the HAL line's words "fpga version", only for a model whose config names an FPGA
     "fpga_fw_any_words": (LE, '"(?i)\\\\bfpga version\\\\s*:', '"(?i):'),
     "fpga_fw_odd_ok": (LE, '{1,4})(?![0-9A-Za-z.])");', '{1,4})");'),
-    "fpga_fw_without_fpga": (LE, "if (fpga.isEmpty() || dlpImage == null) return this;", "if (dlpImage == null) return this;"),
-    "fpga_fw_not_read": (F, "le = le.withFpgaFirmware(dlpImage.get());", "dlpImage.get();"),
-    "fpga_hal_always_asked": (F, "if (!le.fpga.isEmpty()) le = le.withFpgaFirmware(dlpImage.get());",
-                              "String hal = dlpImage.get();\n        if (!le.fpga.isEmpty()) le = le.withFpgaFirmware(hal);"),
+    "fpga_fw_without_fpga": (LE, "if (!fpga.isEmpty() && f.find()) fpgaFw = f.group(1);", "if (f.find()) fpgaFw = f.group(1);"),
+    "fpga_fw_not_read": (F, "le = le.withChipVersions(dlpImage.get());", "dlpImage.get();"),
+    "fpga_hal_always_asked": (F, "if (!le.controller.isEmpty() || !le.fpga.isEmpty()) le = le.withChipVersions(dlpImage.get());",
+                              "String hal = dlpImage.get();\n        if (!le.controller.isEmpty() || !le.fpga.isEmpty()) le = le.withChipVersions(hal);"),
+    # the controller firmware: the chip's own answer (the HAL line's words "flash version"), else the image info file
+    "chip_fw_ignored": (LE, "if (!controller.isEmpty() && c.find()) fw = c.group(1);", ""),
+    "chip_fw_without_controller": (LE, "if (!controller.isEmpty() && c.find()) fw", "if (c.find()) fw"),
+    "chip_fw_any_words": (LE, '"(?i)\\\\bflash version\\\\s*:', '"(?i)version\\\\s*:'),
+    "chip_fw_odd_ok": (LE, '{1,3})(?![0-9A-Za-z.])");', '{1,3})");'),
+    "chip_hal_only_fpga": (F, "if (!le.controller.isEmpty() || !le.fpga.isEmpty()) le", "if (!le.fpga.isEmpty()) le"),
+    "chip_null_line_crashes": (LE, "        if (dlpImage == null) return this;\n        String fw", "        String fw"),
     "fpga_fw_dropped": (AR, "part(texts, le.fpga, le.fpgaFirmware)", "le.fpga"),
     # the rows next to the model code
     "dlp_row_dropped": (AR, "if (!le.controller.isEmpty()) rows.add(row(KEY_DLP, texts.apply(RowText.DLP), part(texts, le.controller, le.firmware)));", ""),

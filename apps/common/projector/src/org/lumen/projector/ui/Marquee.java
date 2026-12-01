@@ -6,10 +6,12 @@ import android.graphics.Paint;
 import android.view.View;
 import android.view.animation.AnimationUtils;
 
+import org.lumen.ui.theme.Ui;
+
 /**
  * Lumen OS 1.0.5: a running line for text that does not fit ("the settings items must be a running line, so
  * you can read what is written"). Only while the row or tile has the focus and the text is wider than its room:
- * 1.2 s still at the start, then it scrolls at 40 dp/s until the end is visible, 1.2 s still, back to the start.
+ * 1.2 s still at the start, then it scrolls at 40 box dp/s (Ui.boxDp) until the end is visible, 1.2 s still, back.
  * Unfocused or fitting text is drawn as before (ellipsized by the caller). Drawing only: the view asks for the next
  * frame with postInvalidateOnAnimation while it scrolls, nothing runs when it does not. LTR only; in RTL the callers
  * keep their ellipsis.
@@ -29,7 +31,7 @@ public final class Marquee {
     public void draw(View v, Canvas c, CharSequence text, float left, float room, float base, Paint p) {
         float textW = p.measureText(text, 0, text.length());
         float dist = Math.max(0f, textW - room);
-        float speed = SPEED_DP * v.getResources().getDisplayMetrics().density;
+        float speed = Ui.pxf(v.getContext(), SPEED_DP * Ui.DESIGN_PX_PER_BOX_DP);
         long now = AnimationUtils.currentAnimationTimeMillis();
         if (start < 0) start = now;
         long run = (long) (dist / speed * 1000f);

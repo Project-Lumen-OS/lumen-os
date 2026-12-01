@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">Динамикалық</string>
     <string name="lumen_m_iris_lamp_dynamic">IRIS динамикалық болғанда жарықтықты өзгерту мүмкін емес.</string>
     <string name="lumen_m_iris_lamp_held">Осы IRIS мәнінде жарықтықты өзгерту мүмкін емес.</string>
+    <string name="lumen_m_iris_light">F5.5 және F7 кезінде жарықтықты азайтуға рұқсат ету</string>
+    <string name="lumen_m_iris_light_note">Зауыттық жарықтықтан ешқашан жоғары емес</string>
 </resources>

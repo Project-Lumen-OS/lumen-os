@@ -39,6 +39,8 @@
     <string name="lumen_m_iris_dynamic">Dynamic</string>
     <string name="lumen_m_iris_lamp_dynamic">Brightness cannot be changed while the iris is set to Dynamic.</string>
     <string name="lumen_m_iris_lamp_held">Brightness cannot be changed at this iris setting.</string>
+    <string name="lumen_m_iris_light">Allow lowering brightness at F5.5 and F7</string>
+    <string name="lumen_m_iris_light_note">Never above the stock light level</string>
     <string name="lumen_m_iris_f2" translatable="false">f/2.0</string>
     <string name="lumen_m_iris_f3" translatable="false">f/3.0</string>
     <string name="lumen_m_iris_f4" translatable="false">f/4.0</string>

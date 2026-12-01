@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">더 보기</string>
     <string name="lumen_m_picture_settings">전문적인 설정</string>
     <string name="lumen_m_black_tuning">다이내믹 블랙 레벨 튜닝</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">모든 입력의 화면</string>
+    <string name="lumen_m_inputs_same">모든 입력에 같은 설정</string>
+    <string name="lumen_m_inputs_same_ask">이 입력의 %1$s(%2$s) 설정이 지금 다른 모든 입력에 적용되고, 이후 변경도 모두 공유됩니다. 계속할까요?</string>
+    <string name="lumen_m_inputs_copy">모든 입력에 복사</string>
+    <string name="lumen_m_inputs_copy_ask">이 입력의 %1$s(%2$s) 설정이 다른 모든 입력에 적용됩니다. 각 입력은 다음에 이 신호 유형으로 이 모드를 표시할 때 설정을 받습니다. 계속할까요?</string>
+    <string name="lumen_m_inputs_copied">복사했습니다. 다른 입력은 이 모드를 표시할 때 이 설정을 받습니다.</string>
+    <string name="lumen_m_inputs_undo">복사 취소</string>
+    <string name="lumen_m_inputs_undo_ask">각 입력이 복사 전의 %1$s(%2$s) 설정으로 돌아갑니다. 계속할까요?</string>
+    <string name="lumen_m_inputs_undone">이전 설정으로 돌아왔습니다.</string>
 </resources>

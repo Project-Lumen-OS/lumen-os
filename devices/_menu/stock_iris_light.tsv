@@ -1,0 +1,30 @@
+# devices/_menu/stock_iris_light.tsv: why an MT9681 model offers the Lumen option "Allow lowering brightness at F5.5
+# and F7" (picture.iris_light, off = stock; X50 family adapter IrisLight, generated table StockIrisLight from this file
+# and devices/_menu/stock_laser_table.tsv by tools/devices/gen_iris_light.py).
+# link = the model's xgimipq.db settings_t_chain rows aperture_f_num 55 -> lumens_level 10 and 70 -> lumens_level 10
+# (extend 0: the vendor forces the light level 10 at f/5.5 and f/7 without storing it; the vendor log on Slava's X50
+# G0111 V1.3.38, 2026-11-30: "_setDispLumensLevel u8Level=10, isSave=0" after "_SetApertureFNum 55"). "no" for a single
+# iris (its narrow stop is f/5.0, rows 50 -> 10) and a model without an iris.
+# The option keeps every laser at or below the stock default of that aperture (the forced level 10): the light row
+# then offers 1 up to the highest level whose red, green and blue currents are all at or below the level-10 entry of
+# the vendor's laser table at that aperture, in every lumens mode measured (StockIrisLight / IrisLight.cap). That table
+# is not in the firmware: libxgimi's WhiteBalanceDataProvider computes it per unit from the factory calibration in
+# /mnt/vendor/xgimisps/whitebalance (wbSamples.json, wbConfig<lens>_iris0LvL<zoom>_iris1LvL<s1>_iris2LvL<s2>.json; the
+# dir is 0700 root, so no app reads it) and logs each applied entry (GM_DISP_WB_PROVIDER _GetDlpWhiteBalance wbData).
+# So a model offers the option only with a table read from a unit of that model (devices/_menu/stock_laser_table.tsv,
+# column table = measured); a model with the link and no table keeps the stock lock (its menu.json says so).
+# Columns: model code, firmware read, link (yes / no / unread), table (measured / none), where it was read.
+G0111	X50 V1.3.38	yes	measured	xgimiconfig partition of the stock FULL OTA; table: Slava's X50 Ultra, 2026-11-30
+G0100	X50 V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (own current.ini and whitebalance.ini, not G0111's)
+H0061	TITAN V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (G0111's current.ini, own whitebalance.ini)
+H0062	TITAN V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (G0111's current.ini, own whitebalance.ini)
+H0063	TITAN V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (G0100's current.ini, own whitebalance.ini)
+G0155	RS30 Ultra Max V1.1.42	yes	none	xgimiconfig partition of the stock FULL OTA
+G0170	RS30 Ultra V1.2.5	no	none	xgimiconfig partition of the stock FULL OTA (single iris: f/5.0)
+G0114	unread	no	none	own firmware not read (single iris: f/5.0)
+G0115	unread	unread	none	own firmware not read
+G0124	unread	no	none	own firmware not read (single iris: f/5.0)
+G0125	unread	no	none	own firmware not read (single iris: f/5.0)
+G0109	unread	no	none	MIRA 4K: no iris
+G0110	unread	no	none	MIRA 4K Pro: no iris
+G0104	unread	unread	none	AURA 3 Max: no xgimipq.db on the builders

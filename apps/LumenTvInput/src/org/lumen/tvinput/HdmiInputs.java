@@ -165,23 +165,6 @@ final class HdmiInputs {
         }
     }
 
-    /**
-     * The words for a port's PortState, the same rule Lumen Home's chips and the menu's HDMI page show (lumen-hdmiports):
-     * connected while a powered device is on it, asleep, no signal, else not connected.
-     */
-    static String portText(Context c, int portState) {
-        switch (portState) {
-            case PortState.ON:
-                return c.getString(R.string.state_connected);
-            case PortState.ASLEEP:
-                return c.getString(R.string.state_standby);
-            case PortState.NO_SIGNAL:
-                return c.getString(R.string.status_no_signal);
-            default:
-                return c.getString(R.string.state_disconnected);
-        }
-    }
-
     /** Default label given to the framework at onHardwareAdded() time ("HDMI 1 (ARC)", "HDMI 2"). */
     static String defaultLabel(Context c, int portId) {
         try {

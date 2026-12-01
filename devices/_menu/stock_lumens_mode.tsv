@@ -1,0 +1,11 @@
+# devices/_menu/stock_lumens_mode.tsv: which picture modes use which lumens mode (the vendor's EN_LUMENS index that picks
+# the laser table), per model: xgimipq.db settings_default rows name lumens_mode, rex "<src>-<x>-<picture modes>-.*".
+# The option "Allow lowering brightness at F5.5 and F7" (devices/_menu/stock_iris_light.tsv) frees the light level only
+# in a picture mode whose lumens mode has its laser table in devices/_menu/stock_laser_table.tsv; in any other picture
+# mode (performance and PC 15, office 12, a user mode the table does not name) the vendor's 10 stays as stock.
+# Columns: model, lumens mode, picture modes (vendor ids, comma separated), source.
+G0111	0	1,4,9,0,16,11,15,13,14,17,10,12	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 22
+G0111	16	24,29	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 20
+G0111	24	27,38,39,26,2,21,22,23	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 21
+G0111	15	5,6	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 23 (5 also turns Boost on: id 25)
+G0111	12	25	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 24 (Boost on: id 25)

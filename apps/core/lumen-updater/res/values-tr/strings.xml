@@ -26,6 +26,9 @@
     <string name="btn_download_install">İndir ve yükle</string>
     <string name="btn_install">Şimdi yükle</string>
     <string name="btn_later">Daha sonra</string>
+    <string name="live_note">Bu Lumen OS Live. Güncellemeleri XGIMI sistemi üzerinden gelir: yeni bir sürüm çıktığında projektörü yeniden başlatın, orada Lumen OS Live uygulamasını açın ve Prepare the new Lumen OS Live düğmesine basın.</string>
+    <string name="live_newer_body">Lumen OS Live bu sürümü XGIMI sistemi üzerinden alır: projektörü yeniden başlatın, orada Lumen OS Live uygulamasını açın ve Prepare the new Lumen OS Live düğmesine basın.</string>
+    <string name="btn_live_install">Kalıcı olarak yükle</string>
     <string name="dl_title">Lumen OS %1$s indiriliyor</string>
     <string name="dl_progress">%1$s / %2$s · %3$s/sn</string>
     <plurals name="dl_eta">

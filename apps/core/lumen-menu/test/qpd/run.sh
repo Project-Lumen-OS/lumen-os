@@ -57,7 +57,7 @@ want 'lamp = new QpdSliderRow(app, s(MenuLabels.title(FeatureId.LAMP)), lampMin(
 want 'for (MenuSpec.Tile t : spec.sliders) {' "slider tiles from MenuSpec.sliders"
 want 'if (token != null) choose(f, token);' "a choice slider step commits as a pick of its page row"
 want 'if (!sliderBusy(r)) r.setValue(step);' "a choice slider shows the step of the value read"
-want 'if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, f, st)));' "a choice slider is dimmed while stock keeps its row closed"
+want 'if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, f, st)));' "a choice slider is dimmed while stock keeps its row closed"
 grep -qF 'int[] to = QpdLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right);' "$HERE/src/org/lumen/projector/panel/QpdPanel.java" \
   || { echo "FAIL card: the grid move does not know the slider tiles or the menu's side"; bad=1; }
 # menu on the right (MenuLook): every pane is placed from the menu's side, slides start at that edge, keys between
@@ -162,6 +162,10 @@ grep -qF 'if (two != null) hh = Math.max(hh, Math.round(tp.descent() - tp.ascent
   && grep -qF 'LinearLayout.LayoutParams lp = inRow ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)' "$QE" \
   && grep -qF 'two.draw(c);' "$QE" \
   || { echo "FAIL quick editor: a card's line one line cannot hold is cut"; bad=1; }
+# a lone card in a row (the third look) keeps its height: the empty half matches the row like the cards (a fixed 1 px
+# half made the row 1 px high and the card's text ran over the cards above, beta17)
+grep -qF 'LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);' "$QE" \
+  || { echo "FAIL quick editor: a lone look card is squeezed by its empty half"; bad=1; }
 # the slider track and a choice row's arrows keep their sides in every language (the remote's LEFT / RIGHT, which the
 # menu does not swap): drawTrack and the CHOICE arrows never read the direction
 awk '/private void drawTrack\(/,/^    }$/' "$QF" | grep -q rtl && { echo "FAIL rtl: the slider track mirrors, its keys do not"; bad=1; }
@@ -224,14 +228,21 @@ want 'return !MenuSpec.allSettingsOnly(key) && popupPage(key) != null;' "gear an
 # those, built after the extension rows and again when an extension adds rows; All settings keeps the full page
 want '        for (String sec : spec.popups.keySet()) tilePopup(sec);' "section popups without the card's own tiles"
 want '        List<FeatureId> keep = spec.popupRowsOf(sec);' "popup rows from MenuSpec.popupRowsOf"
-want '            if (f != null && !keep.contains(f.parent != null ? f.parent : f)) continue;' "popup leaves out the tiled rows"
+want '            if (f != null && !keep.contains(f.row())) continue;' "popup leaves out the tiled rows"
 want '            if (v instanceof HeaderRow && !keepsTitle((HeaderRow) v, keep)) continue;' "popup drops a header without rows"
 want '        return group == null || !Collections.disjoint(group, keep);' "a module's own title stays with its rows in a popup"
 want '        if (full == null || MenuSpec.allSettingsOnly(sec) || keep.isEmpty()' "no tile popup of an All settings only section"
 want '        tilePopup(sec);' "extension rows reach the popup"
 want '        if (sum != 0) featureOf.put(p.add(new TextRow(app, s(sum))), f);' "a summary goes with its row"
-# Input tile: the device's input popup (pages API)
-want 'if (FeatureId.INPUT.id.equals(key)) return devicePages == null ? null : devicePages.page(FeatureId.INPUT, this);' "Input tile popup from the device pages"
+# BACK in All settings goes one level (QpdLayout.backStep), LEFT off the rail too
+QP="$HERE/src/org/lumen/projector/panel/QpdPanel.java"
+grep -qF 'switch (QpdLayout.backStep(stack.size(), all.inList(root.findFocus()))) {' "$QP" \
+  || { echo "FAIL back: All settings BACK does not follow the one-level rule"; bad=1; }
+grep -qF 'if (QpdLayout.backStep(stack.size(), false) == QpdLayout.BACK_POP) pop();' "$QP" \
+  || { echo "FAIL back: LEFT off the rail does not close only the page on top"; bad=1; }
+# Input tile: the menu's input picker (SourcePage) on every model, the same page All settings' Sources opens
+want 'if (FeatureId.INPUT.id.equals(key)) return sources().page;' "Input tile popup = the shared input picker"
+want 'push(sp.page);' "All settings Sources opens the same picker"
 want 'if (FeatureId.MIRRORING.id.equals(key)) return mirror == null ? null : mirror.page;' "mirroring tile opens its popup"
 if [ "$DEV" = horse_popular ]; then
   # Z9X eye protection is one switch on stock (more_eye): no mode list; hint pictures only where stock has one
@@ -259,14 +270,28 @@ if grep -q '"mirroring"' "$PJ"; then                # the profile has the mirror
     || { echo "FAIL manifest: no org.lumen.miracast.permission.CONTROL"; bad=1; }
 fi
 [ -f "$HERE/res/drawable/lumen_qpd_ic_mirror.xml" ] || { echo "FAIL res: no qpd_ic_mirror icon"; bad=1; }
-# Input tile: the Source key's step on every model (apps/core/lumen-source), no input popup of a device
+# Input tile: the shared input picker (TITAN tester 2026-11-30: the tile switched to the next input, as the Source key
+# does), never a device's own popup or the Source key's step; OK on a port opens it after the menu closed
 [ -f "$HERE/src/org/lumen/projector/panel/QpdSource.java" ] && { echo "FAIL input: a device input popup (QpdSource) is back"; bad=1; }
-Z="$HERE/src/org/lumen/projector/panel/Z9xFeatures.java"
-if [ -f "$Z" ]; then
-  grep -qF 'case INPUT: org.lumen.source.SourceKey.press(app, "quick_menu"); return true;' "$Z" \
-    || { echo "FAIL input: the Z9X Input tile does not run the Source key step"; bad=1; }
-  grep -q 'case INPUT' "$HERE/src/org/lumen/projector/panel/Z9xMenuPages.java" && { echo "FAIL input: the Z9X input popup page is back"; bad=1; }
-fi
+SP="$HERE/src/org/lumen/projector/panel/SourcePage.java"
+grep -qF 'host.closeThen(() -> { if (!shown) org.lumen.source.SourceKey.openPort(app, port, REASON); });' "$SP" \
+  || { echo "FAIL input: a picked port does not open after the menu closed"; bad=1; }
+grep -qF 'for (HdmiPort p : ports) rows.add(page.add(new PortRow(app, p.port, HdmiPage.title(p), this::pick)));' "$SP" \
+  || { echo "FAIL input: the picker does not list every HDMI port"; bad=1; }
+grep -qF '            boolean on = onScreen(open, ports.get(i).port);' "$SP" && grep -qF '            rows.get(i).show(ports.get(i), on);' "$SP" \
+  || { echo "FAIL input: the port on screen is not marked"; bad=1; }
+# a repaint shows the page again (its shown hook reads the ports): an unchanged read repaints nothing, else the page
+# reads and repaints forever and no row keeps the focus
+grep -qF '        if (now.toString().equals(painted)) return;' "$SP" \
+  || { echo "FAIL input: the picker repaints on every read (shown -> read -> repaint -> shown)"; bad=1; }
+grep -qF '        page.setOnHidden(() -> { painted = null; stopWatch(); });   // the next open places the focus again' "$SP" \
+  || { echo "FAIL input: the next open of the picker does not place the focus on the port on screen"; bad=1; }
+grep -qF '        if (watch == null) watch = HdmiPorts.watch(app, MAIN, () -> {' "$SP" \
+  || { echo "FAIL input: the picker does not follow port changes while it is up"; bad=1; }
+for f in $(grep -rlF 'case INPUT' "$HERE/src" 2>/dev/null); do
+  grep -qF 'SourceKey.press(app, "quick_menu")' "$f" && { echo "FAIL input: $f still answers the Input tile with the Source key step"; bad=1; }
+done
+grep -rqF 'devicePages.page(FeatureId.INPUT' "$HERE/src" && { echo "FAIL input: a device page for the Input tile is back"; bad=1; }
 # rows: radio dot on the left for every CheckRow, prototype switch for ToggleRow
 F="$HERE/src/org/lumen/projector/panel/QpdRowFrame.java"
 grep -q 'if (c == CheckRow.class) return RADIO;' "$F" || { echo "FAIL rows: CheckRow is not a radio"; bad=1; }
@@ -294,7 +319,10 @@ grep -qF 'if (down) all.moveInList(f, dir == QpdLayout.DOWN);' "$HERE/src/org/lu
 # radio popups land on the checked row (stock Android TV lists), also when the value is read after the popup opened
 # (the remote's 3D key on a menu just built): QpdLayout.popupFocus in apply() until the first key
 want '        popupUntouched = target != null && focusRow == null;' "a direct popup open follows its checked row"
-want '        popupUntouched = true;' "a tile's popup follows its checked row"
+[ "$(grep -A1 -xF '        popupUntouched = true;' "$C" | grep -cxF '        panel.push(p);')" = 1 ] \
+  || { echo "FAIL controller: missing a tile's popup follows its checked row"; bad=1; }
+[ "$(grep -A1 -xF '        popupUntouched = true;' "$C" | grep -cxF '        push(sp.page);')" = 1 ] \
+  || { echo "FAIL controller: missing the input picker follows the port on screen"; bad=1; }
 want '        if (down) popupUntouched = false; ' "a key ends the follow"
 want 'repaint.repaint(() -> p.refreshPage(QpdLayout.popupFocus(popupUntouched && !p.isAllMode(), checkedIndex(p.currentPage()), -1)));' \
   "apply puts the focus by QpdLayout.popupFocus"
@@ -321,6 +349,11 @@ RJ="$HERE/src/org/lumen/projector/ui/Row.java" TJ="$HERE/src/org/lumen/projector
 grep -qF 'int save = enabled ? c.save() : c.saveLayer(0, top, w, getHeight(), QpdStyle.disabledLayer());' "$QF" \
   && ! grep -q 'saveLayerAlpha' "$QF" \
   || { echo "FAIL disabled row: the frame does not draw a greyed row in QpdStyle.disabledLayer"; bad=1; }
+# a closed row (LockedRow: the picture rows in a locked mode, the light rows under a holding iris) is drawn by the
+# frame, which never showed the row's alpha: unfocused it takes the same disabled grey (TITAN tester 2026-11-30)
+grep -qxF '        int closed = row.getAlpha() < 1f && f < 0.5f ? c.saveLayer(0, 0, w, h, QpdStyle.disabledLayer()) : -1;' "$QF" \
+  && grep -qxF '        if (closed >= 0) c.restoreToCount(closed);' "$QF" \
+  || { echo "FAIL closed row: the frame does not grey a row LockedRow closed"; bad=1; }
 grep -qF 'disabledLayer = Row.disabledPaint(DISABLED);' "$QS" && grep -qF 'Row.setDisabledInk(DISABLED);' "$QS" \
   && grep -qF 'DISABLED = QpdLayout.disabled(lightNow);' "$QS" \
   || { echo "FAIL disabled row: the theme does not take the menu's disabled grey"; bad=1; }

@@ -23,10 +23,13 @@ public class FakePortsProvider extends ContentProvider {
     static final String[] STATE = {null, "on", "on", "disconnected"};
     static final String[] TITLE = {null, null, "Box R 4K Plus", null};
     static final Bundle PREFS = new Bundle();
+    /** The ports whose session holds the HDMI hardware now ("ports"): none until a FakePortsReceiver --ei open N. */
+    static int[] open = new int[0];
 
     static {
         PREFS.putBoolean("auto_switch_on_plug", false);
         PREFS.putBoolean("return_home_on_unplug", true);
+        PREFS.putBoolean("back_leaves_input", true);
         PREFS.putInt("boot_source", 0);
     }
 
@@ -48,7 +51,7 @@ public class FakePortsProvider extends ContentProvider {
                     q.putInt("input_state", "disconnected".equals(STATE[p]) ? 2 : 0);
                     b.putBundle("port_" + p, q);
                 }
-                b.putIntArray("ports", new int[0]);
+                b.putIntArray("ports", open.clone());
                 return b;
             case "get_hdmi_prefs":
                 return new Bundle(PREFS);

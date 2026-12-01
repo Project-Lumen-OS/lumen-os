@@ -10,6 +10,16 @@ on Home or on another input was dropped). Every family: any device's `<Standby>`
 device sent `<Active Source>` since the last standby, then only the active source. Evidence in the patch header; built
 into services.jar with 0001 (`services.py` applies every `0*.patch` in name order).
 
+`0003-hdmi-no-set-audio-volume-level.patch`: the projector never sends `<Set Audio Volume Level>` (0x73), as no stock
+XGIMI framework does (their AudioService has no full volume devices, so absolute volume never starts on ARC or eARC).
+The TV counts the System Audio device as not supporting the message (no 0x7F probe, a `<Report Features>` saying
+otherwise is overruled), so Android's absolute volume on ARC is adjust-only: volume keys still go to the bar as
+`<User Control Pressed>`, the bar's `<Report Audio Status>` still moves the index, a set volume call (voice, the sleep
+timer giving the volume back, `cmd media_session`) no longer sends a level the bar ignores or takes stale. Every family.
+Whether absolute volume stays at all (stock: none, owner choice A1) or only loses its volume panel at the start (A2) is
+open; this patch is needed by both. Harness proof: scenarios 70 (a bar that ignores 0x73, Slava's LG WOWCAST) and 71
+(a CEC 2.0 bar naming the feature in `<Report Features>`), red on 0001+0002, green with 0003.
+
 - Status: built into every image as the services.jar fix `services_hdmi` of `tools/base_patch` (README "services.jar":
   the patched classes swapped into each base's services.jar, odex, vdex, app image and profiles made with the base
   build's own soong dexpreopt command, pinned per base in `tools/base_patch/framework.tsv`). A soong rebuild of

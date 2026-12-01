@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Көбірек</string>
     <string name="lumen_m_picture_settings">Кәсіби параметрлер</string>
     <string name="lumen_m_black_tuning">Қара деңгейін динамикалық баптау</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Барлық кірістердегі сурет</string>
+    <string name="lumen_m_inputs_same">Барлық кірістерде бірдей баптаулар</string>
+    <string name="lumen_m_inputs_same_ask">Осы кірістегі %1$s (%2$s) баптаулары қазір барлық басқа кірістерге өтеді, кейінгі әр өзгеріс те. Жалғастыру керек пе?</string>
+    <string name="lumen_m_inputs_copy">Барлық кірістерге көшіру</string>
+    <string name="lumen_m_inputs_copy_ask">Осы кірістегі %1$s (%2$s) баптаулары барлық басқа кірістерге өтеді. Әр кіріс оларды осы режимді осы сигнал түрімен келесі жолы көрсеткенде алады. Жалғастыру керек пе?</string>
+    <string name="lumen_m_inputs_copied">Көшірілді. Басқа кірістер осы режимді көрсеткенде бұл баптауларды алады.</string>
+    <string name="lumen_m_inputs_undo">Көшіруді болдырмау</string>
+    <string name="lumen_m_inputs_undo_ask">Әр кіріс көшіруге дейінгі %1$s (%2$s) баптауларын қайтарады. Жалғастыру керек пе?</string>
+    <string name="lumen_m_inputs_undone">Бұрынғы баптаулар қайтарылды.</string>
 </resources>

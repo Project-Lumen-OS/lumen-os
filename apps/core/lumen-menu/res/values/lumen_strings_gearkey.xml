@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lumen-menu "Short press of the settings button" (General, GearKeyPrefs): the quick settings card or
+     All settings on its Picture page; both options reuse the existing names of those screens. -->
+<resources>
+    <string name="lumen_m_gear_key_short">Short press of the settings button</string>
+    <string name="lumen_m_gear_key_quick">@string/lumen_quick_settings</string>
+    <string name="lumen_m_gear_key_picture">@string/lumen_picture</string>
+</resources>

@@ -43,6 +43,8 @@ final class Play6PictureRows extends Play6Rows {
             case PICTURE_DYNAMIC_CONTRAST:
                 if (!g2.isIdentityOpen() || !Play6MenuGates.custom(g.getPictureModeRaw())) return "";
                 g2.setDynamicContrast(on);                                           // IGmpf2 231
+                // the held value of the user's option Same contrast and DBLE everywhere
+                org.lumen.projector.picture.ContrastHold.chose(org.lumen.projector.picture.ContrastHold.DYNAMIC, g, g2);
                 return null;
             default:
                 return OTHER;

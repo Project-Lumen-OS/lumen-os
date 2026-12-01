@@ -10,7 +10,8 @@ replaces the old separate LumenSensors app (owner 2026-11-19: an overlay only, n
   and by the intent `org.lumen.projector.action.SENSORS_PANEL` (SensorReceiver). Same three states as the signal
   panel: the small card top left (keys stay with the film), the full sheet on the right (BACK closes), hidden.
 - Holding OK on the card opens the full sheet, holding it again or BACK folds it back, a short OK goes on to the film
-  unchanged (lumen-signal `OkHold` / `CardHold`, the same rules and the same first-three-times hint as the signal card).
+  unchanged; holding BACK hides the small card anywhere, and over the home screen any BACK does (lumen-signal `OkHold` /
+  `CardHold`, the same rules and the same hint line as the signal card).
 - The signal panel and the card never show together: opening one closes the other, so the vendor thread sees at most
   one overlay's reads (SensorBudget: 2 calls a second, none while hidden).
 - Rows only where the model reads them (`devices/<c>/sensors.tsv`, in the app as `assets/lumen_sensors/items.tsv`):
@@ -19,10 +20,15 @@ replaces the old separate LumenSensors app (owner 2026-11-19: an overlay only, n
 |---|---|---|---|---|
 | temperature inside | IGmpf 438 | TEMPERATURE 6 | TEMPERATURE 6 | IGmpf 438 |
 | light source temperature | 439 sensor 5 | no | TEMPERATURE 7 sensor 5 | no |
+| DMD temperature, full sheet | 439 sensor 2 | no (the vendor has TEMPERATURE 7 and a DMD entry, Lumen's HB client does not offer the call yet) | TEMPERATURE 7 sensor 2 | no |
 | distance to the wall | 279, once a minute, full sheet | waits for the HB MOTION gate | no getter | no |
 | accelerometer, gyroscope | 584, every 10 s, full sheet | waits for the HB MOTION gate | no getter | no |
 | processor temperature, load, memory | kernel files | kernel files | kernel files | kernel files |
 
+- The DMD temperature is the vendor's own: `getTemperatureFromSensor(n)` returns entry n of the sensor list the vendor
+  builds from `tempCtrlCfg/tempCtrlCfg_PID/tempctrl_pid.json` (libxgimi `Msrv_Temperature_Control_Pid::GetTemperatureFromSensor`),
+  and entry 2 is `"DMD"` on every MT9681 model and the Z9X HB (live X50 G0111 2026-11-30: 36 C, the red laser 35 C).
+  The DLP controller itself is never asked (no TI Read DMD Temperature, no I2C): `~/lumen-build-tmp/signal-dlpc-1130/PROOF.md`.
 - Never IGmpf 194, IGmpf 275 or IGmpf2 252 (check_sensors.py). Fans are not read: the shared gmpf clients have no fan
   getter (Z9X 435 / 437 would be a new client method with its wire golden).
 

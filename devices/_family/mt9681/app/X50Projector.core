@@ -10,5 +10,8 @@ src/org/lumen/projector/power/SleepHost.java
 src/org/lumen/projector/power/StrPrepare.java
 src/org/lumen/projector/panel/ProjectorMenu.java
 src/org/lumen/projector/game/NonGameClose.java
+src/org/lumen/projector/game/AllmGame.java
+src/org/lumen/projector/game/GameHdr.java
+src/org/lumen/projector/game/GameHdrPrefs.java
 src/org/lumen/projector/game/ConsoleMatcher.java
 src/org/lumen/projector/game/ConsoleBrand.java

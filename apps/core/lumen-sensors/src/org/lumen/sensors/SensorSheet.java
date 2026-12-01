@@ -40,6 +40,7 @@ public final class SensorSheet {
         List<Row> temp = new ArrayList<>(), pos = new ArrayList<>(), sys = new ArrayList<>();
         add(temp, items, SensorItem.TEMP_SYSTEM, w, "temp_system", deg(v.tempSystem, w));
         add(temp, items, SensorItem.TEMP_LIGHT, w, "temp_light", deg(v.tempLight, w));
+        add(temp, items, SensorItem.TEMP_DMD, w, "temp_dmd", deg(v.tempDmd, w));
         add(temp, items, SensorItem.TEMP_SOC, w, "temp_soc", deg(v.tempSoc, w));
         add(pos, items, SensorItem.TOF, w, "tof", v.tofMm == null ? null : w.get("metres", dec(v.tofMm / 1000.0, 2, w)));
         add(pos, items, SensorItem.MOTION, w, "accel", axes(v.accel, 1000.0, 2, w));

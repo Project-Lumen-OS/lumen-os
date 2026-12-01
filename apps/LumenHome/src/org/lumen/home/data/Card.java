@@ -29,12 +29,6 @@ public final class Card {
     public static final int T_PREVIEW = 1;
     public static final int T_WATCH_NEXT = 2;
 
-    /**
-     * {@link #state} of an INPUT card when the TV input app reports its device's state (InputSource, its
-     * provider's port bundles); otherwise {@code state} is the TIF input state (TvInputManager.INPUT_STATE_*).
-     */
-    public static final int DEV_ON = 10, DEV_ASLEEP = 11, DEV_NO_SIGNAL = 12, DEV_DISCONNECTED = 13;
-
     public int kind;
     public String id = "";            // stable key (component, program id, input id ...)
     public String title = "";
@@ -62,7 +56,7 @@ public final class Card {
     public String video;              // preview_video_uri (hero trailers)
     public String contentId = "";
     public int icon;                  // drawable res id (tiles, inputs, casts, features)
-    public int state;                 // input: TvInputManager state; cast: 0 ready
+    public int state;                 // input: the one port state (lumen-hdmiports HdmiPort, PortChip); cast: 0 ready
     public boolean showing;           // input currently on screen
     public boolean episodic;
     // 2.0: the raw program fields the Continue texts are built from (model/ContinueText)

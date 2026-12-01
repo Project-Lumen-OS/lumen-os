@@ -17,4 +17,6 @@
     <string name="lumen_m_3d_hdr">3D-Einstellungen werden in HDR-Videos nicht unterstützt</string>
     <string name="lumen_m_3d_120hz">Die 3D-Wiedergabe ist bei 120 Hz deaktiviert.</string>
     <string name="lumen_m_3d_high_fps">3D-Einstellungen werden bei hoher Bildrate nicht unterstützt</string>
+    <string name="lumen_m_dble_off_3d">DBLE in 3D ausschalten</string>
+    <string name="lumen_m_dble_off_3d_note">Für DLP-Link-3D-Brillen</string>
 </resources>

@@ -37,6 +37,12 @@ public final class PageAccess {
      */
     public static boolean activate(Row r) { return r != null && r.isRowEnabled() && r.onActivate(); }
 
+    /**
+     * One step of a slider or a choice through the row itself, as LEFT (-1) / RIGHT (1) on the focused row (the remote's
+     * professional setting bar, lumen-menu ProBar): its listener commits as in the menu. Nothing on a greyed row.
+     */
+    public static boolean step(Row r, int dir, int repeatCount) { return r != null && r.isRowEnabled() && r.onStep(dir, repeatCount); }
+
     /** The next option of a choice row, after the last one the first (a choice tile cycles); false when greyed now. */
     public static boolean cycle(ChoiceRow r) {
         if (r == null || !r.isRowEnabled() || choiceCount(r) == 0) return false;
@@ -68,8 +74,9 @@ public final class PageAccess {
         return o instanceof CharSequence[] ? (CharSequence[]) o : new CharSequence[0];
     }
 
-    /** SliderRow: the value text as the row draws it (its formatter or the number); null while unknown. */
+    /** SliderRow: the value text as the row draws it (its formatter or the number); "" blank, null while unknown. */
     public static CharSequence sliderLabel(SliderRow r) {
+        if (r.isBlank()) return "";
         if (!r.isKnown()) return null;
         Object f = field(r, SliderRow.class, "formatter");
         if (f instanceof SliderRow.Formatter) {

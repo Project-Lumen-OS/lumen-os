@@ -58,6 +58,8 @@ public abstract class Row extends View {
     /** downTime of the OK press whose DOWN reached this row, -1 when none: only its UP activates. */
     private long okDownTime = -1;
 
+    private String key;
+
     protected Row(Context c, CharSequence title) {
         super(c);
         this.title = title == null ? "" : title;
@@ -83,6 +85,14 @@ public abstract class Row extends View {
     }
 
     public CharSequence getTitle() { return title; }
+
+    /**
+     * The row's stable name (the menu's feature id, a device page's own name): what names a row from outside the
+     * menu, e.g. a remote key given that setting (lumen-menu ProKeys). Null: the row has none (nothing names it).
+     */
+    public Row setKey(String k) { key = k; return this; }
+
+    public String key() { return key; }
 
     /** Disabled rows are drawn in the disabled grey and skipped by D-pad focus. */
     public void setRowEnabled(boolean enabled) {

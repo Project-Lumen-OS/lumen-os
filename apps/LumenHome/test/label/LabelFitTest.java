@@ -68,7 +68,7 @@ public final class LabelFitTest {
         // the one Inter font of the tree (Home takes it by a recipe file line)
         inter = Font.createFont(Font.TRUETYPE_FONT, new File(g, "apps/core/lumen-menu/assets/fonts/InterVariable.ttf"));
         shared = new File(g, "apps/core/lumen-common-strings/res");
-        File home = new File(g, "apps/LumenHome/res"), dsu = new File(g, "apps/LumenDsuInstall/res");
+        File dsu = new File(g, "apps/LumenDsuInstall/res");
         float dock = 248 + 80, chip = 392 - (24 + 32 + 16) - 28, input = 392 - (28 + 40 + 20) - 28;
         List<String[]> names = texts(dsu, "app_name");
         ok("the installer has its name in English and Russian", names.size() >= 2);
@@ -80,8 +80,9 @@ public final class LabelFitTest {
         }
         ok("the old one-size line cut the installer's name (the case this guards)", cutBefore);
         String[] ports = {"HDMI 1 (ARC)", "HDMI 2", "USB"};
-        for (String state : new String[]{"input_no_signal", "input_not_connected"}) {
-            for (String[] t : texts(home, state)) {
+        // the words of a port state (lumen-hdmiports HdmiPort.wordKey: the shared texts) and a soundbar's CEC name
+        for (String state : new String[]{"lumen_connected", "lumen_asleep", "lumen_no_signal", "lumen_not_connected"}) {
+            for (String[] t : own(shared, state)) {
                 for (String port : ports) {
                     float w = width(port, 24) + 16 + width(t[1], 22);
                     ok("chip " + t[0] + " \"" + port + " " + t[1] + "\" fits (" + Math.round(w) + " of " + chip + ")",

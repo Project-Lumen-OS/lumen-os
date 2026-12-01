@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">Klawisz kontaktów</string>
     <string name="lumen_remote_keys_name_calendar">Klawisz kalendarza</string>
     <string name="lumen_remote_keys_name_bookmarks">Klawisz zakładek</string>
+    <string name="lumen_remote_keys_do_iris">Ustawienie przysłony</string>
+    <string name="lumen_remote_keys_do_pro_row">Ustawienie profesjonalne: %1$s</string>
 </resources>

@@ -103,7 +103,7 @@ ok("confirm() = Play6MenuGates.confirm on the last read", re.search(r"now\)\s*\{
 sc = body(mf, "public void setConfirmed(FeatureId feature, String value, Consumer<Result> cb)")
 ok("setConfirmed: power saving asked once, then the same write", before(sc, "putBoolean(", "set(feature, value, cb)"))
 ok("the adapter asks nothing itself (the menu asks, CONTRACT.md 10)", "DialogPanel" not in mf and "confirmPage" not in mf and "OverlayHost" not in mf)
-for sig, guard in (("public void set(FeatureId feature, String value, Consumer<Result> cb)", "if (!implemented().contains(feature)"),
+for sig, guard in (("public void set(FeatureId feature, String value, Consumer<Result> cb)", "if (!ProjectorFeatures.offers(implemented(), feature))"),
                    ("public void run(FeatureId action, Consumer<Result> cb)", "if (!implemented().contains(action))"),
                    ("public boolean open(FeatureId screen, Runnable back)", "if (!implemented().contains(screen)) return false;")):
     b = body(mf, sig)

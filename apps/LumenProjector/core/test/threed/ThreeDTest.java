@@ -165,8 +165,9 @@ public final class ThreeDTest {
                 && rules.contains("if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);"), "Z9X reads 192 / 193");
         String rows = read(g.resolve("apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java"));
         check(rows.contains("int refusal = ThreeD.apply(g, g2, m);")
-                && rows.contains("ThreeD.READBACK_DELAY_MS, in -> ThreeD.watchIfOn(ThreeDMode.read(in.fmt3d, in.is3dTo2d)), cb);"),
-                "Z9X write: stock call, then the read-back after the vendor's black frame");
+                && rows.contains("ThreeD.READBACK_DELAY_MS, in -> {\n                    ThreeDMode now = ThreeDMode.read(in.fmt3d, in.is3dTo2d);\n"
+                        + "                    ThreeD.watchIfOn(now);\n                    ContrastHold.seen(now);"),
+                "Z9X write: stock call, then the read-back after the vendor's black frame (the watch, Turn off DBLE in 3D)");
         String td = read(g.resolve("apps/LumenProjector/core/src/org/lumen/projector/display/ThreeD.java"));
         check(td.contains("boolean ok = m != null ? g.set3DMode(m) : g.set3DTo2D(tb);")
                 && td.contains("if (m == null && tb == null) return R.string.panel_3d_not_now;"), "ThreeD sends ThreeDCall's call");
@@ -180,9 +181,12 @@ public final class ThreeDTest {
                 && "sound".equals(MenuRequest.place("org.lumen.projector.action.SHOW_PANEL", "sound")), "SHOW_PANEL as before");
         check(MenuRequest.ours(MenuRequest.QUICK_3D) && !MenuRequest.ours("org.lumen.projector.action.SHOW_PANEL")
                 && !MenuRequest.ours(null), "ours");
-        // the other stock custom-key functions (titan-user-1128): picture pro = the whole picture page, brightness = the
-        // light bar, game mode = the game section, game menu = GameMenu.onRequest; each a key place, all answered
-        check((MenuRequest.PAGE + MenuSpec.PICTURE).equals(MenuRequest.place(MenuRequest.PICTURE_PRO, "sound"))
+        // the other stock custom-key functions (titan-user-1128): picture pro = the professional settings page (stock
+        // image/mode_setting, qmenu-fix-1130), brightness = the light bar, game mode = the game section, game menu =
+        // GameMenu.onRequest, iris (1009) = the iris row; each a key place, all answered
+        check(MenuRequest.PRO_PAGE.equals(MenuRequest.place(MenuRequest.PICTURE_PRO, "sound"))
+                && !MenuRequest.place(MenuRequest.PICTURE_PRO, null).startsWith(MenuRequest.PAGE)
+                && (MenuRequest.ROW + "picture.iris").equals(MenuRequest.place(MenuRequest.IRIS, null))
                 && MenuSpec.LAMP.equals(MenuRequest.place(MenuRequest.BRIGHTNESS, null))
                 && MenuSpec.GAME.equals(MenuRequest.place(MenuRequest.GAME_MODE, null))
                 && MenuRequest.GAME_MENU_PLACE.equals(MenuRequest.place(MenuRequest.GAME_MENU, null)), "key action places");
@@ -190,6 +194,8 @@ public final class ThreeDTest {
         for (String act : keyActs) {
             check(MenuRequest.ours(act) && MenuRequest.keyPlace(MenuRequest.place(act, null)), "ours and a key place: " + act);
         }
+        check(MenuRequest.ours(MenuRequest.IRIS) && MenuRequest.keyPlace(MenuRequest.place(MenuRequest.IRIS, null)),
+                "ours and a key place: the iris");
         check(!MenuRequest.keyPlace(null) && !MenuRequest.keyPlace("sound"), "a Home section is not a key place");
         String man = read(g.resolve("apps/LumenProjector/core/AndroidManifest.xml"));
         int r = man.indexOf("android:name=\".home.PanelRequestReceiver\""), end = man.indexOf("</receiver>", r);
@@ -202,6 +208,14 @@ public final class ThreeDTest {
         check(read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java")).contains(
                 "if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }"),
                 "a page place opens the whole page");
+        String ctl = read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"));
+        check(ctl.contains("if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }")
+                && ctl.contains("if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }"),
+                "the professional settings place and a row place open");
+        check(ctl.split("PageAccess.setFocusIndex\\(under, underRow\\);", -1).length == 3,
+                "BACK from the professional settings page lands on its row (the page under keeps its focus row)");
+        check(xr > 0 && x50.substring(xr, xend).contains("<action android:name=\"" + MenuRequest.IRIS + "\" />"),
+                "the X50 family receiver takes the iris action (only that family has an iris)");
         check(r > 0 && man.substring(r, end).contains("<action android:name=\"" + MenuRequest.QUICK_3D + "\" />"),
                 "the Z9X panel receiver takes the 3D key");
         String qpc = read(g.resolve("apps/LumenProjector/core/src/org/lumen/projector/panel/QuickPanelController.java"));

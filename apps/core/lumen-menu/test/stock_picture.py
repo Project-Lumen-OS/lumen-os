@@ -97,7 +97,18 @@ NODES = {
 # Lumen rows the stock image page does not hold: each stands right after the row it belongs with
 #  - picture.dv_screen: stock picture_dolby_curtain, the last node inside the picture mode list (image_mode_4_state)
 #    (its Dolby Vision Bright and Dark are options of picture.mode itself, offered only with Dolby Vision)
-LUMEN_AFTER = [("picture.dv_screen", "picture.mode")]
+#  - picture.inputs: the Lumen page Picture on every input (InputCopy, its switch off = stock), after the reset of
+#    this mode (both act on the mode in use)
+#  - picture.keep_contrast: the Lumen option Same contrast and DBLE everywhere (off = stock), after the contrast settings it
+#    holds (the last of the anchors the group has)
+#  - picture.dble_off_3d: the Lumen option Turn off DBLE in 3D (off = stock), right under the 3D row it acts with, on a
+#    tree with the family's dynamic black switch (a row of DBLE_ROWS on its picture settings page)
+#  - picture.iris_light: the Lumen option Allow lowering brightness at F5.5 and F7 (off = stock), right under the iris
+LUMEN_AFTER = [("picture.dv_screen", "picture.mode"), ("picture.inputs", "picture.reset"),
+               ("picture.keep_contrast", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
+                                          "picture.db_page", "picture.dynamic_black", "picture.black_tuning")),
+               ("picture.dble_off_3d", "picture.3d"), ("picture.iris_light", "picture.iris")]
+DBLE_ROWS = {"picture.db_page", "picture.dynamic_black"}
 # and the group Lumen keeps at the end of Picture: the HDMI signal rows and the aspect ratio (stock: the HDMI input
 # page and the signal source settings, not the image page)
 LUMEN_TAIL = ("hdmi", ["hdmi.range", "hdmi.edid", "picture.aspect"])
@@ -137,9 +148,14 @@ def derive_groups(tree, nodes, inside=False):
                 if f not in cur[1]:
                     cur[1].append(f)
     for row, anchor in LUMEN_AFTER:
+        anchors = (anchor,) if isinstance(anchor, str) else anchor
+        if row == "picture.dble_off_3d" and not DBLE_ROWS & rows_of(
+                [{"rows": r} for _, r in groups]):
+            continue
         for g in groups:
-            if anchor in g[1]:
-                g[1].insert(g[1].index(anchor) + 1, row)
+            at = [g[1].index(a) for a in anchors if a in g[1]]
+            if at:
+                g[1].insert(max(at) + 1, row)
     if not inside:
         groups.append([LUMEN_TAIL[0], list(LUMEN_TAIL[1])])
     return [{"header": h, "rows": rows} if h else {"rows": rows} for h, rows in groups if rows]

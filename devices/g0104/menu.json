@@ -118,6 +118,7 @@
   "off": {
     "picture.dynamic_black": "the oscar tree has image_mode_set_dynamic_state (off, low, medium, high), not the family switch: not offered, open",
     "picture.black_tuning": "its level tuning hangs on that four step dynamic black: not offered, open",
+    "picture.dble_off_3d": "Turn off DBLE in 3D needs the family's dynamic black switch, which this model does not offer",
     "eye.elder_color": "no support_elder_color in the G0104 feature.xml (stock hides the senior colour row)"
   },
   "sections": {
@@ -131,7 +132,8 @@
           "header": "projector_brightness",
           "rows": [
             "lamp",
-            "picture.iris"
+            "picture.iris",
+            "picture.iris_light"
           ]
         },
         {
@@ -175,7 +177,8 @@
                     "picture.local_contrast",
                     "picture.dynamic_contrast",
                     "picture.ai_contrast",
-                    "picture.black_tuning"
+                    "picture.black_tuning",
+                    "picture.keep_contrast"
                   ]
                 },
                 {
@@ -189,6 +192,7 @@
                   "header": "image_more",
                   "rows": [
                     "picture.reset",
+                    "picture.inputs",
                     "picture.custom_delete"
                   ]
                 }

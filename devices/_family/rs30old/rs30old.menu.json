@@ -34,6 +34,7 @@
     }
   },
   "off": {
+    "picture.iris_light": "the single iris (f/5.0) of G0114 / G0124 / G0125 is not the option's f/5.5 / f/7; G0115's own firmware xgimipq.db is not read (devices/_menu/stock_iris_light.tsv)",
     "picture.anti_rbe": "no picture_anti_rbe node in the old line's tree and no supported_rainbow_reduction in its feature.xml"
   }
 }

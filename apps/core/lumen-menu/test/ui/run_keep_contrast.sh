@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The Lumen option Same contrast and DBLE everywhere, key walk on an EMULATOR (never a user's projector): builds the menu walk
+# APK of each model (test/ui/build.sh, MenuWalkActivity) and runs test/ui/keep_contrast_walk.py in every language given
+# (the option and its note on the Professional settings page, OK on and off with the focus kept, BACK out). Two
+# screenshots per model and language go to OUT (the option focused, then on with the focus moved off it).
+#   sh apps/core/lumen-menu/test/ui/run_keep_contrast.sh SERIAL [OUT] [DEVICE ...]   LANGS="en ru ar" by default
+set -eu
+SERIAL=${1:?serial}; shift
+OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
+: "${OUT:?}"
+ADB=${ADB:-adb}
+export ADB
+HERE=$(cd "$(dirname "$0")" && pwd)
+[ $# -gt 0 ] || set -- g0111 h0063 g0104
+"$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
+"$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
+bad=0
+for d in "$@"; do
+  bash "$HERE/build.sh" "$OUT/$d" "$d" X50Projector >/dev/null
+  "$ADB" -s "$SERIAL" install -r -g "$OUT/$d/walk.apk" >/dev/null </dev/null
+  p=$(cat "$OUT/$d/package")
+  for l in ${LANGS:-en ru ar}; do
+    "$ADB" -s "$SERIAL" shell cmd locale set-app-locales "$p" --locales "$l" >/dev/null </dev/null
+    echo "== $d $l"
+    python3 "$HERE/keep_contrast_walk.py" "$SERIAL" "$p" "$OUT/$d/tree" --shot "$OUT/${d}_${l}.png" </dev/null || bad=1
+  done
+  "$ADB" -s "$SERIAL" shell cmd locale set-app-locales "$p" --locales en >/dev/null </dev/null
+done
+exit $bad

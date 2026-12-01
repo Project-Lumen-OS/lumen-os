@@ -2,8 +2,8 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
+import org.lumen.menu.MenuProfile;
 import org.lumen.menu.PowerKeyChoice;
 
 /**
@@ -15,39 +15,22 @@ import org.lumen.menu.PowerKeyChoice;
 public final class PowerKeyPrefs {
     private PowerKeyPrefs() {}
 
-    static final String PREFS = "lumen_power_key", K_SHORT = "short";
-    /** The profile's default, read once (the profile is part of the APK). */
-    private static volatile PowerKeyChoice sDefault;
-
-    private static SharedPreferences prefs(Context c) {
-        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
+    static final String PREFS = "lumen_power_key";
+    private static final KeyChoiceStore<PowerKeyChoice> STORE = new KeyChoiceStore<>(PREFS, PowerKeyChoice::of,
+            c -> c.token, MenuProfile::powerShort, PowerKeyChoice.POWER_MENU);
 
     /** What a short press does now: the stored choice, else the profile's default. Any thread. */
     public static PowerKeyChoice choice(Context c) {
-        try {
-            PowerKeyChoice stored = PowerKeyChoice.of(prefs(c).getString(K_SHORT, null));
-            if (stored != null) return stored;
-            PowerKeyChoice d = sDefault;
-            if (d == null) sDefault = d = MenuController.profile(c).powerShort();
-            return d;
-        } catch (RuntimeException e) {
-            return PowerKeyChoice.POWER_MENU;
-        }
+        return STORE.choice(c);
     }
 
     /** The token of the setting as the menu shows it. */
     static String get(Context c) {
-        return choice(c).token;
+        return STORE.get(c);
     }
 
     /** Stores a token; false for a value the setting does not take or a failed write. */
     static boolean set(Context c, String token) {
-        if (PowerKeyChoice.of(token) == null) return false;
-        try {
-            return prefs(c).edit().putString(K_SHORT, token).commit();
-        } catch (RuntimeException e) {
-            return false;
-        }
+        return STORE.set(c, token);
     }
 }

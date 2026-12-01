@@ -49,6 +49,10 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
   action in the projector apps and add `picture.3d` to the menu.json of every model whose stock has 3D, or change
   this row to its names. Until then no profile has it and 3D is offered nowhere (`check_keys.py` refuses a profile
   with the feature while no app declares the intent).
+- Run-time actions: a module of the projector app may offer actions that exist only at run time
+  (`KeyActions.More`, set once at app start): listed after the table's, saved as `do:<its prefix><key>`, kept while
+  the module knows the prefix, run by it. lumen-menu `ProKeys` offers one per row of the model's professional
+  settings page (`do:pro:<row>`, "Professional: <row>", icon palette; lumen-menu CONTRACT.md section 27).
 - Icons: Material Symbols of the Lumen icon set `apps/core/lumen-icons` (`res/drawable/lumen_ic_*` there, rows in
   `tools/icons/icons.tsv`, `KeyIcons` names them), so every recipe that names module lumen-remote names lumen-icons too.
 - Which keys (data, `tools/remotes/gen_catalog.py` writes `keys/KeyTable.java`): `devices/_remotes/keys.tsv` (the

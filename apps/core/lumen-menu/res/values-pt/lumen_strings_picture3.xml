@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Mais</string>
     <string name="lumen_m_picture_settings">Definições profissionais</string>
     <string name="lumen_m_black_tuning">Ajuste do nível de preto dinâmico</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Imagem em todas as entradas</string>
+    <string name="lumen_m_inputs_same">Mesmas definições em todas as entradas</string>
+    <string name="lumen_m_inputs_same_ask">As definições de %1$s (%2$s) desta entrada passam agora para todas as outras entradas, e também cada alteração seguinte. Continuar?</string>
+    <string name="lumen_m_inputs_copy">Copiar para todas as entradas</string>
+    <string name="lumen_m_inputs_copy_ask">As definições de %1$s (%2$s) desta entrada passam para todas as outras entradas. Cada entrada recebe-as da próxima vez que mostrar este modo com este tipo de sinal. Continuar?</string>
+    <string name="lumen_m_inputs_copied">Copiado. As outras entradas recebem estas definições quando mostrarem este modo.</string>
+    <string name="lumen_m_inputs_undo">Anular cópia</string>
+    <string name="lumen_m_inputs_undo_ask">Cada entrada recupera as definições de %1$s (%2$s) que tinha antes da cópia. Continuar?</string>
+    <string name="lumen_m_inputs_undone">As definições anteriores foram repostas.</string>
 </resources>

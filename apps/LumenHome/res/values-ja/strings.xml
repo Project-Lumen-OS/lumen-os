@@ -20,8 +20,6 @@
     <string name="hero_more">詳細</string>
     <string name="hero_kind_next">次のエピソード</string>
     <string name="apps_install_usb">USB からインストール</string>
-    <string name="input_standby">スタンバイ</string>
-    <string name="input_on">オン</string>
     <string name="input_wake_hint">OK を押すと起動します</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">「%1$s」· 準備完了</string>
@@ -77,7 +75,6 @@
     <string name="source_title">入力ソース</string>
     <string name="mirror_sub">AirPlay と Miracast</string>
     <string name="usb_drive">USB ドライブ</string>
-    <string name="nothing_connected">未接続</string>
     <string name="se_line">シーズン %1$s 第 %2$s 話</string>
     <string name="left_min">残り %1$d 分</string>
     <string name="left_h">残り %1$d 時間</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">TMDB評価 %1$s</string>
     <string name="details_where">視聴できる場所: %1$s</string>
     <string name="search_open_app">アプリを開く</string>
+    <string name="update_chip">Lumen OS %1$s に更新</string>
+    <string name="update_chip_busy">Lumen OS %1$s に更新中</string>
+    <string name="update_chip_restart">再起動して更新</string>
+    <string name="update_hide">次のバージョンまで非表示</string>
 </resources>

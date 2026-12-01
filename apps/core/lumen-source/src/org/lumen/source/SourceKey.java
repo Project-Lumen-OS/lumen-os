@@ -21,9 +21,10 @@ import java.nio.charset.StandardCharsets;
 /**
  * The remote's Source key on every Lumen projector (gsi-stock analysis): each press goes straight to
  * the next input of the stock cycle and the small card names what is on screen now. The key receivers call
- * {@link #onKey}, the Source request receivers and the quick menu's Input tile call {@link #press}. The inputs and the
- * screen are read on one worker thread, so presses are handled one after the other in order; the card and the switch
- * run on the main thread. {@link #openPort} and {@link #goHome} are the one way the projector app opens an input.
+ * {@link #onKey}, the Source request receivers call {@link #press} (the menu's input picker opens a port itself). The
+ * inputs and the screen are read on one worker thread, so presses are handled one after the other in order; the card
+ * and the switch run on the main thread. {@link #openPort} and {@link #goHome} are the one way the projector app opens
+ * an input.
  */
 public final class SourceKey {
     static final String TAG = "LumenSource";

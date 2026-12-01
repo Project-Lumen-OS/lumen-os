@@ -9,6 +9,7 @@ import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Hal;
+import org.lumen.projector.game.GmpfGameType;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.GameModeType;
@@ -94,6 +95,7 @@ final class Z9xGameRows extends Z9xRows {
                 ok = g2.setGameModeType(GameModeType.AUTO);
             }
             if (!ok) throw new IllegalStateException("56 / 57 returned false");
+            GmpfGameType.userChose(g);                                // the user's choice: no move to Auto on this input
             prefs.edit().putInt(Z9xFeatures.KEY_GAME_MODE, i).apply();
             pendingGame = i;
             pendingGameUntil = SystemClock.uptimeMillis() + PENDING_SPEED_MS;

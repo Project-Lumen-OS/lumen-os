@@ -26,6 +26,10 @@ public class Path {
         p.append(new RoundRectangle2D.Float(r.left, r.top, r.width(), r.height(), 2 * rx, 2 * ry), false);
     }
 
+    public void addCircle(float cx, float cy, float r, Direction d) {
+        p.append(new java.awt.geom.Ellipse2D.Float(cx - r, cy - r, 2 * r, 2 * r), false);
+    }
+
     public void arcTo(RectF oval, float startAngle, float sweepAngle) {
         p.append(new Arc2D.Float(oval.left, oval.top, oval.width(), oval.height(), -startAngle, -sweepAngle, Arc2D.OPEN), true);
     }

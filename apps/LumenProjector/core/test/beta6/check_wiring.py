@@ -110,11 +110,12 @@ if os.path.exists(prof):
     ok("zoom in the HB profile", '"zoom": {}' in menu_layers.read_text(prof))
 # ---- zoom screen on ZoomScale
 oz = open(OZ, encoding="utf-8").read()
-ok("zoom: scale from 97 + 63(12,10)", "new ZoomScale(range[2], Family.zoomHasLimit(g2) ? lim : 0)" in oz)
+ok("zoom: scale from 97 + 63(12,10)", "new ZoomScale(range[2], Family.zoomHasLimit(g2) ? lim : 0, digitalSteps(range))" in oz)
+ok("zoom: no digital tail on the HB", "public static final boolean ZOOM_DIGITAL = false;" in open(src_of("org/lumen/projector/Family.java"), encoding="utf-8").read())
 ok("zoom: moves from ZoomScale", "scale.move(now, dir)" in oz)
 ok("zoom: refused end dropped", "scale.refusedAtEnd(now, dir)" in oz and "r != 0 && after == now" in oz)
-ok("zoom: counter from ZoomScale", "sc.sizeNumber(p), sc.positions()" in oz)
-ok("zoom: progress from ZoomScale", "scale.progress(cur, lim)" in oz)
+ok("zoom: counter from ZoomScale (in the log)", "scale.sizeNumber(after) + \" of \" + scale.positions()" in oz)
+ok("zoom: progress from ZoomScale", "scale.progress(cur, lim, dig)" in oz)
 # ---- manual focus chart (stock FocusAdjust cp01_focus_bk, org.lumen.menu.FocusChart): behind the panel, OK toggles
 MFA = src_of("org/lumen/projector/ManualFocusActivity.java")
 mf = open(MFA, encoding="utf-8").read()

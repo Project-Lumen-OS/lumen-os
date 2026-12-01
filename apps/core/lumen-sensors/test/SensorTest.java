@@ -66,6 +66,25 @@ public final class SensorTest {
         ok("rows: " + s.rows, s.rows.toString().equals("[# sec_temp, temp_system = 41 °C, # sec_position, "
                 + "tof = 2,35 m, accel = x 0,01  y \u22120,02  z 1,00, # sec_system, cpu = 23 %]"));
         ok("card rows: " + s.cardRows, s.cardRows.toString().equals("[temp_system = 41 °C, cpu = 23 %]"));
+        v.tempDmd = 36;
+        SensorSheet dmd = SensorSheet.build(v, EnumSet.allOf(SensorItem.class), W);
+        ok("dmd row after the light source, in the full sheet only: " + dmd.rows, dmd.rows.toString().startsWith(
+                "[# sec_temp, temp_system = 41 °C, temp_dmd = 36 °C, # sec_position")
+                && dmd.cardRows.toString().equals("[temp_system = 41 °C, cpu = 23 %]"));
+        v.tempLight = 35;
+        ok("dmd row below the light source", SensorSheet.build(v, EnumSet.allOf(SensorItem.class), W).rows.toString()
+                .startsWith("[# sec_temp, temp_system = 41 °C, temp_light = 35 °C, temp_dmd = 36 °C,"));
+        ok("no dmd row without the item", !SensorSheet.build(v, EnumSet.of(SensorItem.TEMP_SYSTEM, SensorItem.TEMP_LIGHT), W)
+                .rows.toString().contains("temp_dmd"));
+        SensorValues d = new SensorValues();
+        d.tempDmd = 40;
+        SensorValues dFresh = new SensorValues();
+        d.merge(dFresh, EnumSet.of(SensorItem.TEMP_SYSTEM));
+        ok("dmd kept when not asked", d.tempDmd == 40);
+        d.merge(dFresh, EnumSet.of(SensorItem.TEMP_DMD));
+        ok("dmd cleared when asked and not answered", d.tempDmd == null);
+        v.tempDmd = null;
+        v.tempLight = null;
         SensorSheet only = SensorSheet.build(v, EnumSet.of(SensorItem.TEMP_SYSTEM), W);
         ok("a model without the item has no row", only.rows.size() == 2);
         ok("temp range", SensorValues.temp(0) == null && SensorValues.temp(151) == null && SensorValues.temp(47.4) == 47);

@@ -8,6 +8,7 @@ import org.lumen.projector.hal.GmpfBase;
 import org.lumen.aipq.AiPqDriver;
 import org.lumen.aipq.AiPqVendor;
 import org.lumen.hal.gmpf.TvEventSink;
+import org.lumen.projector.picture.ContrastHold;
 
 /**
  * The stock AI picture quality of XRMService (org.lumen.aipq.AiPq) on the gmpf projectors (Z9X, HB, Play 6): the
@@ -18,7 +19,8 @@ import org.lumen.hal.gmpf.TvEventSink;
  * the first HAL connection, reset at every screen on, the video types of com.xgimi.ai.NOTIFICATION. Lumen OS 1.0.8
  * only wrote 16 from the menu, at connect and at screen on: every vendor reload of AI stayed at scene 10 ("tv"), the
  * pale picture of the reports. One file for the three apps: Hal is each app's own HAL thread, its clients extend the
- * shared GmpfBase.
+ * shared GmpfBase. The same triggers run the checks of the user's option Same contrast and DBLE everywhere
+ * (picture/ContrastHold): the events 5 and 0, the screen on, every HAL connection and the app's own picture mode write.
  */
 public final class AiScenePolicy {
     private static final String TAG = "LumenAiPq";
@@ -42,6 +44,8 @@ public final class AiScenePolicy {
                 MODEL_MULTIPQ);
         sDriver = d;
         d.install(ctx);
+        ContrastHold.install(ctx);
+        EXTRA.addIfAbsent(ContrastHold::onTvEvent);
         Hal.addConnectedListener(() -> {
             Hal.run((g, g2) -> {
                 if (!g.hasTvListener()) return;
@@ -56,6 +60,7 @@ public final class AiScenePolicy {
                 }
             });
             d.connected();
+            ContrastHold.trigger();
         });
     }
 
@@ -63,12 +68,14 @@ public final class AiScenePolicy {
     public static void reassert(String why) {
         AiPqDriver d = sDriver;
         if (d != null) d.screenOn();
+        ContrastHold.trigger();
     }
 
     /** HAL thread, right after this app wrote picture mode mode: the vendor event of that write, handled now. */
     public static void afterOwnWrite(GmpfBase<?> g, int mode) {
         AiPqDriver d = sDriver;
         if (d != null) d.afterOwnWrite(new Vendor(g), mode);
+        ContrastHold.trigger();
     }
 
     /**

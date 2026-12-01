@@ -16,6 +16,12 @@ public final class Family {
     /** The prefix of the core classes' thread names and preference files on this family. */
     public static final String THREAD_PREFIX = "p6";
 
+    /**
+     * game/GameMode: the t14 test build left the HDMI game mode type Manual; the HDMI input goes back to Auto, the stock
+     * default, once (core game/GameTypeAuto, the move the gmpf families run per input).
+     */
+    public static final boolean GAME_TYPE_AUTO_ONCE = true;
+
     /** voice.AssistantHost: the weak GPU of the Play 6, the assistant runs without its heavy animations. */
     public static final boolean ASSIST_LOW_POWER = true;
     /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
@@ -254,6 +260,8 @@ public final class Family {
 
     // ---- the quick menu behind core QuickPanel: the shared menu through Play6Menu (no restorer, no locale hook)
     public static void menuToggle(Context c) { org.lumen.projector.panel.Play6Menu.quickToggle(c); }
+
+    public static void menuGearShort(Context c) { org.lumen.projector.panel.Play6Menu.quickGearShort(c); }
 
     public static void menuShow(Context c, String section) { org.lumen.projector.panel.Play6Menu.quickShow(c, section); }
 

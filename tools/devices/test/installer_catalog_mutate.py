@@ -60,6 +60,8 @@ MUTANTS = [
     ("titanpro_max_channel", "beta_manifest=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titanpro-beta.json",
      "beta_manifest=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titanmax-beta.json", "devices/h0062/catalog.conf"),
     ("titanmax_pro_tag", "tag=titanmax-{version}", "tag=titanpro-{version}", "devices/h0063/catalog.conf"),
+    ("titanpro_leftovers_kept", "leftovers_cleared_from=1.0.10-beta15\n", "", "devices/h0062/catalog.conf"),
+    ("titanmax_leftovers_later", "leftovers_cleared_from=1.0.10-beta15", "leftovers_cleared_from=1.0.10-beta18", "devices/h0063/catalog.conf"),
     # the in-Live table opens the install on v1.3.38: the list and the catalog say so (titan_test)
     ("titanpro_install_closed", 'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.LIVE',
      'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.DRY', "apps/LumenDsuInstall/src/org/lumen/dsuinstall/Revisions.java",

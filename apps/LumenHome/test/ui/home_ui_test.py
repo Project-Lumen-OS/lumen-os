@@ -104,7 +104,9 @@ def state():
 
 
 def window():
-    out = sh("dumpsys window | grep -m1 mCurrentFocus")
+    # the displays section: the plain dump starts with the last ANR record, whose mCurrentFocus line names a window
+    # long gone (one updater ANR on the emulator made every in_home() check after it red)
+    out = sh("dumpsys window displays | grep -m1 mCurrentFocus")
     return out.strip()
 
 
@@ -140,6 +142,22 @@ def strip(top, left):
     if top <= 0 or head < 12 or left >= w:
         return b""
     return b"".join(raw[head + (y * w + left) * 4: head + (y * w + w) * 4] for y in range(min(top, h)))
+
+
+# The emulator's screen capture resamples a frame with a vertical offset of under a hundredth of a pixel that changes
+# with y: the row right above any horizontal edge takes up to 2 levels of it (an opaque black bar drawn with no clip
+# darkened the row above at 45 of 88 heights, never the row below). The row touching the list window may move this
+# much when a row is cut at the window's top; a row drawn over the title moves it by tens of levels.
+RESAMPLE = 3
+
+
+def band_rows(a, b, top):
+    """Two title bands of `top` rows: (bands equal above their last row, largest RGB step in the last row)."""
+    if top <= 0 or len(a) != len(b) or len(a) % top:
+        return False, 255
+    n = len(a) // top
+    last = max((abs(a[i] - b[i]) for i in range(len(a) - n, len(a)) if i % 4 != 3), default=0)
+    return a[:len(a) - n] == b[:len(b) - n], last
 
 
 def check(test, ok, what, got=None):
@@ -361,7 +379,10 @@ def t_backup():
     clip, title = int(s2.page.get("clipTop", "-1")), int(s2.page.get("titleBottom", "0"))
     check(t, clip >= title, "the list window starts under the title", (clip, title))
     title1 = strip(*band)        # the same band with the list scrolled to its last row
-    check(t, len(title0) > 0 and title0 == title1, "rows scrolled up are not drawn over the title", (band, len(title0)))
+    above, edge = band_rows(title0, title1, band[0])
+    check(t, len(title0) > 0 and above, "rows scrolled up are not drawn over the title", (band, len(title0)))
+    check(t, len(title0) > 0 and edge <= RESAMPLE, "no row reaches the line above the list window (only the capture's "
+          "resampling, <= %d levels)" % RESAMPLE, (band, edge))
     up = [it.get("tag") for it in s2.items if it.get("shown") == "false"]
     check(t, len(up) >= 1, "the page is longer than the screen, so the check above means something", up)
     key("back")
@@ -496,6 +517,67 @@ def t_longpress():
     check(t, s1.open and s1.opens == o0 + 1 and s1.item("app:open") is not None, "a held OK opens the app menu once", s1.panel)
     check(t, in_home(), "the held OK started no app", window())
     close_panel()
+
+
+def t_update_chip():
+    """The update chip in the corner (update-ux-1130), shown only while the updater offers a version: UP from the top
+    reaches it, a held OK opens its menu once (Open, Hide) and starts nothing, BACK closes the menu with the focus kept
+    on the chip, DOWN leaves it, a short OK opens the update screen, Hide takes the chip away (the focus goes down).
+    Without an offer (no updater, nothing found) only the absent chip is checked."""
+    t = "update_chip"
+    start_home()
+    s = state()
+    if s.status.get("update", "-") == "-":
+        key("up")
+        settle()
+        f = state().home.get("focus", "")
+        check(t, not f.startswith("update:"), "no offer: no chip, UP never reaches one", f)
+        print("NOTE update_chip: the updater offers nothing here, only the absent chip was checked")
+        return
+    for _ in range(3):
+        key("up")
+        settle(0.8)
+    s1 = state()
+    if not check(t, s1.home.get("focus", "").startswith("update:"), "UP from the top reaches the update chip",
+                 s1.home.get("focus")):
+        return
+    o0 = s1.opens
+    hold("ok", 1000)
+    settle()
+    s2 = state()
+    check(t, s2.open and s2.opens == o0 + 1 and s2.item("update:open") is not None
+          and s2.item("update:hide") is not None, "a held OK opens the chip's menu once (Open, Hide)", s2.panel)
+    check(t, in_home(), "the held OK started nothing", window())
+    key("back")
+    settle()
+    s3 = state()
+    check(t, not s3.open and s3.home.get("focus", "").startswith("update:"), "BACK closes the menu, the focus stays on the chip",
+          (s3.panel, s3.home.get("focus")))
+    key("down")
+    settle()
+    f4 = state().home.get("focus", "")
+    check(t, not f4.startswith("update:"), "DOWN leaves the chip", f4)
+    key("up")
+    settle()
+    key("ok")
+    settle(3)
+    check(t, "org.lumen.updater" in window(), "OK on the chip opens the update screen", window())
+    start_home()
+    for _ in range(3):
+        key("up")
+        settle(0.8)
+    if not check(t, state().home.get("focus", "").startswith("update:"), "back on the chip for Hide", state().home.get("focus")):
+        return
+    hold("ok", 1000)
+    settle()
+    press_item(t, "update:hide")
+    s5 = state()
+    check(t, s5.status.get("update", "-") == "-" and not s5.home.get("focus", "").startswith("update:"),
+          "Hide takes the chip away and the focus goes down", (s5.status, s5.home.get("focus")))
+    check(t, in_home(), "Hide started nothing", window())
+    sh("pm clear " + PKG)   # the hidden version goes with Home's data: the next run sees the chip again
+    regrant()
+    start_home()
 
 
 def t_network():
@@ -1070,7 +1152,7 @@ def wait_for(cond, secs=8.0):
 
 
 TESTS = [("looks", t_looks), ("toggles", t_toggles), ("rows", t_rows), ("theme", t_theme), ("memory", t_memory),
-         ("backup", t_backup), ("folders", t_folders), ("hidden", t_hidden), ("longpress", t_longpress), ("intent", t_intent),
+         ("backup", t_backup), ("folders", t_folders), ("hidden", t_hidden), ("longpress", t_longpress), ("update_chip", t_update_chip), ("intent", t_intent),
          ("network", t_network), ("bk_save", t_bk_save), ("bk_confirm", t_bk_confirm), ("bk_from_app", t_bk_from_app),
          ("back_to_home", t_back_to_home), ("source_back", t_source_back), ("cont_delete", t_cont_delete),
          ("entry", t_entry)]

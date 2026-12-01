@@ -15,8 +15,9 @@ import org.lumen.remote.keys.KeyHook;
 
 /**
  * Holding OK on a developer card (the signal card, the sensor card) opens its full panel, holding it again folds it
- * back, holding BACK hides the small card (OkHold, README.md). The card registers here whenever it shows or hides; only while one is on screen the key
- * filter runs (lumen-remote KeyHook), so with no card nothing at all sits between the remote and the app. Main thread.
+ * back, holding BACK hides the small card, any BACK over the home screen closes it (OkHold, README.md). The card
+ * registers here whenever it shows or hides; only while one is on screen the key filter runs (lumen-remote KeyHook), so
+ * with no card nothing at all sits between the remote and the app. Main thread.
  */
 public final class CardHold {
     /** The card on screen. */
@@ -35,6 +36,9 @@ public final class CardHold {
 
         /** BACK held on the small card: it takes the keys (CardKeys) and goes. */
         void dismiss();
+
+        /** BACK over the home screen: the filter took the whole press, the card goes at once. */
+        void close();
     }
 
     private static final long RELEASE_MS = 400L;
@@ -91,11 +95,14 @@ public final class CardHold {
         }
     };
 
-    /** What the filter may act on now: the card's mode, and who has the keys (OkHold.shown). */
-    private static OkHold.Shown shownNow() {
+    /**
+     * What the filter may act on now: the card's mode, and who has the keys (OkHold.shown). {@code askHome}: the first
+     * DOWN of a BACK press, the only event that asks whether the home screen is in front (one task list read).
+     */
+    private static OkHold.Shown shownNow(boolean askHome) {
         Card card = sCard;
         if (card == null) return OkHold.Shown.NONE;
-        return OkHold.shown(card.mode(), card.hasKeys(), KeyHook.appHasKeys());
+        return OkHold.shown(card.mode(), card.hasKeys(), KeyHook.appHasKeys(), askHome && HomeScreen.inFront(sApp));
     }
 
     /** Every activity of this app tells KeyHook when it is in front and when it has the input focus (once per process). */
@@ -142,8 +149,10 @@ public final class CardHold {
 
     /** The filter's question for every key: the answer comes at once, the card's work runs after it on the main loop. */
     private static final KeyHook.Hook HOOK = e -> {
-        OkHold.Step s = HOLD.key(key(e.getKeyCode()), e.getAction() == KeyEvent.ACTION_DOWN, e.getRepeatCount(),
-                shownNow(), e.getDownTime());
+        OkHold.Key k = key(e.getKeyCode());
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        OkHold.Step s = HOLD.key(k, down, e.getRepeatCount(),
+                shownNow(k == OkHold.Key.BACK && down && e.getRepeatCount() == 0), e.getDownTime());
         if (s.due >= 0) {
             MAIN.removeCallbacks(TIMER);
             MAIN.postAtTime(TIMER, OkHold.timerAt(s.due, SystemClock.uptimeMillis()));
@@ -156,7 +165,7 @@ public final class CardHold {
 
     private static void tick() {
         long now = SystemClock.uptimeMillis();
-        OkHold.Act a = HOLD.timer(shownNow(), now);
+        OkHold.Act a = HOLD.timer(shownNow(false), now);
         if (a != OkHold.Act.NONE) run(a);
         else if (HOLD.due() > now) {
             MAIN.removeCallbacks(TIMER);
@@ -171,6 +180,7 @@ public final class CardHold {
         switch (a) {
             case EXPAND: card.expand(); break;
             case HIDE: card.dismiss(); break;
+            case CLOSE: card.close(); break;
             case COLLAPSE: card.collapse(); break;
             case SHEET_OK: card.sheetOk(); break;
             default: break;

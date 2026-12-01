@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """The wiring of NonGameClose in GameProfile (gmpf families: the check after the windows, again on ALLM off, only without
 a Lumen profile, never for a console-marked input) and in X50NonGameClose (MT9681: the session start and the stock
-player's events 16, 19, 20). Exit 1 on a missing line."""
+player's events 16, 19, 20). Exit 1 on a missing line.
+
+Family-aware: in the repository (apps/LumenProjector/core, next to core.features) both families are checked and every
+file must be there. In an app tree a recipe assembled (tools/devices/test_build.sh: the HB app) only the family that tree
+carries is checked: the MT9681 sources are never part of a gmpf app."""
 import os
 import sys
 
@@ -23,10 +27,63 @@ NEED = [
     ('the input ALLM is 310 of that port', '@Override public boolean allm(int p) throws Exception { return g2.getAllmStatus(p); }'),
     ('the close is 57(1)', '@Override public boolean close() throws Exception { return g2.setGameModeState(false); }'),
 ]
+# the game mode's HDR pick (GameHdr) on the gmpf families: the app installs the store and feeds the events, the
+# picture settings' tone mapping row is the pick in game mode
+def core_file(*parts):
+    return os.path.join(HERE, '..', '..', 'src', 'org', 'lumen', 'projector', *parts)
+
+
+def layer_file(layer, *parts):
+    """A file of a vendor layer (the shared gmpf one, a family adapter): in the repository its layer, in an app tree
+    the tree's own copy."""
+    core = os.path.join(HERE, '..', '..')
+    if not os.path.isfile(os.path.join(core, '..', 'core.features')):
+        return core_file(*parts)
+    return os.path.join(core, '..', 'vendor', 'xgimi', layer, 'src', 'org', 'lumen', 'projector', *parts)
+
+
+MISSING_GMPF = []
+NEED_GMPF = [
+    (core_file('App.java'), [
+        ('the app installs the HDR pick (the family adapter)', 'try { Family.installGameHdr(this); }'),
+    ]),
+    (layer_file('hidl-gmpf', 'Family.java'), [
+        ('Z9X / RS 20: the HDR pick store', 'org.lumen.projector.game.GmpfGameHdr.install(c);'),
+        ('Z9X / RS 20: the event sink feeds the HDR pick', 'AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameHdr::onTvEvent);'),
+        ('Z9X / RS 20: the row is the pick', 'org.lumen.projector.game.GmpfGameHdr.picked(g, g2);'),
+    ]),
+    (layer_file('aidl-gmpf', 'Family.java'), [
+        ('HB: the HDR pick store', 'org.lumen.projector.game.GmpfGameHdr.install(c);'),
+        ('HB: the event sink feeds the HDR pick', 'AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameHdr::onTvEvent);'),
+        ('HB: the row is the pick', 'org.lumen.projector.game.GmpfGameHdr.picked(g, g2);'),
+    ]),
+    (core_file('panel', 'ProPicture.java'), [
+        ('the tone mapping row is the pick in game', 'Family.gameHdrPicked(g, g2);'),
+    ]),
+    (layer_file('gmpf', 'game', 'GmpfGameHdr.java'), [
+        ('the re-send moments only, and only with a pick', 'if (!AllmGame.reasserts(type, msg) || !GameHdr.picked()) return;'),
+        ('its own echo is dropped', 'if (SystemClock.uptimeMillis() < sEchoUntil) return;'),
+        ('a newer request replaces a pending one', 'if (ask != sAsk) return;'),
+        ('200 ms later', '}, AllmGame.AFTER_MS);'),
+        ('the shared check', 'String r = GameHdr.apply(vendor(g, g2));'),
+        ('the row reads only in game mode', 'if (!GameHdr.installed() || !GameHdr.running(g2.getGameModeProp())) return;'),
+        ('the row is the pick with HDR10 only, its value read back',
+         'if (type == GameHdr.HDR10) GameHdr.chose(true, type, g2.getHdrDynamicToneMapping() ? GameHdr.MAPPING : GameHdr.OFF);'),
+        ('no HGiG on these menus', '@Override public boolean offers(int mode) { return mode == GameHdr.OFF || mode == GameHdr.MAPPING; }'),
+        ('the write is read back', 'return g2.getHdrDynamicToneMapping() == (mode == GameHdr.MAPPING);'),
+    ]),
+]
+for path, lines in NEED_GMPF:
+    text = open(path, encoding='utf-8').read() if os.path.isfile(path) else ''
+    for what, line in lines:
+        if line not in text:
+            MISSING_GMPF.append(what + ': ' + line)
 # the MT9681 family (no GameProfile): X50NonGameClose, the same shared check on the stock player's moments
-X50 = os.path.join(HERE, '..', '..', '..', 'vendor', 'xgimi', 'mt9681-aidl', 'src', 'org', 'lumen', 'x50', 'projector')
-HOST = os.path.join(HERE, '..', '..', '..', 'host', 'activity', 'src', 'org', 'lumen', 'x50', 'projector')
-ROOT = os.path.join(HERE, '..', '..', '..', '..', '..')
+CORE = os.path.join(HERE, '..', '..')
+IN_REPO = os.path.isfile(os.path.join(CORE, '..', 'core.features'))
+X50 = os.path.join(CORE, '..', 'vendor', 'xgimi', 'mt9681-aidl', 'src', 'org', 'lumen', 'x50', 'projector')
+HOST = os.path.join(CORE, '..', 'host', 'activity', 'src', 'org', 'lumen', 'x50', 'projector')
+ROOT = os.path.join(CORE, '..', '..', '..')
 NEED_X50 = [
     (os.path.join(X50, 'X50NonGameClose.java'), [
         ('the stock events 16, 19, 20', 'static final int EV_GAME = 16, EV_ALLM = 19, EV_ALLM_SWITCH = 20;'),
@@ -47,24 +104,168 @@ NEED_X50 = [
         ('the event sink feeds it', 'X50NonGameClose.onTvEvent(type, msg);'),
         ('the app context for the CEC list', 'X50NonGameClose.install(ctx);'),
     ]),
+    (os.path.join(X50, 'X50GameAuto.java'), [
+        ('the ALLM start on the stock events', 'if (AllmGame.starts(type, msg)) HalThread.post("allm game", g -> start(g, type, msg));'),
+        ('the game picture re-send on the events', 'if (AllmGame.reasserts(type, msg)) HalThread.post("game picture", g -> ask(g, "event " + type + " " + msg));'),
+        ('the shared start check on the port on screen', 'AllmGame.check(vendor(g), type, msg, src, X50NonGameClose.gameDevice(src))'),
+        ('a start sends the game picture again', 'if (r.startsWith("on")) ask(g, "game mode start");'),
+        ('200 ms later, the newest request only', '}, AllmGame.AFTER_MS);'),
+        ('a newer request replaces a pending one', 'if (ask != sAsk) return;'),
+        ('the re-send through the game menu gates', 'String r = X50GameIo.gates().reassert(g2, src);'),
+        ('its own echo is dropped', 'if (SystemClock.uptimeMillis() < sEchoUntil) return;'),
+        ('the start is DM 76 then DM 146(0), no type write', 'return g.gameOptionSet(option) & g.gameStateSet(true);'),
+        ('only where the stock menu has game mode', 'if (!X50NonGameClose.offered()) return;'),
+    ]),
+    (os.path.join(X50, 'X50AiPq.java'), [
+        ('the event sink feeds the start and the re-send', 'X50GameAuto.onTvEvent(type, msg);'),
+        ('the app installs the HDR pick store',
+         'org.lumen.projector.game.GameHdr.install(new org.lumen.projector.game.GameHdrPrefs(ctx));'),
+    ]),
+    (os.path.join(X50, 'X50GameAuto.java'), [
+        ('the HDR pick goes back after the game picture', 'String hdr = X50GameIo.gates().hdrKeep(g2, src);'),
+    ]),
+    (os.path.join(X50, 'X50ProPictureRows.java'), [
+        ('the tone mapping row is the pick in game', 'if (done) pickedInGame(type, want);'),
+        ('with a pick the game mode switch runs alone', 'if (GameHdr.picked() || p == null'),
+    ]),
+    (os.path.join(CORE, '..', 'vendor', 'xgimi', 'mt9681-aidl', 'src', 'org', 'lumen', 'projector', 'panel', 'X50GameIo.java'), [
+        ('the game menu HDR item is the pick', 'if (GmModel.HDR.equals(key)) seq.hdrPicked('),
+    ]),
     (os.path.join(HOST, 'HdmiSource.java'), [
         ('every TV 3 starts the session check', 'X50NonGameClose.onSwitch(source);'),
     ]),
     (os.path.join(ROOT, 'devices', '_family', 'mt9681', 'app', 'X50Projector.core'), [
         ('the X50 recipe takes the shared rule', 'src/org/lumen/projector/game/NonGameClose.java'),
+        ('and the shared start rule', 'src/org/lumen/projector/game/AllmGame.java'),
         ('and the console match', 'src/org/lumen/projector/game/ConsoleMatcher.java'),
+        ('and the HDR pick of the game mode', 'src/org/lumen/projector/game/GameHdr.java'),
+        ('and its store', 'src/org/lumen/projector/game/GameHdrPrefs.java'),
     ]),
 ]
-bad = 0
+bad = len(MISSING_GMPF)
+for m in MISSING_GMPF:
+    print('MISSING (gmpf HDR pick) ' + m)
+# the one-time move of an old build's game mode Manual to Auto (GameTypeAuto): the gmpf families through GmpfGameType
+# (the app installs it by the family's capability, GameProfile runs it first in the apply's and the non game check's
+# task, the Game mode rows note the user's choice), the Play 6 through its GameMode. In an app tree only the files that
+# tree carries are checked (each family adapter is in its own apps).
+def body(text, head):
+    i = text.find(head)
+    if i < 0:
+        return ''
+    j = text.find('{', i)
+    depth = 0
+    for k in range(j, len(text)):
+        depth += {'{': 1, '}': -1}.get(text[k], 0)
+        if depth == 0:
+            return text[j:k + 1]
+    return ''
+
+
+def fam(family, *parts):
+    """A family adapter's file: in the repository its layer, in an app tree the tree's own copy."""
+    if not IN_REPO:
+        return core_file(*parts)
+    return os.path.join(CORE, '..', 'vendor', 'xgimi', family, 'src', 'org', 'lumen', 'projector', *parts)
+
+
+NEED_TYPE = [
+    (core_file('App.java'), [
+        ('the store only where the family wrote Manual',
+         'if (Family.GAME_TYPE_AUTO_ONCE) {\n                try { Family.installGameTypeOnce(this); }'),
+    ]),
+    (layer_file('gmpf', 'game', 'GmpfGameType.java'), [
+        ('nothing read once the input moved', 'if (!GameTypeAuto.pending(s, port)) return null;'),
+        ('the shared rule', 'r = GameTypeAuto.once(vendor(g, g2), s, port);'),
+        ('the type is the row\'s 55 read against 647',
+         'int m = Gmpf2Client.gameModeOf(g2.getGameModeProp(), o == null ? -1 : o.wire);'),
+        ('the row refuses Auto with Dolby Vision and 3D',
+         'return g.getHdrType() == GmpfClient.HDR_DOLBY_VISION || g.getCurrent3DFormat() != 1 || g.is3DTo2DEnabled();'),
+        ('the write is the row\'s Auto', '@Override public boolean auto() throws Exception { return g2.setGameModeType(GameModeType.AUTO); }'),
+        ('the user\'s choice is noted on the input on screen', 'GameTypeAuto.userChose(s, port);'),
+    ]),
+    (core_file('game', 'GameTypePrefs.java'), [
+        ('the flag survives the process (device protected preferences)',
+         'createDeviceProtectedStorageContext().getSharedPreferences(FILE, Context.MODE_PRIVATE)'),
+        ('the flag is read per input', '@Override public boolean done(int port) { return prefs.getBoolean(DONE + port, false); }'),
+        ('the flag is written per input', 'prefs.edit().putBoolean(DONE + port, done).putInt(TRIES + port, tries).apply();'),
+    ]),
+    (fam('hidl-gmpf', 'panel', 'Z9xGameRows.java'), [
+        ('Z9X / RS 20 Game mode row: the user\'s choice is final', 'GmpfGameType.userChose(g);'),
+    ]),
+    (fam('aidl-gmpf', 'panel', 'HbGameRows.java'), [
+        ('HB Game mode row: the user\'s choice is final', 'GmpfGameType.userChose(g);'),
+    ]),
+    (fam('hidl-gmpf', 'Family.java'), [
+        ('Z9X / RS 20 wrote Manual', 'public static final boolean GAME_TYPE_AUTO_ONCE = true;'),
+        ('Z9X / RS 20: the store', 'org.lumen.projector.game.GmpfGameType.install(c);'),
+        ('Z9X / RS 20: GameProfile runs the gmpf driver', 'return org.lumen.projector.game.GmpfGameType.once(g, g2, port);'),
+    ]),
+    (fam('aidl-gmpf', 'Family.java'), [
+        ('HB wrote Manual', 'public static final boolean GAME_TYPE_AUTO_ONCE = true;'),
+        ('HB: the store', 'org.lumen.projector.game.GmpfGameType.install(c);'),
+        ('HB: GameProfile runs the gmpf driver', 'return org.lumen.projector.game.GmpfGameType.once(g, g2, port);'),
+    ]),
+    (fam('play6-hidl', 'game', 'GameMode.java'), [
+        ('Play 6: the shared move', 'GameTypeAuto.once(typeVendor(g2), st, HDMI)'),
+        ('Play 6: only while its flag waits', 'if (Family.GAME_TYPE_AUTO_ONCE && GameTypeAuto.pending(st, HDMI)) {'),
+        ('Play 6: the t13 flag carried over', 'if (!s.done(HDMI) && Play6App.prefs(app).getBoolean(K_AUTO_DEFAULT, false)) s.save(HDMI, true, 0);'),
+        ('Play 6: the panel\'s choice is final', 'GameTypeAuto.userChose(typeStore(app), HDMI);'),
+    ]),
+]
+for path, lines in NEED_TYPE:
+    if not os.path.isfile(path):
+        if IN_REPO:                                  # an app tree carries only its own family's files
+            bad += 1
+            print('MISSING (game type) file ' + path)
+        continue
+    text = open(path, encoding='utf-8').read()
+    for what, line in lines:
+        if line not in text:
+            bad += 1
+            print('MISSING (game type) ' + what + ': ' + line)
+APP_SRC = open(core_file('App.java'), encoding='utf-8').read() if os.path.isfile(core_file('App.java')) else None
+if APP_SRC is not None and not 0 <= APP_SRC.find('Family.installGameTypeOnce(this)') < APP_SRC.find('GameProfile.install(this)'):
+    bad += 1
+    print('MISSING (game type) the store before the console profile starts')
+RA = body(src, 'private Snap readForApplyOnHal(')
+CN = body(src, 'private void checkNonGame(final String why)')
+for what, text, before in (('the apply: the move before the snapshot reads the type', RA, 'sn.prevState = readGameState('),
+                           ('the apply: the move after the 3D refusal', RA, None),
+                           ('the non game check: the move before the stock close', CN, 'NonGameClose.check(v, port, gameDevice)')):
+    i = text.find('typeMoved(port, Family.gameTypeOnce(gm, g2, port));')
+    ok = i >= 0 and (before is None and i > text.find('o.refuse("3d"') >= 0 or before is not None and i < text.find(before))
+    if not ok:
+        bad += 1
+        print('MISSING (game type) ' + what)
+if 'if (!gameReady(readSignalStatus(gm), readSignal(gm))) {' not in CN or \
+        CN.find('typeMoved(port, Family.gameTypeOnce(gm, g2, port));') < CN.find('if (!gameReady(readSignalStatus(gm), readSignal(gm))) {'):
+    bad += 1
+    print('MISSING (game type) the non game check: the move only with a stable picture')
+if 'typeMoved(port, Family.gameTypeOnce(gm, g2, port));' not in src:
+    bad += 1
+    print('MISSING (game type) GameProfile runs the gmpf driver')
+# the MT9681 family never wrote the type outside its Game mode row (HdmiSequences): no move there
+if IN_REPO:
+    for root, _dirs, files in os.walk(os.path.join(CORE, '..', 'vendor', 'xgimi', 'mt9681-aidl', 'src')):
+        for f in files:
+            if f.endswith('.java') and f not in ('HdmiSequences.java', 'Gmpf.java', 'HdmiHal.java') \
+                    and 'gameTypeSet(' in open(os.path.join(root, f), encoding='utf-8').read():
+                bad += 1
+                print('MISSING (game type) MT9681 writes the type outside the Game mode row: ' + f
+                      + ' (an old build\'s Manual needs the move there too: Family.GAME_TYPE_AUTO_ONCE)')
 for what, line in NEED:
     if line not in src:
         bad += 1
         print('MISSING ' + what + ': ' + line)
+if not IN_REPO:
+    NEED_X50 = []
+    print('NonGameClose wiring: an assembled gmpf app, the MT9681 wiring is checked in the repository')
 for path, lines in NEED_X50:
     text = open(path, encoding='utf-8').read()
     for what, line in lines:
         if line not in text:
             bad += 1
             print('MISSING (MT9681) ' + what + ': ' + line)
-print('NonGameClose wiring: ' + ('OK' if bad == 0 else 'FAILED (%d)' % bad))
+print('NonGameClose / AllmGame wiring: ' + ('OK' if bad == 0 else 'FAILED (%d)' % bad))
 sys.exit(1 if bad else 0)

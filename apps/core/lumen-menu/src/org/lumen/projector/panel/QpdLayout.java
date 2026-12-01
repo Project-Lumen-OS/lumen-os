@@ -412,6 +412,20 @@ final class QpdLayout {
         return Math.max(minH, textH + 2 * vpad);
     }
 
+    /** All settings BACK (and LEFT off the rail): close the page on top, focus the rail, or leave All settings. */
+    static final int BACK_POP = 0, BACK_RAIL = 1, BACK_CLOSE = 2;
+
+    /**
+     * All settings, BACK with {@code depth} pages stacked (the card, the category page, the pages it opened): one
+     * level up, as stock newsettings. A page the list opened closes back to that list wherever the focus is (TITAN
+     * tester 2026-11-30: a page with no row to focus left the focus on the rail and BACK closed All settings at once),
+     * the category list goes to the rail, the rail leaves All settings for the card.
+     */
+    static int backStep(int depth, boolean inList) {
+        if (depth > 2) return BACK_POP;
+        return inList ? BACK_RAIL : BACK_CLOSE;
+    }
+
     /** All settings rail: UP / DOWN move the category without wrapping; -1 = stay. */
     static int railMove(int cur, int count, int dir) {
         if (count <= 0) return -1;

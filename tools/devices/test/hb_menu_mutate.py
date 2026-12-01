@@ -46,7 +46,9 @@ MUT = [
     ("gt_rear_keeps_table", GT, "return rear ? (table ? 2 : 3) : (table ? 0 : 1);", "return rear ? 2 : 0;"),
     ("gt_token_order", GT, '"off", 0, "low", 1, "medium", 2, "high", 3);', '"low", 1, "off", 0, "medium", 2, "high", 3);'),
     # ---- adapter
-    ("mf_set_ungated", MF, "        if (!implemented().contains(feature)) { refuse(cb, null); return; }\n", ""),
+    ("mf_set_ungated", MF, "        if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row\n", ""),
+    ("mf_set_item_gate", MF, "        if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }",
+     "        if (!implemented().contains(feature)) { refuse(cb, null); return; }"),
     ("mf_open_ungated", MF, "        if (!implemented().contains(screen)) return false;\n", ""),
     ("mf_boost_no_explain", MF_HbPictureRows, "BoostLeave.EXPLAIN_PICTURE_MODE) return boostLocked(pm);", "BoostLeave.EXPLAIN_PICTURE_MODE) { }"),
     ("mf_range_no_hdmi", MF_HbHdmiRows, 'throw new IllegalArgumentException("range " + value);\n                if (!hdmiNow(g)) return "panel_game_hdmi_only";',

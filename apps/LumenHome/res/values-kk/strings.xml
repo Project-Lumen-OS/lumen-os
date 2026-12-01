@@ -20,8 +20,6 @@
     <string name="hero_more">Толығырақ</string>
     <string name="hero_kind_next">Келесі бөлім</string>
     <string name="apps_install_usb">USB-ден орнату</string>
-    <string name="input_standby">Күту режимі</string>
-    <string name="input_on">Қосулы</string>
     <string name="input_wake_hint">Қосу үшін OK басыңыз</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Дайын</string>
@@ -77,7 +75,6 @@
     <string name="source_title">Сигнал көзі</string>
     <string name="mirror_sub">AirPlay және Miracast</string>
     <string name="usb_drive">USB жинақтағышы</string>
-    <string name="nothing_connected">Ештеңе қосылмаған</string>
     <string name="se_line">%1$s-маусым, %2$s-бөлім</string>
     <string name="left_min">%1$d мин қалды</string>
     <string name="left_h">%1$d сағ қалды</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">TMDB рейтингі %1$s</string>
     <string name="details_where">Қайда көруге болады: %1$s</string>
     <string name="search_open_app">Қолданбаны ашу</string>
+    <string name="update_chip">Lumen OS %1$s жаңарту</string>
+    <string name="update_chip_busy">Lumen OS %1$s нұсқасына жаңартылуда</string>
+    <string name="update_chip_restart">Жаңарту үшін қайта іске қосу</string>
+    <string name="update_hide">Келесі нұсқаға дейін жасыру</string>
 </resources>

@@ -6,11 +6,13 @@
 # APK = plugtipcheck.apk of test/emu/build.sh. A screen below the tip (Below) logs every key it gets; the tip's switch
 # is a log line. Key cases in English: Back cancels on its UP after its own DOWN, a lone Back UP (its DOWN went to the
 # screen below) does not, OK and the D-pad are not taken and reach nothing below, HOME cancels, volume still changes the
-# volume, a newer plug replaces the tip, the "Switch cancelled" card stays 3 s and takes no key. Then the tip and the
+# volume, a newer plug replaces the tip, the "Switch canceled" card stays 3 s and takes no key. Then the tip and the
 # card per locale as screens. Verdicts in OUT/RESULT.txt, screens in OUT/<locale>/*.png.
 # Env: ADB (adb). The lone Back UP comes from a uinput remote of the check (the adb shell user may use /dev/uinput).
 set -u
-S=${1:?serial}; O=${2:?out}; APK=${3:?apk}; LOCALES=${4:-"ru-RU ar-EG"}
+# an emulator suite: without a serial it is skipped (exit 77, tools/arch/suites.sh reports SKIP), never red
+[ -n "${1:-}" ] || { echo "SKIP: an emulator check, give the serial of an emulator: bash $0 SERIAL OUT APK [LOCALES]"; exit 77; }
+S=$1; O=${2:?out}; APK=${3:?apk}; LOCALES=${4:-"ru-RU ar-EG"}
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 A="${ADB:-adb} -s $S"
 R=$O/RESULT.txt; : > "$R"

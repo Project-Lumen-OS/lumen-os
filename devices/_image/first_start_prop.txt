@@ -33,3 +33,12 @@ ro.localization.locale_filter=^(?!en-XA$|ar-XB$)
 # stayed at 60 Hz on Home and on an HDMI input. Off, a rate an app asks for (Surface.setFrameRate, a 25 fps film in
 # ExoPlayer) still switches the mode as on stock, and every other screen stays at the default mode.
 ro.surface_flinger.use_content_detection_for_refresh_rate=false
+# ---- UI density: the stock value on every image
+# Every stock XGIMI firmware draws its 1080p UI at 240 dpi (ro.sf.lcd_density=240 in the vendor build.prop of every
+# family; stock WindowManager 1920x1080 240dpi, apps sw720dp w1280dp h720dp). LineageOS sets 320 at 'on fs'
+# (init.lineage.atv.scaling.rc, 960x540 dp), so apps sized in dp (third-party apps, Lumen Play, the keyboard, the
+# Android screens) were drawn a third larger than on stock. This line is the one value of every image (owner
+# 2026-11-30): init reads every build.prop before it runs any rc and a ro. key is write-once, so the later 'setprop
+# ro.config.density_override' of a base rc (LineageOS 320 on HB, Play 6 and RS30, the Z9X 1.0.9 rc in the X50 images)
+# is refused. Lumen's own themed screens size by the screen width (Ui.scale), not by density: they keep their size.
+ro.config.density_override=240

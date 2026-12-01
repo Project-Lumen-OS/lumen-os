@@ -17,6 +17,7 @@ public class Page {
     int focusIndex = -1;
     private Runnable onShown;
     private Runnable onHidden;
+    private final ArrayList<Runnable> whenRead = new ArrayList<>();
 
     public Page(CharSequence title) {
         this.title = title;
@@ -48,6 +49,20 @@ public class Page {
     public Page setOnHidden(Runnable r) { onHidden = r; return this; }
 
     void shown() { if (onShown != null) onShown.run(); }
+
+    /**
+     * Runs {@code r} once, when the rows next show a read of the device (a remote key that acts on a row needs its
+     * value as the device has it now, not the one shown last time the page was open).
+     */
+    public void whenRead(Runnable r) { if (r != null) whenRead.add(r); }
+
+    /** The page's builder applied a read to its rows (after each read): the waiters of {@link #whenRead} run. */
+    public void valuesShown() {
+        if (whenRead.isEmpty()) return;
+        Runnable[] now = whenRead.toArray(new Runnable[0]);
+        whenRead.clear();
+        for (Runnable r : now) r.run();
+    }
 
     void hidden() { if (onHidden != null) onHidden.run(); }
 }

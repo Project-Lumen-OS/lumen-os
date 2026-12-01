@@ -341,11 +341,18 @@ public final class Theme {
         @ThemeColor public static final int WHITE_ART_SHIFT_ARROW = 0xE6FFFFFF;
         @ThemeColor public static final int WHITE_ART_SHIFT_ARROW_SPENT = 0x40FFFFFF;
         @ThemeColor public static final int WHITE_ART_SHIFT_AXIS = 0x59FFFFFF;
+        @ThemeColor public static final int WHITE_ART_SHIFT_DIGITAL_FILL = 0x29FFFFFF;
+        @ThemeColor public static final int WHITE_ART_SHIFT_DISC = 0x14FFFFFF;
+        @ThemeColor public static final int WHITE_ART_SHIFT_DISC_EDGE = 0x59FFFFFF;
         @ThemeColor public static final int WHITE_ART_SHIFT_OUTLINE = 0x66FFFFFF;
+        @ThemeColor public static final int WHITE_ART_SHIFT_PANEL_EDGE = 0x99FFFFFF;
+        @ThemeColor public static final int WHITE_ART_SHIFT_PANEL_FILL = 0x14FFFFFF;
         @ThemeColor public static final int WHITE_ART_SHIFT_TICK_DIM = 0x4DFFFFFF;
         @ThemeColor public static final int WHITE_ART_TIP_PICTURE_MODES = 0x66FFFFFF;
         @ThemeColor public static final int BLACK_ART_TIP_PICTURE_MODES = 0x66000000;
         @ThemeColor public static final int WHITE_ART_TIP_ROOM = 0x14FFFFFF;
+        @ThemeColor public static final int WHITE_ART_ZOOM_TAB_OFF = 0x80FFFFFF;
+        @ThemeColor public static final int BLACK_ART_ZOOM_TAB_ON = 0xE6000000;
         @ThemeColor public static final int WHITE_GLOW_VOICE_A = 0x26FFFFFF;
         @ThemeColor public static final int WHITE_GLOW_VOICE_B = 0xCCFFFFFF;
         @ThemeColor public static final int WHITE_HAIRLINE_CAST = 0x33FFFFFF;
@@ -553,12 +560,24 @@ public final class Theme {
         @ThemeAlpha public static final float ART_SHIFT_ARROW_SPENT = 0.25f;
         /** Variant of ART: ShiftRangeView:27. */
         @ThemeAlpha public static final float ART_SHIFT_AXIS = 0.35f;
+        /** Variant of ART: ShiftRangeView:42. */
+        @ThemeAlpha public static final float ART_SHIFT_DIGITAL_FILL = 0.16f;
+        /** Variant of ART: ShiftRangeView:41. */
+        @ThemeAlpha public static final float ART_SHIFT_DISC = 0.08f;
+        /** Variant of ART: ShiftRangeView:41. */
+        @ThemeAlpha public static final float ART_SHIFT_DISC_EDGE = 0.35f;
         /** Variant of ART: ShiftRangeView:27. */
         @ThemeAlpha public static final float ART_SHIFT_OUTLINE = 0.4f;
+        /** Variant of ART: ShiftRangeView:42. */
+        @ThemeAlpha public static final float ART_SHIFT_PANEL_EDGE = 0.6f;
+        /** Variant of ART: ShiftRangeView:42. */
+        @ThemeAlpha public static final float ART_SHIFT_PANEL_FILL = 0.08f;
         /** Variant of ART: ShiftRangeView:28. */
         @ThemeAlpha public static final float ART_SHIFT_PIC_FILL = 0.18f;
         /** Variant of ART: ShiftRangeView:27. */
         @ThemeAlpha public static final float ART_SHIFT_TICK_DIM = 0.3f;
+        /** Variant of ART: ShiftRangeView:195. */
+        @ThemeAlpha public static final float ART_SHIFT_UNKNOWN = 0.5f;
         /** Variant of ART: QpdTip:32,194. */
         @ThemeAlpha public static final float ART_TIP_PICTURE_MODES = 0.4f;
         /** Variant of ART: QpdTip:31. */
@@ -569,6 +588,10 @@ public final class Theme {
         @ThemeAlpha public static final float ART_VOICE_WAVES_A = 0.5f;
         /** Variant of ART: OrbView:338. */
         @ThemeAlpha public static final float ART_VOICE_WAVES_B = 0.85f;
+        /** Variant of ART: ZoomStage:50. */
+        @ThemeAlpha public static final float ART_ZOOM_TAB_OFF = 0.5f;
+        /** Variant of ART: ZoomStage:49. */
+        @ThemeAlpha public static final float ART_ZOOM_TAB_ON = 0.9f;
         /** Variant of CARD_OVER_VIDEO: OverlayView:38. */
         @ThemeAlpha public static final float CARD_OVER_VIDEO_INFO = 0.8f;
         /** Variant of CARD_OVER_VIDEO: BrandCard:64, PlugTipWindow:173. */
@@ -1281,6 +1304,12 @@ public final class Theme {
          */
         public static final TextStyle VALUE_UPDATER = new TextStyle(Type.T32, Weight.REGULAR, Type.L1_18, 0f);
         /**
+         * Variant of DISPLAY: UpdaterActivity progress figure: the share done of a download or an install, read
+         * across the room beside the bytes and the time left (80 px, light 300, line 1.05)
+         */
+        public static final TextStyle DISPLAY_UPDATER_PROGRESS =
+                new TextStyle(Type.T80, Weight.LIGHT, Type.L1_05, 0f);
+        /**
          * Variant of VALUE: RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more
          * away (owner question) (60 px, bold 700)
          */
@@ -1364,6 +1393,16 @@ public final class Theme {
          * value) (26 px, bold 700)
          */
         public static final TextStyle XGIMI_ROW_VALUE_BOLD = new TextStyle(Type.T26, Weight.BOLD);
+        /** Variant of BODY: ZoomStage LINE (the stock ZoomMoveAutoTextView quiet line, 28 px) (28 px, regular 400) */
+        public static final TextStyle BODY_ZOOM_LINE = new TextStyle(Type.T28, Weight.REGULAR);
+        /** Variant of HINT: KeyGuide TEXT (the stock GuideZoomMoveView word, 28 px) (28 px, regular 400) */
+        public static final TextStyle HINT_KEY_GUIDE = new TextStyle(Type.T28, Weight.REGULAR);
+        /** Variant of LABEL: ZoomDialView LABEL (the stock dial ratios, 20 px) (20 px, regular 400) */
+        public static final TextStyle LABEL_ZOOM_DIAL = new TextStyle(Type.T20, Weight.REGULAR);
+        /** Variant of LABEL: ZoomStage TAB (the stock Size / Position tabs, 30 px) (30 px, regular 400) */
+        public static final TextStyle LABEL_ZOOM_TAB = new TextStyle(Type.T30, Weight.REGULAR);
+        /** Variant of TITLE: ZoomStage TITLE (the stock ZoomMoveAutoTextView title, 40 px) (40 px, medium 500) */
+        public static final TextStyle TITLE_ZOOM = new TextStyle(Type.T40, Weight.MEDIUM);
     }
 
     /** Corner radii (design px). PILL rounds any height fully. */
@@ -1938,6 +1977,8 @@ public final class Theme {
         @ThemeDimen public static final int CHIP_PAD_H_CAST = 18;
         /** Variant of CHIP_PAD_H: ManualFocusActivity:112. */
         @ThemeDimen public static final int CHIP_PAD_H_FOCUS = 64;
+        /** Variant of CHIP_PAD_H: UpdateChip: the update chip in Home's corner, before its icon and after its dot. */
+        @ThemeDimen public static final int CHIP_PAD_H_HOME_UPDATE = 20;
         /** Variant of CHIP_PAD_H: LauncherStep:126. */
         @ThemeDimen public static final int CHIP_PAD_H_SETUP = 12;
         /** Variant of CHIP_PAD_V: ManualFocusActivity:112,113. */
@@ -2672,6 +2713,8 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_UPDATER_SIDE = 44;
         /** Variant of TEXT_GAP: UpdaterActivity:310. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_TITLE = 24;
+        /** Variant of TEXT_GAP: UpdaterActivity changelog: the air between two lines of the notes list. */
+        @ThemeDimen public static final int TEXT_GAP_UPDATER_NOTES = 10;
         /** Variant of TEXT_GAP: LensMemoryActivity:85. */
         @ThemeDimen public static final int TEXT_GAP_X50 = 20;
         /** Variant of TITLE_GAP: Sheet:53. */
@@ -2692,6 +2735,22 @@ public final class Theme {
         @ThemeDimen public static final int TITLE_GAP_X50_PLACEMENT_LIST = 24;
         /** Variant of TITLE_GAP: MenuActivity:121,134. */
         @ThemeDimen public static final int TITLE_GAP_X50_TITLE = 8;
+        /** Variant of BUTTON_PAD_H: ZoomStage:149. */
+        @ThemeDimen public static final int BUTTON_PAD_H_ZOOM_TAB = 26;
+        /** Variant of EDGE: EdgeArrowsView:22. */
+        @ThemeDimen public static final int EDGE_ZOOM_ARROWS = 16;
+        /** Variant of ICON_GAP: KeyGuide:23. */
+        @ThemeDimen public static final int ICON_GAP_KEY_GUIDE = 8;
+        /** Variant of ITEM_GAP: KeyGuide:23. */
+        @ThemeDimen public static final int ITEM_GAP_KEY_GUIDE = 48;
+        /** Variant of ITEM_GAP: ZoomStage:154. */
+        @ThemeDimen public static final int ITEM_GAP_ZOOM_TAB = 10;
+        /** Variant of OFFSET: ZoomStage:54. */
+        @ThemeDimen public static final int OFFSET_ZOOM_GUIDE = 72;
+        /** Variant of OFFSET: ZoomStage:139. */
+        @ThemeDimen public static final int OFFSET_ZOOM_TABS = 72;
+        /** Variant of TEXT_GAP: ZoomStage:54. */
+        @ThemeDimen public static final int TEXT_GAP_ZOOM = 24;
     }
 
     /** Shadows: blur and offset (design px); the colour is the palette's shadow / elevation or a BLACK_A step. */

@@ -19,6 +19,9 @@ public final class GearPressTest {
                 + ", \"game_menu\": {\"enabled\": false}}";
     }
 
+    /** The models whose stock gear opens the settings window (keyaction version 1): TITAN Noir, Noir Pro, Noir Max. */
+    static final java.util.Set<String> STOCK_SETTINGS_WINDOW = java.util.Set.of("h0061", "h0062", "h0063");
+
     public static void main(String[] a) {
         GearPress g = new GearPress();
         // short press: DOWN, UP of the same press
@@ -73,6 +76,48 @@ public final class GearPressTest {
         MenuProfile broken = MenuProfile.parse(profile(
                 "{\"gear_short\": \"quick_menu\", \"gear_long\": \"nothing\", \"eye_gear_short\": \"restore_off\"}"));
         check(!broken.ok() && !broken.eyeGearShortOff(), "a broken profile keeps eye protection on");
+
+        // keys.gear_short and the user's setting (General, Short press of the settings button, GearKeyPrefs)
+        check(GearKeyChoice.of("quick_menu") == GearKeyChoice.QUICK_MENU && GearKeyChoice.of("picture") == GearKeyChoice.PICTURE
+                && GearKeyChoice.of("menu") == null && GearKeyChoice.of(null) == null, "the tokens of the gear setting");
+        check(MenuProfile.GEAR_SHORT.size() == GearKeyChoice.values().length, "every gear choice is a profile token and back");
+        for (GearKeyChoice c : GearKeyChoice.values()) {
+            check(MenuProfile.GEAR_SHORT.contains(c.token), "the profile takes " + c.token);
+        }
+        check(none.gearShortChoice() == GearKeyChoice.QUICK_MENU, "keys.gear_short quick_menu: the quick menu");
+        MenuProfile pic = MenuProfile.parse(profile("{\"gear_short\": \"picture\", \"gear_long\": \"none\"}"));
+        check(pic.ok() && pic.gearShortChoice() == GearKeyChoice.PICTURE, "keys.gear_short picture: Picture settings");
+        MenuProfile odd = MenuProfile.parse(profile("{\"gear_short\": \"settings\", \"gear_long\": \"none\"}"));
+        check(!odd.ok() && odd.gearShortChoice() == GearKeyChoice.QUICK_MENU,
+                "an unknown keys.gear_short is a problem and the button keeps the quick menu");
+        check(broken.gearShortChoice() == GearKeyChoice.QUICK_MENU, "a broken profile keeps the quick menu");
+        // the stock default of every model (rule 2.0): vendor/etc/xgimi_action_config.xml keycode 122 by
+        // persist.vendor.xgimi.keyaction.version (XgimiWindowManager default 2): only the TITAN build.prop files
+        // (xgimimodelname/H0061, H0062, H0063, every v1.3.38 and older MT9681 vendor) set 1 = the settings window,
+        // every other model the quick menu (MISCKEY); each profile has the row with both choices
+        if (a.length > 0) {
+            int n = 0;
+            for (java.io.File d : new java.io.File(a[0], "devices").listFiles()) {
+                java.io.File j = new java.io.File(d, "menu.json");
+                if (!j.isFile()) continue;
+                String raw;
+                try {
+                    raw = new String(java.nio.file.Files.readAllBytes(j.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                } catch (java.io.IOException e) {
+                    check(false, d.getName() + ": " + e);
+                    continue;
+                }
+                MenuProfile p = MenuProfile.parse(raw);
+                if (!p.ok()) continue;                                // MenuSpecTest reports broken profiles
+                n++;
+                GearKeyChoice stock = STOCK_SETTINGS_WINDOW.contains(d.getName()) ? GearKeyChoice.PICTURE : GearKeyChoice.QUICK_MENU;
+                check(p.gearShortChoice() == stock, d.getName() + ": the settings button starts as stock, " + stock.token);
+                check(p.has(FeatureId.SETTINGS_GEAR_KEY)
+                        && java.util.Arrays.asList("quick_menu", "picture").equals(p.options(FeatureId.SETTINGS_GEAR_KEY)),
+                        d.getName() + ": General has Short press of the settings button with both choices");
+            }
+            check(n > 20, "the profiles were read (" + n + ")");
+        }
 
         System.out.println("GearPressTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

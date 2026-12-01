@@ -2,9 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.menu.FeatureId;
@@ -23,8 +21,10 @@ import org.lumen.projector.audio.AudioPathReporter;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.power.PowerMenu;
 import org.lumen.projector.source.TifHdmiState;
+import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -58,7 +58,7 @@ public final class Z9xFeatures implements ProjectorFeatures {
             FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,
             FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_AI_CONTRAST,
             FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET,
-            FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_3D, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
+            FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_3D, FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
             FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
             FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT, FeatureId.INPUT,
             FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING,
@@ -129,6 +129,11 @@ public final class Z9xFeatures implements ProjectorFeatures {
         Hal.query((g, g2) -> g.getHdrType(), hdr -> cb.accept(HdrFormat.ofHdrType(hdr)));
     }
 
+    /** The input on screen (TV 4 getCurrentInputSource), InputCopy's key: null when it could not be read. */
+    @Override public void readInput(Consumer<Integer> cb) {
+        Hal.query((g, g2) -> g.getCurrentInputSource(), in -> cb.accept(in));
+    }
+
     /** HAL thread: one Snapshot plus the tvinput session and the audio path (QPC:788 refresh). */
     private Z9xMenuRules.In readNow(GmpfClient g, Gmpf2Client g2) {
         Snapshot sn = Snapshot.read(g, g2);
@@ -136,7 +141,10 @@ public final class Z9xFeatures implements ProjectorFeatures {
         sn.tifHdmi = TifHdmiState.read(app);
         sn.soundPathActive = AudioPathReporter.isActive(g);
         sn.soundPath = AudioPathReporter.confirmedPath();
-        return in(sn);
+        Z9xMenuRules.In in = in(sn);
+        // Turn off DBLE in 3D: its row where this projector has the dynamic black calls (no vendor call)
+        in.dbleOff3d = g2 != null && g2.hasDynamicBlack() ? ContrastHold.on3d() : null;
+        return in;
     }
 
     /** Main thread: the app stores on top of the read, the state the rows show. */
@@ -341,11 +349,9 @@ public final class Z9xFeatures implements ProjectorFeatures {
                 case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
                 case SETTINGS_RECENTS: org.lumen.projector.recents.RecentsActivity.open(app); return true;
                 case SETTINGS_SLEEP_TIMER: PowerMenu.show(app, true); return true;   // as Home's Sleep timer tile
-                case INPUT: org.lumen.source.SourceKey.press(app, "quick_menu"); return true;   // the Source key's step
                 case SETTINGS_SYSTEM:
                     Ui.wakeFromDream(app);
-                    app.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    return true;
+                    return ScreenReturnActivity.androidSettings(app, back);
                 default:
                     return rows.open(s);
             }

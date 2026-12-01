@@ -17,9 +17,15 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
   Only while a card is on screen does the key filter run (lumen-remote `KeyHook` over KeyFilterService, the
   accessibility key filter of the Remote buttons); with no card nothing sits between the remote and the app. A short
   OK or BACK goes on at once and unchanged: its DOWN is not held back until the release, its UP follows, each exactly
-  once (the filter answers "not mine" at once, Android passes the same event on). The filter never takes a BACK. A
-  held press's DOWN has reached the app too (nothing can know at DOWN that the press will be long). In the full panel
-  OK is the panel's (short = its own OK, held = fold back), but only while the panel's own window has the input focus.
+  once (the filter answers "not mine" at once, Android passes the same event on). A held press's DOWN has reached the
+  app too (nothing can know at DOWN that the press will be long). In the full panel OK is the panel's (short = its own
+  OK, held = fold back), but only while the panel's own window has the input focus.
+- BACK over the home screen (owner 2026-11-30, X50 beta24: the sensor card stayed on Home and BACK did nothing): the
+  home screen has nothing to go back to, so there the whole BACK press is the card's, short or held (the filter takes
+  its DOWN, repeats and UP, Home sees none of it) and the small card goes on the release (`OkHold.Shown.HOME_CARD`,
+  `Act.CLOSE`). Home = the default home activity is the activity in front (`HomeScreen`, the task list, read only at a
+  BACK press's first DOWN); a Lumen panel in front still keeps every key its own. Over any other app or input a short
+  BACK stays the app's and a held BACK hides the card, as above.
 - Who has the keys (owner 2026-11-21, `OkHold.shown`): the gear key's quick menu opened over the full panel took no OK
   before this rule (every OK switched the panel's option and the gear never opened). Now the full panel acts only with
   its own window focus, and the small card acts on no key while any window of this app has the focus (every panel of
@@ -105,6 +111,14 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
 - Port maps (`signal.tsv` `ports=`): the stock `tbl_Hdmi_Hardware_Mapping` of each model (xgimiconfig `tv/tvconfig.sql`,
   HDMI index to MStar port): Z9X `1:2,2:0` (the same table gives the map proven live), X50 Ultra, Ultra Max, Titan
   `1:2,2:1,3:0`, RS30 `1:2,2:0,3:1`.
+- HDMI mode (the card's chip and the row of the same name, `SignalFormat.hdmiMode`): the port's stock setting as the
+  stock menu names it (Compatible = HDMI 1.4, Enhanced = HDMI 2.0, getEdidVersion), except that an FRL link reads
+  HDMI 2.1 (FRL exists only in HDMI 2.1). In game mode the vendor puts its own 2.1 EDID on the port and a console
+  links on FRL while getEdidVersion still reads Enhanced: a TITAN Noir Max user saw FRL 10 Gbit/s × 4 next to
+  "HDMI 2.0" (2026-11-30), the Z9X capture (PS5, FRL 8 Gbit/s × 4) shows the same. One rule in the shared sheet, so
+  every model with the receiver report gets it; TMDS links and models without the report keep the setting. The stock
+  signal panel (RS30 xhplayer SignalInfoDialog) and the stock game menu's HDMI cell name no HDMI version at all.
+  Host tests `SignalTest.hdmiMode`, `HdmiRxTest` (both captures), mutants `test/mutate_sheet.py`.
 
 ## Pieces
 

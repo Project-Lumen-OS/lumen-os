@@ -138,16 +138,30 @@ ok("signal.tsv notes carry no unmeasured picture stall (owner 2026-11-18: UNVERI
 SIG = "apps/core/lumen-signal/src/org/lumen/signal/"
 SEN = "apps/core/lumen-sensors/src/org/lumen/sensors/"
 ch = src(SIG + "CardHold.java")
-shown_now = body(ch, "private static OkHold.Shown shownNow()")
-ok("CardHold asks who has the keys: OkHold.shown(mode, the panel's own focus, a window of this app)",
-   "OkHold.shown(card.mode(), card.hasKeys(), KeyHook.appHasKeys())" in shown_now and "Shown.SHEET" not in shown_now)
+shown_now = body(ch, "private static OkHold.Shown shownNow(boolean askHome)")
+ok("CardHold asks who has the keys: OkHold.shown(mode, the panel's own focus, a window of this app, the home screen)",
+   "OkHold.shown(card.mode(), card.hasKeys(), KeyHook.appHasKeys(), askHome && HomeScreen.inFront(sApp))" in shown_now
+   and "Shown.SHEET" not in shown_now)
+# 2026-11-30 (X50 beta24, the sensor card stayed on Home): BACK over the home screen closes the card; the task list
+# is read only at the first DOWN of a BACK press, never for the other keys or the long press timer
+hook = body(ch, "private static final KeyHook.Hook HOOK = e -> {")
+ok("CardHold: the home screen is asked only at a BACK press's first DOWN",
+   "shownNow(k == OkHold.Key.BACK && down && e.getRepeatCount() == 0)" in hook
+   and "HOLD.timer(shownNow(false), now)" in ch and ch.count("HomeScreen.inFront(") == 1)
+ok("CardHold: BACK over the home screen closes the card at once (the filter took the press, no CardKeys)",
+   "case CLOSE: card.close(); break;" in ch)
+hs = src(SIG + "HomeScreen.java")
+ok("HomeScreen: the activity in front (task list) is the default home activity, an alias as its target",
+   "getRunningTasks(1)" in hs and "top.equals(home(c))" in hs and "Intent.CATEGORY_HOME" in hs
+   and "ri.activityInfo.targetActivity != null ? ri.activityInfo.targetActivity : ri.activityInfo.name" in hs
+   and "catch (Throwable e) {\n            return false;" in hs)
 ok("CardHold follows the activities of the app at start",
    "followActivities(sApp);" in body(ch, "public static void start(Context c)"))
 ok("CardHold: the long press timer never before the filter saw the press",
    "postAtTime(TIMER, OkHold.timerAt(s.due, SystemClock.uptimeMillis()))" in ch)
 ok("CardHold: BACK is followed, a held BACK dismisses the card",
    "KeyEvent.KEYCODE_BACK ? OkHold.Key.BACK" in ch and "case HIDE: card.dismiss();" in ch
-   and "HOLD.key(key(e.getKeyCode())" in ch)
+   and "OkHold.Key k = key(e.getKeyCode());" in hook and "HOLD.key(k, down, e.getRepeatCount()," in hook)
 ow = src(SIG + "OverlayWindow.java")
 ok("OverlayWindow: the one key rule, only the full sheet takes keys and never while a Lumen panel is in front",
    "private boolean takesKeys() { return shownMode == PanelMode.DETAIL && !folding && !KeyHook.appHasKeys(); }" in ow)
@@ -172,6 +186,8 @@ for name, panel, window in (("signal", SIG + "SignalPanel.java", SIG + "SignalWi
     ok("%s card: hasKeys is the window's, a held BACK takes the keys then dismisses" % name,
        "public boolean hasKeys() { return sWindow != null && sWindow.hasKeys(); }" in p_
        and re.search(r"sWindow\.takeKeys\(\(\) -> \w+\(TOGGLE\.dismiss\(\)\)\)", p_) is not None)
+    ok("%s card: BACK over the home screen closes it as a held BACK would, without taking the keys" % name,
+       re.search(r"public void close\(\) \{ \w+\(TOGGLE\.dismiss\(\)\); \}", p_) is not None)
     ok("%s card: the hint always" % name,
        "box.addView(w.cardHint(look)" in w and "boolean hint" not in w and "sHint" not in p_ and "CardHold.hint" not in p_)
 ck = src(SIG + "CardKeys.java")
@@ -206,7 +222,8 @@ OVERLAY_WINDOWS = {
     "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java": "KeyHook.front(p, true);",
     "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java": "if (focusable) KeyHook.front(host, true);",
     "apps/LumenProjector/core/src/org/lumen/projector/game/PlayCueView.java": "OverlayHost.passive(ctx,",
-    "apps/LumenInfo/src/org/lumen/info/OverlayService.java": "| WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE",
+    # another app: the Lumen Info overlay is a passive theme window (never a key), since theme-installers-1129
+    "apps/LumenInfo/src/org/lumen/info/OverlayService.java": "lp = Overlays.passive(this,",
     # the theme's overlay builder: passive windows (notice, signal and source cards) are never focusable, a panel
     # window (Overlays.panel) is a Lumen panel that reports itself in front when it takes the keys (PANEL_WINDOWS)
     "apps/core/lumen-ui/src/org/lumen/ui/theme/Overlays.java":
@@ -214,9 +231,14 @@ OVERLAY_WINDOWS = {
     # another app: its own phone prompt, a theme panel only while it asks (the PIN and a note are passive)
     "apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java":
         "focusable ? Overlays.panel(w, w, flags) : Overlays.passive(",
+    # another app: the HDMI plug tip as the stock HDMITipWindowManager, a theme panel only while the tip asks (Back
+    # cancels), the open Lumen panels closed first (stock menu hide); the "switch cancelled" card never takes a key
+    "apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java":
+        "mLp = Overlays.panel(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,",
 }
 found = set()
-for dp, _dn, fn in os.walk(os.path.join(G, "apps")):
+# followlinks: a mutator scratch tree links the modules it does not copy (test/mutate_keys.py)
+for dp, _dn, fn in os.walk(os.path.join(G, "apps"), followlinks=True):
     for f in fn:
         if f.endswith(".java") and "/test" not in dp:
             rel = os.path.relpath(os.path.join(dp, f), G)
@@ -227,20 +249,36 @@ ok("every overlay window is the shared OverlayWindow, a panel in front or never 
    found <= set(OVERLAY_WINDOWS))
 ok("the listed overlay windows keep their reason in the code: " + str([r for r, n in OVERLAY_WINDOWS.items() if n and n not in src(r)]),
    all(n is None or n in src(r) for r, n in OVERLAY_WINDOWS.items()))
-panel_users = sorted(os.path.relpath(os.path.join(dp, f), G) for dp, _dn, fn in os.walk(os.path.join(G, "apps"))
+panel_users = sorted(os.path.relpath(os.path.join(dp, f), G)
+                     for dp, _dn, fn in os.walk(os.path.join(G, "apps"), followlinks=True)
                      for f in fn if f.endswith(".java") and "/test" not in dp and not f == "Overlays.java"
                      and "Overlays.panel(" in open(os.path.join(dp, f), encoding="utf-8").read())
 # the key-taking theme overlays (Overlays.panel): OverlayHost (panels in front), the developer OverlayWindow, the
-# wall colour windows (a focusable one reports itself in front: KeyHook.front) and the Miracast prompt of its own app
-# while it asks, each keeping its reason above
+# wall colour windows (a focusable one reports itself in front: KeyHook.front), the Miracast prompt of its own app
+# while it asks and the HDMI plug tip of the input app while it asks, each keeping its reason above
 PANEL_WINDOWS = ["apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java",
+                 "apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java",
                  "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
                  "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java",
                  "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java"]
-ok("only OverlayHost, OverlayWindow, the wall colour windows and the Miracast prompt build a key-taking theme overlay "
-   "(Overlays.panel): %s"
+ok("only OverlayHost, OverlayWindow, the wall colour windows, the Miracast prompt and the HDMI plug tip build a "
+   "key-taking theme overlay (Overlays.panel): %s"
    % panel_users,
    panel_users == PANEL_WINDOWS and all(OVERLAY_WINDOWS[r] in src(r) for r in PANEL_WINDOWS))
+# the HDMI plug tip takes the keys as the stock XRMService HDMITipWindowManager does: the open menus close before the
+# tip (stock sendXgimiMenuHide: Lumen's OverlayHost panels on the close-system-dialogs broadcast, the activity host on
+# the focus loss), only the tip itself is focusable, the "switch cancelled" card is not (stock FLAG_NOT_FOCUSABLE)
+pt = src("apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java")
+pt_show = body(pt, "void show(String inputId, Switcher s)")
+ok("HDMI plug tip: the open Lumen panels close before the tip takes the keys (stock menu hide)",
+   0 <= pt_show.find("hideMenus();") < pt_show.find("mTip.show(")
+   and "new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS).putExtra(\"reason\", REASON_MENU_HIDE)"
+   in body(pt, "private void hideMenus()")
+   and "dismissAll(false);" in body(oh, "BroadcastReceiver close = new BroadcastReceiver()"))
+ok("HDMI plug tip: only the tip takes the keys, the cancelled card never (stock FLAG_NOT_FOCUSABLE)",
+   "mLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;" in body(pt, "public void tip(String name)")
+   and "mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;" in body(pt, "public void cancelled()")
+   and "requestFocus" not in body(pt, "public void cancelled()"))
 ok("no developer overlay keeps a window of its own (SignalWindow, SensorWindow draw into OverlayWindow)",
    not [r for r in found if r.endswith(("SignalWindow.java", "SensorWindow.java"))])
 kh = src("apps/core/lumen-remote/src/org/lumen/remote/keys/KeyHook.java")

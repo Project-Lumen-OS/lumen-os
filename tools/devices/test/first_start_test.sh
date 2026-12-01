@@ -41,6 +41,8 @@ ok("decision_english", want.get("ro.product.locale") == "en-US", want)
 ok("decision_no_fixed_zone", want.get("persist.sys.timezone") == "", want)
 # stock SurfaceFlinger runs without content detection (A14 QPR3 turns it on): the display mode stays the default
 ok("decision_sf_content_detection_off", want.get("ro.surface_flinger.use_content_detection_for_refresh_rate") == "false", want)
+# stock UI density on every image (2026-11-30: every stock vendor sets ro.sf.lcd_density=240, 1280x720 dp)
+ok("decision_density_stock_240", want.get("ro.config.density_override") == "240", want)
 ok("decision_vendor_pair_emptied", all(want.get(k) == "" for k in
                                       ("persist.sys.locale", "persist.sys.language", "persist.sys.country",
                                        "persist.sys.localevar")), want)
@@ -157,6 +159,21 @@ def tar_of(sysdir, path):
 
 rc, out = run(TOOL, "check", PROP, "--tar", tar_of(os.path.join(W, "good", "system"), os.path.join(W, "good.tar")))
 ok("check_good_tar", rc == 0, out)
+# a base rc (LineageOS's ATV scaling rc on HB, Play 6, RS30; the Z9X 1.0.9 rc in the X50 images) still sets the
+# density 'on fs': init set it from the product build.prop before any rc ran and refuses a second set of a ro. key
+LOS_RC = "on fs\n    setprop ro.config.size_override 1920,1080\n    setprop ro.config.density_override 320\n"
+s = tree("base_density_rc", BASE_PRODUCT, {"init.lineage.atv.scaling.rc": LOS_RC})
+run(TOOL, "apply", PROP, s)
+rc, out = run(TOOL, "check", PROP, s)
+ok("check_ro_key_rc_refused_at_boot", rc == 0 and "refused at boot" in out
+   and "init.lineage.atv.scaling.rc:3" in out, out)
+# a persist. key set by an rc wins at runtime: still an error, also next to a refused ro. line
+s = tree("base_density_rc_and_zone", BASE_PRODUCT, {"init.lineage.atv.scaling.rc": LOS_RC, "x.rc": HOSTILE_RC})
+run(TOOL, "apply", PROP, s)
+rc, out = run(TOOL, "check", PROP, s)
+ok("check_persist_key_rc_still_refused", rc != 0 and "x.rc:2 sets persist.sys.timezone" in out
+   and "density_override" not in out, out)
+
 rc, out = run(TOOL, "check", PROP, "--tar", tar_of(os.path.join(W, "rc_own_zone", "system"), os.path.join(W, "bad.tar")))
 ok("check_refuses_bad_tar", rc != 0 and "etc/init/x.rc:2" in out, out)
 
@@ -187,6 +204,8 @@ for name, rel, text, word in (
          "sets persist.sys.language"),
         ("lint_rc_value", "overlay/m2/m2.rc", "on boot\n    setprop persist.sys.timezone Europe/Moscow\n",
          "sets persist.sys.timezone"),
+        ("lint_rc_density", "overlay/m2/m2_scaling.rc", "on fs\n    setprop ro.config.density_override 320\n",
+         "sets ro.config.density_override"),
         ("lint_steps_row", "devices/m2/image/steps.tsv", "*\tline\t{sys}/product/etc/build.prop\tpersist.sys.locale=en-US\n",
          "names persist.sys.locale=en-US"),
         ("lint_python_literal", "devices/m2/image/m2_props.py", "p += ['ro.product.locale=ru-RU']\n",

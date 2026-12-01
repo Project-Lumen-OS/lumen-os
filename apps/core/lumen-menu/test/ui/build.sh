@@ -80,10 +80,15 @@ $(for p in ${EXTRA_PERMS:-}; do echo "  <uses-permission android:name=\"$p\" />"
         android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
     <activity android:name="org.lumen.projector.ui.PanelActivity" android:exported="false" android:noHistory="true"
         android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+    <activity android:name="org.lumen.projector.ui.ScreenReturnActivity" android:exported="false"
+        android:excludeFromRecents="true" android:taskAffinity="org.lumen.projector.screenreturn"
+        android:configChanges="locale|layoutDirection|fontScale|density|uiMode|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|orientation"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
     $ABOUT
 $(for a in ${EXTRA_ACTIVITIES:-}; do echo "    <activity android:name=\"$a\" android:exported=\"true\" android:theme=\"@android:style/Theme.Translucent.NoTitleBar.Fullscreen\" />"; done)
     <activity android:name="org.lumen.remote.keys.KeyBindActivity" android:exported="false"
-        android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+        android:launchMode="singleTask" android:taskAffinity="org.lumen.remote.keybind"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
   </application>
 </manifest>
 EOM

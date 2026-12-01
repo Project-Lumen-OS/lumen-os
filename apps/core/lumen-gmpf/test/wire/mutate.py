@@ -17,6 +17,8 @@ BUDGET = CORE + 'hal/gmpf/utils/ReadBudget.java'
 HH = 'apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/hal/'
 PH = 'apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/hal/'
 Z, H, P = 'horse_popular', 'goat_elegant', 'dragon_healthy'
+CF = 'apps/LumenProjector/vendor/xgimi/gmpf/src/org/lumen/projector/picture/ContrastFields.java'
+PM = 'apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/picture/ContrastModes.java'
 
 MUTANTS = [
     # name, device, file, old, new
@@ -69,6 +71,62 @@ MUTANTS = [
     ('Play 6 picture mode AI value changed', P, PH + 'PictureMode.java', 'AI(10)', 'AI(11)'),
     ('Play 6 vendor listener without our pid', P, PH + 'Play6Gmpf.java', 'q.writeInt32(Process.myPid());', 'q.writeInt32(0);'),
     ('Play 6 focus events not delivered', P, PH + 'Play6Gmpf.java', '        if (sink != null) HidlFocusCallback.attach(sink);\n', ''),
+    # the option Same contrast and DBLE everywhere (ContrastTrace, golden/<codename>.contrast.txt): the one table, the
+    # family's picture mode rule, the engine, the calls a table row stands on
+    ('contrast hold writes under Dolby Vision', Z, CF, 'return hdrType == GmpfBase.HDR_SDR || hdrType == GmpfBase.HDR_HDR10;',
+     'return hdrType != GmpfBase.HDR_HLG;'),
+    ('contrast hold leaves HDR10 alone', H, CF, 'return hdrType == GmpfBase.HDR_SDR || hdrType == GmpfBase.HDR_HDR10;',
+     'return hdrType == GmpfBase.HDR_SDR;'),
+    ('contrast table without local contrast', P, CF, '(g, g2) -> g.hasLocalContrast()', '(g, g2) -> false'),
+    ('contrast table: local contrast high not a stock value', Z, CF, '(g, g2, v) -> g.setLocalContrast(v), 0, 1, 2, 3)',
+     '(g, g2, v) -> g.setLocalContrast(v), 0, 1, 2)'),
+    ('contrast table: dynamic black written inverted', H, CF, '(g, g2, v) -> g2.setDynamicBlack(v == 1), 0, 1)',
+     '(g, g2, v) -> g2.setDynamicBlack(v != 1), 0, 1)'),
+    ('Z9X dynamic black held in Office by the contrast hold', Z, 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/picture/'
+     'ContrastModes.java', 'return !ContrastFields.BLACK.equals(field)', 'return true'),
+    ('Play 6 dynamic contrast held outside Custom', P, PM, 'return Play6MenuGates.custom(pictureMode);', 'return true;'),
+    ('Play 6 local contrast held in Game', P, PM, 'return Play6MenuGates.memcMode(pictureMode);',
+     'return pictureMode != 7;'),
+    ('HB gains an AI contrast row', H, BASE2,
+     'public boolean hasAiContrast() { return has(GET_AI_CONTRAST_STATUS) && has(TOGGLE_AI_CONTRAST); }',
+     'public boolean hasAiContrast() { return true; }'),
+    ('contrast hold writes an equal value again', Z, 'apps/core/lumen-aipq/src/org/lumen/aipq/PictureHold.java',
+     '            if (now == want) continue;\n', ''),
+    # a stock DB_OFF (light, colour temperature, Boost, colour space, wall colour) must hand the screen's dynamic black
+    # to the hold (contrast_sites.py), the hold must take it as the user's change (ContrastTrace)
+    ('Z9X light level without the hold taking the dynamic black', Z,
+     'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java',
+     '                    g.setLampLevel(n);\n                    ContrastHold.mutex(g, g2);', '                    g.setLampLevel(n);'),
+    ('HB DB_OFF written back over the user', H,
+     'apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java',
+     '        org.lumen.projector.picture.ContrastHold.mutex(g, g2);\n', ''),
+    ('wall colour without the hold taking the dynamic black', Z,
+     'apps/LumenProjector/core/src/org/lumen/projector/GmpfWallColor.java',
+     'if (c != WallColorStep.AE_OFF) ContrastHold.mutex(g, g2);', 'if (c == WallColorStep.START) ContrastHold.mutex(g, g2);'),
+    ('the hold forgets a DB_OFF taken by mutex', H, 'apps/core/lumen-aipq/src/org/lumen/aipq/PictureHold.java',
+     '        if (on()) capture(f);', '        if (on() && f.parts.length > 1) capture(f);'),
+    # Turn off DBLE in 3D on the gmpf families (ContrastTrace runs the engine on the Z9X clients; contrast_sites.py the
+    # family sites): the 3D read, the key, the gate the hold gets, no restore, the wrong level, the 3D off as the user's
+    ('3d: the 3D read never on', Z, CF, '() -> g.getCurrent3DFormat() != Mode3D.OFF.wire', '() -> false'),
+    ('3d: the key without the input', Z, CF, 'g::getCurrentInputSource,\n                g::getPictureModeRaw, g::getHdrType);',
+     '\n                g::getPictureModeRaw, g::getHdrType);'),
+    ('3d: the hold re-enables DBLE in 3D', Z, CF, 'f[i] = t.held(dble3d(f[i], g));', 'f[i] = f[i];'),
+    ('3d: no restore', Z, 'apps/core/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java',
+     '        int r = owesAny() ? safely(() -> leave(d)) : PictureHold.SKIPPED;', '        int r = PictureHold.SKIPPED;'),
+    ('3d: the switch restored as off', Z, 'apps/core/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java',
+     '        boolean kept = put(part(s, 0), ON);', '        boolean kept = put(part(s, 0), OFF);'),
+    ('3d: the 3D off recorded as the user\'s', Z, 'apps/core/lumen-aipq/src/org/lumen/aipq/PictureHold.java',
+     '        if (!f.gate.open()) return;\n        for (int i = 0; i < f.parts.length; i++) {', '        for (int i = 0; i < f.parts.length; i++) {'),
+    ('3d: the Z9X 3D write without the engine', Z, 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java',
+     '                    ContrastHold.seen(now);                                 // Turn off DBLE in 3D\n', ''),
+    ('3d: the watch misses a vendor end', Z, 'apps/LumenProjector/core/src/org/lumen/projector/display/ThreeD.java',
+     '                ContrastHold.look(now, g, g2);\n', ''),
+    ('3d: no read after the watch turned 3D off', Z, 'apps/LumenProjector/core/src/org/lumen/projector/display/ThreeD.java',
+     '            else Hal.runDelayed((x, y) -> ContrastHold.look(ContrastHold.read3d(x), x, y), READBACK_DELAY_MS);\n', ''),
+    ('3d: a trigger without the 3D look', Z, 'apps/LumenProjector/vendor/xgimi/gmpf/src/org/lumen/projector/picture/ContrastHold.java',
+     '        if (s3d.active()) look(read3d(g), g, g2);\n', ''),
+    ('3d: the hold\'s table without the 3D gate', Z, 'apps/LumenProjector/vendor/xgimi/gmpf/src/org/lumen/projector/picture/ContrastHold.java',
+     'return ContrastFields.table(g, g2, ContrastModes::writable, s3d);', 'return ContrastFields.table(g, g2, ContrastModes::writable);'),
 ]
 
 

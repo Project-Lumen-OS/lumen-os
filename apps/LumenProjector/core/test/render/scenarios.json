@@ -63,7 +63,8 @@
    "formatIndex": -1,
    "launcherClassic": false,
    "aiSubWire": 1,
-   "eqPresetLabel": "eq_preset_flat"
+   "eqPresetLabel": "eq_preset_flat",
+   "dbleOff3d": false
   }
  },
  {
@@ -136,7 +137,8 @@
    "formatIndex": 1,
    "launcherClassic": false,
    "aiSubWire": 1,
-   "eqPresetLabel": null
+   "eqPresetLabel": null,
+   "dbleOff3d": false
   }
  },
  {
@@ -208,7 +210,8 @@
    "formatIndex": -1,
    "launcherClassic": true,
    "aiSubWire": 2,
-   "eqPresetLabel": "eq_preset_bass"
+   "eqPresetLabel": "eq_preset_bass",
+   "dbleOff3d": false
   }
  },
  {
@@ -284,7 +287,8 @@
    "formatIndex": -1,
    "launcherClassic": false,
    "aiSubWire": 12,
-   "eqPresetLabel": null
+   "eqPresetLabel": null,
+   "dbleOff3d": false
   }
  },
  {
@@ -349,7 +353,8 @@
    "formatIndex": -1,
    "launcherClassic": false,
    "aiSubWire": 1,
-   "eqPresetLabel": "eq_preset_custom"
+   "eqPresetLabel": "eq_preset_custom",
+   "dbleOff3d": false
   }
  },
  {
@@ -425,7 +430,8 @@
    "formatIndex": -1,
    "launcherClassic": true,
    "aiSubWire": 4,
-   "eqPresetLabel": null
+   "eqPresetLabel": null,
+   "dbleOff3d": false
   }
  }
 ]

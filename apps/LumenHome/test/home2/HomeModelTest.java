@@ -54,6 +54,7 @@ public final class HomeModelTest {
         appPick();
         appPickWiring();
         focusMap();
+        updateChip();
         focusPaint();
         focusWiring();
         grid();
@@ -307,6 +308,82 @@ public final class HomeModelTest {
     static FocusMap.Row dock(int n) { return new FocusMap.Row(n, 248, 40); }
 
     static FocusMap.Row bottom(int inputs) { return new FocusMap.Row(Vitrina.bottomCenters(inputs, Math.min(inputs, 2))); }
+
+    /**
+     * The update chip in the corner (2026-11-30): what it says for each updater state, once per version, and the
+     * header of the D-pad map (UP from the hero reaches it only while it shows, DOWN and BACK leave it).
+     */
+    static void updateChip() {
+        eq(UpdateOffer.of("available", "1.2", "").toString(), "offer:1.2", "an offer");
+        eq(UpdateOffer.of("downloaded", "1.2", "").toString(), "offer:1.2", "downloaded: still an offer to install");
+        eq(UpdateOffer.of("paused", "1.2", "").toString(), "offer:1.2", "paused download: an offer");
+        eq(UpdateOffer.of("downloading", "1.2", "").toString(), "busy:1.2", "downloading");
+        eq(UpdateOffer.of("installing", "1.2", "").toString(), "busy:1.2", "installing");
+        eq(UpdateOffer.of("ready", "1.2", "").toString(), "restart:1.2", "installed, waits for the restart");
+        for (String st : new String[] { "idle", "checking", "error", "", "reboot_required" }) {
+            check(!UpdateOffer.of(st, "1.2", "").shown(), "no chip while " + st);
+        }
+        check(!UpdateOffer.of(null, "1.2", "").shown(), "no chip without the updater (null state)");
+        check(!UpdateOffer.of("available", "", "").shown(), "no chip without a version");
+        check(!UpdateOffer.of("available", null, "").shown(), "no chip with a null version");
+        check(!UpdateOffer.of("available", "", "1.1").shown(), "no chip without a version, also with a hidden one");
+        check(!UpdateOffer.of("available", "1.2", "1.2").shown(), "the hidden version stays hidden");
+        check(!UpdateOffer.of("ready", "1.2", "1.2").shown(), "hidden: also its restart");
+        check(UpdateOffer.of("available", "1.3", "1.2").shown(), "the next version shows again");
+        check(UpdateOffer.of("available", " 1.2 ", "").same(UpdateOffer.of("available", "1.2", "")), "trimmed version");
+        check(!UpdateOffer.of("available", "1.2", "").same(UpdateOffer.of("ready", "1.2", "")), "a new kind repaints");
+        check(!UpdateOffer.of("available", "1.2", "").same(UpdateOffer.of("available", "1.3", "")), "a new version repaints");
+
+        FocusMap f = new FocusMap();
+        f.setLayout(2, new FocusMap.Row[] { dock(6), bottom(2) });
+        f.home();
+        eq(f.move(FocusMap.UP), FocusMap.NONE, "no chip: UP from the hero does nothing");
+        f.setHeader(true);
+        check(!f.headerFocused(), "the chip never takes the focus by itself");
+        eq(f.move(FocusMap.UP), FocusMap.MOVED, "chip shown: UP from the hero reaches it");
+        check(f.headerFocused() && f.heroFocus() == -1, "only the chip shows the focus");
+        for (int r = 0; r < f.rows(); r++) for (int i = 0; i < 6; i++) check(!f.itemFocused(r, i), "no row item focused");
+        eq(f.move(FocusMap.UP), FocusMap.NONE, "nothing above the chip");
+        eq(f.move(FocusMap.LEFT), FocusMap.NONE, "LEFT on the chip does nothing");
+        eq(f.move(FocusMap.RIGHT), FocusMap.NONE, "RIGHT on the chip does nothing");
+        eq(f.move(FocusMap.DOWN), FocusMap.MOVED, "DOWN leaves the chip");
+        check(f.zone == FocusMap.HERO && f.heroBtn == 0, "DOWN lands on the first hero button");
+        f.move(FocusMap.RIGHT);
+        f.move(FocusMap.UP);
+        eq(f.move(FocusMap.BACK), FocusMap.MOVED, "BACK leaves the chip");
+        check(f.zone == FocusMap.HERO && f.heroBtn == 0, "BACK lands on the first hero button");
+        f.move(FocusMap.UP);
+        f.setHeader(false);
+        check(!f.headerFocused() && f.zone == FocusMap.HERO, "the chip goes (installed, hidden): the focus goes to the hero");
+        f.page = FocusMap.H_APPS;
+        f.setHeader(true);
+        f.zone = FocusMap.HEADER;
+        check(!f.headerFocused(), "the Apps page never shows the chip's focus");
+        f.page = FocusMap.H_HOME;
+        // 3+ Continue items or Minimal: no hero buttons, UP from the first row reaches the chip
+        f = new FocusMap();
+        f.setLayout(0, new FocusMap.Row[] { cards(5), dock(6), bottom(2) });
+        f.home();
+        eq(f.move(FocusMap.UP), FocusMap.NONE, "no hero buttons, no chip: UP from the first row does nothing");
+        f.setHeader(true);
+        f.move(FocusMap.RIGHT);
+        eq(f.move(FocusMap.UP), FocusMap.MOVED, "no hero buttons: UP from the first row reaches the chip");
+        check(f.headerFocused(), "on the chip");
+        f.move(FocusMap.DOWN);
+        check(f.zone == FocusMap.ROWS && f.row == 0 && f.item(0) == 1, "DOWN goes back to the item it came from");
+        f.focusItem(1, 3);
+        eq(f.move(FocusMap.UP), FocusMap.MOVED, "UP from the second row goes to the first row, not the chip");
+        check(f.zone == FocusMap.ROWS && f.row == 0, "still in the rows");
+        f.move(FocusMap.UP);
+        f.setLayout(0, new FocusMap.Row[] { dock(6) });
+        check(f.headerFocused(), "a new layout keeps the focus on the shown chip");
+        f.setHeader(false);
+        f.setLayout(0, new FocusMap.Row[] { dock(6) });
+        check(f.zone == FocusMap.ROWS && f.row == 0, "chip gone: the first row");
+        f.zone = FocusMap.HEADER;   // a focus put back from before (the chip gone meanwhile)
+        f.setLayout(0, new FocusMap.Row[] { dock(6) });
+        check(!f.headerFocused() && f.zone == FocusMap.ROWS, "a new layout never keeps the focus on a chip that is gone");
+    }
 
     static void focusMap() {
         // the owner's page: hero buttons, dock of 6, the bottom line (2 chips, All apps, Settings)
@@ -565,6 +642,30 @@ public final class HomeModelTest {
         String bb = bf < 0 ? "" : shelf.substring(bf, shelf.indexOf("\n    }", bf));
         check(shelf.contains("FocusRing.alpha(k == mFocus, 1f)") && bb.contains("b.invalidate();"),
                 "wiring: the hero buttons ring only the focused one and redraw on every focus change");
+        // the update chip: painted with every element, OK opens the updater, held OK its menu, read only unlocked
+        check(ab.contains("mStatus.update().setFocusedState(mMap.headerFocused(), animate)"),
+                "wiring: applyFocus paints the update chip");
+        int ac = act.indexOf("private void activate() {");
+        String acb = ac < 0 ? "" : act.substring(ac, act.indexOf("\n    }", ac));
+        int hd = acb.indexOf("mMap.zone == FocusMap.HEADER");
+        check(hd > 0 && acb.indexOf("ProjectorBridge.openUpdater(this)", hd) > hd && hd < acb.indexOf("mMap.zone == FocusMap.HERO"),
+                "wiring: OK on the update chip opens the updater");
+        int mf = act.indexOf("private void menuForFocus() {");
+        String mb = mf < 0 ? "" : act.substring(mf, act.indexOf("\n    }", mf));
+        check(mb.contains("mMap.zone == FocusMap.HEADER && mOffer.shown()") && mb.contains("updateMenu();"),
+                "wiring: held OK on the update chip opens its menu");
+        int ru = act.indexOf("private void refreshUpdate() {");
+        String rub = ru < 0 ? "" : act.substring(ru, act.indexOf("\n    }", ru));
+        check(rub.contains("if (!mApp.gate().unlocked()) return;") && rub.contains("mApp.io().post("),
+                "wiring: the updater state is read on the io lane, only after the unlock");
+        int um = act.indexOf("private void updateMenu() {");
+        String umb = um < 0 ? "" : act.substring(um, act.indexOf("\n    }", um));
+        check(umb.contains("putStr(Prefs.K_UPDATE_HIDDEN, o.version)"), "wiring: Hide remembers the version");
+        check(act.contains("registerReceiver(mUpdateRx, new IntentFilter(ProjectorBridge.ACTION_UPDATE_STATE)")
+                && act.contains("unregisterReceiver(mUpdateRx)"), "wiring: the updater's nudge is followed while started");
+        String chip = read(dir + "/ui/UpdateChip.java");
+        check(chip.contains("FocusRing.alpha(mFocused, 1f)") && chip.contains("setFocusable(false)"),
+                "wiring: the chip rings only when focused and never takes the framework focus");
     }
 
     // ------------------------------------------------------------------ startup (home-startup)

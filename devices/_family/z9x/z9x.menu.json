@@ -39,6 +39,9 @@
         "tb_2d"
       ]
     },
+    "picture.dble_off_3d": {
+      "note": "Lumen option Turn off DBLE in 3D, off = stock (stock 1.3.38 never touches DBLE in 3D): on, DBLE is switched off with the row's own setter while 3D for glasses is on and given back exactly (switch and level) on the key it was taken from when 3D ends; DLP-Link glasses lose their sync light when DBLE dims the lasers (org.lumen.aipq.ThreeDBlack, research ~/lumen-build-tmp/dble-3d-1130); the Z9X and RS 20 dynamic black has no stock level row, the switch alone is given back"
+    },
     "sound.mode": {
       "options": [
         "ai",
@@ -73,6 +76,7 @@
     "picture.color_temp": "picture.pq",
     "picture.ultra120": "picture.super_res",
     "picture.3d": "picture.reset_all",
+    "picture.dble_off_3d": "picture.3d",
     "game.speed": "game.mode"
   },
   "off": {

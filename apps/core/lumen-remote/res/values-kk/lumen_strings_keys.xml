@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">Контактілер пернесі</string>
     <string name="lumen_remote_keys_name_calendar">Күнтізбе пернесі</string>
     <string name="lumen_remote_keys_name_bookmarks">Бетбелгілер пернесі</string>
+    <string name="lumen_remote_keys_do_iris">IRIS баптауы</string>
+    <string name="lumen_remote_keys_do_pro_row">Кәсіби параметр: %1$s</string>
 </resources>

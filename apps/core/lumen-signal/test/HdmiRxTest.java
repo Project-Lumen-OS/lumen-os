@@ -164,6 +164,18 @@ public final class HdmiRxTest {
         String zr = SignalSheet.build(zv, items, SignalTest.WORDS).valueRows().toString();
         ok("Z9X panel: source device SCEI PS5, a game console (" + zr + ")", zr.contains("r_device = SCEI PS5 (kind_game)"));
         ok("Z9X panel: link FRL 8 x 4", zr.contains("r_link = link_hdmi (link_frl|8|4)"));
+        // the PS5 on FRL 8 x 4 while the Z9X's stock setting reads Enhanced (HDMI 2.0): the link is HDMI 2.1
+        zv.edid = "2.0";
+        Set<SignalItem> withEdid = EnumSet.copyOf(items);
+        withEdid.add(SignalItem.EDID);
+        SignalSheet zs = SignalSheet.build(zv, withEdid, SignalTest.WORDS);
+        ok("Z9X capture, setting Enhanced: chip and row HDMI 2.1 (" + zs.chips + ")", zs.chips.toString().contains("edid_21")
+                && zs.valueRows().toString().contains("r_edid = edid_21"));
+        v.edid = "2.0";
+        v.hdrType = 1;
+        SignalSheet hs = SignalSheet.build(v, withEdid, SignalTest.WORDS);
+        ok("HB capture on TMDS, setting Enhanced: HDMI 2.0 (" + hs.chips + ")", hs.chips.toString().contains("edid_20")
+                && hs.valueRows().toString().contains("r_edid = edid_20"));
         ok("Z9X panel: no mastering row for SDR", !zr.contains("r_mastering"));
     }
 

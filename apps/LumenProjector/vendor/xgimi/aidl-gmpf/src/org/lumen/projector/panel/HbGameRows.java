@@ -7,6 +7,7 @@ import android.util.Log;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.projector.Hal;
+import org.lumen.projector.game.GmpfGameType;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.GameModeOption;
@@ -82,6 +83,7 @@ final class HbGameRows extends HbRows {
             ok = g2.setGameModeType(GameModeType.AUTO);
         }
         if (!ok) throw new IllegalStateException("147 / 146 returned false");
+        GmpfGameType.userChose(g);                                    // the user's choice: no move to Auto on this input
         prefs.edit().putInt(QuickPanel.KEY_GAME_MODE, i).apply();
         pendingGame = i;
         pendingGameUntil = SystemClock.uptimeMillis() + PENDING_MS;

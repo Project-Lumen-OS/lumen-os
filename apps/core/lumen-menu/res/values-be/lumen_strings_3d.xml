@@ -17,4 +17,6 @@
     <string name="lumen_m_3d_hdr">Налады 3D не падтрымліваюцца для відэа HDR</string>
     <string name="lumen_m_3d_120hz">Прайграванне 3D адключана пры 120 Гц</string>
     <string name="lumen_m_3d_high_fps">Налады 3D не падтрымліваюцца пры высокай частаце кадраў</string>
+    <string name="lumen_m_dble_off_3d">Выключаць DBLE у 3D</string>
+    <string name="lumen_m_dble_off_3d_note">Для 3D-акуляраў DLP-Link</string>
 </resources>

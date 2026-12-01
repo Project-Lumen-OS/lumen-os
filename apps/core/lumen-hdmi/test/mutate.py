@@ -250,7 +250,7 @@ MUTANTS = [
      'org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);\n        } catch (Throwable t) {\n            Log.e(TAG, "goToSleep failed: lamp-only',
      'sPm.goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);\n        } catch (Throwable t) {\n            Log.e(TAG, "goToSleep failed: lamp-only'),
     ('sleep: no mark at standby enter', STC, 'org.lumen.hdmi.SleepSource.standbyBegins();', ''),
-    ('sleep: the X50 power key without the select', X + 'Standby.java', 'org.lumen.hdmi.SleepSource.tvTakesSource(sApp);', ''),
+    ('sleep: the X50 power key without the select', X + 'Standby.java', 'org.lumen.hdmi.SleepSource.beforeSleep(sApp);', ''),
     ('sleep: the watched device turning off sleeps directly', SF,
      'SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);',
      'sApp.getSystemService(PowerManager.class).goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);'),

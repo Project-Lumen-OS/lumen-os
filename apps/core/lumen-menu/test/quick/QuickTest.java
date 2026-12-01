@@ -222,16 +222,25 @@ public final class QuickTest {
         QuickEditor e = new QuickEditor(cat, d, d);
         ok("capacity: the volume slider fits the Z9X card", e.add("sound.volume") == EditResult.DONE
                 && e.look("sound.volume") == Presentation.SLIDER && QuickPacker.pack(e.layout()).height == 948);
-        ok("capacity: a second slider is refused (taller than the screen)", e.add("picture.pq.contrast") == EditResult.FULL
-                && !e.inMenu("picture.pq.contrast"));
-        ok("capacity: the list does not take 16 items", e.setDensity(Density.LIST) == EditResult.FULL);
+        ok("capacity: a second slider does not fit as a slider, it takes the free circle of the top row",
+                e.add("picture.pq.contrast") == EditResult.DONE && e.look("picture.pq.contrast") == Presentation.ROUND
+                        && QuickPacker.pack(e.layout()).height == 948);
+        ok("capacity: five circles, full tile lines, no room for a slider: a third item is refused",
+                e.add("picture.pq.saturation") == EditResult.FULL && !e.inMenu("picture.pq.saturation"));
+        ok("capacity: the list does not take 17 items", e.setDensity(Density.LIST) == EditResult.FULL);
         ok("capacity: a smaller look still works", e.setLook("sound.volume", Presentation.SMALL) == EditResult.DONE);
         ok("capacity: the volume as a small tile opens a new row of its own", QuickPacker.pack(e.layout()).lineOf("sound.volume") == 5);
-        ok("capacity: the contrast slider is still too much", e.add("picture.pq.contrast") == EditResult.FULL);
-        ok("capacity: without the volume the contrast slider fits", e.remove("sound.volume") == EditResult.DONE
-                && e.add("picture.pq.contrast") == EditResult.DONE);
+        ok("capacity: no room for the sharpness slider, it fills the volume's line as a wide tile",
+                e.add("picture.pq.sharpness") == EditResult.DONE && e.look("picture.pq.sharpness") == Presentation.WIDE
+                        && QuickPacker.pack(e.layout()).lineOf("picture.pq.sharpness") == 5
+                        && QuickPacker.pack(e.layout()).height == 972);
+        ok("capacity: without the volume, the sharpness and the contrast circle the contrast slider fits",
+                e.remove("sound.volume") == EditResult.DONE && e.remove("picture.pq.sharpness") == EditResult.DONE
+                        && e.remove("picture.pq.contrast") == EditResult.DONE && e.add("picture.pq.contrast") == EditResult.DONE
+                        && e.look("picture.pq.contrast") == Presentation.SLIDER);
         QuickEditor x = new QuickEditor(QuickCatalog.of(x50, ALL), QuickDefaults.of(x50, ALL), QuickDefaults.of(x50, ALL));
-        ok("capacity: X50 (light and iris sliders) has no room for the volume slider", x.add("sound.volume") == EditResult.FULL);
+        ok("capacity: X50 (light and iris sliders) has no room for the volume slider, the volume takes the free circle",
+                x.add("sound.volume") == EditResult.DONE && x.look("sound.volume") == Presentation.ROUND);
         QuickEditor s = new QuickEditor(cat, d, d);
         for (String id : new String[]{"keystone.ak_now", "keystone", "zoom", "focus", "bluetooth", "picture.3d", "game",
                 "mirroring", "network", "theme"}) ok("remove " + id, s.remove(id) == EditResult.DONE);
@@ -259,6 +268,52 @@ public final class QuickTest {
         QuickPacker.Line l4 = QuickPacker.pack(four).lines.get(0);
         ok("a fifth small tile opens the next row", QuickPacker.pack(four).lines.size() == 2 && QuickPacker.pack(four).lines.get(1).height == 120);
         ok("row of four small tiles: 124 px squares " + l4, l4.cells.size() == 4 && l4.four() && l4.height == 124);
+        gaps(x50);
+    }
+
+    /**
+     * A free place anywhere takes a new item (a TITAN user saw the menu called full beside a free place): the gap a
+     * removed tile left, the free circle, whatever look the item prefers; a full card refuses.
+     */
+    static void gaps(MenuSpec x50) {
+        QuickCatalog cat = QuickCatalog.of(x50, ALL);
+        QuickLayout d = QuickDefaults.of(x50, ALL);
+        int h = QuickPacker.pack(d).height;
+        QuickEditor g = new QuickEditor(cat, d, d);
+        ok("gap: X50 default card, every tile line full (" + h + " px)", g.remove("zoom") == EditResult.DONE
+                && QuickPacker.pack(g.layout()).lines.get(0).cells.size() == 2);
+        List<String> before = lines(g.layout());
+        ok("gap: a switch (small first) goes into the gap of the first line", g.add("keystone.realtime") == EditResult.DONE
+                && g.look("keystone.realtime") == Presentation.SMALL && QuickPacker.pack(g.layout()).lineOf("keystone.realtime") == 0
+                && QuickPacker.pack(g.layout()).height == h);
+        List<String> after = lines(g.layout());
+        ok("gap: the other lines stay as they were", before.subList(1, before.size()).equals(after.subList(1, after.size())));
+        QuickEditor a = new QuickEditor(cat, d, d);
+        a.remove("zoom");
+        ok("gap: an action (wide first) takes a one tile gap as a small tile", a.add("keystone.manual") == EditResult.DONE
+                && a.look("keystone.manual") == Presentation.SMALL && QuickPacker.pack(a.layout()).lineOf("keystone.manual") == 0
+                && QuickPacker.pack(a.layout()).height == h);
+        QuickEditor c = new QuickEditor(cat, d, d);
+        ok("gap: with full tile lines an action takes the free circle", c.add("keystone.manual") == EditResult.DONE
+                && c.look("keystone.manual") == Presentation.ROUND && QuickPacker.pack(c.layout()).height == h);
+        ok("gap: the circles full too, a developer tool (never a circle) is refused",
+                c.add("dev.android") == EditResult.FULL && !c.inMenu("dev.android"));
+        QuickEditor m = new QuickEditor(cat, d, d);
+        ok("move on a full card: the last small tile of a line trades places with the next small tile",
+                m.move("zoom", QuickEditor.RIGHT) == EditResult.DONE && QuickPacker.pack(m.layout()).lineOf("zoom") == 1
+                        && QuickPacker.pack(m.layout()).lineOf("sound") == 0 && QuickPacker.pack(m.layout()).height == h);
+        ok("move on a full card: LEFT then steps before the wide tile of its new line (that fits)",
+                m.move("zoom", QuickEditor.LEFT) == EditResult.DONE && QuickPacker.pack(m.layout()).lines.get(1).cells.get(0).id.equals("zoom")
+                        && QuickPacker.pack(m.layout()).height == h);
+        m = new QuickEditor(cat, d, d);
+        ok("move: inside a line still steps one place", m.move("keystone", QuickEditor.RIGHT) == EditResult.DONE
+                && m.layout().indexOf("keystone") == d.indexOf("zoom"));
+    }
+
+    static List<String> lines(QuickLayout l) {
+        List<String> out = new ArrayList<>();
+        for (QuickPacker.Line ln : QuickPacker.pack(l).lines) out.add(ln.toString());
+        return out;
     }
 
     static void moves(MenuSpec spec) {

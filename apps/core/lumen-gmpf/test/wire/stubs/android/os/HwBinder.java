@@ -13,6 +13,7 @@ public abstract class HwBinder implements IHwBinder {
         @Override public void transact(int code, HwParcel q, HwParcel r, int flags) throws RemoteException {
             Wire.log("TX " + name + " " + code + " f" + flags + " " + q.dump());
             if (Wire.failNext) { Wire.failNext = false; throw new RemoteException("transport failure"); }
+            if (Wire.vendor != null) Wire.vendor.answer(name, code, q.dump());
             r.replyMode = true;
         }
         @Override public IHwInterface queryLocalInterface(String d) { return null; }

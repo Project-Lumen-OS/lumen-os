@@ -26,6 +26,9 @@
     <string name="btn_download_install">Спампаваць і ўсталяваць</string>
     <string name="btn_install">Усталяваць</string>
     <string name="btn_later">Пазней</string>
+    <string name="live_note">Гэта Lumen OS Live. Яе абнаўленні прыходзяць праз сістэму XGIMI: калі выйдзе новая версія, перазапусціце праектар, адкрыйце там Lumen OS Live і націсніце Prepare the new Lumen OS Live.</string>
+    <string name="live_newer_body">Lumen OS Live атрымлівае яе праз сістэму XGIMI: перазапусціце праектар, адкрыйце там Lumen OS Live і націсніце Prepare the new Lumen OS Live.</string>
+    <string name="btn_live_install">Усталяваць назаўсёды</string>
     <string name="dl_title">Спампоўка Lumen OS %1$s</string>
     <string name="dl_progress">%1$s з %2$s · %3$s/с</string>
     <plurals name="dl_eta">

@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">Dinamico</string>
     <string name="lumen_m_iris_lamp_dynamic">Con l\'apertura dinamica la luminosità non si può cambiare.</string>
     <string name="lumen_m_iris_lamp_held">Con questa impostazione dell\'apertura la luminosità non si può cambiare.</string>
+    <string name="lumen_m_iris_light">Consenti di ridurre la luminosità a F5.5 e F7</string>
+    <string name="lumen_m_iris_light_note">Mai oltre la luminosità di fabbrica</string>
 </resources>

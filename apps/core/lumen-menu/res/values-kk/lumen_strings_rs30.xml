@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Кемпірқосақ әсерін азайту</string>
+    <string name="lumen_m_keep_contrast">Барлық жерде бірдей контраст пен DBLE</string>
+    <string name="lumen_m_keep_contrast_note">AI контраст, динамикалық қара, жергілікті және динамикалық контраст барлық жерде бірдей болады: SDR мен HDR-да, барлық режимде және барлық кірісте. Параметрді өзгертсеңіз, ол бірден барлық жерде қолданылады.</string>
     <string name="lumen_m_anti_rbe_mode">Кемпірқосақ әсерін азайту режимі</string>
     <string name="lumen_m_anti_rbe_enhanced">Жақсартылған</string>
     <string name="lumen_m_zoom_move">Кескінді жылжыту</string>

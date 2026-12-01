@@ -296,4 +296,8 @@
     <string name="lumen_zoom_and_shift_is_not">Zoom et décalage indisponibles pour le moment</string>
     <string name="lumen_optical_out">Sortie optique</string>
     <string name="lumen_focus_chart_hint">OK : mire de test</string>
+    <string name="lumen_digital_zoom">Zoom numérique</string>
+    <string name="lumen_zoom_lossless">Sans perte de netteté</string>
+    <string name="lumen_digital_shift">Décalage numérique</string>
+    <string name="lumen_test_chart">Mire de test</string>
 </resources>

@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">More</string>
     <string name="lumen_m_picture_settings">Professional settings</string>
     <string name="lumen_m_black_tuning">Dynamic black level tuning</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Picture on every input</string>
+    <string name="lumen_m_inputs_same">Same settings on all inputs</string>
+    <string name="lumen_m_inputs_same_ask">The settings of %1$s (%2$s) on this input go to every other input now, and every later change is shared too. Continue?</string>
+    <string name="lumen_m_inputs_copy">Copy to all inputs</string>
+    <string name="lumen_m_inputs_copy_ask">The settings of %1$s (%2$s) on this input go to every other input. Each input takes them the next time it shows this mode with this signal type. Continue?</string>
+    <string name="lumen_m_inputs_copied">Copied. The other inputs take these settings when they show this mode.</string>
+    <string name="lumen_m_inputs_undo">Undo copy</string>
+    <string name="lumen_m_inputs_undo_ask">Every input gets back the settings of %1$s (%2$s) it had before the copy. Continue?</string>
+    <string name="lumen_m_inputs_undone">The previous settings are back.</string>
 </resources>

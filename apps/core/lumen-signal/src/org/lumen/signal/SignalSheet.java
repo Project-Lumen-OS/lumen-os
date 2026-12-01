@@ -95,7 +95,14 @@ public final class SignalSheet {
         }
         String hdr = hdmi && items.contains(SignalItem.HDR) && v.hdrType != null ? SignalFormat.hdrKey(v.hdrType) : null;
         if (hdr != null) s.chips.add(new Chip(w.get(hdr), SignalFormat.isHdr(v.hdrType)));
-        String edid = hdmi && items.contains(SignalItem.EDID) ? SignalFormat.edidKey(v.edid) : null;
+        // the receiver's own report: only for the signal on screen now (FormatWatch drops old or foreign answers,
+        // the size must match too), else its rows are not there
+        HdmiRxInfo rx = input && items.contains(SignalItem.HDMI_FORMAT) && v.rx != null && v.rx.sameSize(v.width, v.height)
+                ? v.rx : null;
+        // the HDMI mode: the stock setting, but an FRL link is HDMI 2.1 (SignalFormat.hdmiMode)
+        String link = rx == null ? null : rx.link;
+        String edid = hdmi && (items.contains(SignalItem.EDID) || HdmiRxInfo.LINK_FRL.equals(link))
+                ? SignalFormat.edidKey(SignalFormat.hdmiMode(v.edid, link)) : null;
         if (edid != null && !SignalText.EDID_AUTO.equals(edid)) s.chips.add(new Chip(w.get(edid), false));
         Boolean allm = flag(hdmi, items, SignalItem.ALLM, v.allm), vrr = flag(hdmi, items, SignalItem.VRR, v.vrr),
                 freesync = flag(hdmi, items, SignalItem.FREESYNC, v.freesync),
@@ -117,16 +124,22 @@ public final class SignalSheet {
         }
         String out = items.contains(SignalItem.AUDIO_OUT) ? SignalFormat.outKey(v.audioOut) : null;
         if (out != null) s.sound = w.get(SignalText.SOUND_LINE, w.get(out));
-        // the receiver's own report: only for the signal on screen now (FormatWatch drops old or foreign answers,
-        // the size must match too), else its rows are not there
-        HdmiRxInfo rx = input && items.contains(SignalItem.HDMI_FORMAT) && v.rx != null && v.rx.sameSize(v.width, v.height)
-                ? v.rx : null;
         Row aspect = input ? aspectRow(v, items, rx, w) : null;
         String range = hdmi && items.contains(SignalItem.RANGE)
                 ? SignalFormat.rangeKey(v.range, rx == null ? null : rx.quant) : null;
         String format = rx == null ? null : SignalFormat.colorFormat(rx.format);
         String space = rx == null ? null : SignalFormat.colorimetry(rx.colorimetry);
         String spaceNote = space != null && rx.colorimetryDefault ? w.get(SignalText.COLOR_DEFAULT) : null;
+        // the stock OSD's colour space (X50 family on v1.3.38, vendor read, HDMI only, the menu's gamut words) is the
+        // vendor's reading of the same AVI colorimetry: one Color space row (TITAN report 2026-11-30, it stood twice).
+        // Alone where the receiver did not tell; a standard it names differently goes into the row's note.
+        String vendorSpace = hdmi && items.contains(SignalItem.COLOR_SPACE) && v.colorSpace != null
+                ? w.menuOption(MENU_GAMUT, v.colorSpace) : null;
+        if (space == null) space = vendorSpace;
+        else if (vendorSpace != null && !SignalFormat.sameSpace(rx.colorimetry, v.colorSpace)) {
+            String seen = w.get(SignalText.COLOR_PROJECTOR, vendorSpace);
+            spaceNote = spaceNote == null ? seen : spaceNote + ", " + seen;
+        }
         String depth = rx == null || rx.depth <= 0 ? null : w.get(SignalText.DEPTH_BITS, rx.depth);
         // the owner's order (2026-11-18): aspect, colour format and chroma, range, colorimetry, bit depth, HDR kind
         if (aspect != null) s.cardRows.add(aspect);
@@ -135,9 +148,6 @@ public final class SignalSheet {
         if (space != null) s.cardRows.add(row(w, SignalText.R_COLORIMETRY, space, null, RowTone.PLAIN));
         if (depth != null) s.cardRows.add(row(w, SignalText.R_DEPTH, depth, null, RowTone.PLAIN));
         if (hdr != null) s.cardRows.add(row(w, SignalText.R_HDR, w.get(hdr), null, RowTone.PLAIN));
-        // the stock OSD's colour space (vendor read, HDMI only), with the menu's colour space words
-        Row gamut = hdmi ? menuRow(w, items, SignalItem.COLOR_SPACE, MENU_GAMUT, v.colorSpace) : null;
-        if (gamut != null) s.cardRows.add(gamut);
         // the picture mode and motion smoothing as the menu reads and names them (over apps too)
         Row picture = menuRow(w, items, SignalItem.PICTURE_MODE, MENU_PICTURE_MODE, v.pictureMode);
         // the game mode keeps the picture mode (X50 family stock: game mode is independent of it, the vendor reports
@@ -170,7 +180,6 @@ public final class SignalSheet {
             if (space != null) in.add(row(w, SignalText.R_COLORIMETRY, space, spaceNote, RowTone.PLAIN));
             if (depth != null) in.add(row(w, SignalText.R_DEPTH, depth, null, RowTone.PLAIN));
             if (hdr != null) in.add(row(w, SignalText.R_HDR, w.get(hdr), null, RowTone.PLAIN));
-            if (gamut != null) in.add(gamut);                         // the stock OSD's colour space, after the HDR kind
             // the HDR packet's static metadata, only beside an HDR kind the HAL reports and a PQ packet
             boolean pq = rx != null && hdr != null && SignalFormat.isHdr(v.hdrType) && rx.eotf == InfoFrames.EOTF_PQ;
             if (pq && rx.masterMax > 0) {

@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">Touche des contacts</string>
     <string name="lumen_remote_keys_name_calendar">Touche du calendrier</string>
     <string name="lumen_remote_keys_name_bookmarks">Touche des favoris</string>
+    <string name="lumen_remote_keys_do_iris">Réglage de l\'ouverture</string>
+    <string name="lumen_remote_keys_do_pro_row">Réglage pro : %1$s</string>
 </resources>

@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.View;
+
+import org.lumen.menu.ProKeyRule;
+import org.lumen.menu.ProKeyRule.Act;
+import org.lumen.menu.ProKeyRule.Kind;
+import org.lumen.projector.R;
+import org.lumen.projector.ui.NavRow;
+import org.lumen.projector.ui.Page;
+import org.lumen.projector.ui.PageAccess;
+import org.lumen.projector.ui.PanelHost;
+import org.lumen.projector.ui.Row;
+import org.lumen.projector.ui.ToggleRow;
+import org.lumen.remote.keys.KeyActions;
+import org.lumen.remote.keys.KeyApp;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A remote key given one setting of the professional settings page (2026-11-30: every option of the professional
+ * menu may be given a remote button). The list is the page itself as the menu built it for this model (the X50
+ * family's picture.settings rows of its profile, the gmpf families' ProPicture page, the Play 6 page): every row with a
+ * key ({@link Row#key}) that holds a setting is a "Remote buttons" action (lumen-remote KeyActions.More, saved as
+ * do:pro:&lt;row key&gt;), no list per model. A press acts on the row itself, so the menu's setters, locks, notes and
+ * commits stay the one path:
+ * <ul>
+ *   <li>a switch flips and nothing shows ("не надо ничего показывать");</li>
+ *   <li>a slider, or a choice that steps in place, shows the small bar at the bottom ({@link ProBar}): LEFT / RIGHT
+ *       change it, it goes 3 s after the last key, BACK, OK or the same key again close it;</li>
+ *   <li>a row that opens a page of its own (white balance, colour correction) opens the menu there, BACK leads to the
+ *       professional page.</li>
+ * </ul>
+ * The row is read again first (the page's own read, {@link Page#whenRead}); a row stock keeps closed now (hidden,
+ * greyed, the whole page refused in the AI picture mode) changes nothing and answers the stock note where the menu
+ * would. Main thread.
+ */
+final class ProKeys {
+    private static final String TAG = "LumenProKeys";
+    /** What a saved value starts with after "do:". */
+    static final String PREFIX = "pro:";
+    /** A read that has not come by then (the HAL not ready): the press is dropped. */
+    static final long READ_MS = 1_500;
+
+    /** One row a key can be given. */
+    static final class Item {
+        final String key;
+        final CharSequence title;
+        final Kind kind;
+        final View row;
+
+        Item(String key, CharSequence title, Kind kind, View row) {
+            this.key = key;
+            this.title = title;
+            this.kind = kind;
+            this.row = row;
+        }
+
+        @Override public String toString() { return key + " " + kind + " " + title; }
+    }
+
+    /** What the keys need from the menu. */
+    interface Menu {
+        /** The model's professional settings page as the menu shows it, null when the model has none. */
+        Page proPage();
+
+        /** Reads the page's values again, as when it shows (its rows then call {@link Page#valuesShown}). */
+        void read(Page page);
+
+        /** True (its stock note shown) when the whole page is closed now (the AI picture mode). */
+        boolean refused();
+
+        /** True (its stock note shown) when stock keeps this menu row closed now. */
+        boolean locked(View row);
+
+        /** The professional page in the menu, then the page {@code row} opens on top of it. */
+        void openOn(View row);
+
+        PanelHost host();
+
+        Context app();
+    }
+
+    /** How the projector app gets its menu (built on first use). */
+    interface Menus {
+        MenuController get(Context c);
+    }
+
+    private static volatile Menus menus;
+
+    private final Menu menu;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private int gen;
+    private ProBar bar;
+
+    ProKeys(Menu menu) {
+        this.menu = menu;
+    }
+
+    /**
+     * App start (every projector app): the professional settings rows become "Remote buttons" actions of this app, its
+     * menu answers them. Cheap: nothing is built until the list or a key needs the menu.
+     */
+    static void install(Context c, Menus m) {
+        menus = m;
+        KeyActions.setMore(MORE);
+        Log.i(TAG, "professional settings keys on");
+    }
+
+    /** What a row of the page is to a key (ProKeyRule.kind): a switch, a slider or choice in place, a page, nothing. */
+    static Kind kind(View v) {
+        return ProKeyRule.kind(v instanceof ToggleRow, AdjustMode.adjustableKind(v), v instanceof NavRow,
+                v instanceof NavRow && PageAccess.navChevron((NavRow) v));
+    }
+
+    /** The rows of {@code page} a key can be given, in page order (every one, also those closed now). */
+    static List<Item> items(Page page) {
+        List<Item> out = new ArrayList<>();
+        if (page == null) return out;
+        List<View> rows = page.rows();
+        List<String> keys = new ArrayList<>();
+        List<Kind> kinds = new ArrayList<>();
+        for (View v : rows) {
+            keys.add(v instanceof Row ? ((Row) v).key() : null);
+            kinds.add(kind(v));
+        }
+        for (int i : ProKeyRule.offered(keys, kinds)) out.add(new Item(keys.get(i), ((Row) rows.get(i)).getTitle(), kinds.get(i), rows.get(i)));
+        return out;
+    }
+
+    List<Item> items() { return items(menu.proPage()); }
+
+    /** The key given {@code key}'s row was pressed (its short press). */
+    void press(String key) {
+        if (bar != null && bar.isShowing()) {                  // the same key again closes its bar, another one swaps
+            boolean same = ProKeyRule.closesOwnBar(bar.key, key);
+            menu.host().dismiss(bar);
+            bar = null;
+            if (same) return;
+        }
+        Page page = menu.proPage();
+        Item it = null;
+        for (Item i : items(page)) if (i.key.equals(key)) it = i;
+        if (it == null) {
+            Log.w(TAG, key + ": no such professional setting on this model");
+            return;
+        }
+        if (it.kind == Kind.OPEN) {
+            if (!menu.refused()) menu.openOn(it.row);
+            return;
+        }
+        final Item item = it;
+        final int my = ++gen;
+        page.whenRead(() -> { if (my == gen) act(item, page); });
+        menu.read(page);
+        main.postDelayed(() -> {
+            if (my != gen) return;
+            gen++;
+            Log.w(TAG, key + ": the values were not read, nothing changed");
+        }, READ_MS);
+    }
+
+    /** The row read again: flip it, or its bar; nothing while stock keeps it closed. */
+    private void act(Item it, Page page) {
+        gen++;                                                // done: the read timeout has nothing left to drop
+        Row r = (Row) it.row;
+        boolean shown = r.getVisibility() == View.VISIBLE, enabled = r.isRowEnabled();
+        // the page's and the row's own refusals say their stock note, as a press in the menu does
+        boolean refused = menu.refused(), locked = !refused && shown && enabled && menu.locked(r);
+        Act a = ProKeyRule.act(it.kind, shown, enabled, refused, locked);
+        if (a == Act.NOTHING) {
+            Log.i(TAG, it.key + " is closed now: nothing changed");
+            return;
+        }
+        if (a == Act.FLIP) {
+            Log.i(TAG, it.key + ": switched");
+            PageAccess.activate(r);                           // the menu's own switch, no window at all
+            return;
+        }
+        ProBar b = new ProBar(it.key, r, menu.host());
+        if (!menu.host().show(b)) {
+            Log.w(TAG, it.key + ": the bar could not be shown");
+            return;
+        }
+        bar = b;
+        follow(page, b);
+    }
+
+    /** Each read of the page while the bar shows: the bar follows its row (a refused step back, a row that closed). */
+    private void follow(Page page, ProBar b) {
+        page.whenRead(() -> {
+            if (b != bar || !b.isShowing()) return;
+            b.sync();
+            follow(page, b);
+        });
+    }
+
+    /** The bar of {@code key} on screen now (the walk and the tests), else null. */
+    ProBar bar() { return bar != null && bar.isShowing() ? bar : null; }
+
+    // ================================================================== Remote buttons (lumen-remote)
+
+    private static MenuController menuOf(Context c) {
+        Menus m = menus;
+        return m == null ? null : m.get(c);
+    }
+
+    private static String keyOf(String value) {
+        String p = "do:" + PREFIX;
+        return value != null && value.startsWith(p) ? value.substring(p.length()) : null;
+    }
+
+    /** The app's run-time actions of "Remote buttons": one per row of the professional settings page. */
+    static final KeyActions.More MORE = new KeyActions.More() {
+        @Override public String prefix() { return PREFIX; }
+
+        @Override public List<KeyApp> list(Context c) {
+            List<KeyApp> out = new ArrayList<>();
+            MenuController m = menuOf(c);
+            if (m == null) return out;
+            for (Item i : m.proKeys().items()) out.add(new KeyApp("do:" + PREFIX + i.key, label(c, i.title)));
+            return out;
+        }
+
+        @Override public String label(Context c, String value) {
+            MenuController m = menuOf(c);
+            String key = keyOf(value);
+            if (m == null || key == null) return null;
+            for (Item i : m.proKeys().items()) if (i.key.equals(key)) return label(c, i.title);
+            return null;
+        }
+
+        private String label(Context c, CharSequence title) {
+            return c.getString(R.string.lumen_remote_keys_do_pro_row, title);
+        }
+
+        @Override public String icon(String value) { return "palette"; }   // every picture setting: one icon
+
+        @Override public void run(Context c, String value) {
+            String key = keyOf(value);
+            if (key == null) return;
+            Context app = c.getApplicationContext();
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    MenuController m = menuOf(app);
+                    if (m != null) m.proKeys().press(key);
+                } catch (Throwable t) {
+                    Log.e(TAG, "key " + key, t);
+                }
+            });
+        }
+    };
+}

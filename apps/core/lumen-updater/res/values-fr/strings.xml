@@ -26,6 +26,9 @@
     <string name="btn_download_install">Télécharger et installer</string>
     <string name="btn_install">Installer</string>
     <string name="btn_later">Plus tard</string>
+    <string name="live_note">Ceci est Lumen OS Live. Ses mises à jour passent par le système XGIMI : quand une nouvelle version sort, redémarrez le projecteur, ouvrez-y Lumen OS Live et appuyez sur Prepare the new Lumen OS Live.</string>
+    <string name="live_newer_body">Lumen OS Live la reçoit par le système XGIMI : redémarrez le projecteur, ouvrez-y Lumen OS Live et appuyez sur Prepare the new Lumen OS Live.</string>
+    <string name="btn_live_install">Installer définitivement</string>
     <string name="dl_title">Téléchargement de Lumen OS %1$s</string>
     <string name="dl_progress">%1$s sur %2$s · %3$s/s</string>
     <plurals name="dl_eta">

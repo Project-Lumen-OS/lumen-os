@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">Динамический</string>
     <string name="lumen_m_iris_lamp_dynamic">При динамической диафрагме яркость не меняется.</string>
     <string name="lumen_m_iris_lamp_held">При этом значении диафрагмы яркость не меняется.</string>
+    <string name="lumen_m_iris_light">Разрешить уменьшать яркость на F5.5 и F7</string>
+    <string name="lumen_m_iris_light_note">Никогда не ярче заводской яркости</string>
 </resources>

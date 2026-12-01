@@ -16,6 +16,7 @@ import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.panel.RuleNotes;
+import org.lumen.projector.picture.ContrastHold;
 
 /**
  * Z9X 3D, the stock "3D设置" of XGIMI's settings (com.android.newsettings, Picture page, image_3d_info_state: Off, Side
@@ -33,6 +34,7 @@ import org.lumen.projector.panel.RuleNotes;
  * stays (stock resets it first when support_Trapezoid_3D is 0, DisplayMutexManager.threeDimension). The vendor's own
  * "close 3D when the video ends" is off on this model (isAutoClose3DEnable 0), so while 3D is on a watch on the HAL
  * thread turns it off (190(1)) once no video plays any more: otherwise menus and the home screen would stay split.
+ * The end of 3D it sees goes to the option Turn off DBLE in 3D (picture/ContrastHold.look: DBLE given back).
  */
 public final class ThreeD {
     static final String TAG = "Z9x3D";
@@ -139,7 +141,11 @@ public final class ThreeD {
         boolean again = false;
         try {
             ThreeDMode now = ThreeDMode.read(g.getCurrent3DFormat(), g.is3DTo2DEnabled());
-            if (now == null || !now.on()) return;
+            if (now == null) return;
+            if (!now.on()) {                                            // the vendor ended it (signal, input, HDR)
+                ContrastHold.look(now, g, g2);
+                return;
+            }
             if (g.isVideoPlaying()) {
                 again = true;
                 return;
@@ -147,6 +153,7 @@ public final class ThreeD {
             boolean ok = g.set3DMode(Mode3D.OFF);
             Log.i(TAG, "video ended: 190 enable3D(1) -> " + ok);
             if (!ok) again = true;
+            else Hal.runDelayed((x, y) -> ContrastHold.look(ContrastHold.read3d(x), x, y), READBACK_DELAY_MS);
             ui(QuickPanel::refreshIfShowing);
         } finally {
             sWatching = again && Hal.runDelayed(ThreeD::watch, ThreeDMode.WATCH_MS, () -> sWatching = false);

@@ -35,6 +35,7 @@
     }
   },
   "off": {
+    "picture.iris_light": "no iris on MIRA; AURA 3 Max: no stock xgimipq.db read yet, the aperture -> light link is not proven here (devices/_menu/stock_iris_light.tsv)",
     "picture.iris": "no picture_iris_ring_adjustment node in the bollywood trees (AURA 3 adds its own)",
     "picture.anti_rbe": "the v1.3.1 gmpf table has no DisplayManager 203 / 205 (GmpfFirmware.RAINBOW_REDUCTION), the bollywood trees no picture_anti_rbe",
     "zoom": "no zoom_and_optical_shift in the line's trees (feature.xml support_optical_zoom false)",
@@ -148,7 +149,8 @@
                     "picture.dynamic_contrast",
                     "picture.ai_contrast",
                     "picture.dynamic_black",
-                    "picture.black_tuning"
+                    "picture.black_tuning",
+                    "picture.keep_contrast"
                   ]
                 },
                 {
@@ -162,6 +164,7 @@
                   "header": "image_more",
                   "rows": [
                     "picture.reset",
+                    "picture.inputs",
                     "picture.custom_delete"
                   ]
                 }
@@ -174,6 +177,7 @@
           "header": "image_more",
           "rows": [
             "picture.3d",
+            "picture.dble_off_3d",
             "picture.style_filter"
           ]
         },

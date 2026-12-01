@@ -408,6 +408,9 @@ public final class MenuSpecTest {
                     "module setting " + f.name() + " has a rule in ModuleScreens.available (no rule = hidden)");
         }
         check(ms.contains("if (f == FeatureId.POWER_ON_MUSIC) return true;"), "the power-on sound row shows on every model that lists it");
+        check(ms.contains("if (f == FeatureId.PICTURE_INPUTS_SAME || f == FeatureId.PICTURE_INPUTS_COPY) return true;")
+                && ms.contains("if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;"),
+                "the rows of Picture on all inputs show on every model that lists them (Undo hides itself with no copy)");
         check(MenuSpec.MODULE_SCREENS.contains(FeatureId.SETTINGS_SCREENSAVER_NOW)
                 && MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_SCREENSAVER_DELAY), "the screensaver rows are module rows");
         check(ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_NOW) return ScreensaverStart.now(c);")

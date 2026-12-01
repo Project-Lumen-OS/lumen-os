@@ -5,5 +5,6 @@
 item	call	note
 temp_system	IGmpf 438 getSystemTemperature	temperature inside
 temp_light	IGmpf 439 getTemperatureFromSensor	LED board sensor 5 (the signal panel reads the same)
+temp_dmd	IGmpf 439 getTemperatureFromSensor	DMD sensor 2 (entry 2 "DMD" of the vendor's sensor list, the old LumenSensors survey), full sheet only
 tof	IGmpf 279 getTofDistance	one active measurement of about 0.6 s: at most once a minute, full sheet only
 motion	IGmpf 584 getMotionDetection	accelerometer and gyroscope, full sheet only, every 10 s

@@ -2,9 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.menu.CustomModes;
@@ -31,6 +29,7 @@ import org.lumen.projector.hal.PictureMode;
 import org.lumen.projector.source.TifHdmiState;
 import org.lumen.projector.power.HbSleepTimerPanel;
 import org.lumen.projector.ui.Notify;
+import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Set;
 import java.util.function.Consumer;
@@ -117,6 +116,11 @@ public final class HbMenuFeatures implements ProjectorFeatures {
     @Override
     public void readFormat(Consumer<HdrFormat> cb) {
         Hal.query((g, g2) -> g.getHdrType(), hdr -> cb.accept(HdrFormat.ofHdrType(hdr)));
+    }
+
+    /** The input on screen (TV 4 getCurrentInputSource), InputCopy's key: null when it could not be read. */
+    @Override public void readInput(Consumer<Integer> cb) {
+        Hal.query((g, g2) -> g.getCurrentInputSource(), in -> cb.accept(in));
     }
 
     /** The base of the user picture mode of the last snapshot (TV 198), null outside one; HAL thread writes it. */
@@ -227,7 +231,7 @@ public final class HbMenuFeatures implements ProjectorFeatures {
 
     @Override
     public void set(FeatureId feature, String value, Consumer<Result> cb) {
-        if (!implemented().contains(feature)) { refuse(cb, null); return; }
+        if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row
         if (rows.set(feature, value, this, cb)) return;
         switch (feature) {
             case SOUND_OUTPUT: sound.setOutput(value, cb); return;
@@ -329,10 +333,6 @@ public final class HbMenuFeatures implements ProjectorFeatures {
             case KEYSTONE_MANUAL:
                 ManualKeystonePanel.open(app, back);
                 return true;
-            case INPUT:
-                if (!setupDone("input")) return false;
-                org.lumen.source.SourceKey.press(app, "quick_menu");          // the Source key's step and its card
-                return true;
             case ZOOM:
                 if (topSpeed) { Notify.show(app, app.getString(R.string.panel_kst_game_mode)); return false; }
                 OpticalZoomPanel.open(app, back);
@@ -341,7 +341,11 @@ public final class HbMenuFeatures implements ProjectorFeatures {
                 Hal.openManualFocus(app);
                 return true;
             case SETTINGS_SYSTEM:
-                return setupDone("system settings") && start(new Intent(Settings.ACTION_SETTINGS));
+                if (!setupDone("system settings")) return false;
+                Ui.wakeFromDream(app);
+                if (ScreenReturnActivity.androidSettings(app, back)) return true;
+                Ui.toast(app, R.string.toast_failed);
+                return false;
             case SETTINGS_RECENTS:
                 if (!setupDone("recent apps")) return false;
                 org.lumen.projector.recents.RecentsActivity.open(app);
@@ -379,20 +383,6 @@ public final class HbMenuFeatures implements ProjectorFeatures {
         Log.i(TAG, "setup not complete: " + what + " ignored");
         Ui.toast(app, R.string.toast_setup_running);
         return false;
-    }
-
-    private boolean start(Intent i) {
-        try {
-            Ui.wakeFromDream(app);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (i.resolveActivity(app.getPackageManager()) == null) i = new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            app.startActivity(i);
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "start " + i + ": " + t);
-            Ui.toast(app, R.string.toast_failed);
-            return false;
-        }
     }
 
 }

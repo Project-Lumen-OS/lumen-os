@@ -30,7 +30,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | `dir` | `OtaDir.APP_DATA` (device-protected, update_engine reads the metadata by path) or `CACHE` (/cache/lumen_ota for the recovery) |
 | `install` | `InstallKind.UPDATE_ENGINE` (the other slot) or `RECOVERY` (whole package after a restart) |
 | `checks` / `checksFrom` | `InstallChecks`: the ordered checks before an install, fixed or named by an image property |
-| `dsuHandover` | in a DSU trial the update screen opens the in-trial installer and no update work runs |
+| `dsuHandover` | in a DSU trial (Lumen OS Live) the update screen checks for a newer version and says it comes through the XGIMI system (LiveScreen), offers the in-trial installer (Install permanently), and no update work runs |
 | `hideWithoutDevice` | without a wire id the update screen and its TvSettings row are hidden |
 | `compressedSnapshots` | the wire ids whose payloads use compressed snapshots (ota.conf `vabc=yes`); STORAGE wants the vendor's `ro.virtual_ab.compression.enabled` to match ("compression on" / "compression off" otherwise) |
 

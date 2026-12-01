@@ -18,8 +18,31 @@ P = 'apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java'
 PS = 'apps/LumenTvInput/src/org/lumen/tvinput/PlugSwitch.java'
 PT = 'apps/LumenTvInput/src/org/lumen/tvinput/PlugTip.java'
 PW = 'apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java'
+BK = 'apps/LumenTvInput/src/org/lumen/tvinput/BackKey.java'
+PR = 'apps/LumenTvInput/src/org/lumen/tvinput/Prefs.java'
+SP = 'apps/LumenTvInput/src/org/lumen/tvinput/HdmiStateProvider.java'
+HP = 'apps/core/lumen-hdmiports/src/org/lumen/hdmiports/HdmiPorts.java'
+HG = 'apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java'
+PRU = 'apps/LumenTvInput/src/org/lumen/tvinput/PortRule.java'
+PSt = 'apps/LumenTvInput/src/org/lumen/tvinput/PortState.java'
 
 MUTANTS = [
+    ('back: the option is ignored (Back always leaves)', BK, 'return seen && !canceled && backLeaves;', 'return seen && !canceled;'),
+    ('back: a lone UP leaves again', BK, 'boolean seen = downTime >= 0 && eventDownTime == downTime;', 'boolean seen = true;'),
+    ('back: a cancelled UP leaves', BK, 'return seen && !canceled && backLeaves;', 'return seen && backLeaves;'),
+    ('back: a repeat starts a new press', BK, '        if (repeatCount == 0) downTime = eventDownTime;', '        if (repeatCount > 0) downTime = eventDownTime;'),
+    ('back: the press is kept after its UP', BK, '        if (seen) downTime = -1;\n', ''),
+    ('back: off by default', PR, '            case BACK_LEAVES:\n', ''),
+    ('back: the viewer leaves at once again', P, '                    back(event);\n                    return true;',
+     '                    if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) finish();\n                    return true;'),
+    ('back: a Back the source did not take leaves at once', P, '                    if (k.getAction() == KeyEvent.ACTION_UP) back(k);',
+     '                    if (k.getAction() == KeyEvent.ACTION_UP && !k.isCanceled()) finish();'),
+    ('back: the viewer reads the CEC option instead', P, 'Prefs.get(this, Prefs.BACK_LEAVES)', 'Prefs.get(this, Prefs.CEC_CONTROL)'),
+    ('back: the DOWN to the source is not noted', P, '                            mBack.down(event.getDownTime(), event.getRepeatCount());\n', ''),
+    ('back: the HDMI app does not serve the option', SP, 'Prefs.RETURN_HOME, Prefs.BACK_LEAVES};', 'Prefs.RETURN_HOME};'),
+    ('back: the menu key differs from the HDMI app', HP, 'BACK_LEAVES = "back_leaves_input"', 'BACK_LEAVES = "back_leaves"'),
+    ('back: the menu writes another option', HG, 'HdmiPorts.setPref(app, HdmiPorts.BACK_LEAVES, on)', 'HdmiPorts.setPref(app, HdmiPorts.RETURN_HOME, on)'),
+    ('back: the menu shows it off when unknown', HG, 'prefs.getBoolean(HdmiPorts.BACK_LEAVES, true)', 'prefs.getBoolean(HdmiPorts.BACK_LEAVES)'),
     ('tip: a 2 s tip', PT, 'SWITCH_MS = 3000;', 'SWITCH_MS = 2000;'),
     ('tip: the cancel card stays 5 s', PT, 'CANCELLED_MS = 3000;', 'CANCELLED_MS = 5000;'),
     ('tip: switch without the time', PT, '        out.tip(name);\n        out.post(SWITCH_MS);', '        out.tip(name);\n        out.switchTo(inputId);\n        out.post(SWITCH_MS);'),
@@ -60,6 +83,32 @@ MUTANTS = [
      'boolean on = d != null && d.getDevicePowerStatus() == HdmiControlManager.POWER_STATUS_STANDBY;'),
     ('session: deviceSelect wired back', S, 'post("route", () -> CecHelper.route(c, dev, port));',
      'post("deviceSelect", () -> CecHelper.deviceSelect(c, dev, port));'),
+    # the one HDMI port state and name (PortRule, PortState, the ARC device event)
+    ('port: a soundbar no longer counts (X50 / HB eARC port without +5V)', PRU,
+     '        if (audio) return standby(audioPower) ? ASLEEP : ON;\n', ''),
+    ('port: a soundbar in standby counts as on', PRU, 'if (audio) return standby(audioPower) ? ASLEEP : ON;',
+     'if (audio) return ON;'),
+    ('port: the soundbar decides before +5V', PRU, '        if (fiveVolt) return noSignal ? NO_SIGNAL : ON;\n        if (source) return NO_SIGNAL;\n        if (audio) return standby(audioPower) ? ASLEEP : ON;',
+     '        if (audio) return standby(audioPower) ? ASLEEP : ON;\n        if (fiveVolt) return noSignal ? NO_SIGNAL : ON;\n        if (source) return NO_SIGNAL;'),
+    ('port: a picture without +5V is not connected', PRU, '        if (picture) return ON;\n', ''),
+    ('port: +5V alone is not connected', PRU, 'if (fiveVolt) return noSignal ? NO_SIGNAL : ON;', 'if (fiveVolt && source) return noSignal ? NO_SIGNAL : ON;'),
+    ('port: the soundbar is never named', PRU, 'return blank(audioName) ? null : audioName.trim();', 'return null;'),
+    ('port: the AVR names a source without a name', PRU, 'if (source) return blank(sourceName) ? null : sourceName;',
+     'if (source && !blank(sourceName)) return sourceName;'),
+    ('port: the user label loses to the device', PRU, '        if (!blank(custom)) return custom;\n', ''),
+    ('port: unknown counts as connected', PRU, 'return state == ON || state == ASLEEP || state == NO_SIGNAL;',
+     'return state != DISCONNECTED;'),
+    ('port: PortState drops the audio system', PSt, '            s.audio = CecHelper.audioFor(c, s.port);\n', ''),
+    ('port: PortState hands no audio power', PSt, 's.audio != null, s.audioPower(), s.picture,', 's.audio != null, s.power(), s.picture,'),
+    ('port: no title from the soundbar in PortState', PSt, 'Brands.realName(s.device), Brands.realName(s.audio));',
+     'Brands.realName(s.device), null);'),
+    ('port: the ARC device event is not wired', W, '            if (am != null) am.registerAudioDeviceCallback(mArcCallback, mHandler);\n', ''),
+    ('port: the ARC device event recomputes nothing', W, '                PortState.changed(mContext, "arc device " + what);\n', ''),
+    ('port: any audio device recomputes (not only ARC / eARC)', W,
+     'if (type == AudioDeviceInfo.TYPE_HDMI_ARC || type == AudioDeviceInfo.TYPE_HDMI_EARC) {', 'if (type != 0) {'),
+    ('port: audioFor takes any device on the port', H,
+     'return onPort(list, portId, d -> d.getDeviceType() == HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM);',
+     'return onPort(list, portId, d -> true);'),
     # name, file, old (once in the file), new
     ('the settle window holds the power-on source', B, 'return !powerOnSource && now - startedAt < SETTLE_MS;',
      'return now - startedAt < SETTLE_MS;'),

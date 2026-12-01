@@ -14,6 +14,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Best-effort HDMI-CEC helpers. Only @SystemApi of HdmiControlManager / HdmiTvClient / HdmiClient
@@ -24,6 +25,8 @@ import java.util.List;
  */
 final class CecHelper {
     private static final String TAG = "Z9xHdmiCec";
+    /** How old the device list may be for {@link #audioFor}: PortState asks right after sourceFor fetched it. */
+    private static final long AUDIO_LIST_AGE_MS = 1000;
 
     private static final Object sLock = new Object();
     private static long sDeviceListTime;
@@ -172,21 +175,26 @@ final class CecHelper {
     static HdmiDeviceInfo sourceFor(Context c, int portId, HdmiDeviceInfo child) {
         List<HdmiDeviceInfo> list = devices(c, 0);
         if (list == null) return null;
-        HdmiDeviceInfo best = null;
         try {
+            if (child == null) return onPort(list, portId, HdmiDeviceInfo::isSourceType);
             for (HdmiDeviceInfo d : list) {
-                if (child != null) {
-                    if (d != null && d.getId() == child.getId()) return d;
-                    continue;
-                }
-                if (d == null || !d.isCecDevice() || !d.isSourceType() || d.getPortId() != portId) continue;
-                if (best == null || (best.getDevicePowerStatus() != HdmiControlManager.POWER_STATUS_ON
-                        && d.getDevicePowerStatus() == HdmiControlManager.POWER_STATUS_ON)) {
-                    best = d;
-                }
+                if (d != null && d.getId() == child.getId()) return d;
             }
         } catch (Throwable t) {
             Log.w(TAG, "device list scan failed: " + t);
+        }
+        return null;
+    }
+
+    /** The CEC device of {@code kind} on {@code portId} in {@code list}, one that is on first; null without one. */
+    private static HdmiDeviceInfo onPort(List<HdmiDeviceInfo> list, int portId, Predicate<HdmiDeviceInfo> kind) {
+        HdmiDeviceInfo best = null;
+        for (HdmiDeviceInfo d : list) {
+            if (d == null || !d.isCecDevice() || d.getPortId() != portId || !kind.test(d)) continue;
+            if (best == null || (best.getDevicePowerStatus() != HdmiControlManager.POWER_STATUS_ON
+                    && d.getDevicePowerStatus() == HdmiControlManager.POWER_STATUS_ON)) {
+                best = d;
+            }
         }
         return best;
     }
@@ -206,6 +214,22 @@ final class CecHelper {
             Log.w(TAG, "device list scan failed: " + t);
         }
         return false;
+    }
+
+    /**
+     * The audio system (an ARC / eARC soundbar, an AVR) the framework lists on {@code portId}, one that is on first;
+     * null when there is none or CEC is unavailable (PortState: it makes the port connected and names it).
+     */
+    static HdmiDeviceInfo audioFor(Context c, int portId) {
+        if (portId <= 0) return null;
+        List<HdmiDeviceInfo> list = devices(c, AUDIO_LIST_AGE_MS);
+        if (list == null) return null;
+        try {
+            return onPort(list, portId, d -> d.getDeviceType() == HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM);
+        } catch (Throwable t) {
+            Log.w(TAG, "device list scan failed: " + t);
+            return null;
+        }
     }
 
     /**

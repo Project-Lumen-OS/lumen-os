@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">Kontakte-Taste</string>
     <string name="lumen_remote_keys_name_calendar">Kalender-Taste</string>
     <string name="lumen_remote_keys_name_bookmarks">Lesezeichen-Taste</string>
+    <string name="lumen_remote_keys_do_iris">Blende einstellen</string>
+    <string name="lumen_remote_keys_do_pro_row">Profi-Einstellung: %1$s</string>
 </resources>

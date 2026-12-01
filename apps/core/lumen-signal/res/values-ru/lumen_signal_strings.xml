@@ -92,6 +92,7 @@
     <string name="lumen_signal_hint_close">закрыть</string>
     <string name="lumen_signal_r_color_format">Формат цвета</string>
     <string name="lumen_signal_r_colorimetry">Цветовое пространство</string>
+    <string name="lumen_signal_color_projector">проектор: %1$s</string>
     <string name="lumen_signal_color_default">по умолчанию</string>
     <string name="lumen_signal_r_depth">Глубина цвета</string>
     <string name="lumen_signal_depth_bits">%1$s бит</string>

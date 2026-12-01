@@ -11,7 +11,9 @@
 # any other image gives the touchable card. Env: ADB, PY (a python with PIL), ANDROID_SDK, JAVA_HOME.
 set -u
 G=$(cd "$(dirname "$0")/../../../../.." && pwd)
-S=${1:?serial}; O=${2:?out}; LOCALES=${3:-"ru-RU ar-EG"}
+# an emulator suite: without a serial it is skipped (exit 77, tools/arch/suites.sh reports SKIP), never red
+[ -n "${1:-}" ] || { echo "SKIP: an emulator check, give the serial of an emulator: bash $0 SERIAL OUT [LOCALES]"; exit 77; }
+S=$1; O=${2:?out}; LOCALES=${3:-"ru-RU ar-EG"}
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 A="${ADB:-adb} -s $S"; PY=${PY:-python3}
 R=$O/RESULT.txt; : > "$R"

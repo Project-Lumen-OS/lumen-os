@@ -68,10 +68,11 @@ for l in sys.stdin.read().split("\n"):
     if l and not (m and m.group(2) in keys and m.group(1) in now):
         print(l)
 ' "$HERE/rewritten.txt" "$T/static.txt")
-  # the shared icon set (apps/core/lumen-icons) joins every updater: its drawables and tints are additions, any other
-  # new resource is still a change of the face
+  # the shared icon set (apps/core/lumen-icons) and the brand mark (apps/common/brand, the update screens' brand line
+  # since update-ux-1130) join every updater: their drawables and tints are additions, any other new resource is
+  # still a change of the face
   added=$(LC_ALL=C comm -13 "$HERE/golden/$name.static" "$T/static.txt" | grep -v '^value ' \
-    | grep -Ev '^res (drawable/lumen_ic_[a-z0-9_]+|color/lumen_icon_tint(_on)?)\.xml ' || true)
+    | grep -Ev '^res (drawable/lumen_ic_[a-z0-9_]+|drawable/lumen_mark_mono|color/lumen_icon_tint(_on)?)\.xml ' || true)
   if [ -n "$missing" ] || [ -n "$added" ]; then
     echo "FAIL $name: static face differs (manifest, resources or a changed text)"
     printf '%s\n' "$missing" | head -20 | sed 's/^/  gone: /'

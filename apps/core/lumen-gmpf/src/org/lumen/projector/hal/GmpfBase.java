@@ -76,9 +76,14 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     private static final int HEARTBEAT_MIN_MS = 500, HEARTBEAT_MAX_MS = 10_000;
     private static final int DIGITAL_ZOOM_LIMIT = 200;
     private static final int PEQ_FC_MIN = 50, PEQ_FC_MAX = 20_000, PEQ_Q_MIN = 5, PEQ_Q_MAX = 160;
-    /** zoomControl modes, both with 10 steps as stock: 5 walks the lens home, 12 reads the limit count. */
+    /**
+     * zoomControl modes, all with 10 steps as stock: 5 walks the lens home, 12 reads the limit count, 11 and 13 read the
+     * zoom ratios x100 the stock dial writes (getEndRation, getLimitEndRation).
+     */
     private static final int ZOOM_HOME = 5;
     private static final int ZOOM_LIMIT_TOTAL = 12;
+    private static final int ZOOM_END_RATIO = 11;
+    private static final int ZOOM_LIMIT_RATIO = 13;
     private static final int ZOOM_STEPS = 10;
     /** zoomStart / zoomFinish argument (reserved, always 0 as stock). */
     private static final int ZOOM_SESSION = 0;
@@ -264,6 +269,24 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     public int shiftPicture(ShiftDir d, boolean onlyCheck) throws RemoteException {
         gate(GmpfGate.ZOOM_SHIFT, "translationKst");
         return wire.i32BoolRetI32(key(TRANSLATION_KST), d.wire, onlyCheck);
+    }
+
+    /**
+     * The stock four way check of the picture shift (newsettings PtzViewModel.refresh: translationKst(dir, true) per
+     * way): {up, down, left, right}, 0 = the picture can still go that way, -1 = at the edge, -2 = the call failed.
+     */
+    public int[] shiftChecks() {
+        ShiftDir[] ways = {ShiftDir.UP, ShiftDir.DOWN, ShiftDir.LEFT, ShiftDir.RIGHT};
+        int[] r = new int[ways.length];
+        for (int i = 0; i < ways.length; i++) {
+            try {
+                r[i] = shiftPicture(ways[i], true);
+            } catch (Throwable t) {
+                Log.w(TAG, "translationKst check " + ways[i] + ": " + t);
+                r[i] = -2;
+            }
+        }
+        return r;
     }
 
     // ------------------------------------------------------------------ projection toggles (getter first, setter on click)
@@ -502,6 +525,8 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     public boolean setLocalContrast(int level) throws RemoteException {
         return wire.i32I32RetBool(key(SET_UCD_LEVEL), WINDOW_MAIN, checkRange("ucd level", level, 0, UCD_MAX));
     }
+    /** Whether this projector has both local contrast calls (a table row of the contrast hold; no vendor call). */
+    public boolean hasLocalContrast() { return has(GET_UCD_LEVEL) && has(SET_UCD_LEVEL); }
 
     public int getNoiseReduction() throws RemoteException { return wire.i32RetI32(key(GET_3DNR), WINDOW_MAIN); }
     public boolean setNoiseReduction(NoiseReduction n) throws RemoteException {
@@ -603,6 +628,18 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
         return r;
     }
 
+    /** zoomControl(11, 10): the zoom ratio x100 at the lens start (a read, stock ZoomStateView.getEndRation). */
+    public int getZoomEndRatio() throws RemoteException {
+        gate(GmpfGate.OPTICAL_ZOOM, "zoomControl(11, 10)");
+        return wire.i32I32RetI32(key(ZOOM_CONTROL), ZOOM_END_RATIO, ZOOM_STEPS);
+    }
+
+    /** zoomControl(13, 10): the zoom ratio x100 at the limit position (a read, stock ZoomStateView.getLimitEndRation). */
+    public int getZoomLimitRatio() throws RemoteException {
+        gate(GmpfGate.OPTICAL_ZOOM, "zoomControl(13, 10)");
+        return wire.i32I32RetI32(key(ZOOM_CONTROL), ZOOM_LIMIT_RATIO, ZOOM_STEPS);
+    }
+
     /** zoomStart(0): opens the session (the vendor takes the motor position here). */
     public int zoomSessionStart() throws RemoteException {
         ZoomGuard.clearReads();
@@ -646,6 +683,25 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     public int setDigitalZoomStep(int step) throws RemoteException {
         gate(GmpfGate.ZOOM_SHIFT, "setDigitalZoomStep");
         return wire.i32RetI32(key(SET_DIGITAL_ZOOM_STEP), checkRange("digital zoom step", step, -DIGITAL_ZOOM_LIMIT, DIGITAL_ZOOM_LIMIT));
+    }
+
+    /**
+     * The digital zoom back to 0 in neighbour steps (setDigitalZoomStep(d - 1), each one read back with
+     * getCurrentZoomStep2), as the stock dial walks its digital tail; stops on a refusal or a step that does not move.
+     * Inside a zoom session. Returns the digital step reached.
+     */
+    public int digitalZoomHome(int from) throws RemoteException {
+        int d = from;
+        for (int i = 0; i <= DIGITAL_ZOOM_LIMIT && d > 0; i++) {
+            int r = setDigitalZoomStep(d - 1);
+            int now = getZoomStep()[2];
+            if (r != 0 || now >= d) {
+                Log.w(TAG, "setDigitalZoomStep(" + (d - 1) + ") -> " + r + ", digital " + now + ": stopped");
+                return now;
+            }
+            d = now;
+        }
+        return d;
     }
 
     // ------------------------------------------------------------------ motion sensor reads, rate-limited

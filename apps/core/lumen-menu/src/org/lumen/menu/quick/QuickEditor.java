@@ -52,19 +52,50 @@ public final class QuickEditor {
         return EditResult.DONE;
     }
 
-    /** Adds {@code id} at the end in its preferred look (the editor then moves it). */
+    /**
+     * Adds {@code id} where the card has room (the editor then moves it): its preferred look first, then each smaller
+     * look it allows; per look first after the last tile, then into a free place of an earlier tile line (the gap a
+     * removed tile left), a circle into a free place of the top row. FULL only when no look fits anywhere, so one free
+     * small place takes a new item whatever its preferred look (a TITAN user saw «the menu is full» beside a gap).
+     */
     public EditResult add(String id) {
         QuickItem it = cat.get(id);
         if (it == null) return EditResult.UNKNOWN;
         if (work.has(id)) return EditResult.SAME;
-        List<Placement> l = new ArrayList<>(work.items);
-        l.add(at(l, it.preferred()), new Placement(id, it.preferred()));
-        return apply(work.with(l));
+        for (Presentation as : it.allowed()) {
+            if (as == Presentation.FOOTER) continue;          // All settings and the pencil only, never added
+            for (int at : places(work, as)) {
+                List<Placement> l = new ArrayList<>(work.items);
+                l.add(at, new Placement(id, as));
+                QuickLayout next = work.with(l);
+                if (QuickPacker.pack(next).fits()) return apply(next);
+            }
+        }
+        return EditResult.FULL;
     }
 
     /**
-     * Where an added item goes: a tile after the last tile (above the sliders, so a free place of the last tile line
-     * takes it), anything else at the end.
+     * Where an added item of look {@code as} may go, in this order: a tile after the last tile (above the sliders),
+     * then after the last cell of every tile line with units left, the lowest line first (a tile put there fills the
+     * gap and leaves every other line as it was); anything else at the end.
+     */
+    private static List<Integer> places(QuickLayout l, Presentation as) {
+        List<Integer> out = new ArrayList<>();
+        out.add(at(l.items, as));
+        if (as != Presentation.WIDE && as != Presentation.SMALL || l.density == Density.LIST) return out;
+        List<QuickPacker.Line> lines = QuickPacker.pack(l).lines;
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            QuickPacker.Line ln = lines.get(i);
+            if (ln.kind != LineKind.TILES || !ln.takes(as)) continue;
+            int after = indexOf(l.items, ln.cells.get(ln.cells.size() - 1).id) + 1;
+            if (!out.contains(after)) out.add(after);
+        }
+        return out;
+    }
+
+    /**
+     * Where an added item goes first: a tile after the last tile (above the sliders, so a free place of the last tile
+     * line takes it), anything else at the end.
      */
     private static int at(List<Placement> l, Presentation as) {
         if (as != Presentation.WIDE && as != Presentation.SMALL) return l.size();
@@ -130,7 +161,28 @@ public final class QuickEditor {
             return apply(work.with(w));
         }
         l.add(Math.max(0, Math.min(l.size(), to)), me);
-        return apply(work.with(l));
+        QuickLayout next = work.with(l);
+        if (body && !list && !QuickPacker.pack(next).fits()) {
+            // a full card: the tiles after it would need a new line, so it trades places with the next tile of its
+            // own look that way instead (the lines stay as they are, the card keeps its height)
+            int j = sameLook(work.items, i, dir == LEFT);
+            if (j >= 0) {
+                List<Placement> w = new ArrayList<>(work.items);
+                w.set(i, work.items.get(j));
+                w.set(j, me);
+                next = work.with(w);
+            }
+        }
+        return apply(next);
+    }
+
+    /** Index of the next item of the card body with the look of {@code items[i]} before or after it, or -1. */
+    private static int sameLook(List<Placement> items, int i, boolean back) {
+        Presentation as = items.get(i).as;
+        for (int j = back ? i - 1 : i + 1; j >= 0 && j < items.size(); j += back ? -1 : 1) {
+            if (items.get(j).as == as) return j;
+        }
+        return -1;
     }
 
     /** The zone of a look for moves: ROUND, FOOTER or null for the card body. */

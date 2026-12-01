@@ -7,6 +7,7 @@ import android.media.AudioManager;
 import android.os.Handler;
 import android.util.Log;
 
+import org.lumen.menu.PictureSpot;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HbFeatures;
@@ -206,6 +207,38 @@ public final class Family {
         return HbFeatures.on(HbFeatures.F.GAME_MODE);
     }
 
+    /**
+     * App (game/GmpfGameType): Lumen builds of this family before integ 8b0d93eac (2026-11-29) wrote the game mode type
+     * Manual (DISPLAY 147(0)) on every console session, and the vendor ignores ALLM on a Manual input (LR-TR05V1,
+     * LR-03VRCJ: "gameType:0(not auto), return false"); each HDMI input goes back to Auto, the stock default, once (core
+     * game/GameTypeAuto, 2026-11-30).
+     */
+    public static final boolean GAME_TYPE_AUTO_ONCE = true;
+
+    /** App start, where GAME_TYPE_AUTO_ONCE: the store of the one-time move of an old build's Manual (GmpfGameType). */
+    public static void installGameTypeOnce(Context c) {
+        org.lumen.projector.game.GmpfGameType.install(c);
+    }
+
+    /**
+     * Core GameProfile, HAL thread, HDMI {@code port} is the vendor's current source with a stable picture: the input's
+     * one-time move to Auto (GmpfGameType.once); what it did, null when nothing.
+     */
+    public static String gameTypeOnce(GmpfClient g, Gmpf2Client g2, int port) {
+        return org.lumen.projector.game.GmpfGameType.once(g, g2, port);
+    }
+
+    /** App start: the game mode's HDR pick (core GameHdr, GmpfGameHdr) and the vendor's events that re-send it. */
+    public static void installGameHdr(Context c) {
+        org.lumen.projector.game.GmpfGameHdr.install(c);
+        AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameHdr::onTvEvent);
+    }
+
+    /** Core ProPicture, HAL thread: the tone mapping row was written; in game mode with HDR10 it is the HDR pick. */
+    public static void gameHdrPicked(GmpfClient g, Gmpf2Client g2) throws Exception {
+        org.lumen.projector.game.GmpfGameHdr.picked(g, g2);
+    }
+
     /** App: the signal panel's tokens of this family's gmpf values. */
     public static org.lumen.projector.panel.HbSignalTokens signalTokens() {
         return new org.lumen.projector.panel.HbSignalTokens();
@@ -284,6 +317,9 @@ public final class Family {
         }
         Boolean db = opt("g2 29", g2::getDynamicBlack, tag);
         g.setColorSpace(cs);
+        // the vendor's DB_OFF:switchCS: the dynamic black on screen is the one the user's option Same contrast and DBLE
+        // everywhere holds now (the user's last change wins, the stock notice below as before)
+        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
         Integer hdr = opt("620", g::getHdrType, tag);
         Integer src = opt("696", g::getCurrentInputSource, tag);
         Integer pm = opt("666", g::getPictureModeRaw, tag);
@@ -313,12 +349,19 @@ public final class Family {
     // ---- panel.OpticalZoomPanel: the HB lens (hb-t5 / hb-t6, stock G0130 newsettings ZoomStateView)
     /** OK does nothing on the zoom screen (no picture position there on the HB stock). */
     public static final boolean ZOOM_SHIFT = false;
+    /** No digital tail: the HB dial is the lens alone (its 117 digital range and 118 are not proven on this HAL). */
+    public static final boolean ZOOM_DIGITAL = false;
     /** No jump stop: the stock dial reads the lens again after every move. */
     public static final boolean ZOOM_JUMP_STOP = false;
     /** A move the lens refuses at the last position of an end drops that position from the dial (ZoomScale). */
     public static final boolean ZOOM_END_SHRINK = true;
     /** The log names of a limit position move (189) and an optical one (95). */
-    public static final String ZOOM_LIMIT_CALL = "189", ZOOM_OPTICAL_CALL = "95";
+    public static final String ZOOM_LIMIT_CALL = "189", ZOOM_OPTICAL_CALL = "95", ZOOM_DIGITAL_CALL = "-";
+
+    /** panel.OpticalZoomPanel: no Position page on the HB (ZOOM_SHIFT false), so the picture is never read. */
+    public static PictureSpot zoomPicture(GmpfClient g, String tag) {
+        return PictureSpot.UNKNOWN;
+    }
 
     /** panel.OpticalZoomPanel, main thread: no refusal rule before the screen on the HB stock, {@code open} now. */
     public static void zoomOpen(Context app, String tag, Runnable open) {
@@ -582,6 +625,8 @@ public final class Family {
 
     // ---- the quick menu behind core QuickPanel: the shared menu through QuickPanelOwner / QuickPanelController
     public static void menuToggle(Context c) { org.lumen.projector.panel.QuickPanelOwner.toggle(c); }
+
+    public static void menuGearShort(Context c) { org.lumen.projector.panel.QuickPanelOwner.gearShort(c); }
 
     public static void menuShow(Context c, String section) { org.lumen.projector.panel.QuickPanelOwner.show(c, section); }
 

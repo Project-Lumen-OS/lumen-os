@@ -28,7 +28,8 @@ import java.util.Set;
  * small card top left, second press the full sheet on the right side, third press hides it. The projector app installs
  * its {@link SensorReader} at start; the menu row and the remote action call {@link #press}. Vendor reads run only while
  * it is on screen, at most SensorBudget.MAX_PER_SECOND a second; the signal panel and this card never show together.
- * Holding OK on the card opens the full sheet, holding it again or BACK folds it back (lumen-signal CardHold).
+ * Holding OK on the card opens the full sheet, holding it again or BACK folds it back; a held BACK hides the card, over
+ * the home screen any BACK does (lumen-signal CardHold).
  */
 public final class SensorPanel {
     static final String TAG = "LumenSensors";
@@ -65,6 +66,8 @@ public final class SensorPanel {
             if (sWindow == null) show(TOGGLE.dismiss());
             else sWindow.takeKeys(() -> show(TOGGLE.dismiss()));
         }
+
+        @Override public void close() { show(TOGGLE.dismiss()); }
     };
 
     private SensorPanel() {}

@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">المزيد</string>
     <string name="lumen_m_picture_settings">الإعدادات الاحترافية</string>
     <string name="lumen_m_black_tuning">ضبط مستوى الأسود الديناميكي</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">الصورة على كل المداخل</string>
+    <string name="lumen_m_inputs_same">الإعدادات نفسها على كل المداخل</string>
+    <string name="lumen_m_inputs_same_ask">ستنتقل إعدادات %1$s (%2$s) على هذا المدخل إلى كل المداخل الأخرى الآن، وكذلك كل تغيير لاحق. هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_copy">نسخ إلى كل المداخل</string>
+    <string name="lumen_m_inputs_copy_ask">ستنتقل إعدادات %1$s (%2$s) على هذا المدخل إلى كل المداخل الأخرى. يأخذها كل مدخل في المرة القادمة التي يعرض فيها هذا الوضع بنوع الإشارة هذا. هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_copied">تم النسخ. ستأخذ المداخل الأخرى هذه الإعدادات عندما تعرض هذا الوضع.</string>
+    <string name="lumen_m_inputs_undo">تراجع عن النسخ</string>
+    <string name="lumen_m_inputs_undo_ask">سيستعيد كل مدخل إعدادات %1$s (%2$s) التي كانت لديه قبل النسخ. هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_undone">عادت الإعدادات السابقة.</string>
 </resources>

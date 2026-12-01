@@ -11,6 +11,9 @@ public enum SensorItem {
     TEMP_SYSTEM("temp_system", true, true, 4_000L),
     /** light source temperature, degrees C (Z9X LED sensor 5 of IGmpf 439, X50 family red laser sensor 5 of TEMPERATURE 7) */
     TEMP_LIGHT("temp_light", true, true, 4_000L),
+    /** DMD temperature, degrees C: entry 2 "DMD" of the vendor's own sensor list (tempctrl_pid.json), the sensor its
+     *  fan loop follows (Z9X IGmpf 439 sensor 2, X50 family TEMPERATURE 7 sensor 2); full sheet only */
+    TEMP_DMD("temp_dmd", true, false, 4_000L),
     /** distance to the wall in mm (Z9X IGmpf 279): one active measurement of about 0.6 s, so at most once a minute */
     TOF("tof", true, false, 60_000L),
     /** accelerometer and gyroscope (Z9X IGmpf 584): the projector's position */

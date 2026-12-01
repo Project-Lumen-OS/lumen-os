@@ -10,6 +10,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.hardware.hdmi.HdmiTvClient;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.os.Handler;
@@ -35,6 +38,8 @@ import java.util.Map;
  *       switch to HDMI 1, press Back to cancel", stock XRMService HDMITipWindowManager); 3 s later, unless Back,
  *       HOME, recent apps or a signal out cancelled it, every rule is checked again and the viewer opens.</li>
  *   <li><b>CEC One Touch Play</b>: HdmiTvClient.InputChangeListener (&lt;Active Source&gt;).</li>
+ *   <li><b>Port states</b> (PortState.changed, never a switch): every input state change, and an ARC / eARC audio
+ *       device added or removed (AudioDeviceCallback: the soundbar on the ARC port woke or went to standby).</li>
  *   <li><b>Source at power-on</b> (BootSource, the stock choice home / HDMI 1 / HDMI 2, home by default): once
  *       per boot as soon as TvInputManager lists the chosen port (BootWindow: stock opens it at USER_UNLOCKED, the
  *       settle window below does not hold it), and {@value #WAKE_CHECK_DELAY_MS} ms after every wake (screen on after
@@ -169,6 +174,34 @@ final class HdmiWatcher {
         }
     };
 
+    /**
+     * An ARC / eARC soundbar waking or going to standby adds or removes its audio device. It is on no TV input (the
+     * framework gives only sources one), so this is the event of its port's state (PortState: a soundbar on the port
+     * makes it connected and names it).
+     */
+    private final AudioDeviceCallback mArcCallback = new AudioDeviceCallback() {
+        @Override
+        public void onAudioDevicesAdded(AudioDeviceInfo[] added) {
+            Safe.run(TAG, "arc added", () -> arcChanged(added, "added"));
+        }
+
+        @Override
+        public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) {
+            Safe.run(TAG, "arc removed", () -> arcChanged(removed, "removed"));
+        }
+    };
+
+    private void arcChanged(AudioDeviceInfo[] devices, String what) {
+        if (devices == null) return;
+        for (AudioDeviceInfo d : devices) {
+            int type = d == null ? 0 : d.getType();
+            if (type == AudioDeviceInfo.TYPE_HDMI_ARC || type == AudioDeviceInfo.TYPE_HDMI_EARC) {
+                PortState.changed(mContext, "arc device " + what);
+                return;
+            }
+        }
+    }
+
     /** Invoked by HdmiControlService on a binder thread. */
     private final HdmiTvClient.InputChangeListener mCecListener = info -> {
         try {
@@ -217,6 +250,12 @@ final class HdmiWatcher {
                     HdmiInputs.PERMISSION_PROJECTOR_STANDBY, mHandler, Context.RECEIVER_EXPORTED);
         } catch (Throwable t) {
             Log.w(TAG, "standby receiver failed: " + t);
+        }
+        try {
+            AudioManager am = mContext.getSystemService(AudioManager.class);
+            if (am != null) am.registerAudioDeviceCallback(mArcCallback, mHandler);
+        } catch (Throwable t) {
+            Log.w(TAG, "audio device callback failed: " + t);
         }
         // setInputChangeListener only stores the listener in system_server (no CEC traffic).
         // HdmiControlManager may have no TV client very early; retry a couple of times.

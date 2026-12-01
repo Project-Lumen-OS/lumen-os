@@ -90,6 +90,8 @@ public class QuickWalkActivity extends Activity {
 
     @Override protected void onNewIntent(android.content.Intent i) {
         super.onNewIntent(i);
+        String act = i.getStringExtra("act");                 // a remote key action as its receiver passes it on
+        if (menu != null && act != null) { menu.show(org.lumen.menu.MenuRequest.place(act, null)); return; }
         if (menu != null && !menu.isShowing()) menu.show(null);
     }
 
@@ -171,6 +173,7 @@ public class QuickWalkActivity extends Activity {
         View focus = root == null ? null : root.findFocus();
         w.println("walk.focus " + describe(focus) + (focus instanceof Row ? " " + rowText(focus) : ""));
         Object page = cur == null ? null : call(cur, "currentPage");
+        w.println("walk.page title=" + (page == null ? null : call(page, "getTitle")));
         if (page != null && Boolean.TRUE.equals(call(cur, "isAllMode"))) {
             for (Object row : (List<?>) call(page, "rows")) if (row instanceof Row) w.println("walk.row " + rowText(row));
         }
@@ -192,6 +195,9 @@ public class QuickWalkActivity extends Activity {
             List<String> picks = new ArrayList<>();
             picks((View) field(edit, "sheet"), picks);
             w.println("walk.picks " + String.join(" | ", picks));
+            List<String> boxes = new ArrayList<>();
+            boxes((View) field(edit, "sheet"), boxes);
+            w.println("walk.pickbox " + String.join(" | ", boxes));
         }
         Object adjust = field(menu, "adjust");
         Object srow = adjust == null ? null : field(adjust, "row");
@@ -224,6 +230,17 @@ public class QuickWalkActivity extends Activity {
             out.add(field(v, "key") + "~" + field(v, "title") + "~" + field(v, "badgeText") + (v.isFocused() ? "~FOCUS" : ""));
         }
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) picks(((ViewGroup) v).getChildAt(i), out);
+    }
+
+    /** Each Pick of the sheet on the screen: key~left~top~width~height (look cards overlapping or squeezed show). */
+    private static void boxes(View v, List<String> out) throws Exception {
+        if (v == null) return;
+        if (v.getClass().getSimpleName().equals("Pick") && v.isShown()) {
+            int[] at = new int[2];
+            v.getLocationOnScreen(at);
+            out.add(field(v, "key") + "~" + at[0] + "~" + at[1] + "~" + v.getWidth() + "~" + v.getHeight());
+        }
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) boxes(((ViewGroup) v).getChildAt(i), out);
     }
 
     private static String describe(View v) {

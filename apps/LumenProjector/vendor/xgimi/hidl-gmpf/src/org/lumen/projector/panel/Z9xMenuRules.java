@@ -88,6 +88,8 @@ final class Z9xMenuRules {
         int aiSubWire = 1;
         /** The equalizer of the current sound mode: usable, its preset label (resource name) when usable. */
         String eqPresetLabel;
+        /** Turn off DBLE in 3D (ContrastHold.on3d) where the projector has the dynamic black calls, else null (no row). */
+        Boolean dbleOff3d;
         /** The HAL read failed (QPC apply(null)): only the app's own stores above are known. */
         boolean failed;
 
@@ -257,6 +259,7 @@ final class Z9xMenuRules {
         b.hideIf(FeatureId.PICTURE_MEMC, ok && !memcKnown);
         ThreeDMode m3d = ThreeDMode.read(in.fmt3d, in.is3dTo2d);            // 192 / 193, stock get3dModeToResult
         if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);
+        b.on(FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d).hideIf(FeatureId.PICTURE_DBLE_OFF_3D, ok && in.dbleOff3d == null);
         b.on(FeatureId.PICTURE_AI_CONTRAST, in.aiContrast).hideIf(FeatureId.PICTURE_AI_CONTRAST, ok && in.aiContrast == null);
         b.on(FeatureId.PICTURE_SUPER_RES, in.superRes).hideIf(FeatureId.PICTURE_SUPER_RES, ok && in.superRes == null);
         // HDMI settings: only while HDMI is on screen (they apply to that input)

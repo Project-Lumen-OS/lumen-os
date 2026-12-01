@@ -227,6 +227,150 @@ C deleteCustomPictureMode(int)(20000) s0
   ! RemoteException: DeleteCustomImageMode: not on the Z9X, nothing sent
 C deleteCustomPictureMode(int)(20000) s2
   ! RemoteException: DeleteCustomImageMode: not on the Z9X, nothing sent
+C digitalZoomHome(int)(-1) s0
+  = -1
+C digitalZoomHome(int)(-1) s2
+  = -1
+C digitalZoomHome(int)(0) s0
+  = 0
+C digitalZoomHome(int)(0) s2
+  = 0
+C digitalZoomHome(int)(1) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(1) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(2) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(2) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(3) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(3) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(5) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(5) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(6) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(6) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(10) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:9
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(10) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:9
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(12) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(12) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(13) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:12
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(13) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:12
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(17) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:16
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(17) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:16
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(44) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:43
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(44) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:43
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(50) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:49
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(50) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:49
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(100) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:99
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(100) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:99
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(101) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:100
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(101) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:100
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(106) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:105
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(106) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:105
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(160) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:159
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(160) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:159
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(192) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:191
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(192) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:191
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(500) s0
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(500) s2
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(20000) s0
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
+C digitalZoomHome(int)(20000) s2
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C disablePushPullScreenForCeiling()() s0
   GETSERVICE xgimi.hardware.gmpf@1.0::IGmpf2/default false
   TX xgimi.hardware.gmpf@1.0::IGmpf2 201 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 b:false
@@ -2726,6 +2870,30 @@ C getWb(WbItem)(null) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
 C getWb(WbItem)(null) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+C getZoomEndRatio()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 1
+C getZoomEndRatio()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 0
+C getZoomEndRatio()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 400
+C getZoomEndRatio()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 5
+C getZoomLimitRatio()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 1
+C getZoomLimitRatio()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 0
+C getZoomLimitRatio()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 400
+C getZoomLimitRatio()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 5
 C getZoomLimitStep()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 13 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = [1, 1, 10]
@@ -2790,6 +2958,14 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAiContrast()() s0
+  = true
+C hasAiContrast()() s1
+  = true
+C hasAiContrast()() s2
+  = true
+C hasAiContrast()() s3
+  = true
 C hasAudioListener()() s0
   = true
 C hasAudioListener()() s1
@@ -2805,6 +2981,30 @@ C hasCecWakeUp()() s1
 C hasCecWakeUp()() s2
   = true
 C hasCecWakeUp()() s3
+  = true
+C hasDynamicBlack()() s0
+  = true
+C hasDynamicBlack()() s1
+  = true
+C hasDynamicBlack()() s2
+  = true
+C hasDynamicBlack()() s3
+  = true
+C hasDynamicContrast()() s0
+  = true
+C hasDynamicContrast()() s1
+  = true
+C hasDynamicContrast()() s2
+  = true
+C hasDynamicContrast()() s3
+  = true
+C hasLocalContrast()() s0
+  = true
+C hasLocalContrast()() s1
+  = true
+C hasLocalContrast()() s2
+  = true
+C hasLocalContrast()() s3
   = true
 C hasStrPrepareSleep()() s0
   = true
@@ -10074,6 +10274,30 @@ C setWb(WbItem,int)(null,160) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
 C setWb(WbItem,int)(null,160) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+C shiftChecks()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [1, 1, 1, 1]
+C shiftChecks()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [0, 0, 0, 0]
+C shiftChecks()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [400, 3, 2, 1]
+C shiftChecks()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [5, 10, 1, 16]
 C shiftPicture(ShiftDir,boolean)(UP,false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:false
   = 1
@@ -10931,6 +11155,150 @@ C deleteCustomPictureMode(int)(20000) s0
   ! RemoteException: DeleteCustomImageMode: not on the Z9X, nothing sent
 C deleteCustomPictureMode(int)(20000) s2
   ! RemoteException: DeleteCustomImageMode: not on the Z9X, nothing sent
+C digitalZoomHome(int)(-1) s0
+  = -1
+C digitalZoomHome(int)(-1) s2
+  = -1
+C digitalZoomHome(int)(0) s0
+  = 0
+C digitalZoomHome(int)(0) s2
+  = 0
+C digitalZoomHome(int)(1) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(1) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(2) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(2) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(3) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(3) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(5) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(5) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(6) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(6) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(10) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:9
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(10) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:9
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(12) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(12) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(13) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:12
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(13) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:12
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(17) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:16
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(17) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:16
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(44) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:43
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(44) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:43
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(50) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:49
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(50) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:49
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(100) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:99
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(100) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:99
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(101) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:100
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(101) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:100
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(106) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:105
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(106) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:105
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(160) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:159
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(160) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:159
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(192) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:191
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 10
+C digitalZoomHome(int)(192) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 118 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:191
+  TX xgimi.hardware.gmpf@1.0::IGmpf 116 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 17
+C digitalZoomHome(int)(500) s0
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(500) s2
+  ! IllegalArgumentException: digital zoom step 499 not in -200..200
+C digitalZoomHome(int)(20000) s0
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
+C digitalZoomHome(int)(20000) s2
+  ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C disablePushPullScreenForCeiling()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 201 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 b:false
   = true
@@ -13429,6 +13797,30 @@ C getWb(WbItem)(null) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
 C getWb(WbItem)(null) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+C getZoomEndRatio()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 1
+C getZoomEndRatio()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 0
+C getZoomEndRatio()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 400
+C getZoomEndRatio()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
+  = 5
+C getZoomLimitRatio()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 1
+C getZoomLimitRatio()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 0
+C getZoomLimitRatio()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 400
+C getZoomLimitRatio()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:10
+  = 5
 C getZoomLimitStep()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 13 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = [1, 1, 10]
@@ -13493,6 +13885,14 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C hasAiContrast()() s0
+  = true
+C hasAiContrast()() s1
+  = true
+C hasAiContrast()() s2
+  = true
+C hasAiContrast()() s3
+  = true
 C hasAudioListener()() s0
   = true
 C hasAudioListener()() s1
@@ -13508,6 +13908,30 @@ C hasCecWakeUp()() s1
 C hasCecWakeUp()() s2
   = true
 C hasCecWakeUp()() s3
+  = true
+C hasDynamicBlack()() s0
+  = true
+C hasDynamicBlack()() s1
+  = true
+C hasDynamicBlack()() s2
+  = true
+C hasDynamicBlack()() s3
+  = true
+C hasDynamicContrast()() s0
+  = true
+C hasDynamicContrast()() s1
+  = true
+C hasDynamicContrast()() s2
+  = true
+C hasDynamicContrast()() s3
+  = true
+C hasLocalContrast()() s0
+  = true
+C hasLocalContrast()() s1
+  = true
+C hasLocalContrast()() s2
+  = true
+C hasLocalContrast()() s3
   = true
 C hasStrPrepareSleep()() s0
   = true
@@ -20785,6 +21209,30 @@ C setWb(WbItem,int)(null,160) s0
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
 C setWb(WbItem,int)(null,160) s2
   ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+C shiftChecks()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [1, 1, 1, 1]
+C shiftChecks()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [0, 0, 0, 0]
+C shiftChecks()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [400, 3, 2, 1]
+C shiftChecks()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3 b:true
+  TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
+  = [5, 10, 1, 16]
 C shiftPicture(ShiftDir,boolean)(UP,false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:false
   = 1

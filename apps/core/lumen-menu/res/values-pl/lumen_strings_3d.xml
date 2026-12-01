@@ -17,4 +17,6 @@
     <string name="lumen_m_3d_hdr">Ustawienia 3D nie są obsługiwane w wideo HDR</string>
     <string name="lumen_m_3d_120hz">Odtwarzanie 3D jest wyłączone przy 120 Hz</string>
     <string name="lumen_m_3d_high_fps">Ustawienia 3D nie są obsługiwane przy wysokiej liczbie klatek na sekundę</string>
+    <string name="lumen_m_dble_off_3d">Wyłączaj DBLE w 3D</string>
+    <string name="lumen_m_dble_off_3d_note">Do okularów 3D DLP-Link</string>
 </resources>

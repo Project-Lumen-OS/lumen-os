@@ -283,13 +283,11 @@ final class QpdPanel extends PagedPanel {
         if (side != null && host.onSideBack()) return true;
         if (stack.peek() instanceof SheetPage) return pop();
         if (isAllMode() && root != null) {
-            if (all.inList(root.findFocus())) {
-                if (stack.size() > 2) return pop();
-                focusRail();
-                return true;
+            switch (QpdLayout.backStep(stack.size(), all.inList(root.findFocus()))) {
+                case QpdLayout.BACK_POP: return pop();
+                case QpdLayout.BACK_RAIL: focusRail(); return true;
+                default: closeAll(); return true;
             }
-            closeAll();
-            return true;
         }
         return pop();
     }
@@ -539,8 +537,11 @@ final class QpdPanel extends PagedPanel {
             case QpdLayout.RIGHT:
                 if (repeat == 0) enterList();
                 return true;
-            case QpdLayout.LEFT:
-                if (repeat == 0) closeAll();
+            case QpdLayout.LEFT:                               // off the rail: as BACK there, one level
+                if (repeat == 0) {
+                    if (QpdLayout.backStep(stack.size(), false) == QpdLayout.BACK_POP) pop();
+                    else closeAll();
+                }
                 return true;
             default:
                 return true;

@@ -117,7 +117,7 @@ public class MenuBuildActivity extends Activity {
             }
         }));
         // the HDMI page (HdmiPage) as the HDMI app's old settings address asks for it: All settings with the page on
-        // top, in the menu's own rows (two switches, the power-on choice, the ports header)
+        // top, in the menu's own rows (three switches, the Back note, the power-on choice, the ports header)
         steps.add(() -> step("hdmi page", () -> {
             menu.show(FeatureId.SETTINGS_HDMI.id);
             java.lang.reflect.Field pf = MenuController.class.getDeclaredField("panel");
@@ -130,7 +130,8 @@ public class MenuBuildActivity extends Activity {
             }
             List<?> rows = (List<?>) page.getClass().getMethod("rows").invoke(page);
             if (!(rows.get(0) instanceof org.lumen.projector.ui.ToggleRow) || !(rows.get(1) instanceof org.lumen.projector.ui.ToggleRow)
-                    || !(rows.get(2) instanceof org.lumen.projector.ui.ChoiceRow)) {
+                    || !(rows.get(2) instanceof org.lumen.projector.ui.ToggleRow) || !(rows.get(3) instanceof org.lumen.projector.ui.TextRow)
+                    || !(rows.get(4) instanceof org.lumen.projector.ui.ChoiceRow)) {
                 throw new IllegalStateException("HDMI page rows are not the menu's rows: " + rows);
             }
         }));

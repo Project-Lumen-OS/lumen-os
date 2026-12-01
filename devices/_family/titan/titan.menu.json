@@ -9,5 +9,6 @@
     "settings.parental": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no parental_settings row (dianapro has it), so the TITAN family stays as stock",
     "settings.screensaver_now": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no screen_saver_simple row (dianapro has it), so the TITAN family stays as stock",
     "settings.screensaver_delay": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no screen_saver_simple row (dianapro has it), so the TITAN family stays as stock"
-  }
+  },
+  "keys": {"gear_short": "picture"}
 }

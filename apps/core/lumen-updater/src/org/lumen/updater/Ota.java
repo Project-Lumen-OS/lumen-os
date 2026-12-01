@@ -179,6 +179,21 @@ public final class Ota {
         if (fs != null) for (File f : fs) if (!f.delete()) Log.w(TAG, "cannot delete " + f);
     }
 
+    /**
+     * Tells the apps that show the update (Lumen Home's update chip) that the state or the offer moved: a nudge only,
+     * they read the state again through StateProvider; only holders of {@link #PERM_STATE} receive it.
+     */
+    static void announce(Context c, UpdateState s) {
+        try {
+            Intent i = new Intent(ACTION_STATE).putExtra("state", s.name().toLowerCase(java.util.Locale.ROOT))
+                    .putExtra("busy", s == UpdateState.DOWNLOADING || s == UpdateState.INSTALLING);
+            i.addFlags(Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);
+            c.sendBroadcast(i, PERM_STATE);
+        } catch (Throwable t) {
+            Log.i(TAG, "announce: " + t);
+        }
+    }
+
     /** Best-effort property for org.lumen.projector (STR / power-off postponed while busy). */
     static void setBusy(Context c, boolean busy, String state) {
         try {

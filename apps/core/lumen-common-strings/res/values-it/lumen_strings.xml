@@ -296,4 +296,8 @@
     <string name="lumen_zoom_and_shift_is_not">Zoom e spostamento non disponibili ora</string>
     <string name="lumen_optical_out">Uscita ottica</string>
     <string name="lumen_focus_chart_hint">OK: immagine di prova</string>
+    <string name="lumen_digital_zoom">Zoom digitale</string>
+    <string name="lumen_zoom_lossless">Senza perdita di nitidezza</string>
+    <string name="lumen_digital_shift">Spostamento digitale</string>
+    <string name="lumen_test_chart">Immagine di prova</string>
 </resources>

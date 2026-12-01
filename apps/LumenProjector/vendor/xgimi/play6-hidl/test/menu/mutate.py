@@ -83,7 +83,9 @@ MUTANTS = [
     ("home screen question the wrong way", GT, "if (\"classic\".equals(value)) return new Confirm(\"launcher_row\", \"launcher_confirm_classic\"",
      "if (\"classic\".equals(value)) return new Confirm(\"launcher_row\", \"launcher_confirm_lumen\""),
     # ---- the adapter (Play6Features): entry gates and p6-hal re-checks
-    ("set without the implemented gate", FT, "if (!implemented().contains(feature) && feature.parent != FeatureId.PICTURE_PQ) { refuse(cb, null); return; }", ""),
+    ("set without the implemented gate", FT, "if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }", ""),
+    ("set gates the slider item itself", FT, "if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }",
+     "if (!implemented().contains(feature)) { refuse(cb, null); return; }"),
     ("set without the refusal", FT, "String no = Play6MenuGates.refusal(feature, r);", "String no = null;"),
     ("run without the implemented gate", FT, "if (!implemented().contains(action)) { refuse(cb, null); return; }", ""),
     ("open without the implemented gate", FT, "if (!implemented().contains(screen)) return false;", ""),

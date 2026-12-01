@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">Dinámico</string>
     <string name="lumen_m_iris_lamp_dynamic">Con la apertura dinámica no se puede cambiar el brillo.</string>
     <string name="lumen_m_iris_lamp_held">Con este ajuste de apertura no se puede cambiar el brillo.</string>
+    <string name="lumen_m_iris_light">Permitir bajar el brillo en F5.5 y F7</string>
+    <string name="lumen_m_iris_light_note">Nunca por encima del brillo de fábrica</string>
 </resources>

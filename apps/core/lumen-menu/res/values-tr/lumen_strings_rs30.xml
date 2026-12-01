@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Gökkuşağı azaltma</string>
+    <string name="lumen_m_keep_contrast">Her yerde aynı kontrast ve DBLE</string>
+    <string name="lumen_m_keep_contrast_note">AI kontrast, dinamik siyah, yerel ve dinamik kontrast her yerde aynı kalır: SDR ve HDR, her görüntü modu ve her giriş. Birini değiştirin, her yerde geçerli olur.</string>
     <string name="lumen_m_anti_rbe_mode">Gökkuşağı azaltma modu</string>
     <string name="lumen_m_anti_rbe_enhanced">Gelişmiş</string>
     <string name="lumen_m_zoom_move">Görüntü kaydırma</string>

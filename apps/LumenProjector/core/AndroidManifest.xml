@@ -470,6 +470,7 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.remote.keybind"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
         <service
             android:name="org.lumen.remote.keys.KeyFilterService"
@@ -495,6 +496,16 @@
                 <action android:name="org.lumen.projector.action.SENSORS_PANEL" />
             </intent-filter>
         </receiver>
+        <!-- The place under a screen of another app the menu opens (apps/core/lumen-menu ScreenReturnActivity: an
+             Android settings page): BACK there brings the menu page back. Shows nothing, keeps its own task and every
+             configuration change (a new system language). -->
+        <activity
+            android:name="org.lumen.projector.ui.ScreenReturnActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="org.lumen.projector.screenreturn"
+            android:configChanges="locale|layoutDirection|fontScale|density|uiMode|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|orientation"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
         <!-- The menu's text edit screen (apps/core/lumen-menu TextEditActivity: the hotspot name and password): a tool
              screen over the menu, typed with Lumen Keyboard. -->
         <activity

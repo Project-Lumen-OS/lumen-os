@@ -97,6 +97,18 @@ public final class HbMenuGatesTest {
         Set<String> all = new HashSet<>(ids(HbMenuGates.implemented(G0130)));
         eq("G0130: every gate row", new HashSet<>(gateIds), all);
         check("G0130: every profile feature", all.containsAll(ids(served(p))));
+        // the picture sliders pass set()'s gate by their picture.pq row (ProjectorFeatures.offers): the gate on the item
+        // itself refused every brightness / contrast / saturation / sharpness step (Z9X HB G0130, 2026-11-30)
+        for (Predicate<String> unit : java.util.Arrays.asList(G0130, G0148, without("PICTURE"))) {
+            Set<FeatureId> imp = HbMenuGates.implemented(unit);
+            for (String it : p.items(FeatureId.PICTURE_PQ)) {
+                FeatureId f = FeatureId.pq(it);
+                check("picture slider " + it + ": offered exactly where the picture.pq row is",
+                        org.lumen.menu.ProjectorFeatures.offers(imp, f) == imp.contains(FeatureId.PICTURE_PQ));
+            }
+        }
+        check("G0130: the picture sliders are offered", org.lumen.menu.ProjectorFeatures.offers(HbMenuGates.implemented(G0130),
+                FeatureId.PQ_SHARPNESS) && org.lumen.menu.ProjectorFeatures.offers(HbMenuGates.implemented(G0130), FeatureId.PQ_BRIGHTNESS));
         Set<String> g48 = new HashSet<>(ids(HbMenuGates.implemented(G0148)));
         check("G0148: no boost", !g48.contains("boost"));
         check("G0148: no colour temperature", !g48.contains("picture.color_temp"));

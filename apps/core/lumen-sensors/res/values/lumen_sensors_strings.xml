@@ -7,6 +7,7 @@
     <string name="lumen_sensors_sec_system">System</string>
     <string name="lumen_sensors_temp_system">Inside the projector</string>
     <string name="lumen_sensors_temp_light">Light source</string>
+    <string name="lumen_sensors_temp_dmd">DMD chip</string>
     <string name="lumen_sensors_temp_soc">Processor</string>
     <string name="lumen_sensors_tof">Distance to the wall</string>
     <string name="lumen_sensors_accel">Accelerometer, g</string>

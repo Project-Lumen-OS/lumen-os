@@ -39,13 +39,7 @@
     <!-- 1.0.6: Files > Network folders (net/NetFolders: SMB shares of a PC, a Mac, a NAS) -->
 
     <!-- inputs, cast, projector tiles -->
-    <string name="input_connected">@string/lumen_connected</string>
-    <string name="input_not_connected">@string/lumen_not_connected</string>
-    <string name="input_standby">Standby</string>
-    <!-- the device behind an HDMI port, as the TV input app reports it (input_not_connected: not connected) -->
-    <string name="input_on">On</string>
-    <string name="input_asleep">@string/lumen_asleep</string>
-    <string name="input_no_signal">@string/lumen_no_signal</string>
+    <!-- the device behind an HDMI port (the words of its state: lumen-hdmiports HdmiPorts.words) -->
     <string name="input_wake_hint">Press OK to wake it</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_airplay">@string/lumen_airplay</string>
@@ -129,7 +123,6 @@
     <string name="source_home_sub">@string/lumen_home_screen_3</string>
     <string name="mirror_sub">AirPlay and Miracast</string>
     <string name="usb_drive">USB drive</string>
-    <string name="nothing_connected">Nothing connected</string>
     <string name="se_line">Season %1$s, episode %2$s</string>
     <string name="left_min">%1$d min left</string>
     <string name="left_h">%1$d h left</string>
@@ -154,4 +147,10 @@
     <string name="details_rating">TMDB rating %1$s</string>
     <string name="details_where">Where to watch: %1$s</string>
     <string name="search_open_app">Open the app</string>
+    <!-- the update chip in Home's corner (UpdateChip): an update waits, downloads or installs, waits for the restart -->
+    <string name="update_chip">Update Lumen OS %1$s</string>
+    <string name="update_chip_busy">Updating to Lumen OS %1$s</string>
+    <string name="update_chip_restart">Restart to update</string>
+    <string name="update_chip_sub">@string/lumen_lumen_os_update</string>
+    <string name="update_hide">Hide until the next version</string>
 </resources>

@@ -214,7 +214,7 @@ public class GoogleStep extends Step {
         mPage = P_HELP;
         LinearLayout v = Ui.hbox(ctx());
         v.setGravity(Gravity.TOP);
-        QrView qr = new QrView(ctx(), UNCERTIFIED_URL);
+        QrView qr = new QrView(ctx(), UNCERTIFIED_URL).corner(org.lumen.ui.theme.Ui.pxf(ctx(), org.lumen.ui.theme.Theme.Radius.CARD));
         FrameLayout qrCard = new FrameLayout(ctx());
         qrCard.setBackground(Ui.roundRect(Theme.Color.QR_CARD, Theme.Radius.CARD_SETUP_A));
         qrCard.setPadding(Ui.px(Theme.Space.CARD_PAD_H_SETUP_QR_CARD), Ui.px(Theme.Space.CARD_PAD_V_SETUP_QR_CARD), Ui.px(Theme.Space.CARD_PAD_H_SETUP_QR_CARD), Ui.px(Theme.Space.CARD_PAD_V_SETUP_QR_CARD));

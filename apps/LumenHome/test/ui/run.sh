@@ -4,7 +4,9 @@
 # secure settings and the backup folder as the system image does, then presses keys and checks Home and its panel.
 # sh apps/LumenHome/test/ui/run.sh SERIAL APK   (ADB=path/to/adb; never point it at a user's projector)
 set -eu
-SERIAL=${1:?serial}
+# an emulator suite: without a serial it is skipped (exit 77, tools/arch/suites.sh reports SKIP), never red
+[ -n "${1:-}" ] || { echo "SKIP: an emulator walk, give the serial of an emulator: sh $0 SERIAL APK"; exit 77; }
+SERIAL=$1
 APK=${2:?apk}
 ADB=${ADB:-adb}
 export ADB

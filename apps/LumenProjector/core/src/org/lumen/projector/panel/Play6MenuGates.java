@@ -125,10 +125,10 @@ public final class Play6MenuGates {
     static boolean gamePicture(Integer raw) { return raw != null && raw == PM_GAME; }
 
     /** Custom picture mode: the picture items, colour temperature, dynamic contrast, picture reset exist only here. */
-    static boolean custom(Integer raw) { return raw != null && raw == PM_CUSTOM; }
+    public static boolean custom(Integer raw) { return raw != null && raw == PM_CUSTOM; }
 
     /** Motion compensation and local contrast: Movie, TV and Custom (stock dayao tree). */
-    static boolean memcMode(Integer raw) {
+    public static boolean memcMode(Integer raw) {
         Integer pm = shownPictureMode(raw);
         return pm != null && (pm == PM_MOVIE || pm == PM_TV || pm == PM_CUSTOM);
     }

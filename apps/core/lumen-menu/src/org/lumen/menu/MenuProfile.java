@@ -26,8 +26,8 @@ public final class MenuProfile {
      */
     public static final Set<String> HINT_PICTURES = set("picture_mode", "rear_projection", "eye_follow", "eye_rest",
             "game_mode", "curtain_fit", "dynamic_black", "focus_guide_front", "focus_guide_side");
-    /** What a short / long gear press may do. */
-    public static final Set<String> GEAR_SHORT = set("quick_menu");
+    /** What a short / long gear press may do (the short one: GearKeyChoice, the user's setting starts on it). */
+    public static final Set<String> GEAR_SHORT = set(GearKeyChoice.QUICK_MENU.token, GearKeyChoice.PICTURE.token);
     public static final Set<String> GEAR_LONG = set("game_menu", "keystone_reset", "none");
     /**
      * What a short gear press does on the eye-protection mask (keys.eye_gear_short, optional): restore = give the
@@ -529,6 +529,15 @@ public final class MenuProfile {
     public Map<FeatureId, String> hints() { return ok() ? Collections.unmodifiableMap(hints) : Collections.emptyMap(); }
 
     public String gearShort() { return keys.get("gear_short"); }
+
+    /**
+     * keys.gear_short: what a short press of the settings button opens until the user picks otherwise (General, Short
+     * press of the settings button); the quick menu when the profile names none or the profile is broken.
+     */
+    public GearKeyChoice gearShortChoice() {
+        GearKeyChoice c = ok() ? GearKeyChoice.of(keys.get("gear_short")) : null;
+        return c == null ? GearKeyChoice.QUICK_MENU : c;
+    }
 
     public String gearLong() { return keys.get("gear_long"); }
 

@@ -1,0 +1,71 @@
+# devices/_menu/stock_laser_table.tsv: the vendor's laser current table at f/5.5 and f/7, read from units (see
+# devices/_menu/stock_iris_light.tsv for why it is per unit and why the option needs it). One row per model, iris
+# (GmTvManager 199 value: 55 = f/5.5, 70 = f/7), lumens mode (the vendor's EN_LUMENS index of the picture mode:
+# xgimipq.db settings_default lumens_mode; on G0111 0 = AI scenes and sport 9, 16 = movie 29 and 24, 24 = IMAX 2,
+# Filmmaker 27, ISF day 38, ISF night 39; office 25 = 12 turns Boost on and the iris to f/2.0, so no narrow stop there)
+# and light level 1..10: the red, green and blue entry the vendor applies at its 46 C reference (vendor log
+# GM_DISP_WB_PROVIDER _GetDlpWhiteBalance wbData, the same entry std2dst_root electric names), before its temperature
+# correction. Level 10 is the stock default at that iris (the vendor forces it there; read again after each iris send).
+# How to read a model: ~/lumen-build-tmp/iris-laser-2-1130/kit/tables.sh run on a unit (writes only the iris, the light
+# level and the picture mode, restores them), then kit/parse_tables.py; about four minutes.
+# Columns: model, iris, lumens mode, level, R, G, B, source.
+G0111	55	0	1	309	283	293	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	2	359	344	354	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	3	411	406	416	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	4	466	469	479	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	5	525	534	543	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	6	589	601	609	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	7	659	670	675	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	8	739	741	742	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	9	836	816	810	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	0	10	981	822	810	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	55	16	1	303	277	304	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	2	354	339	373	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	3	406	402	443	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	4	462	467	514	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	5	521	534	586	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	6	585	602	660	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	7	656	673	736	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	8	736	746	812	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	9	834	823	890	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	16	10	981	817	883	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	55	24	1	293	298	293	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	2	338	364	354	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	3	384	432	417	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	4	431	501	480	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	5	482	573	545	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	6	535	647	610	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	7	592	724	677	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	8	655	804	744	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	9	725	890	813	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	55	24	10	897	982	891	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	0	1	319	266	279	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	2	368	316	330	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	3	420	368	382	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	4	474	419	435	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	5	532	472	488	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	6	595	526	543	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	7	663	582	597	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	8	742	638	653	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	9	837	697	709	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	0	10	981	674	684	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 9
+G0111	70	16	1	313	260	288	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	2	362	312	346	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	3	414	364	405	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	4	469	417	464	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	5	528	471	525	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	6	591	527	586	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	7	660	584	649	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	8	739	642	712	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	9	836	702	776	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	16	10	981	640	711	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 29
+G0111	70	24	1	312	291	290	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	2	362	354	348	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	3	414	418	408	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	4	469	483	469	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	5	527	550	530	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	6	591	619	593	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	7	660	691	657	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	8	740	766	721	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	9	836	844	786	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38
+G0111	70	24	10	981	742	705	Slava's X50 Ultra V1.3.38, 2026-11-30 19:17, picture mode 38

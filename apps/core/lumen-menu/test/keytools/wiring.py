@@ -19,7 +19,7 @@ import os, re, sys
 Z, HB, P6, X = ("apps/LumenProjector/core/src/org/lumen/projector/", "apps/HbProjector/src/org/lumen/projector/",
                 "apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/")
 GEAR_SHORT = ("        if (action == KeyEvent.ACTION_UP && GEAR.up(ev.getDownTime(), ev.isCanceled()) && !KeyTools.menuKey(false)) {\n"
-              "            QuickPanel.toggle(ctx);")
+              "            QuickPanel.gearShort(ctx);")
 GEAR_LONG = "    private static void gearLong(Context ctx) {\n        if (KeyTools.menuKey(true)) return;"
 MF_TOOL = "public final class ManualFocusActivity extends ToolActivity {"
 MF_MENU = ("    public void onMenuKey(boolean held) {\n        if (motor != null) motor.stop();\n"
@@ -53,7 +53,7 @@ CHECKS += [
       "    @Override public boolean hidesMenu() { return true; }"], []),
     ("apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java",
      "BACK from a screen of a row inside a page keeps the menu on that page and row (the subtitle masks)",
-     ["        final Runnable back = section != null ? backToRow(section) : () -> { if (!ours()) show(null, null); };"],
+     ["        final Runnable back = section != null ? screenBack(section) : () -> { if (!ours()) show(null, null); };"],
      ["        final Runnable back = backToRow(lastSectionOf(f));"]),
     ("apps/core/lumen-menu/src/org/lumen/projector/ui/ActivityPanelHost.java", "a tool that hides the menu has the panel unseen under it",
      ["        boolean hide = on && KeyTools.frontHidesMenu();",
@@ -68,6 +68,25 @@ CHECKS += [
      ["        KeyTools.addHost(this);", "public final class ActivityPanelHost implements PanelHost, KeyTools.Host {"], []),
     ("apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java", "the overlay host joins the rule",
      ["        KeyTools.addHost(this);", "public final class OverlayHost implements KeyTools.Host {"], []),
+]
+# the gear's short press reaches the user's choice (MenuController.onGearShort: the card or Picture settings) on every
+# family: the core QuickPanel, each gmpf / Play 6 Family hook, the owners, the X50 menu
+VX = "apps/LumenProjector/vendor/xgimi/"
+CHECKS += [
+    (Z + "panel/QuickPanel.java", "the gear short press goes to the family's menu hook",
+     ["    public static void gearShort(Context ctx) {\n        try {\n            Family.menuGearShort(ctx);"], []),
+    (VX + "aidl-gmpf/src/org/lumen/projector/Family.java", "Z9X HB: the gear short press to the shared menu owner",
+     ["    public static void menuGearShort(Context c) { org.lumen.projector.panel.QuickPanelOwner.gearShort(c); }"], []),
+    (VX + "hidl-gmpf/src/org/lumen/projector/Family.java", "Z9X, RS 20: the gear short press to the shared menu owner",
+     ["    public static void menuGearShort(Context c) { org.lumen.projector.panel.QuickPanelOwner.gearShort(c); }"], []),
+    (VX + "play6-hidl/src/org/lumen/projector/Family.java", "Play 6: the gear short press to its menu owner",
+     ["    public static void menuGearShort(Context c) { org.lumen.projector.panel.Play6Menu.quickGearShort(c); }"], []),
+    (Z + "panel/QuickPanelOwner.java", "the gmpf owner passes the gear on", ["        ctl(ctx).gearShort();"], []),
+    (Z + "panel/QuickPanelController.java", "the gmpf menu takes the gear's choice",
+     ["    void gearShort() { ProjectorMenu.get(app).onGearShort(); }"], []),
+    (Z + "panel/Play6Menu.java", "the Play 6 menu takes the gear's choice", ["        get(c).onGearShort();"], []),
+    (X + "X50Menu.java", "the X50 family menu takes the gear's choice",
+     ["    static void gearShort(Context c) {\n        get(c).onGearShort();"], []),
 ]
 # (file, the delayed posts it may keep): any other timer in a manual focus screen could close it while idle
 NO_TIMER = [(Z + "ManualFocusActivity.java", ["main.postDelayed(wheelStop, 200);"]), (X + "FocusActivity.java", [])]

@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">다이내믹</string>
     <string name="lumen_m_iris_lamp_dynamic">조리개가 다이내믹일 때는 밝기를 바꿀 수 없습니다.</string>
     <string name="lumen_m_iris_lamp_held">이 조리개 설정에서는 밝기를 바꿀 수 없습니다.</string>
+    <string name="lumen_m_iris_light">F5.5 및 F7에서 밝기 낮추기 허용</string>
+    <string name="lumen_m_iris_light_note">공장 기본 밝기를 넘지 않습니다</string>
 </resources>

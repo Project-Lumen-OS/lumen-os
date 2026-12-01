@@ -59,8 +59,8 @@ MUTANTS = [
     ("dbm: the mask editor does not hide the menu", X + "SubtitleMaskActivity.java", "    @Override public boolean hidesMenu() { return true; }\n", ""),
     ("dbm: the gear does nothing in the mask editor", X + "SubtitleMaskActivity.java", "    @Override public void onMenuKey(boolean held) { back(); }", "    @Override public void onMenuKey(boolean held) { }"),
     ("dbm: BACK from a page row screen goes to the card", "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java",
-     "        final Runnable back = section != null ? backToRow(section) : () -> { if (!ours()) show(null, null); };",
-     "        final Runnable back = section != null ? backToRow(section) : () -> show(null, null);"),
+     "        final Runnable back = section != null ? screenBack(section) : () -> { if (!ours()) show(null, null); };",
+     "        final Runnable back = section != null ? screenBack(section) : () -> show(null, null);"),
     # ---- activity host (X50)
     ("activity host: no aside at all", AH, "        if (!onMain(\"aside\")) { main.post(() -> aside(on)); return; }", "        if (true) return;"),
     ("activity host: the focus loss closes the menu under the tool", AH, "if (panel.showing && panel != aside && !hasWindowFocus()) {",
@@ -118,6 +118,25 @@ MUTANTS += [
     ("sound: a step that keeps the focus sounds", UI + "PanelKeys.java", "if (after != null && after != before) KeySound.move", "if (after != null) KeySound.move"),
     ("sound: DOWN plays the UP sound", KS, "case KeyEvent.KEYCODE_DPAD_DOWN: return SoundEffectConstants.NAVIGATION_DOWN;",
      "case KeyEvent.KEYCODE_DPAD_DOWN: return SoundEffectConstants.NAVIGATION_UP;"),
+]
+
+# ---- the gear's short press reaches the user's choice (General, Short press of the settings button) on every family
+VX = wiring.VX
+MUTANTS += [
+    ("gear: the core receiver opens the card whatever the choice", Z + "KeyReceiver.java", "            QuickPanel.gearShort(ctx);",
+     "            QuickPanel.toggle(ctx);"),
+    ("gear: QuickPanel's gear press toggles the card", Z + "panel/QuickPanel.java", "            Family.menuGearShort(ctx);",
+     "            Family.menuToggle(ctx);"),
+    ("gear: Z9X HB toggles the card", VX + "aidl-gmpf/src/org/lumen/projector/Family.java",
+     "panel.QuickPanelOwner.gearShort(c); }", "panel.QuickPanelOwner.toggle(c); }"),
+    ("gear: Z9X toggles the card", VX + "hidl-gmpf/src/org/lumen/projector/Family.java",
+     "panel.QuickPanelOwner.gearShort(c); }", "panel.QuickPanelOwner.toggle(c); }"),
+    ("gear: Play 6 toggles the card", VX + "play6-hidl/src/org/lumen/projector/Family.java",
+     "panel.Play6Menu.quickGearShort(c); }", "panel.Play6Menu.quickToggle(c); }"),
+    ("gear: the gmpf menu toggles the card", Z + "panel/QuickPanelController.java",
+     "    void gearShort() { ProjectorMenu.get(app).onGearShort(); }", "    void gearShort() { ProjectorMenu.get(app).toggle(); }"),
+    ("gear: the Play 6 menu toggles the card", Z + "panel/Play6Menu.java", "        get(c).onGearShort();", "        get(c).toggle();"),
+    ("gear: the X50 menu toggles the card", X + "X50Menu.java", "        get(c).onGearShort();", "        get(c).toggle();"),
 ]
 
 

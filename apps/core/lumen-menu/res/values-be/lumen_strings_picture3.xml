@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">Больш</string>
     <string name="lumen_m_picture_settings">Прафесійныя налады</string>
     <string name="lumen_m_black_tuning">Дынамічная наладка ўзроўню чорнага</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Выява на ўсіх уваходах</string>
+    <string name="lumen_m_inputs_same">Аднолькавыя налады на ўсіх уваходах</string>
+    <string name="lumen_m_inputs_same_ask">Налады рэжыму %1$s (%2$s) з гэтага ўвахода зараз пяройдуць на ўсе астатнія ўваходы, і кожная наступная змена таксама. Працягнуць?</string>
+    <string name="lumen_m_inputs_copy">Капіраваць на ўсе ўваходы</string>
+    <string name="lumen_m_inputs_copy_ask">Налады рэжыму %1$s (%2$s) з гэтага ўвахода пяройдуць на ўсе астатнія ўваходы. Кожны ўваход атрымае іх, калі наступным разам пакажа гэты рэжым з гэтым тыпам сігналу. Працягнуць?</string>
+    <string name="lumen_m_inputs_copied">Скапіравана. Іншыя ўваходы атрымаюць гэтыя налады, калі пакажуць гэты рэжым.</string>
+    <string name="lumen_m_inputs_undo">Адмяніць капіраванне</string>
+    <string name="lumen_m_inputs_undo_ask">Усе ўваходы вернуць налады рэжыму %1$s (%2$s), якія былі да капіравання. Працягнуць?</string>
+    <string name="lumen_m_inputs_undone">Ранейшыя налады вернуты.</string>
 </resources>

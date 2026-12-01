@@ -10,7 +10,7 @@ package org.lumen.tvinput;
  *       {@link #SWITCH_MS} later the switch (HDMITipView.TIME_DELAY 3000, WHAT_DELAY). A newer plug replaces the tip
  *       and starts the time again (HDMITipWindowManager.show cancels first).</li>
  *   <li>Back: the tip consumes its DOWN and its UP (HDMITipView.dispatchKeyEvent returns true for KEYCODE_BACK); the UP
- *       cancels: "Switch cancelled" in a window that no longer takes keys, gone {@link #CANCELLED_MS} later
+ *       cancels: "Switch canceled" in a window that no longer takes keys, gone {@link #CANCELLED_MS} later
  *       (WHAT_DELAY_CANCEL), no switch. Lumen key rule: only an UP whose DOWN the tip saw cancels. Every other key is
  *       left unhandled, as stock (super.dispatchKeyEvent of an empty FrameLayout): the system's fallback still changes
  *       the volume, and nothing reaches the screen below the focused tip.</li>

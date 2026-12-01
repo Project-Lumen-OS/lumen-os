@@ -13,6 +13,8 @@ final class Prefs {
 
     static final String AUTO_SWITCH = "auto_switch_on_plug";
     static final String RETURN_HOME = "return_home_on_unplug";
+    /** BACK on the viewer leaves the input (stock); off: only HOME leaves (PassthroughActivity, BackKey). */
+    static final String BACK_LEAVES = "back_leaves_input";
     static final String CEC_ONE_TOUCH_PLAY = "cec_one_touch_play";
     static final String CEC_CONTROL = "cec_control";
     static final String CEC_INTERNAL_ON_EXIT = "cec_internal_on_exit";
@@ -45,6 +47,7 @@ final class Prefs {
         switch (key) {
             case AUTO_SWITCH:
             case RETURN_HOME:
+            case BACK_LEAVES:
             case CEC_ONE_TOUCH_PLAY:
             case CEC_CONTROL:
                 return true;

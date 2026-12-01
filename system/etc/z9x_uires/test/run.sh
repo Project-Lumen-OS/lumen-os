@@ -226,9 +226,9 @@ pick_now() {  # the user's choice in Projector settings (org.lumen.projector set
   run pick
 }
 debug_mode() { mkdir -p "$MD"; echo "$1" > "$MD/debug"; }   # adb root: the hidden debug mode
-table_row() {  # MODE -> "OS DS RF SO DN WHO" from the script's MODES table
+table_row() {  # MODE -> "OS DS RF SO WHO" from the script's MODES table
   awk -v m="$1" -v q="'" '/^MODES=/ { t = 1; sub("^MODES=" q, "") }
-    t { l = $0; e = sub(q "$", "", l); split(l, f, " "); if (f[1] == m) print f[2], f[3], f[4], f[5], f[6], f[7]; if (e) exit }' "$SCRIPT"
+    t { l = $0; e = sub(q "$", "", l); split(l, f, " "); if (f[1] == m) print f[2], f[3], f[4], f[5], f[6]; if (e) exit }' "$SCRIPT"
 }
 rect() { echo "Rect(0, 0, ${1%x*}, ${1#*x})"; }
 spaces() {  # spaces WM TARGET MODE: the projection spaces of a display block (dumpsys SurfaceFlinger, Android 14)
@@ -378,10 +378,10 @@ expect_no_osd() {  # the vendor's own panel ini: no bind mount, no tmpfs of ours
 }
 expect_mode() {  # MODE: this start's props as the table says and init set them, and its panel ini
   set -- "$1" $(table_row "$1")
-  [ $# -eq 7 ] || { fail "no table row for $1"; return; }
+  [ $# -eq 6 ] || { fail "no table row for $1"; return; }
   expect_prop sys.z9x.ui_res.active "$1"; expect_prop vendor.display-size "$3"
   expect_prop vendor.mstar.resize.framebuffer "$4"; expect_prop ro.config.size_override "$5"
-  expect_prop ro.config.density_override "$6"
+  expect_prop ro.config.density_override ""      # never a mode value: the image's product build.prop sets it
   if [ "$2" = - ]; then expect_no_osd; else expect_osd "$2"; fi
 }
 expect_fs_fast() {  # 'on fs' blocks init: no sleep, no dumpsys
@@ -448,14 +448,15 @@ case_rc() {
   want='    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_uires.sh fs
     setprop vendor.display-size ${sys.z9x.ui_res.display_size:-1920x1080}
     setprop vendor.mstar.resize.framebuffer ${sys.z9x.ui_res.resize_fb:-1}
-    setprop ro.config.size_override ${sys.z9x.ui_res.size_override:-1920,1080}
-    setprop ro.config.density_override ${sys.z9x.ui_res.density_override:-320}'
+    setprop ro.config.size_override ${sys.z9x.ui_res.size_override:-1920,1080}'
   eq "'on fs'" "$got" "$want"
   eq "'on fs' sections" "$(grep -c '^on fs$' "$RC")" 1
-  eq "ro.config writes" "$(grep -v '^[[:space:]]*#' "$RC" | grep -c 'ro\.config\.')" 2
-  # the rc's fallback values are the table's 1080p row (what LineageOS set: 1920,1080 @ 320)
+  eq "ro.config writes" "$(grep -v '^[[:space:]]*#' "$RC" | grep -c 'ro\.config\.')" 1
+  eq "density writes (the image's one value, devices/_image/first_start_prop.txt)" \
+    "$(grep -hv '^[[:space:]]*#' "$RC" "$SCRIPT" | grep -c 'setprop.*density_override')" 0
+  # the rc's fallback values are the table's 1080p row (what LineageOS set: 1920,1080)
   set -- $(table_row 1080)
-  eq "rc defaults vs table 1080" "$(sed -n 's/.*:-\([^}]*\)}$/\1/p' "$RC" | tr '\n' ' ')" "$2 $3 $4 $5 "
+  eq "rc defaults vs table 1080" "$(sed -n 's/.*:-\([^}]*\)}$/\1/p' "$RC" | tr '\n' ' ')" "$2 $3 $4 "
   for l in 'on property:persist.z9x.ui_res=*' '    start z9x_uires_pick' 'on property:sys.boot_completed=1' \
            '    start z9x_uires_check' 'service z9x_uires_pick /system/bin/sh /system/etc/z9x/z9x_uires.sh pick' \
            'on property:sys.z9x.ui_res.check=pending' '    start z9x_uires_watch' \
@@ -473,26 +474,28 @@ case_rc() {
   eq "product_prop.txt props" "$(grep -v '^#' "$PROPS" | grep -c =)" 3
   end
 }
-case_table() {  # the owner's modes: 960x540 dp each (427 dpi: 959x539), 1080p = stock, OSD region = WM size = mode
+case_table() {  # the owner's modes, 1080p = stock, OSD region = WM size = mode; the density is the image's one
+                # stock value (240: 1280x720 dp at 1080p), not a mode value
   begin table
   eq "rows" "$(awk -v q="'" '/^MODES=/{ t = 1 } t { n++; if ($0 ~ q "$" && n > 1) exit } END { print n }' "$SCRIPT")" 3
   eq "default" "$(sed -n 's/^DEFAULT=\([0-9]*\).*/\1/p' "$SCRIPT")" 2160
-  eq "1080 row (stock, no bind mount)" "$(table_row 1080)" "- 1920x1080 1 1920,1080 320 app"
-  eq "2160 row (OSD 3840x2160, 1:1)" "$(table_row 2160)" "3840x2160 3840x2160 1 3840,2160 640 app"
-  eq "1440 row (debug only)" "$(table_row 1440)" "2560x1440 2560x1440 1 2560,1440 427 debug"
-  apps=; for m in 1080 2160 1440; do set -- $(table_row $m); [ "${6-}" = app ] && apps="$apps$m "; done
+  eq "1080 row (stock, no bind mount)" "$(table_row 1080)" "- 1920x1080 1 1920,1080 app"
+  eq "2160 row (OSD 3840x2160, 1:1)" "$(table_row 2160)" "3840x2160 3840x2160 1 3840,2160 app"
+  eq "1440 row (debug only)" "$(table_row 1440)" "2560x1440 2560x1440 1 2560,1440 debug"
+  apps=; for m in 1080 2160 1440; do set -- $(table_row $m); [ "${5-}" = app ] && apps="$apps$m "; done
   eq "modes the app may pick" "$apps" "1080 2160 "
   for m in 1080 2160 1440; do
     set -- $(table_row $m)
-    [ $# -eq 6 ] || { fail "row $m"; continue; }
+    [ $# -eq 5 ] || { fail "row $m"; continue; }
     w=${2%x*}; h=${2#*x}
     eq "$m height" "$h" "$m"
     eq "$m size_override" "$4" "$w,$h"
     [ "$1" = - ] || eq "$m OSD region = display size (Dst = panel)" "$1" "$2"
-    dw=$((w * 160 / $5)); dh=$((h * 160 / $5))
-    [ $dw -ge 959 ] && [ $dw -le 960 ] && [ $dh -ge 539 ] && [ $dh -le 540 ] || fail "$m: ${dw}x${dh} dp, want 960x540"
     eq "$m resize_fb (stock 1)" "$3" 1
   done
+  dn=$(sed -n 's/^ro\.config\.density_override=//p' "$GSI/devices/_image/first_start_prop.txt")
+  set -- $(table_row 1080); w=${4%,*}; h=${4#*,}
+  eq "1080 dp box at the image density $dn (stock 1280x720)" "$((w * 160 / ${dn:-1}))x$((h * 160 / ${dn:-1}))" 1280x720
   end
 }
 case_real_lines() {   # the synthetic dumps use the Z9X's real lines; when the real dumps are in the tree, they have them
@@ -1510,7 +1513,7 @@ case_script_not_run() {   # init could not exec the script: the rc's values are 
   begin script_not_run
   NOFS=1 boot
   expect_prop vendor.display-size 1920x1080; expect_prop vendor.mstar.resize.framebuffer 1
-  expect_prop ro.config.size_override 1920,1080; expect_prop ro.config.density_override 320
+  expect_prop ro.config.size_override 1920,1080; expect_prop ro.config.density_override ""
   expect_prop sys.z9x.ui_res.active ""; eq "binds" "$(binds)" ""
   complete; expect_no_dumpsys; expect_reboot ""
   end

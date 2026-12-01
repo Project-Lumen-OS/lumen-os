@@ -28,6 +28,9 @@ final class QuickPanelController {
 
     void toggle() { ProjectorMenu.get(app).toggle(); }
 
+    /** The gear's short press: the user's choice, the card or Picture settings (MenuController.onGearShort). */
+    void gearShort() { ProjectorMenu.get(app).onGearShort(); }
+
     /** QuickPanel.SECTION_* (the v6.1 names its callers keep) onto the menu's sections and screens. */
     void show(String section) {
         if (QuickPanel.SECTION_MANUAL_KEYSTONE.equals(section)) {

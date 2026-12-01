@@ -88,10 +88,14 @@ public final class ProjectorTargetTest {
         Document x50 = xml(new File(apps, "LumenProjector/host/activity/AndroidManifest.xml"));
         T.eq(((Element) x50.getDocumentElement()).getAttribute("package"), "org.lumen.x50.projector", "X50 app package");
         File xs = new File(apps, "LumenProjector/host/activity/src/org/lumen/x50/projector");
-        String standby = read(new File(xs, "StandbyStateProvider.java"));
+        // one provider for every family (apps/common/projector), the X50 manifest names it
+        String standby = read(new File(apps, "common/projector/src/org/lumen/projector/power/"
+                + "StandbyStateProvider.java"));
         T.ok(standby.contains("checkCallingPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED")
-                && standby.contains("METHOD = \"standby_state\"") && standby.contains("b.putBoolean(\"standby\", false)"),
-                "X50 standby provider: permission checked in call(), standby_state -> false");
+                && standby.contains("METHOD = \"standby_state\"") && standby.contains("Family.standbyActive()")
+                && read(new File(apps, "LumenProjector/host/activity/AndroidManifest.xml"))
+                        .contains("android:name=\"org.lumen.projector.power.StandbyStateProvider\""),
+                "X50 standby provider: the shared one, permission checked in call(), standby_state from the family");
         String panel = read(new File(xs, "PanelReceiver.java"));
         T.ok(panel.contains("i.getStringExtra(\"section\"), i.getStringExtra(\"action\")") && panel.contains("KeyReceiver.openMenu(c, t.row)"),
                 "X50 panel receiver: Home's section / action extras open the menu past the eye-protection check");

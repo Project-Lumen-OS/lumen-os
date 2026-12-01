@@ -4,6 +4,7 @@ package org.lumen.home.img;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -15,6 +16,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
@@ -47,7 +49,9 @@ final class AppArt {
         }
         Drawable banner = null;
         try {
-            banner = ai.loadBanner(pm); // the activity's banner, else the app's (PackageManager.getActivityBanner)
+            // the activity's banner, else the app's (PackageManager.getActivityBanner), from the xhdpi source at least
+            banner = atLeastXhdpi(pm, ai.applicationInfo, ai.getBannerResource());
+            if (banner == null) banner = ai.loadBanner(pm);
         } catch (Throwable ignored) {
         }
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -67,7 +71,8 @@ final class AppArt {
             }
             return b;
         }
-        Drawable icon = ai.loadIcon(pm);
+        Drawable icon = atLeastXhdpi(pm, ai.applicationInfo, ai.getIconResource());
+        if (icon == null) icon = ai.loadIcon(pm);
         int bg = tileColor(icon);
         cv.drawColor(bg);
         int is = Math.round(h * 0.40f);
@@ -87,7 +92,9 @@ final class AppArt {
         PackageManager pm = c.getPackageManager();
         Drawable d;
         try {
-            d = pm.getApplicationIcon(pkg);
+            ApplicationInfo app = pm.getApplicationInfo(pkg, 0);
+            d = atLeastXhdpi(pm, app, app.icon);
+            if (d == null) d = pm.getApplicationIcon(app);
         } catch (PackageManager.NameNotFoundException e) {
             return null;
         }
@@ -95,6 +102,23 @@ final class AppArt {
         Canvas cv = new Canvas(b);
         drawFitted(cv, d, 0, 0, size, size);
         return b;
+    }
+
+    /**
+     * Resource {@code res} of {@code app} decoded for at least xhdpi (a 320 x 180 dp banner is 640 x 360 px, a launcher
+     * icon 96 px), else null (no resource, or the screen already asks for xhdpi or more: the caller loads it as usual).
+     * The UI runs at the stock 240 dpi since 2026-11-30, where PackageManager hands the hdpi copy (480 x 270, or the
+     * xhdpi one scaled down): Home's cards are sized by the width, so they keep the source they were drawn from.
+     */
+    static Drawable atLeastXhdpi(PackageManager pm, ApplicationInfo app, int res) {
+        if (app == null || res == 0) return null;
+        try {
+            android.content.res.Resources r = pm.getResourcesForApplication(app);
+            if (r.getDisplayMetrics().densityDpi >= DisplayMetrics.DENSITY_XHIGH) return null;
+            return r.getDrawableForDensity(res, DisplayMetrics.DENSITY_XHIGH, null);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**

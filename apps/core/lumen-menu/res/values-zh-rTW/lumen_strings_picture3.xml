@@ -13,4 +13,14 @@
     <string name="lumen_m_hdr_image_more">更多</string>
     <string name="lumen_m_picture_settings">專業設定</string>
     <string name="lumen_m_black_tuning">動態黑階校正</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">所有訊號源的畫面</string>
+    <string name="lumen_m_inputs_same">所有訊號源使用相同設定</string>
+    <string name="lumen_m_inputs_same_ask">此訊號源的 %1$s（%2$s）設定將立即套用到其他所有訊號源，之後的每次變更也會同步。是否繼續？</string>
+    <string name="lumen_m_inputs_copy">複製到所有訊號源</string>
+    <string name="lumen_m_inputs_copy_ask">此訊號源的 %1$s（%2$s）設定將套用到其他所有訊號源。每個訊號源下次以此訊號類型顯示此模式時取得這些設定。是否繼續？</string>
+    <string name="lumen_m_inputs_copied">已複製。其他訊號源顯示此模式時將取得這些設定。</string>
+    <string name="lumen_m_inputs_undo">復原複製</string>
+    <string name="lumen_m_inputs_undo_ask">每個訊號源將恢復複製前的 %1$s（%2$s）設定。是否繼續？</string>
+    <string name="lumen_m_inputs_undone">已恢復先前的設定。</string>
 </resources>

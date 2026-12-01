@@ -20,8 +20,6 @@
     <string name="hero_more">자세히</string>
     <string name="hero_kind_next">다음 에피소드</string>
     <string name="apps_install_usb">USB에서 설치</string>
-    <string name="input_standby">대기</string>
-    <string name="input_on">켜짐</string>
     <string name="input_wake_hint">OK를 눌러 켜기</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">‘%1$s’ · 준비됨</string>
@@ -77,7 +75,6 @@
     <string name="source_title">입력 소스</string>
     <string name="mirror_sub">AirPlay 및 Miracast</string>
     <string name="usb_drive">USB 드라이브</string>
-    <string name="nothing_connected">연결된 기기 없음</string>
     <string name="se_line">시즌 %1$s, %2$s화</string>
     <string name="left_min">%1$d분 남음</string>
     <string name="left_h">%1$d시간 남음</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">TMDB 평점 %1$s</string>
     <string name="details_where">시청 가능: %1$s</string>
     <string name="search_open_app">앱 열기</string>
+    <string name="update_chip">Lumen OS %1$s(으)로 업데이트</string>
+    <string name="update_chip_busy">Lumen OS %1$s(으)로 업데이트 중</string>
+    <string name="update_chip_restart">다시 시작하여 업데이트</string>
+    <string name="update_hide">다음 버전까지 숨기기</string>
 </resources>

@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">Redução do arco-íris</string>
+    <string name="lumen_m_keep_contrast">Mesmo contraste e DBLE em todo o lado</string>
+    <string name="lumen_m_keep_contrast_note">O contraste IA, o preto dinâmico e os contrastes local e dinâmico ficam iguais em todo o lado: SDR e HDR, cada modo de imagem e cada entrada. Se mudar um, aplica-se em todo o lado.</string>
     <string name="lumen_m_anti_rbe_mode">Modo de redução do arco-íris</string>
     <string name="lumen_m_anti_rbe_enhanced">Melhorado</string>
     <string name="lumen_m_zoom_move">Deslocação da imagem</string>

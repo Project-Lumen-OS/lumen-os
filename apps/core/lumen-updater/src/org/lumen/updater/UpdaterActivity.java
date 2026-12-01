@@ -16,9 +16,13 @@ import android.widget.TextView;
 
 import org.json.JSONException;
 import org.lumen.qr.QrView;
+import org.lumen.ui.ThemeFade;
+import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Theme.Space;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import org.lumen.ui.theme.Theme.Size;
 
@@ -26,7 +30,9 @@ import org.lumen.ui.theme.Theme.Size;
  * "Lumen OS update" (TvSettings > About, android.settings.SYSTEM_UPDATE_SETTINGS). Left: the update
  * itself, one screen per state; right: settings and the About block (version, build, author,
  * project page with QR, licenses). Views are rebuilt only when the screen changes; progress is
- * updated in place.
+ * updated in place. The Lumen theme on screen (Песок or dark, followed live) and one focus language
+ * ({@link ButtonLook}): the main button comes first, rests as an accent outline and takes the focus when the screen
+ * opens; only the focused button or row is filled.
  */
 public final class UpdaterActivity extends Activity {
     private UpdaterScreen screen = UpdaterScreen.MAIN;
@@ -34,19 +40,24 @@ public final class UpdaterActivity extends Activity {
     private String renderedKey = "";
     private Ui.ProgressLine progress;
     private View betaRow, statsRow, wantFocus;
-    private TextView progressText, etaText;
+    private TextView progressText, etaText, figure;
+    private LinearLayout root;
+    private ThemeFade theme;
+    /** The buttons of the screen being built, in their order, with their roles (ButtonLook.defaultFocus). */
+    private final List<View> rowButtons = new ArrayList<>();
+    private final List<ButtonLook.Role> rowRoles = new ArrayList<>();
     private final Runnable onChange = this::refresh;
     private volatile boolean working;
+    /** Lumen OS Live (LiveScreen): the check runs, a download or an install never does */
+    private boolean live;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (Ota.T.dsuHandover && Dsu.running() && Dsu.openInstaller(this)) {   // DSU try: the install screen instead of updates
-            finish();
-            return;
-        }
+        live = Ota.T.dsuHandover && Dsu.running();   // Lumen OS Live: the check, never a download (LiveScreen)
         UpdateService.channel(this);
-        LinearLayout root = new LinearLayout(this);
+        Ui.init(this);
+        root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         int ph = Ui.px(this, Space.PAGE_PAD_H), pv = Ui.px(this, Space.PAGE_PAD_V_UPDATER);
         root.setPadding(ph, pv, ph, pv);
@@ -62,14 +73,43 @@ public final class UpdaterActivity extends Activity {
         ls.setClipToPadding(false);
         ls.addView(left, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         ScrollView rs = new ScrollView(this);
+        right.setClipChildren(false);
+        right.setClipToPadding(false);
+        right.setPadding(pad, pad, pad, pad);
+        rs.setClipToPadding(false);
         rs.addView(right, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.4f);
         lp.setMarginEnd(Ui.px(this, Space.PAGE_PAD_H));
         root.addView(ls, lp);
         root.addView(rs, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        root.setBackgroundColor(Ui.BG);
+        root.setBackground(Ui.page());
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Ui.BG));
         setContentView(root);
+        theme = ThemeFade.activity(this, this::restyle);
         handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (theme != null) theme.start();
+    }
+
+    @Override
+    protected void onStop() {
+        if (theme != null) theme.stop();
+        super.onStop();
+    }
+
+    /** The theme changed (lumen-ui ThemeFade): the palette is read again, the screen built anew, the focus kept. */
+    private void restyle(org.lumen.ui.Palette p) {
+        Ui.use(p);
+        root.setBackground(Ui.page());
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Ui.BG));
+        int[] path = ThemeFade.focusPath(root);
+        renderedKey = "";
+        refresh();
+        root.post(() -> ThemeFade.refocus(root, path));
     }
 
     @Override
@@ -282,6 +322,7 @@ public final class UpdaterActivity extends Activity {
         progress = null;
         progressText = null;
         etaText = null;
+        figure = null;
         View focus;
         switch (screen) {
             case CONSENT: focus = renderConsent(); break;
@@ -299,11 +340,8 @@ public final class UpdaterActivity extends Activity {
         });
     }
 
-    private TextView brand() {
-        TextView t = Ui.text(this, "Lumen OS", Ui.BRAND, Ui.ACCENT);   // the brand mark is always mixed case (brand spec 4.2)
-        t.setLetterSpacing(0.32f);
-        left.addView(t, Ui.margins(Ui.wrap(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BRAND)));
-        return t;
+    private void brand() {
+        left.addView(Ui.brand(this), Ui.margins(Ui.wrap(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BRAND)));
     }
 
     private TextView title(CharSequence s) {
@@ -327,21 +365,55 @@ public final class UpdaterActivity extends Activity {
         int p = Ui.px(this, Space.BUTTON_PAD_H_UPDATER_BUTTONS);
         row.setPadding(0, p, 0, p);
         left.addView(row, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP), 0, 0));
+        rowButtons.clear();
+        rowRoles.clear();
         return row;
     }
 
-    private TextView addButton(LinearLayout row, int label, boolean primary, View.OnClickListener l) {
-        TextView b = Ui.button(this, getString(label), primary, l);
+    private TextView addButton(LinearLayout row, int label, ButtonLook.Role role, View.OnClickListener l) {
+        return addButton(row, label, role, 0, l);
+    }
+
+    /** A button of the row (one focus language, ButtonLook); {@code icon} 0 = none. */
+    private TextView addButton(LinearLayout row, int label, ButtonLook.Role role, int icon, View.OnClickListener l) {
+        TextView b = Ui.button(this, getString(label), role, icon, l);
         row.addView(b, Ui.margins(Ui.wrap(), 0, 0, Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0));
+        rowButtons.add(b);
+        rowRoles.add(role);
         return b;
     }
 
-    private void addProgress() {
+    /** The button that takes the focus when the screen opens (ButtonLook.defaultFocus: never a destructive one). */
+    private View firstFocus() {
+        int i = ButtonLook.defaultFocus(rowRoles.toArray(new ButtonLook.Role[0]));
+        return i < 0 ? null : rowButtons.get(i);
+    }
+
+    /**
+     * The progress block: the big figure (per cent) beside the bytes and speed over the time left, then the bar. While
+     * checking only the gliding bar.
+     */
+    private void addProgress(boolean withFigure) {
+        if (withFigure) {
+            LinearLayout line = new LinearLayout(this);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            line.setGravity(Gravity.BOTTOM);
+            figure = Ui.text(this, "", Ui.FIGURE, Ui.TEXT);
+            figure.setTextDirection(View.TEXT_DIRECTION_LTR);   // digits and the per cent sign stay in reading order
+            line.addView(figure, Ui.wrap());
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            progressText = Ui.text(this, "", Ui.BODY, Ui.DIM);
+            etaText = Ui.text(this, "", Ui.BODY, Ui.TEXT);
+            col.addView(progressText, Ui.match());
+            col.addView(etaText, Ui.match());
+            line.addView(col, Ui.margins(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+                    Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0, 0, 0));
+            left.addView(line, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP_UPDATER_CHANGELOG), 0, 0));
+        }
         progress = new Ui.ProgressLine(this);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(this, Space.SECTION_GAP));
-        left.addView(progress, Ui.margins(lp, 0, Ui.px(this, Space.ROW_GAP), 0, Ui.px(this, Space.ROW_GAP_UPDATER_PROGRESS)));
-        progressText = body("", Ui.DIM);
-        etaText = body("", Ui.DIM);
+        left.addView(progress, Ui.margins(lp, 0, Ui.px(this, withFigure ? Space.ROW_GAP_UPDATER_PROGRESS : Space.ROW_GAP), 0, 0));
     }
 
     private View renderMain(Store st, UpdateState s) {
@@ -350,10 +422,14 @@ public final class UpdaterActivity extends Activity {
         UpdateManifest.Pkg p = pkg();
         String ver = m != null ? m.version : "";
         LinearLayout row;
+        if (live) {
+            LiveScreen v = LiveScreen.of(s);
+            if (v == LiveScreen.NEWER || v == LiveScreen.CURRENT) return renderLive(st, v, m);
+        }
         switch (s) {
             case CHECKING:
                 title(getString(R.string.status_checking));
-                addProgress();
+                addProgress(false);
                 return null;
             case AVAILABLE:
             case PAUSED:
@@ -364,36 +440,47 @@ public final class UpdaterActivity extends Activity {
                     body(getString(p.isDelta() ? R.string.avail_size_delta : R.string.avail_size_full, size), Ui.DIM);
                 }
                 if (s == UpdateState.PAUSED) {
-                    addProgress();
+                    addProgress(true);
                     progressText.setText(R.string.dl_paused);
                 }
                 if (m != null && Preflight.blobsMissing(m)) body(getString(R.string.warn_blobs), Ui.WARN);
-                if (m != null) changelog(m);
+                // the buttons before the notes: a long changelog never pushes them off the screen
                 row = buttons();
-                View first;
                 if (s == UpdateState.PAUSED) {
-                    first = addButton(row, R.string.btn_resume, true, v -> UpdateService.start(this, UpdateService.ACTION_DOWNLOAD, false));
-                    addButton(row, R.string.btn_cancel, false, v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
+                    addButton(row, R.string.btn_resume, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_play,
+                            v -> UpdateService.start(this, UpdateService.ACTION_DOWNLOAD, false));
+                    addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
+                            v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
                 } else {
-                    first = addButton(row, s == UpdateState.DOWNLOADED ? R.string.btn_install : R.string.btn_download_install,
-                            true, v -> install());
-                    addButton(row, R.string.btn_later, false, v -> finish());
+                    addButton(row, s == UpdateState.DOWNLOADED ? R.string.btn_install : R.string.btn_download_install,
+                            ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_install, v -> install());
+                    addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, v -> finish());
                 }
+                View first = firstFocus();
+                if (m != null) changelog(m);
                 return first;
             }
             case DOWNLOADING:
                 title(getString(R.string.dl_title, ver));
-                addProgress();
+                addProgress(true);
                 row = buttons();
-                View f = addButton(row, R.string.btn_pause, false, v -> UpdateService.start(this, UpdateService.ACTION_PAUSE, false));
-                addButton(row, R.string.btn_cancel, false, v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
+                addButton(row, R.string.btn_pause, ButtonLook.Role.SECONDARY, R.drawable.lumen_ic_pause,
+                        v -> UpdateService.start(this, UpdateService.ACTION_PAUSE, false));
+                addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
+                        v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
+                View f = firstFocus();
+                if (m != null) changelog(m);
                 return f;
             case INSTALLING:
                 title(getString(R.string.inst_title, ver));
-                addProgress();
+                addProgress(true);
                 body(getString(R.string.inst_hint), Ui.DIM);
                 row = buttons();
-                return addButton(row, R.string.btn_cancel, false, v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
+                // the install goes on with the screen closed; Cancel throws it away and never has the focus first
+                addButton(row, R.string.btn_close, ButtonLook.Role.SECONDARY, v -> finish());
+                addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
+                        v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
+                return firstFocus();
             case READY:
                 if (Ota.T.install.installsAfterRestart) {
                     // READY lasts only the seconds between the BCB and the restart into the recovery, which
@@ -408,17 +495,53 @@ public final class UpdaterActivity extends Activity {
                 row = buttons();
                 row.setOrientation(LinearLayout.VERTICAL);    // three actions: stacked, any language fits
                 row.setGravity(Gravity.START);
-                View r = addButton(row, R.string.btn_restart_now, true, v -> reboot());
-                addButton(row, R.string.btn_restart_later, false, v -> finish());
-                addButton(row, R.string.btn_cancel_update, false, v -> UpdateService.start(this, UpdateService.ACTION_REVERT, false));
+                addButton(row, R.string.btn_restart_now, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> reboot());
+                addButton(row, R.string.btn_restart_later, ButtonLook.Role.SECONDARY, v -> finish());
+                addButton(row, R.string.btn_cancel_update, ButtonLook.Role.DESTRUCTIVE,
+                        v -> UpdateService.start(this, UpdateService.ACTION_REVERT, false));
                 for (int i = 0; i < row.getChildCount(); i++) {
                     ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN);
                 }
-                return r;
+                return firstFocus();
             case ERROR:
                 return renderError(st);
             default:
                 return renderIdle(st);
+        }
+    }
+
+    /**
+     * Lumen OS Live (LiveScreen): a newer version and the way it comes (through the XGIMI system), or the version it
+     * runs with the check button; "Install permanently" beside it. No download or install button.
+     */
+    private View renderLive(Store st, LiveScreen v, UpdateManifest m) {
+        LinearLayout row;
+        if (v == LiveScreen.NEWER) {
+            title(getString(R.string.avail_title, m != null ? m.version : ""));
+            body(getString(R.string.live_newer_body), Ui.TEXT);
+            row = buttons();
+            liveInstall(row);
+            addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, b -> finish());
+            View first = firstFocus();
+            if (m != null) changelog(m);
+            return first;
+        }
+        title(getString(R.string.status_up_to_date));
+        body(getString(R.string.status_version, Ota.currentVersion()), Ui.TEXT);
+        body(getString(R.string.live_note), Ui.TEXT);
+        long lc = st.lastCheck();
+        body(lc > 0 ? getString(R.string.status_checked, DateUtils.formatSameDayTime(lc, System.currentTimeMillis(),
+                java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)) : getString(R.string.status_never_checked), Ui.DIM);
+        row = buttons();
+        addButton(row, R.string.btn_check, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, b -> check());
+        liveInstall(row);
+        return firstFocus();
+    }
+
+    /** "Install permanently": the in-Live installer, when the image has it */
+    private void liveInstall(LinearLayout row) {
+        if (Dsu.installer(this)) {
+            addButton(row, R.string.btn_live_install, ButtonLook.Role.SECONDARY, R.drawable.lumen_ic_install, b -> Dsu.openInstaller(this));
         }
     }
 
@@ -448,7 +571,8 @@ public final class UpdaterActivity extends Activity {
         body(lc > 0 ? getString(R.string.status_checked, DateUtils.formatSameDayTime(lc, System.currentTimeMillis(),
                 java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)) : getString(R.string.status_never_checked), Ui.DIM);
         LinearLayout row = buttons();
-        return addButton(row, R.string.btn_check, true, v -> check());
+        addButton(row, R.string.btn_check, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> check());
+        return firstFocus();
     }
 
     /**
@@ -476,7 +600,7 @@ public final class UpdaterActivity extends Activity {
         int s = Ui.px(this, Size.QR);
         LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(s, s);
         qp.setMarginStart(Ui.px(this, Space.ITEM_GAP_UPDATER_PROBLEM));     // the gap stays between text and code in RTL (Arabic)
-        box.addView(new QrView(this, url), qp);
+        box.addView(new QrView(this, url).corner(org.lumen.ui.theme.Ui.pxf(this, org.lumen.ui.theme.Theme.Radius.CARD)), qp);
         left.addView(box, Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.ROW_GAP_UPDATER_PROBLEM)));
     }
 
@@ -490,33 +614,48 @@ public final class UpdaterActivity extends Activity {
             TextView t = Ui.text(this, getString(R.string.blk_vbmeta_body), Ui.BODY, Ui.TEXT);
             box.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             String url = "ru".equals(Locale.getDefault().getLanguage()) ? Ota.GUIDE_VBMETA_RU : Ota.GUIDE_VBMETA_EN;
-            QrView q = new QrView(this, url);
+            QrView q = new QrView(this, url).corner(org.lumen.ui.theme.Ui.pxf(this, org.lumen.ui.theme.Theme.Radius.CARD));
             int s = Ui.px(this, Size.QR);
             box.addView(q, Ui.margins(new LinearLayout.LayoutParams(s, s), Ui.px(this, Space.ITEM_GAP_UPDATER_PROBLEM), 0, 0, 0));
             left.addView(box, Ui.match());
             row = buttons();
-            View f = addButton(row, R.string.btn_retry, true, v -> retry());
-            addButton(row, R.string.btn_later, false, v -> finish());
-            return f;
+            addButton(row, R.string.btn_retry, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
+            addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, v -> finish());
+            return firstFocus();
         }
         title(str(res, arg));
         if (hasBody(res)) body(str(res + "_body", arg), Ui.DIM);
         row = buttons();
-        View f = addButton(row, R.string.btn_retry, true, v -> retry());
-        addButton(row, R.string.btn_later, false, v -> finish());
-        return f;
+        addButton(row, R.string.btn_retry, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
+        addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, v -> finish());
+        return firstFocus();
     }
 
+    /** The notes of the offer under the buttons: a card with its head; lines of the notes become a list. */
     private void changelog(UpdateManifest m) {
         String text = m.changelogFor(Locale.getDefault());
         if (text.isEmpty()) return;
         LinearLayout c = Ui.card(this);
         int p = Ui.px(this, Space.PAGE_PAD_H_UPDATER_CHANGELOG);
-        TextView h = Ui.text(this, getString(R.string.avail_whats_new), Ui.HEAD, Ui.ACCENT);
-        h.setPadding(p, p / 2, p, 0);
+        TextView h = Ui.text(this, getString(R.string.avail_whats_new), Ui.HEAD, Ui.DIM);
+        h.setPaddingRelative(p, p, p, 0);
         c.addView(h);
-        TextView t = Ui.text(this, text, Ui.CARD_TEXT, Ui.TEXT);
-        t.setPadding(p, p / 2, p, p);
+        List<String> lines = Changelog.lines(text);
+        int n = Math.min(lines.size(), Changelog.MAX_LINES);
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        for (int i = 0; i < n; i++) {
+            int start = sb.length();
+            sb.append(lines.get(i));
+            if (i == n - 1 && lines.size() > n) sb.append(" \u2026");
+            if (i < n - 1) sb.append('\n');
+            if (lines.size() > 1) {
+                sb.setSpan(new android.text.style.BulletSpan(Ui.px(this, Space.ICON_GAP), Ui.ACCENT),
+                        start, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        TextView t = Ui.text(this, sb, Ui.BODY, Ui.TEXT);   // the page's one body size
+        t.setLineSpacing(Ui.px(this, Space.TEXT_GAP_UPDATER_NOTES), 1f);
+        t.setPaddingRelative(p, p / 2, p, p);
         c.addView(t);
         left.addView(c, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP_UPDATER_CHANGELOG), 0, 0));
     }
@@ -531,18 +670,20 @@ public final class UpdaterActivity extends Activity {
             body(getString(R.string.consent_body), Ui.TEXT);
         }
         LinearLayout row = buttons();
-        View deny = addButton(row, R.string.consent_deny, false, v -> {
-            screen = UpdaterScreen.MAIN;
-            refresh();
-        });
-        addButton(row, R.string.consent_allow, true, v -> {
+        // the user asked to install a moment ago: the main button first and focused (2026-11-30: the focus on
+        // Not now beside a blue Allow looked like Allow was chosen, and OK said Not now)
+        addButton(row, R.string.consent_allow, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_install, v -> {
             Store st = Store.get(this);
             st.setFirmwareConsent(true);
             screen = UpdaterScreen.MAIN;
             startInstall(st.state());
             refresh();
         });
-        return deny;   // safe default: the user must move to "Allow" on purpose
+        addButton(row, R.string.consent_deny, ButtonLook.Role.SECONDARY, v -> {
+            screen = UpdaterScreen.MAIN;
+            refresh();
+        });
+        return firstFocus();
     }
 
     private View renderLicenses() {
@@ -599,7 +740,7 @@ public final class UpdaterActivity extends Activity {
                         : new int[] {R.string.auto_hint, R.string.beta_hint})
                 : (stats ? new int[] {R.string.auto_hint, R.string.stats_hint} : new int[] {R.string.auto_hint});
         for (int i = 0; i < hints.length; i++) {
-            TextView hint = Ui.text(this, getString(hints[i]), Ui.HINT, Ui.DIM);
+            TextView hint = Ui.text(this, getString(hints[i]), Ui.HINT, Ui.QUIET);
             hint.setPadding(p, Ui.px(this, Space.ROW_PAD_V_UPDATER_SIDE), p, Ui.px(this, i == hints.length - 1 ? Space.ROW_PAD_V : Space.ROW_PAD_V_UPDATER_SIDE));
             set.addView(hint);
         }
@@ -618,7 +759,7 @@ public final class UpdaterActivity extends Activity {
         qrRow.setGravity(Gravity.CENTER_VERTICAL);
         qrRow.setPadding(p, Ui.px(this, Space.ROW_PAD_V_UPDATER_QR_ROW), p, Ui.px(this, Space.ROW_PAD_V));
         int qs = Ui.px(this, Size.QR_SIDE);
-        qrRow.addView(new QrView(this, Ota.PROJECT_URL), new LinearLayout.LayoutParams(qs, qs));
+        qrRow.addView(new QrView(this, Ota.PROJECT_URL).corner(org.lumen.ui.theme.Ui.pxf(this, org.lumen.ui.theme.Theme.Radius.CARD)), new LinearLayout.LayoutParams(qs, qs));
         TextView scan = Ui.text(this, getString(R.string.about_scan), Ui.HINT, Ui.DIM);
         qrRow.addView(scan, Ui.margins(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
                 Ui.px(this, Space.SECTION_GAP_UPDATER_SIDE), 0, 0, 0));
@@ -635,7 +776,9 @@ public final class UpdaterActivity extends Activity {
         UpdateState s = st.state();
         if (s == UpdateState.DOWNLOADING || s == UpdateState.PAUSED) {
             long b = st.dlBytes(), t = st.dlTotal();
-            progress.set(t > 0 ? (float) b / t : -1f);
+            float f = t > 0 ? (float) b / t : -1f;
+            progress.set(f);
+            if (figure != null) figure.setText(f >= 0 ? percent(f) : "");
             if (s == UpdateState.DOWNLOADING && t > 0) {
                 long sp = st.dlSpeed();
                 progressText.setText(getString(R.string.dl_progress, Formatter.formatShortFileSize(this, b),
@@ -650,10 +793,16 @@ public final class UpdaterActivity extends Activity {
         } else if (s == UpdateState.INSTALLING) {
             float f = st.progress();
             progress.set(f);
-            progressText.setText(String.format(Locale.getDefault(), "%d%%", Math.round(f * 100)));
-            etaText.setText("");
+            if (figure != null) figure.setText(percent(f));
+            if (progressText != null) progressText.setText("");
+            if (etaText != null) etaText.setText("");
         } else if (s == UpdateState.CHECKING) {
             progress.set(-1f);
         }
+    }
+
+    /** The share done as the figure: a whole per cent in this language's digits and sign. */
+    private static String percent(float f) {
+        return java.text.NumberFormat.getPercentInstance(Locale.getDefault()).format(Math.max(0f, Math.min(1f, f)));
     }
 }

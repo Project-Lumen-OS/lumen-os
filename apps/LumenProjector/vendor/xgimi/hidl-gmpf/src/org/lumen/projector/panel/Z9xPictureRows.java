@@ -17,6 +17,7 @@ import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.hal.PictureMode;
 import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.hal.PqItem;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.source.TifHdmiState;
 
 import java.util.function.Consumer;
@@ -43,7 +44,11 @@ final class Z9xPictureRows extends Z9xRows {
         switch (f) {
             case LAMP: {
                 final int n = Integer.parseInt(v);
-                write("176 lamp " + n, (g, g2) -> { g.setLampLevel(n); return null; }, cb);
+                write("176 lamp " + n, (g, g2) -> {
+                    g.setLampLevel(n);
+                    ContrastHold.mutex(g, g2);                              // the vendor's DB_OFF:setlumenslevel
+                    return null;
+                }, cb);
                 return true;
             }
             case PICTURE_3D: {                                            // stock PictureRepository.setImage3D
@@ -53,13 +58,24 @@ final class Z9xPictureRows extends Z9xRows {
                     int refusal = ThreeD.apply(g, g2, m);
                     if (refusal == 0) return null;
                     return Result.refusedWith(Note.titledBy("panel_3d", app.getResources().getResourceEntryName(refusal)), null);
-                }, ThreeD.READBACK_DELAY_MS, in -> ThreeD.watchIfOn(ThreeDMode.read(in.fmt3d, in.is3dTo2d)), cb);
+                }, ThreeD.READBACK_DELAY_MS, in -> {
+                    ThreeDMode now = ThreeDMode.read(in.fmt3d, in.is3dTo2d);
+                    ThreeD.watchIfOn(now);
+                    ContrastHold.seen(now);                                 // Turn off DBLE in 3D
+                }, cb);
                 return true;
             }
+            case PICTURE_DBLE_OFF_3D:                                     // Lumen option, off = stock (ThreeDBlack)
+                write("dble off in 3d " + on, (g, g2) -> {
+                    if (!ContrastHold.option3d(on, g, g2)) throw new IllegalStateException("option not stored");
+                    return null;
+                }, cb);
+                return true;
             case BOOST:                                                   // QPC:1708
                 write("IGmpf2 52 boost " + on, (g, g2) -> {
                     if (on && threeD(g)) return Result.refusedWith(Note.of("panel_boost_3d"), null);   // stock: Boost blocked in 3D
                     if (!g2.setBoost(on)) throw new IllegalStateException("52 returned false");
+                    ContrastHold.mutex(g, g2);                              // the vendor's DB_OFF:setlensmode
                     return null;
                 }, cb);
                 return true;
@@ -78,7 +94,11 @@ final class Z9xPictureRows extends Z9xRows {
                 int i = Z9xMenuRules.indexOf(Z9xMenuRules.CT, v);
                 if (i < 0) return false;
                 final ColorTemp c = ColorTemp.values()[i];
-                write("174 color temp " + c, (g, g2) -> { g.setColorTemp(c); return null; }, cb);
+                write("174 color temp " + c, (g, g2) -> {
+                    g.setColorTemp(c);
+                    ContrastHold.mutex(g, g2);                              // the vendor's DB_OFF:setlumensmode
+                    return null;
+                }, cb);
                 return true;
             }
             case PICTURE_MEMC: {
@@ -89,7 +109,11 @@ final class Z9xPictureRows extends Z9xRows {
                 return true;
             }
             case PICTURE_AI_CONTRAST:
-                write("IGmpf2 288 ai contrast " + on, (g, g2) -> { g2.setAiContrast(on); return null; }, cb);
+                write("IGmpf2 288 ai contrast " + on, (g, g2) -> {
+                    g2.setAiContrast(on);
+                    ContrastHold.chose(ContrastHold.AI, g, g2);
+                    return null;
+                }, cb);
                 return true;
             case PICTURE_SUPER_RES:
                 write("IGmpf2 322 super resolution " + on, (g, g2) -> { g2.setSuperResolution(on); return null; }, cb);

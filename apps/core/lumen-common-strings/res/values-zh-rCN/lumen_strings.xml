@@ -296,4 +296,8 @@
     <string name="lumen_zoom_and_shift_is_not">缩放与位移暂不可用</string>
     <string name="lumen_optical_out">光纤输出</string>
     <string name="lumen_focus_chart_hint">OK：测试图</string>
+    <string name="lumen_digital_zoom">数码变焦</string>
+    <string name="lumen_zoom_lossless">光学无损</string>
+    <string name="lumen_digital_shift">数码位移</string>
+    <string name="lumen_test_chart">测试图</string>
 </resources>

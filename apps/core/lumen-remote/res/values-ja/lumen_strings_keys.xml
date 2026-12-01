@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">連絡先キー</string>
     <string name="lumen_remote_keys_name_calendar">カレンダーキー</string>
     <string name="lumen_remote_keys_name_bookmarks">ブックマークキー</string>
+    <string name="lumen_remote_keys_do_iris">絞り調整</string>
+    <string name="lumen_remote_keys_do_pro_row">プロ設定: %1$s</string>
 </resources>

@@ -1,0 +1,33 @@
+# devices/_menu/stock_pq_hold.tsv: why the MT9681 models offer the Lumen option "Same contrast and DBLE everywhere"
+# (picture.keep_contrast, off = stock; engine org.lumen.aipq.PictureHold, X50 family table PictureHolds). The vendor
+# keeps its picture settings per key "window-input-mode-videotype" (xgimiconfig/<model>/pq/xgimipq.db table
+# settings_field_info row 5, field_type 2: ai_contrast_sw, dynamic_black_sw, dynamic_black (the level), local_contrast,
+# dy_contrast_sw, each for the picture modes of its owner regex) with defaults per key (settings_default, e.g. H0063
+# rows 18-20 AI contrast on for HDR10 in modes 5 / 6 / 9 / 25 / 29 / 35, row 27 local contrast 0 and rows 28 / 29
+# dynamic contrast 0 for the HDR video types) and moves two of them by its links (settings_t_chain: rainbow reduction
+# -> dynamic black rows 31 / 32, skipped in the picture modes of settings_t_chain_exclude_key; HDR tone mapping -> AI
+# contrast rows 29 / 30). So a picture mode change, SDR / HDR10, another input, the wake or the boot loads another value
+# than the one the user set; the option writes the user's value back. No AI contrast or dynamic contrast level exists:
+# both are switches in the database (ai_contrast_sw, dy_contrast_sw) and in the vendor calls (156 / 157, 113 / 114).
+# Not offered yet on the gmpf families (their contrast rows are not menu.json rows but the gmpf Professional settings
+# page ProPicture and the Z9X Picture page; values kept per picture mode by the vendor there too): Z9X and RS 20 (AI
+# contrast, local contrast, dynamic contrast, dynamic black), Z9X HB (no AI contrast), Play 6 (dynamic contrast only).
+# Next step: a field table over IGmpf / IGmpf2 for org.lumen.aipq.PictureHold, the triggers from AiScenePolicy's event
+# sinks and the screen on, one option row on ProPicture.
+# Columns: model code, firmware read, per_key (all five fields in settings_field_info: yes / no / unread),
+# rbe_black (settings_t_chain rainbow_reduction_status -> dynamic_black_sw), dtm_ai (hdr_dy_tone -> ai_contrast_sw),
+# where it was read (xgimi-llm).
+G0111	X50 V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig (xgimiconfig partition of the stock FULL OTA)
+G0100	X50 V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig
+H0061	TITAN V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig
+H0062	TITAN V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig
+H0063	TITAN V1.3.38	yes	yes	yes	~/h0063fw1338/new/fs/xgimiconfig
+G0155	RS30 Ultra Max V1.1.42	yes	yes	yes	~/devices/g0170_mt9681/ref/g0155_v1142_xgimiconfig (rbe rows 47 / 48)
+G0170	RS30 Ultra V1.2.5	yes	no	yes	~/devices/g0170_mt9681/work/fs/xgimiconfig
+G0114	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig (XR08C_FULL_V1.2.27)
+G0115	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig
+G0124	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig
+G0125	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig
+G0104	MIRA / AURA 3 V1.3.1	yes	no	yes	~/devices/mira_fw/v131/fs/xgimiconfig
+G0109	MIRA / AURA 3 V1.3.1	yes	no	yes	~/devices/mira_fw/v131/fs/xgimiconfig (links rows 16 / 17)
+G0110	MIRA / AURA 3 V1.3.1	yes	no	yes	~/devices/mira_fw/v131/fs/xgimiconfig (links rows 16 / 17)

@@ -3,7 +3,9 @@
 # HDMI-CEC wake replay (cec/WakeRules, EarcRules, lumen-cec NightGuard, lumen-hdmi HdmiLink, the CEC defaults table): sh test/cecwake/run.sh [TABLE]
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-G=$(cd "$HERE/../../.." && pwd)
+# the repository root: LUMEN_GSI when set (the assembled tree of a recipe, tools/devices/test_build.sh), else the
+# folder above apps/LumenProjector/core
+G=${LUMEN_GSI:-$(cd "$HERE/../../.." && pwd)}
 TABLE=${1:-$G/devices/_image/cec_defaults.tsv}
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/cecwake.XXXXXX")

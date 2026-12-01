@@ -26,6 +26,9 @@
     <string name="btn_download_install">تنزيل وتثبيت</string>
     <string name="btn_install">التثبيت الآن</string>
     <string name="btn_later">لاحقًا</string>
+    <string name="live_note">هذا Lumen OS Live. تصل تحديثاته عبر نظام XGIMI: عند صدور إصدار أحدث، أعد تشغيل جهاز العرض وافتح Lumen OS Live هناك واضغط Prepare the new Lumen OS Live.</string>
+    <string name="live_newer_body">يحصل Lumen OS Live عليه عبر نظام XGIMI: أعد تشغيل جهاز العرض وافتح Lumen OS Live هناك واضغط Prepare the new Lumen OS Live.</string>
+    <string name="btn_live_install">تثبيت دائم</string>
     <string name="dl_title">جارٍ تنزيل Lumen OS %1$s</string>
     <string name="dl_progress">%1$s من %2$s · %3$s/ث</string>
     <plurals name="dl_eta">

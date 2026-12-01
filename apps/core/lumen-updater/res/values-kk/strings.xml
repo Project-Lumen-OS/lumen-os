@@ -26,6 +26,9 @@
     <string name="btn_download_install">Жүктеп, орнату</string>
     <string name="btn_install">Орнату</string>
     <string name="btn_later">Кейінірек</string>
+    <string name="live_note">Бұл Lumen OS Live. Оның жаңартулары XGIMI жүйесі арқылы келеді: жаңа нұсқа шыққанда проекторды қайта іске қосыңыз, сол жерде Lumen OS Live ашып, Prepare the new Lumen OS Live түймесін басыңыз.</string>
+    <string name="live_newer_body">Lumen OS Live оны XGIMI жүйесі арқылы алады: проекторды қайта іске қосыңыз, сол жерде Lumen OS Live ашып, Prepare the new Lumen OS Live түймесін басыңыз.</string>
+    <string name="btn_live_install">Біржола орнату</string>
     <string name="dl_title">Lumen OS %1$s жүктелуде</string>
     <string name="dl_progress">%1$s / %2$s · %3$s/с</string>
     <plurals name="dl_eta">

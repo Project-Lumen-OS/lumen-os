@@ -43,6 +43,7 @@ section picture  (stock order: settings_tree_product_dianapro image (G0111 V1.2.
   -- projector_brightness
   slider lamp 1..10
   choice picture.iris [dynamic, f2, f3, f4, f5_5, f7]
+  toggle picture.iris_light
   -- image
   choice picture.mode [ai, sport, soft, imax, filmmaker, isf_day, isf_night, color_accuracy, office, dv_bright, dv_dark]  support imax for imax hdr10, filmmaker for sdr hdr hdr10 filmmaker, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
   page picture.dv_screen
@@ -51,6 +52,7 @@ section picture  (stock order: settings_tree_product_dianapro image (G0111 V1.2.
   action picture.reset_all
   -- image_more
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d, frame_packing]
+  toggle picture.dble_off_3d
   choice picture.style_filter [original, custom]
   toggle picture.anti_rbe
   -- hdmi
@@ -106,6 +108,7 @@ section general
   -- remote_voice
   screen settings.remote
   screen settings.remote_keys
+  choice settings.gear_key [quick_menu, picture]
   -- apps_devices
   screen settings.casting
   screen settings.parental
@@ -174,6 +177,10 @@ page picture.db_page
   screen picture.db_page.subtitle_top
   screen picture.db_page.subtitle_bottom
   action picture.db_page.reset
+page picture.inputs
+  toggle picture.inputs.same
+  action picture.inputs.copy
+  action picture.inputs.undo
 page settings.power_on_off
   toggle power.on_music
   toggle power.on_ac
@@ -205,11 +212,13 @@ page picture.settings
   page picture.db_page
   toggle picture.dynamic_black  hint picture dynamic_black
   slider picture.black_tuning -40..40
+  toggle picture.keep_contrast
   -- clarity
   choice picture.noise [off, low, medium, high, auto]
   toggle picture.super_res
   -- image_more
   action picture.reset
+  page picture.inputs
   action picture.custom_delete
 popup keystone (rows with a tile of their own left out)
   keystone.manual
@@ -232,6 +241,7 @@ popup picture (rows with a tile of their own left out)
   -- projector_brightness
   lamp
   picture.iris
+  picture.iris_light
   -- image
   picture.mode
   picture.dv_screen
@@ -239,6 +249,7 @@ popup picture (rows with a tile of their own left out)
   picture.settings
   picture.reset_all
   -- image_more
+  picture.dble_off_3d
   picture.style_filter
   picture.anti_rbe
   -- hdmi

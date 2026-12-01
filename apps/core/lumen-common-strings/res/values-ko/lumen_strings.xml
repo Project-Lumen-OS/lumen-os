@@ -296,4 +296,8 @@
     <string name="lumen_zoom_and_shift_is_not">줌 및 이동을 지금 사용할 수 없습니다</string>
     <string name="lumen_optical_out">광출력</string>
     <string name="lumen_focus_chart_hint">OK: 테스트 차트</string>
+    <string name="lumen_digital_zoom">디지털 줌</string>
+    <string name="lumen_zoom_lossless">선명도 손실 없음</string>
+    <string name="lumen_digital_shift">디지털 이동</string>
+    <string name="lumen_test_chart">테스트 차트</string>
 </resources>

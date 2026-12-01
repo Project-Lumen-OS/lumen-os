@@ -20,8 +20,6 @@
     <string name="hero_more">مزيد من المعلومات</string>
     <string name="hero_kind_next">الحلقة التالية</string>
     <string name="apps_install_usb">التثبيت من USB</string>
-    <string name="input_standby">وضع الاستعداد</string>
-    <string name="input_on">قيد التشغيل</string>
     <string name="input_wake_hint">اضغط OK للتشغيل</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · جاهز</string>
@@ -77,7 +75,6 @@
     <string name="source_title">مصدر الإشارة</string>
     <string name="mirror_sub">AirPlay وMiracast</string>
     <string name="usb_drive">ذاكرة USB</string>
-    <string name="nothing_connected">لا يوجد جهاز متصل</string>
     <string name="se_line">الموسم %1$s، الحلقة %2$s</string>
     <string name="left_min">متبقٍ %1$d د</string>
     <string name="left_h">متبقٍ %1$d س</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">تقييم TMDB %1$s</string>
     <string name="details_where">أين تشاهد: %1$s</string>
     <string name="search_open_app">افتح التطبيق</string>
+    <string name="update_chip">تحديث إلى Lumen OS %1$s</string>
+    <string name="update_chip_busy">جارٍ التحديث إلى Lumen OS %1$s</string>
+    <string name="update_chip_restart">أعد التشغيل للتحديث</string>
+    <string name="update_hide">إخفاء حتى الإصدار التالي</string>
 </resources>

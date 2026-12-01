@@ -2,9 +2,9 @@
 package org.lumen.projector.game;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.util.Log;
 
+import org.lumen.projector.Family;
 import org.lumen.projector.Play6App;
 import org.lumen.projector.R;
 import org.lumen.projector.hal.GameModeType;
@@ -29,7 +29,8 @@ import org.lumen.projector.ui.Notify;
  *          playstation / xbox / switch / steam deck, or the Sony CEC vendor id 0x080046) -> 35(0), any other
  *          device -> 35(1). Stock's HDMI player makes the same decision by name after signal lock; the vendor
  *          does nothing by itself in Auto. Auto is the default (the vendor's and, once per data, ours: a type
- *          left on manual by t14 goes back to Auto at the first HDMI session).
+ *          left on manual by t14 goes back to Auto at the first HDMI session, the shared move of core
+ *          game/GameTypeAuto that the gmpf families run per input; a choice made in the panel is final).
  * Read back: IGmpf2 33 = {state, type, option} (IDisplayType GameModeProp_st, confirmed by the vendor's own
  * log on t14): type 1 -> Auto; else state 0 -> On; else Off. The latency option (648 / 637) is not offered
  * by the panel, so 637 is not used. IGmpf2 is all or nothing (plan 2.1): with the identity guard closed
@@ -47,8 +48,10 @@ import org.lumen.projector.ui.Notify;
 public final class GameMode {
     private static final String TAG = "P6Game";
     public static final int OFF = 0, ON = 1, AUTO = 2;
-    /** Device-protected flag (Play6App.PREFS): the HDMI game type was set to Auto once (t15 default). */
+    /** Device-protected flag (Play6App.PREFS) of the builds before the shared move: the HDMI type went to Auto once (t15). */
     private static final String K_AUTO_DEFAULT = "game_auto_default";
+    /** The Play 6's one HDMI input (696 SOURCE_HDMI1) in the shared move's per input flag. */
+    private static final int HDMI = 1;
     /**
      * p6-hal (t18): the "Game mode on" notice was the last game notice and the state has not been closed or
      * set in the panel since; the "Game mode off" notice needs it. Not kept across a restart.
@@ -74,24 +77,26 @@ public final class GameMode {
                 boolean r34 = g2.setGameModeType(GameModeType.MANUAL);                  // IGmpf2 34(0) manual
                 boolean r35 = g2.setGameModeState(true);              // IGmpf2 35(0) open
                 Log.i(TAG, "on: 648 -> " + r648 + ", 34(0) -> " + r34 + ", 35(0) -> " + r35);
-                return true;
+                break;
             }
             case OFF: {
                 sOnNotice = false;
                 boolean r34 = g2.setGameModeType(GameModeType.MANUAL);                  // IGmpf2 34(0)
                 boolean r35 = g2.setGameModeState(false);             // IGmpf2 35(1) closed
                 Log.i(TAG, "off: 34(0) -> " + r34 + ", 35(1) -> " + r35);
-                return true;
+                break;
             }
             case AUTO: {
                 boolean r34 = g2.setGameModeType(GameModeType.AUTO);                  // IGmpf2 34(1)
                 Log.i(TAG, "auto: 34(1) -> " + r34);
                 autoState(app, g2, read33(g2), "Auto chosen", false);      // the panel's change: no notice
-                return true;
+                break;
             }
             default:
                 return false;
         }
+        GameTypeAuto.userChose(typeStore(app), HDMI);                  // the user's choice: no move to Auto later
+        return true;
     }
 
     /**
@@ -107,15 +112,11 @@ public final class GameMode {
             }
             int[] p = read33(g2);
             if (p == null) return;
-            SharedPreferences dp = Play6App.prefs(app);
-            if (!dp.getBoolean(K_AUTO_DEFAULT, false)) {
-                if (p[1] != 1) {
-                    boolean r = g2.setGameModeType(GameModeType.AUTO);                               // IGmpf2 34(1)
-                    Log.i(TAG, "default Auto (once): 33 was " + raw(p) + ", 34(1) -> " + r);
-                    p = read33(g2);
-                    if (p == null) return;
-                }
-                dp.edit().putBoolean(K_AUTO_DEFAULT, true).apply();
+            GameTypeAuto.Store st = typeStore(app);
+            if (Family.GAME_TYPE_AUTO_ONCE && GameTypeAuto.pending(st, HDMI)) {
+                Log.i(TAG, "default Auto (once): 33 was " + raw(p) + ": " + GameTypeAuto.once(typeVendor(g2), st, HDMI));
+                p = read33(g2);
+                if (p == null) return;
             }
             if (p[1] == 1) autoState(app, g2, p, why, true);
         } catch (Throwable t) {
@@ -164,6 +165,29 @@ public final class GameMode {
         String name = GameConsole.knownName(console);
         Log.i(TAG, "notice: game mode on" + (name != null ? " (" + name + ")" : ""));
         Notify.show(app, app.getString(R.string.p6_game_on), name);
+    }
+
+    /**
+     * The flag of the one-time move (core GameTypeAuto, the store of the gmpf families): the t13 flag of a unit that
+     * already moved is carried over, so it never moves again.
+     */
+    private static GameTypeAuto.Store typeStore(Context app) {
+        GameTypePrefs s = new GameTypePrefs(app);
+        if (!s.done(HDMI) && Play6App.prefs(app).getBoolean(K_AUTO_DEFAULT, false)) s.save(HDMI, true, 0);
+        return s;
+    }
+
+    /** The Play 6 calls of the shared move: 33's type, the row's Auto 34(1); the Play 6 row refuses no Auto. p6-hal. */
+    private static GameTypeAuto.Vendor typeVendor(final Play6Gmpf2 g2) {
+        return new GameTypeAuto.Vendor() {
+            @Override public int type() {
+                int[] p = read33(g2);
+                return p == null || (p[1] != 0 && p[1] != 1) ? GameTypeAuto.UNKNOWN
+                        : p[1] == 1 ? GameTypeAuto.AUTO : GameTypeAuto.MANUAL;
+            }
+            @Override public boolean refused() { return false; }
+            @Override public boolean auto() throws Exception { return g2.setGameModeType(GameModeType.AUTO); }   // IGmpf2 34(1)
+        };
     }
 
     /** IGmpf2 33 {state, type, option}, or null when unreadable. p6-hal. */

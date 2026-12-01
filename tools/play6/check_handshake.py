@@ -53,11 +53,12 @@ BASE = os.path.join(HERE, "baseline")
 GOLDEN = os.path.join(G, "apps/core/lumen-gmpf/test/wire/golden/dragon_healthy.txt")
 
 # sha256 of the baseline copies (plan section 5, check K); re-pinned 2026-10-29 for the org.z9x -> org.lumen
-# rename (each copy differs from the t1..t11 baseline only by that rename: org/lumen, org.lumen)
+# rename (each copy differs from the t1..t11 baseline only by that rename: org/lumen, org.lumen), and again for the
+# licence commit 912a62f13 (2026-11-26): each copy gained only the SPDX first line, without it the old pin holds
 BASELINE_SHA = {
-    "BootHandshake.java": "4e2faa0c83057ee21ab7b3c2f25227a0422b0813c7907673ea001bfa54b60439",
-    "BootReceiver.java": "2fcbe4ce33217930c5c4efb104f67636e67473fe88421f92e6170c4b24a33dd1",
-    "App.java": "be8e9ee665514f1a5d9bad4f50ffa56b5ff2a5fd5c6f9cf7792337199b923e9a",
+    "BootHandshake.java": "14a1ef56440aaec36b88574858858b6ac5566c28b6d022e46d55b392148d106f",
+    "BootReceiver.java": "7f81755f732b451f16abf077819c97810bd6e821967ae10a95ab59fddb897acc",
+    "App.java": "44ba9e63dafb24e08484277b9d1353749ecce849a6926b716988bfc5db3ad154",
 }
 PATHS = {
     "BootHandshake.java": "src/org/lumen/play6/BootHandshake.java",

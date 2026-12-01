@@ -41,14 +41,24 @@ public class MenuWalkActivity extends Activity {
         setContentView(v);
         echoRows(getIntent().getStringExtra("echo"));
         echoRules(getIntent().getStringExtra("echo_hide"), getIntent().getStringExtra("echo_grey"));
+        echoRefuse(getIntent().getStringExtra("echo_refuse"));
+        final java.util.Set<FeatureId> implemented = getIntent().getBooleanExtra("rows_gate", false) ? rows() : EnumSet.allOf(FeatureId.class);
+        echoTops(getIntent().getStringExtra("echo_top"));
+        game = "on".equals(getIntent().getStringExtra("game"));
         ProjectorFeatures dev = (ProjectorFeatures) Proxy.newProxyInstance(getClassLoader(),
                 new Class<?>[]{ProjectorFeatures.class}, (p, m, a) -> {
                     switch (m.getName()) {
-                        case "implemented": return EnumSet.allOf(FeatureId.class);
+                        case "implemented": return implemented;
                         case "ready": case "available": case "setupDone": return true;
                         case "read": answer(() -> ((Consumer<MenuState>) a[0]).accept(echoState())); return null;
                         case "set": case "setConfirmed":
+                            if (!ProjectorFeatures.offers(implemented, (FeatureId) a[0]) || refuse.contains((FeatureId) a[0])) {
+                                answer(() -> ((Consumer<ProjectorFeatures.Result>) a[2])    // refused, nothing stored
+                                        .accept(ProjectorFeatures.Result.refused(null, null)));
+                                return null;
+                            }
                             if (echo.containsKey((FeatureId) a[0])) {           // stored, the adapter's read-back
+                                sets.add(((FeatureId) a[0]).id + "=" + a[1]);
                                 echo.put((FeatureId) a[0], (String) a[1]);
                                 answer(() -> ((Consumer<ProjectorFeatures.Result>) a[2])
                                         .accept(ProjectorFeatures.Result.done(echoState())));
@@ -58,7 +68,14 @@ public class MenuWalkActivity extends Activity {
                         case "run": case "runConfirmed":
                             ((Consumer<ProjectorFeatures.Result>) a[1]).accept(ProjectorFeatures.Result.failed(null)); return null;
                         case "readFormat": ((Consumer<Object>) a[0]).accept(null); return null;
-                        case "open": return false;
+                        case "readInput":                                        // the input on screen (inputs_walk.py)
+                            ((Consumer<Integer>) a[0]).accept(getIntent().getIntExtra("input", 1)); return null;
+                        case "open":                                   // the Android settings row as every adapter
+                            return a[0] == FeatureId.SETTINGS_SYSTEM
+                                    && org.lumen.projector.ui.ScreenReturnActivity.androidSettings(getApplicationContext(), (Runnable) a[1]);
+                        case "locked": case "blocked":                       // game=on: the shared rule, game mode on
+                            return game ? org.lumen.menu.PictureSettingsRule.blocked(
+                                    org.lumen.menu.PictureSettingsRule.ONE_PAGE, (FeatureId) a[0], true, null, null) : null;
                         case "hashCode": return 1;
                         case "equals": return p == a[0];
                         case "toString": return "walk adapter";
@@ -71,8 +88,26 @@ public class MenuWalkActivity extends Activity {
                 getIntent().getBooleanExtra("real_pages", false) ? realPages(dev) : null, host);
         String section = getIntent().getStringExtra("section");    // "general": All settings
         live = this;
-        new Handler(Looper.getMainLooper()).postDelayed(() -> menu.show(section), 700);
+        if (!getIntent().getBooleanExtra("idle", false)) new Handler(Looper.getMainLooper()).postDelayed(() -> menu.show(section), 700);
+        if (!sGearReceiver) {                                       // the gear's short press (test/ui/gear_walk.py)
+            sGearReceiver = true;
+            getApplicationContext().registerReceiver(new android.content.BroadcastReceiver() {
+                @Override public void onReceive(android.content.Context c, android.content.Intent i) {
+                    MenuWalkActivity a = live;
+                    if (a != null) new Handler(Looper.getMainLooper()).post(() -> a.menu.onGearShort());
+                }
+            }, new android.content.IntentFilter(GEAR), android.content.Context.RECEIVER_EXPORTED);
+        }
     }
+
+    /**
+     * {@code am broadcast -a org.lumen.menu.walk.GEAR -p PKG}: the remote's settings button, short press, as the
+     * projector apps' key receivers hand it to the menu (MenuController.onGearShort, QuickPanel.gearShort and the X50
+     * KeyReceiver, checked by test/keytools/wiring.py): on a projector the gear is a global key and reaches the app in
+     * any window, so a broadcast, not a key of this activity. {@code --ez idle true} starts with no menu open.
+     */
+    static final String GEAR = "org.lumen.menu.walk.GEAR";
+    private static boolean sGearReceiver;
 
     /**
      * Device rows of the stand-in that answer as a real adapter does (test/ui/async_rows_walk.py): {@code echo} names
@@ -85,6 +120,10 @@ public class MenuWalkActivity extends Activity {
      */
     private final java.util.Map<FeatureId, String> echo = new java.util.LinkedHashMap<>();
     private boolean late;
+    /** {@code game=on}: the game mode runs, locked / blocked answer as every adapter's PictureSettingsRule (game_lock_walk.py). */
+    private boolean game;
+    /** Writes the stand-in took, in order (dumped as walk.set). */
+    private final List<String> sets = new java.util.ArrayList<>();
 
     private void echoRows(String ids) {
         if (ids == null || ids.isEmpty()) return;
@@ -97,6 +136,28 @@ public class MenuWalkActivity extends Activity {
             List<String> o = p.options(f);
             echo.put(f, kv.length > 1 ? kv[1] : o == null || o.isEmpty() ? "on" : o.get(0));
         }
+    }
+
+    /**
+     * {@code rows_gate} (boolean): implemented() names rows only, as every family's adapter does (a picture slider is
+     * offered by its picture.pq row, ProjectorFeatures.offers), and set() refuses without a word what the gate does not
+     * offer; {@code echo_refuse} (comma list of ids): echo rows the stand-in refuses the same way, nothing stored
+     * (test/ui/pq_walk.py: the picture sliders, Z9X HB 2026-11-30).
+     */
+    private final java.util.Set<FeatureId> refuse = EnumSet.noneOf(FeatureId.class);
+
+    private void echoRefuse(String ids) {
+        if (ids == null || ids.isEmpty()) return;
+        for (String id : ids.split(",")) {
+            FeatureId f = FeatureId.of(id.trim());
+            if (f != null) refuse.add(f);
+        }
+    }
+
+    private static java.util.Set<FeatureId> rows() {
+        java.util.Set<FeatureId> out = EnumSet.noneOf(FeatureId.class);
+        for (FeatureId f : FeatureId.values()) if (f.row() == f) out.add(f);
+        return out;
     }
 
     private final java.util.Map<FeatureId, FeatureId> hideOff = new java.util.LinkedHashMap<>();
@@ -115,8 +176,21 @@ public class MenuWalkActivity extends Activity {
         }
     }
 
+    /** {@code echo_top} (comma list of id=level): the top a slider takes now (MenuState.top: the X50 iris light). */
+    private final java.util.Map<FeatureId, Integer> tops = new java.util.LinkedHashMap<>();
+
+    private void echoTops(String s) {
+        if (s == null || s.isEmpty()) return;
+        for (String t : s.split(",")) {
+            String[] kv = t.trim().split("=", 2);
+            if (kv.length == 2 && FeatureId.of(kv[0]) != null) tops.put(FeatureId.of(kv[0]), Integer.parseInt(kv[1].trim()));
+        }
+    }
+
     private MenuState echoState() {
         MenuState.Builder b = MenuState.builder();
+        String format = getIntent().getStringExtra("format");           // the signal format read (inputs_walk.py)
+        if (format != null) b.format(org.lumen.menu.HdrFormat.valueOf(format));
         org.lumen.menu.MenuProfile p = MenuController.profile(getApplicationContext());
         for (java.util.Map.Entry<FeatureId, String> e : echo.entrySet()) {
             FeatureId sw = hideOff.get(e.getKey());
@@ -129,6 +203,7 @@ public class MenuWalkActivity extends Activity {
             b.put(e.getKey(), e.getValue());
         }
         for (String[] g : grey) b.greyIf(FeatureId.of(g[0]), g[1], true);
+        for (java.util.Map.Entry<FeatureId, Integer> t : tops.entrySet()) b.top(t.getKey(), t.getValue());
         return b.build();
     }
 
@@ -160,10 +235,16 @@ public class MenuWalkActivity extends Activity {
             Page page = cur instanceof PagedPanel ? ((PagedPanel) cur).currentPage() : null;
             w.println("walk.menu showing=" + (menu != null && menu.isShowing()) + " panel="
                     + (cur == null ? null : cur.getClass().getSimpleName()) + " depth=" + depth
-                    + " page=" + (page == null ? null : field(page, "title")));
+                    + " cat=" + field(cur, "cat") + " page=" + (page == null ? null : field(page, "title")));
             View root = (View) field(cur, "root");
             View focus = root == null ? null : root.findFocus();
             w.println("walk.focus " + describe(focus));
+            Object cats = field(cur, "cats"), cat = field(cur, "cat");     // All settings: its category on screen
+            String allCat = cats instanceof List && cat instanceof Integer && (Integer) cat < ((List<?>) cats).size()
+                    ? String.valueOf(field(((List<?>) cats).get((Integer) cat), "key")) : "none";
+            w.println("walk.gear choice=" + org.lumen.projector.panel.GearKeyPrefs.choice(getApplicationContext()).token
+                    + " all=" + allCat);
+            w.println("walk.set " + String.join(";", sets));
             if (page != null) {
                 List<View> rows = page.rows();
                 for (int i = 0; i < rows.size(); i++) w.println("walk.row i=" + i + " " + describe(rows.get(i)));
@@ -173,6 +254,9 @@ public class MenuWalkActivity extends Activity {
                 for (java.util.Map.Entry<?, ?> e : ((java.util.Map<?, ?>) all).entrySet()) {
                     w.println("walk.all f=" + ((FeatureId) e.getKey()).id + " " + describe((View) e.getValue()));
                 }
+            }
+            for (java.util.Map.Entry<FeatureId, String> e : echo.entrySet()) {   // what the stand-in device holds
+                w.println("walk.echo f=" + e.getKey().id + " v=" + e.getValue());
             }
             Object radios = field(menu, "inline");                     // the inline radio rows of a choice, in order
             if (radios instanceof java.util.Map) {
@@ -271,8 +355,9 @@ public class MenuWalkActivity extends Activity {
         if (v == null) return "none";
         StringBuilder s = new StringBuilder("class=" + v.getClass().getSimpleName() + " focused=" + v.isFocused()
                 + " vis=" + (v.getVisibility() == View.VISIBLE) + " on="
-                + (v instanceof org.lumen.projector.ui.Row ? ((org.lumen.projector.ui.Row) v).isRowEnabled() : v.isEnabled()));
-        for (String n : new String[]{"key", "title", "value", "text", "checked", "index", "known"}) {
+                + (v instanceof org.lumen.projector.ui.Row ? ((org.lumen.projector.ui.Row) v).isRowEnabled() : v.isEnabled())
+                + " alpha=" + v.getAlpha());
+        for (String n : new String[]{"key", "title", "value", "text", "checked", "index", "known", "blank", "min", "max"}) {
             Object o = field(v, n);
             if (o != null) s.append(' ').append(n).append('=').append(String.valueOf(o).replace('\n', ' '));
         }

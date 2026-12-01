@@ -17,4 +17,6 @@
     <string name="lumen_m_3d_hdr">Les paramètres 3D ne sont pas pris en charge avec les vidéos HDR</string>
     <string name="lumen_m_3d_120hz">La lecture 3D est désactivée à 120 Hz</string>
     <string name="lumen_m_3d_high_fps">Les paramètres 3D ne sont pas pris en charge à fréquence d’image élevée</string>
+    <string name="lumen_m_dble_off_3d">Désactiver le DBLE en 3D</string>
+    <string name="lumen_m_dble_off_3d_note">Pour les lunettes 3D DLP-Link</string>
 </resources>

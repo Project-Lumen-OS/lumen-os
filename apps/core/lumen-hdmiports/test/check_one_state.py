@@ -2,14 +2,21 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """lumen-hdmiports guard: one HDMI port state for every place that shows or uses it.
 
-Rules (2026-11-24, X50 Ultra: Home chips said "Not connected" while the HDMI settings page said "connected"):
+Rules (2026-11-24, X50 Ultra: Home chips said "Not connected" while the HDMI settings page said "connected"; again
+2026-11-30 on X50 beta24 and HB beta34: the chips took the right state but worded it with the framework's input
+state words, so a port with +5V and no CEC name said "Not connected"):
   1. Lumen Home decides no port state itself: no framework input state or CEC device list for our ports
-     (one getInputState, for another TV input's inputs only), and it watches the port states while started.
+     (one getInputState, for another TV input's inputs only), our ports' cards come from HdmiPorts.read alone, and it
+     watches the port states while started.
   2. The Source key (lumen-source) and the menu (lumen-menu) read the port states through HdmiPorts; the only
      framework read left is SourceInputs' path for an older HDMI app without port states.
   3. The HDMI app has no settings screen of its own: SettingsActivity only redirects to the menu's HDMI page, and
      no projector menu opens it.
-  4. The menu's HDMI page and Home word the states with the same shared strings.
+  4. One wording: every state is worded by HdmiPorts.words (HdmiPort.wordKey: shared texts of lumen-common-strings,
+     which the module depends on); the menu's HDMI page and Home's chips call it, Home has no state words of its own,
+     and a chip's second line is the card's line as PortChip.lines made it.
+  5. One rule: the HDMI app's PortState hands the source and the audio system on the port to PortRule (state and
+     name), and an ARC / eARC audio device event recomputes the states.
 Run: python3 -B apps/core/lumen-hdmiports/test/check_one_state.py [GSI] [--mutants]
 """
 import os
@@ -62,12 +69,13 @@ def home_reads_one_state(root):
     src = code(read(root, "apps/LumenHome/src/org/lumen/home/data/InputSource.java"))
     if "HdmiPorts.read(" not in src:
         bad.append("InputSource does not take the ports from HdmiPorts")
+    if "if (ports != null && ours) continue;" not in src:
+        bad.append("InputSource joins our ports from the framework's input list again (cards: HdmiPorts.read only)")
     act = code(read(root, "apps/LumenHome/src/org/lumen/home/HomeActivity.java"))
     if "HdmiPorts.watch(" not in act:
         bad.append("HomeActivity does not watch the port states (chips stay as they were at the last load)")
-    for f in ("apps/LumenHome/src/org/lumen/home/HomeActivity.java", "apps/LumenHome/src/org/lumen/home/data/HomeLoader.java"):
-        if "PortChip.off(" not in code(read(root, f)):
-            bad.append("%s: its own rule for a disconnected chip" % f)
+    if "boolean off = org.lumen.home.data.PortChip.off(k.state);" not in act:
+        bad.append("HomeActivity: its own rule for a greyed chip")
     return bad
 
 
@@ -115,18 +123,66 @@ def no_old_hdmi_screen(root):
 @rule
 def one_wording(root):
     bad = []
+    port = code(read(root, "apps/core/lumen-hdmiports/src/org/lumen/hdmiports/HdmiPort.java"))
+    m = re.search(r"WORDS = \{([^}]*)\}", port)
+    keys = re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    if keys != ["lumen_not_connected", "lumen_connected", "lumen_asleep", "lumen_no_signal", "lumen_not_connected"]:
+        bad.append("HdmiPort.WORDS is not unknown/on/asleep/no signal/disconnected -> the shared texts: %s" % keys)
+    shared = ""
+    for f in sorted(os.listdir(os.path.join(root, "apps/core/lumen-common-strings/res/values"))):
+        shared += read(root, "apps/core/lumen-common-strings/res/values/" + f)
+    for k in sorted(set(keys)):
+        if '<string name="%s">' % k not in shared:
+            bad.append("%s is not a text of lumen-common-strings" % k)
+    conf = read(root, "apps/core/lumen-hdmiports/module.conf")
+    if not re.search(r"^depends=.*\blumen-common-strings\b", conf, re.M):
+        bad.append("lumen-hdmiports does not depend on lumen-common-strings (HdmiPorts.words needs its texts)")
+    ports = code(read(root, "apps/core/lumen-hdmiports/src/org/lumen/hdmiports/HdmiPorts.java"))
+    if "HdmiPort.wordKey(state)" not in ports:
+        bad.append("HdmiPorts.words does not word by HdmiPort.wordKey")
     page = code(read(root, "apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java"))
-    want = {"HdmiPort.ON": "lumen_connected", "HdmiPort.ASLEEP": "lumen_asleep", "HdmiPort.NO_SIGNAL": "lumen_no_signal"}
-    for state, res in want.items():
-        if not re.search(r"case %s: return c\.getString\(R\.string\.%s\)" % (re.escape(state), res), page):
-            bad.append("HdmiPage words %s other than %s" % (state, res))
-    if not re.search(r"default: return c\.getString\(R\.string\.lumen_not_connected\)", page):
-        bad.append("HdmiPage: an unknown or empty port is not 'Not connected'")
-    home = read(root, "apps/LumenHome/res/values/strings.xml")
-    for name, res in (("input_asleep", "lumen_asleep"), ("input_no_signal", "lumen_no_signal"),
-                      ("input_not_connected", "lumen_not_connected")):
-        if not re.search(r'<string name="%s">@string/%s</string>' % (name, res), home):
-            bad.append("Home's %s is not the shared %s" % (name, res))
+    one = r"static String stateText\(Context c, HdmiPort p\) \{\s*return HdmiPorts\.words\(c, p\.state\);\s*\}"
+    if not re.search(one, page):
+        bad.append("HdmiPage words a state itself (it must return HdmiPorts.words)")
+    if re.search(r"R\.string\.lumen_(connected|asleep|no_signal|not_connected)\b", page):
+        bad.append("HdmiPage takes a state word itself")
+    loader = code(read(root, "apps/LumenHome/src/org/lumen/home/data/HomeLoader.java"))
+    if "PortChip.lines(k, state -> HdmiPorts.words(c, state));" not in loader:
+        bad.append("HomeLoader: the chips' lines are not PortChip.lines with HdmiPorts.words")
+    act = code(read(root, "apps/LumenHome/src/org/lumen/home/HomeActivity.java"))
+    if "t.setTitle(k.title, k.meta);" not in act:
+        bad.append("HomeActivity: a chip's second line is not the card's line (its own state word?)")
+    own = r"input_(?:on|standby|asleep|no_signal|not_connected|connected)|nothing_connected"
+    common = r"lumen_(connected|asleep|no_signal|not_connected)"
+    words = re.compile(r"\b(stateText|devText)\(|R\.string\.(%s|%s)\b" % (own, common))
+    for f in java_files(root, "apps/LumenHome/src"):
+        for w in sorted({x.group(0) for x in words.finditer(code(read(root, f)))}):
+            bad.append("%s: words a port state itself (%s)" % (f, w))
+    for d in sorted(os.listdir(os.path.join(root, "apps/LumenHome/res"))):
+        f = "apps/LumenHome/res/%s/strings.xml" % d
+        if d.startswith("values") and os.path.exists(os.path.join(root, f)):
+            for n in re.findall(r'<string name="(%s)"' % own, read(root, f)):
+                bad.append("%s: Home's own state word %s is back" % (f, n))
+    return bad
+
+
+@rule
+def one_rule(root):
+    bad = []
+    tv = "apps/LumenTvInput/src/org/lumen/tvinput/"
+    st = code(read(root, tv + "PortState.java"))
+    for want, why in (("PortRule.classify(", "its state"), ("PortRule.title(", "its name"),
+                      ("CecHelper.audioFor(c, s.port)", "the audio system on the port")):
+        if want not in st:
+            bad.append("PortState does not hand %s to PortRule (%s)" % (why, want))
+    for f in java_files(root, tv):
+        if not f.endswith("/PortRule.java") and re.search(r"static int classify\(", code(read(root, f))):
+            bad.append("%s: a second port state rule" % f)
+    w = code(read(root, tv + "HdmiWatcher.java"))
+    if "registerAudioDeviceCallback(mArcCallback" not in w or 'PortState.changed(mContext, "arc device "' not in w:
+        bad.append("HdmiWatcher: an ARC / eARC audio device event does not recompute the port states")
+    if "portText(" in code(read(root, tv + "HdmiInputs.java")):
+        bad.append("HdmiInputs.portText is back (a third wording of the port states)")
     return bad
 
 
@@ -143,10 +199,22 @@ MUTANTS = [
     ("Home stops watching", "apps/LumenHome/src/org/lumen/home/HomeActivity.java",
      "org.lumen.hdmiports.HdmiPorts.watch(this, mMain, () -> loadSoon(false))", "null"),
     ("Home's own CEC list", "apps/LumenHome/src/org/lumen/home/data/InputSource.java",
-     "List<HdmiPort> read = HdmiPorts.read(c);",
-     "List<HdmiPort> read = HdmiPorts.read(c); c.getSystemService(android.hardware.hdmi.HdmiControlManager.class).getConnectedDevices();"),
-    ("loader's own off rule", "apps/LumenHome/src/org/lumen/home/data/HomeLoader.java",
-     "org.lumen.home.data.PortChip.off(k.state)", "k.state == 13"),
+     "List<HdmiPort> ports = HdmiPorts.read(c);",
+     "List<HdmiPort> ports = HdmiPorts.read(c); c.getSystemService(android.hardware.hdmi.HdmiControlManager.class).getConnectedDevices();"),
+    ("Home joins our ports from the framework again", "apps/LumenHome/src/org/lumen/home/data/InputSource.java",
+     "            if (ports != null && ours) continue;", "            if (false) continue;"),
+    ("chip's own off rule", "apps/LumenHome/src/org/lumen/home/HomeActivity.java",
+     "boolean off = org.lumen.home.data.PortChip.off(k.state);", "boolean off = k.state == 4;"),
+    ("chip says not connected by itself (2026-11-30)", "apps/LumenHome/src/org/lumen/home/HomeActivity.java",
+     "t.setTitle(k.title, k.meta);", "t.setTitle(k.title, off ? getString(R.string.input_not_connected) : k.meta);"),
+    ("Home words a chip with the framework's words (2026-11-30)", "apps/LumenHome/src/org/lumen/home/data/HomeLoader.java",
+     "PortChip.lines(k, state -> HdmiPorts.words(c, state));",
+     "PortChip.lines(k, state -> InputSource.stateText(c, state));"),
+    ("Home words a chip with its own texts", "apps/LumenHome/src/org/lumen/home/data/HomeLoader.java",
+     "PortChip.lines(k, state -> HdmiPorts.words(c, state));",
+     "PortChip.lines(k, state -> c.getString(state == 1 ? R.string.lumen_connected : R.string.lumen_not_connected));"),
+    ("Home's own state word back in its texts", "apps/LumenHome/res/values/strings.xml",
+     "<string name=\"input_wake_hint\">", "<string name=\"input_on\">On</string>\n    <string name=\"input_wake_hint\">"),
     ("Source key reads the framework", "apps/core/lumen-source/src/org/lumen/source/SourceInputs.java",
      "if (p.plugged()) s.connected.add(p.port);",
      "if (c.getSystemService(TvInputManager.class).getInputState(p.inputId) == 0) s.connected.add(p.port);"),
@@ -155,42 +223,64 @@ MUTANTS = [
      "app.startActivity(new Intent().setClassName(\"org.lumen.tvinput\", \"org.lumen.tvinput.SettingsActivity\"));"),
     ("old screen back", "apps/LumenTvInput/src/org/lumen/tvinput/SettingsActivity.java",
      "Safe.run(TAG, \"redirect\", () -> openMenuPage(this));", "setContentView(new android.widget.TextView(this));"),
-    ("page words ON as not connected", "apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java",
-     "case HdmiPort.ON: return c.getString(R.string.lumen_connected);",
-     "case HdmiPort.ON: return c.getString(R.string.lumen_not_connected);"),
+    ("page words ON itself", "apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java",
+     "        return HdmiPorts.words(c, p.state);",
+     "        return p.state == HdmiPort.ON ? c.getString(R.string.lumen_connected) : HdmiPorts.words(c, p.state);"),
     ("menu row opens nothing", "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java",
      "if (FeatureId.SETTINGS_HDMI == f) { showHdmiPage(); return; }", ""),
+    ("a state word that is not a shared text", "apps/core/lumen-hdmiports/src/org/lumen/hdmiports/HdmiPort.java",
+     '"lumen_not_connected", "lumen_connected", "lumen_asleep"', '"lumen_not_connected", "lumen_on", "lumen_asleep"'),
+    ("hdmiports without the shared texts", "apps/core/lumen-hdmiports/module.conf",
+     "depends=lumen-common-strings", "depends="),
+    ("words by something else than wordKey", "apps/core/lumen-hdmiports/src/org/lumen/hdmiports/HdmiPorts.java",
+     "String key = HdmiPort.wordKey(state);", "String key = state == HdmiPort.ON ? \"lumen_connected\" : \"lumen_not_connected\";"),
+    ("PortState decides without the audio system", "apps/LumenTvInput/src/org/lumen/tvinput/PortState.java",
+     "            s.audio = CecHelper.audioFor(c, s.port);\n", ""),
+    ("a second port rule in the HDMI app", "apps/LumenTvInput/src/org/lumen/tvinput/HdmiInputs.java",
+     "    static String defaultLabel(Context c, int portId) {",
+     "    static int classify(int x) { return x; }\n\n    static String defaultLabel(Context c, int portId) {"),
+    ("no ARC device event", "apps/LumenTvInput/src/org/lumen/tvinput/HdmiWatcher.java",
+     "            if (am != null) am.registerAudioDeviceCallback(mArcCallback, mHandler);\n", ""),
 ]
 
-FILES = sorted({m[1] for m in MUTANTS} | {
-    "apps/LumenHome/res/values/strings.xml", "apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java"})
+def _copy(root, tmp):
+    """The apps tree the rules read: sources, module files and string resources (no build output, images, fonts)."""
+    def skip(d, names):
+        return [n for n in names if n in ("build", "assets", "image")
+                or n.endswith((".apk", ".png", ".jpg", ".webp", ".ttf"))
+                or n.startswith(("drawable", "mipmap", "raw", "font", "anim", "xml", "layout", "color"))]
+    shutil.copytree(os.path.join(root, "apps"), os.path.join(tmp, "apps"), ignore=skip)
 
 
 def mutants(root):
     red = 0
-    for name, rel, old, new in MUTANTS:
-        tmp = tempfile.mkdtemp(prefix="hdmiports_mut.")
-        try:
-            for d in ("apps",):
-                shutil.copytree(os.path.join(root, d), os.path.join(tmp, d),
-                                ignore=shutil.ignore_patterns("build", "*.apk", "res", "assets", "image"))
-            shutil.copy(os.path.join(root, "apps/LumenHome/res/values/strings.xml"), os.path.join(tmp, "x.xml"))
-            os.makedirs(os.path.join(tmp, "apps/LumenHome/res/values"), exist_ok=True)
-            shutil.copy(os.path.join(root, "apps/LumenHome/res/values/strings.xml"),
-                        os.path.join(tmp, "apps/LumenHome/res/values/strings.xml"))
-            p = os.path.join(tmp, rel)
-            s = open(p, encoding="utf-8").read()
-            if old not in s:
-                print("FAIL mutant %s: anchor gone in %s" % (name, rel))
-                continue
-            open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
-            if check(tmp):
-                red += 1
-                print("ok   mutant red: %s" % name)
-            else:
-                print("FAIL mutant stays green: %s" % name)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+    base = tempfile.mkdtemp(prefix="hdmiports_base.")
+    try:
+        _copy(root, base)
+        if check(base):
+            print("FAIL the unmutated copy is red, the mutants would prove nothing: %s" % check(base)[:3])
+            return False
+        for name, rel, old, new in MUTANTS:
+            tmp = tempfile.mkdtemp(prefix="hdmiports_mut.")
+            try:
+                shutil.rmtree(tmp)
+                shutil.copytree(base, tmp)
+                p = os.path.join(tmp, rel)
+                s = open(p, encoding="utf-8").read()
+                if s.count(old) != 1:
+                    print("FAIL mutant %s: anchor %d times in %s" % (name, s.count(old), rel))
+                    continue
+                open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
+                if check(tmp):
+                    red += 1
+                    print("ok   mutant red: %s" % name)
+                else:
+                    print("FAIL mutant stays green: %s" % name)
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    print("%d of %d mutants red" % (red, len(MUTANTS)))
     return red == len(MUTANTS)
 
 

@@ -10,10 +10,12 @@ import org.lumen.projector.ui.Page;
 /**
  * The quick settings of every projector family: one API for the callers (KeyReceiver, Lumen Home's Projector tiles
  * through PanelRequestReceiver, the Source key, the voice commands, the Setup bridge), the menu behind it per family
- * (Family.menuToggle / menuShow / menuRefresh / menuRestorer / menuExtension / menuLocaleChanged).
+ * (Family.menuToggle / menuGearShort / menuShow / menuRefresh / menuRestorer / menuExtension / menuLocaleChanged).
  *
  * Fixed entry points (called on the MAIN thread, cheap, must not throw; the callers wrap them anyway):
- *  - {@link #toggle(Context)}: gear short press (KEYCODE_SETTINGS UP without a long press).
+ *  - {@link #gearShort(Context)}: gear short press (KEYCODE_SETTINGS UP without a long press): the quick menu or
+ *    Picture settings, the user's choice (lumen-menu MenuController.onGearShort, GearKeyPrefs).
+ *  - {@link #toggle(Context)}: the card, or closes the menu (the voice assistant's "open the menu").
  *  - {@link #show(Context, String)}: open at a section page (IR KEYSTONE/LENS key ->
  *    SECTION_PROJECTION = the Keystone page). null / unknown = the tile grid or the card.
  *
@@ -93,6 +95,14 @@ public final class QuickPanel {
             Family.menuToggle(ctx);
         } catch (Throwable t) {
             Log.e(TAG, "toggle failed", t);
+        }
+    }
+
+    public static void gearShort(Context ctx) {
+        try {
+            Family.menuGearShort(ctx);
+        } catch (Throwable t) {
+            Log.e(TAG, "gear short press failed", t);
         }
     }
 

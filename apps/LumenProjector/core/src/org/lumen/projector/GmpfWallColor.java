@@ -4,6 +4,7 @@ package org.lumen.projector;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.wallcolor.WallColor;
 import org.lumen.wallcolor.WallColorStep;
 import org.lumen.wallcolor.WallColorHal;
@@ -44,6 +45,9 @@ public final class GmpfWallColor implements WallColorHal {
                         ok = g.useAutoColorOriginal();
                         Log.i(TAG, "setAutoColorDefault() = " + ok);
                 }
+                // the vendor's DB_OFF:setAC: the dynamic black on screen is the one the user's option Same contrast and
+                // DBLE everywhere holds now, so no check turns it back on over the wall colour (AC_OFF:setDBon)
+                if (c != WallColorStep.AE_OFF) ContrastHold.mutex(g, g2);
             } catch (Exception e) {
                 Log.w(TAG, c + " failed: " + e);
             } finally {

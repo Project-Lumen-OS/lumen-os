@@ -59,7 +59,7 @@ def st():
     s = {"tiles": {}, "watch": {}, "picks": [], "rows": [], "raw": t}
     for line in t.splitlines():
         line = line.strip()
-        for tag in ("menu", "focus", "cell", "edit", "adjust", "sets", "cardrows"):
+        for tag in ("menu", "focus", "cell", "edit", "adjust", "sets", "cardrows", "page"):
             if line.startswith("walk.%s " % tag):
                 s[tag] = line[len(tag) + 6:]
         if line.startswith("walk.tile "):
@@ -68,6 +68,8 @@ def st():
         elif line.startswith("walk.watch "):
             k, rest = line[11:].split(" ", 1)
             s["watch"][k] = rest
+        elif line.startswith("walk.pickbox "):
+            s["boxes"] = [p.split("~") for p in line[13:].split(" | ") if p]
         elif line.startswith("walk.picks "):
             s["picks"] = [p.split("~") for p in line[11:].split(" | ") if p]
         elif line.startswith("walk.row "):
@@ -204,8 +206,18 @@ def add_from_list(item):
 
 
 def add_making_room(item):
-    """Adds `item` from the list; a full card refuses with its note, then the next spare tile goes and it tries again."""
+    """Adds `item` from the list. A card with no free tile place puts it into the free circle of the top row (any free
+    place takes a new item); this walk wants it as a tile, so the circle goes again, the next spare tile goes and it is
+    added again. A card with no free place at all refuses with its note, then the next spare tile goes."""
     r = add_from_list(item)
+    while r == "added" and SPARE and st()["grid"] and item in st()["grid"][0]:
+        check("a card without a free tile place takes %s into the free circle" % item, True)
+        check("the %s circle removed again" % item, remove_tile(item), st()["grid"])
+        gone = SPARE.pop(0)
+        if gone in [k for row in st()["grid"] for k in row]:
+            check("the %s tile removed to make room" % gone, remove_tile(gone), st()["grid"])
+        to_sheet()
+        r = add_from_list(item)
     while r == "refused" and SPARE:
         check("a full card refuses %s with a note, the editor stays in the list" % item, mode(st()) == 0, st().get("edit"))
         gone = SPARE.pop(0)
@@ -335,6 +347,12 @@ def main():
     sheet_go(CHOICE)
     key("ok", 1.0)
     check("OK on a found item in the menu opens its inspector", mode(st()) == 1, st().get("edit"))
+    looks = [(b[0], int(b[1]), int(b[2]), int(b[3]), int(b[4])) for b in st().get("boxes", []) if b[0].startswith("look.")]
+    check("the inspector shows every look of %s as a card (%d)" % (CHOICE, len(looks)), len(looks) >= 3, looks)
+    check("no look card is squeezed (a lone card in its row keeps its height)", all(b[4] >= 90 for b in looks), looks)
+    check("no two look cards overlap", not any(a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4]
+                                                and b[2] < a[2] + a[4] for i, a in enumerate(looks) for b in looks[i + 1:]), looks)
+    shot("inspector_looks.png")
     key("back", 1.0)
     s = st()
     check("BACK from the inspector: the search results again", mode(s) == 4 and "query=memc" in s.get("edit", ""), s.get("edit"))

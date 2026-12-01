@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Emulator mutants of the quick menu tiles (2026-11-24, any row of the full menu as a tile): each mutant breaks
 one rule of the Android side (the tile works its row of the full menu, the strip, the greyed tile, the editor's All
-settings list) and test/ui/quick_walk.py on the X50 Ultra (or, where named, the Z9X) test APK must turn red. The host side has its mutants in
-test/mutate.py. Edits the files IN PLACE and puts each one back: run it only on a scratch clone, with an emulator.
+settings list) and test/ui/quick_walk.py on the X50 Ultra (or, where named, the Z9X) test APK must turn red; the iris
+mutants run test/ui/iris_tile_walk.py on the TITAN H0063 test APK. The host side has its mutants in test/mutate.py. Edits the files IN PLACE and puts each one back: run it only on a scratch clone, with an emulator.
 
     python3 apps/core/lumen-menu/test/ui/mutate_quick.py SERIAL [OUT]
     MUT_ONLY=REGEX ...   only the mutants whose name matches
@@ -19,7 +19,8 @@ MOD = os.path.dirname(os.path.dirname(HERE))
 P = os.path.join(MOD, "src/org/lumen/projector/")
 MC, UI = P + "panel/MenuController.java", P + "ui/PageAccess.java"
 MODELS = {"x50": ("g0111", "X50Projector", ["picture.memc", "picture.dynamic_black", "--via", "Professional settings"]),
-          "z9x": ("horse_popular", "Z9xProjector", ["picture.memc", "picture.ai_contrast"])}
+          "z9x": ("horse_popular", "Z9xProjector", ["picture.memc", "picture.ai_contrast"]),
+          "titan_iris": ("h0063", "X50Projector", [], "iris_tile_walk.py")}
 MUTANTS = [
     ("choice tile: OK no longer steps", MC, "PageAccess.cycle((ChoiceRow) row);\n", "PageAccess.activate((Row) row);\n"),
     ("choice tile: no round to the first option", UI, "        if (r.getSelected() + 1 >= choiceCount(r)) r.setSelected(-1);", ""),
@@ -38,6 +39,15 @@ MUTANTS = [
     ("editor: the search result dropped", P + "panel/QuickEditMode.java", "            else showRows(null);\n", ""),
     ("editor: the add from the search goes back to the catalogue", P + "panel/QuickEditMode.java",
      "        if (list == ROWS) showRows(key);\n        else showCatalogue(key);", "        showCatalogue(key);"),
+    ("iris tile: OK steps it blind again (circle, tile)", MC, "            if (row instanceof ChoiceRow && slides(id)) return openChooser(id);\n", "",
+     "titan_iris"),
+    ("iris tile: its row stepped instead of shown", MC, "            if (row instanceof ChoiceRow && slides(id)) return openChooser(id);",
+     "            if (row instanceof ChoiceRow && slides(id)) { PageAccess.cycle((ChoiceRow) row); return true; }", "titan_iris"),
+    ("iris tile: the slider kind not asked (any choice tile shows its row)", MC, "        return it != null && it.kind == ItemKind.SLIDER;",
+     "        return it != null;"),
+    ("iris tile: the slider look loses its inline slider", MC,
+     "        if (pl.as == Presentation.SLIDER) {\n            QpdSliderRow r = sliderOf(pl.id);",
+     "        if (pl.as == Presentation.SLIDER && !MenuSpec.isSliderTile(pl.id)) {\n            QpdSliderRow r = sliderOf(pl.id);", "titan_iris"),
     ("editor: reset keeps the user's menu", os.path.join(MOD, "src/org/lumen/menu/quick/QuickEditor.java"), "    public void reset() {\n", "    public void reset() { if (true) return;\n"),
 ]
 
@@ -53,7 +63,7 @@ def main():
         name, path, old, new = m[:4]
         if only and not re.search(only, name):
             continue
-        dev, app, walk_args = MODELS[m[4] if len(m) > 4 else "x50"]
+        dev, app, walk_args, *script = MODELS[m[4] if len(m) > 4 else "x50"]
         src = open(path, encoding="utf-8").read()
         if src.count(old) != 1:
             print("BROKEN  " + name + " (anchor found %d times)" % src.count(old))
@@ -70,7 +80,7 @@ def main():
             pkg = open(os.path.join(out, "package")).read().strip()
             subprocess.run([adb, "-s", serial, "install", "-r", "-g", os.path.join(out, "walk.apk")], capture_output=True)
             subprocess.run([adb, "-s", serial, "shell", "cmd", "locale", "set-app-locales", pkg, "--locales", "en-US"])
-            w = subprocess.run([sys.executable, os.path.join(HERE, "quick_walk.py"), serial, pkg] + walk_args, env=env,
+            w = subprocess.run([sys.executable, os.path.join(HERE, script[0] if script else "quick_walk.py"), serial, pkg] + walk_args, env=env,
                                capture_output=True, text=True)
             fail = [l for l in w.stdout.splitlines() if l.startswith("FAIL ")]
             if w.returncode != 0 and fail:

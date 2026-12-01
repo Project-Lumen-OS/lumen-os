@@ -20,8 +20,6 @@
     <string name="hero_more">详细信息</string>
     <string name="hero_kind_next">下一集</string>
     <string name="apps_install_usb">从 U 盘安装</string>
-    <string name="input_standby">待机</string>
-    <string name="input_on">已开启</string>
     <string name="input_wake_hint">按 OK 键唤醒</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">“%1$s” · 就绪</string>
@@ -77,7 +75,6 @@
     <string name="source_title">信号源</string>
     <string name="mirror_sub">AirPlay 和 Miracast</string>
     <string name="usb_drive">U 盘</string>
-    <string name="nothing_connected">未连接设备</string>
     <string name="se_line">第 %1$s 季 第 %2$s 集</string>
     <string name="left_min">剩余 %1$d 分钟</string>
     <string name="left_h">剩余 %1$d 小时</string>
@@ -97,4 +94,8 @@
     <string name="details_rating">TMDB 评分 %1$s</string>
     <string name="details_where">观看平台：%1$s</string>
     <string name="search_open_app">打开应用</string>
+    <string name="update_chip">更新到 Lumen OS %1$s</string>
+    <string name="update_chip_busy">正在更新到 Lumen OS %1$s</string>
+    <string name="update_chip_restart">重启以完成更新</string>
+    <string name="update_hide">在下个版本前隐藏</string>
 </resources>

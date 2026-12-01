@@ -63,7 +63,7 @@ public final class PictureSettingsRule {
         /** The page that holds {@code f} (a slider by its picture.pq row), or null. */
         Page pageOf(FeatureId f) {
             if (f == null) return null;
-            FeatureId row = f.parent != null ? f.parent : f;
+            FeatureId row = f.row();
             for (Page p : pages) if (p.has(row)) return p;
             return null;
         }
@@ -74,8 +74,9 @@ public final class PictureSettingsRule {
      * HB dapengse / dapenghm / dapengfhm trees and the X50 family dianapro / dianamax / dianahy / athena35ultramax
      * trees, the same children. Brightness / contrast / saturation / sharpness, motion compensation, colour
      * temperature, white balance and its pages, gamut, colour optimisation, colour correction and its rows, gamma and
-     * its value, HDR tone mapping, local and dynamic contrast, AI contrast, dynamic black and its level tuning
-     * (image_mode_vibrant_correct, X50 family), the dynamic black page and its rows (dynamic_black_setting, X50 family
+     * its value, HDR tone mapping and the HDR page with its rows, local and dynamic contrast, AI contrast, dynamic black
+     * and its level tuning (image_mode_vibrant_correct, X50 family), the Lumen option Same contrast and DBLE everywhere (MT9681
+     * family), the dynamic black page and its rows (dynamic_black_setting, X50 family
      * on v1.3.38), noise reduction, super resolution, the auto mode switch, reset this picture mode, and the professional page that holds such rows on
      * the HB. Not on it: the picture mode, the light, Boost, reset all, aspect ratio, the HDMI rows.
      */
@@ -95,7 +96,7 @@ public final class PictureSettingsRule {
             FeatureId.PICTURE_CC, FeatureId.PICTURE_CC_COLOR, FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION,
             FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET,
             FeatureId.PICTURE_HDR, FeatureId.PICTURE_HDR_SCREEN_SIZE, FeatureId.PICTURE_HDR_SCREEN_GAIN,
-            FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE));
+            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE));
 
     /**
      * Picture mode 3.0, two pages with their own texts (the Z9X dapeng tree). image_mode_basic_setting: the auto mode
@@ -135,7 +136,19 @@ public final class PictureSettingsRule {
 
     /** True for a row (or a slider of a row) that stays closed in game mode, {@link #GAME_LATENCY}. */
     public static boolean gameLatency(FeatureId f) {
-        return f != null && GAME_LATENCY.contains(f.parent != null ? f.parent : f);
+        return f != null && GAME_LATENCY.contains(f.row());
+    }
+
+    /**
+     * The picture mode list, closed while the game mode runs on every family: stock SettingMutexManager.mutex refuses the
+     * entry image_mode_4_state / image_mode_3_state (image_mode_mutex_game_run) and the older image_mode_state
+     * (image_mode_mutex_close_game) when getGameModeProp reads state 0, in the X50 / TITAN / RS30 1.3.38, G0170, HB
+     * G0148 / G0130, Z9X 6.15.62 and Play 6 newsettings. The vendor itself refuses only the game picture mode 4
+     * (DispDispatchV4::_setPictureMode), so any other mode written in game mode loads that mode's own picture (its
+     * motion compensation too) under the running game mode: the menu is the only guard, as on stock.
+     */
+    public static boolean gamePictureMode(FeatureId f) {
+        return f == FeatureId.PICTURE_MODE;
     }
 
     /** Is {@code f} (or the picture.pq row of a slider) on a stock picture settings page of {@code layout}? */
@@ -150,6 +163,7 @@ public final class PictureSettingsRule {
      */
     public static <E extends Exception> String check(Layout layout, FeatureId f, Read<Boolean, E> gameOn,
             Read<Integer, E> pictureMode, Read<Integer, E> hdrType) throws E {
+        if (gamePictureMode(f)) return Boolean.TRUE.equals(gameOn.get()) ? NOTE_GAME : null;
         Page page = layout.pageOf(f);
         if (page == null) return null;
         if (gameLatency(f) && Boolean.TRUE.equals(gameOn.get())) return NOTE_GAME;

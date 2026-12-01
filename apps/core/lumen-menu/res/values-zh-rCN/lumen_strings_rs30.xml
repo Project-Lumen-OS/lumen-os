@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">彩虹效应抑制</string>
+    <string name="lumen_m_keep_contrast">对比度和 DBLE 处处相同</string>
+    <string name="lumen_m_keep_contrast_note">AI 对比度、动态黑位、局部对比度和动态对比度在所有地方都保持一致：SDR 和 HDR、所有图像模式、所有输入源。改动一项，所有地方立即生效。</string>
     <string name="lumen_m_anti_rbe_mode">彩虹效应抑制模式</string>
     <string name="lumen_m_anti_rbe_enhanced">增强</string>
     <string name="lumen_m_zoom_move">画面位移</string>

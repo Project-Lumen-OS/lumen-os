@@ -68,7 +68,9 @@ ABBREVIATIONS = {
 PHRASES = ("Dolby Vision Bright", "Dolby Vision Dark", "Dolby Vision IQ", "IMAX Enhanced", "HDR Vivid", "ISF Day",
            "ISF Night", "Screen Mirroring", "Control Center", "Lumen OS Live")
 ABBREVIATIONS |= {"HEVC", "AVC", "AOSP", "DRM", "TMDB", "PDIF", "DVI", "SIDEBAND", "FPGA", "GNU", "GPL", "LGPL", "ALAC",
-                  "SSL", "MIT", "BSD"}
+                  "SSL", "MIT", "BSD", "DMD"}
+# DBLE: dynamic black level enhancement, the maintainer's short name in the option Same contrast & DBLE everywhere (2026-11-30)
+ABBREVIATIONS |= {"DBLE"}
 # texts that may keep their wording for now, each with the reason
 EXEMPT = {
     ("apps/Z9xLineagePlatformOverlay/res/values/strings.xml", "lineageos_system_label"):
@@ -146,6 +148,12 @@ SUBTITLES = {
     "lamp": "the keys to Boost (a hidden gesture is taught on the element itself)",
     "boost": "the stock Boost text of the model (boost.summary)",
     "signal.refresh": "the plain warning of a polling row that can cost frames (developer tools rule)",
+    "picture.keep_contrast": "the owner's own text of the option Same contrast and DBLE everywhere (2026-11-30: one value "
+                             "everywhere, SDR and HDR, every picture mode and input)",
+    "picture.dble_off_3d": "the hint the owner asked for under the option Turn off DBLE in 3D (2026-11-30): which glasses it "
+                           "is for",
+    "picture.iris_light": "the owner's hint of the option Allow lowering brightness at F5.5 and F7 (2026-11-30: lower "
+                          "only, never above the stock light level)",
 }
 TIP_TEXTS = {
     "focus_guide_front": "how to hold the remote for the focus (a key hint)",

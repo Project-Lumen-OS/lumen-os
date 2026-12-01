@@ -99,7 +99,7 @@ WEIGHTS = [
 # (file, fragment of a title's line, fragment of its text's line): the title is at least as large as its text
 HEADS = [
     ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "LINE_TITLE = Theme.Text.", " LINE = Theme.Text."),
-    ("apps/core/lumen-updater/src/org/lumen/updater/Ui.java", "NOTICE_TITLE = Theme.Text.", "CARD_TEXT = Theme.Text."),
+    ("apps/core/lumen-updater/src/org/lumen/updater/Ui.java", "NOTICE_TITLE = Theme.Text.", " BODY = Theme.Text."),
     (X + "LensMemoryActivity.java", "R.string.lumen_m_lens_memory), Theme.Text.", "current ? Theme.Text."),
 ]
 

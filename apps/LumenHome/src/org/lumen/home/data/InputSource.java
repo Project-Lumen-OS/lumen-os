@@ -43,9 +43,31 @@ public final class InputSource {
     private static final Pattern HW = Pattern.compile("/HW(\\d+)$");
     private static final Pattern CONSOLE = Pattern.compile("(?i)playstation|ps[345]|xbox|nintendo|switch|steam");
 
+    /**
+     * The Inputs chips' cards: every HDMI port of ours as the HDMI app reports it (lumen-hdmiports, its one port
+     * state, its order), then the inputs of other TV inputs from the framework (ours too when the HDMI app does not
+     * answer). Each card: {@code desc} the port's name, {@code title} the name of what is on it (the user's name of
+     * the input, else the device's; empty without one), {@code state} a port state. PortChip makes the chip's lines.
+     */
     public static List<Card> inputs(Context c, Map<String, String> customLabels) {
         ArrayList<Card> out = new ArrayList<>();
         TvInputManager tim = c.getSystemService(TvInputManager.class);
+        // the one HDMI port state (lumen-hdmiports, org.lumen.tvinput PortState): never decided here
+        List<HdmiPort> ports = HdmiPorts.read(c);
+        if (ports != null) {
+            int[] showing = HdmiPorts.open(c);
+            for (HdmiPort p : ports) {
+                if (p.inputId == null || isHidden(c, tim, p.inputId)) continue;
+                Card k = new Card(Card.INPUT, p.inputId, "");
+                k.icon = R.drawable.ic_hdmi;
+                k.pkg = TVINPUT_PKG;
+                k.showing = contains(showing, p.port);
+                portCard(k, p, customLabels.get(p.inputId), "HDMI " + p.port);
+                // the device's own input routes to it; on an asleep device the HDMI app's viewer offers OK to wake
+                k.intent = TvContract.buildChannelUriForPassthroughInput(p.target()).toString();
+                out.add(k);
+            }
+        }
         if (tim == null) return out;
         List<TvInputInfo> all;
         try {
@@ -54,22 +76,19 @@ public final class InputSource {
             Log.w(App.TAG, "tv inputs: " + t);
             return out;
         }
-        // the one HDMI port state (lumen-hdmiports, org.lumen.tvinput PortState): never decided here
-        List<HdmiPort> read = HdmiPorts.read(c);
-        Map<Integer, HdmiPort> ports = new HashMap<>();
-        if (read != null) for (HdmiPort p : read) ports.put(p.port, p);
-        int[] showingPorts = read == null ? new int[0] : HdmiPorts.open(c);
-        HashMap<String, List<TvInputInfo>> children = new HashMap<>();
         ArrayList<TvInputInfo> tops = new ArrayList<>();
+        HashMap<String, List<TvInputInfo>> children = new HashMap<>();
         for (TvInputInfo ii : all) {
             if (isHidden(c, ii)) continue;
+            boolean ours = TVINPUT_PKG.equals(ii.getServiceInfo().packageName);
+            if (ports != null && ours) continue;               // the HDMI app's ports, above
             if (ii.getParentId() != null) {
                 children.computeIfAbsent(ii.getParentId(), k -> new ArrayList<>()).add(ii);
             } else if (ii.getType() != TvInputInfo.TYPE_TUNER || ii.isPassthroughInput()) {
                 tops.add(ii);
             }
         }
-        // ours first (HW1, HW2), then other passthrough inputs
+        // ours first (HW1, HW2: an HDMI app without port states), then other passthrough inputs
         tops.sort((a, b) -> {
             boolean oa = TVINPUT_PKG.equals(a.getServiceInfo().packageName);
             boolean ob = TVINPUT_PKG.equals(b.getServiceInfo().packageName);
@@ -78,45 +97,32 @@ public final class InputSource {
         });
         for (TvInputInfo ii : tops) {
             Card k = new Card(Card.INPUT, ii.getId(), "");
-            int port = port(ii);
-            String portLabel = label(c, ii);
             List<TvInputInfo> kids = children.get(ii.getId());
-            HdmiDeviceInfo dev = kids != null && !kids.isEmpty() ? kids.get(0).getHdmiDeviceInfo() : null;
-            k.icon = icon(dev);
+            k.icon = icon(kids != null && !kids.isEmpty() ? kids.get(0).getHdmiDeviceInfo() : null);
             k.pkg = ii.getServiceInfo().packageName;
-            k.showing = port > 0 && contains(showingPorts, port);
-            k.color = 0;
-            HdmiPort hp = TVINPUT_PKG.equals(k.pkg) ? ports.get(port) : null;
+            k.desc = label(c, ii);
             String custom = customLabels.get(ii.getId());
-            if (hp != null) {
-                portCard(c, k, hp, custom, portLabel);
-            } else {                                   // another TV input's input, or the HDMI app does not answer
-                boolean named = custom != null && !custom.isEmpty();
-                k.title = named ? custom : portLabel;
-                k.desc = named ? portLabel : "";
-                int st;
-                try {
-                    st = tim.getInputState(ii.getId());
-                } catch (Throwable t) {
-                    st = TvInputManager.INPUT_STATE_DISCONNECTED;
-                }
-                k.state = st;
-                k.meta = stateText(c, st);
-                k.intent = TvContract.buildChannelUriForPassthroughInput(ii.getId()).toString();
+            k.title = custom != null ? custom : "";
+            int st;
+            try {
+                st = tim.getInputState(ii.getId());
+            } catch (Throwable t) {
+                st = TvInputManager.INPUT_STATE_DISCONNECTED;
             }
+            k.state = PortChip.ofTif(st);
+            k.intent = TvContract.buildChannelUriForPassthroughInput(ii.getId()).toString();
             out.add(k);
         }
         return out;
     }
 
-    public static String stateText(Context c, int st) {
-        switch (st) {
-            case TvInputManager.INPUT_STATE_CONNECTED:
-                return c.getString(R.string.input_connected);
-            case TvInputManager.INPUT_STATE_CONNECTED_STANDBY:
-                return c.getString(R.string.input_standby);
-            default:
-                return c.getString(R.string.input_not_connected);
+    /** The user hid the input in the TV settings. */
+    private static boolean isHidden(Context c, TvInputManager tim, String inputId) {
+        try {
+            TvInputInfo ii = tim == null ? null : tim.getTvInputInfo(inputId);
+            return ii != null && isHidden(c, ii);
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -137,17 +143,6 @@ public final class InputSource {
         }
         int p = port(ii);
         return p > 0 ? "HDMI " + p : ii.getId();
-    }
-
-    /** cec_names: the label the TV input gave a CEC device's input (it may carry the OSD name), or null. */
-    private static String childLabel(Context c, TvInputInfo kid) {
-        try {
-            CharSequence l = kid.loadCustomLabel(c);
-            if (l == null || l.length() == 0) l = kid.loadLabel(c);
-            return l != null ? l.toString() : null;
-        } catch (Throwable t) {
-            return null;
-        }
     }
 
     static int port(TvInputInfo ii) {
@@ -179,43 +174,21 @@ public final class InputSource {
     }
 
     /**
-     * The card of one of our HDMI ports, as the HDMI app describes it (lumen-hdmiports HdmiPort): its state (on,
-     * asleep, no signal, not connected), the device's name over the port's label (a name the user gave the input
-     * still wins), the glyph of its kind in a softened brand accent, and the input to open (the device's own input
-     * routes to it, and on an asleep device the HDMI app's viewer offers OK to wake). {@code c} null: no texts (tests).
+     * The card of one of our HDMI ports, as the HDMI app describes it (lumen-hdmiports HdmiPort): its state, the port's
+     * name ({@code desc}), the name of what is on it ({@code title}: the user's name of the input, else the device's
+     * CEC name, else empty), the glyph of its kind in a softened brand accent. Plain Java (PortChipTest).
      */
-    static void portCard(Context c, Card k, HdmiPort p, String custom, String portLabel) {
-        String label = nonEmpty(p.label, portLabel);
-        if (custom != null && !custom.isEmpty()) {
-            k.title = custom;
-            k.desc = nonEmpty(p.title, label);
-        } else if (p.title != null) {
-            k.title = p.title;
-            k.desc = label;
-        } else {
-            k.title = label;
-            k.desc = "";
-        }
-        k.state = PortChip.state(p.state);
-        k.meta = c == null ? null : devText(c, k.state);
+    static void portCard(Card k, HdmiPort p, String custom, String portLabel) {
+        k.desc = nonEmpty(p.label, portLabel);
+        k.title = custom != null && !custom.trim().isEmpty() ? custom.trim() : p.title != null ? p.title : "";
+        k.state = p.state;
         if ("console".equals(p.kind)) k.icon = R.drawable.ic_gamepad;
         else if ("player".equals(p.kind)) k.icon = R.drawable.ic_player;
         k.color = p.accent == 0 || p.accent == NEUTRAL_ACCENT ? 0 : CecNames.softAccent(p.accent);
-        String target = p.target();
-        if (target != null) k.intent = TvContract.buildChannelUriForPassthroughInput(target).toString();
     }
 
     /** The TV input app's colour for a device without a brand accent. */
     private static final int NEUTRAL_ACCENT = 0xFF3A3F47;
-
-    public static String devText(Context c, int st) {
-        switch (st) {
-            case Card.DEV_ON: return c.getString(R.string.input_on);
-            case Card.DEV_ASLEEP: return c.getString(R.string.input_asleep);
-            case Card.DEV_NO_SIGNAL: return c.getString(R.string.input_no_signal);
-            default: return c.getString(R.string.input_not_connected);
-        }
-    }
 
     private static String nonEmpty(String a, String b) {
         return a != null && !a.trim().isEmpty() ? a.trim() : b;

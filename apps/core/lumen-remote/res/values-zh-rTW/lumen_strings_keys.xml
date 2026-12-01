@@ -28,4 +28,6 @@
     <string name="lumen_remote_keys_name_contacts">聯絡人鍵</string>
     <string name="lumen_remote_keys_name_calendar">日曆鍵</string>
     <string name="lumen_remote_keys_name_bookmarks">書籤鍵</string>
+    <string name="lumen_remote_keys_do_iris">光圈調整</string>
+    <string name="lumen_remote_keys_do_pro_row">專業設定：%1$s</string>
 </resources>

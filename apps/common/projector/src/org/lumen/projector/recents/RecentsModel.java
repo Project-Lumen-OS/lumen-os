@@ -60,9 +60,10 @@ final class RecentsModel {
      * Banners are decoded for at most this density (Lumen OS 1.0.1, 4K UI at 640 dpi): a 320 dp banner is
      * then 960 px wide, still more than the 4K card (384 design px = 768 px, 830 focused), at about half
      * the memory of the 640 dpi decode (an xhdpi banner becomes 1280 x 720 ARGB = 3.7 MB there, up to
-     * {@value #MAX_CARDS} of them while Recents is open). At 1080p (320 dpi) nothing changes.
+     * {@value #MAX_CARDS} of them while Recents is open). And for at least xhdpi: the UI runs at the stock 240 dpi
+     * since 2026-11-30, where the hdpi copy (480 px) would replace the 640 px source the 1080p card was drawn from.
      */
-    private static final int BANNER_MAX_DPI = DisplayMetrics.DENSITY_XXHIGH;
+    private static final int BANNER_MAX_DPI = DisplayMetrics.DENSITY_XXHIGH, BANNER_MIN_DPI = DisplayMetrics.DENSITY_XHIGH;
 
     /** One card: an app with its tasks (newest first). */
     static final class Card {
@@ -160,12 +161,14 @@ final class RecentsModel {
     /** Worker thread: banner (activity, then app), else icon. Drawables stay with the views only. */
     static void loadArt(Context ctx, Card c) {
         PackageManager pm = ctx.getPackageManager();
-        boolean cap = ctx.getResources().getDisplayMetrics().densityDpi > BANNER_MAX_DPI;
+        int dpi = ctx.getResources().getDisplayMetrics().densityDpi;
+        int cap = Math.min(Math.max(dpi, BANNER_MIN_DPI), BANNER_MAX_DPI);   // 0: decode as the screen asks
+        if (cap == dpi) cap = 0;
         Drawable d = activityBanner(pm, c.component, cap);
         if (d == null) {
             try {
                 ApplicationInfo ai = pm.getApplicationInfo(c.pkg, 0);
-                d = cap ? capped(pm, ai, ai.banner) : null;
+                d = cap != 0 ? capped(pm, ai, ai.banner, cap) : null;
                 if (d == null) d = pm.getApplicationBanner(ai);
             } catch (Throwable ignored) { }
         }
@@ -231,14 +234,14 @@ final class RecentsModel {
         }
     }
 
-    /** The banner of {@code cn} (its own, else its application's), at most {@link #BANNER_MAX_DPI} when {@code cap}; null if none. */
-    private static Drawable activityBanner(PackageManager pm, ComponentName cn, boolean cap) {
+    /** The banner of {@code cn} (its own, else its application's), decoded for {@code cap} dpi unless 0; null if none. */
+    private static Drawable activityBanner(PackageManager pm, ComponentName cn, int cap) {
         if (cn == null) return null;
         Drawable d = null;
-        if (cap) {
+        if (cap != 0) {
             try {
                 ActivityInfo ai = pm.getActivityInfo(cn, 0);
-                d = capped(pm, ai.applicationInfo, ai.getBannerResource());
+                d = capped(pm, ai.applicationInfo, ai.getBannerResource(), cap);
             } catch (Throwable ignored) { }
         }
         if (d == null) {
@@ -247,11 +250,11 @@ final class RecentsModel {
         return d;
     }
 
-    /** Resource {@code res} of the app decoded for {@link #BANNER_MAX_DPI} (bitmaps scaled to it), or null. */
-    private static Drawable capped(PackageManager pm, ApplicationInfo app, int res) {
+    /** Resource {@code res} of the app decoded for {@code dpi} (bitmaps scaled to it), or null. */
+    private static Drawable capped(PackageManager pm, ApplicationInfo app, int res, int dpi) {
         if (app == null || res == 0) return null;
         try {
-            return pm.getResourcesForApplication(app).getDrawableForDensity(res, BANNER_MAX_DPI, null);
+            return pm.getResourcesForApplication(app).getDrawableForDensity(res, dpi, null);
         } catch (Throwable t) {
             return null;
         }

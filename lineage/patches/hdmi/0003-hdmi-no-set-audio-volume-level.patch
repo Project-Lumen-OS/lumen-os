@@ -1,0 +1,75 @@
+Lumen OS: the projector never sends <Set Audio Volume Level> (0x73), as the stock XGIMI frameworks.
+
+Every stock XGIMI AudioService has no full volume devices (dexdump of AudioService.<init>: mFullVolumeDevices =
+new HashSet() on Z9X 6.15.62, HB G0148, X50 1.3.38, RS30 G0170, MIRA 1.3.1, Play 6 1.8.127), so HDMI ARC and eARC stay
+variable, HdmiControlService.checkAndUpdateAbsoluteVolumeBehavior stops at its condition 3 and no stock projector ever
+asks a soundbar about <Set Audio Volume Level> or sends it; no stock XGIMI app sets a device volume behaviour.
+LineageOS 21 keeps the AOSP list (HDMI ARC, eARC), so with a bar that does not refuse the 0x7F probe AOSP turns on
+absolute volume and its AbsoluteVolumeChangedListener sends <Set Audio Volume Level> with the index of every set volume
+call (voice assistant, the sleep timer giving the volume back, cmd media_session): Slava's LG WOWCAST on the X50
+(beta24, 2026-11-30) ignored 05:73:03 and 05:73:09, the projector then showed a level the bar did not have, and a bar
+that obeys would take a level that may be stale.
+
+The TV marks the System Audio device as not supporting the message when the framework would probe it
+(querySetAudioVolumeLevelSupport) and when a <Report Features> named it supported (startNewAvbAudioStatusAction), and
+decides again. Absolute volume on the TV is then AOSP's adjust-only one: the volume keys still go to the bar as
+<User Control Pressed>, the bar's <Report Audio Status> still moves the index (HdmiControlService unchanged), no probe,
+no <Set Audio Volume Level>. Device-neutral, every family. Whether absolute volume stays at all is the owner's open
+choice (stock: none); this patch is the part both choices share.
+
+--- a/frameworks/base/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java
++++ b/frameworks/base/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java
+@@ -1255,7 +1255,53 @@
+                 mService.setStreamMusicVolume(audioVolumeLevel, 0);
+             }
+             return Constants.HANDLED;
++        }
++    }
++
++    // Lumen: the projector never sends <Set Audio Volume Level> (0x73), as every stock XGIMI framework (their
++    // AudioService has no full volume devices, so the absolute volume of ARC and eARC never starts and nothing asks a
++    // soundbar about the message). AOSP sent it on every set volume call while ARC used absolute volume (voice, the
++    // sleep timer giving the volume back, a shell command): a bar that ignores it kept its level while the projector
++    // showed the sent one, a bar that obeys took a level that could be stale. Here the System Audio device counts as
++    // not supporting the message, so absolute volume on the TV is adjust-only: the volume keys still go to the bar as
++    // <User Control Pressed>, the bar's <Report Audio Status> still moves the index, the 0x7F probe is never sent.
++    @Override
++    @ServiceThreadOnly
++    void querySetAudioVolumeLevelSupport(int targetAddress) {
++        assertRunOnServiceThread();
++        if (setAudioVolumeLevelUnsupported(targetAddress)) {
++            mService.checkAndUpdateAbsoluteVolumeBehavior();
++        }
++    }
++
++    // Lumen: a <Report Features> that names the message as supported does not turn it on either (see above).
++    @Override
++    @ServiceThreadOnly
++    void startNewAvbAudioStatusAction(int targetAddress) {
++        assertRunOnServiceThread();
++        if (setAudioVolumeLevelUnsupported(targetAddress)) {
++            mService.checkAndUpdateAbsoluteVolumeBehavior();
++            return;
++        }
++        super.startNewAvbAudioStatusAction(targetAddress);
++    }
++
++    // Lumen: marks the device as not supporting <Set Audio Volume Level>; false when it already was or is not known.
++    @ServiceThreadOnly
++    private boolean setAudioVolumeLevelUnsupported(int address) {
++        HdmiCecNetwork network = mService.getHdmiCecNetwork();
++        HdmiDeviceInfo info = network.getCecDeviceInfo(address);
++        if (info == null
++                || info.getDeviceFeatures().getSetAudioVolumeLevelSupport() == FEATURE_NOT_SUPPORTED) {
++            return false;
+         }
++        network.updateCecDevice(info.toBuilder()
++                .setDeviceFeatures(info.getDeviceFeatures().toBuilder()
++                        .setSetAudioVolumeLevelSupport(FEATURE_NOT_SUPPORTED)
++                        .build())
++                .build());
++        Slog.d(TAG, "<Set Audio Volume Level> not used for " + address + ": adjust-only absolute volume");
++        return true;
+     }
+ 
+     void announceOneTouchRecordResult(int recorderAddress, int result) {

@@ -74,6 +74,53 @@ public final class ZoomScaleTest {
         try { new ZoomScale(0, 1); } catch (IllegalArgumentException e) { threw = true; }
         eq("max 0 refused", threw, true);
 
+        // the Z9X stock dial with its digital tail: 117 optical 0..12, digital 0..36 (logs/z9x_zoom_103 02:13:46),
+        // 153(12,10) = 1: 1 + 13 + 36 = 50 positions; the optical part is the 14-position scale above, unchanged
+        ZoomScale z = new ZoomScale(12, 1, 36);
+        eq("z positions", z.positions(), 50);
+        eq("z optical last", z.opticalLast(), 13);
+        eq("z last", z.last(), 49);
+        eq("z digital", z.digital(), 36);
+        eq("z biggest still the limit position", z.progress(0, -1, 0), 0);
+        for (int c = 0; c <= 12; c++) eq("z p(98 " + c + ")", z.progress(c, 0, 0), c + 1);
+        for (int d = 1; d <= 36; d++) eq("z p(digital " + d + ")", z.progress(12, 0, d), 13 + d);
+        eq("z digital away from the optical end", z.progress(11, 0, 1), -1);
+        eq("z digital with the limit read", z.progress(12, -1, 1), -1);
+        eq("z digital beyond 117", z.progress(12, 0, 37), -1);
+        eq("z digital negative", z.progress(12, 0, -1), -1);
+        eq("z optical end lossless", z.isDigital(13), false);
+        eq("z first digital", z.isDigital(14), true);
+        eq("z last digital", z.isDigital(49), true);
+        eq("z past the end", z.isDigital(50), false);
+        eq("z limit not digital", z.isDigital(0), false);
+        eq("z size of the optical end", z.sizeNumber(13), 37);
+        eq("z smallest is 1", z.sizeNumber(49), 1);
+        eq("z biggest is 50", z.sizeNumber(0), 50);
+        // presses as stock: smaller at the optical end = 118(1), bigger at the first digital step = 118(0)
+        eq("z smaller at the optical end", z.move(13, 1), new int[] {118, 1});
+        eq("z bigger at digital 1", z.move(14, -1), new int[] {118, 0});
+        eq("z bigger at the optical end", z.move(13, -1), new int[] {95, 11});
+        eq("z smaller before the optical end", z.move(12, 1), new int[] {95, 12});
+        for (int k = 14; k < 49; k++) eq("z smaller at " + k, z.move(k, 1), new int[] {118, k - 12});
+        for (int k = 15; k <= 49; k++) eq("z bigger at " + k, z.move(k, -1), new int[] {118, k - 14});
+        eq("z smaller at the end", z.move(49, 1), null);
+        eq("z limit zone kept", z.move(0, 1), new int[] {189, 0});
+        int q = 0;
+        for (int i = 0; i < 80; i++) { if (z.move(q, 1) == null) break; q++; }
+        eq("z walk smaller ends at", z.sizeNumber(q), 1);
+        for (int i = 0; i < 80; i++) { if (z.move(q, -1) == null) break; q--; }
+        eq("z walk bigger ends at", z.sizeNumber(q), 50);
+        // a refused last digital step drops a digital position, never an optical one
+        eq("z refuse 118(36)", z.refusedAtEnd(48, 1), true);
+        eq("z digital after", z.digital(), 35);
+        eq("z optical kept", z.max(), 12);
+        eq("z refusal in the tail", z.refusedAtEnd(30, 1), false);
+        // a bad 117 digital count means no tail
+        eq("digital 201 = none", new ZoomScale(12, 1, 201).digital(), 0);
+        eq("digital -3 = none", new ZoomScale(12, 1, -3).digital(), 0);
+        eq("no tail = the old scale", new ZoomScale(12, 1, 0).positions(), 14);
+        eq("no tail: no digital move", new ZoomScale(12, 1, 0).move(13, 1), null);
+
         System.out.println("ZoomScaleTest: " + (n - bad) + "/" + n + " passed");
         if (bad != 0) System.exit(1);
     }

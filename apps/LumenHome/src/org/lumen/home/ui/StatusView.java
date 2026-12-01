@@ -16,18 +16,26 @@ import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * The Витрина's corner: weather (icon 32, 26/500) and the clock (34/600, tabular digits), right aligned on the
- * margin at y 56. White with a soft shadow over art, the theme's ink on the bare field.
+ * The Витрина's corner: the update chip while an update waits ({@link UpdateChip}), the network mark, weather (icon
+ * 32, 26/500) and the clock (34/600, tabular digits), right aligned on the margin at y 56. White with a soft shadow
+ * over art, the theme's ink on the bare field.
  */
 public class StatusView extends LinearLayout {
     private final ImageView mWxIcon, mNet, mVpn;
     private final TextView mWx, mClock;
+    private final UpdateChip mUpdate;
     private boolean mOnArt = true;
 
     public StatusView(Context c) {
         super(c);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        setClipChildren(false);    // the focused update chip grows and casts its shadow past the corner's box
+        setClipToPadding(false);
+        mUpdate = new UpdateChip(c);
+        LayoutParams up = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT);
+        up.setMarginEnd(Theme.px(Space.ITEM_GAP_HOME_STATUS_GAP));
+        addView(mUpdate, up);
         // the network mark (4PDA 2026-11-22): Wi-Fi bars, the cable or crossed Wi-Fi, a key beside it while a VPN is on
         mNet = new ImageView(c);
         addView(mNet, new LayoutParams(Theme.px(30), Theme.px(30)));
@@ -56,6 +64,12 @@ public class StatusView extends LinearLayout {
         if (onArt == mOnArt) return;
         mOnArt = onArt;
         restyle();
+        mUpdate.setInk(onArt);
+    }
+
+    /** The update chip (hidden until Home shows an offer). */
+    public UpdateChip update() {
+        return mUpdate;
     }
 
     public void restyle() {
@@ -73,6 +87,7 @@ public class StatusView extends LinearLayout {
         float r = mOnArt ? Theme.pxf(Elevation.E5) : 0;
         mWx.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_SHADOW_HOME_CLOCK : 0);
         mClock.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_SHADOW_HOME_CLOCK : 0);
+        if (mUpdate != null) mUpdate.restyle();
     }
 
     /** The network mark: {@link org.lumen.home.model.NetIcon} icon, and the VPN key beside it. */
@@ -98,7 +113,8 @@ public class StatusView extends LinearLayout {
 
     /** The corner for {@code dumpsys activity} (test/ui): the network mark (NetIcon, -1 never set), VPN key, clock. */
     public String state() {
-        return "net=" + mNetIcon + " vpn=" + mVpnOn + " clock=" + mTimeShown;
+        return "net=" + mNetIcon + " vpn=" + mVpnOn + " clock=" + mTimeShown + " update="
+                + (mUpdate.getVisibility() == VISIBLE ? mUpdate.getText() : "-");
     }
 
     /** The weather and the clock of the corner (hidden while the big clock shows them); the network mark always stays. */

@@ -9,6 +9,8 @@
     <string name="lumen_m_gamut_bt709">BT.709</string>
     <string name="lumen_m_gamut_adobe">Adobe RGB</string>
     <string name="lumen_m_anti_rbe">レインボー低減</string>
+    <string name="lumen_m_keep_contrast">どこでも同じコントラストと DBLE</string>
+    <string name="lumen_m_keep_contrast_note">AI コントラスト、ダイナミックブラック、ローカルコントラスト、ダイナミックコントラストはどこでも同じになります。SDR と HDR、すべての画像モード、すべての入力で共通です。1 つ変えると、すべてに反映されます。</string>
     <string name="lumen_m_anti_rbe_mode">レインボー低減モード</string>
     <string name="lumen_m_anti_rbe_enhanced">強化</string>
     <string name="lumen_m_zoom_move">画面移動</string>

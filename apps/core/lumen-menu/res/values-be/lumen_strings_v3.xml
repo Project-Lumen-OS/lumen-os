@@ -19,4 +19,6 @@
     <string name="lumen_m_iris_dynamic">Дынамічны</string>
     <string name="lumen_m_iris_lamp_dynamic">Пры дынамічным IRIS яркасць не мяняецца.</string>
     <string name="lumen_m_iris_lamp_held">Пры гэтым значэнні IRIS яркасць не мяняецца.</string>
+    <string name="lumen_m_iris_light">Дазволіць зніжаць яркасць на F5.5 і F7</string>
+    <string name="lumen_m_iris_light_note">Ніколі не ярчэй за заводскую яркасць</string>
 </resources>

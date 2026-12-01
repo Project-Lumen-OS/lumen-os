@@ -135,8 +135,8 @@ def hdmi_page_checks(where):
     s = state()
     check(where + ": OK opens the HDMI page", page(s) == HDMI, s["menu"])
     cls = [re.search(r"class=(\w+)", r).group(1) for r in s["rows"]]
-    check(where + ": the menu's rows (two switches, the power-on choice)", cls[:3] == ["ToggleRow", "ToggleRow", "ChoiceRow"],
-          cls)
+    check(where + ": the menu's rows (three switches, the Back note, the power-on choice)",
+          cls[:5] == ["ToggleRow", "ToggleRow", "ToggleRow", "TextRow", "ChoiceRow"], cls)
     return s
 
 
@@ -147,6 +147,13 @@ def port_checks(s):
     check("port 3 (empty): not connected", field(r3, "value") == OFF, r3)
     check("Source key: ports 1 and 2, the CEC name", "connected=[1, 2]" in s["source"] and "2:" + NAME in s["source"],
           s["source"])
+    # X50 beta24 (2026-11-30): the HDMI app names the eARC port after its soundbar (PortRule), the state stays the word
+    fake(1, title="LG WOWCAST")
+    s = state()
+    r1 = port_row(s, 1)
+    check("eARC soundbar: port 1 shows its CEC name and is connected",
+          "LG WOWCAST" in (field(r1, "title") or "") and field(r1, "value") == ON, r1)
+    fake(1, title="")
     fake(3, "on")
     s = state()
     check("plug: port 3 turns connected on the open page", field(port_row(s, 3), "value") == ON, port_row(s, 3))
@@ -178,6 +185,26 @@ def port_checks(s):
     key("ok", 1.5)
     check("OK again: off in the HDMI app", "auto_switch_on_plug=false" in prefs(), prefs())
     check("the focus stays on the switch", field(state()["focus"], "title") == S["lumen_m_hdmi_auto_switch"], state()["focus"])
+    back_leaves_checks()
+
+
+def back_leaves_checks():
+    """Exit HDMI with the Back button: on as stock, OK turns it off in the HDMI app and back on, the focus stays."""
+    for _ in range(6):
+        if field(state()["focus"], "title") == S["lumen_m_hdmi_back_leaves"]:
+            break
+        key("down", 0.6)
+    f = state()["focus"]
+    check("DOWN reaches the Back switch", field(f, "title") == S["lumen_m_hdmi_back_leaves"], f)
+    check("Back switch: on by default, as stock", field(f, "checked") == "true" and "back_leaves_input=true" in prefs(), f)
+    check("the note under it is shown", S["lumen_m_hdmi_back_leaves_note"] in state()["raw"], "")
+    key("ok", 1.5)
+    f = state()["focus"]
+    check("OK: the Back switch off", field(f, "checked") == "false", f)
+    check("OK: off in the HDMI app", "back_leaves_input=false" in prefs(), prefs())
+    check("the focus stays on the Back switch", field(f, "title") == S["lumen_m_hdmi_back_leaves"], f)
+    key("ok", 1.5)
+    check("OK again: on in the HDMI app", "back_leaves_input=true" in prefs(), prefs())
 
 
 def main():

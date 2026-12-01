@@ -26,7 +26,7 @@ public final class HdmiPorts {
 
     /** The HDMI options of the HDMI app (get_hdmi_prefs / set_hdmi_pref). */
     public static final String AUTO_SWITCH = "auto_switch_on_plug", RETURN_HOME = "return_home_on_unplug",
-            BOOT_SOURCE = "boot_source";
+            BACK_LEAVES = "back_leaves_input", BOOT_SOURCE = "boot_source";
     /** {@link #BOOT_SOURCE}: the home screen, else an HDMI port number. */
     public static final int BOOT_HOME = 0;
 
@@ -54,6 +54,16 @@ public final class HdmiPorts {
         return out;
     }
 
+    /**
+     * The one wording of a port state in the app's language: the shared text HdmiPort.wordKey names. Every app with
+     * this module carries lumen-common-strings (module.conf depends=), so the text is always there.
+     */
+    public static String words(Context c, int state) {
+        String key = HdmiPort.wordKey(state);
+        int id = c.getResources().getIdentifier(key, "string", c.getPackageName());
+        return id != 0 ? c.getString(id) : key;
+    }
+
     /** Ports whose session holds the HDMI hardware now ("ports"), empty when none or unknown. Worker thread. */
     public static int[] open(Context c) {
         Bundle b = call(c, "hdmi_state", null, null);
@@ -61,7 +71,10 @@ public final class HdmiPorts {
         return p != null ? p : new int[0];
     }
 
-    /** The HDMI options ({@link #AUTO_SWITCH}, {@link #RETURN_HOME}: booleans, {@link #BOOT_SOURCE}: int), or null. */
+    /**
+     * The HDMI options ({@link #AUTO_SWITCH}, {@link #RETURN_HOME}, {@link #BACK_LEAVES}: booleans, {@link #BOOT_SOURCE}:
+     * int), or null.
+     */
     public static Bundle prefs(Context c) {
         return call(c, "get_hdmi_prefs", null, null);
     }

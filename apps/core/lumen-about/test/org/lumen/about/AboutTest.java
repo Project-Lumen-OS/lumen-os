@@ -159,25 +159,37 @@ public final class AboutTest {
                 p -> p.endsWith("/dlp/dlp.ini") ? X50_DLP : p.endsWith("/DlpFlashImageInfo.ini") ? X50_FLASH : null);
         eq(rowsText(AboutRows.of(x50, AboutTest::text)),
                 "lumen_model_code|Model code|G0111|false\nlumen_xgimi_firmware|XGIMI firmware|V1.2.64|false\n"
-                        + "lumen_dlp_controller|DLP controller|TI DLPC8445, firmware 9.4.128|false\nlumen_fpga|FPGA|160T|false\n"
+                        + "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.128|false\nlumen_fpga|FPGA|160T|false\n"
                         + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
                 "rows: after the firmware the DLP controller with its firmware and the FPGA");
         Function<String, String> x50Files = p -> p.endsWith("/dlp/dlp.ini") ? X50_DLP : p.endsWith("/DlpFlashImageInfo.ini") ? X50_FLASH : null;
         XgimiFacts x50hal = XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> X50_DLP_IMAGE);
         eq(rowsText(AboutRows.versions(x50hal, AboutTest::text, false)),
-                "lumen_dlp_controller|DLP controller|TI DLPC8445, firmware 9.4.128|false\nlumen_fpga|FPGA|160T, firmware 1.3.5.8|false\n",
+                "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.128|false\nlumen_fpga|FPGA|160T, firmware 1.3.5.8|false\n",
                 "versions: the FPGA with the firmware the HAL line names");
         eq(rowsText(AboutRows.versions(XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> null), AboutTest::text, false)),
-                "lumen_dlp_controller|DLP controller|TI DLPC8445, firmware 9.4.128|false\nlumen_fpga|FPGA|160T|false\n",
+                "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.128|false\nlumen_fpga|FPGA|160T|false\n",
                 "versions: the FPGA type alone when the HAL line cannot be read");
+        eq(rowsText(AboutRows.versions(XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "",
+                        () -> X50_DLP_IMAGE.replace("9.4.128", "9.4.130")), AboutTest::text, false)),
+                "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.130|false\nlumen_fpga|FPGA|160T, firmware 1.3.5.8|false\n",
+                "versions: the controller firmware the chip reports wins over the image info file");
         int[] asked = {0};
-        XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0082"), p -> p.endsWith("/dlp/dlp.ini") ? Z9X_DLP : null, "", () -> { asked[0]++; return X50_DLP_IMAGE; });
-        eq(asked[0], 0, "facts: the HAL line is asked only when the config names an FPGA");
+        XgimiFacts hb = XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0130"),
+                p -> p.endsWith("/dlp/dlp.ini") ? Z9X_DLP : p.endsWith("/DlpFlashImageInfo.ini") ? HB_FLASH : null, "",
+                () -> { asked[0]++; return HB_DLP_IMAGE; });
+        eq(asked[0], 1, "facts: the HAL line is asked for a TI controller without an FPGA too (Z9X HB)");
+        eq(rowsText(AboutRows.versions(hb, AboutTest::text, false)),
+                "lumen_dlp_controller|DLP controller|Texas Instruments, firmware 6.13.7|false\n",
+                "versions: Z9X HB, the chip runs 6.13.7 while the image info file says 6.9.4 (live G0130 2026-11-30)");
+        XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), p -> p.endsWith("/dlp/dlp.ini") ? "DlpType = 99;\n" : null, "",
+                () -> { asked[0]++; return X50_DLP_IMAGE; });
+        eq(asked[0], 1, "facts: the HAL line is not asked when the config names neither a TI controller nor an FPGA");
         XgimiFacts z9x = XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0082"), p -> p.endsWith("/dlp/dlp.ini") ? Z9X_DLP : null);
         eq(rowsText(AboutRows.of(z9x, AboutTest::text)),
-                "lumen_model_code|Model code|G0082|false\nlumen_dlp_controller|DLP controller|TI DLPC8445|false\n"
+                "lumen_model_code|Model code|G0082|false\nlumen_dlp_controller|DLP controller|Texas Instruments|false\n"
                         + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
-                "rows: a model without an FPGA and without a flash image file: the controller alone");
+                "rows: a model without an FPGA, a flash image file or a published controller: the maker alone");
     }
 
     // ------------------------------------------------------------------ firmware parts
@@ -221,31 +233,31 @@ public final class AboutTest {
     private static final String[][] FULL = {
         {"G0082", "XGIMI firmware|V6.15.62 from 2026-03-25", "Android|14, security update 2025-07-05", "Kernel|5.15.167",
             "Startup firmware|01.01.260325", "XGIMI interface|GMUI 6.17.200.03", "MediaTek platform|t-apollo-mp-2101-cnu-mt9681-55-001-55",
-            "DLP controller|TI DLPC8445", "Remote|B940D, firmware 1.0.3", "Wi-Fi|MT7920, firmware 20240902122656"},
+            "DLP controller|Texas Instruments", "Remote|B940D, firmware 1.0.3", "Wi-Fi|MT7920, firmware 20240902122656"},
         {"G0130", "XGIMI firmware|V6.16.24 from 2026-04-28", "Android|13, security update 2026-01-05",
             "XGIMI interface|GMUI 6.18.201.02", "MediaTek platform|t-apollo-mp-2101-cnt-mt5873-71-001-119",
-            "DLP controller|TI DLPC8445, firmware 6.9.4", "Remote|B940D, firmware 1.0.3", "Wi-Fi|MT7920, firmware 20260205002547"},
+            "DLP controller|Texas Instruments, firmware 6.9.4", "Remote|B940D, firmware 1.0.3", "Wi-Fi|MT7920, firmware 20260205002547"},
         {"G0148", "XGIMI firmware|V6.17.12 from 2026-07-28", "Android|13, security update 2026-04-05", "Kernel|5.15.189",
             "XGIMI interface|GMUI 6.18.202.05", "MediaTek platform|t-apollo-mp-2101-cnt-mt5873-71-001-132",
-            "DLP controller|TI DLPC8445, firmware 6.12.12", "Remote|B940D, firmware 1.0.3"},
+            "DLP controller|Texas Instruments, firmware 6.12.12", "Remote|B940D, firmware 1.0.3"},
         {"G0111", "XGIMI firmware|V1.2.64 from 2026-06-29", "Android|14, security update 2026-04-05", "Kernel|5.15.192",
             "Startup firmware|01.01.260629", "XGIMI interface|GMUI 6.18.202.04", "MediaTek platform|t-apollo-mp-2101-cnu-mt9681-55-001-112",
-            "DLP controller|TI DLPC8445, firmware 9.4.128", "FPGA|160T", "Remote|B970C, firmware 1.0.4",
+            "DLP controller|TI DLPC8455, firmware 9.4.128", "FPGA|160T", "Remote|B970C, firmware 1.0.4",
             "Wi-Fi|MT7920, firmware 20240902122656"},
-        {"G0100", "DLP controller|TI DLPC8445, firmware 9.3.130", "FPGA|160T"},
+        {"G0100", "DLP controller|TI DLPC8455, firmware 9.3.130", "FPGA|160T"},
         {"G0155", "XGIMI firmware|V1.1.42 from 2026-10-07", "Android|14, security update 2026-06-05", "Kernel|5.15.192",
             "Startup firmware|01.01.261007", "XGIMI interface|GMUI 6.20.201.02", "MediaTek platform|t-apollo-mp-2101-cnu-mt9681-55-001-122",
-            "DLP controller|TI DLPC8445, firmware 11.4.16", "FPGA|PH1A400", "Remote|B870C, firmware 1.0.5",
+            "DLP controller|Texas Instruments, firmware 11.4.16", "FPGA|PH1A400", "Remote|B870C, firmware 1.0.5",
             "Wi-Fi|MT7920, firmware 20240902122656"},
         {"H0061", "XGIMI firmware|V1.2.99 from 2026-09-07", "Android|14, security update 2026-04-05",
             "XGIMI interface|GMUI 6.15.202.04", "MediaTek platform|t-apollo-mp-2101-cnu-mt9681-55-001-112",
-            "DLP controller|TI DLPC8445", "FPGA|160T"},
+            "DLP controller|TI DLPC8455", "FPGA|160T"},
         {"H0062", "XGIMI firmware|V1.2.99 from 2026-09-07", "Android|14, security update 2026-04-05",
             "XGIMI interface|GMUI 6.15.202.04", "MediaTek platform|t-apollo-mp-2101-cnu-mt9681-55-001-112",
-            "DLP controller|TI DLPC8445, firmware 9.4.7", "FPGA|160T"},
+            "DLP controller|TI DLPC8455, firmware 9.4.7", "FPGA|160T"},
         {"H0063", "XGIMI firmware|V1.2.99 from 2026-09-07", "Android|14, security update 2026-04-05",
             "XGIMI interface|GMUI 6.15.202.04", "MediaTek platform|t-apollo-mp-2101-cnu-mt9681-55-001-112",
-            "DLP controller|TI DLPC8445, firmware 9.3.63", "FPGA|160T"},
+            "DLP controller|TI DLPC8455, firmware 9.3.63", "FPGA|160T"},
         {"G0058", "XGIMI firmware|V1.8.127 from 2026-04-10", "Android|11, security update 2024-02-05", "Kernel|4.19.116",
             "XGIMI interface|GMUI 6.18.100.01", "Remote|B940D, firmware 1.0.3"},
     };
@@ -329,36 +341,68 @@ public final class AboutTest {
     /** the HAL's light engine line (DisplayManager getDlpImageVersion), X50 Ultra G0111 on v1.3.38, read 2026-11-21 */
     static final String X50_DLP_IMAGE = "CRISubType:255,ext-fpga version:1.3.5.8 flash version:9.4.128";
     static final String X50_FLASH = "[DLP_UPGRADE_IMAGE_INFO]\r\nDlpFlashImageVersion = 9.4.128;\r\nDlpSubType = 0xff;\r\nimageCrc = 3966266752;\r\n";
+    /** Z9X HB G0130 (Lumen beta34 on its stock vendor, read 2026-11-30): the chip runs 6.13.7, no FPGA */
+    static final String HB_DLP_IMAGE = "CRISubType:-1,ext-fpga version:NULL flash version:6.13.7";
+    static final String HB_FLASH = "[DLP_UPGRADE_IMAGE_INFO]\nDlpFlashImageVersion = 6.9.4;\nDlpSubType = 255;\nimageCrc = 3707160959;\n";
     /** Z9X G0082 V6.15.62: the same enum, no external FPGA line, no flash image file */
     static final String Z9X_DLP = "##DLP_TYPE\n# EN_DLP_TI3436 = 9\n# EN_DLP_TI8445 = 13\nDlpType = 13;\n";
 
     private static void engineTests() {
-        LightEngine x = LightEngine.parse(X50_DLP, X50_FLASH);
-        eq(x.controller + "|" + x.firmware + "|" + x.fpga, "TI DLPC8445|9.4.128|160T", "engine: X50 Ultra");
-        LightEngine rs = LightEngine.parse(X50_DLP.replace("extFPGAType = 3;", "extFPGAType = 4;"), X50_FLASH.replace("9.4.128", "11.4.16"));
-        eq(rs.controller + "|" + rs.firmware + "|" + rs.fpga, "TI DLPC8445|11.4.16|PH1A400", "engine: RS30 Ultra Max");
-        LightEngine p6 = LightEngine.parse(X50_DLP.replace("DlpType = 13;", "DlpType = 9;").replace("extFPGAType = 3;", "extFPGAType = 0;"), null);
-        eq(p6.controller + "|" + p6.firmware + "|" + p6.fpga, "TI DLPC3436||", "engine: DLPC3436, an FPGA of type NONE is no FPGA");
-        LightEngine z = LightEngine.parse(Z9X_DLP, null);
-        eq(z.controller + "|" + z.firmware + "|" + z.fpga, "TI DLPC8445||", "engine: Z9X");
-        eq(LightEngine.parse(X50_DLP.replace("DlpType = 13;", "DlpType = 12;"), X50_FLASH).controller, "", "engine: a group value is no chip name");
-        eq(LightEngine.parse(X50_DLP.replace("DlpType = 13;", "DlpType = 99;"), X50_FLASH).firmware, "", "engine: an unknown chip, no firmware either");
-        eq(LightEngine.parse("DlpType = 13;\nextFPGAType = 3;\n", X50_FLASH).controller, "", "engine: no enum in the file, nothing shown");
-        eq(LightEngine.parse("#DlpType = 13;\n# EN_DLP_TI8445 = 13\n", null).controller, "", "engine: a commented value is no value");
-        eq(LightEngine.parse(null, X50_FLASH).controller, "", "engine: no file, nothing");
-        eq(LightEngine.parse(X50_DLP, "DlpFlashImageVersion = 9.4.128abc;\n").firmware, "", "engine: an odd version is left out");
+        // the part only from a published fact of the model (DlpParts, the registry's dlp_controller); the config's DlpType
+        // is the vendor's driver (EN_DLP_TI8445 = 13 runs the DLPC8455 of the X50 Ultra and TITAN lines, the two DLPC8555
+        // of the AURA 3): it shows the maker only (a TITAN Noir Max user, 2026-11-30: About and Lumen Installer said DLPC8445)
+        LightEngine x = LightEngine.parse("G0111", X50_DLP, X50_FLASH);
+        eq(x.controller + "|" + x.firmware + "|" + x.fpga, "TI DLPC8455|9.4.128|160T", "engine: X50 Ultra, its published controller");
+        for (String m : new String[] {"G0100", "H0061", "H0062", "H0063"}) {
+            eq(LightEngine.parse(m, X50_DLP, X50_FLASH).controller, "TI DLPC8455", "engine: " + m + " on the DLP473TE: DLPC8455");
+        }
+        eq(LightEngine.parse("G0104", X50_DLP, null).controller, "2 x TI DLPC8555", "engine: AURA 3 Max, two DLPC8555");
+        LightEngine rs = LightEngine.parse("G0155", X50_DLP.replace("extFPGAType = 3;", "extFPGAType = 4;"), X50_FLASH.replace("9.4.128", "11.4.16"));
+        eq(rs.controller + "|" + rs.firmware + "|" + rs.fpga, "Texas Instruments|11.4.16|PH1A400",
+                "engine: RS30 Ultra Max, no published controller: the maker with the firmware");
+        LightEngine p6 = LightEngine.parse("G0058", X50_DLP.replace("DlpType = 13;", "DlpType = 9;").replace("extFPGAType = 3;", "extFPGAType = 0;"), null);
+        eq(p6.controller + "|" + p6.firmware + "|" + p6.fpga, "Texas Instruments||", "engine: Play 6, the enum's DLPC3436 is the driver, an FPGA of type NONE is no FPGA");
+        LightEngine z = LightEngine.parse("G0082", Z9X_DLP, null);
+        eq(z.controller + "|" + z.firmware + "|" + z.fpga, "Texas Instruments||", "engine: Z9X");
+        for (String m : new String[] {"G0082", "G0130", "G0148", "G0155", "G0109", "G0110", "G0058", "X0000"}) {
+            check(!LightEngine.parse(m, X50_DLP, X50_FLASH).controller.contains("DLPC"),
+                    "engine: " + m + " has no published controller, the vendor's driver enum names none");
+        }
+        eq(LightEngine.parse("H0063", X50_DLP.replace("DlpType = 13;", "DlpType = 99;"), X50_FLASH).controller, "",
+                "engine: a published part only where the unit's config names a TI controller");
+        eq(LightEngine.parse("H0063", null, X50_FLASH).controller, "", "engine: TITAN without its config file: nothing");
+        eq(LightEngine.parse(null, X50_DLP, null).controller, "Texas Instruments", "engine: no model code, the maker");
+        eq(LightEngine.parse("G0111", X50_DLP.replace("DlpType = 13;", "DlpType = 12;"), X50_FLASH).controller, "", "engine: a group value is no chip name");
+        eq(LightEngine.parse("G0111", X50_DLP.replace("DlpType = 13;", "DlpType = 99;"), X50_FLASH).firmware, "", "engine: an unknown chip, no firmware either");
+        eq(LightEngine.parse("G0111", "DlpType = 13;\nextFPGAType = 3;\n", X50_FLASH).controller, "", "engine: no enum in the file, nothing shown");
+        eq(LightEngine.parse("G0111", "#DlpType = 13;\n# EN_DLP_TI8445 = 13\n", null).controller, "", "engine: a commented value is no value");
+        eq(LightEngine.parse("G0111", null, X50_FLASH).controller, "", "engine: no file, nothing");
+        eq(LightEngine.parse("G0111", X50_DLP, "DlpFlashImageVersion = 9.4.128abc;\n").firmware, "", "engine: an odd version is left out");
         eq(x.fpgaFirmware, "", "engine: no FPGA firmware from the config files alone");
-        eq(x.withFpgaFirmware(X50_DLP_IMAGE).fpgaFirmware, "1.3.5.8", "engine: the FPGA firmware of the HAL line (X50 Ultra v1.3.38)");
-        eq(x.withFpgaFirmware(X50_DLP_IMAGE).fpga + "|" + x.withFpgaFirmware(X50_DLP_IMAGE).firmware, "160T|9.4.128",
-                "engine: the HAL line changes neither the FPGA type nor the controller firmware of the config");
-        eq(x.withFpgaFirmware("CRISubType:255,ext-FPGA Version: 1.3.4.7 flash version:9.3.130").fpgaFirmware, "1.3.4.7",
-                "engine: case and spaces of the HAL line");
-        check(x.withFpgaFirmware(null) == x, "engine: no HAL line, unchanged");
-        eq(x.withFpgaFirmware("CRISubType:255,flash version:9.4.128").fpgaFirmware, "", "engine: a line without an FPGA version, none");
-        eq(x.withFpgaFirmware("ext-fpga version:1.3.5.8x flash version:9.4.128").fpgaFirmware, "", "engine: an odd FPGA version is left out");
-        eq(x.withFpgaFirmware("ext-fpga version: flash version:9.4.128").fpgaFirmware, "", "engine: an empty FPGA version is left out");
-        eq(x.withFpgaFirmware("flash version:9.4.128 fpgaversion:1.3.5.8").fpgaFirmware, "", "engine: only the words fpga version name it");
-        eq(z.withFpgaFirmware(X50_DLP_IMAGE).fpgaFirmware, "", "engine: a model without an FPGA takes no FPGA firmware");
+        eq(x.withChipVersions(X50_DLP_IMAGE).fpgaFirmware, "1.3.5.8", "engine: the FPGA firmware of the HAL line (X50 Ultra v1.3.38)");
+        eq(x.withChipVersions(X50_DLP_IMAGE).fpga + "|" + x.withChipVersions(X50_DLP_IMAGE).firmware, "160T|9.4.128",
+                "engine: the HAL line keeps the FPGA type, the controller firmware is the chip's (9.4.128 on G0111)");
+        eq(x.withChipVersions("CRISubType:255,ext-FPGA Version: 1.3.4.7 Flash Version : 9.3.130").fpgaFirmware
+                + "|" + x.withChipVersions("CRISubType:255,ext-FPGA Version: 1.3.4.7 Flash Version : 9.3.130").firmware,
+                "1.3.4.7|9.3.130", "engine: case and spaces of the HAL line");
+        check(x.withChipVersions(null) == x, "engine: no HAL line, unchanged");
+        eq(x.withChipVersions("CRISubType:255,flash version:9.4.128").fpgaFirmware, "", "engine: a line without an FPGA version, none");
+        eq(x.withChipVersions("ext-fpga version:1.3.5.8x flash version:9.4.128").fpgaFirmware, "", "engine: an odd FPGA version is left out");
+        eq(x.withChipVersions("ext-fpga version: flash version:9.4.128").fpgaFirmware, "", "engine: an empty FPGA version is left out");
+        eq(x.withChipVersions("flash version:9.4.128 fpgaversion:1.3.5.8").fpgaFirmware, "", "engine: only the words fpga version name it");
+        eq(z.withChipVersions(X50_DLP_IMAGE).fpgaFirmware, "", "engine: a model without an FPGA takes no FPGA firmware");
+        // the controller firmware from the chip (TI Read Flash Version, written by the vendor after "flash version:")
+        eq(x.withChipVersions("ext-fpga version:1.3.5.8 flash version:9.4.131").firmware, "9.4.131",
+                "engine: the chip's flash version replaces the image info file's");
+        eq(x.withChipVersions("ext-fpga version:1.3.5.8").firmware, "9.4.128", "engine: a line without a flash version keeps the file's");
+        eq(x.withChipVersions("ext-fpga version:1.3.5.8 flash version:9.4.131x").firmware, "9.4.128", "engine: an odd flash version keeps the file's");
+        eq(x.withChipVersions("ext-fpga version:1.3.5.8 flash version:").firmware, "9.4.128", "engine: an empty flash version keeps the file's");
+        eq(x.withChipVersions("ext-fpga version:1.3.5.8 image version:9.4.131").firmware, "9.4.128", "engine: only the words flash version name it");
+        eq(z.withChipVersions(HB_DLP_IMAGE).firmware, "6.13.7", "engine: Z9X without an image info file, the chip's version");
+        eq(z.withChipVersions(HB_DLP_IMAGE).fpgaFirmware, "", "engine: ext-fpga version NULL is no FPGA firmware");
+        LightEngine none = LightEngine.parse("G0111", "DlpType = 99;\nextFPGAType = 3;\n# E_FPGA_DEV_TYPE_160T = 3\n", X50_FLASH);
+        eq(none.withChipVersions(X50_DLP_IMAGE).firmware + "|" + none.withChipVersions(X50_DLP_IMAGE).fpgaFirmware, "|1.3.5.8",
+                "engine: no TI controller in the config, no controller firmware from the line (the FPGA still)");
     }
 
     // ------------------------------------------------------------------ catalog

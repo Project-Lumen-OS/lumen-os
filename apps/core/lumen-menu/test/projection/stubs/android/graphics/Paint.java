@@ -24,6 +24,8 @@ public class Paint {
 
     public int getColor() { return color; }
 
+    public void setAlpha(int a) { color = (color & 0x00FFFFFF) | ((a & 0xFF) << 24); }
+
     public Shader setShader(Shader s) { shader = s; return s; }
 
     public void setStrokeWidth(float w) { strokeWidth = w; }

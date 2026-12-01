@@ -14,18 +14,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 SIG = "apps/core/lumen-signal/src/org/lumen/signal/"
 SEN = "apps/core/lumen-sensors/src/org/lumen/sensors/"
+TIP = "apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java"
+HOST = "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java"
 MUTANTS = [
     ("panel takes OK without its focus", SIG + "OkHold.java",
      "return panelHasKeys ? Shown.SHEET : Shown.NONE;", "return Shown.SHEET;"),
     ("BACK taken in the full panel", SIG + "OkHold.java",
-     "owned = k == Key.OK && shown == Shown.SHEET;", "owned = shown == Shown.SHEET;"),
+     "owned = k == Key.OK ? shown == Shown.SHEET : shown == Shown.HOME_CARD;", "owned = shown == Shown.SHEET;"),
     ("BACK armed in the full panel", SIG + "OkHold.java",
      "armed = k == Key.OK ? shown != Shown.NONE : shown == Shown.CARD;", "armed = shown != Shown.NONE;"),
     ("held BACK hides nothing", SIG + "OkHold.java",
      "return shown == Shown.CARD ? Act.HIDE : Act.NONE;", "return Act.NONE;"),
     ("timer due in the past", SIG + "OkHold.java", "return Math.max(due, now);", "return due;"),
     ("CardHold ignores the panel's focus", SIG + "CardHold.java", "card.hasKeys(), KeyHook", "true, KeyHook"),
-    ("CardHold ignores the app's windows", SIG + "CardHold.java", "KeyHook.appHasKeys())", "false)"),
+    ("CardHold ignores the app's windows", SIG + "CardHold.java", "KeyHook.appHasKeys(), askHome", "false, askHome"),
     ("CardHold timer at due", SIG + "CardHold.java",
      "OkHold.timerAt(s.due, SystemClock.uptimeMillis())", "s.due"),
     ("CardHold BACK as any key", SIG + "CardHold.java",
@@ -66,11 +68,68 @@ MUTANTS = [
      "onActivityResumed(Activity a) { KeyHook.front(a, true); }", "onActivityResumed(Activity a) {}"),
     ("wall colour screen not in front", "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java",
      "            if (focusable) KeyHook.front(host, true);\n", ""),
+    # 2026-11-30, BACK over the home screen closes the small card (X50 beta24: the sensor card stayed on Home)
+    ("home: the card never over the home screen", SIG + "OkHold.java",
+     "return homeInFront ? Shown.HOME_CARD : Shown.CARD;", "return Shown.CARD;"),
+    ("home: BACK there passes to Home", SIG + "OkHold.java",
+     "owned = k == Key.OK ? shown == Shown.SHEET : shown == Shown.HOME_CARD;", "owned = k == Key.OK && shown == Shown.SHEET;"),
+    ("home: BACK there taken but closes nothing", SIG + "OkHold.java",
+     "if (k == Key.BACK) return new Step(true, Act.CLOSE, -1);", ""),
+    ("home: BACK there takes the keys like a held one", SIG + "OkHold.java",
+     "if (k == Key.BACK) return new Step(true, Act.CLOSE, -1);", "if (k == Key.BACK) return new Step(true, Act.HIDE, -1);"),
+    ("home: a held OK there opens nothing", SIG + "OkHold.java",
+     "return shown == Shown.CARD || shown == Shown.HOME_CARD ? Act.EXPAND : Act.NONE;",
+     "return shown == Shown.CARD ? Act.EXPAND : Act.NONE;"),
+    ("home: CardHold never asks for the home screen", SIG + "CardHold.java",
+     "askHome && HomeScreen.inFront(sApp))", "false)"),
+    ("home: CardHold asks at every key", SIG + "CardHold.java",
+     "shownNow(k == OkHold.Key.BACK && down && e.getRepeatCount() == 0)", "shownNow(true)"),
+    ("home: CardHold drops the close", SIG + "CardHold.java", "            case CLOSE: card.close(); break;\n", ""),
+    ("home: the sensor card's close does nothing", SEN + "SensorPanel.java",
+     "@Override public void close() { show(TOGGLE.dismiss()); }", "@Override public void close() {}"),
+    ("home: the signal card's close does nothing", SIG + "SignalPanel.java",
+     "@Override public void close() { apply(TOGGLE.dismiss()); }", "@Override public void close() {}"),
+    ("home: HomeScreen ignores an alias target", SIG + "HomeScreen.java",
+     "ri.activityInfo.targetActivity != null ? ri.activityInfo.targetActivity : ri.activityInfo.name",
+     "ri.activityInfo.name"),
+    ("home: HomeScreen any task is home", SIG + "HomeScreen.java", "return top != null && top.equals(home(c));",
+     "return top != null;"),
+    # 2026-11-29, the HDMI plug tip of the input app takes the keys as stock HDMITipWindowManager, nothing more
+    ("plug tip over open Lumen panels", TIP, "        hideMenus();\n        mTip.show(", "        mTip.show("),
+    ("plug tip closes the panels after it shows", TIP,
+     "        hideMenus();\n        mTip.show(inputId, HdmiInputs.labelOf(mApp, inputId));\n",
+     "        mTip.show(inputId, HdmiInputs.labelOf(mApp, inputId));\n        hideMenus();\n"),
+    ("plug tip menu hide is no close of system dialogs", TIP,
+     "new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS).putExtra(\"reason\", REASON_MENU_HIDE)",
+     "new Intent(\"org.lumen.tvinput.MENU_HIDE\").putExtra(\"reason\", REASON_MENU_HIDE)"),
+    ("menu panels stay on a close of system dialogs", HOST,
+     "Log.i(TAG, \"close system dialogs (\" + reason + \")\");\n                        dismissAll(false);",
+     "Log.i(TAG, \"close system dialogs (\" + reason + \")\");"),
+    ("cancelled plug tip card takes the keys", TIP,
+     "        mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;\n        attach();\n",
+     "        mLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;\n        attach();\n"),
+    ("cancelled plug tip card asks the focus", TIP,
+     "        mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;\n        attach();\n",
+     "        mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;\n        attach();\n"
+     "        mRoot.requestFocus();\n"),
+    ("plug tip never takes the keys", TIP,
+     "        mLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;\n        attach();\n"
+     "        mRoot.requestFocus();",
+     "        attach();\n        mRoot.requestFocus();"),
+    ("plug tip built as a passive window", TIP,
+     "mLp = Overlays.panel(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,\n"
+     "                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);",
+     "mLp = Overlays.passive(c, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,\n"
+     "                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);"),
+    ("Lumen Info overlay takes the keys", "apps/LumenInfo/src/org/lumen/info/OverlayService.java",
+     "lp = Overlays.passive(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,",
+     "lp = Overlays.panel(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,"),
 ]
 
 
+# the mutants of other apps' files need their module copied (a linked module would be edited in the real tree)
 COPIED = ("apps/core/lumen-signal", "apps/core/lumen-sensors", "apps/core/lumen-remote", "apps/common/projector",
-          "apps/core/lumen-wallcolor")
+          "apps/core/lumen-wallcolor", "apps/LumenTvInput", "apps/LumenInfo")
 
 
 def scratch():

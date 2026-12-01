@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # lumen-aipq host tests: sh apps/core/lumen-aipq/test/run.sh
 #  1. AiPqTest: the stock AI picture quality (XRMService AIPQ) on a recording vendor, every path with its writes;
+#     PictureHoldTest: the user's option Same contrast and DBLE everywhere (PictureHold), every path with its writes;
 #  2. AiPqDriver (Android): every AiPq call under the one lock with the Android reads, the stock properties and broadcasts;
 #  3. the projector apps carry the module and hand their own picture mode writes to it.
 set -eu
@@ -14,6 +15,13 @@ bad=0
 S=$HERE/src/org/lumen/aipq
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/AiPq.java" "$S/AiPqVendor.java" "$HERE/test/AiPqTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.AiPqTest || bad=1
+# 1b. PictureHoldTest: the option Same contrast and DBLE everywhere (one engine for every family) on a recording vendor
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$HERE/test/PictureHoldTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.PictureHoldTest || bad=1
+# 1c. ThreeDBlackTest: the option Turn off DBLE in 3D (one engine for every family) on a vendor that keeps DBLE per key,
+#     with Same contrast and DBLE everywhere next to it
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/ThreeDBlack.java" "$HERE/test/ThreeDBlackTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.ThreeDBlackTest || bad=1
 cat > "$OUT/locked.exp" <<'EXP'
     private void locked(String what, AiPqVendor v, AiPqTask t) {
         synchronized (aipq) {
