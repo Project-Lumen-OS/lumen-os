@@ -38,7 +38,7 @@ KMSG=$R/dev/kmsg
 MIN_GAP_CS=90
 # 0.1 s steps: the Z9X dump ends in about 0.3 s, the HB dump in 1.6 s
 WAIT_STEPS=30
-MODELS=" G0082 G0130 G0148 G0111 G0100 G0155 G0170 G0114 G0115 G0124 G0125 G0104 G0109 G0110 H0061 H0062 H0063 G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089 "
+MODELS=" G0082 G0130 G0148 G0118 G0111 G0100 G0155 G0170 G0114 G0115 G0124 G0125 G0104 G0109 G0110 H0061 H0062 H0063 G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089 "
 KEEP='^-+ +Mstar HDMI (IP|port)[0-9] Info|^Signal invalid|^Active HDMI Port [0-9]|^HDE: *[0-9]+ *$|^VDE: *[0-9]+ *$|^Interlace mode: *[0-9]|^Color space |^Color depth |^AVMute:[0-9]|^(AVI|VS|GC|HDR|SPD) packet Byte [0-9]+: 0x[0-9a-fA-F]+ *$|^u8FRLRate +[0-9]+ +is +[A-Z0-9_]+ *$|^-+ HDMI Utopia PollingInfo HDMI IP [0-9]|^ucHDMIInfoSource |^bYUV420Flag |^u8Colordepth |^HDE: *[0-9]+ +VDE: *[0-9]+ *$|^=+ eARC Start'
 
 req=$(getprop sys.lumen.hdmirx.req)

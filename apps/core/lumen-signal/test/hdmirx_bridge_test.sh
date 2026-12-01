@@ -103,8 +103,8 @@ rm -f "$R/proc/utopia_mdb/HDMIRX"
 ask mno-1
 check "no node: none" '[ "$(done_)" = "mno-1 none" ]'
 
-# the Z9X HB (G0130 and G0148): the same read path on its own capture, the HB info lines kept
-for model in G0130 G0148; do
+# the Z9X HB (G0130, G0148 and G0118, one stock build): the same read path on its own capture, the HB info lines kept
+for model in G0130 G0148 G0118; do
   setup "hb_$model" read "$model" "$HB_DUMP"
   tok="hb-$(echo "$model" | tr A-Z a-z)"
   ask "$tok"
@@ -132,9 +132,9 @@ for model in G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089; do
   check "RS 20 $model: answered ok by the read" '[ "$(done_)" = "$tok ok" ] && grep -qx "trigger read" "$R/dev/lumen_hdmirx/info.txt"'
   check "RS 20 $model: the node was never written" '[ -z "$(node)" ]'
 done
-setup hb_g0118 read G0118 "$HB_DUMP"
-ask hb-g0118
-check "HB G0118 (another amplifier, no dump yet): refused" '[ "$(done_)" = "hb-g0118 refused" ] && [ ! -f "$R/was_read" ]'
+setup hb_g0119 read G0119 "$HB_DUMP"
+ask hb-g0119
+check "a model code of no supported projector (G0119): refused" '[ "$(done_)" = "hb-g0119 refused" ] && [ ! -f "$R/was_read" ]'
 
 echo "$([ $fails = 0 ] && echo 'ok  ' || echo FAIL) hdmirx_bridge_test: $oks ok, $fails failed"
 [ $fails = 0 ]

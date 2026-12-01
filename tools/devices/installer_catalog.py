@@ -39,6 +39,12 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            z9x_blobs.sh with its blobs.conf, or the X50 family's older blobs_stock_dsu.sh: sound path, codecs, secure
            video): erofs lookup over HTTP ranges, cached by sha256 in readers.json next to the --cache file. A trial
            build without it, or an image that cannot be read, stops the build
+  models   a trial build is offered to a model only when its image is for that model: ro.lumen.models of its build.prop
+           files (the blobs reader of a trial refuses every other model), cached by sha256 in models.json. A model the
+           registry lists before its first image so gets no row from an older image. An image that names no model
+           (built before the prop, 2026-11-14) or whose props cannot be read keeps exactly the rows the published
+           catalog gives it (--live DIR, or the FILE of check: same model, same image and sha256) and never becomes a
+           new row; with no published catalog to compare such a build is left out
 
   restore  the way back to the XGIMI system (Settings > About > Back to the XGIMI system, apps/core/lumen-about):
            restore_file = the file name the XGIMI recovery USB stick needs, restore_files = the official XGIMI files
@@ -66,7 +72,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
     installer_catalog.py verify FILE SIG CERT [--v2]   the signature and the strict format
     installer_catalog.py show FILE                  one line per model and build
 --v2 (or the file name catalog-v2.json) reads FILE with the rules of catalog-v2.json.
---from DIR reads a recorded snapshot (releases.json, files/<tag>/<name>, handover.json, readers.json) instead of
+--from DIR reads a recorded snapshot (releases.json, files/<tag>/<name>, handover.json, readers.json, models.json) instead of
 the network, --record DIR writes one. GH_TOKEN, when set, is sent to the GitHub API only.
 """
 import hashlib
@@ -134,6 +140,14 @@ STOCK_READERS = (
     ("system/etc/z9x/blobs_stock_dsu.sh", "x50 reader"),
 )
 READERS = "readers.json"
+# the build.prop files of an image in the order init reads them: the last ro.lumen.models wins (the HB writes it into
+# the product one), the model codes the image is for (the blobs reader and every Lumen model check read the same prop)
+PROP_FILES = ("system/build.prop", "system/system_ext/etc/build.prop", "system/product/etc/build.prop")
+MODELS_PROP = "ro.lumen.models"
+MODELS = "models.json"
+# erofs compressed files (fs/erofs/erofs_fs.h): logical cluster types and the one advise bit read here
+Z_PLAIN, Z_HEAD, Z_NONHEAD = 0, 1, 2
+Z_COMPACTED_2B = 0x0001
 MAX_IMAGE = 4 << 30
 MAX_APK = 64 << 20
 PKG = r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,7}"
@@ -175,6 +189,9 @@ class Net:
         self.rcache = self.cache.with_name(READERS)
         self.readers = json.loads(self.rcache.read_text()) if self.rcache.is_file() else {}
         self.rkept = {}
+        self.mcache = self.cache.with_name(MODELS)
+        self.mlist = json.loads(self.mcache.read_text()) if self.mcache.is_file() else {}
+        self.mkept = {}
 
     def _open(self, url, headers=None):
         req = urllib.request.Request(url, headers=dict(headers or {}, **{"User-Agent": "lumen-catalog"}))
@@ -261,6 +278,28 @@ class Net:
             (self.record / READERS).write_text(json.dumps(self.rkept, indent=1, sort_keys=True) + "\n")
         return self.readers[sha]
 
+    def models(self, tag, name, sha):
+        """the model codes the image is for (image_models), cached by sha256 in models.json next to the cache; None when
+        the image cannot be read (never cached, the next run reads it again; a recorded snapshot keeps it as null)"""
+        if sha in self.mlist:
+            got = self.mlist[sha]
+        elif self.src:
+            die("no recorded model lookup for %s/%s (%s)" % (tag, name, sha))
+        else:
+            url = "https://github.com/%s/releases/download/%s/%s" % (REPO, tag, name)
+            got = image_models(lambda off, n: self._range(url, off, n))
+            if got is None:
+                note("%s/%s: the image cannot be read, so it is no new row for any model" % (tag, name))
+            else:
+                self.mlist[sha] = got
+                self.mcache.parent.mkdir(parents=True, exist_ok=True)
+                self.mcache.write_text(json.dumps(self.mlist, indent=1, sort_keys=True) + "\n")
+        if self.record:
+            self.mkept[sha] = got
+            self.record.mkdir(parents=True, exist_ok=True)
+            (self.record / MODELS).write_text(json.dumps(self.mkept, indent=1, sort_keys=True) + "\n")
+        return got
+
     def _range(self, url, off, n):
         with self._open(url, {"Range": "bytes=%d-%d" % (off, off + n - 1)}) as r:
             if r.status != 206:
@@ -287,6 +326,8 @@ class Erofs:
         self.blk = 1 << self.bits
         self.root = struct.unpack_from("<H", sb, 14)[0]
         self.meta = struct.unpack_from("<I", sb, 40)[0]
+        # feature_incompat bit 0: compressed data ends at its block end, zero bytes before it
+        self.zero_pad = bool(struct.unpack_from("<I", sb, 80)[0] & 1)
 
     def inode(self, nid):
         base = self.meta * self.blk + nid * 32
@@ -335,14 +376,118 @@ class Erofs:
                     return struct.unpack_from("<Q", b, k * 12)[0]
         return -1
 
-    def exists(self, path):
-        cur = self.inode(self.root)
+    def lookup(self, path):
+        """the inode number of path, -1 when there is none"""
+        nid = self.root
         for part in [p for p in path.split("/") if p]:
-            nid = self.find(cur, part)
+            nid = self.find(self.inode(nid), part)
             if nid < 0:
-                return False
-            cur = self.inode(nid)
-        return True
+                return -1
+        return nid
+
+    def exists(self, path):
+        return self.lookup(path) >= 0
+
+    def _get(self, off, n):
+        return self.read(off, n) if n else b""
+
+    def read_file(self, path, limit=1 << 20):
+        """the bytes of the regular file at path, None when there is none: plain and inline files, and LZ4 compressed
+        ones as the 5.15 kernel reads them (full or compact indexes, one block per physical cluster, zero padding)"""
+        nid = self.lookup(path)
+        if nid < 0:
+            return None
+        d = self.inode(nid)
+        if d["mode"] & 0xF000 != 0x8000:
+            return None
+        if d["size"] > limit:
+            raise ValueError("%s: %d bytes" % (path, d["size"]))
+        if d["layout"] == 0:
+            return self._get(d["blkaddr"] * self.blk, d["size"])
+        if d["layout"] == 2:
+            full = d["size"] // self.blk * self.blk
+            return self._get(d["blkaddr"] * self.blk, full) + self._get(d["base"] + d["isize"] + d["xsize"], d["size"] - full)
+        if d["layout"] in (1, 3):
+            return self._zread(d)
+        raise ValueError("file layout %d" % d["layout"])
+
+    def _zread(self, d):
+        size, hpos = d["size"], (d["base"] + d["isize"] + d["xsize"] + 7) // 8 * 8
+        advise, algo, cbits = struct.unpack_from("<HBB", self.read(hpos, 8), 4)
+        # only the compact 2-byte packs; big physical clusters, inline tails, interlaced and fragments are not read
+        if advise & ~Z_COMPACTED_2B or algo & 0x0F or cbits & 7:
+            raise ValueError("erofs compression advise %#x algorithm %#x cluster bits %#x" % (advise, algo, cbits))
+        lbits = self.bits
+        n = (size + self.blk - 1) >> lbits
+        lcl = self._full(hpos + 8, n) if d["layout"] == 1 else self._compact(hpos + 8, n, lbits, advise)
+        heads = [((i << lbits) + lo, t, pblk) for i, (t, lo, pblk) in enumerate(lcl) if t != Z_NONHEAD]
+        if not heads or heads[0][0] != 0:
+            raise ValueError("erofs: no head cluster at 0")
+        out = bytearray()
+        for k, (la, t, pblk) in enumerate(heads):
+            n_out = (heads[k + 1][0] if k + 1 < len(heads) else size) - la
+            blk = self.read(pblk * self.blk, self.blk)
+            if t == Z_PLAIN:
+                out += blk[:n_out]
+            elif t == Z_HEAD:
+                i = 0
+                while self.zero_pad and i < len(blk) and blk[i] == 0:
+                    i += 1
+                out += lz4_block(blk[i:], n_out)
+            else:
+                raise ValueError("erofs cluster type %d" % t)
+        if len(out) != size:
+            raise ValueError("erofs: %d bytes read, the inode says %d" % (len(out), size))
+        return bytes(out)
+
+    def _full(self, pos, n):
+        """(type, clusterofs, blkaddr) of every logical cluster of the full index layout"""
+        raw = self.read(pos, n * 8)
+        out = []
+        for i in range(n):
+            adv, ofs, addr = struct.unpack_from("<HHI", raw, i * 8)
+            out.append((adv & 3, ofs, addr))
+        return out
+
+    def _compact(self, ebase, n, lbits, advise):
+        """(type, clusterofs or delta, blkaddr) of every logical cluster of the compact index layout (fs/erofs/zmap.c)"""
+        init4 = (32 - ebase % 32) // 4 % 8
+        two = (n - init4) // 16 * 16 if advise & Z_COMPACTED_2B and init4 < n else 0
+        start = ebase // 32 * 32
+        raw = self.read(start, (ebase - start) + n * 4 + 64)
+        out = []
+        for lcn in range(n):
+            if lcn < init4:
+                shift, pos = 2, ebase + lcn * 4
+            elif lcn < init4 + two:
+                shift, pos = 1, ebase + init4 * 4 + (lcn - init4) * 2
+            else:
+                shift, pos = 2, ebase + init4 * 4 + two * 2 + (lcn - init4 - two) * 4
+            vcnt = 2 if shift == 2 else 16
+            if shift == 1 and lbits != 12:
+                raise ValueError("erofs 2-byte packs need 4 KiB clusters")
+            pack = vcnt << shift
+            base = pos // pack * pack - start
+            bits = (pack - 4) * 8 // vcnt
+            i = (pos - start - base) >> shift
+
+            def dec(j):
+                v = struct.unpack_from("<I", raw, base + bits * j // 8)[0] >> (bits * j & 7)
+                return (v >> lbits) & 3, v & ((1 << lbits) - 1)
+            t, lo = dec(i)
+            if t == Z_NONHEAD:
+                out.append((t, lo, 0))
+                continue
+            nblk, j = 1, i
+            while j > 0:
+                j -= 1
+                tj, loj = dec(j)
+                if tj == Z_NONHEAD:
+                    j -= loj
+                if j >= 0:
+                    nblk += 1
+            out.append((t, lo, struct.unpack_from("<I", raw, base + pack - 4)[0] + nblk))
+        return out
 
 
 def handover(read):
@@ -371,6 +516,60 @@ def stock_reader(read):
             return None
         return reader_of(e)
     except (ValueError, OSError, struct.error):
+        return None
+
+
+def lz4_block(src, want):
+    """the first want bytes an LZ4 block decodes to (the format erofs keeps its compressed clusters in)"""
+    out, i, n = bytearray(), 0, len(src)
+
+    def more(x, i):
+        while True:
+            b = src[i]
+            i += 1
+            x += b
+            if b != 255:
+                return x, i
+    while len(out) < want:
+        tok = src[i]
+        i += 1
+        lit = tok >> 4
+        if lit == 15:
+            lit, i = more(lit, i)
+        if i + lit > n:
+            raise ValueError("lz4: literals past the end")
+        out += src[i:i + lit]
+        i += lit
+        if len(out) >= want:
+            break
+        off = src[i] | src[i + 1] << 8
+        i += 2
+        ml = tok & 15
+        if ml == 15:
+            ml, i = more(ml, i)
+        if not 0 < off <= len(out):
+            raise ValueError("lz4: offset %d" % off)
+        for _ in range(ml + 4):
+            out.append(out[-off])
+    return bytes(out[:want])
+
+
+def image_models(read):
+    """the model codes the erofs image behind read(off, n) is for: ro.lumen.models of its build.prop files (the last
+    one wins), [] when it names none, None when the image cannot be read"""
+    try:
+        e = Erofs(read)
+        if not e.exists("/system/build.prop"):
+            return None
+        val = ""
+        for p in PROP_FILES:
+            b = e.read_file(p)
+            for line in (b or b"").decode("utf-8", "replace").splitlines():
+                k, sep, v = line.partition("=")
+                if sep and k.strip() == MODELS_PROP:
+                    val = v
+        return val.split()
+    except (ValueError, OSError, struct.error, IndexError):
         return None
 
 
@@ -506,8 +705,8 @@ def model_rows(devs):
 def entries_of(d, conf, rows, iconf):
     out = []
     ways = restore_of(d, conf)
-    for i, m in enumerate(d["models"]):
-        name = d["name"] if i == 0 else "%s (%s)" % (d["name"], m)
+    for m in d["models"]:
+        name = registry.model_name(d, m)
         r = rows.get(m)
         if r:
             if conf.get("certs"):
@@ -651,6 +850,43 @@ def trial_from_beta(builds):
     return out
 
 
+def published_rows(*catalogs):
+    """{model: {(image, sha256)}} of the builds the published catalogs give each model"""
+    out = {}
+    for c in catalogs:
+        for e in (c or {}).get("models", []):
+            for b in e.get("builds", []):
+                out.setdefault(e.get("model"), set()).add((b.get("image"), b.get("sha256")))
+    return out
+
+
+def for_model(e, net, published=None):
+    """the builds the app gets whose image is for that model: a trial build only when its image names the model in
+    ro.lumen.models (the blobs reader of a trial refuses any other model, the codecs and sound path stay off), so a
+    model the registry lists before its first image gets no build from an older image (after the reader check: an
+    image without the reader stops the build before). An image that names no model (built before the prop) or cannot
+    be read keeps the rows the published catalog already gives it (published_rows) and is no new row for anyone"""
+    out = []
+    for b in e["builds"]:
+        if b["way"] == "trial":
+            tag, name = b["image"].rsplit("/", 2)[1:]
+            got = net.models(tag, name, b["sha256"])
+            if got and e["model"] not in got:
+                note("%s: %s %s (%s) is not for this model (%s=%s)"
+                     % (e["model"], b["channel"], b["version"], tag, MODELS_PROP, " ".join(got)))
+                continue
+            if not got:
+                what = "names no model" if got == [] else "cannot be read"
+                if (b["image"], b["sha256"]) not in (published or {}).get(e["model"], ()):
+                    note("%s: %s %s (%s): the image %s and the published catalog does not offer it to this model, "
+                         "left out" % (e["model"], b["channel"], b["version"], tag, what))
+                    continue
+                note("%s: %s %s (%s): the image %s, kept as the published catalog offers it"
+                     % (e["model"], b["channel"], b["version"], tag, what))
+        out.append(b)
+    return out
+
+
 def check_readers(e, net):
     """every trial build of the entry carries the reader of the projector's own vendor files, else the build stops"""
     for b in e["builds"]:
@@ -663,10 +899,11 @@ def check_readers(e, net):
                 % (e["model"], b["channel"], b["version"], tag))
 
 
-def build(serial=None, net=None, trial_rules=True):
+def build(serial=None, net=None, trial_rules=True, published=None):
     """the catalog of the published releases. trial_rules=False keeps every newest build per channel without the
-    trial rules (a trial from the newest beta, the vendor file reader), only for the app's host tests of the Version
-    choice: a catalog that is signed always follows them"""
+    trial rules (a trial from the newest beta, the vendor file reader, the image's models), only for the app's host
+    tests of the Version choice: a catalog that is signed always follows them. published = published_rows of the live
+    catalog (for_model)"""
     net = net or Net()
     rels = net.releases()
     # a model with image=none has its data but no image recipe yet (tools/devices/devices.py): no build, no row
@@ -702,6 +939,7 @@ def build(serial=None, net=None, trial_rules=True):
             e["builds"] = kept
             if trial_rules:
                 check_readers(e, net)
+                e["builds"] = for_model(e, net, published)
             if not e["refused"]:
                 del e["refused"]
             if apps:
@@ -834,7 +1072,9 @@ def main(argv):
     cmd, args = argv[1], argv[2:]
     net = lambda: Net(arg(args, "--from"), arg(args, "--record"), arg(args, "--cache"))  # noqa: E731
     if cmd == "build":
-        c = build(arg(args, "--serial"), net())
+        live = [Path(arg(args, "--live")) / FILES[v] for v in FILES] if "--live" in args else []
+        c = build(arg(args, "--serial"), net(),
+                  published=published_rows(*(json.loads(p.read_text(encoding="utf-8")) for p in live if p.is_file())))
         outs = {}
         if "--out-dir" in args:
             d = Path(arg(args, "--out-dir"))
@@ -855,7 +1095,7 @@ def main(argv):
         return 0
     if cmd == "check":
         got = json.loads(Path(args[0]).read_text(encoding="utf-8"))
-        want = for_file(build(got.get("serial", 1), net()), version_of(args[0], args))
+        want = for_file(build(got.get("serial", 1), net(), published=published_rows(got)), version_of(args[0], args))
         if got != want:
             import difflib
             a, b = dump(got).decode().splitlines(), dump(want).decode().splitlines()

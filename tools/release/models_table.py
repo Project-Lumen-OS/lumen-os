@@ -82,6 +82,15 @@ def naming_layers(c):
     return layered.files(os.path.join(G, "devices", c, "device.conf"))
 
 
+def what_of(cms):
+    """what a unit of these catalog rows can do: install, computer or live (Lumen OS Live only)"""
+    if any(s.get("install") for x in cms for s in x["stock"]):
+        return "install"
+    if "computer" in {b.get("way") for x in cms for b in x.get("builds", [])}:
+        return "computer"
+    return "live"
+
+
 def rows(catalog, releases):
     by_code = {}
     for c in devices.load(G):
@@ -95,13 +104,6 @@ def rows(catalog, releases):
             continue
         seen.add(c)
         cms = [x for x in catalog["models"] if by_code.get(x["model"]) == c]
-        ways = {b.get("way") for x in cms for b in x.get("builds", [])}
-        if any(s.get("install") for x in cms for s in x["stock"]):
-            what = "install"
-        elif "computer" in ways:
-            what = "computer"
-        else:
-            what = "live"
         newest = {}
         for r in releases:
             t = naming.of_tag(r["tag_name"])
@@ -114,9 +116,11 @@ def rows(catalog, releases):
             continue  # a model with no published build yet gets its row with its first release
         if "stable" in newest and "beta" in newest and vkey(newest["beta"]) < vkey(newest["stable"]):
             del newest["beta"]
-        d = devices.get(G, c)
-        out.append({"c": c, "name": "XGIMI " + naming.model_name(d), "codes": ", ".join(d["models"]), "what": what,
-                    "stable": newest.get("stable"), "beta": newest.get("beta"), "guide": guide(c)})
+        # the codes the catalog lists, one row per name users see (a code with its own stock edition name)
+        for name, codes in naming.groups(devices.get(G, c), {x["model"] for x in cms}):
+            out.append({"c": c, "name": "XGIMI " + name, "codes": ", ".join(codes),
+                        "what": what_of([x for x in cms if x["model"] in codes]),
+                        "stable": newest.get("stable"), "beta": newest.get("beta"), "guide": guide(c)})
     rank = {"install": 0, "computer": 1, "live": 2}
     out.sort(key=lambda r: (rank[r["what"]], r["stable"] is None, r["name"], r["codes"]))
     return out

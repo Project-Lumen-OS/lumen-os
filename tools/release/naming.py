@@ -22,14 +22,24 @@ DOT = " \u00b7 "
 VERSION = r"\d+\.\d+\.\d+(?:-(?:beta|rc)\d+)?"
 
 
-def model_name(d):
-    """registry name without the vendor and without a trailing model code: 'XGIMI RS30 Ultra G0114' -> 'RS30 Ultra'"""
-    n = re.sub(r"^XGIMI\s+", "", d["name"])
+def model_name(d, code=None):
+    """registry name without the vendor and without a trailing model code: 'XGIMI RS30 Ultra G0114' -> 'RS30 Ultra';
+    with a code, that code's own name (device.conf model_names) when it has one"""
+    n = re.sub(r"^XGIMI\s+", "", devices.own_names(d).get(code) or d["name"])
     return re.sub(r"\s*\(?\b[A-Z]\d{4}\)?$", "", n).strip()
 
 
+def groups(d, codes=None):
+    """[(name, [codes])] of an entry's model codes (all, or those of codes) by the name users see, in registry order"""
+    out = {}
+    for m in d["models"]:
+        if codes is None or m in codes:
+            out.setdefault(model_name(d, m), []).append(m)
+    return list(out.items())
+
+
 def label(d):
-    return "%s (%s)" % (model_name(d), ", ".join(d["models"]))
+    return ", ".join("%s (%s)" % (n, ", ".join(ms)) for n, ms in groups(d))
 
 
 def live_only(d):

@@ -7,3 +7,8 @@
 G0130	ANTI_RBE
 # dapengfhm: support_brightness_boost=0, support_custom_picture_mode=false, colour temperature list 16 / 17
 G0148	BOOST CUSTOM_PICTURE_MODE COLOR_TEMP
+# dapenghm (G0118 on 6.17.12) = dapengfhm plus one sound node, sound_effects_harman: stock shows it only while an XGIMI
+# subwoofer is connected (newsettings SoundViewModel.postEffectsHarmanVisible, GmAudioManager EN_AUDIO_SUBWOOFER 7),
+# and the model's stock props set vendor.xgimi.disable.subwoofer=1 as on the G0148. Its feature.xml is the G0148 one
+# byte for byte: the G0148 row
+G0118	BOOST CUSTOM_PICTURE_MODE COLOR_TEMP

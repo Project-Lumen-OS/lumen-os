@@ -312,6 +312,7 @@ public final class VcontrolTest {
         want.put("G0082", "horse_popular 20500320 v2.5.3.20");
         want.put("G0130", "goat_elegant 20500406 v2.5.4.6");
         want.put("G0148", "goat_elegant 20500502 v2.5.5.2");
+        want.put("G0118", "goat_elegant 20500502 v2.5.5.2");   // report LR-21M9DG: the G0148 6.17.12 vcontrol
         want.put("G0058", "dragon_healthy 20500319 v2.5.3.19");
         want.put("G0111", "horse_popular 20500408 v2.5.4.8");
         want.put("G0100", "horse_popular 20500408 v2.5.4.8");

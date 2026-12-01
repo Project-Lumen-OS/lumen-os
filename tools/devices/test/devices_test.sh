@@ -363,5 +363,25 @@ expect route_dry_run 0 test "$(ota --dry-run payload --new a.img --out d)" = \
 expect route_dry_run_manifest 0 test "$(ota --device horse_popular --dry-run manifest --version 1.0.8)" = \
   "$(printf '%s\n' "$(python3 -c 'import sys; print(sys.executable)')" -B "$G/tools/ota/make_manifest.py" --version 1.0.8)"
 
+# NAMES: the name users see per model code (installer catalog, Lumen OS Live, README tables, release titles): the
+# entry's name for its first code, the name with the code for the others, or a code's own model_names name with the
+# code (the stock edition: XGIMI Z9X Flagship (G0118) next to XGIMI Z9X HB (G0148) on one image)
+good "$R"; sed -i.bak 's/^models=Tta$/models=Tta Ttx Tty/' "$R/devices/alpha_one/device.conf"
+echo "model_names=Ttx:Test Flagship" >> "$R/devices/alpha_one/device.conf"
+expect names_validate 0 py --root "$R" validate
+expect names_list 0 test "$(py --root "$R" names | tr '\t' '|' | tr '\n' ';')" = \
+  "Tta|Test alpha_one;Ttx|Test Flagship (Ttx);Tty|Test alpha_one (Tty);Ttb|Test beta_two;"
+good "$R"; echo "model_names=Tzz:Test Flagship" >> "$R/devices/alpha_one/device.conf"
+expect names_not_a_model 1 py --root "$R" validate
+good "$R"; echo "model_names=Tta Test Flagship" >> "$R/devices/alpha_one/device.conf"
+expect names_no_code 1 py --root "$R" validate
+good "$R"; echo "model_names=Tta:" >> "$R/devices/alpha_one/device.conf"
+expect names_empty 1 py --root "$R" validate
+good "$R"; sed -i.bak 's/^models=Tta$/models=Tta Ttx/' "$R/devices/alpha_one/device.conf"
+echo "model_names=Ttx:Test beta_two" >> "$R/devices/alpha_one/device.conf"
+expect names_taken_by_other_entry 1 py --root "$R" validate
+good "$R"; sed -i.bak 's/^name=Test beta_two$/name=Test alpha_one/' "$R/devices/beta_two/device.conf"
+expect names_two_entries_one_name 1 py --root "$R" validate
+
 echo "devices_test: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]

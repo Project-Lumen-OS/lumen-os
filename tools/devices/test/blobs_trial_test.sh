@@ -219,9 +219,15 @@ cases() {
     expect_prop sys.z9x.blobs missing; expect_bound 0; expect_log "missing: no z9x_blobs_a"; expect_no_stock_mount; end
   fi
   if want hb_model_g0118; then
-    # a model code this image is not for: nothing read, the trial stays without the files
+    # the G0118 (Flagship) on its stock 6.17.12: the image is for it, the same rule as the G0148
     hb_begin hb_model_g0118; sed -i.b 's/=G0148$/=G0118/' "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_bound 0; expect_log "this image is not for G0118"; expect_no_stock_mount
+    expect_prop sys.z9x.blobs ok; expect_prop sys.z9x.blobs.src stock_a; expect_bound 2; expect_both
+    expect_stock_untouched; end
+  fi
+  if want hb_model_other; then
+    # a model code this image is not for: nothing read, the trial stays without the files
+    hb_begin hb_model_other; sed -i.b 's/=G0148$/=G0119/' "$T/props"; run
+    expect_prop sys.z9x.blobs missing; expect_bound 0; expect_log "this image is not for G0119"; expect_no_stock_mount
     [ ! -e "$R/mnt/z9x_blobs" ] || fail "the reader's folder was made for another model"; end
   fi
   if want hb_no_model; then

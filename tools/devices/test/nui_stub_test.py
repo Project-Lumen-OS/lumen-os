@@ -12,9 +12,8 @@ import sys
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 NUI = os.path.join(G, "overlay/v1/z9x_nui.sh")
-# the registry devices that ship the stub, plus the HB's third model code (same vendor build, XR03D)
+# the registry devices that ship the stub (their model codes, the HB's G0118 among them)
 STUB_DEVICES = ("horse_popular", "goat_elegant", "dragon_healthy")
-EXTRA = {"G0118"}
 
 
 def registry_models(codename):
@@ -35,7 +34,7 @@ def problems(text):
     if not m:
         return ["no model switch: OWN=1 for a list of models, OWN=0 for every other"]
     acked = set(m.group(1).split("|"))
-    want = set().union(*(registry_models(c) for c in STUB_DEVICES)) | EXTRA
+    want = set().union(*(registry_models(c) for c in STUB_DEVICES))
     if acked != want:
         bad.append("acked models %s, the stub devices are %s" % (sorted(acked), sorted(want)))
     foreign = acked & family_models()
@@ -68,7 +67,7 @@ def main():
         print("FAIL " + b)
     fails += bool(got)
     if not got:
-        print("ok   z9x_nui.sh acks only the stub models " + ", ".join(sorted(set().union(*(registry_models(c) for c in STUB_DEVICES)) | EXTRA)))
+        print("ok   z9x_nui.sh acks only the stub models " + ", ".join(sorted(set().union(*(registry_models(c) for c in STUB_DEVICES)))))
     mutants = {
         "ack everywhere": ("  *) OWN=0 ;;", "  *) OWN=1 ;;"),
         "x50 acked": ("G0082|G0130", "G0082|G0111|G0130"),

@@ -4,9 +4,10 @@
 
 [Русская версия](ru.md). Other projectors: [Installing Lumen OS](../en.md).
 
-This page is for the XGIMI Z9X HB, model codes G0130 and G0148. You install Lumen OS from the projector itself,
-with the Lumen OS Live app. Lumen OS downloads over the projector's own internet connection, Wi-Fi or Ethernet. You need no
-computer and no USB cable, and there is no other way to install it.
+This page is for the XGIMI Z9X HB, model codes G0130 and G0148, and the XGIMI Z9X Flagship, model code G0118. You
+install Lumen OS from the projector itself, with the Lumen OS Live app. Lumen OS downloads over the projector's own
+internet connection, Wi-Fi or Ethernet. You need no computer and no USB cable, and there is no other way to install
+it.
 
 First Lumen OS starts once as Lumen OS Live. Your XGIMI system and your files stay as they are. If you like it,
 you install it permanently from inside Lumen OS Live. Installing erases everything on the projector once. Lumen OS
@@ -17,12 +18,12 @@ replaces only the system: the XGIMI firmware, calibration, focus, keystone and l
 ## What you need
 
 - The Z9X HB on its XGIMI system, connected to the internet over Wi-Fi or Ethernet.
-- XGIMI firmware V6.16.24 or V6.17.12 on the G0130, V6.17.12 on the G0148. The G0118 is not supported yet.
+- XGIMI firmware V6.16.24 or V6.17.12 on the G0130, V6.17.12 on the G0148 and the G0118.
 - A USB stick with FAT32 or exFAT. It only carries the Lumen OS Live app to the projector.
 - Free space in the projector's memory. Lumen OS Live tells you how much it needs.
 - The projector plugged in the whole time.
 
-Never put V6.16.24 on a G0148, or on any projector that came with V6.17.12. It is made for other models.
+Never put V6.16.24 on a G0148 or a G0118, or on any projector that came with V6.17.12. It is made for other models.
 
 <a name="install"></a><a name="hb-install"></a><a name="hb-first-start"></a>
 
@@ -115,7 +116,7 @@ Settings > Device Preferences > About > Back to the XGIMI system.
 
    | Your firmware was | File | Size in bytes |
    |---|---|---|
-   | V6.17.12, and the G0148 always | [V6.17.12](https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.17.12_20260728-200706/XGIMI_GOATELEGANT_XR03D.bin) | 2,178,814,576 |
+   | V6.17.12, and the G0148 and G0118 always | [V6.17.12](https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.17.12_20260728-200706/XGIMI_GOATELEGANT_XR03D.bin) | 2,178,814,576 |
    | V6.16.24, the G0130 only | [V6.16.24](https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.16.24_20260428-152516/XGIMI_GOATELEGANT_XR03D.bin) | 2,160,464,496 |
 
    Check that the size matches to the byte. Never use a file for another model.

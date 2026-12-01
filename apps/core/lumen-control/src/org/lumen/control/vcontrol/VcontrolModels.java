@@ -40,6 +40,7 @@ public final class VcontrolModels {
             case "G0111": return new VcontrolModels("horse_popular", 20500408, "v2.5.4.8", true);
             case "G0114": return new VcontrolModels("horse_popular", 20500408, "v2.5.4.8", true);
             case "G0115": return new VcontrolModels("horse_popular", 20500408, "v2.5.4.8", true);
+            case "G0118": return new VcontrolModels("goat_elegant", 20500502, "v2.5.5.2", true);
             case "G0124": return new VcontrolModels("horse_popular", 20500408, "v2.5.4.8", true);
             case "G0125": return new VcontrolModels("horse_popular", 20500408, "v2.5.4.8", true);
             case "G0130": return new VcontrolModels("goat_elegant", 20500406, "v2.5.4.6", true);

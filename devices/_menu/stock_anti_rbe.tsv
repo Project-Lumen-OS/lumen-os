@@ -11,7 +11,7 @@
 horse_popular	G0082	dapeng	no	-	open	Z9X own tree	no
 goat_elegant	G0130	dapengse	no	-	open	HB trees of 6.16.24 and 6.17.12	no
 goat_elegant	G0148	dapengfhm	yes	true	open	HB 6.17.12 tree and feature.xml, dlp.ini RAINBOW_REDUCTION is_support 1	no
-goat_elegant	G0118	dapenghm	yes	true	closed	HB 6.17.12 (6.16.24: tree dapengse, no key); no unit dump yet	no
+goat_elegant	G0118	dapenghm	yes	true	open	HB 6.17.12 tree and feature.xml (= G0148, report LR-21M9DG); 6.16.24 refused (tree dapengse, no key)	no
 dragon_healthy	G0058	dayao	no	-	open	Play 6 own tree	no
 g0111	G0111	dianapro	yes	true	open	X50 v1.2.64 and v1.3.38	no
 g0100	G0100	dianamax	yes	true	open	X50 v1.2.64 and v1.3.38	no

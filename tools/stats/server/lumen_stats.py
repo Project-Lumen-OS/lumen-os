@@ -92,6 +92,7 @@ FAMILIES = {
         "G0089": "g0089"
     },
     "goat_elegant": {
+        "G0118": "goat_elegant",
         "G0130": "goat_elegant",
         "G0148": "goat_elegant"
     },

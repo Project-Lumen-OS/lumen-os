@@ -7,9 +7,9 @@
 
 Every published stable and beta of every projector appears with the right channel, way (trial / computer), files and
 stock versions; a trial starts from the newest beta (a stable trial build only on stock versions no beta takes); every
-trial build carries the reader of the projector's own vendor files, else the build stops; a model with no build is
-absent; broken releases stop the build; the remote erofs lookups agree with mkfs.erofs images; the strict format and
-the signature hold. Exit 0 only if all pass.
+trial build carries the reader of the projector's own vendor files, else the build stops; a trial build is offered to a
+model only when its image names the model (ro.lumen.models); a model with no build is absent; broken releases stop the
+build; the remote erofs lookups agree with mkfs.erofs images; the strict format and the signature hold. Exit 0 only if all pass.
 """
 import contextlib
 import io
@@ -28,7 +28,11 @@ sys.path.insert(0, str(G / "tools" / "devices"))
 import installer_catalog as ic  # noqa: E402
 
 # what was published on 2026-11-15 after HB 1.0.10-beta16 (build --record), and on 2026-11-13, when the Z9X and HB
-# betas had no reader of the projector's own vendor files yet (readers.json: lookups of those images, 2026-11-15)
+# betas had no reader of the projector's own vendor files yet (readers.json: lookups of those images, 2026-11-15).
+# models.json: ro.lumen.models of the eight trial images, read on 2026-12-01 from the three still published (the
+# TITAN betas); the other five were deleted from the releases by then, theirs is the prop line of the tree they were
+# built from (2026-11-15). The 2026-11-13 images predate ro.lumen.models (76edd6d8a, 2026-11-14): OLD's models.json
+# names none for the three with a reader (X50, X50 Max, RS30 betas, all deleted since)
 FIX = HERE / "catalog_fixture_1115"
 OLD = HERE / "catalog_fixture"
 FAILED = []
@@ -157,7 +161,7 @@ def files_cases(c, t):
     check(ic.main(["x", "verify", str(g), str(g) + ".sig", str(t / "k.x509.pem"), "--v2"]) == 0, "verify --v2 under any name")
     # check reads each file with its own rows (a tree whose build has the H0062 row)
     real = ic.build
-    ic.build = lambda serial=None, net=None: dict(copy.deepcopy(ch), serial=int(serial))
+    ic.build = lambda serial=None, net=None, published=None: dict(copy.deepcopy(ch), serial=int(serial))
     try:
         k = t / "chk"
         k.mkdir()
@@ -247,8 +251,12 @@ def index_cases(t):
     import installer_index as ii
     import dsu_revisions as dr
     old = {m["model"]: m for m in ii.build(serial=1)["models"]}
-    check(old.get("G0118", {}).get("status") == "not_yet",
-          "devices.json (Lumen Installer 1.0 to 1.0.2 read it): G0118 listed as not yet: %s" % old.get("G0118"))
+    g = old.get("G0118", {})
+    check(g.get("status") == "supported" and g.get("name") == "XGIMI Z9X Flagship (G0118)"
+          and g.get("product") == "Product_dapenghm" and g.get("stock") == [{"version": "v6.17.12", "trial": True, "install": True}]
+          and [r["version"] for r in g.get("refused", [])] == ["v6.16.24"],
+          "devices.json (Lumen Installer 1.0 to 1.0.2 read it): G0118 on 6.17.12 as the G0148, its own name: %s"
+          % {k: v for k, v in g.items() if k != "certs"})
     conf = t / "installer.conf"
     conf.write_text("status=supported\nrefused_H0062_v1.2.64_en=The X50 Ultra firmware\nrefused_H0062_v1.2.64_ru=Прошивка X50 Ultra\n")
     check(not dies(lambda: ii.read_conf(conf)) and ii.read_conf(conf).get("refused_H0062_v1.2.64_en") == "The X50 Ultra firmware",
@@ -453,9 +461,18 @@ def trial_cases(c, t):
           "2026-11-13 snapshot: the HB 1.0.10-beta12 trial without the reader stops the build")
     hb12 = "19e934c08dbad1cbbe8fe21cbda4b61ab54570efccb4a7afe20e754a667d783f"
     d = with_readers(OLD, "old_hb", lambda r: r.update({hb12: "shared reader"}))
+    (d / ic.MODELS).write_text(json.dumps(dict(json.loads((d / ic.MODELS).read_text()), **{hb12: ["G0130", "G0148"]})))
     check(dies(lambda: build_from(d), "G0082: beta 1.0.11-beta3 (z9x-1.0.11-beta3) has no reader"),
           "2026-11-13 snapshot: the Z9X 1.0.11-beta3 trial without the reader stops the build")
     d = with_readers(OLD, "old_ok", lambda r: r.update({k: "shared reader" for k, v in r.items() if not v}))
+    # and as if they named the models of their day (ro.lumen.models came with the reader on 2026-11-14, the G0118 on
+    # 2026-12-01)
+    md = {}
+    for e in ic.build(serial=1, net=ic.Net(str(d)), trial_rules=False)["models"]:
+        for x in e["builds"]:
+            if x["way"] == "trial" and e["model"] != "G0118":
+                md.setdefault(x["sha256"], []).append(e["model"])
+    (d / ic.MODELS).write_text(json.dumps(md))
     try:
         o = build_from(d)
         got = {(e["model"], x["channel"]): x["version"] for e in o["models"] for x in e["builds"]}
@@ -510,6 +527,180 @@ def reader_cases(t, mk):
     again = ic.Net(cache=str(t / "rc" / "handover.json"))
     again._range = lambda url, off, n: (_ for _ in ()).throw(OSError("read again"))
     check(again.reader("tag-x50", "x50", "%064x" % 1) == "x50 reader", "readers.json answers the next run without reading the image")
+
+
+def models_cases(t, mk):
+    """the model codes an image is for (ro.lumen.models of its build.prop files) read over HTTP ranges from erofs
+    images of the real packer: plain, inline and LZ4 compressed files, the last build.prop wins, the models.json cache
+    and record"""
+    import random
+    rnd = random.Random(118)
+    blobs = {"one": b"x", "b4095": b"a" * 4095, "b4096": bytes(range(256)) * 16, "b4097": b"ab" * 2048 + b"c",
+             "text": "".join("ro.some.key.%05d=value number %d\n" % (i, i * 7) for i in range(900)).encode(),
+             "noise": bytes(rnd.getrandbits(8) for _ in range(20000)),
+             "mixed": (b"z" * 9000 + bytes(rnd.getrandbits(8) for _ in range(5000))) * 2}
+    src = t / "mf_files"
+    for k, v in blobs.items():
+        (src / "system/etc/f").mkdir(parents=True, exist_ok=True)
+        (src / "system/etc/f" / k).write_bytes(v)
+    (src / "system/build.prop").write_text("ro.lumen.version=1\n")
+    img = t / "mf_files.img"
+    subprocess.run([mk, "-zlz4hc,9", "-T", "1230768000", "--mount-point=/", str(img), str(src)], check=True, capture_output=True)
+    data = img.read_bytes()
+    e = ic.Erofs(lambda off, n: data[off:off + n])
+    lay = {k: e.inode(e.lookup("/system/etc/f/" + k))["layout"] for k in blobs}
+    check(all(e.read_file("/system/etc/f/" + k) == v for k, v in blobs.items()) and {1, 3} & set(lay.values()),
+          "erofs: files read back byte for byte over ranges (layouts %s)" % lay)
+    check(e.read_file("/system/etc/f/none") is None and e.read_file("/system/etc/f") is None,
+          "erofs: no file, or a directory: nothing read")
+    pad = "".join("ro.lumen.pad.%04d=%s\n" % (i, "q" * (i % 17)) for i in range(400))
+    imgs = {}
+    for name, files in (
+            ("hb", {"system/build.prop": "ro.lumen.device=x\n",
+                    "system/product/etc/build.prop": pad + "ro.lumen.models=G0130 G0148 G0118\n"}),
+            ("system", {"system/build.prop": "ro.lumen.models= G0111 \n"}),
+            ("last", {"system/build.prop": "ro.lumen.models=G0001\n", "system/system_ext/etc/build.prop": "ro.lumen.models=G0002\n",
+                      "system/product/etc/build.prop": "# ro.lumen.models=G0009\nro.lumen.models=G0003 G0004\n"}),
+            ("none", {"system/build.prop": pad + "ro.lumen.device=x\n", "system/product/etc/build.prop": "ro.lumen.modelsx=G0005\n"}),
+            ("empty", {"system/build.prop": "ro.lumen.models=\n"}),
+            ("noprop", {"system/product/etc/build.prop": "ro.lumen.models=G0006\n"})):
+        d = t / ("mf_" + name)
+        for f, text in files.items():
+            (d / f).parent.mkdir(parents=True, exist_ok=True)
+            (d / f).write_text(text)
+        subprocess.run([mk, "-zlz4hc,9", "-T", "1230768000", "--mount-point=/", str(t / (name + ".img")), str(d)], check=True,
+                       capture_output=True)
+        imgs[name] = (t / (name + ".img")).read_bytes()
+    imgs["junk"] = bytes(70000)
+    got = {k: ic.image_models(lambda off, n, k=k: imgs[k][off:off + n]) for k in imgs}
+    check(got == {"hb": ["G0130", "G0148", "G0118"], "system": ["G0111"], "last": ["G0003", "G0004"], "none": [], "empty": [],
+                  "noprop": None, "junk": None},
+          "image models: product build.prop (compressed), system only, the last file wins, none, empty, unreadable: %s" % got)
+    reads = []
+
+    def rng(url, off, n):
+        reads.append(url)
+        return imgs[url.rsplit("/", 1)[1]][off:off + n]
+    net = ic.Net(cache=str(t / "mc" / "handover.json"), record=str(t / "mrec"))
+    net._range = rng
+    names = ("hb", "system", "none")
+    got = {k: net.models("tag-" + k, k, "%064x" % i) for i, k in enumerate(names)}
+    check(got == {"hb": ["G0130", "G0148", "G0118"], "system": ["G0111"], "none": []} and all(u.startswith(GH + "tag-") for u in reads),
+          "image models over ranges: %s" % got)
+    for k, h in (("junk", "e" * 64), ("noprop", "f" * 64)):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            r = net.models("tag-" + k, k, h)
+        check(r is None and "cannot be read" in err.getvalue(), "image models over ranges: a %s image is unknown (None), "
+              "the build goes on: %r" % (k, r))
+    want = {"%064x" % i: got[k] for i, k in enumerate(names)}
+    check(json.loads((t / "mc" / ic.MODELS).read_text()) == want
+          and json.loads((t / "mrec" / ic.MODELS).read_text()) == dict(want, **{"e" * 64: None, "f" * 64: None}),
+          "models.json: the three answers next to the cache (an unreadable image is read again next time), the record "
+          "keeps the unreadable ones as null")
+    again = ic.Net(cache=str(t / "mc" / "handover.json"))
+    again._range = lambda url, off, n: (_ for _ in ()).throw(OSError("read again"))
+    check(again.models("tag-hb", "hb", "%064x" % 0) == ["G0130", "G0148", "G0118"],
+          "models.json answers the next run without reading the image")
+
+
+def guard_cases(c, t):
+    """a trial build is offered to a model only when its image names the model (ro.lumen.models): a model the registry
+    lists before its first image (G0118 on HB 1.0.10-beta16) gets no row, every other row stays"""
+    md = json.loads((FIX / ic.MODELS).read_text())
+    trial = {x["sha256"] for e in c["models"] for x in e["builds"] if x["way"] == "trial"}
+    other = {x["sha256"] for e in c["models"] for x in e["builds"] if x["way"] != "trial"}
+    check(trial and trial == set(md) and all(md[h] for h in trial) and not other & set(md),
+          "snapshot: models.json holds every trial build, each naming its models, no computer build and no left-out "
+          "stable: %s" % sorted({" ".join(v) for v in md.values()}))
+    hb = {x["sha256"] for e in c["models"] if e["model"] == "G0130" for x in e["builds"]}
+    check(ic.registry.by_model(str(G), "G0118") is not None and builds(c, "G0118")[0] is None and hb
+          and all("G0118" not in md[h] for h in hb),
+          "the registry's G0118 gets no row: the HB beta16 image is not for it (%s)" % sorted({" ".join(md[h]) for h in hb}))
+
+    def with_models(name, edit):
+        d = t / name
+        shutil.copytree(FIX, d)
+        r = json.loads((d / ic.MODELS).read_text())
+        edit(r)
+        (d / ic.MODELS).write_text(json.dumps(r))
+        return d
+    sha = {e["model"]: x["sha256"] for e in c["models"] for x in e["builds"]}
+    d = with_models("md_g0130", lambda r: r.update({sha["G0148"]: ["G0130"]}))
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        o = build_from(d)
+    check(builds(o, "G0148")[0] is None and builds(o, "G0130")[1] == builds(c, "G0130")[1]
+          and "G0148: beta 1.0.10-beta16 (z9x-hb-1.0.10-beta16) is not for this model" in err.getvalue(),
+          "an image for G0130 only: the G0148 row goes, the G0130 row stays, a note says why")
+    # names of the rows: the entry's name for its first code, with the code for the others, a code's own stock
+    # edition name (G0118: the Flagship) once its image names it
+    d = with_models("md_g0118", lambda r: r.update({sha["G0148"]: ["G0130", "G0148", "G0118"]}))
+    with contextlib.redirect_stderr(io.StringIO()):
+        o = build_from(d)
+    nm = {e["model"]: e["name"] for e in o["models"] if e["model"] in ("G0130", "G0148", "G0118")}
+    check(nm == {"G0130": "XGIMI Z9X HB", "G0148": "XGIMI Z9X HB (G0148)", "G0118": "XGIMI Z9X Flagship (G0118)"}
+          and builds(o, "G0118")[0]["beta"]["sha256"] == sha["G0148"],
+          "an HB image that names G0118: its row, under its own stock edition name: %s" % nm)
+    # the same names for a model with no installer.conf row (the certificates in catalog.conf)
+    hb = ic.registry.by_model(str(G), "G0118")
+    ents = ic.entries_of(hb, {"certs": "devices/goat_elegant/certs/ota.x509.pem"}, {}, {})
+    check([(x["model"], x["name"]) for x in ents] == [("G0130", "XGIMI Z9X HB"), ("G0148", "XGIMI Z9X HB (G0148)"),
+                                                      ("G0118", "XGIMI Z9X Flagship (G0118)")],
+          "a model without installer rows: the same names: %s" % [(x["model"], x["name"]) for x in ents])
+    # an image that names no model (built before the prop) or cannot be read (null in the record): it keeps exactly the
+    # rows the published catalog gives it and is no new row for anyone; with no published catalog it is left out
+    pub = ic.published_rows(c)
+    for what, val in (("names no model", []), ("cannot be read", None)):
+        d = with_models("md_unknown_" + str(val), lambda r, val=val: r.update({sha["G0082"]: val, sha["G0148"]: val}))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            o = build_from(d)
+        check(builds(o, "G0082")[0] is None and builds(o, "G0148")[0] is None
+              and [e["model"] for e in o["models"]] == [e["model"] for e in c["models"] if e["model"] not in ("G0082", "G0130", "G0148")]
+              and "the image %s and the published catalog does not offer it to this model, left out" % what in err.getvalue(),
+              "an image that %s, no published catalog: offered to none: %s" % (what, [e["model"] for e in o["models"]]))
+        with contextlib.redirect_stderr(io.StringIO()):
+            o = ic.build(serial=1, net=ic.Net(str(d)), published=pub)
+        check(o == c and builds(o, "G0118")[0] is None,
+              "an image that %s: the published rows stay as they are (Z9X, HB G0130 and G0148), the registry's G0118 "
+              "gets no new row from it" % what)
+        # only the same model with the same image and sha256 counts as published
+        other = {m: set(v) for m, v in pub.items()}
+        other["G0148"] = {(i, "0" * 64) for i, _ in pub["G0148"]}
+        other["G0082"] = set()
+        other["G0111"] = other["G0111"] | set(pub["G0082"])
+        with contextlib.redirect_stderr(io.StringIO()):
+            o = ic.build(serial=1, net=ic.Net(str(d)), published=other)
+        check(builds(o, "G0082")[0] is None and builds(o, "G0148")[0] is None and builds(o, "G0118")[0] is None
+              and builds(o, "G0130")[0] == builds(c, "G0130")[0],
+              "an image that %s: another sha256, another model's row or no row is not published: %s"
+              % (what, sorted(e["model"] for e in o["models"])))
+        # the command line: build --live DIR and check FILE take the published rows from those files
+        live = t / ("md_live_" + str(val))
+        live.mkdir()
+        for v in ic.FILES:
+            (live / ic.FILES[v]).write_bytes(ic.dump(ic.for_file(c, v)))
+        out = t / ("md_out_" + str(val))
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            rb = ic.main(["x", "build", "--serial", "2", "--from", str(d), "--out-dir", str(out), "--live", str(live)])
+            rc = [ic.main(["x", "check", str(live / ic.FILES[v]), "--from", str(d)]) for v in ic.FILES]
+            rn = ic.main(["x", "build", "--serial", "2", "--from", str(d), "--out-dir", str(t / ("md_bare_" + str(val)))])
+        same = all(json.loads((out / ic.FILES[v]).read_text()) == dict(ic.for_file(c, v), serial=2) for v in ic.FILES)
+        bare = json.loads((t / ("md_bare_" + str(val)) / ic.FILES[2]).read_text()) if rn == 0 else {}
+        check(rb == 0 and same and rc == [0, 0] and builds(bare, "G0082")[0] is None,
+              "an image that %s: build --live keeps the live rows (0 changed), check of the live files passes, a build "
+              "without --live leaves it out (%s %s %s %s)" % (what, rb, same, rc, rn))
+    d = with_models("md_gone", lambda r: r.pop(sha["G0111"]))
+    check(dies(lambda: build_from(d), "no recorded model lookup"), "snapshot: a trial build never looked up stops the build")
+    # the app's host tests of the Version choice (trial_rules=False) look nothing up, as for the reader
+    d = with_models("md_clear", lambda r: r.clear())
+    try:
+        a = ic.build(serial=1, net=ic.Net(str(d)), trial_rules=False)
+        got = sorted(e["model"] for e in a["models"])
+    except SystemExit as x:
+        got = "exit %s" % x.code
+    check(isinstance(got, list) and "G0082" in got, "without the trial rules no model lookup: %s" % (got,))
 
 
 def with_app(t, name, assets):
@@ -716,9 +907,11 @@ def main():
         app_update_cases(c, t)
         index_cases(t)
         trial_cases(c, t)
+        guard_cases(c, t)
 
         if shutil.which("mkfs.erofs"):
             reader_cases(t, shutil.which("mkfs.erofs"))
+            models_cases(t, shutil.which("mkfs.erofs"))
             for name, inst in (("plain", 0), ("handover", 1)):
                 src = t / ("src_" + name)
                 (src / "system/etc/init").mkdir(parents=True)

@@ -8,6 +8,8 @@
   devices.py [--root DIR] identify FAMILY MODEL     the entry of (ro.product.device, ro.boot.xgimi.modelname):
                                                     codename and status, tab-separated; exit 1 when none
   devices.py [--root DIR] get CODENAME KEY          one value (scripts use this instead of sourcing a file)
+  devices.py [--root DIR] names                     model code and the name users see, tab-separated, one line per
+                                                    model code of every supported device
   devices.py [--root DIR] validate                  every device.conf: format, keys, enums, uniqueness, paths
   devices.py [--root DIR] check-installer [CONF]    installer/lib/devices.conf agrees with the registry
   devices.py [--root DIR] check-wire                the OTA device ids written in the tools (or in the device's
@@ -37,6 +39,9 @@ platform and hardware):
   status            optional: supported (the default) or stock analysis (a projector Lumen does not support)
   name              shown to users
   models            ro.boot.xgimi.modelname, the first one is the main one (list)
+  model_names       optional: CODE:NAME[,CODE:NAME...], the own name of a model code whose stock edition differs from
+                    the entry's (stock xgimiconfig/<CODE>/system.ini BluetoothDeviceName: Flagship, Highlight). The name users see (model_name()): NAME (CODE) for such a code, name for the first
+                    code, name (CODE) for the others; no two entries and no own name may share one
   platform          ro.board.platform
   hardware          ro.boot.hardware
   abi               userspace ABI of the system image: arm64, arm32
@@ -106,7 +111,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
             "installer_id fastboot_product forks hal_check hal_app hal_codes hal_banned").split()
-OPTIONAL = ("vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_tools", "family", "status", "hal_codes_also", "hal_unbanned", "image", "dlp_controller")
+OPTIONAL = ("vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_tools", "family", "status", "hal_codes_also", "hal_unbanned", "image", "dlp_controller", "model_names")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also")
@@ -253,6 +258,25 @@ def by_installer_id(root, iid):
 
 def by_model(root, model):
     return next((d for d in load(root).values() if model in d["models"]), None)
+
+
+def own_names(d):
+    """{code: own name} of an entry's model_names (devices.py validate checks the format)"""
+    out = {}
+    for item in (d.get("model_names") or "").split(","):
+        code, sep, name = item.partition(":")
+        if sep and code.strip() and name.strip():
+            out[code.strip()] = name.strip()
+    return out
+
+
+def model_name(d, code):
+    """the name users see for one model code of an entry: XGIMI Z9X HB (first code), XGIMI Z9X HB (G0148),
+    XGIMI Z9X Flagship (G0118) (a code with its own model_names name)"""
+    own = own_names(d).get(code)
+    if own:
+        return "%s (%s)" % (own, code)
+    return d["name"] if code == d["models"][0] else "%s (%s)" % (d["name"], code)
 
 
 def ota_tools(d):
@@ -431,6 +455,31 @@ def validate(root):
                         errs.append("%s: %s=%s does not exist" % (rel, k, v))
         if vals.get("hal_codes_also") and vals.get("hal_check") != "aidl-table":
             errs.append("%s: hal_codes_also is for hal_check=aidl-table only" % rel)
+    # the names users see: one entry name per entry, an own model name is no entry's name and belongs to one entry
+    names = {}
+    for p in _paths(root):
+        vals, _ = parse(p)
+        rel = os.path.relpath(p, root)
+        if "name" in vals:
+            other = names.setdefault(vals["name"].strip(), rel)
+            if other != rel:
+                errs.append("%s: name %r is also the name of %s" % (rel, vals["name"], other))
+    for p in _paths(root):
+        vals, _ = parse(p)
+        rel = os.path.relpath(p, root)
+        if "model_names" not in vals:
+            continue
+        models = vals.get("models", "").split()
+        for item in vals["model_names"].split(","):
+            code, sep, name = (x.strip() for x in item.partition(":"))
+            if not sep or not code or not name:
+                errs.append("%s: model_names %r is not CODE:NAME" % (rel, item))
+            elif code not in models:
+                errs.append("%s: model_names %s is not one of its models %s" % (rel, code, " ".join(models)))
+            else:
+                other = names.setdefault(name, rel)
+                if other != rel:
+                    errs.append("%s: model_names %s: %r is also a name of %s" % (rel, code, name, other))
     # a codename names its own family or a family nobody else uses: horse_popular is the Z9X folder, so another
     # entry of that family has its own folder name and says family=horse_popular
     for rel, (code, fam) in sorted(fams.items()):
@@ -619,6 +668,11 @@ def main(argv):
                 if argv[1:] == ["--images"] and d.get("image") == "none":
                     continue
                 print("%s\t%s\t%s" % (c, d["installer_id"], d["name"]))
+            return 0
+        if cmd == "names" and len(argv) == 1:
+            for c, d in sorted(load(root).items()):
+                for m in d["models"]:
+                    print("%s\t%s" % (m, model_name(d, m)))
             return 0
         if cmd == "identify" and len(argv) == 3:
             d = identify(root, argv[1], argv[2])

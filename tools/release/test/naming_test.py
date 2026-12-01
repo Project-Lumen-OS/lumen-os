@@ -25,8 +25,9 @@ def model(code, install=False, way="trial"):
 class Naming(unittest.TestCase):
     def test_titles(self):
         self.assertEqual(naming.title("horse_popular", "1.1.0-beta4"), "Lumen OS 1.1.0-beta4 \u00b7 Z9X (G0082)")
+        # a model code with its own stock edition name keeps it (G0118: the Flagship edition) next to the entry's name
         self.assertEqual(naming.title("goat_elegant", "1.0.10-beta24"),
-                         "Lumen OS 1.0.10-beta24 \u00b7 Z9X HB (G0130, G0148)")
+                         "Lumen OS 1.0.10-beta24 \u00b7 Z9X HB (G0130, G0148), Z9X Flagship (G0118)")
         self.assertEqual(naming.title("dragon_healthy", "1.0.10"), "Lumen OS 1.0.10 \u00b7 Play 6 (G0058)")
         # the TITAN have the install and updates since titan-open-1129: no Live mark any more
         self.assertEqual(naming.title("h0063", "1.0.10-beta16"),
@@ -83,6 +84,17 @@ class Table(unittest.TestCase):
                          ["install", "computer", "live"])
         self.assertEqual(rs["h0063"]["guide"], "x50")
         self.assertEqual(rs["horse_popular"]["guide"], "z9x")
+
+    def test_own_names_and_codes_in_the_catalog(self):
+        rels = self.REL + [rel("z9x-hb-1.0.10-beta40")]
+        # before the first image for the G0118 the catalog has no G0118 row: the HB row names the other two codes only
+        rs = [r for r in models_table.rows(self.CAT, rels) if r["c"] == "goat_elegant"]
+        self.assertEqual([(r["name"], r["codes"]) for r in rs], [("XGIMI Z9X HB", "G0130, G0148")])
+        # with its row: its own line under its stock edition name
+        cat = {"models": self.CAT["models"] + [model("G0118", install=True)]}
+        rs = [r for r in models_table.rows(cat, rels) if r["c"] == "goat_elegant"]
+        self.assertEqual([(r["name"], r["codes"], r["what"]) for r in rs],
+                         [("XGIMI Z9X Flagship", "G0118", "install"), ("XGIMI Z9X HB", "G0130, G0148", "install")])
 
     def test_tables_follow_the_wording_rules(self):
         rs = models_table.rows(self.CAT, self.REL)

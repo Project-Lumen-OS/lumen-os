@@ -43,7 +43,10 @@ public final class HbFeaturesTest {
                 "model rows: G0130 hides ANTI_RBE");
         check(java.util.Arrays.equals(HbFeatures.modelOff("G0148"), new HbFeatures.F[] {HbFeatures.F.BOOST,
                 HbFeatures.F.CUSTOM_PICTURE_MODE, HbFeatures.F.COLOR_TEMP}), "model rows: G0148 hides Boost, Custom, colour temperature");
-        check(HbFeatures.modelOff("G0118") == HbFeatures.MODEL_SENSITIVE, "model rows: G0118 has no row, hides all");
+        // G0118 (dapenghm, 6.17.12): the G0148 tree plus a subwoofer-only sound switch, the G0148 feature.xml byte for byte
+        check(java.util.Arrays.equals(HbFeatures.modelOff("G0118"), HbFeatures.modelOff("G0148")),
+                "model rows: G0118 hides what G0148 hides");
+        check(HbFeatures.modelOff("G0119") == HbFeatures.MODEL_SENSITIVE, "model rows: G0119 (no HB code) has no row, hides all");
         // 1. the stock file changes nothing: every switch agrees with the table
         reset();
         HbFeatures.State[] before = snapshot();
@@ -145,6 +148,13 @@ public final class HbFeaturesTest {
             }
             check(before[i] == g148[i], "G0148 changed " + f + " " + before[i] + " -> " + g148[i]);
         }
+        // 7a. G0118 with the same file (its config folder holds the G0148 feature.xml byte for byte): the G0148 menu
+        reset();
+        HbFeatures.init("G0118", xml148);
+        HbFeatures.State[] g118 = snapshot();
+        check("G0118".equals(HbFeatures.model()) && java.util.Arrays.equals(g118, g148), "G0118: every row as on the G0148");
+        check(HbFeatures.on(HbFeatures.F.ANTI_RBE) && !HbFeatures.on(HbFeatures.F.BOOST), "G0118: rainbow reduction shown, Boost hidden");
+        check("/mnt/vendor/xgimiconfig/G0118/feature/feature.xml".equals(HbFeatures.featureXml("G0118")), "G0118 path");
         // 7b. the model rule alone hides them, even with the G0130 file (a G0148 that reads a wrong folder)
         reset();
         HbFeatures.init("G0148", xml);
@@ -154,8 +164,8 @@ public final class HbFeaturesTest {
         HbFeatures.init("G0130", xml148);
         check(!HbFeatures.on(HbFeatures.F.BOOST), "G0130 with Boost 0 in its file: BOOST off");
         check(HbFeatures.on(HbFeatures.F.COLOR_TEMP), "G0130: COLOR_TEMP kept");
-        // 8. an unknown model (G0118, empty) or no readable file: the model-dependent rows hidden, the rest kept
-        for (String m : new String[] {"G0118", "", "G0130"}) {
+        // 8. an unknown model (G0119, empty) or no readable file: the model-dependent rows hidden, the rest kept
+        for (String m : new String[] {"G0119", "", "G0130"}) {
             reset();
             HbFeatures.init(m, m.equals("G0130") ? null : xml);
             for (HbFeatures.F f : HbFeatures.MODEL_SENSITIVE) check(!HbFeatures.on(f), "model '" + m + "' (file "

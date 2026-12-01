@@ -15,6 +15,7 @@ model	code	name	source
 G0082	20500320	v2.5.3.20	stock dump g0082 v6.15.62 vendor_a/priv-app/vcontrol_release838 (apk sha256 c7749be6)
 G0130	20500406	v2.5.4.6	stock dump g0130 vendor/priv-app/vcontrol_release838 (apk sha256 57084190)
 G0148	20500502	v2.5.5.2	stock dump g0148 vendor/priv-app/vcontrol_release838 (apk sha256 350d0640)
+G0118	20500502	v2.5.5.2	stock report LR-21M9DG app/packages.txt (com.xgimi.vcontrol 20500502 v2.5.5.2, /vendor/priv-app/vcontrol_release838: the G0148 6.17.12 vendor)
 G0058	20500319	v2.5.3.19	stock Play 6 v1.7.116 packages.txt (versionCode 20500319, uid 1000)
 G0111	20500408	v2.5.4.8	stock dump g0111 v1.2.64 vendor/priv-app/vcontrol_release838 (apk sha256 500503a8)
 G0100	20500408	v2.5.4.8	assumed = G0111 (same X50 firmware family, no G0100 dump yet)

@@ -85,7 +85,8 @@ public final class PingTest {
         eq("RS30", "g0155", Device.model("G0155", "g0155", ""));
         eq("Play 6 (image says play6)", "dragon_healthy", Device.model("G0058", "play6", ""));
         eq("HB G0148", "goat_elegant", Device.model("G0148", "goat_elegant", ""));
-        eq("unknown model: the image's", "goat_elegant", Device.model("G0118", "goat_elegant", ""));
+        eq("HB G0118 (Flagship)", "goat_elegant", Device.model("G0118", "goat_elegant", ""));
+        eq("unknown model: the image's", "goat_elegant", Device.model("G0119", "goat_elegant", ""));
         eq("nothing: vendor device", "mt5877", Device.model("", "", "mt5877"));
         // the release of an image without an updater
         SystemProperties.VALUES.clear();

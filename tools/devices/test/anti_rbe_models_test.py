@@ -29,7 +29,10 @@ MUTANTS = [
      "GmpfHash.TITAN_V1299, GmpfHash.RS30, GmpfHash.RS30_ULTRA)"),
     ("fw_rs30_ultra_dropped", FW, "GmpfHash.RS30, GmpfHash.RS30_ULTRA)", "GmpfHash.RS30)"),
     ("fw_mira_listed", FW, "GmpfHash.RS30, GmpfHash.RS30_ULTRA)", "GmpfHash.RS30, GmpfHash.RS30_ULTRA, GmpfHash.MIRA)"),
-    ("g0118_row_without_stock", "devices/goat_elegant/hal/model_features.tsv", "G0148\tBOOST", "G0118\tBOOST\nG0148\tBOOST"),
+    ("hb_g0118_hides", "devices/goat_elegant/hal/model_features.tsv", "G0118\tBOOST", "G0118\tANTI_RBE BOOST"),
+    ("hb_g0118_no_row", "devices/goat_elegant/hal/model_features.tsv", "G0118\tBOOST CUSTOM_PICTURE_MODE COLOR_TEMP\n", ""),
+    # a code Lumen does not run on yet (closed) has no model row: the rule still holds now that no row is closed
+    ("closed_with_row", ST, "goat_elegant\tG0118\tdapenghm\tyes\ttrue\topen", "goat_elegant\tG0118\tdapenghm\tyes\ttrue\tclosed"),
     ("stock_rs20_node", ST, "g0063\tG0063\tathena\tno\t-", "g0063\tG0063\tathena\tyes\ttrue"),
     ("stock_titan_key", ST, "h0062\tH0062\tdianahypro\tyes\ttrue", "h0062\tH0062\tdianahypro\tyes\t-"),
     ("stock_profile_missing", ST, "g0089\tG0089\tathenapromasterhl\tno\t-\topen\tRS 20 line\tno\n", ""),

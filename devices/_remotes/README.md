@@ -54,7 +54,9 @@ side.
   spaces (any `Xgimi-RC-<model>` is an `XGIMI RC`), and a bond whose input device has a `ble_remote` row's HID ids is
   the remote.
 - Key layouts: `vendor/usr/keylayout/Vendor_*.kl` of G0082 (Z9X), G0111 (X50), G0130 / G0148 (HB family), G0155
-  (RS30), H0062 (Titan) and G0058 (Play 6); `stock` lists the models that ship each file.
+  (RS30), H0062 (Titan) and G0058 (Play 6); `stock` lists the models that ship each file. G0118 (HB family) runs the
+  G0148 V6.17.12 vendor build (its stock reports: the same vendor build.prop and config files), so it ships the G0148
+  files and is listed with it.
 - Voice: `vendor/etc/remote.txt` (HID audio report of the XGIMI remotes) on G0082, G0111, G0148 (same file), G0130
   (its own).
 - Live: the X50 at Slava's (Lumen x50-1.0.10-beta4): `XGIMI RC` bonded, input device 000d:3840 with the Lumen
