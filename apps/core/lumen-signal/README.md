@@ -51,6 +51,15 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
   (`SignalValues.rateStepCenti`, `chipStepCenti`). Every family today reads the input in 0.1 Hz steps (MI_EXTIN timing,
   59.94 Hz reads 5990 live on the Z9X and the Z9X HB) and the chip in whole Hz cut down (getDispOutputFps = chip mHz /
   1000 in libxgimi), so 23.976 against 24 can never be told apart there and never warns, while 24 on 60 or 50 on 60 do.
+- The input rate where the input read is rounded (`SteadyRate.narrowed`): the X50 family's getVideoInfo rounds to
+  0.1 Hz, so a 23.976 or 29.97 Hz source reads 24.0 or 30.0 like a true 24 or 30 Hz one (both the 122 and the 38 read,
+  Slava's X50 Ultra with a PGenerator+, 2026-12-01). Its 179 getDispOutputFps is the receiver's mHz cut to whole Hz
+  (vendor log for 23.976: "get VRR freq:23977", "FinalFps: 23 Hz"), so the X50 reader reads it with the input and the
+  card shows the table rate a whole multiple of which fits that chip read, only where the input read leaves two
+  (24.0: 23.976 or 24, 30.0: 29.97 or 30, 48.0: 47.952 or 48). A read of 59.9 or 60.0 leaves one and stays as read.
+  No finer input read reaches the app: the receiver dump prints the pixel clock in whole MHz (74 for both 74.25 and
+  74.176). A true 24 or 30 Hz source whose clock runs slower than the projector's reads 23 or 29 on the chip and would
+  show 23.976 or 29.97 (the vendor's own chip row says 23 Hz then too); the generator's 24 and 30 read 24 and 30.
 - Place (`SignalPlace`): the card 440 px wide at the right edge of the title safe area, below an app's header (top
   136 px, the Lumen Home header ends at 112); the full panel 560 px wide over the title safe height, its list scrolls
   with up and down. Small, calm type (a 100 inch picture reads it well).
@@ -61,7 +70,7 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
 | row | Z9X | HB | X50, Max, RS30, Titan | Play 6 |
 |---|---|---|---|---|
 | input size @ rate, scan, HDMI or DVI | 662 | TV 38 | TV 122 | 662 |
-| HDR kind: SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid | 620 | TV 78 | TV 78 | 620 |
+| HDR kind: SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid (with the bridge: the HDR packet where the vendor says SDR) | 620 | TV 78 | TV 78 | 620 |
 | IMAX Enhanced, Filmmaker Mode | no (stock: none) | no (stock: none) | TV 163 | no |
 | colour range setting, input mode (EDID) | 634, 661 | TV 64, 39 | TV 64, 39 | 634, 661 |
 | port: CEC, ARC, physical address | no getter | TV 153 | TV 153 | no |
@@ -106,8 +115,20 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
   receiver's link state (`u8FRLRate .. is FRL_8G_4L`, `LEGACY_20` = TMDS above 3.4 Gbit/s). The receivers print packets
   in different byte layouts (the HB its HDR packet as byte-swapped words from header byte 1, the Z9X its SPD packet from
   PB1 and its VS packet with the header in front). A packet counts only in a layout its header bytes, checksum (when
-  every byte is printed) and field ranges prove. Mastering and light rows show only beside an HDR kind the HAL reports
-  and a PQ packet. The HB capture proves BT.2020, 1000 and 0.005 cd/m2, the Z9X capture "SCEI PS5", a game console.
+  every byte is printed) and field ranges prove. Mastering and light rows show only beside an HDR kind and a PQ packet.
+  The HB capture proves BT.2020, 1000 and 0.005 cd/m2, the Z9X capture "SCEI PS5", a game console, the X50 captures
+  (`test/fixtures/x50_hdmirx_*`, Slava's X50 Ultra with a PGenerator+ on HDMI 3) DCI-P3, 1000 and 0.005 cd/m2, MaxCLL
+  1000, MaxFALL 400, its HDR packet printed from header byte 1.
+- The HDR kind (`SignalFormat.hdrType`): the vendor's read (getHdrType), except where it says SDR and the receiver's
+  report of the signal on screen holds an HDR packet with the PQ (HDR10) or HLG transfer: then the packet's kind, and
+  the full panel adds the vendor's word ("HDR10, projector: SDR"). On the X50 the vendor's read is its display layer's
+  HDR type (libporting `PlatformPicture::getHdrType` = `MI_DISP_GetAttr` 0x303, the same value the 1 s
+  `getVideoInfo` log prints as `eHdrType`); with the generator it read SDR for 10-bit RGB and YUV 4:4:4 HDR10 every
+  time and for 8-bit RGB or 4:2:2 now and then (the same signal read either way on two tries), while the packet came in
+  and the picture took the PQ curve. A kind the vendor names stays (Dolby Vision, HDR10+, HDR Vivid, HLG): the packet
+  cannot tell those apart. The dump prints a packet only while the receiver gets it (`Packet receive status` bits, all
+  three captures; on the X50 an SDR signal sent right after HDR10 has no HDR packet), so an old packet never names an
+  SDR signal.
 - Port maps (`signal.tsv` `ports=`): the stock `tbl_Hdmi_Hardware_Mapping` of each model (xgimiconfig `tv/tvconfig.sql`,
   HDMI index to MStar port): Z9X `1:2,2:0` (the same table gives the map proven live), X50 Ultra, Ultra Max, Titan
   `1:2,2:1,3:0`, RS30 `1:2,2:0,3:1`.

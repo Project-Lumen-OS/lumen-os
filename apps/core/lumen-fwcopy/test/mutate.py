@@ -25,6 +25,13 @@ C, P, F, M, J = S + "FwCopy.java", S + "FwPlan.java", S + "FwSet.java", S + "FwM
 
 # name, file, old, new (old must occur exactly once; tuples change several places together)
 MUTANTS = [
+    # ---- the last copy (FwModel.lastCopy, 2026-12-02): out of update_engine's list, copied by the updater last
+    ("last_in_update_list", F, "        r.removeAll(m.lastCopy);\n", ""),
+    ("last_names_all", F, "        r.retainAll(m.lastCopy);\n", ""),
+    ("last_check_any", F, "return want.equals(l) ? null : \"the image copies last \"", "return true ? null : \"the image copies last \""),
+    ("last_x50_none", M, 'list(""), list("xgimiconfig"), PostWrite.MT5877_FIRST_STAGE);', 'list(""), list(""), PostWrite.MT5877_FIRST_STAGE);'),
+    ("last_hb_none", M, 'list("mboot"), list("xgimiconfig"), PostWrite.HB_FIRST_STAGE);', 'list("mboot"), list(""), PostWrite.HB_FIRST_STAGE);'),
+    ("last_z9x_too", M, 'rom_emmc_boot_a of a unit on 6.15.62", list(""), list(""),', 'rom_emmc_boot_a of a unit on 6.15.62", list(""), list("xgimiconfig"),'),
     # ---- the plan
     ("plan_missing_ok", C, "if (refusal == null && e.verdict == Verdict.MISSING) refusal", "if (false) refusal"),
     ("plan_size_differ_ok", C, "if (sa != sb) refusal =", "if (false) refusal ="),
@@ -35,7 +42,11 @@ MUTANTS = [
     ("plan_known_ignored", C, "known.containsKey(a) ? known.get(a) : sha(a, sa)", "sha(a, sa)"),
     ("plan_same_halves", C, 'if (!half(s) || !half(t) || s.equals(t)) throw', "if (!half(s) || !half(t)) throw"),
     ("plan_leave_ignored", C, "leave.contains(n) && !keep.contains(n));", "false);"),
-    ("plan_fence_blind", C, "boolean fenced = zeroHead(b, sb);", "boolean fenced = false;"),
+    # the main copy's plan and the first stage's plan both read the fence of the other half: one mutant each
+    ("plan_fence_blind", C, "boolean fenced = zeroHead(b, sb);\n            FwPlan.Part p = new FwPlan.Part(n,",
+     "boolean fenced = false;\n            FwPlan.Part p = new FwPlan.Part(n,"),
+    ("plan_post_fence_blind", C, "String shaRun = sha(a, sa);\n        boolean fenced = zeroHead(b, sb);",
+     "String shaRun = sha(a, sa);\n        boolean fenced = false;"),
     # ---- the run: consent, boot record, second read
     ("run_refusal_ignored", C, 'if (p.refusal != null) return FwResult.stop("plan"', 'if (false) return FwResult.stop("plan"'),
     ("run_no_consent_needed", C, 'if (!consent) return FwResult.stop("consent"', 'if (false) return FwResult.stop("consent"'),
@@ -55,7 +66,11 @@ MUTANTS = [
     ("copy_no_head", C, "            dst.write(0, head, 0, HEAD);\n", ""),
     ("copy_body_unsynced", C, "            dst.sync();\n            dst.write(0, head, 0, HEAD);", "            dst.write(0, head, 0, HEAD);"),
     ("copy_source_change_ok", C, 'if (!got.equals(x.shaS))\n                    return stop(p, real, "source"', 'if (false)\n                    return stop(p, real, "source"'),
-    ("copy_no_read_back", C, 'if (!back.equals(x.shaS)) return stop(p, real, "verify"', 'if (false) return stop(p, real, "verify"'),
+    # the main copy and the first stage both read the written half back: one mutant each
+    ("copy_no_read_back", C, 'String back = sha(x.name + p.t, x.bytes);\n                if (!back.equals(x.shaS)) return stop(p, real, "verify"',
+     'String back = sha(x.name + p.t, x.bytes);\n                if (false) return stop(p, real, "verify"'),
+    ("copy_post_no_read_back", C, '(int) x.bytes)));\n                    if (!back.equals(x.shaS)) return stop(p, real, "verify"',
+     '(int) x.bytes)));\n                    if (false) return stop(p, real, "verify"'),
     ("copy_read_back_source", C, 'String back = sha(x.name + p.t, x.bytes);', 'String back = sha(x.name + p.s, x.bytes);'),
     ("copy_size_unchecked", C, "if (src.size() != x.bytes || dst.size() != x.bytes) throw", "if (false) throw"),
     # not a mutant: written[0] = true in copy() is equivalent (the fence of every part is written before any copy)
@@ -88,16 +103,21 @@ MUTANTS = [
     ("set_tvcustomer_copied", F, '"tvcertificate", "tvcustomer",', '"tvcertificate",'),
     ("set_vendor_copied", F, '"product", "vendor", "odm",', '"product", "odm",'),
     ("set_single_copied", F, "else if (!modelPair) out.add(", "else if (false) out.add("),
-    ("set_missing_copied", F, "else if (!unitPair) out.add(", "else if (false) out.add("),
+    # the stock list and the first stage both mark a pair the unit lacks MISSING: one mutant each
+    ("set_missing_copied", F, "else if (!unitPair) out.add(new Entry(n, Verdict.MISSING, \"not in both halves on this projector\"));\n            else if (m.keepEqual",
+     "else if (false) out.add(new Entry(n, Verdict.MISSING, \"not in both halves on this projector\"));\n            else if (m.keepEqual"),
+    ("set_post_missing_copied", F, "else if (!unitPair) out.add(new Entry(n, Verdict.MISSING, \"not in both halves on this projector\"));\n            else out.add(new Entry(n, Verdict.COPY, \"XGIMI's update writes",
+     "else if (false) out.add(new Entry(n, Verdict.MISSING, \"not in both halves on this projector\"));\n            else out.add(new Entry(n, Verdict.COPY, \"XGIMI's update writes"),
     ("set_keep_copied", F, "else if (m.keepEqual.contains(n)) out.add(", "else if (false) out.add("),
     ("set_keep_uncompared", F, "if (e.verdict == Verdict.COPY || e.verdict == Verdict.KEEP_EQUAL) r.add(e.name);", "if (e.verdict == Verdict.COPY) r.add(e.name);"),
     ("set_update_list_any", F, "return want.equals(list.trim()) ? null :", "return true ? null :"),
     # ---- the model rows
     ("model_hb_mboot_kept", M, 'HB_STOCK, HB_PAIRS, list(""), null,', 'HB_STOCK, HB_PAIRS, list("mboot"), null,'),
-    ("model_hb_mboot_in_update", M, 'to 6.17.12 (2026-11-17): mboot_b is the mboot.img of that update", list("mboot"));',
-     'to 6.17.12 (2026-11-17): mboot_b is the mboot.img of that update", list(""));'),
+    ("model_hb_mboot_in_update", M, 'list("mboot"), list("xgimiconfig"), PostWrite.HB_FIRST_STAGE);',
+     'list(""), list("xgimiconfig"), PostWrite.HB_FIRST_STAGE);'),
     ("set_update_ignores_install_only", F, "        r.removeAll(m.installOnly);\n", ""),
-    ("model_z9x_mboot_install_only", M, 'lumendump by-name.txt", list(""));', 'lumendump by-name.txt", list("mboot"));'),
+    ("model_z9x_mboot_install_only", M, 'rom_emmc_boot_a of a unit on 6.15.62", list(""), list(""),',
+     'rom_emmc_boot_a of a unit on 6.15.62", list("mboot"), list(""),'),
     ("model_x50_keeps_boot", M, 'MT5877_PAIRS,\n            list(""), null, "G0111', 'MT5877_PAIRS,\n            list("boot"), null, "G0111'),
     ("model_rs30_copies", M, '"the RS30 has no install and no updater (trial only): its second half is not a way back"', "null"),
     ("model_play6_copies", M, '"the Play 6 has one half only: there is nothing to copy"', "null"),

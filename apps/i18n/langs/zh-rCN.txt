@@ -429,6 +429,12 @@ consent_title_recovery=要安装更新吗?
 consent_body_recovery=投影仪会重启进入更新界面约 5 分钟,然后重新启动 Lumen OS。请保持电源适配器连接,不要关闭投影仪。只替换 Lumen OS 系统:您的应用、设置和 XGIMI 固件保持不变。
 ready_title_recovery=正在重启以更新
 ready_body_recovery=投影仪即将重启并安装 Lumen OS %1$s,约 5 分钟。请保持电源适配器连接。
+inst_retry=第一次尝试被中断。正在重新安装。
+avail_full_after_delta=小更新无法安装到这台投影仪上。此更新包含完整系统。
+err_install_changed=安装被中断。当前版本仍可正常使用。
+err_install_changed_body=安装期间切换输入源或更改画面设置可能会导致这种情况。请重试，并在几分钟内不要切换输入源或更改画面。
+fin_title=正在完成更新
+fin_body=请不要切换输入源或更改画面设置。只需几秒钟。
 @common/strings_recents.xml
 recents_close_all=全部关闭
 recents_empty=没有打开的应用

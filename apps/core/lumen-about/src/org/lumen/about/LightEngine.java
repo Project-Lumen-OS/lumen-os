@@ -8,16 +8,17 @@ import java.util.regex.Pattern;
  * The DLP controller and the FPGA of the projector (dlp/dlp.ini and dlp/DlpFlashImageInfo.ini of the model's folder,
  * XgimiFacts reads them), read only. The numbers in dlp.ini are XGIMI's enums, and the same file lists them in its
  * comments (EN_DLP_TI8445 = 13, E_FPGA_DEV_TYPE_160T = 3): the FPGA's name comes from the unit itself. The DLP type
- * does not name the chip: it is the vendor's driver, one value for several chips (EN_DLP_TI8445 = 13 runs the
- * DLPC8455 of the X50 Ultra and TITAN lines and the two DLPC8555 of the AURA 3). It proves a TI controller, so the
- * row names the maker, and the part only where a published fact of the model names it (DlpParts, written from the
- * registry's dlp_controller keys). A value the file does not name, or a firmware without the file, gives "" and the
- * row stays hidden. The chips' own versions come from the light engine line of the projector HAL (DisplayManager
- * getDlpImageVersion, the line the stock factory app reads: "CRISubType:255,ext-fpga version:1.3.5.8 flash
- * version:9.4.128"), only when the caller read it: the vendor writes the controller's answer to TI's Read Flash Version
- * (48h) after "flash version:" and the FPGA's after "fpga version:". The part itself has no such source: the vendor
- * never sends TI's Read Controller ID or Read DMD ID, no getter, property or node names it (signal-dlpc-1130 the design notes),
- * so DlpParts stays the documented last fallback.
+ * does not name the chip: it is the vendor's driver, one value for several chips (one enum value runs a single
+ * DLPC8455 on one projector and two DLPC8555 on another). It proves a TI controller, so the row names the maker, and
+ * the part only where the caller hands in a published fact of the model (the registry's dlp_controller key, which
+ * reaches the code as data: the signed catalog row of the model, or the table tools/devices/dlp_parts.py writes into
+ * the module's assets); this class knows no model. A value the file does not name, or a firmware without the file,
+ * gives "" and the row stays hidden. The chips' own versions come from the light engine line of the projector HAL
+ * (DisplayManager getDlpImageVersion, the line the stock factory app reads: "CRISubType:255,ext-fpga version:1.3.5.8
+ * flash version:9.4.128"), only when the caller read it: the vendor writes the controller's answer to TI's Read Flash
+ * Version (48h) after "flash version:" and the FPGA's after "fpga version:". The part itself has no such source: the
+ * vendor never sends TI's Read Controller ID or Read DMD ID, no getter, property or node names it, so the published
+ * fact stays the documented last fallback.
  */
 public final class LightEngine {
     static final LightEngine NONE = new LightEngine("", "", "", "");
@@ -51,12 +52,14 @@ public final class LightEngine {
         this.fpgaFirmware = fpgaFirmware;
     }
 
-    /** model: the model code; dlpIni, flashIni: the texts of the two files, null when a file cannot be read */
-    public static LightEngine parse(String model, String dlpIni, String flashIni) {
+    /** part: the controller a published fact of the model names (TI DLPC8455), "" or null when none does; dlpIni,
+     *  flashIni: the texts of the two files, null when a file cannot be read */
+    public static LightEngine parse(String part, String dlpIni, String flashIni) {
         if (dlpIni == null) return NONE;
         // the vendor's driver (EN_DLP_TI8445): a TI controller, not which one
         boolean ti = !named(dlpIni, DLP_TYPE, DLP_ENUM).isEmpty();
-        String part = DlpParts.of(model);
+        if (part == null) part = "";
+        part = part.trim();
         String chip = !ti ? "" : part.isEmpty() ? MAKER : part;
         String fpga = named(dlpIni, FPGA_TYPE, FPGA_ENUM);
         if ("NONE".equals(fpga)) fpga = "";

@@ -22,6 +22,7 @@
     <string name="avail_title">Dostępny jest Lumen OS %1$s</string>
     <string name="avail_size_full">Pełna aktualizacja · %1$s</string>
     <string name="avail_size_delta">Aktualizacja · %1$s</string>
+    <string name="avail_full_after_delta">Nie udało się zainstalować małej aktualizacji na tym projektorze. Ta zawiera cały system.</string>
     <string name="avail_whats_new">Co nowego</string>
     <string name="btn_download_install">Pobierz i zainstaluj</string>
     <string name="btn_install">Zainstaluj teraz</string>
@@ -44,6 +45,9 @@
     <string name="inst_title">Instalowanie Lumen OS %1$s</string>
     <string name="inst_hint">Możesz dalej oglądać. Projektor uruchomi się ponownie tylko na Twoje polecenie.</string>
     <string name="inst_preparing">Przygotowywanie…</string>
+    <string name="fin_body">Nie zmieniaj wejścia ani obrazu. To potrwa kilka sekund.</string>
+    <string name="fin_title">Kończymy aktualizację</string>
+    <string name="inst_retry">Pierwsza próba została przerwana. Instalujemy jeszcze raz.</string>
     <string name="ready_title">Uruchom ponownie, aby dokończyć</string>
     <string name="ready_body">Lumen OS %1$s jest zainstalowany. Ponowne uruchomienie potrwa około 2 minut.</string>
     <string name="btn_restart_now">Uruchom ponownie</string>
@@ -86,6 +90,8 @@
     <string name="err_hash">Pobrany plik był uszkodzony i zostanie pobrany ponownie.</string>
     <string name="err_install">Nie udało się zainstalować aktualizacji (kod %1$d). Obecna wersja działa dalej.</string>
     <string name="err_install_unknown">Nie udało się zainstalować aktualizacji. Obecna wersja nadal działa.</string>
+    <string name="err_install_changed">Instalacja została przerwana. Obecna wersja nadal działa.</string>
+    <string name="err_install_changed_body">Może się tak zdarzyć, gdy w trakcie instalacji zmieni się wejście lub ustawienia obrazu. Spróbuj ponownie i przez kilka minut nie zmieniaj wejścia ani obrazu.</string>
     <string name="err_downgrade">Ta aktualizacja jest starsza niż zainstalowany system, więc nie została zainstalowana.</string>
     <string name="err_space_device">Za mało miejsca na projektorze na aktualizację.</string>
     <string name="btn_retry">Spróbuj ponownie</string>

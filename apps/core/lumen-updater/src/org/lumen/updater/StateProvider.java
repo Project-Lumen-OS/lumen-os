@@ -40,7 +40,8 @@ public final class StateProvider extends ContentProvider {
         // 2026-11-04: Home asks at its first start after an OTA reboot, before BOOT_COMPLETED reached this app; a
         // READY of the old boot must not show "Update ready" (binder thread: update_engine may be bound here)
         try { BootReceiver.settleIfStale(getContext(), "provider"); } catch (Throwable t) { android.util.Log.w(Ota.TAG, "settle: " + t); }
-        UpdateState s = st.state();
+        // an install job that prepares (its last check, the space for it) is the install, not an offer (Shown)
+        UpdateState s = Shown.of(st.state(), st.installQueued());
         // the update already runs (the first seconds of its boot, before BootReceiver stored IDLE): not "ready"
         if (Outcome.readyStale(s == UpdateState.READY, st.pendingTarget(), st.pendingFrom(), st.pendingVersion(),
                 Ota.buildId(), Ota.currentVersion())) {
@@ -59,7 +60,8 @@ public final class StateProvider extends ContentProvider {
         }
         b.putString("version", v);
         b.putString("current", Ota.currentVersion());
-        float pr = s == UpdateState.INSTALLING ? st.progress()
+        float pr = Shown.preparing(st.state(), st.installQueued()) ? 0f
+                : s == UpdateState.INSTALLING ? st.progress()
                 : st.dlTotal() > 0 ? (float) st.dlBytes() / st.dlTotal() : 0f;
         b.putFloat("progress", pr);
         return b;

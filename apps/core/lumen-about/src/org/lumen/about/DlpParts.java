@@ -2,21 +2,26 @@
 package org.lumen.about;
 
 /**
- * The DLP controller of each model as its maker names it. Written by tools/devices/dlp_parts.py from the dlp_controller
- * keys of the registry (devices/<codename>/device.conf, with the published fact behind each one); edit the registry, never
- * this file. The unit itself cannot name it: dlp.ini DlpType is the vendor's driver, one value for several chips, and
- * the vendor never asks the chip for its ID; this table is the last fallback, the firmware comes from the chip.
+ * The published DLP controller of a model code, read from the module's table assets/lumen_about/dlp_parts.tsv (TABLE):
+ * one line per model code, the code and the controller as its maker names it, separated by a tab. tools/devices/
+ * dlp_parts.py writes the table from the registry's dlp_controller keys (devices/&lt;codename&gt;/device.conf, the
+ * published fact behind each one in its comment). The code knows no model: a model is a line of data. Lumen Installer
+ * on the XGIMI system does not take the table, its controller comes from the model's row of the signed catalog.
  */
 final class DlpParts {
+    /** the table's asset name in the projector app */
+    static final String TABLE = "lumen_about/dlp_parts.tsv";
+
     private DlpParts() {}
 
-    /** the controller of model (TI DLPC8455), empty when no published fact names it */
-    static String of(String model) {
-        if (model == null) return "";
-        switch (model) {
-            case "G0104": return "2 x TI DLPC8555";
-            case "G0100": case "G0111": case "H0061": case "H0062": case "H0063": return "TI DLPC8455";
-            default: return "";
+    /** the controller the table names for model (TI DLPC8455), "" when it names none or table is null */
+    static String of(String table, String model) {
+        if (table == null) return "";
+        for (String line : table.split("\r?\n")) {
+            // a comment line starts with #, which no model code does
+            int tab = line.indexOf('\t');
+            if (tab > 0 && line.substring(0, tab).equals(model)) return line.substring(tab + 1).trim();
         }
+        return "";
     }
 }

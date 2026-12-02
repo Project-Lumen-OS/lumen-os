@@ -75,13 +75,20 @@ public final class XgimiFacts {
      *  the model's config names a TI controller or an FPGA; dlpImage gives null when it cannot be read. */
     public static XgimiFacts read(Function<String, String> props, Function<String, String> file, String kernel,
                                   Supplier<String> dlpImage) {
+        return read(props, file, kernel, dlpImage, code -> "");
+    }
+
+    /** The same with the published DLP controller of a model code (the caller's model data: the signed catalog row,
+     *  the module's table), "" or null when no published fact names it; the code here knows no model. */
+    public static XgimiFacts read(Function<String, String> props, Function<String, String> file, String kernel,
+                                  Supplier<String> dlpImage, Function<String, String> dlpPart) {
         String m = model(props);
         boolean xgimi = xgimiSystem(props);
         String fw = firmware(props.apply(FIRMWARE_PROP));
         // an ordinary app on an older XGIMI system may not see the vendor's property: the system names the same build
         if (fw.isEmpty() && xgimi) fw = firmware(props.apply(SYSTEM_FIRMWARE_PROP));
         if (m.isEmpty()) return new XgimiFacts(m, fw, "");
-        LightEngine le = LightEngine.parse(m, file.apply(CONFIG_ROOT + m + DLP_INI), file.apply(CONFIG_ROOT + m + DLP_FLASH_INI));
+        LightEngine le = LightEngine.parse(dlpPart.apply(m), file.apply(CONFIG_ROOT + m + DLP_INI), file.apply(CONFIG_ROOT + m + DLP_FLASH_INI));
         if (!le.controller.isEmpty() || !le.fpga.isEmpty()) le = le.withChipVersions(dlpImage.get());
         String ini = file.apply(CONFIG_ROOT + m + "/" + SYSTEM_INI);
         FirmwareParts parts = FirmwareParts.parse(props, file.apply(PLATFORM_FILE), kernel, xgimi);

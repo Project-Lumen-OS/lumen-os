@@ -22,10 +22,10 @@ public final class FwListsTest {
 
     static String read(String rel) throws IOException { return new String(Files.readAllBytes(g.resolve(rel)), StandardCharsets.UTF_8); }
 
-    /** every value of KEY= in the file (comma or space list), as a comma list */
+    /** every value of KEY= in the file (comma or space list), as a comma list; a prop edit file may add the key (+KEY=) */
     static List<String> values(String rel, String key) throws IOException {
         List<String> r = new ArrayList<>();
-        Matcher m = Pattern.compile("(?m)^\\s*" + Pattern.quote(key) + "=([a-z0-9_, ]+)$").matcher(read(rel));
+        Matcher m = Pattern.compile("(?m)^\\s*\\+?" + Pattern.quote(key) + "=([a-z0-9_, ]+)$").matcher(read(rel));
         while (m.find()) r.add(m.group(1).trim().replace(' ', ','));
         return r;
     }
@@ -36,6 +36,15 @@ public final class FwListsTest {
         if (v.isEmpty()) BAD.add(rel + ": no " + key + "=");
         for (String x : v) if (!x.equals(set)) BAD.add(rel + ": " + key + "=" + x + ", the " + m.family + " set is " + set);
         if (BAD.isEmpty() || !BAD.get(BAD.size() - 1).startsWith(rel)) System.out.println("ok   " + rel + " " + key + " = the " + m.family + " set");
+    }
+
+    /** the last copy (FwSet.lastList): the list the updater copies itself as the last step, never update_engine */
+    static void wantLast(String rel, String key, FwModel m) throws IOException {
+        List<String> v = values(rel, key);
+        String set = FwSet.lastList(m);
+        if (v.isEmpty()) BAD.add(rel + ": no " + key + "=");
+        for (String x : v) if (!x.equals(set)) BAD.add(rel + ": " + key + "=" + x + ", the " + m.family + " last copy is " + set);
+        if (BAD.isEmpty() || !BAD.get(BAD.size() - 1).startsWith(rel)) System.out.println("ok   " + rel + " " + key + " = the " + m.family + " last copy");
     }
 
     static void has(String rel, String text) throws IOException {
@@ -59,6 +68,22 @@ public final class FwListsTest {
         want("devices/g0100/ota.conf", "ab_ota_partitions", FwModel.X50);
         want("devices/g0111/image/x50_prop_pub.txt", pr, FwModel.X50);
         want("devices/g0111/image/x50max_prop_pub.txt", pr, FwModel.X50);
+        for (String c : new String[] {"h0061", "h0062", "h0063"}) {
+            want("devices/" + c + "/ota.conf", "ab_ota_partitions", FwModel.X50);
+            want("devices/" + c + "/image/" + c + "_prop_pub.txt", pr, FwModel.X50);
+            wantLast("devices/" + c + "/ota.conf", "last_copy", FwModel.X50);
+            wantLast("devices/" + c + "/image/" + c + "_prop_pub.txt", "ro.lumen.ota.last_copy", FwModel.X50);
+        }
+        String lc = "ro.lumen.ota.last_copy";
+        wantLast("devices/goat_elegant/ota.conf", "last_copy", FwModel.HB);
+        wantLast("devices/goat_elegant/image/hb_ota_props.txt", lc, FwModel.HB);
+        wantLast("devices/g0111/ota.conf", "last_copy", FwModel.X50);
+        wantLast("devices/g0100/ota.conf", "last_copy", FwModel.X50);
+        wantLast("devices/g0111/image/x50_prop_pub.txt", lc, FwModel.X50);
+        wantLast("devices/g0111/image/x50max_prop_pub.txt", lc, FwModel.X50);
+        // the Z9X keeps update_engine's copy: no last copy in its image
+        hasNot("tools/ota/image/ota_props.txt", lc);
+        has("apps/core/lumen-updater/src/org/lumen/updater/Preflight.java", "FwSet.checkLastList(");
         has("devices/goat_elegant/image/verify_tree.py", "\"" + FwSet.updateList(FwModel.HB) + "\"");
         has("devices/goat_elegant/image/checks/ota_props.py", "\"" + FwSet.updateList(FwModel.HB) + "\"");
         has("devices/g0111/image/verify_tree_x50.py", "\"" + FwSet.updateList(FwModel.X50) + "\"");

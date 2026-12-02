@@ -1,0 +1,41 @@
+# PIT mutants of lumen-signal that no test can kill: the mutated code gives the same result for every input the code
+# can get. One row per mutant: class, method, line, bytecode index and description as
+# build/gradle/lumen-signal/reports/pitest/mutations.xml names them, then the proof.
+# python3 tools/gradle/pit_report.py MUTATIONS_XML --equivalents test/pit-equivalents.tsv --check: every survivor must
+# be a row here, every row must still be a survivor (a row that a code change moved or a new test killed is stale).
+class	method	line	index	description	reason
+FormatWatch	due	66	24	changed conditional boundary	the gap rule never decides: asking == 0 with askedAt >= 0 means an answer came for askedFor, so a new signal changed after the ask (since >= askedAt, SETTLE_MS 1000 > GAP_MS 950) and the same signal waits a period (1000 or 5000 ms > 950); time only moves forward
+FormatWatch	due	66	28	Replaced long subtraction with addition	as above: the gap test can only return 0 where the settle or period test already returns 0
+FormatWatch	due	66	31	changed conditional boundary	as above (t - askedAt == GAP_MS also fails the settle and period tests)
+FormatWatch	due	68	44	changed conditional boundary	readFor == null with askedAt == 0 cannot happen while asking == 0: every answer sets readFor to the non-null key it was asked for, reset() sets askedAt to -1
+HdmiRxInfo	sameSize	97	4	changed conditional boundary	w == 0 then fails width == w (width > 0) and width * 2 == w: false either way
+HdmiRxInfo	sameSize	97	6	changed conditional boundary	h == 0 then fails height == h and height * 2 == h (height > 0): false either way
+HdmiRxInfo	sameSize	97	9	changed conditional boundary	width == 0 then fails width == w and width * 2 == w (w > 0): false either way
+HdmiRxInfo	sameSize	97	12	changed conditional boundary	height == 0 then fails height == h and height * 2 == h (h > 0): false either way
+HdmiRxInfo	decode	253	165	changed conditional boundary	GC byte 1 == 0 gives gcDepth(0) == 0, the depth stays 0 either way
+HdmiRxInfo	colorimetry	279	23	changed conditional boundary	decode never has height 0: the block is active (VDE > 0) or the port section size is above 1
+HdmiRxInfo	hdmiVic	310	11	changed conditional boundary	VS byte 5 == 0 cannot make OUI 000C03 (low byte 03): false either way
+HdmiRxInfo	hdmiVic	310	15	changed conditional boundary	VS byte 6 == 0 cannot make OUI 000C03 (middle byte 0C): false either way
+HdmiRxInfo	hdmiVic	310	23	changed conditional boundary	VS byte 8 == 0 is HDMI_Video_Format 0, not the extended resolution format 1: false either way
+InfoFrames	drmFields	98	14	changed conditional boundary	PB1 == 7 already fails (PB1 & 7) > EOTF_MAX (7 > 3)
+Judder	of	31	4	changed conditional boundary	a source rate of 0 gives milli(0) == 0, so sLo <= 0 returns UNKNOWN on the next line
+Judder	of	37	89	Replaced long multiplication with division	k <= cHi / sLo (the loop bound, sLo > 0) already means k * sLo <= cHi; k / sLo <= cHi is true as well
+OkHold	shown	64	35	replaced return value with null for org/lumen/signal/OkHold::shown	unreachable: every visible PanelMode other than DETAIL is a card (POPUP, COMPACT)
+SignalBudget	due	46	13	replaced return value with Collections.emptyList for org/lumen/signal/SignalBudget::due	an empty list either way; the only caller (SignalPanel) only reads it
+SignalFormat	milli	41	4	changed conditional boundary	centi 0 gives n 0, below NTSC_MIN: centi * 10 == 0 either way
+SignalFormat	milli	43	29	Replaced integer modulus with multiplication	no multiple of 100 Hz/100 between 20 and 300 Hz lies within 1 of n * 100000 / 1001 (0.0999 * m < 1 needs m < 10): the % 100 test never decides
+SignalFormat	milli	43	43	changed conditional boundary	centi - n * 100000.0 / 1001 is never exactly 1.0 for n in 20..300 (checked for every centi 1..60000)
+SignalFormat	aspectOf	77	4	changed conditional boundary	w == 0 gives r == 0 (or NaN rounded to 0 when h == 0 too): no RATIOS row, null either way
+SignalFormat	aspectOf	77	6	changed conditional boundary	h == 0 gives w * 1000.0 / 0 == +Infinity, Math.round to Long.MAX_VALUE, cast to int -1: no RATIOS row, null either way
+SignalFormat	hdrKey	104	39	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
+SignalItems	parse	19	11	replaced return value with Collections.emptySet for org/lumen/signal/SignalItems::parse	an empty set either way; the only caller (SignalItems.shown via SignalPanel) only reads it
+SteadyRate	nominal	34	4	changed conditional boundary	centi 0: the nearest table rate is 2397 at distance 2397, 2397 * 200 > 2397, so 0 either way
+SteadyRate	narrowed	51	4	changed conditional boundary	centi 0: m == 0 and half == 50 (the only caller, X50SignalReader, passes STEP_TENTH_HZ), every table rate is at least 23976 >= m + half, near stays 0: centi (0) either way (checked for every input read 0 to 300.0 Hz in 0.1 Hz steps against every chip read 0 to 240 Hz)
+SteadyRate	narrowed	51	6	changed conditional boundary	step 0 gives half == 0: r < m or r >= m holds for every table rate, near stays 0: centi either way
+SteadyRate	narrowed	51	8	changed conditional boundary	chipCenti 0 gives cLo 0 and cHi = chipStep * 10 = 1000 (the caller passes STEP_WHOLE_HZ): k = max(1, (r - 1) / r) = 1 and r >= 23976 is never below cHi, no fit: centi either way (checked for every input read 0 to 300.0 Hz in 0.1 Hz steps against every chip read 0 to 240 Hz)
+SteadyRate	narrowed	51	10	changed conditional boundary	chipStep 0 gives cHi == cLo: k = max(1, ceil(cLo / r)) makes k * r >= cLo, never below cHi, no fit: centi either way
+SteadyRate	narrowed	57	80	changed conditional boundary	r == m - half never holds: the caller's input read is in 0.1 Hz steps (a multiple of 10 centi, milli = centi * 10, a multiple of 100) with half 50, so m - half ends in 50 milli, and no table rate does (in milli they end in 00, 76, 70, 52, 40, 80, 56, 60) (checked for every input read 0 to 300.0 Hz in 0.1 Hz steps against every chip read 0 to 240 Hz)
+SteadyRate	narrowed	57	86	changed conditional boundary	r == m + half never holds: as above, m + half ends in 50 milli and no table rate does (checked for every input read 0 to 300.0 Hz in 0.1 Hz steps against every chip read 0 to 240 Hz)
+SteadyRate	narrowed	59	99	Replaced long subtraction with addition	(cLo + r + 1) / r differs from ceil(cLo / r) only when cLo is a multiple of r or one below one (impossible: cLo and every table rate in milli are even). The caller's chip read is whole Hz up to 240, cLo = f * 1000: a multiple of a 1000/1001 rate needs f >= 2997, so only a whole-Hz table rate R can lose its fit; two table rates are near only for the reads 24.0, 30.0 and 48.0, where R is the read itself and its 1000/1001 partner never fits (it needs a chip above 900 times the rate): the result is centi either way (checked for every input read 0 to 300.0 Hz in 0.1 Hz steps against every chip read 0 to 240 Hz)
+SteadyRate	same	69	33	changed conditional boundary	same() is only called with a read > 0 (next() returned on centi <= 0) and shown or candidate, both > 0
+SteadyRate	same	69	35	changed conditional boundary	as above for the second read

@@ -430,6 +430,12 @@ consent_title_recovery=Instalar a atualização?
 consent_body_recovery=O projetor reinicia na tela de atualização por cerca de 5 minutos e depois o Lumen OS inicia de novo. Mantenha o adaptador de energia conectado e não desligue o projetor. Só o sistema Lumen OS é substituído: seus apps, configurações e o firmware da XGIMI continuam como estão.
 ready_title_recovery=Reiniciando para atualizar
 ready_body_recovery=O projetor reinicia agora e instala o Lumen OS %1$s, cerca de 5 minutos. Mantenha o adaptador de energia conectado.
+inst_retry=A primeira tentativa foi interrompida. Instalando de novo.
+avail_full_after_delta=Não foi possível instalar a atualização pequena neste projetor. Esta contém o sistema completo.
+err_install_changed=A instalação foi interrompida. A versão atual continua funcionando.
+err_install_changed_body=Isso pode acontecer se a entrada ou as configurações de imagem mudarem durante a instalação. Tente de novo e não troque a entrada nem mude a imagem por alguns minutos.
+fin_title=Finalizando a atualização
+fin_body=Não troque a entrada nem mude a imagem, por favor. Isso leva alguns segundos.
 @common/strings_recents.xml
 recents_close_all=Fechar tudo
 recents_empty=Nenhum app aberto

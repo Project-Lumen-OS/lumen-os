@@ -16,14 +16,16 @@ public final class UnitFacts {
 
     private UnitFacts() {}
 
-    /** without the HAL line (the Back to the XGIMI system screen needs no FPGA firmware) */
+    /** without the HAL line and the controller table (the Back to the XGIMI system screen needs neither) */
     public static XgimiFacts read() {
-        return read(() -> null);
+        return read(() -> null, null);
     }
 
-    /** dlpImage: the light engine line of the projector HAL, null when it cannot be read */
-    static XgimiFacts read(Supplier<String> dlpImage) {
-        return XgimiFacts.read(p -> SystemProperties.get(p, ""), UnitFacts::text, "", dlpImage);
+    /** dlpImage: the light engine line of the projector HAL, null when it cannot be read; dlpParts: the text of the
+     *  module's controller table (DlpParts.TABLE), null when the app has none */
+    static XgimiFacts read(Supplier<String> dlpImage, String dlpParts) {
+        return XgimiFacts.read(p -> SystemProperties.get(p, ""), UnitFacts::text, "", dlpImage,
+                code -> DlpParts.of(dlpParts, code));
     }
 
     /** the text of a small file, null when it cannot be read */

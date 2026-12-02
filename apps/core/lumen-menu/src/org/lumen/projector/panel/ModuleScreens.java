@@ -97,6 +97,7 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return true;
         if (f == FeatureId.SETTINGS_POWER_KEY) return true;            // PowerKeyPrefs: the app has the power key
         if (f == FeatureId.SETTINGS_GEAR_KEY) return true;             // GearKeyPrefs: every app has the gear
+        if (f == FeatureId.GAME_PICTURE_FREE) return true;             // GamePictureFreePrefs: where the profile names it
         if (f == FeatureId.POWER_ON_MUSIC) return true;                // BootSound: every image ships the sound and its rc
         if (f == FeatureId.SETTINGS_REMOTE || f == FeatureId.SETTINGS_REMOTE_KEYS) return true;
         if (MenuSpec.MODULE_PAGES.contains(f)) return true;           // the page row shows when a row of it is there
@@ -193,6 +194,7 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLookPrefs.get(c, f);
         if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
         if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
+        if (f == FeatureId.GAME_PICTURE_FREE) return GamePictureFreePrefs.get(c);
         if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
         if (f == FeatureId.SOUND_VOLUME) {
@@ -228,6 +230,9 @@ final class ModuleScreens {
         }
         else if (f == FeatureId.SETTINGS_GEAR_KEY) {               // the settings button's short press, read back
             return GearKeyPrefs.set(c, value) && value.equals(GearKeyPrefs.get(c));
+        }
+        else if (f == FeatureId.GAME_PICTURE_FREE) {               // the picture mode in game mode, read back
+            return GamePictureFreePrefs.set(c, value) && value.equals(GamePictureFreePrefs.get(c));
         }
         else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back
         else if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.set(ON.equals(value));   // stock setBlueToothVolume

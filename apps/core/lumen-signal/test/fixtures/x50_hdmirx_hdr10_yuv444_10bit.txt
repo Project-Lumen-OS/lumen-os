@@ -1,0 +1,99 @@
+token udpa88-4257
+trigger read
+----------------  Mstar HDMI port0 Info -----------------
+Active HDMI Port 0->(0 1 2 3)
+HDE: 1  VDE: 2
+HDE: 1920  VDE: 1080
+HDE: 1920  VDE: 1080
+----------------  Mstar HDMI port1 Info -----------------
+----------------  Mstar HDMI port2 Info -----------------
+----------------  Mstar HDMI port3 Info -----------------
+----------------  Mstar HDMI IP0 Info -----------------
+HDE: 1920
+VDE: 1080
+Interlace mode: 0 
+Color space YUV444
+Color depth 10bit
+AVMute:0
+Color space u8C10Value:c0, u8EC210Value:60
+Color space BT2020RGBYCbCr
+AVI packet Byte 0: 0x52 
+AVI packet Byte 1: 0xe8 
+AVI packet Byte 2: 0x64 
+AVI packet Byte 3: 0x10 
+AVI packet Byte 4: 0x0 
+AVI packet Byte 5: 0x0 
+AVI packet Byte 6: 0x0 
+AVI packet Byte 7: 0x0 
+AVI packet Byte 8: 0x0 
+AVI packet Byte 9: 0x0 
+AVI packet Byte 10: 0x0 
+AVI packet Byte 11: 0x0 
+AVI packet Byte 12: 0x0 
+HDR packet Byte 0: 0x1 
+HDR packet Byte 1: 0x1a 
+HDR packet Byte 2: 0x74 
+HDR packet Byte 3: 0x2 
+HDR packet Byte 4: 0x0 
+HDR packet Byte 5: 0xc2 
+HDR packet Byte 6: 0x33 
+HDR packet Byte 7: 0xc4 
+HDR packet Byte 8: 0x86 
+HDR packet Byte 9: 0x4c 
+HDR packet Byte 10: 0x1d 
+HDR packet Byte 11: 0xb8 
+HDR packet Byte 12: 0xb 
+HDR packet Byte 13: 0xd0 
+HDR packet Byte 14: 0x84 
+HDR packet Byte 15: 0x80 
+HDR packet Byte 16: 0x3e 
+HDR packet Byte 17: 0x13 
+HDR packet Byte 18: 0x3d 
+HDR packet Byte 19: 0x42 
+HDR packet Byte 20: 0x40 
+HDR packet Byte 21: 0xe8 
+HDR packet Byte 22: 0x3 
+HDR packet Byte 23: 0x32 
+HDR packet Byte 24: 0x0 
+HDR packet Byte 25: 0xe8 
+HDR packet Byte 26: 0x3 
+HDR packet Byte 27: 0x90 
+GC packet Byte 0: 0x6c 
+GC packet Byte 1: 0x35 
+SPD packet Byte 0: 0x42 
+SPD packet Byte 1: 0x72 
+SPD packet Byte 2: 0x6f 
+SPD packet Byte 3: 0x61 
+SPD packet Byte 4: 0x64 
+SPD packet Byte 5: 0x63 
+SPD packet Byte 6: 0x6f 
+SPD packet Byte 7: 0x6d 
+SPD packet Byte 8: 0x56 
+SPD packet Byte 9: 0x69 
+SPD packet Byte 10: 0x64 
+SPD packet Byte 11: 0x65 
+SPD packet Byte 12: 0x6f 
+SPD packet Byte 13: 0x63 
+SPD packet Byte 14: 0x6f 
+SPD packet Byte 15: 0x72 
+SPD packet Byte 16: 0x65 
+SPD packet Byte 17: 0x0 
+SPD packet Byte 18: 0x0 
+SPD packet Byte 19: 0x0 
+SPD packet Byte 20: 0x0 
+SPD packet Byte 21: 0x0 
+SPD packet Byte 22: 0x0 
+SPD packet Byte 23: 0x0 
+SPD packet Byte 24: 0xd 
+---------------- HDMI Utopia PollingInfo HDMI IP 0 status ----------------
+ucHDMIInfoSource         0->(0 1 2 3)
+bYUV420Flag              0
+u8Colordepth             Unknow
+u8FRLRate      8   is   LEGACY_14
+----------------  Mstar HDMI IP1 Info -----------------
+Signal invalid
+----------------  Mstar HDMI IP2 Info -----------------
+Signal invalid
+----------------  Mstar HDMI IP3 Info -----------------
+Signal invalid
+============= eARC Start===============

@@ -14,7 +14,8 @@ import java.util.Arrays;
 
 /**
  * update_engine writes the other slot (the Z9X, the HB, the X50 family): the download is the OTA zip plus its
- * payload metadata file, the install is applyPayload with a slot switch on the next restart.
+ * payload metadata file, the install is applyPayload with a slot switch on the next restart. On an image with a last
+ * copy (Finish) the install runs without the switch and ends with the last copy, then the switch.
  */
 final class ViaUpdateEngine implements InstallWay {
     @Override
@@ -109,10 +110,12 @@ final class ViaUpdateEngine implements InstallWay {
         Ota.setBusy(c, true, "installing");
         h.acquireWake();
         try {
-            Engine.get().apply(src, p);
-            Log.i(Ota.TAG, "applyPayload started: " + p.fileName() + " -> slot " + Ota.otherSlot());
+            boolean last = Ota.lastCopy();
+            Engine.get().apply(src, p, last);
+            Log.i(Ota.TAG, "applyPayload started: " + p.fileName() + " -> slot " + Ota.otherSlot()
+                    + (last ? ", the slot switch after the last copy" : ""));
             // wait here (worker thread) until update_engine reports completion
-            while (st.state() == UpdateState.INSTALLING && !h.stopRequested()) h.sleep(1000);
+            follow(h, st);
         } catch (IOException e) {
             Log.w(Ota.TAG, "apply failed", e);
             int now = Engine.get().status();
@@ -150,7 +153,19 @@ final class ViaUpdateEngine implements InstallWay {
         }
         Ota.setBusy(h.context(), true, "installing");
         h.acquireWake();
-        while (st.state() == UpdateState.INSTALLING && !h.stopRequested()) h.sleep(1000);
+        follow(h, st);
+    }
+
+    /**
+     * The worker waits while the install runs; when update_engine has written the other half without the slot switch,
+     * the last step runs here, on this worker (UpdateService.finish: the last copy, then the switch). The end comes
+     * through onComplete either way.
+     */
+    private static void follow(ServiceHost h, Store st) {
+        while (st.state() == UpdateState.INSTALLING && !h.stopRequested()) {
+            if (st.finishDue()) h.finish();
+            h.sleep(1000);
+        }
     }
 
     /**
@@ -167,7 +182,14 @@ final class ViaUpdateEngine implements InstallWay {
             s = Engine.get().status();
         }
         if (st.state() == UpdateState.INSTALLING) {
-            if (applying(s) || s == Ota.UE_NEED_REBOOT) {
+            if (st.finishDue() && s == Ota.UE_IDLE) {
+                // the other half is written without the switch (52 leaves update_engine idle), the last step was due
+                // when this app stopped: it runs now. A switched slot (UE_NEED_REBOOT) is never copied into again.
+                Log.i(Ota.TAG, "watch: the last step of the install is due (update_engine " + s + ")");
+                Ota.setBusy(h.context(), true, "installing");
+                h.acquireWake();
+                follow(h, st);
+            } else if (applying(s) || s == Ota.UE_NEED_REBOOT) {
                 UpdateManifest m = null;
                 try { m = new UpdateManifest(st.manifestJson()); } catch (JSONException ignored) { }
                 if (m != null) attach(h, st, m, s);

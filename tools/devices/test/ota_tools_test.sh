@@ -154,7 +154,7 @@ if kind == "hb":
             "ro.lumen.models": [l for l in open(os.path.join(G, "devices/goat_elegant/device.conf"))
                                 if l.startswith("models=")][0].split("=", 1)[1].strip(),
             "ro.lumen.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-%s.json" % chan,
-            "ro.product.ab_ota_partitions": "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig"}
+            "ro.product.ab_ota_partitions": "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "ro.lumen.ota.last_copy": "xgimiconfig"}
     for x in ("system/etc/lumen", "system/etc/xgimi", "system/etc/security", "system/etc/default-permissions",
               "system/bin", "system/app/LumenUpdater", "system/app/Z9xAirPlay"):
         os.makedirs(os.path.join(d, x))
@@ -214,6 +214,13 @@ mkimg "$I/nogate/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nog
 mkimg "$I/abvb/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms abvb \
   ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,mboot,optee,tvconfig,tvservice,vbmeta,vbmeta_system,xgimiconfig
 mkimg "$I/pubch/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 public-nogms pubch
+# a release built before the last copy left update_engine's list (updater-x50-1202): xgimiconfig in the list, no
+# ro.lumen.ota.last_copy; and one with another extra partition
+mkdir -p "$I/oldlast" "$I/oldmore"
+mkimg "$I/oldlast/lumen-os-hb-1.0.7-beta1-nogms-system.img" hb 1.0.7-beta1 hb-nogms oldlast ro.lumen.ota.last_copy=- \
+  ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig
+mkimg "$I/oldmore/lumen-os-hb-1.0.7-beta1-nogms-system.img" hb 1.0.7-beta1 hb-nogms oldmore ro.lumen.ota.last_copy=- \
+  ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig,mboot
 # the OTA client of the image (check_public_hb.py): the GSI otacerts.zip (AOSP test key), no bootctl, a Z9X gate file
 mkdir -p "$I/aospoc" "$I/nobc" "$I/z9xgate" "$I/apunal"
 py -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').write(sys.argv[2], 'testkey.x509.pem')" \
@@ -357,8 +364,9 @@ build() {
 if want conf_; then
   expect 0 "ota_conf reads the real devices/$DEV/ota.conf" py "$OTA/ota_conf.py" $DEV
   has "$OUT" "vabc=no" "the real ota.conf says vabc=no (legacy snapshots, as the vendor declares)"
-  has "$OUT" "ab_ota_partitions=armfw boot bootdata dtbo optee tvconfig tvservice vbmeta_system xgimiconfig" \
-    "the O3 list (no mboot, no vbmeta)"
+  has "$OUT" "ab_ota_partitions=armfw boot bootdata dtbo optee tvconfig tvservice vbmeta_system" \
+    "the O3 list (no mboot, no vbmeta) without the last copy"
+  has "$OUT" "last_copy=xgimiconfig" "the last copy: the vendor's read-write xgimiconfig, copied by the updater"
   for vc in 1.0.8-beta1:1000801 1.0.8-rc1:1000851 1.0.8:1000899 1.0.10-beta49:1001049 2.3.4-rc48:2030498; do
     r=$(py "$OTA/ota_conf.py" version-code "${vc%%:*}" 2>&1)
     [ "$r" = "${vc##*:}" ] && ok "version code ${vc%%:*} = $r" || { echo "$r" > "$OUT"; bad "version code ${vc%%:*}: $r"; }
@@ -405,6 +413,15 @@ if want image_; then
     mo --root "$FX" unsigned --new "$I/nogate/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
   refuse "make_ota refuses ab_ota_partitions with mboot and vbmeta" "ro.product.ab_ota_partitions" \
     mo --root "$FX" unsigned --new "$I/abvb/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
+  # the source of a delta that is a published release (make_ota --old-published, check_image scan=False) may be from
+  # before the last copy: its own update_engine still copies it, the delta carries the system partition only
+  srccheck() { py -c "import sys; sys.path.insert(0, sys.argv[1]); import ota_conf as o; o.check_image(o.device(sys.argv[2], sys.argv[3]), sys.argv[4], scan=False); print('SOURCE_OK')" "$OTA" "$FX" "$DEV" "$1"; }
+  expect 0 "a published delta source from before the last copy (xgimiconfig in ab_ota_partitions) is accepted" \
+    srccheck "$I/oldlast/lumen-os-hb-1.0.7-beta1-nogms-system.img"
+  refuse "a published delta source with another extra partition is refused" "ota.conf says" \
+    srccheck "$I/oldmore/lumen-os-hb-1.0.7-beta1-nogms-system.img"
+  refuse "a new image never lists its last copy in ab_ota_partitions" "ab_ota_partitions" \
+    mo --root "$FX" unsigned --new "$I/oldlast/lumen-os-hb-1.0.7-beta1-nogms-system.img" --version 1.0.7-beta1 --out "$WORK/x"
   refuse "make_ota refuses an image that reads a Z9X channel" "the image reads channel public-nogms" \
     mo --root "$FX" unsigned --new "$I/pubch/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
   refuse "make_ota refuses an image with the GSI otacerts.zip (AOSP test key)" "testkey.x509.pem is tools/sign/testcerts" \

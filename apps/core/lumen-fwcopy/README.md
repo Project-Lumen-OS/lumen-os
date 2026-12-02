@@ -36,6 +36,14 @@ A partition is copied only when all of these hold (`FwSet.of`):
 5. it is not `keepEqual` on the model (compared, never written, a difference refuses). No model has such a
    partition now: the HB mboot was one until 2026-11-17.
 
+`lastCopy` (the vendor's read-write `xgimiconfig` on the X50 family and the HB, owner 2026-12-02) changes nothing in the
+install copy either. It takes the partition out of the list a Lumen image gives update_engine (update_engine checks its
+copy against the checksum it read when the install began, and the vendor writes `xgimiconfig` on every input or picture
+change, so an input switch during the install failed it with code 20) and names it in `ro.lumen.ota.last_copy`: the
+updater copies it itself as the last step before the slot switch, checked against the running half at that moment
+(`FwSet.lastNames`, `lumen_ota.sh finish`, `apps/core/lumen-updater` Finish). The Z9X row has none yet: its gate is the
+separate `tools/ota/image/z9x_ota.sh`.
+
 `installOnly` (the HB mboot) changes nothing in the install copy. It only takes the partition out of the list a Lumen
 image gives update_engine, so Lumen's own update never writes a bootloader on the HB: the install has made both halves
 the same and an update has nothing to change there.

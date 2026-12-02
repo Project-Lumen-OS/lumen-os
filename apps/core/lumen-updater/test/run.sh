@@ -35,6 +35,10 @@ TS=$HERE/test/org/lumen/updater
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/live" "$S/UpdateState.java" "$S/LiveScreen.java" \
   "$TS/LiveScreenTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/live" org.lumen.updater.LiveScreenTest
+# while an install job runs, its last check and its preparation show as the install, never as a new offer (Shown)
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/shown" "$S/UpdateState.java" "$S/Shown.java" \
+  "$TS/ShownTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/shown" org.lumen.updater.ShownTest
 # one focus language for every button of the update screens (2026-11-30) and the notes list
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/look" "$S/ButtonLook.java" "$S/Changelog.java" \
   "$TS/UiLookTest.java"
@@ -74,11 +78,34 @@ if avail.index("row = buttons();") > avail.index("changelog(m)"):
     bad.append("offer: the buttons must come before the notes")
 if "return deny" in a or "View deny" in a:
     bad.append("a screen opens on the deny button")
-# while it installs nothing offers the install again: Close (not destructive) first and focused, Cancel after it
-inst = main[main.index("case INSTALLING:"):main.index("case READY:")]
+# while it installs nothing offers the install again: Close (not destructive) first and focused, Cancel after it; the
+# preparation before update_engine starts (Shown.preparing) is the same install screen, never the offer
+inst = a[a.index("private View renderInstalling("):]
+inst = inst[:inst.index("\n    }\n")]
 ib = re.findall(r"addButton\(row, R\.string\.(\w+), ButtonLook\.Role\.(\w+)", inst)
 if ib != [("btn_close", "SECONDARY"), ("btn_cancel", "DESTRUCTIVE")] or "return firstFocus();" not in inst:
     bad.append("installing: Close then Cancel, opening on firstFocus (got %s)" % ib)
+if "R.string.inst_title" not in inst or "R.string.inst_hint" not in inst or "R.string.inst_retry" not in inst:
+    bad.append("installing: the title, the hint and the second-try note")
+if "case INSTALLING:\n                return renderInstalling(st, ver);" not in main:
+    bad.append("installing: the INSTALLING state must use renderInstalling")
+prep = "if (Shown.preparing(s, st.installQueued())) return renderInstalling(st, ver);"
+if prep not in main or main.index(prep) > main.index("switch (s) {"):
+    bad.append("installing: the preparation must be shown as the install before the state screens")
+ref = a[a.index("private void refresh() {"):]
+ref = ref[:ref.index("\n    }\n")]
+if "Shown.preparing(s, st.installQueued())" not in ref:
+    bad.append("refresh: the screen key must change when the preparation starts or ends")
+dyn = a[a.index("private void updateDynamic(Store st) {"):]
+dyn = dyn[:dyn.index("\n    }\n")]
+if "boolean preparing = Shown.preparing(st.state(), st.installQueued());" not in dyn \
+        or "UpdateState s = preparing ? UpdateState.INSTALLING : st.state();" not in dyn \
+        or "progress.set(preparing ? -1f : f);" not in dyn or "R.string.inst_preparing" not in dyn:
+    bad.append("updateDynamic: the preparation glides with its own words, no stale per cent")
+# a full package offered after its delta failed on this build says so (the size jump of 772 MB was unexplained)
+if "DeltaRule.refusedFits(m, Ota.buildId(), Ota.currentVersionCode(), st.refusedDeltas())" not in avail \
+        or "R.string.avail_full_after_delta" not in avail:
+    bad.append("offer: a full package after a failed delta must name why")
 # one body size on the page: the notes in their card use the page's body role
 notes = a[a.index("private void changelog("):]
 notes = notes[:notes.index("\n    }\n")]
@@ -97,6 +124,10 @@ if "boolean moved = s != state();" not in sst or "if (moved) Ota.announce(app, s
     bad.append("Store.setState must announce every state move to the chip")
 if "Ota.announce(app, state());" not in sof:
     bad.append("Store.setOffer must announce a new offer to the chip")
+siq = store[store.index("public void setInstallQueued(boolean on) {"):]
+siq = siq[:siq.index("\n    }\n")]
+if "Ota.announce(app, Shown.of(state(), on));" not in siq or "changed();" not in siq:
+    bad.append("Store.setInstallQueued must refresh the screen and nudge the chip (the preparation is the install)")
 ann = ota[ota.index("static void announce("):]
 ann = ann[:ann.index("\n    }\n")]
 if "c.sendBroadcast(i, PERM_STATE);" not in ann or "new Intent(ACTION_STATE)" not in ann:
@@ -219,6 +250,9 @@ python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device horse_popular
   -sourcepath "$N/app/src" "$TS/NewestTest.java"
 "$JAVA_HOME/bin/java" -Djava.io.tmpdir="$N" -Djavax.net.ssl.trustStore="$N/ks.p12" -Djavax.net.ssl.trustStorePassword=lumentest \
   -Djavax.net.ssl.trustStoreType=PKCS12 -cp "$N/c:$N/stubs:$OUT/json:$AJ:$HJ" org.lumen.updater.NewestTest "$N/ks.p12" lumentest
+# the last step of an install on an image with a last copy (Finish): the request, the answer, the hold of the remote
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/finish" "$S/Finish.java" "$TS/FinishTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/finish" org.lumen.updater.FinishTest
 # deltas: the source build takes its delta, anything else (and a failed delta) the full package (DeltaTest)
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -implicit:class -d "$N/d" -cp "$N/stubs:$OUT/json:$HJ:$AJ" \
   -sourcepath "$N/app/src:$HERE/test" "$TS/DeltaTest.java"
@@ -233,8 +267,88 @@ want UpdateService.java 'if (Newest.deltaFailed(st, "metadata sha256", UpdateSta
 want UpdateService.java 'Newest.deltaFailed(st, "payload check", UpdateState.DOWNLOADING);'
 want UpdateService.java 'if (Newest.deltaFailed(st, "sha256", UpdateState.DOWNLOADING)) return false;'
 want UpdateService.java 'if (gone(e) && Newest.deltaFailed(st, e.getMessage(), UpdateState.DOWNLOADING)) return false;'
-want UpdateService.java '} else if (DeltaRule.applyFailed(code)'
-want UpdateService.java '&& Newest.deltaFailed(st, "update_engine code " + code, UpdateState.AVAILABLE)) {'
+# the end of an install (ApplyEnd): code 20 once = the same package again, then a delta gives way to the full package
+want UpdateService.java 'if (code == ApplyEnd.CODE_SOURCE_CHANGED) st.addApplyFailure(sha);'
+want UpdateService.java 'case CHANGED: st.setError("err_install_changed", ""); break;'
+want UpdateService.java 'if (Newest.deltaFailed(st, "update_engine code " + code, UpdateState.AVAILABLE)) {'
+want UpdateService.java '} while (st.takeRetry() && !jobs.stopRequested());'
+want UpdateService.java 'if (st.takeRetry() && !jobs.stopRequested()) installNewest();'
+python3 -B - "$S/UpdateService.java" <<'EOP'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+oc = s[s.index("public void onComplete(int code) {"):]
+oc = oc[:oc.index("\n    }\n")]
+r = oc[oc.index("case RETRY:"):]
+r = r[:r.index("break;")]
+bad = []
+# the waiting worker leaves its loop when the state moves: the request must be there before the state moves
+if "st.requestRetry();" not in r or "st.setState(UpdateState.DOWNLOADED);" not in r \
+        or r.index("st.requestRetry();") > r.index("st.setState(UpdateState.DOWNLOADED);"):
+    bad.append("onComplete RETRY: requestRetry before DOWNLOADED, the files kept")
+if "deleteFiles" in r or "refuseDelta" in r or "deltaFailed" in r:
+    bad.append("onComplete RETRY: the package and its files stay")
+inn = s[s.index("private void installNewest() {"):]
+inn = inn[:inn.index("\n    }\n")]
+need = ["st.takeRetry();", "st.setInstallQueued(true);", "if (!newest()) return;", "install();",
+        "} finally {\n            st.setInstallQueued(false);"]
+miss = [n for n in need if n not in inn]
+if miss or inn.index("st.setInstallQueued(true);") > inn.index("if (!newest()) return;"):
+    bad.append("installNewest: the install shows from its last check on, once more on request (missing %s)" % miss)
+if bad:
+    sys.exit("FAIL UpdateService install end: " + "; ".join(bad))
+print("ok   install end: code 20 once = the same package again, the install shown from its last check on")
+EOP
+# the last copy (Finish): the install without the slot switch on such an image, 52 = the step, the switch only after
+# a checked copy, the hold's property the one the projector app reads, the gate's request the probe's property
+want Engine.java 'h.add(ApplyEnd.switchHeader(lastCopy));'
+want Engine.java 'ue.setShouldSwitchSlotOnReboot(meta.getAbsolutePath());'
+want ViaUpdateEngine.java 'Engine.get().apply(src, p, last);'
+want ViaUpdateEngine.java 'if (st.finishDue()) h.finish();'
+want ViaUpdateEngine.java 'if (st.finishDue() && s == Ota.UE_IDLE) {'
+want UpdateService.java 'switch (ApplyEnd.of(code, p != null && p.isDelta(), failedBefore, Ota.lastCopy())) {'
+want UpdateService.java 'st.setFinishDue(false);                       // once: a second pass would copy into a switched slot'
+want UpdateService.java 'if (r == Finish.Result.OK && meta != null && meta.isFile() && Engine.get().switchSlot(meta)) {'
+want Store.java 'if (s != UpdateState.INSTALLING) e.remove("finish_due");'
+want Preflight.java 'return b != null ? b : lastCopy(Ota.prop(Finish.LIST), Ota.prop("ro.boot.xgimi.modelname").trim());'
+want Ota.java 'static boolean lastCopy() { return Finish.needed(prop(Finish.LIST)); }'
+python3 -B - "$S" "$G" <<'EOP'
+import re, sys
+S, G = sys.argv[1], sys.argv[2]
+r = lambda p: open(p, encoding="utf-8").read()
+svc = r(S + "/UpdateService.java")
+fin = svc[svc.index("public void finish() {"):]
+fin = fin[:fin.index("\n    }\n")]
+bad = []
+# the notice and the hold end on every path: the copy runs inside try, the notice goes in finally
+if not re.search(r"FinishScreen screen = FinishScreen\.show\(this\);\s*Finish\.Result r;\s*try \{\s*r = Finish\.copy\(Ota\.PROPS, Ota\.CLOCK\);\s*\} finally \{\s*screen\.hide\(\);", fin):
+    bad.append("finish: the notice is shown around the copy only and removed in finally")
+if fin.index("st.setFinishDue(false);") > fin.index("Finish.copy("):
+    bad.append("finish: the due flag goes before the copy (no second pass)")
+if fin.index("Finish.copy(") > fin.index("switchSlot("):
+    bad.append("finish: the switch only after the copy")
+oc = svc[svc.index("public void onComplete(int code) {"):]
+oc = oc[:oc.index("\n    }\n")]
+f = oc[oc.index("case FINISH:"):oc.index("case READY:")]
+if "st.setFinishDue(true);" not in f or "return;" not in f or "setState(" in f or "switchSlot" in f:
+    bad.append("onComplete FINISH: only the due flag, the state stays INSTALLING, no switch here")
+hold = re.search(r'HOLD = "([^"]+)"', r(S + "/Finish.java")).group(1)
+prop = re.search(r'PROP = "([^"]+)"', r(G + "/apps/core/lumen-remote/src/org/lumen/remote/keys/UpdateHold.java")).group(1)
+if hold != prop:
+    bad.append("the hold property: updater %s, projector app %s" % (hold, prop))
+req = re.search(r'REQUEST = "([^"]+)", REQUEST_VALUE = "finish"', r(S + "/Finish.java")).group(1)
+if 'static final String REQUEST = "%s";' % req not in r(S + "/Preflight.java"):
+    bad.append("the gate request property differs from Preflight.REQUEST")
+rc = r(G + "/tools/devices/ota/image/lumen_ota.rc")
+if "on property:%s=finish" % req not in rc or "sys.z9x.ota.finish" not in r(G + "/tools/devices/ota/image/lumen_ota.sh"):
+    bad.append("lumen_ota.rc / .sh: the finish request and its answer")
+if 'ANSWER = "sys.z9x.ota.finish"' not in r(S + "/Finish.java"):
+    bad.append("Finish.ANSWER")
+if bad:
+    sys.exit("FAIL last copy wiring: " + "; ".join(bad))
+print("ok   last copy: no switch at the install's end, the checked copy under the notice and the hold, then the switch")
+EOP
+want StateProvider.java 'UpdateState s = Shown.of(st.state(), st.installQueued());'
+want StateProvider.java 'float pr = Shown.preparing(st.state(), st.installQueued()) ? 0f'
 want UpdateService.java 'return e instanceof HttpError && (((HttpError) e).code == 404 || ((HttpError) e).code == 410);'
 want ViaUpdateEngine.java 'if (Newest.deltaFailed(st, "metadata signature", UpdateState.AVAILABLE)) return;'
 want ViaUpdateEngine.java 'if (Newest.deltaFailed(st, "applyPayload: " + e.getMessage(), UpdateState.AVAILABLE)) {'
@@ -247,8 +361,8 @@ want Checker.java 'CheckResult r = Newest.accept(st, m, true, dir.getAbsolutePat
 want Checker.java 'if (r.kept) return r;'
 want UpdateService.java 'return Newest.downloadNewest(Store.get(this), this::downloadOnce);'
 want UpdateService.java 'return Newest.beforeInstall(Store.get(this), () -> Checker.check(this), this::download);'
-want UpdateService.java 'if (download() && then && newest()) install();'
-want UpdateService.java 'if (newest()) install();'
+want UpdateService.java 'if (download() && then) installNewest();'
+want UpdateService.java 'if (!newest()) return;'
 want UpdateService.java 'public boolean stopRequested() { return jobs.stopRequested() || Newest.superseded(p.json, st); }'
 want UpdateService.java 'if (recheck.due(SystemClock.elapsedRealtime(), UpdateService.this.online())) Checker.check(UpdateService.this);'
 want UpdateService.java 'recheck.offline();'
@@ -256,7 +370,7 @@ want BootReceiver.java 'if (target.isEmpty()) Checker.dropStaleOffer(c, "boot");
 want CheckJob.java 'CheckResult r = Checker.check(this);'
 want CheckJob.java '.setPeriodic(CHECK_EVERY_MS, CHECK_FLEX_MS)'
 want CheckJob.java 'if (periodic == null || periodic.getIntervalMillis() != CHECK_EVERY_MS) {'
-want UpdaterActivity.java '} else if (s != UpdateState.READY && s != UpdateState.CHECKING && autoCheckDue()) {'
+want UpdaterActivity.java '} else if (s != UpdateState.READY && s != UpdateState.CHECKING && !Shown.preparing(s, st.installQueued())'
 want Store.java 'public final class Store implements Newest.Offers {'
 # the projector's HTTP stack (OkHttp) adds no cache header of its own: the manifest request carries them itself
 want Http.java 'HttpURLConnection c = open(fresh(url));'

@@ -97,13 +97,27 @@ for c, _, rec in assemble_app.all_recipes(G):
     ok("%s: names lumen-icons (dependency)" % os.path.relpath(rec, G), re.search(r"^module\s+lumen-icons", r, re.M) is not None)
     ok("%s: names lumen-ui (dependency)" % os.path.relpath(rec, G), re.search(r"^module\s+lumen-ui\s*$", r, re.M) is not None)
 
-readers = [p for p in glob.glob(os.path.join(G, "apps/*/src/**/*SignalReader.java"), recursive=True) + glob.glob(os.path.join(G, "apps/LumenProjector/**/src/**/*SignalReader.java"), recursive=True)]
-ok("three readers (Z9X and HB, X50 family, Play 6): %d" % len(readers), len(readers) == 3)
+#   every class of the apps that implements SignalReader is checked, and each is a *SignalReader.java file; how many
+#   the tree decides (the private tree: Z9X and HB, X50 family, Play 6; the public export has no X50 port yet)
+IMPL = re.compile(r"\bclass\s+\w+[^{]*\bimplements\b[^{]*\bSignalReader\b")
+IFACE = "apps/core/lumen-signal/src/org/lumen/signal/SignalReader.java"
+readers = sorted(p for p in glob.glob(os.path.join(G, "apps/**/src/**/*.java"), recursive=True)
+                 if "/test/" not in "/" + os.path.relpath(p, G) and IMPL.search(read(p)))
+named = sorted(p for p in glob.glob(os.path.join(G, "apps/**/src/**/*SignalReader.java"), recursive=True)
+               if "/test/" not in "/" + os.path.relpath(p, G) and os.path.relpath(p, G) != IFACE)
+ok("every SignalReader implementation is a checked *SignalReader.java: %d (%s)"
+   % (len(readers), " ".join(os.path.basename(p) for p in readers)), bool(readers) and readers == named)
 for p in readers:
     s = read(p)
     calls = re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
     ok("%s: no banned call" % os.path.relpath(p, G),
        not BANNED.search(calls) and not re.search(r"\b(194|275|252)\b", calls))
+# Slava's X50 Ultra with a signal generator (2026-12-01): its input read rounds to 0.1 Hz (23.976 Hz reads 24.0), its
+# chip read (179, the receiver's mHz cut to whole Hz) says 23; the X50 family reader reads both at the same moment
+x50r = read(os.path.join(G, "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50SignalReader.java"))
+ok("X50 family reader: the input rate narrowed by the chip read of the same moment (SteadyRate.narrowed)",
+   "v.rateCenti = SteadyRate.narrowed(s[RATE], v.rateStepCenti, chipCenti(g), SignalValues.STEP_WHOLE_HZ);" in x50r
+   and "v.rateCenti = s[RATE]" not in x50r)
 
 for b in bad:
     if "not plain" in b or "arguments" in b:
@@ -240,7 +254,7 @@ found = set()
 # followlinks: a mutator scratch tree links the modules it does not copy (test/mutate_keys.py)
 for dp, _dn, fn in os.walk(os.path.join(G, "apps"), followlinks=True):
     for f in fn:
-        if f.endswith(".java") and "/test" not in dp:
+        if f.endswith(".java") and "/test" not in "/" + os.path.relpath(dp, G):
             rel = os.path.relpath(os.path.join(dp, f), G)
             t = open(os.path.join(dp, f), encoding="utf-8").read()
             if re.search(r"(?<!\* )WindowManager\.LayoutParams\.TYPE_APPLICATION_OVERLAY\s*,", t):
@@ -251,7 +265,8 @@ ok("the listed overlay windows keep their reason in the code: " + str([r for r, 
    all(n is None or n in src(r) for r, n in OVERLAY_WINDOWS.items()))
 panel_users = sorted(os.path.relpath(os.path.join(dp, f), G)
                      for dp, _dn, fn in os.walk(os.path.join(G, "apps"), followlinks=True)
-                     for f in fn if f.endswith(".java") and "/test" not in dp and not f == "Overlays.java"
+                     for f in fn if f.endswith(".java") and "/test" not in "/" + os.path.relpath(dp, G)
+                     and not f == "Overlays.java"
                      and "Overlays.panel(" in open(os.path.join(dp, f), encoding="utf-8").read())
 # the key-taking theme overlays (Overlays.panel): OverlayHost (panels in front), the developer OverlayWindow, the
 # wall colour windows (a focusable one reports itself in front: KeyHook.front), the Miracast prompt of its own app

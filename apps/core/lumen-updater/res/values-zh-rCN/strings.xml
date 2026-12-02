@@ -22,6 +22,7 @@
     <string name="avail_title">Lumen OS %1$s 已推出</string>
     <string name="avail_size_full">完整更新 · %1$s</string>
     <string name="avail_size_delta">更新 · %1$s</string>
+    <string name="avail_full_after_delta">小更新无法安装到这台投影仪上。此更新包含完整系统。</string>
     <string name="avail_whats_new">新功能</string>
     <string name="btn_download_install">下载并安装</string>
     <string name="btn_install">立即安装</string>
@@ -41,6 +42,9 @@
     <string name="inst_title">正在安装 Lumen OS %1$s</string>
     <string name="inst_hint">您可以继续观看。只有在您确认后投影仪才会重启。</string>
     <string name="inst_preparing">正在准备…</string>
+    <string name="fin_body">请不要切换输入源或更改画面设置。只需几秒钟。</string>
+    <string name="fin_title">正在完成更新</string>
+    <string name="inst_retry">第一次尝试被中断。正在重新安装。</string>
     <string name="ready_title">重启以完成更新</string>
     <string name="ready_body">Lumen OS %1$s 已安装。重启大约需要 2 分钟。</string>
     <string name="btn_restart_now">立即重启</string>
@@ -83,6 +87,8 @@
     <string name="err_hash">下载内容已损坏，将重新下载。</string>
     <string name="err_install">无法安装更新（代码 %1$d）。当前版本将继续正常工作。</string>
     <string name="err_install_unknown">无法安装更新。当前版本仍可正常使用。</string>
+    <string name="err_install_changed">安装被中断。当前版本仍可正常使用。</string>
+    <string name="err_install_changed_body">安装期间切换输入源或更改画面设置可能会导致这种情况。请重试，并在几分钟内不要切换输入源或更改画面。</string>
     <string name="err_downgrade">此更新比已安装的系统旧，因此未安装。</string>
     <string name="err_space_device">投影仪空间不足，无法安装更新。</string>
     <string name="btn_retry">重试</string>

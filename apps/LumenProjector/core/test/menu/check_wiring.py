@@ -115,7 +115,9 @@ ok("light in Boost: leaves Boost first by the same rules", lamp.find("setBoost(f
    and lamp.find("setBoost(false, g, g2)") < lamp.find("g.setLampLevel(v)"))
 pm = body(mf, "private String setPictureMode(String value, GmpfClient g, Gmpf2Client g2)")
 ok("colour accuracy: BoostRules", "BoostRules.blocksColorAccuracy(safeBoost(g2), raw)" in pm)
-ok("picture mode: refused in game mode", 'if (gameModeOn(g, raw)) return "blocked_game";' in pm)
+ok("picture mode: refused in game mode (unless the user allows it: the option Allow picture mode in game mode)",
+   'if (gameModeLocked(g, raw)) return "blocked_game";' in pm
+   and 'return !org.lumen.menu.GamePictureOption.on() && gameModeOn(g, pictureMode);' in body(mf, "private boolean gameModeLocked(GmpfClient g, Integer pictureMode)"))
 # the modes this content does not allow: greyed by the profile's stock support lists (SignalRule), from the content
 # kind the adapter reads (TV 78), never a rule of the adapter's own
 ok("picture mode: no content rule of the adapter's own", "offered(" not in mf and "getHdrType" not in pm)

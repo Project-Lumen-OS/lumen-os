@@ -20,7 +20,7 @@ public final class NeutralTargetTest {
     static final String GUIDE = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/x50";
     /** ro.product.ab_ota_partitions of the X50 images (devices/g0111/image/x50_prop_pub.txt) */
     /** the XGIMI set of the X50 family (apps/core/lumen-fwcopy): the boot chain with the four of before */
-    static final String X50_LIST = "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig";
+    static final String X50_LIST = "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system";
 
     private static void eq(String name, Object want, Object got) {
         if (want == null ? got == null : want.equals(got)) pass++;
@@ -109,7 +109,10 @@ public final class NeutralTargetTest {
             eq(code + " compressed snapshots", "blk_partitions(no build list)", res(Preflight.storage()));
             eq(code + " its partition list", "ok", res(Preflight.partitions("", X50_LIST, X50_LIST, code)));
             eq(code + " the old list without the boot chain", "blk_partitions(no boot)",
-                    res(Preflight.partitions("", "optee,owl,satf,xgimiconfig", "optee,owl,satf,xgimiconfig", code)));
+                    res(Preflight.partitions("", "optee,owl,satf", "optee,owl,satf", code)));
+            eq(code + " xgimiconfig in update_engine's list (before the last copy)", "blk_partitions(xgimiconfig)",
+                    res(Preflight.partitions("", X50_LIST + ",xgimiconfig", X50_LIST + ",xgimiconfig", code)));
+            eq(code + " its last copy", "ok", res(Preflight.lastCopy("xgimiconfig", code)));
             SystemProperties.VALUES.put("ro.virtual_ab.compression.enabled", "false");
             eq(code + " legacy snapshots", "blk_vab(compression off)", res(Preflight.storage()));
             SystemProperties.VALUES.remove("ro.virtual_ab.compression.enabled");

@@ -52,6 +52,9 @@ audio_policy_configuration.xml
 *.oat
 *.art
 *.jar
+# the Gradle wrapper of the host test build (docs/testing.md): ./gradlew needs it, its distribution is pinned
+# by sha256 in gradle/wrapper/gradle-wrapper.properties
+!gradle/wrapper/gradle-wrapper.jar
 *.bin
 *.sig
 out/

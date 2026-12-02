@@ -429,6 +429,12 @@ consent_title_recovery=Update installieren?
 consent_body_recovery=Der Projektor startet für etwa 5 Minuten in den Update-Bildschirm, danach startet Lumen OS wieder. Lass das Netzteil angeschlossen und schalte den Projektor nicht aus. Nur das Lumen OS System wird ersetzt: deine Apps, Einstellungen und die XGIMI-Firmware bleiben, wie sie sind.
 ready_title_recovery=Neustart für das Update
 ready_body_recovery=Der Projektor startet jetzt neu und installiert Lumen OS %1$s, etwa 5 Minuten. Lass das Netzteil angeschlossen.
+inst_retry=Der erste Versuch wurde unterbrochen. Die Installation läuft noch einmal.
+avail_full_after_delta=Das kleine Update ließ sich auf diesem Projektor nicht installieren. Dieses enthält das ganze System.
+err_install_changed=Die Installation wurde unterbrochen. Die aktuelle Version läuft weiter.
+err_install_changed_body=Das kann passieren, wenn sich während der Installation der Eingang oder die Bildeinstellungen ändern. Versuche es erneut und wechsle ein paar Minuten weder den Eingang noch das Bild.
+fin_title=Das Update wird abgeschlossen
+fin_body=Bitte wechsle nicht den Eingang und ändere nicht das Bild. Das dauert nur ein paar Sekunden.
 @common/strings_recents.xml
 recents_close_all=Alle schließen
 recents_empty=Keine geöffneten Apps

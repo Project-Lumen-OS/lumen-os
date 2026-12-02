@@ -175,8 +175,9 @@ final class HbPictureRows extends HbRows {
             if (!HbMenuFeatures.userMode(user)) throw new IllegalArgumentException("picture mode " + value);
             Integer raw = g.getPictureModeRaw();
             if (raw != null && raw.equals(user)) return null;
-            if (gameModeOn(g, raw)) return "blocked_game";
+            if (gameModeLocked(g, raw)) return "blocked_game";
             selectUserMode(user, g);
+            org.lumen.projector.game.GmpfGamePicture.picked(g, g2, user);   // the option's pick of the game mode
             return null;
         }
         Integer w = HbMenuGates.PICTURE_MODE.wire(value);
@@ -184,13 +185,22 @@ final class HbPictureRows extends HbRows {
         PictureMode m = PictureMode.fromWire(w);
         Integer raw = g.getPictureModeRaw();
         if (raw != null && PictureMode.fromWire(raw) == m) return null;
-        if (gameModeOn(g, raw)) return "blocked_game";
+        if (gameModeLocked(g, raw)) return "blocked_game";
         if (m == PictureMode.COLOR_ACCURACY && BoostRules.blocksColorAccuracy(safeBoost(g2), raw)) {
             return "boost_blocks_change";
         }
         if (!g.setPictureMode(m)) throw new IllegalStateException("TV 33 false");
         org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);
+        org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);   // the option's pick of the game mode
         return null;
+    }
+
+    /**
+     * HAL thread: the picture mode stays as it is while the game mode runs (stock image_mode_mutex_game_run), unless the
+     * user allows it (option Allow picture mode in game mode, shared PictureSettingsRule).
+     */
+    private boolean gameModeLocked(GmpfClient g, Integer pictureMode) {
+        return !org.lumen.menu.GamePictureOption.on() && gameModeOn(g, pictureMode);
     }
 
     /** Picture sliders: the menu's slider commits the final value 200 ms after the last step; one write, read back. */

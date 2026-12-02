@@ -53,6 +53,7 @@
     "mirroring": {},
     "game.mode": {"options": ["off", "on", "auto"]},
     "game.allm": {"options": ["signal", "device"]},
+    "game.picture_free": {"note": "AVS TITAN owner 2026-12-01: the picture mode list opens in game mode (Lumen option, off = stock lock); the family's game driver keeps the pick per HDR type with motion compensation and noise reduction off (core game/GamePicture)"},
     "projection.mode": {"options": ["auto", "table", "ceiling"]},
     "projection.rear": {},
     "settings.system": {},

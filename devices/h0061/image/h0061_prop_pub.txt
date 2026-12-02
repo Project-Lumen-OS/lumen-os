@@ -30,7 +30,10 @@ ro.lumen.version=@V@
 # updates (titan-open-1129, as the X50): update_engine copies these static partitions from the running slot into the
 # other one (the XGIMI set of apps/core/lumen-fwcopy = devices/h0061/ota.conf ab_ota_partitions, never vbmeta); the
 # Z9X manifest and device id gone, no Z9X build id or version code
-ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
+ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system
+# the vendor's read-write config partition: the updater copies it itself as the last step before the switch to the
+# updated half, checked against the running half at that moment (lumen_ota.sh finish; FwModel.lastCopy)
++ro.lumen.ota.last_copy=xgimiconfig
 -ro.z9x.ota.manifest_url
 ro.z9x.device=x50
 ro.z9x.build_id=lumen-titannoir-@V@-@BID@

@@ -668,6 +668,9 @@ ADDED = {"system/etc/init/x50_netadb.rc": (0, 0, 0o644, SYSF, "x50_netadb.rc"),
          "system/etc/lumen/lumen_dsu_install.sh": (0, 0, 0o755, SYSF, "lumen_dsu_install.sh"),
          "system/etc/init/lumen_hdmirx.rc": (0, 0, 0o644, SYSF, "lumen_hdmirx.rc"),
          "system/etc/lumen/lumen_hdmirx.sh": (0, 0, 0o755, SYSF, "lumen_hdmirx.sh"),
+         # the laser table copy of the option Allow lowering brightness at F5.5 and F7 (mt9681-aidl/image)
+         "system/etc/init/lumen_wbtable.rc": (0, 0, 0o644, SYSF, "lumen_wbtable.rc"),
+         "system/etc/lumen/lumen_wbtable.sh": (0, 0, 0o755, SYSF, "lumen_wbtable.sh"),
          # the problem report log helper of every image (apps/core/lumen-report/image)
          "system/etc/init/lumen_report.rc": (0, 0, 0o644, SYSF, "lumen_report.rc"),
          "system/etc/lumen/lumen_report.sh": (0, 0, 0o755, SYSF, "lumen_report.sh"),
@@ -867,7 +870,7 @@ for k in ("ro.z9x.ota.manifest_url",) + (() if OTA else ("ro.product.ab_ota_part
 UPD_URL = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-%s.json"
 if OTA:
     import x50_props  # noqa: E402  (IN/x50_props.py: the O1 code of @VC@)
-    for k, v in (("ro.product.ab_ota_partitions", "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig"), ("ro.lumen.ota.gate", "1"),
+    for k, v in (("ro.product.ab_ota_partitions", "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system"), ("ro.lumen.ota.last_copy", "xgimiconfig"), ("ro.lumen.ota.gate", "1"),
                  ("ro.lumen.ota.device", PREFIX), ("ro.lumen.version_code", str(x50_props.version_code(V)))):
         if props.get(k) != v:
             bad.append("product build.prop: %s=%r, not %r (an image with updates)" % (k, props.get(k), v))

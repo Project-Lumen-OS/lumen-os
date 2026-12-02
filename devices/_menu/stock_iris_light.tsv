@@ -1,25 +1,27 @@
 # devices/_menu/stock_iris_light.tsv: why an MT9681 model offers the Lumen option "Allow lowering brightness at F5.5
-# and F7" (picture.iris_light, off = stock; X50 family adapter IrisLight, generated table StockIrisLight from this file
-# and devices/_menu/stock_laser_table.tsv by tools/devices/gen_iris_light.py).
+# and F7" (picture.iris_light, off = stock; X50 family adapter IrisLight, generated model data StockIrisLight from this
+# file and devices/_menu/stock_lumens_mode.tsv by tools/devices/gen_iris_light.py).
 # link = the model's xgimipq.db settings_t_chain rows aperture_f_num 55 -> lumens_level 10 and 70 -> lumens_level 10
 # (extend 0: the vendor forces the light level 10 at f/5.5 and f/7 without storing it; the vendor log on Slava's X50
 # G0111 V1.3.38, 2026-11-30: "_setDispLumensLevel u8Level=10, isSave=0" after "_SetApertureFNum 55"). "no" for a single
 # iris (its narrow stop is f/5.0, rows 50 -> 10) and a model without an iris.
 # The option keeps every laser at or below the stock default of that aperture (the forced level 10): the light row
-# then offers 1 up to the highest level whose red, green and blue currents are all at or below the level-10 entry of
-# the vendor's laser table at that aperture, in every lumens mode measured (StockIrisLight / IrisLight.cap). That table
-# is not in the firmware: libxgimi's WhiteBalanceDataProvider computes it per unit from the factory calibration in
-# /mnt/vendor/xgimisps/whitebalance (wbSamples.json, wbConfig<lens>_iris0LvL<zoom>_iris1LvL<s1>_iris2LvL<s2>.json; the
-# dir is 0700 root, so no app reads it) and logs each applied entry (GM_DISP_WB_PROVIDER _GetDlpWhiteBalance wbData).
-# So a model offers the option only with a table read from a unit of that model (devices/_menu/stock_laser_table.tsv,
-# column table = measured); a model with the link and no table keeps the stock lock (its menu.json says so).
-# Columns: model code, firmware read, link (yes / no / unread), table (measured / none), where it was read.
-G0111	X50 V1.3.38	yes	measured	xgimiconfig partition of the stock FULL OTA; table: Slava's X50 Ultra, 2026-11-30
-G0100	X50 V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (own current.ini and whitebalance.ini, not G0111's)
-H0061	TITAN V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (G0111's current.ini, own whitebalance.ini)
-H0062	TITAN V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (G0111's current.ini, own whitebalance.ini)
-H0063	TITAN V1.3.38	yes	none	xgimiconfig partition of the stock FULL OTA (G0100's current.ini, own whitebalance.ini)
-G0155	RS30 Ultra Max V1.1.42	yes	none	xgimiconfig partition of the stock FULL OTA
+# then offers 1 up to the highest level whose red, green and blue currents are all at or below the level-10 entry in
+# every table the vendor may drive at that stop (IrisLight.cap). Those tables are per unit, not per model: libxgimi's
+# WhiteBalanceDataProvider drives the lasers from tables pre-generated from the unit's factory calibration and kept in
+# /mnt/vendor/xgimisps/whitebalance (wbElecsEN_LENS_THREE_SEG_iris0LvL<zoom>_iris1LvL<a>_iris2LvL<b>.json, one per
+# zoom segment and iris position, 0700 root; vendor log "getWBInsKey ... key:EN_LENS_THREE_SEG_iris0LvL1200_iris1LvL4_
+# iris2LvL25", "Get pre-generated white balance table"). Slava's X50 Ultra gives f/5.5 5 and f/7 7 over its five zoom
+# segments (7 to 10 at f/7, 5 to 10 at f/5.5 per segment); Stefan's RS30 Ultra Max tables give 10 everywhere. So the top
+# is read on the unit at every app start: the root helper lumen_wbtable copies the tables read-only to /dev/lumen_wb,
+# UnitLaserTables reads them, and a unit whose tables are missing or refused keeps the stock lock.
+# Columns: model code, firmware read, link (yes / no / unread), tables ("unit": read on the unit / "none"), why.
+G0111	X50 V1.3.38	yes	unit	xgimiconfig partition of the stock FULL OTA; key format and table use proven live on Slava's X50 Ultra (2026-11-30, 2026-12-01)
+G0100	X50 V1.3.38	yes	unit	xgimiconfig partition of the stock FULL OTA; same libxgimi, aperture.ini and key format as the G0111; the TITAN Noir Max H0063 is its pair (Product_dianamax / dianahymax: same dlp/current.ini, current01.ini, WbOtaElectric.json, whitebalance.ini but its tempcoeff path)
+H0061	TITAN V1.3.38	yes	unit	xgimiconfig partition of the stock FULL OTA; the G0111's light source (Product_dianahy: same dlp/current.ini, current01.ini, tempcoeff.json, aperture.ini and whitebalance.ini laser model R/G/BParam; own calibration temperatures, CCT range and highlight limits)
+H0062	TITAN V1.3.38	yes	unit	xgimiconfig partition of the stock FULL OTA; the G0111's pair (Product_dianahypro / dianapro: same dlp/current.ini, current01.ini, tempcoeff.json, aperture.ini and whitebalance.ini laser model R/G/BParam; own calibration temperatures)
+H0063	TITAN V1.3.38	yes	unit	xgimiconfig partition of the stock FULL OTA; the G0100's pair (see there); key format seen live in a TITAN Noir Max user log (LR 2026-11-28: "key:EN_LENS_THREE_SEG_iris0LvL1200_iris1LvL7_iris2LvL0")
+G0155	RS30 Ultra Max V1.1.42	yes	none	xgimiconfig partition of the stock FULL OTA; its unit tables (Stefan's dump) name a stop by its per mille value (wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json), a key no live log of that vendor has shown
 G0170	RS30 Ultra V1.2.5	no	none	xgimiconfig partition of the stock FULL OTA (single iris: f/5.0)
 G0114	unread	no	none	own firmware not read (single iris: f/5.0)
 G0115	unread	unread	none	own firmware not read

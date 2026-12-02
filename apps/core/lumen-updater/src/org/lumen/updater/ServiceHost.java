@@ -23,6 +23,9 @@ interface ServiceHost {
     /** The end of an update_engine install (Engine.Listener.onComplete). */
     void complete(int code);
 
+    /** The last step of an install without the slot switch, when it is due (UpdateService.finish, Finish). */
+    default void finish() {}
+
     /** The request repeats the running job: nothing to start (logged). */
     boolean repeat(ServiceJob kind);
 

@@ -133,6 +133,8 @@ public final class App extends Application {
         // ===== v6.2 module "game": HDMI console recognition + auto game profile (no HAL call here) =====
         // the automatic console profile writes game settings by itself, so it starts only where the family's game mode
         // is on (Z9X HB: its GAME_MODE feature, since 2026-11-04, stock HB wires checked)
+        // the option Allow picture mode in game mode (lumen-menu GamePictureFreePrefs): the shared rule reads it from here
+        try { org.lumen.projector.panel.GamePictureFreePrefs.install(this); } catch (Throwable t) { Log.e(TAG, "game picture option", t); }
         if (Family.gameMode()) {
             // an old build's game mode Manual back to Auto once per HDMI input (core GameTypeAuto), where the family's Lumen
             // wrote Manual on console sessions; the console profile and the non game check run it, so it comes first
@@ -140,8 +142,9 @@ public final class App extends Application {
                 try { Family.installGameTypeOnce(this); } catch (Throwable t) { Log.e(TAG, "game type once", t); }
             }
             try { org.lumen.projector.game.GameProfile.install(this); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }
-            // the game mode's HDR pick (core GameHdr): the tone mapping the user set in a game, back after the vendor's start
-            try { Family.installGameHdr(this); } catch (Throwable t) { Log.e(TAG, "game HDR pick", t); }
+            // what the game mode keeps after the vendor's start: the user's picture mode with the option Allow picture mode
+            // in game mode (core GamePicture) and the tone mapping the user set in a game (core GameHdr)
+            try { Family.installGameKeeps(this); } catch (Throwable t) { Log.e(TAG, "game keeps", t); }
             // the shared game menu (apps/core/lumen-menu) with the family's io, when the profile and this unit have it
             try { org.lumen.projector.panel.ProjectorMenu.installGameMenu(this); } catch (Throwable t) { Log.e(TAG, "GameMenu.install", t); }
             // the signal panel (apps/core/lumen-signal): this app's gmpf reader, a stable new HDMI signal may show the card

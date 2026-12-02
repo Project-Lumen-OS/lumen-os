@@ -20,8 +20,8 @@ import java.util.function.Predicate;
 final class InfoFrames {
     static final int DRM_TYPE = 0x87, DRM_VERSION = 1, DRM_LENGTH = 26;
     static final int SPD_TYPE = 0x83, SPD_VERSION = 1, SPD_LENGTH = 25;
-    /** CTA-861.3 EOTF 2: SMPTE ST 2084 (PQ), the only one whose static metadata the panel shows */
-    static final int EOTF_PQ = 2, EOTF_MAX = 3;
+    /** CTA-861.3 EOTF 2: SMPTE ST 2084 (PQ), the only one whose static metadata the panel shows; 3: HLG */
+    static final int EOTF_PQ = 2, EOTF_HLG = 3, EOTF_MAX = 3;
     /** chromaticity unit 0.00002, white point window around D65 (0.3127, 0.3290), match tolerance 0.005 */
     private static final int UNIT_MAX = 50000, WHITE_MIN = 12500, WHITE_MAX = 21000, NEAR = 250;
     /** green, blue, red of BT.2020, DCI-P3 (D65) and BT.709, in 0.00002 */

@@ -319,7 +319,10 @@ def codename_of(root, recipe):
     return None
 
 
-MODULE_SKIPS = ["module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "*.tsv"]
+MODULE_SKIPS = ["module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/"]
+# a table (*.tsv) of a module is tree data (lumen-common-strings/known_dups.tsv) unless it sits under assets/, where it is
+# data the app reads at runtime (lumen-about assets/lumen_about/dlp_parts.tsv) and ships with the module
+MODULE_TABLE = "*.tsv"
 RES_NAME = re.compile(r'<(?:string|string-array|plurals|color|dimen|integer|bool|style|array|integer-array|item|attr|'
                       r'declare-styleable|fraction|drawable|id)\b[^>]*\bname="([^"]+)"')
 
@@ -395,7 +398,8 @@ def assemble(root, recipe, release=False, codename=None):
             for dep in conf.get("depends", "").split():
                 if dep not in modules:
                     errors.append("%s: module %s depends on %s, which this recipe does not name" % (where, a, dep))
-            got = walk(folder, r["skips"] + MODULE_SKIPS)
+            got = {rel: src for rel, src in walk(folder, r["skips"] + MODULE_SKIPS).items()
+                   if rel.startswith("assets/") or not fnmatch.fnmatchcase(rel.rsplit("/", 1)[-1], MODULE_TABLE)}
             errors.extend(module_errors(a, got, conf))
             for rel, src in got.items():
                 if rel in base:

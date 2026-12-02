@@ -22,6 +22,7 @@
     <string name="avail_title">Lumen OS %1$s kullanılabilir</string>
     <string name="avail_size_full">Tam güncelleme · %1$s</string>
     <string name="avail_size_delta">Güncelleme · %1$s</string>
+    <string name="avail_full_after_delta">Küçük güncelleme bu projektöre yüklenemedi. Bu güncelleme sistemin tamamını içeriyor.</string>
     <string name="avail_whats_new">Yenilikler</string>
     <string name="btn_download_install">İndir ve yükle</string>
     <string name="btn_install">Şimdi yükle</string>
@@ -42,6 +43,9 @@
     <string name="inst_title">Lumen OS %1$s yükleniyor</string>
     <string name="inst_hint">İzlemeye devam edebilirsiniz. Projektör yalnızca siz istediğinizde yeniden başlar.</string>
     <string name="inst_preparing">Hazırlanıyor…</string>
+    <string name="fin_body">Lütfen girişi değiştirmeyin ve görüntü ayarlarına dokunmayın. Bu birkaç saniye sürer.</string>
+    <string name="fin_title">Güncelleme tamamlanıyor</string>
+    <string name="inst_retry">İlk deneme yarıda kaldı. Yeniden yükleniyor.</string>
     <string name="ready_title">Bitirmek için yeniden başlatın</string>
     <string name="ready_body">Lumen OS %1$s yüklendi. Yeniden başlatma yaklaşık 2 dakika sürer.</string>
     <string name="btn_restart_now">Şimdi yeniden başlat</string>
@@ -84,6 +88,8 @@
     <string name="err_hash">İndirilen dosya bozuktu ve yeniden indirilecek.</string>
     <string name="err_install">Güncelleme yüklenemedi (kod %1$d). Mevcut sürüm çalışmaya devam ediyor.</string>
     <string name="err_install_unknown">Güncelleme yüklenemedi. Mevcut sürüm çalışmaya devam ediyor.</string>
+    <string name="err_install_changed">Yükleme yarıda kaldı. Mevcut sürüm çalışmaya devam ediyor.</string>
+    <string name="err_install_changed_body">Yükleme sırasında giriş veya görüntü ayarları değişirse bu olabilir. Tekrar deneyin ve birkaç dakika girişi değiştirmeyin, görüntü ayarlarına dokunmayın.</string>
     <string name="err_downgrade">Bu güncelleme yüklü sistemden daha eski olduğu için yüklenmedi.</string>
     <string name="err_space_device">Projektörde güncelleme için yeterli alan yok.</string>
     <string name="btn_retry">Tekrar dene</string>

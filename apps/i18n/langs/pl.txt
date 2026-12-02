@@ -431,6 +431,12 @@ consent_title_recovery=Zainstalować aktualizację?
 consent_body_recovery=Projektor uruchomi się ponownie na ekranie aktualizacji na około 5 minut, a potem Lumen OS uruchomi się znowu. Nie odłączaj zasilacza i nie wyłączaj projektora. Wymieniany jest tylko system Lumen OS: twoje aplikacje, ustawienia i oprogramowanie XGIMI pozostają bez zmian.
 ready_title_recovery=Ponowne uruchamianie do aktualizacji
 ready_body_recovery=Projektor uruchomi się teraz ponownie i zainstaluje Lumen OS %1$s, około 5 minut. Nie odłączaj zasilacza.
+inst_retry=Pierwsza próba została przerwana. Instalujemy jeszcze raz.
+avail_full_after_delta=Nie udało się zainstalować małej aktualizacji na tym projektorze. Ta zawiera cały system.
+err_install_changed=Instalacja została przerwana. Obecna wersja nadal działa.
+err_install_changed_body=Może się tak zdarzyć, gdy w trakcie instalacji zmieni się wejście lub ustawienia obrazu. Spróbuj ponownie i przez kilka minut nie zmieniaj wejścia ani obrazu.
+fin_title=Kończymy aktualizację
+fin_body=Nie zmieniaj wejścia ani obrazu. To potrwa kilka sekund.
 @common/strings_recents.xml
 recents_close_all=Zamknij wszystkie
 recents_empty=Brak otwartych aplikacji

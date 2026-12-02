@@ -32,7 +32,8 @@ import org.lumen.fwcopy.FwSet;
  * <li>PENDING: no update waits for its first start (sys.z9x.ota pending).</li>
  * <li>STORAGE, GATE_PROBE, SLOT_STATE: the lumen_ota gate (tools/devices/ota/image/lumen_ota.sh, decide service):
  *     Virtual A/B with the compression this model's payloads use, this build's own partition list without vbmeta
- *     or mboot; a fresh probe; sys.z9x.ota.hal "ok", the next boot is this slot, the slot is marked successful, no merge.</li>
+ *     or mboot, and its last copy (Finish) the model's; a fresh probe; sys.z9x.ota.hal "ok", the next boot is this
+ *     slot, the slot is marked successful, no merge.</li>
  * <li>RECOVERY_CERT, POWER: the recovery install (Play 6): the recovery trusts the Lumen certificate
  *     (sys.lumen.recovery_cert "ok"), mains power or a battery of at least 50 %.</li>
  * <li>THERMAL, ENGINE: not too hot, update_engine answers and no merge cleans up.</li>
@@ -273,8 +274,19 @@ public final class Preflight {
         if (!"true".equals(Ota.prop("ro.virtual_ab.enabled").trim())) return new Block("blk_vab", "virtual A/B off");
         boolean on = "true".equals(Ota.prop("ro.virtual_ab.compression.enabled").trim());
         if (on != Ota.T.compressedSnapshots()) return new Block("blk_vab", on ? "compression on" : "compression off");
-        return partitions(Ota.prop("ro.vendor.build.ab_ota_partitions"), Ota.prop("ro.product.ab_ota_partitions"),
+        Block b = partitions(Ota.prop("ro.vendor.build.ab_ota_partitions"), Ota.prop("ro.product.ab_ota_partitions"),
                 buildList(new File(BUILD_PROP)));
+        return b != null ? b : lastCopy(Ota.prop(Finish.LIST), Ota.prop("ro.boot.xgimi.modelname").trim());
+    }
+
+    /**
+     * The image's last copy (ro.lumen.ota.last_copy, Finish) is exactly this model's (FwSet.lastList): the vendor's
+     * read-write xgimiconfig on the X50 family and the HB, nothing on the Z9X. Anything else would leave it in nobody's
+     * copy or in update_engine's list again.
+     */
+    static Block lastCopy(String list, String model) {
+        String why = FwSet.checkLastList(model, list == null ? "" : list);
+        return why == null ? null : new Block("blk_partitions", "last copy");
     }
 
     static Block partitions(String vendor, String product, String own) {

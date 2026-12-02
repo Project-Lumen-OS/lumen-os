@@ -107,6 +107,22 @@ public final class SignalFormat {
 
     public static boolean isHdr(Integer type) { return type != null && type != HDR_SDR && hdrKey(type) != null; }
 
+    /**
+     * The HDR kind the panel names: the vendor's read, except where the HDMI receiver's report of the signal on screen
+     * holds an HDR packet (CTA-861.3) whose EOTF names a kind the vendor did not: PQ is HDR10, HLG is HLG. On Slava's
+     * X50 (siggen-1201) the vendor's getHdrType, its display layer's HDR type (libporting PlatformPicture::getHdrType,
+     * MI_DISP attribute 0x303), read SDR for 10-bit RGB and YUV 4:4:4 HDR10 while the packet came in and the picture
+     * took the PQ curve. A kind the vendor names stays (Dolby Vision, HDR10+, HDR Vivid, HLG): the packet cannot tell
+     * those apart. {@code rx}: the report of the signal on screen, null when there is none.
+     */
+    public static Integer hdrType(Integer vendor, HdmiRxInfo rx) {
+        if (rx == null || (vendor != null && vendor != HDR_SDR)) return vendor;
+        if (rx.eotf == InfoFrames.EOTF_PQ) return HDR_HDR10;
+        if (rx.eotf == InfoFrames.EOTF_HLG) return HDR_HLG;
+        // the vendor's SDR, or null where its kind is not read yet (never unboxed)
+        return vendor;
+    }
+
     public static boolean isDolby(Integer type) { return type != null && type == HDR_DOLBY; }
 
     public static String dvKey(Integer mode) {

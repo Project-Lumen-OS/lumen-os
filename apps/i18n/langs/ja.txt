@@ -428,6 +428,12 @@ consent_title_recovery=アップデートをインストールしますか?
 consent_body_recovery=プロジェクターはアップデート画面で約5分間再起動し、その後 Lumen OS がもう一度起動します。電源アダプターを外したり、プロジェクターの電源を切ったりしないでください。置き換えられるのは Lumen OS システムだけです。アプリ、設定、XGIMI のファームウェアはそのまま残ります。
 ready_title_recovery=アップデートのため再起動します
 ready_body_recovery=プロジェクターはこれから再起動して Lumen OS %1$s をインストールします(約5分)。電源アダプターを外さないでください。
+inst_retry=最初の試行が中断されました。もう一度インストールしています。
+avail_full_after_delta=小さなアップデートをこのプロジェクターにインストールできませんでした。こちらにはシステム全体が含まれます。
+err_install_changed=インストールが中断されました。現在のバージョンはそのまま使えます。
+err_install_changed_body=インストール中に入力や画質設定を変えると、こうなることがあります。もう一度試し、数分間は入力や画質を変えないでください。
+fin_title=アップデートを完了しています
+fin_body=入力の切り替えや画質の変更はしないでください。数秒で終わります。
 @common/strings_recents.xml
 recents_close_all=すべて閉じる
 recents_empty=開いているアプリはありません

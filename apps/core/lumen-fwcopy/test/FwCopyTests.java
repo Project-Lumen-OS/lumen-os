@@ -54,7 +54,7 @@ public final class FwCopyTests {
 
     /** No real model keeps a part out of the copy since 2026-11-17: the HB row as it was, for the rule itself. */
     static final FwModel KEEPS = new FwModel("keeps", FwModel.list("X0003"), FwModel.HB.stockList, FwModel.HB.pairs, FwModel.list("mboot"), null,
-            "test", FwModel.list(""));
+            "test", FwModel.list(""), FwModel.list(""));
 
     /** a stand-in post-install step: no real model's writer (its sha256 is in no row but the test's own) */
     static final byte[] WRITER = "a stand-in post-install step".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
@@ -237,13 +237,14 @@ public final class FwCopyTests {
             eq(h.names(Verdict.KEEP_EQUAL), "[]", "nothing kept out of the install copy");
             eq(h.compared(), h.copy(), "compared = copied");
             eq(FwModel.HB.installOnly, "[mboot]", "the install only");
-            eq(FwSet.updateNames(FwModel.HB), "[armfw, boot, bootdata, dtbo, optee, tvconfig, tvservice, vbmeta_system, xgimiconfig]", "the update names");
-            eq(FwSet.updateList(FwModel.HB), "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig", "the HB ota.conf list");
+            eq(FwSet.updateNames(FwModel.HB), "[armfw, boot, bootdata, dtbo, optee, tvconfig, tvservice, vbmeta_system]", "the update names");
+            eq(FwSet.updateList(FwModel.HB), "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "the HB ota.conf list");
             for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50}) {
                 check(m.installOnly.isEmpty() && m.keepEqual.isEmpty(), m.family + ": nothing kept out");
                 List<String> c = FwSet.of(m, null).copy();
                 c.remove("rom_emmc_boot");
-                eq(FwSet.updateNames(m), c, m.family + ": the update list is the copied set without the first stage");
+                c.removeAll(m.lastCopy);
+                eq(FwSet.updateNames(m), c, m.family + ": the update list is the copied set without the first stage and the last copy");
             }
             for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50, FwModel.HB}) {
                 List<String> c = FwSet.of(m, null).copy();
@@ -264,8 +265,30 @@ public final class FwCopyTests {
             eq(String.join(",", FwModel.HB.pairs), "armfw,boot,bootdata,dtbo,mboot,optee,rom_emmc_boot,tvconfig,tvservice,vbmeta,vbmeta_system,xgimiconfig", "HB pairs");
             check(FwModel.PLAY6.stockList.isEmpty() && FwModel.PLAY6.pairs.isEmpty(), "the Play 6 has no A/B");
         });
-        t("x50 family: the Z9X set (one XGIMI product image), all four model codes", () -> {
-            eq(FwSet.updateList(FwModel.X50), FwSet.updateList(FwModel.Z9X), "list");
+        t("the vendor's read-write config partition: the install copies it, the updater copies it last, update_engine never", () -> {
+            for (FwModel m : new FwModel[] {FwModel.X50, FwModel.HB}) {
+                eq(m.lastCopy, "[xgimiconfig]", m.family + ": the last copy");
+                check(FwSet.of(m, null).copy().contains("xgimiconfig"), m.family + ": the install still copies it");
+                check(!FwSet.updateNames(m).contains("xgimiconfig"), m.family + ": not in the list update_engine copies");
+                eq(FwSet.lastNames(m), "[xgimiconfig]", m.family + ": the names the updater copies last");
+                eq(FwSet.lastList(m), "xgimiconfig", m.family + ": ro.lumen.ota.last_copy");
+            }
+            // the Z9X keeps update_engine's copy until its own gate has the finishing step (no change to the Z9X here)
+            check(FwModel.Z9X.lastCopy.isEmpty() && FwSet.lastNames(FwModel.Z9X).isEmpty(), "z9x: no last copy");
+            eq(FwSet.lastList(FwModel.Z9X), "", "z9x: no ro.lumen.ota.last_copy");
+            check(FwSet.updateNames(FwModel.Z9X).contains("xgimiconfig"), "z9x: update_engine still copies it");
+            for (FwModel m : new FwModel[] {FwModel.RS30, FwModel.PLAY6}) eq(FwSet.lastNames(m), "[]", m.family + ": nothing");
+            check(FwSet.checkLastList("G0111", "xgimiconfig") == null && FwSet.checkLastList("G0130", "xgimiconfig") == null, "right lists");
+            check(FwSet.checkLastList("G0082", "") == null, "z9x: the empty list is right");
+            check(FwSet.checkLastList("G0111", "") != null, "x50: the empty list is wrong");
+            check(FwSet.checkLastList("G0111", "xgimiconfig,boot") != null, "x50: more than the last copy");
+            check(FwSet.checkLastList("G0082", "xgimiconfig") != null, "z9x: no last copy yet");
+            check(FwSet.checkLastList("G9999", "xgimiconfig") != null && FwSet.checkLastList("G0155", "") != null, "unknown and refusing models");
+        });
+        t("x50 family: the Z9X set (one XGIMI product image) without the last copy, all model codes", () -> {
+            List<String> z = new java.util.ArrayList<>(FwSet.updateNames(FwModel.Z9X));
+            z.removeAll(FwModel.X50.lastCopy);
+            eq(FwSet.updateNames(FwModel.X50), z, "list");
             for (String c : new String[] {"G0111", "G0100", "H0061", "H0062", "H0063"}) eq(FwModel.of(c).family, "x50", c);
         });
         t("every model code is in one row only; the HB has three; unknown codes have none", () -> {
@@ -285,7 +308,7 @@ public final class FwCopyTests {
         t("never copied whatever the data says: calibration, factory data, eMMC boot areas, vbmeta, logical partitions", () -> {
             List<String> bad = Arrays.asList("xgimicri", "xgimisps", "xgimidatabase", "persist", "project_id", "tvcertificate",
                     "tvcustomer", "frp", "rom_emmc_boot", "uenv", "vbmeta", "misc", "metadata", "userdata", "system", "vendor", "super");
-            FwModel m = new FwModel("evil", FwModel.list("X0001"), bad, bad, FwModel.list(""), null, "test", FwModel.list(""));
+            FwModel m = new FwModel("evil", FwModel.list("X0001"), bad, bad, FwModel.list(""), null, "test", FwModel.list(""), FwModel.list(""));
             FwSet s = FwSet.of(m, null);
             check(s.copy().isEmpty(), "copied: " + s.copy());
             for (FwSet.Entry e : s.entries) eq(e.verdict, Verdict.LEFT_OUT, e.name);
@@ -294,7 +317,7 @@ public final class FwCopyTests {
         });
         t("one copy for both halves on the model (not a pair in its dump): left out", () -> {
             FwModel m = new FwModel("one", FwModel.list("X0002"), FwModel.list("boot,tvconfig"), FwModel.list("boot"), FwModel.list(""), null, "test",
-                    FwModel.list(""));
+                    FwModel.list(""), FwModel.list(""));
             FwSet s = FwSet.of(m, null);
             eq(s.copy(), "[boot]", "copy");
             eq(s.entries.get(1).verdict, Verdict.LEFT_OUT, "tvconfig");
@@ -310,7 +333,10 @@ public final class FwCopyTests {
         });
         t("the updater's list check: exactly the model's set, nothing more, nothing less", () -> {
             eq(FwSet.checkUpdateList("G0082", "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig"), null, "z9x");
-            eq(FwSet.checkUpdateList("G0130", " armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig "), null, "hb");
+            eq(FwSet.checkUpdateList("G0130", " armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system "), null, "hb");
+            check(FwSet.checkUpdateList("G0130", "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig") != null,
+                    "hb: the list of the images before the last copy (xgimiconfig in update_engine's list) refused");
+            check(FwSet.checkUpdateList("G0111", FwSet.updateList(FwModel.Z9X)) != null, "x50: xgimiconfig in update_engine's list refused");
             eq(FwSet.checkUpdateList("G0100", FwSet.updateList(FwModel.X50)), null, "x50 max");
             check(FwSet.checkUpdateList("G0111", "optee,owl,satf,xgimiconfig") != null, "the old X50 list (no boot chain) refused");
             check(FwSet.checkUpdateList("G0130", "armfw,boot,bootdata,dtbo,mboot,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig") != null, "hb mboot refused");

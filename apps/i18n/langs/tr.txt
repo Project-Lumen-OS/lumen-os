@@ -429,6 +429,12 @@ consent_title_recovery=Güncelleme yüklensin mi?
 consent_body_recovery=Projektör yaklaşık 5 dakika boyunca güncelleme ekranında yeniden başlar, ardından Lumen OS yeniden açılır. Güç adaptörünü takılı tutun ve projektörü kapatmayın. Yalnızca Lumen OS sistemi değiştirilir: uygulamalarınız, ayarlarınız ve XGIMI yazılımı olduğu gibi kalır.
 ready_title_recovery=Güncelleme için yeniden başlatılıyor
 ready_body_recovery=Projektör şimdi yeniden başlayıp Lumen OS %1$s yükleyecek, yaklaşık 5 dakika. Güç adaptörünü takılı tutun.
+inst_retry=İlk deneme yarıda kaldı. Yeniden yükleniyor.
+avail_full_after_delta=Küçük güncelleme bu projektöre yüklenemedi. Bu güncelleme sistemin tamamını içeriyor.
+err_install_changed=Yükleme yarıda kaldı. Mevcut sürüm çalışmaya devam ediyor.
+err_install_changed_body=Yükleme sırasında giriş veya görüntü ayarları değişirse bu olabilir. Tekrar deneyin ve birkaç dakika girişi değiştirmeyin, görüntü ayarlarına dokunmayın.
+fin_title=Güncelleme tamamlanıyor
+fin_body=Lütfen girişi değiştirmeyin ve görüntü ayarlarına dokunmayın. Bu birkaç saniye sürer.
 @common/strings_recents.xml
 recents_close_all=Tümünü kapat
 recents_empty=Açık uygulama yok

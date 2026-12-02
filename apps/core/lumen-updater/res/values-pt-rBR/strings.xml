@@ -22,6 +22,7 @@
     <string name="avail_title">O Lumen OS %1$s está disponível</string>
     <string name="avail_size_full">Atualização completa · %1$s</string>
     <string name="avail_size_delta">Atualização · %1$s</string>
+    <string name="avail_full_after_delta">Não foi possível instalar a atualização pequena neste projetor. Esta contém o sistema completo.</string>
     <string name="avail_whats_new">Novidades</string>
     <string name="btn_download_install">Baixar e instalar</string>
     <string name="btn_install">Instalar agora</string>
@@ -43,6 +44,9 @@
     <string name="inst_title">Instalando o Lumen OS %1$s</string>
     <string name="inst_hint">Você pode continuar assistindo. O projetor só reinicia quando você mandar.</string>
     <string name="inst_preparing">Preparando…</string>
+    <string name="fin_body">Não troque a entrada nem mude a imagem, por favor. Isso leva alguns segundos.</string>
+    <string name="fin_title">Finalizando a atualização</string>
+    <string name="inst_retry">A primeira tentativa foi interrompida. Instalando de novo.</string>
     <string name="ready_title">Reinicie para concluir</string>
     <string name="ready_body">O Lumen OS %1$s está instalado. A reinicialização leva cerca de 2 minutos.</string>
     <string name="btn_restart_now">Reiniciar agora</string>
@@ -85,6 +89,8 @@
     <string name="err_hash">O download estava corrompido e será baixado novamente.</string>
     <string name="err_install">Não foi possível instalar a atualização (código %1$d). A versão atual continua funcionando.</string>
     <string name="err_install_unknown">Não foi possível instalar a atualização. A versão atual continua funcionando.</string>
+    <string name="err_install_changed">A instalação foi interrompida. A versão atual continua funcionando.</string>
+    <string name="err_install_changed_body">Isso pode acontecer se a entrada ou as configurações de imagem mudarem durante a instalação. Tente de novo e não troque a entrada nem mude a imagem por alguns minutos.</string>
     <string name="err_downgrade">Esta atualização é mais antiga que o sistema instalado e não foi instalada.</string>
     <string name="err_space_device">Não há espaço suficiente no projetor para a atualização.</string>
     <string name="btn_retry">Tentar de novo</string>

@@ -184,7 +184,7 @@ else:
     for f in sorted(want_files - set(os.path.relpath(f, M) for f in files)):
         fail("Lumen Installer is in a language this module has no texts for: %s" % f)
     want_files |= set("src/org/lumen/about/%s.java" % c for c in
-                      ("XgimiFacts", "LightEngine", "DlpParts", "FirmwareParts", "AboutRow", "AboutRows", "RowText"))
+                      ("XgimiFacts", "LightEngine", "FirmwareParts", "AboutRow", "AboutRows", "RowText"))
     if listed != want_files:
         fail("%s: lists %s, want %s" % (lst, sorted(listed ^ want_files), "the plain row classes and the text files of the app's languages"))
 for c in glob.glob(os.path.join(G, "apps/LumenInstaller/src/org/lumen/about/*.java")):
@@ -214,17 +214,26 @@ FORBID = (
     (r"XGIMI_[A-Z0-9][A-Z0-9_]*\.bin", "names a firmware file in the code"),
     (r"product-library\.static\.xgimi\.com/firmware/[A-Za-z]", "names an official address in the code"),
 )
-# the one table of model data: DlpParts.java, written from the registry's dlp_controller keys by
-# tools/devices/dlp_parts.py (run.sh checks it equals the registry); its model codes are the registry's, nothing else
-GENERATED = {"DlpParts.java": "names a model code in the code"}
+# the one table of model data is data: assets/lumen_about/dlp_parts.tsv, written from the registry's dlp_controller
+# keys by tools/devices/dlp_parts.py (run.sh checks it equals the registry); no class names a model code
+table = os.path.join(M, "assets/lumen_about/dlp_parts.tsv")
+if not os.path.isfile(table) or not read(table).startswith("# Written by tools/devices/dlp_parts.py"):
+    fail("assets/lumen_about/dlp_parts.tsv is not the table tools/devices/dlp_parts.py writes")
+dlp_tool = read(os.path.join(G, "tools/devices/dlp_parts.py"))
+if 'TABLE = "lumen_about/dlp_parts.tsv"' not in read(os.path.join(S, "DlpParts.java")) or \
+        'TABLE = "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv"' not in dlp_tool:
+    fail("DlpParts.TABLE must name the asset tools/devices/dlp_parts.py writes")
+# the page's Android side, which no host test runs: the provider reads the table from the app's assets and hands it
+# to the facts, which ask it with the unit's own model code
+prov_code = re.sub(r"/\*.*?\*/|//[^\n]*", "", prov, flags=re.S)
+if "UnitFacts.read(this::dlpImageLine, dlpParts())" not in prov_code or "getAssets().open(DlpParts.TABLE)" not in prov_code:
+    fail("AboutProvider must hand the asset table DlpParts.TABLE to UnitFacts.read")
+if "code -> DlpParts.of(dlpParts, code)" not in read(os.path.join(S, "UnitFacts.java")):
+    fail("UnitFacts must ask the table with the unit's model code")
 for p in sorted(glob.glob(os.path.join(S, "*.java"))):
     code = read(p)
     body = re.sub(r"/\*.*?\*/|//[^\n]*", "", code, flags=re.S)  # comments may name examples
-    if os.path.basename(p) in GENERATED and "Written by tools/devices/dlp_parts.py" not in code:
-        fail("%s is not the table tools/devices/dlp_parts.py writes" % os.path.basename(p))
     for rx, what in FORBID:
-        if GENERATED.get(os.path.basename(p)) == what:
-            continue
         if re.search(rx, body):
             fail("%s %s" % (os.path.basename(p), what))
     if os.path.basename(p) != "XgimiFacts.java" and re.search(r'"/[A-Za-z]', body):

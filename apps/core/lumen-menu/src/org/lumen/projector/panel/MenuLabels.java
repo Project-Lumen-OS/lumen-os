@@ -150,6 +150,7 @@ final class MenuLabels {
             case "game.allm": return R.string.lumen_m_panel_allm;
             case "game.mode": return R.string.lumen_m_panel_game_mode;
             case "game.speed": return R.string.lumen_m_panel_game_speed;
+            case "game.picture_free": return R.string.lumen_m_game_picture_free;
             case "hdmi.edid": return R.string.lumen_m_hdmi_mode;
             case "hdmi.range": return R.string.lumen_m_hdmi_range;
             case "keystone.ak_now": return R.string.lumen_m_panel_ak_now;

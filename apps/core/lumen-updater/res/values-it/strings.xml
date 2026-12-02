@@ -22,6 +22,7 @@
     <string name="avail_title">Lumen OS %1$s è disponibile</string>
     <string name="avail_size_full">Aggiornamento completo · %1$s</string>
     <string name="avail_size_delta">Aggiornamento · %1$s</string>
+    <string name="avail_full_after_delta">Non è stato possibile installare l’aggiornamento piccolo su questo proiettore. Questo contiene l’intero sistema.</string>
     <string name="avail_whats_new">Novità</string>
     <string name="btn_download_install">Scarica e installa</string>
     <string name="btn_install">Installa ora</string>
@@ -43,6 +44,9 @@
     <string name="inst_title">Installazione di Lumen OS %1$s</string>
     <string name="inst_hint">Puoi continuare a guardare. Il proiettore si riavvia solo quando lo decidi tu.</string>
     <string name="inst_preparing">Preparazione…</string>
+    <string name="fin_body">Non cambiare l’ingresso né l’immagine. Ci vuole solo qualche secondo.</string>
+    <string name="fin_title">Completamento dell’aggiornamento</string>
+    <string name="inst_retry">Il primo tentativo è stato interrotto. Nuova installazione in corso.</string>
     <string name="ready_title">Riavvia per completare</string>
     <string name="ready_body">Lumen OS %1$s è installato. Il riavvio richiede circa 2 minuti.</string>
     <string name="btn_restart_now">Riavvia ora</string>
@@ -85,6 +89,8 @@
     <string name="err_hash">Il download era danneggiato e verrà scaricato di nuovo.</string>
     <string name="err_install">Impossibile installare l’aggiornamento (codice %1$d). La versione attuale continua a funzionare.</string>
     <string name="err_install_unknown">Impossibile installare l’aggiornamento. La versione attuale continua a funzionare.</string>
+    <string name="err_install_changed">L’installazione è stata interrotta. La versione attuale continua a funzionare.</string>
+    <string name="err_install_changed_body">Può succedere se durante l’installazione cambi l’ingresso o le impostazioni dell’immagine. Riprova e per qualche minuto non cambiare l’ingresso né l’immagine.</string>
     <string name="err_downgrade">Questo aggiornamento è più vecchio del sistema installato e non è stato installato.</string>
     <string name="err_space_device">Spazio insufficiente sul proiettore per l’aggiornamento.</string>
     <string name="btn_retry">Riprova</string>

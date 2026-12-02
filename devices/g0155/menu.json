@@ -10,7 +10,7 @@
     "picture.iris": {"options": ["f2", "f3", "f4", "f5_5", "f7", "dynamic"]}
   },
   "off": {
-    "picture.iris_light": "the stock forces level 10 at f/5.5 and f/7, but no laser table of an RS30 Ultra Max unit was read yet: the top level that keeps every laser at or below the stock light is unknown, so the stock lock stays (devices/_menu/stock_iris_light.tsv)"
+    "picture.iris_light": "the stock forces level 10 at f/5.5 and f/7, but its units keep their laser tables named by the per mille value of a stop (Stefan's unit: wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json), a key no live log of the V1.1.42 vendor has shown, so the tables the vendor drives there are not proven and the stock lock stays (devices/_menu/stock_iris_light.tsv)"
   },
   "sections": {
     "keystone": {

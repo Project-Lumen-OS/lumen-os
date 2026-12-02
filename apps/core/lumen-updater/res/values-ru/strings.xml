@@ -22,6 +22,7 @@
     <string name="avail_title">Доступна Lumen OS %1$s</string>
     <string name="avail_size_full">Полное обновление · %1$s</string>
     <string name="avail_size_delta">Обновление · %1$s</string>
+    <string name="avail_full_after_delta">Небольшое обновление не удалось установить на этот проектор. Это обновление содержит всю систему.</string>
     <string name="avail_whats_new">Что нового</string>
     <string name="btn_download_install">Загрузить и установить</string>
     <string name="btn_install">Установить</string>
@@ -44,6 +45,9 @@
     <string name="inst_title">Установка Lumen OS %1$s</string>
     <string name="inst_hint">Можно продолжать смотреть. Проектор перезапустится только по вашей команде.</string>
     <string name="inst_preparing">Подготовка…</string>
+    <string name="fin_body">Пожалуйста, не переключайте вход и не меняйте изображение. Это займёт несколько секунд.</string>
+    <string name="fin_title">Завершаем обновление</string>
+    <string name="inst_retry">Первая попытка прервалась. Устанавливаем ещё раз.</string>
     <string name="ready_title">Перезапустите, чтобы завершить</string>
     <string name="ready_body">Lumen OS %1$s установлена. Перезапуск займёт около 2 минут.</string>
     <string name="btn_restart_now">Перезапустить</string>
@@ -86,6 +90,8 @@
     <string name="err_hash">Загрузка повреждена и будет загружена заново.</string>
     <string name="err_install">Не удалось установить обновление (код %1$d). Текущая версия продолжает работать.</string>
     <string name="err_install_unknown">Не удалось установить обновление. Текущая версия продолжает работать.</string>
+    <string name="err_install_changed">Установка прервалась. Текущая версия продолжает работать.</string>
+    <string name="err_install_changed_body">Так бывает, если во время установки переключить вход или изменить настройки изображения. Повторите и несколько минут не переключайте вход и не меняйте изображение.</string>
     <string name="err_downgrade">Это обновление старше установленной системы, поэтому оно не установлено.</string>
     <string name="err_space_device">На проекторе недостаточно места для обновления.</string>
     <string name="btn_retry">Повторить</string>

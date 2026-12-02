@@ -5,7 +5,8 @@ apps/core/lumen-fwcopy (FwModel rows, FwSet.NEVER and FwSet.DYNAMIC). The instal
 module; this reader lets ota_conf.py check devices/<codename>/ota.conf ab_ota_partitions against the same data instead
 of a second copy (apps/core/lumen-fwcopy/test FwListsTest pins both readers to one answer).
 
-  fwset.py CODE...      print the update list of the model codes (one family, comma-separated) or exit 1
+  fwset.py CODE...         print the update list of the model codes (one family, comma-separated) or exit 1
+  fwset.py --last CODE...  print their last copy (what the updater copies itself before the switch; may be empty)
 """
 import os
 import re
@@ -28,7 +29,7 @@ def _csv(expr):
 
 def load(src=SRC):
     """{family: {"codes": [...], "stock": [...], "pairs": [...], "keep": [...], "refusal": bool, "install_only": [...],
-    "post_writes": [PostWrite constant names]}},
+    "last_copy": [...], "post_writes": [PostWrite constant names]}},
     NEVER, DYNAMIC"""
     m = open(os.path.join(src, "FwModel.java"), encoding="utf-8").read()
     s = open(os.path.join(src, "FwSet.java"), encoding="utf-8").read()
@@ -40,16 +41,17 @@ def load(src=SRC):
         first, rest = body.split(",", 1)
         fam = _strings(first)
         args = [a.strip() for a in re.findall(r"list\(\"[^)]*\"\)|PostWrite\.\w+|[A-Z0-9]+_[A-Z]+|null|\"(?:[^\"\\]|\\.)*\"(?:\s*\+\s*\"(?:[^\"\\]|\\.)*\")*", rest)]
-        # after the seven values: the partitions the vendor's post-install step writes (PostWrite rows), never in the
+        # after the eight values: the partitions the vendor's post-install step writes (PostWrite rows), never in the
         # update list (update_engine cannot write them)
-        posts = [a for a in args[7:] if a.startswith("PostWrite.")]
-        args = args[:7] + [a for a in args[7:] if not a.startswith("PostWrite.")]
+        posts = [a for a in args[8:] if a.startswith("PostWrite.")]
+        args = args[:8] + [a for a in args[8:] if not a.startswith("PostWrite.")]
         def val(a):
             return _csv(a[5:-1]) if a.startswith("list(") else consts.get(a, [])
-        if len(args) != 7:
-            raise ValueError("FwModel.java: the row of " + fam + " has " + str(len(args)) + " values, 7 wanted")
+        if len(args) != 8:
+            raise ValueError("FwModel.java: the row of " + fam + " has " + str(len(args)) + " values, 8 wanted")
         rows[fam] = {"codes": val(args[0]), "stock": val(args[1]), "pairs": val(args[2]), "keep": val(args[3]),
-                     "refusal": args[4] != "null", "install_only": val(args[6]), "post_writes": posts}
+                     "refusal": args[4] != "null", "install_only": val(args[6]), "last_copy": val(args[7]),
+                     "post_writes": posts}
     def arr(name):
         g = re.search(r"List<String> " + name + r" = Collections\.unmodifiableList\(Arrays\.asList\((.*?)\)\);", s, re.S)
         if g is None:
@@ -58,22 +60,41 @@ def load(src=SRC):
     return rows, arr("NEVER") + arr("POST_ONLY"), arr("DYNAMIC")
 
 
-def update_list(codes, src=SRC):
-    """the update list (FwSet.updateList) of the family of these model codes; None when they name no family or
-    several, or the family never copies"""
+def _row(codes, src):
     rows, never, dyn = load(src)
     fams = {f for f, r in rows.items() for c in codes if c in r["codes"]}
     if len(fams) != 1:
-        return None
+        return None, never, dyn
     r = rows[fams.pop()]
-    if r["refusal"]:
+    return (None if r["refusal"] else r), never, dyn
+
+
+def _copied(r, never, dyn):
+    return [n for n in r["stock"] if n not in never and n not in dyn and n in r["pairs"] and n not in r["keep"]]
+
+
+def update_list(codes, src=SRC):
+    """the update list (FwSet.updateList) of the family of these model codes; None when they name no family or
+    several, or the family never copies"""
+    r, never, dyn = _row(codes, src)
+    if r is None:
         return None
-    return [n for n in r["stock"] if n not in never and n not in dyn and n in r["pairs"] and n not in r["keep"]
-            and n not in r["install_only"]]
+    return [n for n in _copied(r, never, dyn) if n not in r["install_only"] and n not in r["last_copy"]]
+
+
+def last_list(codes, src=SRC):
+    """the last copy (FwSet.lastList): what the updater copies itself as the last step, never update_engine; None as
+    update_list"""
+    r, never, dyn = _row(codes, src)
+    if r is None:
+        return None
+    return [n for n in _copied(r, never, dyn) if n in r["last_copy"]]
 
 
 if __name__ == "__main__":
-    out = update_list(sys.argv[1:])
+    last = sys.argv[1:2] == ["--last"]
+    codes = sys.argv[2:] if last else sys.argv[1:]
+    out = (last_list if last else update_list)(codes)
     if out is None:
-        sys.exit("no XGIMI set for " + " ".join(sys.argv[1:]))
+        sys.exit("no XGIMI set for " + " ".join(codes))
     print(",".join(out))

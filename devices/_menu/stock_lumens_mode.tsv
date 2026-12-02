@@ -1,11 +1,33 @@
 # devices/_menu/stock_lumens_mode.tsv: which picture modes use which lumens mode (the vendor's EN_LUMENS index that picks
 # the laser table), per model: xgimipq.db settings_default rows name lumens_mode, rex "<src>-<x>-<picture modes>-.*".
 # The option "Allow lowering brightness at F5.5 and F7" (devices/_menu/stock_iris_light.tsv) frees the light level only
-# in a picture mode whose lumens mode has its laser table in devices/_menu/stock_laser_table.tsv; in any other picture
-# mode (performance and PC 15, office 12, a user mode the table does not name) the vendor's 10 stays as stock.
+# in a picture mode whose lumens mode has tables on the unit (UnitLaserTables: X50 Ultra 0, 16 and 24); in any other
+# picture mode (performance and PC 15, office 12, a mode this table does not name) the vendor's 10 stays as stock.
+# Read for every model whose units' tables the option reads (stock_iris_light.tsv tables = unit). A settings_default
+# row without a value (TITAN picture mode 29: val_int NULL) names no lumens mode: that picture mode stays held.
 # Columns: model, lumens mode, picture modes (vendor ids, comma separated), source.
 G0111	0	1,4,9,0,16,11,15,13,14,17,10,12	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 22
 G0111	16	24,29	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 20
 G0111	24	27,38,39,26,2,21,22,23	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 21
 G0111	15	5,6	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 23 (5 also turns Boost on: id 25)
 G0111	12	25	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 24 (Boost on: id 25)
+G0100	16	24,29	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 20
+G0100	24	27,38,39,26,2,21,22,23	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 21
+G0100	0	1,4,9,0,16,11,15,13,14,17,10,12	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 22
+G0100	15	5,6	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 23 (5 also turns Boost on: id 25)
+G0100	12	25	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 24 (Boost on: id 25)
+H0061	16	26,2	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 2 (id 1: picture mode 29 without a value)
+H0061	24	27,38,39,21,22,23	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 3
+H0061	0	1,4,9,0,16,11,15,13,14,17,10,12,35	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 4
+H0061	15	5,6	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 5
+H0061	12	25	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 6
+H0062	16	26,2	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 2 (id 1: picture mode 29 without a value)
+H0062	24	27,38,39,21,22,23	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 3
+H0062	0	1,4,9,0,16,11,15,13,14,17,10,12,35	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 4
+H0062	15	5,6	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 5
+H0062	12	25	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 6
+H0063	16	26,2	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 2 (id 1: picture mode 29 without a value)
+H0063	24	27,38,39,21,22,23	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 3
+H0063	0	1,4,9,0,16,11,15,13,14,17,10,12,35	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 4
+H0063	15	5,6	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 5
+H0063	12	25	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 6

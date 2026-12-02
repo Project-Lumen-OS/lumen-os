@@ -1,0 +1,71 @@
+token sg132323
+trigger read
+----------------  Mstar HDMI port0 Info -----------------
+Active HDMI Port 0->(0 1 2 3)
+HDE: 1  VDE: 2
+HDE: 1920  VDE: 1080
+HDE: 1920  VDE: 1080
+----------------  Mstar HDMI port1 Info -----------------
+----------------  Mstar HDMI port2 Info -----------------
+----------------  Mstar HDMI port3 Info -----------------
+----------------  Mstar HDMI IP0 Info -----------------
+HDE: 1920
+VDE: 1080
+Interlace mode: 0 
+Color space RGB444
+Color depth 10bit
+AVMute:0
+Color space u8C10Value:80, u8EC210Value:0
+Color space ITU-R BT.709
+AVI packet Byte 0: 0x12 
+AVI packet Byte 1: 0xa8 
+AVI packet Byte 2: 0x8 
+AVI packet Byte 3: 0x10 
+AVI packet Byte 4: 0x40 
+AVI packet Byte 5: 0x0 
+AVI packet Byte 6: 0x0 
+AVI packet Byte 7: 0x0 
+AVI packet Byte 8: 0x0 
+AVI packet Byte 9: 0x0 
+AVI packet Byte 10: 0x0 
+AVI packet Byte 11: 0x0 
+AVI packet Byte 12: 0x0 
+GC packet Byte 0: 0x90 
+GC packet Byte 1: 0x5 
+SPD packet Byte 0: 0x42 
+SPD packet Byte 1: 0x72 
+SPD packet Byte 2: 0x6f 
+SPD packet Byte 3: 0x61 
+SPD packet Byte 4: 0x64 
+SPD packet Byte 5: 0x63 
+SPD packet Byte 6: 0x6f 
+SPD packet Byte 7: 0x6d 
+SPD packet Byte 8: 0x56 
+SPD packet Byte 9: 0x69 
+SPD packet Byte 10: 0x64 
+SPD packet Byte 11: 0x65 
+SPD packet Byte 12: 0x6f 
+SPD packet Byte 13: 0x63 
+SPD packet Byte 14: 0x6f 
+SPD packet Byte 15: 0x72 
+SPD packet Byte 16: 0x65 
+SPD packet Byte 17: 0x0 
+SPD packet Byte 18: 0x0 
+SPD packet Byte 19: 0x0 
+SPD packet Byte 20: 0x0 
+SPD packet Byte 21: 0x0 
+SPD packet Byte 22: 0x0 
+SPD packet Byte 23: 0x0 
+SPD packet Byte 24: 0xd 
+---------------- HDMI Utopia PollingInfo HDMI IP 0 status ----------------
+ucHDMIInfoSource         0->(0 1 2 3)
+bYUV420Flag              0
+u8Colordepth             Unknow
+u8FRLRate      8   is   LEGACY_14
+----------------  Mstar HDMI IP1 Info -----------------
+Signal invalid
+----------------  Mstar HDMI IP2 Info -----------------
+Signal invalid
+----------------  Mstar HDMI IP3 Info -----------------
+Signal invalid
+============= eARC Start===============

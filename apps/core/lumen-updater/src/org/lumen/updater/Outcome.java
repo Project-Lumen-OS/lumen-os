@@ -146,6 +146,7 @@ final class Outcome {
         if (code < 0) return InstallError.UNKNOWN;
         if (code == 51) return InstallError.DOWNGRADE;          // ERR_TIMESTAMP: older than the running system
         if (code == 60) return InstallError.SPACE;              // ERR_NOT_ENOUGH_SPACE
+        if (code == 20) return InstallError.CHANGED;            // ApplyEnd.CODE_SOURCE_CHANGED, after its second try
         return InstallError.CODE;
     }
 }

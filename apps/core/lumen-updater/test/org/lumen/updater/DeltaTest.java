@@ -163,11 +163,72 @@ public final class DeltaTest {
                 && o.state == UpdateState.DOWNLOADED);
     }
 
+    /**
+     * The end of an install (ApplyEnd): code 20 says a partition the install copies changed under it (Slava's X50,
+     * 2026-12-01: the vendor wrote xgimiconfig after an HDMI switch), so the same package goes once more before a
+     * delta gives way to the full package or a full package shows its error.
+     */
+    static void applyEnd() {
+        check("success: ready", ApplyEnd.of(0, true, 0) == ApplyEnd.Next.READY && ApplyEnd.of(0, false, 5) == ApplyEnd.Next.READY);
+        check("updated but not active: ready", ApplyEnd.of(52, true, 0) == ApplyEnd.Next.READY);
+        // an image with a last copy (Finish): the install ran without the slot switch, 52 asks for the last step
+        check("last copy: 52 = the finishing step", ApplyEnd.of(52, true, 0, true) == ApplyEnd.Next.FINISH
+                && ApplyEnd.of(52, false, 1, true) == ApplyEnd.Next.FINISH);
+        check("no last copy: 52 = ready as before", ApplyEnd.of(52, true, 0, false) == ApplyEnd.Next.READY);
+        check("last copy: the switch's own end 0 = ready", ApplyEnd.of(0, true, 0, true) == ApplyEnd.Next.READY);
+        check("last copy: code 20 still the same package again, then the full one",
+                ApplyEnd.of(20, true, 0, true) == ApplyEnd.Next.RETRY && ApplyEnd.of(20, true, 1, true) == ApplyEnd.Next.FULL);
+        check("last copy: other ends as without it", ApplyEnd.of(48, true, 0, true) == ApplyEnd.Next.KEEP
+                && ApplyEnd.of(15, false, 0, true) == ApplyEnd.Next.ERROR && ApplyEnd.of(-1, true, 0, true) == ApplyEnd.Next.ERROR);
+        check("the slot switch header: none with a last copy, at once without",
+                "SWITCH_SLOT_ON_REBOOT=0".equals(ApplyEnd.switchHeader(true)) && "SWITCH_SLOT_ON_REBOOT=1".equals(ApplyEnd.switchHeader(false)));
+        check("user cancel: the download stays", ApplyEnd.of(48, true, 0) == ApplyEnd.Next.KEEP
+                && ApplyEnd.of(48, false, 1) == ApplyEnd.Next.KEEP);
+        check("delta, code 20 the first time: the same delta again", ApplyEnd.of(20, true, 0) == ApplyEnd.Next.RETRY);
+        check("full, code 20 the first time: the same package again", ApplyEnd.of(20, false, 0) == ApplyEnd.Next.RETRY);
+        check("delta, code 20 again: the full package", ApplyEnd.of(20, true, 1) == ApplyEnd.Next.FULL);
+        check("full, code 20 again: the error", ApplyEnd.of(20, false, 1) == ApplyEnd.Next.ERROR
+                && ApplyEnd.of(20, false, 3) == ApplyEnd.Next.ERROR);
+        check("delta, another update_engine error: the full package at once", ApplyEnd.of(15, true, 0) == ApplyEnd.Next.FULL
+                && ApplyEnd.of(1, true, 0) == ApplyEnd.Next.FULL);
+        check("full, another error: the error", ApplyEnd.of(15, false, 0) == ApplyEnd.Next.ERROR);
+        check("space and downgrade: the error for both", ApplyEnd.of(60, true, 0) == ApplyEnd.Next.ERROR
+                && ApplyEnd.of(51, true, 0) == ApplyEnd.Next.ERROR);
+        check("no answer from update_engine: the error", ApplyEnd.of(-1, true, 0) == ApplyEnd.Next.ERROR
+                && ApplyEnd.of(-2, false, 0) == ApplyEnd.Next.ERROR);
+        // the count of code 20 ends, per running build and package ("build|sha|n")
+        check("nothing stored: 0", ApplyEnd.failures("", B4, SHA_INC) == 0);
+        String one = ApplyEnd.failed("", B4, SHA_INC);
+        check("one end recorded", ApplyEnd.failures(one, B4, SHA_INC) == 1);
+        check("two ends recorded", ApplyEnd.failures(ApplyEnd.failed(one, B4, SHA_INC), B4, SHA_INC) == 2);
+        check("another package starts at 0", ApplyEnd.failures(one, B4, SHA_FULL) == 0
+                && ApplyEnd.failures(ApplyEnd.failed(one, B4, SHA_FULL), B4, SHA_FULL) == 1);
+        check("another build starts at 0", ApplyEnd.failures(one, B5, SHA_INC) == 0
+                && ApplyEnd.failures(ApplyEnd.failed(one, B5, SHA_INC), B5, SHA_INC) == 1);
+        check("garbage stored: 0", ApplyEnd.failures("x|y|z", B4, SHA_INC) == 0
+                && ApplyEnd.failures(B4 + "|" + SHA_INC + "|", B4, SHA_INC) == 0
+                && ApplyEnd.failures(ApplyEnd.failed("x|y|z", B4, SHA_INC), B4, SHA_INC) == 1);
+        check("no build id: never counted as the same build", ApplyEnd.failures(ApplyEnd.failed("", "", SHA_INC), "", SHA_INC) == 0);
+    }
+
+    /** The offer of a full package names why it is not the small one: a delta for this build failed on it. */
+    static void refusedNote() throws Exception {
+        UpdateManifest m = manifest(full(), inc(SHA_INC, B4, VC4));
+        Set<String> refused = new TreeSet<>(Collections.singleton(SHA_INC));
+        check("refused delta of this build: the note", DeltaRule.refusedFits(m, B4, VC4, refused));
+        check("nothing refused: no note", !DeltaRule.refusedFits(m, B4, VC4, NONE));
+        check("another build: no note", !DeltaRule.refusedFits(m, B5, VC5, refused));
+        check("other version code: no note", !DeltaRule.refusedFits(m, B4, VC5, refused));
+        check("no delta in the manifest: no note", !DeltaRule.refusedFits(manifest(full(), null), B4, VC4, refused));
+    }
+
     public static void main(String[] a) throws Exception {
         choice();
         codes();
         fallBack();
         acceptAndDownload();
+        applyEnd();
+        refusedNote();
         System.out.println("delta passed=" + passed + " failed=" + failed);
         System.exit(failed == 0 ? 0 : 1);
     }

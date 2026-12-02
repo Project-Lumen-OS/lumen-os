@@ -93,12 +93,18 @@ public final class SignalSheet {
             s.big = SignalFormat.mode(SignalFormat.size(v.screenWidth, v.screenHeight),
                     v.screenRateCenti > 0 ? w.get(SignalText.HZ, SignalFormat.rate(v.screenRateCenti, dec)) : null);
         }
-        String hdr = hdmi && items.contains(SignalItem.HDR) && v.hdrType != null ? SignalFormat.hdrKey(v.hdrType) : null;
-        if (hdr != null) s.chips.add(new Chip(w.get(hdr), SignalFormat.isHdr(v.hdrType)));
         // the receiver's own report: only for the signal on screen now (FormatWatch drops old or foreign answers,
         // the size must match too), else its rows are not there
         HdmiRxInfo rx = input && items.contains(SignalItem.HDMI_FORMAT) && v.rx != null && v.rx.sameSize(v.width, v.height)
                 ? v.rx : null;
+        // the HDR kind: the vendor's, or the HDR packet's where the vendor says SDR (SignalFormat.hdrType); the full
+        // panel then names the vendor's word too, as the colour space row does
+        Integer hdrType = hdmi && items.contains(SignalItem.HDR) ? SignalFormat.hdrType(v.hdrType, rx) : null;
+        String hdr = hdrType != null ? SignalFormat.hdrKey(hdrType) : null;
+        String vendorHdr = v.hdrType == null ? null : SignalFormat.hdrKey(v.hdrType);
+        String hdrNote = hdr != null && vendorHdr != null && !hdr.equals(vendorHdr)
+                ? w.get(SignalText.COLOR_PROJECTOR, w.get(vendorHdr)) : null;
+        if (hdr != null) s.chips.add(new Chip(w.get(hdr), SignalFormat.isHdr(hdrType)));
         // the HDMI mode: the stock setting, but an FRL link is HDMI 2.1 (SignalFormat.hdmiMode)
         String link = rx == null ? null : rx.link;
         String edid = hdmi && (items.contains(SignalItem.EDID) || HdmiRxInfo.LINK_FRL.equals(link))
@@ -179,9 +185,9 @@ public final class SignalSheet {
             if (range != null) in.add(row(w, SignalText.R_RANGE, w.get(range), null, RowTone.PLAIN));
             if (space != null) in.add(row(w, SignalText.R_COLORIMETRY, space, spaceNote, RowTone.PLAIN));
             if (depth != null) in.add(row(w, SignalText.R_DEPTH, depth, null, RowTone.PLAIN));
-            if (hdr != null) in.add(row(w, SignalText.R_HDR, w.get(hdr), null, RowTone.PLAIN));
-            // the HDR packet's static metadata, only beside an HDR kind the HAL reports and a PQ packet
-            boolean pq = rx != null && hdr != null && SignalFormat.isHdr(v.hdrType) && rx.eotf == InfoFrames.EOTF_PQ;
+            if (hdr != null) in.add(row(w, SignalText.R_HDR, w.get(hdr), hdrNote, RowTone.PLAIN));
+            // the HDR packet's static metadata, only beside an HDR kind and a PQ packet
+            boolean pq = rx != null && hdr != null && SignalFormat.isHdr(hdrType) && rx.eotf == InfoFrames.EOTF_PQ;
             if (pq && rx.masterMax > 0) {
                 String prim = SignalFormat.colorimetry(rx.masterPrimaries);
                 in.add(row(w, SignalText.R_MASTERING, w.get(SignalText.NITS, rx.masterMax) + (prim == null ? "" : ", " + prim),

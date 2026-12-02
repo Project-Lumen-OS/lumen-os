@@ -24,7 +24,9 @@ import java.util.Arrays;
  */
 public final class PreflightGateTest {
     private static int failed, passed;
-    private static final String HB_LIST = "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig";
+    private static final String HB_LIST = "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system";
+    /** the HB list of the images before the last copy (FwModel.lastCopy): update_engine copied xgimiconfig too */
+    private static final String HB_LIST_BEFORE = HB_LIST + ",xgimiconfig";
     private static final String STOCK_LIST =
             "armfw,boot,bootdata,dtbo,mboot,optee,tvconfig,tvservice,vbmeta,vbmeta_system,xgimiconfig";
 
@@ -277,6 +279,18 @@ public final class PreflightGateTest {
         eq("the Z9X set on the HB", "mboot", arg(Preflight.partitions("", NeutralTargetTest.X50_LIST, NeutralTargetTest.X50_LIST, hb)));
         eq("the HB set on an X50", "armfw", arg(Preflight.partitions("", HB_LIST, HB_LIST, "G0111")));
         eq("an unknown model", "model G9999", arg(Preflight.partitions("", HB_LIST, HB_LIST, "G9999")));
+        eq("xgimiconfig in update_engine's list (an image before the last copy)", "xgimiconfig",
+                arg(Preflight.partitions("", HB_LIST_BEFORE, HB_LIST_BEFORE, hb)));
+        // the last copy (Finish): the vendor's read-write xgimiconfig, copied by the updater itself, the model's own list
+        eq("last copy of the HB", "ok", res(Preflight.lastCopy("xgimiconfig", hb)));
+        eq("last copy of the X50 family", "ok", res(Preflight.lastCopy(" xgimiconfig ", "H0063")));
+        eq("no last copy on the HB", "last copy", arg(Preflight.lastCopy("", hb)));
+        eq("no last copy: blk_partitions", "blk_partitions", res(Preflight.lastCopy("", hb)));
+        eq("no last copy prop at all", "last copy", arg(Preflight.lastCopy(null, "G0111")));
+        eq("more than the last copy", "last copy", arg(Preflight.lastCopy("xgimiconfig,boot", "G0100")));
+        eq("the Z9X: none", "ok", res(Preflight.lastCopy("", "G0082")));
+        eq("the Z9X with one", "last copy", arg(Preflight.lastCopy("xgimiconfig", "G0082")));
+        eq("last copy, unknown model", "last copy", arg(Preflight.lastCopy("xgimiconfig", "G9999")));
         eq("no model", "model ?", arg(Preflight.partitions("", HB_LIST, HB_LIST, "")));
         eq("the set in another order", "order", arg(Preflight.partitions("", "boot,armfw" + HB_LIST.substring(10), "boot,armfw" + HB_LIST.substring(10), hb)));
         eq("empty entry", "bad entry", arg(Preflight.partitions("", "boot,,dtbo", "boot,,dtbo", hb)));

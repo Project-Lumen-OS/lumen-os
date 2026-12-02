@@ -14,6 +14,8 @@ SRC = "apps/core/lumen-about/src/org/lumen/about/"
 F, RC, WB, GD, AR, AP, CS, LE = (SRC + n + ".java" for n in
                                  ("XgimiFacts", "RestoreCatalog", "WayBack", "Guide", "AboutRows", "AboutProvider",
                                   "CatalogSource", "LightEngine"))
+DP, UF = SRC + "DlpParts.java", SRC + "UnitFacts.java"
+TSV = "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv"
 RU = "apps/core/lumen-about/res/values-ru/lumen_strings_about.xml"
 COPY = ("apps/core", "apps/sdk", "apps/LumenInstaller/assets", "apps/LumenInstaller/src", "apps/LumenInstaller/res",
         "apps/LumenInstaller/app.layers", "apps/LumenInstaller/lumen-about.files", "apps/app_dirs.tsv",
@@ -42,11 +44,24 @@ MUTANTS = {
     "dlp_part_from_driver_enum": (LE, 'String chip = !ti ? "" : part.isEmpty() ? MAKER : part;',
                                   'String chip = !ti ? "" : "TI DLPC" + named(dlpIni, DLP_TYPE, DLP_ENUM);'),
     "dlp_part_ignored": (LE, 'String chip = !ti ? "" : part.isEmpty() ? MAKER : part;', 'String chip = !ti ? "" : MAKER;'),
-    "dlp_part_any_model": (LE, "String part = DlpParts.of(model);", 'String part = DlpParts.of("H0063");'),
-    "dlp_model_not_passed": (F, "LightEngine.parse(m, file.apply(", 'LightEngine.parse("", file.apply('),
-    "dlp_table_drifts": ("apps/core/lumen-about/src/org/lumen/about/DlpParts.java", 'case "G0104": return "2 x TI DLPC8555";', 'case "G0104": return "TI DLPC8555";'),
+    # the part is data: the module's table (assets/lumen_about/dlp_parts.tsv), asked with the unit's own model code
+    "dlp_part_any_model": (F, "LightEngine.parse(dlpPart.apply(m), file.apply(", 'LightEngine.parse(dlpPart.apply("G0104"), file.apply('),
+    "dlp_model_not_passed": (F, "LightEngine.parse(dlpPart.apply(m), file.apply(", 'LightEngine.parse("", file.apply('),
+    "dlp_part_untrimmed": (LE, "        part = part.trim();\n", ""),
+    "dlp_part_null_crashes": (LE, '        if (part == null) part = "";\n', ""),
+    "dlp_table_drifts": (TSV, "G0104\t2 x TI DLPC8555\n", "G0104\tTI DLPC8555\n"),
     "dlp_registry_drifts": ("devices/_family/titan/titan.device.conf", "dlp_controller=TI DLPC8455", "dlp_controller=TI DLPC8445"),
-    "installer_without_parts": ("apps/LumenInstaller/lumen-about.files", "src/org/lumen/about/DlpParts.java\n", ""),
+    "dlp_table_prefix_match": (DP, "line.substring(0, tab).equals(model)", "line.startsWith(model)"),
+    "dlp_table_untrimmed": (DP, "return line.substring(tab + 1).trim();", "return line.substring(tab + 1);"),
+    "dlp_table_null_crashes": (DP, '        if (table == null) return "";\n', ""),
+    "dlp_table_no_tab_ok": (DP, "if (tab > 0 && ", "if (tab != 0 && "),
+    "dlp_table_wrong_asset": (DP, 'TABLE = "lumen_about/dlp_parts.tsv"', 'TABLE = "lumen_about/dlp.tsv"'),
+    "dlp_provider_no_table": (AP, "UnitFacts.read(this::dlpImageLine, dlpParts())", "UnitFacts.read(this::dlpImageLine, null)"),
+    "dlp_facts_table_ignored": (UF, "code -> DlpParts.of(dlpParts, code)", 'code -> ""'),
+    # Lumen OS Live takes no table and no model code (its public export audit): the part comes from its catalog row
+    "installer_takes_table": ("apps/LumenInstaller/lumen-about.files", "src/org/lumen/about/LightEngine.java\n",
+                              "src/org/lumen/about/LightEngine.java\nsrc/org/lumen/about/DlpParts.java\n"),
+    "dlp_model_code_in_code": (LE, "    static final LightEngine NONE", '    static final String SAMPLE = "H0063";\n    static final LightEngine NONE'),
     "dlp_commented_value": (LE, '"(?m)^\\\\s*DlpType', '"(?m)^.*DlpType'),
     "fpga_none_shown": (LE, 'if ("NONE".equals(fpga)) fpga = "";', ""),
     "firmware_without_chip": (LE, "if (!chip.isEmpty() && flashIni != null) {", "if (flashIni != null) {"),

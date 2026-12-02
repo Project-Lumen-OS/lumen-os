@@ -70,6 +70,7 @@ section game
   choice game.mode [off, on, auto]
   choice game.speed [basic, top_speed]
   choice game.allm [signal, device]
+  toggle game.picture_free
 section eye
   choice eye [off, on]
 section network

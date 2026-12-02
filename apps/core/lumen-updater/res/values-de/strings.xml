@@ -22,6 +22,7 @@
     <string name="avail_title">Lumen OS %1$s ist verfügbar</string>
     <string name="avail_size_full">Vollständiges Update · %1$s</string>
     <string name="avail_size_delta">Update · %1$s</string>
+    <string name="avail_full_after_delta">Das kleine Update ließ sich auf diesem Projektor nicht installieren. Dieses enthält das ganze System.</string>
     <string name="avail_whats_new">Neuerungen</string>
     <string name="btn_download_install">Herunterladen und installieren</string>
     <string name="btn_install">Jetzt installieren</string>
@@ -42,6 +43,9 @@
     <string name="inst_title">Lumen OS %1$s wird installiert</string>
     <string name="inst_hint">Du kannst weiterschauen. Der Projektor startet nur neu, wenn du es sagst.</string>
     <string name="inst_preparing">Wird vorbereitet…</string>
+    <string name="fin_body">Bitte wechsle nicht den Eingang und ändere nicht das Bild. Das dauert nur ein paar Sekunden.</string>
+    <string name="fin_title">Das Update wird abgeschlossen</string>
+    <string name="inst_retry">Der erste Versuch wurde unterbrochen. Die Installation läuft noch einmal.</string>
     <string name="ready_title">Zum Abschließen neu starten</string>
     <string name="ready_body">Lumen OS %1$s ist installiert. Der Neustart dauert etwa 2 Minuten.</string>
     <string name="btn_restart_now">Jetzt neu starten</string>
@@ -84,6 +88,8 @@
     <string name="err_hash">Der Download war beschädigt und wird erneut heruntergeladen.</string>
     <string name="err_install">Das Update konnte nicht installiert werden (Code %1$d). Die aktuelle Version läuft weiter.</string>
     <string name="err_install_unknown">Das Update konnte nicht installiert werden. Die aktuelle Version läuft weiter.</string>
+    <string name="err_install_changed">Die Installation wurde unterbrochen. Die aktuelle Version läuft weiter.</string>
+    <string name="err_install_changed_body">Das kann passieren, wenn sich während der Installation der Eingang oder die Bildeinstellungen ändern. Versuche es erneut und wechsle ein paar Minuten weder den Eingang noch das Bild.</string>
     <string name="err_downgrade">Dieses Update ist älter als das installierte System und wurde nicht installiert.</string>
     <string name="err_space_device">Auf dem Projektor ist nicht genug Platz für das Update.</string>
     <string name="btn_retry">Erneut versuchen</string>

@@ -46,6 +46,10 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            catalog gives it (--live DIR, or the FILE of check: same model, same image and sha256) and never becomes a
            new row; with no published catalog to compare such a build is left out
 
+  dlp      a model whose registry entry has dlp_controller (a published fact, tools/devices/dlp_parts.py) gets
+           "dlp_controller": the part the card Firmware versions of Lumen Installer 1.0.14 shows; the app itself
+           knows no model, older versions ignore the key
+
   restore  the way back to the XGIMI system (Settings > About > Back to the XGIMI system, apps/core/lumen-about):
            restore_file = the file name the XGIMI recovery USB stick needs, restore_files = the official XGIMI files
            (VERSION:SIZE:URL, on XGIMI's firmware server under that name), restore_stock = per model the stock versions
@@ -724,6 +728,9 @@ def entries_of(d, conf, rows, iconf):
                  "stock": [{"version": v, "install": False} for v in d["vendor_firmware"]], "refused": [],
                  "certs": certs}
         e["platform"] = d["platform"]
+        if d.get("dlp_controller"):
+            # the published DLP controller (registry key, Lumen Installer 1.0.14 shows it, older ones ignore the key)
+            e["dlp_controller"] = d["dlp_controller"]
         if m in ways:
             e["restore"] = ways[m]
         out.append(e)
@@ -1038,6 +1045,9 @@ def strict(c, v=1):
             need(isinstance(b["install"], bool) and (b["way"] == "trial" or not b["install"]), code + " install")
             need(isinstance(b.get("clears_leftovers"), bool) and (b["install"] or not b["clears_leftovers"]), code + " clears_leftovers")
         need(len({b["channel"] for b in e["builds"]}) == len(e["builds"]), code + " one build per channel")
+        if "dlp_controller" in e:   # Catalog.java NAME: 1 to 80 chars, no control char, no < or >
+            need(isinstance(e["dlp_controller"], str) and re.fullmatch(r"[^\x00-\x1f\x7f<>]{1,80}", e["dlp_controller"]),
+                 code + " dlp_controller")
         if "restore" in e:
             r = e["restore"]
             need(isinstance(r, dict) and re.fullmatch(STICK, r.get("file", "")) and r.get("files"), code + " restore")

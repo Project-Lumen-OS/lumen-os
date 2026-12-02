@@ -86,6 +86,7 @@ final class Z9xPictureRows extends Z9xRows {
                 write("667 picture mode " + m, (g, g2) -> {
                     if (!g.setPictureMode(m)) throw new IllegalStateException("667 returned false");
                     org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);
+                    org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);   // the option's pick of the game mode
                     return null;
                 }, cb);
                 return true;

@@ -67,6 +67,7 @@ section game
   choice game.mode [off, on, auto]
   choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr]
   choice game.allm [signal, device]
+  toggle game.picture_free
 section eye
   choice eye [off, on]
 section network

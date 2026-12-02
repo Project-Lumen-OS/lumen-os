@@ -246,6 +246,33 @@ def titan_cases(c, t):
     check(dies(lambda: build_from(d)), "TITAN: the Max's signed SHA256SUMS under the Pro's release stops the build")
 
 
+def dlp_cases(c):
+    """the published DLP controller (Lumen OS Live 1.0.14 shows it on its Firmware versions card, the app names no
+    model): the row of every model whose registry entry has dlp_controller carries it, word for word, no other row has
+    the key, and the strict format refuses what Catalog.java's NAME rule refuses"""
+    import dlp_parts
+    want = dlp_parts.parts(str(G))
+    got = {e["model"]: e["dlp_controller"] for e in c["models"] if "dlp_controller" in e}
+    check(got == {m: p for m, p in want.items() if m in {e["model"] for e in c["models"]}} and got.get("H0063") == "TI DLPC8455"
+          and got.get("G0111") == "TI DLPC8455" and "G0082" not in got and "G0130" not in got,
+          "dlp: the rows of the models with a published controller carry the registry's, no other row: %s" % got)
+    for bad in ("", "<b>TI</b>", "TI\nDLPC8455", "TI\x7fDLPC", "x" * 81, 8455, None):
+        x = copy.deepcopy(c)
+        x["models"][[e["model"] for e in x["models"]].index("H0063")]["dlp_controller"] = bad
+        try:
+            ic.strict(x, 2)
+            check(False, "dlp: strict refuses dlp_controller %r" % (bad,))
+        except ValueError:
+            check(True, "dlp: strict refuses dlp_controller %r" % (bad,))
+    x = copy.deepcopy(c)
+    x["models"][[e["model"] for e in x["models"]].index("H0063")]["dlp_controller"] = "2 x TI DLPC8555 (" + "y" * 62 + ")"
+    try:
+        ic.strict(x, 2)
+        check(len(x["models"][[e["model"] for e in x["models"]].index("H0063")]["dlp_controller"]) == 80, "dlp: 80 characters taken")
+    except ValueError as e:
+        check(False, "dlp: strict takes 80 plain characters: %s" % e)
+
+
 def index_cases(t):
     """installer_index and dsu_revisions read model codes of any capital letter"""
     import installer_index as ii
@@ -823,6 +850,7 @@ def main():
     check(ic.report_urls() == want and c.get("reports") == want,
           "report addresses: our server straight first, the old Cloudflare address after it: %s" % c.get("reports"))
     restore_cases(c)
+    dlp_cases(c)
 
     with tempfile.TemporaryDirectory() as t:
         def variant(edit):

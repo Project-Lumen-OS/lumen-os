@@ -17,7 +17,7 @@ stock rows. Without the provider (an image without this module) the page stays a
 | Startup firmware | 01.01.260325 | `ro.bootloader` (the MediaTek boot loader's version), only in the form NN.NN.NNNNNN: HB's 123456789 and Play 6's 20170621 are placeholders |
 | XGIMI interface | GMUI 6.17.200.03 | `ro.xgimi.gmui.version` of the vendor (Titan's `overseas_` prefix dropped), what the stock settings show as GMUI |
 | MediaTek platform | t-apollo-mp-2101-cnu-mt9681-55-001-112 | `export VERSION :=` of `/vendor/etc/version.txt` |
-| DLP controller | TI DLPC8455, firmware 9.4.128 (else Texas Instruments, firmware 11.4.16) | the part from the model's `dlp_controller` in the registry (`DlpParts`, below), only where a published fact names it; else the maker, when `DlpType` of `/mnt/vendor/xgimiconfig/<model>/dlp/dlp.ini` is a TI value of the enum in that file's own comments; and `DlpFlashImageVersion` of `dlp/DlpFlashImageInfo.ini` (the controller image the XGIMI firmware carries) |
+| DLP controller | TI DLPC8455, firmware 9.4.128 (else Texas Instruments, firmware 11.4.16) | the part from the model's `dlp_controller` in the registry (the table `assets/lumen_about/dlp_parts.tsv` on Lumen OS, the catalog row in Lumen OS Live, below), only where a published fact names it; else the maker, when `DlpType` of `/mnt/vendor/xgimiconfig/<model>/dlp/dlp.ini` is a TI value of the enum in that file's own comments; and `DlpFlashImageVersion` of `dlp/DlpFlashImageInfo.ini` (the controller image the XGIMI firmware carries) |
 | FPGA | 160T, firmware 1.3.5.8 | `extFPGAType` of the same dlp.ini, named by its comments (`E_FPGA_DEV_TYPE_*`), none for type NONE; the firmware from the projector HAL (below) |
 | Remote | B940D, firmware 1.0.3 | `persist.xgimi.rc.version` (XGIMI's Bluetooth service stores the remote paired last: model, then `_V` and its firmware) |
 | Wi-Fi | MT7920, firmware 20260205002547 | `vendor.wlan.firmware.version` (the MediaTek Wi-Fi firmware: chip and build stamp) |
@@ -48,9 +48,12 @@ picks DLPC3439 or DLPC3440 for older DlpType values, there is no DLP kernel driv
 to send an arbitrary command is the vendor's debug command (`dlpDebug`), which Lumen never calls
 (`~/lumen-build-tmp/signal-dlpc-1130/PROOF.md`, call sites of every stock `libxgimi.so`). So the part comes, as the
 LAST fallback, from a published fact of the model, the registry key `dlp_controller` (`devices/<c>/device.conf` or its
-family file, the evidence in its comment, `2 x` for two chips), which `tools/devices/dlp_parts.py write` turns into
-`DlpParts.java` (`test/run.sh` runs `dlp_parts.py check`); every other model shows the maker, Texas Instruments, which
-the enum names. What the chip does report is its firmware: the controller firmware comes from the chip (below), the
+family file, the evidence in its comment, `2 x` for two chips). It reaches the code only as data, the code names no
+model: `tools/devices/dlp_parts.py write` turns the keys into the module's table `assets/lumen_about/dlp_parts.tsv`
+(a line per model code, code TAB part), which the About page reads through `DlpParts` (`test/run.sh` runs
+`dlp_parts.py check`); Lumen OS Live on the XGIMI system does not take the table, the same key reaches it in its
+model's row of the signed catalog (`dlp_controller`, written by `tools/devices/installer_catalog.py`, read from 1.0.14
+on). Every other model shows the maker, Texas Instruments, which the enum names. What the chip does report is its firmware: the controller firmware comes from the chip (below), the
 image info file is only the fallback.
 
 | model | controller shown | evidence |

@@ -40,6 +40,28 @@ public final class SteadyRate {
         return bestDiff * 200 <= best ? best : 0;
     }
 
+    /**
+     * A rounded input read ({@code step}) narrowed by a chip read cut down to {@code chipStep} at the same moment, all
+     * in 1/100 Hz. The X50 family rounds the input to 0.1 Hz, so 23.976 and 29.97 Hz read 24.0 and 30.0 like 24 and 30
+     * Hz, while its chip read, the receiver's mHz cut to whole Hz, says 23 and 29 (Slava's X50 Ultra with a signal
+     * generator, 2026-12-01). Where the read leaves two table rates and a whole multiple of only one fits the chip read,
+     * that one; else the read as it is (a chip at another rate fits neither, a read of 60.0 leaves 60 alone).
+     */
+    public static int narrowed(int centi, int step, int chipCenti, int chipStep) {
+        if (centi <= 0 || step <= 0 || chipCenti <= 0 || chipStep <= 0) return centi;
+        long m = SignalFormat.milli(centi), half = step * 5L;
+        long cLo = SignalFormat.milli(chipCenti), cHi = cLo + chipStep * 10L;
+        int near = 0, fit = 0, fits = 0;
+        for (int t : TABLE) {
+            long r = SignalFormat.milli(t);
+            if (r < m - half || r >= m + half) continue;
+            near++;
+            long k = Math.max(1, (cLo + r - 1) / r);
+            if (k * r < cHi) { fit = t; fits++; }
+        }
+        return near > 1 && fits == 1 ? fit : centi;
+    }
+
     /** Two reads that name the same rate (the same table rate, or within 0.5 % outside the table). */
     private static boolean same(int a, int b) {
         int na = nominal(a), nb = nominal(b);

@@ -177,7 +177,8 @@ def image_mode(img, dump):
             dev = None
         if dev:
             o = dev["ota"]
-            for k, v in (("ro.lumen.ota.device", o["wire_id"]), ("ro.product.ab_ota_partitions", ",".join(o["ab_ota_partitions"]))):
+            for k, v in (("ro.lumen.ota.device", o["wire_id"]), ("ro.product.ab_ota_partitions", ",".join(o["ab_ota_partitions"])),
+                         ("ro.lumen.ota.last_copy", ",".join(o.get("last_copy", [])) or None)):
                 if p.get(k) != v:
                     bad.append("ota: %s=%r, not %r" % (k, p.get(k), v))
             if p.get("ro.lumen.ota.manifest_url") not in (URL % (o["wire_id"], "test"), URL % (o["wire_id"], "nogms")):

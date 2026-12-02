@@ -6,7 +6,10 @@
 # update_engine copies these static partitions from the running slot to the other one (comma-separated, the
 # order of ota.conf ab_ota_partitions). Owner decision O3 (2026-11-04): no mboot (mboot_a == mboot_b in the
 # dump), and never vbmeta (the user's one-time step, never written by an update).
-ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig
+ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system
+# the vendor's read-write config partition: the updater copies it itself as the last step before the switch to the
+# updated half, checked against the running half at that moment (lumen_ota.sh finish; FwModel.lastCopy)
+ro.lumen.ota.last_copy=xgimiconfig
 # the boot gate on (/system/etc/init/lumen_ota.rc); 0 = stock update_verifier behaviour on every boot
 ro.lumen.ota.gate=1
 # the wire id: the manifest's "device" and the payload's pre-device must be this (LumenUpdater Ota.device())

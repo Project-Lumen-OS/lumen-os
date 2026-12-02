@@ -126,7 +126,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                 ServiceJob kind = then ? ServiceJob.DOWNLOAD_INSTALL : ServiceJob.DOWNLOAD;
                 if (repeat(kind)) break;
                 runWorker(kind, () -> {
-                    if (download() && then && newest()) install();
+                    if (download() && then) installNewest();
                     stopIfIdle();
                 });
                 break;
@@ -138,7 +138,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                     break;
                 }
                 runWorker(ServiceJob.INSTALL, () -> {
-                    if (newest()) install();
+                    installNewest();
                     stopIfIdle();
                 });
                 break;
@@ -185,10 +185,15 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
         return true;
     }
 
-    /** Worker: follow an install the store says is running (InstallWay.watch), after settling a stale state. */
+    /**
+     * Worker: follow an install the store says is running (InstallWay.watch), after settling a stale state; its end may
+     * ask for the same package once more (ApplyEnd), then this worker installs it.
+     */
     private void watch() {
         BootReceiver.settleIfStale(this, "watch");
-        InstallWay.current().watch(this, Store.get(this));
+        Store st = Store.get(this);
+        InstallWay.current().watch(this, st);
+        if (st.takeRetry() && !jobs.stopRequested()) installNewest();
         stopIfIdle();
     }
 
@@ -426,6 +431,26 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
     }
 
     // ------------------------------------------------------------------ install
+    /**
+     * The install of the newest offer: its last check (Newest.beforeInstall), the install, and once more when its end
+     * asks for it (ApplyEnd.Next.RETRY, update_engine's code 20 the first time). From the check until update_engine
+     * ends the update screen and Lumen Home show the install (Store.installQueued, Shown), not the offer the check and
+     * the preparation pass through.
+     */
+    private void installNewest() {
+        Store st = Store.get(this);
+        st.takeRetry();                             // a request of an install no worker followed is old here
+        st.setInstallQueued(true);
+        try {
+            do {
+                if (!newest()) return;
+                install();
+            } while (st.takeRetry() && !jobs.stopRequested());
+        } finally {
+            st.setInstallQueued(false);
+        }
+    }
+
     private void install() {
         Store st = Store.get(this);
         UpdateManifest.Pkg p = pkg();
@@ -487,34 +512,104 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
         Store st = Store.get(this);
         if (st.state() != UpdateState.INSTALLING) return;
         String ver = version();
-        if (code == Ota.ERR_SUCCESS || code == Ota.ERR_UPDATED_BUT_NOT_ACTIVE) {
-            st.setProgress(1f);
-            st.setState(UpdateState.READY);
-            Ota.setBusy(this, false, "ready");
-            result(getString(R.string.n_ready_title), getString(R.string.ready_body, ver));
-        } else if (code == Ota.ERR_USER_CANCELED) {
-            st.clearPending();
-            st.setState(UpdateState.DOWNLOADED);
-            Ota.setBusy(this, false, "idle");
-        } else if (DeltaRule.applyFailed(code)
-                && Newest.deltaFailed(st, "update_engine code " + code, UpdateState.AVAILABLE)) {
-            // the delta did not fit this system: the full package of the same build is the offer now
-            st.clearPending();
-            Ota.setBusy(this, false, "idle");
-        } else {
-            st.clearPending();
-            switch (Outcome.installError(code)) {
-                case SPACE: st.setError("err_space_device", String.valueOf(code)); break;
-                case DOWNGRADE: st.setError("err_downgrade", String.valueOf(code)); break;
-                case UNKNOWN: st.setError("err_install_unknown", ""); break;
-                default: st.setError("err_install", String.valueOf(code));
-            }
-            Log.w(Ota.TAG, "install ended with update_engine code " + code);
-            Ota.setBusy(this, false, "error");
+        UpdateManifest.Pkg p = pkg();
+        String sha = p == null ? "" : p.sha256;
+        int failedBefore = st.applyFailures(sha);
+        if (code == ApplyEnd.CODE_SOURCE_CHANGED) st.addApplyFailure(sha);
+        switch (ApplyEnd.of(code, p != null && p.isDelta(), failedBefore, Ota.lastCopy())) {
+            case FINISH:
+                // the other half is written, the slot not switched: the worker that follows the install does the last
+                // copy and then asks for the switch (finish); the state stays INSTALLING, the end comes as code 0
+                Log.i(Ota.TAG, "install written without the slot switch (code " + code + "): the last copy is due");
+                st.setProgress(0.99f);
+                st.setFinishDue(true);
+                return;
+            case READY:
+                st.setProgress(1f);
+                st.setState(UpdateState.READY);
+                Ota.setBusy(this, false, "ready");
+                result(getString(R.string.n_ready_title), getString(R.string.ready_body, ver));
+                break;
+            case KEEP:
+                st.clearPending();
+                st.setState(UpdateState.DOWNLOADED);
+                Ota.setBusy(this, false, "idle");
+                break;
+            case RETRY:
+                // a partition the install copies changed under it (the X50 vendor writes xgimiconfig on an input or
+                // picture change): the package is fine, the same one goes once more with its files
+                Log.w(Ota.TAG, "install of " + (p == null ? "?" : p.fileName()) + " ended with update_engine code " + code
+                        + ": a partition changed during the install, the same package once more");
+                st.clearPending();
+                st.requestRetry();                    // first: the waiting worker reads it once the state moves
+                st.setState(UpdateState.DOWNLOADED);
+                Ota.setBusy(this, false, "idle");
+                break;
+            case FULL:
+                // the delta did not fit this system: the full package of the same build is the offer now
+                if (Newest.deltaFailed(st, "update_engine code " + code, UpdateState.AVAILABLE)) {
+                    st.clearPending();
+                    Ota.setBusy(this, false, "idle");
+                    break;
+                }
+                error(st, code);                       // a manifest without a full package: the error stays
+                break;
+            default:
+                error(st, code);
         }
         releaseWake();
         cancelNotif(NOTIF_PROGRESS);
         stopIfIdle();                                         // finding 5: the foreground service ends here too
+    }
+
+    /**
+     * The last step of an install on an image with a last copy (Finish, 2026-12-02), on the worker that follows
+     * the install: the full-screen notice and the hold of the remote for these seconds only, the boot gate's checked
+     * copy of the vendor's config into the new half, and only after it the slot switch (its end: onComplete(0), READY).
+     * Anything else leaves the slot alone and shows the error; the next try installs again.
+     */
+    @Override
+    public void finish() {
+        Store st = Store.get(this);
+        if (!st.finishDue() || st.state() != UpdateState.INSTALLING) return;
+        st.setFinishDue(false);                       // once: a second pass would copy into a switched slot
+        UpdateManifest.Pkg p = pkg();
+        File meta = p == null ? null : metaFile(this, p);
+        notifyProgress(getString(R.string.fin_title), -1);
+        FinishScreen screen = FinishScreen.show(this);
+        Finish.Result r;
+        try {
+            r = Finish.copy(Ota.PROPS, Ota.CLOCK);
+        } finally {
+            screen.hide();
+        }
+        Log.i(Ota.TAG, "last copy: " + r + " (" + Ota.prop(Finish.ANSWER) + ")");
+        if (r == Finish.Result.OK && meta != null && meta.isFile() && Engine.get().switchSlot(meta)) {
+            Log.i(Ota.TAG, "last copy checked: update_engine switches the slot");
+            return;                                   // onComplete(0): READY
+        }
+        st.clearPending();
+        // the running half kept changing (an input or picture change in these seconds after all): the text of an
+        // interrupted install (try again, do not switch the input); anything else: the unknown error
+        st.setError(r == Finish.Result.CHANGED ? "err_install_changed" : "err_install_unknown", "last copy " + r);
+        Ota.setBusy(this, false, "error");
+        releaseWake();
+        cancelNotif(NOTIF_PROGRESS);
+        stopIfIdle();
+    }
+
+    /** An install that ended with update_engine's {@code code}: the error in words (Outcome.installError). */
+    private void error(Store st, int code) {
+        st.clearPending();
+        switch (Outcome.installError(code)) {
+            case SPACE: st.setError("err_space_device", String.valueOf(code)); break;
+            case DOWNGRADE: st.setError("err_downgrade", String.valueOf(code)); break;
+            case UNKNOWN: st.setError("err_install_unknown", ""); break;
+            case CHANGED: st.setError("err_install_changed", ""); break;
+            default: st.setError("err_install", String.valueOf(code));
+        }
+        Log.w(Ota.TAG, "install ended with update_engine code " + code);
+        Ota.setBusy(this, false, "error");
     }
 
     @Override

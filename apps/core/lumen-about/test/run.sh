@@ -8,7 +8,8 @@
 #  3. check_repo.py: texts in every language, the wiring of every projector app, the TvSettings fix's side of the
 #     contract, the list certificate, read only;
 #  4. no install jargon in any text of any app (tools/i18n/ui_words.py);
-#  5. the DLP controller table DlpParts equals the registry's dlp_controller keys (tools/devices/dlp_parts.py check).
+#  5. the DLP controller table assets/lumen_about/dlp_parts.tsv equals the registry's dlp_controller keys
+#     (tools/devices/dlp_parts.py check).
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)

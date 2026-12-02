@@ -180,7 +180,13 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     check(c in RBE_PAGE and twin in RBE_PAGE and ra == (rbe if RBE_PAGE[c] else None) and rb == (rbe if RBE_PAGE[twin] else None),
           "%s: the rainbow reduction mode row iff the stock tree has the mode page (stock_anti_rbe.tsv %s %s, %s %s): %s, %s"
           % (c, c, RBE_PAGE.get(c), twin, RBE_PAGE.get(twin), ra, rb))
-    check(a == b and m.get("hints") == mx.get("hints") and m.get("keys") == mx.get("keys"),
+    # the short press of the settings button starts as each model's stock (661c4a8d1, GearPressTest): the TITAN
+    # build.prop files set persist.vendor.xgimi.keyaction.version 1 (the settings window = Picture), the X50 keeps the
+    # default 2 (the quick menu); the user picks it in General either way
+    ka, kb = dict(m.get("keys") or {}), dict(mx.get("keys") or {})
+    check(ka.pop("gear_short", None) == "picture" and kb.pop("gear_short", None) == "quick_menu",
+          "%s: the settings button opens Picture as the stock TITAN, %s the quick menu as its stock" % (c, twin))
+    check(a == b and m.get("hints") == mx.get("hints") and ka == kb,
           "%s: every other row, hint and key as on its X50 counterpart %s" % (c, twin))
     check(all(k in a for k in ("lamp", "picture.iris", "picture.dynamic_black")),
           "%s: the light level, the iris and the dynamic black, as the stock tree has them (StockLight)" % c)
@@ -212,7 +218,9 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
     for need in ("+ro.lumen.device=" + c, "+ro.lumen.model=" + mc, "ro.z9x.device=x50", "ro.lumen.version=@V@",
                  "ro.z9x.build_id=lumen-%s-@V@-@BID@" % iid, "+ro.lumen.version_code=@VC@", "+ro.lumen.ota.gate=1",
                  "+ro.lumen.ota.device=" + iid, "+ro.lumen.ota.manifest_url=" + url, "-ro.z9x.ota.manifest_url",
-                 "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig"):
+                 "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system",
+                 # a key the base image lacks is added (+): a plain edit needs it once in the base file (x50_props.py)
+                 "+ro.lumen.ota.last_copy=xgimiconfig"):
         check(need in pub, "%s prop file: %s" % (c, need))
     # the updates of the X50 family recipe (titan-open-1129): the build derives the ota flag for the public image, the
     # OTA data names this model's wire id, channels and package tag, otacerts.zip is the model's own two certificates

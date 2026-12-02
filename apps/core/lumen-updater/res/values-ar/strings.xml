@@ -22,6 +22,7 @@
     <string name="avail_title">يتوفر Lumen OS %1$s</string>
     <string name="avail_size_full">تحديث كامل · %1$s</string>
     <string name="avail_size_delta">تحديث · %1$s</string>
+    <string name="avail_full_after_delta">تعذّر تثبيت التحديث الصغير على جهاز العرض هذا. يحتوي هذا التحديث على النظام كاملًا.</string>
     <string name="avail_whats_new">ما الجديد</string>
     <string name="btn_download_install">تنزيل وتثبيت</string>
     <string name="btn_install">التثبيت الآن</string>
@@ -46,6 +47,9 @@
     <string name="inst_title">جارٍ تثبيت Lumen OS %1$s</string>
     <string name="inst_hint">يمكنك متابعة المشاهدة. لن يُعاد تشغيل جهاز العرض إلا عندما تطلب ذلك.</string>
     <string name="inst_preparing">جارٍ التحضير…</string>
+    <string name="fin_body">يُرجى عدم تبديل الإدخال أو تغيير الصورة. يستغرق ذلك بضع ثوانٍ.</string>
+    <string name="fin_title">جارٍ إنهاء التحديث</string>
+    <string name="inst_retry">توقفت المحاولة الأولى. جارٍ التثبيت مرة أخرى.</string>
     <string name="ready_title">أعِد التشغيل لإكمال التحديث</string>
     <string name="ready_body">تم تثبيت Lumen OS %1$s. تستغرق إعادة التشغيل نحو دقيقتين.</string>
     <string name="btn_restart_now">إعادة التشغيل الآن</string>
@@ -88,6 +92,8 @@
     <string name="err_hash">كان التنزيل تالفًا وسيُعاد تنزيله.</string>
     <string name="err_install">تعذّر تثبيت التحديث (الرمز %1$d). يستمر الإصدار الحالي في العمل.</string>
     <string name="err_install_unknown">تعذّر تثبيت التحديث. يستمر الإصدار الحالي في العمل.</string>
+    <string name="err_install_changed">توقف التثبيت. يستمر الإصدار الحالي في العمل.</string>
+    <string name="err_install_changed_body">قد يحدث هذا عند تبديل الإدخال أو تغيير إعدادات الصورة أثناء التثبيت. أعد المحاولة ولا تبدّل الإدخال أو تغيّر الصورة لبضع دقائق.</string>
     <string name="err_downgrade">هذا التحديث أقدم من النظام المثبّت، لذلك لم يُثبَّت.</string>
     <string name="err_space_device">لا توجد مساحة كافية على جهاز العرض للتحديث.</string>
     <string name="btn_retry">إعادة المحاولة</string>

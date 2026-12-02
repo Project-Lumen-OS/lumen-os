@@ -86,7 +86,8 @@ platform and hardware):
   dlp_controller    optional: the DLP controller as its maker names it (TI DLPC8455), only from a published fact of
                     the model (the maker's spec of its DMD and the chip maker's datasheet pairing), never from the
                     vendor config: its DlpType names the vendor's driver, one for several chips (tools/devices/
-                    dlp_parts.py writes the table the About rows read, apps/core/lumen-about DlpParts.java)
+                    dlp_parts.py writes the About rows' data table apps/core/lumen-about/assets/lumen_about/
+                    dlp_parts.tsv, installer_catalog.py the catalog key dlp_controller of Lumen OS Live)
 
 devices/<codename>/build.conf, same format: the image build descriptor of tools/build/build.py (every key in
 tools/build/README.md); the registry reads its host keys, the builder checks the rest (build.py check):

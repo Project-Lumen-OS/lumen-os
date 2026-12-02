@@ -125,6 +125,25 @@ versionCode (apps/LumenUpdater/BUILD_VERSION) was 2 with that fix, 3 since the p
 of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas and is 7 since the TITAN wire ids: raise it with every later change of the updater, or a copy installed
 that way stays in front of the image's own.
 
+## The last copy (Finish, owner 2026-12-02)
+
+An image whose `ro.lumen.ota.last_copy` names partitions (the X50 family and the HB: `xgimiconfig`, the vendor's
+read-write config, apps/core/lumen-fwcopy `FwModel.lastCopy`) keeps them out of `ro.product.ab_ota_partitions`. The
+install then runs with `SWITCH_SLOT_ON_REBOOT=0`: update_engine writes the other half and ends with 52 without the switch
+(ApplyEnd `FINISH`). The worker that follows the install runs the last step (UpdateService `finish`):
+
+1. FinishScreen covers the screen ("Finishing the update", do not switch the input or change the picture), an app
+   overlay that takes every key a window gets; `sys.z9x.ota.hold` (the hold's end, at most 120 s ahead) makes the
+   projector app hold every global key except power (apps/core/lumen-remote `UpdateHold`, read in `KeyBind.onGlobalKey`).
+   Only for these seconds, never during the install.
+2. `sys.z9x.ota.request=finish`: the gate's root step `lumen_ota.sh finish` copies the running half into the other one
+   and checks it against the running half at that moment (sync, sha256, copy, sync, sha256 of the copy and of the running
+   half again; once more when it changed), answering `sys.z9x.ota.finish` = ok or bad:<why>.
+3. Only after "ok": `setShouldSwitchSlotOnReboot` (update_engine marks the slot, code 0, READY). The notice and the hold
+   end on every path. "bad:changed" twice shows `err_install_changed`; the slot stays, the next try installs again.
+
+Images without the property (the Z9X, older images) install exactly as before (`SWITCH_SLOT_ON_REBOOT=1`).
+
 ## The download
 
 `PackageDownload` waits for the network, runs `ParallelDownload`, tries again after a growing pause (404 or 410 from

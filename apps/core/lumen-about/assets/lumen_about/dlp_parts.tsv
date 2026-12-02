@@ -1,0 +1,9 @@
+# Written by tools/devices/dlp_parts.py from the registry's dlp_controller keys (devices/<codename>/device.conf,
+# the published fact behind each one in its comment): the DLP controller of each model code, code TAB controller,
+# read by apps/core/lumen-about DlpParts. Edit the registry, never this file.
+G0100	TI DLPC8455
+G0104	2 x TI DLPC8555
+G0111	TI DLPC8455
+H0061	TI DLPC8455
+H0062	TI DLPC8455
+H0063	TI DLPC8455

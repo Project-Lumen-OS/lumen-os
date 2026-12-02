@@ -20,7 +20,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * The system update_engine (already running on this image; it writes the inactive slot as a Virtual
  * A/B compressed snapshot and copies the static firmware set listed in ro.product.ab_ota_partitions
- * unchanged). One binding per process; callbacks arrive on a private thread.
+ * unchanged; the image's last copy, ro.lumen.ota.last_copy, is copied by Finish before {@link #switchSlot}).
+ * One binding per process; callbacks arrive on a private thread.
  */
 public final class Engine {
     public interface Listener {
@@ -99,12 +100,13 @@ public final class Engine {
     /** update_engine holds a finished update that waits for the restart. */
     public static boolean isNeedReboot() { return get().status() == Ota.UE_NEED_REBOOT; }
 
-    static String[] headers(UpdateManifest.Pkg p) {
+    /** @param lastCopy the image copies its last copy itself: no slot switch at the end of the install (Finish) */
+    static String[] headers(UpdateManifest.Pkg p, boolean lastCopy) {
         List<String> h = new ArrayList<>();
         for (String s : p.properties) {
             if (s.matches("(FILE_HASH|FILE_SIZE|METADATA_HASH|METADATA_SIZE)=.*")) h.add(s);
         }
-        h.add("SWITCH_SLOT_ON_REBOOT=1");
+        h.add(ApplyEnd.switchHeader(lastCopy));
         return h.toArray(new String[0]);
     }
 
@@ -122,7 +124,7 @@ public final class Engine {
     public long allocateSpace(File meta, UpdateManifest.Pkg p) {
         try {
             if (!bind()) return -1;
-            UpdateEngine.AllocateSpaceResult r = ue.allocateSpace(meta.getAbsolutePath(), headers(p));
+            UpdateEngine.AllocateSpaceResult r = ue.allocateSpace(meta.getAbsolutePath(), headers(p, Ota.lastCopy()));
             int code = r.getErrorCode();
             if (code == Ota.ERR_SUCCESS) return 0;
             Log.w(Ota.TAG, "allocateSpace: code " + code + ", needs " + r.getFreeSpaceRequired());
@@ -133,14 +135,33 @@ public final class Engine {
         }
     }
 
-    /** Start writing the inactive slot from the payload inside zip (by file descriptor). */
-    public void apply(File zip, UpdateManifest.Pkg p) throws IOException {
+    /**
+     * Start writing the inactive slot from the payload inside zip (by file descriptor). lastCopy: without the slot switch
+     * at the end (update_engine ends with 52, Finish copies the last copy, then {@link #switchSlot}).
+     */
+    public void apply(File zip, UpdateManifest.Pkg p, boolean lastCopy) throws IOException {
         if (!bind()) throw new IOException("update_engine not available");
         ParcelFileDescriptor pfd = ParcelFileDescriptor.open(zip, ParcelFileDescriptor.MODE_READ_ONLY);
         try (AssetFileDescriptor afd = new AssetFileDescriptor(pfd, p.payloadOffset, p.payloadSize)) {
-            ue.applyPayload(afd, headers(p));
+            ue.applyPayload(afd, headers(p, lastCopy));
         } catch (RuntimeException e) {
             throw new IOException("applyPayload: " + e, e);
+        }
+    }
+
+    /**
+     * After the last copy (Finish): update_engine switches to the updated slot (setShouldSwitchSlotOnReboot; right after
+     * an install with the switch off it skips the second check and only marks the slot), its end arrives as
+     * onPayloadApplicationComplete(0). @return false when the request was refused
+     */
+    public boolean switchSlot(File meta) {
+        try {
+            if (!bind()) return false;
+            ue.setShouldSwitchSlotOnReboot(meta.getAbsolutePath());
+            return true;
+        } catch (Throwable t) {
+            Log.w(Ota.TAG, "setShouldSwitchSlotOnReboot failed", t);
+            return false;
         }
     }
 

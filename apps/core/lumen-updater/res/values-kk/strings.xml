@@ -22,6 +22,7 @@
     <string name="avail_title">Lumen OS %1$s қолжетімді</string>
     <string name="avail_size_full">Толық жаңарту · %1$s</string>
     <string name="avail_size_delta">Жаңарту · %1$s</string>
+    <string name="avail_full_after_delta">Шағын жаңартуды бұл проекторға орнату мүмкін болмады. Бұл жаңартуда бүкіл жүйе бар.</string>
     <string name="avail_whats_new">Не жаңа</string>
     <string name="btn_download_install">Жүктеп, орнату</string>
     <string name="btn_install">Орнату</string>
@@ -42,6 +43,9 @@
     <string name="inst_title">Lumen OS %1$s орнатылуда</string>
     <string name="inst_hint">Көруді жалғастыра беруге болады. Проектор тек сіздің пәрменіңізбен қайта іске қосылады.</string>
     <string name="inst_preparing">Дайындалуда…</string>
+    <string name="fin_body">Кірісті ауыстырмаңыз және суретті өзгертпеңіз. Бұл бірнеше секунд алады.</string>
+    <string name="fin_title">Жаңартуды аяқтаудамыз</string>
+    <string name="inst_retry">Бірінші әрекет үзілді. Қайта орнатылуда.</string>
     <string name="ready_title">Аяқтау үшін қайта іске қосыңыз</string>
     <string name="ready_body">Lumen OS %1$s орнатылды. Қайта іске қосу шамамен 2 минутқа созылады.</string>
     <string name="btn_restart_now">Қайта іске қосу</string>
@@ -84,6 +88,8 @@
     <string name="err_hash">Жүктеу зақымдалған, ол қайта жүктеледі.</string>
     <string name="err_install">Жаңартуды орнату мүмкін болмады (код %1$d). Ағымдағы нұсқа жұмысын жалғастырады.</string>
     <string name="err_install_unknown">Жаңартуды орнату мүмкін болмады. Ағымдағы нұсқа жұмысын жалғастырады.</string>
+    <string name="err_install_changed">Орнату үзілді. Ағымдағы нұсқа жұмысын жалғастырады.</string>
+    <string name="err_install_changed_body">Бұл орнату кезінде кіріс ауыстырылса немесе сурет баптаулары өзгертілсе болуы мүмкін. Қайталап көріңіз және бірнеше минут кірісті ауыстырмаңыз, суретті өзгертпеңіз.</string>
     <string name="err_downgrade">Бұл жаңарту орнатылған жүйеден ескі, сондықтан ол орнатылмады.</string>
     <string name="err_space_device">Проекторда жаңартуға орын жеткіліксіз.</string>
     <string name="btn_retry">Қайталау</string>

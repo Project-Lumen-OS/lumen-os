@@ -138,6 +138,14 @@ test,!image	place	x50_netadb.rc	{sys}/etc/init/x50_netadb.rc	0644	0	0	{LABEL}
 *	line	lumen_hdmirx.sh	HELP=help
 !image	place	lumen_hdmirx.rc	{sys}/etc/init/lumen_hdmirx.rc	0644	0	0	{LABEL}
 !image	place	lumen_hdmirx.sh	{sys}/etc/lumen/lumen_hdmirx.sh	0755	0	0	{LABEL}
+# the laser table copy of the option Allow lowering brightness at F5.5 and F7 (apps/LumenProjector/vendor/xgimi/
+# mt9681-aidl/image): a root exec at post-fs-data that copies the unit's own laser tables read-only to /dev/lumen_wb
+*	need	lumen_wbtable.rc	lumen_wbtable.sh
+*	sh_n	lumen_wbtable.sh
+*	line	lumen_wbtable.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_wbtable.sh
+*	line	lumen_wbtable.sh	OUT=$R/dev/lumen_wb
+!image	place	lumen_wbtable.rc	{sys}/etc/init/lumen_wbtable.rc	0644	0	0	{LABEL}
+!image	place	lumen_wbtable.sh	{sys}/etc/lumen/lumen_wbtable.sh	0755	0	0	{LABEL}
 # the problem report log helper of every image (apps/core/lumen-report/image, staged for every device by
 # tools/build/build.py COMMON_FILES): a root oneshot that hands the report app the scrubbed system log without a dialog
 *	need	lumen_report.rc	lumen_report.sh

@@ -1,0 +1,32 @@
+# The one place for test library versions (docs/repo/TESTING.md). Gradle builds only tests here: APKs and images
+# stay on apps/build_apk.sh and tools/build. After a change: tools/gradle/mirror.sh update (verification metadata
+# and the local Maven mirror), then push the mirror to the builders.
+[versions]
+junit = "5.14.5"
+junit4 = "4.13.2"
+truth = "1.4.5"
+pitest = "1.30.2"
+pitest-junit5 = "1.2.3"
+pitest-gradle = "1.19.0"
+robolectric = "4.18.1"
+# the android-all jar Robolectric 4.18.1 runs Android 14 (SDK 34, the GSI's API level) on
+robolectric-android-34 = "14-robolectric-10818077-i7"
+# the same Android 14 not instrumented: what the Android classes of a module compile against (no SDK needed)
+android-all-34 = "14-robolectric-10818077"
+
+[libraries]
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine" }
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+truth = { module = "com.google.truth:truth", version.ref = "truth" }
+pitest = { module = "org.pitest:pitest", version.ref = "pitest" }
+pitest-junit5-plugin = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5" }
+pitest-gradle-plugin = { module = "info.solidsoft.gradle.pitest:gradle-pitest-plugin", version.ref = "pitest-gradle" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-android-34 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-android-34" }
+android-all-34 = { module = "org.robolectric:android-all", version.ref = "android-all-34" }
+
+[plugins]
+pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-gradle" }

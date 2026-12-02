@@ -47,6 +47,8 @@ done < "$W/family_recipes"
 expect modules_own 0 '^apps/core/lumen-gmpf$' --device goat_elegant --app HbProjector --modules
 expect modules_family 0 '^apps/core/lumen-cec$' --device g0111 --app X50Projector --modules
 expect modules_no_recipe 1 'no recipe' --device g0111 --app NoSuchApp --modules
+# the About page's DLP controller table (lumen-about assets) reaches the projector app of the models it names
+expect about_table_x50 0 ' assets/lumen_about/dlp_parts.tsv$' --device g0111 --app X50Projector --list /dev/stdout
 
 # a small two-layer app in the scratch dir: base B (a, b, c/d), top T
 mkdir -p "$W/B/c" "$W/T"
@@ -120,6 +122,13 @@ echo own > "$W/T2/own.txt"
 mrecipe() { printf '%s\n' "app Test" "module ${W#/}/M/lumen-x" "top ${W#/}/T2" "$@" > "$W/r.layers"; }
 mrecipe
 expect module_only 0 '3 files' "$W/r.layers"
+# a table under assets/ ships with the module (runtime data), a table beside module.conf is tree data and stays out
+mkdir -p "$W/M/lumen-x/assets/lumen_x"; printf 'G0111\tTI DLPC8455\n' > "$W/M/lumen-x/assets/lumen_x/parts.tsv"
+printf 'a\tb\n' > "$W/M/lumen-x/known.tsv"
+expect module_asset_table 0 '4 files' "$W/r.layers" --list "$W/list"
+grep -q ' assets/lumen_x/parts.tsv$' "$W/list" && ! grep -q 'known.tsv' "$W/list" && PASS=$((PASS + 1)) \
+  || { FAIL=$((FAIL + 1)); echo "FAIL module_asset_table_listed: $(cat "$W/list")"; }
+rm -r "$W/M/lumen-x/assets" "$W/M/lumen-x/known.tsv" "$W/list"
 recipe "module ${W#/}/M/lumen-x"
 expect module_with_base 0 '6 files' "$W/r.layers"
 mkdir -p "$W/T2/src/org/lumen/x"; echo 'package org.lumen.x; final class A {}' > "$W/T2/src/org/lumen/x/A.java"

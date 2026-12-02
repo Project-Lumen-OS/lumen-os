@@ -232,10 +232,13 @@ public final class Family {
         return org.lumen.projector.game.GmpfGameType.once(g, g2, port);
     }
 
-    /** App start: the game mode's HDR pick (core GameHdr, GmpfGameHdr) and the vendor's events that re-send it. */
-    public static void installGameHdr(Context c) {
-        org.lumen.projector.game.GmpfGameHdr.install(c);
-        AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameHdr::onTvEvent);
+    /**
+     * App start: what the game mode keeps after the vendor's start (GmpfGameKeep): the user's picture mode with the option
+     * Allow picture mode in game mode (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
+     */
+    public static void installGameKeeps(Context c) {
+        org.lumen.projector.game.GmpfGameKeep.install(c);
+        AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
     /** Core ProPicture, HAL thread: the tone mapping row was written; in game mode with HDR10 it is the HDR pick. */

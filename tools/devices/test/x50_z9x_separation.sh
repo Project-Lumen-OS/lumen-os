@@ -125,7 +125,9 @@ check ota_pub_props grep -qxF "+ro.lumen.ota.manifest_url=$U/update-x50-test.jso
 check ota_pub_props_max grep -qxF "+ro.lumen.ota.manifest_url=$U/update-x50max-test.json" "$XM"
 check ota_pub_wire eval 'grep -qxF "+ro.lumen.ota.device=x50" "$XU" && grep -qxF "+ro.lumen.ota.device=x50max" "$XM"'
 check ota_pub_never_installer_file eval '! grep -h "manifest_url" "$XU" "$XM" | grep -q -e "-beta.json" -e "releases/latest"'
-check ota_pub_ab_partitions eval 'grep -qxF "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig" "$XU" && grep -qxF "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig" "$XM"'
+check ota_pub_ab_partitions eval 'grep -qxF "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system" "$XU" && grep -qxF "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system" "$XM"'
+# the last copy is a key the base image lacks: an added line (+), a plain edit stops the build (x50_props.py: once)
+check ota_pub_last_copy_added eval 'grep -qxF "+ro.lumen.ota.last_copy=xgimiconfig" "$XU" && grep -qxF "+ro.lumen.ota.last_copy=xgimiconfig" "$XM"'
 check ota_pub_version_code eval 'grep -qxF "+ro.lumen.version_code=@VC@" "$XU" && grep -qxF "ro.lumen.version=@V@" "$XU"'
 check ota_test_image_none eval '! grep -q "ro.lumen.ota" "$XP"'
 # the TITAN have updates since titan-open-1129 (their own wire ids), from their family file; the shared X50 recipe file

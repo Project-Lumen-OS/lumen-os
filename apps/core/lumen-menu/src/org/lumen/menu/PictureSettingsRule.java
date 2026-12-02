@@ -145,7 +145,9 @@ public final class PictureSettingsRule {
      * (image_mode_mutex_close_game) when getGameModeProp reads state 0, in the X50 / TITAN / RS30 1.3.38, G0170, HB
      * G0148 / G0130, Z9X 6.15.62 and Play 6 newsettings. The vendor itself refuses only the game picture mode 4
      * (DispDispatchV4::_setPictureMode), so any other mode written in game mode loads that mode's own picture (its
-     * motion compensation too) under the running game mode: the menu is the only guard, as on stock.
+     * motion compensation too) under the running game mode: the menu is the only guard, as on stock. The Lumen option
+     * Allow picture mode in game mode ({@link GamePictureOption}, off = stock) opens it; the family's game driver then
+     * keeps the {@link #GAME_LATENCY} settings off (LumenProjector core game/GamePicture).
      */
     public static boolean gamePictureMode(FeatureId f) {
         return f == FeatureId.PICTURE_MODE;
@@ -163,7 +165,10 @@ public final class PictureSettingsRule {
      */
     public static <E extends Exception> String check(Layout layout, FeatureId f, Read<Boolean, E> gameOn,
             Read<Integer, E> pictureMode, Read<Integer, E> hdrType) throws E {
-        if (gamePictureMode(f)) return Boolean.TRUE.equals(gameOn.get()) ? NOTE_GAME : null;
+        if (gamePictureMode(f)) {
+            if (GamePictureOption.on()) return null;                   // the user's option: the list opens in game mode
+            return Boolean.TRUE.equals(gameOn.get()) ? NOTE_GAME : null;
+        }
         Page page = layout.pageOf(f);
         if (page == null) return null;
         if (gameLatency(f) && Boolean.TRUE.equals(gameOn.get())) return NOTE_GAME;

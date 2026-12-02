@@ -38,6 +38,7 @@
     <string name="avail_title">Lumen OS %1$s is available</string>
     <string name="avail_size_full">Full update · %1$s</string>
     <string name="avail_size_delta">Update · %1$s</string>
+    <string name="avail_full_after_delta">The small update could not be installed on this projector. This one contains the whole system.</string>
     <string name="avail_whats_new">What’s new</string>
     <string name="btn_download_install">Download and install</string>
     <string name="btn_install">Install now</string>
@@ -66,6 +67,9 @@
     <string name="inst_title">Installing Lumen OS %1$s</string>
     <string name="inst_hint">You can keep watching. The projector restarts only when you say so.</string>
     <string name="inst_preparing">Preparing…</string>
+    <string name="fin_body">Please do not switch the input or change the picture. This takes a few seconds.</string>
+    <string name="fin_title">Finishing the update</string>
+    <string name="inst_retry">The first try was interrupted. Installing once more.</string>
 
     <!-- ready -->
     <string name="ready_title">Restart to finish</string>
@@ -122,6 +126,8 @@
     <string name="err_install">The update could not be installed (code %1$d). The current version keeps working.</string>
     <!-- 2026-11-04: an install that ended with no vendor code (bind failed, no callback); no number shown. -->
     <string name="err_install_unknown">The update could not be installed. The current version keeps working.</string>
+    <string name="err_install_changed">The update was interrupted. The current version keeps working.</string>
+    <string name="err_install_changed_body">This can happen when the input or the picture settings change during the install. Try again and do not switch the input or change the picture for a few minutes.</string>
     <!-- update_engine 51 (payload timestamp error): the update is older than the running system. -->
     <string name="err_downgrade">This update is older than the installed system, so it was not installed.</string>
     <string name="err_space_device">Not enough space on the projector for the update.</string>

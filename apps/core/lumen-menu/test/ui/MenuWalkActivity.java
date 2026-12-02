@@ -45,6 +45,7 @@ public class MenuWalkActivity extends Activity {
         final java.util.Set<FeatureId> implemented = getIntent().getBooleanExtra("rows_gate", false) ? rows() : EnumSet.allOf(FeatureId.class);
         echoTops(getIntent().getStringExtra("echo_top"));
         game = "on".equals(getIntent().getStringExtra("game"));
+        org.lumen.projector.panel.GamePictureFreePrefs.install(getApplicationContext());   // as the app (game_free_walk.py)
         ProjectorFeatures dev = (ProjectorFeatures) Proxy.newProxyInstance(getClassLoader(),
                 new Class<?>[]{ProjectorFeatures.class}, (p, m, a) -> {
                     switch (m.getName()) {

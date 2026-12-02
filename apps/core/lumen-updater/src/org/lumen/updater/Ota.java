@@ -217,6 +217,22 @@ public final class Ota {
         }
     }
 
+    /** This image copies its last copy itself before the switch (Finish): the install runs without the slot switch. */
+    static boolean lastCopy() { return Finish.needed(prop(Finish.LIST)); }
+
+    /** Finish's view of the real properties and the elapsedRealtime clock. */
+    static final Finish.Props PROPS = new Finish.Props() {
+        @Override public String get(String key) { return prop(key); }
+
+        @Override public boolean set(String key, String value) { return setProp(key, value); }
+    };
+
+    static final Finish.Clock CLOCK = new Finish.Clock() {
+        @Override public long now() { return android.os.SystemClock.elapsedRealtime(); }
+
+        @Override public void pause(long ms) throws InterruptedException { Thread.sleep(ms); }
+    };
+
     /**
      * Sets a runtime property; false when it is refused (SELinux, or no property service). Never throws: the
      * caller turns false into a clear refusal.

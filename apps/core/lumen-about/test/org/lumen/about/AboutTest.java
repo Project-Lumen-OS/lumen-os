@@ -8,6 +8,7 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -156,22 +157,23 @@ public final class AboutTest {
         check(AboutRows.of(facts("", "v6.15.62", Z9X_INI), AboutTest::text).isEmpty(), "rows: none without a model code");
         check(AboutRows.versions(facts("", "v6.15.62", Z9X_INI), AboutTest::text, true).isEmpty(), "versions: none without a model code");
         XgimiFacts x50 = XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111", XgimiFacts.FIRMWARE_PROP, "V1.2.64"),
-                p -> p.endsWith("/dlp/dlp.ini") ? X50_DLP : p.endsWith("/DlpFlashImageInfo.ini") ? X50_FLASH : null);
+                p -> p.endsWith("/dlp/dlp.ini") ? X50_DLP : p.endsWith("/DlpFlashImageInfo.ini") ? X50_FLASH : null, "",
+                () -> null, AboutTest::part);
         eq(rowsText(AboutRows.of(x50, AboutTest::text)),
                 "lumen_model_code|Model code|G0111|false\nlumen_xgimi_firmware|XGIMI firmware|V1.2.64|false\n"
                         + "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.128|false\nlumen_fpga|FPGA|160T|false\n"
                         + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
                 "rows: after the firmware the DLP controller with its firmware and the FPGA");
         Function<String, String> x50Files = p -> p.endsWith("/dlp/dlp.ini") ? X50_DLP : p.endsWith("/DlpFlashImageInfo.ini") ? X50_FLASH : null;
-        XgimiFacts x50hal = XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> X50_DLP_IMAGE);
+        XgimiFacts x50hal = XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> X50_DLP_IMAGE, AboutTest::part);
         eq(rowsText(AboutRows.versions(x50hal, AboutTest::text, false)),
                 "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.128|false\nlumen_fpga|FPGA|160T, firmware 1.3.5.8|false\n",
                 "versions: the FPGA with the firmware the HAL line names");
-        eq(rowsText(AboutRows.versions(XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> null), AboutTest::text, false)),
+        eq(rowsText(AboutRows.versions(XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> null, AboutTest::part), AboutTest::text, false)),
                 "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.128|false\nlumen_fpga|FPGA|160T|false\n",
                 "versions: the FPGA type alone when the HAL line cannot be read");
         eq(rowsText(AboutRows.versions(XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "",
-                        () -> X50_DLP_IMAGE.replace("9.4.128", "9.4.130")), AboutTest::text, false)),
+                        () -> X50_DLP_IMAGE.replace("9.4.128", "9.4.130"), AboutTest::part), AboutTest::text, false)),
                 "lumen_dlp_controller|DLP controller|TI DLPC8455, firmware 9.4.130|false\nlumen_fpga|FPGA|160T, firmware 1.3.5.8|false\n",
                 "versions: the controller firmware the chip reports wins over the image info file");
         int[] asked = {0};
@@ -190,6 +192,42 @@ public final class AboutTest {
                 "lumen_model_code|Model code|G0082|false\nlumen_dlp_controller|DLP controller|Texas Instruments|false\n"
                         + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
                 "rows: a model without an FPGA, a flash image file or a published controller: the maker alone");
+        // the published part is the caller's data, asked with the unit's own model code; without it only the maker shows
+        java.util.List<String> askedFor = new java.util.ArrayList<>();
+        XgimiFacts tn = XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "H0063"), x50Files, "", () -> null,
+                code -> { askedFor.add(code); return "TI DLPC8455"; });
+        eq(String.join(",", askedFor) + "|" + tn.engine.controller, "H0063|TI DLPC8455", "facts: the part asked for the unit's model code");
+        eq(XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> null).engine.controller,
+                "Texas Instruments", "facts: no caller data, no part: the code knows no model");
+        eq(XgimiFacts.read(props(XgimiFacts.MODEL_PROP, "G0111"), x50Files, "", () -> null, code -> null).engine.controller,
+                "Texas Instruments", "facts: a caller without data for the model (null): the maker");
+    }
+
+    /** the module's controller table (assets/lumen_about/dlp_parts.tsv), read by main before the tests */
+    static String table;
+
+    /** the published part of model from the module's table, as the About page reads it */
+    static String part(String model) {
+        return DlpParts.of(table, model);
+    }
+
+    private static void tableTests() {
+        check(table != null && table.startsWith("# Written by tools/devices/dlp_parts.py"), "table: the module carries the generated table " + DlpParts.TABLE);
+        for (String m : new String[] {"G0111", "G0100", "H0061", "H0062", "H0063"}) eq(part(m), "TI DLPC8455", "table: " + m);
+        eq(part("G0104"), "2 x TI DLPC8555", "table: AURA 3 Max, two chips");
+        for (String m : new String[] {"G0082", "G0130", "G0148", "G0118", "G0155", "G0170", "G0109", "G0110", "G0058", "", null}) {
+            eq(part(m), "", "table: no published part for " + m);
+        }
+        String t = "# G0001\tcommented\nG0002\tTI A\nG00031\tTI B\nG0004 TI C\nG0005\t TI D \r\n\nG0006\tTI E";
+        eq(DlpParts.of(t, "G0001"), "", "table: a comment line is no row");
+        eq(DlpParts.of(t, "G0002"), "TI A", "table: code TAB part");
+        eq(DlpParts.of(t, "G0003"), "", "table: the whole code, not a prefix of a longer one");
+        eq(DlpParts.of(t, "G00031"), "TI B", "table: a longer code is its own row");
+        eq(DlpParts.of(t, "G0004"), "", "table: no tab, no row");
+        eq(DlpParts.of(t, "G0005"), "TI D", "table: the part trimmed, CRLF lines");
+        eq(DlpParts.of(t, "G0006"), "TI E", "table: the last line without a newline");
+        eq(DlpParts.of(null, "G0002"), "", "table: no table, nothing");
+        eq(DlpParts.of(t, "G000"), "", "table: a code that only starts a row is none");
     }
 
     // ------------------------------------------------------------------ firmware parts
@@ -305,13 +343,14 @@ public final class AboutTest {
             files.put(XgimiFacts.CONFIG_ROOT + code + XgimiFacts.DLP_FLASH_INI, fixture(dir, code + ".flash.ini"));
             String[] pol = policy.get(code);
             check(pol != null && "permissive".equals(pol[1]), "models: " + code + " boots its stock system permissive");
-            // Lumen Installer on the XGIMI system: an ordinary app, every input readable (permissive, o+r files)
-            XgimiFacts app = XgimiFacts.read(k -> pm.getOrDefault(k, ""), files::get, kernel);
+            // Lumen Installer on the XGIMI system: an ordinary app, every input readable (permissive, o+r files); the
+            // published DLP controller from its catalog row, which carries the registry's key as the module's table does
+            XgimiFacts app = XgimiFacts.read(k -> pm.getOrDefault(k, ""), files::get, kernel, () -> null, AboutTest::part);
             eq(shown(AboutRows.versions(app, AboutTest::text, true)), lines(full), "models: " + code + " in Lumen Installer");
             // the same unit if its firmware ever boots enforcing: what the image's policy hides has no row, nothing else moves
             java.util.Set<String> hp = new java.util.HashSet<>(java.util.Arrays.asList(pol[2].split(",")));
             XgimiFacts closed = XgimiFacts.read(k -> hp.contains(k) ? "" : pm.getOrDefault(k, ""),
-                    f -> f.startsWith(pol[3]) ? null : files.get(f), kernel);
+                    f -> f.startsWith(pol[3]) ? null : files.get(f), kernel, () -> null, AboutTest::part);
             List<String> open = new java.util.ArrayList<>();
             for (String r : full) {
                 boolean config = r.startsWith("DLP controller|") || r.startsWith("FPGA|");
@@ -322,7 +361,7 @@ public final class AboutTest {
             Map<String, String> lp = new HashMap<>(pm);
             lp.put("ro.lumen.version", "1.0.10");
             lp.put(XgimiFacts.SYSTEM_FIRMWARE_PROP, "1.0.10");
-            XgimiFacts lumen = XgimiFacts.read(k -> lp.getOrDefault(k, ""), files::get, kernel);
+            XgimiFacts lumen = XgimiFacts.read(k -> lp.getOrDefault(k, ""), files::get, kernel, () -> null, AboutTest::part);
             List<String> about = new java.util.ArrayList<>();
             about.add("Model code|" + code);
             for (String r : full) if (!r.startsWith("Android|") && !r.startsWith("Kernel|")) about.add(r);
@@ -348,36 +387,39 @@ public final class AboutTest {
     static final String Z9X_DLP = "##DLP_TYPE\n# EN_DLP_TI3436 = 9\n# EN_DLP_TI8445 = 13\nDlpType = 13;\n";
 
     private static void engineTests() {
-        // the part only from a published fact of the model (DlpParts, the registry's dlp_controller); the config's DlpType
+        // the part only from a published fact of the model (the module's table assets/lumen_about/dlp_parts.tsv, written
+        // from the registry's dlp_controller; Lumen Installer's catalog row carries the same key); the config's DlpType
         // is the vendor's driver (EN_DLP_TI8445 = 13 runs the DLPC8455 of the X50 Ultra and TITAN lines, the two DLPC8555
         // of the AURA 3): it shows the maker only (a TITAN Noir Max user, 2026-11-30: About and Lumen Installer said DLPC8445)
-        LightEngine x = LightEngine.parse("G0111", X50_DLP, X50_FLASH);
+        LightEngine x = LightEngine.parse(part("G0111"), X50_DLP, X50_FLASH);
         eq(x.controller + "|" + x.firmware + "|" + x.fpga, "TI DLPC8455|9.4.128|160T", "engine: X50 Ultra, its published controller");
         for (String m : new String[] {"G0100", "H0061", "H0062", "H0063"}) {
-            eq(LightEngine.parse(m, X50_DLP, X50_FLASH).controller, "TI DLPC8455", "engine: " + m + " on the DLP473TE: DLPC8455");
+            eq(LightEngine.parse(part(m), X50_DLP, X50_FLASH).controller, "TI DLPC8455", "engine: " + m + " on the DLP473TE: DLPC8455");
         }
-        eq(LightEngine.parse("G0104", X50_DLP, null).controller, "2 x TI DLPC8555", "engine: AURA 3 Max, two DLPC8555");
-        LightEngine rs = LightEngine.parse("G0155", X50_DLP.replace("extFPGAType = 3;", "extFPGAType = 4;"), X50_FLASH.replace("9.4.128", "11.4.16"));
+        eq(LightEngine.parse(part("G0104"), X50_DLP, null).controller, "2 x TI DLPC8555", "engine: AURA 3 Max, two DLPC8555");
+        LightEngine rs = LightEngine.parse(part("G0155"), X50_DLP.replace("extFPGAType = 3;", "extFPGAType = 4;"), X50_FLASH.replace("9.4.128", "11.4.16"));
         eq(rs.controller + "|" + rs.firmware + "|" + rs.fpga, "Texas Instruments|11.4.16|PH1A400",
                 "engine: RS30 Ultra Max, no published controller: the maker with the firmware");
-        LightEngine p6 = LightEngine.parse("G0058", X50_DLP.replace("DlpType = 13;", "DlpType = 9;").replace("extFPGAType = 3;", "extFPGAType = 0;"), null);
+        LightEngine p6 = LightEngine.parse(part("G0058"), X50_DLP.replace("DlpType = 13;", "DlpType = 9;").replace("extFPGAType = 3;", "extFPGAType = 0;"), null);
         eq(p6.controller + "|" + p6.firmware + "|" + p6.fpga, "Texas Instruments||", "engine: Play 6, the enum's DLPC3436 is the driver, an FPGA of type NONE is no FPGA");
-        LightEngine z = LightEngine.parse("G0082", Z9X_DLP, null);
+        LightEngine z = LightEngine.parse(part("G0082"), Z9X_DLP, null);
         eq(z.controller + "|" + z.firmware + "|" + z.fpga, "Texas Instruments||", "engine: Z9X");
         for (String m : new String[] {"G0082", "G0130", "G0148", "G0155", "G0109", "G0110", "G0058", "X0000"}) {
-            check(!LightEngine.parse(m, X50_DLP, X50_FLASH).controller.contains("DLPC"),
+            check(!LightEngine.parse(part(m), X50_DLP, X50_FLASH).controller.contains("DLPC"),
                     "engine: " + m + " has no published controller, the vendor's driver enum names none");
         }
-        eq(LightEngine.parse("H0063", X50_DLP.replace("DlpType = 13;", "DlpType = 99;"), X50_FLASH).controller, "",
+        eq(LightEngine.parse(part("H0063"), X50_DLP.replace("DlpType = 13;", "DlpType = 99;"), X50_FLASH).controller, "",
                 "engine: a published part only where the unit's config names a TI controller");
-        eq(LightEngine.parse("H0063", null, X50_FLASH).controller, "", "engine: TITAN without its config file: nothing");
+        eq(LightEngine.parse(part("H0063"), null, X50_FLASH).controller, "", "engine: TITAN without its config file: nothing");
         eq(LightEngine.parse(null, X50_DLP, null).controller, "Texas Instruments", "engine: no model code, the maker");
-        eq(LightEngine.parse("G0111", X50_DLP.replace("DlpType = 13;", "DlpType = 12;"), X50_FLASH).controller, "", "engine: a group value is no chip name");
-        eq(LightEngine.parse("G0111", X50_DLP.replace("DlpType = 13;", "DlpType = 99;"), X50_FLASH).firmware, "", "engine: an unknown chip, no firmware either");
-        eq(LightEngine.parse("G0111", "DlpType = 13;\nextFPGAType = 3;\n", X50_FLASH).controller, "", "engine: no enum in the file, nothing shown");
-        eq(LightEngine.parse("G0111", "#DlpType = 13;\n# EN_DLP_TI8445 = 13\n", null).controller, "", "engine: a commented value is no value");
-        eq(LightEngine.parse("G0111", null, X50_FLASH).controller, "", "engine: no file, nothing");
-        eq(LightEngine.parse("G0111", X50_DLP, "DlpFlashImageVersion = 9.4.128abc;\n").firmware, "", "engine: an odd version is left out");
+        eq(LightEngine.parse(part("G0111"), X50_DLP.replace("DlpType = 13;", "DlpType = 12;"), X50_FLASH).controller, "", "engine: a group value is no chip name");
+        eq(LightEngine.parse(part("G0111"), X50_DLP.replace("DlpType = 13;", "DlpType = 99;"), X50_FLASH).firmware, "", "engine: an unknown chip, no firmware either");
+        eq(LightEngine.parse(part("G0111"), "DlpType = 13;\nextFPGAType = 3;\n", X50_FLASH).controller, "", "engine: no enum in the file, nothing shown");
+        eq(LightEngine.parse(part("G0111"), "#DlpType = 13;\n# EN_DLP_TI8445 = 13\n", null).controller, "", "engine: a commented value is no value");
+        eq(LightEngine.parse(part("G0111"), null, X50_FLASH).controller, "", "engine: no file, nothing");
+        eq(LightEngine.parse(part("G0111"), X50_DLP, "DlpFlashImageVersion = 9.4.128abc;\n").firmware, "", "engine: an odd version is left out");
+        eq(LightEngine.parse("  TI DLPC8455 ", X50_DLP, null).controller, "TI DLPC8455", "engine: the caller's part, trimmed");
+        eq(LightEngine.parse("", X50_DLP, null).controller, "Texas Instruments", "engine: no published part, the maker");
         eq(x.fpgaFirmware, "", "engine: no FPGA firmware from the config files alone");
         eq(x.withChipVersions(X50_DLP_IMAGE).fpgaFirmware, "1.3.5.8", "engine: the FPGA firmware of the HAL line (X50 Ultra v1.3.38)");
         eq(x.withChipVersions(X50_DLP_IMAGE).fpga + "|" + x.withChipVersions(X50_DLP_IMAGE).firmware, "160T|9.4.128",
@@ -400,7 +442,7 @@ public final class AboutTest {
         eq(x.withChipVersions("ext-fpga version:1.3.5.8 image version:9.4.131").firmware, "9.4.128", "engine: only the words flash version name it");
         eq(z.withChipVersions(HB_DLP_IMAGE).firmware, "6.13.7", "engine: Z9X without an image info file, the chip's version");
         eq(z.withChipVersions(HB_DLP_IMAGE).fpgaFirmware, "", "engine: ext-fpga version NULL is no FPGA firmware");
-        LightEngine none = LightEngine.parse("G0111", "DlpType = 99;\nextFPGAType = 3;\n# E_FPGA_DEV_TYPE_160T = 3\n", X50_FLASH);
+        LightEngine none = LightEngine.parse(part("G0111"), "DlpType = 99;\nextFPGAType = 3;\n# E_FPGA_DEV_TYPE_160T = 3\n", X50_FLASH);
         eq(none.withChipVersions(X50_DLP_IMAGE).firmware + "|" + none.withChipVersions(X50_DLP_IMAGE).fpgaFirmware, "|1.3.5.8",
                 "engine: no TI controller in the config, no controller firmware from the line (the FPGA still)");
     }
@@ -562,6 +604,9 @@ public final class AboutTest {
     }
 
     public static void main(String[] a) throws Exception {
+        Path tp = Paths.get(a[0], "assets", DlpParts.TABLE);
+        table = Files.isRegularFile(tp) ? new String(Files.readAllBytes(tp), StandardCharsets.UTF_8) : null;
+        tableTests();
         factsTests();
         engineTests();
         rowsTests();

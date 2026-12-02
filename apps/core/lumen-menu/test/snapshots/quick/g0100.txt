@@ -66,6 +66,7 @@ catalogue
     picture.3d choice wide/small/round
     lamp slider slider/wide/small/round
     picture.iris slider slider/wide/small/round
+    picture.iris_light toggle small/wide/round
     picture.mode choice wide/small/round
     picture.dv_screen action wide/small/round
     picture.dv_screen.size choice wide/small/round

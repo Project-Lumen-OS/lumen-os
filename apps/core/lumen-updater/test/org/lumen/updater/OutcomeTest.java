@@ -123,6 +123,9 @@ public final class OutcomeTest {
         eq("error 51", InstallError.DOWNGRADE, Outcome.installError(51));
         eq("error 60", InstallError.SPACE, Outcome.installError(60));
         eq("error 7", InstallError.CODE, Outcome.installError(7));
+        // code 20 after the second try: a partition the install copies changed under it, said in plain words
+        eq("error 20", InstallError.CHANGED, Outcome.installError(20));
+        eq("error 15", InstallError.CODE, Outcome.installError(15));
 
         System.out.println((failed == 0 ? "OK" : "FAILED") + ": " + passed + " passed, " + failed + " failed");
         if (failed != 0) System.exit(1);

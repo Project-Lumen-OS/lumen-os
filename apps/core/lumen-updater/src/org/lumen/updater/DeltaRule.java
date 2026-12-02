@@ -13,7 +13,8 @@ import java.util.Collection;
  * <p>
  * A delta that fails (its sha256 after the download's retries, its signed metadata, a 404 of its file, update_engine
  * refusing it or ending with an error a full package may not have) is refused and the full package of the same
- * manifest becomes the offer ({@link Newest#deltaFailed}). Plain Java: host test DeltaTest.
+ * manifest becomes the offer ({@link Newest#deltaFailed}). update_engine's code 20 is first taken as a change under
+ * the install and the same delta goes once more (ApplyEnd). Plain Java: host test DeltaTest.
  */
 final class DeltaRule {
     private DeltaRule() {}
@@ -33,6 +34,17 @@ final class DeltaRule {
     static boolean fits(UpdateManifest.Pkg d, String buildId, int versionCode) {
         return d.isDelta() && !buildId.isEmpty() && buildId.equals(d.fromBuildId)
                 && (d.fromVersionCode == 0 || d.fromVersionCode == versionCode);
+    }
+
+    /**
+     * {@code m} has a delta for the running build that failed on it ({@code refused}): its full package is the offer
+     * because of that, and the offer says so (the size jump from a few MB to the whole system needs a reason).
+     */
+    static boolean refusedFits(UpdateManifest m, String buildId, int versionCode, Collection<String> refused) {
+        for (UpdateManifest.Pkg d : m.deltas()) {
+            if (fits(d, buildId, versionCode) && refused.contains(d.sha256)) return true;
+        }
+        return false;
     }
 
     /**

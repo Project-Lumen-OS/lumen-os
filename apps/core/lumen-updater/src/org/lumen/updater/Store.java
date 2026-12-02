@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Persistent updater state (device-protected SharedPreferences, survives reboots and OTAs) plus an
@@ -59,6 +60,7 @@ public final class Store implements Newest.Offers {
     public void setState(UpdateState s) {
         boolean moved = s != state();
         SharedPreferences.Editor e = p.edit().putString("state", s.name());
+        if (s != UpdateState.INSTALLING) e.remove("finish_due");   // the last step belongs to its install only
         // 2026-11-04: READY / INSTALLING remember their boot (Outcome.staleBootState)
         if (s == UpdateState.READY || s == UpdateState.INSTALLING) e.putString("state_boot", bootId()); else e.remove("state_boot");
         e.apply();
@@ -126,6 +128,38 @@ public final class Store implements Newest.Offers {
         s.add(sha256);
         p.edit().putString("delta_refused", Ota.buildId() + "|" + String.join(",", s)).apply();
     }
+
+    /** Installs of package {@code sha256} that ended with update_engine's code 20 on the running build (ApplyEnd). */
+    public int applyFailures(String sha256) {
+        return ApplyEnd.failures(p.getString("apply_failed", ""), Ota.buildId(), sha256);
+    }
+
+    public void addApplyFailure(String sha256) {
+        p.edit().putString("apply_failed", ApplyEnd.failed(p.getString("apply_failed", ""), Ota.buildId(), sha256)).apply();
+    }
+
+    // ---- the install job of this process (not saved: a new process runs no job)
+    private static volatile boolean sInstallQueued;
+    private static final AtomicBoolean sRetry = new AtomicBoolean();
+
+    /**
+     * An install job runs (UpdateService.installNewest), from its last check until update_engine ends: the states it
+     * passes through before the writing starts are shown as the install (Shown).
+     */
+    public boolean installQueued() { return sInstallQueued; }
+
+    public void setInstallQueued(boolean on) {
+        if (sInstallQueued == on) return;
+        sInstallQueued = on;
+        changed();
+        Ota.announce(app, Shown.of(state(), on));   // Lumen Home's chip says the update runs, not that one waits
+    }
+
+    /** update_engine's end asks for the same package once more (ApplyEnd.Next.RETRY): the worker following it does it. */
+    public void requestRetry() { sRetry.set(true); }
+
+    /** Takes the request of {@link #requestRetry}: true once per request. */
+    public boolean takeRetry() { return sRetry.getAndSet(false); }
 
     public void clearOffer() {
         p.edit().remove("manifest").remove("pkg").remove("usb").remove("usb_path")
@@ -252,6 +286,17 @@ public final class Store implements Newest.Offers {
     public String pendingVersion() { return p.getString("pend_version", ""); }
     public String pendingFrom() { return p.getString("pend_from", ""); }
     public String pendingFromVersion() { return p.getString("pend_from_version", ""); }
+
+    /**
+     * update_engine wrote the other half without the slot switch (52) and the last copy is due (Finish). Kept across a
+     * restart of this app, so the worker that follows the install after it (watch) still does the step.
+     */
+    public boolean finishDue() { return p.getBoolean("finish_due", false); }
+
+    public void setFinishDue(boolean due) {
+        p.edit().putBoolean("finish_due", due).apply();
+        changed();
+    }
 
     public void clearPending() {
         p.edit().remove("pend_target").remove("pend_version").remove("pend_from").remove("pend_from_version").apply();

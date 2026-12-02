@@ -33,7 +33,7 @@ final class FirstStageTests {
     static final PostWrite STAGE_W = new PostWrite("rom_emmc_boot", "/vendor/bin/rom_emmc_boot.bin", "/vendor/bin/postinst_mtk",
             FwModel.list(sha(WRITER)), "mmcblk0boot0", "mmcblk0boot1", new long[] {0x1100, 0x1200}, new long[] {0x2400, 0x2500});
     static final FwModel STAGE = new FwModel("stage", FwModel.list("X0004"), FwModel.HB.stockList, FwModel.HB.pairs, FwModel.list(""), null,
-            "test", FwModel.list("mboot"), STAGE_W);
+            "test", FwModel.list("mboot"), FwModel.list(""), STAGE_W);
 
     /** an HB-like unit after XGIMI's update: mboot and optee differ, the other half's area holds an older first stage */
     static FakeBlocks updated(String s) { return unit(STAGE, s, "mboot", "optee", "rom_emmc_boot"); }
@@ -162,6 +162,21 @@ final class FirstStageTests {
             eq(p.refusal, null, "kept whole: no refusal");
             check(p.toCopy().isEmpty() && p.part("rom_emmc_boot").leave, "nothing to copy");
             eq(r.c.verifyEqual(p), null, "verify skips the kept parts");
+        });
+        t("first stage, slot set: an area a cut write left with its first 4 KiB zeroed cannot be kept as it is: the plan refuses", () -> {
+            FakeBlocks b = updated("_a");
+            Arrays.fill(b.parts.get("rom_emmc_boot_b"), 0, FwCopy.HEAD, (byte) 0);
+            Run r = new Run(STAGE, b, "_a", new Mem());
+            FwPlan p = r.c.plan(r.set, "_a", "_b", Collections.emptyMap(), Arrays.asList("mboot", "optee", "rom_emmc_boot"));
+            check(p.refusal != null && p.refusal.startsWith("rom_emmc_boot_b was left unfinished"), "fenced first stage kept: " + p.refusal);
+            check(p.part("rom_emmc_boot").fenced, "the first stage reads as fenced");
+        });
+        t("first stage area missing on this unit (no rom_emmc_boot_b): MISSING, and the plan refuses", () -> {
+            FakeBlocks b = updated("_a");
+            b.parts.remove("rom_emmc_boot_b");
+            eq(FwSet.of(STAGE, b.parts.keySet()).names(Verdict.MISSING), "[rom_emmc_boot]", "missing");
+            FwPlan p = new Run(STAGE, b, "_a", new Mem()).plan();
+            check(p.refusal != null && p.refusal.contains("rom_emmc_boot"), "refusal " + p.refusal);
         });
     }
 

@@ -65,8 +65,8 @@ import fwset  # noqa: E402
 FOLDER = "tools/devices/ota"
 KEYS = ("wire_id", "super_group", "vabc", "sig_size", "scanner", "manifest_tag", "package_tag", "repo",
         "ab_ota_partitions")
-OPTIONAL = ("stage_channel",)
-LISTS = ("ab_ota_partitions",)
+OPTIONAL = ("stage_channel", "last_copy")
+LISTS = ("ab_ota_partitions", "last_copy")
 # never in ab_ota_partitions: the AVB root (an update never writes vbmeta) and the dynamic partitions (in super, not
 # copied as static ones). mboot is the model's data in apps/core/lumen-fwcopy (2026-11-15: the XGIMI set is
 # copied like XGIMI's own update; the HB keeps it out by design decision), checked by device() through fwset.py
@@ -220,6 +220,11 @@ def device(root, codename, publish=False):
     if want is None or c["ab_ota_partitions"] != want:
         raise OtaError("%s: ab_ota_partitions=%s, the XGIMI set of %s (apps/core/lumen-fwcopy) is %s"
                        % (rel, " ".join(c["ab_ota_partitions"]), " ".join(d["models"]), " ".join(want or ["none"])))
+    last = fwset.last_list(d["models"])
+    if c.get("last_copy", []) != (last or []):
+        raise OtaError("%s: last_copy=%s, the last copy of %s (apps/core/lumen-fwcopy) is %s"
+                       % (rel, " ".join(c.get("last_copy", [])) or "(none)", " ".join(d["models"]),
+                          " ".join(last or []) or "(none)"))
     if c["wire_id"] != d["installer_id"]:
         raise OtaError("%s: wire_id %s is not the installer_id %s" % (rel, c["wire_id"], d["installer_id"]))
     if d["ota_engine"] == "none":
@@ -337,8 +342,9 @@ def image_props(img, dump=None):
 def check_image(dev, img, dump=None, scan=True):
     """The image is this device's public image with the OTA props: the device scanner passes (scan=False: only for the
     source of a delta that is a published release, see published()), then
-    ro.lumen.ota.device = wire_id, ro.lumen.ota.gate=1, ro.product.ab_ota_partitions = ota.conf, the manifest URL
-    on the manifest tag and a registry channel, a version with its O1 code. -> (props, channel)."""
+    ro.lumen.ota.device = wire_id, ro.lumen.ota.gate=1, ro.product.ab_ota_partitions = ota.conf (a published source
+    may also list ota.conf's last copy after it), the manifest URL on the manifest tag and a registry channel, a
+    version with its O1 code. -> (props, channel)."""
     c, root = dev["ota"], dev["root"]
     if not os.path.isfile(img):
         raise OtaError("no %s" % img)
@@ -358,7 +364,10 @@ def check_image(dev, img, dump=None, scan=True):
     if p.get("ro.lumen.ota.gate") != "1":
         errs.append("ro.lumen.ota.gate=%s, not 1 (no boot gate: never an OTA target)" % p.get("ro.lumen.ota.gate"))
     ab = [x for x in p.get("ro.product.ab_ota_partitions", "").split(",") if x]
-    if ab != c["ab_ota_partitions"]:
+    # a published delta source (scan=False) built before its last copy left update_engine's list (updater-x50-1202)
+    # still names it there: that build's own update_engine copies it, as for its full update; the delta is system only
+    old_list = not scan and c.get("last_copy") and ab == c["ab_ota_partitions"] + c["last_copy"]
+    if ab != c["ab_ota_partitions"] and not old_list:
         errs.append("ro.product.ab_ota_partitions=%s, ota.conf says %s" % (",".join(ab), ",".join(c["ab_ota_partitions"])))
     url = p.get("ro.lumen.ota.manifest_url", "")
     base = "https://github.com/%s/releases/download/%s/" % (c["repo"], c["manifest_tag"])

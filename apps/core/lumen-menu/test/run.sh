@@ -79,6 +79,19 @@ for w in '        if (f == FeatureId.SETTINGS_GEAR_KEY) return true;            
 done
 grep -qF 'c -> c.token, MenuProfile::gearShortChoice, GearKeyChoice.QUICK_MENU);' \
   "$HERE/src/org/lumen/projector/panel/GearKeyPrefs.java" || { echo "FAIL gear: GearKeyPrefs does not start on the profile's choice"; bad=1; }
+# the Lumen option Allow picture mode in game mode (game.picture_free): the menu's own row, off until the user turns it
+# on, the shared rule reads it (PictureSettingsRuleTest), the app hands it in at its start (GamePictureFreePrefs.install)
+for w in '        if (f == FeatureId.GAME_PICTURE_FREE) return true;             // GamePictureFreePrefs: where the profile names it' \
+         '        if (f == FeatureId.GAME_PICTURE_FREE) return GamePictureFreePrefs.get(c);' \
+         '            return GamePictureFreePrefs.set(c, value) && value.equals(GamePictureFreePrefs.get(c));'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL game picture option: ModuleScreens lost: $w"; bad=1; }
+done
+for w in '        GamePictureOption.install(() -> p.getBoolean(KEY, false));' \
+         '        return prefs(c).getBoolean(KEY, false) ? "on" : "off";' \
+         '        if (!"on".equals(token) && !"off".equals(token)) return false;'; do
+  grep -qxF -- "$w" "$HERE/src/org/lumen/projector/panel/GamePictureFreePrefs.java" \
+    || { echo "FAIL game picture option: GamePictureFreePrefs is not off by default or stores junk: $w"; bad=1; }
+done
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.FullLayoutTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ElderColorRuleTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GeneralChoicesTest || bad=1

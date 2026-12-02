@@ -430,6 +430,12 @@ consent_title_recovery=Installer la mise à jour ?
 consent_body_recovery=Le projecteur redémarre sur l'écran de mise à jour pendant environ 5 minutes, puis Lumen OS redémarre. Laissez l'adaptateur secteur branché et n'éteignez pas le projecteur. Seul le système Lumen OS est remplacé : vos applications, vos réglages et le micrologiciel XGIMI restent tels quels.
 ready_title_recovery=Redémarrage pour la mise à jour
 ready_body_recovery=Le projecteur redémarre maintenant et installe Lumen OS %1$s, environ 5 minutes. Laissez l'adaptateur secteur branché.
+inst_retry=Le premier essai a été interrompu. Nouvelle installation en cours.
+avail_full_after_delta=La petite mise à jour n’a pas pu être installée sur ce projecteur. Celle-ci contient le système complet.
+err_install_changed=L’installation a été interrompue. La version actuelle continue de fonctionner.
+err_install_changed_body=Cela peut arriver si l’entrée ou les réglages d’image changent pendant l’installation. Réessayez et ne changez ni l’entrée ni l’image pendant quelques minutes.
+fin_title=Fin de la mise à jour
+fin_body=Merci de ne pas changer d’entrée ni l’image. Cela prend quelques secondes.
 @common/strings_recents.xml
 recents_close_all=Tout fermer
 recents_empty=Aucune application ouverte

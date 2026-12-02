@@ -177,7 +177,8 @@ public final class MenuSpec {
                             FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT,
                             FeatureId.SOUND_KEY_TONE}}},
             {PROJECTION, new Object[][]{{null, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR}}},
-            {GAME, new Object[][]{{null, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM}}},
+            {GAME, new Object[][]{{null, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
+                    FeatureId.GAME_PICTURE_FREE}}},
             {EYE, new Object[][]{{null, FeatureId.EYE}}},
             {NETWORK, new Object[][]{                   // stock Settings > Network: Wi-Fi, a line, the hotspot rows
                     {null, FeatureId.NETWORK_WIFI},
@@ -265,7 +266,7 @@ public final class MenuSpec {
             FeatureId.SETTINGS_SCREENSAVER_DELAY, FeatureId.NETWORK_HOTSPOT, FeatureId.POWER_ON_MUSIC,
             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
             FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
-            FeatureId.PICTURE_INPUTS_SAME));
+            FeatureId.PICTURE_INPUTS_SAME, FeatureId.GAME_PICTURE_FREE));
 
     /**
      * Rows with no place in All settings that the quick menu editor still offers: picture off (option B 2026-11-26: it

@@ -135,9 +135,11 @@ public final class UpdaterActivity extends Activity {
         UpdateState s = st.state();
         if (s == UpdateState.INSTALLING) {
             UpdateService.start(this, UpdateService.ACTION_WATCH, false);
-        } else if (s != UpdateState.READY && s != UpdateState.CHECKING && autoCheckDue()) {
+        } else if (s != UpdateState.READY && s != UpdateState.CHECKING && !Shown.preparing(s, st.installQueued())
+                && autoCheckDue()) {
             // every opening reads the manifests again, also with an offer found, downloading, paused or downloaded,
-            // so the screen never shows an older build than the newest published one; a result after a restart stays
+            // so the screen never shows an older build than the newest published one; a result after a restart stays;
+            // an install that prepares checks right before it starts by itself (Newest.beforeInstall)
             bg(() -> Checker.check(this));
         }
     }
@@ -308,8 +310,9 @@ public final class UpdaterActivity extends Activity {
     private void refresh() {
         Store st = Store.get(this);
         UpdateState s = st.state();
-        String key = screen + "|" + s + "|" + st.errorRes() + "|" + st.errorArg() + "|" + st.lastResult()
-                + "|" + st.autoMode() + "|" + Ota.betaOn() + "|" + st.statsOn() + "|" + working + "|" + Locale.getDefault();
+        String key = screen + "|" + s + "|" + Shown.preparing(s, st.installQueued()) + "|" + st.errorRes() + "|"
+                + st.errorArg() + "|" + st.lastResult() + "|" + st.autoMode() + "|" + Ota.betaOn() + "|" + st.statsOn()
+                + "|" + working + "|" + Locale.getDefault();
         if (key.equals(renderedKey)) {
             updateDynamic(st);
             return;
@@ -426,6 +429,8 @@ public final class UpdaterActivity extends Activity {
             LiveScreen v = LiveScreen.of(s);
             if (v == LiveScreen.NEWER || v == LiveScreen.CURRENT) return renderLive(st, v, m);
         }
+        // the install job's last check and preparation: the install, never the offer it passes through (Shown)
+        if (Shown.preparing(s, st.installQueued())) return renderInstalling(st, ver);
         switch (s) {
             case CHECKING:
                 title(getString(R.string.status_checking));
@@ -438,6 +443,11 @@ public final class UpdaterActivity extends Activity {
                 if (p != null) {
                     String size = Formatter.formatShortFileSize(this, p.size);
                     body(getString(p.isDelta() ? R.string.avail_size_delta : R.string.avail_size_full, size), Ui.DIM);
+                    // the whole system after the small update failed here: say why it is that big now
+                    if (!p.isDelta() && m != null
+                            && DeltaRule.refusedFits(m, Ota.buildId(), Ota.currentVersionCode(), st.refusedDeltas())) {
+                        body(getString(R.string.avail_full_after_delta), Ui.DIM);
+                    }
                 }
                 if (s == UpdateState.PAUSED) {
                     addProgress(true);
@@ -472,15 +482,7 @@ public final class UpdaterActivity extends Activity {
                 if (m != null) changelog(m);
                 return f;
             case INSTALLING:
-                title(getString(R.string.inst_title, ver));
-                addProgress(true);
-                body(getString(R.string.inst_hint), Ui.DIM);
-                row = buttons();
-                // the install goes on with the screen closed; Cancel throws it away and never has the focus first
-                addButton(row, R.string.btn_close, ButtonLook.Role.SECONDARY, v -> finish());
-                addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
-                        v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
-                return firstFocus();
+                return renderInstalling(st, ver);
             case READY:
                 if (Ota.T.install.installsAfterRestart) {
                     // READY lasts only the seconds between the BCB and the restart into the recovery, which
@@ -508,6 +510,24 @@ public final class UpdaterActivity extends Activity {
             default:
                 return renderIdle(st);
         }
+    }
+
+    /**
+     * The install, also while it prepares (Shown.preparing; updateDynamic lets the bar glide with its own words): the
+     * progress, the note of a second try (ApplyEnd), the hint, then Close and Cancel. The install goes on with the
+     * screen closed; Cancel throws it away and never has the focus first.
+     */
+    private View renderInstalling(Store st, String ver) {
+        title(getString(R.string.inst_title, ver));
+        addProgress(true);
+        UpdateManifest.Pkg p = pkg();
+        if (p != null && st.applyFailures(p.sha256) > 0) body(getString(R.string.inst_retry), Ui.TEXT);
+        body(getString(R.string.inst_hint), Ui.DIM);
+        LinearLayout row = buttons();
+        addButton(row, R.string.btn_close, ButtonLook.Role.SECONDARY, v -> finish());
+        addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
+                v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
+        return firstFocus();
     }
 
     /**
@@ -773,7 +793,8 @@ public final class UpdaterActivity extends Activity {
 
     private void updateDynamic(Store st) {
         if (progress == null) return;
-        UpdateState s = st.state();
+        boolean preparing = Shown.preparing(st.state(), st.installQueued());
+        UpdateState s = preparing ? UpdateState.INSTALLING : st.state();
         if (s == UpdateState.DOWNLOADING || s == UpdateState.PAUSED) {
             long b = st.dlBytes(), t = st.dlTotal();
             float f = t > 0 ? (float) b / t : -1f;
@@ -791,10 +812,11 @@ public final class UpdaterActivity extends Activity {
                 }
             }
         } else if (s == UpdateState.INSTALLING) {
+            // preparing: no per cent yet (the stored one is of the last install), the bar glides
             float f = st.progress();
-            progress.set(f);
-            if (figure != null) figure.setText(percent(f));
-            if (progressText != null) progressText.setText("");
+            progress.set(preparing ? -1f : f);
+            if (figure != null) figure.setText(preparing ? "" : percent(f));
+            if (progressText != null) progressText.setText(preparing ? getString(R.string.inst_preparing) : "");
             if (etaText != null) etaText.setText("");
         } else if (s == UpdateState.CHECKING) {
             progress.set(-1f);

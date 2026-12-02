@@ -22,6 +22,7 @@
     <string name="avail_title">Доступна Lumen OS %1$s</string>
     <string name="avail_size_full">Повне оновлення · %1$s</string>
     <string name="avail_size_delta">Оновлення · %1$s</string>
+    <string name="avail_full_after_delta">Невелике оновлення не вдалося встановити на цей проєктор. Це оновлення містить усю систему.</string>
     <string name="avail_whats_new">Що нового</string>
     <string name="btn_download_install">Завантажити й установити</string>
     <string name="btn_install">Установити</string>
@@ -44,6 +45,9 @@
     <string name="inst_title">Установлення Lumen OS %1$s</string>
     <string name="inst_hint">Можна дивитися далі. Проєктор перезапуститься лише за вашою командою.</string>
     <string name="inst_preparing">Підготовка…</string>
+    <string name="fin_body">Будь ласка, не перемикайте вхід і не змінюйте зображення. Це займе кілька секунд.</string>
+    <string name="fin_title">Завершуємо оновлення</string>
+    <string name="inst_retry">Перша спроба перервалася. Встановлюємо ще раз.</string>
     <string name="ready_title">Перезапустіть, щоб завершити</string>
     <string name="ready_body">Lumen OS %1$s установлено. Перезапуск триватиме близько 2 хвилин.</string>
     <string name="btn_restart_now">Перезапустити</string>
@@ -86,6 +90,8 @@
     <string name="err_hash">Завантаження пошкоджено, його буде завантажено знову.</string>
     <string name="err_install">Не вдалося встановити оновлення (код %1$d). Поточна версія працює далі.</string>
     <string name="err_install_unknown">Не вдалося встановити оновлення. Поточна версія працює далі.</string>
+    <string name="err_install_changed">Встановлення перервалося. Поточна версія працює далі.</string>
+    <string name="err_install_changed_body">Так буває, якщо під час встановлення перемкнути вхід або змінити налаштування зображення. Спробуйте ще раз і кілька хвилин не перемикайте вхід і не змінюйте зображення.</string>
     <string name="err_downgrade">Це оновлення старіше за встановлену систему, тому його не встановлено.</string>
     <string name="err_space_device">На проєкторі недостатньо місця для оновлення.</string>
     <string name="btn_retry">Спробувати ще</string>

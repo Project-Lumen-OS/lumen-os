@@ -235,6 +235,26 @@ public final class PictureSettingsRuleTest {
         for (FeatureId f : FeatureId.values()) {
             if (f != pm) check(!PictureSettingsRule.gamePictureMode(f), f + " is not the picture mode list");
         }
+        // the Lumen option Allow picture mode in game mode (AVS TITAN owner): the list opens in game mode, the rows that
+        // add frames of delay stay closed, off again = stock
+        GamePictureOption.install(() -> true);
+        try {
+            for (int m : new int[]{1, 2, 4, 5, 9, 10, 16, 29}) {
+                for (int hdr : new int[]{0, 1, 2, 6}) {
+                    eq(null, note(l, pm, true, m, hdr), "option on, game on: picture mode " + m + " content " + hdr + " opens");
+                }
+            }
+            for (FeatureId f : PictureSettingsRule.GAME_LATENCY) {
+                if (PictureSettingsRule.onPage(l, f)) eq(g, note(l, f, true, 2, 1), "option on, game on: " + f + " stays closed");
+            }
+        } finally {
+            GamePictureOption.install(null);
+        }
+        check(!GamePictureOption.on(), "no option installed: off");
+        eq(g, note(l, pm, true, 2, 1), "option gone: the list is closed again in game mode");
+        GamePictureOption.install(() -> false);
+        eq(g, note(l, pm, true, 2, 1), "option off: the list is closed in game mode");
+        GamePictureOption.install(null);
     }
 
     /**

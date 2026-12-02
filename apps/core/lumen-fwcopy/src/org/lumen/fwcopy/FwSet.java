@@ -125,12 +125,42 @@ public final class FwSet {
     public static List<String> updateNames(FwModel m) {
         List<String> r = of(m, null).copy();
         r.removeAll(m.installOnly);
+        r.removeAll(m.lastCopy);
         r.removeAll(postNames(m));
         return r;
     }
 
+    /**
+     * The partitions the updater copies itself on this model, as the last step before the switch to the updated half
+     * ({@link FwModel#lastCopy}: the vendor's read-write xgimiconfig), in the set's order; empty where update_engine
+     * copies the whole set.
+     */
+    public static List<String> lastNames(FwModel m) {
+        List<String> r = of(m, null).copy();
+        r.retainAll(m.lastCopy);
+        return r;
+    }
+
+    /** The list a Lumen image of this model names in ro.lumen.ota.last_copy ("" = none). */
+    public static String lastList(FwModel m) { return String.join(",", lastNames(m)); }
+
     /** The list a Lumen image of this model gives update_engine (ro.product.ab_ota_partitions). */
     public static String updateList(FwModel m) { return String.join(",", updateNames(m)); }
+
+    /**
+     * The updater's check of the running image's last copy (ro.lumen.ota.last_copy): exactly this model's
+     * {@link #lastList}, else the vendor's read-write partition would be in update_engine's list or in nobody's.
+     * null = right.
+     */
+    public static String checkLastList(String code, String list) {
+        FwModel m = FwModel.of(code);
+        if (m == null) return "unknown model " + code;
+        if (m.refusal != null) return m.refusal;
+        String want = lastList(m);
+        String l = list == null ? "" : list.trim();
+        return want.equals(l) ? null : "the image copies last " + (l.isEmpty() ? "nothing" : l) + ", the last copy of "
+                + m.family + " is " + (want.isEmpty() ? "nothing" : want);
+    }
 
     /**
      * The updater's check of the running image's list: it must be exactly this model's update list, else update_engine

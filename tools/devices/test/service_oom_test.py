@@ -95,6 +95,8 @@ EXEC = {
     "/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko": "exec: loads one kernel module, init waits",
     "/system/bin/sh /system/etc/z9x/z9x_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_wbtable.sh": "exec at post-fs-data: copies the unit's laser tables once, "
+                                                         "init waits",
     "/system/bin/sh /system/etc/z9x/z9x_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/z9x/z9x_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/z9x/z9x_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
