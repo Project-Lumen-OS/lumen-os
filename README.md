@@ -77,7 +77,6 @@ and the page [Restore the XGIMI system](https://lumen-os.net/en/restore/) has th
 - [Lumen Installer](https://github.com/Project-Lumen-OS/lumen-installer)
 - [Report a problem](https://github.com/Project-Lumen-OS/lumen-os/issues)
 - [What changed in each version](CHANGELOG.md)
-- [Build Lumen OS yourself](docs/selfbuild/en.md)
 
 ## Support the project
 

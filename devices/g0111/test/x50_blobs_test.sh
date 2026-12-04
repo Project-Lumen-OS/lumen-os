@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests of the one blobs reader tools/ota/image/z9x_blobs.sh with the X50 family's data (devices/g0111/image/
+# Host tests of the one blobs reader release/ota/image/z9x_blobs.sh with the X50 family's data (devices/g0111/image/
 # blobs.conf and x50_blobs_allow.txt: the user's own codec / audio files
 # and the stock eye-protection drawer nativeui from z9x_blobs<slot> at post-fs-data), of x50_nui.rc and
 # x50_blobs.rc, and of the format of x50_blobs_allow.txt. POSIX sh, on the Mac, no projector:
@@ -10,7 +10,7 @@
 # one's structure and made-up files (x50_fixture.py; no proprietary file is ever used), 0-byte placeholders under
 # system/, the bind= targets under vendor/ and apex/, the partition as a plain 16 MiB file
 # dev/block/mapper/z9x_blobs_b, and data/vendor/tmp with the native-UI fifos of an earlier boot. The stubs of
-# tools/ota/test/stubs (unchanged) stand in for getprop, setprop, log, timeout, chcon and chown; mount and umount
+# release/ota/test/stubs (unchanged) stand in for getprop, setprop, log, timeout, chcon and chown; mount and umount
 # are this test's own (they record and drop binds; a bind over $Z9X_T/mount_fail_dst fails). Every case fails on
 # any output of the script and on a run longer than 20 s (an open of a fifo without a peer would block).
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir.
@@ -18,8 +18,8 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 IMG=$G/devices/g0111/image
-READER=$G/tools/ota/image/z9x_blobs.sh
-STUBS=$G/tools/ota/test/stubs
+READER=$G/release/ota/image/z9x_blobs.sh
+STUBS=$G/release/ota/test/stubs
 INST=$G/installer
 ONLY=${1-}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/x50_blobs_test.XXXXXX") || exit 1
@@ -626,9 +626,9 @@ static() {
       cmp -s "$IMG/x50_blobs_allow.txt" "$INST/lib/x50/blobs_allow.txt" \
         || fail "installer/lib/x50/blobs_allow.txt differs from devices/g0111/image/x50_blobs_allow.txt"
       # the nine codec / audio lines are the Z9X set's, byte for byte (the X50 stock copies have the same sha256)
-      grep -E '^[0-9a-f]{64} ' "$G/tools/ota/image/blobs_allow.txt" > "$WORK/z9x.lines"
+      grep -E '^[0-9a-f]{64} ' "$G/release/ota/image/blobs_allow.txt" > "$WORK/z9x.lines"
       grep -E '^[0-9a-f]{64} ' "$IMG/x50_blobs_allow.txt" | grep -v ' need=eye' > "$WORK/x50.lines"
-      cmp -s "$WORK/z9x.lines" "$WORK/x50.lines" || fail "the codec / audio lines differ from tools/ota/image/blobs_allow.txt"
+      cmp -s "$WORK/z9x.lines" "$WORK/x50.lines" || fail "the codec / audio lines differ from release/ota/image/blobs_allow.txt"
       python3 - "$IMG/x50_blobs_allow.txt" <<'PY' || fail "format"
 import re, sys
 n = {"place": 0, "bind": 0, "eye": 0, "alt": 0}; sets = []
@@ -678,7 +678,7 @@ PY
         grep -qx "    $l" "$WORK/stop" || fail "the stopped trigger lacks '$l'"
       done
       grep -E '^ *(user|group|seclabel|capabilities|exec|setenv) ' "$IMG/x50_nui.rc" && fail "x50_nui.rc changes the stock user, label or environment"
-      [ "$(grep -v '^#' "$G/tools/ota/image/z9x_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_blobs.sh')" ] \
+      [ "$(grep -v '^#' "$G/release/ota/image/z9x_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_blobs.sh')" ] \
         || fail "z9x_blobs.rc is not only the post-fs-data exec of z9x_blobs.sh"
       # the X50 family's reader settings: the 16 MiB partition (256 x 64 KiB), 8 MiB members, the eye group, the zip APEX
       want="tag=x50_blobs allow=x50_blobs_allow.txt blocks=256 tmpfs=32m maxf=8388608 eye=1 src_partition=1 stock_apex=zip"
@@ -687,7 +687,7 @@ PY
       grep -nE 'nuififo' "$READER" | grep -vE 'rm -f|for f in nuififo|^[0-9]+:#|say "removed' && fail "the reader uses the fifo other than to remove it"
       grep -nE '(<|>)[^&]*nuififo|exec [0-9]' "$READER" "$IMG/x50_nui.rc" && fail "a redirection to the fifo"
       # verify_tree_x50.py lets only these two /system/etc files name the fifo
-      grep -l nuififo "$IMG/x50_blobs_allow.txt" "$G/tools/ota/image/z9x_blobs.rc" "$IMG/x50_netadb.rc" "$IMG/blobs.conf" \
+      grep -l nuififo "$IMG/x50_blobs_allow.txt" "$G/release/ota/image/z9x_blobs.rc" "$IMG/x50_netadb.rc" "$IMG/blobs.conf" \
         && fail "another staged file names the fifo"
       # no model list in the reader: the image's own codes (ro.lumen.models) on that very model, an XGIMI code
       grep -nE 'G0[0-9]{3}|H0[0-9]{3}' "$READER" | grep -v ':[0-9]*: *#' && fail "the reader names a model code outside its comments"

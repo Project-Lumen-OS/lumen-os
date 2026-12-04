@@ -20,7 +20,7 @@ public final class HeaderTest {
 
     public static void main(String[] a) throws Exception {
         Path root = Paths.get(a[0]);
-        MenuProfile hb = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/goat_elegant/menu.json")),
+        MenuProfile hb = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0130/menu.json")),
                 StandardCharsets.UTF_8));
         MenuSpec spec = MenuSpec.of(hb);
         for (String sec : spec.sections.keySet()) {
@@ -48,7 +48,7 @@ public final class HeaderTest {
                 "one picture slider left keeps them");
 
         // the stock line between two groups (Z9X, Play 6 Keystone page): never at the top, never without rows below
-        for (String dev : new String[] {"horse_popular", "dragon_healthy"}) {
+        for (String dev : new String[] {"g0082", "g0058"}) {
             MenuProfile p = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/" + dev + "/menu.json")),
                     StandardCharsets.UTF_8));
             MenuSpec s = MenuSpec.of(p);

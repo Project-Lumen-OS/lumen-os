@@ -38,7 +38,7 @@ public final class ColorTempRuleTest {
         eq("read failed not known", false, ColorTempRule.known(false, null));
         eq("no read index", -1, ColorTempRule.index(null));
         // ---- the wire list matches ColorTemp (row order = CT_ORDER)
-        String src = new String(Files.readAllBytes(Paths.get(a[0], "../vendor/xgimi/hidl-gmpf/src/org/lumen/projector/hal/ColorTemp.java")),
+        String src = new String(Files.readAllBytes(Paths.get(a[0], "../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/ColorTemp.java")),
                 StandardCharsets.UTF_8);
         eq("enum order", true, src.contains("D65(16), COLOR_TEMP_1(17);"));
         eq("2 wires", 2, ColorTempRule.WIRES.length);

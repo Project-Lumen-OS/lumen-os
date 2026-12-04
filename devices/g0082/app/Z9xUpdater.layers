@@ -1,0 +1,7 @@
+# Recipe of the Z9X updater, read by tools/devices/assemble_app.py, tools/devices/build_apps.sh and the Z9X gate
+# (tools/play6/z9x_gate.sh): the one updater app apps/updater (README.md) with the update_engine manifest and the
+# Z9X's own target, devices/g0082/apps/updater/target.spec.
+app       Z9xUpdater
+include   apps/updater/app.modules
+file      apps/updater/AndroidManifest.xml AndroidManifest.xml
+gen       apps/updater/tools/UpdaterTarget.java devices/g0082/apps/updater/target.spec src/org/lumen/updater/Target.java

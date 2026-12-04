@@ -15,7 +15,7 @@ V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super
 - Image: the X50 family recipe (`build.conf`, steps `devices/g0111/image/steps.tsv`) with this model's identity
   (`image/h0062_prop_pub.txt`, `image/h0062_model_prop.txt` = the stock H0062 file by the rule of `x50_props.py`). No tool names
   this model: `devices/g0111/image/x50_family.py` reads the family from the build descriptors.
-- In-trial installer (apps/LumenDsuInstall): profile `titanpro`, image `h0062`, DRY rows on v1.2.99 and v1.2.54 (check and dry
+- In-trial installer (apps/live-installer): profile `titanpro`, image `h0062`, DRY rows on v1.2.99 and v1.2.54 (check and dry
   run only), every other version refused. Every other image is refused on it.
 - Lumen Installer: `catalog.conf` (tag `titanpro-{version}`, the trial copy `system_dsu.img`). In catalog-v2.json only (Lumen
   Installer 1.0.4 and later): 1.0.3 refuses the whole catalog.json for a model code that is not a G and four digits. The

@@ -40,7 +40,7 @@ PLACES = [
     (P + "display/UiResPanel.java", "TextView n = text(c, Text.", [40]),
     (P + "display/UiResPanel.java", "TextView now = text(c, Text.", [36]),
     # voice orb
-    ("apps/common/projector/src/org/lumen/projector/voice/OrbView.java", "replyPaint.setTextSize(Text.", [40]),
+    ("apps/LumenProjector/core/src/org/lumen/projector/voice/OrbView.java", "replyPaint.setTextSize(Text.", [40]),
     # wall colour
     ("apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java", "R.string.lumen_wallcolor_title, Theme.Text.", [40]),
     # X50 1.x screens
@@ -56,8 +56,8 @@ PLACES = [
     (X + "LensMemoryActivity.java", "R.string.lumen_m_lens_memory), Theme.Text.", [48]),
     (X + "LensMemoryActivity.java", "current ? Theme.Text.", [40, 40]),
     # eye guard
-    ("apps/X50EyeGuard/src/org/lumen/x50/eyeguard/CoverActivity.java", "title.setTextSize(", [44]),
-    ("apps/X50EyeGuard/src/org/lumen/x50/eyeguard/NoticeActivity.java", "title.setTextSize(", [40]),
+    ("apps/eyeguard/src/org/lumen/x50/eyeguard/CoverActivity.java", "title.setTextSize(", [44]),
+    ("apps/eyeguard/src/org/lumen/x50/eyeguard/NoticeActivity.java", "title.setTextSize(", [40]),
     # updater
     ("apps/core/lumen-updater/src/org/lumen/updater/Ui.java", "BODY = Theme.Text.", [36]),
     ("apps/core/lumen-updater/src/org/lumen/updater/Ui.java", "NOTICE_TITLE = Theme.Text.", [52]),
@@ -65,23 +65,23 @@ PLACES = [
     ("apps/core/lumen-updater/src/org/lumen/updater/Ui.java", "ROW = Theme.Text.", [34]),
     ("apps/core/lumen-updater/src/org/lumen/updater/Ui.java", "ROW_VALUE = Theme.Text.", [32]),
     # Lumen Info
-    ("apps/LumenInfo/src/org/lumen/info/MainActivity.java", "focusable(getString(names[i]), Theme.Text.", [36]),
-    ("apps/LumenInfo/src/org/lumen/info/MainActivity.java", "text(r.label, Theme.Text.", [32]),
-    ("apps/LumenInfo/src/org/lumen/info/MainActivity.java", "getString(R.string.na) : r.value, Theme.Text.", [32]),
-    ("apps/LumenInfo/src/org/lumen/info/MainActivity.java", "focusable(label, Theme.Text.", [32]),
-    ("apps/LumenInfo/src/org/lumen/info/MainActivity.java", "text(label, Theme.Text.", [34]),
-    ("apps/LumenInfo/src/org/lumen/info/MainActivity.java", "text(value.get(), Theme.Text.", [34]),
+    ("support/apps/LumenInfo/src/org/lumen/info/MainActivity.java", "focusable(getString(names[i]), Theme.Text.", [36]),
+    ("support/apps/LumenInfo/src/org/lumen/info/MainActivity.java", "text(r.label, Theme.Text.", [32]),
+    ("support/apps/LumenInfo/src/org/lumen/info/MainActivity.java", "getString(R.string.na) : r.value, Theme.Text.", [32]),
+    ("support/apps/LumenInfo/src/org/lumen/info/MainActivity.java", "focusable(label, Theme.Text.", [32]),
+    ("support/apps/LumenInfo/src/org/lumen/info/MainActivity.java", "text(label, Theme.Text.", [34]),
+    ("support/apps/LumenInfo/src/org/lumen/info/MainActivity.java", "text(value.get(), Theme.Text.", [34]),
     # Lumen OS Live (the in-Live install)
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "CARD_TITLE = Theme.Text.", [42]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "STEP = Theme.Text.", [44]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", " BODY = Theme.Text.", [38]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", " LINE = Theme.Text.", [36]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "LINE_TITLE = Theme.Text.", [36]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "ITEM = Theme.Text.", [34]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "SUB = Theme.Text.", [32]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "PILL = Theme.Text.", [34]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "INFO = Theme.Text.", [40]),
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "BUTTON_TEXT = Theme.Text.", [38]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "CARD_TITLE = Theme.Text.", [42]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "STEP = Theme.Text.", [44]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", " BODY = Theme.Text.", [38]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", " LINE = Theme.Text.", [36]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "LINE_TITLE = Theme.Text.", [36]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "ITEM = Theme.Text.", [34]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "SUB = Theme.Text.", [32]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "PILL = Theme.Text.", [34]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "INFO = Theme.Text.", [40]),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "BUTTON_TEXT = Theme.Text.", [38]),
     # the two pane page (problem report)
     ("apps/core/lumen-ui/src/org/lumen/ui/page/PaneStyle.java", "FOOT = Theme.Text.", [22]),
     ("apps/core/lumen-ui/src/org/lumen/ui/page/PaneStyle.java", "ROW_TITLE = Theme.Text.", [32, 24]),
@@ -98,7 +98,7 @@ WEIGHTS = [
 
 # (file, fragment of a title's line, fragment of its text's line): the title is at least as large as its text
 HEADS = [
-    ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java", "LINE_TITLE = Theme.Text.", " LINE = Theme.Text."),
+    ("apps/live-installer/src/org/lumen/dsuinstall/Look.java", "LINE_TITLE = Theme.Text.", " LINE = Theme.Text."),
     ("apps/core/lumen-updater/src/org/lumen/updater/Ui.java", "NOTICE_TITLE = Theme.Text.", " BODY = Theme.Text."),
     (X + "LensMemoryActivity.java", "R.string.lumen_m_lens_memory), Theme.Text.", "current ? Theme.Text."),
 ]

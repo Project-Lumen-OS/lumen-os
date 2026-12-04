@@ -15,15 +15,15 @@ firmware (never typed from memory); the rules below are the same for every model
 
 Rules:
   registry  device.conf models holds the code; its vendor_firmware is the chain's firmware facts, nothing else
-  hal       a model with a derived HIDL table (hal/codes.from in its chain): the table equals what tools/hal/derive.py
+  hal       a model with a derived HIDL table (hal/codes.from in its chain): the table equals what vendors/xgimi/tools/hal/derive.py
             derives now (so a hand-edited or stale number is red), every stock table it is derived from is the
             hidl_stock.py table of the firmware fact's library (sha256), and the firmware facts name exactly those tables
-  needs     a row of devices/_hal/gmpf-hidl/needs.tsv that sends a method the model's table lacks is not shown
+  needs     a row of vendors/xgimi/hal-tables/gmpf-hidl/needs.tsv that sends a method the model's table lacks is not shown
   menu      a row or option the model shows that devices/_menu/stock_nodes.tsv ties to stock nodes has one of them in
             the model's stock tree; every 'stock only' node is shown through stock_nodes.tsv or is a gap
   restore   catalog.conf restore_file is the stock update_bin; every restore_files row is a vendor_firmware version of
             that file in the firmware folder; restore_stock maps each vendor_firmware to itself
-  remotes   every vendor remote of the firmware has a devices/_remotes/remotes.tsv row listing the code
+  remotes   every vendor remote of the firmware has a vendors/xgimi/remotes/remotes.tsv row listing the code
   scope     'trial': no updates, no channel, no installer.conf (nothing can install it)
   blocked   a table whose absent call the app names directly (derive.py '# blocked') has no image recipe (build.conf)
 Exit 0 green, 1 red (one FAIL line per finding).
@@ -35,8 +35,8 @@ import sys
 
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-sys.path.insert(0, os.path.join(G, "tools", "hal"))
-sys.path.insert(0, os.path.join(G, "tools", "ota"))
+sys.path.insert(0, os.path.join(G, "vendors", "xgimi", "tools", "hal"))
+sys.path.insert(0, os.path.join(G, "release", "ota"))
 import devices  # noqa: E402
 import layered  # noqa: E402
 import menu_layers  # noqa: E402
@@ -95,7 +95,7 @@ def sha_header(rel):
 
 node_map = [(r[0], r[1].split()) for r in rows(os.path.join(G, "devices/_menu/stock_nodes.tsv"))]
 needs = derive.needs(G)
-remotes = [r for r in rows(os.path.join(G, "devices/_remotes/remotes.tsv")) if len(r) > 9]
+remotes = [r for r in rows(os.path.join(G, "vendors/xgimi/remotes/remotes.tsv")) if len(r) > 9]
 models = 0
 for c, d in sorted(devices.load_all(G).items()):
     F = facts_of(c)

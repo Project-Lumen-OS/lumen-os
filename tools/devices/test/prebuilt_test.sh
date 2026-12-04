@@ -93,6 +93,20 @@ ok({e[0]: e[2] for e in lay if e[0].startswith("lib/") and e[1] == "file"} == {"
 exp = prebuilt.expected(st)
 ok(set(exp) == {"system/app/Fake" + ("" if e[0] == "." else "/" + e[0]) for e in lay} and exp["system/app/Fake/Fake.apk"][2] == sha,
    "expected(): the image checks' view of the staged app below system/app")
+ok(exp["system/app/Fake/lib/arm64/liba.so"][1] == 0o755 and not prebuilt.fs_config_pack(st),
+   "expected(): without a pack line (and for an erofs or tar pack without --mount-point) the libraries are the layout's 0755")
+# a pack that applies the AOSP fs_config defaults (the HB: mkfs.erofs --mount-point; Play 6: build_image) writes 0644
+for pack in ("erofs -zlz4hc,9 --mount-point=/ --file-contexts={t}/file_contexts", "build_image {IMAGE_INFO} /src"):
+    open(os.path.join(st, "build.conf"), "w").write("codename=x\nprebuilt=Fake\npack=%s\n" % pack)
+    exp2 = prebuilt.expected(st)
+    ok(prebuilt.fs_config_pack(st) and set(exp2) == set(exp)
+       and all(exp2[k][1] == (0o644 if exp[k][0] == "file" else 0o755) and exp2[k][2] == exp[k][2] for k in exp),
+       "expected(): pack %s applies the fs_config defaults: every file 0644, folders 0755, the same pins" % pack.split()[0])
+for pack in ("erofs -b4096 -zlz4hc -E noinline_data", "erofs_tar -b4096 -zlz4hc -E noinline_data -T1230768000"):
+    open(os.path.join(st, "build.conf"), "w").write("codename=x\nprebuilt=Fake\npack=%s\n" % pack)
+    ok(not prebuilt.fs_config_pack(st) and prebuilt.expected(st) == exp,
+       "expected(): pack %s keeps the tree's modes (libraries 0755)" % pack.split()[0])
+open(os.path.join(st, "build.conf"), "w").write("codename=x\nprebuilt=Fake\n")
 refused(lambda: prebuilt.libs(r, apk(os.path.join(W, "x.apk"), {"lib/armeabi-v7a/liba.so": b"x"})),
         "an APK with libraries of another ABI is refused")
 refused(lambda: prebuilt.libs(r, apk(os.path.join(W, "y.apk"), {})), "an APK without libraries is refused")

@@ -19,4 +19,5 @@
     <string name="lumen_m_3d_high_fps">لا تتوفر إعدادات 3D مع معدل الإطارات العالي</string>
     <string name="lumen_m_dble_off_3d">إيقاف DBLE في وضع 3D</string>
     <string name="lumen_m_dble_off_3d_note">لنظارات 3D بتقنية DLP-Link</string>
+    <string name="lumen_m_native_fps_off_3d">إيقاف معدل الإطارات الأصلي في وضع 3D</string>
 </resources>

@@ -8,17 +8,18 @@ present (HB_V130 / HB_V148, Z9X_V61519 / Z9X_V61558 / Z9X_V61562), so the check-
 import os, shutil, subprocess, sys, tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-I = "devices/goat_elegant/image/"
-Z = "devices/horse_popular/image/"
+I = "devices/g0130/image/"
+Z = "devices/g0082/image/"
 PY = "tools/devices/model_props.py"
 RC, TSV, SE, FHM = I + "hb_model_props.rc", I + "hb_model_props.tsv", I + "hb_model_prop_dapengse.txt", I + "hb_model_prop_dapengfhm.txt"
-ST, VT, BC = I + "steps.tsv", I + "verify_tree.py", "devices/goat_elegant/build.conf"
+ST, VT, BC = I + "steps.tsv", I + "verify_tree.py", "devices/g0130/build.conf"
 ZRC, ZTSV, ZP, ZST, ZBC = Z + "z9x_model_props.rc", Z + "z9x_model_props.tsv", Z + "z9x_model_prop_dapeng.txt", Z + "steps.tsv", \
-    "devices/horse_popular/build.conf"
-TRAP = "overlay/v1/z9x_trapezoid.rc"
-HP = "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java"
-DRV = "apps/core/lumen-aipq/src/org/lumen/aipq/AiPqDriver.java"
-X50 = "devices/g0111/image/x50_props.py"
+    "devices/g0082/build.conf"
+TRAP = "devices/g0082/image/v1/z9x_trapezoid.rc"
+HP = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java"
+DRV = "vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/AiPqDriver.java"
+X50 = "build-logic/image/props.py"
+BP = "tools/build/build.py"
 MUT = [
     # ---- the one loader
     ("rc_model_only", PY, "on early-init && property:ro.boot.xgimi.modelname=%s && property:ro.vendor.build.version.incremental=%s\"\n                      % (model, fw))",
@@ -54,9 +55,9 @@ MUT = [
     ("hb_steps_no_check", ST, "lumen\trun\tmodel_props.py\tcheck\t{in}\thb_model_props.tsv\tV130={V130}\tV148={V148}\n", ""),
     ("hb_steps_no_install", ST, "lumen\tinstall\t0644\thb_model_props.rc\t{sys}/etc/init/hb_model_props.rc\n", ""),
     ("hb_steps_not_needed", ST, "\thb_model_prop_dapenghm.txt\thb_model_prop_dapengfhm.txt", "\thb_model_prop_dapengfhm.txt"),
-    ("hb_conf_not_staged", BC, " devices/goat_elegant/image/hb_model_prop_dapengfhm.txt ", " "),
-    ("hb_conf_rule_not_staged", BC, " devices/g0111/image/x50_props.py ", " "),
-    ("hb_conf_loader_copy", BC, " tools/devices/model_props.py ", " devices/goat_elegant/image/hb_model_props.py tools/devices/model_props.py "),
+    ("hb_conf_not_staged", BC, " devices/g0130/image/hb_model_prop_dapengfhm.txt ", " "),
+    ("hb_conf_rule_not_staged", BP, '"build-logic/image/compose.sh", "build-logic/image/props.py",', '"build-logic/image/compose.sh",'),
+    ("hb_conf_loader_copy", BC, " tools/devices/model_props.py ", " devices/g0130/image/hb_model_props.py tools/devices/model_props.py "),
     ("hb_verify_unknown_rc", VT, '        "system/etc/init/hb_model_props.rc": os.path.join(IN, "hb_model_props.rc"),\n', ""),
     # ---- Z9X data and recipe
     ("z_rc_hand_edit", ZRC, "incremental=v6.15.62\n    setprop ro.xgimi.product.name Product_dapeng\n",
@@ -79,15 +80,15 @@ MUT = [
     ("z_steps_no_add", ZST, "*\ttar_add\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\t644\n", ""),
     ("z_steps_no_readback", ZST, "*\ttar_same\t{tar}\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\n", ""),
     ("z_steps_not_needed", ZST, "\tz9x_model_prop_dapeng.txt\tmodel_props.py", "\tmodel_props.py"),
-    ("z_conf_not_staged", ZBC, " devices/horse_popular/image/z9x_model_prop_dapeng.txt", ""),
+    ("z_conf_not_staged", ZBC, " devices/g0082/image/z9x_model_prop_dapeng.txt", ""),
     ("z_conf_loader_not_staged", ZBC, " tools/devices/model_props.py", ""),
     ("z_conf_no_dump", ZBC, "var.Z62=", "var.Z63="),
 ]
 FILES = sorted({m[1] for m in MUT} | {I + "hb_model_prop_dapenghm.txt", I + "hb_prop.txt", I + "hb_lumen_prop.txt",
                                      I + "hb_ota_props.txt", "devices/_image/first_start_prop.txt",
-                                     "devices/goat_elegant/device.conf", "devices/horse_popular/device.conf",
-                                     "overlay/v1/build_prop_v1.txt", "overlay/v1/product_prop_v1.txt",
-                                     "overlay/v1/z9x_uires/product_prop.txt", "tools/ota/image/ota_props.txt",
+                                     "devices/g0130/device.conf", "devices/g0082/device.conf",
+                                     "devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt",
+                                     "devices/g0082/image/z9x_uires/product_prop.txt", "release/ota/image/ota_props.txt",
                                      "tools/devices/test/model_props_test.py"})
 
 

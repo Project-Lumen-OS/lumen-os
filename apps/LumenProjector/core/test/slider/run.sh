@@ -6,7 +6,7 @@ set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
 if [ -f "$(dirname "$0")/../../../core.features" ]; then
   G=$(cd "$(dirname "$0")/../../../../.." && pwd); mkdir -p "$G/build"; A=$(mktemp -d "$G/build/hbt.XXXXXX")
-  python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device goat_elegant --app HbProjector --out "$A" --quiet
+  python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0130 --app HbProjector --out "$A" --quiet
   rc=0; LUMEN_GSI=$G sh "$A/test/$(basename "$(dirname "$0")")/run.sh" || rc=$?; rm -rf "$A"; exit $rc
 fi
 HERE=$(cd "$(dirname "$0")/../.." && pwd)

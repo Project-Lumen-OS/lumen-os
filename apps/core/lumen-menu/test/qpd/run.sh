@@ -7,7 +7,7 @@ T=$(cd "$(dirname "$0")" && pwd)                 # this suite (apps/core/lumen-m
 G=$(cd "$T/../../../../.." && pwd)                 # gsi/
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-horse_popular}" \
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
   --app "${MENU_APP:-Z9xProjector}" --out "$TREE/app" || { echo "FAIL: the app does not assemble"; rm -rf "$TREE"; exit 1; }
 HERE=$TREE/app
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
@@ -17,7 +17,8 @@ G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")  
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/src/org/lumen/projector/panel/QpdLayout.java" "$HERE/src/org/lumen/ui/Palette.java" "$T/QpdLayoutTest.java" \
   "$HERE/src/org/lumen/ui/theme/Theme.java" "$HERE/src/org/lumen/ui/theme/TextStyle.java" "$HERE/src/org/lumen/ui/Grid.java" \
-  "$HERE"/src/org/lumen/ui/theme/Theme[A-Z]*.java
+  "$HERE"/src/org/lumen/ui/theme/Theme[A-Z]*.java "$HERE"/src/org/lumen/menu/quick/*.java "$HERE"/src/org/lumen/menu/*.java \
+  "$HERE"/src/org/lumen/menu/utils/*.java
 # the light range of every profile (min, max, Boost level or -1): the slider spans exactly that range
 RANGES=$(python3 - "$G/devices" <<'EOF'
 import glob, json, os, sys
@@ -34,19 +35,19 @@ EOF
 # All settings pages of every profile as list models: greyed rows at the end come into view, headers never alone
 FP=$(mktemp -d)
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$FP" "$HERE/src/org/lumen/projector/panel/QpdLayout.java" \
-  "$HERE"/src/org/lumen/menu/*.java "$HERE"/src/org/lumen/menu/utils/*.java "$T/FullPageTest.java"
+  "$HERE"/src/org/lumen/menu/*.java "$HERE"/src/org/lumen/menu/utils/*.java "$HERE"/src/org/lumen/menu/quick/*.java "$T/FullPageTest.java"
 "$JAVA_HOME/bin/java" -cp "$FP" org.lumen.projector.panel.FullPageTest "$G" || { rm -rf "$FP"; exit 1; }
 rm -rf "$FP"
 # the controller is the shared engine (MenuController + MenuSpec + the device profile)
 C="$HERE/src/org/lumen/projector/panel/MenuController.java"
 SP="$HERE/src/org/lumen/menu/MenuSpec.java"
-DEV=${MENU_DEVICE:-horse_popular}
+DEV=${MENU_DEVICE:-g0082}
 PJ="$G/devices/$DEV/menu.json"
 bad=0
 want() { grep -q -- "$1" "$C" || { echo "FAIL controller: missing $2"; bad=1; }; }
 # Boost: the level from the profile, QpdLayout's 11 on the Z9X; the Boost step only where 51 reads
 lvl=$(python3 -c "import json,sys; f=json.load(open(sys.argv[1]))['features']; print(f.get('boost',{}).get('level',''))" "$PJ")
-if [ "$DEV" = horse_popular ]; then
+if [ "$DEV" = g0082 ]; then
   [ "$lvl" = 11 ] || { echo "FAIL profile: Z9X boost level $lvl (want 11)"; bad=1; }
 fi
 want 'final int bl = spec.boostLevel();' "Boost level from the profile"
@@ -58,8 +59,13 @@ want 'for (MenuSpec.Tile t : spec.sliders) {' "slider tiles from MenuSpec.slider
 want 'if (token != null) choose(f, token);' "a choice slider step commits as a pick of its page row"
 want 'if (!sliderBusy(r)) r.setValue(step);' "a choice slider shows the step of the value read"
 want 'if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, f, st)));' "a choice slider is dimmed while stock keeps its row closed"
-grep -qF 'int[] to = QpdLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right);' "$HERE/src/org/lumen/projector/panel/QpdPanel.java" \
-  || { echo "FAIL card: the grid move does not know the slider tiles or the menu's side"; bad=1; }
+grep -qF 'int[] to = QpdLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right, card::span);' "$HERE/src/org/lumen/projector/panel/QpdPanel.java" \
+  || { echo "FAIL card: the grid move does not know the slider tiles, the menu's side or the places of the tiles"; bad=1; }
+# two wide tiles side by side (qmenu-wrap-1202): UP / DOWN in the editor's card go by place too
+grep -qF 'int[] to = QpdLayout.move(c.rows(), at[0], at[1], dir, k -> false, k -> false, false, c::span);' "$HERE/src/org/lumen/projector/panel/QuickEditMode.java" \
+  || { echo "FAIL editor: the card move does not know the places of the tiles"; bad=1; }
+grep -qF 'if (v != null) slots.put(v, new Rect(x, l.top, x + l.width(i), l.top + l.height));' "$HERE/src/org/lumen/projector/panel/QpdCard.java" \
+  || { echo "FAIL card: the tiles are not placed where QuickPacker packed them"; bad=1; }
 # menu on the right (MenuLook): every pane is placed from the menu's side, slides start at that edge, keys between
 # panes are mirrored, All settings lays out hint card, list, rail from the left
 QP="$HERE/src/org/lumen/projector/panel/QpdPanel.java"
@@ -169,8 +175,8 @@ grep -qF 'LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGr
 # the slider track and a choice row's arrows keep their sides in every language (the remote's LEFT / RIGHT, which the
 # menu does not swap): drawTrack and the CHOICE arrows never read the direction
 awk '/private void drawTrack\(/,/^    }$/' "$QF" | grep -q rtl && { echo "FAIL rtl: the slider track mirrors, its keys do not"; bad=1; }
-grep -qF 'drawChevron(c, left, cy, s, true, sel <= 0 ? 0.3f : 1f, f);' "$QF" \
-  && grep -qF 'drawChevron(c, right - s, cy, s, false, sel < 0 || sel >= n - 1 ? 0.3f : 1f, f);' "$QF" \
+grep -qF 'drawChevron(c, left, cy, s, true, ch.canStep(-1) ? 1f : 0.3f, f);' "$QF" \
+  && grep -qF 'drawChevron(c, right - s, cy, s, false, ch.canStep(1) ? 1f : 0.3f, f);' "$QF" \
   || { echo "FAIL rtl: a choice row's arrows changed sides (LEFT is still the previous choice)"; bad=1; }
 grep -q 'QpdLayout.fill(lv, getMin(), getMax())' "$HERE/src/org/lumen/projector/panel/QpdSliderRow.java" \
   || { echo "FAIL slider: the fill does not use the row's range"; bad=1; }
@@ -244,7 +250,7 @@ grep -qF 'if (QpdLayout.backStep(stack.size(), false) == QpdLayout.BACK_POP) pop
 want 'if (FeatureId.INPUT.id.equals(key)) return sources().page;' "Input tile popup = the shared input picker"
 want 'push(sp.page);' "All settings Sources opens the same picker"
 want 'if (FeatureId.MIRRORING.id.equals(key)) return mirror == null ? null : mirror.page;' "mirroring tile opens its popup"
-if [ "$DEV" = horse_popular ]; then
+if [ "$DEV" = g0082 ]; then
   # Z9X eye protection is one switch on stock (more_eye): no mode list; hint pictures only where stock has one
   python3 - "$PJ" <<'EOF' || bad=1
 import json, sys

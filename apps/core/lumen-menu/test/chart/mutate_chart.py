@@ -6,6 +6,8 @@ copy of the files it needs (lumen-menu, the screens, the profiles), never in pla
 import os, shutil, subprocess, sys, tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), *[".."] * 5))
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
 M = "apps/core/lumen-menu/src/org/lumen/menu/"
 CORE = "apps/LumenProjector/core/src/org/lumen/projector/"
 X50 = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
@@ -28,8 +30,8 @@ MUTANTS = [
     ("dashes 8 px", M + "EdgeFrame.java", "DASH = 6f", "DASH = 8f"),
     ("dash phase lost", M + "EdgeFrame.java", "float s = phase + (float) Math.floor((from - phase) / period) * period;", "float s = from;"),
     ("frame shows guides", M + "EdgeFrame.java", "return GUIDES.equals(kind) ? GUIDE_LINES : new float[0][];", "return GUIDE_LINES;"),
-    ("MIRA chart full", "devices/_family/mira/mira.menu.json", '"focus.manual": {"chart": "short"},', ""),
-    ("Play 6 chart on", "devices/dragon_healthy/menu.json", '"focus.manual": {"chart": "off"},', ""),
+    ("MIRA chart full", layered.vendor_path(G, "lines/mira/mira.menu.json"), '"focus.manual": {"chart": "short"},', ""),
+    ("Play 6 chart on", "devices/g0058/menu.json", '"focus.manual": {"chart": "off"},', ""),
     ("core: OK closes", CORE + "ManualFocusActivity.java", "            case KeyEvent.KEYCODE_DPAD_CENTER:\n", ""),
     ("core: OK repeat toggles", CORE + "ManualFocusActivity.java", "ev.getRepeatCount() == 0 && chart != null", "chart != null"),
     ("core: chart always at open", CORE + "ManualFocusActivity.java", "chart.setVisibility(FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE);", ""),
@@ -102,7 +104,7 @@ def run(root):
 
 def scratch():
     d = tempfile.mkdtemp()
-    for p in ("apps/core/lumen-menu", "devices", "tools/devices", "apps/core/lumen-common-strings"):
+    for p in ("apps/core/lumen-menu", "devices", "vendors", "tools/devices", "apps/core/lumen-common-strings"):
         shutil.copytree(os.path.join(G, p), os.path.join(d, p), ignore=shutil.ignore_patterns("research", "image", "*.img", "*.zip", "test"))
     shutil.copytree(os.path.join(G, "apps/core/lumen-menu/test/chart"), os.path.join(d, "apps/core/lumen-menu/test/chart"), dirs_exist_ok=True)
     for p in ((CORE + "ManualFocusActivity.java", X50 + "FocusActivity.java", X50 + "LensActivity.java", X50 + "MoveActivity.java",

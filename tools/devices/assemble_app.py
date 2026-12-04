@@ -10,6 +10,8 @@ files on top", and this script writes the full tree into a scratch folder for th
   assemble_app.py [--root DIR] (RECIPE | --device CODENAME --app NAME) --modules   the folder of every module the
                  recipe takes (includes read), one per line relative to gsi/: the list a test's scratch copy takes
   assemble_app.py [--root DIR] --recipes CODENAME   APP<TAB>recipe path of every app recipe the device sees
+  assemble_app.py [--root DIR] --device CODENAME --app NAME --version   "CODE NAME", the build version of the app
+                 for the device (build_version()), or an empty line when it has none
 
   --out DIR      write the tree there (the folder is emptied first; it may not lie inside a layer, except in a
                  skipped folder of one, such as build/). Without --out nothing is written: the rules are checked
@@ -19,21 +21,26 @@ files on top", and this script writes the full tree into a scratch folder for th
   --list FILE    write the listing "sha256  path" (sorted by path, LC_ALL=C order) of the assembled tree.
   --release      an override whose origin changed since it was recorded is red (default: a warning).
 
-Recipe (devices/<codename>/app/<App>.layers, or a family recipe devices/_family/<f>/app/<App>.layers that serves every
+Recipe (devices/<codename>/app/<App>.layers, or a family recipe vendors/<v>/<axis>/<f>/app/<App>.layers that serves every
 model including that family (devices/README.md); one directive per line, '#' starts a comment, paths relative to
 gsi/ unless said otherwise; in a family recipe {codename} is the model's codename and {device}/NAME is the model's
 devices/<c>/NAME, else the nearest family folder's NAME):
   app NAME              the app name (apps/NAME is normally the top layer)
   base DIR [LIST]       a base layer: every file of DIR, or only the paths named in LIST (one path relative to
-                        DIR per line, '#' comments; apps/common/projector/FILES has that format). Bases are
+                        DIR per line, '#' comments; apps/LumenProjector/core.shared has that format). Bases are
                         applied in order; two bases that both give one path are an error.
   file SRC DEST         a base layer of one file: SRC (relative to gsi/) at DEST (relative to the app).
   menu SRC DEST         like file, with the effective menu profile of SRC (devices/<codename>/menu.json and the
                         layers it builds on, tools/devices/menu_layers.py) at DEST.
+  gen PROGRAM DATA DEST a base layer of one file written from data: the single-file Java program PROGRAM (relative
+                        to gsi/, run as 'java PROGRAM DATA --root <gsi>' with the JDK of the APK build, JAVA_HOME or
+                        PATH) prints the file DEST from the data file DATA; the source it makes is never kept in the
+                        tree (rule 11). The updater's Target.java: apps/updater/README.md.
   drop PATTERN          remove base files: an exact path, a folder ending in '/', or an fnmatch pattern. Each
                         drop must remove at least one base file (a renamed Z9X file is noticed).
-  module NAME|PATH      a shared source module (tools/arch/README.md): apps/core/NAME (or PATH, relative to gsi/,
-                        when the word has a '/'), a base layer read with its module.conf (name=, package=,
+  module NAME|PATH      a shared source module (tools/arch/README.md): apps/core/NAME, else the vendor layer's
+                        vendors/<vendor>/modules/NAME (or PATH, relative to gsi/, when the word has a '/'; two
+                        folders of one NAME are an error), a base layer read with its module.conf (name=, package=,
                         depends=). Modules are closed: see rules 5 to 8.
   top DIR               the device layer: its files win over the bases. Optional: a recipe whose model adds no
                         own files (every model of the one projector app once its forks are folded) has none.
@@ -47,9 +54,13 @@ devices/<c>/NAME, else the nearest family folder's NAME):
   patch DIFF            a model's few changes to one shared file of the assembled bases, as a unified diff (relative
                         to gsi/; its '+++ b/PATH' names the path in the app): applied after the bases and drops, every
                         hunk exactly (rule 10). The HB manifest is the core manifest plus
-                        devices/goat_elegant/app/HbProjector.manifest.diff.
+                        devices/g0130/app/HbProjector.manifest.diff.
   include FILE          the lines of a recipe fragment (relative to gsi/), read in place: the module set of the one
-                        projector app is apps/LumenProjector/app.modules; a fragment has no app, top or identical line.
+                        projector app is apps/LumenProjector/app.modules; a fragment has no app, top, identical or
+                        version line.
+  version CODE NAME     the build version of the APK whose manifest has none (apps/build_apk.sh VERSION_CODE and
+                        VERSION_NAME): a model's version of a shared app is data of its recipe (HbTvInput 111 1.0.8).
+                        Without it the app's folder may hold BUILD_VERSION "CODE NAME" (build_version()).
   identical allow|error a top file byte-identical to the base file it shadows: 'error' (default) = a pointless
                         copy, delete it; 'allow' only while a device still keeps copies (compare mode).
 
@@ -74,22 +85,27 @@ Rules (fail-closed, exit 1):
      7b. a body module (module.conf body=yes: the whole app is this module plus the device's data, lumen-updater)
      keeps the app's own resource names; its resources are still res/<type>/<file>, and a device layer that gives
      the same resource file is an error by rule 6;
-  8. module.conf, README*.md, the design notes, *.tsv (module data), test/, tools/ and image/ (init files an image recipe
-     ships, e.g. lumen-signal's root bridge) of a module are never part of an app tree.
+  8. module.conf, README*.md, the design notes, *.tsv (module data), test/, tools/, image/ (init files an image recipe
+     ships, e.g. lumen-signal's root bridge) and share/ (files apps take one by one with file lines, e.g. lumen-ui's
+     theme tokens, brand drawables and GeoIp.java) of a module are never part of an app tree.
   9. features (DIR.features): every row matches a file of its folder, a file belongs to one feature at most, every
      feature a recipe names is a row of a table of its layers, a LIST of a base names no file of a feature the
      recipe does not name, and a drop never removes a file of a feature table (leave its feature out instead).
  10. a patch names one base file and every hunk applies at its line with its context and removed lines equal to the
      base text (no fuzz, no offset): a core change under a patched line is red until the diff is made again from the
      reviewed result (diff -u BASE NEW); the top may not shadow a patched file.
+ 11. a gen program exits 0 and prints a non-empty file; its PROGRAM and DATA exist. It reads only the tree (the data
+     file, and what that names, e.g. devices/*/ota.conf) and writes nothing but its output.
 Output: one summary line, warnings and errors; exit 0 green, 1 red, 2 usage. Never writes outside --out and
 --list.
 """
 import fnmatch
+import glob
 import hashlib
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -103,6 +119,9 @@ import patch_file  # noqa: E402
 
 
 GUARDED = {}  # tree -> the errors of menu_layers.guard, once per run
+# the one framework RRO of every model (apps/overlays/framework/README.md): its shared resources; a model's recipe
+# takes it as a base and adds its data folder devices/<m>/overlays/framework as the top layer
+FRAMEWORK_RRO = "apps/overlays/framework"
 
 
 class RecipeError(Exception):
@@ -150,8 +169,9 @@ def walk(folder, patterns):
 
 
 def device_dirs(root, codename):
-    """devices/<codename> and the family folders its device.conf includes (devices/_family/<f>), nearest first,
+    """devices/<codename> and the family folders its device.conf includes (vendors/<v>/<axis>/<f>), nearest first,
     relative to root: where the device's app recipes and data files are looked up (tools/devices/layered.py)."""
+    codename = layered.resolve(root, codename)   # an old registry name (devices/ALIASES.tsv) means its model code
     conf = os.path.join(root, "devices", codename, "device.conf")
     if not os.path.isfile(conf):
         return [os.path.join("devices", codename)]
@@ -168,8 +188,8 @@ def data_path(root, codename, name, where):
 
 
 def tokens(root, words, codename, where, strict=True):
-    """A recipe line's words with {codename} and {device}/NAME resolved for CODENAME (a family recipe, devices/_family/
-    <f>/app/*.layers, serves every model of the family: its data paths name no model)."""
+    """A recipe line's words with {codename} and {device}/NAME resolved for CODENAME (a family recipe, vendors/<v>/
+    <axis>/<f>/app/*.layers, serves every model of the family: its data paths name no model)."""
     out = []
     for w in words:
         if "{codename}" in w or w.startswith("{device}/"):
@@ -187,25 +207,29 @@ def tokens(root, words, codename, where, strict=True):
     return out
 
 
-def parse(root, recipe, codename=None):
+def parse(root, recipe, codename=None, strict=True):
+    """The recipe's directives ({codename} and {device}/ resolved; strict=False: a data file no folder has reads
+    devices/<c>/NAME, for readers that only look at the recipe's shape; assembling stays strict)."""
+    codename = codename and layered.resolve(root, codename)
     r = {"app": None, "bases": [], "drops": [], "top": None, "skips": [], "identical": "error",
-         "path": recipe, "codename": codename or codename_of(root, recipe), "includes": [], "features": [], "patches": []}
-    read_lines(root, recipe, r, [])
+         "path": recipe, "codename": codename or codename_of(root, recipe), "includes": [], "features": [], "patches": [],
+         "version": None}
+    read_lines(root, recipe, r, [], strict)
     if not r["app"] or not r["bases"]:
         raise RecipeError("%s: needs app and at least one base or module" % os.path.relpath(recipe, root))
     return r
 
 
-def read_lines(root, path, r, chain):
+def read_lines(root, path, r, chain, strict=True):
     """The directives of a recipe, or of a fragment it includes (include FILE: module, base, file, menu, drop and skip
-    lines shared by several recipes, read in place; no app, top or identical, no cycle)."""
+    lines shared by several recipes, read in place; no app, top or identical, no cycle). strict: see tokens()."""
     frag = bool(chain)
     for n, line in enumerate(open(path, encoding="utf-8"), 1):
         w = line.split("#", 1)[0].split()
         if not w:
             continue
         where = "%s:%d" % (os.path.relpath(path, root), n)
-        w = tokens(root, w, r["codename"], where)
+        w = tokens(root, w, r["codename"], where, strict)
         k, a = w[0], w[1:]
         if k == "include" and len(a) == 1:
             inc = os.path.join(root, a[0])
@@ -214,17 +238,21 @@ def read_lines(root, path, r, chain):
             if os.path.abspath(inc) in chain + [os.path.abspath(path)]:
                 raise RecipeError("%s: include cycle through %s" % (where, a[0]))
             r["includes"].append(a[0])
-            read_lines(root, inc, r, chain + [os.path.abspath(path)])
-        elif frag and k in ("app", "top", "identical"):
+            read_lines(root, inc, r, chain + [os.path.abspath(path)], strict)
+        elif frag and k in ("app", "top", "identical", "version"):
             raise RecipeError("%s: a recipe fragment gives no %s line" % (where, k))
         elif k == "app" and len(a) == 1:
             r["app"] = a[0]
+        elif k == "version" and len(a) == 2 and a[0].isdigit() and r["version"] is None:
+            r["version"] = (a[0], a[1])
         elif k == "base" and len(a) in (1, 2):
             r["bases"].append(("dir", a[0], a[1] if len(a) == 2 else None, where))
         elif k in ("file", "menu") and len(a) == 2:
             r["bases"].append((k, a[0], a[1], where))
+        elif k == "gen" and len(a) == 3:
+            r["bases"].append((k, (a[0], a[1]), a[2], where))
         elif k == "module" and len(a) == 1:
-            path_ = a[0] if "/" in a[0] else "apps/core/" + a[0]
+            path_ = a[0] if "/" in a[0] else module_dir(root, a[0], where)
             r["bases"].append(("module", path_.rstrip("/"), None, where))
         elif k == "patch" and len(a) == 1:
             r["patches"].append((a[0], where))
@@ -298,7 +326,7 @@ def fork_rows(root, codename):
     """{copy path: (origin, sha256, line ref)} of the device's fork table, or {} without one."""
     if not codename:
         return {}, None
-    d = devices.load(root).get(codename)
+    d = devices.load(root).get(layered.resolve(root, codename))
     if not d or d.get("forks", "none") == "none":
         return {}, None
     table = os.path.join(root, d["forks"])
@@ -319,7 +347,7 @@ def codename_of(root, recipe):
     return None
 
 
-MODULE_SKIPS = ["module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/"]
+MODULE_SKIPS = ["module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/"]
 # a table (*.tsv) of a module is tree data (lumen-common-strings/known_dups.tsv) unless it sits under assets/, where it is
 # data the app reads at runtime (lumen-about assets/lumen_about/dlp_parts.tsv) and ships with the module
 MODULE_TABLE = "*.tsv"
@@ -327,8 +355,25 @@ RES_NAME = re.compile(r'<(?:string|string-array|plurals|color|dimen|integer|bool
                       r'declare-styleable|fraction|drawable|id)\b[^>]*\bname="([^"]+)"')
 
 
+MODULE_ROOTS = ("apps/core", "vendors/*/modules")   # the module search path, in order (rule 5, tools/arch/README.md)
+
+
+def module_dir(root, name, where):
+    """The folder of module NAME (relative to gsi/): apps/core/NAME, else vendors/<vendor>/modules/NAME; a name found
+    twice is an error; a name found nowhere is apps/core/NAME (its "no module folder" error)."""
+    found = []
+    for base in MODULE_ROOTS:
+        for d in sorted(glob.glob(os.path.join(root, base, name))):
+            if os.path.isdir(d):
+                found.append(os.path.relpath(d, root).replace(os.sep, "/"))
+    if len(found) > 1:
+        raise RecipeError("%s: module %s is in %s (one folder per module name)" % (where, name, " and ".join(found)))
+    return found[0] if found else "apps/core/" + name
+
+
 def module_conf(root, path, where):
-    """{key: value} of apps/core/<m>/module.conf (same strict key=value format as device.conf)."""
+    """{key: value} of a module's module.conf (apps/core/<m>, vendors/<v>/modules/<m>; same strict key=value format as
+    device.conf)."""
     conf = os.path.join(root, path, "module.conf")
     if not os.path.isfile(conf):
         raise RecipeError("%s: module %s has no module.conf" % (where, path))
@@ -439,6 +484,16 @@ def assemble(root, recipe, release=False, codename=None):
                     errors.append("%s: %s is given by two bases (%s and %s)" % (where, rel, origin_of[rel], a))
                 base[rel] = src
                 origin_of[rel] = a.rstrip("/") + "/" + rel
+        elif kind == "gen":                     # a file a program of the tree writes from a data file (rule 11)
+            try:
+                src = generated(root, a[0], a[1])
+            except RecipeError as e:
+                errors.append("%s: %s" % (where, e))
+                continue
+            if b in base:
+                errors.append("%s: %s is given by two bases" % (where, b))
+            base[b] = src
+            origin_of[b] = a[1]
         else:
             src = os.path.join(root, a)
             if not os.path.isfile(src):
@@ -550,6 +605,31 @@ def apply_patch(root, diff, base):
         raise RecipeError("patch %s %s" % (diff, e))
 
 
+def java():
+    """The java launcher of the JDK the APK build uses: $JAVA_HOME/bin/java, else java on PATH."""
+    home = os.environ.get("JAVA_HOME", "")
+    exe = os.path.join(home, "bin", "java") if home else ""
+    if exe and os.access(exe, os.X_OK):
+        return exe
+    exe = shutil.which("java")
+    if not exe:
+        raise RecipeError("gen needs a JDK (set JAVA_HOME or put java on PATH)")
+    return exe
+
+
+def generated(root, program, data):
+    """The file PROGRAM (a single-file Java program of the tree) prints from DATA (rule 11), cached by its content."""
+    for p in (program, data):
+        if not os.path.isfile(os.path.join(root, p)):
+            raise RecipeError("gen: no file %s" % p)
+    r = subprocess.run([java(), os.path.join(root, program), os.path.join(root, data), "--root", root], cwd=root,
+                       capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        why = (r.stderr.decode("utf-8", "replace").strip().splitlines() or ["no output"])[-1]
+        raise RecipeError("gen %s %s: %s" % (program, data, why))
+    return cached(r.stdout.decode("utf-8"), ".gen")
+
+
 def cached(body, ext):
     """A file with BODY (a patched base file), cached by its content like the menu profiles."""
     data = body.encode("utf-8")
@@ -596,7 +676,9 @@ def write(files, out):
 
 def app_dir(root, app):
     """The source folder of the app APP (its APK name), relative to root: apps/<app> when that folder holds an app (an
-    older tree, before a rename), else the app's row of apps/app_dirs.tsv, else apps/<app>."""
+    older tree, before a rename), else the app's row of apps/app_dirs.tsv, else the app folder whose own recipe
+    (app.layers, own_apps()) names APP, else the app folder a model's recipe of APP takes as its top layer
+    (recipe_top()), else apps/<app>."""
     own = os.path.join("apps", app)
     if any(os.path.isfile(os.path.join(root, own, f)) for f in ("AndroidManifest.xml", "app.layers")):
         return own
@@ -607,12 +689,40 @@ def app_dir(root, app):
                 if not line.startswith("#") and len(p) >= 2 and p[0] == app:
                     return p[1]
             break
-    return own
+    return own_apps(root).get(app) or recipe_top(root, app) or own
+
+
+def recipe_top(root, app):
+    """The app folder (its own manifest) that a model's recipe of APP builds on as its top layer, or None: the recipe
+    is the model data that names the folder (the mt9681 platform's app/X50EyeGuard.layers: apps/eyeguard, its vendor
+    half vendors/<vendor>/apps/eyeguard a base below), no table repeats it."""
+    for c, n, r in all_recipes(root):
+        if n == app:
+            top = (parse(root, r, c, strict=False)["top"] or "").rstrip("/")
+            if top.startswith("apps/") and os.path.isfile(os.path.join(root, top, "AndroidManifest.xml")):
+                return top
+    return None
+
+
+OWN_RECIPES = ("apps/*/app.layers", "apps/overlays/*/app.layers", "support/apps/*/app.layers")
+
+
+def own_apps(root):
+    """{APK name: folder relative to root} of every app folder named by its function whose own recipe app.layers
+    names the APK it builds (apps/home: Z9xHome, apps/keyboard: LumenKeyboard, support/apps/LumenDump: LumenDump): the
+    APK name is the app's data, no table repeats it. Two folders naming one APK are an error."""
+    out = {}
+    for pat in OWN_RECIPES:
+        for p in sorted(glob.glob(os.path.join(root, pat))):
+            n, d = app_name(p), os.path.relpath(os.path.dirname(p), root)
+            if out.setdefault(n, d) != d:
+                raise SystemExit("assemble_app: %s and %s both build %s (their app.layers)" % (out[n], d, n))
+    return out
 
 
 def recipes(root, codename):
     """{app: recipe path} of the device: its devices/<c>/app/*.layers, then those of its family folders
-    (devices/_family/<f>/app/*.layers, nearest first; the device's own recipe of an app wins)."""
+    (vendors/<v>/<axis>/<f>/app/*.layers, nearest first; the device's own recipe of an app wins)."""
     out = {}
     for d in device_dirs(root, codename):
         folder = os.path.join(root, d, "app")
@@ -637,6 +747,7 @@ def recipe_text(root, codename, recipe, strict=False):
     """The recipe's directive lines with {codename} and {device}/ resolved for CODENAME (comments dropped), one
     "directive args" line each, the directive padded to the recipes' column ("module    lumen-ui"). A data file no
     folder has reads devices/<c>/NAME unless strict (a partial tree of a test); assembling stays strict."""
+    codename = layered.resolve(root, codename)
     out = []
     for n, line in enumerate(open(recipe, encoding="utf-8"), 1):
         w = line.split("#", 1)[0].split()
@@ -666,6 +777,64 @@ def find_recipe(root, codename, app):
     return own if os.path.isfile(own) else None
 
 
+def build_version(root, codename, app, folder=None):
+    """(CODE, NAME) of the APK APP of the device: the version line of its recipe (find_recipe; a model's build of a
+    shared app), else the BUILD_VERSION file "CODE NAME" of the app's folder (FOLDER, default app_dir), else None
+    (apps/build_apk.sh then takes the manifest's own version, or 1 / 1.0)."""
+    recipe = find_recipe(root, codename, app) if codename else None
+    if recipe:
+        v = parse(root, recipe, codename)["version"]
+        if v:
+            return v
+    bv = os.path.join(root, folder or app_dir(root, app), "BUILD_VERSION")
+    if os.path.isfile(bv):
+        w = (open(bv, encoding="utf-8").readline().split(None, 1) + ["", ""])[:2]
+        return w[0], w[1].strip()
+    return None
+
+
+def manifest_path(root, codename, app):
+    """The AndroidManifest.xml (relative to root) the device's app is built with: its recipe's top layer, else the
+    last base folder or file line that gives one, else the app folder's own; None when there is none."""
+    recipe = find_recipe(root, codename, app)
+    if not recipe:
+        m = os.path.join(app_dir(root, app), "AndroidManifest.xml")
+        return m if os.path.isfile(os.path.join(root, m)) else None
+    r = parse(root, recipe, codename, strict=False)
+    if r["top"] and os.path.isfile(os.path.join(root, r["top"], "AndroidManifest.xml")):
+        return os.path.join(r["top"], "AndroidManifest.xml")
+    for kind, a, b, _ in reversed(r["bases"]):
+        if kind == "dir" and os.path.isfile(os.path.join(root, a, "AndroidManifest.xml")):
+            return os.path.join(a.rstrip("/"), "AndroidManifest.xml")
+        if kind == "file" and b == "AndroidManifest.xml":
+            return a
+    return None
+
+
+def framework_overlay(root, codename, app):
+    """True when the device's app is a static resource overlay on framework-res (its manifest's overlay targets
+    "android"): the framework RRO of the image. An APK name of the one framework RRO (apps/app_dirs.tsv) is one even
+    on a device without a recipe for it."""
+    if app_dir(root, app).rstrip("/") == FRAMEWORK_RRO:
+        return True
+    m = manifest_path(root, codename, app)
+    m = m and os.path.join(root, m)
+    return bool(m) and os.path.isfile(m) and re.search(r'android:targetPackage="android"',
+                                                       open(m, encoding="utf-8").read()) is not None
+
+
+def framework_rro_data(root, codename, app):
+    """The model data folder (relative to root) of the device's app when its recipe builds it from the one framework
+    RRO FRAMEWORK_RRO: the recipe's top layer, devices/<m>/overlays/framework or the family's; None for any other app."""
+    recipe = find_recipe(root, codename, app)
+    if not recipe:
+        return None
+    r = parse(root, recipe, codename, strict=False)
+    if not any(k == "dir" and a.rstrip("/") == FRAMEWORK_RRO for k, a, _, _ in r["bases"]):
+        return None
+    return r["top"]
+
+
 def main(argv):
     root = devices.ROOT
     if argv[:1] == ["--root"] and len(argv) > 1:
@@ -686,12 +855,25 @@ def main(argv):
                 return 2
             opts[a] = argv[i + 1]
             i += 2
-        elif a in ("--release", "--quiet", "--show", "--modules"):
+        elif a in ("--release", "--quiet", "--show", "--modules", "--version"):
             opts[a] = True
             i += 1
         else:
             rest.append(a)
             i += 1
+    if "--device" in opts:
+        opts["--device"] = layered.resolve(root, opts["--device"])
+    if opts.get("--version"):
+        if rest or "--device" not in opts or "--app" not in opts:
+            print(__doc__)
+            return 2
+        try:
+            v = build_version(root, opts["--device"], opts["--app"])
+        except (RecipeError, devices.RegistryError, OSError) as e:
+            print("assemble_app: ERROR %s" % e)
+            return 1
+        print(" ".join(v) if v else "")
+        return 0
     if "--device" in opts or "--app" in opts:
         if rest or "--device" not in opts or "--app" not in opts:
             print(__doc__)

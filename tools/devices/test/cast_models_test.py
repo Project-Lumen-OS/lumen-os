@@ -13,6 +13,7 @@ G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.absp
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import airplay_source  # noqa: E402
 import cast_models  # noqa: E402
+import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
 
 fails = runs = 0
 
@@ -36,9 +37,8 @@ def copy_tree():
         for f in ("build.conf", "device.conf", "cast.conf", "menu.json"):
             if os.path.isfile(os.path.join(src, f)):
                 shutil.copy(os.path.join(src, f), os.path.join(t, "devices", c, f))
-    # the family files the descriptors include (devices/_family, tools/devices/layered.py)
-    shutil.copytree(os.path.join(G, "devices", "_family"), os.path.join(t, "devices", "_family"))
-    shutil.copytree(os.path.join(G, "devices", "_vendor"), os.path.join(t, "devices", "_vendor"))   # the vendor layer
+    # the family files the descriptors include and the vendor layer (vendors/, tools/devices/layered.py)
+    shutil.copytree(os.path.join(G, "vendors"), os.path.join(t, "vendors"))
     shutil.copytree(os.path.join(G, "devices", "_menu"), os.path.join(t, "devices", "_menu"))   # the menu base layer
     os.makedirs(os.path.join(t, os.path.dirname(cast_models.TABLE)))
     shutil.copy(os.path.join(G, cast_models.TABLE), os.path.join(t, cast_models.TABLE))
@@ -64,21 +64,23 @@ def main():
     ok("every shipping device", devs == sorted(c for c in registry.load(G)
                                                if os.path.isfile(os.path.join(G, "devices", c, "build.conf"))) and len(devs) >= 10)
     ok("Play 6 offers no 4K", "G0058\tdragon_healthy\tarm32\t0" in cast_models.table(G))
+    vp = lambda rel: layered.vendor_path(G, rel)  # noqa: E731
+    xu, tm = vp("lines/x50-ultra/x50-ultra.build.conf"), vp("lines/titan/titan.menu.json")
     cases = [
         ("a model without Miracast", "devices/g0111/cast.conf", "miracast=1", "miracast=0"),
         ("a model without AirPlay", "devices/h0063/cast.conf", "airplay=1", "airplay=0"),
-        ("an unknown cast key", "devices/goat_elegant/cast.conf", "mirror_4k=1", "mirror_4k=1\nhdcp=1"),
-        ("a bad 4K flag", "devices/horse_popular/cast.conf", "mirror_4k=1", "mirror_4k=yes"),
-        ("an HB recipe without the sink", "devices/goat_elegant/build.conf", " LumenMiracast ", " "),
-        ("a TITAN recipe without AirPlay", "devices/_family/titan/titan.build.conf", " Z9xAirPlay ", " "),
-        ("an X50 recipe without the P2P overlay", "devices/_family/x50ultra/x50ultra.build.conf", " LumenWifiP2pOverlay ", " "),
-        ("a recipe without the sink permissions", "devices/_family/rs30/rs30.build.conf",
-         " overlay/v1/privapp-permissions-lumen-miracast.xml", ""),
-        ("a model without Lumen Play (DLNA)", "devices/g0100/build.conf", "include=devices/_family/x50ultra/x50ultra.build.conf\n", "include=devices/_family/x50ultra/x50ultra.build.conf\nprebuilt=\n"),
-        ("a profile without the casting row", "devices/dragon_healthy/menu.json", '  "off": {\n', '  "off": {\n    "settings.casting": "mutant",\n'),
-        ("a profile without the mirroring tile", "devices/h0062/menu.json", '"include": "devices/_family/titan/titan.menu.json",\n',
-         '"include": "devices/_family/titan/titan.menu.json",\n  "off": {"mirroring": "mutant"},\n'),
-        ("a changed 4K flag with an old table", "devices/_family/rs30/cast.conf", "mirror_4k=1", "mirror_4k=0"),
+        ("an unknown cast key", "devices/g0130/cast.conf", "mirror_4k=1", "mirror_4k=1\nhdcp=1"),
+        ("a bad 4K flag", "devices/g0082/cast.conf", "mirror_4k=1", "mirror_4k=yes"),
+        ("an HB recipe without the sink", "devices/g0130/build.conf", " LumenMiracast ", " "),
+        ("a TITAN recipe without AirPlay", vp("lines/titan/titan.build.conf"), " Z9xAirPlay ", " "),
+        ("an X50 recipe without the P2P overlay", xu, " LumenWifiP2pOverlay ", " "),
+        ("a recipe without the sink permissions", vp("lines/rs30/rs30.build.conf"),
+         " platform/image/etc/privapp-permissions-lumen-miracast.xml", ""),
+        ("a model without Lumen Play (DLNA)", "devices/g0100/build.conf", "include=%s\n" % xu, "include=%s\nprebuilt=\n" % xu),
+        ("a profile without the casting row", "devices/g0058/menu.json", '  "off": {\n', '  "off": {\n    "settings.casting": "mutant",\n'),
+        ("a profile without the mirroring tile", "devices/h0062/menu.json", '"include": "%s",\n' % tm,
+         '"include": "%s",\n  "off": {"mirroring": "mutant"},\n' % tm),
+        ("a changed 4K flag with an old table", vp("lines/rs30/cast.conf"), "mirror_4k=1", "mirror_4k=0"),
     ]
     for what, rel, old, new in cases:
         t = copy_tree()
@@ -105,13 +107,15 @@ def main():
         airplay_source.build(G, b)
         ok("source zip is reproducible", open(a, "rb").read() == open(b, "rb").read())
         names = zipfile.ZipFile(a).namelist()
-        for need in ("apps/LumenAirPlay/src/org/lumen/airplay/CastActivity.java", "apps/LumenAirPlay/LICENSE",
-                     "apps/LumenAirPlay/jni/build_native.sh", "apps/LumenAirPlay/jni/BUILDINFO.txt",
-                     "apps/LumenAirPlay/app.layers", "apps/core/lumen-ui/src/org/lumen/ui/Palette.java",
+        for need in ("apps/airplay/src/org/lumen/airplay/CastActivity.java", "apps/airplay/LICENSE",
+                     "apps/airplay/jni/build_native.sh", "apps/airplay/jni/BUILDINFO.txt",
+                     "apps/airplay/app.layers", "apps/core/lumen-ui/src/org/lumen/ui/Palette.java",
                      "apps/core/lumen-icons/res/drawable/lumen_ic_tiles.xml", "apps/build_apk.sh", "README-SOURCE.txt",
-                     "apps/LumenAirPlay/test/run.sh"):
+                     "build-logic/src/main/kotlin/org/lumen/gradle/ApkBuilder.kt", "gradlew",
+                     "gradle/verification-metadata.xml",
+                     "apps/airplay/test/run.sh"):
             ok("source zip has " + need, need in names)
-        ok("source zip has the patches", any(n.startswith("apps/LumenAirPlay/jni/patches/uxplay/") for n in names))
+        ok("source zip has the patches", any(n.startswith("apps/airplay/jni/patches/uxplay/") for n in names))
         ok("source zip has no binary", not any(n.endswith((".so", ".apk", ".ttf")) or "/lib/" in n for n in names))
     finally:
         shutil.rmtree(d)

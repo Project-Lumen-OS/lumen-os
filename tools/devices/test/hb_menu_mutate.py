@@ -4,7 +4,7 @@
 panel/HbMenuGates (per model, per feature.xml key, the game menu items), the HB wire tables, the light range without
 the Boost step, the adapter's entry gates and refusals (panel/HbMenuFeatures), the game menu io (panel/HbGameIo), the
 owner (panel/HbMenu), the keys, App and the HB profile. Each mutant breaks one rule in a scratch copy (apps/HbProjector,
-the module's profile parser, devices/goat_elegant/{menu.json, recipe, forks.tsv}, the Z9X and module strings);
+the module's profile parser, devices/g0130/{menu.json, recipe, forks.tsv}, the Z9X and module strings);
 apps/HbProjector/test/menu/run.sh must turn red, and the unmutated copy must pass.
   python3 tools/devices/test/hb_menu_mutate.py   (MUT_ONLY="gt_ mf_" to filter)"""
 import os, shutil, subprocess, sys, tempfile
@@ -20,7 +20,7 @@ MF_HbHdmiRows = 'src/org/lumen/projector/panel/HbHdmiRows.java'
 MF_HbPictureRows = 'src/org/lumen/projector/panel/HbPictureRows.java'
 KR, APP = "src/org/lumen/projector/KeyReceiver.java", "src/org/lumen/projector/App.java"
 FAM = "src/org/lumen/projector/Family.java"
-PROF = "@G/devices/goat_elegant/menu.json"
+PROF = "@G/devices/g0130/menu.json"
 MUT = [
     # ---- the output row lists the rows the HB offers (2026-11-14)
     ("gt_output_tokens_twice", GT, "if (t != null && !out.contains(t)) out.add(t);", "if (t != null) out.add(t);"),
@@ -92,30 +92,29 @@ MUT = [
     ("mf_press_not_the_look", MF, "        return locked(feature, now);\n", "        return null;\n"),
     ("mf_no_signal", MF, "        b.hdr(HdrFormat.ofHdrType(sn.hdr));", "        b.format(HdrFormat.ofHdrType(sn.hdr));"),
     ("mf_signal_not_live", MF, "hdr -> cb.accept(HdrFormat.ofHdrType(hdr))", "hdr -> cb.accept(null)"),
-    ("pr_own_vivid_rule", MF_HbPictureRows, '        if (raw != null && PictureMode.fromWire(raw) == m) return null;\n        if (gameModeOn(g, raw)) return "blocked_game";',
-     '        if (raw != null && PictureMode.fromWire(raw) == m) return null;\n        if (m == PictureMode.HDR_VIVID && g.getHdrType() != 6) return EXPLAINED;\n        if (gameModeOn(g, raw)) return "blocked_game";'),
+    ("pr_own_vivid_rule", MF_HbPictureRows, '        if (raw != null && PictureMode.fromWire(raw) == m) return null;\n        if (gameModeLocked(g, raw)) return "blocked_game";',
+     '        if (raw != null && PictureMode.fromWire(raw) == m) return null;\n        if (m == PictureMode.HDR_VIVID && g.getHdrType() != 6) return EXPLAINED;\n        if (gameModeLocked(g, raw)) return "blocked_game";'),
 ]
 
 
 def tree(dst):
     # the HB family adapter and the core: most HB menu sources live there now
-    for rel in ("apps/LumenProjector/vendor/xgimi/aidl-gmpf", "apps/LumenProjector/vendor/xgimi/gmpf",
+    for rel in ("vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf",
                 "apps/LumenProjector/core/src", "apps/LumenProjector/core/test/menu"):
         shutil.copytree(os.path.join(G, rel), os.path.join(dst, rel), ignore=shutil.ignore_patterns("build"))
     shutil.copytree(os.path.join(G, "apps/core/lumen-menu/src"), os.path.join(dst, "apps/core/lumen-menu/src"))
     shutil.copytree(os.path.join(G, "apps/core/lumen-menu/res/values"), os.path.join(dst, "apps/core/lumen-menu/res/values"))
     shutil.copytree(os.path.join(G, "apps/LumenProjector/core/res/values"), os.path.join(dst, "apps/LumenProjector/core/res/values"))
-    shutil.copytree(os.path.join(G, "apps/common/projector/res/values"), os.path.join(dst, "apps/common/projector/res/values"))
     for rel in ("apps/LumenProjector/core/src/org/lumen/projector/SettingsDevice.java",       # the shared settings rows' sources
                 "apps/LumenProjector/core/src/org/lumen/projector/source/BootSource.java",   # check_wiring reads (shared())
-                "apps/common/projector/src/org/lumen/projector/voice/VoiceSettings.java"):
+                "apps/LumenProjector/core/src/org/lumen/projector/voice/VoiceSettings.java"):
         os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
         shutil.copy2(os.path.join(G, rel), os.path.join(dst, rel))
-    os.makedirs(os.path.join(dst, "devices/goat_elegant/app"))
+    os.makedirs(os.path.join(dst, "devices/g0130/app"))
     for f in ("menu.json", "forks.tsv", "app/HbProjector.layers"):
-        shutil.copy2(os.path.join(G, "devices/goat_elegant", f), os.path.join(dst, "devices/goat_elegant", f))
+        shutil.copy2(os.path.join(G, "devices/g0130", f), os.path.join(dst, "devices/g0130", f))
     # the profile flat (its layers are not copied) and the one reader of profiles the HB checks import
-    menu_layers.copy_profile(os.path.join(G, "devices/goat_elegant/menu.json"), os.path.join(dst, "devices/goat_elegant/menu.json"))
+    menu_layers.copy_profile(os.path.join(G, "devices/g0130/menu.json"), os.path.join(dst, "devices/g0130/menu.json"))
     os.makedirs(os.path.join(dst, "tools/devices"), exist_ok=True)
     for f in ("menu_layers.py", "layered.py"):
         shutil.copy2(os.path.join(G, "tools/devices", f), os.path.join(dst, "tools/devices", f))
@@ -125,7 +124,7 @@ def tree(dst):
     shutil.copytree(os.path.join(G, "apps/core/lumen-common-strings/res"), os.path.join(dst, "apps/core/lumen-common-strings/res"))
 
 
-SRC_BASES = ("apps/LumenProjector/vendor/xgimi/aidl-gmpf", "apps/LumenProjector/core")
+SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/core")
 
 
 def path(root, rel):

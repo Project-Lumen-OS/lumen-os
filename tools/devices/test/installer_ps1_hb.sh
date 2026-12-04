@@ -18,9 +18,9 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 INST=$G/installer
-OTEST=$G/tools/ota/test
+OTEST=$G/release/ota/test
 HB=$HERE/installer_hb.sh
-READER=$G/tools/ota/image/z9x_blobs.sh
+READER=$G/release/ota/image/z9x_blobs.sh
 IMAGE=mcr.microsoft.com/powershell:lts-alpine-3.20
 if command -v pwsh >/dev/null 2>&1; then RUN=local
 elif command -v docker >/dev/null 2>&1 && docker image inspect "$IMAGE" >/dev/null 2>&1; then RUN=docker
@@ -179,7 +179,7 @@ roundtrip() {  # the z9x_blobs partition the ps1 flashed (Write-Ustar), read by 
   [ "$(wc -c < "$img" | tr -d ' ')" = 4194304 ] || fail "blobs image is not 4 MiB"
   mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt" "$T"
   cp "$W/allow.txt" "$R/system/etc/z9x/blobs_allow.txt"; cp "$img" "$R/dev/block/mapper/z9x_blobs_$CSL"
-  cp "$G/devices/goat_elegant/image/blobs.conf" "$R/system/etc/z9x/blobs.conf"   # the HB reader settings
+  cp "$G/devices/g0130/image/blobs.conf" "$R/system/etc/z9x/blobs.conf"   # the HB reader settings
   awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 { t = "/system/" $2; for (i = 4; i <= NF; i++) if ($i ~ /^bind=/) t = substr($i, 6); print $1, t }' \
     "$W/allow.txt" > "$T/want"
   while read -r h t; do mkdir -p "$(dirname "$R$t")"; case "$t" in /system/*) : > "$R$t" ;; *) echo own > "$R$t" ;; esac; done < "$T/want"
@@ -714,7 +714,7 @@ GALLOW=$(conf "$ID" GAPPS_ALLOW); GIMAGES=$(conf "$ID" GAPPS_IMAGES)
 case "$(uname -s)" in Darwin) EP=darwin ;; *) case "$(uname -m)" in x86_64|amd64) EP=linux-x86_64 ;; *) EP=linux-aarch64 ;; esac ;; esac
 HEU=$INST/tools/erofs-utils/$EP
 if [ "$RUN" = docker ]; then case "$(docker exec "$CT" uname -m)" in x86_64) REP=linux-x86_64 ;; *) REP=linux-aarch64 ;; esac; else REP=$EP; fi
-[ -x "$HEU/mkfs.erofs" ] && [ -x "$INST/tools/erofs-utils/$REP/mkfs.erofs" ] || { echo "no installer/tools/erofs-utils/$EP and $REP (tools/ota/build_erofs_utils.sh)"; exit 1; }
+[ -x "$HEU/mkfs.erofs" ] && [ -x "$INST/tools/erofs-utils/$REP/mkfs.erofs" ] || { echo "no installer/tools/erofs-utils/$EP and $REP (release/ota/build_erofs_utils.sh)"; exit 1; }
 EUD=$W/eu; mkdir -p "$EUD"
 for p in mkfs fsck dump; do cp "$INST/tools/erofs-utils/$REP/$p.erofs" "$EUD/$p.erofs.exe"; done
 cp "$INST/tools/erofs-utils/$REP/dump.erofs" "$EUD/dump.erofs"; chmod 755 "$EUD/"*
@@ -726,7 +726,7 @@ import importlib.util, os, sys
 hbg, g, real, out = sys.argv[1:5]
 spec = importlib.util.spec_from_file_location("hbg", hbg)
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-sys.path.insert(0, os.path.join(g, "tools/ota/test"))
+sys.path.insert(0, os.path.join(g, "release/ota/test"))
 import gapps_fixture
 gapps_fixture.make(real, out)
 PY
@@ -739,7 +739,7 @@ GIMG="state/gapps/z9x_gapps-$(printf '%s' "$GZSHA" | cut -c1-16).img"
 gapps_case() {  # [stock]: the case's installer with the test add-on lists; Lumen OS of this projector without Google runs
   cp "$GFX/allow.txt" "$C/inst/$GALLOW"; printf '%s\n' "$GREF" > "$C/inst/$GIMAGES"
   mkdir -p "$DEV/system/etc/z9x"
-  cp "$GFX/allow.txt" "$DEV/system/etc/z9x/gapps_allow.txt"; cp "$G/tools/ota/image/z9x_gapps.sh" "$DEV/system/etc/z9x/z9x_gapps.sh"
+  cp "$GFX/allow.txt" "$DEV/system/etc/z9x/gapps_allow.txt"; cp "$G/release/ota/image/z9x_gapps.sh" "$DEV/system/etc/z9x/z9x_gapps.sh"
   printf '%s\n' ro.z9x.gms=0 sys.z9x.gapps=none ro.debuggable=1 >> "$FB/props.lumen"
   [ "${1-}" = stock ] || echo lumen > "$FB/mode"
 }
@@ -753,7 +753,7 @@ realimg() {  # the case's release image as a small real erofs: this projector's 
   local d=$C/sysimg
   rm -rf "$d"; mkdir -p "$d/system/product/etc" "$d/system/etc/z9x"
   printf '%s\n' "$LPROP=$LVAL" "$VPROP=$VER" ro.adb.secure=1 > "$d/system/product/etc/build.prop"
-  cp "$G/tools/ota/image/z9x_gapps.sh" "$d/system/etc/z9x/z9x_gapps.sh"; cp "$GFX/allow.txt" "$d/system/etc/z9x/gapps_allow.txt"
+  cp "$G/release/ota/image/z9x_gapps.sh" "$d/system/etc/z9x/z9x_gapps.sh"; cp "$GFX/allow.txt" "$d/system/etc/z9x/gapps_allow.txt"
   [ "${1-}" = old ] && { sed -i.bak '/lumen-gapps-fs:/d' "$d/system/etc/z9x/z9x_gapps.sh"; rm -f "$d/system/etc/z9x/z9x_gapps.sh.bak"; }
   rm -f "$C/inst/$IMGN"; "$HEU/mkfs.erofs" --quiet -b4096 -T1230768000 "$C/inst/$IMGN" "$d" >/dev/null 2>&1 || fail "mkfs.erofs of the test image"
   sign "$C/inst" k

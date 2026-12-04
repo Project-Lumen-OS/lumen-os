@@ -36,7 +36,7 @@ bad=0
 MCW=$(cat "$M/src/org/lumen/projector/panel/MenuController.java")
 for w in '        if (adjust().onKey(ev, f)) return true;               // OK on a picture setting: the strip, its UP / DOWN / OK / BACK' \
          '        if (adjust != null) adjust.sync();                    // the strip shows the values read back' \
-         '            if (adjust != null && panel == p) adjust.stop();   // closed while adjusting: the strip goes too' \
+         '            if (adjust != null && (panel == p || stripPanel == p)) adjust.stop();   // closed while adjusting: the strip goes too' \
          '        }, v -> AdjustMode.adjustableKind(v) && pictureSetting(featureOf.get(v)));' \
          '        return f != null && f != FeatureId.LAMP && f.id.startsWith(MenuSpec.PICTURE + ".");' \
          '                    addLampRow(p);                            // the light slider (the lamp page: its tile look opens it)'; do

@@ -1,0 +1,41 @@
+# arch-5a-1203 (architecture cleanup 5a, overlay/ split by layer): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). Generic image files go to platform/image, the files that know the XGIMI vendor
+# (its paths, services, remotes) to vendors/xgimi/image, the files of one model to devices/<code>/image, the Z9X APK
+# pins to devices/g0082/pins. The shared z9x_* sources get a name by function; every install path in the image stays
+# (the recipes stage by file name and name the install path themselves). The frozen 1.0.x builder (tools/lumen_v1.sh)
+# reads its old overlay/v1 folder as a copy made from the overlay/v1 rows below. No content changes in moved files.
+overlay/apps_v1	devices/g0082/pins
+overlay/v1/bootanimation.zip	platform/image/bootanimation.zip
+overlay/v1/bootanimation.prev.zip	platform/image/bootanimation.prev.zip
+overlay/v1/lumen-cast-sysconfig.xml	platform/image/etc/lumen-cast-sysconfig.xml
+overlay/v1/lumen-miracast-default-permissions.xml	platform/image/etc/lumen-miracast-default-permissions.xml
+overlay/v1/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml
+overlay/v1/privapp-permissions-z9xhome.xml	platform/image/etc/privapp-permissions-home.xml
+overlay/v1/privapp-permissions-z9xsetup.xml	platform/image/etc/privapp-permissions-setup.xml
+overlay/v1/z9x-airplay-default-permissions.xml	platform/image/etc/airplay-default-permissions.xml
+overlay/v1/z9x-home-default-permissions.xml	platform/image/etc/home-default-permissions.xml
+overlay/v1/z9x-projector-default-permissions.xml	platform/image/etc/projector-default-permissions.xml
+overlay/v1/z9x-sysconfig-nogms.xml	platform/image/etc/sysconfig-nogms.xml
+overlay/v1/z9x_nui.rc	vendors/xgimi/image/nui_fifo.rc
+overlay/v1/z9x_nui.sh	vendors/xgimi/image/nui_fifo.sh
+overlay/v1/z9x_setup.rc	vendors/xgimi/image/first_boot.rc
+overlay/v1/z9x_base.rc	vendors/xgimi/image/always_on.rc
+overlay/v1/keylayout	vendors/xgimi/image/keylayout
+overlay/v1/idc	vendors/xgimi/image/idc
+overlay/debug/z9x_earlylog.rc	vendors/xgimi/image/diag/earlylog.rc
+overlay/debug/z9x_earlylog.sh	vendors/xgimi/image/diag/earlylog.sh
+overlay/debug/lumen_escape.rc	vendors/xgimi/image/diag/lumen_escape.rc
+overlay/debug/lumen_escape.sh	vendors/xgimi/image/diag/lumen_escape.sh
+overlay/xgimi_compat.rc	vendors/xgimi/image/xgimi_compat.rc
+overlay/audio_policy_configuration.xml	vendors/xgimi/image/audio_policy_configuration.xml
+overlay/mtv_core_hardware.xml	vendors/xgimi/image/mtv_core_hardware.xml
+overlay/keylayout	vendors/xgimi/remotes/stock
+overlay/play6	devices/g0058/image
+overlay/v1/build_prop_v1.txt	devices/g0082/image/build_prop_v1.txt
+overlay/v1/product_prop_v1.txt	devices/g0082/image/product_prop_v1.txt
+overlay/v1/z9x_pwm_early.rc	devices/g0082/image/z9x_pwm_early.rc
+overlay/v1/z9x_uires	devices/g0082/image/z9x_uires
+overlay/v1/z9x_power_cec.rc	devices/g0130/image/z9x_power_cec.rc
+overlay/v1/z9x_power_wake.sh	devices/g0130/image/z9x_power_wake.sh
+overlay/v1	devices/g0082/image/v1
+overlay/v65	devices/g0082/image/v65

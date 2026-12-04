@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # base_patch host tests (README.md). JDK 17+ (JAVA_HOME or javac on PATH), python3.
 #   sh tools/base_patch/test/run.sh                  the A2DP race on the shipped and the fixed connector, the About
-#                                                    rows, the focus of disabled rows, base_patch.py
+#                                                    rows, the focus of disabled rows, the switch rows, the chooser
+#                                                    pages, base_patch.py and its manifest additions (axml.py)
 #   BASE_APK=.../TvSettingsTwoPanel.apk sh ...       also builds the real patched dex and checks it against its pin
-#                                                    (needs BUILD_TOOLS or an SDK with build-tools 36.0.0)
+#   CHOOSER_APK=.../IntentResolver.apk sh ...        the same for the chooser fix (needs BUILD_TOOLS or an SDK with
+#                                                    build-tools 36.0.0)
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$T/.." && pwd)
@@ -68,14 +70,54 @@ for s in lineage21 fixed; do
     rc=1
   fi
 done
+# 1d. Switch rows: TvSettings' leanback switch row carries android:id/switch_widget, settingslib's
+#     RestrictedSwitchPreference (a SwitchPreferenceCompat) drew only androidx's switchWidget, so Accessibility > a
+#     service > Enable, Install unknown apps and OEM unlocking showed their switch off whatever the setting; the fix
+#     draws the android switch from the preference (SwitchRowsTest.java on host stand-ins, test/switch_stubs)
+for s in lineage21 fixed; do
+  src="$P/tvsettings_switch/RestrictedSwitchPreference.java"
+  [ "$s" = lineage21 ] && src="$T/lineage21_switch/RestrictedSwitchPreference.java"
+  mkdir -p "$OUT/switch_$s"
+  { find "$T/switch_stubs" -name '*.java'; echo "$src"; echo "$T/SwitchRowsTest.java"; } | sed 's/.*/"&"/' > "$OUT/switch_$s.list"
+  if "$JAVAC" -encoding UTF-8 -nowarn -d "$OUT/switch_$s/cls" @"$OUT/switch_$s.list" &&
+     "$JAVA" -cp "$OUT/switch_$s/cls" com.android.settingslib.SwitchRowsTest > "$OUT/switch_$s.txt" &&
+     diff -u "$T/expected_switch_$s.txt" "$OUT/switch_$s.txt"; then
+    echo "PASS switch $s ($(wc -l < "$OUT/switch_$s.txt" | tr -d ' ') cases)"
+  else
+    echo "FAIL switch $s"
+    rc=1
+  fi
+done
+# 1e. Chooser: the system share sheet / Open with chooser (IntentResolver) of LineageOS 21 puts every app grid in a
+#     page that blocks the focus of its descendants, so the remote stops on the pager and no app can be chosen; the
+#     fix lets a page added to ResolverViewPager take focus again and leaves pages that do not block as they are
+#     (ChooserPagesTest.java on the shipped class and the fix)
+for s in lineage21 fixed; do
+  src="$P/intentresolver_focus/ResolverViewPager.java"
+  [ "$s" = lineage21 ] && src="$T/lineage21_chooser/ResolverViewPager.java"
+  mkdir -p "$OUT/chooser_$s"
+  { find "$T/chooser_stubs" -name '*.java'; echo "$src"; echo "$T/ChooserPagesTest.java"; } |
+    sed 's/.*/"&"/' > "$OUT/chooser_$s.list"
+  if "$JAVAC" -encoding UTF-8 -nowarn -d "$OUT/chooser_$s/cls" @"$OUT/chooser_$s.list" &&
+     "$JAVA" -cp "$OUT/chooser_$s/cls" com.android.intentresolver.ChooserPagesTest > "$OUT/chooser_$s.txt" &&
+     diff -u "$T/expected_chooser_$s.txt" "$OUT/chooser_$s.txt"; then
+    echo "PASS chooser $s ($(wc -l < "$OUT/chooser_$s.txt" | tr -d ' ') sheets)"
+  else
+    echo "FAIL chooser $s"
+    rc=1
+  fi
+done
 # 2. base_patch.py: zip swap, pins, the dexdump comparison, the chain of fixes of one file, the reference check
 python3 "$T/base_patch_test.py" || rc=1
+# 2b. the manifest additions of a fix (axml.py: tvsettings_access on test/axml/manifest.bin, both pins, the chain)
+#     and a row that replaces several classes or adds new ones
+python3 "$T/manifest_test.py" || rc=1
 # 3. the signer of HB, RS30 and Titan signs TvSettings from the patched copy
 python3 "$T/signer_hook_test.py" || rc=1
 # 4. the real dex (only with BASE_APK): every fix of the chain built, every other class unchanged, each reference
 #    of the new classes resolves, each result equal to its pin
 if [ -n "${BASE_APK:-}" ]; then
-  for f in tvsettings_a2dp tvsettings_about tvsettings_focus; do
+  for f in tvsettings_a2dp tvsettings_about tvsettings_focus tvsettings_access tvsettings_switch; do
     if python3 "$P/base_patch.py" build $f "$BASE_APK" --out "$OUT/dex"; then
       echo "PASS real dex build $f"
     else
@@ -83,6 +125,17 @@ if [ -n "${BASE_APK:-}" ]; then
       rc=1
     fi
   done
+fi
+# 4b. the same for the chooser (only with CHOOSER_APK, the base IntentResolver.apk), and the premise of its fix: the
+#     shipped page layout blocks the focus of its descendants (when a new base drops that, the fix is not needed)
+if [ -n "${CHOOSER_APK:-}" ]; then
+  if python3 "$T/chooser_layout.py" "$CHOOSER_APK" && python3 "$P/base_patch.py" build intentresolver_focus \
+       "$CHOOSER_APK" --out "$OUT/dex"; then
+    echo "PASS real dex build intentresolver_focus"
+  else
+    echo "FAIL real dex build intentresolver_focus"
+    rc=1
+  fi
 fi
 [ $rc = 0 ] && echo "base_patch tests: OK" || echo "base_patch tests: FAILED"
 exit $rc

@@ -4,7 +4,7 @@
 #
 #   bash tools/devices/test/check_aidl_hal_test.sh
 #
-# The app named by hal_app of the Z9X HB (apps/HbProjector, assembled from devices/goat_elegant/app/HbProjector.layers
+# The app named by hal_app of the Z9X HB (apps/HbProjector, assembled from devices/g0130/app/HbProjector.layers
 # when that recipe exists), checked with the registry's allowlist. The section header and the
 # "p2_" test names date from when a second app (apps/HbBoot, since removed) was tested as part 1.
 # The clean HbProjector copy must pass ('OK: N calls on M interfaces', N and M counted from the registry's
@@ -21,9 +21,9 @@
 # The tree is only read.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
-HAL_APP=$G/$(python3 -B "$G/tools/devices/devices.py" get goat_elegant hal_app) || exit 2
-HAL_ALLOWED=$G/$(python3 -B "$G/tools/devices/devices.py" get goat_elegant hal_allowed) || exit 2
-R=$G/devices/goat_elegant/research
+HAL_APP=$G/$(python3 -B "$G/tools/devices/devices.py" get g0130 hal_app) || exit 2
+HAL_ALLOWED=$G/$(python3 -B "$G/tools/devices/devices.py" get g0130 hal_allowed) || exit 2
+R=$G/devices/g0130/research
 W=$(mktemp -d "${TMPDIR:-/tmp}/aidl_test.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
@@ -99,13 +99,13 @@ build() { # build-dir: compile $W/app with the throwaway key into $W/app.apk
 # ------------------------------------------------------------------ part 2: the hal_app (the HB app, its recipe)
 APP=$HAL_APP
 # an app built from a recipe: the test runs on its assembled tree, as the build
-if [ -n "$(ls "$G"/devices/goat_elegant/app/*.layers 2>/dev/null)" ]; then
-  python3 -B "$G/tools/devices/assemble_app.py" --device goat_elegant --app HbProjector --out "$W/hal_app" --quiet \
+if [ -n "$(ls "$G"/devices/g0130/app/*.layers 2>/dev/null)" ]; then
+  python3 -B "$G/tools/devices/assemble_app.py" --device g0130 --app HbProjector --out "$W/hal_app" --quiet \
     || { echo "FAIL p2: the recipe of ${HAL_APP#$G/} does not assemble"; exit 1; }
   APP=$W/hal_app
 fi
 ALLOWED=$HAL_ALLOWED
-UNBAN=$G/$(python3 -B "$G/tools/devices/devices.py" get goat_elegant hal_unbanned 2>/dev/null | cut -d: -f2)
+UNBAN=$G/$(python3 -B "$G/tools/devices/devices.py" get g0130 hal_unbanned 2>/dev/null | cut -d: -f2)
 [ -f "$UNBAN" ] || UNBAN=""
 H=src/org/lumen/projector/hal
 LAST='GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE, HalCodes.TM_GET_SYSTEM_TEMPERATURE, "getSystemTemperature");'
@@ -231,10 +231,10 @@ fi
 # argument changed: KstPoint const& / KstPoint*) is refused even with an allowlist row, while one table alone lets it
 # through (only the second table catches it); a method only V6.17.12 has (DisplayManager 207 isKeystoneAdjusted) is
 # refused; the registry's allowlist has no FOCUS 102 row and the app no doProImgFusionOverlap (it stays unsent).
-CODES_ALSO=$(python3 -B "$G/tools/devices/devices.py" get goat_elegant hal_codes_also 2>/dev/null)
+CODES_ALSO=$(python3 -B "$G/tools/devices/devices.py" get g0130 hal_codes_also 2>/dev/null)
 echo "part 3: ${HAL_APP#$G/} with hal_codes_also"
 if [ -z "${CODES_ALSO// /}" ]; then
-  FAIL=$((FAIL + 1)); echo "FAIL p3: goat_elegant has no hal_codes_also"
+  FAIL=$((FAIL + 1)); echo "FAIL p3: g0130 has no hal_codes_also"
 else
   copy
   expect p3_clean 0
@@ -269,10 +269,10 @@ fi
 # carry fw:aidl_codes_v1338.tsv), without the column those rows are no row of the v1.2.64 table, a fw: column naming
 # a table that is not a --codes one is refused too
 X=$W/X50Projector XR=$G/devices/g0111/research   # the app as its recipe layers it: the activity host and its HAL adapter
-mkdir -p "$X" && cp -R "$G/apps/LumenProjector/host/activity/src" "$X/" && cp -R "$G/apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/." "$X/src/"
+mkdir -p "$X" && cp -R "$G/apps/LumenProjector/host/activity/src" "$X/" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/src/." "$X/src/"
 x50() { # allowed-file
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
-    --codes "$XR/aidl_codes_v1338.tsv" --banned "$R/banned.tsv" --allowed "$1" --module "$G/apps/core/lumen-hal" \
+    --codes "$XR/aidl_codes_v1338.tsv" --banned "$R/banned.tsv" --allowed "$1" --module "$G/vendors/xgimi/modules/lumen-hal" \
     --unbanned "$XR/unbanned_x50projector.tsv" > "$W/out" 2>&1
 }
 echo "part 4: X50Projector fw: rows"
@@ -288,7 +288,7 @@ reported p4_fw_unknown_table "fw: names aidl_codes_v1339.tsv"
 x50t() { # allowed-file
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
     --codes "$G/devices/h0062/research/aidl_codes_v1299.tsv" --banned "$R/banned.tsv" --allowed "$1" \
-    --module "$G/apps/core/lumen-hal" --unbanned "$XR/unbanned_x50projector.tsv" > "$W/out" 2>&1
+    --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_x50projector.tsv" > "$W/out" 2>&1
 }
 x50t "$XR/allowed_x50projector.tsv"; result p4_titan_tables 0 $?
 sed 's/^\(DisplayManager\t233\t.*\)\tfw:aidl_codes_v1338\.tsv\t/\1\tfw:aidl_codes_v1254.tsv,aidl_codes_v1338.tsv\t/' "$XR/allowed_x50projector.tsv" > "$W/x50_fw1254.tsv"

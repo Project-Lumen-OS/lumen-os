@@ -3,7 +3,7 @@ package org.lumen.menu;
 
 /**
  * The option tokens of the two General choices the shared settings rows write on the Z9X, Z9X HB and Play 6
- * (apps/common/projector panel/SettingsRows): the source at power-on and the speech language of the voice assistant.
+ * (apps/LumenProjector/core panel/SettingsRows): the source at power-on and the speech language of the voice assistant.
  * Plain Java in the module, so each adapter suite checks its profile against the tokens the app really writes.
  */
 public final class GeneralChoices {

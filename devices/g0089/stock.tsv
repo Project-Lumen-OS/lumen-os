@@ -1,5 +1,5 @@
 # devices/g0089/stock.tsv: the stock facts of the RS 20 Pro Max Highlight (G0089) behind its model data, read from the official
-# package of its stock v1.6.50 (devices/_family/rs20-1650/stock.tsv). tools/devices/test/stock_facts.py holds the model's
+# package of its stock v1.6.50 (vendors/xgimi/firmware/rs20-1.6.50/stock.tsv). tools/devices/test/stock_facts.py holds the model's
 # data (registry, HAL table, menu, restore rows, remotes) against these lines. Columns: kind, key, value, evidence.
 fact	code	G0089	xgimiconfig/G0089/system.ini and vendor/etc/xgimimodelname/G0089/build.prop of v1.6.50
 fact	product	Product_athenapromasterhl	system.ini ProductName, xgimimodelname ro.product.name Product_athenapromasterhl

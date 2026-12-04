@@ -7,6 +7,7 @@ LineageOS."""
 import difflib
 import hashlib
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -132,9 +133,10 @@ def main():
     r = bp.row("tvsettings_a2dp")
     check("patches.tsv pins the TvSettings fix", r is not None and len(r["base"]) == 64 and len(r["out"]) == 64)
     tvs = bp.chain(r["path"]) if r else []
-    check("TvSettings: the A2DP fix, the About fix on its result, the focus fix on that",
-          [x["id"] for x in tvs] == ["tvsettings_a2dp", "tvsettings_about", "tvsettings_focus"]
-          and tvs[1]["base"] == tvs[0]["out"] and tvs[2]["base"] == tvs[1]["out"]
+    check("TvSettings: the A2DP, About, focus, access and switch fixes, each on the result of the one before",
+          [x["id"] for x in tvs] == ["tvsettings_a2dp", "tvsettings_about", "tvsettings_focus", "tvsettings_access",
+                                     "tvsettings_switch"]
+          and all(tvs[i]["base"] == tvs[i - 1]["out"] for i in range(1, len(tvs)))
           and all(len(x["out"]) == 64 for x in tvs))
 
     # 5. a chain of two fixes on one file: each on the result of the one before
@@ -271,6 +273,31 @@ def main():
             "invoke-virtual {v0}, Lcom/y/Gone;.x:()V // method@0017"])
         check("link: only the classes of the fix are checked",
               bp.link("dexdump", "other", "Lcom/x/Fix;", platform) == len(use))
+
+        # 6b. inbound(): what the rest of the dex uses of the fix's classes is still there, static where the opcode
+        #     says so, never private (the shipped class can have a field R8 made public that the source keeps private)
+        def fixed_cls(acc, members=None):
+            return klass("Lcom/x/Fix;", "Ljava/lang/Object;", members or [("mOn", "Z", acc), ("go", "()V", "PUBLIC")],
+                         ["iget-boolean v0, v1, Lcom/x/Fix;.mOn:Z // field@0001"])
+        nested = klass("Lcom/x/Fix$1;", "Ljava/lang/Object;", [], ["iput-boolean v0, v1, Lcom/x/Fix;.mOn:Z // field@0001"])
+        users = klass("Lcom/y/User;", "Ljava/lang/Object;", [], [
+            "iput-boolean v0, v1, Lcom/x/Fix;.mOn:Z // field@0001", "invoke-virtual {v1}, Lcom/x/Fix;.go:()V // method@0002",
+            "invoke-virtual {v1}, Lcom/x/Fix;.toString:()Ljava/lang/String; // method@0003"])
+        texts["in_ok"] = fixed_cls("PUBLIC") + nested + users
+        check("inbound: the other classes' uses of the fix resolve, inherited ones too, the fix's own are skipped",
+              bp.inbound("dexdump", "in_ok", "Lcom/x/Fix;", platform) == 3)
+        texts["in_private"] = fixed_cls("PRIVATE") + users
+        check("inbound: a field the rest of the dex writes, private in the fix, stops the build",
+              raises(lambda: bp.inbound("dexdump", "in_private", "Lcom/x/Fix;", platform)))
+        texts["in_gone"] = fixed_cls("", [("go", "()V", "PUBLIC")]) + users
+        check("inbound: a member the rest of the dex uses and the fix lacks stops the build",
+              raises(lambda: bp.inbound("dexdump", "in_gone", "Lcom/x/Fix;", platform)))
+        texts["in_static"] = fixed_cls("PUBLIC STATIC") + users
+        check("inbound: a field the fix made static while the dex writes it per instance stops the build",
+              raises(lambda: bp.inbound("dexdump", "in_static", "Lcom/x/Fix;", platform)))
+        texts["in_nested_private"] = fixed_cls("PRIVATE") + nested
+        check("inbound: the fix's nested classes may use its private members",
+              bp.inbound("dexdump", "in_nested_private", "Lcom/x/Fix;", platform) == 0)
     finally:
         bp.run = real_run
 
@@ -303,6 +330,31 @@ def main():
     a1 = fixed.index("\n        };\n", a0)
     m = fixed.index("            public void onBindViewHolder(")
     check("focus fix: the method sits in the adapter of onCreateAdapter", a0 < m < a1)
+
+    # 9. the chooser fix is the LineageOS 21 ResolverViewPager plus onViewAdded and one layout listener; the one changed
+    #    line is the field the shipped dex has public (R8 inlined setSwipingEnabled, its callers write the field)
+    lineage = open(os.path.join(T, "lineage21_chooser", "ResolverViewPager.java"), encoding="utf-8").read()
+    fixed = open(os.path.join(os.path.dirname(T), "intentresolver_focus", "ResolverViewPager.java"),
+                 encoding="utf-8").read()
+    diff = list(difflib.unified_diff(lineage.splitlines(), fixed.splitlines(), lineterm="", n=0))
+    gone = [ln[1:] for ln in diff if ln.startswith("-") and not ln.startswith("---")]
+    added = [ln[1:] for ln in diff if ln.startswith("+") and not ln.startswith("+++")]
+    check("chooser fix: every LineageOS line kept but the field made public as in the shipped dex",
+          gone == ["    private boolean mSwipingEnabled = true;"]
+          and "    public boolean mSwipingEnabled = true;" in added)
+    body = "\n".join(ln for ln in added if not ln.lstrip().startswith("//"))
+    methods = [ln.strip() for ln in added if re.match(r"\s+(public|private|protected)[^=]*\(.*\) \{$", ln)]
+    check("chooser fix: only onViewAdded and the private layout, off-row and stranded focus methods added",
+          methods == ["public void onViewAdded(View child) {", "private void onSheetLayout() {",
+                      "private void takeStrandedFocus() {", "private void hideOffRow(ViewGroup group) {",
+                      "private static boolean outsideRow(View view) {"])
+    check("chooser fix: one layout listener in each constructor, one private field, its imports",
+          body.count("getViewTreeObserver().addOnGlobalLayoutListener(this::onSheetLayout);") == 2
+          and [ln.strip() for ln in added if " = " in ln and ln.startswith("    ") and not ln.startswith("     ")] == [
+              "public boolean mSwipingEnabled = true;", "private final Map<View, Integer> mOffRow = new HashMap<>();"]
+          and [ln for ln in added if ln.startswith("import ")] == [
+              "import android.view.ViewGroup;", "import android.view.ViewParent;", "import java.util.HashMap;",
+              "import java.util.Map;"])
     print("base_patch_test: %d failed" % len(FAILS))
     return 1 if FAILS else 0
 

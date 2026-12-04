@@ -14,11 +14,11 @@ G = os.path.abspath(os.path.join(T, "../../../.."))
 UI = "apps/core/lumen-ui/src/org/lumen/ui/"
 R, C, F = UI + "ToastRule.java", UI + "ToastCard.java", UI + "TvFocus.java"
 O, OR = UI + "theme/Overlays.java", UI + "theme/OverlayRule.java"
-W = "apps/common/projector/src/org/lumen/projector/power/WakeCurtain.java"
+W = "apps/LumenProjector/core/src/org/lumen/projector/power/WakeCurtain.java"
 U, TS = UI + "theme/Ui.java", UI + "theme/TextStyle.java"
 # run.sh reads the theme users across apps (ThemeTest, ThemeFadeTest) and checks the generated theme (tools/theme): the
 # apps tree without build outputs and the theme tools
-COPY = ("apps", "tools/theme")
+COPY = ("apps", "support/apps", "tools/theme")
 MUTANTS = {
     # a role's line height: 0 is the font's own line, never a 0 multiplier (wrapped lines stacked, quick menu rail)
     "line_spacing_raw": (TS, "return line != 0f ? line : 1f;", "return line;"),
@@ -91,10 +91,10 @@ MUTANTS = {
                            "        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp(t.getContext(), s.size));\n        text(t, s, color);\n"),
     "sp_without_scale": (TS, "return design * scale / density;", "return design / density;"),
     "sp_without_density": (TS, "return design * scale / density;", "return design * scale;"),
-    "sp_screen_back_to_px": ("apps/LumenTvInput/src/org/lumen/tvinput/BrandCard.java", "Ui.textSp(mLine,", "Ui.text(mLine,"),
+    "sp_screen_back_to_px": ("apps/tvinput/src/org/lumen/tvinput/BrandCard.java", "Ui.textSp(mLine,", "Ui.text(mLine,"),
     "sp_notice_own_math": (F, "Ui.sp(app, Theme.Text.BODY_STRONG.size)",
                            "Ui.pxf(app, Theme.Text.BODY_STRONG.size) / app.getResources().getDisplayMetrics().density"),
-    "sp_installer_in_px": ("apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java",
+    "sp_installer_in_px": ("apps/live-installer/src/org/lumen/dsuinstall/Look.java",
                            "t.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(t.getContext(), design));",
                            "t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(t.getContext(), design));"),
 }

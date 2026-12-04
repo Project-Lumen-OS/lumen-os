@@ -1,0 +1,20 @@
+# apps/updater/app.modules: the shared part of every updater recipe (apps/updater/README.md), the same on every model.
+# A recipe names it with 'include apps/updater/app.modules', then gives its model's manifest, its target spec (gen)
+# and, for a shared APK whose manifest has no version, its version line.
+# the shared texts (apps/core/lumen-common-strings): every text two places show, once
+module    lumen-common-strings
+module    lumen-stats
+# the Lumen icon set (apps/core/lumen-icons, its R class named in R_EXTRA_PACKAGES below)
+module    lumen-icons
+# the one theme (apps/core/lumen-ui: Theme, Ui; the update screens' colours, sizes and text)
+module    lumen-ui
+# the XGIMI set update_engine copies, checked before an install (vendors/xgimi/modules/lumen-fwcopy, one with the installer)
+module    lumen-fwcopy
+# the QR codes of the update screen (apps/core/lumen-qr)
+module    lumen-qr
+# the parallel resumable download of the OTA zip, one with Lumen Installer (apps/core/lumen-download)
+module    lumen-download
+module    lumen-updater
+file      apps/updater/R_EXTRA_PACKAGES R_EXTRA_PACKAGES
+# never part of an app tree: build output, APKs, notes
+skip      build/ *.apk CHANGES*.md README*.md tools/ test/ .DS_Store BUILD_VERSION

@@ -14,6 +14,10 @@ python3 -B - "$G" "$W" <<'EOF'
 import glob, os, shutil, subprocess, sys
 G, W = sys.argv[1], sys.argv[2]
 T = os.path.join(W, "t")
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
+Z9X_RRO = layered.vendor_path(G, "lines/z9x/overlays/framework/res/values")
+X50_RRO = layered.vendor_path(G, "platforms/mt9681/overlays/framework/res/values")
 bad = []
 
 
@@ -38,10 +42,11 @@ def copy(rel):
 
 
 for rel in ("tools/devices/cec_defaults.py", "tools/devices/devices.py", "tools/devices/assemble_app.py", "tools/devices/layered.py", "tools/devices/patch_file.py",
-            "tools/devices/menu_layers.py", "devices/_menu/*.json", "devices/_family/*/*.menu.json", "devices/*/menu.json",
-            "tools/lumen/apkinfo.py", "devices/*/device.conf", "devices/_family/*/*.conf", "devices/_vendor/*/*.conf", "devices/_family/*/app/*.layers",
+            "tools/devices/menu_layers.py", "devices/_menu/*.json", "vendors/*/*/*/*.menu.json", "devices/*/menu.json",
+            "tools/lumen/apkinfo.py", "devices/ALIASES.tsv", "devices/*/device.conf", "vendors/*/*/*/*.conf", "vendors/*/*.conf", "vendors/*/*/*/app/*.layers",
             "devices/*/build.conf", "devices/*/app/*.layers", "devices/_image/cec_*.tsv", "apps/*/AndroidManifest.xml",
-            "apps/**/res/values*/*.xml"):
+            "apps/**/res/values*/*.xml", "apps/app_dirs.tsv", "apps/**/*.layers", "apps/**/*.modules", "apps/overlays/framework.*", "apps/overlays/framework/res/**",
+            "devices/**/overlays/framework/**", "vendors/**/overlays/framework/**"):
     copy(rel)
 
 
@@ -96,33 +101,41 @@ red("stock: a column without a dump line", "column G0155-v1.1.42 has no dump lin
     lambda: edit(STOCK, "dump  G0155-v1.1.42   g0155           ", "dump  G0155-v1.1.43   g0155           "))
 red("stock: Play 6 without its wake set line", "has no set line for tv_wake_on_one_touch_play",
     lambda: edit(STOCK, "set  G0058-v1.8.127  tv_wake_on_one_touch_play  1\n", ""))
-red("RRO: the Z9X file edited by hand", "apps/Z9xFrameworkKeysOverlay/res/values/lumen_cec.xml differs",
-    lambda: edit("apps/Z9xFrameworkKeysOverlay/res/values/lumen_cec.xml",
+red("RRO: the Z9X file edited by hand", Z9X_RRO + "/lumen_cec.xml differs",
+    lambda: edit(Z9X_RRO + "/lumen_cec.xml",
                  '<bool name="config_cecTvSendStandbyOnSleepEnabled_default">false</bool>',
                  '<bool name="config_cecTvSendStandbyOnSleepEnabled_default">true</bool>'))
-red("RRO: the X50 file missing", "apps/X50PowerOverlay/res/values/lumen_cec.xml missing",
-    lambda: os.remove(os.path.join(T, "apps/X50PowerOverlay/res/values/lumen_cec.xml")))
-red("own copy: a CEC value back in the Z9X config.xml", "apps/Z9xFrameworkKeysOverlay/res/values/config.xml sets "
-    "config_cecTvSendStandbyOnSleepEnabled_default",
-    lambda: edit("apps/Z9xFrameworkKeysOverlay/res/values/config.xml", "<resources>",
+red("RRO: the X50 file missing", X50_RRO + "/lumen_cec.xml missing",
+    lambda: os.remove(os.path.join(T, X50_RRO, "lumen_cec.xml")))
+red("own copy: a CEC value back in the Z9X config.xml", Z9X_RRO + "/config.xml "
+    "sets config_cecTvSendStandbyOnSleepEnabled_default",
+    lambda: edit(Z9X_RRO + "/config.xml", "<resources>",
                  '<resources>\n    <bool name="config_cecTvSendStandbyOnSleepEnabled_default">true</bool>'))
 red("own copy: a CEC value in another app's resources", "apps/LumenProjector/core/res/values/zz_cec.xml sets",
     lambda: open(os.path.join(T, "apps/LumenProjector/core/res/values/zz_cec.xml"), "w").write(
         '<resources><bool name="config_cecTvWakeOnOneTouchPlayEnabled_default">true</bool></resources>\n'))
-red("recipe: the HB app without the table asset", "devices/goat_elegant/app/HbProjector.layers: has the lumen-cec module",
-    lambda: edit("devices/goat_elegant/app/HbProjector.layers",
+red("recipe: the HB app without the table asset", "devices/g0130/app/HbProjector.layers: has the lumen-cec module",
+    lambda: edit("devices/g0130/app/HbProjector.layers",
                  "file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv\n", ""))
 red("image: the RS30 without its framework RRO", "devices/g0155/build.conf: 0 framework RROs",
-    lambda: edit("devices/_family/rs30/rs30.build.conf", "X50PowerOverlay ", ""))
+    lambda: edit(layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "X50PowerOverlay ", ""))
+red("RRO: the HB overlay built from a folder of its own", "devices/g0130: HbFrameworkOverlay is not built from "
+    "apps/overlays/framework", lambda: edit("devices/g0130/app/HbFrameworkOverlay.layers",
+                                            "include   apps/overlays/framework.layers\n",
+                                            "base      devices/g0130/overlays/framework\n"))
+red("own copy: a CEC value in a model's data folder", "devices/g0130/overlays/framework/res/values/zz.xml sets",
+    lambda: open(os.path.join(T, "devices/g0130/overlays/framework/res/values/zz.xml"), "w").write(
+        '<resources><bool name="config_cecTvWakeOnOneTouchPlayEnabled_default">true</bool></resources>\n'))
 red("RRO: two devices of one overlay with different stock", "whose stock CEC values differ: one RRO cannot carry both",
     lambda: edit(TABLE, "reset    goat_elegant", "device   g0155  set_menu_language  0\nreset    goat_elegant"))
 
 # write restores a lost file byte for byte
-want = open(os.path.join(T, "apps/HbFrameworkOverlay/res/values/lumen_cec.xml"), encoding="utf-8").read()
-os.remove(os.path.join(T, "apps/HbFrameworkOverlay/res/values/lumen_cec.xml"))
+HB = "devices/g0130/overlays/framework/res/values/lumen_cec.xml"
+want = open(os.path.join(T, HB), encoding="utf-8").read()
+os.remove(os.path.join(T, HB))
 rc, out = run(T, "write")
-got = open(os.path.join(T, "apps/HbFrameworkOverlay/res/values/lumen_cec.xml"), encoding="utf-8").read()
-ok("write: restores the HB file byte for byte", rc == 0 and got == want and "wrote apps/HbFrameworkOverlay" in out, out)
+got = open(os.path.join(T, HB), encoding="utf-8").read()
+ok("write: restores the HB file byte for byte", rc == 0 and got == want and "wrote " + HB in out, out)
 rc, out = run(T, "write")
 ok("write: nothing to write on a clean tree", rc == 0 and "wrote" not in out, out)
 ok("the rendered file: every _default bool of every setting, one true each (21 settings)",

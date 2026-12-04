@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""installer_catalog.py: the signed catalog of Lumen Installer (apps/LumenInstaller, 1.0.3 and later).
+"""installer_catalog.py: the signed catalog of Lumen Installer (apps/installer, 1.0.3 and later).
 
 A projector can take Lumen OS from the app when, and only when, this catalog lists a build for its model code. The
 catalog is made from what is really published: the device descriptors say where a model's builds are and which
@@ -35,7 +35,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
   trial    a trial starts from the newest beta: Lumen Installer 1.0.3 to 1.0.5 start the stable build unless the user
            picks Beta, so a stable trial build keeps only the stock versions no beta trial build of the model takes
            and is left out when none is left (the app then reads the beta without a choice). Every trial build that
-           stays must carry the reader that gives a trial the projector's own vendor files (tools/ota/image/
+           stays must carry the reader that gives a trial the projector's own vendor files (release/ota/image/
            z9x_blobs.sh with its blobs.conf, or the X50 family's older blobs_stock_dsu.sh: sound path, codecs, secure
            video): erofs lookup over HTTP ranges, cached by sha256 in readers.json next to the --cache file. A trial
            build without it, or an image that cannot be read, stops the build
@@ -138,7 +138,7 @@ STOCK = r"[vV][0-9]{1,4}(?:\.[0-9]{1,4}){1,4}"
 MAX_STOCK_FILE = 8 << 30
 HANDOVER = ("/system/priv-app/LumenDsuInstall/LumenDsuInstall.apk", "/system/etc/init/lumen_dsu_install.rc")
 # image paths of the reader that gives a trial the projector's own vendor files (newest first): the shared one
-# (tools/ota/image/z9x_blobs.sh with its model settings), the X50 family's before it
+# (release/ota/image/z9x_blobs.sh with its model settings), the X50 family's before it
 STOCK_READERS = (
     ("system/etc/z9x/blobs.conf", "shared reader"),
     ("system/etc/z9x/blobs_stock_dsu.sh", "x50 reader"),
@@ -913,8 +913,10 @@ def build(serial=None, net=None, trial_rules=True, published=None):
     catalog (for_model)"""
     net = net or Net()
     rels = net.releases()
-    # a model with image=none has its data but no image recipe yet (tools/devices/devices.py): no build, no row
-    devs = [d for _, d in sorted(registry.load(str(G)).items()) if d.get("image") != "none"]
+    # a model with image=none has its data but no image recipe yet (tools/devices/devices.py): no build, no row; the
+    # rows keep the order of the published catalog, the registry folders by their old names (devices/ALIASES.tsv)
+    devs = [d for _, d in sorted(registry.load(str(G)).items(), key=lambda e: registry.layered.old_name(str(G), e[0]))
+            if d.get("image") != "none"]
     rows, iconf = model_rows(devs), installer_index.installer_conf()
     models = []
     for d in devs:

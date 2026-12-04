@@ -16,10 +16,10 @@ public final class SourceTest {
 
     public static void main(String[] a) throws Exception {
         TreeMap<String, SourceRule> models = models(new File(System.getProperty("gsi"), "devices"));
-        ok(models.size() == 26, "26 projector models carry source.tsv: " + models.keySet());
+        ok(models.size() == 27, "27 projector models carry source.tsv: " + models.keySet());
         for (String c : models.keySet()) {
             SourceRule r = models.get(c);
-            boolean play6 = c.equals("dragon_healthy");
+            boolean play6 = c.equals("g0058");
             ok(r.homeAfterLast == !play6, c + ": after the last port " + (play6 ? "HDMI 1 again" : "Home") + " as stock");
             ok(r.osdMs == 3000, c + ": the card stays 3000 ms (xhplayer SIGNAL_DIALOG_SHOW_TIME)");
             if (play6) onePort(c, r); else twoPorts(c, r);

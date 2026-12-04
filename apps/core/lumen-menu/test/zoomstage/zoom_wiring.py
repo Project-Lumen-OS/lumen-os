@@ -44,7 +44,7 @@ def method(src, head):
     return src[i:]
 
 
-V = "apps/LumenProjector/vendor/xgimi/"
+V = "vendors/xgimi/hal/"
 z9 = read(V + "hidl-gmpf/src/org/lumen/projector/Family.java")
 hb = read(V + "aidl-gmpf/src/org/lumen/projector/Family.java")
 ok("Z9X: digital tail", "public static final boolean ZOOM_DIGITAL = true;" in z9)
@@ -57,7 +57,7 @@ ok("Z9X picture: the corners in TL TR BR BL order", "k.x(KstPoint.TL), k.y(KstPo
    and "k.x(KstPoint.BR), k.y(KstPoint.BR), k.x(KstPoint.BL), k.y(KstPoint.BL)}" in zp)
 ok("Z9X picture: the stock four way check", "int[] w = g.shiftChecks();" in zp)
 ok("HB picture: never read", "return PictureSpot.UNKNOWN;" in method(hb, "public static PictureSpot zoomPicture(GmpfClient g, String tag)"))
-gb = read("apps/core/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java")
+gb = read("vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java")
 dh = method(gb, "public int digitalZoomHome(int from)")
 ok("digital home: neighbour steps, each read back", "setDigitalZoomStep(d - 1)" in dh and "int now = getZoomStep()[2];" in dh)
 ok("digital home: stops on a refusal or no move", "if (r != 0 || now >= d)" in dh)

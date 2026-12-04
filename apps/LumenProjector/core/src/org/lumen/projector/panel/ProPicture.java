@@ -193,6 +193,7 @@ final class ProPicture {
             ccColorIndex = i;
             apply(state);
         }).run()));
+        ccColor.setWraps(true);                                // named colours go round (ChoiceRow.setWraps)
         int[] hsyTitles = {R.string.pro_hue, R.string.panel_pq_saturation, R.string.panel_pq_brightness};
         for (int t = 0; t < HSY_ORDER.length; t++) {
             final HsyType type = HSY_ORDER[t];
@@ -224,6 +225,7 @@ final class ProPicture {
             change("112 colour space " + cs, (g, g2) -> Family.proColorSpace(app, title, g, g2, cs, TAG));
         }).run()));
         colorSpace.setCommitDelay(CHOICE_COMMIT_MS);
+        colorSpace.setWraps(true);                         // named spaces go round (menu.json picture.gamut)
         colorOpt = page.add(new ToggleRow(app, s(R.string.pro_color_opt), (row, w) -> safe("323", () ->
                 change("IGmpf2 323 colour optimisation " + w, (g, g2) -> bool(g2.setColorOptimization(w), "323"))).run()));
         ccNav = page.add(new NavRow(app, s(R.string.pro_cc), safe("cc page", () -> host.push(ccPage))));
@@ -235,6 +237,7 @@ final class ProPicture {
             change("IGmpf2 327 gamma " + key, (g, g2) -> bool(g2.setGamma(key), "327"));
         }).run()));
         gamma.setCommitDelay(CHOICE_COMMIT_MS);
+        gamma.setWraps(true);                              // named curves go round (menu.json picture.gamma)
         CharSequence[] gv = new CharSequence[9];
         for (int i = 0; i < gv.length; i++) gv[i] = String.format(Locale.ROOT, "%.1f", 1.8 + i / 10.0);
         gammaValue = page.add(new ChoiceRow(app, s(Family.PRO_GAMMA_VALUE), gv, (row, i) -> safe("gamma value", () -> {

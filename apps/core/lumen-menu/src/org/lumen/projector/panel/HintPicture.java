@@ -9,7 +9,7 @@ enum HintPicture {
     PICTURE_MODE,
     /** The projection setup read back now (ProjectionSetup), redrawn on every change. */
     PROJECTION,
-    /** A remote with the focus key on its front (devices/_remotes/focus_guide.tsv, stock RemoteFocusCell). */
+    /** A remote with the focus key on its front (vendors/<vendor>/remotes/focus_guide.tsv, stock RemoteFocusCell). */
     FOCUS_FRONT,
     /** A remote with the focus key on its side (the B990C remote of the same table). */
     FOCUS_SIDE;

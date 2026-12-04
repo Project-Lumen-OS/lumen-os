@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """check_public_play6.py: the check of a public XGIMI Play 6 system image before its SHA256SUMS is signed
-(the Play 6 counterpart of devices/goat_elegant/image/check_public_hb.py).
+(the Play 6 counterpart of devices/g0130/image/check_public_hb.py).
 
   python3 -B tools/play6/check_public_play6.py IMAGE [--room BYTES] [--no-signers]
 
@@ -18,9 +18,9 @@ Checks, every failure listed, exit 1 if any:
   - no test-build file (the boot logger, lumen_escape, boot timing, D's experiments), no file named adb_keys, no
     Google file, no OTA updater (Play 6 updates over the cable only: 2026-10-13), no Wi-Fi or Bluetooth
     driver of our own (no AIC file: V1.8.127 drives both chips itself, 2026-11-12);
-  - the Lumen system files byte-identical to their repo copies (overlay/play6, overlay/v1), among them the early
+  - the Lumen system files byte-identical to their repo copies (devices/g0058/image, devices/g0082/image/v1), among them the early
     projector driver chain play6_early_mik.rc (every image: the design notes), mode 0644;
-  - /system/bin/surfaceflinger is the keystone SurfaceFlinger pinned in devices/dragon_healthy/build.conf (SF_SHA:
+  - /system/bin/surfaceflinger is the keystone SurfaceFlinger pinned in devices/g0058/build.conf (SF_SHA:
     stock sampling), not the base build's own (SF_BASE_SHA, nearest sampling);
   - the screen mirroring receiver (priv-app), its Wi-Fi Direct TV overlay and the AirPlay receiver, whose
     armeabi-v7a library must be stored and page-aligned in the APK (devices/_image/checks/airplay_libs.py);
@@ -51,35 +51,35 @@ ROOM = 1601175552
 NAME_RE = re.compile(r"^lumen-os-play6-([0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9]+)?)-nogms-system\.img$")
 # image path -> repo copy (compose.sh installs each as it is)
 SAME = {
-    "system/etc/init/play6_compat.rc": "overlay/play6/play6_compat.rc",
-    "system/etc/init/play6_base.rc": "overlay/play6/play6_base.rc",
-    "system/etc/init/play6_early_mik.rc": "overlay/play6/play6_early_mik.rc",
-    "system/etc/init/lumen_gapps.rc": "overlay/play6/lumen_gapps.rc",
-    "system/etc/xgimi/lumen_gapps.sh": "overlay/play6/lumen_gapps.sh",
-    "system/etc/init/z9x_nui.rc": "overlay/v1/z9x_nui.rc",
-    "system/etc/xgimi/z9x_nui.sh": "overlay/v1/z9x_nui.sh",
-    "system/product/usr/keylayout/Vendor_000d_Product_3841.kl": "overlay/play6/keylayout/Vendor_000d_Product_3841.kl",
-    "system/product/usr/keylayout/Vendor_3697_Product_0001.kl": "overlay/v1/keylayout/Vendor_3697_Product_0001.kl",
-    "system/product/usr/keylayout/Vendor_3697_Product_0002.kl": "overlay/v1/keylayout/Vendor_3697_Product_0002.kl",
-    "system/product/usr/keylayout/Vendor_0001_Product_0001.kl": "overlay/v1/keylayout/Vendor_0001_Product_0001.kl",
-    "system/product/usr/keylayout/Vendor_000d_Product_3838.kl": "overlay/v1/keylayout/Vendor_000d_Product_3838.kl",
-    "system/product/usr/keylayout/Vendor_000d_Product_3839.kl": "overlay/v1/keylayout/Vendor_000d_Product_3839.kl",
-    "system/product/usr/keylayout/Vendor_000d_Product_3840.kl": "overlay/v1/keylayout/Vendor_000d_Product_3840.kl",
-    "system/product/usr/keylayout/Vendor_000d_Product_3842.kl": "overlay/v1/keylayout/Vendor_000d_Product_3842.kl",
-    "system/product/usr/keylayout/Vendor_000d_Product_3843.kl": "overlay/v1/keylayout/Vendor_000d_Product_3843.kl",
-    "system/product/usr/keylayout/Vendor_1d5a_Product_c081.kl": "overlay/v1/keylayout/Vendor_1d5a_Product_c081.kl",
-    "system/product/usr/keylayout/Vendor_26e3_Product_af02.kl": "overlay/v1/keylayout/Vendor_26e3_Product_af02.kl",
-    "system/product/usr/keylayout/Vendor_9999_Product_0666.kl": "overlay/v1/keylayout/Vendor_9999_Product_0666.kl",
-    "system/product/usr/keylayout/Vendor_9999_Product_0777.kl": "overlay/v1/keylayout/Vendor_9999_Product_0777.kl",
-    "system/product/usr/idc/Vendor_000d_Product_3841.idc": "overlay/v1/idc/Vendor_000d_Product_3841.idc",
-    "system/etc/permissions/privapp-permissions-z9xhome.xml": "overlay/v1/privapp-permissions-z9xhome.xml",
-    "system/etc/permissions/privapp-permissions-z9xsetup.xml": "overlay/v1/privapp-permissions-z9xsetup.xml",
-    "system/etc/default-permissions/z9x-home-default-permissions.xml": "overlay/v1/z9x-home-default-permissions.xml",
-    "system/product/etc/default-permissions/z9x-projector.xml": "overlay/v1/z9x-projector-default-permissions.xml",
-    "system/etc/sysconfig/z9x.xml": "overlay/v1/z9x-sysconfig-nogms.xml",
-    "system/etc/permissions/privapp-permissions-lumen-miracast.xml": "overlay/v1/privapp-permissions-lumen-miracast.xml",
-    "system/product/etc/default-permissions/lumen-miracast.xml": "overlay/v1/lumen-miracast-default-permissions.xml",
-    "system/etc/default-permissions/z9x-airplay-default-permissions.xml": "overlay/v1/z9x-airplay-default-permissions.xml",
+    "system/etc/init/play6_compat.rc": "devices/g0058/image/play6_compat.rc",
+    "system/etc/init/play6_base.rc": "devices/g0058/image/play6_base.rc",
+    "system/etc/init/play6_early_mik.rc": "devices/g0058/image/play6_early_mik.rc",
+    "system/etc/init/lumen_gapps.rc": "devices/g0058/image/lumen_gapps.rc",
+    "system/etc/xgimi/lumen_gapps.sh": "devices/g0058/image/lumen_gapps.sh",
+    "system/etc/init/z9x_nui.rc": "vendors/xgimi/image/nui_fifo.rc",
+    "system/etc/xgimi/z9x_nui.sh": "vendors/xgimi/image/nui_fifo.sh",
+    "system/product/usr/keylayout/Vendor_000d_Product_3841.kl": "devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl",
+    "system/product/usr/keylayout/Vendor_3697_Product_0001.kl": "vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl",
+    "system/product/usr/keylayout/Vendor_3697_Product_0002.kl": "vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl",
+    "system/product/usr/keylayout/Vendor_0001_Product_0001.kl": "vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl",
+    "system/product/usr/keylayout/Vendor_000d_Product_3838.kl": "vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl",
+    "system/product/usr/keylayout/Vendor_000d_Product_3839.kl": "vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl",
+    "system/product/usr/keylayout/Vendor_000d_Product_3840.kl": "vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl",
+    "system/product/usr/keylayout/Vendor_000d_Product_3842.kl": "vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl",
+    "system/product/usr/keylayout/Vendor_000d_Product_3843.kl": "vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl",
+    "system/product/usr/keylayout/Vendor_1d5a_Product_c081.kl": "vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl",
+    "system/product/usr/keylayout/Vendor_26e3_Product_af02.kl": "vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl",
+    "system/product/usr/keylayout/Vendor_9999_Product_0666.kl": "vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl",
+    "system/product/usr/keylayout/Vendor_9999_Product_0777.kl": "vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl",
+    "system/product/usr/idc/Vendor_000d_Product_3841.idc": "vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc",
+    "system/etc/permissions/privapp-permissions-z9xhome.xml": "platform/image/etc/privapp-permissions-home.xml",
+    "system/etc/permissions/privapp-permissions-z9xsetup.xml": "platform/image/etc/privapp-permissions-setup.xml",
+    "system/etc/default-permissions/z9x-home-default-permissions.xml": "platform/image/etc/home-default-permissions.xml",
+    "system/product/etc/default-permissions/z9x-projector.xml": "platform/image/etc/projector-default-permissions.xml",
+    "system/etc/sysconfig/z9x.xml": "platform/image/etc/sysconfig-nogms.xml",
+    "system/etc/permissions/privapp-permissions-lumen-miracast.xml": "platform/image/etc/privapp-permissions-lumen-miracast.xml",
+    "system/product/etc/default-permissions/lumen-miracast.xml": "platform/image/etc/lumen-miracast-default-permissions.xml",
+    "system/etc/default-permissions/z9x-airplay-default-permissions.xml": "platform/image/etc/airplay-default-permissions.xml",
 }
 MIRACAST = "system/priv-app/LumenMiracast/LumenMiracast.apk"
 AIRPLAY = "system/app/Z9xAirPlay/Z9xAirPlay.apk"
@@ -104,7 +104,7 @@ AOT = ["system/priv-app/Z9xHome/Z9xHome.apk", "system/app/Play6Projector/Play6Pr
        "system/priv-app/Z9xSetup/Z9xSetup.apk", MIRACAST, AIRPLAY]
 REF_ODEX = "system/product/app/webview/oat/arm/webview.odex"
 SF = "system/bin/surfaceflinger"
-BUILD_CONF = os.path.join(GSI, "devices", "dragon_healthy", "build.conf")
+BUILD_CONF = os.path.join(GSI, "devices", "g0058", "build.conf")
 
 errors = []
 

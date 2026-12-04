@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """x50_apk_check.py: what one APK can do with the X50's gmpf HAL, read from its bytes with the Python standard
 library only (the build host has no Android tool). verify_tree_x50.py uses it for the one APK of the X50 image that
-may name the HAL (its HAL_APP: apps/X50EyeGuard); the host tests run it on the built APK and on mutants
+may name the HAL (its HAL_APP: apps/eyeguard); the host tests run it on the built APK and on mutants
 (devices/g0111/test/x50_apk_check_test.sh).
 
   python3 -I x50_apk_check.py APK                       print the report
@@ -245,7 +245,7 @@ class Dex:
         return out
 
 
-# the shared transport of apps/core/lumen-hal (tools/devices/check_aidl_hal.py --module)
+# the shared transport of vendors/xgimi/modules/lumen-hal (tools/devices/check_aidl_hal.py --module)
 MODULE_TRANSPORT = "Lorg/lumen/hal/AidlTransport;"
 
 
@@ -287,7 +287,7 @@ def report(path):
         rep["transport"] = t
         base = t[:-1] + "$"
         if t == MODULE_TRANSPORT:
-            # apps/core/lumen-hal: the transport is the shared AidlTransport, the allow list is the app's enum pair
+            # vendors/xgimi/modules/lumen-hal: the transport is the shared AidlTransport, the allow list is the app's enum pair
             # P + "Call" / P + "Iface" whose constants the Call's own <clinit> builds: nested in one class T
             # (T$Call, T$Iface) or two top-level enums (GmpfCall, GmpfIface, since the codes are HalCodes constants)
             classes = {x[1] for x in sites}

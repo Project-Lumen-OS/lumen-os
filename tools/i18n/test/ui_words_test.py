@@ -80,7 +80,7 @@ def main(argv):
             '<string-array name="a"><item>Fine</item><item>Use DSU</item></string-array>'})) == 1)
     ok("caught: translatable=false too", len(hits({"apps/A/res/values/strings.xml":
             '<string name="t" translatable="false">vbmeta</string>'})) == 1)
-    ok("caught: an overlay", len(hits({"overlay/v1/X/res/values/strings.xml": '<string name="t">slot A</string>'})) == 1)
+    ok("caught: an overlay", len(hits({"devices/g0082/image/v1/X/res/values/strings.xml": '<string name="t">slot A</string>'})) == 1)
     ok("caught: a device recipe folder", len(hits({"devices/g0111/app/X/res/values-ru/s.xml":
             '<string name="t">слот</string>'})) == 1)
     ok("caught: a shared module", len(hits({"apps/core/lumen-x/res/values-ja/s.xml":

@@ -21,8 +21,8 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 INST=$G/installer
-OTEST=$G/tools/ota/test
-READER=$G/tools/ota/image/z9x_blobs.sh
+OTEST=$G/release/ota/test
+READER=$G/release/ota/image/z9x_blobs.sh
 RCONF=$G/devices/g0111/image/blobs.conf
 DCONF=$G/devices/g0111/device.conf
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_x50b.XXXXXX") && W=$(cd "$W" && pwd) || exit 1

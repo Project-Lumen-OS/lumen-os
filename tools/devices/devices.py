@@ -25,6 +25,11 @@ Identity: a projector is (family, model) = (ro.product.device, ro.boot.xgimi.mod
 models from one product image, so one family can hold several entries; each (family, model) pair belongs to one
 entry only. The folder name (codename) is the Lumen name of the entry; family defaults to it.
 
+Model folders: devices/<code>/model.conf names a model code that XGIMI sells on the product image of another entry
+(model=CODE, line=the line file that entry includes, image=that entry's codename; the HB: devices/g0148 and
+devices/g0118 of the image devices/g0130, line vendors/xgimi/lines/hb/hb.device.conf). It is no entry: load(), list,
+get and identify never return it (identify gives the image's entry); validate checks it (model_folders()).
+
 Status: supported entries are the devices the tools work with. A stock analysis entry (status=stock analysis) only names a
 projector that is not supported (no image, no install, no OTA): load(), list, get, image and every tool on top of
 them never return it, get and image refuse it by name, identify and load_all show it.
@@ -57,6 +62,8 @@ platform and hardware):
                     with OTA it equals installer_id
   prop_namespace    the properties this device's image sets (ro.z9x, ro.lumen)
   keys_dir          private keys, on the Mac only: under ~/.lumen-keys, never inside the tree
+  certs             optional: the folder of the public certificates of those keys (platform, ota, apex/), when it
+                    is not devices/<codename>/certs (tools/devices/gen_device_keys.sh)
   app_prefix        folder prefix under apps/ for apps of this device only
   channel           update channels, or the release tag prefix (list; none)
   installer_id      the id in installer/lib/devices.conf ([a-z0-9]+, fixed by shipped downloads)
@@ -78,11 +85,12 @@ platform and hardware):
   apps              optional: device-only apps under apps/<name> (list)
   image             optional: none = a model with its data but no image recipe yet (no build.conf; tools/build/build.py
                     check and the release kit skip it), e.g. a line read from the official packages before its image
-  vendor            optional: the projector vendor, devices/_vendor/<vendor>/vendor.conf (an XGIMI line includes
-                    devices/_vendor/xgimi/xgimi.device.conf); with it hal_family names one of that file's families=
-  hal_family        optional: the HAL family adapter of the one projector app (apps/LumenProjector/vendor/<vendor>/<f>)
-  ota_tools         optional, update_engine only: the folder of the device's OTA host tools, tools/ota (the
-                    default when absent) or tools/devices/ota (they read the wire id from devices/<codename>/ota.conf)
+  vendor            optional: the projector vendor, vendors/<vendor>/vendor.conf (an XGIMI line includes
+                    vendors/xgimi/xgimi.device.conf); with it hal_family names one of that file's families=
+  hal_family        optional: the HAL family adapter of the one projector app (vendors/<vendor>/hal/<f>)
+  ota_conf          optional, update_engine only: yes = the device's OTA data (wire id, super group, VABC, tags) is
+                    devices/<codename>/ota.conf and the OTA tools of release/ota take the device by --device; absent =
+                    the Z9X, whose wire id those tools write themselves (WIRE)
   dlp_controller    optional: the DLP controller as its maker names it (TI DLPC8455), only from a published fact of
                     the model (the maker's spec of its DMD and the chip maker's datasheet pairing), never from the
                     vendor config: its DlpType names the vendor's driver, one for several chips (tools/devices/
@@ -112,7 +120,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
             "installer_id fastboot_product forks hal_check hal_app hal_codes hal_banned").split()
-OPTIONAL = ("vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_tools", "family", "status", "hal_codes_also", "hal_unbanned", "image", "dlp_controller", "model_names")
+OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_unbanned", "image", "dlp_controller", "model_names")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also")
@@ -126,7 +134,7 @@ ENUMS = {
     "hal_check": ("z9x-callers", "play6-hidl", "aidl-table", "none"),
     "status": ("supported", "research"),
 }
-PATHS = ("forks", "hal_app", "hal_codes", "hal_banned", "hal_allowed")
+PATHS = ("certs", "forks", "hal_app", "hal_codes", "hal_banned", "hal_allowed")
 IMAGE_KEYS = ("host", "remote_dir", "variants", "fs")
 IMAGE_LISTS = ("variants",)
 IMAGE_OPTIONAL = ("stage_dir",)
@@ -145,19 +153,20 @@ def is_todo(v):
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 VALUE_RE = re.compile(r"^[A-Za-z0-9 ._:/~,-]*$")
 INSTALLER_LINE = re.compile(r"^([a-z0-9]+)\.([A-Z0-9_]+)=(.*)$")
-# where the tools write an OTA device id by hand, per ota_engine, for a device whose ota_tools is OTA_TOOLS:
-# (file, text with {id}). check-wire reads them, never edits them (tools/ota is a Z9X gate input)
+# where the tools and the model's data write an OTA device id by hand, per ota_engine, for a device without ota_conf:
+# (file with {codename}, text with {id}). check-wire reads them, never edits them (release/ota is a Z9X gate input); the
+# updater's target spec names the id the updater checks (apps/updater/README.md)
 WIRE = {
-    "update_engine": (("tools/ota/make_ota.py", "pre-device={id}"),
-                      ("tools/ota/make_manifest.py", '"device": "{id}"')),
-    "recovery-block": (("tools/play6/ota/make_manifest_play6.py", '"device": "{id}"'),
-                       ("apps/Play6Updater/src/org/lumen/updater/Target.java", '.device("{id}")')),
+    "update_engine": (("release/ota/make_ota.py", "pre-device={id}"),
+                      ("release/ota/make_manifest.py", '"device": "{id}"')),
+    "recovery-block": (("release/ota/block/make_manifest.py", '"device": "{id}"'),
+                       ("devices/{codename}/apps/updater/target.spec", "\ndevice {id}\n")),
 }
-# ota_tools when the key is absent: the Z9X tools, which write the wire id by hand (WIRE above)
-OTA_TOOLS = "tools/ota"
-# the other ota_tools folders: they take the device from the registry and read its wire id from this data file
-# (relative to the tree, {codename} filled in), which must hold exactly one wire_id=<ota_wire_id> line
-WIRE_TOOLS = {"tools/devices/ota": "devices/{codename}/ota.conf"}
+# the one folder of the OTA host tools (make_ota.py, sign_payload.py, make_manifest.py, verify_manifest.py)
+OTA_TOOLS = "release/ota"
+# ota_conf=yes: the tools take the device from the registry and read its wire id from this data file (relative to the
+# tree, {codename} filled in), which must hold exactly one wire_id=<ota_wire_id> line
+WIRE_CONF = "devices/{codename}/ota.conf"
 
 
 class RegistryError(Exception):
@@ -240,6 +249,7 @@ def _refuse_research(d):
 
 
 def get(root, codename):
+    codename = layered.resolve(root, codename)   # an old registry name (devices/ALIASES.tsv) means its model code
     d = load_all(root).get(codename)
     if d is None:
         raise RegistryError("unknown device %r (devices.py list)" % codename)
@@ -280,13 +290,15 @@ def model_name(d, code):
     return d["name"] if code == d["models"][0] else "%s (%s)" % (d["name"], code)
 
 
-def ota_tools(d):
-    """The folder of a device's OTA host tools, relative to the tree (OTA_TOOLS when ota_tools is absent)."""
-    return d.get("ota_tools") or OTA_TOOLS
+def ota_conf(d):
+    """True when the device's OTA data is devices/<codename>/ota.conf (ota_conf=yes): the OTA tools take it with
+    --device; False for the Z9X, whose wire id the tools write themselves."""
+    return d.get("ota_conf") == "yes"
 
 
 def image(root, codename):
     """The host keys of devices/<codename>/build.conf -> dict (list keys split); RegistryError when absent or broken."""
+    codename = layered.resolve(root, codename)
     d = load_all(root).get(codename)
     if d is not None and status(d) != "supported":
         _refuse_research(d)
@@ -326,7 +338,7 @@ def validate_image(root, codename, image_fs, errs, notes):
 
 
 def vendor_conf(path):
-    """{key: value} of a devices/_vendor/<v>/vendor.conf (key=value lines, '#' comments)."""
+    """{key: value} of a vendors/<v>/vendor.conf (key=value lines, '#' comments)."""
     out = {}
     for ln in open(path, encoding="utf-8"):
         if ln.strip() and not ln.startswith("#") and "=" in ln:
@@ -338,14 +350,54 @@ def vendor_conf(path):
 
 def app_name(root, folder):
     """The app a folder builds: its row of apps/app_dirs.tsv (X50Projector = apps/LumenProjector/host/activity), else
-    the folder's name."""
+    the app its own recipe app.layers names (apps/keyboard: LumenKeyboard), else the folder's name."""
     p = os.path.join(root, "apps", "app_dirs.tsv")
     if os.path.isfile(p):
         for ln in open(p, encoding="utf-8"):
             c = ln.rstrip("\n").split("\t")
             if len(c) == 2 and not ln.startswith("#") and c[1].rstrip("/") == folder.rstrip("/"):
                 return c[0]
+    own = os.path.join(root, folder, "app.layers")
+    if os.path.isfile(own):
+        for ln in open(own, encoding="utf-8"):
+            w = ln.split("#", 1)[0].split()
+            if len(w) == 2 and w[0] == "app":
+                return w[1]
     return os.path.basename(folder.rstrip("/"))
+
+MODEL_KEYS = ("model", "line", "image")
+
+
+def model_folders(root=ROOT):
+    """[(folder, path, {key: value}, [problem])] of every devices/<folder>/model.conf: a model code sold on the image of
+    another entry (model= the code, folder = the code in lower case; line= the line file that entry includes; image=
+    that entry's codename). No device.conf next to it, no other key."""
+    out = []
+    d = os.path.join(root, "devices")
+    for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        p = os.path.join(d, n, "model.conf")
+        if not os.path.isfile(p):
+            continue
+        vals, problems = {}, []
+        for i, line in enumerate(open(p, encoding="utf-8"), 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            k, eq, v = line.partition("=")
+            if not eq or k not in MODEL_KEYS or k in vals or not re.match(r"^[A-Za-z0-9._/-]+$", v):
+                problems.append("line %d: %r is not one of %s=VALUE (each once)" % (i, line, "|".join(MODEL_KEYS)))
+            else:
+                vals[k] = v
+        problems += ["no %s=" % k for k in MODEL_KEYS if k not in vals and not problems]
+        if not problems and vals["model"].lower() != n:
+            problems.append("model %s, but the folder is %s (the model code in lower case)" % (vals["model"], n))
+        if not problems and not os.path.isfile(os.path.join(root, vals["line"])):
+            problems.append("line %s does not exist" % vals["line"])
+        if os.path.isfile(os.path.join(d, n, "device.conf")):
+            problems.append("a model folder holds no device.conf (devices/%s is a registry entry)" % n)
+        out.append((n, p, vals, problems))
+    return out
+
 
 def validate(root):
     """-> (errors, notes) over every device.conf."""
@@ -367,9 +419,9 @@ def validate(root):
                 errs.append("%s: a research entry has no build.conf" % rel)
         fam = vals.get("family") or vals.get("codename")
         if not research and "vendor" in vals:
-            vc = os.path.join(root, "devices", "_vendor", vals["vendor"], "vendor.conf")
+            vc = os.path.join(root, "vendors", vals["vendor"], "vendor.conf")
             if not os.path.isfile(vc):
-                errs.append("%s: vendor %s has no devices/_vendor/%s/vendor.conf" % (rel, vals["vendor"], vals["vendor"]))
+                errs.append("%s: vendor %s has no vendors/%s/vendor.conf" % (rel, vals["vendor"], vals["vendor"]))
             elif vals.get("hal_family") not in vendor_conf(vc).get("families", "").split():
                 errs.append("%s: hal_family %r is not one of the families= of %s" % (rel, vals.get("hal_family"),
                                                                                    os.path.relpath(vc, root)))
@@ -412,7 +464,6 @@ def validate(root):
             ap, _, ub = ent.partition(":")
             # the model's own list or its family's (one list for a family whose models run the same stock calls)
             name = "research/unbanned_%s.tsv" % app_name(root, ap).lower()
-            import layered
             dirs = [os.path.relpath(x, root) for x in layered.dirs(os.path.join(root, "devices", vals.get("codename", ""), "device.conf"))]
             want = next((os.path.join(x, name) for x in dirs if os.path.isfile(os.path.join(root, x, name))), "devices/%s/%s" % (vals.get("codename", ""), name))
             if vals.get("hal_check") != "aidl-table":
@@ -428,14 +479,12 @@ def validate(root):
         if vals.get("ota_engine", "none") != "none" and vals.get("ota_wire_id") != vals.get("installer_id"):
             errs.append("%s: ota_wire_id %s is not installer_id %s (one id per device in downloads and OTA)"
                         % (rel, vals.get("ota_wire_id"), vals.get("installer_id")))
-        ot = vals.get("ota_tools")
-        if ot is not None:
-            if ot != OTA_TOOLS and ot not in WIRE_TOOLS:
-                errs.append("%s: ota_tools=%s, not one of %s" % (rel, ot, " ".join((OTA_TOOLS,) + tuple(WIRE_TOOLS))))
-            elif not os.path.isdir(os.path.join(root, ot)):
-                errs.append("%s: ota_tools=%s does not exist" % (rel, ot))
+        oc = vals.get("ota_conf")
+        if oc is not None:
+            if oc != "yes":
+                errs.append("%s: ota_conf=%s, only yes (or no key)" % (rel, oc))
             if vals.get("ota_engine") != "update_engine":
-                errs.append("%s: ota_tools needs ota_engine update_engine, not %s" % (rel, vals.get("ota_engine")))
+                errs.append("%s: ota_conf needs ota_engine update_engine, not %s" % (rel, vals.get("ota_engine")))
         kd = vals.get("keys_dir")
         if kd is not None:
             full = os.path.realpath(os.path.expanduser(kd))
@@ -481,8 +530,44 @@ def validate(root):
                 other = names.setdefault(name, rel)
                 if other != rel:
                     errs.append("%s: model_names %s: %r is also a name of %s" % (rel, code, name, other))
-    # a codename names its own family or a family nobody else uses: horse_popular is the Z9X folder, so another
-    # entry of that family has its own folder name and says family=horse_popular
+    # devices/ALIASES.tsv: every old registry name means an entry of today, and no folder still carries the old name
+    try:
+        al = layered.aliases(root)
+    except layered.LayerError as e:
+        errs.append(str(e))
+        al = {}
+    entries = {os.path.basename(os.path.dirname(p)) for p in _paths(root)}
+    for old, code in sorted(al.items()):
+        if code not in entries:
+            errs.append("%s: %s -> %s, but devices/%s is no registry entry" % (layered.ALIASES, old, code, code))
+        if os.path.exists(os.path.join(root, "devices", old)):
+            errs.append("%s: %s is an old name, yet devices/%s exists" % (layered.ALIASES, old, old))
+    # devices/<code>/model.conf: a model folder of a line whose one image is another entry's (the HB: g0148 and g0118 of
+    # the image g0130); it names the line file that entry includes and holds no registry entry of its own
+    for code, path, vals, problems in model_folders(root):
+        rel = os.path.relpath(path, root)
+        errs.extend("%s: %s" % (rel, p) for p in problems)
+        if problems:
+            continue
+        img = vals["image"]
+        conf = os.path.join(root, "devices", img, "device.conf")
+        if img not in entries:
+            errs.append("%s: image %s is no registry entry" % (rel, img))
+            continue
+        try:
+            d = _device(layered.effective(conf))
+            inc = [os.path.relpath(p, root) for p in layered.files(conf)[1:]]
+        except (layered.LayerError, KeyError) as e:
+            errs.append("%s: image %s does not load: %s" % (rel, img, e))
+            continue
+        if vals["model"] not in d.get("models", []):
+            errs.append("%s: model %s is not one of the models of %s (%s)" % (rel, vals["model"], img, " ".join(d.get("models", []))))
+        elif vals["model"] == d["models"][0]:
+            errs.append("%s: model %s is the first model of %s: that folder is its own" % (rel, vals["model"], img))
+        if vals["line"] not in inc:
+            errs.append("%s: line %s is not included by devices/%s/device.conf" % (rel, vals["line"], img))
+    # a codename names its own family or a family nobody else uses: the family horse_popular is what the Z9X G0082,
+    # the X50 line and the RS30 report, so each of those entries has its own folder name and says family=horse_popular
     for rel, (code, fam) in sorted(fams.items()):
         for rel2, (code2, fam2) in sorted(fams.items()):
             if rel2 != rel and code is not None and code == fam2 and fam != fam2:
@@ -509,7 +594,7 @@ def check_installer(root, conf):
     """-> (errors, notes): every installer id is a registry device and says the same about it.
 
     A profile with FAMILY (a projector on another one's XGIMI product image: the registry entry's family is that
-    device's codename) names no FB_PRODUCT of its own; the family's profile gives it, and must equal the entry's
+    device's family) names no FB_PRODUCT of its own; the family's profile gives it, and must equal the entry's
     fastboot_product. Across profiles the identity must stay apart: (MODEL, BOARD), IMAGE_TOKEN, the LUMEN_PROP value
     and the CERT file (its certificate bytes) are each one projector's; a CERT next to which the registry keeps the
     device's own certificates (devices/<codename>/certs/ota.x509.pem) is that certificate byte for byte.
@@ -548,7 +633,7 @@ def check_installer(root, conf):
                 errs.append("installer id %s: FAMILY and FB_PRODUCT (FAMILY gives the fastbootd product)" % iid)
             elif fam == iid or not fp or "FAMILY" in fp or not fp.get("FB_PRODUCT") or fp.get("MODEL") == p.get("MODEL"):
                 errs.append("installer id %s: FAMILY=%s is not another profile with its own FB_PRODUCT and model" % (iid, fam))
-            elif fd is None or family(d) != fd["codename"]:
+            elif fd is None or family(d) != family(fd):
                 errs.append("installer id %s: FAMILY=%s, but the registry family of %s is %s" % (iid, fam, d["codename"], family(d)))
             else:
                 fb = fp["FB_PRODUCT"]
@@ -607,9 +692,9 @@ def check_installer(root, conf):
 
 
 def wire_conf(root, d):
-    """-> (relative path of the device's wire id file, [its wire_id values]) for an ota_tools of WIRE_TOOLS;
+    """-> (relative path of the device's wire id file, [its wire_id values]) for a device with ota_conf=yes;
     the values list is None when the file is missing."""
-    rel = WIRE_TOOLS[ota_tools(d)].format(codename=d["codename"])
+    rel = WIRE_CONF.format(codename=d["codename"])
     p = os.path.join(root, rel)
     if not os.path.isfile(p):
         return rel, None
@@ -623,14 +708,14 @@ def wire_conf(root, d):
 
 
 def check_wire(root):
-    """-> (errors, notes): the OTA device ids written in the tools (WIRE), or in the device's ota.conf for an
-    ota_tools of WIRE_TOOLS, equal the registry's ota_wire_id."""
+    """-> (errors, notes): the OTA device ids written in the tools (WIRE), or in the device's ota.conf for a device
+    with ota_conf=yes, equal the registry's ota_wire_id."""
     errs, notes = [], []
     for d in sorted(load(root).values(), key=lambda x: x["codename"]):
-        if d["ota_engine"] == "update_engine" and ota_tools(d) in WIRE_TOOLS:
+        if d["ota_engine"] == "update_engine" and ota_conf(d):
             rel, vals = wire_conf(root, d)
             if vals is None:
-                errs.append("%s: %s is missing (ota_tools=%s)" % (d["codename"], rel, ota_tools(d)))
+                errs.append("%s: %s is missing (ota_conf=yes)" % (d["codename"], rel))
             elif vals != [d["ota_wire_id"]]:
                 errs.append("%s: %s has wire_id %s, not exactly one wire_id=%s (ota_wire_id)"
                             % (d["codename"], rel, " ".join(vals) or "(none)", d["ota_wire_id"]))
@@ -638,14 +723,14 @@ def check_wire(root):
                 notes.append("%s: %s has wire_id=%s" % (d["codename"], rel, d["ota_wire_id"]))
             continue
         for rel, fmt in WIRE.get(d["ota_engine"], ()):
-            text = fmt.format(id=d["ota_wire_id"])
+            rel, text = rel.format(codename=d["codename"]), fmt.format(id=d["ota_wire_id"])
             p = os.path.join(root, rel)
             if not os.path.isfile(p):
                 errs.append("%s: %s is missing" % (d["codename"], rel))
             elif text not in open(p, encoding="utf-8").read():
-                errs.append("%s: %s does not contain %r (ota_wire_id=%s)" % (d["codename"], rel, text, d["ota_wire_id"]))
+                errs.append("%s: %s does not contain %r (ota_wire_id=%s)" % (d["codename"], rel, text.strip(), d["ota_wire_id"]))
             else:
-                notes.append("%s: %s has %s" % (d["codename"], rel, text))
+                notes.append("%s: %s has %s" % (d["codename"], rel, text.strip()))
     return errs, notes
 
 

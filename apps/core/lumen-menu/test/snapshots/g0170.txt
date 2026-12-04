@@ -40,7 +40,7 @@ section lamp
 section picture  (stock order: settings_tree_product_athena35ultrahl image (G0170 V1.2.5, newsettings 6.03.06.03), test/stock/picture_image.json)
   -- projector_brightness
   slider lamp 1..10
-  choice picture.iris [f2, f3_5, f5, dynamic]
+  choice picture.iris [f2, f3_5, f5, dynamic] ordered
   -- image
   choice picture.mode [ai, sport, imax, movie, color_accuracy, bright, performance, dv_bright, dv_dark]  support imax for imax hdr10, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
   page picture.dv_screen
@@ -54,7 +54,7 @@ section picture  (stock order: settings_tree_product_athena35ultrahl image (G017
   toggle picture.anti_rbe
   -- hdmi
   choice hdmi.range [auto, full, limited]
-  choice hdmi.edid [hdmi_1_4, hdmi_2_0]
+  choice hdmi.edid [hdmi_1_4, hdmi_2_0] ordered
   choice picture.aspect [auto, r4_3, r16_9, original]
 section sound
   choice sound.enhancement [harman, dts_vx]
@@ -68,12 +68,12 @@ section projection
   choice projection.mode [auto, table, ceiling]
   toggle projection.rear  hint picture rear_projection
 section game
-  choice game.mode [off, on, auto]
-  choice game.speed [basic, top_speed]
+  choice game.mode [off, on, auto] ordered
+  choice game.speed [basic, top_speed] ordered
   choice game.allm [signal, device]
   toggle game.picture_free
 section eye
-  choice eye [off, on]
+  choice eye [off, on] ordered
 section network
   screen network.wifi
   -- line
@@ -96,12 +96,12 @@ section general
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
   -- display_menu
-  choice eye [off, on]
+  choice eye [off, on] ordered
   screen settings.screensaver_now
-  choice settings.screensaver_delay [never, m1, m5, m10, m30, m60]
-  choice eye.elder_color [off, low, medium, high]
+  choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice eye.elder_color [off, low, medium, high] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
-  choice settings.menu_side [left, right]
+  choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   -- remote_voice
   screen settings.remote
@@ -124,7 +124,7 @@ section developer
   screen signal.panel
   screen sensors.panel
   toggle signal.pin
-  choice signal.refresh [normal, fast]
+  choice signal.refresh [normal, fast] ordered
   info settings.temperature
   screen dev.mirror_diag
   -- system
@@ -140,7 +140,7 @@ page picture.wb2
   slider picture.wb2.blue_offset 0..100
   action picture.wb2.reset
 page picture.wb11
-  choice picture.wb11.level [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+  choice picture.wb11.level [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] ordered
   slider picture.wb11.red 0..100
   slider picture.wb11.green 0..100
   slider picture.wb11.blue 0..100
@@ -156,11 +156,11 @@ page picture.cc
   action picture.cc.reset
 page picture.hdr
   toggle picture.hdr_mapping
-  choice picture.hdr.screen_size [80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300]
-  choice picture.hdr.screen_gain [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  choice picture.hdr.screen_size [80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300] ordered
+  choice picture.hdr.screen_gain [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] ordered
 page picture.dv_screen
-  choice picture.dv_screen.size [80, 88, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300]
-  choice picture.dv_screen.gain [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  choice picture.dv_screen.size [80, 88, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300] ordered
+  choice picture.dv_screen.gain [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] ordered
 page picture.inputs
   toggle picture.inputs.same
   action picture.inputs.copy
@@ -178,7 +178,7 @@ page picture.settings
   -- basic
   toggle picture.auto_switch
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
-  choice picture.memc [off, low, medium, high]
+  choice picture.memc [off, low, medium, high] ordered
   -- colour
   choice picture.color_temp [standard, movie, d65, warm]
   page picture.wb
@@ -187,15 +187,15 @@ page picture.settings
   page picture.cc
   -- contrast
   choice picture.gamma [bt1886, st2084, hlg, manual]
-  choice picture.gamma_index [g1_8, g1_9, g2_0, g2_1, g2_2, g2_3, g2_4, g2_5, g2_6]
+  choice picture.gamma_index [g1_8, g1_9, g2_0, g2_1, g2_2, g2_3, g2_4, g2_5, g2_6] ordered
   page picture.hdr
-  choice picture.local_contrast [off, low, medium, high]
+  choice picture.local_contrast [off, low, medium, high] ordered
   toggle picture.dynamic_contrast
   toggle picture.ai_contrast
   toggle picture.dynamic_black  hint picture dynamic_black
   toggle picture.keep_contrast
   -- clarity
-  choice picture.noise [off, low, medium, high, auto]
+  choice picture.noise [off, low, medium, high, auto] ordered
   toggle picture.super_res
   -- image_more
   action picture.reset

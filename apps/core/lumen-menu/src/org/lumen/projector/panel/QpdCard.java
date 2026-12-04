@@ -12,7 +12,6 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import org.lumen.menu.quick.Density;
-import org.lumen.menu.quick.LineKind;
 import org.lumen.menu.quick.Placement;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.menu.quick.QuickLayout;
@@ -126,6 +125,13 @@ final class QpdCard extends ViewGroup {
     View cell(String key) {
         QpdSliderRow s = sliders.get(key);
         return s != null ? s : tiles.get(key);
+    }
+
+    /** {left, right} of the cell {@code key} on the card, design px, or null (QpdLayout.move: UP / DOWN by place). */
+    int[] span(String key) {
+        View v = cell(key);
+        Rect r = v == null ? null : slots.get(v);
+        return r == null ? null : new int[]{r.left, r.right};
     }
 
     /** {row, col} of the focused cell, or null. */
@@ -245,15 +251,10 @@ final class QpdCard extends ViewGroup {
             bx -= QpdLayout.ROUND + QpdLayout.ROUND_GAP;
         }
         for (QuickPacker.Line l : packed.lines) {
-            int x = pad;
-            for (Placement p : l.cells) {
-                View v = cell(p.id);
-                int w;
-                if (l.kind != LineKind.TILES) w = inner;
-                else if (p.as == org.lumen.menu.quick.Presentation.WIDE) w = QpdLayout.WIDE_W;
-                else w = l.four() ? QuickPacker.TILE4 : QpdLayout.SMALL_W;
-                if (v != null) slots.put(v, new Rect(x, l.top, x + w, l.top + l.height));
-                x += w + QpdLayout.GAP;
+            for (int i = 0; i < l.cells.size(); i++) {
+                View v = cell(l.cells.get(i).id);
+                int x = pad + l.left(i);
+                if (v != null) slots.put(v, new Rect(x, l.top, x + l.width(i), l.top + l.height));
             }
         }
         if (!packed.footer.isEmpty()) {

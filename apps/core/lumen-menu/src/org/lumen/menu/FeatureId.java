@@ -92,6 +92,12 @@ public enum FeatureId {
      * the lasers) and comes back exactly as it was after; off = stock
      */
     PICTURE_DBLE_OFF_3D("picture.dble_off_3d", FeatureKind.TOGGLE),
+    /**
+     * the user's option "Turn off Original frame rate in 3D" (org.lumen.aipq.ThreeDOriginalFrame), under the
+     * 3D row next to Turn off DBLE in 3D, where the model has 3D and the Original frame rate: on, a 3D pick switches the
+     * Original frame rate off first (stock refuses 3D while it is on) and it comes back when 3D ends; off = stock
+     */
+    PICTURE_NATIVE_FPS_OFF_3D("picture.native_fps_off_3d", FeatureKind.TOGGLE),
     /** aspect ratio; options */
     PICTURE_ASPECT("picture.aspect", FeatureKind.CHOICE),
     /** HDMI colour range; options */
@@ -157,6 +163,12 @@ public enum FeatureId {
      * pick is the game mode's picture mode, the settings that add frames of delay stay off (GamePictureOption)
      */
     GAME_PICTURE_FREE("game.picture_free", FeatureKind.TOGGLE),
+    /**
+     * Lumen option (FS Home Theater, a TITAN Noir Max 2026-12-02; off = stock): the user's Original frame rate
+     * (the output follows the source's frame rate, no frame blended or made up) stays on when the game mode starts, the
+     * other motion levels stay off (org.lumen.aipq.GameOriginalFrame); where the model's motion row has the Original frame
+     */
+    GAME_NATIVE_FPS("game.native_fps", FeatureKind.TOGGLE),
     /** projection: options auto, table, ceiling */
     PROJECTION_MODE("projection.mode", FeatureKind.CHOICE),
     /** rear projection */

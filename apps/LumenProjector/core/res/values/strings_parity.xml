@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lumen OS 1.0.8: the stock parity fixes of the Z9X. Z9X only (not a shared file of
-     apps/common/projector). English base; translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_parity.xml. -->
+     apps/LumenProjector/core). English base; translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_parity.xml. -->
 <resources>
     <!-- Notification: color space or Color accuracy chosen while Boost is on (stock lumenLevelBoost rule). -->
     <string name="boost_blocks_change">Turn off Boost and try again</string>

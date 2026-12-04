@@ -13,7 +13,7 @@ AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
 HJ=$G/apps/sdk/framework-full-headers.jar
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_updater_dl.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device horse_popular --app Z9xUpdater --out "$OUT/app" --quiet
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app Z9xUpdater --out "$OUT/app" --quiet
 # the assembled updater holds the module's copy: the test server comes from the module's own test folder
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" -cp "$HJ:$AJ" -sourcepath "$OUT/app/src" \
   "$OUT/app/src/org/lumen/updater/PackageDownload.java" "$D/test/org/lumen/download/DownloadTest.java" \

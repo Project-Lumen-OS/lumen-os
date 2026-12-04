@@ -19,6 +19,8 @@
     <string name="lumen_m_inches">%1$d بوصة</string>
     <string name="lumen_m_original_120">غير متاح أثناء تشغيل Ultra 120 هرتز</string>
     <string name="lumen_m_original_3d">غير متاح في وضع 3D</string>
+    <string name="lumen_m_original_imax">غير متاح مع محتوى IMAX</string>
+    <string name="lumen_m_original_video">اختره مرة أخرى أثناء تشغيل فيديو</string>
     <string name="lumen_m_imax_no_gain">لا يمكن ضبطه في IMAX Enhanced</string>
     <string name="lumen_m_imax_no_filter">فلاتر النمط لا تعمل في IMAX Enhanced</string>
 </resources>

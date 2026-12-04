@@ -53,6 +53,8 @@
     <string name="lumen_cancel">Cancel</string>
     <string name="lumen_ceiling">Ceiling</string>
     <string name="lumen_close">Close</string>
+    <!-- the Gallery screensaver: Lumen Home's name for it and the quick menu's Show row -->
+    <string name="lumen_gallery">Gallery</string>
     <string name="lumen_color">Color</string>
     <string name="lumen_color_accuracy">Color accuracy</string>
     <string name="lumen_color_accuracy_2">Color accuracy</string>

@@ -8,7 +8,7 @@ to its own gear-hold key (KEYCODE_TV_MEDIA_CONTEXT_MENU, Z9xKeys.GEAR_HOLD) rout
 KeyReceiver runs the gear long press. A stock MENU scancode mapped to ALL_APPS (Lumen Home "All apps" on a held
 gear) or to anything else fails here, as does a stale "four-diamond" note.
 
-Stock labels: overlay/keylayout/<name>.kl.orig (the stock file) where it exists, else the "# XGIMI: <stock label>"
+Stock labels: vendors/xgimi/remotes/stock/<name>.kl.orig (the stock file) where it exists, else the "# XGIMI: <stock label>"
 note make_keylayouts.py wrote from the stock file.
 
   python3 tools/devices/test/keylayout_gear_test.py [--self-test]
@@ -17,9 +17,8 @@ import os, re, sys
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 GEAR_HOLD = "TV_MEDIA_CONTEXT_MENU"
-LAYOUTS = ["overlay/v1/keylayout", "overlay/play6/keylayout"]
-GLOBAL_KEYS = ["apps/Z9xFrameworkKeysOverlay/res/xml/global_keys.xml", "apps/common/overlay/xml/global_keys.xml",
-               "apps/HbFrameworkOverlay/res/xml/global_keys.xml", "apps/Play6FrameworkOverlay/res/xml/global_keys.xml"]
+LAYOUTS = ["vendors/xgimi/image/keylayout", "devices/g0058/image/keylayout"]
+GLOBAL_KEYS = ["apps/overlays/framework/res/xml/global_keys.xml"]   # the framework RRO's key routing of Z9X, HB and Play 6
 # one KeyReceiver of the gmpf families in the core since the one projector app (the HB took its fork back)
 RECEIVERS = ["apps/LumenProjector/core/src/org/lumen/projector"]   # the Play 6 takes the core one since step 3b part 4
 # the eye guard each of those apps runs: the HB app takes the Z9X one (no fork; its short gear press on the mask is
@@ -40,7 +39,7 @@ def parse(text):
 
 
 def stock_labels(name, lumen):
-    orig = os.path.join(G, "overlay/keylayout", name + ".orig")
+    orig = os.path.join(G, "vendors/xgimi/remotes/stock", name + ".orig")
     if os.path.exists(orig):
         return {k: v[0] for k, v in parse(open(orig, encoding="utf-8").read()).items()}, "stock file"
     st = {}
@@ -92,7 +91,7 @@ def main():
         t = open(os.path.join(G, p), encoding="utf-8").read()
         if '<key keyCode="KEYCODE_%s" component="org.lumen.projector/.KeyReceiver" />' % GEAR_HOLD not in t:
             errs.append("%s: KEYCODE_%s is not routed to org.lumen.projector/.KeyReceiver" % (p, GEAR_HOLD))
-    for p in ["apps/common/projector/src/org/lumen/projector/Z9xKeys.java"]:
+    for p in ["apps/LumenProjector/core/src/org/lumen/projector/Z9xKeys.java"]:
         if "static final int GEAR_HOLD = KeyEvent.KEYCODE_%s;" % GEAR_HOLD not in open(os.path.join(G, p), encoding="utf-8").read():
             errs.append("%s: Z9xKeys.GEAR_HOLD is not KEYCODE_%s" % (p, GEAR_HOLD))
     for d in RECEIVERS:

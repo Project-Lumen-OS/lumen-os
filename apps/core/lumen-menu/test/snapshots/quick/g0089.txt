@@ -75,6 +75,7 @@ catalogue
     picture.inputs.undo action wide/small/round
     picture.reset_all action wide/small/round
     picture.dble_off_3d toggle small/wide/round
+    picture.native_fps_off_3d toggle small/wide/round
     hdmi.range choice wide/small/round
     hdmi.edid choice wide/small/round
     picture.aspect choice wide/small/round

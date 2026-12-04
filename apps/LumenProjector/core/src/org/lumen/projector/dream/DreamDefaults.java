@@ -22,6 +22,10 @@ final class DreamDefaults {
     static final String SKY = "org.lumen.home/org.lumen.home.sky.SkyDreamService";
     static final String CLOCK = "org.lumen.projector/org.lumen.projector.dream.ClockDream";
     static final String IDLE = "org.lumen.projector/org.lumen.projector.dream.StandbyIdleDream";
+    /** Lumen Home's Gallery screensaver (1.1): only ever the user's choice, never a default. */
+    static final String GALLERY = "org.lumen.home/org.lumen.home.photos.GalleryDreamService";
+    /** Lumen Home's Photos screensaver (1.1): only ever the user's choice, never a default. */
+    static final String PHOTOS = "org.lumen.home/org.lumen.home.photos.PhotoDreamService";
 
     /** Defaults of earlier images: the v1 clock, and the dreams Android / Android TV images name. */
     private static final Set<String> PREVIOUS = new HashSet<>(Arrays.asList(
@@ -53,7 +57,27 @@ final class DreamDefaults {
         String f = first(comps);
         if (SKY.equals(f)) return DreamShown.SKY;
         if (CLOCK.equals(f)) return DreamShown.CLOCK;
+        if (GALLERY.equals(f)) return DreamShown.GALLERY;
+        if (PHOTOS.equals(f)) return DreamShown.PHOTOS;
         return DreamShown.OTHER;
+    }
+
+    /** The Show row's choices in order: the living sky, Gallery, Photos (each while installed), our clock. */
+    static DreamShown[] showChoices(boolean skyInstalled, boolean galleryInstalled, boolean photosInstalled) {
+        DreamShown[] all = new DreamShown[(skyInstalled ? 1 : 0) + (galleryInstalled ? 1 : 0) + (photosInstalled ? 1 : 0) + 1];
+        int n = 0;
+        if (skyInstalled) all[n++] = DreamShown.SKY;
+        if (galleryInstalled) all[n++] = DreamShown.GALLERY;
+        if (photosInstalled) all[n++] = DreamShown.PHOTOS;
+        all[n] = DreamShown.CLOCK;
+        return all;
+    }
+
+    /** Where {@code shown} is among the choices; -1 (the row shows no choice) for another dream. */
+    static int indexOf(DreamShown[] choices, DreamShown shown) {
+        if (shown == DreamShown.OTHER) return -1;
+        for (int i = 0; i < choices.length; i++) if (choices[i] == shown) return i;
+        return -1;
     }
 
     /** The blank standby dream is the active one (IdleOwner: screensaver off). */

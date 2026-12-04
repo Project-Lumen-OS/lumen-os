@@ -35,7 +35,7 @@ def main(tree, base_res):
     locales = sorted(d for d in os.listdir(base_res) if d == "values" or re.match(r"^values-[a-z]{2}(-r[A-Z]{2})?$", d))
     z9x = read(os.path.join(base_res, "values", "strings.xml"))
     for k in sorted(set(base) & set(z9x)):
-        errors.append("%s repeats a key of apps/Z9xUpdater res/values/strings.xml: %s" % (NAME, k))
+        errors.append("%s repeats a key of the updater's res/values/strings.xml: %s" % (NAME, k))
     have = sorted(d for d in os.listdir(res) if os.path.isfile(os.path.join(res, d, NAME)))
     for d in locales:
         if d not in have:

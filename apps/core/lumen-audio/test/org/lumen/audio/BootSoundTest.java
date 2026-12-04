@@ -108,7 +108,7 @@ public final class BootSoundTest {
             C.ok(code + ": its steps install /system/etc/init/lumen_boot_sound.rc",
                     Check.read(new File(g, steps)).contains("/etc/init/lumen_boot_sound.rc"));
         }
-        String rows = Check.read(new File(g, "apps/common/projector/src/org/lumen/projector/panel/SettingsRows.java"));
+        String rows = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java"));
         C.ok("Z9X / RS 20 / HB / Play 6: the stock switch gives the first value (a read)",
                 rows.contains("dev.music(v -> BootSound.adopt(app, v));"));
         C.ok("Z9X / RS 20 / HB / Play 6: a user change of the row is written to the stock switch",
@@ -120,7 +120,8 @@ public final class BootSoundTest {
                 set.matches("(?s).*SystemProperties\\.set\\(PROP_SWITCH, on \\?.*sync\\(c\\);.*if \\(s != null\\) s\\.set\\(on\\);.*"));
         C.ok("BootSound.adopt only reads the stock switch", !body(bsrc, "public static void adopt(").contains("sStock"));
         List<String> callers = new ArrayList<>();
-        Path apps = new File(g, "apps").toPath().toRealPath();
+        for (String top : new String[] {"apps", "vendors"}) {
+        Path apps = new File(g, top).toPath().toRealPath();
         try (Stream<Path> s = Files.walk(apps, FileVisitOption.FOLLOW_LINKS)) {
             s.filter(p -> p.toString().endsWith(".java") && !("/" + apps.relativize(p)).contains("/test/")).forEach(p -> {
                 try {
@@ -130,12 +131,13 @@ public final class BootSoundTest {
                 }
             });
         }
+        }
         C.eq("only the menu row changes the switch (so the stock switch only on a user's change)", "[ModuleScreens.java]",
                 callers.toString());
         C.ok("Z9X / HB / Play 6: the adapters no longer own the row", !rows.contains("case POWER_ON_MUSIC")
                 && !rows.contains("EnumSet.of(FeatureId.POWER_ON_MUSIC"));
-        for (String a : new String[] {"apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java",
-                "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/panel/HbMenuGates.java",
+        for (String a : new String[] {"vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java",
+                "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbMenuGates.java",
                 "apps/LumenProjector/core/src/org/lumen/projector/panel/Play6MenuGates.java"}) {
             C.ok(a + " does not name the module row", !Check.read(new File(g, a)).contains("POWER_ON_MUSIC"));
         }

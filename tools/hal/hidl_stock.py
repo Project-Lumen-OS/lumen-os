@@ -12,8 +12,8 @@ BnHw<I>::_hidl_<method> functions are a second witness when the library exports 
 else the tool refuses. Default interfaces: IGmpf and IGmpf2 of xgimi.hardware.gmpf@1.0.
 
 Output: comment lines, then PROXY<TAB>CODE<TAB>_hidl_METHOD(ARGS), ARGS = the wire arguments of the proxy function
-without its IInterface* and HidlInstrumentor* (the return value is not in the symbol). tools/hal/codes_table.py and
-tools/hal/gen_codes.py read this format. Exit 0, 1 on a refusal, 2 usage.
+without its IInterface* and HidlInstrumentor* (the return value is not in the symbol). vendors/xgimi/tools/hal/codes_table.py and
+vendors/xgimi/tools/hal/gen_codes.py read this format. Exit 0, 1 on a refusal, 2 usage.
 """
 import hashlib
 import os

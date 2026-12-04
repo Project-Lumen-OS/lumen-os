@@ -2,7 +2,7 @@
 # TITAN Noir Pro, its stock tree settings_tree_product_dianahymax is byte-equal to dianahypro, and feature.xml has the
 # same support_optical_zoom, support_zoom_and_displacement_type and support_tiltshift_type: the design notes
 # section 6), kept equal to devices/g0111/research/unbanned_x50projector.tsv
-# unbanned_x50projector.tsv: the maintainer's per-app exceptions to devices/goat_elegant/research/banned.tsv for the app X50Projector
+# unbanned_x50projector.tsv: the maintainer's per-app exceptions to devices/g0130/research/banned.tsv for the app X50Projector
 # ONLY (decision 2026-11-10: the X50 menu gets the light source level, the zoom and lens shift screen and the whole
 # keystone reset with exact stock parity, ambient light getter and laser current tables stay out). Read by
 # tools/devices/check_aidl_hal.py --unbanned, which tools/devices/check_hal.py passes only for the app named in

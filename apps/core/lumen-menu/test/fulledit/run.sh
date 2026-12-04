@@ -13,7 +13,7 @@ P = os.path.join(m, "src/org/lumen/projector/panel/")
 ctl = open(P + "MenuController.java").read()
 rows = open(P + "FullPageRows.java").read()
 ed = open(P + "FullEditPages.java").read()
-home = open(os.path.join(m, "../../LumenHome/AndroidManifest.xml")).read()
+home = open(os.path.join(m, "../../home/AndroidManifest.xml")).read()
 bad = 0
 def ok(good, what):
     global bad

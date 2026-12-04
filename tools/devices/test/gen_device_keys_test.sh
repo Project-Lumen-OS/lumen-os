@@ -36,7 +36,7 @@ mode() { stat -c '%a' "$1" 2>/dev/null || stat -f '%Lp' "$1"; }   # GNU first: G
 begin() {  # case: a fresh scratch registry ($R) and HOME ($HM)
   CASE=$1; CFAIL=0
   R=$W/$1/root; HM=$W/$1/home; rm -rf "$W/$1"; mkdir -p "$R" "$HM/.lumen-keys"
-  (cd "$G" && for f in devices/*/device.conf devices/*/build.conf devices/_family/*/*.conf devices/_vendor/*/*.conf; do mkdir -p "$R/$(dirname "$f")"; cp "$f" "$R/$f"; done)
+  (cd "$G" && for f in devices/*/device.conf devices/*/build.conf vendors/*/*/*/*.conf vendors/*/*.conf; do mkdir -p "$R/$(dirname "$f")"; cp "$f" "$R/$f"; done)
   local d kd
   for d in "$G"/devices/*/certs; do
     [ -d "$d" ] || continue
@@ -101,7 +101,7 @@ expect_rc 1; expect_out "already holds platform.pk8: refusing to overwrite"
 [ "$(cd "$HM/.lumen-keys/$C" && find . -type f -exec shasum -a 256 {} + | sort)" = "$before" ] || fail "the key folder changed"
 end
 
-for o in goat_elegant dragon_healthy; do
+for o in g0130 g0058; do
   begin "other_keys_dir_$o"
   kd=$(python3 "$G/tools/devices/layered.py" "$R/devices/$o/device.conf" | sed -n 's/^keys_dir=//p'); kd=$HM/${kd#\~/}
   gen "$C" "$kd"
@@ -128,8 +128,8 @@ begin s1_same_key
 mkdir -p "$W/$CASE/fake"
 "$OSSL" genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$W/$CASE/fake/other.key" 2>/dev/null
 "$OSSL" req -new -x509 -sha256 -key "$W/$CASE/fake/other.key" -days 2 -subj "/CN=another projector" -out "$W/$CASE/fake/other.pem" 2>/dev/null
-mkdir -p "$R/devices/goat_elegant/certs" "$HM/.lumen-keys/goat_elegant"
-cp "$W/$CASE/fake/other.pem" "$R/devices/goat_elegant/certs/other.x509.pem"
+mkdir -p "$R/devices/g0130/certs" "$HM/.lumen-keys/goat_elegant"
+cp "$W/$CASE/fake/other.pem" "$R/devices/g0130/certs/other.x509.pem"
 cat > "$W/$CASE/fake/openssl" <<EOF
 #!/bin/sh
 # genpkey of a 2048-bit key: the other projector's key (test only); everything else: the real openssl

@@ -290,7 +290,7 @@ def index_cases(t):
           "installer.conf: refused_ keys of an H model code")
     conf.write_text("refused_h0062_v1.2.64_en=x\n")
     check(dies(lambda: ii.read_conf(conf)), "installer.conf: a lower-case model code is an unknown key")
-    rev = t / "rev" / "apps" / "LumenDsuInstall" / "src" / "org" / "lumen" / "dsuinstall" / "Revisions.java"
+    rev = t / "rev" / "apps" / "live-installer" / "src" / "org" / "lumen" / "dsuinstall" / "Revisions.java"
     rev.parent.mkdir(parents=True)
     rev.write_text("\n".join((
         'row("titanpro", "H0062", TITAN, "1.2.99", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,',
@@ -306,6 +306,23 @@ def index_cases(t):
         ii.G, dr.REV = g, r
     check(got == [("dry", "H0062", "v1.2.99", "Product_dianahypro"), ("refuse", "H0062", None, None)],
           "in-trial table rows of an H model code with their products: %s" % (got,))
+    # a model with REFUSE rows only in the in-trial table (the G0118 until 2026-12-01, MODELS_NOT_YET empty since) is
+    # listed as not yet supported, never left out: the real table opens every model now, so this one is made
+    real = ii.table
+
+    def refuse_only(profile):
+        rows = real(profile)
+        if not any(r[1] == "G0118" for r in rows):
+            return rows
+        return [r for r in rows if r[1] != "G0118"] + [("refuse", "G0118", None, None)]
+    ii.table = refuse_only
+    try:
+        ny = {m["model"]: m for m in ii.build(serial=1)["models"]}.get("G0118", {})
+    finally:
+        ii.table = real
+    check(ny.get("status") == "not_yet" and ny.get("name") == "XGIMI Z9X Flagship (G0118)" and ny.get("board")
+          and "stock" not in ny and "builds" not in ny,
+          "devices.json: a model with REFUSE rows only is not_yet, with its name and board: %s" % ny)
 
 
 # the way back (catalog.conf restore_*): model -> stock -> (official version, size), the guides and release notes
@@ -509,7 +526,7 @@ def trial_cases(c, t):
                   ("G0100", "beta"): "1.0.10-beta3", ("G0111", "beta"): "1.0.10-beta3", ("G0130", "beta"): "1.0.10-beta12",
                   ("G0148", "beta"): "1.0.10-beta12", ("G0155", "beta"): "1.0.10-beta1"},
           "2026-11-13 snapshot with readers: Z9X and HB from the beta, Play 6 (computer) keeps both: %s" % (got,))
-    # the app's host tests of the Version choice (apps/LumenInstaller/test/run.sh): every newest build, no lookup
+    # the app's host tests of the Version choice (apps/installer/test/run.sh): every newest build, no lookup
     try:
         a = ic.build(serial=1, net=ic.Net(str(with_readers(OLD, "old_none", lambda r: r.clear()))), trial_rules=False)
         got = {(e["model"], x["channel"]): x["version"] for e in a["models"] for x in e["builds"] if e["model"] in ("G0082", "G0130")}
@@ -671,7 +688,7 @@ def guard_cases(c, t):
           "an HB image that names G0118: its row, under its own stock edition name: %s" % nm)
     # the same names for a model with no installer.conf row (the certificates in catalog.conf)
     hb = ic.registry.by_model(str(G), "G0118")
-    ents = ic.entries_of(hb, {"certs": "devices/goat_elegant/certs/ota.x509.pem"}, {}, {})
+    ents = ic.entries_of(hb, {"certs": "devices/g0130/certs/ota.x509.pem"}, {}, {})
     check([(x["model"], x["name"]) for x in ents] == [("G0130", "XGIMI Z9X HB"), ("G0148", "XGIMI Z9X HB (G0148)"),
                                                       ("G0118", "XGIMI Z9X Flagship (G0118)")],
           "a model without installer rows: the same names: %s" % [(x["model"], x["name"]) for x in ents])

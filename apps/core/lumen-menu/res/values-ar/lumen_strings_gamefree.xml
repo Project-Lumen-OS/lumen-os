@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_game_picture_free">السماح بوضع الصورة في وضع اللعب</string>
+    <string name="lumen_m_game_native_fps">السماح بمعدل الإطارات الأصلي في وضع اللعب</string>
 </resources>

@@ -204,7 +204,7 @@ public final class FullPageTest {
         // the owner's photo: Z9X HB All settings, Picture, off HDMI: the three HDMI rows are greyed under the header.
         // The profile also names the G0148 tree's rainbow reduction (picture.anti_rbe, stock dapengfhm: the last
         // picture row, right after Reset all), which the adapter hides on the G0130 of the photo (HbFeatures)
-        MenuProfile hb = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/goat_elegant/menu.json")),
+        MenuProfile hb = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0130/menu.json")),
                 StandardCharsets.UTF_8));
         MenuSpec spec = MenuSpec.of(hb);
         Set<FeatureId> offHdmi = new HashSet<>(Arrays.asList(FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT));

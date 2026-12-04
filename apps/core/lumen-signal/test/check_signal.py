@@ -101,9 +101,10 @@ for c, _, rec in assemble_app.all_recipes(G):
 #   the tree decides (the private tree: Z9X and HB, X50 family, Play 6; the public export has no X50 port yet)
 IMPL = re.compile(r"\bclass\s+\w+[^{]*\bimplements\b[^{]*\bSignalReader\b")
 IFACE = "apps/core/lumen-signal/src/org/lumen/signal/SignalReader.java"
-readers = sorted(p for p in glob.glob(os.path.join(G, "apps/**/src/**/*.java"), recursive=True)
+APP_ROOTS = ("apps", "vendors", "support/apps")   # the product apps, the vendor layer, the developer apps (LumenInfo)
+readers = sorted(p for a in APP_ROOTS for p in glob.glob(os.path.join(G, a, "**/src/**/*.java"), recursive=True)
                  if "/test/" not in "/" + os.path.relpath(p, G) and IMPL.search(read(p)))
-named = sorted(p for p in glob.glob(os.path.join(G, "apps/**/src/**/*SignalReader.java"), recursive=True)
+named = sorted(p for a in APP_ROOTS for p in glob.glob(os.path.join(G, a, "**/src/**/*SignalReader.java"), recursive=True)
                if "/test/" not in "/" + os.path.relpath(p, G) and os.path.relpath(p, G) != IFACE)
 ok("every SignalReader implementation is a checked *SignalReader.java: %d (%s)"
    % (len(readers), " ".join(os.path.basename(p) for p in readers)), bool(readers) and readers == named)
@@ -114,7 +115,7 @@ for p in readers:
        not BANNED.search(calls) and not re.search(r"\b(194|275|252)\b", calls))
 # Slava's X50 Ultra with a signal generator (2026-12-01): its input read rounds to 0.1 Hz (23.976 Hz reads 24.0), its
 # chip read (179, the receiver's mHz cut to whole Hz) says 23; the X50 family reader reads both at the same moment
-x50r = read(os.path.join(G, "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50SignalReader.java"))
+x50r = read(os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50SignalReader.java"))
 ok("X50 family reader: the input rate narrowed by the chip read of the same moment (SteadyRate.narrowed)",
    "v.rateCenti = SteadyRate.narrowed(s[RATE], v.rateStepCenti, chipCenti(g), SignalValues.STEP_WHOLE_HZ);" in x50r
    and "v.rateCenti = s[RATE]" not in x50r)
@@ -139,10 +140,10 @@ def body(text, start):
 
 # HB live audit 2026-11-24: a signal.tsv row the model's HAL client refuses is polled every 2 s for nothing (the HB
 # GmpfClient throws NotOnHbException for getOutputTimingInfo, so its chip row never showed and the log filled)
-hbc = open(os.path.join(G, "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/hal/GmpfClient.java"), encoding="utf-8").read()
+hbc = open(os.path.join(G, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/GmpfClient.java"), encoding="utf-8").read()
 m = re.search(r"OutputTimingInfo getOutputTimingInfo\(\)[^{]*\{([^}]*)\}", hbc)
 hb_refuses = bool(m) and "NotOnHbException" in m.group(1)
-hbsig = open(os.path.join(G, "devices/goat_elegant/signal.tsv"), encoding="utf-8").read()
+hbsig = open(os.path.join(G, "devices/g0130/signal.tsv"), encoding="utf-8").read()
 ok("HB signal.tsv has a chip row only when HbProjector reads getOutputTimingInfo",
    bool(m) and (not hb_refuses or not re.search(r"^chip\t", hbsig, re.M)))
 ok("signal.tsv notes carry no unmeasured picture stall (owner 2026-11-18: UNVERIFIED)",
@@ -216,7 +217,7 @@ ok("signal card: the pin mark when the option keeps it on screen",
 ok("signal card: the pin mark follows the option while the card shows",
    "else if (now.visible() && sWindow != null) draw(true);" in body(src(SIG + "SignalPanel.java"), "private static void pinChanged"))
 fa = body(ch, "private static void followActivities(Context c)")
-oh = src("apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java")
+oh = src("apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java")
 ok("CardHold: every activity of the app reports its window focus to KeyHook, gone on stop and destroy",
    "addOnWindowFocusChangeListener(" in fa and "has -> KeyHook.windowFocus(a, has)" in fa
    and "onActivityStopped(Activity a) { KeyHook.windowFocus(a, false); }" in fa
@@ -233,26 +234,30 @@ ok("OverlayHost: a panel with the keys is in front from its show (before its foc
 # or a window that never takes a key. A new overlay window must be added here with its reason.
 OVERLAY_WINDOWS = {
     "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java": "private boolean takesKeys()",
-    "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java": "KeyHook.front(p, true);",
+    "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java": "KeyHook.front(p, true);",
     "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java": "if (focusable) KeyHook.front(host, true);",
     "apps/LumenProjector/core/src/org/lumen/projector/game/PlayCueView.java": "OverlayHost.passive(ctx,",
     # another app: the Lumen Info overlay is a passive theme window (never a key), since theme-installers-1129
-    "apps/LumenInfo/src/org/lumen/info/OverlayService.java": "lp = Overlays.passive(this,",
+    "support/apps/LumenInfo/src/org/lumen/info/OverlayService.java": "lp = Overlays.passive(this,",
     # the theme's overlay builder: passive windows (notice, signal and source cards) are never focusable, a panel
     # window (Overlays.panel) is a Lumen panel that reports itself in front when it takes the keys (PANEL_WINDOWS)
     "apps/core/lumen-ui/src/org/lumen/ui/theme/Overlays.java":
         "return extra | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE",
     # another app: its own phone prompt, a theme panel only while it asks (the PIN and a note are passive)
-    "apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java":
+    "apps/miracast/src/org/lumen/miracast/PromptOverlay.java":
         "focusable ? Overlays.panel(w, w, flags) : Overlays.passive(",
     # another app: the HDMI plug tip as the stock HDMITipWindowManager, a theme panel only while the tip asks (Back
     # cancels), the open Lumen panels closed first (stock menu hide); the "switch cancelled" card never takes a key
-    "apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java":
+    "apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java":
         "mLp = Overlays.panel(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,",
+    # another app: the updater's "Finishing the update" notice of the last install step (Finish), a theme panel that
+    # holds every key a window gets for the seconds of the last copy, then goes (the power key stays the system's)
+    "apps/core/lumen-updater/src/org/lumen/updater/FinishScreen.java":
+        "WindowManager.LayoutParams lp = Overlays.panel(WindowManager.LayoutParams.MATCH_PARENT,",
 }
 found = set()
 # followlinks: a mutator scratch tree links the modules it does not copy (test/mutate_keys.py)
-for dp, _dn, fn in os.walk(os.path.join(G, "apps"), followlinks=True):
+for dp, _dn, fn in (w for a in APP_ROOTS for w in os.walk(os.path.join(G, a), followlinks=True)):
     for f in fn:
         if f.endswith(".java") and "/test" not in "/" + os.path.relpath(dp, G):
             rel = os.path.relpath(os.path.join(dp, f), G)
@@ -264,26 +269,36 @@ ok("every overlay window is the shared OverlayWindow, a panel in front or never 
 ok("the listed overlay windows keep their reason in the code: " + str([r for r, n in OVERLAY_WINDOWS.items() if n and n not in src(r)]),
    all(n is None or n in src(r) for r, n in OVERLAY_WINDOWS.items()))
 panel_users = sorted(os.path.relpath(os.path.join(dp, f), G)
-                     for dp, _dn, fn in os.walk(os.path.join(G, "apps"), followlinks=True)
+                     for a in APP_ROOTS for dp, _dn, fn in os.walk(os.path.join(G, a), followlinks=True)
                      for f in fn if f.endswith(".java") and "/test" not in "/" + os.path.relpath(dp, G)
                      and not f == "Overlays.java"
                      and "Overlays.panel(" in open(os.path.join(dp, f), encoding="utf-8").read())
 # the key-taking theme overlays (Overlays.panel): OverlayHost (panels in front), the developer OverlayWindow, the
 # wall colour windows (a focusable one reports itself in front: KeyHook.front), the Miracast prompt of its own app
-# while it asks and the HDMI plug tip of the input app while it asks, each keeping its reason above
-PANEL_WINDOWS = ["apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java",
-                 "apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java",
-                 "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
+# while it asks, the HDMI plug tip of the input app while it asks and the updater's finishing notice while the last
+# copy runs, each keeping its reason above
+PANEL_WINDOWS = ["apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java",
                  "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java",
-                 "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java"]
-ok("only OverlayHost, OverlayWindow, the wall colour windows, the Miracast prompt and the HDMI plug tip build a "
-   "key-taking theme overlay (Overlays.panel): %s"
+                 "apps/core/lumen-updater/src/org/lumen/updater/FinishScreen.java",
+                 "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java",
+                 "apps/miracast/src/org/lumen/miracast/PromptOverlay.java",
+                 "apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java"]   # sorted, as panel_users
+ok("only OverlayHost, OverlayWindow, the wall colour windows, the Miracast prompt, the HDMI plug tip and the updater's "
+   "finishing notice build a key-taking theme overlay (Overlays.panel): %s"
    % panel_users,
    panel_users == PANEL_WINDOWS and all(OVERLAY_WINDOWS[r] in src(r) for r in PANEL_WINDOWS))
+# the finishing notice (2026-12-02): every key a window gets is held while it is up, Back too (the step cannot
+# be left), it asks the focus when added and is removed when the step ends; it starts no activity
+fs = src("apps/core/lumen-updater/src/org/lumen/updater/FinishScreen.java")
+ok("finishing notice: holds every key while it is up and goes when the step ends",
+   "root.setOnKeyListener((v, code, e) -> true);" in body(fs, "private void add()")
+   and "root.requestFocus();" in body(fs, "private void add()")
+   and "removeView(view);" in body(fs, "private void remove()")
+   and "startActivity" not in fs)
 # the HDMI plug tip takes the keys as the stock XRMService HDMITipWindowManager does: the open menus close before the
 # tip (stock sendXgimiMenuHide: Lumen's OverlayHost panels on the close-system-dialogs broadcast, the activity host on
 # the focus loss), only the tip itself is focusable, the "switch cancelled" card is not (stock FLAG_NOT_FOCUSABLE)
-pt = src("apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java")
+pt = src("apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java")
 pt_show = body(pt, "void show(String inputId, Switcher s)")
 ok("HDMI plug tip: the open Lumen panels close before the tip takes the keys (stock menu hide)",
    0 <= pt_show.find("hideMenus();") < pt_show.find("mTip.show(")
@@ -300,7 +315,7 @@ kh = src("apps/core/lumen-remote/src/org/lumen/remote/keys/KeyHook.java")
 ok("KeyHook: the keys are a Lumen panel's while a window of the app has the focus or a panel is in front",
    "return !FOCUSED.isEmpty() || !FRONT.isEmpty();" in kh
    and "if (put(FOCUSED, window, focused)) changed();" in kh and "if (put(FRONT, panel, on)) changed();" in kh)
-oh = src("apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java")
+oh = src("apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java")
 root = body(oh, "private final class PanelRoot extends FrameLayout")
 ok("OverlayHost: every panel window reports its focus (gained, attached with it, detached)",
    "KeyHook.windowFocus(this, hasFocus);" in body(root, "public void onWindowFocusChanged(boolean hasFocus)")

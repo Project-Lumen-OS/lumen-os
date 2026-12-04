@@ -13,7 +13,7 @@ build fails on it), which is red when
      hint, key or stock order with the same value (a copy: it belongs in the parent),
   5. a model's menu chain leaves its family chain (device.conf includes),
   6. an app recipe ships menu.json with "file" (the raw layer) instead of "menu" (the merged profile),
-  7. a device app handles a module row itself (FeatureId.<ROW> or case <ROW>: in apps/<App>/src, apps/common/projector/src).
+  7. a device app handles a module row itself (FeatureId.<ROW> or case <ROW>: in apps/<App>/src, apps/LumenProjector/core/src).
 Then every mutant of MUTANTS must turn it red. Exit 0 green, 1 red.
 """
 import copy
@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import layered  # noqa: E402
 import menu_layers  # noqa: E402
+G = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 
 # ---------------------------------------------------------------- mutants: each one must turn the guard red
 def _json_edit(rel, fn):
@@ -70,10 +71,14 @@ MUTANTS = [
      _json_edit("devices/g0111/menu.json", lambda d: d.setdefault("features", {}).update({"settings.remote": {}}))),
     ("a model carries its own full copy", "has no include", _full_copy("h0062")),
     ("Remote buttons only on Z9X, HB and Play 6 (the 04eece0c drift)", "lives in the base",
-     _move_to_models("settings.remote_keys", ("horse_popular", "goat_elegant", "dragon_healthy"))),
-    ("two RS30 models carry the same row", "a copy",
+     _move_to_models("settings.remote_keys", ("g0082", "g0130", "g0058"))),
+    ("two RS30 Flagship models carry the same row", "a copy",
      lambda root: [_json_edit("devices/%s/menu.json" % c, lambda d: d.setdefault("features", {}).update(
-         {"zoom.digital": {}}))(root) for c in ("g0155", "g0170")]),
+         {"zoom.digital": {}}))(root) for c in ("g0155", "g0171")]),
+    ("an RS30 model carries a row of its sibling line", "a copy",
+     _json_edit("devices/g0170/menu.json", lambda d: d.setdefault("features", {}).update(
+         {"picture.memc": json.load(open(os.path.join(G, layered.vendor_path(G, "lines/rs30-flagship/rs30-flagship.menu.json")),
+                                          encoding="utf-8"))["features"]["picture.memc"]}))),
     ("a model moves an inherited row", "no reordering",
      _json_edit("devices/g0100/menu.json", lambda d: d.update({"after": {"lamp.off": "settings.remote"}}))),
     ("a model orders the General section itself", "the rest is the shared tree",
@@ -85,30 +90,32 @@ MUTANTS = [
      lambda root: _json_edit("devices/g0100/menu.json", lambda d: d["sections"]["keystone"].update(
          {"groups": copy.deepcopy(menu_layers.profile(root, "g0111")["sections"]["keystone"]["groups"])}))(root)),
     ("TITAN builds on the X50 Ultra layer", "outside its family chain",
-     _json_edit("devices/h0062/menu.json", lambda d: d.update({"include": "devices/_family/x50ultra/x50ultra.menu.json"}))),
+     _json_edit("devices/h0062/menu.json", lambda d: d.update({"include": layered.vendor_path(G, "lines/x50-ultra/x50-ultra.menu.json")}))),
     ("a recipe ships the raw layer", "use 'menu SRC DEST'",
-     _text_edit("devices/_family/mt9681/app/X50Projector.layers", "menu      {device}/menu.json", "file      {device}/menu.json")),
+     _text_edit(layered.vendor_path(G, "platforms/mt9681/app/X50Projector.layers"), "menu      {device}/menu.json", "file      {device}/menu.json")),
     ("the X50 pages handle Pair remote again", "handles the module row SETTINGS_REMOTE",
      _text_edit("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50MenuPages.java",
                 "            case SETTINGS_SLEEP_TIMER: return sleep();",
                 "            case SETTINGS_REMOTE: return null;\n            case SETTINGS_SLEEP_TIMER: return sleep();")),
     ("SettingsRows opens Remote buttons again", "handles the module row SETTINGS_REMOTE_KEYS",
-     _text_edit("apps/common/projector/src/org/lumen/projector/panel/SettingsRows.java",
+     _text_edit("apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java",
                 "            case VOICE_KEY: return VoiceKeyActivity.open(app);",
                 "            case VOICE_KEY: return VoiceKeyActivity.open(app);\n            case SETTINGS_REMOTE_KEYS: return true;")),
 ]
 
 
 def scratch_tree(root):
-    """The parts check() reads, copied: devices/, the menu module's tables, the device app sources."""
+    """The parts check() reads, copied: devices/ and vendors/ (the family layers), the menu module's tables, the device
+    app sources."""
     t = tempfile.mkdtemp(prefix="menu_layers_test.")
-    shutil.copytree(os.path.join(root, "devices"), os.path.join(t, "devices"), symlinks=True,
-                    ignore=shutil.ignore_patterns("research", "probe", "test", "certs", "image", "telegram", "*.apk"))
+    for d in ("devices", "vendors"):
+        shutil.copytree(os.path.join(root, d), os.path.join(t, d), symlinks=True,
+                        ignore=shutil.ignore_patterns("research", "probe", "test", "certs", "image", "telegram", "*.apk"))
     for rel in (menu_layers.SPEC, menu_layers.FID):
         os.makedirs(os.path.dirname(os.path.join(t, rel)), exist_ok=True)
         shutil.copy(os.path.join(root, rel), os.path.join(t, rel))
-    for src in menu_layers.DEVICE_SRC:
-        if os.path.isdir(os.path.join(root, src)):
+    for src in menu_layers.DEVICE_SRC:     # those in vendors/ (the HAL adapters) came with it
+        if os.path.isdir(os.path.join(root, src)) and not os.path.isdir(os.path.join(t, src)):
             shutil.copytree(os.path.join(root, src), os.path.join(t, src))
     return t
 
@@ -124,13 +131,13 @@ def main(argv):
           % len(menu_layers.models(root)))
     # layer_with: a model's text resolves to the layer that holds it (the Z9X 3D modes are the z9x family's), a text two
     # layers of the chain hold is no place
-    z9x = menu_layers.layer_with(os.path.join(root, "devices/horse_popular/menu.json"), '"sbs_2d",')
+    z9x = menu_layers.layer_with(os.path.join(root, "devices/g0082/menu.json"), '"sbs_2d",')
     try:
-        menu_layers.layer_with(os.path.join(root, "devices/goat_elegant/menu.json"), '"features": {')
+        menu_layers.layer_with(os.path.join(root, "devices/g0130/menu.json"), '"features": {')
         two = None
     except menu_layers.LayerError as e:
         two = str(e)
-    if os.path.relpath(z9x, root) != "devices/_family/z9x/z9x.menu.json" or not two:
+    if os.path.relpath(z9x, root) != layered.vendor_path(root, "lines/z9x/z9x.menu.json") or not two:
         print("FAIL layer_with: %s, %s" % (os.path.relpath(z9x, root), two))
         return 1
     print("ok   layer_with: a model's text found in the one layer that holds it")

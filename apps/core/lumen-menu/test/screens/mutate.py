@@ -16,7 +16,7 @@ M = "apps/core/lumen-menu/"
 P = M + "src/org/lumen/projector/panel/"
 SR = M + "src/org/lumen/menu/ShiftRange.java"
 X = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
-FG = "devices/_remotes/focus_guide.tsv"
+FG = "vendors/xgimi/remotes/focus_guide.tsv"
 MUTANTS = [
     # the focus picture per remote
     ("fg_x50_side_token", "menu", "devices/g0111/menu.json", '"focus.guide": "focus_guide_front"', '"focus.guide": "focus_guide_side"'),
@@ -75,7 +75,7 @@ def scratch():
         if os.path.isfile(j):
             os.makedirs(os.path.join(root, "devices", c))
             menu_layers.copy_profile(j, os.path.join(root, "devices", c))
-    os.makedirs(os.path.join(root, "devices", "_remotes"))
+    os.makedirs(os.path.join(root, os.path.dirname(FG)))
     shutil.copy(os.path.join(G, FG), os.path.join(root, FG))
     for f in ["CornerActivity.java", "LensActivity.java"]:
         os.makedirs(os.path.join(root, X), exist_ok=True)

@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
 P = "apps/core/lumen-files-access/src/org/lumen/filesaccess/"
 COPY = ["apps/core/lumen-files-access", "apps/LumenProjector/core/AndroidManifest.xml", 
-        "apps/LumenProjector/host/activity/AndroidManifest.xml", "devices", "tools/devices"]
+        "apps/LumenProjector/host/activity/AndroidManifest.xml", "devices", "vendors", "tools/devices"]
 MUTANTS = [
     ("runtime grant over a fixed choice", P + "FilesAccessPolicy.java", "        return !fixed && shouldGrant(", "        return shouldGrant("),
     ("runtime grant without the key", P + "FilesAccessPolicy.java",

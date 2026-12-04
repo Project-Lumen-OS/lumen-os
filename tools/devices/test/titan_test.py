@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(os.path.abspath(__file__)).parent
 G = HERE.parents[2]
 sys.path.insert(0, str(G / "tools" / "devices"))
-sys.path.insert(0, str(G / "tools" / "devices" / "ota"))
+sys.path.insert(0, str(G / "release" / "ota"))
 import menu_layers  # noqa: E402
 sys.path.insert(0, str(G / "devices" / "g0111" / "image"))
 sys.path.insert(0, str(HERE))
@@ -60,7 +60,7 @@ for _f in (x.split("\t") for x in (G / "devices" / "_menu" / "stock_anti_rbe.tsv
     if _f[5] == "open":
         RBE_PAGE[_f[0]] = RBE_PAGE.get(_f[0], False) or _f[7] == "yes"
 FAILED = []
-HAL = G / "apps" / "core" / "lumen-hal" / "src" / "org" / "lumen" / "hal"
+HAL = G / "vendors" / "xgimi" / "modules" / "lumen-hal" / "src" / "org" / "lumen" / "hal"
 
 
 def check(ok, what):
@@ -89,7 +89,7 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
     check(d["family"] == "horse_popular" and d["models"] == [mc] and d["hardware"] == "mt9681" and d["platform"] == "mt5877",
           "%s: family horse_popular, model %s, mt9681 / mt5877 (the X50 platform)" % (c, mc))
     check(registry.identify(root, "horse_popular", mc)["codename"] == c, "(horse_popular, %s) is %s" % (mc, c))
-    for m, cc in (("G0111", "g0111"), ("G0100", "g0100"), ("G0082", "horse_popular")):
+    for m, cc in (("G0111", "g0111"), ("G0100", "g0100"), ("G0082", "g0082")):
         e = registry.identify(root, "horse_popular", m)
         check(e is not None and e["codename"] == cc, "(horse_popular, %s) is still %s" % (m, cc))
     for m in ("H0060", "H0064", mc.lower()):
@@ -98,7 +98,7 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
     check(all(mc not in x["models"] for x in others), "no other entry holds " + mc)
     check(all(x[k] != d[k] for x in others for k in ("installer_id", "app_prefix", "keys_dir")), "own installer id, app prefix, keys")
     check(d["installer_id"] == iid and d["channel"] == [iid + "-nogms", iid + "-test", iid + "-beta"] and d["ota_wire_id"] == iid
-          and d["ota_engine"] == "update_engine" and d.get("ota_tools") == "tools/devices/ota" and d["keys_dir"] == "~/.lumen-keys/" + c,
+          and d["ota_engine"] == "update_engine" and d.get("ota_conf") == "yes" and d["keys_dir"] == "~/.lumen-keys/" + c,
           "%s id, channels and OTA wire id (titan-open-1129: updates as on the X50), its own keys" % iid)
     check(d["vendor_firmware"] == ["v1.2.99", "v1.2.54", "v1.3.38"], "stock v1.2.99, v1.2.54 and the overseas v1.3.38")
     check("devices/h0062/research/aidl_codes_v1299.tsv" in d["hal_codes_also"], "the v1.2.99 code table is checked too")
@@ -156,11 +156,12 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     a, b = dict(m["features"]), dict(mx["features"])
     a.pop("picture.mode")
     b.pop("picture.mode")
-    # the original frame of motion compensation only where feature real_cinema_mode is 1 (the X50 Ultra and Ultra Max):
-    # the TITAN v1.2.54 feature.xml lacks the key, so stock sends setOutputTiming(6) first, which Lumen does not port
-    want = dict(b.pop("picture.memc", {}))
-    want["options"] = [o for o in want.get("options", []) if o != "original"]
-    check(a.pop("picture.memc", None) == want, "%s: motion compensation as on %s without the original frame" % (c, twin))
+    # motion compensation with the original frame as on the twin, on every TITAN firmware (of1299-1203): the stock
+    # dianahy* trees list it on v1.2.54, v1.2.99 and v1.3.38; where feature.xml lacks real_cinema_mode (v1.2.54, v1.2.99)
+    # stock sends setOutputTiming(6) after toggleFDBoost(0, 1), and so does X50Projector (RealCinema.timingStep)
+    want = b.pop("picture.memc", None)
+    check(want is not None and "original" in want.get("options", []) and a.pop("picture.memc", None) == want,
+          "%s: motion compensation as on %s, with the original frame" % (c, twin))
     # the stock TITAN trees (dianahypro, dianahymax) have no screensaver rows and no parental page, the X50 ones do
     # (stock-gaps-2, rs232-parental, X50FeaturesTest holds the same rule)
     for k in ("settings.screensaver_now", "settings.screensaver_delay", "settings.parental"):
@@ -176,7 +177,8 @@ def menu_cases(c, mc, iid, prod, twin, *_):
           "%s: the hotspot row as on %s, with its own TITAN name" % (c, twin))
     # the one row the stock trees differ in: the rainbow reduction mode page (stock_anti_rbe.tsv), Standard / Enhanced
     ra, rb = a.pop(RBE_MODE, None), b.pop(RBE_MODE, None)
-    rbe = {"options": ["standard", "enhanced"]}
+    # Standard / Enhanced is an order of its own: LEFT / RIGHT stop at its ends ("ordered", 837d5a4e0)
+    rbe = {"options": ["standard", "enhanced"], "ordered": True}
     check(c in RBE_PAGE and twin in RBE_PAGE and ra == (rbe if RBE_PAGE[c] else None) and rb == (rbe if RBE_PAGE[twin] else None),
           "%s: the rainbow reduction mode row iff the stock tree has the mode page (stock_anti_rbe.tsv %s %s, %s %s): %s, %s"
           % (c, c, RBE_PAGE.get(c), twin, RBE_PAGE.get(twin), ra, rb))
@@ -230,7 +232,7 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
           and oc.get("stage_channel") == iid + "-test", "%s ota.conf: wire id, tag x50, package tag, stage channel %s" % (c, oc))
     eff = x50_family.read_conf(str(D / "build.conf"))
     check(eff.get("ota_channel.pub") == iid + "-test", "%s build.conf: the public image reads %s-test" % (c, iid))
-    r = subprocess.run([sys.executable, "-B", str(G / "tools/devices/ota/make_otacerts.py"), "--device", c, "--root", str(G),
+    r = subprocess.run([sys.executable, "-B", str(G / "release/ota/make_otacerts.py"), "--device", c, "--root", str(G),
                         "--check", str(D / "image" / "otacerts.zip")], capture_output=True, text=True)
     check(r.returncode == 0, "%s otacerts.zip = its ota + ota_next certificates: %s" % (c, (r.stdout + r.stderr).strip()[-200:]))
     check(not [x for x in pub if re.search(r"adb\.tcp|adb\.secure=0|G0100|G0111|x50max|dianamax|dianapro", x)], "%s prop file: public, no X50 name" % c)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """model_props_test.py: the stock model properties of the images that set them by an init rc (one loader,
-tools/devices/model_props.py, the data per model: devices/goat_elegant/image/hb_model_props.*, devices/horse_popular/
+tools/devices/model_props.py, the data per model: devices/g0130/image/hb_model_props.*, devices/g0082/
 image/z9x_model_props.*).
 
 Per image: the committed rc is exactly what its table makes, every prop file keeps only lines the shared model rule
@@ -47,20 +47,20 @@ def conf(path):
     return out
 
 
-sys.path.insert(0, os.path.join(G, "devices", "g0111", "image"))
-import x50_props  # noqa: E402  the one model prop rule of every model's file
+sys.path.insert(0, os.path.join(G, "build-logic", "image"))
+import props as x50_props  # noqa: E402  the one model prop rule of every model's file (the one prop writer)
 
 home = os.path.expanduser("~")
 IMAGES = [
-    {"dev": "goat_elegant", "x": "hb", "lines": "rule", "own": ["hb_prop.txt", "hb_lumen_prop.txt", "hb_ota_props.txt"],
+    {"dev": "g0130", "x": "hb", "lines": "rule", "own": ["hb_prop.txt", "hb_lumen_prop.txt", "hb_ota_props.txt"],
      "dumps": {"V130": os.environ.get("HB_V130", home + "/devices/g0130_mt9660/work/fs"),
                "V148": os.environ.get("HB_V148", home + "/devices/g0148_mt9660/work/fs")},
      "skip": {("G0148", "v6.16.24")},      # 6.16.24 has no G0148 config (stock loads nothing), the installer refuses it
      "must": ["vendor.mstar.hwc.framebuffer.format=1", "persist.vendor.xgimi.hd_server=2", "ro.xgimi.mem.policy=2G",
               "ro.xgimi.default.aipq=film"]},
-    {"dev": "horse_popular", "x": "z9x", "lines": "read", "own": [],
-     "own_files": ["overlay/v1/build_prop_v1.txt", "overlay/v1/product_prop_v1.txt", "overlay/v1/z9x_uires/product_prop.txt",
-                   "tools/ota/image/ota_props.txt"],
+    {"dev": "g0082", "x": "z9x", "lines": "read", "own": [],
+     "own_files": ["devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt", "devices/g0082/image/z9x_uires/product_prop.txt",
+                   "release/ota/image/ota_props.txt"],
      "dumps": {"Z19": os.environ.get("Z9X_V61519", home + "/devices/g0082_mt9952/official/v61519/fs"),
                "Z58": os.environ.get("Z9X_V61558", home + "/devices/g0082_mt9952/official/v61558/fs"),
                "Z62": os.environ.get("Z9X_V61562", home + "/devices/g0082_mt9952/v61562/fs")},
@@ -134,7 +134,9 @@ for im in IMAGES:
     steps = read(os.path.join(IMG, "steps.tsv"))
     bc = conf(os.path.join(D, "build.conf"))
     staged = (bc.get("overlays", "") + " " + bc.get("tools", "")).split()
-    for f in files + [RC, TSV, "model_props.py", "x50_props.py"]:
+    common = re.search(r"^COMMON_FILES = \(([^)]*)\)", read(os.path.join(G, "tools", "build", "build.py")), re.M | re.S)
+    staged += re.findall(r'"([^"]+)"', common.group(1)) if common else []   # what build.py stages for every device
+    for f in files + [RC, TSV, "model_props.py", "props.py"]:
         ok("%s build.conf stages %s" % (x, f), any(os.path.basename(s) == f for s in staged))
         ok("%s steps.tsv needs %s" % (x, f), re.search(r"^\S+\tneed\t.*\b" + re.escape(f) + r"\b", steps, re.M) is not None)
     ok(x + " build.conf: the shared loader, no copy of it", "tools/devices/model_props.py" in staged
@@ -147,24 +149,24 @@ for im in IMAGES:
     im["check_line"] = check_line
 
 # ---- HB: installed by compose, verify_tree knows the file, the AI scene the app writes is the scene the files name
-steps = read(os.path.join(G, "devices/goat_elegant/image/steps.tsv"))
+steps = read(os.path.join(G, "devices/g0130/image/steps.tsv"))
 ok("hb steps.tsv: the rc is installed", "lumen\tinstall\t0644\thb_model_props.rc\t{sys}/etc/init/hb_model_props.rc\n" in steps)
 ok("hb steps.tsv: proven before installed", steps.find("model_props.py\tcheck") < steps.find("install\t0644\thb_model_props.rc"))
 ok("hb verify_tree.py: the rc is an expected file", '"system/etc/init/hb_model_props.rc": os.path.join(IN, "hb_model_props.rc"),'
-   in read(os.path.join(G, "devices/goat_elegant/image/verify_tree.py")))
-hp = read(os.path.join(G, "apps", "LumenProjector", "vendor", "xgimi", "aidl-gmpf", "src", "org", "lumen", "projector", "panel",
+   in read(os.path.join(G, "devices/g0130/image/verify_tree.py")))
+hp = read(os.path.join(G, "vendors", "xgimi", "hal", "aidl-gmpf", "src", "org", "lumen", "projector", "panel",
                      "HbPictureRows.java"))
 ok("hb app: the AI mode hands its write to the shared AI picture quality", "org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);" in hp)
-drv = read(os.path.join(G, "apps", "core", "lumen-aipq", "src", "org", "lumen", "aipq", "AiPqDriver.java"))
+drv = read(os.path.join(G, "vendors", "xgimi", "modules", "lumen-aipq", "src", "org", "lumen", "aipq", "AiPqDriver.java"))
 ok("lumen-aipq: the AI default scene is ro.xgimi.default.aipq of the model file", 'PROP_RO = "ro.xgimi.default.aipq"' in drv)
 
 # ---- Z9X: added to the tar after the check and read back; the trapezoid lines stay once, in z9x_trapezoid.rc
-steps = read(os.path.join(G, "devices/horse_popular/image/steps.tsv"))
+steps = read(os.path.join(G, "devices/g0082/image/steps.tsv"))
 add = "*\ttar_add\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\t644\n"
 ok("z9x steps.tsv: the rc is added", add in steps)
 ok("z9x steps.tsv: proven before added", 0 <= steps.find("model_props.py\tcheck") < steps.find(add))
 ok("z9x steps.tsv: read back from the patched tar", "*\ttar_same\t{tar}\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\n" in steps)
-trap = [l.split()[1:] for l in read(os.path.join(G, "overlay/v1/z9x_trapezoid.rc")).split("\n") if l.strip().startswith("setprop ")]
+trap = [l.split()[1:] for l in read(os.path.join(G, "devices/g0082/image/v1/z9x_trapezoid.rc")).split("\n") if l.strip().startswith("setprop ")]
 # the '##trapezoid' block of the stock G0082 build.prop: the dumps check below proves it against every pinned stock
 # file where the dumps are, this copy holds the values on a host without them
 STOCK_TRAP = [["vendor.xgimi.hwc.aa", "true"], ["vendor.mstar.trapezoid.secure.enable", "1"],
@@ -172,7 +174,7 @@ STOCK_TRAP = [["vendor.xgimi.hwc.aa", "true"], ["vendor.mstar.trapezoid.secure.e
               ["vendor.mstar.trapezoid.video.gop", "0"], ["vendor.mstar.hwc.tcvideo.format", "1"],
               ["vendor.mstar.trapezoid.resolution.switch", "1"]]
 ok("z9x_trapezoid.rc: the seven stock trapezoid lines, values and order", trap == STOCK_TRAP)
-zlines = [l for f in IMAGES[1]["files"] for l in read(os.path.join(G, "devices/horse_popular/image", f)).split("\n")
+zlines = [l for f in IMAGES[1]["files"] for l in read(os.path.join(G, "devices/g0082/image", f)).split("\n")
           if l and not l.startswith("#")]
 ok("z9x: no trapezoid line set twice", not {k for k, _ in trap} & {x50_props.keyof(l) for l in zlines})
 ok("z9x: the AI scene stays the app's (no ro.xgimi.default.aipq, its stock reader XRMService is not in the image)",
@@ -225,7 +227,7 @@ def synth(name, stock, table_lines, prop, rc_from_table=True, extra=None):
         open(os.path.join(d, "t_model_props.tsv"), "w").write(
             "".join("G0001\tv1.0.%d\tt_model_prop_a.txt\t%s\tD1\t%s\n" % (i, sha if p else "0" * 64, m) for i, (m, p) in enumerate(table_lines)))
         open(os.path.join(d, "t_model_prop_a.txt"), "w").write(prop)
-        shutil.copy2(os.path.join(G, "devices", "g0111", "image", "x50_props.py"), d)
+        shutil.copy2(os.path.join(G, "build-logic", "image", "props.py"), d)
         r = gen(d, "t_model_props.tsv")
         open(os.path.join(d, "t_model_props.rc"), "w").write(r.stdout if rc_from_table else r.stdout + "# edited\n")
         if extra:

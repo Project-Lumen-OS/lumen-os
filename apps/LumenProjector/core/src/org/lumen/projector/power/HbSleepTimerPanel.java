@@ -26,7 +26,7 @@ import org.lumen.ui.theme.Theme.Motion;
  * On the Z9X the tile calls PowerMenu.show(ctx, true): the four power tiles (Sleep / Power off / Restart /
  * Sleep timer) with the timer tile focused, one OK more to reach the timer. The the device test of hb-t4
  * (2026-10-29) read that as "the sleep timer entry opens the power menu". PowerMenu and
- * PanelRequestReceiver are shared files (apps/common/projector/FILES) owned by the Z9X, so the HB gets this
+ * PanelRequestReceiver are shared files (apps/LumenProjector/core.shared) owned by the Z9X, so the HB gets this
  * panel instead, reached through home.HbPanelRequestReceiver. It is PowerMenu's timer card on its own (the one
  * {@link SleepTimerCard}: 15 min, 30 min, Custom, "Turn off timer" while a timer runs). BACK closes it. Starting
  * or stopping the timer closes it and SleepTimer shows its Notify card. Auto-hide 30 s.

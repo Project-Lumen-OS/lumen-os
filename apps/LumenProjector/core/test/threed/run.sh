@@ -12,6 +12,6 @@ G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")  
 M="$G/apps/core/lumen-menu/src/org/lumen/menu"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$M"/*.java "$M"/utils/*.java \
-  "$HERE/../vendor/xgimi/gmpf/src/org/lumen/projector/hal/Mode3D.java" "$HERE/src/org/lumen/projector/display/ThreeDCall.java" \
+  "$HERE/../../../vendors/xgimi/hal/gmpf/src/org/lumen/projector/hal/Mode3D.java" "$HERE/src/org/lumen/projector/display/ThreeDCall.java" \
   "$HERE/test/threed/ThreeDTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.display.ThreeDTest "$G"

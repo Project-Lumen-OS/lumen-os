@@ -4,11 +4,11 @@
 # (arm64 zip) and must never get this line, nor this file a Z9X one. Same format, same profile, same rules as that
 # file: the image is deterministic (fixed time, zero UUID, one worker, no compression), so the same zip and
 # erofs-utils give the same image on every computer. A hash of an image is not a Google file.
-# Made by: python3 -I devices/goat_elegant/image/hb_gapps_allow.py image ZIP --allow devices/goat_elegant/image/
+# Made by: python3 -I devices/g0130/image/hb_gapps_allow.py image ZIP --allow devices/g0130/image/
 # gapps_allow.txt (independent Python tar writer, mkfs.erofs of installer/tools/erofs-utils); cross-checked with
 # the installer's own bash writer (gi_tar / gi_build) and the linux-x86_64 erofs-utils on xgimi-builder: same bytes.
-# Checked by: python3 -I devices/goat_elegant/image/hb_gapps_allow.py image-check devices/goat_elegant/image/
-# gapps_images.txt devices/goat_elegant/image/gapps_allow.txt
+# Checked by: python3 -I devices/g0130/image/hb_gapps_allow.py image-check devices/g0130/image/
+# gapps_images.txt devices/g0130/image/gapps_allow.txt
 #
 # <zip sha256> <erofs-utils version> <profile> <image sha256> <image bytes>
 #   profile plain = mkfs.erofs -b4096 -E noinline_data -T1230768000 -U 00000000-0000-0000-0000-000000000000

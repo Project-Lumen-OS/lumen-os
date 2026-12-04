@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The HB props recipe (build-logic/image/props.py write, steps.tsv step 4): the block appended to
+# /system/product/etc/build.prop, which init reads last (it wins over the vendor): hb_prop.txt (a release swaps its
+# test lines for adb secured), the version and build id, hb_lumen_prop.txt (a public release drops the gates of the two
+# files it does not ship), the version code, the OTA lines, the About rows. WHEN<TAB>OP<TAB>ARGS, ops in props.py.
+*	let	kind	first-boot test
+lumen	let	kind	test build
+pub	let	kind	release
+# the header line ships in build.prop: its text stays as released (the old folder name) until an image-changing round
+*	line
+*	line	# ---- Lumen OS HB {kind} ({tag}), devices/goat_elegant/image/compose_hb.sh
+rel	rows	hb_prop.txt	^(ro\.adb\.secure=0|ro\.logd\.auditd=false|persist\.logd\.size=.*)$
+rel	line	ro.adb.secure=1
+rel	line	persist.sys.usb.config=none
+!rel	rows	hb_prop.txt
+*	line	ro.lumen.version={vname}
+*	line	ro.lumen.build_id={build_id}
+lumen,pub	rows	hb_lumen_prop.txt	^ro\.lumen\.hb\.(c2foundation|audiopolicy)=1$
+lumen,!pub	rows	hb_lumen_prop.txt
+lumen	line	ro.lumen.version_code={vcode}
+lumen,pub	ota	hb_ota_props.txt	{ota_channel}
+lumen	line	ro.build.display.id=Lumen OS {vname} ({build_id})
+lumen	about	about	{vname}
+lumen	line	{about}
+usbadb	line	persist.sys.usb.config=adb
+rel	require	ro.adb.secure=1	release lacks ro.adb.secure=1
+rel	require	persist.sys.usb.config=none	release lacks persist.sys.usb.config=none
+rel	require	service.adb.tcp.port=5555	release lacks service.adb.tcp.port=5555
+rel	forbid	^ro\.adb\.secure=0$	release still has the test line ro.adb.secure=0
+rel	forbid	^persist\.sys\.usb\.config=adb$	release still has the test line persist.sys.usb.config=adb
+rel	forbid	^ro\.logd\.auditd=false$	release still has the test line ro.logd.auditd=false
+pub	require	ro.lumen.version={vname}	release lacks ro.lumen.version={vname}
+pub	require	ro.lumen.version_code={vcode}	release lacks ro.lumen.version_code={vcode}
+pub	require	ro.build.display.id=Lumen OS {vname} ({build_id})	release lacks ro.build.display.id=Lumen OS {vname} ({build_id})
+pub	forbid	^ro\.lumen\.hb\.(c2foundation|audiopolicy)=	release still has a gate of a file it does not ship
+pub	unique	ota	release lacks the OTA line %s (once)
+*	emit	write	{out}
+*	print	props: {nkv} lines to append to /system/product/etc/build.prop

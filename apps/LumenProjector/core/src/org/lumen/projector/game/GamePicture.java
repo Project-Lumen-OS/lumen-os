@@ -18,7 +18,8 @@ import java.util.List;
  * for that HDR type, kept in the app's preferences. At the game picture re-send moments of {@link AllmGame#reasserts}
  * and right after a pick ({@link #apply}) the pick goes back on screen where the vendor's game picture replaced it,
  * then the settings that add frames of delay ({@link Latency}: motion compensation, noise reduction) go off when they
- * read on. The user's own level of each is held per picture mode and HDR type (never Lumen's own off) and written back
+ * read on (a level another option keeps, {@link Latency#kept}, stays: the Original frame rate the user allows in game
+ * mode). The user's own level of each is held per picture mode and HDR type (never Lumen's own off) and written back
  * when game mode has ended, so the picture mode outside games keeps its values. While a pick leads ({@link #leads}),
  * the family does not send the game picture again (it would load the game picture over the user's mode); a game
  * picture the user chooses in the game menu drops the pick ({@link #drop}). The game mode itself is never written: its
@@ -55,6 +56,12 @@ public final class GamePicture {
 
         /** The stock setter, read back: true when it reads {@code level}. */
         boolean write(int level) throws Exception;
+
+        /**
+         * True when {@code level} stays on in game mode: another option of the user keeps it and it adds no frame of
+         * delay (the Original frame rate under Allow original frame rate in game mode, org.lumen.aipq.GameOriginalFrame).
+         */
+        default boolean kept(int level) { return false; }
     }
 
     /** The family's stock calls, on its HAL thread. */
@@ -159,7 +166,7 @@ public final class GamePicture {
         StringBuilder b = new StringBuilder();
         for (Latency l : v.latency()) {
             int now = l.read();
-            if (now == NONE || now == l.off()) continue;
+            if (now == NONE || now == l.off() || l.kept(now)) continue;
             s.put(heldKey(mode, hdr, l.name()), now);
             b.append(l.write(l.off()) ? l.name() + " off (was " + now + ") " : l.name() + " could not be turned off ");
         }

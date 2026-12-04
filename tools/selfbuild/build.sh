@@ -21,7 +21,7 @@
 #   WORK         work folder, no spaces (default build/selfbuild in this repository)
 #   ANDROID_NDK  Android NDK r29 (29.0.14206865) for the AirPlay receiver's native library ('apps')
 #   AIRPLAY_NATIVE_DIR  instead of the NDK: a folder with arm64-v8a/ and armeabi-v7a/libz9xairplay.so that
-#                you built yourself elsewhere with apps/LumenAirPlay/jni/build_native.sh (e.g. on a Mac)
+#                you built yourself elsewhere with apps/airplay/jni/build_native.sh (e.g. on a Mac)
 #   BOOTANIM_ZIP instead of Pillow + numpy here: a bootanimation.zip you made with tools/brand/gen_bootanim.py
 #                (checked with its --check)
 #   BUILD_DATE   yyyymmdd (default today, UTC)   BUILD_ID_SUFFIX (default snp: s = self, np = no Google)
@@ -113,15 +113,18 @@ cmd_tree() {
     mkdir -p "$TREE/$(dirname "$b")"; cp -p "$REPO/$a" "$TREE/$b"; n=$((n + 1))
   done < "$layout"
   log "  $n files moved to their build-tree paths"
-  # z9x_setup.rc must stay byte-identical to the v6.5 file it came from (the build checks that copy)
-  mkdir -p "$TREE/overlay/v65"; cp -p "$TREE/overlay/v1/z9x_setup.rc" "$TREE/overlay/v65/z9x_setup.rc"
+  # z9x_setup.rc must stay byte-identical to the v6.5 file it came from (the build checks that copy): the first boot
+  # rc the Z9X recipe stages (overlays= of devices/g0082/build.conf)
+  a=$(sed -n 's/^overlays=//p' "$TREE/devices/g0082/build.conf" | tr ' ' '\n' | grep '/first_boot\.rc$' | head -n 1)
+  [ -n "$a" ] && [ -f "$TREE/$a" ] || die "no first_boot.rc in the overlays= of devices/g0082/build.conf"
+  mkdir -p "$TREE/devices/g0082/image/v65"; cp -p "$TREE/$a" "$TREE/devices/g0082/image/v65/z9x_setup.rc"
   # the AOSP test platform key (public) signs the apps first; the sign stage re-signs them with yours
   cp -p "$REPO/apps/sdk/testkeys/platform.pk8" "$REPO/apps/sdk/testkeys/platform.x509.pem" "$TREE/apps/sdk/"
   log "2/6 framework header jar of your LineageOS build (apps compile against the hidden APIs)"
   a=$(ls "$L"/out/soong/.intermediates/frameworks/base/framework/android_common/*/turbine-combined/framework.jar 2>/dev/null | head -n 1)
   [ -n "$a" ] || die "no framework header jar in $L/out/soong (finish 'm systemimage')"
   cp "$a" "$TREE/apps/sdk/framework-full-headers.jar"
-  log "3/6 libcodec2_vndk with lineage/patches (overlay/v1/c2vndk), libandroid_servers with lineage/patches/z9x (overlay/v1/syslib)"
+  log "3/6 libcodec2_vndk with lineage/patches (devices/g0082/image/v1/c2vndk), libandroid_servers with lineage/patches/z9x (devices/g0082/image/v1/syslib)"
   git -C "$L/frameworks/av" apply --reverse --check "$REPO/lineage/patches/frameworks_av_C2Store_igba_hidl.patch" 2>/dev/null \
     || die "lineage/patches/frameworks_av_C2Store_igba_hidl.patch is not applied in $L/frameworks/av (apply it, rebuild: docs/selfbuild)"
   # the system variant of the patched library (soong output; also there when the patch came after the
@@ -134,10 +137,10 @@ cmd_tree() {
       a=$L/out/target/product/generic_arm64/system/${b%%:*}/libcodec2_vndk.so
       [ -f "$a" ] && [ "$a" -nt "$src" ] || die "no libcodec2_vndk.so (${b%%:*}) built after the patch: run 'm libcodec2_vndk' (or 'm systemimage') in $L"
     fi
-    mkdir -p "$TREE/overlay/v1/c2vndk/system/${b%%:*}"; cp "$a" "$TREE/overlay/v1/c2vndk/system/${b%%:*}/libcodec2_vndk.so"
+    mkdir -p "$TREE/devices/g0082/image/v1/c2vndk/system/${b%%:*}"; cp "$a" "$TREE/devices/g0082/image/v1/c2vndk/system/${b%%:*}/libcodec2_vndk.so"
     log "  ${b%%:*}: ${a#$L/}"
   done
-  # 1.0.3: libandroid_servers with lineage/patches/z9x (overlay/v1/syslib; the image build, SYSLIB=1 from 1.0.3,
+  # 1.0.3: libandroid_servers with lineage/patches/z9x (devices/g0082/image/v1/syslib; the image build, SYSLIB=1 from 1.0.3,
   # checks that each copy carries the fix). These patches are against frameworks/base (paths
   # a/frameworks/base/...), applied there with git apply -p3; the installed copies must be newer than every
   # patched file.
@@ -155,51 +158,58 @@ cmd_tree() {
   for b in lib lib64; do
     a=$L/out/target/product/generic_arm64/system/$b/libandroid_servers.so
     [ -f "$a" ] && [ "$a" -nt "$newest" ] || die "no system/$b/libandroid_servers.so built after lineage/patches/z9x: run 'm libandroid_servers' (or 'm systemimage') in $L"
-    mkdir -p "$TREE/overlay/v1/syslib/system/$b"; cp "$a" "$TREE/overlay/v1/syslib/system/$b/libandroid_servers.so"
+    mkdir -p "$TREE/devices/g0082/image/v1/syslib/system/$b"; cp "$a" "$TREE/devices/g0082/image/v1/syslib/system/$b/libandroid_servers.so"
     log "  $b: ${a#$L/}"
   done
   log "4/6 boot animation (tools/brand/gen_bootanim.py)"
   if [ -n "${BOOTANIM_ZIP:-}" ]; then
-    cp "$BOOTANIM_ZIP" "$TREE/overlay/v1/bootanimation.zip"
+    cp "$BOOTANIM_ZIP" "$TREE/platform/image/bootanimation.zip"
     # its own --check needs Pillow + numpy too; without them the image build's boot animation check
     # (stored entries, size, desc.txt parts) still runs
     if python3 -c 'import PIL, numpy' 2>/dev/null; then
-      python3 "$TREE/tools/brand/gen_bootanim.py" --check "$TREE/overlay/v1/bootanimation.zip"
+      python3 "$TREE/tools/brand/gen_bootanim.py" --check "$TREE/platform/image/bootanimation.zip"
     fi
   else
-    python3 "$TREE/tools/brand/gen_bootanim.py" --out "$TREE/overlay/v1/bootanimation.zip"
+    python3 "$TREE/tools/brand/gen_bootanim.py" --out "$TREE/platform/image/bootanimation.zip"
   fi
   log "5/6 LineageCustomizer without Play Movies (tools/lumen/gen_customizer.py)"
-  ( cd "$TREE" && python3 tools/lumen/gen_customizer.py make "$BASE_TAR" overlay/v1/LineageCustomizer.apk )
+  ( cd "$TREE" && python3 tools/lumen/gen_customizer.py make "$BASE_TAR" devices/g0082/image/v1/LineageCustomizer.apk )
   log "6/6 done: $TREE"
 }
 
 cmd_apps() {
   sdk_view
   [ -d "$TREE/apps" ] || die "no $TREE (run 'tree' first)"
-  local out=$TREE/overlay/apps_v1 a
+  local out=$TREE/devices/g0082/pins a
   mkdir -p "$out"; rm -f "$out"/*.apk "$out/PINS.sha256"
   if [ -n "${AIRPLAY_NATIVE_DIR:-}" ]; then
-    log "AirPlay native library from $AIRPLAY_NATIVE_DIR (built with apps/LumenAirPlay/jni/build_native.sh)"
+    log "AirPlay native library from $AIRPLAY_NATIVE_DIR (built with apps/airplay/jni/build_native.sh)"
     for a in arm64-v8a armeabi-v7a; do
       [ -f "$AIRPLAY_NATIVE_DIR/$a/libz9xairplay.so" ] || die "no $AIRPLAY_NATIVE_DIR/$a/libz9xairplay.so"
-      mkdir -p "$TREE/apps/LumenAirPlay/lib/$a"; cp "$AIRPLAY_NATIVE_DIR/$a/libz9xairplay.so" "$TREE/apps/LumenAirPlay/lib/$a/"
+      mkdir -p "$TREE/apps/airplay/lib/$a"; cp "$AIRPLAY_NATIVE_DIR/$a/libz9xairplay.so" "$TREE/apps/airplay/lib/$a/"
     done
   else
-    log "AirPlay native library (apps/LumenAirPlay/jni/build_native.sh, NDK ${ANDROID_NDK:-?})"
+    log "AirPlay native library (apps/airplay/jni/build_native.sh, NDK ${ANDROID_NDK:-?})"
     [ -n "${ANDROID_NDK:-}" ] && [ -x "$ANDROID_NDK/ndk-build" ] || die "set ANDROID_NDK to Android NDK r29 (29.0.14206865)"
     [ -d "$TREE/apps/third_party/UxPlay/lib" ] || die "no apps/third_party/UxPlay: clone with --recurse-submodules (git submodule update --init)"
-    ANDROID_NDK=$ANDROID_NDK sh "$TREE/apps/LumenAirPlay/jni/build_native.sh"
+    ANDROID_NDK=$ANDROID_NDK sh "$TREE/apps/airplay/jni/build_native.sh"
   fi
   for a in Z9xProjector Z9xTvInput Z9xAirPlay Z9xHome Z9xSetup Z9xUpdater Z9xFrameworkKeysOverlay \
            Z9xLineagePlatformOverlay Z9xDeviceConfigOverlay Z9xTvSettingsHdrOverlay; do
     log "app $a"
     d=$(cd "$TREE" && python3 -B tools/devices/assemble_app.py --app-dir "$a")   # apps/app_dirs.tsv: renamed folders
     src=$TREE/$d
-    # an app with its own recipe (Lumen Home: apps/LumenHome/app.layers, the shared icon set) is assembled first
+    # an app with its own recipe (Lumen Home: apps/home/app.layers, the shared icon set) is assembled first
     if [ -f "$src/app.layers" ]; then
       src=$WORK/apptree/$a; rm -rf "$src"
       ( cd "$TREE" && python3 -B tools/devices/assemble_app.py "$d/app.layers" --out "$src" --quiet ) \
+        || die "the $a recipe does not assemble"
+    elif [ ! -f "$src/AndroidManifest.xml" ]; then
+      # a folder of shared sources with the Z9X data in a recipe (the TvSettings RRO: apps/overlays/tvsettings plus
+      # devices/g0082/app/Z9xTvSettingsHdrOverlay.layers; the framework RRO: apps/overlays/framework plus
+      # vendors/<vendor>/lines/z9x/overlays/framework, vendors/<vendor>/lines/z9x/app/Z9xFrameworkKeysOverlay.layers)
+      src=$WORK/apptree/$a; rm -rf "$src"
+      ( cd "$TREE" && python3 -B tools/devices/assemble_app.py --device g0082 --app "$a" --out "$src" --quiet ) \
         || die "the $a recipe does not assemble"
     fi
     VERSION_CODE=$VC VERSION_NAME=$VER BUILD_DIR=$WORK/apkbuild/$a sh "$TREE/apps/build_apk.sh" "$src" "$out/$a.apk"

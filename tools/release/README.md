@@ -11,11 +11,11 @@ only that release's files and logs).
 | facts | any | `python3 tools/release/model.py CODENAME VERSION` (shell: `eval "$(...)"`) |
 | name | any | `python3 tools/release/naming.py CODENAME VERSION`: TITLE and TAG of the release (model.py passes them on, the Z9X and HB kits call it too) |
 | tables | Mac | `python3 tools/release/models_table.py` after every release or catalog change: the supported projectors tables of the README sources, the install overview and the Installer README, from the live catalog and release list (`--check` only reports) |
-| apps + platform set | Mac | `sh tools/devices/build_apps.sh CODENAME build/CODENAME/stage` (+ the family's base signing, `devices/g0111/image/sign_x50_base.py` for the X50 recipe) |
+| apps + platform set | Mac | `./gradlew apks -Pmodel=CODE -Plumen.keys=release -Plumen.apksOut=build/CODE/stage` (+ the family's base signing, `devices/g0111/image/sign_x50_base.py` for the X50 recipe) |
 | stage + compose | Mac, llm | `python3 tools/build/build.py files CODENAME` lists every staged input (family files included); `build.py compose VERSION --stage-only`, then `--image-only` on the build host |
-| digests | llm | `python3 tools/devices/ota/make_ota.py --device CODENAME unsigned ...` (models with updates): `payload.hash`, `metadata.hash` |
+| digests | llm | `python3 release/ota/make_ota.py --device CODENAME unsigned ...` (models with updates): `payload.hash`, `metadata.hash` |
 | delta | llm, Mac | `python3 tools/release/delta.py` (below): the update from the build the channel names now, beside the full package |
-| sign | Mac | `bash tools/release/sign.sh CODENAME VERSION KIT`: SHA256SUMS, the two channel manifests, the payload digests; only small files cross the line, keys never leave the Mac |
+| sign | Mac | `./gradlew signRelease -Pmodel=CODE -Pversion=V -Pkit=KIT` (`tools/release/sign.sh`; `./gradlew release` = sign + verify + a GitHub draft): SHA256SUMS, the two channel manifests, the payload digests; only small files cross the line, keys never leave the Mac |
 | verify | any | `bash tools/release/verify.sh CODENAME VERSION DIR`: sums, signatures (sibling refuses), trial.sh, manifests, payload |
 | publish | llm | `gh auth token \| ssh xgimi-llm 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh CODENAME VERSION KIT'`: pre-release, upload, download back + verify, channel files, Latest unchanged; `--dry-run` first (no token) |
 | channel guard | any | `python3 tools/release/channel_guard.py NEW.json... --live-dir DIR` or `--live-base URL`: a channel file never goes below its live version_code (publish.sh runs it in the preflight and right before the channel upload; a kit outside the tree, the Z9X and HB kits, runs it before its own channel upload; test `test/channel_guard_test.py`) |
@@ -36,7 +36,7 @@ PATH, llm has none).
 A full package is the whole system (Z9X ~770 MB); a delta holds only the blocks that changed since the build a unit runs.
 `delta.py` makes one per release from the build its channel file names right before the publish (the last published
 build of that channel), for every model with update_engine updates: the model's OTA tools come from its registry entry
-(`ota_tools`, else `tools/ota`), nothing is named per model. Files stay on GitHub only: the source is the published
+(`ota_tools`, else `release/ota`), nothing is named per model. Files stay on GitHub only: the source is the published
 system.img of the source release (its signed SHA256SUMS), the delta zip and metadata are assets of the new release.
 
 | step | host | command |

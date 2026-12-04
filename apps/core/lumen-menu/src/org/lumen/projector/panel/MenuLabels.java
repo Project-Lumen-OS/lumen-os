@@ -89,6 +89,7 @@ final class MenuLabels {
             case "picture.hdr_mapping": return R.string.lumen_m_hdr_mapping;
             case "picture.keep_contrast": return R.string.lumen_m_keep_contrast;
             case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d;
+            case "picture.native_fps_off_3d": return R.string.lumen_m_native_fps_off_3d;
             case "picture.hdr": return R.string.lumen_m_hdr_enh;
             case "picture.hdr.screen_size": return R.string.lumen_m_screen_size;
             case "picture.hdr.screen_gain": return R.string.lumen_m_screen_gain;
@@ -151,6 +152,7 @@ final class MenuLabels {
             case "game.mode": return R.string.lumen_m_panel_game_mode;
             case "game.speed": return R.string.lumen_m_panel_game_speed;
             case "game.picture_free": return R.string.lumen_m_game_picture_free;
+            case "game.native_fps": return R.string.lumen_m_game_native_fps;
             case "hdmi.edid": return R.string.lumen_m_hdmi_mode;
             case "hdmi.range": return R.string.lumen_m_hdmi_range;
             case "keystone.ak_now": return R.string.lumen_m_panel_ak_now;
@@ -347,6 +349,7 @@ final class MenuLabels {
             case "picture": return R.drawable.lumen_qpd_ic_pic;
             case "picture.3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.dble_off_3d": return R.drawable.lumen_qpd_ic_3d;
+            case "picture.native_fps_off_3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.iris": case "picture.iris_light": return R.drawable.lumen_qpd_ic_iris;
             case "projection": return R.drawable.lumen_qpd_ic_proj;
             case "sound": return R.drawable.lumen_qpd_ic_snd;

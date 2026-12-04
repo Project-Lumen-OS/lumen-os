@@ -188,7 +188,7 @@ never served by Android, the run-time receiver of `ReportBoot.listen` does that 
 the provider `org.lumen.report.AliveStart` (authority `<package>.alive`, not exported, not direct boot aware:
 it starts the unexpected-stop watch at every process start). REAL_GET_TASKS names the activity in front. READ_LOGS and
 DUMP are signature|privileged: platform-signed apps get them, a priv-app on an enforcing image also needs them in its
-privapp-permissions file (HB: devices/goat_elegant/image/privapp-permissions-hbprojector.xml). The system log itself
+privapp-permissions file (HB: devices/g0130/image/privapp-permissions-hbprojector.xml). The system log itself
 comes from the log helper (above), so no app ever shows Android's log access dialog.
 
 ## Tests
@@ -210,7 +210,7 @@ comes from the log helper (above), so no app ever shows Android's log access dia
 
 ## Our server or Cloudflare
 
-`cloud/report-worker` is a ready Cloudflare Worker + R2 version of the same upload (never deployed). We send to our
+A Cloudflare Worker + R2 version of the same upload was written once and never deployed (removed 2026-12-02). We send to our
 own server instead: it needs no new account or key, keeps the reports in the same place as the statistics, has no
 public read path at all (reports are read over ssh only), and its limits
 (5 MB per report in one request, 64 MiB in parts, 8 GiB store, 30 days) fit the 82 GB free disk of the VPS. Cloudflare would add global reach without

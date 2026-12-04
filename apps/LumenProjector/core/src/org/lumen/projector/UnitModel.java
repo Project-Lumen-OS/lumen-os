@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * The unit's model code (one stock build serves several model codes of a line), for the family adapter (Family.init).
- * The property that holds it is vendor data: model_prop of devices/_vendor/<vendor>/vendor.conf, which a recipe ships
+ * The property that holds it is vendor data: model_prop of vendors/<vendor>/vendor.conf, which a recipe ships
  * as the asset {@link #VENDOR_CONF} when its family needs the model code. "" without that asset, without the
  * property or for a value that is no model code (one letter and four digits).
  */

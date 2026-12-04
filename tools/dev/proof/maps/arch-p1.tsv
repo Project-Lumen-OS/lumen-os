@@ -1,0 +1,28 @@
+# arch-p1-1202 (architecture cleanup phase 1): the moves of the step, OLD<TAB>NEW (tools/dev/proof/rename_paths.py).
+# Removed files (no successor, or the successor named in the commit that removed them): git diff --diff-filter=D
+# --name-only BASE arch-p1-1202. Not a move: the HB stock-fact keys of devices/goat_elegant/device.conf (family,
+# platform, hardware, abi, base_product, vendor_sdk, vendor_firmware, hal_transport, image_fs, slots,
+# fastboot_product) now live once in devices/_family/hb/hb.device.conf; devices/g0148 and devices/g0118 are new model
+# folders (model.conf). A branch that edits one of those keys edits the line file.
+apps/LumenDsuInstall	apps/live-installer
+devices/horse_popular	devices/g0082
+devices/dragon_healthy	devices/g0058
+devices/goat_elegant	devices/g0130
+devices/_baseline/gate/horse_popular.tsv	devices/_baseline/gate/g0082.tsv
+devices/_baseline/gate/goat_elegant.tsv	devices/_baseline/gate/g0130.tsv
+devices/_baseline/gate/dragon_healthy.tsv	devices/_baseline/gate/g0058.tsv
+docs/repo/hold/devices/goat_elegant	docs/repo/hold/devices/g0130
+apps/core/lumen-menu/test/snapshots/horse_popular.txt	apps/core/lumen-menu/test/snapshots/g0082.txt
+apps/core/lumen-menu/test/snapshots/goat_elegant.txt	apps/core/lumen-menu/test/snapshots/g0130.txt
+apps/core/lumen-menu/test/snapshots/dragon_healthy.txt	apps/core/lumen-menu/test/snapshots/g0058.txt
+apps/core/lumen-menu/test/snapshots/quick/horse_popular.txt	apps/core/lumen-menu/test/snapshots/quick/g0082.txt
+apps/core/lumen-menu/test/snapshots/quick/goat_elegant.txt	apps/core/lumen-menu/test/snapshots/quick/g0130.txt
+apps/core/lumen-menu/test/snapshots/quick/dragon_healthy.txt	apps/core/lumen-menu/test/snapshots/quick/g0058.txt
+apps/core/lumen-cec/test/parity/golden/horse_popular.txt	apps/core/lumen-cec/test/parity/golden/g0082.txt
+apps/core/lumen-cec/test/parity/golden/goat_elegant.txt	apps/core/lumen-cec/test/parity/golden/g0130.txt
+apps/core/lumen-gmpf/test/wire/golden/horse_popular.txt	apps/core/lumen-gmpf/test/wire/golden/g0082.txt
+apps/core/lumen-gmpf/test/wire/golden/horse_popular.contrast.txt	apps/core/lumen-gmpf/test/wire/golden/g0082.contrast.txt
+apps/core/lumen-gmpf/test/wire/golden/goat_elegant.txt	apps/core/lumen-gmpf/test/wire/golden/g0130.txt
+apps/core/lumen-gmpf/test/wire/golden/goat_elegant.contrast.txt	apps/core/lumen-gmpf/test/wire/golden/g0130.contrast.txt
+apps/core/lumen-gmpf/test/wire/golden/dragon_healthy.txt	apps/core/lumen-gmpf/test/wire/golden/g0058.txt
+apps/core/lumen-gmpf/test/wire/golden/dragon_healthy.contrast.txt	apps/core/lumen-gmpf/test/wire/golden/g0058.contrast.txt

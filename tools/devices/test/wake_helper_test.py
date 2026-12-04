@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The wake reason helper of the shared HDMI-CEC wake in every image (overlay/v1/z9x_power_cec.rc, whose oneshot service
-z9x_power_wake runs overlay/v1/z9x_power_wake.sh; apps/LumenProjector/core cec/CecPolicy asks it at every sleep and
+"""The wake reason helper of the shared HDMI-CEC wake in every image (devices/g0130/image/z9x_power_cec.rc, whose oneshot service
+z9x_power_wake runs devices/g0130/image/z9x_power_wake.sh; apps/LumenProjector/core cec/CecPolicy asks it at every sleep and
 wake and uses it only when WakeRules.wakeHelperInImage finds both files):
   1. an image that ships the init file ships the script at the very path its z9x_power_wake service runs;
-  2. a recipe that adds them takes the overlay/v1 bytes (build.conf overlays) and pins the service line (a line step);
+  2. a recipe that adds them takes the devices/g0130/image bytes (build.conf overlays) and pins the service line (a line step);
   3. every image whose projector app runs CecPolicy ships it: the Z9X and RS 20 (Z9xProjector) from the Z9X 1.0.9
      base, the Z9X HB (HbProjector) by its steps (its kernel has /sys/mtk_pm/wakeup_reason/name); a recipe never adds
      it to an image whose app has no CecPolicy (the X50Projector line: X50, TITAN, RS30, MIRA, AURA; the Play 6, whose
@@ -21,10 +21,11 @@ import sys
 import tempfile
 
 RC, SH = "z9x_power_cec.rc", "z9x_power_wake.sh"
+SRC = "devices/g0130/image/"   # the one copy of both files in the tree (the HB recipe stages it)
 RC_PATH = "etc/init/" + RC
 # the Z9X 1.0.9 system image every Z9X / X50 family / TITAN / RS 20 image starts from carries both files (tar listing of
 # build/lumen_v1-1.0.9/system_tv_lumen_v1_public_nogms_signed.tar: system/etc/init/z9x_power_cec.rc,
-# system/etc/xgimi/z9x_power_wake.sh, tools/lumen_v1.sh installs every overlay/v1/z9x_power*.rc and .sh there)
+# system/etc/xgimi/z9x_power_wake.sh, tools/lumen_v1.sh installs every z9x_power*.rc and .sh of its overlay/v1 copy there)
 Z9X_BASE_MARK = "z9x-1.0.9"
 Z9X_BASE_FILES = {RC_PATH, "etc/xgimi/" + SH}
 POLICY = "src/org/lumen/projector/cec/CecPolicy.java"
@@ -65,11 +66,11 @@ def check(root):
         sys.modules.pop(m, None)
     import build
     from recipe import RecipeError
-    rc_text = open(os.path.join(root, "overlay", "v1", RC)).read()
+    rc_text = open(os.path.join(root, SRC, RC)).read()
     script = script_of(rc_text)
     bad, how = [], {}
     if not script or not script.startswith("/system/etc/"):
-        return [("overlay", "%s has no 'service z9x_power_wake /system/bin/sh /system/etc/...' line" % RC)], how
+        return [(SRC, "%s has no 'service z9x_power_wake /system/bin/sh /system/etc/...' line" % RC)], how
     want = {RC_PATH, rel(script)}
     devs = sorted(c for c in os.listdir(os.path.join(root, "devices"))
                   if not c.startswith(("_", ".")) and os.path.isfile(os.path.join(root, "devices", c, "build.conf")))
@@ -123,8 +124,8 @@ def check(root):
             if not ships and rel(script) in have:
                 bad.append((c, "%s %s: ships %s without %s" % (name, s, SH, RC)))
             for f in placed:
-                if staged.get(f) != "overlay/v1/" + f:
-                    bad.append((c, "%s %s: %s is staged from %s, not overlay/v1/%s" % (name, s, f, staged.get(f), f)))
+                if staged.get(f) != SRC + f:
+                    bad.append((c, "%s %s: %s is staged from %s, not %s%s" % (name, s, f, staged.get(f), SRC, f)))
             if placed and not pinned:
                 bad.append((c, "%s %s: no line step pins '%s' in %s" % (name, s,
                             "service z9x_power_wake /system/bin/sh " + script, RC)))
@@ -159,14 +160,10 @@ def check(root):
 
 def scratch(src):
     t = tempfile.mkdtemp(prefix="wakehelper.")
-    for d in ("devices", "tools"):
+    for d in ("devices", "vendors", "tools"):
         shutil.copytree(os.path.join(src, d), os.path.join(t, d), ignore=shutil.ignore_patterns("__pycache__", "build"))
-    os.symlink(os.path.join(src, "apps"), os.path.join(t, "apps"))     # read only: the recipes assemble from it
-    os.makedirs(os.path.join(t, "overlay", "v1"))
-    for f in os.listdir(os.path.join(src, "overlay", "v1")):
-        p = os.path.join(src, "overlay", "v1", f)
-        if os.path.isfile(p):
-            shutil.copy2(p, os.path.join(t, "overlay", "v1", f))
+    for d in ("apps", "platform"):     # read only: the recipes assemble and stage from them
+        os.symlink(os.path.join(src, d), os.path.join(t, d))
     return t
 
 
@@ -178,14 +175,14 @@ def edit(root, path, old, new):
 
 
 MUTANTS = [
-    ("HB without the script (beta30)", "devices/goat_elegant/image/steps.tsv",
+    ("HB without the script (beta30)", "devices/g0130/image/steps.tsv",
      "lumen\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n", ""),
-    ("HB without both files", "devices/goat_elegant/image/steps.tsv",
+    ("HB without both files", "devices/g0130/image/steps.tsv",
      "lumen\tinstall\t0644\tz9x_power_cec.rc\t{sys}/etc/init/z9x_power_cec.rc\n"
      "lumen\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n", ""),
-    ("HB script at the export path system/etc/", "devices/goat_elegant/image/steps.tsv",
+    ("HB script at the export path system/etc/", "devices/g0130/image/steps.tsv",
      "{sys}/etc/xgimi/z9x_power_wake.sh\n", "{sys}/etc/z9x_power_wake.sh\n"),
-    ("HB rc without its service line pinned", "devices/goat_elegant/image/steps.tsv",
+    ("HB rc without its service line pinned", "devices/g0130/image/steps.tsv",
      "lumen\tline\tz9x_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh\n", ""),
     ("RS30 recipe adds the helper its X50Projector never reads", "devices/g0155/image/steps.tsv",
      "*\tplace\tlumen_hdmirx.sh\t{sys}/etc/lumen/lumen_hdmirx.sh\t0755\t0\t0\t{LABEL}\n",
@@ -194,18 +191,18 @@ MUTANTS = [
      "*\tline\tz9x_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh\n"
      "*\tplace\tz9x_power_cec.rc\t{sys}/etc/init/z9x_power_cec.rc\t0644\t0\t0\t{LABEL}\n"
      "*\tplace\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\t0755\t0\t0\t{LABEL}\n"),
-    ("HB script only in the release variants", "devices/goat_elegant/image/steps.tsv",
+    ("HB script only in the release variants", "devices/g0130/image/steps.tsv",
      "lumen\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n",
      "pub\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n"),
-    ("RS 20 base copy loses both files", "devices/_family/rs20/image/remove.txt",
+    ("RS 20 base copy loses both files", "vendors/xgimi/lines/rs20/image/remove.txt",
      "system/etc/xgimi/z9x_poweroff.sh\t", "system/etc/init/z9x_power_cec.rc\tmutant\nsystem/etc/xgimi/z9x_power_wake.sh\t"
      "mutant\nsystem/etc/xgimi/z9x_poweroff.sh\t"),
     ("X50 base copy loses the script", "devices/g0111/image/remove.txt",
      "system/etc/xgimi/z9x_poweroff.sh\t", "system/etc/xgimi/z9x_power_wake.sh\tmutant\nsystem/etc/xgimi/z9x_poweroff.sh\t"),
-    ("the rc runs the script from another path", "overlay/v1/z9x_power_cec.rc",
+    ("the rc runs the script from another path", "devices/g0130/image/z9x_power_cec.rc",
      "/system/bin/sh /system/etc/xgimi/z9x_power_wake.sh", "/system/bin/sh /system/etc/lumen/z9x_power_wake.sh"),
-    ("HB takes a copy instead of the overlay/v1 file", "devices/goat_elegant/build.conf",
-     " overlay/v1/z9x_power_wake.sh ", " devices/goat_elegant/image/T2_NOTES.md "),
+    ("HB takes a copy instead of the devices/g0130/image file", "devices/g0130/build.conf",
+     " devices/g0130/image/z9x_power_wake.sh ", " devices/g0130/image/T2_NOTES.md "),
 ]
 
 

@@ -10,9 +10,9 @@ MN = "apps/core/lumen-menu/src/org/lumen/menu/"
 MP = "apps/core/lumen-menu/src/org/lumen/projector/panel/"
 CP = "apps/LumenProjector/core/src/org/lumen/projector/panel/"
 OZ = CP + "OpticalZoomPanel.java"
-GB = "apps/core/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java"
-Z9 = "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java"
-HB = "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java"
+GB = "vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java"
+Z9 = "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java"
+HB = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java"
 RU = "apps/core/lumen-common-strings/res/values-ru/lumen_strings.xml"
 MUTANTS = [
     # ZoomScale: the digital tail
@@ -102,7 +102,7 @@ MUTANTS = [
 ]
 NEED = ["apps/LumenProjector", "apps/core/lumen-menu", "apps/core/lumen-common-strings", "apps/core/lumen-testkit",
         "apps/core/lumen-ui",
-        "apps/core/lumen-gmpf", "apps/i18n",
+        "vendors/xgimi/modules/lumen-gmpf", "apps/i18n",
         "tools", "devices"]
 
 

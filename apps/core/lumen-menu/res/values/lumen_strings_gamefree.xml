@@ -3,4 +3,7 @@
      the picture mode list opens while the game mode runs, the settings that add frames of delay stay off. -->
 <resources>
     <string name="lumen_m_game_picture_free">Allow picture mode in game mode</string>
+    <!-- Lumen option "Allow original frame rate in game mode" (Game page, org.lumen.aipq.GameOriginalFrame; off =
+         stock): the user's Original frame rate stays on in game mode, the other motion levels stay off. -->
+    <string name="lumen_m_game_native_fps">Allow original frame rate in game mode</string>
 </resources>

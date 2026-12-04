@@ -6,7 +6,7 @@ code, so every app that downloads a big file from GitHub releases uses this one 
 | app | what it downloads | its wrapper |
 |---|---|---|
 | the updater (apps/core/lumen-updater) | the OTA zip of a manifest | `PackageDownload`: waits for the network, retries, sha256 of the manifest |
-| Lumen Installer (apps/LumenInstaller) | the trial image, an app update of the signed list | `core/Engine.fetch`: retries, then its own sha256 step against SHA256SUMS and the list |
+| Lumen Installer (apps/installer) | the trial image, an app update of the signed list | `core/Engine.fetch`: retries, then its own sha256 step against SHA256SUMS and the list |
 
 Each app names the module in its recipe (`module lumen-download`) and passes its own `ParallelDownload.Opener`
 (its HTTPS-only `Http` with its User-Agent). Checking the finished file stays with the app.

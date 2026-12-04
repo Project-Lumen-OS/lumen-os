@@ -39,7 +39,7 @@ def layer_file(layer, *parts):
     core = os.path.join(HERE, '..', '..')
     if not os.path.isfile(os.path.join(core, '..', 'core.features')):
         return core_file(*parts)
-    return os.path.join(core, '..', 'vendor', 'xgimi', layer, 'src', 'org', 'lumen', 'projector', *parts)
+    return os.path.join(core, '..', '..', '..', 'vendors', 'xgimi', 'hal', layer, 'src', 'org', 'lumen', 'projector', *parts)
 
 
 MISSING_GMPF = []
@@ -96,7 +96,7 @@ for path, lines in NEED_GMPF:
 # the MT9681 family (no GameProfile): X50NonGameClose, the same shared check on the stock player's moments
 CORE = os.path.join(HERE, '..', '..')
 IN_REPO = os.path.isfile(os.path.join(CORE, '..', 'core.features'))
-X50 = os.path.join(CORE, '..', 'vendor', 'xgimi', 'mt9681-aidl', 'src', 'org', 'lumen', 'x50', 'projector')
+X50 = os.path.join(CORE, '..', '..', '..', 'vendors', 'xgimi', 'hal', 'mt9681-aidl', 'src', 'org', 'lumen', 'x50', 'projector')
 HOST = os.path.join(CORE, '..', 'host', 'activity', 'src', 'org', 'lumen', 'x50', 'projector')
 ROOT = os.path.join(CORE, '..', '..', '..')
 NEED_X50 = [
@@ -143,13 +143,13 @@ NEED_X50 = [
         ('the tone mapping row is the pick in game', 'if (done) pickedInGame(type, want);'),
         ('with a pick the game mode switch runs alone', 'if (GameHdr.picked() || p == null'),
     ]),
-    (os.path.join(CORE, '..', 'vendor', 'xgimi', 'mt9681-aidl', 'src', 'org', 'lumen', 'projector', 'panel', 'X50GameIo.java'), [
+    (os.path.join(CORE, '..', '..', '..', 'vendors', 'xgimi', 'hal', 'mt9681-aidl', 'src', 'org', 'lumen', 'projector', 'panel', 'X50GameIo.java'), [
         ('the game menu HDR item is the pick', 'if (GmModel.HDR.equals(key)) seq.hdrPicked('),
     ]),
     (os.path.join(HOST, 'HdmiSource.java'), [
         ('every TV 3 starts the session check', 'X50NonGameClose.onSwitch(source);'),
     ]),
-    (os.path.join(ROOT, 'devices', '_family', 'mt9681', 'app', 'X50Projector.core'), [
+    (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'X50Projector.core'), [
         ('the X50 recipe takes the shared rule', 'src/org/lumen/projector/game/NonGameClose.java'),
         ('and the shared start rule', 'src/org/lumen/projector/game/AllmGame.java'),
         ('and the console match', 'src/org/lumen/projector/game/ConsoleMatcher.java'),
@@ -181,7 +181,7 @@ def fam(family, *parts):
     """A family adapter's file: in the repository its layer, in an app tree the tree's own copy."""
     if not IN_REPO:
         return core_file(*parts)
-    return os.path.join(CORE, '..', 'vendor', 'xgimi', family, 'src', 'org', 'lumen', 'projector', *parts)
+    return os.path.join(CORE, '..', '..', '..', 'vendors', 'xgimi', 'hal', family, 'src', 'org', 'lumen', 'projector', *parts)
 
 
 NEED_TYPE = [
@@ -283,7 +283,7 @@ if 'typeMoved(port, Family.gameTypeOnce(gm, g2, port));' not in src:
     print('MISSING (game type) GameProfile runs the gmpf driver')
 # the MT9681 family never wrote the type outside its Game mode row (HdmiSequences): no move there
 if IN_REPO:
-    for root, _dirs, files in os.walk(os.path.join(CORE, '..', 'vendor', 'xgimi', 'mt9681-aidl', 'src')):
+    for root, _dirs, files in os.walk(os.path.join(CORE, '..', '..', '..', 'vendors', 'xgimi', 'hal', 'mt9681-aidl', 'src')):
         for f in files:
             if f.endswith('.java') and f not in ('HdmiSequences.java', 'Gmpf.java', 'HdmiHal.java') \
                     and 'gameTypeSet(' in open(os.path.join(root, f), encoding='utf-8').read():
@@ -305,13 +305,25 @@ NEED_X50 += [
         ('nothing read with the option off', 'if (!GamePictureOption.on()) return "kept: option off";'),
         ('nothing read without a pick or a hold', 'if (!GamePicture.busy()) return "kept: nothing picked";'),
         ('the vendor\'s game picture is no pick', '@Override public boolean gamePicture(int mode) { return mode == GAME_PICTURE; }'),
-        ('MEMC only where the model has the row', 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic));'),
+        ('MEMC only where the model has the row', 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic, hdmi, pro));'),
+        ('the original frame the option keeps stays (Allow original frame rate in game mode)',
+         'return level == PictureSequences.MEMC_ORIGINAL && X50GameFrame.keeps(hdmi, pro);'),
         ('noise reduction only where the model has the row', 'if (pro != null && features.contains(FeatureId.PICTURE_NOISE)) latency.add(noise(pro));'),
         ('the mode written as the menu writes it', 'return Sequences.pictureModeChoose(hal, menu, mode, pause) == mode;'),
     ]),
     (os.path.join(X50, 'X50GameAuto.java'), [
         ('the pick after the game picture re-send, before the HDR pick',
-         'String r = X50GameIo.gates().reassert(g2, src);\n            String pic = pictureKeep(g2);                                                   // core GamePicture\n            String hdr = X50GameIo.gates().hdrKeep(g2, src);'),
+         'String r = X50GameIo.gates().reassert(g2, src);\n            String pic = pictureKeep(g2);                                                   // core GamePicture\n            String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(App.bootModel()));   // GameOriginalFrame\n            String hdr = X50GameIo.gates().hdrKeep(g2, src);'),
+        ('the user\'s original frame noted before an ALLM start of its own',
+         'X50GameFrame.look(g, g, g, X50GameFrame.rows(App.bootModel()));              // the user\'s value first\n                // gmuiapi DisplayManager.setGameModeOption: 76, then setGameModeState(0) (game mode separated version)\n                return g.gameOptionSet(option) & g.gameStateSet(true);'),
+    ]),
+    (os.path.join(X50, 'X50HdmiRows.java'), [
+        ('the user\'s original frame noted before the game mode row\'s write',
+         'if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user\'s value first\n                return check(HdmiSequences.gameModeSet(hdmi, g) == g);'),
+        ('the option row looks at once', 'if (done) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // game mode on now: kept or given back'),
+    ]),
+    (os.path.join(X50, 'X50AiPq.java'), [
+        ('the original frame driver logs', 'X50GameFrame.log(s -> Log.i(TAG, s));'),
     ]),
     (os.path.join(X50, 'GameSequences.java'), [
         ('no game picture re-send while the pick leads', 'if (gate(PIC) == GATE_OPEN && !pickLeads) {'),
@@ -330,7 +342,7 @@ NEED_X50 += [
         ('the picks live in the app\'s preferences',
          'org.lumen.projector.game.GamePicture.install(new org.lumen.projector.game.GamePicturePrefs(ctx));'),
     ]),
-    (os.path.join(ROOT, 'devices', '_family', 'mt9681', 'app', 'X50Projector.core'), [
+    (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'X50Projector.core'), [
         ('the X50 recipe takes the picture mode rule', 'src/org/lumen/projector/game/GamePicture.java'),
         ('and its store', 'src/org/lumen/projector/game/GamePicturePrefs.java'),
     ]),

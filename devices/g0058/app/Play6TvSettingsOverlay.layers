@@ -1,0 +1,7 @@
+# Recipe of the Play 6 TvSettings RRO (APK Play6TvSettingsOverlay, package org.lumen.overlay.tvsettings.play6), read by
+# tools/devices/assemble_app.py: the shared TvSettings RRO (apps/overlays/tvsettings: the switch fix) with the Play 6
+# manifest on top (devices/g0058/overlays/tvsettings); the Z9X HDR format list is not taken. tools/play6/build_play6.sh
+# builds it with the Play 6 platform key.
+app       Play6TvSettingsOverlay
+include   apps/overlays/tvsettings.layers
+top       devices/g0058/overlays/tvsettings

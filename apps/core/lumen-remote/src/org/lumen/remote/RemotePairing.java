@@ -41,7 +41,7 @@ import java.util.Set;
 
 /**
  * lumen-remote (README.md): the ONE remote pairing of every Lumen projector, moved from the Z9X RemoteAutoPair
- * (apps/common/projector, also HB and Play 6) and joined with the X50 RemotePair (HID host connect, the X50 match
+ * (apps/LumenProjector/core, also HB and Play 6) and joined with the X50 RemotePair (HID host connect, the X50 match
  * rules). Which advertiser is a remote comes from the remote table (RemoteMatch over RemoteCatalog); the app gives a
  * RemoteHost. Pinned by test/parity (the traces of both old implementations, recorded before the move).
  *

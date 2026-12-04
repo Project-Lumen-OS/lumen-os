@@ -193,6 +193,7 @@ final class Play6MenuPages implements MenuController.Pages {
         }).setChevron(false));
         proEmpty = p.add(new TextRow(app, s(R.string.p6_pic_game_hint)));
         for (ChoiceRow r : new ChoiceRow[] {nrRow, gammaRow, lcRow, styleRow}) r.setCommitDelay(CHOICE_COMMIT_MS);
+        styleRow.setWraps(true);                     // named styles go round, the levels and numbers above stop (ChoiceRow)
         // the rows' names outside the menu: a remote key given one of these settings (lumen-menu ProKeys)
         nrRow.setKey("noise");
         String[] wbKeys = {"red_gain", "green_gain", "blue_gain", "red_offset", "green_offset", "blue_offset"};
@@ -294,6 +295,7 @@ final class Play6MenuPages implements MenuController.Pages {
                     org.lumen.projector.audio.P6SoundEq.choose(app, i);
                 }));
         eqRow.setCommitDelay(CHOICE_COMMIT_MS);
+        eqRow.setWraps(true);                        // named presets go round (ChoiceRow.setWraps)
         eqRow.setVisibility(View.GONE);
         p.setOnShown(() -> refresh(Play6Snapshot.SOUND));
         eq = p;
@@ -331,6 +333,8 @@ final class Play6MenuPages implements MenuController.Pages {
         ambLevel = p.add(new P6ChoiceRow(app, s(R.string.p6_amb_level), levels,
                 (row, i) -> org.lumen.projector.ambient.AmbientLight.setLevel(app, i)));
         ambLevel.setCommitDelay(CHOICE_COMMIT_MS);
+        ambColor.setWraps(true);                     // named colours and effects go round, the level stops
+        ambEffect.setWraps(true);
         lidRow = p.add(new P6ChoiceRow(app, s(R.string.p6_lid), labels(app, R.string.p6_lid_off, R.string.p6_lid_speaker),
                 (row, i) -> {
                     if (snap.slideFunc == null || i < 0 || i > 1) { refresh(Play6Snapshot.AMBIENT); return; }

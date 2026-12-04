@@ -67,7 +67,14 @@ public class QuickWalkActivity extends Activity {
                     switch (m.getName()) {
                         case "implemented": return EnumSet.allOf(FeatureId.class);
                         case "ready": case "available": case "setupDone": return true;
-                        case "read": ((Consumer<MenuState>) a[0]).accept(state()); return null;
+                        case "read":
+                            // lumen_walk_async_read=1: the answer comes on a later main thread turn, as from a
+                            // projector's adapter (its HAL read runs on a worker): test/ui/ok_after_swap_walk.py
+                            if (global("lumen_walk_async_read").contains("1")) {
+                                Consumer<MenuState> to = (Consumer<MenuState>) a[0];
+                                new Handler(Looper.getMainLooper()).post(() -> to.accept(state()));
+                            } else ((Consumer<MenuState>) a[0]).accept(state());
+                            return null;
                         case "set": case "setConfirmed":
                             VALUES.put(((FeatureId) a[0]).id, (String) a[1]);
                             SETS.add(((FeatureId) a[0]).id + "=" + a[1]);
@@ -86,6 +93,49 @@ public class QuickWalkActivity extends Activity {
                 (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show());
         menu = new MenuController(getApplicationContext(), dev, null, host);
         new Handler(Looper.getMainLooper()).postDelayed(() -> menu.show(null), 700);
+        // a remote key action handed to the menu the way the projector app's key receiver does it, with the menu
+        // window left in front (an am start of this activity stops the panel activity first, which closes every
+        // window and hides what a key does to an open one): test/ui/ok_after_swap_walk.py
+        keyActions = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(android.content.Context c, android.content.Intent i) {
+                String act = i.getStringExtra("act"), place = i.getStringExtra("place");
+                if (menu == null || (act == null && place == null)) return;
+                if (place != null) {                                // a place as a receiver hands it on (key:... for a
+                    menu.show(place);                               // remote key: the picture and keystone keys)
+                    act = "place " + place;
+                } else if ("gear".equals(act)) menu.onGearShort();  // the remote's settings key, short press
+                else menu.show(org.lumen.menu.MenuRequest.place(act, null));
+                afterAction = afterAction(act);                    // before the old window's exit animation ends
+            }
+        };
+        registerReceiver(keyActions, new android.content.IntentFilter(KEY_ACTION), RECEIVER_EXPORTED);
+    }
+
+    /**
+     * The broadcast of {@link #keyActions}: extra "act" = a remote key action (MenuRequest), or "gear" (settings key);
+     * extra "place" = a menu place as a family's receiver hands it on (MenuRequest.key for a remote key's place).
+     */
+    static final String KEY_ACTION = "org.lumen.menu.walk.KEY_ACTION";
+    private android.content.BroadcastReceiver keyActions;
+    /**
+     * The editor and the picture strip right after the last key action, in the same main thread turn: what a key
+     * pressed at once would reach while the replaced window still plays its exit (dump line walk.after).
+     */
+    private String afterAction = "none";
+
+    private String afterAction(String act) {
+        try {
+            Object adjust = field(menu, "adjust");
+            return "act=" + act + " edit=" + (field(menu, "edit") != null)
+                    + " strip=" + (adjust != null && (Boolean) call(adjust, "active"));
+        } catch (Throwable t) {
+            return "act=" + act + " error=" + t;
+        }
+    }
+
+    @Override protected void onDestroy() {
+        if (keyActions != null) unregisterReceiver(keyActions);
+        super.onDestroy();
     }
 
     @Override protected void onNewIntent(android.content.Intent i) {
@@ -168,12 +218,19 @@ public class QuickWalkActivity extends Activity {
         Object pages = cur == null ? null : call(cur, "depth");
         w.println("walk.menu showing=" + (menu != null && menu.isShowing()) + " panel="
                 + (cur == null ? null : cur.getClass().getSimpleName()) + " depth=" + pages
-                + " all=" + (cur == null ? null : call(cur, "isAllMode")) + " strip=" + (field(cur, "strip") != null));
+                + " all=" + (cur == null ? null : call(cur, "isAllMode")) + " strip=" + (field(cur, "strip") != null)
+                + " right=" + (cur == null ? null : call(cur, "isRight")));
         View root = (View) field(cur, "root");
         View focus = root == null ? null : root.findFocus();
         w.println("walk.focus " + describe(focus) + (focus instanceof Row ? " " + rowText(focus) : ""));
         Object page = cur == null ? null : call(cur, "currentPage");
         w.println("walk.page title=" + (page == null ? null : call(page, "getTitle")));
+        // the side panel as drawn: a popup left faded out under its page is no popup to the user (shortcut_3d_walk.py)
+        View pop = (View) field(cur, "popup");
+        Object held = field(cur, "held");
+        w.println("walk.popup " + (pop == null ? "none" : "visible=" + (pop.getVisibility() == View.VISIBLE)
+                + " alpha=" + pop.getAlpha() + " scale=" + pop.getScaleX() + " shown=" + pop.isShown())
+                + " held=" + (held == null ? null : field(held, "key")));
         if (page != null && Boolean.TRUE.equals(call(cur, "isAllMode"))) {
             for (Object row : (List<?>) call(page, "rows")) if (row instanceof Row) w.println("walk.row " + rowText(row));
         }
@@ -182,10 +239,14 @@ public class QuickWalkActivity extends Activity {
             w.println("walk.cardrows " + call(card, "rows"));
             int[] at = (int[]) call(card, "focusedCell");
             w.println("walk.cell " + (at == null ? "none" : at[0] + "," + at[1]));
+            Map<?, ?> slots = (Map<?, ?>) field(card, "slots");
             for (Object t : (Iterable<?>) call(card, "tiles")) {
                 View tv = (View) t;
+                android.graphics.Rect sl = slots == null ? null : (android.graphics.Rect) slots.get(t);
                 w.println("walk.tile key=" + field(t, "key") + " value=" + field(t, "value") + " active=" + field(t, "active")
-                        + " alpha=" + tv.getAlpha() + " focused=" + tv.isFocused());
+                        + " alpha=" + tv.getAlpha() + " focused=" + tv.isFocused()
+                        + " slot=" + (sl == null ? "none" : sl.left + "," + sl.top + "," + sl.right + "," + sl.bottom)
+                        + " box=" + tv.getLeft() + "," + tv.getTop() + "," + tv.getWidth() + "," + tv.getHeight());
             }
         }
         Object edit = field(menu, "edit");
@@ -212,6 +273,7 @@ public class QuickWalkActivity extends Activity {
                     + " row=" + rowText(row));
         }
         w.println("walk.sets " + SETS);
+        w.println("walk.after " + afterAction);
     }
 
     private static String rowText(Object row) {

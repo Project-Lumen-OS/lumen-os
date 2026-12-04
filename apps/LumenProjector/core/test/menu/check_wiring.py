@@ -13,7 +13,7 @@ HB = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.p
 # the one projector app: an HB source is in this folder (or the assembled tree of
 # build.sh), in the HB family adapter or in the core
 GSI_ROOT = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
-SRC_BASES = (HB, os.path.join(GSI_ROOT, "apps/LumenProjector/vendor/xgimi/aidl-gmpf"),
+SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"),
              os.path.join(GSI_ROOT, "apps/LumenProjector/core"))
 
 
@@ -127,7 +127,7 @@ ok("picture mode: the content kind in every read", "MenuState state(Snapshot sn)
 ok("picture mode: the content kind alone while the menu is open",
    "Hal.query((g, g2) -> g.getHdrType(), hdr -> cb.accept(HdrFormat.ofHdrType(hdr)));" in body(mf, "public void readFormat(Consumer<HdrFormat> cb)"))
 ok("picture page: the signal format in every read (stock picture title)", "b.hdr(HdrFormat.ofHdrType(sn.hdr));" in body(mf, "private MenuState deviceState(Snapshot sn)"))
-prof = read(os.path.join(GSI, "devices/goat_elegant/menu.json")) or read(os.path.join(HB, "assets/lumen_menu/menu.json"))
+prof = read(os.path.join(GSI, "devices/g0130/menu.json")) or read(os.path.join(HB, "assets/lumen_menu/menu.json"))
 ok("picture mode: the stock dapengse support lists in the profile",
    '"support": {"color_accuracy": ["sdr", "hdr", "hdr10"], "hdr_vivid": ["hdr_vivid"]}' in prof)
 
@@ -150,7 +150,7 @@ ok("eye: no NUI reader, nothing sent", 'if (!GmpfClient.nuiReaderReady()) return
 
 # ---- refusal notes exist as strings (the menu shows them by name)
 res = set()
-for d in (os.path.join(HB, "res"), os.path.join(GSI, "apps/LumenProjector/core/res"), os.path.join(GSI, "apps/common/projector/res"),
+for d in (os.path.join(HB, "res"), os.path.join(GSI, "apps/LumenProjector/core/res"),
           os.path.join(GSI, "apps/core/lumen-menu/res"),
           os.path.join(GSI, "apps/core/lumen-remote/res")):
     for f in glob.glob(os.path.join(d, "values", "*.xml")):
@@ -201,12 +201,12 @@ for gone in ("game/GameBar.java", "game/FpsOverlay.java"):
     ok(gone + " removed", not os.path.exists(os.path.join(P, gone)))
 src_all = "".join(read(f) for f in [f for b in SRC_BASES for f in glob.glob(os.path.join(b, "src", "org", "lumen", "projector", "**", "*.java"), recursive=True)])
 ok("no GameBar reference left", "GameBar." not in src_all and "FpsOverlay." not in src_all)
-recipe = read(os.path.join(GSI, "devices/goat_elegant/app/HbProjector.layers"))
+recipe = read(os.path.join(GSI, "devices/g0130/app/HbProjector.layers"))
 if recipe:
     ok("recipe: module lumen-menu", re.search(r"^module\s+lumen-menu$", recipe, re.M) is not None)
-    ok("recipe: the HB profile", re.search(r"^menu\s+devices/goat_elegant/menu\.json assets/lumen_menu/menu\.json$", recipe, re.M) is not None)
+    ok("recipe: the HB profile", re.search(r"^menu\s+devices/g0130/menu\.json assets/lumen_menu/menu\.json$", recipe, re.M) is not None)
     ok("recipe: the one controller (no drop)", re.search(r"^drop\s+src/org/lumen/projector/panel/QuickPanelController\.java$", recipe, re.M) is None)
-forks = read(os.path.join(GSI, "devices/goat_elegant/forks.tsv"))
+forks = read(os.path.join(GSI, "devices/g0130/forks.tsv"))
 if forks:
     ok("forks: no QuickPanelController row", "apps/HbProjector/src/org/lumen/projector/panel/QuickPanelController.java\t" not in forks)
 
@@ -233,7 +233,7 @@ ok("settings rows: the HB boot tokens are GeneralChoices.BOOT_TWO_HDMI",
 ok("settings rows: the token index is the BootSource value (HOME 0, HDMI1 1, HDMI2 2)",
    "public static final int HOME = 0, HDMI1 = 1, HDMI2 = 2;" in shared("src/org/lumen/projector/source/BootSource.java", "apps/LumenProjector/core"))
 ok("settings rows: the speech language goes through GeneralChoices",
-   "return GeneralChoices.voiceTag(token);" in shared("src/org/lumen/projector/voice/VoiceSettings.java", "apps/common/projector"))
+   "return GeneralChoices.voiceTag(token);" in shared("src/org/lumen/projector/voice/VoiceSettings.java", "apps/LumenProjector/core"))
 
 if bad:
     print("check_wiring (menu): %d of %d FAILED" % (bad, n)); sys.exit(1)

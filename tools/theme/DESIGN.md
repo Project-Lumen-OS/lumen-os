@@ -17,7 +17,7 @@
 | generated tokens (plain Java, host tests use them too) | `apps/core/lumen-ui/src/org/lumen/ui/theme/Theme.java` |
 | generated interpolators | `apps/core/lumen-ui/src/org/lumen/ui/theme/Curves.java` |
 | generated light / dark colour sets | `apps/core/lumen-ui/src/org/lumen/ui/Palette.java` |
-| generated resource colours; an app's own generated values (`xml.outputs` with `values`) | `apps/common/tokens.xml`, e.g. `apps/LumenKeyboard/res/values/lumen_theme.xml` |
+| generated resource colours; an app's own generated values (`xml.outputs` with `values`) | `apps/core/lumen-ui/share/tokens.xml`, e.g. `apps/keyboard/res/values/lumen_theme.xml` |
 | applying tokens: design px, Inter at a role, text views, paints, reduced motion | `org.lumen.ui.theme.Ui` |
 | overlay windows (never dimmed) | `org.lumen.ui.theme.Overlays`, `OverlayRule`; projector apps: `OverlayHost` |
 | a text role (size + weight) | `org.lumen.ui.theme.TextStyle` |
@@ -25,7 +25,7 @@
 | raw value scanner, ratchet check, its baseline | `tools/theme/scan.py`, `tools/theme/check_theme.py`, `tools/theme/baseline.tsv` |
 | inventory of every raw value with near-duplicate clusters | `tools/theme/inventory.py` |
 | tests | `tools/theme/test/theme_test.py`, `tools/theme/test/mutate.py`, `apps/core/lumen-ui/test/run.sh` (ThemeTest, ThemeApiTest) |
-| gates | `tools/play6/z9x_gate.sh` section 6, `tools/arch/run_full.sh` (gen_theme, check_theme) |
+| gates | `tools/release/z9x_gate.sh` section 6, `tools/arch/run_full.sh` (gen_theme, check_theme) |
 
 Outputs carry a GENERATED header: edit `tokens.json`, run `python3 tools/theme/gen_theme.py --write`, never edit an
 output by hand (`--check` names an edited output and the gate turns red).
@@ -83,7 +83,7 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    window that takes keys is `Overlays.panel(...)` / `OverlayHost.params(w, h, gravity)`. A window that must cover
    the whole system, status bar and volume UI included (the power curtain), is `Overlays.system(w, h, extra)`
    (TYPE_SYSTEM_OVERLAY, never a key or a touch). No screen builds `WindowManager.LayoutParams` with its own flags.
-8. XML reads the colours listed in the `apps/common/tokens.xml` output of tokens.json (`lumen_light_*`,
+8. XML reads the colours listed in the `apps/core/lumen-ui/share/tokens.xml` output of tokens.json (`lumen_light_*`,
    `lumen_dark_*`, `z9x_*`, each a token; a layout that needs another one adds its row); a dimension in XML is a raw value, so
    layouts that need theme sizes are built in code or read the size from the theme in code. An app whose XML must
    keep its own names (an AOSP keyboard's key sizes) gets a generated values file: an entry of `xml.outputs` in
@@ -177,7 +177,7 @@ spacing, and a key guard, debounce, focus grace or sound time (`*_GAP_MS`, `*_GU
   `QpdStyle.java:27 color #731E50BE -> Theme.Color.MENU_SHADOW_ACCENT`, `spacing 12dp -> Theme.Space.S24 (12dp = 24
   design px)`.
 - `--strict`: the end state, red while any raw value is left anywhere (the last step of the migration). One rule,
-  `STRICT_EXEMPT` in `check_theme.py`, leaves out `apps/LumenInstaller/` (Lumen OS Live): a separate public app with
+  `STRICT_EXEMPT` in `check_theme.py`, leaves out `apps/installer/` (Lumen OS Live): a separate public app with
   its own repo and its own `TvFocus` copy, which moves onto the theme together with its next Live release. `--strict`
   lists its files without counting them; the ratchet still holds their counts, so they never gain a raw value.
 
@@ -367,7 +367,7 @@ Ladders: `Theme.Color.WHITE_Axx` and `BLACK_Axx` = white / black at every `Theme
 | `menuRowValueFocused` | #E0FFFFFF | #D9FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
 | `menuDisabled` | #FF828282 | #FF616161 | The quick menu of layout D (qp_design/proto_d3 |
 
-XML: the colours listed in the `apps/common/tokens.xml` output of tokens.json (`lumen_light_*`, `lumen_dark_*`, `z9x_*`), each one a token; a layout that needs another colour adds its row.
+XML: the colours listed in the `apps/core/lumen-ui/share/tokens.xml` output of tokens.json (`lumen_light_*`, `lumen_dark_*`, `z9x_*`), each one a token; a layout that needs another colour adds its row.
 
 ### Theme.Alpha (opacity)
 
@@ -1392,6 +1392,8 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `INFO_NAV_W` |  | 520 | Lumen Info: the section column on the left. |
 | `INFO_LABEL_W` |  | 600 | Lumen Info: the label column of a value row. |
 | `UPDATE_NOTICE_W` |  | 1240 | The updater's statistics notice card (never wider than the screen). |
+| `DREAM_CAPTION_W` |  | 1000 | The widest caption line of a photo screensaver (the Gallery's place and credit); longer ends in an ellipsis. |
+| `DREAM_TEXT_W` |  | 1200 | The widest line of a screensaver's own text (the Photos screensaver without photos); longer wraps. |
 | `PKG_BUTTON_H` |  | 68 | A package installer button with its focus room: a 56 px pill and 6 px for the ring on each side. |
 | `PKG_BUTTON_MIN_W` |  | 200 | The least width of a package installer button. |
 | `FIELD_H` |  | 84 | A text field's least height (Setup). |
@@ -1421,6 +1423,8 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `SHOWCASE` | 260 | Home A Витрина: focus, lift and colour changes. |
 | `HERO_PAGE` | 8000 | A hero page stays this long (Baymard 5 to 7 s for a titled picture, NN/g 3 words a second). |
 | `HERO_FADE` | 800 | The hero page change: one cross fade of the picture (owner pick, ~800 ms ease in out). |
+| `PHOTO_SLOT` | 10000 | How long one photo of the Gallery and Photos screensavers stays on screen, drifting slowly (Ken Burns). |
+| `PHOTO_FADE` | 800 | The Gallery and Photos screensavers changing photo: one plain cross fade, as the hero (owner pick). |
 | `HERO_TEXT_OUT` | 220 | The shelf text going out within the hero fade. |
 | `HERO_TEXT_IN` | 480 | The shelf text coming in within the hero fade. |
 | `XGIMI_PANEL_ENTER` | 360 | The stock XGIMI panel coming in (VERIFIED newsettings). |
@@ -1432,7 +1436,7 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `XGIMI_NOTIFY_HOLD` | 5500 | The stock XGIMI notifier's time on screen. |
 | `XGIMI_PAGE_SWITCH` | 140 | A stock XGIMI page switch. |
 
-Steps `MS<value>`: 14, 16, 40, 60, 90, 110, 120, 140, 150, 160, 180, 200, 220, 240, 250, 260, 280, 300, 320, 350, 360, 400, 420, 450, 480, 500, 600, 700, 800, 900, 1000, 1100, 1400, 1600, 5500, 8000.
+Steps `MS<value>`: 14, 16, 40, 60, 90, 110, 120, 140, 150, 160, 180, 200, 220, 240, 250, 260, 280, 300, 320, 350, 360, 400, 420, 450, 480, 500, 600, 700, 800, 900, 1000, 1100, 1400, 1600, 5500, 8000, 10000.
 
 ### Curves (interpolators, one shared instance each)
 
@@ -1463,6 +1467,7 @@ Steps `MS<value>`: 14, 16, 40, 60, 90, 110, 120, 140, 150, 160, 180, 200, 220, 2
 | `PICKED` | 1.03 | A list row picked up to move (Customize Home). |
 | `ROW` | 1.02 | Focus scale of a list row. |
 | `PANE_ROW` | 1.03 | Focus scale of a two-pane page row. |
+| `PHOTO_ZOOM` | 1.08 | How far a photo of the Gallery and Photos screensavers drifts in (or out) over its time: a slow, calm Ken Burns. |
 | `TV_BUTTON` | 1.04 | Focus scale of a TvFocus button (dialogs, installers). |
 | `INFO_BUTTON` | 1.08 | Focus scale of the round About button of the installers (the in-Live install). |
 | `MENU_LIST` | 1.04 | Focus scale of a quick menu list row. |

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """hb_blobs_froms.py REAL_ALLOW TEST_ALLOW FILES_DIR: several from= sources on one line of a test allow-list.
 
-tools/ota/test/blobs_fixture.py (a Z9X gate input, unchanged) keeps one from= per line. A real line with several from=
+release/ota/test/blobs_fixture.py (a Z9X gate input, unchanged) keeps one from= per line. A real line with several from=
 (one stock original per XGIMI firmware, e.g. the HB audio policy of V6.16.24 and of V6.17.12) gets them all here, with
 made-up files: FILES_DIR/<path> the target, FILES_DIR/<path>.stock the original of the first from=, .stock2, .stock3
 ... the originals of the next ones, each turned into the same target by its own 'N,Md' deletes (the real line ranges).

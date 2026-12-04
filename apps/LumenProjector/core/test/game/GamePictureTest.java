@@ -30,6 +30,8 @@ public final class GamePictureTest {
     static final class Model implements GamePicture.Vendor {
         int state = 1, hdr = HDR10, input = CINEMA, mode = CINEMA;
         boolean stuckMode, stuckLevel;
+        /** The MEMC level another option of the user keeps in game mode (the Original frame rate), -1 none. */
+        int keptMemc = -1;
         final Map<String, Integer> stored = new HashMap<>();
         String calls = "";
 
@@ -60,6 +62,7 @@ public final class GamePictureTest {
             @Override public String name() { return name; }
             @Override public int read() { calls += name + "? "; return level(name); }
             @Override public int off() { return 0; }
+            @Override public boolean kept(int v) { return name.equals("memc") && v == keptMemc; }
             @Override public boolean write(int v) {
                 calls += name + "(" + v + ") ";
                 if (!stuckLevel) store(mode, hdr, name, v);
@@ -225,6 +228,32 @@ public final class GamePictureTest {
         m.gameOff();
         r = apply(m, s, false);
         ok("option off, game off: the holds still come back: " + r, m.level("nr") == 1 && s.v.isEmpty());
+
+        // a level another option keeps (Allow original frame rate in game mode: the Original frame, MEMC 5 here) stays
+        m = new Model();
+        s = new Mem();
+        m.store(CINEMA, HDR10, "memc", 5);
+        m.keptMemc = 5;
+        m.gameOn();
+        m.write(CINEMA);
+        chose(m, s, true, CINEMA);
+        m.calls = "";
+        r = apply(m, s, true);
+        ok("a kept level stays on, noise reduction off: " + r, m.level("memc") == 5 && m.level("nr") == 0
+                && !m.calls.contains("memc(") && m.calls.contains("nr(0)"));
+        ok("a kept level is not held", s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == GamePicture.NONE
+                && s.get(GamePicture.heldKey(CINEMA, HDR10, "nr")) == 1);
+        m.keptMemc = -1;
+        m.calls = "";
+        r = apply(m, s, true);
+        ok("not kept any more: off like any level, held: " + r, m.level("memc") == 0
+                && s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 5);
+        ok("no Latency keeps a level by default", !new GamePicture.Latency() {
+            @Override public String name() { return "x"; }
+            @Override public int read() { return 1; }
+            @Override public int off() { return 0; }
+            @Override public boolean write(int level) { return true; }
+        }.kept(1));
 
         // the stock texts of the reads
         ok("running: state 0 only", GamePicture.running(new int[] {0, 1, 0}) && !GamePicture.running(new int[] {1, 1, 0})

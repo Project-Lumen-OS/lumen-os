@@ -19,7 +19,7 @@ Licence: own work of the Lumen OS project, under the repository licence (Apache-
 
 Where it plays (one file for every model):
 - Cold boot: `tools/brand/gen_bootanim.py` stores it as `part0/audio.wav` (Stored) in the shared
-  `overlay/v1/bootanimation.zip`, so the AOSP boot animation plays it with the logo while
+  `platform/image/bootanimation.zip`, so the AOSP boot animation plays it with the logo while
   `persist.sys.bootanim.play_sound` is not 0.
 - Wake from standby: the projector app plays the same bytes from its assets (`apps/core/lumen-audio` BootSound) on
   the music stream at the user's volume, never while muted or at 0.

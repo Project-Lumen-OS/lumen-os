@@ -144,7 +144,7 @@ public final class RemoteMatchTest {
             ok("not a remote with separators: " + n, !RemoteMatch.isRemoteName(n));
         }
         // the remote names of the stock Bluetooth service of each family (com.xgimi.bluetoothservice, array
-        // bluetooth_remote_control, aapt dump of the stock BluetoothService.apk; devices/_remotes/README.md)
+        // bluetooth_remote_control, aapt dump of the stock BluetoothService.apk; vendors/xgimi/remotes/README.md)
         String[][] stock = {
             {"Z9X G0082", "BLuetooth 4.0 RC", "Aladdin RC", "XGIMI RC", "Dangbei"},
             {"HB G0130 / G0148", "BLuetooth 4.0 RC", "Aladdin RC", "XGIMI RC", "Dangbei"},

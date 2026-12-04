@@ -1,16 +1,16 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of 'lumen_ota.sh finish' (tools/devices/ota/image): the last copy the updater asks for right before
+# Host test of 'lumen_ota.sh finish' (release/ota/image): the last copy the updater asks for right before
 # update_engine switches to the updated half (ro.lumen.ota.last_copy, the vendor's read-write xgimiconfig).
-# Fake root with files as partitions, the toybox-like stubs of tools/ota/test/stubs plus blockdev and a sha256sum
+# Fake root with files as partitions, the toybox-like stubs of release/ota/test/stubs plus blockdev and a sha256sum
 # wrapper that can play the vendor writing the running half in the middle of the step.
 #   sh tools/devices/test/lumen_ota_finish_test.sh        (every shell present: sh, dash, ksh)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-SCRIPT=${LUMEN_OTA_SCRIPT:-$G/tools/devices/ota/image/lumen_ota.sh}   # LUMEN_OTA_SCRIPT: an older copy (red proof)
-RC=$G/tools/devices/ota/image/lumen_ota.rc
-ZSTUBS=$G/tools/ota/test/stubs
+SCRIPT=${LUMEN_OTA_SCRIPT:-$G/release/ota/image/lumen_ota.sh}   # LUMEN_OTA_SCRIPT: an older copy (red proof)
+RC=$G/release/ota/image/lumen_ota.rc
+ZSTUBS=$G/release/ota/test/stubs
 if [ -z "${SH-}" ]; then
   rc=0
   for s in sh dash ksh; do
@@ -151,7 +151,7 @@ if [ "$(id -u)" = 0 ]; then ok "(root: read-only file case skipped)"
 else [ "$(answer)" = "bad:write xgimiconfig" ] && ok "a write that fails: bad:write xgimiconfig" || no "write fails: $(answer)"; fi
 
 # 9 the deny list is the module's: FwSet.NEVER + POST_ONLY + DYNAMIC
-FW=$G/apps/core/lumen-fwcopy/src/org/lumen/fwcopy/FwSet.java
+FW=$G/vendors/xgimi/modules/lumen-fwcopy/src/org/lumen/fwcopy/FwSet.java
 want=$(awk '/List<String> (NEVER|POST_ONLY|DYNAMIC) =/,/\);/' "$FW" | grep -o '"[a-z0-9_]*"' | tr -d '"' | sort | tr '\n' ' ')
 have=$(awk '/^FINISH_NEVER=/,/"$/' "$SCRIPT" | tr -d '\\"' | sed 's/FINISH_NEVER=//' | tr ' ' '\n' | grep . | sort | tr '\n' ' ')
 [ -n "$want" ] && [ "$want" = "$have" ] && ok "FINISH_NEVER = FwSet NEVER, POST_ONLY, DYNAMIC" || no "deny list: script [$have] module [$want]"

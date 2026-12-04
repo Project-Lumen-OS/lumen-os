@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-SCRIPT = os.path.join(G, "tools/devices/ota/image/lumen_ota.sh")
+SCRIPT = os.path.join(G, "release/ota/image/lumen_ota.sh")
 TEST = os.path.join(G, "tools/devices/test/lumen_ota_finish_test.sh")
 
 MUTANTS = [

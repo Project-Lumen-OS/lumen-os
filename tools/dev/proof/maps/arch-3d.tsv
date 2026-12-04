@@ -1,0 +1,13 @@
+# arch-3d-1202 (architecture cleanup step 3d: the TvSettings RRO and the Lineage platform RRO), OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The APK names Z9xTvSettingsHdrOverlay, Play6TvSettingsOverlay and
+# Z9xLineagePlatformOverlay, their packages and install paths stay; apps/app_dirs.tsv maps them to the folders, the
+# recipes devices/g0082/app/Z9xTvSettingsHdrOverlay.layers and devices/g0058/app/Play6TvSettingsOverlay.layers add
+# each model's data to the shared folder. Not a move: apps/Play6TvSettingsOverlay's switch fix and stub were
+# byte-identical copies of the Z9X files (their two tools/play6/forks.tsv rows are gone).
+apps/Z9xTvSettingsHdrOverlay/AndroidManifest.xml	devices/g0082/overlays/tvsettings/AndroidManifest.xml
+apps/Z9xTvSettingsHdrOverlay/res/values/config.xml	devices/g0082/overlays/tvsettings/res/values/config.xml
+apps/Z9xTvSettingsHdrOverlay	apps/overlays/tvsettings
+apps/Play6TvSettingsOverlay/AndroidManifest.xml	devices/g0058/overlays/tvsettings/AndroidManifest.xml
+apps/Play6TvSettingsOverlay	apps/overlays/tvsettings
+apps/Z9xLineagePlatformOverlay	apps/overlays/lineage-platform
+tools/lumen/gen_lineage_rro.py	apps/overlays/lineage-platform/gen_lineage_rro.py

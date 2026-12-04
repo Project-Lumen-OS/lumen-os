@@ -80,7 +80,7 @@ for p in sorted(glob.glob(os.path.join(G, "devices", "*", "menu.json"))):
     feats = prof.get("features", {})
     for gone in GONE:
         ok("%s: no %s (replaced by %s)" % (name, gone, ROW), gone not in feats and gone not in rows_of(prof.get("sections", {}), []))
-    if not any(x.replace(os.sep, "/").endswith("_family/mt9681/mt9681.menu.json") for x in menu_layers.files(p)):
+    if not any(x.replace(os.sep, "/").endswith("/platforms/mt9681/mt9681.menu.json") for x in menu_layers.files(p)):
         ok("%s (not MT9681): no %s" % (name, ROW), ROW not in feats)
         continue
     mt9681 += 1

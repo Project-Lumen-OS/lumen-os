@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # check_tvsettings_stub.sh TVSETTINGS_APK
-# The switch fix in apps/Z9xTvSettingsHdrOverlay points at TvSettings resources by number only
+# The switch fix in apps/overlays/tvsettings points at TvSettings resources by number only
 # (stub/ids.txt, linked as a stub library by apps/build_apk.sh). Those numbers must be the real ids
 # in TvSettingsTwoPanel.apk, so run this whenever the base system changes:
 #   sh tools/lumen/check_tvsettings_stub.sh <tree>/system/system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk
@@ -10,7 +10,7 @@ set -eu
 die() { echo "check_tvsettings_stub: $*" >&2; exit 1; }
 [ $# -eq 1 ] && [ -f "$1" ] || die "usage: check_tvsettings_stub.sh TVSETTINGS_APK"
 HERE=$(cd "$(dirname "$0")" && pwd)
-IDS=$HERE/../../apps/Z9xTvSettingsHdrOverlay/stub/ids.txt
+IDS=$HERE/../../apps/overlays/tvsettings/stub/ids.txt
 AAPT2=${AAPT2:-$(ls -d "${ANDROID_SDK:-$HOME/Library/Android/sdk}"/build-tools/*/aapt2 2>/dev/null | tail -1)}
 [ -x "$AAPT2" ] || die "no aapt2 (set AAPT2)"
 DUMP=$("$AAPT2" dump resources "$1") || die "aapt2 cannot read $1"

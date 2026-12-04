@@ -9,7 +9,7 @@ T=$(cd "$(dirname "$0")" && pwd)                 # this suite (apps/core/lumen-m
 G=$(cd "$T/../../../../.." && pwd)                 # gsi/
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-horse_popular}" \
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
   --app "${MENU_APP:-Z9xProjector}" --out "$TREE/app" || { echo "FAIL: the app does not assemble"; rm -rf "$TREE"; exit 1; }
 HERE=$TREE/app
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
@@ -44,8 +44,8 @@ IO="$SRC/panel/Z9xGameIo.java"      # the Z9X side of the shared game menu (its 
 CTL="$SRC/panel/GmController.java"
 VIEW="$SRC/panel/GmView.java"
 G2="$SRC/hal/Gmpf2Client.java"
-B2="$SRC/hal/Gmpf2Base.java"         # the shared IGmpf2 body under it (apps/core/lumen-gmpf)
-HC="$SRC/hal/HalCodes.java"          # the named codes, generated from devices/horse_popular/hal/codes.tsv
+B2="$SRC/hal/Gmpf2Base.java"         # the shared IGmpf2 body under it (vendors/xgimi/modules/lumen-gmpf)
+HC="$SRC/hal/HalCodes.java"          # the named codes, generated from devices/g0082/hal/codes.tsv
 bad=0
 fail() { echo "FAIL $1"; bad=1; }
 has() { grep -qF -- "$2" "$1" || fail "$3"; }
@@ -80,7 +80,7 @@ has "$SRC/panel/GmController.java" 'case GmModel.R_VRR_SPEED: return app.getStri
 has "$SRC/panel/GmController.java" 'case GmModel.R_HDR_SIGNAL: return app.getString(R.string.lumen_gm_rule_hdr_signal);' "GmController: no text for the HDR signal rule"
 # the Z9X wiring (its KeyReceiver, App, Z9xGameIo and IGmpf2 client) only on the Z9X; other devices check their own
 # side in their suites (HB: apps/LumenProjector/core/test/menu, X50: apps/LumenProjector/host/activity/test)
-Z9X=0; [ "${MENU_DEVICE:-horse_popular}" = horse_popular ] && Z9X=1
+Z9X=0; [ "${MENU_DEVICE:-g0082}" = g0082 ] && Z9X=1
 
 if [ $Z9X = 1 ]; then
 # ---- gear long press (KeyReceiver): the game menu while game mode runs, Android settings otherwise
@@ -143,7 +143,7 @@ has "$HC" 'static final int GMPF2_GET_GAME_PICTURE_MODE = 298;' "IGmpf2 298 code
 has "$HC" 'static final int GMPF2_SET_GAME_PICTURE_MODE = 299;' "IGmpf2 299 code"
 has "$HC" 'static final int GMPF2_GET_VRR_ENABLE_STATE = 300;' "IGmpf2 300 code"
 has "$HC" 'static final int GMPF2_SET_VRR_MODE_ENABLE = 301;' "IGmpf2 301 code"
-# the ranges are in the shared IGmpf2 body (apps/core/lumen-gmpf), the wire golden of test/wire sends every value
+# the ranges are in the shared IGmpf2 body (vendors/xgimi/modules/lumen-gmpf), the wire golden of test/wire sends every value
 n=$(grep -c 'hdmi(hdmi))' "$B2" || true)
 [ "$n" = 7 ] || fail "Gmpf2Base: $n HDMI source range checks (want 7: 310 and 296..301)"
 has "$B2" 'private static int hdmi(int v) { return checkRange("hdmi source", v, HDMI_1, HDMI_2); }' "HDMI source not checked"
@@ -218,7 +218,7 @@ has "$CTL" 'boolean hint = consolePort || (snap != null && Boolean.TRUE.equals(s
 # ---- licences (CC BY 4.0 credit of the controller models and frames): every app that ships them shows the shared
 #      Licences page of the menu from its General page (profile settings.licences -> LicencesPage, one readable row
 #      per work), never an own screen
-grep -qF '"settings.licences": {}' "$G/devices/${MENU_DEVICE:-horse_popular}/menu.json" \
+grep -qF '"settings.licences": {}' "$G/devices/${MENU_DEVICE:-g0082}/menu.json" \
   || fail "no Licences row: the profile has no settings.licences"
 has "$SRC/panel/MenuController.java" 'if (FeatureId.SETTINGS_LICENCES == f) { push(LicencesPage.build(app)); return; }' \
   "the menu does not open its Licences page"

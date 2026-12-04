@@ -14,8 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 SIG = "apps/core/lumen-signal/src/org/lumen/signal/"
 SEN = "apps/core/lumen-sensors/src/org/lumen/sensors/"
-TIP = "apps/LumenTvInput/src/org/lumen/tvinput/PlugTipWindow.java"
-HOST = "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java"
+TIP = "apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java"
+HOST = "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java"
+FIN = "apps/core/lumen-updater/src/org/lumen/updater/FinishScreen.java"
 MUTANTS = [
     ("panel takes OK without its focus", SIG + "OkHold.java",
      "return panelHasKeys ? Shown.SHEET : Shown.NONE;", "return Shown.SHEET;"),
@@ -38,7 +39,7 @@ MUTANTS = [
     ("pinned card back at once", SIG + "PanelToggle.java",
      "        held = false;\n        if (pinned) dismissed = true;\n        return mode;\n    }\n\n    /** The full panel on screen",
      "        held = false;\n        return mode;\n    }\n\n    /** The full panel on screen"),
-    ("menu windows not reported", "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
+    ("menu windows not reported", "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java",
      "KeyHook.windowFocus(this, hasFocus);", ""),
     ("a stopped activity keeps the keys", SIG + "CardHold.java",
      "@Override public void onActivityStopped(Activity a) { KeyHook.windowFocus(a, false); }",
@@ -60,9 +61,9 @@ MUTANTS = [
      "return !FOCUSED.isEmpty() || !FRONT.isEmpty();", "return !FOCUSED.isEmpty();"),
     ("focus change not told", "apps/core/lumen-remote/src/org/lumen/remote/keys/KeyHook.java",
      "if (put(FOCUSED, window, focused)) changed();", "put(FOCUSED, window, focused);"),
-    ("menu panel not in front", "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
+    ("menu panel not in front", "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java",
      "== 0) KeyHook.front(p, true);", "== 0) { }"),
-    ("menu panel stays in front after dismiss", "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java",
+    ("menu panel stays in front after dismiss", "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java",
      "        p.showing = false;\n        KeyHook.front(p, false);\n", "        p.showing = false;\n"),
     ("resumed screen not in front", SIG + "CardHold.java",
      "onActivityResumed(Activity a) { KeyHook.front(a, true); }", "onActivityResumed(Activity a) {}"),
@@ -121,15 +122,24 @@ MUTANTS = [
      "                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);",
      "mLp = Overlays.passive(c, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,\n"
      "                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);"),
-    ("Lumen Info overlay takes the keys", "apps/LumenInfo/src/org/lumen/info/OverlayService.java",
+    ("Lumen Info overlay takes the keys", "support/apps/LumenInfo/src/org/lumen/info/OverlayService.java",
      "lp = Overlays.passive(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,",
      "lp = Overlays.panel(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,"),
+    # 2026-12-02, the updater's finishing notice holds the keys for the seconds of the last copy, nothing more
+    ("finishing notice lets the keys through", FIN,
+     "root.setOnKeyListener((v, code, e) -> true);", "root.setOnKeyListener((v, code, e) -> false);"),
+    ("finishing notice never asks the focus", FIN, "            root.requestFocus();\n", ""),
+    ("finishing notice stays after the step", FIN,
+     "            c.getSystemService(WindowManager.class).removeView(view);\n", ""),
+    ("finishing notice built as a passive window", FIN,
+     "WindowManager.LayoutParams lp = Overlays.panel(WindowManager.LayoutParams.MATCH_PARENT,",
+     "WindowManager.LayoutParams lp = Overlays.passive(c, WindowManager.LayoutParams.MATCH_PARENT,"),
 ]
 
 
 # the mutants of other apps' files need their module copied (a linked module would be edited in the real tree)
-COPIED = ("apps/core/lumen-signal", "apps/core/lumen-sensors", "apps/core/lumen-remote", "apps/common/projector",
-          "apps/core/lumen-wallcolor", "apps/LumenTvInput", "apps/LumenInfo")
+COPIED = ("apps/core/lumen-signal", "apps/core/lumen-sensors", "apps/core/lumen-remote", "apps/LumenProjector/core",
+          "apps/core/lumen-wallcolor", "apps/tvinput", "support/apps/LumenInfo", "apps/core/lumen-updater")
 
 
 def scratch():

@@ -13,7 +13,7 @@ HB = os.path.abspath(os.path.join(HERE, "..", ".."))
 # the one projector app: an HB source is in this folder (or the assembled tree of
 # build.sh), in the HB family adapter or in the core
 GSI_ROOT = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
-SRC_BASES = (HB, os.path.join(GSI_ROOT, "apps/LumenProjector/vendor/xgimi/aidl-gmpf"),
+SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"),
              os.path.join(GSI_ROOT, "apps/LumenProjector/core"))
 
 
@@ -105,7 +105,7 @@ ok("zoom tile refused in top-speed game", "if (topSpeed) { Notify.show(app, app.
 GSI = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
 import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
-prof = os.path.join(GSI, "devices/goat_elegant/menu.json")
+prof = os.path.join(GSI, "devices/g0130/menu.json")
 if os.path.exists(prof):
     ok("zoom in the HB profile", '"zoom": {}' in menu_layers.read_text(prof))
 # ---- zoom screen on ZoomScale

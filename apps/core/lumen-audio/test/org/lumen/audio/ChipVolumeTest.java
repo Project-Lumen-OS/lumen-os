@@ -31,14 +31,14 @@ public final class ChipVolumeTest {
     /** The same rows on a model with the optical jack (stock audio.ini spdif_jack_type 1): SPDIF is the threadInit path 1. */
     private static final List<String> A14_OPTICAL = optical(A14);
     private static final List<String> OPTICAL_MODELS = Arrays.asList("g0111", "g0100", "h0061", "h0062", "h0063");
-    private static final String[] A14_MODELS = {"horse_popular", "goat_elegant", "g0111", "g0100", "g0155", "g0170", "h0061", "h0062", "h0063"};
+    private static final String[] A14_MODELS = {"g0082", "g0130", "g0111", "g0100", "g0155", "g0170", "h0061", "h0062", "h0063"};
 
     public static void main(String[] args) throws Exception {
         File g = new File(args[0]);
         levels();
         parse();
         for (String m : A14_MODELS) model(g, m, OPTICAL_MODELS.contains(m) ? A14_OPTICAL : A14, "[31, 19]", false);
-        model(g, "dragon_healthy", A11, "[13, 31, 19]", true);
+        model(g, "g0058", A11, "[13, 31, 19]", true);
         owned();
         wiring(g);
         C.done();
@@ -108,7 +108,7 @@ public final class ChipVolumeTest {
 
     private static void model(File g, String code, List<String> want, String fixed, boolean after) throws Exception {
         int spdif = want.contains("6 xgimi_pcm_volume -1 1") ? MediaPath.OPTICAL : MediaPath.NONE;
-        // the model's own table, else its family's (devices/_family/<f>/audio/chip_volume.tsv, devices/README.md)
+        // the model's own table, else its family's (vendors/<v>/<axis>/<f>/audio/chip_volume.tsv, devices/README.md)
         String rel = g.toPath().toAbsolutePath().normalize().relativize(
                 Check.deviceFile(g, code, "audio/chip_volume.tsv").toPath().toAbsolutePath().normalize()).toString();
         ChipTable t = ChipTable.parse(Check.read(new File(g, rel)));
@@ -137,8 +137,8 @@ public final class ChipVolumeTest {
         C.eq(code + ": {spdif} alone is the optical path only with the jack", spdif, heard(t, 6));
         C.eq(code + ": {hdmi_arc, bt} plays on Bluetooth (not heap order)", MediaPath.BT, heard(t, 10, 8));
         C.eq(code + ": {earc, usb headset} plays on USB", MediaPath.USB, heard(t, 29, 22));
-        String recipe = Check.recipe(g, code, code.equals("horse_popular") ? "Z9xProjector"
-                : code.equals("goat_elegant") ? "HbProjector" : code.equals("dragon_healthy") ? "Play6Projector" : "X50Projector");
+        String recipe = Check.recipe(g, code, code.equals("g0082") ? "Z9xProjector"
+                : code.equals("g0130") ? "HbProjector" : code.equals("g0058") ? "Play6Projector" : "X50Projector");
         C.ok(code + ": the recipe ships the table as the app asset",
                 recipe.contains("file      " + rel + " assets/lumen_audio/chip_volume.tsv\n"));
     }
@@ -209,8 +209,8 @@ public final class ChipVolumeTest {
         C.ok("PathSwitch: a safety end after a switch_start", ps.contains("sink(sTarget, \"safety\");"));
         String[][] adapters = {
                 {"apps/LumenProjector/core/src/org/lumen/projector/audio/AudioPathReporter.java", "Family.registerAudioDevices(app, cb, h,"},
-                {"apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java", "am.registerAudioDeviceCallback(cb, h);"},
-                {"apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/audio/BtAudio.java", "am.registerAudioDeviceCallback(cb, h);"}};
+                {"vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java", "am.registerAudioDeviceCallback(cb, h);"},
+                {"vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/audio/BtAudio.java", "am.registerAudioDeviceCallback(cb, h);"}};
         for (String[] a : adapters) {
             String s = Check.read(new File(g, a[0]));
             boolean p6 = a[0].contains("/play6-hidl/");
@@ -218,20 +218,20 @@ public final class ChipVolumeTest {
                     && s.contains(a[1]) && (p6 || s.contains("PathSwitch.onBootCompleted(ctx, VENDOR)")));
         }
         C.ok("Z9X family: the device callback behind the audio policy check", Check.read(new File(g,
-                "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java")).contains("AudioPorts.registerDeviceCallback(app, cb, h, tag);"));
+                "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java")).contains("AudioPorts.registerDeviceCallback(app, cb, h, tag);"));
         C.ok("HB family: the device callback at once", Check.read(new File(g,
-                "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java")).contains("am.registerAudioDeviceCallback(cb, h);"));
+                "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java")).contains("am.registerAudioDeviceCallback(cb, h);"));
         String p6app = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/Play6App.java"));
         C.ok("Play 6: the switch installed after the start gate (sys.boot_completed), no boot receiver line",
                 p6app.contains("step(\"BtAudio.install\", () -> org.lumen.projector.audio.BtAudio.install(app));")
                         && p6app.indexOf("if (!\"1\".equals(SystemProperties.get(\"sys.boot_completed\", \"\"))) return \"sys.boot_completed\";") > 0
-                        && !Check.read(new File(g, "apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/play6/BootReceiver.java")).contains("BtAudio"));
+                        && !Check.read(new File(g, "vendors/xgimi/hal/play6-hidl/src/org/lumen/play6/BootReceiver.java")).contains("BtAudio"));
         C.ok("PathSwitch: the boot step at install once the boot completed", ps.contains("if (booted()) sH.post(() -> boot(\"process start\"));"));
         String[] keys = {"\"spk_volume", "\"headphone_volume", "\"bluetooth_volume", "\"usb_volume", "\"xgimi_pcm_volume"};
-        for (String app : new String[] {"LumenProjector/core", "LumenProjector/vendor/xgimi/aidl-gmpf", "LumenProjector/host/activity", "LumenProjector/vendor/xgimi/mt9681-aidl", "Play6Projector",
-                "LumenProjector/vendor/xgimi/play6-hidl"}) {
+        for (String app : new String[] {"apps/LumenProjector/core", "vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/host/activity", "vendors/xgimi/hal/mt9681-aidl", "apps/Play6Projector",
+                "vendors/xgimi/hal/play6-hidl"}) {
             List<File> files = new ArrayList<>();
-            walk(new File(g, "apps/" + app + "/src"), files);
+            walk(new File(g, app + "/src"), files);
             int n = 0;
             for (File f : files) {
                 String s = Check.read(f);
@@ -240,21 +240,21 @@ public final class ChipVolumeTest {
             C.eq(app + ": no chip level sent past StockVolume", 0, n);
         }
         for (String gone : new String[] {"apps/LumenProjector/core/src/org/lumen/projector/source/HdmiVolume.java",
-                "apps/HbProjector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiVolume.java", "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/HdmiVolume.java",
+                "apps/HbProjector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiVolume.java", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiVolume.java",
                 "apps/Play6Projector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/core/src/org/lumen/projector/audio/BtDspVolume.java",
-                "overlay/v1/z9x_audio.rc", "overlay/v1/audio_policy_engine_stream_volumes.xml"}) {
+                "devices/g0082/image/v1/z9x_audio.rc", "devices/g0082/image/v1/audio_policy_engine_stream_volumes.xml"}) {
             C.ok("no copy left: " + gone, !new File(g, gone).exists());
         }
-        String base = Check.read(new File(g, "overlay/v1/z9x_base.rc"));
+        String base = Check.read(new File(g, "vendors/xgimi/image/always_on.rc"));
         int eb = base.indexOf("\non early-boot\n"), next = base.indexOf("\non ", eb + 2);
         C.ok("Z9X base: no AVRCP absolute volume at early-boot (stock vendor build.prop)", eb >= 0
                 && base.substring(eb, next < 0 ? base.length() : next).contains("\n    setprop persist.bluetooth.disableabsvol true\n")
                 && userChoiceOnly(base));
-        C.ok("Z9X product props: no 1.0.6 absolute volume line", !Check.read(new File(g, "overlay/v1/product_prop_v1.txt")).contains("disableabsvol"));
-        String p6 = Check.read(new File(g, "overlay/play6/play6_base.rc"));
+        C.ok("Z9X product props: no 1.0.6 absolute volume line", !Check.read(new File(g, "devices/g0082/image/product_prop_v1.txt")).contains("disableabsvol"));
+        String p6 = Check.read(new File(g, "devices/g0058/image/play6_base.rc"));
         C.ok("Play 6: no AVRCP absolute volume at early-boot", p6.contains("on early-boot\n    setprop persist.bluetooth.disableabsvol true\n")
                 && userChoiceOnly(p6));
-        String hbRc = Check.read(new File(g, "devices/goat_elegant/image/hb_bt.rc"));
+        String hbRc = Check.read(new File(g, "devices/g0130/image/hb_bt.rc"));
         C.ok("HB: no AVRCP absolute volume at early-boot", hbRc.contains("setprop persist.bluetooth.disableabsvol true")
                 && userChoiceOnly(hbRc));
         for (String pf : new String[] {"devices/g0111/image/x50_prop.txt", "devices/g0111/image/x50_prop_pub.txt",
@@ -263,9 +263,9 @@ public final class ChipVolumeTest {
             C.ok(pf + ": no AVRCP absolute volume (stock)", t.contains("\npersist.bluetooth.disableabsvol=true\n") && !t.contains("disableabsvol=false"));
         }
         C.ok("Z9X image recipe: no click curve copy", !Check.read(new File(g, "tools/lumen_v1.sh")).contains("stream_volumes.xml"));
-        String steps = Check.read(new File(g, "devices/horse_popular/image/steps.tsv"));
-        C.ok("Z9X beta recipe: the tree's z9x_base.rc in the image", steps.contains("\ttar_add\tsystem/etc/init/z9x_base.rc\tz9x_base.rc\t644\n")
-                && steps.contains("\ttar_same\t{tar}\tsystem/etc/init/z9x_base.rc\tz9x_base.rc\n"));
+        String steps = Check.read(new File(g, "devices/g0082/image/steps.tsv"));
+        C.ok("Z9X beta recipe: the tree's z9x_base.rc in the image", steps.contains("\ttar_add\tsystem/etc/init/z9x_base.rc\talways_on.rc\t644\n")
+                && steps.contains("\ttar_same\t{tar}\tsystem/etc/init/z9x_base.rc\talways_on.rc\n"));
         C.ok("Z9X beta recipe: the 1.0.9 click curve copy goes", steps.contains("\ttar_rm\tsystem/etc/init/z9x_audio.rc\n")
                 && steps.contains("\ttar_rm\tsystem/etc/xgimi/audio_policy_engine_stream_volumes.xml\n"));
     }

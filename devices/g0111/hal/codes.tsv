@@ -1,8 +1,8 @@
 # devices/g0111/hal/codes.tsv: every HAL code the Lumen apps of the X50 Ultra (G0111), X50 Ultra Max (G0100) and RS30
 # Ultra Max (G0155) send (devices/g0100 and devices/g0155 use this table), MT9681:
 # stable AIDL xgimi.hardware.gmpf V1; every row is proven against the X50 and the RS30 stock tables.
-# One row = one named constant. tools/hal/gen_codes.py --write writes the HalCodes class of each app on a java line from
-# the rows naming that app; --check fails when a class differs. tools/hal/check_codes.py proves every row against its
+# One row = one named constant. vendors/xgimi/tools/hal/gen_codes.py --write writes the HalCodes class of each app on a java line from
+# the rows naming that app; --check fails when a class differs. vendors/xgimi/tools/hal/check_codes.py proves every row against its
 # stock table (same interface, code and method; AIDL also the signature) and refuses any HAL call in any app whose
 # code is not a HalCodes constant. NAME = interface prefix + "_" + the stock method in capitals (underscores only
 # for reading): if a call does not work, the row of its constant is the place to look. A new call = a new row here.
@@ -11,9 +11,9 @@
 #   variant<TAB>SUFFIX<TAB>TABLE[<TAB>PROXY] an older firmware's table: rows named ..._SUFFIX are proven against it only
 # columns: interface (stock name; "-" = AIDL meta call, valid on every interface), NAME, code, stock method,
 # args (stock wire layout W= / R= or AIDL signature), kind (get / set / call / meta), apps, source (evidence)
-java	X50Projector	apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/HalCodes.java
-java	X50EyeGuard	apps/X50EyeGuard/src/org/lumen/x50/eyeguard/HalCodes.java
-java	LumenInstaller	apps/LumenInstaller/src/org/lumen/installer/HalCodes.java
+java	X50Projector	vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HalCodes.java
+java	X50EyeGuard	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/HalCodes.java
+java	LumenInstaller	apps/installer/src/org/lumen/installer/HalCodes.java
 # the X50 rows are proven against the v1.3.38 table: it holds every v1.2.64 row unchanged (code, method, signature) and
 # 53 appended ones, which firmware may receive a call is each app's check (tools/devices/check_aidl_hal.py, one --codes per
 # firmware, fw: rows for the calls of only some firmwares, org.lumen.hal.GmpfFirmware at run time)
@@ -41,9 +41,10 @@ DisplayManager	DM_GET_CURRENT_3D_FORMAT	24	getCurrent3DFormat	byte()	get	X50Proj
 DisplayManager	DM_IS_3D_TO_2D_ENABLED	25	is3DTo2DEnabled	boolean()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_SET_SCREEN_ON_OFF	27	setScreenOnOff	void(boolean)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; GmDisplayManager.setScreenOnOffWithAction fallback (false) and kPPowerPress light on (true); client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_GET_SCREEN_ON_OFF	28	getScreenOnOff	boolean()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50projector.tsv
-DisplayManager	DM_GET_DLP_IMAGE_VERSION	37	getDlpImageVersion	String()	get	X50Projector,LumenInstaller	stock devices/g0111/research/aidl_codes.tsv (the same code in devices/_hal/gmpf-aidl/base.tsv, every AIDL model); the light engine line of the XGIMI config, CRISubType:255,ext-fpga version:1.3.5.8 flash version:9.4.128 on the X50 Ultra G0111 v1.3.38 (read 2026-11-21); client AndroidHost.dlpImageVersion (read only on stock), Gmpf.dlpImageVersion (the About FPGA row of lumen-about, AboutHost); allow allowed_x50projector.tsv
+DisplayManager	DM_GET_DLP_IMAGE_VERSION	37	getDlpImageVersion	String()	get	X50Projector,LumenInstaller	stock devices/g0111/research/aidl_codes.tsv (the same code in vendors/xgimi/hal-tables/gmpf-aidl/base.tsv, every AIDL model); the light engine line of the XGIMI config, CRISubType:255,ext-fpga version:1.3.5.8 flash version:9.4.128 on the X50 Ultra G0111 v1.3.38 (read 2026-11-21); client AndroidHost.dlpImageVersion (read only on stock), Gmpf.dlpImageVersion (the About FPGA row of lumen-about, AboutHost); allow allowed_x50projector.tsv
 DisplayManager	DM_CORRECT_KEYSTONE_RESET	38	correctKeystoneReset	void(byte)	call	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_IS_3D_FORMAT_SUPPORTED	48	is3DFormatSupported	boolean(byte)	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
+DisplayManager	DM_SET_OUTPUT_TIMING	49	setOutputTiming	boolean(int)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	boolean(OutputTimingInfo)	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50projector.tsv
 DisplayManager	DM_SET_HUMAN_DETECT_ON_OFF	61	setHumanDetectOnOff	boolean(boolean)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_GET_HUMAN_DETECT_ON_OFF	62	getHumanDetectOnOff	boolean()	get	X50Projector,X50EyeGuard	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50eyeguard.tsv, allowed_x50projector.tsv
@@ -188,6 +189,7 @@ GmTvManager	TV_IS_IMAX_VIDEO_PLAYING	127	isImaxVideoPlaying	boolean()	get	X50Pro
 GmTvManager	TV_SET_ALLM_ENABLE	129	setAllmEnable	boolean(boolean)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 GmTvManager	TV_GET_ALLM_ENABLE_STATE	130	getAllmEnableState	boolean()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 GmTvManager	TV_GET_ALLM_STATUS	131	getAllmStatus	boolean(int)	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
+GmTvManager	TV_GET_IMAX_TYPE	132	getImaxType	int()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 GmTvManager	TV_SET_VRR_MODE_ENABLE	145	setVRRModeEnable	int(int, int)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 GmTvManager	TV_GET_VRR_ENABLE_STATE	146	getVRREnableState	int(int)	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 GmTvManager	TV_SET_GAME_PICTURE_MODE	147	setGamePictureMode	int(int, int)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv

@@ -9,35 +9,36 @@ import sys
 CORE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 NG = os.path.join(CORE, 'src/org/lumen/projector/game/NonGameClose.java')
 GP = os.path.join(CORE, 'src/org/lumen/projector/game/GameProfile.java')
-X5 = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50NonGameClose.java')
+X5 = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50NonGameClose.java')
 HS = os.path.join(CORE, '../host/activity/src/org/lumen/x50/projector/HdmiSource.java')
 AG = os.path.join(CORE, 'src/org/lumen/projector/game/AllmGame.java')
-X6 = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50GameAuto.java')
-X5A = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java')
+X6 = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50GameAuto.java')
+X5A = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java')
 GH = os.path.join(CORE, 'src/org/lumen/projector/game/GameHdr.java')
-GG = os.path.join(CORE, '../vendor/xgimi/gmpf/src/org/lumen/projector/game/GmpfGameHdr.java')
-GK = os.path.join(CORE, '../vendor/xgimi/gmpf/src/org/lumen/projector/game/GmpfGameKeep.java')
-GGP = os.path.join(CORE, '../vendor/xgimi/gmpf/src/org/lumen/projector/game/GmpfGamePicture.java')
+GG = os.path.join(CORE, '../../../vendors/xgimi/hal/gmpf/src/org/lumen/projector/game/GmpfGameHdr.java')
+GK = os.path.join(CORE, '../../../vendors/xgimi/hal/gmpf/src/org/lumen/projector/game/GmpfGameKeep.java')
+GGP = os.path.join(CORE, '../../../vendors/xgimi/hal/gmpf/src/org/lumen/projector/game/GmpfGamePicture.java')
 GPR = os.path.join(CORE, 'src/org/lumen/projector/game/GamePicture.java')
-X5GP = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50GamePicture.java')
-X5R = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50PictureRows.java')
-X5S = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/GameSequences.java')
-X5F = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java')
-HBP = os.path.join(CORE, '../vendor/xgimi/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java')
-Z9P = os.path.join(CORE, '../vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java')
+X5GP = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50GamePicture.java')
+X5R = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50PictureRows.java')
+X5S = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/GameSequences.java')
+X5F = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java')
+X5H = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50HdmiRows.java')
+HBP = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java')
+Z9P = os.path.join(CORE, '../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java')
 APP = os.path.join(CORE, 'src/org/lumen/projector/App.java')
 PRO = os.path.join(CORE, 'src/org/lumen/projector/panel/ProPicture.java')
-X5G = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/projector/panel/X50GameIo.java')
-X5P = os.path.join(CORE, '../vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50ProPictureRows.java')
-X5C = os.path.join(CORE, '../../../devices/_family/mt9681/app/X50Projector.core')
+X5G = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/panel/X50GameIo.java')
+X5P = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50ProPictureRows.java')
+X5C = os.path.join(CORE, '../../../vendors/xgimi/platforms/mt9681/app/X50Projector.core')
 GT = os.path.join(CORE, 'src/org/lumen/projector/game/GameTypeAuto.java')
-GGT = os.path.join(CORE, '../vendor/xgimi/gmpf/src/org/lumen/projector/game/GmpfGameType.java')
+GGT = os.path.join(CORE, '../../../vendors/xgimi/hal/gmpf/src/org/lumen/projector/game/GmpfGameType.java')
 GTP = os.path.join(CORE, 'src/org/lumen/projector/game/GameTypePrefs.java')
-Z9R = os.path.join(CORE, '../vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xGameRows.java')
-HBR = os.path.join(CORE, '../vendor/xgimi/aidl-gmpf/src/org/lumen/projector/panel/HbGameRows.java')
-HFA = os.path.join(CORE, '../vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java')
-AFA = os.path.join(CORE, '../vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java')
-P6 = os.path.join(CORE, '../vendor/xgimi/play6-hidl/src/org/lumen/projector/game/GameMode.java')
+Z9R = os.path.join(CORE, '../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xGameRows.java')
+HBR = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbGameRows.java')
+HFA = os.path.join(CORE, '../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java')
+AFA = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java')
+P6 = os.path.join(CORE, '../../../vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/game/GameMode.java')
 MUTANTS = [
     ('any type closes', NG, 'if (prop[1] != 1 || prop[0] != 0) return false;', 'if (prop[0] != 0) return false;'),
     ('the state is not tested', NG, 'if (prop[1] != 1 || prop[0] != 0) return false;', 'if (prop[1] != 1) return false;'),
@@ -158,7 +159,7 @@ MUTANTS = [
     ('picture in game: a refused pick claimed', GPR, '            if (!v.write(want)) return "could not set mode "',
      '            if (!v.write(want) && false) return "could not set mode "'),
     ('picture in game: no latency off after the pick', GPR, '        return head + "; " + quiet(v, s, want, hdr);', '        return head;'),
-    ('picture in game: an off level held (ours)', GPR, '            if (now == NONE || now == l.off()) continue;', '            if (now == NONE) continue;'),
+    ('picture in game: an off level held (ours)', GPR, '            if (now == NONE || now == l.off() || l.kept(now)) continue;', '            if (now == NONE || l.kept(now)) continue;'),
     ('picture in game: the user level not held', GPR, '            s.put(heldKey(mode, hdr, l.name()), now);\n', ''),
     ('picture in game: the latency not turned off', GPR,
      '            b.append(l.write(l.off()) ? l.name() + " off (was " + now + ") "', '            b.append(false ? l.name() + " off (was " + now + ") "'),
@@ -168,7 +169,17 @@ MUTANTS = [
     ('picture in game: busy ignores the store', GPR, '        return s != null && !s.keys().isEmpty();', '        return s != null;'),
     ('MT9681 picture in game: the row does not hand the pick', X5R, 'if (done && GamePictureOption.on()) {', 'if (false) {'),
     ('MT9681 picture in game: no latency off at the pick', X5GP, 'if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);', ''),
-    ('MT9681 picture in game: MEMC never off', X5GP, 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic));', ''),
+    ('MT9681 picture in game: MEMC never off', X5GP, 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic, hdmi, pro));', ''),
+    # ofgame-1202: Allow original frame rate in game mode next to the picture in game
+    ('core picture in game: a kept level goes off', GPR, 'if (now == NONE || now == l.off() || l.kept(now)) continue;', 'if (now == NONE || now == l.off()) continue;'),
+    ('core picture in game: every level kept', GPR, '        default boolean kept(int level) { return false; }', '        default boolean kept(int level) { return true; }'),
+    ('MT9681 picture in game: the kept original frame goes off', X5GP, 'return level == PictureSequences.MEMC_ORIGINAL && X50GameFrame.keeps(hdmi, pro);', 'return false;'),
+    ('MT9681 picture in game: any level kept with the option', X5GP, 'return level == PictureSequences.MEMC_ORIGINAL && X50GameFrame.keeps(hdmi, pro);', 'return X50GameFrame.keeps(hdmi, pro);'),
+    ('MT9681 original frame in game: no look at the re-send', X6, 'String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(App.bootModel()));', 'String frame = "";'),
+    ('MT9681 original frame in game: no look before its own start', X6, 'X50GameFrame.look(g, g, g, X50GameFrame.rows(App.bootModel()));              // the user\'s value first\n', ''),
+    ('MT9681 original frame in game: no look before the game mode row', X5H, 'if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user\'s value first\n', ''),
+    ('MT9681 original frame in game: the option row does not look', X5H, 'if (done) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // game mode on now: kept or given back\n', ''),
+    ('MT9681 original frame in game: no log', X5A, 'X50GameFrame.log(s -> Log.i(TAG, s));', ''),
     ('MT9681 picture in game: noise reduction never off', X5GP,
      'if (pro != null && features.contains(FeatureId.PICTURE_NOISE)) latency.add(noise(pro));', ''),
     ('MT9681 picture in game: the re-send without the model rows', X6, 'X50Features.featuresOf(model)));', 'java.util.Collections.emptySet()));'),

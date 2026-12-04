@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The parts of TvSettings' manifest (LineageOS 21) that tvsettings_access/manifest.json edits, same order and
+     attributes; manifest.bin is this file compiled by aapt2 link (test/manifest_test.py). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.android.tv.settings"
+    android:sharedUserId="android.uid.system">
+    <application android:label="Settings">
+        <activity android:name="com.android.tv.settings.device.apps.specialaccess.AppUsageAccessActivity"
+            android:theme="@android:style/Theme.NoDisplay" android:exported="true" android:taskAffinity=""
+            android:excludeFromRecents="true">
+            <intent-filter android:priority="1">
+                <category android:name="android.intent.category.DEFAULT"/>
+                <action android:name="android.settings.USAGE_ACCESS_SETTINGS"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="com.android.tv.settings.connectivity.NetworkActivity" android:exported="true"/>
+        <activity-alias android:name="com.android.tv.settings.oemlink.NetworkSettingsActivity"
+            android:theme="@android:style/Theme.NoDisplay" android:exported="true" android:excludeFromRecents="true"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:targetActivity="com.android.tv.settings.connectivity.NetworkActivity">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.NETWORK_SETTINGS_TV_OEM_LINK"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity-alias>
+        <activity android:name="com.android.tv.settings.oemlink.AccessibilitySettingsActivity"
+            android:theme="@android:style/Theme.NoDisplay" android:exported="true" android:excludeFromRecents="true"
+            android:configChanges="keyboard|keyboardHidden|navigation">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.ACCESSIBILITY_TV_OEM_LINK"/>
+                <action android:name="android.settings.ACCESSIBILITY_SETTINGS"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="com.android.tv.settings.accessibility.AccessibilityColorCorrectionActivity"
+            android:exported="true"/>
+    </application>
+</manifest>

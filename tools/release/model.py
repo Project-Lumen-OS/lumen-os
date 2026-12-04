@@ -17,7 +17,7 @@ import re
 import sys
 
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-sys.path[:0] = [os.path.join(G, "tools", "devices"), os.path.join(G, "tools", "devices", "ota")]
+sys.path[:0] = [os.path.join(G, "tools", "devices"), os.path.join(G, "release", "ota")]
 import devices  # noqa: E402
 import layered  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +36,7 @@ def version_code(v):
 
 
 def facts(codename, version=None):
+    codename = layered.resolve(G, codename)   # an old registry name (devices/ALIASES.tsv) means its model code
     d = devices.get(G, codename)
     bconf = layered.effective(os.path.join(G, "devices", codename, "build.conf"))
     prefix = re.sub(r"\{([A-Z][A-Z0-9_]*)\}", lambda m: bconf.get("var." + m.group(1), m.group(0)), bconf["tag"].split("-{v}")[0])

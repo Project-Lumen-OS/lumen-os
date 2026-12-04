@@ -64,14 +64,14 @@ MUTANTS = [
     ("titanmax_leftovers_later", "leftovers_cleared_from=1.0.10-beta15", "leftovers_cleared_from=1.0.10-beta18", "devices/h0063/catalog.conf"),
     # the in-Live table opens the install on v1.3.38: the list and the catalog say so (titan_test)
     ("titanpro_install_closed", 'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.LIVE',
-     'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.DRY', "apps/LumenDsuInstall/src/org/lumen/dsuinstall/Revisions.java",
+     'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.DRY', "apps/live-installer/src/org/lumen/dsuinstall/Revisions.java",
      TITAN_TEST),
     # the one menu row the TITAN trees add to their X50 counterpart: the rainbow reduction mode of the stock mode page
     # (stock_anti_rbe.tsv last column), never a blanket pass of the row (titan_test)
-    ("titan_rbe_mode_on_x50", X50U_OFF, "", "devices/_family/x50ultra/x50ultra.menu.json", TITAN_TEST),
+    ("titan_rbe_mode_on_x50", X50U_OFF, "", "vendors/xgimi/lines/x50-ultra/x50-ultra.menu.json", TITAN_TEST),
     ("titan_rbe_mode_page_no", RBE_H0062 + "yes", RBE_H0062 + "no", RBE, TITAN_TEST),
     ("titan_rbe_mode_one_option", '"picture.anti_rbe_mode": {"options": ["standard", "enhanced"]}', '"picture.anti_rbe_mode": {"options": ["standard"]}',
-     "devices/_family/x50/x50.menu.json", TITAN_TEST),
+     "vendors/xgimi/lines/x50/x50.menu.json", TITAN_TEST),
     # the way back (Settings > About > Back to the XGIMI system)
     ("restore_dropped", "        if m in ways:\n            e[\"restore\"] = ways[m]", "        pass"),
     ("restore_partial_ok", "    if len(have) != len(RESTORE_KEYS):", "    if False:"),
@@ -96,13 +96,13 @@ MUTANTS = [
     ("restore_build_order_off", "    if order != sorted(order):", "    if False:"),
     ("strict_older_ok", '                need(stock_key(f["version"]) >= stock_key(f["stock"]), code + " restore: a file older than its stock")\n',
      ""),
-    ("z9x_v58_on_v19", "v6.15.58>v6.15.62", "v6.15.58>v6.15.19", "devices/horse_popular/catalog.conf"),
-    ("z9x_v19_on_v62", "G0082:v6.15.19>v6.15.19,", "G0082:v6.15.19>v6.15.62,", "devices/horse_popular/catalog.conf"),
+    ("z9x_v58_on_v19", "v6.15.58>v6.15.62", "v6.15.58>v6.15.19", "devices/g0082/catalog.conf"),
+    ("z9x_v19_on_v62", "G0082:v6.15.19>v6.15.19,", "G0082:v6.15.19>v6.15.62,", "devices/g0082/catalog.conf"),
     ("g0111_v54_on_v64", "v1.2.54>v1.2.54", "v1.2.54>v1.2.64", "devices/g0111/catalog.conf"),
     ("g0100_v64_on_v54", "v1.2.64>v1.2.64", "v1.2.64>v1.2.54", "devices/g0100/catalog.conf"),
     ("g0100_v64_dropped", ",v1.2.64>v1.2.64", "", "devices/g0100/catalog.conf"),
-    ("g0148_on_v61624", "G0148:v6.17.12>v6.17.12", "G0148:v6.17.12>v6.17.12,v6.16.24>v6.16.24", "devices/goat_elegant/catalog.conf"),
-    ("play6_wrong_size", "v1.8.127:2115834528:", "v1.8.127:2115834529:", "devices/dragon_healthy/catalog.conf"),
+    ("g0148_on_v61624", "G0148:v6.17.12>v6.17.12", "G0148:v6.17.12>v6.17.12,v6.16.24>v6.16.24", "devices/g0130/catalog.conf"),
+    ("play6_wrong_size", "v1.8.127:2115834528:", "v1.8.127:2115834529:", "devices/g0058/catalog.conf"),
     # a trial starts from the newest beta
     ("tfb_off", 'kept = trial_from_beta(e["builds"])', 'kept = list(e["builds"])'),
     ("tfb_whole_stable", '            if not b["stock"]:\n                continue\n        out.append(b)',

@@ -1,0 +1,17 @@
+open with video: stops pager | open on sheet -> sheet | OK -> -, nothing opens | pages block
+share text: stops Text Copy pager | open on Text -> Text | DOWN DOWN DOWN OK -> pager, nothing opens | pages block
+share image: stops Copy Edit pager | open on sheet -> sheet | DOWN OK -> Copy, opens [Copy] | pages block
+two profiles: stops pager | open on sheet -> sheet | DOWN OK -> pager, nothing opens | pages block block
+list late: stops pager | open on pager -> pager | OK -> pager, nothing opens | pages block
+no app: stops pager | open on sheet -> sheet | OK -> -, nothing opens | pages block
+open with video (touch): stops pager | open on sheet -> sheet |  -> -, nothing opens | pages block
+relayout on Copy: stops Copy pager | open on Copy -> Copy |  -> Copy, nothing opens | pages block
+relayout on VLC: stops pager | open on VLC -> - | OK -> -, nothing opens | pages block
+resolver pages: stops VLC Lumen Play | open on sheet -> sheet | OK -> -, nothing opens | pages before after
+share, no people: stops Text Copy pager | open on Text -> Text | DOWN RIGHT OK -> pager, nothing opens | pages block
+share, no people, up: stops Text Copy pager | open on Text -> Text | DOWN UP OK -> Text, opens [Text] | pages block
+share, no people, rtl: stops Text Copy pager | open on Text -> Text | DOWN LEFT OK -> Text, opens [Text] | pages block
+share, people arrive: stops Text Copy pager | open on Text -> Text | ARRIVE DOWN OK -> Copy, opens [Copy] | pages block
+app not laid out: stops pager | open on sheet -> sheet | OK -> -, nothing opens | pages block
+action row: stops Copy Edit pager | open on Copy -> Copy | RIGHT OK -> Edit, opens [Edit] | pages block
+scrolled row: stops pager | open on sheet -> sheet | OK -> -, nothing opens | pages block

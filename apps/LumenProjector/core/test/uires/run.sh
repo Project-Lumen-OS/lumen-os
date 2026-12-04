@@ -8,8 +8,8 @@ JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexe
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 BR=$HERE/src/org/lumen/projector/sys/BootReason.java   # an assembled tree, else the shared projector files
-[ -f "$BR" ] || BR=$(cd "$HERE/../../.." && pwd)/apps/common/projector/src/org/lumen/projector/sys/BootReason.java
-[ -f "$BR" ] || BR=${LUMEN_GSI:-.}/apps/common/projector/src/org/lumen/projector/sys/BootReason.java
+[ -f "$BR" ] || BR=$(cd "$HERE/../../.." && pwd)/apps/LumenProjector/core/src/org/lumen/projector/sys/BootReason.java
+[ -f "$BR" ] || BR=${LUMEN_GSI:-.}/apps/LumenProjector/core/src/org/lumen/projector/sys/BootReason.java
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/src/org/lumen/projector/display/UiRes.java" "$HERE/src/org/lumen/projector/display/UiResKeep.java" "$BR" \
   "$HERE/src/org/lumen/projector/ak/AkPatternSpec.java" \

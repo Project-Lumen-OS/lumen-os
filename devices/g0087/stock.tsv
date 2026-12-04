@@ -65,6 +65,6 @@ fact	zip	XGIMI_HORSEPOPULAR_XR03C_FULL_V1.6.55.zip 1941780809 39d947ca7aaccf7cb8
 fact	build_utc	1771037358	post-timestamp = ro.build.date.utc
 fact	vendor_fingerprint	MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/xgimi02141043:user/test-keys	vendor/build.prop
 fact	gmpf_lib64	842a571006eb593feb2c628ba4140a7c73f0d4cc6b136db1f3dbba7085caacab	vendor/lib64/xgimi.hardware.gmpf@1.0.so
-fact	hal_table	devices/_hal/gmpf-hidl/rs20-v1.6.55.tsv	tools/hal/hidl_stock.py of that library
+fact	hal_table	vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.55.tsv	tools/hal/hidl_stock.py of that library
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes
 fact	keylayouts	24	vendor/usr/keylayout files; all equal the Z9X v6.15.62 files but Vendor_000d_Product_3843.kl (picture mode keys)

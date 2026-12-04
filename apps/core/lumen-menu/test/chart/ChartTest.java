@@ -84,7 +84,7 @@ public final class ChartTest {
             ok(dev.getName() + ": chart word known", raw == null || raw.equals(FocusChart.SHORT) || raw.equals(FocusChart.OFF)
                     || raw.equals(FocusChart.FULL));
             String want = dev.getName().matches("g010[49]|g0110") ? FocusChart.SHORT
-                    : dev.getName().equals("dragon_healthy") ? FocusChart.OFF : FocusChart.FULL;
+                    : dev.getName().equals("g0058") ? FocusChart.OFF : FocusChart.FULL;
             ok(dev.getName() + ": chart " + want, want.equals(FocusChart.style(p)));
             ok(dev.getName() + ": geometry screens show the focus chart it draws", FocusChart.drawn(want).equals(FocusChart.geometry(p))
                     && !FocusChart.OFF.equals(FocusChart.geometry(p)));

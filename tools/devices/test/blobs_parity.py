@@ -9,8 +9,8 @@ A profile is one model's reader as its image ships it: the reader script, its se
 before the shared one), the model's allow-list under its image name and the partition size the installer makes.
 Each case sets up a fake root (Z9X_ROOT): the 0-byte placeholders and bind targets of the image, the stale native-UI
 fifos of an earlier boot, the boot props and a z9x_blobs partition made by the fixtures of the host tests
-(tools/ota/test/blobs_fixture.py, devices/g0111/test/x50_fixture.py: made-up files, never a MediaTek / XGIMI one),
-then runs the reader as init does (a second time for the *_again cases) with the stubs of tools/ota/test/stubs and
+(release/ota/test/blobs_fixture.py, devices/g0111/test/x50_fixture.py: made-up files, never a MediaTek / XGIMI one),
+then runs the reader as init does (a second time for the *_again cases) with the stubs of release/ota/test/stubs and
 this file's own mount / umount. The trace of a case is every setprop, log line, bind, mount / umount, chcon, chown
 and blockdev call, the reader's output and exit status, and every file left under /mnt and /data/vendor/tmp with its
 type, mode, size and sha256. It must be the same under every shell and equal golden/blobs_parity/<profile>.txt byte
@@ -30,18 +30,18 @@ import tempfile
 
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 GOLDEN = os.path.join(G, "tools", "devices", "test", "golden", "blobs_parity")
-STUBS = os.path.join(G, "tools", "ota", "test", "stubs")
-BF = os.path.join(G, "tools", "ota", "test", "blobs_fixture.py")
+STUBS = os.path.join(G, "release", "ota", "test", "stubs")
+BF = os.path.join(G, "release", "ota", "test", "blobs_fixture.py")
 XF = os.path.join(G, "devices", "g0111", "test", "x50_fixture.py")
 
 # name: (reader, its settings file or None, allow-list, its image name, partition MiB, fixture)
-# The golden files were recorded from the per-model readers before the move (tools/ota/image/z9x_blobs.sh of
+# The golden files were recorded from the per-model readers before the move (release/ota/image/z9x_blobs.sh of
 # 2026-11-14 for the Z9X and the HB, devices/g0111/image/x50_blobs.sh for the X50 family and the RS30); since then every
 # profile runs the one shared reader with that model's blobs.conf.
-READER = "tools/ota/image/z9x_blobs.sh"
+READER = "release/ota/image/z9x_blobs.sh"
 PROFILES = {
-    "z9x": (READER, "tools/ota/image/blobs.conf", "tools/ota/image/blobs_allow.txt", "blobs_allow.txt", 4, BF),
-    "hb": (READER, "devices/goat_elegant/image/blobs.conf", "devices/goat_elegant/image/blobs_allow.txt",
+    "z9x": (READER, "release/ota/image/blobs.conf", "release/ota/image/blobs_allow.txt", "blobs_allow.txt", 4, BF),
+    "hb": (READER, "devices/g0130/image/blobs.conf", "devices/g0130/image/blobs_allow.txt",
            "blobs_allow.txt", 4, BF),
     "x50": (READER, "devices/g0111/image/blobs.conf", "devices/g0111/image/x50_blobs_allow.txt",
             "x50_blobs_allow.txt", 16, XF),

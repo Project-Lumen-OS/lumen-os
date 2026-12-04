@@ -1,5 +1,5 @@
 # devices/g0077/stock.tsv: the stock facts of the RS 20 Pro Master (G0077) behind its model data, read from the official
-# package of its stock v1.6.52 (devices/_family/rs20-1652/stock.tsv). tools/devices/test/stock_facts.py holds the model's
+# package of its stock v1.6.52 (vendors/xgimi/firmware/rs20-1.6.52/stock.tsv). tools/devices/test/stock_facts.py holds the model's
 # data (registry, HAL table, menu, restore rows, remotes) against these lines. Columns: kind, key, value, evidence.
 fact	code	G0077	xgimiconfig/G0077/system.ini and vendor/etc/xgimimodelname/G0077/build.prop of v1.6.52
 fact	product	Product_athenapromaster	system.ini ProductName, xgimimodelname ro.product.name Product_athenapromaster

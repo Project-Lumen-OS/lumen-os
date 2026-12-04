@@ -7,8 +7,8 @@ import java.util.List;
  * Quick panel layout D (owner's choice 2026-11-11, prototype qp_design/proto_d3.py): the plain-Java part, so host
  * tests can check it without Android. Sizes are design px of a 1920 x 1080 screen (Theme.px scales them).
  *
- * Grid: row 0 = the round buttons (the theme button, all settings), rows 1..n = one wide
- * tile and up to two small ones, last row = the brightness slider. Rows are built from the tiles this projector
+ * Grid: row 0 = the round buttons (the theme button, all settings), rows 1..n = the tile lines QuickPacker packed (a
+ * wide tile and two small ones in today's card), last rows = the sliders. Rows are built from the tiles this projector
  * really has, so a missing tile leaves no hole and no placeholder.
  */
 final class QpdLayout {
@@ -26,7 +26,8 @@ final class QpdLayout {
 
     // ---- card (prototype #qp)
     static final int CARD_X = 40, CARD_Y = 40, CARD_W = 592, CARD_PAD = 24, CARD_RADIUS = 44;
-    static final int WIDE_W = 272, SMALL_W = 120, TILE_H = 120, GAP = 16, TILE_RADIUS = 26;
+    /** Corner of a tile; the tile sizes and gaps are QuickPacker's (the card the user arranged). */
+    static final int TILE_RADIUS = 26;
     static final int SLIDER_H = 96, SLIDER_TOP = 6;
     static final int ROUND = 60, ROUND_GAP = 12;
     /** The dot of a small tile whose feature is on (the 3D tile in a 3D mode): diameter, centre inset from the corner. */
@@ -147,6 +148,18 @@ final class QpdLayout {
      */
     static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup,
                       java.util.function.Predicate<String> slider, boolean right) {
+        return move(rows, r, c, dir, hasPopup, slider, right, null);
+    }
+
+    /**
+     * The grid move with the cells' places on the card ({@code span}: key -> {left, right} design px, QpdCard.span):
+     * UP / DOWN between two grid rows go to the cell under the middle of the focused one (QuickPacker.under: two wide
+     * tiles over a row of four squares, owner's TITAN user 2026-12-01); the header row and a cell without a place keep
+     * the move by column.
+     */
+    static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup,
+                      java.util.function.Predicate<String> slider, boolean right,
+                      java.util.function.Function<String, int[]> span) {
         if (rows == null || r < 0 || r >= rows.size()) return STAY;
         List<String> row = rows.get(r);
         if (c < 0 || c >= row.size()) return STAY;
@@ -159,14 +172,14 @@ final class QpdLayout {
                 int nc;
                 // into the header from a grid row: the wide column goes to the left button, the small ones to the right
                 if (r - 1 == 0 && up.size() == 2) nc = c == 0 ? 0 : 1;
-                else nc = Math.min(c, up.size() - 1);
+                else nc = r - 1 == 0 ? Math.min(c, up.size() - 1) : column(row.get(c), up, c, span);
                 return new int[]{r - 1, nc, 0};
             }
             case DOWN: {
                 if (r >= last) return STAY;
                 List<String> dn = rows.get(r + 1);
                 if (dn.isEmpty()) return STAY;
-                return new int[]{r + 1, Math.min(c, dn.size() - 1), 0};
+                return new int[]{r + 1, r == 0 ? Math.min(c, dn.size() - 1) : column(row.get(c), dn, c, span), 0};
             }
             case LEFT:
                 if (slider.test(row.get(c))) return STAY;            // a slider steps itself
@@ -184,6 +197,21 @@ final class QpdLayout {
     /** The cell's popup on a key towards it, when the cell has one. */
     private static int[] opens(int r, int c, List<String> row, java.util.function.Predicate<String> hasPopup) {
         return hasPopup != null && hasPopup.test(row.get(c)) ? new int[]{r, c, OPEN} : STAY;
+    }
+
+    /**
+     * The column of {@code to} under the cell {@code key} (column {@code c} of its row): the one under its middle when
+     * every place is known (QuickPacker.under), else column {@code c} or the last one.
+     */
+    private static int column(String key, List<String> to, int c, java.util.function.Function<String, int[]> span) {
+        int[] from = span == null ? null : span.apply(key);
+        List<int[]> spans = new java.util.ArrayList<>();
+        for (String k : to) {
+            int[] s = from == null ? null : span.apply(k);
+            if (s == null) return Math.min(c, to.size() - 1);
+            spans.add(s);
+        }
+        return org.lumen.menu.quick.QuickPacker.under(from[0], from[1], spans);
     }
 
     /**

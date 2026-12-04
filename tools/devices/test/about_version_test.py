@@ -3,8 +3,8 @@
 """about_version_test.py: Settings > About shows each image's own release name (devices/_image/checks/about_version.py).
 
 Every prop file a model descriptor names (var.PROPF, var.PROPF.pub of devices/*/build.conf and the family confs) goes
-through x50_props.py apply onto a base that carries the Z9X 1.0.9 base's row (\"1.0.9 (kmuradoff)\", what X50 beta13
-showed), then about_version.py check and x50_props.py check read the result. The Z9X and HB recipes take the row's text
+through props.py apply (build-logic/image) onto a base that carries the Z9X 1.0.9 base's row (\"1.0.9 (kmuradoff)\", what X50 beta13
+showed), then about_version.py check and props.py check read the result. The Z9X and HB recipes take the row's text
 from the same module. Mutants: a prop file that writes the row itself, a file without ro.lumen.version, a stale row.
 
   python3 tools/devices/test/about_version_test.py
@@ -19,7 +19,7 @@ import tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 CHECKS = os.path.join(G, "devices", "_image", "checks")
-XP = os.path.join(G, "devices", "g0111", "image", "x50_props.py")
+XP = os.path.join(G, "build-logic", "image", "props.py")
 AV = os.path.join(CHECKS, "about_version.py")
 sys.path.insert(0, CHECKS)
 import about_version  # noqa: E402
@@ -50,7 +50,7 @@ def prop_files():
             todo += [os.path.join(G, m) for m in re.findall(r"^include=(\S+)$", t, re.M)]
         for name in re.findall(r"^var\.PROPF(?:\.\w+)?=(\S+)$", text, re.M):
             name = name.replace("{codename}", dev)
-            hits = glob.glob(os.path.join(G, "devices", "*", "image", name)) + glob.glob(os.path.join(G, "devices", "_family", "*", "image", name))
+            hits = glob.glob(os.path.join(G, "devices", "*", "image", name)) + glob.glob(os.path.join(G, "vendors", "*", "*", "*", "image", name))
             ok("prop_file_found_%s_%s" % (dev, name), len(hits) == 1, hits)
             out.update((dev, h) for h in hits)
     return sorted(out)
@@ -71,14 +71,14 @@ def base_of(edits, sec, text=""):
 W = tempfile.mkdtemp(prefix="about_version_test.")
 try:
     sys.path.insert(0, os.path.dirname(XP))
-    import x50_props
+    import props as x50_props
     files = prop_files()
     ok("x50_family_prop_files", len(files) >= 8, files)
     sys.path.insert(0, os.path.join(G, "tools", "devices"))
     import layered
 
     def subs_of(dev):
-        """the KEY=VALUE words the recipe gives x50_props.py for this model (a family prop file names the model so)"""
+        """the KEY=VALUE words the recipe gives props.py for this model (a family prop file names the model so)"""
         b = layered.effective(os.path.join(G, "devices", dev, "build.conf"))
         return {"NAME": b.get("var.NAME", ""), "TAGP": b.get("var.TAGP", ""), "CODENAME": dev, "MODEL": b.get("var.MODEL", "")}
 
@@ -86,6 +86,7 @@ try:
         name = "%s_%s" % (dev, os.path.basename(pf))
         sw = ["%s=%s" % kv for kv in sorted(subs_of(dev).items())] if "@TAGP@" in open(pf).read() else []
         e = x50_props.read_edits(pf, "1.0.10-beta13", "202611230051", dict(w.split("=", 1) for w in sw))
+        sw = sw + ["MARK=" + layered.effective(os.path.join(G, "devices", dev, "build.conf"))["var.PROPMARK"]]
         d = os.path.join(W, name)
         for sub in ("base", "new"):
             os.makedirs(os.path.join(d, sub, "product", "etc"))
@@ -111,10 +112,10 @@ try:
     # a prop file may not write the row, and needs exactly one release name
     pf = os.path.join(W, "own_row.txt")
     open(pf, "w").write("[system]\nro.lineage.display.version=x (kmuradoff)\n[product]\nro.lumen.version=@V@\n")
-    rc, out = run(XP, "check", pf, pf, pf, pf, pf, pf, "t1", "202611230051")
+    rc, out = run(XP, "check", pf, pf, pf, pf, pf, pf, "t1", "202611230051", "MARK=#")
     ok("prop_file_own_row_refused", rc != 0 and "about_version.py" in out, out)
     open(pf, "w").write("[system]\nro.product.system.model=X\n[product]\n+ro.lumen.device=x\n")
-    rc, out = run(XP, "check", pf, pf, pf, pf, pf, pf, "t1", "202611230051")
+    rc, out = run(XP, "check", pf, pf, pf, pf, pf, pf, "t1", "202611230051", "MARK=#")
     ok("prop_file_without_version_refused", rc != 0 and "About row" in out, out)
     try:
         about_version.value("")
@@ -123,10 +124,12 @@ try:
         ok("value_rejects_empty_name", True)
 
     # the other recipes take the row's text from the same module, none writes its own
-    for rel in ("devices/horse_popular/image/z9x_props.py", "devices/goat_elegant/image/hb_props.py"):
+    s = open(XP).read()
+    ok("uses_about_version_props.py", "about_version.line(" in s, XP)   # the edit scheme's row: about_row above
+    for rel in ("devices/g0082/image/props.tsv", "devices/g0130/image/props.tsv"):
         s = open(os.path.join(G, rel)).read()
-        ok("uses_about_version_" + os.path.basename(rel), "about_version.line(" in s and "(kmuradoff)" not in s, rel)
-    for rel in ("devices/_family/x50/x50.build.conf", "devices/_family/rs30/rs30.build.conf", "devices/goat_elegant/build.conf"):
+        ok("uses_about_version_" + rel.split("/")[1], "\tabout\t" in s and "(kmuradoff)" not in s, rel)
+    for rel in ("vendors/xgimi/lines/x50/x50.build.conf", "vendors/xgimi/lines/rs30/rs30.build.conf", "devices/g0130/build.conf"):
         ok("stages_about_version_" + rel.split("/")[-1], "devices/_image/checks/about_version.py" in open(os.path.join(G, rel)).read())
     for rel in ("devices/g0111/image/steps.tsv", "devices/g0155/image/steps.tsv"):
         ok("image_check_step_" + rel.split("/")[1], re.search(r"^\*\trun_root\tabout_version\.py\tcheck\t\{mn\}/system/build\.prop\t", open(os.path.join(G, rel)).read(), re.M) is not None)

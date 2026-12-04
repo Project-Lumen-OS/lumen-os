@@ -282,7 +282,7 @@ public final class PictureSettingsRuleTest {
      * as the vendor reports it (getPictureMode reads 10 while any AI scene runs, vendor logs of the Z9X, HB and X50),
      * game off, SDR. Refused exactly when the row sits on that model's stock picture settings page (tree
      * image_mode_setting, Z9X image_mode_basic_setting / image_mode_prof_setting), with that page's text. The rows
-     * outside it (light, Boost, iris, picture mode, reset all, 3D and Lumen's Turn off DBLE in 3D under it, aspect, anti
+     * outside it (light, Boost, iris, picture mode, reset all, 3D and Lumen's Turn off DBLE / Original frame rate in 3D under it, aspect, anti
      * rainbow and its TITAN mode, Dolby curtain, colour filter) and every sound row stay free: no stock newsettings has an
      * AI sound rule. The Play 6 keeps its own dayao rule. The Lumen page Picture on all inputs is no stock row either: its
      * switch always answers, and a copy or an undo in a closed page gives the stock note itself (InputCopy.lockOf,
@@ -294,11 +294,11 @@ public final class PictureSettingsRuleTest {
                 "picture.anti_rbe", "picture.anti_rbe_mode", "picture.aspect", "picture.dv_screen", "picture.dv_screen.gain",
                 "picture.dv_screen.size",
                 "picture.iris", "picture.iris_light", "picture.reset_all", "picture.settings", "picture.style_filter",
-                "picture.custom_new", "picture.dble_off_3d"));
+                "picture.custom_new", "picture.dble_off_3d", "picture.native_fps_off_3d"));
         java.util.Set<String> hbOff = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.aspect",
                 "picture.reset_all", "picture.anti_rbe", "picture.custom_new"));
         java.util.Set<String> z9xOff = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.3d",
-                "picture.dble_off_3d", "picture.aspect", "picture.reset_all"));
+                "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.aspect", "picture.reset_all"));
         java.util.Set<String> z9xBasic = new java.util.HashSet<>(java.util.Arrays.asList("picture.pq", "picture.color_temp",
                 "picture.memc", "picture.reset", "picture.auto_switch"));
         for (String in : new String[]{"picture.inputs", "picture.inputs.same", "picture.inputs.copy", "picture.inputs.undo"}) {
@@ -307,7 +307,7 @@ public final class PictureSettingsRuleTest {
             z9xOff.add(in);
         }
         String[][] models = {{"g0111", "x50"}, {"g0100", "x50"}, {"g0155", "x50"}, {"g0170", "x50"}, {"h0061", "x50"}, {"h0062", "x50"}, {"h0063", "x50"},
-                {"goat_elegant", "hb"}, {"horse_popular", "z9x"}};
+                {"g0130", "hb"}, {"g0082", "z9x"}};
         Pattern key = Pattern.compile("\"((?:picture|sound|lamp|boost|game)[a-z0-9_.]*)\"\\s*:\\s*\\{");
         for (String[] m : models) {
             File mj = new File(g, "devices/" + m[0] + "/menu.json");
@@ -350,7 +350,7 @@ public final class PictureSettingsRuleTest {
      */
     private static void colorAccuracyParity(File g, String game) throws Exception {
         if (g == null || !new File(g, "devices").isDirectory()) return;
-        String[] models = {"g0111", "g0100", "g0155", "goat_elegant", "horse_popular"};
+        String[] models = {"g0111", "g0100", "g0155", "g0130", "g0082"};
         int[] contents = {0, 1, 4, 5};                                  // SDR, HDR10, HLG, HDR10+ (getHdrType)
         Pattern key = Pattern.compile("\"((?:picture|sound|lamp|boost|game)[a-z0-9_.]*)\"\\s*:\\s*\\{");
         for (String model : models) {
@@ -358,7 +358,7 @@ public final class PictureSettingsRuleTest {
             String s = new String(Files.readAllBytes(mj.toPath()), StandardCharsets.UTF_8);
             check(s.contains("\"color_accuracy\": [\"sdr\", \"hdr\", \"hdr10\"]"),
                     model + " offers Colour accuracy for SDR, HDR and HDR10 as the stock support list");
-            PictureSettingsRule.Layout l = "horse_popular".equals(model) ? PictureSettingsRule.BASIC_AND_PRO
+            PictureSettingsRule.Layout l = "g0082".equals(model) ? PictureSettingsRule.BASIC_AND_PRO
                     : PictureSettingsRule.ONE_PAGE;
             int end = s.indexOf("\"hints\"");
             Matcher k = key.matcher(end > 0 ? s.substring(0, end) : s);

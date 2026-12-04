@@ -18,7 +18,7 @@ AR, ROWS, OPT, AOC = A + "HbAudioRules.java", A + "HbOutputRows.java", A + "HbOu
 APR, JACK = A + "AudioPathReporter.java", A + "HbWiredJack.java"
 FEAT = "src/org/lumen/projector/hal/HbFeatures.java"
 FAM = "src/org/lumen/projector/Family.java"                 # the HB family adapter: its audio device callback
-BTRC = "../../devices/goat_elegant/image/hb_bt.rc"
+BTRC = "../../devices/g0130/image/hb_bt.rc"
 MUT = [
     # ---- the stock split lives in lumen-audio (StockVolume / PathSwitch, mutated by its own mutate.py); the HB adapter
     ("apr_own_switch", APR, "        PathSwitch.install(sApp, VENDOR);\n", ""),
@@ -74,17 +74,17 @@ SUITES = ["test/slider/run.sh", "test/audio/run.sh", "test/features/run.sh"]
 
 def tree(dst):
     # the HB app as its recipe assembles it (the one projector app: core, aidl-gmpf family, modules, test folders)
-    r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/assemble_app.py"), "--root", G, "--device", "goat_elegant",
+    r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/assemble_app.py"), "--root", G, "--device", "g0130",
                         "--app", "HbProjector", "--out", os.path.join(dst, "apps/HbProjector"), "--quiet"], capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit("assemble_app: " + r.stdout + r.stderr)
     # HbAudioRules asks lumen-audio SoundbarMode, check_wiring reads PathSwitch
     shutil.copytree(os.path.join(G, "apps/core/lumen-audio"), os.path.join(dst, "apps/core/lumen-audio"))
     # test/audio/check_wiring.py reads the stock Bluetooth absolute volume line of hb_bt.rc
-    os.makedirs(os.path.join(dst, "devices/goat_elegant/image"))
-    shutil.copy(os.path.join(G, "devices/goat_elegant/image/hb_bt.rc"), os.path.join(dst, "devices/goat_elegant/image/hb_bt.rc"))
+    os.makedirs(os.path.join(dst, "devices/g0130/image"))
+    shutil.copy(os.path.join(G, "devices/g0130/image/hb_bt.rc"), os.path.join(dst, "devices/g0130/image/hb_bt.rc"))
     # and the HB chip volume table and the recipe that ships it
-    for rel in ("devices/goat_elegant/audio/chip_volume.tsv", "devices/goat_elegant/app/HbProjector.layers"):
+    for rel in ("devices/g0130/audio/chip_volume.tsv", "devices/g0130/app/HbProjector.layers"):
         os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
         shutil.copy(os.path.join(G, rel), os.path.join(dst, rel))
 

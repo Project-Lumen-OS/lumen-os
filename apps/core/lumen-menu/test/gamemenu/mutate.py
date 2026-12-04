@@ -18,14 +18,14 @@ VIEW = PJ + 'panel/GmView.java'
 LIC = PJ + 'panel/GmLicences.java'
 ZJ = 'apps/LumenProjector/core/src/org/lumen/projector/'
 KEY = ZJ + 'KeyReceiver.java'
-G2 = 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/hal/Gmpf2Client.java'
-B2 = 'apps/core/lumen-gmpf/src/org/lumen/projector/hal/Gmpf2Base.java'   # the shared IGmpf2 body
-Z9F = 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java'
+G2 = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Gmpf2Client.java'
+B2 = 'vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/Gmpf2Base.java'   # the shared IGmpf2 body
+Z9F = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java'
 APPJ = ZJ + 'App.java'
-IO = 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xGameIo.java'   # the Z9X side of the shared game menu: its reads, writes and read-backs
+IO = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xGameIo.java'   # the Z9X side of the shared game menu: its reads, writes and read-backs
 RU = M + 'res/values-ru/lumen_strings_gm.xml'
 DE = M + 'res/values-de/lumen_strings_gm.xml'
-HB = 'devices/goat_elegant/app/HbProjector.layers'
+HB = 'devices/g0130/app/HbProjector.layers'
 
 MUTANTS = [
     # ---- game-theme-1128: the stock MENU_THEME row (Auto by default, kept per HDMI port, the picture changes at once)

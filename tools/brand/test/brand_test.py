@@ -5,7 +5,7 @@
   - the mark's facets equal the approved SVG of the board (D_Mark, column 2A) to 0.06 units
   - every contour that relies on the non-zero union is clockwise
   - the committed drawables are exactly what gen_drawables.py writes now, and parse as XML
-  - overlay/v1/bootanimation.zip passes gen_bootanim.py --check, hands part0 over to part1 without
+  - platform/image/bootanimation.zip passes gen_bootanim.py --check, hands part0 over to part1 without
     a step and keeps its still pixels still during the loop
   - its power-on sound part0/audio.wav is Stored, PCM 16 bit 48 kHz stereo, 2.0 to 3.5 s, the bytes of
     apps/core/lumen-audio/assets/lumen_audio/poweron.wav, and the checker refuses a compressed, mono, 44.1 kHz or too long one

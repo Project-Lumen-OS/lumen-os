@@ -7,7 +7,7 @@ every mutant, also on an error. Run from the tree root:
   python3 apps/core/lumen-download/test/mutate.py [NAME...]
 
 Prints KILLED / ALIVE per mutant and exits 1 when one stays alive or a mutation no longer applies. The apps' wiring
-has its own mutants: apps/core/lumen-updater/test/mutate.py, apps/LumenInstaller/test/mutate.py.
+has its own mutants: apps/core/lumen-updater/test/mutate.py, apps/installer/test/mutate.py.
 """
 import os
 import subprocess

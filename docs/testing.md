@@ -1,8 +1,7 @@
 # Host tests
 
-Lumen OS tests its Java code on a computer, without a projector or an emulator. Gradle builds and runs these tests
-only: every APK and image is still built by `apps/build_apk.sh` and `tools/build`, and no release gate reads anything
-Gradle writes.
+Lumen OS tests its Java code on a computer, without a projector or an emulator. Gradle builds and runs these tests;
+no release gate reads anything Gradle writes.
 
 | what | where |
 |---|---|
@@ -22,9 +21,8 @@ Needs JDK 17 or newer (`JAVA_HOME`), Python 3 and network on the first run. No A
 ```sh
 ./gradlew :lumen-signal:check          # unit tests, Robolectric tests, script checks
 ./gradlew :lumen-signal:pitest         # PIT; report in build/gradle/lumen-signal/reports/pitest/
-python3 tools/gradle/pit_report.py build/gradle/lumen-signal/reports/pitest/mutations.xml --survivors \
-    --equivalents apps/core/lumen-signal/test/pit-equivalents.tsv --check
-bash tools/gradle/ci.sh                # what CI runs: check + pitest + the PIT check of every module
+./gradlew :lumen-signal:pitCheck       # every surviving mutant killed or proven equivalent (test/pit-equivalents.tsv)
+./gradlew --continue hostTests         # what CI runs: check + pitest + pitCheck of every module
 ```
 
 Outputs go to `build/gradle/<module>/`, never into a source folder. A failed test prints
@@ -45,9 +43,10 @@ A host may keep a local Maven mirror of exactly the verified files (`tools/gradl
 
 ## CI
 
-`.github/workflows/host-tests.yml` runs `tools/gradle/ci.sh` on a GitHub-hosted Ubuntu runner for every push and pull
-request: `./gradlew check pitest` for every module on Gradle, then `pit_report.py --check` for each module with a
-`pit-equivalents.tsv` (red on a surviving mutant that is neither killed nor proven equivalent, or on a stale row).
+`.github/workflows/host-tests.yml` runs `./gradlew --continue hostTests` on a GitHub-hosted Ubuntu runner for every
+push and pull request: `check` and `pitest` of every module on Gradle, then `pitCheck` (`pit_report.py --check`) for
+each module with a `pit-equivalents.tsv` (red on a surviving mutant that is neither killed nor proven equivalent, or on
+a stale row).
 The JUnit, Robolectric and PIT reports are attached to the run. The job uses no secret and reads nothing outside the
 repository.
 

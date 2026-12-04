@@ -8,7 +8,7 @@ X50 Ultra (g0111), X50 Ultra Max (g0100), RS30 (g0155). One source module, copie
 
 | file | role |
 |---|---|
-| `devices/_remotes/remotes.tsv` | every XGIMI remote and remote-like input device known from the stock dumps (data) |
+| `vendors/xgimi/remotes/remotes.tsv` | every XGIMI remote and remote-like input device known from the stock dumps (data) |
 | `RemoteCatalog.java` | generated from the table by `tools/remotes/gen_catalog.py` (never edit by hand; `--check` is a test) |
 | `RemoteMatch` | which advertiser is a remote and may be bonded now (pure rules over the table) |
 | `RemotePairing` | LE scan windows, bond, re-pair of a reset remote, HID host connect, reconnect, battery, permissions |
@@ -16,7 +16,7 @@ X50 Ultra (g0111), X50 Ultra Max (g0100), RS30 (g0155). One source module, copie
 | `RemoteState` | snapshot for the Setup bridge (`remote_state`) and the menus |
 | `RemoteHost` | the only per-app part: setup event, boot reason rule, the app's own prompt blockers, standby |
 
-Hosts: `apps/common/projector/.../remote/ProjectorRemoteHost.java` (Z9X, HB, Play 6) and
+Hosts: `apps/LumenProjector/core/.../remote/ProjectorRemoteHost.java` (Z9X, HB, Play 6) and
 `apps/LumenProjector/host/activity/.../X50RemoteHost.java` (X50 family, RS30). Bluetooth itself is AOSP on every image (the stock
 vendor HAL `IBluetoothHci/default` on X50, RS30 and Titan, same rc), so there is no per-model Bluetooth code.
 
@@ -55,7 +55,7 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
   settings page (`do:pro:<row>`, "Professional: <row>", icon palette; lumen-menu CONTRACT.md section 27).
 - Icons: Material Symbols of the Lumen icon set `apps/core/lumen-icons` (`res/drawable/lumen_ic_*` there, rows in
   `tools/icons/icons.tsv`, `KeyIcons` names them), so every recipe that names module lumen-remote names lumen-icons too.
-- Which keys (data, `tools/remotes/gen_catalog.py` writes `keys/KeyTable.java`): `devices/_remotes/keys.tsv` (the
+- Which keys (data, `tools/remotes/gen_catalog.py` writes `keys/KeyTable.java`): `vendors/xgimi/remotes/keys.tsv` (the
   shortcut keys of every remote of `remotes.tsv` and the keyboard keys F1 to F12 and launch keys, never letters or
   digits), `fixed_keys.tsv` (arrows, OK, Home, Back, the gear, the microphone, the focus key, power and volume: never
   changed, so they always work), `key_actions.tsv` (input, HDMI 1 / 2, keystone, focus, quick settings: an action

@@ -1,0 +1,15 @@
+# The Flagship models of the RS30 3.5 line (line file `rs30-flagship`)
+
+XGIMI's RS30 3.5 line builds its 旗舰版 (Flagship) editions from one firmware, the athenathirtyfiveultramax project on
+the XGIMI CDN (v1.1.42, v1.1.66, v1.2.11; one .bin and one FULL zip for XR05C, XR06C and XR08C, the model chosen at
+boot). Lumen models here: the RS30 Ultra Max Flagship G0155 (`devices/g0155`) and the RS30 Pro Flagship G0171
+(`devices/g0171`); the RS30 Ultra Flagship G0169 (athena35ultrafs, the same tree) would join here.
+
+What the line file holds, once for its models (on the RS30 family `vendors/xgimi/lines/rs30`):
+- `rs30-flagship.device.conf`: the gmpf code table of the build (`devices/g0155/research/aidl_codes.tsv`, interface hash
+  3a8aa5e6: the v1.1.42, v1.1.66 and v1.2.11 tables are row for row the same);
+- `rs30-flagship.menu.json`: the rows of the athena35ultramax settings tree that differ from the RS30 family menu (iris
+  f/2.0 .. f/7.0 and dynamic, colour temperature with balanced, motion compensation with the original frame and its two
+  Lumen options, the iris light lock with the stock reason). The trees `athena35ultramax`, `athena35profs` and
+  `athena35ultrafs` are the same file content.
+Each model keeps its own identity, stock citations, hotspot name, firmware version and facts.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# hb_gmpf_hash_test.sh: the gmpf V1 hash rule of the Z9X HB apps (GmpfHash.java in apps/HbProjector and apps/LumenInfo;
+# hb_gmpf_hash_test.sh: the gmpf V1 hash rule of the Z9X HB apps (GmpfHash.java in apps/HbProjector and support/apps/LumenInfo;
 # apps/HbBoot, which had a third copy, is gone on this branch: it left the HB image in S7 and was removed as dead code,
 # design decision). On the Mac or Linux, javac only:
 #   bash tools/devices/test/hb_gmpf_hash_test.sh
@@ -21,9 +21,9 @@ trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
 ok() { PASS=$((PASS + 1)); echo "ok   $1"; }
 bad() { FAIL=$((FAIL + 1)); echo "FAIL $1"; }
-COPIES="apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/hal apps/LumenInfo/src/org/lumen/info/hal"
-TRANSPORTS="apps/LumenInfo/src/org/lumen/info/hal/HbGmpf.java"
-WIRE=apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/hal/AidlWire.java
+COPIES="vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal support/apps/LumenInfo/src/org/lumen/info/hal"
+TRANSPORTS="support/apps/LumenInfo/src/org/lumen/info/hal/HbGmpf.java"
+WIRE=vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/AidlWire.java
 
 # 1. one file
 first=""
@@ -103,8 +103,8 @@ n=$(grep -c 'new HashRule(GmpfHash\.V61624, GmpfHash\.V61712_FIRMWARE, GmpfHash\
 if [ "$n" = 1 ] && grep -q 'super(TAG, VERSION, RULE,' "$G/$WIRE"; then ok "transport: $WIRE guards with the GmpfHash rule"
 else bad "transport: $WIRE: the guard rule is not new HashRule(V61624, V61712_FIRMWARE, V61712) once"; fi
 mkdir -p "$W/s2/org/lumen/hal" "$W/s2/org/lumen/projector/hal" "$W/o2"
-cp "$G/apps/core/lumen-hal/src/org/lumen/hal/HashRule.java" "$W/s2/org/lumen/hal/"
-cp "$G/apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/hal/GmpfHash.java" "$W/s2/org/lumen/projector/hal/"
+cp "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java" "$W/s2/org/lumen/hal/"
+cp "$G/vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/GmpfHash.java" "$W/s2/org/lumen/projector/hal/"
 cat > "$W/s2/Same.java" <<'EOF'
 import org.lumen.projector.hal.GmpfHash;
 public class Same {
@@ -122,7 +122,7 @@ EOF
 if javac -d "$W/o2" $(find "$W/s2" -name '*.java') > "$W/j2.log" 2>&1 && java -cp "$W/o2" Same > "$W/same.log" 2>&1; then
   ok "the shared HashRule of the HB answers as GmpfHash.accepted"
 else bad "the shared HashRule of the HB: $(cat "$W/same.log" "$W/j2.log" 2>/dev/null | head -3 | tr '\n' ' ')"; fi
-lit=$(cd "$G" && grep -rlE '"(908de964|715affd0)' apps/LumenProjector/vendor/xgimi/aidl-gmpf/src apps/LumenInfo/src | grep -v '/GmpfHash\.java$')
+lit=$(cd "$G" && grep -rlE '"(908de964|715affd0)' vendors/xgimi/hal/aidl-gmpf/src support/apps/LumenInfo/src | grep -v '/GmpfHash\.java$')
 if [ -z "$lit" ]; then ok "no app source but GmpfHash.java has a gmpf hash literal"; else bad "a hash literal outside GmpfHash.java: $lit"; fi
 
 echo "hb_gmpf_hash_test: $PASS passed, $FAIL failed"

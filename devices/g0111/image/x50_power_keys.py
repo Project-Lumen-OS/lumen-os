@@ -7,10 +7,10 @@ the Z9X sends to org.lumen.projector/.KeyReceiver (own standby). The X50 image h
 keys did nothing (the design notes/B16). The stock X50 has these scancodes as the system power key
 (vendor .kl: POWER or XGIMI's KPPOWER), and its PhoneWindowManager ends a short press in a plain
 PowerManager.goToSleep (XgimiWindowManager.xgimiGotoSleep, no projector HAL call). So the X50 image turns exactly
-those lines back into KEYCODE_POWER WAKE; apps/X50PowerOverlay makes the framework sleep on a short press and open
+those lines back into KEYCODE_POWER WAKE; X50PowerOverlay makes the framework sleep on a short press and open
 the power menu on a long one. rs30-power: the XGIMI BT remotes' own power keys (stock KPPOWER 113 and SECONDARY_POWER
 185, services.jar XgimiWindowManagerDomestic.kPPowerPress: short = power menu, held = standby, with the light off = the
-light back) stay or become KEYCODE_STB_POWER WAKE (REMOTE, ADD), which apps/X50PowerOverlay sends to
+light back) stay or become KEYCODE_STB_POWER WAKE (REMOTE, ADD), which X50PowerOverlay sends to
 org.lumen.x50.projector/.KeyReceiver also while asleep; IR, keypad and the other remotes keep the system power key as
 the fallback. t12 adds stock scancodes the base drops (ADD); GEAR_HOLD names the stock MENU scancodes
 (the gear held): ALL_APPS in the published 1.0.9 base becomes the gear hold key, a gear hold line is kept as it is.
@@ -49,7 +49,7 @@ RESUME = {
     "Vendor_3697_Product_0001.kl": (116,),
 }
 RESUME_NOTE = "  # X50: the vendor power HAL's STR resume key, wake only (devices/g0111/image/x50_power_keys.py RESUME)"
-# The shared rule of every model (devices/_image/resume_key.py) is in the base layouts since then (overlay/v1/keylayout:
+# The shared rule of every model (devices/_image/resume_key.py) is in the base layouts since then (vendors/xgimi/image/keylayout:
 # "key 116 WAKEUP"): a later base that has it keeps its line as it is; the 1.0.9 base gets the edit above.
 RESUME_DONE = re.compile(r"^key[ \t]+(\d+)[ \t]+WAKEUP([ \t]+#.*)?$")
 # rs30-power: file -> scancodes that must be "STB_POWER WAKE" in the base and stay so, the line's note rewritten: the
@@ -65,13 +65,16 @@ REMOTE = {
 REMOTE_NOTE = "  # XGIMI: KPPOWER (BT remote); the remote power key -> org.lumen.x50.projector (devices/g0111/image/x50_power_keys.py)"
 SECONDARY = (185, "STB_POWER WAKE", "XGIMI: SECONDARY_POWER (BT remote); the remote power key, as KPPOWER (stock kPPowerPress)")
 # t12: stock X50 scancodes the Z9X base layouts drop, added at the end of the file (the scancode must be absent in the
-# base): file -> (scancode, Android key, comment). Routed by apps/X50PowerOverlay global_keys.xml to
+# base): file -> (scancode, Android key, comment). Routed by X50PowerOverlay global_keys.xml to
 # org.lumen.x50.projector/.KeyReceiver; rs30-power: 185 SECONDARY_POWER of the 000d remotes (stock 3838 / 3840 / 3841 /
 # 3842) as the remote power key. Left unmapped on purpose (stock handler not proven or no Lumen function):
 # 1d5a:c081 185 SECONDARY_POWER (its power key stays the system one), IR 0001 60/87 OSD, 63 ROTATE, 65 ZOOM_SHIFT,
-# 79 SOURCE_USB, 184-189 picture / CAST keys, 3843 picture keys. The custom keys SHORTCUT_1..4 (3843, and 135 / 136 of
-# the RS30's 3840) are MACRO_1..4 for "Remote buttons" (devices/_remotes/keys.tsv, stock X50 / RS30 / Titan bind a
-# function to them); a later base that already has the same line (overlay/v1/keylayout) keeps it as it is.
+# 79 SOURCE_USB, 184-189 picture / CAST keys, the 3843 picture mode keys (206 STANDARD_HW, 174 MOVIE, 234 VIVID, 210
+# TV_HW, 130 PATTERN). The 3843 PICTURE_MODE key (172; stock TITAN 1.3.38 and X50 open Settings image/mode with it) is
+# TV_ZOOM_MODE, the picture mode popup, as the RS30 remote's (devices/g0155/image/rs30_menu_keys.py; a TITAN Noir Max
+# user, beta19: "the picture settings button does nothing"). The custom keys SHORTCUT_1..4 (3843, and 135 / 136 of
+# the RS30's 3840) are MACRO_1..4 for "Remote buttons" (vendors/xgimi/remotes/keys.tsv, stock X50 / RS30 / Titan bind
+# a function to them); a later base that already has the same line (vendors/xgimi/image/keylayout) keeps it as it is.
 ADD = {
     "Vendor_000d_Product_3840.kl": ((64, "TV_AUDIO_DESCRIPTION", "XGIMI: MUSIC_SOUNDERMODE; stock Bluetooth speaker mode, not ported: a notice only"),
                                     (88, "TV_DATA_SERVICE", "XGIMI: RC_LOW_BATTERY; remote battery notice"),
@@ -83,6 +86,7 @@ ADD = {
     "Vendor_3697_Product_0001.kl": ((81, "TV_DATA_SERVICE", "XGIMI: IR_LOW_BATTERY; remote battery notice"),),
     "Vendor_000d_Product_3843.kl": ((87, "FOCUS", "XGIMI: FOCUS_AUTO_NEW; auto focus"),
                                     (62, "TV_CONTENTS_MENU", "XGIMI: FOCUS_MAN_NEW; manual focus"),
+                                    (172, "TV_ZOOM_MODE", "XGIMI: PICTURE_MODE; the picture mode popup"),
                                     (135, "MACRO_1", "XGIMI: SHORTCUT_1; custom key 1, Remote buttons"),
                                     (136, "MACRO_2", "XGIMI: SHORTCUT_2; custom key 2, Remote buttons"),
                                     (217, "MACRO_3", "XGIMI: SHORTCUT_3; custom key 3, Remote buttons"),
@@ -91,9 +95,9 @@ ADD = {
 # The gear held: the X50 remotes detect the hold themselves and send the stock MENU scancode once (stock X50 v1.2.64
 # vendor/usr/keylayout: 000d:3840 / 3838 / 3843 "key 127 MENU", IR 3697:0001 and keypad 3697:0002 "key 139 MENU"; the
 # remote B970C hint long_press_reset). Stock xhplayer InputActivity.dispatchKeyEvent opens the game menu on MENU UP and
-# newsettings KeyStoneWind.onKey resets the corners on it. The base layouts (overlay/v1/keylayout, since the shared
+# newsettings KeyStoneWind.onKey resets the corners on it. The base layouts (vendors/xgimi/image/keylayout, since the shared
 # gear-hold fix, tools/devices/test/keylayout_gear_test.py) map every one of them to TV_MEDIA_CONTEXT_MENU, a global key
-# that apps/X50PowerOverlay sends to org.lumen.x50.projector/.KeyReceiver = the long gear press (game menu on HDMI game
+# that X50PowerOverlay sends to org.lumen.x50.projector/.KeyReceiver = the long gear press (game menu on HDMI game
 # mode, corner reset on the four-corner screen, else Android settings). The X50 image is composed from the PUBLISHED
 # Z9X 1.0.9 image (base.sha256), whose layouts predate that fix and map all five to ALL_APPS (PhoneWindowManager
 # consumes it, so the app in front never sees the hold). The edit turns exactly those ALL_APPS lines into the gear hold
@@ -109,7 +113,7 @@ GEAR_HOLD = {
     "Vendor_3697_Product_0002.kl": (139,),
 }
 # The stock custom shortcut key (BT 184 SHORTCUT): ALL_APPS in the 1.0.9 base (PhoneWindowManager consumed it), the
-# global key TV_RADIO_SERVICE since "Remote buttons" (overlay/v1/keylayout): the app or action the user gave it, else the app list
+# global key TV_RADIO_SERVICE since "Remote buttons" (vendors/xgimi/image/keylayout): the app or action the user gave it, else the app list
 # (not FEATURED_APP_1: Android 14 PhoneWindowManager eats it before the global keys, apps/core/lumen-remote/test/keys/check_keys.py).
 SHORTCUT_KEY = "TV_RADIO_SERVICE"
 SHORTCUT_BASE109 = "ALL_APPS"
@@ -122,7 +126,7 @@ SHORTCUT = {
 }
 ADD_NOTE = " -> org.lumen.x50.projector (devices/g0111/image/x50_power_keys.py)"
 # The base's note above an unmapped 185 ("# key 185 SECONDARY_POWER (not mapped yet ... getevent ...)" plus its "#   "
-# lines, overlay/v1/keylayout) is wrong once SECONDARY maps it: it goes with the addition (the design notes
+# lines, vendors/xgimi/image/keylayout) is wrong once SECONDARY maps it: it goes with the addition (the design notes
 # P3-4). Files that keep 185 unmapped (1d5a:c081) keep the note.
 STALE_185 = re.compile(r"^#[ \t]*key[ \t]+185[ \t]+SECONDARY_POWER\b")
 STALE_185_MORE = "#   "

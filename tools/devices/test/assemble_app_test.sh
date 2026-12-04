@@ -32,11 +32,11 @@ for r in "$G"/devices/*/app/*.layers; do
   [ -f "$r" ] || continue
   expect "recipe_${r#$G/}" 0 'files (bases' "$r"
 done
-# a family recipe (devices/_family/<f>/app) assembles for every model that sees it
+# a family recipe (vendors/<v>/<axis>/<f>/app) assembles for every model that sees it
 for c in $(cd "$G/devices" && ls -d */ | tr -d / | grep -v '^_'); do
   [ -f "$G/devices/$c/device.conf" ] || continue
   python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --recipes "$c" | while IFS=$(printf '\t') read -r app rel; do
-    case $rel in devices/_family/*) echo "$c $app" ;; esac
+    case $rel in vendors/*) echo "$c $app" ;; esac
   done
 done > "$W/family_recipes"
 while read -r c app; do
@@ -44,11 +44,16 @@ while read -r c app; do
 done < "$W/family_recipes"
 [ -s "$W/family_recipes" ] || { echo "FAIL no family recipe found"; FAIL=$((FAIL + 1)); }
 # --modules: every module folder the recipe takes (the list the mutators' scratch copies take)
-expect modules_own 0 '^apps/core/lumen-gmpf$' --device goat_elegant --app HbProjector --modules
+expect modules_own 0 '^vendors/xgimi/modules/lumen-gmpf$' --device g0130 --app HbProjector --modules
 expect modules_family 0 '^apps/core/lumen-cec$' --device g0111 --app X50Projector --modules
 expect modules_no_recipe 1 'no recipe' --device g0111 --app NoSuchApp --modules
 # the About page's DLP controller table (lumen-about assets) reaches the projector app of the models it names
 expect about_table_x50 0 ' assets/lumen_about/dlp_parts.tsv$' --device g0111 --app X50Projector --list /dev/stdout
+# --version: the version line of the model's recipe (one HDMI input app, three builds), else the folder's BUILD_VERSION
+expect version_hb 0 '^111 1.0.8$' --device g0130 --app HbTvInput --version
+expect version_x50_family 0 '^109 1.0.8$' --device h0063 --app X50TvInput --version
+expect version_none 0 '^$' --device g0082 --app Z9xTvInput --version
+expect version_folder 0 '^[0-9][0-9]* [0-9][0-9.]*$' --device g0082 --app Z9xAirPlay --version
 
 # a small two-layer app in the scratch dir: base B (a, b, c/d), top T
 mkdir -p "$W/B/c" "$W/T"
@@ -168,6 +173,17 @@ rm -r "$W/M/lumen-x/res/drawable"
 printf '%s\n' "module ${W#/}/M/lumen-x" > "$W/frag.modules"
 printf '%s\n' "app Test" "include ${W#/}/frag.modules" "top ${W#/}/T2" > "$W/r.layers"
 expect modules_through_include 0 "^${W#/}/M/lumen-x\$" "$W/r.layers" --modules
+# version CODE NAME: a model's build version of a shared app; one line, a number code, never in a fragment
+printf '%s\n' "app Test" "include ${W#/}/frag.modules" "top ${W#/}/T2" "version 12 1.2" > "$W/r.layers"
+expect version_line 0 'files (bases' "$W/r.layers"
+printf '%s\n' "app Test" "include ${W#/}/frag.modules" "top ${W#/}/T2" "version 1.2 12" > "$W/r.layers"
+expect version_not_a_code 1 'cannot read' "$W/r.layers"
+printf '%s\n' "app Test" "include ${W#/}/frag.modules" "top ${W#/}/T2" "version 12 1.2" "version 13 1.3" > "$W/r.layers"
+expect version_twice 1 'cannot read' "$W/r.layers"
+printf '%s\n' "module ${W#/}/M/lumen-x" "version 12 1.2" > "$W/frag.modules"
+printf '%s\n' "app Test" "include ${W#/}/frag.modules" "top ${W#/}/T2" > "$W/r.layers"
+expect version_in_fragment 1 'gives no version line' "$W/r.layers"
+printf '%s\n' "module ${W#/}/M/lumen-x" > "$W/frag.modules"
 rm "$W/M/lumen-x/module.conf"
 mrecipe
 expect module_no_conf 1 'has no module.conf' "$W/r.layers"

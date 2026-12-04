@@ -2,7 +2,7 @@
 # mt9681) with XGIMI overseas stock firmware v1.2.99 (official FULL OTA, ~/Titan_Noir/d797d293189b436ab7eb040dee90bd67-v1-2-99.zip
 # on xgimi-builder, md5 67805866..., sha256 2923e597...). Interface hash ad74d059b11cf5c5816cff11e285f8ec3bdc9270
 # (X50 v1.2.64: 715affd0..., v1.2.54: ecadd76e..., the TITAN v1.2.54 OTA has the X50 v1.2.54 hash). 1219 rows (1159
-# methods, 12 callback, 48 meta). Made with the HB generators (devices/goat_elegant/research/gen: ndk_codes.py on
+# methods, 12 callback, 48 meta). Made with the HB generators (devices/g0130/research/gen: ndk_codes.py on
 # vendor/lib/xgimi.hardware.gmpf-V1-ndk.so sha256 d341d6f1..., java_codes.py on system_ext/framework/com.xgimi.middle.jar
 # sha256 a05f69fa..., merge_codes.py). Against aidl_codes.tsv (X50 v1.2.64): all 1199 rows there are here with the same
 # code, method, signature and NDK proxy arguments, v1.2.99 only appends DisplayManager 224..232 (3D sync, colour point

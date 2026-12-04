@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_game_picture_free">게임 모드에서 화질 모드 허용</string>
+    <string name="lumen_m_game_native_fps">게임 모드에서 원본 프레임 속도 허용</string>
 </resources>

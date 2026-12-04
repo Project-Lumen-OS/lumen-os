@@ -1,0 +1,6 @@
+app       LumenSystemUIOverlay
+# SystemUI's volume dialog side (static RRO on com.android.systemui, no code): the folder as it is, its only
+# layer (tools/devices/assemble_app.py); its APK name and package stay from before the folder was named by its
+# function (arch-cleanup 4e)
+base      apps/overlays/systemui
+skip      build/ test/ *.apk README*.md .DS_Store app.layers

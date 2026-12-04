@@ -131,6 +131,68 @@ public final class QpdLayoutTest {
         return m == null ? null : Arrays.asList(m[0], m[1], m[2]);
     }
 
+    /** The move with the cells' places on the card ({left, right} design px). */
+    private static String mvSpan(List<List<String>> rows, java.util.Map<String, int[]> at, String from, int dir) {
+        for (int r = 0; r < rows.size(); r++) {
+            int c = rows.get(r).indexOf(from);
+            if (c >= 0) return at(rows, QpdLayout.move(rows, r, c, dir, POPUPS::contains, QpdLayout.SLIDER::equals, false, at::get));
+        }
+        return "NOT FOUND " + from;
+    }
+
+    private static void put(java.util.Map<String, int[]> m, String k, int l, int r) { m.put(k, new int[]{l, r}); }
+
+    /**
+     * Two wide tiles side by side (TITAN user 2026-12-01): UP / DOWN between tile rows go to the tile under the middle
+     * of the focused one (QuickPacker.under), the header keeps its own rule, and on the default card (a wide tile and
+     * two small ones in every row) that is the move by column it always was.
+     */
+    static void twoWide() {
+        List<List<String>> g = Arrays.asList(Arrays.asList("theme", "edit", "general"), Arrays.asList("picture", "input"),
+                Arrays.asList("sound", "focus", "bluetooth", "eye"), Arrays.asList("game", "keystone", "zoom"), Arrays.asList("lamp"));
+        java.util.Map<String, int[]> at = new java.util.HashMap<>();
+        put(at, "picture", 0, 264); put(at, "input", 280, 544);
+        put(at, "sound", 0, 124); put(at, "focus", 140, 264); put(at, "bluetooth", 280, 404); put(at, "eye", 420, 544);
+        put(at, "game", 0, 272); put(at, "keystone", 288, 408); put(at, "zoom", 424, 544); put(at, "lamp", 0, 544);
+        put(at, "theme", 300, 360); put(at, "edit", 372, 432); put(at, "general", 444, 504);   // the circles, right
+        eq("two wide: DOWN from the right wide tile to the first tile under it", "bluetooth", mvSpan(g, at, "input", QpdLayout.DOWN));
+        eq("two wide: DOWN from the left wide tile", "sound", mvSpan(g, at, "picture", QpdLayout.DOWN));
+        eq("two wide: UP from the second square to the left wide tile", "picture", mvSpan(g, at, "focus", QpdLayout.UP));
+        eq("two wide: UP from the third square to the right wide tile", "input", mvSpan(g, at, "bluetooth", QpdLayout.UP));
+        eq("two wide: UP from the fourth square to the right wide tile", "input", mvSpan(g, at, "eye", QpdLayout.UP));
+        eq("two wide: DOWN from the third square to the small tile under it", "keystone", mvSpan(g, at, "bluetooth", QpdLayout.DOWN));
+        eq("two wide: UP from that small tile back", "bluetooth", mvSpan(g, at, "keystone", QpdLayout.UP));
+        eq("two wide: UP from the last small tile to the fourth square", "eye", mvSpan(g, at, "zoom", QpdLayout.UP));
+        eq("two wide: DOWN to the slider", "lamp", mvSpan(g, at, "zoom", QpdLayout.DOWN));
+        eq("two wide: UP from the slider to the tile over most of it, as before", "game", mvSpan(g, at, "lamp", QpdLayout.UP));
+        eq("two wide: UP into the header keeps its rule", "edit", mvSpan(g, at, "input", QpdLayout.UP));
+        eq("two wide: DOWN from the header keeps its rule", "input", mvSpan(g, at, "edit", QpdLayout.DOWN));
+        eq("two wide: DOWN from the first circle to the first tile, as before", "picture", mvSpan(g, at, "theme", QpdLayout.DOWN));
+        eq("two wide: LEFT / RIGHT stay in the row", "picture", mvSpan(g, at, "input", QpdLayout.LEFT));
+        eq("two wide: without places the move by column", "focus", at(g, QpdLayout.move(g, 1, 1, QpdLayout.DOWN, POPUPS::contains)));
+        eq("two wide: a cell without a place moves by column", "focus",
+                at(g, QpdLayout.move(g, 1, 1, QpdLayout.DOWN, POPUPS::contains, QpdLayout.SLIDER::equals, false, k -> null)));
+        // the default card: every UP / DOWN with places equals the move by column
+        List<List<String>> d = z9x(false);
+        java.util.Map<String, int[]> dp = new java.util.HashMap<>();
+        for (int r = 1; r < d.size(); r++) {
+            List<String> row = d.get(r);
+            for (int c = 0; c < row.size(); c++) {
+                if (row.size() == 1) put(dp, row.get(c), 0, 544);
+                else if (c == 0) put(dp, row.get(c), 0, 272);
+                else put(dp, row.get(c), 288 + (c - 1) * 136, 408 + (c - 1) * 136);
+            }
+        }
+        for (int r = 0; r < d.size(); r++) {
+            for (int c = 0; c < d.get(r).size(); c++) {
+                for (int dir : new int[]{QpdLayout.UP, QpdLayout.DOWN}) {
+                    eq("default card: " + d.get(r).get(c) + " " + dir + " as by column",
+                            at(d, QpdLayout.move(d, r, c, dir, POPUPS::contains)), mvSpan(d, dp, d.get(r).get(c), dir));
+                }
+            }
+        }
+    }
+
     public static void main(String[] a) {
         List<List<String>> g = z9x(false);
         // ---- rows: the requested order, no hole
@@ -323,8 +385,11 @@ public final class QpdLayoutTest {
         eq("taller than the screen starts at the margin", 40, QpdLayout.popupTop(600, 1200));
         eq("max height", 1000, QpdLayout.popupMaxH());
         eq("popup right of the card with a gap", true, QpdLayout.POP_X > QpdLayout.CARD_X + QpdLayout.CARD_W);
-        eq("grid fills the card", QpdLayout.CARD_W - 2 * QpdLayout.CARD_PAD,
-                QpdLayout.WIDE_W + 2 * QpdLayout.SMALL_W + 2 * QpdLayout.GAP);
+        eq("grid fills the card", QpdLayout.CARD_W - 2 * QpdLayout.CARD_PAD, org.lumen.menu.quick.QuickPacker.INNER);
+        eq("a wide tile and two small ones fill a line", org.lumen.menu.quick.QuickPacker.INNER,
+                272 + 2 * org.lumen.menu.quick.QuickPacker.TILE + 2 * org.lumen.menu.quick.QuickPacker.GAP);
+        eq("two wide tiles fill a line", org.lumen.menu.quick.QuickPacker.INNER, 2 * org.lumen.menu.quick.QuickPacker.WIDE_PAIR
+                + org.lumen.menu.quick.QuickPacker.GAP);
         check("window holds card and popup", QpdLayout.WINDOW_W >= QpdLayout.POP_X + QpdLayout.POP_W);
 
         // ---- popup width: the prototype's 440, wider up to 520 for a long row, never narrower, never wider
@@ -472,6 +537,7 @@ public final class QpdLayoutTest {
         eq("label box: the prototype's 64 for a level", 64f, QpdLayout.labelBox(40f, 1f));
         eq("label box: wider for a long option name", 150f, QpdLayout.labelBox(300f, 2f));
 
+        twoWide();
         disabledGrey();
 
         System.out.println("QpdLayoutTest: " + pass + " passed, " + fail + " failed");

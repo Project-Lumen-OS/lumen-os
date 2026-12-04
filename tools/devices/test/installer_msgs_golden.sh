@@ -20,11 +20,11 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-SUITES_DEFAULT="tools/ota/test/installer_edition.sh tools/ota/test/installer_blobs.sh tools/ota/test/installer_gapps.sh
-tools/ota/test/installer_profiles.sh tools/ota/test/installer_play6.sh tools/ota/test/installer_play6_gapps.sh
+SUITES_DEFAULT="release/ota/test/installer_edition.sh release/ota/test/installer_blobs.sh release/ota/test/installer_gapps.sh
+release/ota/test/installer_profiles.sh release/ota/test/installer_play6.sh release/ota/test/installer_play6_gapps.sh
 tools/devices/test/installer_hb.sh tools/devices/test/installer_x50.sh tools/devices/test/installer_x50_blobs.sh
-tools/devices/test/installer_ps1_hb.sh tools/ota/test/installer_ps1_play6.sh
-tools/ota/test/installer_ps1_gapps.sh"
+tools/devices/test/installer_ps1_hb.sh release/ota/test/installer_ps1_play6.sh
+release/ota/test/installer_ps1_gapps.sh"
 
 # the capture hook, put right after every line that runs the installer into $C/out
 HOOK='__rc=$?; [ -z "${LUMEN_TEST_CAPTURE:-}" ] || { __n=$(ls "$LUMEN_TEST_CAPTURE" | wc -l | tr -d " "); { cat "$C/out"; echo "--- exit $__rc"; for __l in adb fb; do [ ! -f "${FB:-/nonexistent}/$__l.log" ] || { echo "--- $__l.log"; cat "$FB/$__l.log"; }; done; } | sed -e "s|$W|<W>|g" -e "s/^[0-9][0-9]:[0-9][0-9]:[0-9][0-9] /HH:MM:SS /" > "$LUMEN_TEST_CAPTURE/$(printf %05d $((__n + 1)))"; }; (exit $__rc)'

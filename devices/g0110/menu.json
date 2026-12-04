@@ -1,5 +1,5 @@
 {
-  "include": "devices/_family/mira/mira.menu.json",
+  "include": "vendors/xgimi/lines/mira/mira.menu.json",
   "device": "g0110",
   "model": "G0110",
   "note": "XGIMI MIRA 4K Pro (G0110, Product_bollywoodpro, MIRA line): its stock settings tree (settings_tree_product_bollywoodpro, newsettings 6.03.00.105 of v1.3.1) against the G0155 tree is the line's (devices/_family/mira/mira.menu.json); facts research/stock_v131.tsv.",

@@ -61,7 +61,7 @@ def tree(dst):
     # StrNotice and its texts) and the HB HAL code live there
     for rel in ("apps/LumenProjector/core/src", "apps/LumenProjector/core/res", "apps/LumenProjector/core/test/beta6",
                 "apps/LumenProjector/core/test/power",
-                "apps/LumenProjector/vendor/xgimi/aidl-gmpf"):
+                "vendors/xgimi/hal/aidl-gmpf"):
         shutil.copytree(os.path.join(G, rel), os.path.join(dst, rel), ignore=shutil.ignore_patterns("build"))
     # the strings files as the APK resolves them (tools/i18n/res_strings.py over the shared texts)
     shutil.copytree(os.path.join(G, "apps/core/lumen-common-strings/res"), os.path.join(dst, "apps/core/lumen-common-strings/res"))
@@ -72,7 +72,7 @@ def tree(dst):
     for f in ("menu_layers.py", "layered.py"):
         shutil.copy2(os.path.join(G, "tools/devices", f), os.path.join(dst, "tools/devices", f))
 
-SRC_BASES = ("apps/LumenProjector/vendor/xgimi/aidl-gmpf", "apps/LumenProjector/core")
+SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/core")
 
 
 def path(root, rel):

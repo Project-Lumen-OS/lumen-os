@@ -48,24 +48,23 @@ ok('if (firstDown && setupDone(ctx, "source")) org.lumen.source.SourceKey.press(
 x50 = read("apps", "LumenProjector", "host", "activity", "src", "org", "lumen", "x50", "projector", "KeyReceiver.java")
 ok('case KeyEvent.KEYCODE_TV_INPUT:' in x50 and 'if (down && e.getRepeatCount() == 0) SourceReceiver.press(c, "key");' in x50,
    "X50: Source key -> SourceReceiver.press on the first DOWN")
-gk = read("apps", "X50PowerOverlay", "res", "xml", "global_keys.xml")
+gk = read(*layered.vendor_path(G, "platforms/mt9681/overlays/framework/res/xml/global_keys.xml").split(os.sep))
 ok('<key keyCode="KEYCODE_TV_INPUT" component="org.lumen.x50.projector/.KeyReceiver" />' in gk, "X50 RRO: Source to the X50 app")
-for f in ("Z9xFrameworkKeysOverlay", "HbFrameworkOverlay", "Play6FrameworkOverlay"):
-    ok('<key keyCode="KEYCODE_TV_INPUT" component="org.lumen.projector/.KeyReceiver" />' in read("apps", f, "res", "xml", "global_keys.xml"),
-       f + ": Source to org.lumen.projector")
-for rel in ("apps/common/projector/src/org/lumen/projector/source/SourceRequestReceiver.java",):
+ok('<key keyCode="KEYCODE_TV_INPUT" component="org.lumen.projector/.KeyReceiver" />' in read(*"apps/overlays/framework/res/xml/global_keys.xml".split("/")),
+   "the framework RRO of Z9X, HB and Play 6: Source to org.lumen.projector")
+for rel in ("apps/LumenProjector/core/src/org/lumen/projector/source/SourceRequestReceiver.java",):
     ok('org.lumen.source.SourceKey.press(ctx, "show_source");' in read(*rel.split("/")), rel + ": Source request = the key's step")
 ok('SourceKey.press(c, why);' in read("apps", "LumenProjector", "host", "activity", "src", "org", "lumen", "x50", "projector", "SourceReceiver.java"),
    "X50 Source request = the key's step")
 
 # an older HDMI viewer (no quiet mark) shows its own banner in the card's place: the card stands aside for HDMI steps
-ok('<meta-data android:name="org.lumen.tvinput.source_key_quiet" android:value="true" />' in read("apps", "LumenTvInput", "AndroidManifest.xml"),
-   "LumenTvInput: the quiet mark the card checks")
+ok('<meta-data android:name="org.lumen.tvinput.source_key_quiet" android:value="true" />' in read("apps", "tvinput", "AndroidManifest.xml"),
+   "apps/tvinput: the quiet mark the card checks")
 ok('final boolean card = s.shown <= 0 || SourceInputs.viewerQuiet(app);' in key and 'if (card) osd(app).show(' in key
    and 'else osd(app).hideNow();' in key, "SourceKey: the card stands aside for HDMI steps under an older viewer")
 ok('static final String QUIET_MARK = "org.lumen.tvinput.source_key_quiet";' in read("apps", "core", "lumen-source", "src", "org", "lumen", "source", "SourceInputs.java"),
    "SourceInputs: the same mark name")
-ok('static final String REASON_SOURCE_KEY = "source_key";' in read("apps", "LumenTvInput", "src", "org", "lumen", "tvinput", "PassthroughActivity.java")
+ok('static final String REASON_SOURCE_KEY = "source_key";' in read("apps", "tvinput", "src", "org", "lumen", "tvinput", "PassthroughActivity.java")
    and 'public static final String REASON_KEY = "source_key";' in key, "viewer and module agree on the reason")
 
 # the card slides in once; a press while it is up only changes the text and restarts the timer
@@ -83,7 +82,7 @@ ok("Overlays.passive(" in osd and "FLAG_NOT_FOCUSABLE" not in osd,
 ok("LumenTheme.palette(c)" in osd, "SourceOsd: the palette of the one theme switch")
 
 # nothing of the old right side list is left
-for p in glob.glob(os.path.join(G, "apps", "**", "*.java"), recursive=True):
+for p in [p for top in ("apps", "vendors") for p in glob.glob(os.path.join(G, top, "**", "*.java"), recursive=True)]:
     s = open(p, encoding="utf-8").read()
     rel = os.path.relpath(p, G)
     ok(not re.search(r"\bSourceOverlay\.(toggle|showFromQuickPanel|openPort)\b|class SourceOverlay\b|class SourceRow\b", s),
@@ -93,9 +92,10 @@ for p in glob.glob(os.path.join(G, "apps", "**", "*.java"), recursive=True):
 sys.path.insert(0, os.path.join(G, "tools", "i18n"))
 import res_strings  # noqa: E402  (strings files as the APK resolves them)
 base, mod = {}, {}
-for d in sorted(os.listdir(os.path.join(G, "apps", "common", "projector", "res"))):
-    if d.startswith("values"):
-        base[d] = {k: v for k, v in res_strings.strings(os.path.join(G, "apps", "common", "projector", "res", d, "strings_source.xml")).items()
+CR = os.path.join(G, "apps", "LumenProjector", "core", "res")     # the source texts of the core (core.shared)
+for d in sorted(os.listdir(CR)):
+    if d.startswith("values") and os.path.isfile(os.path.join(CR, d, "strings_source.xml")):
+        base[d] = {k: v for k, v in res_strings.strings(os.path.join(CR, d, "strings_source.xml")).items()
                    if k in ("source_home", "source_hdmi")}
         mod[d] = {k[len("lumen_source_"):]: v for k, v in res_strings.strings(os.path.join(M, "res", d, "lumen_source_strings.xml")).items()
                   if k in ("lumen_source_home", "lumen_source_hdmi")}

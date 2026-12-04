@@ -104,7 +104,7 @@ public final class ToastRuleTest {
                         + "                extraFlags | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE\n"
                         + "                        | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);")
                         && !sys.contains("setTrustedOverlay"));
-        String curtain = Check.read(new File(g, "apps/common/projector/src/org/lumen/projector/power/WakeCurtain.java"));
+        String curtain = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/power/WakeCurtain.java"));
         c.ok("the power curtain is the theme's system window",
                 curtain.contains("WindowManager.LayoutParams lp = Overlays.system(ViewGroup.LayoutParams.MATCH_PARENT,")
                         && !curtain.contains("TYPE_SYSTEM_OVERLAY,") && !curtain.contains("new WindowManager.LayoutParams("));

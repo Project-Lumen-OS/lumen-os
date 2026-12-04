@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # check_aidl_hal_unban_test.sh: the per-app unban list and the argument ranges of tools/devices/check_aidl_hal.py
 # (t20, decision 2026-11-10: the X50 menu apps/X50Projector may send correctKeystone 11, setTiltShiftMove 88 and
-# autoFocus 3, BANNED rows of devices/goat_elegant/research/banned.tsv, each only with its argument range;
+# autoFocus 3, BANNED rows of devices/g0130/research/banned.tsv, each only with its argument range;
 # devices/g0111/research/unbanned_x50projector.tsv).
 #
 #   bash tools/devices/test/check_aidl_hal_unban_test.sh
 #
 # Must pass: the menu with its unban list. Must fail: the menu without it (rule 4 for each of the three); the eye guard
-# apps/X50EyeGuard (or the menu's sources under another app name) given a 11 Call and the menu's list (the list is for
+# apps/eyeguard (or the menu's sources under another app name) given a 11 Call and the menu's list (the list is for
 # another app: nothing of it applies); a 11 Call whose range differs from the list, or has none; a list row whose
 # range differs from the allow list, a REVIEW row (56) in the list, a list row that is no Call; a malformed range and a
 # Call range that differs from its allow-list row (rule 8). Registry: check_hal.py passes --unbanned only to the menu's
@@ -17,8 +17,8 @@
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
 R=$G/devices/g0111/research
-B=$G/devices/goat_elegant/research/banned.tsv
-MOD=$G/apps/core/lumen-hal
+B=$G/devices/g0130/research/banned.tsv
+MOD=$G/vendors/xgimi/modules/lumen-hal
 W=$(mktemp -d "${TMPDIR:-/tmp}/unban_test.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
@@ -45,12 +45,12 @@ if old not in s:
 open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
 PY
 }
-menu() { rm -rf "$W/X50Projector"; mkdir -p "$W/X50Projector"; cp -R "$G/apps/LumenProjector/host/activity/src" "$W/X50Projector/src" && cp -R "$G/apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/." "$W/X50Projector/src/"
+menu() { rm -rf "$W/X50Projector"; mkdir -p "$W/X50Projector"; cp -R "$G/apps/LumenProjector/host/activity/src" "$W/X50Projector/src" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/src/." "$W/X50Projector/src/"
          cp "$R/allowed_x50projector.tsv" "$W/allowed.tsv"; cp "$R/unbanned_x50projector.tsv" "$W/unbanned_x50projector.tsv"; }
 GM=src/org/lumen/x50/projector/GmpfCall.java
 UN=$W/unbanned_x50projector.tsv
 
-menu; chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 258 calls"
+menu; chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 260 calls"
 menu; chk "$W/X50Projector" "$W/allowed.tsv"; RC=$?; expect menu_without_list_11 1 "Call.CORRECT_KEYSTONE: DisplayManager 11 correctKeystone is banned"
 grep -qF "Call.SET_TILT_SHIFT_MOVE: ProjectorFocusManager 88 setTiltShiftMove is banned" "$W/out" && grep -qF "Call.AUTO_FOCUS: ProjectorFocusManager 3 autoFocus is banned" "$W/out" \
   && ok menu_without_list_88_3 || bad menu_without_list_88_3
@@ -60,7 +60,8 @@ for c in "107 executeNimbleOpticalPos" "108 updateNimbleOpticalPos" "109 createN
 done
 
 # the eye guard with a 11 Call, its own allow row and the menu's list: refused (the list names another app)
-rm -rf "$W/X50EyeGuard"; mkdir -p "$W/X50EyeGuard"; cp -R "$G/apps/X50EyeGuard/src" "$W/X50EyeGuard/src"
+rm -rf "$W/X50EyeGuard"; mkdir -p "$W/X50EyeGuard"; cp -R "$G/apps/eyeguard/src" "$W/X50EyeGuard/src"
+cp -R "$G/vendors/xgimi/apps/eyeguard/src/." "$W/X50EyeGuard/src/"
 cp "$R/allowed_x50eyeguard.tsv" "$W/eye_allowed.tsv"
 EG=$(grep -rl 'enum GmpfCall implements AidlTransport.Method' "$W/X50EyeGuard/src" | head -1)
 python3 - "$EG" <<'PY'
@@ -96,8 +97,8 @@ menu; printf 'X50Projector\tDisplayManager\t56\tgenerateLogoByTrapezoid\targs:0\
 chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect review_row_not_unbannable 1 "56 generateLogoByTrapezoid is no BANNED row"
 menu; printf 'X50Projector\tProjectorFocusManager\t89\tsetTiltShiftSpeed\targs:0,0\ttest\n' >> "$UN"
 chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect unused_row_refused 1 "89 setTiltShiftSpeed is no Call of the app"
-menu; printf 'apps/X50EyeGuard\tDisplayManager\t11\tcorrectKeystone\targs:50\ttest\n' >> "$UN"
-chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect mixed_app_list_refused 1 "is for apps/X50EyeGuard, not for X50Projector"
+menu; printf 'apps/eyeguard\tDisplayManager\t11\tcorrectKeystone\targs:50\ttest\n' >> "$UN"
+chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect mixed_app_list_refused 1 "is for apps/eyeguard, not for X50Projector"
 # rule 8: ranges well formed and equal to the allow list
 menu; sub "$W/X50Projector/$GM" '"setDlpLumensLevel", "1..11")' '"setDlpLumensLevel", "11..1")'
 sub "$W/allowed.tsv" $'setDlpLumensLevel\tvoid(byte)\targs:1..11\t' $'setDlpLumensLevel\tvoid(byte)\targs:11..1\t'
@@ -149,7 +150,7 @@ reg = devices.load(G)
 d = reg["g0111"]
 cm = check_hal.command(G, d, app=os.path.join(G, "apps/LumenProjector/host/activity"), allowed="devices/g0111/research/allowed_x50projector.tsv",
                        app_rel="apps/LumenProjector/host/activity")
-ce = check_hal.command(G, d, app=os.path.join(G, "apps/X50EyeGuard"), allowed=d["hal_allowed"], app_rel="apps/X50EyeGuard")
+ce = check_hal.command(G, d, app=os.path.join(G, "apps/eyeguard"), allowed=d["hal_allowed"], app_rel="apps/eyeguard")
 if "--unbanned" not in cm or not cm[cm.index("--unbanned") + 1].endswith("devices/g0111/research/unbanned_x50projector.tsv"):
     bad.append("the menu's check gets no --unbanned: %s" % cm)
 if "--unbanned" in ce:
@@ -160,14 +161,14 @@ sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402
 X50 = tuple(sorted(layered.members(G, "mt9681"), key=lambda c: c != "g0111"))   # g0111 first: the reference rows
 rows = lambda f: [l for l in open(os.path.join(G, f), encoding="utf-8").read().splitlines() if l.strip() and not l.startswith("#")]
-# each model's list is the one its registry entry names (its own folder, or its family's: devices/_family/rs30)
+# each model's list is the one its registry entry names (its own folder, or its family's: vendors/xgimi/lines/rs30)
 unbanned = lambda c: reg[c]["hal_unbanned"].split(":", 1)[1].replace("{codename}", c)
 for c in X50[1:]:
     if rows(unbanned(c)) != rows("devices/g0111/research/unbanned_x50projector.tsv"):
         bad.append("the %s exceptions (%s) are not the g0111 rows" % (c, unbanned(c)))
 # the one other list: the Z9X HB's vendor sleep step (2026-11-27, str-gmpf-1127: PowerManager 6 goToSleep(0, 0)),
 # for its projector app only
-HB = ("goat_elegant", "apps/LumenProjector/vendor/xgimi/aidl-gmpf:devices/goat_elegant/research/unbanned_hbprojector.tsv")
+HB = ("g0130", "vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_hbprojector.tsv")
 for c, v in sorted(reg.items()):
     if c not in X50 and v.get("hal_unbanned") and (c, v["hal_unbanned"]) != HB:
         bad.append("%s has hal_unbanned %s" % (c, v["hal_unbanned"]))
@@ -180,17 +181,18 @@ for c, v in sorted(reg.items()):
 t = tempfile.mkdtemp()
 try:
     shutil.copytree(os.path.join(G, "devices"), os.path.join(t, "devices"))
-    for a in ("apps/LumenProjector/host/activity", "apps/X50EyeGuard", "apps/X50PowerOverlay", "apps/LumenDsuInstall", "apps/X50TvInput",
-              "apps/LumenProjector/vendor/xgimi/aidl-gmpf"):
+    shutil.copytree(os.path.join(G, "vendors"), os.path.join(t, "vendors"))
+    for a in ("apps/LumenProjector/host/activity", "apps/eyeguard", "apps/overlays/framework", "apps/live-installer",
+              "vendors/xgimi/hal/aidl-gmpf"):
         if os.path.isdir(os.path.join(G, a)):
             os.makedirs(os.path.join(t, a), exist_ok=True)
     # which app a folder builds (devices.app_name: X50Projector = apps/LumenProjector/host/activity)
     shutil.copy(os.path.join(G, "apps/app_dirs.tsv"), os.path.join(t, "apps/app_dirs.tsv"))
-    conf = os.path.join(t, "devices/_family/mt9681/mt9681.device.conf")
+    conf = os.path.join(t, "vendors/xgimi/platforms/mt9681/mt9681.device.conf")
     base = open(conf, encoding="utf-8").read()
     for name, old, new, want in [
-        ("eye guard entry", "hal_unbanned=apps/LumenProjector/host/activity:", "hal_unbanned=apps/X50EyeGuard:", "the list must be"),
-        ("not a HAL app", "hal_unbanned=apps/LumenProjector/host/activity:", "hal_unbanned=apps/X50PowerOverlay:", "is not a HAL app"),
+        ("eye guard entry", "hal_unbanned=apps/LumenProjector/host/activity:", "hal_unbanned=apps/eyeguard:", "the list must be"),
+        ("not a HAL app", "hal_unbanned=apps/LumenProjector/host/activity:", "hal_unbanned=apps/overlays/framework:", "is not a HAL app"),
         ("other file name", "unbanned_x50projector.tsv", "unbanned_other.tsv", "the list must be")]:
         open(conf, "w", encoding="utf-8").write(base.replace(old, new, 1))
         errs = devices.validate(t)[0]

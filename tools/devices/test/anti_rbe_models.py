@@ -4,7 +4,7 @@
 
 The stock facts per model code are data (devices/_menu/stock_anti_rbe.tsv: tree node and feature.xml key; stock shows
 the row only with both). The Lumen side is data too, one shared row: the effective menu profile (devices/<c>/menu.json
-layers), the HB model rows (devices/goat_elegant/hal/model_features.tsv, one image for several codes) and the gmpf
+layers), the HB model rows (devices/g0130/hal/model_features.tsv, one image for several codes) and the gmpf
 firmware list of the row (GmpfFirmware.RAINBOW_REDUCTION, the hashes the model's HashRule gives). Every model profile
 must be in the stock table. The mode row (picture.anti_rbe_mode, standard / enhanced) stands where the stock tree has the
 mode page (the last column). Mutants: anti_rbe_models_test.py.
@@ -34,7 +34,7 @@ def read(p):
         return f.read()
 
 
-hal = "apps/core/lumen-hal/src/org/lumen/hal/"
+hal = "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/"
 HASH = read(hal + "GmpfHash.java")
 CONSTS = dict(re.findall(r'static final String (\w+) = "([^"]*)";', HASH))
 RULES = {n: [a.strip().replace("GmpfHash.", "") for a in args.split(",")]
@@ -43,7 +43,7 @@ MODELS = {c: rule for c, rule in re.findall(r'\w+\("(\w+)", "\w+", GmpfHash\.(\w
 FW = re.search(r"RAINBOW_REDUCTION\(([^)]*)\)", read(hal + "GmpfFirmware.java"))
 FWROW = {a.strip().replace("GmpfHash.", "") for a in FW.group(1).split(",")} if FW else set()
 STOCK = [l.split("\t") for l in read("devices/_menu/stock_anti_rbe.tsv").splitlines() if l.strip() and not l.startswith("#")]
-HBROWS = {l.split("\t")[0]: l.split("\t")[1].split() for l in read("devices/goat_elegant/hal/model_features.tsv").splitlines()
+HBROWS = {l.split("\t")[0]: l.split("\t")[1].split() for l in read("devices/g0130/hal/model_features.tsv").splitlines()
           if l.strip() and not l.startswith("#") and "\t" in l}
 
 profiles = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(G, "devices", "*", "menu.json"))
@@ -66,7 +66,7 @@ for c in profiles:
     if not shown:
         ok("%s: a layer turns the row off with its reason" % c,
            any((layer.get("off") or {}).get(ROW) for _, layer in menu_layers.chain(os.path.join(G, "devices", c, "menu.json"))))
-    if c == "goat_elegant":
+    if c == "g0130":
         for code, want in sorted(stock.items()):
             ok("%s %s: model_features.tsv %s ANTI_RBE" % (c, code, "keeps" if want else "hides"),
                code in HBROWS and ("ANTI_RBE" in HBROWS[code]) != want)

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """sections.py: the section names of the translation sources apps/i18n/langs and apps/i18n/pending/*.
 
-A strings file listed in apps/common/projector/FILES (shared by the projector recipes) is a @common section, never
+A strings file listed in apps/LumenProjector/core.shared (shared by the projector recipes) is a @common section, never
 @projector; every @common section names a listed file. The Play 6 texts are core feature files
 (apps/LumenProjector/core.features texts-play6): @projector/strings_p6.xml, no @play6 section any more.
 apps/i18n/gen.py --check-only checks the texts themselves. Exit 0 = green, 1 = red.
@@ -37,10 +37,10 @@ def main():
                 n += 1
                 app, f = m.groups()
                 if app == "projector" and f in shared:
-                    errs.append("%s:%d: @projector/%s is a shared file (apps/common/projector/FILES): use @common/%s"
+                    errs.append("%s:%d: @projector/%s is a shared file (apps/LumenProjector/core.shared): use @common/%s"
                                 % (rel, ln, f, f))
                 elif app == "common" and f not in shared:
-                    errs.append("%s:%d: @common/%s is not listed in apps/common/projector/FILES" % (rel, ln, f))
+                    errs.append("%s:%d: @common/%s is not listed in apps/LumenProjector/core.shared" % (rel, ln, f))
                 elif app == "play6":
                     errs.append("%s:%d: the Play 6 texts are the section @projector/strings_p6.xml" % (rel, ln))
     for e in errs:

@@ -21,7 +21,7 @@ import org.lumen.projector.ui.ToggleRow;
  * is in the image, its default name is the device name and it asks before every connection): on / off, ask before
  * connecting, the name phones and computers list, the status line, and the receiver's full settings screen.
  *
- * The receiver (org.lumen.miracast, apps/LumenMiracast) owns every value. This only reads and changes them through
+ * The receiver (org.lumen.miracast, apps/miracast) owns every value. This only reads and changes them through
  * its StateProvider (call "state" / "set_enabled" / "set_ask", signature permission
  * org.lumen.miracast.permission.CONTROL), on its own worker thread, never on the main thread, and a switch shows
  * only what the receiver read back (QpdLayout.settled). Renaming needs a text field, so the Name row opens the
@@ -147,7 +147,7 @@ final class QpdMirror {
     // ------------------------------------------------------------------ the receiver's own screen
     /**
      * Where a row of the popup leads: the name field of the receiver's settings, else the one casting screen (AirPlay,
-     * screen mirroring and DLNA together, apps/LumenAirPlay CastActivity), the receiver's settings only where an image
+     * screen mirroring and DLNA together, apps/airplay CastActivity), the receiver's settings only where an image
      * has no casting screen yet.
      */
     static Intent target(Context c, boolean editName) {

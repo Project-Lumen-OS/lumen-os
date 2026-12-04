@@ -1,5 +1,5 @@
 # The stock facts of the XGIMI MIRA 4K Pro (G0110) behind its model data, read from the official v1.3.1 FULL OTA (no dump of a
-# unit; the firmware facts are the line's devices/_family/mira/research/stock_v*.tsv). The tree rows name
+# unit; the firmware facts are the line's vendors/xgimi/lines/mira/research/stock_v*.tsv). The tree rows name
 # the nodes of settings_tree_product_bollywoodpro that differ from settings_tree_product_athena35ultramax (the G0155 tree,
 # the RS30 family's menu). tools/devices/test/stock_facts.py holds the data against these lines.
 # Columns (tab separated): kind, key, value, evidence.

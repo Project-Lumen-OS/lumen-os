@@ -50,7 +50,7 @@ rc, out = run(TOOL, "lint", G)
 ok("lint_repository", rc == 0, out)
 ok("lint_build_py_check", build.first_start_lint(G) == [], build.first_start_lint(G))
 devs = sorted(c for c in os.listdir(os.path.join(G, "devices")) if os.path.isfile(os.path.join(G, "devices", c, "build.conf")))
-ok("every_model_has_a_descriptor", {"horse_popular", "goat_elegant", "dragon_healthy", "g0111", "g0100", "g0155"} <= set(devs), devs)
+ok("every_model_has_a_descriptor", {"g0082", "g0130", "g0058", "g0111", "g0100", "g0155"} <= set(devs), devs)
 for c in devs:
     d = build.descriptor(G, c)
     files = build.stage_files(G, d)
@@ -193,7 +193,7 @@ def put(rel, text):
 put("devices/m1/image/m1_prop.txt", "# comment ro.product.locale=zh-CN\nro.lumen.device=m1\n")
 put("devices/m1/image/m1.rc", 'on boot\n    setprop persist.sys.locale ""\n')
 put("devices/_baseline/m1/props_added.txt", "ro.product.locale=en-US\n")
-put("overlay/v65/z9x_setup.rc", "    setprop persist.sys.timezone Europe/Moscow\n")
+put("devices/g0082/image/v65/z9x_setup.rc", "    setprop persist.sys.timezone Europe/Moscow\n")
 put("apps/FooOverlay/res/values/config.xml", '<bool name="config_x">true</bool>\n')
 ok("lint_clean_scratch", fs.lint(R)[0] == [], fs.lint(R)[0])
 for name, rel, text, word in (
@@ -202,9 +202,9 @@ for name, rel, text, word in (
          "sets persist.sys.timezone"),
         ("lint_x50_edit_delete", "devices/m2/image/m2_edits2.txt", "[product]\n-persist.sys.language\n",
          "sets persist.sys.language"),
-        ("lint_rc_value", "overlay/m2/m2.rc", "on boot\n    setprop persist.sys.timezone Europe/Moscow\n",
+        ("lint_rc_value", "platform/m2/m2.rc", "on boot\n    setprop persist.sys.timezone Europe/Moscow\n",
          "sets persist.sys.timezone"),
-        ("lint_rc_density", "overlay/m2/m2_scaling.rc", "on fs\n    setprop ro.config.density_override 320\n",
+        ("lint_rc_density", "platform/m2/m2_scaling.rc", "on fs\n    setprop ro.config.density_override 320\n",
          "sets ro.config.density_override"),
         ("lint_steps_row", "devices/m2/image/steps.tsv", "*\tline\t{sys}/product/etc/build.prop\tpersist.sys.locale=en-US\n",
          "names persist.sys.locale=en-US"),
@@ -213,7 +213,7 @@ for name, rel, text, word in (
         ("lint_overlay_default", "apps/BarOverlay/res/values/defaults.xml", '<bool name="def_auto_time_zone">false</bool>\n',
          "def_auto_time_zone"),
         ("lint_conf_vendor_legacy", "devices/m2/build.conf", "ro.product.locale.region=CN\n", "sets ro.product.locale.region"),
-        ("lint_settings_write", "tools/ota/image/x.sh", "settings put global auto_time 0\n", "automatic time settings")):
+        ("lint_settings_write", "release/ota/image/x.sh", "settings put global auto_time 0\n", "automatic time settings")):
     put(rel, text)
     errs = fs.lint(R)[0]
     ok(name, any(rel in e and word in e for e in errs), errs)
@@ -227,23 +227,24 @@ open(os.path.join(X, "base/product/etc/build.prop"), "w").write(BASE_PRODUCT)
 open(os.path.join(X, "edits.txt"), "w").write("[system]\nro.product.system.model=X50\n[product]\n+ro.lumen.device=g0111\n+ro.lumen.version=t1\n")
 open(os.path.join(X, "model.txt"), "w").write("ro.xgimi.product.name=Product_dianapro\n")
 shutil.copytree(os.path.join(X, "base"), os.path.join(X, "new"))
-XP = os.path.join(G, "devices", "g0111", "image", "x50_props.py")
+XP = os.path.join(G, "build-logic", "image", "props.py")
 args = [os.path.join(X, "edits.txt"), os.path.join(X, "model.txt")]
-rc, out = run(XP, "apply", *args, os.path.join(X, "new/build.prop"), os.path.join(X, "new/product/etc/build.prop"), "t1", "202611130000")
+MARK = "MARK=# ---- the model lines"
+rc, out = run(XP, "apply", *args, os.path.join(X, "new/build.prop"), os.path.join(X, "new/product/etc/build.prop"), "t1", "202611130000", MARK)
 rc2, out2 = run(TOOL, "apply", PROP, os.path.join(X, "new"))
 chk = args + [os.path.join(X, "base/build.prop"), os.path.join(X, "base/product/etc/build.prop"),
               os.path.join(X, "new/build.prop"), os.path.join(X, "new/product/etc/build.prop"), "t1", "202611130000"]
-rc3, out3 = run(XP, "check", *chk, PROP)
+rc3, out3 = run(XP, "check", *chk, PROP, MARK)
 ok("x50_props_check_with_first_start", rc == 0 and rc2 == 0 and rc3 == 0, out + out2 + out3)
-rc4, out4 = run(XP, "check", *chk)
+rc4, out4 = run(XP, "check", *chk, MARK)
 ok("x50_props_check_refuses_without_it", rc4 != 0, out4)
 sys.path.insert(0, os.path.dirname(XP))
-import x50_props
+import props as x50_props
 ok("x50_model_rule_drops_locale", not x50_props.model_rule("ro.product.locale=en-US")
    and not x50_props.model_rule("ro.product.locale.language=zh") and x50_props.model_rule("ro.xgimi.default.aipq=film")
    and not x50_props.model_rule("ro.localization.locale_filter=^(?!en-XA$)"))
 
-# ---- the Z9X product build.prop (z9x_props.py, the Mac staging step) ends with the block, and the tar checks
+# ---- the Z9X product build.prop (props.py write devices/g0082/image/props.tsv, the Mac staging step) ends with the block, and the tar checks
 Z = os.path.join(W, "z9x")
 os.makedirs(Z)
 open(os.path.join(Z, "sys.prop"), "w").write(
@@ -252,9 +253,9 @@ open(os.path.join(Z, "sys.prop"), "w").write(
 open(os.path.join(Z, "prod.prop"), "w").write(
     "ro.product.product.model=XGIMI Z9X\n# Lumen OS 1.0 product defaults (appended to system/product/etc/build.prop by lumen_v1.sh).\n"
     "ro.product.locale=en-US\npersist.sys.timezone=Europe/Moscow\n# end of file\n")
-rc, out = run(os.path.join(G, "devices", "horse_popular", "image", "z9x_props.py"), G, os.path.join(Z, "sys.prop"),
-              os.path.join(Z, "prod.prop"), os.path.join(Z, "out"), "20261113anp",
-              "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json")
+rc, out = run(XP, "write", os.path.join(G, "devices", "g0082", "image", "props.tsv"), "root=" + G,
+              "old=" + os.path.join(Z, "sys.prop"), "oldp=" + os.path.join(Z, "prod.prop"), "out=" + os.path.join(Z, "out"),
+              "bid=20261113anp", "MANIFEST=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json")
 zp = open(os.path.join(Z, "out/system/product/etc/build.prop")).read() if rc == 0 else ""
 ok("z9x_props_block_last", rc == 0 and zp.endswith("\n".join(BLOCK) + "\n# end of file\n") and "Europe/Moscow" not in zp, out)
 os.makedirs(os.path.join(Z, "out/system/system_ext/etc"), exist_ok=True)
@@ -263,13 +264,13 @@ rc, out = run(TOOL, "check", PROP, "--tar", tar_of(os.path.join(Z, "out/system")
 ok("z9x_props_tar_checks", rc == 0, out)
 
 # ---- the shared stock-data block of the Z9X family empties, it sets nothing of its own
-rcs = open(os.path.join(G, "overlay/v1/z9x_setup.rc")).read()
+rcs = open(os.path.join(G, "vendors/xgimi/image/first_boot.rc")).read()
 ok("z9x_setup_rc_empties", 'setprop persist.sys.locale ""' in rcs and 'setprop persist.sys.timezone ""' in rcs
    and "Europe/Moscow" not in rcs.split("on load_bpf_programs && property:persist.z9x.firstrun=1")[1], rcs[-400:])
 
 # ---- Lumen Setup: the order of the steps and the language of the first screen
 import re
-SETUP = os.path.join(G, "apps", "LumenSetup")
+SETUP = os.path.join(G, "apps", "setup")
 FL = os.path.join(SETUP, "src", "org", "lumen", "setup", "FirstLocale.java")
 JT = os.path.join(W, "jt")
 os.makedirs(os.path.join(JT, "src"))

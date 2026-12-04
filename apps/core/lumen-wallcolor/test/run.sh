@@ -20,7 +20,7 @@ S=$HERE/src/org/lumen/wallcolor
   "$S/WallColorEvent.java" "$S/WallColorMessage.java" "$S/WallColorView.java" "$S/WallColorFlow.java" \
   "$S/WallColorPattern.java" "$S/WallColorModel.java" "$S/WallColorLog.java" "$HERE/test/WallColorTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.wallcolor.WallColorTest \
-  "$G/devices/horse_popular/wallcolor.conf" false 3 "$G/devices/goat_elegant/wallcolor.conf" false 3 \
+  "$G/devices/g0082/wallcolor.conf" false 3 "$G/devices/g0130/wallcolor.conf" false 3 \
   "$G/devices/g0111/wallcolor.conf" true 3 "$G/devices/g0100/wallcolor.conf" true 3 \
   "$G/devices/g0155/wallcolor.conf" true 5 "$G/devices/h0061/wallcolor.conf" true 3 \
   "$G/devices/h0062/wallcolor.conf" true 3 \
@@ -55,7 +55,7 @@ else
   echo "ok   the module makes no vendor call itself"
 fi
 if grep -rn -E "START_AUTO_COLOR_CALIBRATION|AUTO_COLOR_CALIBRATION_CHECK|GET_AUTO_COLOR_CALIBRATION|startAutoColorCalibration|getAutoColorCalibration" \
-    "$G/apps/LumenProjector/core/src" "$G/apps/LumenProjector/host/activity/src" "$G/apps/LumenProjector/vendor/xgimi/mt9681-aidl/src" "$G/apps/core/lumen-gmpf/src" "$G/devices"/*/hal/codes.tsv 2>/dev/null; then
+    "$G/apps/LumenProjector/core/src" "$G/apps/LumenProjector/host/activity/src" "$G/vendors/xgimi/hal/mt9681-aidl/src" "$G/vendors/xgimi/modules/lumen-gmpf/src" "$G/devices"/*/hal/codes.tsv 2>/dev/null; then
   echo "FAIL a factory calibration call is wired"; bad=1
 else
   echo "ok   no factory calibration call in any projector app or code table"

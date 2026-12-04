@@ -28,8 +28,6 @@ def module_of(rel):
         if p[2] == "host":
             return "/".join(p[:4])
         return "/".join(p[:3])
-    if p[1] == "common":
-        return "/".join(p[:3])
     return "/".join(p[:2])
 
 

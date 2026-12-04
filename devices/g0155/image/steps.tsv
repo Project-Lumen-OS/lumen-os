@@ -15,7 +15,7 @@
 # sysconfig that lets every Lumen package run from the first boot. Since beta3 Lumen Setup runs the first start (as on
 # the X50, the HB and the Play 6) and TvProvision goes from the signed variants.
 # Flags: test (tN), unsigned (--unsigned: the same tree without the stage, a host build check only).
-*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	x50_props.py	about_version.py	x50_kconfig.py	x50_netadb.rc	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_nui.rc	xgimi_compat_public.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	z9x-sysconfig-nogms.xml	privapp-permissions-z9xhome.xml	z9x-home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	z9x-airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	first_start.py	privapp-permissions-z9xsetup.xml	bootanim_check.py	base_fixes.py	patches.tsv
+*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	x50_netadb.rc	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_nui.rc	xgimi_compat_public.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv
 !unsigned	need	signed_stage/SHA256SUMS	signed_stage/apps/X50EyeGuard.apk	signed_stage/apps/X50Projector.apk	signed_stage/apps/X50PowerOverlay.apk	signed_stage/apps/X50TvInput.apk	signed_stage/apps/LumenKeyboard.apk	signed_stage/base_signed/base_signed.tsv
 !unsigned	need	signed_stage/apps/Z9xSetup.apk	signed_stage/apps/Z9xHome.apk	signed_stage/apps/LumenMiracast.apk	signed_stage/apps/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk	signed_stage/apps/Z9xAirPlay.apk
 !unsigned	need	signed_stage/apps/LumenFiles.apk
@@ -46,7 +46,7 @@
 !unsigned	keep_rules	debloat_launcher.txt	{sys}/framework/oat/arm/services.odex	product/priv-app/TvProvision
 !unsigned	remove	debloat_launcher.txt	{sys}
 !unsigned	rm	{sys}/product/priv-app/TvProvision
-*	run_root	x50_props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}
+*	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}
 # the one first-start setting of every image (devices/_image/first_start_prop.txt): English over the vendor's Chinese,
 # no fixed time zone over its Asia/Shanghai
 *	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
@@ -79,6 +79,11 @@
 *	line	lumen_report.sh	HOSTS="org.lumen.projector org.lumen.x50.projector"
 *	place	lumen_report.rc	{sys}/etc/init/lumen_report.rc	0644	0	0	{LABEL}
 *	place	lumen_report.sh	{sys}/etc/lumen/lumen_report.sh	0755	0	0	{LABEL}
+# the Google sign-in helper of every image (tools/build/gmsprops.py, devices/_image/gmsprops): the 32-bit library and
+# init helper, its rc and data file, each build checked against its pin. It acts only while Google services are there
+# (sys.lumen.gapps, the one signal of every model's Google services add-on reader; this line has no Google services
+# way yet: no add-on reader, no install of them, so it stays idle until one sets it)
+*	gmsprops	arm32	{sys}
 *	place	z9x_blobs.sh	{sys}/etc/z9x/z9x_blobs.sh	0755	0	0	{LABEL}
 *	place	blobs.conf	{sys}/etc/z9x/blobs.conf	0644	0	0	{LABEL}
 *	place	{ALLOWF}	{sys}/etc/z9x/x50_blobs_allow.txt	0644	0	0	{LABEL}
@@ -99,7 +104,7 @@
 # (searched first) and the user power keys back to the system POWER. The RS30's own 000d:3840 scancodes (stock
 # PICTURE_MODE, PRO_SETTING, BRIGHTNESS) open the picture mode popup, the whole picture page and the light level bar
 # (rs30_menu_keys.py after the power edit, keycodes no other layout sends, X50PowerOverlay routes them to the menu).
-# Its SHORTCUT_1 / 2 (135 / 136) are the custom keys 1 and 2 of "Remote buttons" (MACRO_1 / 2, devices/_remotes/keys.tsv):
+# Its SHORTCUT_1 / 2 (135 / 136) are the custom keys 1 and 2 of "Remote buttons" (MACRO_1 / 2, vendors/xgimi/remotes/keys.tsv):
 # stock RS30 binds a function to them (SystemUI 848 RemoteCustomKeyUI, remotes B870C / B872C).
 *	mkdir	0755	{sys}/product/usr/idc
 *	label	{sys}/product/usr/idc	{LABEL}
@@ -143,7 +148,7 @@
 !unsigned	mkdir	0755	{sys}/app/X50TvInput
 !unsigned	label	{sys}/app/X50TvInput	{LABEL}
 !unsigned	place	signed_stage/apps/X50TvInput.apk	{sys}/app/X50TvInput/X50TvInput.apk	0644	0	0	{LABEL}
-# the on-screen keyboard of every model: Lumen Keyboard (apps/LumenKeyboard, the LeanbackIME package with keyboard
+# the on-screen keyboard of every model: Lumen Keyboard (apps/keyboard, the LeanbackIME package with keyboard
 # languages and a language key) in LeanbackIME's place; the base's odex of the old APK goes
 !unsigned	rm	{sys}/product/app/LeanbackIME/oat
 !unsigned	place	signed_stage/apps/LumenKeyboard.apk	{sys}/product/app/LeanbackIME/LeanbackIME.apk	0644	0	0	{LABEL}
@@ -153,13 +158,13 @@
 !unsigned	prebuilt	LumenPlay	arm32	{sys}/app/LumenPlay
 # the base's services.jar fix (stock XGIMI eARC link, tools/base_patch/services.py; build.conf framework=, tools/build/framework.py)
 *	framework	rs30	{sys}
-# Lumen Setup (org.lumen.setup, apps/LumenSetup on the g0155 platform key): HOME 10 on fresh data, the remote, the
+# Lumen Setup (org.lumen.setup, apps/setup on the g0155 platform key): HOME 10 on fresh data, the remote, the
 # language, Wi-Fi, the time zone from the network and the picture through X50Projector's setup bridge, then it marks
 # the device provisioned and disables itself (the X50 image has it from its Z9X base, the HB and the Play 6 build it)
 !unsigned	mkdir	0755	{sys}/priv-app/Z9xSetup
 !unsigned	label	{sys}/priv-app/Z9xSetup	{LABEL}
 !unsigned	place	signed_stage/apps/Z9xSetup.apk	{sys}/priv-app/Z9xSetup/Z9xSetup.apk	0644	0	0	{LABEL}
-!unsigned	place	privapp-permissions-z9xsetup.xml	{sys}/etc/permissions/privapp-permissions-z9xsetup.xml	0644	0	0	{LABEL}
+!unsigned	place	privapp-permissions-setup.xml	{sys}/etc/permissions/privapp-permissions-z9xsetup.xml	0644	0	0	{LABEL}
 # Lumen Home, the one HOME, with its privileged and runtime permissions. Screen mirroring: a priv-app with two
 # privileged permissions and its runtime permissions granted by default, the Wi-Fi Direct device type television for
 # Windows as a static RRO; the receiver shows its tiles only where it found Wi-Fi Direct on the unit (the stock vendor
@@ -170,32 +175,32 @@
 !unsigned	label	{sys}/priv-app/LumenMiracast	{LABEL}
 !unsigned	label	{sys}/app/Z9xAirPlay	{LABEL}
 !unsigned	place	signed_stage/apps/Z9xHome.apk	{sys}/priv-app/Z9xHome/Z9xHome.apk	0644	0	0	{LABEL}
-# Files (apps/LumenFiles, org.lumen.files): the file manager of every model in place of the stock one; a priv-app, so the
+# Files (apps/files, org.lumen.files): the file manager of every model in place of the stock one; a priv-app, so the
 # package installer takes its APKs as a trusted source (one confirm window), no privileged permission, no permissions file
 !unsigned	label	{sys}/priv-app/LumenFiles	{LABEL}
 !unsigned	place	signed_stage/apps/LumenFiles.apk	{sys}/priv-app/LumenFiles/LumenFiles.apk	0644	0	0	{LABEL}
-!unsigned	place	privapp-permissions-z9xhome.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml	0644	0	0	{LABEL}
-!unsigned	place	z9x-home-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-home.xml	0644	0	0	{LABEL}
+!unsigned	place	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml	0644	0	0	{LABEL}
+!unsigned	place	home-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-home.xml	0644	0	0	{LABEL}
 !unsigned	place	signed_stage/apps/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	0644	0	0	{LABEL}
 !unsigned	place	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml	0644	0	0	{LABEL}
 !unsigned	place	lumen-miracast-default-permissions.xml	{sys}/product/etc/default-permissions/lumen-miracast.xml	0644	0	0	{LABEL}
 !unsigned	place	signed_stage/apps/LumenWifiP2pOverlay.apk	{sys}/product/overlay/LumenWifiP2pOverlay.apk	0644	0	0	{LABEL}
-# the system package installer in the Lumen look (apps/LumenPackageInstallerOverlay, static RRO, no dex): the GSI's TV
+# the system package installer in the Lumen look (apps/overlays/packageinstaller, static RRO, no dex): the GSI's TV
 # theme puts the uninstall guided step into a floating dialog (one letter per line), this overlay fixes it for every model
 !unsigned	place	signed_stage/apps/LumenPackageInstallerOverlay.apk	{sys}/product/overlay/LumenPackageInstallerOverlay.apk	0644	0	0	{LABEL}
-# SystemUI with a right-to-left language (apps/LumenSystemUIOverlay, static RRO, no dex): TvSystemUI's volume panel
+# SystemUI with a right-to-left language (apps/overlays/systemui, static RRO, no dex): TvSystemUI's volume panel
 # gravity "end" became LEFT and its TV layout lacks the arrow it then rotates, so SystemUI died on every start
 !unsigned	place	signed_stage/apps/LumenSystemUIOverlay.apk	{sys}/product/overlay/LumenSystemUIOverlay.apk	0644	0	0	{LABEL}
 # AirPlay with the casting screen of this tree (screen casting on every model, 2026-11-21): built by build_apps.sh on
-# the g0155 key like the other Lumen apps, its native library from the released pin (apps/LumenAirPlay/jni/LIBS.sha256)
+# the g0155 key like the other Lumen apps, its native library from the released pin (apps/airplay/jni/LIBS.sha256)
 !unsigned	place	signed_stage/apps/Z9xAirPlay.apk	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk	0644	0	0	{LABEL}
-!unsigned	place	z9x-airplay-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-airplay.xml	0644	0	0	{LABEL}
+!unsigned	place	airplay-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-airplay.xml	0644	0	0	{LABEL}
 !unsigned	run	airplay_libs.py	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk
 !unsigned	apk_roles	{sys}	priv-app/Z9xSetup/Z9xSetup.apk:org.lumen.setup:setup	priv-app/Z9xHome/Z9xHome.apk:org.lumen.home:home	priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome	priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome	app/Z9xAirPlay/Z9xAirPlay.apk:org.lumen.airplay:nohome	priv-app/X50Projector/X50Projector.apk:org.lumen.x50.projector:nohome
 # every Lumen package runs from the first boot (the base stops a new system package with a launcher activity until it
 # is opened: z9x.xml for the shared apps and LineageOS statistics off, rs30.xml for the X50 family's apps), and the
 # Lumen boot animation (the base's -dark link points at it)
-*	place	z9x-sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml	0644	0	0	{LABEL}
+*	place	sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml	0644	0	0	{LABEL}
 *	place	rs30-sysconfig.xml	{sys}/etc/sysconfig/rs30.xml	0644	0	0	{LABEL}
 # the staged animation carries the power-on sound part0/audio.wav, every entry Stored (tools/brand/bootanim_check.py)
 *	run	bootanim_check.py	{in}/bootanimation.zip	>bootanim_check.log
@@ -211,6 +216,8 @@
 *	run_root	first_start.py	check	{in}/first_start_prop.txt	{mn}/system	>first_start.log
 # the settings app (and every base APK of tools/base_patch) carries every fix of patches.tsv (devices/_image/checks/base_fixes.py)
 *	run_root	base_fixes.py	check	{in}/patches.tsv	{mn}/system	>base_fixes.log
+# the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
+*	run_root	gmsprops.py	check	{in}	arm32	{mn}/system	>gmsprops.log
 # the Lumen OS version row of Settings > About shows this release (devices/_image/checks/about_version.py)
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
 *	nofind	{mn}/system	*.capex
@@ -220,7 +227,7 @@ unsigned	is_dir	{mn}/system/product/priv-app/TvProvision
 !unsigned	absent	{mn}/system/product/priv-app/TvProvision
 unsigned	is_dir	{mn}/system/product/priv-app/TVLauncherNoGMS
 !unsigned	is_dir	{mn}/system/priv-app/Z9xHome
-*	same	{mn}/system/etc/sysconfig/z9x.xml	z9x-sysconfig-nogms.xml
+*	same	{mn}/system/etc/sysconfig/z9x.xml	sysconfig-nogms.xml
 *	same	{mn}/system/etc/sysconfig/rs30.xml	rs30-sysconfig.xml
 *	same	{mn}/system/product/media/bootanimation.zip	bootanimation.zip
 *	link_is	{mn}/system/product/media/bootanimation-dark.zip	bootanimation.zip
@@ -271,7 +278,7 @@ unsigned	is_dir	{mn}/system/product/priv-app/TVLauncherNoGMS
 !unsigned	same	{mn}/system/product/overlay/X50PowerOverlay.apk	signed_stage/apps/X50PowerOverlay.apk
 !unsigned	same	{mn}/system/app/X50TvInput/X50TvInput.apk	signed_stage/apps/X50TvInput.apk
 !unsigned	same	{mn}/system/priv-app/Z9xSetup/Z9xSetup.apk	signed_stage/apps/Z9xSetup.apk
-!unsigned	same	{mn}/system/etc/permissions/privapp-permissions-z9xsetup.xml	privapp-permissions-z9xsetup.xml
+!unsigned	same	{mn}/system/etc/permissions/privapp-permissions-z9xsetup.xml	privapp-permissions-setup.xml
 !unsigned	same	{mn}/system/priv-app/Z9xHome/Z9xHome.apk	signed_stage/apps/Z9xHome.apk
 !unsigned	same	{mn}/system/priv-app/LumenFiles/LumenFiles.apk	signed_stage/apps/LumenFiles.apk
 !unsigned	same	{mn}/system/priv-app/LumenMiracast/LumenMiracast.apk	signed_stage/apps/LumenMiracast.apk
@@ -280,7 +287,7 @@ unsigned	is_dir	{mn}/system/product/priv-app/TVLauncherNoGMS
 !unsigned	same	{mn}/system/product/overlay/LumenSystemUIOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk
 !unsigned	same	{mn}/system/app/Z9xAirPlay/Z9xAirPlay.apk	signed_stage/apps/Z9xAirPlay.apk
 !unsigned	same	{mn}/system/etc/permissions/privapp-permissions-lumen-miracast.xml	privapp-permissions-lumen-miracast.xml
-!unsigned	same	{mn}/system/product/etc/default-permissions/z9x-home.xml	z9x-home-default-permissions.xml
+!unsigned	same	{mn}/system/product/etc/default-permissions/z9x-home.xml	home-default-permissions.xml
 *	umount	{mn}
 *	budget	3104694272
 *	sha256

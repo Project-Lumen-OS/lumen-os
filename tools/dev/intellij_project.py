@@ -7,10 +7,10 @@
 Then in IntelliJ: File > Open > the gsi folder. One module "gsi" shows the whole tree (build outputs, logs and
 third-party sources excluded); every app with Java sources (apps/<App>/src) is its own module with src as sources,
 test as test sources, and the Android framework headers (apps/sdk/framework-full-headers.jar) as a library, so
-navigation and highlighting work. The shared modules apps/core/* and apps/common/* are modules too and every
+navigation and highlighting work. The shared modules apps/core/* are modules too and every
 module depends on them, the way the recipes assemble an app from its folder and those modules. Nothing is built
 by IntelliJ: the apps are built by apps/build_apk.sh and the per-app scripts. the HB app is apps/LumenProjector/core with the aidl-gmpf adapter and its manifest patch
-(devices/goat_elegant/app/HbProjector.layers).
+(devices/g0130/app/HbProjector.layers).
 """
 import os
 import shutil
@@ -31,11 +31,15 @@ def write(rel, text):
 
 
 def apps():
-    """(module name, folder) of every Java tree: apps/<App>, then the shared modules apps/core/* and apps/common/*."""
+    """(module name, folder) of every Java tree: apps/<App>, then the shared modules apps/core/*, then the vendor
+    layer: each vendor's HAL adapters vendors/<v>/hal/* and modules vendors/<v>/modules/*."""
     out = []
-    for group, prefix in (("apps", ""), ("apps/core", "core-"), ("apps/common", "common-")):
+    groups = [("apps", ""), ("apps/core", "core-")]
+    for v in sorted(os.listdir(os.path.join(GSI, "vendors"))) if os.path.isdir(os.path.join(GSI, "vendors")) else []:
+        groups += [("vendors/%s/hal" % v, "%s-hal-" % v), ("vendors/%s/modules" % v, "%s-" % v)]
+    for group, prefix in groups:
         root = os.path.join(GSI, group)
-        for name in sorted(os.listdir(root)):
+        for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
             if os.path.isdir(os.path.join(root, name, "src")):
                 out.append((prefix + name, group + "/" + name))
     return out
@@ -47,7 +51,7 @@ def app_iml(folder, deps):
     if os.path.isdir(os.path.join(GSI, folder, "test")):
         folders.append('      <sourceFolder url="file://%s/test" isTestSource="true" />' % base)
     # an app tree is assembled from its folder plus shared modules (devices/*/app/*.layers): every module sees the
-    # shared ones, so navigation crosses into apps/core and apps/common (IntelliJ builds nothing, cycles are fine)
+    # shared ones, so navigation crosses into apps/core (IntelliJ builds nothing, cycles are fine)
     entries = "".join('    <orderEntry type="module" module-name="%s" />\n' % d for d in deps)
     return """<?xml version="1.0" encoding="UTF-8"?>
 <module type="JAVA_MODULE" version="4">
@@ -70,7 +74,7 @@ def main():
         shutil.rmtree(IDEA)
     mods_found = apps()
     names = [n for n, _ in mods_found]
-    shared = [n for n, f in mods_found if f.startswith(("apps/core/", "apps/common/"))]
+    shared = [n for n, f in mods_found if f.startswith("apps/core/")]
     excl = "\n".join('      <excludeFolder url="file://$MODULE_DIR$/../../%s" />' % e for e in EXCLUDE
                      if os.path.exists(os.path.join(GSI, e)))
     write("modules/gsi.iml", """<?xml version="1.0" encoding="UTF-8"?>

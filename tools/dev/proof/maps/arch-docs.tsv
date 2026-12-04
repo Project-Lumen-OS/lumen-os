@@ -1,0 +1,10 @@
+# arch-4e-1203 (architecture cleanup phase 2 leftover: the pre-Lumen v6.x planning notes out of apps/), OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). Private, as before (publish rule ^docs/history/z9x-v6/). Code comments name them
+# by file name; the image input files overlay/v1/z9x_setup.rc and overlay/v65/z9x_setup.rc and two resource comments
+# keep the old path text until an image-changing round (the design notes ground rules).
+apps/V61_ARCH.md	docs/history/z9x-v6/V61_ARCH.md
+apps/V61_IMAGE_PLAN.md	docs/history/z9x-v6/V61_IMAGE_PLAN.md
+apps/V61_KEYS_PLAN.md	docs/history/z9x-v6/V61_KEYS_PLAN.md
+apps/V61_REQUIREMENTS.md	docs/history/z9x-v6/V61_REQUIREMENTS.md
+apps/V62_REQUIREMENTS.md	docs/history/z9x-v6/V62_REQUIREMENTS.md
+apps/V63_REQUIREMENTS.md	docs/history/z9x-v6/V63_REQUIREMENTS.md

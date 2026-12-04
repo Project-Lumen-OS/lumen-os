@@ -6,7 +6,7 @@ A mutant is (name, path relative to gsi/, old text, new text); old must occur ex
 import os, shutil, subprocess, sys, tempfile
 
 G = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
-WALK = ('apps', 'devices', 'tools')
+WALK = ('apps', 'vendors', 'devices', 'tools')
 SKIP = ('build', '.gradle', '__pycache__')
 
 

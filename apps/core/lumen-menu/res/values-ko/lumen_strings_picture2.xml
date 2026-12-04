@@ -19,6 +19,8 @@
     <string name="lumen_m_inches">%1$d인치</string>
     <string name="lumen_m_original_120">Ultra 120Hz가 켜져 있으면 사용할 수 없습니다</string>
     <string name="lumen_m_original_3d">3D에서는 사용할 수 없습니다</string>
+    <string name="lumen_m_original_imax">IMAX 콘텐츠에서는 사용할 수 없습니다</string>
+    <string name="lumen_m_original_video">동영상 재생 중에 다시 선택하세요</string>
     <string name="lumen_m_imax_no_gain">IMAX Enhanced에서는 조정할 수 없습니다</string>
     <string name="lumen_m_imax_no_filter">IMAX Enhanced에서는 스타일 필터가 작동하지 않습니다</string>
 </resources>

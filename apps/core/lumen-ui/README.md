@@ -16,7 +16,7 @@ A source module (tools/arch/README.md): an app names it in its recipe with `modu
 `tools/devices/assemble_app.py` copies `src/` (and `res/`, if any) into the app tree before `apps/build_apk.sh` runs.
 Modules are closed: an app never shadows or drops a module file. Resources of a module are named `lumen_*`.
 
-Users: LumenInstaller, LumenFlasher, LumenDsuInstall (apps/<App>/app.layers), X50EyeGuard, X50Projector, X50TvInput
+Users: LumenInstaller, LumenDsuInstall (apps/<App>/app.layers), X50EyeGuard, X50Projector, X50TvInput
 (devices/g0111/app/*.layers). The Z9X, HB and Play 6 projector apps take it with lumen-menu, whose sound output page
 (2026-11-18) is drawn in the 2.0 palette.
 Lumen Setup (org.lumen.setup, every Setup recipe: horse_popular, g0155, goat_elegant) uses the 2.0 look since
@@ -25,7 +25,7 @@ Lumen Setup (org.lumen.setup, every Setup recipe: horse_popular, g0155, goat_ele
 ## Lumen 2.0 look (FINAL_A.md, owner 2026-11-18)
 
 One token set for Home, Setup and the menus: `Palette` (two colour sets, `LumenTheme.LIGHT` the default, the warm
-Sand set Песок the owner picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`, the same numbers as `lumen_light_*` / `lumen_dark_*` in `apps/common/tokens.xml`), `Tokens`
+Sand set Песок the owner picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`, the same numbers as `lumen_light_*` / `lumen_dark_*` in `apps/core/lumen-ui/share/tokens.xml`), `Tokens`
 (type, radii, spacing, focus scales, motion times), `Motion` (curves, the system "remove animations" switch).
 
 The theme switch is ONE mechanism for every app: `LumenTheme` stores the choice in Settings.Secure `lumen_ui_theme`

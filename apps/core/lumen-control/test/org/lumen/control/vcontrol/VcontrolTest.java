@@ -332,8 +332,7 @@ public final class VcontrolTest {
 
     /** Every remote key of a keypad scancode is mapped by each Lumen key layout of that keypad. */
     private static void keyTables(String gsi) throws IOException {
-        for (String kl : new String[] {"overlay/keylayout/Vendor_3697_Product_0002.kl",
-                "overlay/v1/keylayout/Vendor_3697_Product_0002.kl"}) {
+        for (String kl : new String[] {"vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl"}) {
             Map<Integer, String> keys = new HashMap<>();
             for (String line : Files.readAllLines(Paths.get(gsi, kl), StandardCharsets.UTF_8)) {
                 String[] w = line.replaceAll("#.*", "").trim().split("\\s+");

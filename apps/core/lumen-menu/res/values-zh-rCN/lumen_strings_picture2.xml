@@ -19,6 +19,8 @@
     <string name="lumen_m_inches">%1$d英寸</string>
     <string name="lumen_m_original_120">开启 Ultra 120 Hz 时不可用</string>
     <string name="lumen_m_original_3d">3D 模式下不可用</string>
+    <string name="lumen_m_original_imax">IMAX 片源下不可用</string>
+    <string name="lumen_m_original_video">请在视频播放时重新选择</string>
     <string name="lumen_m_imax_no_gain">IMAX Enhanced 下不可调节</string>
     <string name="lumen_m_imax_no_filter">IMAX Enhanced 下不支持风格滤镜</string>
 </resources>

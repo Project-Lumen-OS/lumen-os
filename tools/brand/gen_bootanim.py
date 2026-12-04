@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Lumen OS boot animation "Aperture": renders overlay/v1/bootanimation.zip from lumen_brand.py.
+"""Lumen OS boot animation "Aperture": renders platform/image/bootanimation.zip from lumen_brand.py.
 
 The approved mark (2A, six facets around a hexagonal opening with a warm core) on the Lumen ground
 #0A0908, with the "lumen" wordmark under it. Geometry only: no font, no XGIMI / MediaTek / Lineage
@@ -25,7 +25,7 @@ static pixel keeps its colour from frame to frame (per-frame palettes made the e
 mark and wordmark shimmer at 60 fps), and the intro frames that already equal the loop's first
 frame use the loop palette, so the part0 -> part1 hand-over is pixel-exact (checked).
 
-Budgets (the ones tools/lumen/gen_bootanim.py and tools/lumen_v1.sh enforce, plus this tool's):
+Budgets (the ones the old Beam generator and tools/lumen_v1.sh enforce, plus this tool's):
   zip minus the sound <= ZIP_MAX (~2x the 481 KB "Beam" zip it replaces; lumen_v1.sh refuses > 1 MiB of frames),
   GL textures <= 40 MB counting every frame (AOSP 14 keeps a texture per frame until the exit),
   desc.txt "W H 60" with an even box that libbootanimation centres on the 1920x1080 surface,
@@ -34,7 +34,7 @@ Budgets (the ones tools/lumen/gen_bootanim.py and tools/lumen_v1.sh enforce, plu
   persist.sys.bootanim.play_sound is not 0 (boot_sound/README.md). The run fails if one is missed.
 
 Usage:
-  gen_bootanim.py [--out overlay/v1/bootanimation.zip] [--preview DIR] [--mp4]
+  gen_bootanim.py [--out platform/image/bootanimation.zip] [--preview DIR] [--mp4]
   gen_bootanim.py --check ZIP          only validate an existing zip
   gen_bootanim.py --add-audio ZIP      put the power-on sound into a zip rendered before it (frames unchanged)
 Requires: Python 3.8+, Pillow >= 9.1, numpy; ffmpeg for --mp4.
@@ -56,7 +56,7 @@ sys.dont_write_bytecode = True
 import lumen_brand as B  # noqa: E402
 
 GSI = os.path.normpath(os.path.join(HERE, "..", ".."))
-OUT_DEFAULT = os.path.join(GSI, "overlay", "v1", "bootanimation.zip")
+OUT_DEFAULT = os.path.join(GSI, "platform", "image", "bootanimation.zip")
 
 SCREEN_W, SCREEN_H = 1920, 1080           # ro.config.size_override=1920,1080 on the Z9X
 FPS = 60

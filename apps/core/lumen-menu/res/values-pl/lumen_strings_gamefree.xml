@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_game_picture_free">Zezwalaj na tryb obrazu w trybie gry</string>
+    <string name="lumen_m_game_native_fps">Zezwalaj na oryginalną liczbę klatek w trybie gry</string>
 </resources>

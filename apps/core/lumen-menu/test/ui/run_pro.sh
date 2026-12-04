@@ -6,6 +6,8 @@
 # A model with an iris (TITAN H0063, X50 Ultra G0111) also runs test/ui/iris_tile_walk.py: the iris in every look of
 # the quick menu (circle, tile, wide tile) opens its row beside the card as the brightness opens its panel, the slider
 # look steps in place.
+# A model with 3D (TITAN H0063, X50 Ultra G0111, Z9X G0082) also runs test/ui/shortcut_3d_walk.py: the remote's 3D
+# action opens the 3D window drawn and working from every menu state (the Professional settings page included).
 #   sh apps/core/lumen-menu/test/ui/run_pro.sh SERIAL [OUT [SHOTS]]
 set -eu
 SERIAL=${1:?serial}
@@ -27,8 +29,9 @@ walk() { # name device app walk-arguments...
   echo "== $n ($d $a, $pkg)"
   python3 "$HERE/pro_walk.py" "$SERIAL" "$pkg" "$@" --shots "$SHOTS/$n" || bad=1
   case " $* " in *" --iris "*) python3 "$HERE/iris_tile_walk.py" "$SERIAL" "$pkg" --shots "$SHOTS/$n" || bad=1 ;; esac
+  case " $* " in *" --3d "*) python3 "$HERE/shortcut_3d_walk.py" "$SERIAL" "$pkg" --shots "$SHOTS/$n" || bad=1 ;; esac
 }
-walk titan h0063 X50Projector picture.settings --page --iris
-walk x50 g0111 X50Projector picture.settings --page --iris
-walk z9x horse_popular Z9xProjector picture.pro
+walk titan h0063 X50Projector picture.settings --page --iris --3d
+walk x50 g0111 X50Projector picture.settings --page --iris --3d
+walk z9x g0082 Z9xProjector picture.pro --3d
 exit $bad

@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * hb-t7 host check of the HB sleep decision (power/StrGate is a byte-identical Z9X copy; the HB behaviour comes from
- * the image props): with devices/goat_elegant/image/hb_lumen_prop.txt the gate allows STR (sleep = STR as stock),
+ * the image props): with devices/g0130/image/hb_lumen_prop.txt the gate allows STR (sleep = STR as stock),
  * the kill switch 0 still blocks it, and the blockers keep their order (allow_str, update, slot on probation, USB
  * host). Also checks that the image props set persist.z9x.allow_str=1 and persist.z9x.bootdark=0 exactly once.
  * Runs on the build host, where /sys/class/udc does not exist (no UDC state): the USB host is the sticky USB_STATE.

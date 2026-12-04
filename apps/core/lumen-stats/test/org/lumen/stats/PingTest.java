@@ -112,13 +112,18 @@ public final class PingTest {
         eq("updater sends through the module", true, z.contains("StatsClient.maybeSend(c, new State(st), new Release(Ota.currentVersion(), Ota.currentVersionCode(),")
                 && z.contains("Ota.buildId()), st.noticeDue());"));
         eq("updater keeps no body of its own", false, z.contains("\"v\\\":") || z.contains("Build.getSerial"));
-        for (String rcp : new String[] {"devices/horse_popular/app/Z9xUpdater.layers", "apps/LumenUpdater/LumenUpdater.layers",
-                "devices/goat_elegant/app/LumenUpdater.layers", "devices/dragon_healthy/app/Play6Updater.layers",
-                "devices/dragon_healthy/app/Play6Projector.layers", "devices/_family/mt9681/app/X50Projector.layers"}) {
+        for (String rcp : new String[] {"apps/updater/app.modules", "devices/g0058/app/Play6Projector.layers",
+                "vendors/xgimi/platforms/mt9681/app/X50Projector.layers"}) {
             eq(rcp + " names lumen-stats", true, read(g.resolve(rcp)).contains("\nmodule    lumen-stats\n"));
         }
+        // every updater recipe takes the one updater's shared part (apps/updater/app.modules)
+        for (String rcp : new String[] {"devices/g0082/app/Z9xUpdater.layers", "apps/updater/LumenUpdater.layers",
+                "devices/g0130/app/LumenUpdater.layers", "devices/g0058/app/Play6Updater.layers"}) {
+            eq(rcp + " takes apps/updater/app.modules", true,
+                    read(g.resolve(rcp)).contains("\ninclude   apps/updater/app.modules\n"));
+        }
         // the Play 6 app is the one projector app with its own manifest (apps/Play6Projector is gone, 0c325f033)
-        for (String app : new String[] {"devices/dragon_healthy/app/Play6Projector.manifest.xml",
+        for (String app : new String[] {"devices/g0058/app/Play6Projector.manifest.xml",
                 "apps/LumenProjector/host/activity/AndroidManifest.xml"}) {
             String mf = read(g.resolve(app));
             eq(app + " declares StatsJob", true, mf.contains("android:name=\"org.lumen.stats.StatsJob\"")
@@ -126,12 +131,12 @@ public final class PingTest {
             eq(app + " INTERNET", true, mf.contains("<uses-permission android:name=\"android.permission.INTERNET\" />"));
             eq(app + " serial permission", true, mf.contains("android.permission.READ_PRIVILEGED_PHONE_STATE"));
         }
-        eq("Play 6 schedules at boot", true, read(g.resolve("apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/play6/BootReceiver.java"))
+        eq("Play 6 schedules at boot", true, read(g.resolve("vendors/xgimi/hal/play6-hidl/src/org/lumen/play6/BootReceiver.java"))
                 .contains("if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) org.lumen.stats.StatsJob.schedule(ctx);"));
         String xb = read(g.resolve("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/BootReceiver.java"));
         int sched = xb.indexOf("org.lumen.stats.StatsJob.schedule(c);"), gate = xb.indexOf("if (!App.isX50()) return;");
         eq("X50 family schedules at boot, before the model gate", true, sched > 0 && gate > sched);
-        eq("Play 6 switch", true, read(g.resolve("apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/Play6SettingsDevice.java"))
+        eq("Play 6 switch", true, read(g.resolve("vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/Play6SettingsDevice.java"))
                 .contains("stats.setOn(on);"));
         eq("X50 switch", true, read(g.resolve("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MenuActivity.java"))
                 .contains("st.setOn(!st.on());"));

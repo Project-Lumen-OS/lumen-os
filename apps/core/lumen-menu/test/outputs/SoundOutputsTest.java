@@ -156,7 +156,7 @@ public final class SoundOutputsTest {
             C.ok(d.getName() + ": the paired device offline only where Bluetooth is stock", model.contains("bt")
                     == (o.rows.size() > kinds.size()));
             C.ok(d.getName() + ": Auto and Speaker first", model.size() >= 2 && model.get(0).equals("auto") && model.get(1).equals("speaker"));
-            C.ok(d.getName() + ": the jack is manual only on the HB", p.jackSensed() == !"goat_elegant".equals(d.getName()));
+            C.ok(d.getName() + ": the jack is manual only on the HB", p.jackSensed() == !"g0130".equals(d.getName()));
         }
         int all = 0;
         for (File d : devs == null ? new File[0] : devs) if (new File(d, "menu.json").isFile()) all++;
@@ -180,9 +180,9 @@ public final class SoundOutputsTest {
         SoundOutputs po = SoundOutputs.of(withOptical, null, "optical", playOpt, true, "bypass");
         C.ok("playing on the optical jack: the card names it, by hand, with the audio format", po.now != null
                 && "optical".equals(po.now.kind) && !po.nowAuto && "bypass".equals(po.nowFormat));
-        C.ok("Play 6 has no jack (stock dayao tree)", !profile(g, "dragon_healthy").options(FeatureId.SOUND_OUTPUT).contains("wired"));
+        C.ok("Play 6 has no jack (stock dayao tree)", !profile(g, "g0058").options(FeatureId.SOUND_OUTPUT).contains("wired"));
         C.ok("Z9X lists ARC, headphones, Bluetooth, USB (stock voice_output)",
-                profile(g, "horse_popular").options(FeatureId.SOUND_OUTPUT).equals(ALL));
+                profile(g, "g0082").options(FeatureId.SOUND_OUTPUT).equals(ALL));
     }
 
     private static MenuProfile profile(File g, String c) throws Exception {
@@ -191,14 +191,14 @@ public final class SoundOutputsTest {
 
     /** The data and the code that use it agree (one source per fact, checked here). */
     private static void wiring(File g) throws Exception {
-        String jack = Check.read(new File(g, "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/audio/HbWiredJack.java"));
+        String jack = Check.read(new File(g, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/audio/HbWiredJack.java"));
         C.ok("HB senses no plug (HbWiredJack.SENSED false) and its profile says jack manual",
-                jack.contains("static final boolean SENSED = false;") && !profile(g, "goat_elegant").jackSensed());
+                jack.contains("static final boolean SENSED = false;") && !profile(g, "g0130").jackSensed());
         String auto = Check.read(new File(g, "apps/core/lumen-audio/src/org/lumen/audio/AutoOutput.java"));
         C.ok("Auto never takes an unsensed jack (AutoOutput.path)",
                 auto.contains("return p == MediaPath.WIRED && !jackSensed ? MediaPath.NONE : p;"));
         String choice = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioOutputChoice.java"));
-        String hbFamily = Check.read(new File(g, "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java"));
+        String hbFamily = Check.read(new File(g, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java"));
         C.ok("HB Auto uses the family's jack (Family.JACK_SENSED equals HbWiredJack.SENSED)",
                 choice.contains("AutoOutput.device(am, Family.JACK_SENSED)")
                 && choice.contains("AutoOutput.added(d, kind(sApp) == AudioOutputKind.AUTO, Family.JACK_SENSED)")

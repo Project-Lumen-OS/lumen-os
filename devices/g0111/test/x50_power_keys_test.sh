@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_power_keys_test.sh: host tests of the X50 power key (devices/g0111/README.md, "Power key"):
 # devices/g0111/image/x50_power_keys.py on copies of the base's key layouts (devices/g0111/test/base109_keylayout = the
-# published Z9X 1.0.9 image's /system/product/usr/keylayout, the pinned base; overlay/v1/keylayout = a later base with
-# the shared gear-hold fix), its check against mutants, and the RRO apps/X50PowerOverlay (values, priority, global
+# published Z9X 1.0.9 image's /system/product/usr/keylayout, the pinned base; vendors/xgimi/image/keylayout = a later base with
+# the shared gear-hold fix), its check against mutants, and the RRO X50PowerOverlay (mt9681 data, priority, global
 # keys). Optional: BUILD=1 also builds the RRO with the test key (apps/build_apk.sh).
 #   sh devices/g0111/test/x50_power_keys_test.sh
 set -u
@@ -13,7 +13,7 @@ trap 'rm -rf "$T"' EXIT
 PKT=$G/devices/g0111/image/x50_power_keys.py
 export PKT
 pk() { python3 -B "$PKT" "$@"; }
-O=$G/apps/X50PowerOverlay
+O=$G/vendors/xgimi/platforms/mt9681/overlays/framework   # the X50 family's data of the framework RRO
 pass=0 fail=0
 ok() { pass=$((pass + 1)); echo "ok   $1"; }
 no() { fail=$((fail + 1)); echo "FAIL $1"; }
@@ -64,7 +64,8 @@ t "BT 3839 untouched" cmp "$T/base/Vendor_000d_Product_3839.kl" "$T/new/Vendor_0
 n=$(for x in "$T"/base/*.kl; do cmp -s "$x" "$T/new/$(basename "$x")" || echo x; done | wc -l | tr -d ' ')
 t "exactly 11 files changed ($n)" test "$n" = 11
 for k in Vendor_000d_Product_3840.kl:64:TV_AUDIO_DESCRIPTION Vendor_000d_Product_3840.kl:88:TV_DATA_SERVICE \
-         Vendor_3697_Product_0001.kl:81:TV_DATA_SERVICE Vendor_000d_Product_3843.kl:87:FOCUS Vendor_000d_Product_3843.kl:62:TV_CONTENTS_MENU; do
+         Vendor_3697_Product_0001.kl:81:TV_DATA_SERVICE Vendor_000d_Product_3843.kl:87:FOCUS Vendor_000d_Product_3843.kl:62:TV_CONTENTS_MENU \
+         Vendor_000d_Product_3843.kl:172:TV_ZOOM_MODE; do
   f_=${k%%:*}; r_=${k#*:}; sc=${r_%%:*}; kc=${r_#*:}
   t "t12: $f_ adds stock scancode $sc as $kc" sh -c "grep -Eq '^key $sc $kc  # ' '$T/new/$f_' && ! grep -Eq '^key $sc[[:space:]]' '$T/base/$f_'"
 done
@@ -94,8 +95,8 @@ d=$(diff "$T/base/Vendor_3697_Product_0002.kl" "$T/new/Vendor_3697_Product_0002.
 t "keypad: exactly 4 lines changed: 30, 116, 260, 139 ($d)" test "$d" = 4
 f "apply twice refuses (no STB_POWER left to edit)" pk apply "$T/new"
 
-# --- a later base (overlay/v1/keylayout, the shared gear-hold fix): the gear hold lines are kept byte for byte
-fresh_from "$G/overlay/v1/keylayout"
+# --- a later base (vendors/xgimi/image/keylayout, the shared gear-hold fix): the gear hold lines are kept byte for byte
+fresh_from "$G/vendors/xgimi/image/keylayout"
 t "later base: apply" pk apply "$T/new"
 t "later base: check" pk check "$T/base" "$T/new"
 for k in $GH; do
@@ -174,7 +175,7 @@ f "apply refuses a base where the IR 139 is MENU" pk apply "$T/new"
 fresh
 echo "key 127        ALL_APPS" >> "$T/new/Vendor_000d_Product_3843.kl"
 f "apply refuses a base with the gear hold scancode twice" pk apply "$T/new"
-fresh_from "$G/overlay/v1/keylayout"
+fresh_from "$G/vendors/xgimi/image/keylayout"
 sed 's/^key 139        TV_MEDIA_CONTEXT_MENU.*/key 139        MENU/' "$T/new/Vendor_3697_Product_0001.kl" > "$T/m" && cp "$T/m" "$T/new/Vendor_3697_Product_0001.kl"
 f "later base: apply refuses the IR 139 as MENU" pk apply "$T/new"
 fresh
@@ -200,7 +201,7 @@ sed '/^key 116 /d' "$T/new/Vendor_3697_Product_0001.kl" > "$T/m" && cp "$T/m" "$
 f "apply refuses a base without the IR line of the vendor's resume key" pk apply "$T/new"
 
 # --- the RRO
-t "RRO: static on android, priority 2100 over the Z9X 2000" python3 - "$O/AndroidManifest.xml" "$G/apps/Z9xFrameworkKeysOverlay/AndroidManifest.xml" <<'PY'
+t "RRO: static on android, priority 2100 over the Z9X 2000" python3 - "$O/AndroidManifest.xml" "$G/vendors/xgimi/lines/z9x/overlays/framework/AndroidManifest.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 A = "{http://schemas.android.com/apk/res/android}"
 def ov(p):
@@ -219,7 +220,7 @@ v = {i.get("name"): i.text.strip() for i in ET.parse(sys.argv[1]).getroot().iter
 assert v == {"config_shortPressOnPowerBehavior": "1", "config_longPressOnPowerBehavior": "1"}, v
 PY
 t "RRO: global_keys.xml passes check_global_keys.py" python3 "$G/apps/check_global_keys.py" "$O/res/xml/global_keys.xml"
-t "RRO: the remote power key to the X50 app (no dispatchWhenNonInteractive: asleep it only wakes, as the Z9X); gear, projector and Source keys to the X50 app; HDMI keys kept" python3 - "$O/res/xml/global_keys.xml" "$G/apps/Z9xFrameworkKeysOverlay/res/xml/global_keys.xml" <<'PY'
+t "RRO: the remote power key to the X50 app (no dispatchWhenNonInteractive: asleep it only wakes, as the Z9X); gear, projector and Source keys to the X50 app; HDMI keys kept" python3 - "$O/res/xml/global_keys.xml" "$G/apps/overlays/framework/res/xml/global_keys.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 def keys(p):
     return {k.get("keyCode"): k.get("component") for k in ET.parse(p).getroot().iter("key")}
@@ -262,10 +263,11 @@ t "every layout the edit changes is one of its files" sh -c \
 t "verify_tree_x50 lets exactly the edited layouts differ (FILES, the remote power keys included)" sh -c \
   "grep -q 'for n in x50_power_keys.FILES}' '$G/devices/g0111/image/verify_tree_x50.py' && ! grep -q 'x50_power_keys.TABLE' '$G/devices/g0111/image/verify_tree_x50.py'"
 t "nothing outside the X50 names the RRO or the key tool" sh -c \
-  "! grep -rhE 'X50PowerOverlay|x50_power_keys' '$G/tools/ota' '$G/tools/play6' '$G/installer' '$G/devices/horse_popular' '$G/devices/goat_elegant' 2>/dev/null | grep -vx '  sync_check apps/X50PowerOverlay power' | grep -q ."
+  "! grep -rhE 'X50PowerOverlay|x50_power_keys' '$G/release/ota' '$G/tools/play6' '$G/installer' '$G/devices/g0082' '$G/devices/g0130' 2>/dev/null | grep -q ."
 
 if [ "${BUILD:-0}" = 1 ]; then
-  t "RRO builds with the test key" env BUILD_DIR="$T/b" sh "$G/apps/build_apk.sh" "$O" "$T/X50PowerOverlay.apk"
+  t "RRO assembles from its recipe" python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app X50PowerOverlay --out "$T/rro" --quiet
+  t "RRO builds with the test key" env BUILD_DIR="$T/b" sh "$G/apps/build_apk.sh" "$T/rro" "$T/X50PowerOverlay.apk"
   t "RRO APK has no code" sh -c "! unzip -l '$T/X50PowerOverlay.apk' | grep -qE '\\.dex|\\.so'"
 fi
 echo "x50_power_keys_test: $pass passed, $fail failed"

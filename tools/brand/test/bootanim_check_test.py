@@ -8,7 +8,7 @@ The checker passes a zip of Stored entries with desc.txt first and one part0/aud
 2.0 to 3.5 s) and refuses a deflated entry, no sound, a mono or 44.1 kHz or too long sound, a second sound, desc.txt
 not first, and (with a base) changed or missing frames. The recipe guard: every descriptor on the shared X50 family
 steps (G0111, G0100, TITAN H0061 to H0063) and the RS30 lists Lumen Setup (Z9xSetup) in apps, ships
-overlay/v1/bootanimation.zip and runs the checker, and the X50 steps place both over the base's 1.0.9 copies.
+platform/image/bootanimation.zip and runs the checker, and the X50 steps place both over the base's 1.0.9 copies.
 """
 import os
 import re
@@ -128,7 +128,7 @@ class Recipes(unittest.TestCase):
         for c in self.family() + ["g0155", "g0170"]:
             d = conf(c)
             self.assertIn("Z9xSetup", d["apps"].split(), "%s: Lumen Setup (Z9xSetup) not in apps=" % c)
-            self.assertIn("overlay/v1/bootanimation.zip", d["overlays"].split(), "%s: no bootanimation.zip" % c)
+            self.assertIn("platform/image/bootanimation.zip", d["overlays"].split(), "%s: no bootanimation.zip" % c)
             self.assertIn("tools/brand/bootanim_check.py", d["tools"].split(), "%s: no bootanim_check.py" % c)
 
     def test_x50_steps_replace_the_base_copies(self):

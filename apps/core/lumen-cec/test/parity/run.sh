@@ -12,7 +12,7 @@ ROOT=$(cd "$HERE/../../../../.." && pwd)
 JAVAC=${JAVAC:-javac}
 JAVA=${JAVA:-java}
 # codename:app:driver  (driver = the projector's CecDriver, the Entry built for it)
-DEVICES="horse_popular:Z9xProjector:policy goat_elegant:HbProjector:policy g0111:X50Projector:x50 g0155:X50Projector:x50"
+DEVICES="g0082:Z9xProjector:policy g0130:HbProjector:policy g0111:X50Projector:x50 g0155:X50Projector:x50"
 record=0
 [ "${1:-}" = "--record" ] && { record=1; shift; }
 want="$*"

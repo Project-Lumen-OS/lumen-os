@@ -14,8 +14,8 @@ import wiring  # noqa: E402
 
 KT = "apps/core/lumen-menu/src/org/lumen/menu/KeyTools.java"
 UI = "apps/core/lumen-menu/src/org/lumen/projector/ui/"
-OH = "apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java"
-PN = "apps/common/projector/src/org/lumen/projector/ui/Panel.java"
+OH = "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java"
+PN = "apps/LumenProjector/core/src/org/lumen/projector/ui/Panel.java"
 AH = UI + "ActivityPanelHost.java"
 TA = UI + "ToolActivity.java"
 Z, HB, P6, X = wiring.Z, wiring.HB, wiring.P6, wiring.X

@@ -172,13 +172,13 @@ if len(keys) != 12 or len(set(keys)) != 12 or not all(k.startswith("lumen_") for
 
 # 4b. Lumen Installer shows the same rows: it takes the plain classes and the text files of this module in exactly the
 # languages the app itself is in (one language per screen: a row text in a language the app lacks would mix), no copy
-inst_layers = read(os.path.join(G, "apps/LumenInstaller/app.layers"))
-lst = "apps/LumenInstaller/lumen-about.files"
+inst_layers = read(os.path.join(G, "apps/installer/app.layers"))
+lst = "apps/installer/lumen-about.files"
 if not re.search(r"^base\s+apps/core/lumen-about\s+%s\s*$" % re.escape(lst), inst_layers, re.M):
-    fail("apps/LumenInstaller/app.layers: no 'base apps/core/lumen-about %s' line" % lst)
+    fail("apps/installer/app.layers: no 'base apps/core/lumen-about %s' line" % lst)
 else:
     listed = set(l.strip() for l in read(os.path.join(G, lst)).splitlines() if l.strip() and not l.startswith("#"))
-    inst_res = os.path.join(G, "apps/LumenInstaller/res")
+    inst_res = os.path.join(G, "apps/installer/res")
     want_files = set("res/%s/lumen_strings_about.xml" % d for d in os.listdir(inst_res)
                      if d.startswith("values") and os.path.isfile(os.path.join(inst_res, d, "strings.xml")))
     for f in sorted(want_files - set(os.path.relpath(f, M) for f in files)):
@@ -187,17 +187,17 @@ else:
                       ("XgimiFacts", "LightEngine", "FirmwareParts", "AboutRow", "AboutRows", "RowText"))
     if listed != want_files:
         fail("%s: lists %s, want %s" % (lst, sorted(listed ^ want_files), "the plain row classes and the text files of the app's languages"))
-for c in glob.glob(os.path.join(G, "apps/LumenInstaller/src/org/lumen/about/*.java")):
+for c in glob.glob(os.path.join(G, "apps/installer/src/org/lumen/about/*.java")):
     fail("Lumen Installer keeps its own copy of %s" % os.path.basename(c))
 
 # 5. certificate and address
 cert = os.path.join(M, "assets/lumen_about/index.x509.pem")
-inst = os.path.join(G, "apps/LumenInstaller/assets/index/index.x509.pem")
+inst = os.path.join(G, "apps/installer/assets/index/index.x509.pem")
 if not os.path.isfile(cert) or read(cert) != read(inst):
     fail("assets/lumen_about/index.x509.pem must be Lumen Installer's list certificate")
 if 'CERT_ASSET = "lumen_about/index.x509.pem"' not in read(os.path.join(S, "CatalogSource.java")):
     fail("CatalogSource: the certificate asset name changed")
-engine = read(os.path.join(G, "apps/LumenInstaller/src/org/lumen/installer/core/Engine.java"))
+engine = read(os.path.join(G, "apps/installer/src/org/lumen/installer/core/Engine.java"))
 addr = re.search(r'ADDRESS =\s*"([^"]+)"', read(os.path.join(S, "RestoreCatalog.java")))
 if not addr or "/releases/download/index/catalog-v2.json" not in addr.group(1) or \
         "Project-Lumen-OS/lumen-installer" not in addr.group(1) or "catalog-v2.json" not in engine:
@@ -253,8 +253,8 @@ if "\ttvsettings_about\tLcom/android/tv/settings/about/AboutFragment;\t" not in 
     fail("patches.tsv: no tvsettings_about row")
 for rel, needle in (("tools/devices/sign_device.py", "base_patch.patched_apk("),
                     ("devices/g0111/image/sign_x50_base.py", "resign_input"),
-                    ("tools/play6/sign_play6.py", "base_patch.patched_apk("),
-                    ("devices/horse_popular/image/steps.tsv",
+                    ("tools/sign/sign_play6.py", "base_patch.patched_apk("),
+                    ("devices/g0082/image/steps.tsv",
                      "system/system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk\tstage/apk/TvSettingsTwoPanel.apk")):
     p = os.path.join(G, rel)
     if not os.path.isfile(p) or needle not in read(p):

@@ -31,8 +31,8 @@ public final class ThemeTest {
         sand(Palette.light());
         fill(Palette.light(), Palette.dark());
         String gsi = Paths.get(a[0]).toAbsolutePath().getParent().getParent().getParent().toString();
-        overlay(gsi + "/apps/LumenPackageInstallerOverlay/res/values/lumen_pkg_colors.xml", Palette.light());
-        overlay(gsi + "/apps/LumenPackageInstallerOverlay/res/values-night/lumen_pkg_colors.xml", Palette.dark());
+        overlay(gsi + "/apps/overlays/packageinstaller/res/values/lumen_pkg_colors.xml", Palette.light());
+        overlay(gsi + "/apps/overlays/packageinstaller/res/values-night/lumen_pkg_colors.xml", Palette.dark());
         noLightCopies(gsi);
         mix();
         System.out.println((fails == 0 ? "ok   " : "FAIL ") + "lumen-ui ThemeTest: " + checks + " checks, " + fails + " failed");
@@ -201,11 +201,11 @@ public final class ThemeTest {
                 { "apps/core/lumen-menu/src/org/lumen/projector/panel/QpdStyle.java", "0xF7ECEEF2", "0x8F17181B" },
                 { "apps/core/lumen-signal/src/org/lumen/signal/SignalLook.java", "0x0F12151B", "0xFF9A5B00" },
                 { "apps/core/lumen-source/src/org/lumen/source/SourceOsd.java", "p.dark ? p.onPfocus : 0xFFFFFFFF" },
-                { "apps/LumenHome/src/org/lumen/home/ui/TileView.java", "Tokens.E1_COLOR", "0xFF0E1116, f);" },
-                { "apps/LumenHome/src/org/lumen/home/ui/ListPanel.java", "0xFFDADCE0" },
-                { "apps/LumenHome/res/drawable/bg_start.xml", "#00F4F5F8" },
-                { "apps/LumenSetup/src/org/lumen/setup/steps/AliceStep.java", "roundRect(0xFFFFFFFF" },
-                { "apps/LumenSetup/src/org/lumen/setup/steps/GoogleStep.java", "roundRect(0xFFFFFFFF" },
+                { "apps/home/src/org/lumen/home/ui/TileView.java", "Tokens.E1_COLOR", "0xFF0E1116, f);" },
+                { "apps/home/src/org/lumen/home/ui/ListPanel.java", "0xFFDADCE0" },
+                { "apps/home/res/drawable/bg_start.xml", "#00F4F5F8" },
+                { "apps/setup/src/org/lumen/setup/steps/AliceStep.java", "roundRect(0xFFFFFFFF" },
+                { "apps/setup/src/org/lumen/setup/steps/GoogleStep.java", "roundRect(0xFFFFFFFF" },
         };
         for (String[] f : files) {
             String src = new String(Files.readAllBytes(Paths.get(gsi, f[0])), StandardCharsets.UTF_8);

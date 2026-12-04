@@ -73,7 +73,7 @@ else
   echo "FAIL SystemPages: open does not walk SystemIntent.chain"; diff "$OUT/open.exp" "$OUT/open.got" | head -20; bad=1
 fi
 # the users open their settings screens through this module only
-for f in apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java apps/LumenSetup/src/org/lumen/setup/steps/RemoteStep.java; do
+for f in apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java apps/setup/src/org/lumen/setup/steps/RemoteStep.java; do
   [ -f "$G/$f" ] || continue
   if grep -nE 'Settings\.ACTION_(BLUETOOTH|WIFI)|"android\.settings\.' "$G/$f"; then
     echo "FAIL users: $f opens a settings screen of its own"; bad=1

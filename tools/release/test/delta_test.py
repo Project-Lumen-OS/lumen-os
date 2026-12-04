@@ -60,7 +60,7 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         d, z, payload = kit(t)
         m = manifest(t)
-        rc, out = run("entry", "horse_popular", d, "--manifest", m, "--base-url", BASE)
+        rc, out = run("entry", "g0082", d, "--manifest", m, "--base-url", BASE)
         eq("entry rc", 0, rc)
         got = json.load(open(m))
         e = got.get("incremental", [{}])[0]
@@ -78,20 +78,20 @@ def main():
         eq("properties", 4, len(e.get("payload_properties", [])))
         eq("old signature removed", False, os.path.exists(m + ".sig"))
         eq("indent kept", True, open(m).read().startswith('{\n "'))
-        rc, _ = run("entry", "horse_popular", d, "--manifest", m, "--base-url", BASE)
+        rc, _ = run("entry", "g0082", d, "--manifest", m, "--base-url", BASE)
         eq("again: still one entry", (0, 1), (rc, len(json.load(open(m))["incremental"])))
-        eq("other release refused", 1, run("entry", "horse_popular", d, "--manifest", manifest(t, "o.json"), "--base-url",
+        eq("other release refused", 1, run("entry", "g0082", d, "--manifest", manifest(t, "o.json"), "--base-url",
                                              BASE.replace("beta7", "beta8"))[0])
-        eq("other version refused", 1, run("entry", "horse_popular", d, "--manifest", manifest(t, "v.json", "1.1.0-beta8"),
+        eq("other version refused", 1, run("entry", "g0082", d, "--manifest", manifest(t, "v.json", "1.1.0-beta8"),
                                              "--base-url", BASE)[0])
-        eq("no full package refused", 1, run("entry", "horse_popular", d, "--manifest", manifest(t, "f.json", full=False),
+        eq("no full package refused", 1, run("entry", "g0082", d, "--manifest", manifest(t, "f.json", full=False),
                                               "--base-url", BASE)[0])
-        eq("http refused", 1, run("entry", "horse_popular", d, "--manifest", manifest(t, "h.json"), "--base-url",
+        eq("http refused", 1, run("entry", "g0082", d, "--manifest", manifest(t, "h.json"), "--base-url",
                                   BASE.replace("https", "http"))[0])
         open(os.path.join(d, "lumen-os-1.1.0-beta7-nogms-from-1.1.0-beta4-payload_metadata.bin"), "wb").write(b"x" * 120)
         eq("side-car not the zip's metadata refused", 1,
-           run("entry", "horse_popular", d, "--manifest", manifest(t, "s.json"), "--base-url", BASE)[0])
-        eq("no delta for a model without update_engine", 1, run("entry", "dragon_healthy", d, "--manifest",
+           run("entry", "g0082", d, "--manifest", manifest(t, "s.json"), "--base-url", BASE)[0])
+        eq("no delta for a model without update_engine", 1, run("entry", "g0058", d, "--manifest",
                                                                  manifest(t, "p.json"), "--base-url", BASE)[0])
     print("delta.py passed=%d failed=%d" % (passed, failed))
     sys.exit(1 if failed else 0)

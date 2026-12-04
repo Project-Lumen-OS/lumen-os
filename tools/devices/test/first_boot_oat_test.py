@@ -8,17 +8,17 @@ odex and vdex, no fresh install from Live came up) and the X50 family recipe of 
 recipes have none. Commits missing from a shallow clone are skipped and named.
   python3 tools/devices/test/first_boot_oat_test.py
 """
-import os, subprocess, sys, tempfile
+import glob, os, subprocess, sys, tempfile
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(G, "tools", "build"))
 import build    # noqa: E402
 import recipe   # noqa: E402
 
-CASES = [("6dc95fbe9", "devices/horse_popular/image/steps.tsv", 0),
-         ("cf57d60eb", "devices/horse_popular/image/steps.tsv", 2),
-         ("547b44d45", "devices/horse_popular/image/steps.tsv", 2),
+CASES = [("6dc95fbe9", "devices/g0082/image/steps.tsv", 0),
+         ("cf57d60eb", "devices/g0082/image/steps.tsv", 2),
+         ("547b44d45", "devices/g0082/image/steps.tsv", 2),
          ("547b44d45", "devices/g0111/image/steps.tsv", 2),
-         ("066ef742b", "devices/_family/rs20/image/steps.tsv", 2)]
+         ("066ef742b", "vendors/xgimi/lines/rs20/image/steps.tsv", 2)]
 fails = 0
 
 
@@ -42,19 +42,19 @@ for rev, rel, want in CASES:
         check("%s %s" % (rev, rel), f.name, want)
     finally:
         os.unlink(f.name)
-for top in ("devices", os.path.join("devices", "_family")):
+for top in ["devices"] + sorted(os.path.relpath(d, G) for d in glob.glob(os.path.join(G, "vendors", "*", "*")) if os.path.isdir(d)):
     for c in sorted(os.listdir(os.path.join(G, top))):
         p = os.path.join(G, top, c, "image", "steps.tsv")
         if os.path.isfile(p):
             check("tree " + os.path.join(top, c), p, 0)
-# the vendor PWM driver at post-fs (overlay/v1/z9x_pwm_early.rc): before gmpf_main's 12 s wait for pwmchip8 (started at
+# the vendor PWM driver at post-fs (devices/g0082/image/z9x_pwm_early.rc): before gmpf_main's 12 s wait for pwmchip8 (started at
 # the vendor's 'on post-fs') ends, whatever early-boot's delay. HELD out of the Z9X recipe until a live cold start plus
 # sleep/wake on a Z9X (2026-11-28): the file stays as it is, placed 0 times; 1 once the live gate passed.
 PWM_RC_PLACED = 0
-rc = open(os.path.join(G, "overlay", "v1", "z9x_pwm_early.rc")).read().split("\n")
+rc = open(os.path.join(G, "devices", "g0082", "image", "z9x_pwm_early.rc")).read().split("\n")
 body = [ln for ln in rc if ln.strip() and not ln.startswith("#")]
 want = ["on post-fs", "    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko"]
-z = [a for _, _, op, a in recipe.read_steps(os.path.join(G, "devices", "horse_popular", "image", "steps.tsv"))
+z = [a for _, _, op, a in recipe.read_steps(os.path.join(G, "devices", "g0082", "image", "steps.tsv"))
      if op == "tar_add" and a[:2] == ["system/etc/init/z9x_pwm_early.rc", "z9x_pwm_early.rc"]]
 ok = body == want and len(z) == PWM_RC_PLACED
 fails += not ok

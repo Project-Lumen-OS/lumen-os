@@ -12,9 +12,9 @@ L = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiLink.java'
 R = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java'
 E = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java'
 ZH = 'apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java'
-XH = 'apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50RelinkHost.java'
+XH = 'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50RelinkHost.java'
 X = 'apps/LumenProjector/host/activity/src/org/lumen/x50/projector/'
-XA = 'apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/'
+XA = 'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/'
 GP = 'apps/LumenProjector/core/src/org/lumen/projector/game/GameProfile.java'
 K = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiAudioKeys.java'
 A = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiAudio.java'
@@ -34,13 +34,13 @@ MUTANTS = [
     ('area: an unread area counts as full', AR, 'area == null ? new int[4] : area', 'area == null ? new int[] {0, 0, 1 << 20, 1 << 20} : area'),
     ('area: a fixed 16:9 restore', AR, 'h.restore(ratio)', 'h.restore(1)'),
     ('area: no restore at all', AR, '": not full, restoreWinByAspRatio(" + ratio + ") -> " + h.restore(ratio)', '": not full"'),
-    ('area: the HB never checks at the player start', 'apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java',
+    ('area: the HB never checks at the player start', 'vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java',
      '        org.lumen.projector.source.HbAreaReset.onPlayerStart(app, g);\n', ''),
     ('area: no family check from the shared source switch', 'apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java',
      '                org.lumen.projector.Family.onHdmiPlayerStart(app, g);\n', ''),
     ('area: the check also on an HDMI to HDMI switch', 'apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java',
      'if (isPort(target) && !isPort(now)) {', 'if (isPort(target)) {'),
-    ('area: the HB restores 16:9 instead of its ratio', 'apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/source/HbAreaReset.java',
+    ('area: the HB restores 16:9 instead of its ratio', 'vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/source/HbAreaReset.java',
      'return g.restoreWinByAspRatio(ratio);', 'return g.restoreWinByAspRatio(1);'),
     ('area: the X50 never checks at the player start', X + 'HdmiSource.java', 'if (AudioRules.isHdmi(target) && !AudioRules.isHdmi(now)) X50AreaReset.onPlayerStart(screen(), g);', ''),
     ('blank: screen-on 2 s after a switch', SB, 'NO_SIGNAL_ON_MS = 3_000;', 'NO_SIGNAL_ON_MS = 2_000;'),
@@ -103,7 +103,7 @@ MUTANTS = [
     ('Z9X and HB do not hand the events to the relink', 'apps/LumenProjector/core/src/org/lumen/projector/App.java',
      'AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiRelink::onTvEvent);', ''),
     ('the X50 family does not hand the events to the relink',
-     'apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java',
+     'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java',
      '            org.lumen.hdmi.HdmiRelink.onTvEvent(type, msg);\n', ''),
     ('relink ticks every 4 s', R, 'static final long TICK_MS = 2_000;', 'static final long TICK_MS = 4_000;'),
     # wiring
@@ -157,7 +157,7 @@ MUTANTS = [
      'HalCodes.TV_GET_HDR_TYPE, "getSignalStatus"'),
     ('X50 table row of another code', 'devices/g0111/hal/codes.tsv', 'TV_GET_SIGNAL_STATUS\t106\t', 'TV_GET_SIGNAL_STATUS\t107\t'),
     ('X50 generated constant of another code', XA + 'HalCodes.java', 'TV_GET_SIGNAL_STATUS = 106;', 'TV_GET_SIGNAL_STATUS = 107;'),
-    ('X50 recipe without the module', 'devices/_family/mt9681/app/X50Projector.layers', 'module    lumen-hdmi\n', ''),
+    ('X50 recipe without the module', 'vendors/xgimi/platforms/mt9681/app/X50Projector.layers', 'module    lumen-hdmi\n', ''),
     ('a per-app relink copy again', 'apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java',
      'public final class GmpfRelinkHost', 'final class HdmiRelinkCopy { }\npublic final class GmpfRelinkHost'),
     ('relink without the tvinput check', R, 'if (!HdmiLink.relinkNow(noPictureMs, onMs, awake(), streaming, sSessionRelinks, sBootRelinks)) {',
@@ -180,9 +180,9 @@ MUTANTS = [
      's != null && s.plausible(), true);'),
     ('no picture counted as a refusal', GP, '"session".equals(o.refusedKind) || "signal".equals(o.refusedKind)) {',
      '"session".equals(o.refusedKind)) {'),
-    ('Z9X signal status of another code', 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java',
+    ('Z9X signal status of another code', 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java',
      '.put(GET_SIGNAL_STATUS, HalCodes.GMPF_GET_SIGNAL_STATUS)', '.put(GET_SIGNAL_STATUS, HalCodes.GMPF_GET_HDMI_INFO)'),
-    ('HB signal status of another call', 'apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java',
+    ('HB signal status of another call', 'vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java',
      '.put(GET_SIGNAL_STATUS, GmpfCall.GET_SIGNAL_STATUS)', '.put(GET_SIGNAL_STATUS, GmpfCall.GET_HDMI_INFO)'),
     # HdmiAudioKeys: the stock audio HAL keys of the HDMI input
     ('audio key on for another status', K, 'STABLE = "3", UNPLUGGED = "0";', 'STABLE = "2", UNPLUGGED = "0";'),
@@ -255,7 +255,7 @@ MUTANTS = [
      'SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);',
      'sApp.getSystemService(PowerManager.class).goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);'),
     # the <Inactive Source> rule behind the family flag (off everywhere)
-    ('inactive: flag on by default (X50 family)', 'apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/projector/Family.java', 'INACTIVE_SOURCE_SLEEP = false;', 'INACTIVE_SOURCE_SLEEP = true;'),
+    ('inactive: flag on by default (X50 family)', 'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/Family.java', 'INACTIVE_SOURCE_SLEEP = false;', 'INACTIVE_SOURCE_SLEEP = true;'),
     ('inactive: the history read without the flag', SF, 'if (port == 0 || !HdmiRelink.inactiveSourceSleep()) return;', 'if (port == 0) return;'),
     ('inactive: 2.5 s wait', IS, 'WAIT_MS = 5_000;', 'WAIT_MS = 2_500;'),
     ('inactive: a key sent to the device ignored', IS, 'if (e.opcode == KEY) target = -1;', ''),
@@ -268,8 +268,8 @@ MUTANTS = [
     ('inactive: sleeps on every read after', IS, '        target = -1;\n        return true;', '        return true;'),
 ]
 
-COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar'] + ['devices/%s.layers' % r for r in (
-    'horse_popular/app/Z9xProjector', 'goat_elegant/app/HbProjector', '_family/mt9681/app/X50Projector',
+COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar'] + ['%s.layers' % r for r in (
+    'devices/g0082/app/Z9xProjector', 'devices/g0130/app/HbProjector', 'vendors/xgimi/platforms/mt9681/app/X50Projector',
     )]
 
 

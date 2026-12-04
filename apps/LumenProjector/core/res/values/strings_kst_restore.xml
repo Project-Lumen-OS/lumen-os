@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lumen OS 1.0.8 (2026-10-30): the stock keystone page's last section on the Z9X (the parity report items 7
-     and 8, as the HB hb-t8b). Z9X only: not a shared file of apps/common/projector (the shared panel_reset_keystone of
+     and 8, as the HB hb-t8b). Z9X only: not a shared file of apps/LumenProjector/core (the shared panel_reset_keystone of
      strings_panel.xml stays for the Play 6) and not copied to the HB (it has its own strings_hb.xml). English base, texts
      written by Lumen (clean-room rewrite 2026-10-31; the stock resources only told us the meaning); translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_kst_restore.xml. -->
 <resources>

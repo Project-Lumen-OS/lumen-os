@@ -37,7 +37,7 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
   its top line, so switching the pin is never silent. Host tests `test/OkHoldTest.java`, wiring `test/check_signal.py`,
   mutants `test/mutate_keys.py`.
 - A developer feature (owner 2026-11-18): opened by the remote action "signal" of "Remote buttons"
-  (`devices/_remotes/key_actions.tsv`, any key the user gives it) and by its one row on the For developers page,
+  (`vendors/xgimi/remotes/key_actions.tsv`, any key the user gives it) and by its one row on the For developers page,
   the last page of All settings (lumen-menu `FeatureId.SIGNAL_PANEL`, a module screen). No round button on the quick menu.
 - "Show when the signal changes": off by default, switched in the full panel. When on, a stable new HDMI signal
   (vendor event 0 `status:3`) shows the card for 5 s, only while an HDMI input is on screen (never over Home or apps).
@@ -157,7 +157,7 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
 | `OkHold`, `CardHold`, `PanelMotion` | holding OK on a card (pure rules, the key filter hook, the grow and fold motion), shared with lumen-sensors |
 
 Readers (no new HAL client, the apps' own getters): `apps/LumenProjector/core/.../panel/GmpfSignalReader` (Z9X and, through
-the base layer, the HB), `apps/LumenProjector/vendor/xgimi/mt9681-aidl/.../X50SignalReader` (X50 family), `apps/Play6Projector/.../panel/Play6SignalReader`.
+the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X50 family), `apps/Play6Projector/.../panel/Play6SignalReader`.
 LumenSensors and LumenInfo keep their own readers for now: they are separate APKs (LumenInfo only on the HB image)
 with their own transports, the projector apps' clients are the shared ones (lumen-gmpf).
 

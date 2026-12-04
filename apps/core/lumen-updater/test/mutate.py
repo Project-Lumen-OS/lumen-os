@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """mutate.py: targeted mutants of the shared updater and its model data (apps/core/lumen-updater). Each mutant
-changes one line of the module or of a model's Target, runs the tests that own it and must make them fail; the
+changes one line of the module, of a model's target spec or of the program that writes Target.java from it
+(apps/updater/README.md), runs the tests that own it and must make them fail; the
 file is restored after every mutant, also on an error. Run from the tree root:
 
   python3 apps/core/lumen-updater/test/mutate.py [NAME...]
@@ -14,14 +15,15 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 CORE = "apps/core/lumen-updater/src/org/lumen/updater/"
-Z9X = "apps/Z9xUpdater/src/org/lumen/updater/Target.java"
-HB = "apps/LumenUpdater/src/org/lumen/updater/Target.java"
-P6 = "apps/Play6Updater/src/org/lumen/updater/Target.java"
+Z9X = "devices/g0082/apps/updater/target.spec"
+HB = "apps/updater/target.spec"
+P6 = "devices/g0058/apps/updater/target.spec"
+GEN = "apps/updater/tools/UpdaterTarget.java"
 T_CORE = "sh apps/core/lumen-updater/test/run.sh"
-T_HB = "sh apps/LumenUpdater/test/ota/run.sh"
-T_Z9X = "sh apps/Z9xUpdater/test/run.sh"
-T_P6 = "sh apps/Play6Updater/test/run.sh"
-T_HOOKS = "bash apps/LumenDsuInstall/test/hooks_tests.sh"
+T_HB = "sh apps/updater/test/neutral/run.sh"
+T_Z9X = "sh apps/updater/test/fixed/run.sh"
+T_P6 = "sh apps/updater/test/recovery/run.sh"
+T_HOOKS = "bash apps/live-installer/test/hooks_tests.sh"
 T_WIRE = "python3 -B tools/devices/devices.py check-wire"
 RES = "apps/core/lumen-updater/res/"
 T_WORDS = "python3 -B tools/i18n/test/ui_words_test.py"
@@ -83,19 +85,23 @@ MUTANTS = [
     ("fin_hold_prop", CORE + "Finish.java", 'HOLD = "sys.z9x.ota.hold";', 'HOLD = "sys.lumen.ota.hold";', [T_CORE]),
     ("fin_request_prop", CORE + "Finish.java", 'REQUEST = "sys.z9x.ota.request", REQUEST_VALUE = "finish";',
      'REQUEST = "sys.lumen.ota.request", REQUEST_VALUE = "finish";', [T_CORE]),
-    ("z9x_wire_id", Z9X, '.device("z9x")', '.device("z9y")', [T_CORE]),
-    ("z9x_checks", Z9X, ".checks(InstallChecks.Z9X_GATE)", ".checks(InstallChecks.LUMEN_GATE)", [T_CORE]),
-    ("z9x_versions", Z9X, ".versions(VersionScheme.LEGACY)", ".versions(VersionScheme.O1)", [T_CORE]),
-    ("z9x_beta_file", Z9X, '"update-public-beta.json")', '"update-public-test.json")', [T_CORE, T_Z9X]),
-    ("z9x_dsu", Z9X, ".dsuHandover(false)", ".dsuHandover(true)", [T_CORE, T_HOOKS]),
-    ("hb_rule", HB, ".channels(ChannelRule.PAIR)", ".channels(ChannelRule.FIXED)", [T_CORE, T_HB]),
-    ("hb_dsu", HB, ".dsuHandover(true)", ".dsuHandover(false)", [T_CORE, T_HOOKS]),
-    ("hb_hide", HB, ".hideWithoutDevice(true)", ".hideWithoutDevice(false)", [T_CORE]),
-    ("hb_default_gate", HB, "InstallChecks.LUMEN_GATE)", "InstallChecks.Z9X_GATE)", [T_CORE, T_HB]),
-    ("hb_versions", HB, ".versions(VersionScheme.O1)", ".versions(VersionScheme.LEGACY)", [T_CORE, T_HB]),
-    ("p6_install", P6, ".install(InstallKind.RECOVERY)", ".install(InstallKind.UPDATE_ENGINE)", [T_CORE]),
-    ("p6_dir", P6, ".dir(OtaDir.CACHE)", ".dir(OtaDir.APP_DATA)", [T_CORE]),
-    ("p6_wire_id", P6, '.device("play6")', '.device("play7")', [T_CORE, T_P6, T_WIRE]),
+    ("z9x_wire_id", Z9X, "\ndevice z9x\n", "\ndevice z9y\n", [T_CORE]),
+    ("z9x_checks", Z9X, "\nchecks z9x_gate\n", "\nchecks lumen_gate\n", [T_CORE]),
+    ("z9x_versions", Z9X, "\nversions legacy\n", "\nversions o1\n", [T_CORE]),
+    ("z9x_beta_file", Z9X, " update-public-beta.json\n", " update-public-test.json\n", [T_CORE, T_Z9X]),
+    ("z9x_dsu", Z9X, "\ndsu_handover false\n", "\ndsu_handover true\n", [T_CORE, T_HOOKS]),
+    ("hb_rule", HB, "\nchannels pair\n", "\nchannels fixed\n", [T_CORE, T_HB]),
+    ("hb_dsu", HB, "\ndsu_handover true\n", "\ndsu_handover false\n", [T_CORE, T_HOOKS]),
+    ("hb_hide", HB, "\nhide_without_device true\n", "\nhide_without_device false\n", [T_CORE]),
+    ("hb_default_gate", HB, " lumen_gate\n", " z9x_gate\n", [T_CORE, T_HB]),
+    ("hb_versions", HB, "\nversions o1\n", "\nversions legacy\n", [T_CORE, T_HB]),
+    ("p6_install", P6, "\ninstall recovery\n", "\ninstall update_engine\n", [T_CORE]),
+    ("p6_dir", P6, "\ndir cache\n", "\ndir app_data\n", [T_CORE]),
+    ("p6_wire_id", P6, "\ndevice play6\n", "\ndevice play7\n", [T_CORE, T_P6, T_WIRE]),
+    # the program that writes Target.java from a spec: the channel tag folder, the guide address
+    ("gen_channel_slash", GEN, 'append(channel).append("/\\";\\n\\n")', 'append(channel).append("\\";\\n\\n")',
+     [T_CORE, T_Z9X]),
+    ("gen_guide_branch", GEN, '"/blob/main/%s\\")"', '"/blob/master/%s\\")"', [T_Z9X, T_P6]),
     ("kind_skip", CORE + "InstallKind.java", "RECOVERY(false, false, true, true)", "RECOVERY(false, false, false, true)",
      [T_CORE]),
     ("kind_payload", CORE + "InstallKind.java", "UPDATE_ENGINE(true, true, false, false)",
@@ -139,13 +145,12 @@ MUTANTS = [
      "return !compressedSnapshots.isEmpty();", [T_HB]),
     ("vabc_builder", CORE + "UpdateTarget.java", "compressedSnapshots = new TreeSet<>(Arrays.asList(wireIds));",
      "compressedSnapshots = new TreeSet<>();", [T_CORE, T_HB]),
-    ("vabc_no_x50", HB, '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50", "x50max")',
-     '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50max")', [T_CORE, T_HB]),
-    ("vabc_no_titan", HB, '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50", "x50max")',
-     '.compressedSnapshots("titannoir", "titanpro", "x50", "x50max")', [T_CORE, T_HB]),
-    ("vabc_hb_too", HB, '.compressedSnapshots("titanmax", "titannoir", "titanpro", "x50", "x50max")',
-     '.compressedSnapshots("hb", "titanmax", "titannoir", "titanpro", "x50", "x50max")', [T_CORE, T_HB]),
-    ("vabc_conf_side", "apps/LumenUpdater/test/ota/run.sh", 'if c["vabc"] == "yes":', 'if c["vabc"] == "no":', [T_HB]),
+    # the compressed-snapshot wire ids: the program reads devices/*/ota.conf vabc=yes, the test compares
+    ("vabc_gen_all", GEN, 'if (on.equals("yes")) ids.add(id);', 'ids.add(id);', [T_CORE, T_HB]),
+    ("vabc_gen_no", GEN, 'if (on.equals("yes")) ids.add(id);', 'if (on.equals("no")) ids.add(id);', [T_CORE, T_HB]),
+    ("vabc_gen_last", GEN, 'if (l.startsWith("vabc=")) on = l.substring(5).trim();',
+     'if (l.startsWith("vabc=") && on == null) on = "yes";', [T_CORE, T_HB]),
+    ("vabc_conf_side", "apps/updater/test/neutral/run.sh", 'if c["vabc"] == "yes":', 'if c["vabc"] == "no":', [T_HB]),
     # PLAIN WORDS: no DSU, vbmeta or slot on screen, in any language (tools/i18n/ui_words.py), and the parity of the
     # updaters accepts a rewritten text only while the key keeps a text in that folder (test/parity/rewritten.txt)
     ("words_consent_slot", RES + "values/strings.xml", "copy the projector’s own XGIMI system files to the update",

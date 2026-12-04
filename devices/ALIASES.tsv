@@ -1,0 +1,10 @@
+# Old registry names of the device folders, one row per name: OLD<TAB>MODEL CODE. Data only.
+# A device folder is named by its model code; the stock codename a unit reports (ro.product.device) is the family=
+# field of its device.conf, never a folder name. The folders that once carried a codename keep that name here, so
+# the release kits and the builders that still say it work unchanged: tools/devices/layered.py resolve(), used by
+# devices.py get/image, build.py check/files/plan/run, assemble_app.py --device, gate.py --model, sign_device.py,
+# tools/release/model.py, build_apps.sh and test_build.sh. devices.py validate checks every row: the code is a
+# registry entry and no folder carries the old name.
+horse_popular	g0082
+goat_elegant	g0130
+dragon_healthy	g0058

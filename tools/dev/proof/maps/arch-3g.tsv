@@ -1,0 +1,6 @@
+# arch-3g-1202 (architecture cleanup step 3g: LumenInfo, the developer app of the HB test images), OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The APK name LumenInfo, the package org.lumen.info and the image path
+# /system/priv-app/LumenInfo stay; apps/app_dirs.tsv maps the APK name to the folder. Not a move: build.sh and
+# build_hb.sh of the app are gone (the test-key build is ./gradlew :support:LumenInfo:assemble, the HB build
+# tools/devices/build_apps.sh --app LumenInfo g0130).
+apps/LumenInfo	support/apps/LumenInfo

@@ -52,6 +52,7 @@ NAMES = {
     "Harman", "Kardon", "Bilibili", "Kinopoisk", "Lampa", "Wink", "Okko", "Ivi", "VK", "Rutube", "Prime", "Video",
     "Disney", "Plus", "Kodi", "Plex", "Twitch", "Spotify", "MX", "VLC", "Projectivy", "Sony", "PlayStation", "Xbox",
     "Nintendo", "Switch", "PS5", "PS4", "Chromecast", "Fire", "Stick", "Apple TV", "Roku", "Steam", "Deck",
+    "Unsplash", "Wikimedia",
 }
 ABBREVIATIONS = {
     "3D", "2D", "4K", "8K", "HDMI", "HDR", "HDR10", "HLG", "SDR", "ARC", "EARC", "CEC", "USB", "LED", "DLP", "AI", "PQ",
@@ -66,14 +67,14 @@ ABBREVIATIONS = {
 }
 # names of several words whose later words keep their capitals (trademarks and the names other systems give their pages)
 PHRASES = ("Dolby Vision Bright", "Dolby Vision Dark", "Dolby Vision IQ", "IMAX Enhanced", "HDR Vivid", "ISF Day",
-           "ISF Night", "Screen Mirroring", "Control Center", "Lumen OS Live")
+           "ISF Night", "Screen Mirroring", "Control Center", "Lumen OS Live", "Wikimedia Commons")
 ABBREVIATIONS |= {"HEVC", "AVC", "AOSP", "DRM", "TMDB", "PDIF", "DVI", "SIDEBAND", "FPGA", "GNU", "GPL", "LGPL", "ALAC",
                   "SSL", "MIT", "BSD", "DMD"}
 # DBLE: dynamic black level enhancement, the maintainer's short name in the option Same contrast & DBLE everywhere (2026-11-30)
 ABBREVIATIONS |= {"DBLE"}
 # texts that may keep their wording for now, each with the reason
 EXEMPT = {
-    ("apps/Z9xLineagePlatformOverlay/res/values/strings.xml", "lineageos_system_label"):
+    ("apps/overlays/lineage-platform/res/values/strings.xml", "lineageos_system_label"):
         "an overlay the Z9X image pins as a prebuilt: it changes with the next Z9X pin (owner OK), not here",
 }
 LABEL_WORDS = 7
@@ -81,7 +82,7 @@ WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9+'’-]*")
 
 
 def english_files(root):
-    for top in ("apps", "overlay", "devices"):
+    for top in ("apps", "platform", "devices", "vendors"):
         for d, dirs, files in os.walk(os.path.join(root, top)):
             dirs[:] = [x for x in dirs if x not in ("build", "out", ".git")]
             if os.path.basename(d) != "values" or os.path.basename(os.path.dirname(d)) != "res":

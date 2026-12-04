@@ -19,15 +19,15 @@ ok() { pass=$((pass + 1)); echo "ok   $1"; }
 no() { fail=$((fail + 1)); echo "FAIL $1"; }
 # the RS30's own 000d:3840 scancodes: PICTURE_MODE, PRO_SETTING and BRIGHTNESS open the menu's picture rows
 # (devices/g0155/image/rs30_menu_keys.py), SHORTCUT_1 / 2 are the custom keys 1 and 2 of "Remote buttons"
-# (devices/_remotes/keys.tsv: MACRO_1 / 2, stock RS30 binds a function to them)
+# (vendors/xgimi/remotes/keys.tsv: MACRO_1 / 2, stock RS30 binds a function to them)
 RS30_CUSTOM="135:MACRO_1 136:MACRO_2"
 RS30_MENU="172 TV_ZOOM_MODE|217 TV_TIMER_PROGRAMMING|234 TV_NUMBER_ENTRY"
 
 checks() {  # ROOT: every rule on that tree, one line per broken rule, nothing on a good tree
   local R=$1 S=$1/devices/g0155/image/steps.tsv B=$T/build.conf.$$ D=$1/devices/g0155/image/debloat.txt
-  # the descriptor with its family files (devices/_family/rs30/rs30.build.conf, tools/devices/layered.py)
+  # the descriptor with its family files (vendors/xgimi/lines/rs30/rs30.build.conf, tools/devices/layered.py)
   python3 "$G/tools/devices/layered.py" "$1/devices/g0155/build.conf" > "$B" || echo "build.conf: does not resolve"
-  local P=$1/devices/_family/rs30/image/rs30_prop.txt K u b f p a sc kv want apps n
+  local P=$1/vendors/xgimi/lines/rs30/image/rs30_prop.txt K u b f p a sc kv want apps n
   row() {  # OP ARG...: the line of the first step of steps.tsv with that op and those first arguments, or nothing
     awk -F'\t' -v want="$(printf '%s\t' "$@")" '$1 !~ /^#/ { s = ""; for (i = 2; i <= NF; i++) s = s $i "\t"
       if (index(s, want) == 1) { print NR; exit } }' "$S"
@@ -53,10 +53,10 @@ checks() {  # ROOT: every rule on that tree, one line per broken rule, nothing o
   apps=$(python3 -B "$R/tools/devices/devices.py" --root "$R" get g0155 apps)
   echo " $apps " | grep -q " Z9xSetup " || echo "setup: Z9xSetup is not a g0155 app"
   echo " $(sed -n 's/^apps=//p' "$B") " | grep -q " Z9xSetup " || echo "setup: Z9xSetup is not in build.conf apps"
-  grep -qE "^overlays=.* overlay/v1/privapp-permissions-z9xsetup.xml( |$)" "$B" || echo "setup: its privileged permissions are not staged"
+  grep -qE "^overlays=.* platform/image/etc/privapp-permissions-setup.xml( |$)" "$B" || echo "setup: its privileged permissions are not staged"
   grep -qxF $'!unsigned\tplace\tsigned_stage/apps/Z9xSetup.apk\t{sys}/priv-app/Z9xSetup/Z9xSetup.apk\t0644\t0\t0\t{LABEL}' "$S" || echo "setup: Lumen Setup is not installed"
   grep -qxF $'!unsigned\tsame\t{mn}/system/priv-app/Z9xSetup/Z9xSetup.apk\tsigned_stage/apps/Z9xSetup.apk' "$S" || echo "setup: Lumen Setup is not checked in the image"
-  grep -qxF $'!unsigned\tplace\tprivapp-permissions-z9xsetup.xml\t{sys}/etc/permissions/privapp-permissions-z9xsetup.xml\t0644\t0\t0\t{LABEL}' "$S" || echo "setup: its privileged permissions are not installed"
+  grep -qxF $'!unsigned\tplace\tprivapp-permissions-setup.xml\t{sys}/etc/permissions/privapp-permissions-z9xsetup.xml\t0644\t0\t0\t{LABEL}' "$S" || echo "setup: its privileged permissions are not installed"
   grep -qF $'\tpriv-app/Z9xSetup/Z9xSetup.apk:org.lumen.setup:setup\t' "$S" || echo "setup: no setup role check"
   k=$(row remove debloat_launcher.txt '{sys}'); r=$(row rm '{sys}/product/priv-app/TvProvision')
   grep -qxF $'!unsigned\trm\t{sys}/product/priv-app/TvProvision' "$S" && [ -n "$k" ] && [ "$r" -gt "$k" ] || echo "setup: TvProvision stays next to Lumen Setup"
@@ -90,7 +90,7 @@ EOF2
   grep -qxF "!unsigned	place	signed_stage/apps/Z9xAirPlay.apk	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk	0644	0	0	{LABEL}" "$S" || echo "airplay: not installed"
   grep -qxF "!unsigned	run	airplay_libs.py	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk" "$S" || echo "airplay: its armeabi-v7a library is not checked"
   # sysconfig: no Lumen package starts stopped (the base sets config_stopSystemPackagesByDefault)
-  for f in "z9x-sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml" "rs30-sysconfig.xml	{sys}/etc/sysconfig/rs30.xml"; do
+  for f in "sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml" "rs30-sysconfig.xml	{sys}/etc/sysconfig/rs30.xml"; do
     IFS='	' read -r a p <<EOF2
 $f
 EOF2
@@ -99,18 +99,15 @@ EOF2
   python3 -B - "$R" <<'PY'
 import re, sys
 r = sys.argv[1]
-dirs = {}   # APK name -> source folder of a renamed app (apps/app_dirs.tsv)
-for l in open(r + "/apps/app_dirs.tsv", encoding="utf-8"):
-    p = l.rstrip("\n").split("\t")
-    if not l.startswith("#") and len(p) > 1:
-        dirs[p[0]] = p[1]
+sys.path.insert(0, r + "/tools/devices")
+import assemble_app   # the manifest the RS30's build of the app takes: its recipe's layers, else the app's folder
 def pkg(app):
-    m = r + "/" + dirs.get(app, "apps/" + app) + "/AndroidManifest.xml"
+    m = r + "/" + assemble_app.manifest_path(r, "g0155", app)
     return re.search(r'package="([^"]+)"', open(m, encoding="utf-8").read()).group(1)
 def running(path):
     s = re.sub(r"<!--.*?-->", "", open(r + "/" + path, encoding="utf-8").read(), flags=re.S)
     return set(re.findall(r'<initial-package-state package="([^"]+)" stopped="false" />', s))
-own = running("devices/g0155/image/rs30-sysconfig.xml") | running("overlay/v1/z9x-sysconfig-nogms.xml")
+own = running("devices/g0155/image/rs30-sysconfig.xml") | running("platform/image/etc/sysconfig-nogms.xml")
 for app in ("X50Projector", "X50EyeGuard", "Z9xSetup", "Z9xHome", "LumenMiracast", "Z9xTvInput"):
     if pkg(app) not in own:
         print("sysconfig: %s (%s) starts stopped" % (pkg(app), app))
@@ -124,9 +121,9 @@ PY
     [ -n "$(row line '{mn}/system/product/etc/build.prop' "$kv")" ] || echo "props: the image is not checked for $kv"
   done
   n=$(row run_root x50_power_keys.py apply '{sys}/product/usr/keylayout')
-  for f in "$R"/overlay/v1/keylayout/*.kl "$R"/overlay/v1/idc/*.idc; do
+  for f in "$R"/vendors/xgimi/image/keylayout/*.kl "$R"/vendors/xgimi/image/idc/*.idc; do
     a=${f##*/}; case $a in *.kl) d=keylayout ;; *) d=idc ;; esac
-    grep -qE "(^|[= ])overlay/v1/$d/$a( |$)" "$B" || echo "keys: $a is not staged"
+    grep -qE "(^|[= ])vendors/xgimi/image/$d/$a( |$)" "$B" || echo "keys: $a is not staged"
     p=$(row place "$a" "{sys}/product/usr/$d/$a" 0644 0 0)
     [ -n "$p" ] && { [ -z "$n" ] || [ "$p" -lt "$n" ]; } || echo "keys: $a is not placed in /system/product/usr/$d before the power edit"
     [ -n "$(row exists "{mn}/system/product/usr/$d/$a")" ] || echo "keys: the image is not checked for $a"
@@ -160,7 +157,7 @@ if (not any(x.search("key 113        POWER WAKE") for x in r3840) or not any(x.s
         or any(x.search("key 113        STB_POWER WAKE  #") for x in r3840)):
     print("keys: the image is not checked for the remote power key 113")
 PY
-  rm -rf "$T/kl"; cp -R "$R/overlay/v1/keylayout" "$T/kl"
+  rm -rf "$T/kl"; cp -R "$R/vendors/xgimi/image/keylayout" "$T/kl"
   python3 -B "$R/devices/g0111/image/x50_power_keys.py" apply "$T/kl" > "$T/pk.out" 2>&1 || echo "keys: power edit fails"
   K=$T/kl/Vendor_000d_Product_3840.kl
   for kv in "113 STB_POWER WAKE" "185 STB_POWER WAKE" "66 SETTINGS" "102 HOME" "127 TV_MEDIA_CONTEXT_MENU"; do
@@ -173,12 +170,19 @@ PY
   python3 -B "$R/devices/g0155/image/rs30_menu_keys.py" check "$T/base" "$T/kl" > "$T/mc.out" 2>&1 || echo "keys: menu-key edit is not exactly its lines"
   rm -rf "$T/kx"; cp -R "$T/kl" "$T/kx"; echo "key 135   TV_TELETEXT" >> "$T/kx/Vendor_000d_Product_3840.kl"
   python3 -B "$R/devices/g0155/image/rs30_menu_keys.py" check "$T/base" "$T/kx" > "$T/mx.out" 2>&1 && echo "keys: the menu-key check passes a changed layout"
+  # the X50 family's remote (000d:3843, TITAN and X50) sends the same XGIMI PICTURE_MODE key as TV_ZOOM_MODE
+  # (x50_power_keys.py): the same scancode on another 000d remote is that key; another key with the keycode is refused
+  grep -qE "^key[[:space:]]+172[[:space:]]+TV_ZOOM_MODE([[:space:]]|$)" "$T/base/Vendor_000d_Product_3843.kl" \
+    || echo "keys: 3843 172 is not TV_ZOOM_MODE (the X50 family's picture key)"
+  rm -rf "$T/ky"; cp -R "$T/base" "$T/ky"; echo "key 250   TV_TIMER_PROGRAMMING" >> "$T/ky/Vendor_000d_Product_3838.kl"
+  python3 -B "$R/devices/g0155/image/rs30_menu_keys.py" apply "$T/ky" > "$T/my.out" 2>&1 \
+    && echo "keys: the menu-key edit takes a keycode another key already sends"
   for kv in $RS30_CUSTOM; do
     grep -qE "^key[[:space:]]+${kv%%:*}[[:space:]]+${kv#*:}([[:space:]]|$)" "$K" || echo "keys: 3840 ${kv%%:*} is not ${kv#*:} (Remote buttons)"
   done
   echo "$RS30_MENU" | tr '|' '\n' | while read -r sc key; do
     grep -qE "^key[[:space:]]+$sc[[:space:]]+$key([[:space:]]|$)" "$K" || echo "keys: 3840 $sc is not $key"
-    grep -q "keyCode=\"KEYCODE_$key\" component=\"org.lumen.x50.projector/.KeyReceiver\"" "$R/apps/X50PowerOverlay/res/xml/global_keys.xml" \
+    grep -q "keyCode=\"KEYCODE_$key\" component=\"org.lumen.x50.projector/.KeyReceiver\"" "$R/vendors/xgimi/platforms/mt9681/overlays/framework/res/xml/global_keys.xml" \
       || echo "keys: KEYCODE_$key is not a global key of the menu"
     grep -q "case KeyEvent.KEYCODE_$key:" "$R/apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java" \
       || echo "keys: KeyReceiver does not handle KEYCODE_$key"
@@ -210,10 +214,10 @@ def pkg(manifest):
 def receivers(manifest):
     return set(re.findall(r'android:name="\.([A-Za-z]+Receiver)"', open(r + "/" + manifest, encoding="utf-8").read()))
 image = {pkg("apps/LumenProjector/host/activity/AndroidManifest.xml"): receivers("apps/LumenProjector/host/activity/AndroidManifest.xml"),
-         pkg("apps/LumenTvInput/AndroidManifest.xml"): receivers("apps/LumenTvInput/AndroidManifest.xml"),
+         pkg("apps/tvinput/AndroidManifest.xml"): receivers("apps/tvinput/AndroidManifest.xml"),
          "com.android.tv.settings": {"GlobalKeyReceiver"}}
 base_rows = {"com.google.android.tv"}
-xml = re.sub(r"<!--.*?-->", "", open(r + "/apps/X50PowerOverlay/res/xml/global_keys.xml", encoding="utf-8").read(), flags=re.S)
+xml = re.sub(r"<!--.*?-->", "", open(r + "/vendors/xgimi/platforms/mt9681/overlays/framework/res/xml/global_keys.xml", encoding="utf-8").read(), flags=re.S)
 for code, comp in re.findall(r'keyCode="(\w+)" component="([^"]+)"', xml):
     p, cls = comp.split("/")
     if p in base_rows:
@@ -231,13 +235,12 @@ if [ -z "$out" ]; then ok "the recipe keeps every rule"; else no "the recipe"; e
 
 # each rule must turn red on a broken copy
 copy() {
-  rm -rf "$T/t"; mkdir -p "$T/t/devices" "$T/t/overlay/v1" "$T/t/apps" "$T/t/tools"
-  cp -R "$G/devices/g0155" "$G/devices/g0111" "$G/devices/_family" "$T/t/devices/"
-  cp -R "$G/overlay/v1/keylayout" "$G/overlay/v1/idc" "$T/t/overlay/v1/"
+  rm -rf "$T/t"; mkdir -p "$T/t/devices" "$T/t/vendors" "$T/t/platform/image/etc" "$T/t/apps" "$T/t/tools"
+  cp -R "$G/devices/g0155" "$G/devices/g0111" "$T/t/devices/"; cp -R "$G/vendors/xgimi" "$T/t/vendors/"
   cp "$G/apps/app_dirs.tsv" "$T/t/apps/"
-  for a in X50PowerOverlay LumenProjector/host/activity X50EyeGuard LumenTvInput LumenSetup LumenHome LumenMiracast; do mkdir -p "$T/t/apps/$a"; cp -R "$G/apps/$a/AndroidManifest.xml" "$G/apps/$a/res" "$T/t/apps/$a/" 2>/dev/null; done
+  for a in overlays/framework LumenProjector/host/activity eyeguard tvinput setup home miracast; do mkdir -p "$T/t/apps/$a"; cp -R "$G/apps/$a/AndroidManifest.xml" "$G/apps/$a/res" "$G/apps/$a/app.layers" "$T/t/apps/$a/" 2>/dev/null; done
   mkdir -p "$T/t/apps/LumenProjector/host/activity/src/org/lumen/x50/projector" && cp "$G/apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java" "$T/t/apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
-  cp "$G/overlay/v1/z9x-sysconfig-nogms.xml" "$T/t/overlay/v1/"
+  cp "$G/platform/image/etc/sysconfig-nogms.xml" "$T/t/platform/image/etc/"
   cp -R "$G/tools/devices" "$T/t/tools/"
   for d in "$G"/devices/*/; do d=${d%/}; [ -d "$T/t/devices/${d##*/}" ] || cp -R "$d" "$T/t/devices/"; done
 }
@@ -262,27 +265,30 @@ mut setup_wizard_kept "debloat:" devices/g0155/image/debloat.txt $'system_ext/pr
 mut provision_removed "debloat: a path" devices/g0155/image/debloat.txt $'system_ext/priv-app/Updater\n' $'system_ext/priv-app/Updater\nproduct/priv-app/TvProvision\n'
 mut no_keep_rules "debloat: no keep" "$S" $'\tproduct/priv-app/TvProvision\tsystem_ext/apex' $'\tsystem_ext/apex'
 mut debloat_unchecked "debloat: the image" "$S" $'*\tgone\tdebloat.txt\t{mn}/system\n' ''
-mut usb_adb "usb:" devices/_family/rs30/image/rs30_prop.txt '+persist.sys.usb.config=mtp' '+persist.sys.usb.config=adb'
-mut emulator "props:" devices/_family/rs30/image/rs30_prop.txt 'ro.build.characteristics=tv' 'ro.build.characteristics=emulator'
+mut usb_adb "usb:" vendors/xgimi/lines/rs30/image/rs30_prop.txt '+persist.sys.usb.config=mtp' '+persist.sys.usb.config=adb'
+mut emulator "props:" vendors/xgimi/lines/rs30/image/rs30_prop.txt 'ro.build.characteristics=tv' 'ro.build.characteristics=emulator'
 mut tv_unchecked "props: the image" "$S" $'*\tline\t{mn}/system/product/etc/build.prop\tro.build.characteristics=tv\n' ''
 mut no_power_edit "keys: no power" "$S" $'*\trun_root\tx50_power_keys.py\tapply\t{sys}/product/usr/keylayout\n' ''
 mut stb_power_unchecked "keys: the image is not checked for STB_POWER" "$S" $'\t^key\\s+(?!(113|185)\\s)[0-9]+\\s+STB_POWER\n' $'\t^key\\s+(?!(113|185)\\s)[0-9]+\\s+STB_POWERX\n'
 mut remote_power_refused "keys: the image check refuses the remote power key" "$S" $'\t^key\\s+(?!(113|185)\\s)[0-9]+\\s+STB_POWER\n' $'\t^key\\s+[0-9]+\\s+STB_POWER\n'
 mut remote_power_unchecked "keys: the image is not checked for the remote power key 113" "$S" $'\t^key\\s+(113|185)\\s+(?=\\S)(?!STB_POWER\\s+WAKE\\b)\n' $'\t^key\\s+(113|185)\\s+(?=\\S)(?!STB_POWER)\n'
-mut rs30_key_mapped "keys: menu-key edit fails" overlay/v1/keylayout/Vendor_000d_Product_3840.kl 'key 102        HOME' $'key 102        HOME\nkey 172        TV'
+mut rs30_key_mapped "keys: menu-key edit fails" vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl 'key 102        HOME' $'key 102        HOME\nkey 172        TV'
 mut menu_edit_gone "keys: no menu-key edit" "$S" $'*\trun_root\trs30_menu_keys.py\tapply\t{sys}/product/usr/keylayout\n' ''
 mut menu_edit_first "keys: no menu-key edit after" "$S" $'*\trun_root\tx50_power_keys.py\tapply\t{sys}/product/usr/keylayout\n*\trun_root\trs30_menu_keys.py\tapply\t{sys}/product/usr/keylayout\n' $'*\trun_root\trs30_menu_keys.py\tapply\t{sys}/product/usr/keylayout\n*\trun_root\tx50_power_keys.py\tapply\t{sys}/product/usr/keylayout\n'
-mut menu_tool_unstaged "keys: rs30_menu_keys.py is not a staged tool" devices/_family/rs30/rs30.build.conf ' devices/g0155/image/rs30_menu_keys.py' ''
+mut menu_tool_unstaged "keys: rs30_menu_keys.py is not a staged tool" vendors/xgimi/lines/rs30/rs30.build.conf ' devices/g0155/image/rs30_menu_keys.py' ''
 mut menu_tool_not_needed "keys: rs30_menu_keys.py is not a need" "$S" $'x50_power_keys.py\trs30_menu_keys.py\t' $'x50_power_keys.py\t'
 mut menu_line_unchecked "keys: menu key line unchecked in {mn}/system" "$S" $'*\tline\t{mn}/system/product/usr/keylayout/Vendor_000d_Product_3840.kl\tkey 217' $'*\tline\t{mn}/system/product/usr/keylayout/Vendor_000d_Product_3840.kl\tkey 218'
-mut menu_key_not_global "keys: KEYCODE_TV_NUMBER_ENTRY is not a global key" apps/X50PowerOverlay/res/xml/global_keys.xml '<key keyCode="KEYCODE_TV_NUMBER_ENTRY" component="org.lumen.x50.projector/.KeyReceiver" />' ''
+mut menu_key_not_global "keys: KEYCODE_TV_NUMBER_ENTRY is not a global key" vendors/xgimi/platforms/mt9681/overlays/framework/res/xml/global_keys.xml '<key keyCode="KEYCODE_TV_NUMBER_ENTRY" component="org.lumen.x50.projector/.KeyReceiver" />' ''
 mut menu_key_wrong_code "keys: 3840 234 is not TV_NUMBER_ENTRY" devices/g0155/image/rs30_menu_keys.py '(234, "TV_NUMBER_ENTRY"' '(234, "TV_CONTENTS_MENU"'
 mut menu_key_unhandled "keys: KeyReceiver does not handle KEYCODE_TV_ZOOM_MODE" apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java 'case KeyEvent.KEYCODE_TV_ZOOM_MODE:' 'case KeyEvent.KEYCODE_TV_ZOOM_OUT:'
 mut menu_check_lax "keys: the menu-key check passes" devices/g0155/image/rs30_menu_keys.py '        if tn != want:' '        if False:'
-mut rs30_custom_dropped "keys: 3840 135 is not MACRO_1" overlay/v1/keylayout/Vendor_000d_Product_3840.kl 'key 135        MACRO_1' 'key 135        TV'
-mut gear_elsewhere "keys: KEYCODE_SETTINGS" apps/X50PowerOverlay/res/xml/global_keys.xml '<key keyCode="KEYCODE_SETTINGS" component="org.lumen.x50.projector/.KeyReceiver" />' '<key keyCode="KEYCODE_SETTINGS" component="org.lumen.projector/.KeyReceiver" />'
-mut no_tvinput "apps: X50TvInput" devices/_family/rs30/rs30.device.conf 'X50Projector X50TvInput' 'X50Projector'
-mut idc_not_staged "keys: Vendor_000d_Product_3840.idc" devices/_family/rs30/rs30.build.conf 'overlay/v1/idc/Vendor_000d_Product_3840.idc ' ''
+mut menu_unused_any "keys: the menu-key edit takes a keycode another key already sends" devices/g0155/image/rs30_menu_keys.py '        other = [n for n, s in seen.get(key, ()) if not (s == sc and n.startswith(SAME_KEY))]' '        other = []'
+mut menu_unused_same_refused "keys: menu-key edit fails" devices/g0155/image/rs30_menu_keys.py '        other = [n for n, s in seen.get(key, ()) if not (s == sc and n.startswith(SAME_KEY))]' '        other = [n for n, s in seen.get(key, ())]'
+mut x50_picture_key_gone "keys: 3843 172 is not TV_ZOOM_MODE" devices/g0111/image/x50_power_keys.py $'                                    (172, "TV_ZOOM_MODE", ' $'                                    (172, "TV_ZOOM_OUT", '
+mut rs30_custom_dropped "keys: 3840 135 is not MACRO_1" vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl 'key 135        MACRO_1' 'key 135        TV'
+mut gear_elsewhere "keys: KEYCODE_SETTINGS" vendors/xgimi/platforms/mt9681/overlays/framework/res/xml/global_keys.xml '<key keyCode="KEYCODE_SETTINGS" component="org.lumen.x50.projector/.KeyReceiver" />' '<key keyCode="KEYCODE_SETTINGS" component="org.lumen.projector/.KeyReceiver" />'
+mut no_tvinput "apps: X50TvInput" vendors/xgimi/lines/rs30/rs30.device.conf 'X50Projector X50TvInput' 'X50Projector'
+mut idc_not_staged "keys: Vendor_000d_Product_3840.idc" vendors/xgimi/lines/rs30/rs30.build.conf 'vendors/xgimi/image/idc/Vendor_000d_Product_3840.idc ' ''
 mut kl_not_placed "keys: Vendor_000d_Product_3840.kl" "$S" $'*\tplace\tVendor_000d_Product_3840.kl\t' $'*\tplace\tVendor_000d_Product_3841.kl\t'
 mut overlay_not_installed "keys: the overlay" "$S" $'signed_stage/apps/X50PowerOverlay.apk\t{sys}/product/overlay/X50PowerOverlay.apk' $'signed_stage/apps/X50PowerOverlay.apk\t{sys}/product/overlay/Other.apk'
 mut tvinput_unchecked "hdmi: org.lumen.tvinput is not checked" "$S" $'!unsigned\tsame\t{mn}/system/app/X50TvInput/X50TvInput.apk' $'!unsigned\tsame\t{mn}/system/app/X50TvInput/Other.apk'
@@ -290,29 +296,29 @@ mut launcher_kept "home: the base launcher is not removed" "$S" $'!unsigned\trem
 mut launcher_unlisted "home: the base launcher stays" devices/_image/debloat_launcher.txt $'product/priv-app/TVLauncherNoGMS\n' ''
 mut launcher_unchecked "home: the image is not checked for the base launcher" "$S" $'!unsigned\tgone\tdebloat_launcher.txt\t{mn}/system\n' ''
 mut home_role "home: no HOME role" "$S" 'Z9xHome.apk:org.lumen.home:home' 'Z9xHome.apk:org.lumen.home:nohome'
-mut home_not_app "cast/home: Z9xHome" devices/_family/rs30/rs30.device.conf ' Z9xHome LumenMiracast' ' LumenMiracast'
+mut home_not_app "cast/home: Z9xHome" vendors/xgimi/lines/rs30/rs30.device.conf ' Z9xHome LumenMiracast' ' LumenMiracast'
 mut home_not_placed "home: Lumen Home is not installed" "$S" $'signed_stage/apps/Z9xHome.apk\t{sys}/priv-app/Z9xHome/Z9xHome.apk' $'signed_stage/apps/Z9xHome.apk\t{sys}/app/Z9xHome/Z9xHome.apk'
 mut home_unchecked "home: Lumen Home is not checked" "$S" $'!unsigned\tsame\t{mn}/system/priv-app/Z9xHome/Z9xHome.apk' $'!unsigned\tsame\t{mn}/system/priv-app/Z9xHome/Other.apk'
-mut miracast_not_app "cast/home: LumenMiracast" devices/_family/rs30/rs30.device.conf ' LumenMiracast LumenWifiP2pOverlay' ' LumenWifiP2pOverlay'
+mut miracast_not_app "cast/home: LumenMiracast" vendors/xgimi/lines/rs30/rs30.device.conf ' LumenMiracast LumenWifiP2pOverlay' ' LumenWifiP2pOverlay'
 mut p2p_not_placed "cast: the Wi-Fi Direct overlay is not installed" "$S" $'signed_stage/apps/LumenWifiP2pOverlay.apk\t{sys}/product/overlay/LumenWifiP2pOverlay.apk' $'signed_stage/apps/LumenWifiP2pOverlay.apk\t{sys}/app/LumenWifiP2pOverlay.apk'
 mut miracast_privapp "cast: the receiver's privileged" "$S" $'privapp-permissions-lumen-miracast.xml\t{sys}/etc/permissions/' $'privapp-permissions-lumen-miracast.xml\t{sys}/etc/sysconfig/'
-mut airplay_unbuilt "airplay: not built" devices/_family/rs30/rs30.build.conf ' Z9xAirPlay ' ' '
+mut airplay_unbuilt "airplay: not built" vendors/xgimi/lines/rs30/rs30.build.conf ' Z9xAirPlay ' ' '
 mut airplay_libs "airplay: its armeabi-v7a" "$S" $'!unsigned\trun\tairplay_libs.py\t{sys}/app/Z9xAirPlay/Z9xAirPlay.apk\n' ''
 mut sysconfig_unplaced "sysconfig: rs30-sysconfig.xml" "$S" $'*\tplace\trs30-sysconfig.xml\t' $'*\tplace\tother.xml\t'
 mut projector_stopped "sysconfig: org.lumen.x50.projector" devices/g0155/image/rs30-sysconfig.xml '<initial-package-state package="org.lumen.x50.projector" stopped="false" />' ''
-mut setup_not_app "setup: Z9xSetup is not a g0155 app" devices/_family/rs30/rs30.device.conf ' Z9xSetup Z9xHome' ' Z9xHome'
-mut setup_not_built "setup: Z9xSetup is not in build.conf" devices/_family/rs30/rs30.build.conf ' Z9xSetup Z9xHome' ' Z9xHome'
-mut setup_privapp_unstaged "setup: its privileged permissions are not staged" devices/_family/rs30/rs30.build.conf ' overlay/v1/privapp-permissions-z9xsetup.xml' ''
+mut setup_not_app "setup: Z9xSetup is not a g0155 app" vendors/xgimi/lines/rs30/rs30.device.conf ' Z9xSetup Z9xHome' ' Z9xHome'
+mut setup_not_built "setup: Z9xSetup is not in build.conf" vendors/xgimi/lines/rs30/rs30.build.conf ' Z9xSetup Z9xHome' ' Z9xHome'
+mut setup_privapp_unstaged "setup: its privileged permissions are not staged" vendors/xgimi/lines/rs30/rs30.build.conf ' platform/image/etc/privapp-permissions-setup.xml' ''
 mut setup_not_placed "setup: Lumen Setup is not installed" "$S" $'signed_stage/apps/Z9xSetup.apk\t{sys}/priv-app/Z9xSetup/Z9xSetup.apk' $'signed_stage/apps/Z9xSetup.apk\t{sys}/app/Z9xSetup/Z9xSetup.apk'
 mut setup_unchecked "setup: Lumen Setup is not checked" "$S" $'!unsigned\tsame\t{mn}/system/priv-app/Z9xSetup/Z9xSetup.apk' $'!unsigned\tsame\t{mn}/system/priv-app/Z9xSetup/Other.apk'
-mut setup_privapp_unplaced "setup: its privileged permissions are not installed" "$S" $'privapp-permissions-z9xsetup.xml\t{sys}/etc/permissions/' $'privapp-permissions-z9xsetup.xml\t{sys}/etc/sysconfig/'
+mut setup_privapp_unplaced "setup: its privileged permissions are not installed" "$S" $'privapp-permissions-setup.xml\t{sys}/etc/permissions/' $'privapp-permissions-setup.xml\t{sys}/etc/sysconfig/'
 mut setup_role "setup: no setup role" "$S" 'Z9xSetup.apk:org.lumen.setup:setup' 'Z9xSetup.apk:org.lumen.setup:plain'
 mut provision_kept "setup: TvProvision stays" "$S" $'!unsigned\trm\t{sys}/product/priv-app/TvProvision\n' ''
 mut provision_rm_early "setup: TvProvision stays" "$S" $'!unsigned\tremove\tdebloat_launcher.txt\t{sys}\n!unsigned\trm\t{sys}/product/priv-app/TvProvision\n' $'!unsigned\trm\t{sys}/product/priv-app/TvProvision\n!unsigned\tremove\tdebloat_launcher.txt\t{sys}\n'
 mut provision_gone_unsigned "setup: the unsigned build check loses" "$S" $'!unsigned\trm\t{sys}/product/priv-app/TvProvision' $'*\trm\t{sys}/product/priv-app/TvProvision'
 mut provision_gone_unchecked "setup: the image is not checked for TvProvision gone" "$S" $'!unsigned\tabsent\t{mn}/system/product/priv-app/TvProvision\n' ''
 mut provision_unsigned_unchecked "debloat: the unsigned image" "$S" $'unsigned\tis_dir\t{mn}/system/product/priv-app/TvProvision\n' ''
-mut setup_stopped "sysconfig: org.lumen.setup" overlay/v1/z9x-sysconfig-nogms.xml '<initial-package-state package="org.lumen.setup" stopped="false" />' ''
+mut setup_stopped "sysconfig: org.lumen.setup" platform/image/etc/sysconfig-nogms.xml '<initial-package-state package="org.lumen.setup" stopped="false" />' ''
 mut eyeguard_stopped "sysconfig: org.lumen.x50.eyeguard" devices/g0155/image/rs30-sysconfig.xml '<initial-package-state package="org.lumen.x50.eyeguard" stopped="false" />' ''
 echo "rs30_image_test: $pass passed, $fail failed"
 [ "$fail" = 0 ]

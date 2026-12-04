@@ -102,6 +102,7 @@ public final class MenuSnapshot {
                 b.append("  ").append(f.kind.name().toLowerCase()).append(' ').append(f);
                 List<String> o = p.options(f);
                 if (!o.isEmpty()) b.append(" ").append(o);
+                if (p.ordered(f)) b.append(" ordered");
                 if (p.hasSupport(f)) b.append("  support").append(support(p, f));
                 List<String> it = p.items(f);
                 if (!it.isEmpty()) b.append(" items ").append(it);

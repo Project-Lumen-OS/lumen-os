@@ -19,6 +19,8 @@
     <string name="lumen_m_inches">%1$d дюймов</string>
     <string name="lumen_m_original_120">Недоступно, пока включён Ultra 120 Гц</string>
     <string name="lumen_m_original_3d">Недоступно в режиме 3D</string>
+    <string name="lumen_m_original_imax">Недоступно для контента IMAX</string>
+    <string name="lumen_m_original_video">Выберите снова во время воспроизведения видео</string>
     <string name="lumen_m_imax_no_gain">Не настраивается в IMAX Enhanced</string>
     <string name="lumen_m_imax_no_filter">Фильтры стиля не работают в IMAX Enhanced</string>
 </resources>

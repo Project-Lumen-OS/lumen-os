@@ -16,7 +16,7 @@ bad() { FAIL=$((FAIL + 1)); echo "FAIL $1"; sed 's/^/     | /' "$W/out" | tail -
 expect() {  # name want-rc text
   if [ "$rc" = "$2" ] && grep -qF -- "$3" "$W/out"; then ok "$1"; else bad "$1 (exit $rc, want $2, '$3')"; fi
 }
-[ -f "$APK" ] || { echo "no APK $APK (sh tools/devices/build_apps.sh g0111 build/g0111/stage)"; exit 1; }
+[ -f "$APK" ] || { echo "no APK $APK (./gradlew apks -Pmodel=g0111 -Plumen.keys=release -Plumen.apksOut=build/g0111/stage)"; exit 1; }
 tree() {  # dir: the X50Projector APK and its default-permissions file
   mkdir -p "$1/system/priv-app/X50Projector" "$1/system/product/etc/default-permissions" "$1/system/etc/permissions"
   cp "$APK" "$1/system/priv-app/X50Projector/X50Projector.apk"

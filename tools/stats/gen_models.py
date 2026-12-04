@@ -16,7 +16,7 @@ import sys
 GSI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(GSI, "apps", "core", "lumen-stats", "src", "org", "lumen", "stats", "Models.java")
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
-sys.path.insert(0, os.path.join(GSI, "tools", "ota"))
+sys.path.insert(0, os.path.join(GSI, "release", "ota"))
 import devices  # noqa: E402
 import licences  # noqa: E402
 
@@ -25,6 +25,7 @@ def table(root=GSI):
     """{modelname: codename} of every supported device; a modelname in two entries is an error."""
     out = {}
     for code, e in sorted(devices.load(root).items()):
+        code = devices.layered.old_name(root, code)   # the statistics keep the names units already send (goat_elegant)
         for m in e["models"]:
             if m in out and out[m] != code:
                 raise SystemExit("gen_models: %s is in %s and %s" % (m, out[m], code))
@@ -61,6 +62,7 @@ def server_block(root=GSI):
     """FAMILIES (ro.product.device -> {model: codename}) and NAMES of the statistics server (it has no checkout)."""
     fam, names = {}, {}
     for code, e in sorted(devices.load(root).items()):
+        code = devices.layered.old_name(root, code)
         for m in e["models"]:
             fam.setdefault(devices.family(e), {})[m] = code
         names[code] = e["name"]
@@ -76,6 +78,7 @@ def tag_prefixes(root=GSI):
         if e.get("image") == "none":
             continue
         b = layered.effective(os.path.join(root, "devices", code, "build.conf"))
+        code = layered.old_name(root, code)
         p = re.sub(r"\{([A-Z][A-Z0-9_]*)\}", lambda m: b.get("var." + m.group(1), m.group(0)), b["tag"].split("-{v}")[0])
         if re.fullmatch(r"[a-z0-9][a-z0-9-]*", p):   # a tag of the bare version ({v}: Play 6) has no prefix of its own
             out.add((p, code))

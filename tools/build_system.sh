@@ -69,7 +69,7 @@
 #     privapp allow-lists for the two priv-apps; default permissions for Lumen Home (RECORD_AUDIO,
 #     + READ_TV_LISTINGS in 1.0.0)
 #     and the updater (POST_NOTIFICATIONS, OTA's file).
-#   - OTA plumbing from OTA (tools/ota/image, tools/ota/image/README.md): z9x_ota.rc + /system/etc/z9x/z9x_ota.sh,
+#   - OTA plumbing from OTA (release/ota/image, release/ota/image/README.md): z9x_ota.rc + /system/etc/z9x/z9x_ota.sh,
 #     update_verifier.rc REPLACED (stock behaviour on normal boots), ota_props.txt (build_id,
 #     version_code, keys, ab_ota_partitions without vbmeta, gate) in the product build.prop.
 #     No OTA is run and nothing is published in v1; the MTK Codec2 libs stay in the maintainer's (private)
@@ -142,14 +142,14 @@
 #   - sysconfig: stopped=false for 4 Google packages (fresh wipe), LineageOS stats components off.
 #   - VARIANT=private (the default) builds the maintainer's PRIVATE image exactly as before (MTK Codec2 libs and
 #     the XGIMI/MediaTek audio files embedded, check_image.py --variant private). Never publish it or a
-#     payload made from it (tools/ota/make_ota.py refuses it without --private; tools/ota/check_release_assets.py
+#     payload made from it (release/ota/make_ota.py refuses it without --private; release/ota/check_release_assets.py
 #     gates any release).
 #
-# VARIANT=public (1.0.1, 2026-10-09; tools/ota/image/README.md section 2): the same content without any
+# VARIANT=public (1.0.1, 2026-10-09; release/ota/image/README.md section 2): the same content without any
 # MediaTek / XGIMI file, publishable:
 #   - the 6 Codec2 libs are 0-byte placeholders (0644, system_lib_file); the base's three XGIMI/MediaTek
 #     audio files (system/etc/xgimi/audio_policy_configuration.xml, libstagefright_foundation{,64}.so) are
-#     removed and xgimi_compat.rc is replaced by tools/ota/image/xgimi_compat_public.rc (no bind of them);
+#     removed and xgimi_compat.rc is replaced by release/ota/image/xgimi_compat_public.rc (no bind of them);
 #     z9x_blobs.sh + z9x_blobs.rc + blobs_allow.txt are added: at post-fs-data they bind the user's own
 #     copies of all nine files from z9x_blobs<slot> (made by the installer's 'blobs' step). Without that
 #     partition a public install has no sound and no secure video.
@@ -160,11 +160,11 @@
 #   - the boot side of the Google services add-on (both public editions; it acts only on ro.z9x.gms=0 with the
 #     user's own z9x_gapps<slot>, made by the installer's 'gapps --zip FILE' from his MindTheGapps download):
 #     z9x_gapps.sh + z9x_gapps.rc + gapps_allow.txt + the sysconfig layer z9x-gapps-sysconfig.xml
-#     (system/etc/z9x/gapps/sysconfig/z9x-gapps.xml); tools/ota/image/README.md section 2b.
+#     (system/etc/z9x/gapps/sysconfig/z9x-gapps.xml); release/ota/image/README.md section 2b.
 #   - outputs are named system_tv_lumen_v1_public* (never the private files); 'remote' also writes
 #     $LUMEN_OUT/release/lumen-os-$VER-system.img + SHA256SUMS + SHA256SUMS.sig (OTA key, Mac only: what the
 #     installer checks with installer/certs/ota.x509.pem); check_image.py --variant public is the gate, and
-#     tools/ota/check_release_assets.py (MediaTek / XGIMI files, personal data) runs on the image BEFORE
+#     release/ota/check_release_assets.py (MediaTek / XGIMI files, personal data) runs on the image BEFORE
 #     SHA256SUMS is signed. overlay/v1/c2store is not even sent to the laptop.
 #
 # GMS=0 (1.0.1, 2026-10-09; the design notes, decisions): "Lumen OS без Google", the only edition
@@ -181,7 +181,7 @@
 #
 # Inputs (defaults relative to this script, i.e. ~/z9x/tools on the laptop, gsi/tools on the Mac):
 #   $OUTDIR/system_tv_v4.tar      ../overlay/v1/*  ../overlay/apps_v1/*.apk (+ optional PINS.sha256)
-#   ./patch_tar.py  ./lumen/{lumen_checks.py,apkinfo.py,dexpreopt_lumen.sh}
+#   ./patch_tar.py  ./lumen/{lumen_checks.py,apkinfo.py,dexpreopt.sh}
 #   ./ota/image/{z9x_ota.rc,z9x_ota.sh,z9x_rescue.rc,z9x_rescue.sh,update_verifier.rc,
 #                z9x-updater-default-permissions.xml,ota_props.txt}
 #     VARIANT=public: ./ota/image/{z9x_blobs.sh,z9x_blobs.rc,blobs_allow.txt,xgimi_compat_public.rc} (no c2store),
@@ -210,8 +210,27 @@ set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd)
 TOOLS=${TOOLS:-$H}
 TARGET=${1:-prep}
-V1=${V1:-$TOOLS/../overlay/v1}
-APPS=${APPS:-$TOOLS/../overlay/apps_v1}
+# The architecture cleanup (step 5a, tools/dev/proof/maps/arch-5a.tsv) split overlay/v1 by layer and gave the shared
+# files names by function; this frozen builder still reads ONE folder under the 1.0.x names: a copy made from the
+# overlay/v1 rows of that map (the laptop of 'remote' gets that copy as z9x/overlay/v1 and reads it as it is).
+v1_view() {
+  local d=$1 old new
+  mkdir -p "$d"
+  cp -pR "$TOOLS/../devices/g0082/image/v1/." "$d/"
+  while IFS="$(printf '\t')" read -r old new; do
+    case $old in overlay/v1/*) ;; *) continue ;; esac
+    [ -e "$TOOLS/../$new" ] || continue
+    mkdir -p "$d/$(dirname "${old#overlay/v1/}")"
+    cp -pR "$TOOLS/../$new" "$d/${old#overlay/v1/}"
+  done < "$TOOLS/dev/proof/maps/arch-5a.tsv"
+}
+if [ -z "${V1:-}" ]; then
+  if [ -d "$TOOLS/../devices/g0082/image/v1" ]; then V1VIEW=$(mktemp -d); V1=$V1VIEW/v1; v1_view "$V1"
+  else V1=$TOOLS/../overlay/v1; fi
+fi
+if [ -z "${APPS:-}" ]; then
+  if [ -d "$TOOLS/../devices/g0082/pins" ]; then APPS=$TOOLS/../devices/g0082/pins; else APPS=$TOOLS/../overlay/apps_v1; fi
+fi
 OTAIMG=${OTAIMG:-$TOOLS/ota/image}
 # 1.0.1 UI resolution (overlay/v1/z9x_uires/README.md section 1)
 UIRES=$V1/z9x_uires
@@ -254,7 +273,7 @@ MANIFEST_BASE=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x
 CHANNEL=$([ "$VARIANT" = public ] && echo public || echo stable)$EDITION_SFX
 MANIFEST_URL=$MANIFEST_BASE/update-$CHANNEL.json
 # Lumen OS release (1.0.10; 1.0.8 was the org.lumen bridge release; 1.0.4 to 1.0.7 were tar patches on the Mac; 1.0.0 shipped 2026-10-08, 1.0.1 and 1.0.2 on 2026-10-10): user-facing version and the updater's version_code.
-# Scheme (tools/ota/image/ota_props.txt, docs/ota.md): version_code = major*10000 + minor*100 + patch + 1,
+# Scheme (release/ota/image/ota_props.txt, docs/ota.md): version_code = major*10000 + minor*100 + patch + 1,
 # so 1.0.0 = 10001 is offered over the 1.0 test builds (version_code 10000, build_id lumen-1.0-<date>)
 # 1.0.1 = 10002 over 1.0.0, 1.0.2 = 10003 over 1.0.1 and 1.0.3 = 10004 over 1.0.2.
 # From 1.0.8 on the offset is +2: the first 1.0.8 build (10009, lumen-1.0.8-20261104anp) was withdrawn, and the
@@ -317,9 +336,9 @@ IDC=(Vendor_000d_Product_3838 Vendor_000d_Product_3839 Vendor_000d_Product_3840 
 RCS=(z9x_base.rc z9x_setup.rc z9x_poweroff.rc z9x_nui.rc z9x_bootinfo.rc z9x_speed.rc z9x_adb_net.rc
      z9x_trapezoid.rc)
 SCRIPTS=(z9x_diag.sh z9x_poweroff.sh z9x_nui.sh z9x_bootinfo.sh)
-# OTA plumbing of OTA (tools/ota/image/README.md section 1), byte-identical
+# OTA plumbing of OTA (release/ota/image/README.md section 1), byte-identical
 OTA_RC=z9x_ota.rc; OTA_SH=z9x_ota.sh; OTA_UV=update_verifier.rc; OTA_PERM=z9x-updater-default-permissions.xml
-# 1.0.1 boot rescue (tools/ota/image/README.md section 1): 3 failed starts in a row -> fastbootd, byte-identical too
+# 1.0.1 boot rescue (release/ota/image/README.md section 1): 3 failed starts in a row -> fastbootd, byte-identical too
 RESCUE_RC=z9x_rescue.rc; RESCUE_SH=z9x_rescue.sh
 AB_OTA=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
 
@@ -405,13 +424,13 @@ SYSLIBBASESHA=(5ea44afb03b2112633a8d693a25e2b9541725444aa200dd0bef13f0f5097ac6a
 # (lineage/patches/z9x/0001: JTvInputHal::removeStreamLocked; the base exports removeStream only)
 SYSLIBMARK=(_ZN7android11JTvInputHal18removeStreamLockedEii _ZN7android11JTvInputHal18removeStreamLockedEii)
 c2dest() { case $1 in system_ext/*) echo "system/$1" ;; *) echo "$1" ;; esac; }
-# VARIANT=public (tools/ota/image/README.md section 2): the base's XGIMI / MediaTek audio files (bound by the
+# VARIANT=public (release/ota/image/README.md section 2): the base's XGIMI / MediaTek audio files (bound by the
 # base's xgimi_compat.rc on the private image) leave the image; z9x_blobs.sh binds the user's own copies
 # (blobs_allow.txt lines with bind=), xgimi_compat_public.rc replaces xgimi_compat.rc
 XGIMI_FILES=(system/etc/xgimi/audio_policy_configuration.xml system/etc/xgimi/libstagefright_foundation.so
              system/etc/xgimi/libstagefright_foundation64.so)
 BLOBS_SH=z9x_blobs.sh; BLOBS_RC=z9x_blobs.rc; BLOBS_CONF=blobs.conf; BLOBS_ALLOW=blobs_allow.txt; COMPAT_PUB=xgimi_compat_public.rc
-# VARIANT=public: the boot side of the Google services add-on (tools/ota/image/README.md section 2b)
+# VARIANT=public: the boot side of the Google services add-on (release/ota/image/README.md section 2b)
 GAPPS_SH=z9x_gapps.sh; GAPPS_RC=z9x_gapps.rc; GAPPS_ALLOW=gapps_allow.txt; GAPPS_XML=z9x-gapps-sysconfig.xml
 if [ "$VARIANT" = public ]; then REMOVE+=("${XGIMI_FILES[@]}"); fi
 # GMS=0: the Google members (tools/lumen/nogms_remove.txt, checked in preflight; read here for every run so
@@ -434,7 +453,7 @@ COMPAT_PRODUCT='^ro\.product\.(product\.|build\.)|^ro\.build\.characteristics$'
 preflight() {
   [ -f "$PT" ] || die "no $PT"
   grep -q -- "'--mkdir'" "$PT" && grep -q 'def opt_label' "$PT" || die "$PT is not the v6.2b patch_tar.py (--mkdir + LABEL)"
-  for f in "$CHK" "$LT/apkinfo.py" "$LT/dexpreopt_lumen.sh"; do need "$f"; done
+  for f in "$CHK" "$LT/apkinfo.py" "$LT/dexpreopt.sh"; do need "$f"; done
   [ -d "$TESTCERTS" ] && [ -s "$RELCERTS/platform.x509.pem" ] || die "no public certificates in $TESTCERTS / $RELCERTS"
   if find "$RELCERTS" "$TESTCERTS" -type f \( -name '*.pk8' -o -name '*.key' -o -name '*.pem.key' \) | grep -q .; then die "a private key file in the cert dirs"; fi
   if grep -rlE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' "$RELCERTS" "$TESTCERTS" >/dev/null 2>&1; then die "a private key in the cert dirs"; fi
@@ -581,7 +600,7 @@ preflight() {
     die "$OTA_SH writes a block device / vbmeta (never allowed)"
   fi
   # 1.0.1 boot rescue: same block-device / vbmeta rule, without the bare word 'fastboot' (its one reboot
-  # is init's 'reboot,fastboot' into fastbootd, tools/ota/image/README.md); that must be its only sys.powerctl use
+  # is init's 'reboot,fastboot' into fastbootd, release/ota/image/README.md); that must be its only sys.powerctl use
   [ "$(head -n1 "$OTAIMG/$RESCUE_SH")" = '#!/system/bin/sh' ] || die "$RESCUE_SH: first line"
   shlint "$OTAIMG/$RESCUE_SH"
   grep -qE '^ +exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_rescue\.sh count$' "$OTAIMG/$RESCUE_RC" \
@@ -683,7 +702,7 @@ preflight() {
   # read from the APK itself (tool-free, cross-checked with aapt2 when one is found)
   if grep -v '^#' "$UIRES/product_prop.txt" | grep -qx 'ro.z9x.uires.allow=1'; then
     python3 "$CHK" maxui "$APPS/Z9xFrameworkKeysOverlay.apk" 3840 \
-      || die "Z9xFrameworkKeysOverlay.apk: config_maxUiWidth must be >= 3840 while ro.z9x.uires.allow=1 (apps/Z9xFrameworkKeysOverlay)"
+      || die "Z9xFrameworkKeysOverlay.apk: config_maxUiWidth must be >= 3840 while ro.z9x.uires.allow=1 (vendors/xgimi/lines/z9x/overlays/framework)"
   fi
   sh "$UIRES/test/run.sh" > "$WORK/uires_test.log" 2>&1 || { tail -n 30 "$WORK/uires_test.log"; die "z9x_uires host tests failed"; }
   echo "z9x_uires host tests: $(tail -n 1 "$WORK/uires_test.log")"
@@ -708,7 +727,7 @@ preflight() {
   done
   for l in "ro.product.ab_ota_partitions=$AB_OTA" 'ro.z9x.keys=release' 'ro.z9x.device=z9x' "ro.z9x.build_id=lumen-$VER-<DATE>" \
            'ro.z9x.rescue=1'; do
-    grep -qx "$l" "$OTAIMG/ota_props.txt" || die "tools/ota/image/ota_props.txt: '$l' missing"
+    grep -qx "$l" "$OTAIMG/ota_props.txt" || die "release/ota/image/ota_props.txt: '$l' missing"
   done
   grep -qE '^ro\.z9x\.version_code=[0-9]+$' "$OTAIMG/ota_props.txt" || die "ota_props.txt: ro.z9x.version_code not an integer"
   # version_code follows VER (scheme above) and stays above the 1.0 test builds (10000), or the updater
@@ -832,7 +851,7 @@ for f, pkg in (('privapp-permissions-z9xhome.xml', 'org.lumen.home'), ('privapp-
     assert [e.get('package') for e in ET.parse(os.path.join(d, f)).getroot().findall('privapp-permissions')] == [pkg], f
 print('xml ok: sysconfig (7 org.lumen + 4 Google packages not stopped, SetupWraith + LineageOS stats overrides; nogms: the 7 + the 3 stats), permissions')
 PY
-  # the Google services add-on's sysconfig layer (tools/ota/image, both public editions) = exactly the Google
+  # the Google services add-on's sysconfig layer (release/ota/image, both public editions) = exactly the Google
   # entries of the Google edition's z9x.xml (main minus nogms), so the three files cannot drift apart
   python3 - "$V1/z9x-sysconfig.xml" "$V1/z9x-sysconfig-nogms.xml" "$OTAIMG/$GAPPS_XML" <<'PY' || die "$GAPPS_XML check failed"
 import sys, xml.etree.ElementTree as ET
@@ -966,7 +985,7 @@ syslib_preflight() {
   echo "syslib: ${#SYSLIBS[@]} rebuilt libraries ($([ "${LUMEN_SELF:-0}" = 1 ] && echo 'self-build, ELF checks only' || echo 'pinned'))"
 }
 
-# VARIANT=public inputs (tools/ota/image/README.md section 2): z9x_blobs.{sh,rc}, blobs_allow.txt and
+# VARIANT=public inputs (release/ota/image/README.md section 2): z9x_blobs.{sh,rc}, blobs_allow.txt and
 # xgimi_compat_public.rc; the allow-list must name exactly the files the public image does not carry
 public_preflight() {
   local f um
@@ -1021,7 +1040,7 @@ public_preflight() {
   # host test's OTAIMG is a copy with test hashes)
   if [ -f "$TOOLS/../installer/lib/$BLOBS_ALLOW" ] && [ "$OTAIMG" -ef "$TOOLS/ota/image" ]; then
     cmp -s "$OTAIMG/$BLOBS_ALLOW" "$TOOLS/../installer/lib/$BLOBS_ALLOW" \
-      || die "installer/lib/$BLOBS_ALLOW differs from tools/ota/image/$BLOBS_ALLOW (must be identical)"
+      || die "installer/lib/$BLOBS_ALLOW differs from release/ota/image/$BLOBS_ALLOW (must be identical)"
   fi
   # placeholder lines = the private image's pinned Codec2 libs (C2LIBS/C2SHA) at their image paths;
   # bind= lines = exactly the XGIMI_FILES the public image drops (their hashes are checked against the
@@ -1066,7 +1085,7 @@ PY
   gapps_preflight
 }
 
-# VARIANT=public, both editions (tools/ota/image/README.md section 2b): the boot side of the Google services add-on. z9x_gapps.sh
+# VARIANT=public, both editions (release/ota/image/README.md section 2b): the boot side of the Google services add-on. z9x_gapps.sh
 # runs while init waits (the vendor PWM watchdog reboots when early-boot is late) and in front of PackageManager:
 # it may only read its partition (read-only mount, bounded), overlay it read-only, set its three properties and
 # write its one marker and its one-line-per-start log; it never unpacks anything at boot.
@@ -1104,8 +1123,8 @@ gapps_preflight() {
     && [ -z "$(grep -v '^[[:space:]]*#' "$OTAIMG/$GAPPS_SH" | grep -E '\$\(find "\$M" ' )" ] \
     || die "$GAPPS_SH: needs its time budget (BUDGET <= 300 centiseconds, 'budget mount') and timeouts on its tree listings"
   [ "$(grep -v '^[[:space:]]*#' "$OTAIMG/$GAPPS_SH" | grep -oE 'setprop [^ ]+' | sort -u)" = \
-    "$(printf '%s\n' 'setprop ro.com.google.gmsversion' 'setprop sys.z9x.gapps' 'setprop sys.z9x.gapps.fs' 'setprop sys.z9x.gapps.zip' | sort -u)" ] \
-    || die "$GAPPS_SH: setprop only of sys.z9x.gapps, sys.z9x.gapps.zip, sys.z9x.gapps.fs and ro.com.google.gmsversion"
+    "$(printf '%s\n' 'setprop ro.com.google.gmsversion' 'setprop sys.lumen.gapps' 'setprop sys.z9x.gapps' 'setprop sys.z9x.gapps.fs' 'setprop sys.z9x.gapps.zip' | sort -u)" ] \
+    || die "$GAPPS_SH: setprop only of sys.lumen.gapps (the Google services signal of every model), sys.z9x.gapps, sys.z9x.gapps.zip, sys.z9x.gapps.fs and ro.com.google.gmsversion"
   w=$(grep -v '^[[:space:]]*#' "$OTAIMG/$GAPPS_SH" | grep -oE '[^2>]>>?[[:space:]]*[^ &|;)>]+' | grep -v '/dev/null' \
     | sed -E 's/^.>>?[[:space:]]*//' | sort -u) || true
   [ "$w" = "$(printf '%s\n' '"$LOG"' '"$OFF"' | sort -u)" ] \
@@ -1115,10 +1134,10 @@ gapps_preflight() {
     && [ "$(grep -v '^[[:space:]]*#' "$OTAIMG/$GAPPS_SH" | grep -oE '(^|[^A-Za-z0-9_.-])(mv|cp|rm|ln|dd|tee) [^;&|)]*' | sed -E 's/^[^a-z]//')" = \
       'mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null' ] \
     || die "$GAPPS_SH: OFF and LOG must stay in /metadata/z9x_gapps, and the only mv / cp / rm / ln / dd / tee is the log's move to log.old"
-  # the image's allow-list and the installer's are one file; its rules (tools/ota/gapps_allow.py)
+  # the image's allow-list and the installer's are one file; its rules (release/ota/gapps_allow.py)
   if [ -f "$TOOLS/../installer/lib/$GAPPS_ALLOW" ] && [ "$OTAIMG" -ef "$TOOLS/ota/image" ]; then
     cmp -s "$OTAIMG/$GAPPS_ALLOW" "$TOOLS/../installer/lib/$GAPPS_ALLOW" \
-      || die "installer/lib/$GAPPS_ALLOW differs from tools/ota/image/$GAPPS_ALLOW (must be identical)"
+      || die "installer/lib/$GAPPS_ALLOW differs from release/ota/image/$GAPPS_ALLOW (must be identical)"
   fi
   need "$TOOLS/ota/gapps_allow.py"
   python3 "$TOOLS/ota/gapps_allow.py" check "$OTAIMG/$GAPPS_ALLOW" || die "$GAPPS_ALLOW check failed"
@@ -1207,7 +1226,7 @@ codec_members() {
   # v6.2b Codec2 store plugin + libcodec2_vndk rebuild (the maintainer's private image)
   mkdl system/system_ext/lib 755 "$LIBLABEL"
   if [ "$VARIANT" = public ]; then
-    # public (tools/ota/image/README.md section 2): 0-byte placeholders, same mode and label, bound over at boot by
+    # public (release/ota/image/README.md section 2): 0-byte placeholders, same mode and label, bound over at boot by
     # z9x_blobs.sh with the user's own copies (the spec's content check reads /dev/null: 0 bytes)
     for l in "${C2LIBS[@]}"; do addl "$(c2dest "$l")" /dev/null 644 "$LIBLABEL"; done
   else
@@ -1225,7 +1244,7 @@ codec_members() {
   fi
 }
 
-# VARIANT=public (tools/ota/image/README.md section 2b): the boot side of the Google services add-on, in both editions (z9x_gapps.sh
+# VARIANT=public (release/ota/image/README.md section 2b): the boot side of the Google services add-on, in both editions (z9x_gapps.sh
 # does nothing unless ro.z9x.gms=0 and the user made z9x_gapps<slot>); modes and label of the gate's files
 gapps_members() {
   add system/etc/z9x/z9x_gapps.sh "$OTAIMG/$GAPPS_SH" 755
@@ -1245,7 +1264,7 @@ syslib_members() {
 }
 
 # ======================================================================== stage: members (host test)
-# tools/ota/test/public_members.sh: only codec_members (+ the XGIMI_FILES removal of a public image, + for
+# release/ota/test/public_members.sh: only codec_members (+ the XGIMI_FILES removal of a public image, + for
 # GMS=0 the removal of every nogms_remove.txt path the test base has) applied to BASE (a small test tar)
 # with patch_tar -> $OUTDIR/members_$NAME.tar + .spec, then prep's member diff
 stage_members() {
@@ -1355,7 +1374,7 @@ PY
       "$LD/dex_mainlinejars/android/system/framework/arm64" || die "boot image gate failed: the laptop out tree is not the base's build"
     while IFS=$'\t' read -r n pkg dest dexo _; do
       [ "$dexo" = yes ] || continue
-      bash "$LT/dexpreopt_lumen.sh" "$APPS/$n.apk" "/$dest" "$ODEX/$n" "$WORK/ref_webview.odex" >"$WORK/dexopt_$n.log" 2>&1 \
+      LINEAGE=${LINEAGE:-$HOME/lineage} bash "$LT/dexpreopt.sh" arm64 "$APPS/$n.apk" "/$dest" "$ODEX/$n" "$WORK/ref_webview.odex" >"$WORK/dexopt_$n.log" 2>&1 \
         || { cat "$WORK/dexopt_$n.log"; die "dexpreopt of $n failed"; }
       tail -n 3 "$WORK/dexopt_$n.log"
     done < "$PLAN"
@@ -1432,7 +1451,7 @@ PY
     grep -qx "ro.z9x.ota.manifest_url=$MANIFEST_URL" <<<"$OTAPROPS" || die "ota_props.txt: manifest URL not substituted"
   fi
   if [ "$VARIANT" = public ]; then
-    PUBPROPS=$'\n# ---- public image (tools/lumen_v1.sh VARIANT=public, tools/ota/image/HANDOFF.md section 2)\nro.z9x.variant=public'
+    PUBPROPS=$'\n# ---- public image (tools/lumen_v1.sh VARIANT=public, release/ota/image/HANDOFF.md section 2)\nro.z9x.variant=public'
   fi
   if [ "$GMS" = 0 ]; then
     PUBPROPS+=$'\n# ---- no-Google edition (tools/lumen_v1.sh GMS=0)\nro.z9x.gms=0'
@@ -1442,7 +1461,7 @@ PY
 # end of file"
         --sub system/product/etc/build.prop '^# end of file$' "$(cat "$V1/product_prop_v1.txt")
 $(cat "$UIRES/product_prop.txt")
-# ---- OTA (tools/ota/image/ota_props.txt, OTA)
+# ---- OTA (release/ota/image/ota_props.txt, OTA)
 $OTAPROPS$PUBPROPS
 $(cat "$FIRST")
 # end of file"
@@ -1699,11 +1718,11 @@ stage_remote() {
   log "[remote] 1/6 lint on the Mac"
   ( WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT; preflight ) || die "lint failed"
   log "[remote] 2/6 inputs -> laptop (no keys)"
-  "${SSH[@]}" 'mkdir -p ~/z9x/tools/lumen ~/z9x/tools/ota/image ~/z9x/tools/sign/testcerts ~/z9x/tools/sign/release_certs ~/z9x/overlay/v1 ~/z9x/overlay/apps_v1 ~/z9x/devices/_image'
+  "${SSH[@]}" 'mkdir -p ~/z9x/tools/lumen ~/z9x/release/ota/image ~/z9x/tools/sign/testcerts ~/z9x/tools/sign/release_certs ~/z9x/overlay/v1 ~/z9x/overlay/apps_v1 ~/z9x/devices/_image'
   "${RS[@]}" -a "$TOOLS/lumen_v1.sh" "$TOOLS/patch_tar.py" "$TOOLS/erofs_kcheck.py" "$BUILDER:z9x/tools/"
   "${RS[@]}" -a --delete "$LT/" "$BUILDER:z9x/tools/lumen/"
-  "${RS[@]}" -a --delete "$OTAIMG/" "$BUILDER:z9x/tools/ota/image/"
-  "${RS[@]}" -a "$TOOLS/ota/gapps_allow.py" "$BUILDER:z9x/tools/ota/"
+  "${RS[@]}" -a --delete "$OTAIMG/" "$BUILDER:z9x/release/ota/image/"
+  "${RS[@]}" -a "$TOOLS/ota/gapps_allow.py" "$BUILDER:z9x/release/ota/"
   "${RS[@]}" -a --delete --include='*.x509.pem' --include='FINGERPRINTS.txt' --exclude='*' "$TESTCERTS/" "$BUILDER:z9x/tools/sign/testcerts/"
   "${RS[@]}" -a --delete --include='apex/' --include='*.x509.pem' --include='*.avbpubkey' --include='*.pubkey.pem' \
     --include='FINGERPRINTS.txt' --exclude='*' "$RELCERTS/" "$BUILDER:z9x/tools/sign/release_certs/"
@@ -1788,7 +1807,7 @@ stage_self() {
 
 # VARIANT=public GMS=0 (the only edition ever published), Mac: the files a release carries (docs/release.md)
 # in $RELDIR (default $LOUT/release): lumen-os-$VER-nogms-system.img (an APFS clone of the pulled image),
-# checked FIRST by the release gate's own file-by-file scan (tools/ota/check_release_assets.py: MediaTek /
+# checked FIRST by the release gate's own file-by-file scan (release/ota/check_release_assets.py: MediaTek /
 # XGIMI files, Google members and packages, personal data), only then SHA256SUMS and SHA256SUMS.sig (OTA key
 # from KEYS_DIR, never leaves the Mac; the installer checks it with installer/certs/ota.x509.pem), which the
 # gate checks too. On any failure all three are deleted again (PARTS): no signed SHA256SUMS ever vouches for
@@ -1817,7 +1836,7 @@ release_files() {
   cp -c "$img" "$rel/$name" 2>/dev/null || cp "$img" "$rel/$name"
   [ "$(sha256 "$rel/$name")" = "$sha" ] || die "$rel/$name: copy differs from the pulled image"
   python3 "$TOOLS/ota/check_release_assets.py" "$rel/$name" \
-    || die "tools/ota/check_release_assets.py refused $name (nothing signed)"
+    || die "release/ota/check_release_assets.py refused $name (nothing signed)"
   printf '%s  %s\n' "$sha" "$name" > "$rel/SHA256SUMS"
   openssl dgst -sha256 -keyform DER -sign "$keys/ota.pk8" -out "$rel/SHA256SUMS.sig" "$rel/SHA256SUMS" \
     || die "signing SHA256SUMS failed"
@@ -1825,7 +1844,7 @@ release_files() {
   openssl dgst -sha256 -verify "$WORK/ota_pub.pem" -signature "$rel/SHA256SUMS.sig" "$rel/SHA256SUMS" >/dev/null \
     || die "SHA256SUMS.sig does not verify with installer/certs/ota.x509.pem"
   python3 "$TOOLS/ota/check_release_assets.py" "$rel/SHA256SUMS" "$rel/SHA256SUMS.sig" \
-    || die "tools/ota/check_release_assets.py refused SHA256SUMS / SHA256SUMS.sig"
+    || die "release/ota/check_release_assets.py refused SHA256SUMS / SHA256SUMS.sig"
   PARTS=()
   if [ "${LUMEN_SELF:-0}" = 1 ]; then
     # the installer checks SHA256SUMS.sig with installer/certs/ota.x509.pem: a copy that trusts YOUR key
@@ -1842,7 +1861,7 @@ PARTS=()
 WORK=$(mktemp -d)
 cleanup() {
   local rc=$1
-  rm -rf "$WORK"
+  rm -rf "$WORK" ${V1VIEW:+"$V1VIEW"}
   if [ "$rc" -ne 0 ] && [ ${#PARTS[@]} -gt 0 ]; then
     echo "failed (code $rc): deleting partial outputs: ${PARTS[*]}" >&2
     rm -f "${PARTS[@]}"

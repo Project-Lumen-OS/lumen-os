@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Z9X only (not a synced copy, not in apps/common/projector/FILES): lets the quick panel layout D
+ * Z9X only (not a synced copy, not in apps/LumenProjector/core.shared): lets the quick panel layout D
  * (org.lumen.projector.panel.QpdPanel), which keeps its own page stack beside the tile card, run the same page hooks
  * PagedPanel runs (Page.shown / hidden and the remembered focus row are package-private here), and read what a
  * shared row shows, so layout D can draw the rows in its own look (panel/QpdRowFrame) while the row objects keep

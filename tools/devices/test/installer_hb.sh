@@ -7,7 +7,7 @@
 # its Lumen OS property, image token, allow-list) is read from lib/devices.conf, so this file names none of them.
 # A copy of the installer goes into a temp dir with a throwaway test certificate in the profile's CERT path,
 # release.conf DEVICE=<id>, a fake 1 MiB erofs image (the erofs magic at byte 1024) listed in a SHA256SUMS signed
-# by that key, and a TEST allow-list made by tools/ota/test/blobs_fixture.py from the profile's real one (its
+# by that key, and a TEST allow-list made by release/ota/test/blobs_fixture.py from the profile's real one (its
 # structure, made-up files; no proprietary file is ever used). The projector is a fake (state in $FB):
 #   mode          stock | lumen | fastboot
 #   addr          the ADDR:PORT it answers at over the network (adb connect / disconnect / get-state / devices,
@@ -22,14 +22,14 @@
 # the vbmeta state, no mke2fs), the image (name, release version, ext4 and sparse images, too big, another
 # key, unsigned, its content through a fake dump.erofs), vbmeta (only shown), blobs (stock with from=, the
 # /system/<path> fallback, a wrong hash refused, --no-blobs, a round trip through the real, unchanged
-# tools/ota/image/z9x_blobs.sh with the test allow-list: sys.z9x.blobs=ok), flash (the whole visit, exact
+# release/ota/image/z9x_blobs.sh with the test allow-list: sys.z9x.blobs=ok), flash (the whole visit, exact
 # fastboot commands; vbmeta not effective; every fastbootd refusal; no room; cancelled; an existing z9x_blobs;
 # --no-blobs; failed blobs, system and wipe steps and the resumed run (without the blobs file once z9x_blobs is
 # written, an image refused there, --no-blobs named when the file is still needed); a refused fastbootd check
 # then fastboot mode entered by hand (never taken for that visit); a size that did not take; slot b, the slot after a
 # Lumen OS update; a Lumen OS update staged, merging or with *-cow left: STOP, never the wipe, also in a resumed
 # run), the full install, verify, the Google services of the profile's
-# GAPPS_ALLOW / GAPPS_IMAGES (a fake MindTheGapps zip of tools/ota/test/gapps_fixture.py with the list's real names,
+# GAPPS_ALLOW / GAPPS_IMAGES (a fake MindTheGapps zip of release/ota/test/gapps_fixture.py with the list's real names,
 # its add-on image built by the installer with the real erofs-utils of installer/tools/erofs-utils and checked
 # against the reference line of hb_gapps_allow.py; the flashed z9x_gapps_<slot> is that image byte for byte):
 # 'gapps --zip' on Lumen OS (one visit: z9x_gapps created or resized and flashed, then the wipe; the same add-on on,
@@ -52,8 +52,8 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 INST=$G/installer
-OTEST=$G/tools/ota/test
-READER=$G/tools/ota/image/z9x_blobs.sh
+OTEST=$G/release/ota/test
+READER=$G/release/ota/image/z9x_blobs.sh
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_abf.XXXXXX") && W=$(cd "$W" && pwd) || exit 1
 trap 'rm -rf "$W"' EXIT
 PASS=0; FAIL=0; CFAIL=0; CASE=
@@ -334,7 +334,7 @@ roundtrip() {  # the z9x_blobs partition the installer flashed, read by the real
   [ "$(wc -c < "$img" | tr -d ' ')" = 4194304 ] || fail "blobs image is not 4 MiB"
   mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt" "$T"
   cp "$W/allow.txt" "$R/system/etc/z9x/blobs_allow.txt"; cp "$img" "$R/dev/block/mapper/z9x_blobs_$CSL"
-  cp "$G/devices/goat_elegant/image/blobs.conf" "$R/system/etc/z9x/blobs.conf"   # the HB reader settings
+  cp "$G/devices/g0130/image/blobs.conf" "$R/system/etc/z9x/blobs.conf"   # the HB reader settings
   awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 { t = "/system/" $2; for (i = 4; i <= NF; i++) if ($i ~ /^bind=/) t = substr($i, 6); print $1, t }' \
     "$W/allow.txt" > "$T/want"
   while read -r h t; do mkdir -p "$(dirname "$R$t")"; case "$t" in /system/*) : > "$R$t" ;; *) echo own > "$R$t" ;; esac; done < "$T/want"
@@ -871,12 +871,12 @@ end
 
 # ---------------------------------------------------------------- Google services (GAPPS_ALLOW, GAPPS_IMAGES)
 # a fake MindTheGapps zip with the real file name and member paths of the profile's list (made-up contents), its
-# test block (tools/ota/test/gapps_fixture.py through the profile's own gen rules), and the reference line of its
+# test block (release/ota/test/gapps_fixture.py through the profile's own gen rules), and the reference line of its
 # add-on image (the independent Python writer of hb_gapps_allow.py + the installer's mkfs.erofs)
 GALLOW=$(conf "$ID" GAPPS_ALLOW); GIMAGES=$(conf "$ID" GAPPS_IMAGES)
 case "$(uname -s)" in Darwin) EP=darwin ;; *) case "$(uname -m)" in x86_64|amd64) EP=linux-x86_64 ;; *) EP=linux-aarch64 ;; esac ;; esac
 EUD=$INST/tools/erofs-utils/$EP
-[ -x "$EUD/mkfs.erofs" ] || { echo "no installer/tools/erofs-utils/$EP (build it: tools/ota/build_erofs_utils.sh)"; exit 1; }
+[ -x "$EUD/mkfs.erofs" ] || { echo "no installer/tools/erofs-utils/$EP (build it: release/ota/build_erofs_utils.sh)"; exit 1; }
 # the profile's list tool (the zip name pattern of its zips), found by its file name in the device folders
 HBG=$(ls "$G"/devices/*/image/hb_gapps_allow.py 2>/dev/null | head -n 1); [ -n "$HBG" ] || { echo "no hb_gapps_allow.py"; exit 1; }
 GFX=$W/gfx
@@ -885,7 +885,7 @@ import importlib.util, os, sys
 hbg, g, real, out = sys.argv[1:5]
 spec = importlib.util.spec_from_file_location("hbg", hbg)
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)   # the arm zip name pattern of the HB list
-sys.path.insert(0, os.path.join(g, "tools/ota/test"))
+sys.path.insert(0, os.path.join(g, "release/ota/test"))
 import gapps_fixture
 gapps_fixture.make(real, out)
 PY
@@ -898,7 +898,7 @@ GIMG="state/gapps/z9x_gapps-$(printf '%s' "$GZSHA" | cut -c1-16).img"
 gapps_case() {  # [stock]: the case's installer with the test add-on lists; Lumen OS of this projector without Google runs
   cp "$GFX/allow.txt" "$C/inst/$GALLOW"; printf '%s\n' "$GREF" > "$C/inst/$GIMAGES"
   mkdir -p "$DEV/system/etc/z9x"
-  cp "$GFX/allow.txt" "$DEV/system/etc/z9x/gapps_allow.txt"; cp "$G/tools/ota/image/z9x_gapps.sh" "$DEV/system/etc/z9x/z9x_gapps.sh"
+  cp "$GFX/allow.txt" "$DEV/system/etc/z9x/gapps_allow.txt"; cp "$G/release/ota/image/z9x_gapps.sh" "$DEV/system/etc/z9x/z9x_gapps.sh"
   printf '%s\n' ro.z9x.gms=0 sys.z9x.gapps=none ro.debuggable=1 >> "$FB/props.lumen"
   [ "${1-}" = stock ] || echo lumen > "$FB/mode"
 }
@@ -913,7 +913,7 @@ realimg() {  # the case's release image as a small real erofs: this projector's 
   local d=$C/sysimg
   rm -rf "$d"; mkdir -p "$d/system/product/etc" "$d/system/etc/z9x"
   printf '%s\n' "$LPROP=$LVAL" "$VPROP=$VER" ro.adb.secure=1 > "$d/system/product/etc/build.prop"
-  cp "$G/tools/ota/image/z9x_gapps.sh" "$d/system/etc/z9x/z9x_gapps.sh"; cp "$GFX/allow.txt" "$d/system/etc/z9x/gapps_allow.txt"
+  cp "$G/release/ota/image/z9x_gapps.sh" "$d/system/etc/z9x/z9x_gapps.sh"; cp "$GFX/allow.txt" "$d/system/etc/z9x/gapps_allow.txt"
   [ "${1-}" = old ] && { sed -i.bak '/lumen-gapps-fs:/d' "$d/system/etc/z9x/z9x_gapps.sh"; rm -f "$d/system/etc/z9x/z9x_gapps.sh.bak"; }
   rm -f "$C/inst/$IMGN"; "$EUD/mkfs.erofs" --quiet -b4096 -T1230768000 "$C/inst/$IMGN" "$d" >/dev/null 2>&1 || fail "mkfs.erofs of the test image"
   sign "$C/inst" k

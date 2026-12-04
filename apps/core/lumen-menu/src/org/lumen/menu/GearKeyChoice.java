@@ -9,8 +9,9 @@ package org.lumen.menu;
  * (Z9X, Z9X HB, X50 Ultra and Max, RS30, RS 20: no version in their xgimimodelname build.prop; the Play 6 file has
  * that entry alone); version 1 = com.xgimi.settings.SETTINGS, the full settings window on its first section (TITAN
  * H0061 / H0062 / H0063 set version 1; their 1.3.38 tree starts with the signal section, picture mode included). The
- * default is the profile's keys.gear_short ({@link MenuProfile#gearShortChoice}): each model's stock, {@link #QUICK_MENU}
- * in the base profile, {@link #PICTURE} in the TITAN family layer (devices/_family/titan).
+ * default is the profile's keys.gear_short ({@link MenuProfile#gearShortChoice}): {@link #QUICK_MENU} on every model,
+ * the same press on every family (2026-12-03, a TITAN Noir Max user: the button went straight into Picture >
+ * Brightness); {@link #PICTURE} is the user's choice for the look of the TITAN stock window.
  */
 public enum GearKeyChoice {
     /** The quick menu (Lumen's quick settings card). */

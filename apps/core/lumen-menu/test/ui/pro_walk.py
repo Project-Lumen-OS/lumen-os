@@ -3,7 +3,8 @@
 """The professional settings and iris places on an EMULATOR (test APK of test/ui/build.sh with WALK=QuickWalkActivity,
 never a projector): the remote's Professional settings action (stock custom key 1010, image/mode_setting) opens the
 professional settings page above the picture page, not the whole picture page; the iris action (stock 1009) focuses
-the iris row; a Professional settings tile of the quick menu opens the same page.
+the iris row; BACK on the page the action opened closes the menu, as stock (key_back_walk.py); a Professional settings
+tile of the quick menu opens the same page.
 
     python3 pro_walk.py SERIAL PACKAGE PRO_ID [--iris] [--page] [--shots DIR]
 
@@ -50,8 +51,8 @@ def main():
                 page(s) == PRO_TITLE, (s.get("page"), s.get("menu")))
         q.key("back", 1.2)
         s = q.st()
-        q.check("BACK: the picture page on the Professional settings row", PRO_TITLE in s.get("focus", "")
-                and page(s) != PRO_TITLE, (s.get("page"), s.get("focus")))
+        q.check("BACK closes the menu the remote's action opened (as stock, key_back_walk.py)",
+                "showing=true" not in s.get("menu", ""), (s.get("page"), s.get("menu")))
     else:
         q.check("Professional settings action: the picture page on the Professional settings row, not its first row",
                 PRO_TITLE in s.get("focus", ""), (s.get("page"), s.get("focus")))

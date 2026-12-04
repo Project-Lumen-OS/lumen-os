@@ -31,7 +31,7 @@ grep -q 'focus idle walk: an X50' "$f"
 EOP
 bad=0
 # DEVICE:APP:ACTIVITY:SOURCES (comma list: the screen and the views its layout names):PATCH
-for m in horse_popular:Z9xProjector:org.lumen.projector.ManualFocusActivity:org/lumen/projector/ManualFocusActivity.java,org/lumen/icons/KeyHintView.java: \
+for m in g0082:Z9xProjector:org.lumen.projector.ManualFocusActivity:org/lumen/projector/ManualFocusActivity.java,org/lumen/icons/KeyHintView.java: \
          g0111:X50Projector:org.lumen.x50.projector.FocusActivity:org/lumen/x50/projector/FocusActivity.java:x50; do
   d=${m%%:*}; r=${m#*:}; a=${r%%:*}; r=${r#*:}; act=${r%%:*}; r=${r#*:}; src=${r%%:*}; patch=${r#*:}
   for p in $(cat "$OUT"/*/package 2>/dev/null); do "$ADB" -s "$SERIAL" uninstall "$p" >/dev/null 2>&1 </dev/null || true; done

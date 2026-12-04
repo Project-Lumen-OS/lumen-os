@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""check_release_x50_test.py: tools/devices/ota/check_release.py on the X50 family's shared tag x50 (no network).
+"""check_release_x50_test.py: release/ota/check_release.py on the X50 family's shared tag x50 (no network).
 
     python3 -B tools/devices/test/check_release_x50_test.py
 
@@ -17,7 +17,8 @@ devices. Cases:
   model          the installer file of another model code: refused
   tampered       a byte changed after signing: refused
   no_release     the version has no x50-<version> release: refused
-  hb             the HB's installer channel hb-test is an updater channel: it keeps every OTA check (no installer file)
+  hb             the HB's installer channel hb-test is an updater channel: it keeps every OTA check (no installer file);
+                 the X50 Ultra's siblings on x50 are the Ultra Max and the TITAN H0061, H0062 and H0063 (no HB, no RS30)
 """
 import json
 import os
@@ -29,7 +30,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-sys.path.insert(0, os.path.join(G, "tools", "devices", "ota"))
+sys.path.insert(0, os.path.join(G, "release", "ota"))
 sys.dont_write_bytecode = True
 import check_release as cr  # noqa: E402
 import ota_conf  # noqa: E402
@@ -70,7 +71,7 @@ class X50Tag(unittest.TestCase):
         cls.key, cls.cert = k + ".pem", k + ".x509.pem"
         cls.orig = vm.signature_ok
         vm.signature_ok = lambda mf, sig, cert: cls.orig(mf, sig, cls.cert)
-        cls.devs = {c: ota_conf.device(G, c, publish=True) for c in ("g0111", "g0100", "goat_elegant")}
+        cls.devs = {c: ota_conf.device(G, c, publish=True) for c in ("g0111", "g0100", "g0130")}
 
     @classmethod
     def tearDownClass(cls):
@@ -162,10 +163,14 @@ class X50Tag(unittest.TestCase):
         self.refused("version %s has no release x50-%s" % (V, V))
 
     def test_hb(self):
-        self.assertIsNone(cr.installer_channel(self.devs["goat_elegant"]))
+        self.assertIsNone(cr.installer_channel(self.devs["g0130"]))
         self.assertEqual(cr.installer_channel(self.devs["g0111"]), "x50-beta")
-        self.assertEqual(sorted(cr.siblings(self.devs["g0111"])), ["x50max-beta", "x50max-nogms", "x50max-test"])
-        self.assertEqual(cr.siblings(self.devs["goat_elegant"]), {})
+        # every other model on the x50 tag: the Ultra Max and the three TITAN models (the same projectors, overseas)
+        self.assertEqual(sorted(cr.siblings(self.devs["g0111"])),
+                         ["titanmax-beta", "titanmax-nogms", "titanmax-test", "titannoir-beta", "titannoir-nogms",
+                          "titannoir-test", "titanpro-beta", "titanpro-nogms", "titanpro-test",
+                          "x50max-beta", "x50max-nogms", "x50max-test"])
+        self.assertEqual(cr.siblings(self.devs["g0130"]), {})
 
 
 if __name__ == "__main__":

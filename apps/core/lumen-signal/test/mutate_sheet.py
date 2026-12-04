@@ -18,7 +18,7 @@ import mutate_keys  # noqa: E402  (scratch tree and suite run)
 SHEET = mutate_keys.SIG + "SignalSheet.java"
 FMT = mutate_keys.SIG + "SignalFormat.java"
 RATE = mutate_keys.SIG + "SteadyRate.java"
-X50 = "apps/LumenProjector/vendor/xgimi/mt9681-aidl"
+X50 = "vendors/xgimi/hal/mt9681-aidl"
 X50R = X50 + "/src/org/lumen/x50/projector/X50SignalReader.java"
 # the reader's mutant edits a copy, never the linked real tree
 mutate_keys.COPIED += (X50,)

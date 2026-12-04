@@ -1,0 +1,23 @@
+# arch-3c-1202 (architecture cleanup step 3c, one updater app): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The three updater folders became apps/updater; each model's Target.java is no file
+# any more: tools/devices/assemble_app.py writes it from the model's target spec (apps/updater/README.md):
+# apps/Z9xUpdater/src/org/lumen/updater/Target.java -> devices/g0082/apps/updater/target.spec,
+# apps/Play6Updater/src/org/lumen/updater/Target.java -> devices/g0058/apps/updater/target.spec,
+# apps/LumenUpdater/src/org/lumen/updater/Target.java -> apps/updater/target.spec. A branch that edited a Target.java
+# edits the spec instead. Removed: the design notes (the tail of the Z9X one), the two other byte-equal
+# R_EXTRA_PACKAGES, apps/LumenUpdater/BUILD_VERSION (the version line of apps/updater/LumenUpdater.layers).
+apps/LumenUpdater/AndroidManifest.xml	apps/updater/AndroidManifest.xml
+apps/LumenUpdater/R_EXTRA_PACKAGES	apps/updater/R_EXTRA_PACKAGES
+apps/LumenUpdater/LumenUpdater.layers	apps/updater/LumenUpdater.layers
+apps/LumenUpdater/test/ota/run.sh	apps/updater/test/neutral/run.sh
+apps/LumenUpdater/test	apps/updater/test/neutral
+apps/LumenUpdater	apps/updater
+apps/Z9xUpdater/CHANGES.md	apps/updater/CHANGES.md
+apps/Z9xUpdater/test/run.sh	apps/updater/test/fixed/run.sh
+apps/Z9xUpdater/test	apps/updater/test/fixed
+apps/Z9xUpdater	apps/updater
+apps/Play6Updater/AndroidManifest.xml	devices/g0058/apps/updater/AndroidManifest.xml
+apps/Play6Updater/test/run.sh	apps/updater/test/recovery/run.sh
+apps/Play6Updater/test	apps/updater/test/recovery
+apps/Play6Updater	apps/updater
+docs/repo/hold/apps/LumenUpdater/test	docs/repo/hold/apps/updater/test/neutral

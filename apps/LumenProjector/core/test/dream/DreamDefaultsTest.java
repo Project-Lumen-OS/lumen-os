@@ -10,6 +10,7 @@ public final class DreamDefaultsTest {
     private static int failed, passed;
 
     private static final String SKY = DreamDefaults.SKY, CLOCK = DreamDefaults.CLOCK, IDLE = DreamDefaults.IDLE;
+    private static final String PHOTOS = DreamDefaults.PHOTOS;
     private static final String COLORS = "com.android.dreams.basic/com.android.dreams.basic.Colors";
     private static final String BACKDROP = "com.google.android.backdrop/com.google.android.backdrop.Backdrop";
     private static final String DESKCLOCK = "com.google.android.deskclock/com.android.deskclock.Screensaver";
@@ -73,6 +74,33 @@ public final class DreamDefaultsTest {
         eq("show user's dream", DreamShown.OTHER, DreamDefaults.shown(USERS));
         eq("show standby dream (off)", DreamShown.OTHER, DreamDefaults.shown(IDLE));
         eq("show unset", DreamShown.OTHER, DreamDefaults.shown(null));
+
+        // ---- 1.1 the Photos screensaver (Lumen Home): a choice of the Show row, never a default
+        eq("photos is Lumen Home's", "org.lumen.home/org.lumen.home.photos.PhotoDreamService", PHOTOS);
+        eq("show photos", DreamShown.PHOTOS, DreamDefaults.shown(PHOTOS));
+        eq("show photos, short form", DreamShown.PHOTOS, DreamDefaults.shown("org.lumen.home/.photos.PhotoDreamService"));
+        eq("photos chosen stays", DreamActive.KEEP, DreamDefaults.active(PHOTOS, true));
+        eq("photos chosen, off: returns as photos", false, DreamDefaults.savedToSky(PHOTOS, true));
+        eq("gallery is Lumen Home's", "org.lumen.home/org.lumen.home.photos.GalleryDreamService", DreamDefaults.GALLERY);
+        eq("show gallery", DreamShown.GALLERY, DreamDefaults.shown(DreamDefaults.GALLERY));
+        eq("show gallery, short form", DreamShown.GALLERY, DreamDefaults.shown("org.lumen.home/.photos.GalleryDreamService"));
+        eq("gallery chosen stays", DreamActive.KEEP, DreamDefaults.active(DreamDefaults.GALLERY, true));
+        eq("gallery chosen, off: returns as gallery", false, DreamDefaults.savedToSky(DreamDefaults.GALLERY, true));
+        eq("show choices: sky, gallery, photos, clock", "[SKY, GALLERY, PHOTOS, CLOCK]",
+                java.util.Arrays.toString(DreamDefaults.showChoices(true, true, true)));
+        eq("show choices: no gallery", "[SKY, PHOTOS, CLOCK]", java.util.Arrays.toString(DreamDefaults.showChoices(true, false, true)));
+        eq("show choices: no photos", "[SKY, GALLERY, CLOCK]", java.util.Arrays.toString(DreamDefaults.showChoices(true, true, false)));
+        eq("show choices: no Home", "[CLOCK]", java.util.Arrays.toString(DreamDefaults.showChoices(false, false, false)));
+        eq("show choices: photos without the sky", "[PHOTOS, CLOCK]",
+                java.util.Arrays.toString(DreamDefaults.showChoices(false, false, true)));
+        eq("show choices: gallery without the sky", "[GALLERY, CLOCK]",
+                java.util.Arrays.toString(DreamDefaults.showChoices(false, true, false)));
+        eq("selected gallery", 1, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.GALLERY));
+        eq("selected photos", 2, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.PHOTOS));
+        eq("selected clock", 3, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.CLOCK));
+        eq("selected another dream: none", -1, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.OTHER));
+        eq("selected photos while not listed: none", -1,
+                DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, false), DreamShown.PHOTOS));
 
         // ---- component names
         eq("normalize short", SKY, DreamDefaults.normalize(" org.lumen.home/.sky.SkyDreamService "));

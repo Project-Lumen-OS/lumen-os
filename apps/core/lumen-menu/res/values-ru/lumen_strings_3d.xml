@@ -19,4 +19,5 @@
     <string name="lumen_m_3d_high_fps">Настройки 3D не поддерживаются при высокой частоте кадров</string>
     <string name="lumen_m_dble_off_3d">Выключать DBLE в 3D</string>
     <string name="lumen_m_dble_off_3d_note">Для 3D-очков DLP-Link</string>
+    <string name="lumen_m_native_fps_off_3d">Выключать исходную частоту кадров в 3D</string>
 </resources>

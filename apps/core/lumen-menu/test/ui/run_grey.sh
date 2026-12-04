@@ -11,7 +11,7 @@ ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../../../.." && pwd)
-[ $# -gt 0 ] || set -- horse_popular:Z9xProjector:sdr,dolby goat_elegant:HbProjector:sdr,dolby \
+[ $# -gt 0 ] || set -- g0082:Z9xProjector:sdr,dolby g0130:HbProjector:sdr,dolby \
   g0111:X50Projector:sdr,dolby,imax
 "$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null

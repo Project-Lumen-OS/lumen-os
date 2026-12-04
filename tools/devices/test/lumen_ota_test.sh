@@ -1,20 +1,20 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of the neutral OTA boot gate tools/devices/ota/image/lumen_ota.sh and its lumen_escape.sh fork
-# (tools/devices/ota/image/lumen_ota_escape.sh), with the HB data devices/goat_elegant/image/ota_gate.conf
+# Host test of the neutral OTA boot gate release/ota/image/lumen_ota.sh and its lumen_escape.sh fork
+# (release/ota/image/lumen_ota_escape.sh), with the HB data devices/g0130/image/ota_gate.conf
 #.
 # POSIX sh, on the Mac or Linux, no projector:
 #   sh tools/devices/test/lumen_ota_test.sh             every case, the scripts under sh, dash and ksh (those present)
 #   SH=dash sh tools/devices/test/lumen_ota_test.sh     only under that shell (ksh: ksh93, a relative of the
 #                                                       device's mksh, builtin sleep dropped)
 #   sh tools/devices/test/lumen_ota_test.sh hb_         only the cases whose name starts with this
-# The 49 cases of tools/ota/test/run.sh (the Z9X gate and boot rescue) are ported to this gate: the gate cases
+# The 49 cases of release/ota/test/run.sh (the Z9X gate and boot rescue) are ported to this gate: the gate cases
 # keep their scenario and their expected result; the rescue cases become lumen_escape cases (the HB has no boot
 # rescue counter, design decision: lumen_escape and the bootloader's tries are the way out). Then the HB cases.
 # Each case gets a fresh temp dir: a fake root (LUMEN_OTA_ROOT: metadata/, data/system, system/bin/bootctl =
 # stubs/bootctl_twin, system/etc/lumen/ota_gate.conf, proc/uptime, dev/block/by-name) and the stub state (Z9X_T:
 # props, misc.img with the bootloader_control struct at 0x800, hal/ faults, logcat, setprop.log, hal.log). The Z9X
-# stubs (tools/ota/test/stubs: getprop, setprop, service, log, timeout, pidof) are copied, read only; sleep is this
+# stubs (release/ota/test/stubs: getprop, setprop, service, log, timeout, pidof) are copied, read only; sleep is this
 # file's own: it records the request, moves /proc/uptime of the fake root on (simulated time), sets
 # sys.boot_completed=1 once uptime reaches $Z9X_T/complete_at, and ends a loop that never stops after 400 sleeps
 # (or $Z9X_T/sleep_cap; a failure unless the case expects it). A start is simulated in init's order: the
@@ -29,10 +29,10 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-IMG=$G/tools/devices/ota/image
-ZSTUBS=$G/tools/ota/test/stubs
+IMG=$G/release/ota/image
+ZSTUBS=$G/release/ota/test/stubs
 TWIN=$HERE/stubs/bootctl_twin
-CONF=${LUMEN_OTA_CONF:-$G/devices/goat_elegant/image/ota_gate.conf}
+CONF=${LUMEN_OTA_CONF:-$G/devices/g0130/image/ota_gate.conf}
 ONLY=${1-}
 
 if [ -z "${SH-}" ]; then   # every shell present, one run each

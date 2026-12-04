@@ -21,4 +21,6 @@
     <!-- Lumen option Turn off DBLE in 3D (org.lumen.aipq.ThreeDBlack): the row under 3D and its note -->
     <string name="lumen_m_dble_off_3d">Turn off DBLE in 3D</string>
     <string name="lumen_m_dble_off_3d_note">For DLP-Link 3D glasses</string>
+    <!-- Lumen option Turn off Original frame rate in 3D (org.lumen.aipq.ThreeDOriginalFrame): the row under 3D -->
+    <string name="lumen_m_native_fps_off_3d">Turn off original frame rate in 3D</string>
 </resources>

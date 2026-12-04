@@ -6,7 +6,7 @@
   check_hal.py [--root DIR] (--device CODENAME [--app APP] [--dex DEX] | --all)
 
   z9x-callers   apps/check_hal_callers.py <hal_app>/src          (Z9X gate input, unchanged)
-  play6-hidl    tools/play6/check_play6_hal.py <hal_app>          (unchanged)
+  play6-hidl    vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py <hal_app>          (unchanged)
   aidl-table    tools/devices/check_aidl_hal.py --app <hal_app> --codes <hal_codes> [--codes <each of hal_codes_also>]
                 --banned <hal_banned> --allowed <hal_allowed> [--dex DEX]   (no hal_allowed: the checker stops, the
                 device is red; hal_codes_also: the tables of the other supported stock firmware, every call the same
@@ -17,7 +17,7 @@ One front door for every HAL app of every device: hal_app and, for aidl-table, e
 has two HAL apps, the eye guard and the menu, each with its own allow list; 2026-11-10). hal_unbanned (aidl-table,
 t20): APP:UNBANNED entries, the maintainer's per-app exceptions to the banned table; the list is passed (--unbanned) to the
 run of that one app only, never to another app of the device or to another device. --app APP picks one of them
-(needed with --dex when the device has more than one). An app whose transport is the shared module apps/core/lumen-hal
+(needed with --dex when the device has more than one). An app whose transport is the shared module vendors/xgimi/modules/lumen-hal
 is checked on its assembled tree, where check_aidl_hal.py finds the module layout by itself.
 A hal_app built from a recipe (devices/<codename>/app/*.layers whose app is the hal_app's name, docs/architecture/
 the design notes) is checked on its assembled tree (tools/devices/assemble_app.py into a scratch dir; a recipe still in compare
@@ -53,10 +53,13 @@ def assembled(root, d, scratch, app_rel=None):
     app_rel = app_rel or d["hal_app"]
     name = os.path.basename(app_rel.rstrip("/"))
     recipe = assemble_app.find_recipe(root, d["codename"], name)
-    if not recipe:   # a folder that is not named after its app (apps/app_dirs.tsv: Z9xProjector = apps/LumenProjector/core)
+    if not recipe:   # a folder that is not named after its app (apps/app_dirs.tsv: Z9xProjector = apps/LumenProjector/core),
+        # or the top layer of the device's recipe of it (apps/eyeguard of X50EyeGuard, its XGIMI half a base below)
         for app in assemble_app.recipes(root, d["codename"]):
-            if assemble_app.app_dir(root, app).rstrip("/") == app_rel.rstrip("/"):
-                name, recipe = app, assemble_app.find_recipe(root, d["codename"], app)
+            r = assemble_app.find_recipe(root, d["codename"], app)
+            top = assemble_app.parse(root, r, d["codename"], strict=False)["top"] or ""
+            if app_rel.rstrip("/") in (assemble_app.app_dir(root, app).rstrip("/"), top.rstrip("/")):
+                name, recipe = app, r
                 break
     if not recipe or assemble_app.parse(root, recipe, d["codename"])["identical"] == "allow":
         # no recipe, or one still in compare mode: the app folder is the full tree
@@ -84,7 +87,7 @@ def command(root, d, dex=None, app=None, allowed=None, app_rel=None):
     if k == "z9x-callers":
         return [os.path.join(root, "apps/check_hal_callers.py"), os.path.join(app, "src")]
     if k == "play6-hidl":
-        return [os.path.join(root, "tools/play6/check_play6_hal.py"), app]
+        return [os.path.join(root, "vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py"), app]
     cmd = [os.path.join(root, "tools/devices/check_aidl_hal.py"), "--app", app,
            "--codes", os.path.join(root, d["hal_codes"]), "--banned", os.path.join(root, d["hal_banned"])]
     for c in d.get("hal_codes_also", []):   # the other supported stock firmware: the same rows in every table

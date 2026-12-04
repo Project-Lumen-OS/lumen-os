@@ -7,7 +7,7 @@
 #             apps/X50Projector GmpfIface.java, cert = devices/g0111/certs/platform.x509.pem, path = /system/priv-app/
 #             X50Projector, an app of the registry, installed by devices/g0111/image/steps.tsv, checked by verify_tree_x50.py
 #   real      the built APK passes x50_apk_check against MENU_APP (250 calls; t17: 70 - power-on AF 4 / 5 - MD 5 = 67;
-#             t18: + MD 9 getAutoReverse for the projection Auto radio; t20: + 21 with their argument ranges = 89; core-menu-x50game: + 12 game menu calls = 101; rs30-power: + 5 light calls = 106; rs30-menu: + the RS30 rows 12 = 118; x50-iris: + 199 / 200 = 120; quick-3d-x50: + the nine 3D calls = 129; rs30-parity-picture: + 18 picture rows less 78 of quick-3d-x50 = 146; rs30-parity-system: + 6 sound = 152; rs30-parity-system2: + TemperatureManager 6 = 153; cec-core: + GmTvManager 52 / 53 = 155; rs30-parity-projection: + rotation 2, lens memory 6 = 163; x50-parity-gaps: + aspect ratio 35 / 36 = 165; rs30-parity-picture2: + 25 colour and screen calls = 190; x50-feedback1: + the shift position 98 = 191; x50-picture-stock: + the Boost switch 151, its IMAX read 127, the tuning 192 / 193 = 195; ai-mode-stock: + GmTvManager 1 = 196; x50-parity-core: + GmTvManager 106 = 197; x50-live-1124: + DisplayManager 37 for the About FPGA row = 245 as built; x50-game-1128: + GmTvManager 191 setHGiGMode = 246; stamp-hdmi-1129: + GmAudioManager 1 setAudioCallback, DisplayManager 168 with (b, 4) for the HDMI switch blank; x50fam-parity-1129: + DisplayManager 204 / 206 rainbow reduction = 258 as built)
+#             t18: + MD 9 getAutoReverse for the projection Auto radio; t20: + 21 with their argument ranges = 89; core-menu-x50game: + 12 game menu calls = 101; rs30-power: + 5 light calls = 106; rs30-menu: + the RS30 rows 12 = 118; x50-iris: + 199 / 200 = 120; quick-3d-x50: + the nine 3D calls = 129; rs30-parity-picture: + 18 picture rows less 78 of quick-3d-x50 = 146; rs30-parity-system: + 6 sound = 152; rs30-parity-system2: + TemperatureManager 6 = 153; cec-core: + GmTvManager 52 / 53 = 155; rs30-parity-projection: + rotation 2, lens memory 6 = 163; x50-parity-gaps: + aspect ratio 35 / 36 = 165; rs30-parity-picture2: + 25 colour and screen calls = 190; x50-feedback1: + the shift position 98 = 191; x50-picture-stock: + the Boost switch 151, its IMAX read 127, the tuning 192 / 193 = 195; ai-mode-stock: + GmTvManager 1 = 196; x50-parity-core: + GmTvManager 106 = 197; x50-live-1124: + DisplayManager 37 for the About FPGA row = 245 as built; x50-game-1128: + GmTvManager 191 setHGiGMode = 246; stamp-hdmi-1129: + GmAudioManager 1 setAudioCallback, DisplayManager 168 with (b, 4) for the HDMI switch blank; x50fam-parity-1129: + DisplayManager 204 / 206 rainbow reduction = 258; of1299-1203: + DisplayManager 49 setOutputTiming(6) and GmTvManager 132 getImaxType for the TITAN v1.2.99 original frame = 260 as built)
 #   crossed   the menu APK against HAL_APP and the eye guard APK against MENU_APP: both refused
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -47,8 +47,8 @@ for line in open(os.path.join(G, "devices/g0111/research/allowed_x50projector.ts
 # t20: a 4th field = the row's args column (the Call's argument range)
 if sorted(((r + [None])[:4] for r in map(list, h["calls"])), key=str) != sorted(map(list, rows), key=str):
     bad.append("MENU_APP calls %s != allowed_x50projector.tsv %s" % (h["calls"], rows))
-src = "".join(open(os.path.join(G, "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector", f), encoding="utf-8").read()
-              for f in ("Gmpf.java", "GmpfIface.java") if os.path.isfile(os.path.join(G, "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector", f)))
+src = "".join(open(os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector", f), encoding="utf-8").read()
+              for f in ("Gmpf.java", "GmpfIface.java") if os.path.isfile(os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector", f)))
 ifs = re.findall(r'^\s+[A-Z_]+\("(xgimi\.hardware\.gmpf\.I\w+)"\)', src, re.M)
 if sorted(ifs) != sorted(h["ifaces"]):
     bad.append("MENU_APP ifaces %s != GmpfIface %s" % (h["ifaces"], ifs))
@@ -115,10 +115,10 @@ PY
 RC=$?; expect sources 0 "sources: OK"
 
 if [ -f "$APK" ]; then
-  run "$APK" --expect "$VER" --name MENU_APP; expect real_menu_apk 0 "OK: 258 calls"
+  run "$APK" --expect "$VER" --name MENU_APP; expect real_menu_apk 0 "OK: 260 calls"
   run "$APK" --expect "$VER"; expect menu_apk_is_not_the_eye_guard 1 "FAILED"
 else
-  bad "no menu APK $APK (build it: sh tools/devices/build_apps.sh g0111 build/g0111/stage)"
+  bad "no menu APK $APK (build it: ./gradlew apks -Pmodel=g0111 -Plumen.keys=release -Plumen.apksOut=build/g0111/stage)"
 fi
 if [ -f "$EYE" ]; then
   run "$EYE" --expect "$VER" --name MENU_APP; expect eye_guard_apk_is_not_the_menu 1 "FAILED"

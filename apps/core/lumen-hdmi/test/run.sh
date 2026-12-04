@@ -63,15 +63,15 @@ while IFS='	' read -r f t; do
   esac
 done < "$HERE/wiring.tsv"
 # one relink in the tree: no app keeps a copy of its own
-copies=$(grep -rlF --include=*.java "class HdmiRelink" "$G/apps" | grep -v "/build/" | grep -vF "apps/core/lumen-hdmi/" || true)
+copies=$(grep -rlF --include=*.java "class HdmiRelink" "$G/apps" "$G/vendors" "$G/support/apps" | grep -v "/build/" | grep -vF "apps/core/lumen-hdmi/" || true)
 if [ -n "$copies" ]; then echo "FAIL a per-app HdmiRelink copy: $copies"; fail=1; fi
 # every app that installs the relink carries the module
-for r in horse_popular/app/Z9xProjector goat_elegant/app/HbProjector _family/mt9681/app/X50Projector; do
-  grep -q '^module    lumen-hdmi$' "$G/devices/$r.layers" || { echo "FAIL devices/$r.layers lacks lumen-hdmi"; fail=1; }
+for r in devices/g0082/app/Z9xProjector devices/g0130/app/HbProjector vendors/xgimi/platforms/mt9681/app/X50Projector; do
+  grep -q '^module    lumen-hdmi$' "$G/$r.layers" || { echo "FAIL $r.layers lacks lumen-hdmi"; fail=1; }
 done
 # one sleep entry: no shared or projector code calls PowerManager.goToSleep itself (SleepSource sends the
 # <Active Source> first)
-direct=$(grep -rlE --include=*.java "\.goToSleep\(SystemClock" "$G/apps/core" "$G/apps/LumenProjector" 2>/dev/null \
+direct=$(grep -rlE --include=*.java "\.goToSleep\(SystemClock" "$G/apps/core" "$G/apps/LumenProjector" "$G/vendors" 2>/dev/null \
   | grep -v "/build/" | grep -v "/test/" | grep -vF "apps/core/lumen-hdmi/src/org/lumen/hdmi/SleepSource.java" \
   | grep -vF "apps/LumenProjector/core/src/org/lumen/projector/power/Play6PowerKey.java" || true)
 # (Play 6: its recipe has no lumen-hdmi and no lumen-cec, so its power key has no CEC frame to send first)

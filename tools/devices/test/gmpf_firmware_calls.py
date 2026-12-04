@@ -19,8 +19,8 @@ import re
 import sys
 
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-HAL = os.path.join(G, "apps/core/lumen-hal/src/org/lumen/hal")
-X50 = os.path.join(G, "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector")
+HAL = os.path.join(G, "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal")
+X50 = os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector")
 # the HAL table of each interface hash constant (the header line names the hash, checked below)
 TABLES = {
     "X50": "devices/g0111/research/aidl_codes.tsv",
@@ -29,9 +29,9 @@ TABLES = {
     "TITAN_V1299": "devices/h0062/research/aidl_codes_v1299.tsv",
     "RS30": "devices/g0155/research/aidl_codes.tsv",
     "RS30_ULTRA": "devices/g0170/research/aidl_codes_v125.tsv",
-    "RS30_OLD": "devices/_family/rs30old/research/aidl_codes_v1227.tsv",
-    "RS30_OLD_V1147": "devices/_family/rs30old/research/aidl_codes_v1147.tsv",
-    "MIRA": "devices/_family/mira/research/aidl_codes_v131.tsv",
+    "RS30_OLD": "vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1227.tsv",
+    "RS30_OLD_V1147": "vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1147.tsv",
+    "MIRA": "vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv",
 }
 bad = []
 

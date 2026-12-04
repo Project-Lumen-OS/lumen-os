@@ -9,7 +9,7 @@ the image recipes of the tree (no image, no device). Per model (MODELS below, da
     trial case): a default-permissions file for the app's package that the recipe installs
   - BLUETOOTH_PRIVILEGED: platform signature (the app is signed with the image's platform key) or, for a priv-app on
     an image that enforces privapp permissions, the allowlist file the recipe installs
-  - a Lumen key layout for every remote of devices/_remotes/remotes.tsv with lumen_kl=1 is installed by the recipe
+  - a Lumen key layout for every remote of vendors/xgimi/remotes/remotes.tsv with lumen_kl=1 is installed by the recipe
     (any XGIMI remote works on any projector: its keys are mapped even if the stock model never shipped it)
 usage: check_images.py [MODEL...]      MODEL = a key of MODELS or its codename (g0155 = rs30); exit 0 green, 1 red
 """
@@ -27,34 +27,34 @@ PERMS = ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONN
 # model: (layers recipe, manifest, recipe files that install the key layouts, default-permissions (recipe, target,
 # source xml), privileged route ("signature" or the privapp xml the recipe installs))
 MODELS = {
-    "z9x": ("devices/horse_popular/app/Z9xProjector.layers", "apps/LumenProjector/core/AndroidManifest.xml",
+    "z9x": ("devices/g0082/app/Z9xProjector.layers", "apps/LumenProjector/core/AndroidManifest.xml",
             ["tools/lumen_v1.sh"],
             ("tools/lumen_v1.sh", "system/product/etc/default-permissions/z9x-projector.xml",
-             "overlay/v1/z9x-projector-default-permissions.xml"),
+             "platform/image/etc/projector-default-permissions.xml"),
             "signature"),
-    "hb": ("devices/goat_elegant/app/HbProjector.layers", "devices/goat_elegant/app/HbProjector.manifest.diff",
-           ["devices/goat_elegant/image/steps.tsv"],
-           ("devices/goat_elegant/image/steps.tsv", "{sys}/etc/default-permissions/z9x-projector-default-permissions.xml",
-            "overlay/v1/z9x-projector-default-permissions.xml"),
-           "devices/goat_elegant/image/privapp-permissions-hbprojector.xml"),
-    "play6": ("devices/dragon_healthy/app/Play6Projector.layers", "devices/dragon_healthy/app/Play6Projector.manifest.xml",
-              ["devices/dragon_healthy/image/steps.tsv"],
-              ("devices/dragon_healthy/image/steps.tsv", "{sys}/product/etc/default-permissions/z9x-projector.xml",
-               "overlay/v1/z9x-projector-default-permissions.xml"),
+    "hb": ("devices/g0130/app/HbProjector.layers", "devices/g0130/app/HbProjector.manifest.diff",
+           ["devices/g0130/image/steps.tsv"],
+           ("devices/g0130/image/steps.tsv", "{sys}/etc/default-permissions/z9x-projector-default-permissions.xml",
+            "platform/image/etc/projector-default-permissions.xml"),
+           "devices/g0130/image/privapp-permissions-hbprojector.xml"),
+    "play6": ("devices/g0058/app/Play6Projector.layers", "devices/g0058/app/Play6Projector.manifest.xml",
+              ["devices/g0058/image/steps.tsv"],
+              ("devices/g0058/image/steps.tsv", "{sys}/product/etc/default-permissions/z9x-projector.xml",
+               "platform/image/etc/projector-default-permissions.xml"),
               "signature"),
     # the X50 and the Ultra Max start from the published Z9X 1.0.9 image (devices/g0111/image/base.sha256), whose key
     # layouts tools/lumen_v1.sh installed
-    "x50": ("devices/_family/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
+    "x50": ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
             ["tools/lumen_v1.sh"],
             ("devices/g0111/image/steps.tsv", "{sys}/product/etc/default-permissions/x50-projector.xml",
              "apps/LumenProjector/host/activity/image/x50-projector.xml"),
             "signature"),
-    "x50max": ("devices/_family/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
+    "x50max": ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
                ["tools/lumen_v1.sh"],
                ("devices/g0111/image/steps.tsv", "{sys}/product/etc/default-permissions/x50-projector.xml",
                 "apps/LumenProjector/host/activity/image/x50-projector.xml"),
                "signature"),
-    "rs30": ("devices/_family/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
+    "rs30": ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
              ["devices/g0155/image/steps.tsv"],
              ("devices/g0155/image/steps.tsv", "{sys}/product/etc/default-permissions/x50-projector.xml",
               "apps/LumenProjector/host/activity/image/x50-projector.xml"),
@@ -68,7 +68,7 @@ def read(rel):
 
 def table_layouts():
     """Vendor_<vid>_Product_<pid> of every remotes.tsv row with lumen_kl=1."""
-    rows = [l.split("\t") for l in read("devices/_remotes/remotes.tsv").splitlines() if l and not l.startswith("#")]
+    rows = [l.split("\t") for l in read("vendors/xgimi/remotes/remotes.tsv").splitlines() if l and not l.startswith("#")]
     head = rows[0]
     vp, kl = head.index("vid_pid"), head.index("lumen_kl")
     out = []
@@ -94,7 +94,7 @@ def check(model):
             bad.append("%s does not request %s" % (manifest, p))
     text = "".join(read(f) for f in kl_src)
     for k in table_layouts():
-        if k not in text or not os.path.isfile(os.path.join(ROOT, "overlay/v1/keylayout/%s.kl" % k)):
+        if k not in text or not os.path.isfile(os.path.join(ROOT, "vendors/xgimi/image/keylayout/%s.kl" % k)):
             bad.append("key layout %s.kl is not installed by %s" % (k, " ".join(kl_src)))
     recipe, target, src = grant
     if target not in read(recipe):

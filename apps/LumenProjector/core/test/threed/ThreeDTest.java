@@ -49,7 +49,7 @@ public final class ThreeDTest {
 
     public static void main(String[] a) throws Exception {
         Path g = Paths.get(a[0]);
-        String codes = read(g.resolve("apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/hal/HalCodes.java"));
+        String codes = read(g.resolve("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/HalCodes.java"));
         int en = code(codes, "GMPF_ENABLE_3D"), to2d = code(codes, "GMPF_ENABLE_3D_TO_2D");
         int fmt = code(codes, "GMPF_GET_CURRENT_3D_FORMAT"), is2d = code(codes, "GMPF_IS_3D_TO_2D_ENABLED");
         // the stock IGmpf codes of the Z9X (V6.15.58 dump, IGmpf.aidl order)
@@ -83,9 +83,9 @@ public final class ThreeDTest {
 
         // profiles: the stock list per model (stock settings tree of each model), none where stock has no 3D
         String[][] dev = {
-                {"horse_popular", "off sbs tb sbs_2d tb_2d"},         // Z9X dapeng image_3d_info_state
-                {"goat_elegant", ""},                                  // HB dapengse: no image_3d nodes
-                {"dragon_healthy", ""},                                // Play 6 dayao: no image_3d nodes
+                {"g0082", "off sbs tb sbs_2d tb_2d"},                 // Z9X dapeng image_3d_info_state
+                {"g0130", ""},                                         // HB dapengse: no image_3d nodes
+                {"g0058", ""},                                         // Play 6 dayao: no image_3d nodes
                 {"g0111", "off sbs tb sbs_2d tb_2d frame_packing"},   // X50 Ultra dianapro (X50Projector X50ThreeD)
                 {"g0100", "off sbs tb sbs_2d tb_2d frame_packing"},   // X50 Ultra Max dianamax
                 {"h0061", "off sbs tb sbs_2d tb_2d frame_packing"},   // TITAN Noir dianahy
@@ -160,10 +160,10 @@ public final class ThreeDTest {
         String tile = read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/QpdTile.java"));
         check(tile.contains("CharSequence title = state != null && state.length() > 0 ? state : this.title;"),
                 "the small tile label: the 3D mode, else its title");
-        String rules = read(g.resolve("apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java"));
+        String rules = read(g.resolve("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java"));
         check(rules.contains("ThreeDMode m3d = ThreeDMode.read(in.fmt3d, in.is3dTo2d);")
                 && rules.contains("if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);"), "Z9X reads 192 / 193");
-        String rows = read(g.resolve("apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java"));
+        String rows = read(g.resolve("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java"));
         check(rows.contains("int refusal = ThreeD.apply(g, g2, m);")
                 && rows.contains("ThreeD.READBACK_DELAY_MS, in -> {\n                    ThreeDMode now = ThreeDMode.read(in.fmt3d, in.is3dTo2d);\n"
                         + "                    ThreeD.watchIfOn(now);\n                    ContrastHold.seen(now);"),
@@ -175,8 +175,9 @@ public final class ThreeDTest {
 
         // the remote's 3D key (lumen-remote key action 3d) opens the 3D popup through the panel receiver
         check("org.lumen.projector.action.QUICK_3D".equals(MenuRequest.QUICK_3D), "the key action's intent");
-        check("picture.3d".equals(MenuRequest.place(MenuRequest.QUICK_3D, null))
-                && "picture.3d".equals(MenuRequest.place(MenuRequest.QUICK_3D, "sound")), "3D key: the 3D popup");
+        check("picture.3d".equals(MenuRequest.unkey(MenuRequest.place(MenuRequest.QUICK_3D, null)))
+                && MenuRequest.key("picture.3d").equals(MenuRequest.place(MenuRequest.QUICK_3D, "sound")),
+                "3D key: the 3D popup, a remote key's place (BACK closes it, lumen-menu KeyEntry)");
         check(MenuRequest.place("org.lumen.projector.action.SHOW_PANEL", "") == null
                 && "sound".equals(MenuRequest.place("org.lumen.projector.action.SHOW_PANEL", "sound")), "SHOW_PANEL as before");
         check(MenuRequest.ours(MenuRequest.QUICK_3D) && !MenuRequest.ours("org.lumen.projector.action.SHOW_PANEL")
@@ -184,12 +185,13 @@ public final class ThreeDTest {
         // the other stock custom-key functions (titan-user-1128): picture pro = the professional settings page (stock
         // image/mode_setting, qmenu-fix-1130), brightness = the light bar, game mode = the game section, game menu =
         // GameMenu.onRequest, iris (1009) = the iris row; each a key place, all answered
-        check(MenuRequest.PRO_PAGE.equals(MenuRequest.place(MenuRequest.PICTURE_PRO, "sound"))
-                && !MenuRequest.place(MenuRequest.PICTURE_PRO, null).startsWith(MenuRequest.PAGE)
-                && (MenuRequest.ROW + "picture.iris").equals(MenuRequest.place(MenuRequest.IRIS, null))
-                && MenuSpec.LAMP.equals(MenuRequest.place(MenuRequest.BRIGHTNESS, null))
-                && MenuSpec.GAME.equals(MenuRequest.place(MenuRequest.GAME_MODE, null))
-                && MenuRequest.GAME_MENU_PLACE.equals(MenuRequest.place(MenuRequest.GAME_MENU, null)), "key action places");
+        check(MenuRequest.key(MenuRequest.PRO_PAGE).equals(MenuRequest.place(MenuRequest.PICTURE_PRO, "sound"))
+                && !MenuRequest.unkey(MenuRequest.place(MenuRequest.PICTURE_PRO, null)).startsWith(MenuRequest.PAGE)
+                && MenuRequest.key(MenuRequest.ROW + "picture.iris").equals(MenuRequest.place(MenuRequest.IRIS, null))
+                && MenuRequest.key(MenuSpec.LAMP).equals(MenuRequest.place(MenuRequest.BRIGHTNESS, null))
+                && MenuRequest.key(MenuSpec.GAME).equals(MenuRequest.place(MenuRequest.GAME_MODE, null))
+                && MenuRequest.key(MenuRequest.GAME_MENU_PLACE).equals(MenuRequest.place(MenuRequest.GAME_MENU, null)),
+                "key action places (each a remote key's place)");
         String[] keyActs = {MenuRequest.PICTURE_PRO, MenuRequest.BRIGHTNESS, MenuRequest.GAME_MODE, MenuRequest.GAME_MENU};
         for (String act : keyActs) {
             check(MenuRequest.ours(act) && MenuRequest.keyPlace(MenuRequest.place(act, null)), "ours and a key place: " + act);

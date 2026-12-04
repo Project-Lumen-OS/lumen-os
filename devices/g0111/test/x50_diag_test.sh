@@ -1,11 +1,11 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_diag_test.sh: host tests of devices/g0111/image/x50_diag.py on a copy of the Z9X boot logger
-# (overlay/v1/z9x_diag.sh = the base image's /system/etc/xgimi/z9x_diag.sh): the edit, its check, refusals.
+# (devices/g0082/image/v1/z9x_diag.sh = the base image's /system/etc/xgimi/z9x_diag.sh): the edit, its check, refusals.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
 PY=$G/devices/g0111/image/x50_diag.py
-SRC=$G/overlay/v1/z9x_diag.sh
+SRC=$G/devices/g0082/image/v1/z9x_diag.sh
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50_diag.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0

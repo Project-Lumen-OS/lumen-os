@@ -1,11 +1,12 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_apk_check_test.sh: the one exception of the X50 image check (devices/g0111/image/verify_tree_x50.py HAL_APP:
-# apps/X50EyeGuard may name the gmpf HAL) and its reader devices/g0111/image/x50_apk_check.py. On the Mac (Android
+# X50EyeGuard may name the gmpf HAL) and its reader devices/g0111/image/x50_apk_check.py. On the Mac (Android
 # SDK and JDK as apps/build_apk.sh), no projector, no network, never reads a private key:
 #   bash devices/g0111/test/x50_apk_check_test.sh [APK]
 # APK: the image's X50EyeGuard.apk signed with the g0111 platform key (default build/g0111/stage/X50EyeGuard.apk,
-# tools/devices/build_apps.sh g0111 build/g0111/stage); without it the real-APK cases are skipped and said so.
+# ./gradlew apks -Pmodel=g0111 -Plumen.keys=release -Plumen.apksOut=build/g0111/stage); without it the real-APK
+# cases are skipped and said so.
 # Cases:
 #   sources     HAL_APP holds to its sources: calls = research/allowed_x50eyeguard.tsv (service, code, method), the
 #               interface = GmpfIface of the app, cert = devices/g0111/certs/platform.x509.pem, which is none of
@@ -57,8 +58,8 @@ for line in open(os.path.join(G, "devices/g0111/research/allowed_x50eyeguard.tsv
     rows.append((s, int(c, 0), m))
 if sorted(tuple(r) for r in h["calls"]) != sorted(rows):
     bad.append("HAL_APP calls %s != allowed_x50eyeguard.tsv %s" % (h["calls"], rows))
-src = "".join(open(os.path.join(G, "apps/X50EyeGuard/src/org/lumen/x50/eyeguard", f), encoding="utf-8").read()
-              for f in ("Gmpf.java", "GmpfIface.java") if os.path.isfile(os.path.join(G, "apps/X50EyeGuard/src/org/lumen/x50/eyeguard", f)))
+src = "".join(open(os.path.join(G, "vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard", f), encoding="utf-8").read()
+              for f in ("Gmpf.java", "GmpfIface.java") if os.path.isfile(os.path.join(G, "vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard", f)))
 ifs = re.findall(r'^\s+[A-Z_]+\("(xgimi\.hardware\.gmpf\.I\w+)"\)', src, re.M)
 if sorted(ifs) != sorted(h["ifaces"]):
     bad.append("HAL_APP ifaces %s != GmpfIface %s" % (h["ifaces"], ifs))
@@ -69,7 +70,7 @@ def cert(p):
 if h["cert"] != cert(os.path.join(G, "devices/g0111/certs/platform.x509.pem")):
     bad.append("HAL_APP cert is not devices/g0111/certs/platform.x509.pem")
 others = [os.path.join(G, p) for p in ("tools/sign/release_certs/platform.x509.pem", "apps/sdk/platform.x509.pem",
-                                       "devices/goat_elegant/certs/platform.x509.pem", "tools/play6/platform.x509.pem")]
+                                       "devices/g0130/certs/platform.x509.pem", "tools/play6/platform.x509.pem")]
 for p in others:
     if os.path.isfile(p) and cert(p) == h["cert"]:
         bad.append("HAL_APP cert is also %s" % p)
@@ -77,9 +78,13 @@ reg = d.get(G, "g0111")
 name = h["path"].split("/")[2]
 if h["path"] != "system/app/%s/%s.apk" % (name, name) or name not in reg.get("apps", []):
     bad.append("HAL_APP path %s is not /system/app/<an app of the registry's apps %s>" % (h["path"], reg.get("apps")))
-if reg["hal_app"] != "apps/" + name or reg["hal_check"] != "aidl-table" \
+import assemble_app
+recipe = assemble_app.find_recipe(G, "g0111", name)
+top = (assemble_app.parse(G, recipe, "g0111", strict=False)["top"] or "").rstrip("/") if recipe else None
+if reg["hal_app"] != top or reg["hal_check"] != "aidl-table" \
         or reg["hal_allowed"] != "devices/g0111/research/allowed_x50eyeguard.tsv":
-    bad.append("registry: hal_app %s hal_check %s hal_allowed %s" % (reg["hal_app"], reg["hal_check"], reg.get("hal_allowed")))
+    bad.append("registry: hal_app %s (the top layer of the recipe of %s: %s) hal_check %s hal_allowed %s"
+               % (reg["hal_app"], name, top, reg["hal_check"], reg.get("hal_allowed")))
 if h["staged"] != "stage/%s.apk" % name:
     bad.append("HAL_APP staged %s" % h["staged"])
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
@@ -107,17 +112,19 @@ if [ -f "$APK" ]; then
   run "$APK" --expect "$VER" --cert 0000000000000000000000000000000000000000000000000000000000000000
   expect real_other_cert_refused 1 "signer certificate"
 else
-  SKIP=$((SKIP + 1)); echo "skip real (no $APK: tools/devices/build_apps.sh g0111 build/g0111/stage)"
+  SKIP=$((SKIP + 1)); echo "skip real (no $APK: ./gradlew apks -Pmodel=g0111 -Plumen.keys=release -Plumen.apksOut=build/g0111/stage)"
 fi
 
 # ---------------------------------------------------------------- test key and mutants
 TK=$(certsha "$G/apps/sdk/platform.x509.pem")
-build() {  # name: apps/X50EyeGuard copied to $W/app_<name>, Gmpf.java edited by $W/edit_<name>.py, built with the test key
-  rm -rf "$W/app_$1"; cp -R "$G/apps/X50EyeGuard" "$W/app_$1"; rm -rf "$W/app_$1/build" "$W/app_$1/test"
+build() {  # name: the two halves of X50EyeGuard (apps/eyeguard and vendors/xgimi/apps/eyeguard) copied to $W/app_<name>,
+          # Gmpf.java edited by $W/edit_<name>.py, built with the test key
+  rm -rf "$W/app_$1"; cp -R "$G/apps/eyeguard" "$W/app_$1"; cp -R "$G/vendors/xgimi/apps/eyeguard/." "$W/app_$1/"
+  rm -rf "$W/app_$1/build" "$W/app_$1/test" "$W/app_$1/README.md"
   if [ -f "$W/edit_$1.py" ]; then python3 -B "$W/edit_$1.py" "$W/app_$1" || return 1; fi
   # the lumen-ui module, as devices/g0111/app/X50EyeGuard.layers assembles it (its src/ only)
   cp -R "$G/apps/core/lumen-ui/src/." "$W/app_$1/src/"
-  cp -R "$G/apps/core/lumen-hal/src/." "$W/app_$1/src/"
+  cp -R "$G/vendors/xgimi/modules/lumen-hal/src/." "$W/app_$1/src/"
   BUILD_DIR="$W/b_$1" sh "$G/apps/build_apk.sh" "$W/app_$1" "$W/$1.apk" > "$W/b_$1.log" 2>&1
 }
 edit() {  # name old new: replace old (must be there once) by new in the HAL client of that mutant (Gmpf.java and

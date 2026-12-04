@@ -71,7 +71,7 @@ ok("rc: exact content", rcc == ["on boot", "    mkdir /dev/lumen_hdmirx 0755 roo
                                "    disabled"])
 java = code_of(read(os.path.join(MOD, "src/org/lumen/signal/HdmiRxBridge.java")))
 ok("app side: never touches the node itself", "utopia_mdb" not in java and "/proc/" not in java)
-for j in glob.glob(os.path.join(G, "apps/**/*.java"), recursive=True):
+for j in [j for top in ("apps", "vendors", "support/apps") for j in glob.glob(os.path.join(G, top, "**/*.java"), recursive=True)]:
     if "/test/" in j:
         continue
     t = code_of(read(j))

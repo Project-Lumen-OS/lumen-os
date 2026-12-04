@@ -7,8 +7,8 @@ transaction has no caller outside the hal/ package, directly or through another 
 Such a method would put a transaction code into the dex that no reviewed UI path needs; park it in a
 comment block until a caller (and, where its arguments are UNVERIFIED, a device test) exists.
 
-A client of the shared gmpf call layer (it extends GmpfBase / Gmpf2Base, apps/core/lumen-gmpf) is checked
-together with its shared body and GmpfCaller (taken from the app tree, else from apps/core/lumen-gmpf/src):
+A client of the shared gmpf call layer (it extends GmpfBase / Gmpf2Base, vendors/xgimi/modules/lumen-gmpf) is checked
+together with its shared body and GmpfCaller (taken from the app tree, else from vendors/xgimi/modules/lumen-gmpf/src):
 its transactions are wire.<call>(...) / hidl.send(...), each naming an operation as key(OP) (resolved through
 the device code table the client's constructor passes, e.g. Z9xCodes.GMPF) or a device code directly. A method
 of that group transacts when it has such a call and names an operation that is a row of the device table, or a
@@ -19,8 +19,8 @@ in classes.dex): a method that is not compiled is not in the dex.
 
 Also fails when a transact site sends a banned code (BANNED below: the hard rules of the GmpfClient /
 Gmpf2Client headers and the optical zoom, kept here as data so a new method cannot bring one back): the
-code is resolved through the generated hal/HalCodes.java ("HalCodes.NAME", tools/hal/gen_codes.py from
-devices/horse_popular/hal/codes.tsv), the client's own "static final int NAME = <code>;" constants, an
+code is resolved through the generated hal/HalCodes.java ("HalCodes.NAME", vendors/xgimi/tools/hal/gen_codes.py from
+devices/g0082/hal/codes.tsv), the client's own "static final int NAME = <code>;" constants, an
 integer literal, or an operation's row of the device table. A site whose code is a parameter is checked at
 its callers only when its helper is itself named call* (each call of it is then a transact site); a helper
 with another name (e.g. zh(457)) and an enum field are not checked: keep such helpers out of the clients,
@@ -53,7 +53,7 @@ BANNED = {
 }
 # Guarded exceptions: {client: {code: (method, guard call, rule)}}.
 # IGmpf2 14 SetOpticalZoomLimitStep (BANNED as "zoom (large move)" until Lumen OS 1.0.8; 2026-10-30, zoom
-# audit F1 in the design notes, the HB 189 EXCEPTION row of devices/goat_elegant/research/banned.tsv):
+# audit F1 in the design notes, the HB 189 EXCEPTION row of devices/g0130/research/banned.tsv):
 # only as stock ZoomUtils.setOpticalZoomLimitStep, the current IGmpf2 13 value +- 1 inside [-count, 0] of 153(12,10),
 # only at optical index 0 (a fresh 116 read = 0), only inside the 18(true,2) + 121 zoom session; enforced by
 # ZoomGuard.checkLimitStep, which GmpfCaller.writeZoomLimitStep (Gmpf2Client.setOpticalZoomLimitStep) calls before the
@@ -81,8 +81,8 @@ METHOD = re.compile(r"^\s*(?:public|protected|private)?\s*(?:static\s+)?(?:final
                     r"(?:synchronized\s+)?[\w.<>\[\], ?]+\s+(\w+)\s*\([^;{]*\)\s*(?:throws [\w., ]+)?\s*\{")
 TRANSACT = re.compile(r"\bcall(?:[A-Z]\w*)?\s*\(")
 G = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODULE_SRC = os.path.join(G, "apps", "core", "lumen-gmpf", "src")
-# the shared body of each client and the call layer under both (apps/core/lumen-gmpf)
+MODULE_SRC = os.path.join(G, "vendors", "xgimi", "modules", "lumen-gmpf", "src")
+# the shared body of each client and the call layer under both (vendors/xgimi/modules/lumen-gmpf)
 SHARED = {"GmpfClient.java": ("org/lumen/projector/hal/GmpfBase.java", "org/lumen/hal/gmpf/GmpfCaller.java"),
           "Gmpf2Client.java": ("org/lumen/projector/hal/Gmpf2Base.java", "org/lumen/hal/gmpf/GmpfCaller.java")}
 GMPF_OP = "org/lumen/hal/gmpf/GmpfOp.java"
@@ -134,7 +134,7 @@ def methods(src, ranges=None):
 
 
 def shared_file(root, hal_dir, rel):
-    """A file of apps/core/lumen-gmpf: the app tree's copy (assembled), else the module's."""
+    """A file of vendors/xgimi/modules/lumen-gmpf: the app tree's copy (assembled), else the module's."""
     for base in (root, MODULE_SRC):
         p = os.path.join(base, rel)
         if os.path.isfile(p):

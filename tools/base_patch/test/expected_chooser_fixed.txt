@@ -1,0 +1,17 @@
+open with video: stops Lumen Play VLC | open on sheet -> Lumen Play | OK -> Lumen Play, opens [Lumen Play] | pages before
+share text: stops Text Copy Probe notes Probe target VLC | open on Text -> Text | DOWN DOWN DOWN OK -> Probe target, opens [Probe target] | pages before
+share image: stops Copy Edit Probe target Gallery | open on sheet -> Probe target | DOWN OK -> Gallery, opens [Gallery] | pages before
+two profiles: stops VLC Lumen Play Work VLC | open on sheet -> VLC | DOWN OK -> Lumen Play, opens [Lumen Play] | pages before before
+list late: stops Lumen Play VLC | open on pager -> Lumen Play | OK -> Lumen Play, opens [Lumen Play] | pages before
+no app: stops grid | open on sheet -> grid | OK -> grid, nothing opens | pages before
+open with video (touch): stops Lumen Play VLC | open on sheet -> sheet |  -> -, nothing opens | pages before
+relayout on Copy: stops Copy VLC | open on Copy -> Copy |  -> Copy, nothing opens | pages before
+relayout on VLC: stops Lumen Play VLC | open on VLC -> VLC | OK -> VLC, opens [VLC] | pages before
+resolver pages: stops VLC Lumen Play | open on sheet -> VLC | OK -> VLC, opens [VLC] | pages before after
+share, no people: stops Text Copy Lumen Play VLC | open on Text -> Text | DOWN RIGHT OK -> VLC, opens [VLC] | pages before
+share, no people, up: stops Text Copy Lumen Play VLC | open on Text -> Text | DOWN UP OK -> Copy, opens [Copy] | pages before
+share, no people, rtl: stops Text Copy Lumen Play VLC | open on Text -> Text | DOWN LEFT OK -> VLC, opens [VLC] | pages before
+share, people arrive: stops Text Copy Lumen Play VLC | open on Text -> Text | ARRIVE DOWN OK -> empty target, opens [empty target] | pages before
+app not laid out: stops Lumen Play | open on sheet -> Lumen Play | OK -> Lumen Play, opens [Lumen Play] | pages before
+action row: stops Copy Edit VLC | open on Copy -> Copy | RIGHT OK -> Edit, opens [Edit] | pages before
+scrolled row: stops Lumen Play | open on sheet -> Lumen Play | OK -> Lumen Play, opens [Lumen Play] | pages before

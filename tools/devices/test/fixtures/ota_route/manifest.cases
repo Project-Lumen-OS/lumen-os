@@ -1,4 +1,4 @@
-# ota.py manifest ARGS  ==  tools/ota/make_manifest.py ARGS
+# ota.py manifest ARGS  ==  release/ota/make_manifest.py ARGS
 help	--help
 no_args
 bad_channel	--version 1.0.8 --version-code 10010 --build-id b --build-utc 1 --image @W@/none.img --changelog @F@/changelog.json --channel other --out @W@/mout

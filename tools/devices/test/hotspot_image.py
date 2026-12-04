@@ -17,11 +17,11 @@ VENDOR = [r"wlan\d", r"softap\d", r"ap\d"]        # TetheringRROOverlay config_t
 EMULATOR = [r"wlan\d"]                            # EmulatorTetheringConfigOverlay
 # how each recipe drops the overlay: (file, the line that must be there, the step that applies the file)
 RECIPES = {
-    "horse_popular": ("devices/horse_popular/image/steps.tsv", "*\ttar_rm\tsystem/product/overlay/" + OVERLAY, None),
-    "goat_elegant": ("devices/_image/debloat_gsi_tv_arm.txt", "product/overlay/" + OVERLAY,
-                     ("devices/goat_elegant/image/steps.tsv", "*\tremove\tdebloat_gsi_tv_arm.txt\t{sys}")),
-    "dragon_healthy": ("devices/_image/debloat_gsi_tv_arm.txt", "product/overlay/" + OVERLAY,
-                       ("devices/dragon_healthy/image/steps.tsv", "*\tremove\tdebloat_gsi_tv_arm.txt\t{sys}")),
+    "g0082": ("devices/g0082/image/steps.tsv", "*\ttar_rm\tsystem/product/overlay/" + OVERLAY, None),
+    "g0130": ("devices/_image/debloat_gsi_tv_arm.txt", "product/overlay/" + OVERLAY,
+                     ("devices/g0130/image/steps.tsv", "*\tremove\tdebloat_gsi_tv_arm.txt\t{sys}")),
+    "g0058": ("devices/_image/debloat_gsi_tv_arm.txt", "product/overlay/" + OVERLAY,
+                       ("devices/g0058/image/steps.tsv", "*\tremove\tdebloat_gsi_tv_arm.txt\t{sys}")),
     "g0155": ("devices/g0155/image/debloat.txt", "product/overlay/" + OVERLAY,
               ("devices/g0155/image/steps.tsv", "\tremove\tdebloat.txt\t{sys}")),
 }
@@ -46,9 +46,9 @@ for rs30 in on_recipe("devices/g0155/image/steps.tsv"):
                          ("devices/%s/build.conf" % rs30, " devices/g0155/image/debloat.txt "))
 
 # every model on the RS 20 recipe: its remove list, applied to the image root by its steps
-for rs20 in on_recipe("devices/_family/rs20/image/steps.tsv"):
-    RECIPES[rs20] = ("devices/_family/rs20/image/remove.txt", "system/product/overlay/" + OVERLAY,
-                     ("devices/_family/rs20/image/steps.tsv", "\tremove\tremove.txt\t{root}\n"))
+for rs20 in on_recipe("vendors/xgimi/lines/rs20/image/steps.tsv"):
+    RECIPES[rs20] = ("vendors/xgimi/lines/rs20/image/remove.txt", "system/product/overlay/" + OVERLAY,
+                     ("vendors/xgimi/lines/rs20/image/steps.tsv", "\tremove\tremove.txt\t{root}\n"))
 
 bad = []
 

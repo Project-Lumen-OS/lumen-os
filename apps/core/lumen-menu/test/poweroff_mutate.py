@@ -12,16 +12,16 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
 P = "apps/LumenProjector/core/src/org/lumen/projector/power/"
-V = "apps/LumenProjector/vendor/xgimi/"
+V = "vendors/xgimi/hal/"
 X = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
 FILES = [P + "PowerKey.java", P + "Play6PowerKey.java", P + "PowerKeyPress.java", X + "X50Power.java", X + "Standby.java",
-         "apps/common/projector/src/org/lumen/projector/ui/RoundTilePanel.java",
-         "apps/common/projector/src/org/lumen/projector/power/PowerMenu.java",
+         "apps/LumenProjector/core/src/org/lumen/projector/ui/RoundTilePanel.java",
+         "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java",
          "apps/core/lumen-menu/src/org/lumen/projector/panel/PowerMenu.java",
          "apps/core/lumen-menu/src/org/lumen/projector/panel/Halt.java"] + \
         [V + f + "/src/org/lumen/projector/Family.java" for f in ("hidl-gmpf", "aidl-gmpf", "play6-hidl")]
 HALT = 'org.lumen.projector.panel.Halt.powerOff(app, "power menu");'
-RT = "apps/common/projector/src/org/lumen/projector/ui/RoundTilePanel.java"
+RT = "apps/LumenProjector/core/src/org/lumen/projector/ui/RoundTilePanel.java"
 MUTANTS = [
     ("Z9X HB: halt powers off with its own PowerManager", P + "PowerKey.java", HALT,
      "app.getSystemService(android.os.PowerManager.class).shutdown(false, null, false);"),
@@ -35,9 +35,9 @@ MUTANTS = [
      "PowerKey.PowerActions.powerOff(c); }", "PowerKey.PowerActions.restart(c); }"),
     ("Play 6: Family.powerOff sleeps", V + "play6-hidl/src/org/lumen/projector/Family.java",
      "Play6PowerKey.PowerActions.powerOff(c); }", "Play6PowerKey.PowerActions.sleepWithFade(c, \"off\"); }"),
-    ("Z9X menu: the Power off tile sleeps", "apps/common/projector/src/org/lumen/projector/power/PowerMenu.java",
+    ("Z9X menu: the Power off tile sleeps", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java",
      "return guarded(() -> Family.powerOff(ctx));", "return guarded(() -> Family.powerSleepWithFade(ctx, \"off\"));"),
-    ("Z9X menu: the Sleep tile powers off", "apps/common/projector/src/org/lumen/projector/power/PowerMenu.java",
+    ("Z9X menu: the Sleep tile powers off", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java",
      "return guarded(() -> Family.powerSleepWithFade(ctx, \"power menu sleep\"));", "return guarded(() -> Family.powerOff(ctx));"),
     ("round menu: POWER_OFF restarts", "apps/core/lumen-menu/src/org/lumen/projector/panel/PowerMenu.java",
      "case POWER_OFF:\n                closeThen(power::powerOff);", "case POWER_OFF:\n                closeThen(power::restart);"),
@@ -54,9 +54,9 @@ MUTANTS = [
     ("round panel: the end ignores the focus", RT, 'String why = !t.hasFocus() ? "the focus left Power off" : blockedReason();', "String why = blockedReason();"),
     ("round panel: closing keeps the count", RT, '        stopCountdown("menu closed");\n', ""),
     ("round panel: the 15 s auto hide is back", RT, "AUTO_HIDE_MS = 20_000;", "AUTO_HIDE_MS = 15_000;"),
-    ("Z9X menu: the count end sleeps", "apps/common/projector/src/org/lumen/projector/power/PowerMenu.java", "        dismiss();\n        Family.powerOff(c);", "        dismiss();\n        Family.powerSleepWithFade(c, \"end\");"),
-    ("Z9X menu: the power key again restarts", "apps/common/projector/src/org/lumen/projector/power/PowerMenu.java", "        m.dismiss();\n        Family.powerOff(m.shownIn);", "        m.dismiss();\n        Family.powerRestart(m.shownIn);"),
-    ("Z9X menu: no countdown tile", "apps/common/projector/src/org/lumen/projector/power/PowerMenu.java", "@Override protected RoundTile countdownTile() { return powerOffTile; }", "@Override protected RoundTile countdownTile() { return null; }"),
+    ("Z9X menu: the count end sleeps", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java", "        dismiss();\n        Family.powerOff(c);", "        dismiss();\n        Family.powerSleepWithFade(c, \"end\");"),
+    ("Z9X menu: the power key again restarts", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java", "        m.dismiss();\n        Family.powerOff(m.shownIn);", "        m.dismiss();\n        Family.powerRestart(m.shownIn);"),
+    ("Z9X menu: no countdown tile", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java", "@Override protected RoundTile countdownTile() { return powerOffTile; }", "@Override protected RoundTile countdownTile() { return null; }"),
     # a power press during the start (BootKeys)
     ("Z9X HB: the start no longer refuses the press", P + "PowerKey.java",
      "        if (boot != null) return boot;", "        if (boot == null) return boot;"),

@@ -150,10 +150,10 @@ public final class QuickEditor {
             int line = card.lineOf(id);
             int target = dir == UP ? line - 1 : line + 1;
             if (line < 0 || target < 0 || target >= card.lines.size()) return EditResult.SAME;
-            List<Placement> cells = card.lines.get(line).cells, there = card.lines.get(target).cells;
-            int col = indexOf(cells, id);
-            Placement t = there.get(Math.min(col, there.size() - 1));
-            // up and down swap places with the tile there: a wide tile under a wide one leaves no hole in the grid
+            QuickPacker.Line from = card.lines.get(line), there = card.lines.get(target);
+            int col = indexOf(from.cells, id);
+            Placement t = there.cells.get(QuickPacker.under(from.left(col), from.left(col) + from.width(col), there.spans()));
+            // up and down swap places with the tile under its middle: a wide tile under a wide one leaves no hole
             List<Placement> w = new ArrayList<>(work.items);
             int j = indexOf(w, t.id);
             w.set(j, work.items.get(i));

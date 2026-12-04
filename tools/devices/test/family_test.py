@@ -52,30 +52,30 @@ def put(root, rel, text):
 # ---- 1. the format
 T = tempfile.mkdtemp(prefix="family_test.")
 try:
-    put(T, "devices/_family/f/top.build.conf", "# top\nfs=erofs\nstage_dir=build/{codename}/stage\nhost=a\n")
-    put(T, "devices/_family/f/mid.build.conf", "include=devices/_family/f/top.build.conf\nsteps=s.tsv\nhost=b\n")
-    m = put(T, "devices/m1/build.conf", "# model\ninclude=devices/_family/f/mid.build.conf\ncodename=m1\nhost=c\nkeys=m1\n")
+    put(T, "vendors/v/lines/f/top.build.conf", "# top\nfs=erofs\nstage_dir=build/{codename}/stage\nhost=a\n")
+    put(T, "vendors/v/lines/f/mid.build.conf", "include=vendors/v/lines/f/top.build.conf\nsteps=s.tsv\nhost=b\n")
+    m = put(T, "devices/m1/build.conf", "# model\ninclude=vendors/v/lines/f/mid.build.conf\ncodename=m1\nhost=c\nkeys=m1\n")
     e = layered.effective(m)
     ok("include chain: widest family first, model keys last", list(e) == ["fs", "stage_dir", "host", "steps", "codename", "keys"])
     ok("{codename} is the including model's", e["stage_dir"] == "build/m1/stage")
     ok("a later file replaces a value in its place", e["host"] == "c")
     ok("files(): the model and its family files", [os.path.relpath(p, T) for p in layered.files(m)]
-       == ["devices/m1/build.conf", "devices/_family/f/mid.build.conf", "devices/_family/f/top.build.conf"])
+       == ["devices/m1/build.conf", "vendors/v/lines/f/mid.build.conf", "vendors/v/lines/f/top.build.conf"])
     ok("text(): key=value lines", layered.text(m).startswith("fs=erofs\nstage_dir=build/m1/stage\n"))
-    r = put(T, "devices/m2/build.conf", "include=devices/_family/f/mid.build.conf\ncodename=m2\nsteps=s.tsv\n")
+    r = put(T, "devices/m2/build.conf", "include=vendors/v/lines/f/mid.build.conf\ncodename=m2\nsteps=s.tsv\n")
     raises("a model line repeating its family value is an error", lambda: layered.effective(r), "repeats the value")
-    r = put(T, "devices/m3/build.conf", "include=devices/_family/f/mid.build.conf\ncodename=m3\nkeys=a\nkeys=b\n")
+    r = put(T, "devices/m3/build.conf", "include=vendors/v/lines/f/mid.build.conf\ncodename=m3\nkeys=a\nkeys=b\n")
     raises("a key twice in one file is an error", lambda: layered.effective(r), "given twice")
-    r = put(T, "devices/m4/build.conf", "codename=m4\ninclude=devices/_family/f/mid.build.conf\n")
+    r = put(T, "devices/m4/build.conf", "codename=m4\ninclude=vendors/v/lines/f/mid.build.conf\n")
     raises("include= after another key is an error", lambda: layered.effective(r), "first key line")
-    r = put(T, "devices/m5/build.conf", "include=devices/_family/f/none.build.conf\ncodename=m5\n")
+    r = put(T, "devices/m5/build.conf", "include=vendors/v/lines/f/none.build.conf\ncodename=m5\n")
     raises("a missing family file is an error", lambda: layered.effective(r), "not found")
-    put(T, "devices/_family/f/c1.conf", "include=devices/_family/f/c2.conf\nfs=x\n")
-    put(T, "devices/_family/f/c2.conf", "include=devices/_family/f/c1.conf\nhost=y\n")
-    r = put(T, "devices/m6/build.conf", "include=devices/_family/f/c1.conf\ncodename=m6\n")
+    put(T, "vendors/v/lines/f/c1.conf", "include=vendors/v/lines/f/c2.conf\nfs=x\n")
+    put(T, "vendors/v/lines/f/c2.conf", "include=vendors/v/lines/f/c1.conf\nhost=y\n")
+    r = put(T, "devices/m6/build.conf", "include=vendors/v/lines/f/c1.conf\ncodename=m6\n")
     raises("an include cycle is an error", lambda: layered.effective(r), "cycle")
-    put(T, "devices/_family/f/bad.conf", "codename=x\n")
-    r = put(T, "devices/m7/build.conf", "include=devices/_family/f/bad.conf\ncodename=m7\n")
+    put(T, "vendors/v/lines/f/bad.conf", "codename=x\n")
+    r = put(T, "devices/m7/build.conf", "include=vendors/v/lines/f/bad.conf\ncodename=m7\n")
     raises("a family file with codename= is an error", lambda: layered.effective(r), "no codename")
     flat = os.path.join(T, "in")
     os.makedirs(flat)
@@ -102,6 +102,12 @@ for c in models:
         for fam in layered.files(p)[1:]:
             members.setdefault(os.path.relpath(fam, G), []).append((c, p))
 ok("every descriptor resolves", not [b for b in bad if "resolves" in b])
+# a model folder (devices/<code>/model.conf: a model code sold on another entry's image, the HB's G0148 and G0118) is
+# a member of the line file it names
+import devices as registry  # noqa: E402
+for c, p, vals, problems in registry.model_folders(G):
+    if not problems:
+        members.setdefault(vals["line"], []).append((c, p))
 for fam, ms in sorted(members.items()):
     if len(ms) < 2:
         ok("%s serves one model only (%s): fold it into the model file" % (fam, ms[0][0]), False)
@@ -147,6 +153,26 @@ for d, ms in sorted(fam_models.items()):
         ds = {digest(os.path.join(D, c, n)) for c in ms}
         ok("%s: %s is not the same file in all its %d models (it would belong in the family folder)" % (os.path.relpath(d, G), n, len(ms)),
            len(ds) != 1 or None in ds)
+
+# ---- 2c. the vendor layer: every family folder sits under one axis (vendors/<v>/<axis>/<f>, tools/devices/layered.py
+# AXES), its name is unique, its descriptor and menu files carry its name; no family folder is left under devices/
+try:
+    fams = layered.families(G)
+    ok("family folder names are unique over the axes (%d folders)" % len(fams), True)
+except layered.LayerError as e:
+    fams = {}
+    ok("family folder names are unique over the axes (%s)" % e, False)
+for f, d in sorted(fams.items()):
+    for p in sorted(os.listdir(os.path.join(G, d))):
+        for kind in (".device.conf", ".build.conf", ".menu.json"):
+            if p.endswith(kind):
+                ok("%s/%s is named after its folder (%s%s)" % (d, p, f, kind), p == f + kind)
+for d in sorted(os.listdir(os.path.join(G, "vendors"))) if os.path.isdir(os.path.join(G, "vendors")) else []:
+    for x in sorted(os.listdir(os.path.join(G, "vendors", d))):
+        if os.path.isdir(os.path.join(G, "vendors", d, x, "")) and any(n.endswith(".device.conf") for n in os.listdir(os.path.join(G, "vendors", d, x))):
+            ok("vendors/%s/%s: a family folder outside the axes %s" % (d, x, " ".join(layered.AXES)), False)
+ok("no family folder left under devices/ (devices/_family moved to vendors/<v>/<axis>/)",
+   not os.path.isdir(os.path.join(G, "devices", "_family")))
 
 # ---- 3. staging
 for c in ("g0111", "h0063", "g0155", "g0170"):

@@ -1,0 +1,25 @@
+# arch-4e-1203 (architecture cleanup step 4e: the eye-protection fail-safe), OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). apps/X50EyeGuard is split into the generic app apps/eyeguard (manifest, texts,
+# cover, notice, guard state, log pace) and its XGIMI half vendors/xgimi/apps/eyeguard (boot handshake, detector,
+# switch reader, HAL transport and code table, app entry and watch loop, host tests). The recipe
+# devices/_family/mt9681/app/X50EyeGuard.layers layers both; the APK name X50EyeGuard, the package
+# org.lumen.x50.eyeguard and /system/app/X50EyeGuard stay; that recipe (model data) names apps/eyeguard as the
+# APK's folder (tools/devices/assemble_app.py recipe_top), no apps/app_dirs.tsv row.
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/App.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/App.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/Armed.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Armed.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/BlankCause.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/BlankCause.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/BootEnv.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/BootEnv.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/Detector.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Detector.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/Device.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Device.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/Gmpf.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Gmpf.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/GmpfCall.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/GmpfCall.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/GmpfIface.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/GmpfIface.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/HalCodes.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/HalCodes.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/Handshake.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Handshake.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/NuiKind.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/NuiKind.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/NuiState.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/NuiState.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/StockSwitch.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/StockSwitch.java
+apps/X50EyeGuard/src/org/lumen/x50/eyeguard/Watch.java	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Watch.java
+apps/X50EyeGuard/test	vendors/xgimi/apps/eyeguard/test
+apps/X50EyeGuard/README.md	vendors/xgimi/apps/eyeguard/README.md
+apps/X50EyeGuard	apps/eyeguard

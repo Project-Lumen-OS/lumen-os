@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Parity test: the Z9X gate scenarios of tools/ota/test/run.sh, each run twice from the same start, once against
-# the Z9X gate tools/ota/image/z9x_ota.sh (unchanged, read only) and once against the neutral fork
-# tools/devices/ota/image/lumen_ota.sh with the Z9X data (ota_gate.conf hal=aidl, health=zygote surfaceflinger
-# gmpf_main, lamp=gmpf_main), through the same stubs (tools/ota/test/stubs: the AIDL boot HAL 'service call' in
+# Parity test: the Z9X gate scenarios of release/ota/test/run.sh, each run twice from the same start, once against
+# the Z9X gate release/ota/image/z9x_ota.sh (unchanged, read only) and once against the neutral fork
+# release/ota/image/lumen_ota.sh with the Z9X data (ota_gate.conf hal=aidl, health=zygote surfaceflinger
+# gmpf_main, lamp=gmpf_main), through the same stubs (release/ota/test/stubs: the AIDL boot HAL 'service call' in
 # the shape measured on a Z9X, and its bootctl for the fallback cases). 
 #   sh tools/devices/test/lumen_ota_parity.sh            under sh, dash and ksh (those present)
 #   SH=dash sh tools/devices/test/lumen_ota_parity.sh    only under that shell
@@ -22,9 +22,9 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-ZIMG=$G/tools/ota/image
-LIMG=$G/tools/devices/ota/image
-ZSTUBS=$G/tools/ota/test/stubs
+ZIMG=$G/release/ota/image
+LIMG=$G/release/ota/image
+ZSTUBS=$G/release/ota/test/stubs
 LSTUBS=$HERE/stubs
 ONLY=${1-}
 
@@ -50,7 +50,7 @@ done
 PASS=0; FAIL=0; IMPL=; T=; R=; SD=
 
 # ------------------------------------------------------------------ one run of a scenario
-begin() {  # impl: fresh root as tools/ota/test/run.sh begin(): slot B runs, both slots marked, a healthy system
+begin() {  # impl: fresh root as release/ota/test/run.sh begin(): slot B runs, both slots marked, a healthy system
   IMPL=$1; T=$WORK/$SCN/$1; R=$T/root
   if [ "$IMPL" = z9x ]; then SD=$R/metadata/z9x_ota; else SD=$R/metadata/lumen_ota; fi
   mkdir -p "$T/hal" "$R/metadata/ota" "$SD" "$R/data/system" "$R/system/bin" "$R/system/etc/lumen" "$R/proc" \
@@ -122,7 +122,7 @@ trace() {  # step: the comparable state after it
   echo "$STEP $1 |$p |$f | $h | writes=$w | uv=$u | sleeps=$z" >> "$T/trace"
 }
 
-# ------------------------------------------------------------------ the Z9X gate scenarios (tools/ota/test/run.sh)
+# ------------------------------------------------------------------ the Z9X gate scenarios (release/ota/test/run.sh)
 sc_normal_boot() { boot; complete; gate health; gate watch; }
 sc_info_vbmeta() {
   { printf AVB0; dd if=/dev/zero bs=1 count=116 2>/dev/null; printf '\000\000\000\002'; } > "$R/dev/block/by-name/vbmeta_a"

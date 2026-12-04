@@ -21,15 +21,15 @@ has() { # WORDS CODENAME VERSION [OPTION...]: the plan's first line holds WORDS
 }
 
 t every_descriptor 0 b check
-t hb_release_tag 0 has 'tag=hb-1.0.10-beta10-release .*ota_channel=hb-nogms' goat_elegant 1.0.10-beta10 --release
-t hb_otatest_channel 0 has ota_channel=hb-test goat_elegant 1.0.10 --release --ota-test
+t hb_release_tag 0 has 'tag=hb-1.0.10-beta10-release .*ota_channel=hb-nogms' g0130 1.0.10-beta10 --release
+t hb_otatest_channel 0 has ota_channel=hb-test g0130 1.0.10 --release --ota-test
 t x50_max_tag 0 has tag=x50max-1.0.10-beta3-pub g0100 1.0.10-beta3
-t z9x_version_code 0 has version_code=10012 horse_popular 1.0.10
-t z9x_beta1_published 0 has version_code=10013 horse_popular 1.0.11-beta1
-t z9x_beta_o1 0 has version_code=1001102 horse_popular 1.0.11-beta2
-t z9x_final_o1 0 has version_code=1001199 horse_popular 1.0.11
-t play6_gms_tag 0 has tag=t40_gms dragon_healthy t40 --gms
-# a run step's environment is only its leading NAME=value words (horse_popular GMS=0), an argument such as
+t z9x_version_code 0 has version_code=10012 g0082 1.0.10
+t z9x_beta1_published 0 has version_code=10013 g0082 1.0.11-beta1
+t z9x_beta_o1 0 has version_code=1001102 g0082 1.0.11-beta2
+t z9x_final_o1 0 has version_code=1001199 g0082 1.0.11
+t play6_gms_tag 0 has tag=t40_gms g0058 t40 --gms
+# a run step's environment is only its leading NAME=value words (g0082 GMS=0), an argument such as
 # x50_kconfig.py's --need CONFIG_USERFAULTFD=y stays an argument
 envsplit() { python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); from engine import Engine
 w = Engine.split_env
@@ -43,10 +43,10 @@ t rs30_epoch_is_bid 0 python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1] 
 d = build.descriptor(sys.argv[1], "g0155")
 v = d.resolve("t3", [], env={"BUILD_ID": "202611130203"}, home="~", out="~/rs30-out")
 sys.exit(0 if v.vals["ts"] == "1794535380" and v.vals["bid"] == "202611130203" else 1)' "$G"
-t refuse_pub_without_release 1 b plan goat_elegant 1.0.10
-t refuse_usbadb_release 1 b plan goat_elegant t20 --usb-adb --release
-t refuse_unknown_option 1 b plan goat_elegant t20 --no-such-option
-t refuse_bad_version 1 b plan goat_elegant 1.0.10-gamma1 --release
+t refuse_pub_without_release 1 b plan g0130 1.0.10
+t refuse_usbadb_release 1 b plan g0130 t20 --usb-adb --release
+t refuse_unknown_option 1 b plan g0130 t20 --no-such-option
+t refuse_bad_version 1 b plan g0130 1.0.10-gamma1 --release
 t refuse_g0100_test 1 b plan g0100 t20
 t rs30_net_tag 0 has 'tag=rs30-t2-net .*ota_channel=none' g0155 t2
 t rs30_unsigned_tag 0 has 'tag=rs30-t2-unsigned .*flags=test,unsigned' g0155 t2 --unsigned
@@ -72,10 +72,10 @@ t rs30_placeholders 0 rs30_placeholders
 # with anything key-like is refused, a missing one is named. files --no-built leaves them out (Play 6 build_test.sh)
 CAPEX=build/wifi_apex/arm64/com.android.wifi.capex
 lists() { b files "$@" 2>/dev/null | grep -qx "$CAPEX"; }
-t files_lists_built_z9x 0 lists horse_popular
+t files_lists_built_z9x 0 lists g0082
 t files_lists_built_x50 0 lists g0111
-t files_no_built_leaves_built 1 lists horse_popular --no-built
-t files_names_missing_built 0 sh -c "[ -e '$G/$CAPEX' ] || python3 -B '$G/tools/build/build.py' files horse_popular 2>&1 >/dev/null | grep -q 'built input $CAPEX is not in the tree'"
+t files_no_built_leaves_built 1 lists g0082 --no-built
+t files_names_missing_built 0 sh -c "[ -e '$G/$CAPEX' ] || python3 -B '$G/tools/build/build.py' files g0082 2>&1 >/dev/null | grep -q 'built input $CAPEX is not in the tree'"
 builtstage() { python3 -B - "$G/tools/build" "$W/bs" <<'PY'
 import os, sys
 sys.path.insert(0, sys.argv[1])

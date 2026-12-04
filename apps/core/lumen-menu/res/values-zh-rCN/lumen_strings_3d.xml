@@ -19,4 +19,5 @@
     <string name="lumen_m_3d_high_fps">高帧率下不支持3D设置</string>
     <string name="lumen_m_dble_off_3d">3D 时关闭 DBLE</string>
     <string name="lumen_m_dble_off_3d_note">适用于 DLP-Link 3D 眼镜</string>
+    <string name="lumen_m_native_fps_off_3d">3D 时关闭原帧显示</string>
 </resources>

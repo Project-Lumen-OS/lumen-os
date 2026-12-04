@@ -13,35 +13,35 @@ import tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 RULE = os.path.join(G, "tools", "devices", "test", "anti_rbe_models.py")
-COPY = ["devices", "tools/devices/layered.py", "tools/devices/menu_layers.py", "apps/core/lumen-hal/src/org/lumen/hal"]
+COPY = ["devices", "vendors", "tools/devices/layered.py", "tools/devices/menu_layers.py"]
 ST = "devices/_menu/stock_anti_rbe.tsv"
-FW = "apps/core/lumen-hal/src/org/lumen/hal/GmpfFirmware.java"
+FW = "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java"
 MUTANTS = [
-    ("z9x_family_offers", "devices/_family/z9x/z9x.menu.json",
+    ("z9x_family_offers", "vendors/xgimi/lines/z9x/z9x.menu.json",
      '    "picture.anti_rbe": "Z9xFeatures has no PICTURE_ANTI_RBE: not on this model\'s stock tree or hardware (kept off as before)",\n', ""),
-    ("play6_offers", "devices/dragon_healthy/menu.json",
+    ("play6_offers", "devices/g0058/menu.json",
      '    "picture.anti_rbe": "Play6Features has no PICTURE_ANTI_RBE: not on this model\'s stock tree or hardware (kept off as before)",\n', ""),
-    ("mira_offers", "devices/_family/mira/mira.menu.json", '    "picture.anti_rbe": "the v1.3.1 gmpf table has no DisplayManager 203 / 205 (GmpfFirmware.RAINBOW_REDUCTION), the bollywood trees no picture_anti_rbe",\n', ""),
-    ("titan_hides", "devices/_family/titan/titan.menu.json", '"off": {', '"off": {\n    "picture.anti_rbe": "mutant",'),
-    ("hb_g0130_shows", "devices/goat_elegant/hal/model_features.tsv", "G0130\tANTI_RBE", "G0130\tBOOST"),
-    ("hb_g0148_hides", "devices/goat_elegant/hal/model_features.tsv", "G0148\tBOOST", "G0148\tANTI_RBE BOOST"),
+    ("mira_offers", "vendors/xgimi/lines/mira/mira.menu.json", '    "picture.anti_rbe": "the v1.3.1 gmpf table has no DisplayManager 203 / 205 (GmpfFirmware.RAINBOW_REDUCTION), the bollywood trees no picture_anti_rbe",\n', ""),
+    ("titan_hides", "vendors/xgimi/lines/titan/titan.menu.json", '"off": {', '"off": {\n    "picture.anti_rbe": "mutant",'),
+    ("hb_g0130_shows", "devices/g0130/hal/model_features.tsv", "G0130\tANTI_RBE", "G0130\tBOOST"),
+    ("hb_g0148_hides", "devices/g0130/hal/model_features.tsv", "G0148\tBOOST", "G0148\tANTI_RBE BOOST"),
     ("fw_v1338_dropped", FW, "GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.RS30, GmpfHash.RS30_ULTRA)",
      "GmpfHash.TITAN_V1299, GmpfHash.RS30, GmpfHash.RS30_ULTRA)"),
     ("fw_rs30_ultra_dropped", FW, "GmpfHash.RS30, GmpfHash.RS30_ULTRA)", "GmpfHash.RS30)"),
     ("fw_mira_listed", FW, "GmpfHash.RS30, GmpfHash.RS30_ULTRA)", "GmpfHash.RS30, GmpfHash.RS30_ULTRA, GmpfHash.MIRA)"),
-    ("hb_g0118_hides", "devices/goat_elegant/hal/model_features.tsv", "G0118\tBOOST", "G0118\tANTI_RBE BOOST"),
-    ("hb_g0118_no_row", "devices/goat_elegant/hal/model_features.tsv", "G0118\tBOOST CUSTOM_PICTURE_MODE COLOR_TEMP\n", ""),
+    ("hb_g0118_hides", "devices/g0130/hal/model_features.tsv", "G0118\tBOOST", "G0118\tANTI_RBE BOOST"),
+    ("hb_g0118_no_row", "devices/g0130/hal/model_features.tsv", "G0118\tBOOST CUSTOM_PICTURE_MODE COLOR_TEMP\n", ""),
     # a code Lumen does not run on yet (closed) has no model row: the rule still holds now that no row is closed
-    ("closed_with_row", ST, "goat_elegant\tG0118\tdapenghm\tyes\ttrue\topen", "goat_elegant\tG0118\tdapenghm\tyes\ttrue\tclosed"),
+    ("closed_with_row", ST, "g0130\tG0118\tdapenghm\tyes\ttrue\topen", "g0130\tG0118\tdapenghm\tyes\ttrue\tclosed"),
     ("stock_rs20_node", ST, "g0063\tG0063\tathena\tno\t-", "g0063\tG0063\tathena\tyes\ttrue"),
     ("stock_titan_key", ST, "h0062\tH0062\tdianahypro\tyes\ttrue", "h0062\tH0062\tdianahypro\tyes\t-"),
     ("stock_profile_missing", ST, "g0089\tG0089\tathenapromasterhl\tno\t-\topen\tRS 20 line\tno\n", ""),
-    ("x50ultra_offers_mode", "devices/_family/x50ultra/x50ultra.menu.json", '"picture.anti_rbe_mode": "the dianapro', '"picture.zz": "the dianapro'),
-    ("titan_hides_mode", "devices/_family/titan/titan.menu.json", '"off": {', '"off": {\n    "picture.anti_rbe_mode": "mutant",'),
+    ("x50ultra_offers_mode", "vendors/xgimi/lines/x50-ultra/x50-ultra.menu.json", '"picture.anti_rbe_mode": "the dianapro', '"picture.zz": "the dianapro'),
+    ("titan_hides_mode", "vendors/xgimi/lines/titan/titan.menu.json", '"off": {', '"off": {\n    "picture.anti_rbe_mode": "mutant",'),
     ("stock_titan_no_mode", ST, "h0063\tH0063\tdianahymax\tyes\ttrue\topen\tTITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)\tyes",
      "h0063\tH0063\tdianahymax\tyes\ttrue\topen\tTITAN v1.2.99 and v1.3.38: a page with the switch and a Standard / Enhanced mode (206 setRainbowReductionLevel)\tno"),
     ("stock_mode_without_row", ST, "g0109\tG0109\tbollywood\tno\t-\topen\tMIRA v1.3.1\tno", "g0109\tG0109\tbollywood\tno\t-\topen\tMIRA v1.3.1\tyes"),
-    ("mode_one_option", "devices/_family/x50/x50.menu.json", '"picture.anti_rbe_mode": {"options": ["standard", "enhanced"]}', '"picture.anti_rbe_mode": {"options": ["standard"]}'),
+    ("mode_one_option", "vendors/xgimi/lines/x50/x50.menu.json", '"picture.anti_rbe_mode": {"options": ["standard", "enhanced"]', '"picture.anti_rbe_mode": {"options": ["standard"]'),
 ]
 
 

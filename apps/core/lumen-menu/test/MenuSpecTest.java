@@ -63,16 +63,25 @@ public final class MenuSpecTest {
 
     public static void main(String[] a) throws Exception {
         Path root = Paths.get(a[0]);
+        // devices/ALIASES.tsv: a folder renamed to its model code keeps the old name as its menu.json "device" (an APK
+        // asset: it changes only in an APK-changing round)
+        Map<String, String> oldName = new HashMap<>();
+        Path al = root.resolve("devices/ALIASES.tsv");
+        if (Files.isRegularFile(al))
+            for (String l : Files.readAllLines(al, StandardCharsets.UTF_8))
+                if (!l.startsWith("#") && l.contains("\t")) oldName.put(l.split("\t")[1].trim(), l.split("\t")[0].trim());
+        List<MenuProfile> every = new ArrayList<>();
         for (int k = 1; k < a.length; k++) {
             Path f = Paths.get(a[k]);
             String json = new String(Files.readAllBytes(f), StandardCharsets.UTF_8);
             String dev = f.getParent().getFileName().toString();
             MenuProfile p = MenuProfile.parse(json);
             check(p.ok(), dev + ": profile problems " + p.problems());
-            check(dev.equals(p.device()), dev + ": device is " + p.device());
+            check(dev.equals(p.device()) || p.device().equals(oldName.get(dev)), dev + ": device is " + p.device());
             if (!p.ok()) continue;
+            every.add(p);
             // (2) the adapter implements every feature it declares
-            Path ad = root.resolve(p.adapter());
+            Path ad = adapterSource(root, p.adapter());
             if (!Files.isRegularFile(ad)) {
                 check(false, dev + ": adapter " + p.adapter() + " missing");
             } else {
@@ -370,8 +379,71 @@ public final class MenuSpecTest {
         check(!MenuSpec.isSliderTile("picture.mode") && !MenuSpec.isSliderTile("picture") && MenuSpec.isSliderTile("lamp"),
                 "only the registered features are slider tiles");
         moduleRows(root);
+        choiceOrder(every);
         System.out.println("menu spec: " + pass + " passed, " + fail + " failed");
         System.exit(fail == 0 && pass > 0 ? 0 : 1);
+    }
+
+    /** Option tokens that name a number, a level or a time: such a list has an order of its own. */
+    private static final Pattern ORDER_WORD = Pattern.compile("[0-9]+|[a-z]|g[0-9]_[0-9]|f[0-9](_[0-9])?|m[0-9]+|low|medium|high|never");
+
+    /**
+     * Ordered and unordered option lists (TITAN user 2026-12-01: past the last colour space the first one): a choice of
+     * the profile is "ordered": true where its options have an order of their own (levels, numbers, on and off, times,
+     * the iris, versions) and LEFT / RIGHT stop at its ends as stock; without the key it is a list of named modes and
+     * goes round. One feature is the same kind on every model, every list of numbers, levels or on and off is ordered,
+     * and the key is only true and only on a choice.
+     */
+    static void choiceOrder(List<MenuProfile> every) {
+        Map<FeatureId, Boolean> kind = new HashMap<>();
+        Map<FeatureId, String> firstDev = new HashMap<>();
+        int ordered = 0, named = 0;
+        for (MenuProfile p : every) {
+            for (FeatureId f : p.features()) {
+                if (f.kind != FeatureKind.CHOICE) {
+                    check(!p.ordered(f) && !p.wraps(f), p.device() + ": " + f + " is no choice, it neither stops nor goes round");
+                    continue;
+                }
+                boolean o = p.ordered(f);
+                check(o == !p.wraps(f), p.device() + ": " + f + " both ordered and going round");
+                Boolean was = kind.putIfAbsent(f, o);
+                firstDev.putIfAbsent(f, p.device());
+                check(was == null || was == o, p.device() + ": " + f + (o ? " ordered" : " not ordered") + ", on " + firstDev.get(f)
+                        + " the other way (a layer that gives the options again must give \"ordered\" again)");
+                List<String> opts = p.options(f);
+                boolean words = opts.stream().allMatch(t -> ORDER_WORD.matcher(t).matches() || "off".equals(t) || "auto".equals(t)
+                        || "original".equals(t) || "dynamic".equals(t));
+                boolean onOff = opts.contains("off") && opts.contains("on");
+                boolean levels = opts.stream().anyMatch(t -> ORDER_WORD.matcher(t).matches());
+                check(!(words && levels || onOff) || o, p.device() + ": " + f + " " + opts + " has an order of its own, it needs \"ordered\": true");
+                if (o) ordered++; else named++;
+            }
+        }
+        check(ordered > 0 && named > 0, "choice order: both kinds on the models (" + ordered + " ordered, " + named + " named)");
+        // the named lists of the request go round on every model that has them, the levels never do
+        for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_MODE, FeatureId.PICTURE_GAMMA, FeatureId.SOUND_MODE,
+                FeatureId.HDMI_RANGE, FeatureId.PICTURE_ASPECT, FeatureId.PICTURE_COLOR_TEMP}) {
+            check(kind.get(f) == Boolean.FALSE, "choice order: " + f + " goes round (" + kind.get(f) + ")");
+        }
+        for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_MEMC, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_LOCAL_CONTRAST,
+                FeatureId.PICTURE_NOISE, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.EYE_ELDER_COLOR, FeatureId.GAME_MODE}) {
+            check(kind.get(f) == Boolean.TRUE, "choice order: " + f + " stops at its ends (" + kind.get(f) + ")");
+        }
+        // the key itself
+        String head = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {";
+        String tail = "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
+        MenuProfile on = MenuProfile.parse(head + "\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": true}, "
+                + "\"picture.gamut\": {\"options\": [\"native\", \"p3\"]}" + tail);
+        check(on.ok() && on.ordered(FeatureId.PICTURE_MEMC) && !on.wraps(FeatureId.PICTURE_MEMC)
+                && !on.ordered(FeatureId.PICTURE_GAMUT) && on.wraps(FeatureId.PICTURE_GAMUT), "ordered: read " + on.problems());
+        check(!on.wraps(FeatureId.PICTURE_MODE) && !on.ordered(FeatureId.PICTURE_MODE), "ordered: a choice the model lacks neither stops nor goes round");
+        for (String bad : new String[]{"\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": false}",
+                "\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": \"true\"}",
+                "\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": 1}",
+                "\"lamp\": {\"min\": 1, \"max\": 10, \"ordered\": true}"}) {
+            MenuProfile b = MenuProfile.parse(head + bad + tail);
+            check(!b.ok() && !b.ordered(FeatureId.PICTURE_MEMC), "ordered: refused " + bad);
+        }
     }
 
     /**
@@ -418,8 +490,8 @@ public final class MenuSpecTest {
                 && ms.contains("            return ScreensaverDelay.set(c, value);"), "screensaver rows: lumen-system start, read, write with read back");
         // stock trees (gsi-stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
         // TITAN; the Z9X and HB keep their own screensaver page in Projector settings
-        String[][] saver = {{"g0111", "1"}, {"g0100", "1"}, {"g0155", "1"}, {"g0170", "1"}, {"dragon_healthy", "1"}, {"h0061", "0"},
-                {"h0062", "0"}, {"h0063", "0"}, {"horse_popular", "0"}, {"goat_elegant", "0"}};
+        String[][] saver = {{"g0111", "1"}, {"g0100", "1"}, {"g0155", "1"}, {"g0170", "1"}, {"g0058", "1"}, {"h0061", "0"},
+                {"h0062", "0"}, {"h0063", "0"}, {"g0082", "0"}, {"g0130", "0"}};
         for (String[] d : saver) {
             MenuProfile p = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/" + d[0] + "/menu.json")),
                     StandardCharsets.UTF_8));
@@ -561,7 +633,7 @@ public final class MenuSpecTest {
      * network.hotspot carries the default name and the vendor AP interface. Play 6 has none until a live check.
      */
     private static void hotspotProfile(Path root) throws java.io.IOException {
-        MenuProfile z = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/horse_popular/menu.json")),
+        MenuProfile z = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0082/menu.json")),
                 StandardCharsets.UTF_8));
         MenuSpec m = MenuSpec.of(z);
         check(m.popupRowsOf(MenuSpec.NETWORK).equals(java.util.Arrays.asList(FeatureId.NETWORK_WIFI, FeatureId.NETWORK_HOTSPOT,
@@ -575,7 +647,7 @@ public final class MenuSpecTest {
         check("Lumen Z9X".equals(z.text(FeatureId.NETWORK_HOTSPOT, "name")) && "ap0".equals(z.text(FeatureId.NETWORK_HOTSPOT, "iface")),
                 "hotspot: the Z9X default name and AP interface");
         for (FeatureId f : MenuSpec.HOTSPOT_ROWS) check(MenuSpec.module(f), "hotspot: " + f + " is a module row");
-        MenuProfile p6 = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/dragon_healthy/menu.json")),
+        MenuProfile p6 = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0058/menu.json")),
                 StandardCharsets.UTF_8));
         check(!p6.has(FeatureId.NETWORK_HOTSPOT) && !MenuSpec.of(p6).hasSection(MenuSpec.NETWORK),
                 "hotspot: Play 6 has no hotspot rows until its live check");
@@ -633,7 +705,7 @@ public final class MenuSpecTest {
      * USB tile, the theme button and the gear on top.
      */
     private static void cardRows(Path root) throws java.io.IOException {
-        MenuProfile z = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/horse_popular/menu.json")),
+        MenuProfile z = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0082/menu.json")),
                 StandardCharsets.UTF_8));
         MenuSpec m = MenuSpec.of(z);
         // 3D (a Z9X user, 2026-11-14): the 3D tile in the network place, network a round button left of the theme button
@@ -652,7 +724,7 @@ public final class MenuSpecTest {
                 "network not usable: no round network, 3D keeps its place");
         check(MenuSpec.pushesOff(FeatureId.PICTURE_3D) == FeatureId.NETWORK && MenuSpec.pushesOff(FeatureId.NETWORK) == null,
                 "only 3D pushes network up");
-        for (String dev : new String[]{"goat_elegant", "dragon_healthy"}) {
+        for (String dev : new String[]{"g0130", "g0058"}) {
             MenuSpec o = MenuSpec.of(MenuProfile.parse(new String(Files.readAllBytes(
                     root.resolve("devices/" + dev + "/menu.json")), StandardCharsets.UTF_8)));
             check(!o.profile.has(FeatureId.PICTURE_3D) && "theme general".equals(ids(o.round))
@@ -674,7 +746,7 @@ public final class MenuSpecTest {
                 "neither: a shorter row, no placeholder");
         check("game mirroring eye".equals(ids(m.cardRows(id -> !"projection".equals(id)).get(3))), "no projection");
         check("keystone.ak_now keystone zoom".equals(ids(on.get(0))) && on.size() == 4, "rows 1 to 3 unchanged");
-        Path p6 = root.resolve("devices/dragon_healthy/menu.json");
+        Path p6 = root.resolve("devices/g0058/menu.json");
         List<List<MenuSpec.Tile>> r6 = MenuSpec.of(MenuProfile.parse(new String(Files.readAllBytes(p6),
                 StandardCharsets.UTF_8))).cardRows(all);
         check("keystone.ak_now keystone zoom.digital".equals(ids(r6.get(0)))
@@ -724,17 +796,32 @@ public final class MenuSpecTest {
     }
 
     /** The adapter's section files (the {@code *Rows.java} next to it), as one text. */
+    /**
+     * The source file of a profile's adapter. The profile ships in the APK (assets/lumen_menu/menu.json), so it names
+     * the adapter by the path it had when that asset last changed: a folder a cleanup step moved since keeps its old
+     * name there until an APK-changing round (the XGIMI HAL adapters apps/LumenProjector/vendor/<vendor>/<family> are
+     * vendors/<vendor>/hal/<family> since cleanup step 4a, tools/dev/proof/maps/arch-4a.tsv).
+     */
+    static Path adapterSource(Path root, String adapter) {
+        Path p = root.resolve(adapter);
+        String old = "apps/LumenProjector/vendor/";
+        int i = adapter.indexOf('/', old.length());
+        if (!Files.exists(p) && adapter.startsWith(old) && i > 0)
+            p = root.resolve("vendors/" + adapter.substring(old.length(), i) + "/hal" + adapter.substring(i));
+        return p;
+    }
+
     static String sections(Path adapter) throws java.io.IOException {
         StringBuilder b = new StringBuilder();
         try (java.nio.file.DirectoryStream<Path> d = Files.newDirectoryStream(adapter.getParent(), "*Rows.java")) {
             for (Path f : d) b.append(new String(Files.readAllBytes(f), StandardCharsets.UTF_8));
         }
-        // the rows of the old Projector settings page every Z9X-family adapter delegates to (apps/common/projector)
+        // the rows of the old Projector settings page every Z9X-family adapter delegates to (apps/LumenProjector/core)
         String own = new String(Files.readAllBytes(adapter), StandardCharsets.UTF_8);
-        Path shared = adapter.getParent();
-        while (shared != null && !shared.endsWith("apps")) shared = shared.getParent();
+        Path shared = adapter.getParent();     // the tree root: the folder that holds the one projector app
+        while (shared != null && !Files.isDirectory(shared.resolve("apps/LumenProjector"))) shared = shared.getParent();
         if (own.contains("new SettingsRows(") && shared != null) {
-            Path rows = shared.resolve("common/projector/src/org/lumen/projector/panel/SettingsRows.java");
+            Path rows = shared.resolve("apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java");
             if (Files.isRegularFile(rows)) b.append(new String(Files.readAllBytes(rows), StandardCharsets.UTF_8));
         }
         return b.toString();

@@ -621,10 +621,11 @@ final class QpdRowFrame extends ViewGroup {
             }
             case CHOICE: {
                 ChoiceRow ch = (ChoiceRow) row;
-                int sel = ch.getSelected(), n = PageAccess.choiceCount(ch);
                 float s = px(18), g = px(10);
-                drawChevron(c, left, cy, s, true, sel <= 0 ? 0.3f : 1f, f);
-                drawChevron(c, right - s, cy, s, false, sel < 0 || sel >= n - 1 ? 0.3f : 1f, f);
+                // each arrow full where its key changes the value (at an end of a list that goes round too); the
+                // panel keeps LEFT the previous choice in every language, so the arrows never read the direction
+                drawChevron(c, left, cy, s, true, ch.canStep(-1) ? 1f : 0.3f, f);
+                drawChevron(c, right - s, cy, s, false, ch.canStep(1) ? 1f : 0.3f, f);
                 CharSequence v = valueText();
                 float room = right - left - 2 * (s + g);
                 float vw = valueP.measureText(v, 0, v.length());

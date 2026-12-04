@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A remote with the focus key on its front, above the D-pad (devices/_remotes/focus_guide.tsv token focus_guide_front:
+<!-- A remote with the focus key on its front, above the D-pad (the vendor's remotes/focus_guide.tsv, token focus_guide_front:
      the remotes of the X50 family and RS30, stock newsettings RemoteFocusCell anim_remote_focus_guide_b940d). Our own
      drawing in the style of lumen_focus_guide_remote_side.xml (same viewport, so QpdTip scales both alike): the body
      cropped at the bottom as the stock picture, the keys faint, the focus key and its two press rings in the accent. -->

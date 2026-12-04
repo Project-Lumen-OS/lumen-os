@@ -55,9 +55,9 @@ for line in ("            c.startActivity(new Intent(c, ScreenReturnActivity.cla
     check("ScreenReturnActivity: " + line.strip(), line in sr.splitlines())
 # the Android settings row of every family's adapter: the shared way back, never its own start
 ADAPTERS = ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java",
-            "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/panel/HbMenuFeatures.java",
-            "apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/panel/Play6Features.java",
-            "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java")
+            "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbMenuFeatures.java",
+            "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/panel/Play6Features.java",
+            "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java")
 for a in ADAPTERS:
     if not os.path.isfile(os.path.join(G, a)):
         continue
@@ -74,9 +74,9 @@ if os.path.isfile(os.path.join(G, P6M)):
           "            sMenu.setScreenHold(back -> holdFor(app, back));         // an Android page opened from the menu, BACK"
           in read(P6M).splitlines())
     check("Play6Features: Android settings keeps the menu for BACK", "ScreenReturnActivity.androidSettings(app, Play6Menu.holdFor(app, back))"
-          in read("apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/panel/Play6Features.java"))
+          in read("vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/panel/Play6Features.java"))
 # every app manifest with the menu's window activity declares the way back, never as noHistory, keeping a new locale
-for root, dirs, files in os.walk(os.path.join(G, "apps")):
+for root, dirs, files in (w for top in ("apps", "vendors") for w in os.walk(os.path.join(G, top))):
     dirs[:] = [d for d in dirs if d not in ("build", "test")]
     if "AndroidManifest.xml" not in files:
         continue

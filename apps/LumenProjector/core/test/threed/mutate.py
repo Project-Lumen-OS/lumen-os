@@ -83,13 +83,13 @@ MUTANTS = [
     ("the 2D labels swapped", P + "MenuLabels.java", 'case "picture.3d|tb_2d": return R.string.lumen_m_3d_tb_2d;',
      'case "picture.3d|tb_2d": return R.string.lumen_m_3d_sbs_2d;'),
     # ---- the Z9X adapter
-    ("Z9X never reads 3D", "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java", "if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);", ""),
-    ("Z9X reads at once (inside the black frame)", "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
+    ("Z9X never reads 3D", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java", "if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);", ""),
+    ("Z9X reads at once (inside the black frame)", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
      "}, ThreeD.READBACK_DELAY_MS, in -> {\n", "}, 0, in -> {\n"),
-    ("no watch for the end of the video", "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
+    ("no watch for the end of the video", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
      "                    ThreeD.watchIfOn(now);\n", ""),
     # ---- the remote's 3D request
-    ("the 3D key opens the card", M + "MenuRequest.java", "        if (QUICK_3D.equals(action)) return FeatureId.PICTURE_3D.id;\n", ""),
+    ("the 3D key opens the card", M + "MenuRequest.java", "        if (QUICK_3D.equals(action)) return key(FeatureId.PICTURE_3D.id);\n", ""),
     ("the receiver ignores the 3D key", M + "MenuRequest.java", "        return QUICK_3D.equals(action) || PICTURE_PRO.equals(action)",
      "        return PICTURE_PRO.equals(action)"),
     ("the 3D popup is no panel place", Z + "panel/QuickPanelController.java",
@@ -98,11 +98,11 @@ MUTANTS = [
      '                <action android:name="org.lumen.projector.action.QUICK_3D" />\n', ""),
     # ---- the professional settings and iris key actions (qmenu-fix-1130)
     ("the Professional settings action opens the whole picture page again", M + "MenuRequest.java",
-     "        if (PICTURE_PRO.equals(action)) return PRO_PAGE;\n", "        if (PICTURE_PRO.equals(action)) return PAGE + MenuSpec.PICTURE;\n"),
+     "        if (PICTURE_PRO.equals(action)) return key(PRO_PAGE);\n", "        if (PICTURE_PRO.equals(action)) return key(PAGE + MenuSpec.PICTURE);\n"),
     ("the iris action opens the card", M + "MenuRequest.java",
-     "        if (IRIS.equals(action)) return ROW + FeatureId.PICTURE_IRIS.id;\n", ""),
-    ("the iris action is no key place", M + "MenuRequest.java", " || PRO_PAGE.equals(place) || place.startsWith(ROW));",
-     " || PRO_PAGE.equals(place));"),
+     "        if (IRIS.equals(action)) return key(ROW + FeatureId.PICTURE_IRIS.id);\n", ""),
+    ("the iris action is no key place", M + "MenuRequest.java", " || PRO_PAGE.equals(p) || p.startsWith(ROW));",
+     " || PRO_PAGE.equals(p));"),
     ("the receiver ignores the iris action", M + "MenuRequest.java", " || GAME_MENU.equals(action) || IRIS.equals(action);",
      " || GAME_MENU.equals(action);"),
     ("the menu does not answer the professional settings place", "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java",
@@ -115,10 +115,10 @@ MUTANTS = [
     ("the X50 receiver does not take the iris action", "apps/LumenProjector/host/activity/AndroidManifest.xml",
      '                <action android:name="org.lumen.projector.action.IRIS" />\n', ""),
     # ---- the profiles: the stock list per model
-    ("Z9X modes out of stock order", "devices/horse_popular/menu.json", '"off",\n        "sbs",\n        "tb",\n        "sbs_2d",',
+    ("Z9X modes out of stock order", "devices/g0082/menu.json", '"off",\n        "sbs",\n        "tb",\n        "sbs_2d",',
      '"off",\n        "tb",\n        "sbs",\n        "sbs_2d",'),
-    ("Z9X without 3D to 2D", "devices/horse_popular/menu.json", '"tb",\n        "sbs_2d",\n        "tb_2d"\n', '"tb"\n'),
-    ("3D on the HB (no stock 3D)", "devices/goat_elegant/menu.json", '  "features": {\n    "boost": {"level": 11, "summary": "brighter"},',
+    ("Z9X without 3D to 2D", "devices/g0082/menu.json", '"tb",\n        "sbs_2d",\n        "tb_2d"\n', '"tb"\n'),
+    ("3D on the HB (no stock 3D)", "devices/g0130/menu.json", '  "features": {\n    "boost": {"level": 11, "summary": "brighter"},',
      '  "features": {\n    "picture.3d": {"options": ["off", "sbs"]},\n    "boost": {"level": 11, "summary": "brighter"},'),
 ]
 

@@ -1,0 +1,7 @@
+# arch-3b-1202 (architecture cleanup step 3b: the HDMI input app), OLD<TAB>NEW (tools/dev/proof/rename_paths.py).
+# Not a move: apps/HbTvInput/BUILD_VERSION and apps/X50TvInput/BUILD_VERSION are gone; the HB and X50 build versions
+# are the 'version' lines of their recipes (devices/g0130/app/HbTvInput.layers, devices/_family/mt9681/app/
+# X50TvInput.layers; tools/devices/assemble_app.py build_version). The three recipes take their shared modules from
+# apps/tvinput/app.modules. APK names (Z9xTvInput, HbTvInput, X50TvInput) and the package org.lumen.tvinput stay.
+apps/LumenTvInput	apps/tvinput
+apps/HbTvInput/res/values/bools.xml	devices/g0130/apps/tvinput/res/values/bools.xml

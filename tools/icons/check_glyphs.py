@@ -135,8 +135,8 @@ def key_hints(root):
 def scan(root):
     hints = key_hints(root)
     found, seen_hints = [], set()
-    apps = os.path.join(root, "apps")
-    for d, dirs, names in os.walk(apps):
+    walks = (w for a in ("apps", "support/apps") for w in os.walk(os.path.join(root, a)))
+    for d, dirs, names in walks:
         dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
         rel_dir = os.path.relpath(d, root).replace(os.sep, "/")
         for fn in sorted(names):

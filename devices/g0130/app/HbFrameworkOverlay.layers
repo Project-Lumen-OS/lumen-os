@@ -1,0 +1,7 @@
+# Recipe of the framework RRO of the Z9X HB (G0130, G0148, G0118; APK HbFrameworkOverlay, package
+# org.lumen.overlay.hb), read by tools/devices/assemble_app.py: the shared RRO (apps/overlays/framework) with the
+# shared key routing, and the model data devices/g0130/overlays/framework.
+app       HbFrameworkOverlay
+include   apps/overlays/framework.layers
+feature   projector-keys
+top       {device}/overlays/framework

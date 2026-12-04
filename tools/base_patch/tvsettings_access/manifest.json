@@ -1,0 +1,36 @@
+{
+  "base": "d68841f3ea8d5787c6ed7f0417256a319fd184269fcc567932b5ebd84b7bff0b",
+  "out": "8c90992ad5ed7743d1a6f01e2683bcd934fe87fe042c637efa5085935b62e63c",
+  "ops": [
+    {
+      "op": "clone",
+      "tag": "activity-alias",
+      "name": "com.android.tv.settings.oemlink.NetworkSettingsActivity",
+      "children": false,
+      "set": {
+        "name": "com.android.tv.settings.system.AccessibilityActivity",
+        "targetActivity": "com.android.tv.settings.oemlink.AccessibilitySettingsActivity"
+      },
+      "after": {
+        "tag": "activity",
+        "name": "com.android.tv.settings.oemlink.AccessibilitySettingsActivity"
+      }
+    },
+    {
+      "op": "filter",
+      "tag": "activity",
+      "name": "com.android.tv.settings.oemlink.AccessibilitySettingsActivity",
+      "action": "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
+    },
+    {
+      "op": "clone",
+      "tag": "activity",
+      "name": "com.android.tv.settings.device.apps.specialaccess.AppUsageAccessActivity",
+      "children": false,
+      "set": {
+        "name": "com.android.tv.settings.device.apps.specialaccess.HighPowerActivity",
+        "exported": false
+      }
+    }
+  ]
+}

@@ -19,6 +19,8 @@
     <string name="lumen_m_inches">%1$d inç</string>
     <string name="lumen_m_original_120">Ultra 120 Hz açıkken kullanılamaz</string>
     <string name="lumen_m_original_3d">3D modunda kullanılamaz</string>
+    <string name="lumen_m_original_imax">IMAX içerikte kullanılamaz</string>
+    <string name="lumen_m_original_video">Bir video oynatılırken yeniden seçin</string>
     <string name="lumen_m_imax_no_gain">IMAX Enhanced modunda ayarlanamaz</string>
     <string name="lumen_m_imax_no_filter">Stil filtreleri IMAX Enhanced modunda çalışmaz</string>
 </resources>

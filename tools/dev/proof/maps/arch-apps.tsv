@@ -1,0 +1,18 @@
+# arch-4e-1203 (architecture cleanup, the phase 3 folder renames: every app folder named by its function),
+# OLD<TAB>NEW (tools/dev/proof/rename_paths.py). APK names, packages and install paths stay (Z9xHome, Z9xSetup,
+# Z9xAirPlay, LumenFiles, LumenKeyboard, LumenMiracast, LumenInstaller, the three overlays): the model data maps each
+# APK name to its folder. LumenDump, a porting tool that runs on stock firmware and is in no image, joins the other
+# developer app in support/apps. apps/LumenProjector keeps its name until its vendor folder has moved (arch-cleanup 4a).
+apps/LumenAirPlay	apps/airplay
+apps/LumenDump	support/apps/LumenDump
+apps/LumenFiles	apps/files
+apps/LumenHome	apps/home
+apps/LumenInstaller	apps/installer
+apps/LumenKeyboard	apps/keyboard
+apps/LumenMiracast	apps/miracast
+apps/LumenPackageInstallerOverlay	apps/overlays/packageinstaller
+apps/LumenSetup	apps/setup
+apps/LumenSystemUIOverlay	apps/overlays/systemui
+apps/LumenWifiP2pOverlay	apps/overlays/wifip2p
+docs/repo/hold/apps/LumenHome	docs/repo/hold/apps/home
+docs/repo/hold/apps/LumenSetup	docs/repo/hold/apps/setup

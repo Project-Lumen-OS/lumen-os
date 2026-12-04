@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The native-UI fifo stub (overlay/v1/z9x_nui.sh) answers "ok" only on the models whose mask is the Projector
+"""The native-UI fifo stub (vendors/xgimi/image/nui_fifo.sh) answers "ok" only on the models whose mask is the Projector
 app's own window (Z9X, Z9X HB, Play 6) and refuses on every other model, above all the X50 family, whose vendor
 expects the stock nativeui to draw the mask. Each rule must also fail on a broken copy of the script.
 
@@ -11,9 +11,9 @@ import re
 import sys
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
-NUI = os.path.join(G, "overlay/v1/z9x_nui.sh")
+NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
 # the registry devices that ship the stub (their model codes, the HB's G0118 among them)
-STUB_DEVICES = ("horse_popular", "goat_elegant", "dragon_healthy")
+STUB_DEVICES = ("g0082", "g0130", "g0058")
 
 
 def registry_models(codename):
@@ -24,7 +24,7 @@ def registry_models(codename):
 
 
 def family_models():
-    src = open(os.path.join(G, "apps/core/lumen-hal/src/org/lumen/hal/GmpfModel.java"), encoding="utf-8").read()
+    src = open(os.path.join(G, "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java"), encoding="utf-8").read()
     return set(re.findall(r'\("g0\d+", "(G\d+)"', src))
 
 

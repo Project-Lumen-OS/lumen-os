@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Photos screensaver's settings in Android's screen saver list: Choose photos (PhotoSetupActivity). -->
+<dream xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="org.lumen.home/org.lumen.home.photos.PhotoSetupActivity" />

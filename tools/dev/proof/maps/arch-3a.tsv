@@ -1,0 +1,29 @@
+# arch-3a-1202 (architecture cleanup 3a, one framework RRO): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The four framework RRO folders are one shared folder apps/overlays/framework (the
+# power menu, the power off screen, the shared key routing: one file each, not a copy per app) and each model's data
+# devices/<model or family>/overlays/framework (manifest, config.xml, lumen_cec.xml; the X50 family's own key routing).
+# The APK names stay: apps/app_dirs.tsv maps them to apps/overlays/framework, the recipes add the data as the top layer.
+# Removed without a successor: apps/common/sync.sh (nothing is copied any more) and the SYNCED.txt notes of the four
+# folders. A branch that edits a shared file in one old folder edits the one file; a branch that adds a file to an old
+# folder adds it to the model's data folder (a model value) or to the shared folder (every model).
+apps/common/overlay	apps/overlays/framework/res
+apps/common/test/power_menu_test.py	apps/overlays/framework/test/power_menu_test.py
+apps/Z9xFrameworkKeysOverlay	devices/_family/z9x/overlays/framework
+apps/Z9xFrameworkKeysOverlay/res/layout/shutdown_dialog.xml	apps/overlays/framework/res/layout/shutdown_dialog.xml
+apps/Z9xFrameworkKeysOverlay/res/values/lumen_power_menu.xml	apps/overlays/framework/res/values/lumen_power_menu.xml
+apps/Z9xFrameworkKeysOverlay/res/values/lumen_shutdown.xml	apps/overlays/framework/res/values/lumen_shutdown.xml
+apps/Z9xFrameworkKeysOverlay/res/xml/global_keys.xml	apps/overlays/framework/res/xml/global_keys.xml
+apps/HbFrameworkOverlay	devices/g0130/overlays/framework
+apps/HbFrameworkOverlay/res/layout/shutdown_dialog.xml	apps/overlays/framework/res/layout/shutdown_dialog.xml
+apps/HbFrameworkOverlay/res/values/lumen_power_menu.xml	apps/overlays/framework/res/values/lumen_power_menu.xml
+apps/HbFrameworkOverlay/res/values/lumen_shutdown.xml	apps/overlays/framework/res/values/lumen_shutdown.xml
+apps/HbFrameworkOverlay/res/xml/global_keys.xml	apps/overlays/framework/res/xml/global_keys.xml
+apps/Play6FrameworkOverlay	devices/g0058/overlays/framework
+apps/Play6FrameworkOverlay/res/layout/shutdown_dialog.xml	apps/overlays/framework/res/layout/shutdown_dialog.xml
+apps/Play6FrameworkOverlay/res/values/lumen_power_menu.xml	apps/overlays/framework/res/values/lumen_power_menu.xml
+apps/Play6FrameworkOverlay/res/values/lumen_shutdown.xml	apps/overlays/framework/res/values/lumen_shutdown.xml
+apps/Play6FrameworkOverlay/res/xml/global_keys.xml	apps/overlays/framework/res/xml/global_keys.xml
+apps/X50PowerOverlay	devices/_family/mt9681/overlays/framework
+apps/X50PowerOverlay/res/layout/shutdown_dialog.xml	apps/overlays/framework/res/layout/shutdown_dialog.xml
+apps/X50PowerOverlay/res/values/lumen_power_menu.xml	apps/overlays/framework/res/values/lumen_power_menu.xml
+apps/X50PowerOverlay/res/values/lumen_shutdown.xml	apps/overlays/framework/res/values/lumen_shutdown.xml

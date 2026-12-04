@@ -23,10 +23,14 @@ The release gate (`tools/release/gate.py`) records every fix per model as a `pat
 red on each model until its proof (`test/run.sh`, `mutate.py`, the result pin) and `gate.py record`.
 
 Signers: `tools/devices/sign_device.py` (HB, RS30, Titan, `resign_input`), `devices/g0111/image/sign_x50_base.py`
-(X50 family, the same `resign_input`) and `tools/play6/sign_play6.py` (Play 6) sign a row of `patches.tsv` from the
+(X50 family, the same `resign_input`) and `tools/sign/sign_play6.py` (Play 6) sign a row of `patches.tsv` from the
 patched copy. The Z9X image has no base signer (it patches the published signed tar): its recipe
-(`devices/horse_popular/image/steps.tsv`) adds the patched TvSettings signed with the release platform key on the Mac
-and drops the base `oat/` folder of the app. The other images keep the base `oat/` files of the patched app: ART finds
+(`devices/g0082/image/steps.tsv`) adds every patched base APK of the table (TvSettings, IntentResolver) from
+`stage/apk/`, signed with the release platform key on the Mac (`base_patch.py apply PATH TAR_APK OUT`, then the
+release platform key with the base file's signing schemes), and drops the base `oat/` folder of each app. The Z9X
+release kit stages each of them as `stage/apk/<Name>.apk` and checks its dex against the result pin of the file's
+last row; the recipe's `need` line stops a build that lacks one, so the old base app never ships silently. The other
+images keep the base `oat/` files of the patched app: ART finds
 their dex checksum stale, runs the app from the APK and compiles it in the background.
 
 `build` checks the base dex against its pin, compiles the fix with `javac --release 17` against
@@ -100,6 +104,96 @@ OK grants its listener (`dumpsys notification`); Install unknown apps, Usage acc
 the app op (`appops get`). The android-34 emulator framework lacks `UserInfo.isPrivateProfile()`, which settingslib
 calls for app icons, so the app-op lists ran with that one reference pointed at `isManagedProfile()` in both the base
 and the fixed test APK (emulator only, never in an image).
+
+## tvsettings_access
+
+Apps that send a user to the Accessibility or battery optimisation settings landed on the Settings root (the Network
+page first) instead (user report 2026-12-01, TorrServe). Two gaps of the LineageOS 21 TvSettings:
+- Accessibility: apps written for Android TV 9 and 10 open TvSettings' old page by name,
+  `com.android.tv.settings/.system.AccessibilityActivity` (TorrServe falls back to `MainSettings` when it is missing),
+  and `ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (Android 12, one service's page) has no handler at all. The fix adds the
+  old name as an alias of `oemlink.AccessibilitySettingsActivity` and gives that activity the details action:
+  `AccessibilitySettingsActivity` opens the page of the service named by `EXTRA_COMPONENT_NAME` (switch and its
+  settings, as the Accessibility list builds it) when that service is installed, else the Accessibility page.
+- Battery optimisation: `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`
+  went to `EmptyStubActivity` (CTS stubs), which closes at once. It now passes them on to `HighPowerActivity` (new, not
+  exported): the Energy optimization page TvSettings already has (Apps > Special app access), or for a request with
+  `package:NAME` of an installed app that asks for it (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in its manifest, as
+  Android requires) that one app's switch (`HighPowerApp`: the same switch, texts and allowlist calls as its row in
+  `HighPower`). Every other stub action stays a no-op.
+TorrServe's own battery button on a TV without `com.android.settings` shows its hint (Apps > Special app access >
+Energy optimization) and opens the Settings root by its own design; no system change reaches that path.
+
+The row replaces two classes and adds two (`+` in the class column of `patches.tsv`, `outers()`/`compare()`: a new
+class the base dex already has stops the build). Fourth fix of TvSettings: base `23cea268...` is the result of
+`tvsettings_focus`.
+
+### Manifest additions (`axml.py`)
+
+A component lives in the app's manifest, which a class swap cannot reach. A fix folder may hold `manifest.json`: the
+ops (`clone` an element with changed android: attributes, optionally placed after another element; `filter` adds a
+copy of an element's first intent filter with one action) and two pins, the base `AndroidManifest.xml` sha256 and the
+result's. `axml.py` edits the compiled binary XML: new strings go to the end of the string pool (the indices the
+resource map covers stay), a copy keeps its source's attribute set and order, and every op refuses a document it was
+not written for (an element missing or there twice, an attribute the element lacks, a name or action already there).
+`patched_apk()` writes the manifest of the chain into the APK with the dex; `build` prints both manifest pins. The
+dex pin of the row is what the image check (`base_fixes.py`) proves; only `patched_apk()` makes that dex, together
+with its manifest. `test/manifest_test.py` applies `tvsettings_access/manifest.json` to `test/axml/manifest.bin`
+(`test/axml/AndroidManifest.xml` compiled by aapt2: the elements of TvSettings it edits) and checks the result, the
+refusals, both pins and the chain.
+
+Emulator proof (android-34 `default` x86_64 AVD, TvSettings of the images re-signed with the AOSP test key, phone
+Settings and SystemUI removed, TorrServe MatriX.145): see `## Emulator walk` below.
+
+## tvsettings_switch
+
+Accessibility > a service > Enable: after OK in the confirm dialog the service is on (the Accessibility list says On)
+but the switch stays drawn off, also after leaving the page and coming back (user report 2026-12-01). The switch row
+is settingslib's `RestrictedSwitchPreference`, a `SwitchPreferenceCompat`, which draws only the view of androidx's
+`R.id.switchWidget`; TvSettings' leanback switch row carries its switch as `android:id/switch_widget`, so the drawn
+switch never follows the preference (on the emulator: `enabled_accessibility_services` lists the service, the row's
+`android:id/switch_widget` reports checked=false). The same class draws the apps of Install unknown apps
+(`ExternalSources`) and OEM unlocking (`development_prefs.xml`). The fix is the LineageOS 21 class
+(`test/lineage21_switch/`, the members TvSettings ships: R8 dropped the rest) with one change in `onBindViewHolder`:
+a row without androidx's switch draws its `android:id/switch_widget` from `isChecked()` (and filters obscured
+touches on it, as the class does for androidx's switch). `test/SwitchRowsTest.java` binds both classes on host
+stand-ins (`test/switch_stubs/`: a leanback row, an androidx row, a row with both, a plain view, an admin-disabled row;
+`expected_switch_*.txt`). Fifth fix of TvSettings: base `569d26cd...` is the result of `tvsettings_access`.
+
+## intentresolver_focus
+
+The system Open with and Share sheet (`config_chooserActivity` = `com.android.intentresolver/.ChooserActivity`, the
+base `IntentResolver` of LineageOS 21, the same base dex `800091eb...` on the Z9X 1.0.9/1.0.10, HB, Play 6, X50 / TITAN
+(from the Z9X tar), RS30 and RS 20 images) took no remote focus: every app that offers Open with or Share
+(`Intent.createChooser`) showed a sheet where the remote stopped on the pager and no app could be picked. Each page of
+the sheet is `chooser_list_per_profile_wrap`, which blocks the focus of its descendants
+(`descendantFocusability="blocksDescendants"`). The later IntentResolver dropped that block (`keyboard_navigation_fix`,
+b/325259478). The fix is the LineageOS 21 `ResolverViewPager` (`test/lineage21_chooser/`, the field `mSwipingEnabled`
+public as in the shipped dex, where R8 inlined its setter) with:
+
+- `onViewAdded`: a page added with blocked descendants takes the layout default again (before descendants), so its
+  apps take focus. A page that does not block (the framework resolver's) stays as it is.
+- one global layout listener: (1) a focusable view of the pager lying wholly outside the width of its row is not
+  focusable while it lies there and gets its focusable state back once it is in its row again or leaves it. The row
+  of direct share targets with none to show says "No recommended people to share with" across the row and keeps one
+  empty target focusable beyond the row's edge: FocusFinder picked it for DOWN from the text preview and RIGHT on the
+  last app of the first row (LEFT in Arabic), and the focus vanished. (2) Focus left on the pager or a container
+  above it (the window gives the first focus before the list is laid out, so the scroll view keeps it) goes to the
+  first app, as the stock Android TV 14 chooser opens. Focus on an app, a preview action or a tab stays; in touch mode
+  nothing moves.
+
+`test/ChooserPagesTest.java` builds the sheet as the layouts do on host stand-ins (`test/chooser_stubs/`) and walks it
+with the keys for the LineageOS class and the fix (`expected_chooser_*.txt`); `CHOOSER_APK=.../IntentResolver.apk
+sh test/run.sh` also checks that the base layout still blocks (`test/chooser_layout.py`, the premise of the fix) and
+builds the real dex against its pin. `base_patch.py` now also checks the other direction (`inbound`): every member of
+the replaced class that the rest of the dex uses must still be there, static where the opcode says so and not private
+(the shipped class has the public field its source keeps private; a fix compiled from that source failed at run time).
+
+Emulator proof (android-34 `default` AVD with `-writable-system`, the image's IntentResolver with its framework
+resource ids renumbered for that framework and a stand-in for the QPR3 flag class `android.service.chooser.Flags`,
+AOSP test platform key, emulator only): a key walk with an assertion after every key (Open with a video, Share text,
+Share an image, the framework resolver) fails on the base (no app takes focus) and on the fix without the off-row part
+(the focus vanishes at the end of the first row) and passes in en, ru and ar with the fix.
 
 ## services.jar (`services.py`, `framework.tsv`)
 

@@ -3,7 +3,9 @@
 """Emulator mutants of the quick menu tiles (2026-11-24, any row of the full menu as a tile): each mutant breaks
 one rule of the Android side (the tile works its row of the full menu, the strip, the greyed tile, the editor's All
 settings list) and test/ui/quick_walk.py on the X50 Ultra (or, where named, the Z9X) test APK must turn red; the iris
-mutants run test/ui/iris_tile_walk.py on the TITAN H0063 test APK. The host side has its mutants in test/mutate.py. Edits the files IN PLACE and puts each one back: run it only on a scratch clone, with an emulator.
+mutants run test/ui/iris_tile_walk.py on the TITAN H0063 test APK, the window swap mutants test/ui/ok_after_swap_walk.py
+on the Z9X one, the side panel mutants test/ui/shortcut_3d_walk.py on the TITAN H0063 one, the key back mutants
+test/ui/key_back_walk.py on the TITAN H0063 one. The host side has its mutants in test/mutate.py. Edits the files IN PLACE and puts each one back: run it only on a scratch clone, with an emulator.
 
     python3 apps/core/lumen-menu/test/ui/mutate_quick.py SERIAL [OUT]
     MUT_ONLY=REGEX ...   only the mutants whose name matches
@@ -17,10 +19,13 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.dirname(os.path.dirname(HERE))
 P = os.path.join(MOD, "src/org/lumen/projector/")
-MC, UI = P + "panel/MenuController.java", P + "ui/PageAccess.java"
+MC, UI, QP = P + "panel/MenuController.java", P + "ui/PageAccess.java", P + "panel/QpdPanel.java"
 MODELS = {"x50": ("g0111", "X50Projector", ["picture.memc", "picture.dynamic_black", "--via", "Professional settings"]),
-          "z9x": ("horse_popular", "Z9xProjector", ["picture.memc", "picture.ai_contrast"]),
-          "titan_iris": ("h0063", "X50Projector", [], "iris_tile_walk.py")}
+          "z9x": ("g0082", "Z9xProjector", ["picture.memc", "picture.ai_contrast"]),
+          "titan_iris": ("h0063", "X50Projector", [], "iris_tile_walk.py"),
+          "z9x_swap": ("g0082", "Z9xProjector", [], "ok_after_swap_walk.py"),
+          "titan_3d": ("h0063", "X50Projector", [], "shortcut_3d_walk.py"),
+          "titan_keyback": ("h0063", "X50Projector", ["--iris"], "key_back_walk.py")}
 MUTANTS = [
     ("choice tile: OK no longer steps", MC, "PageAccess.cycle((ChoiceRow) row);\n", "PageAccess.activate((Row) row);\n"),
     ("choice tile: no round to the first option", UI, "        if (r.getSelected() + 1 >= choiceCount(r)) r.setSelected(-1);", ""),
@@ -49,6 +54,32 @@ MUTANTS = [
      "        if (pl.as == Presentation.SLIDER) {\n            QpdSliderRow r = sliderOf(pl.id);",
      "        if (pl.as == Presentation.SLIDER && !MenuSpec.isSliderTile(pl.id)) {\n            QpdSliderRow r = sliderOf(pl.id);", "titan_iris"),
     ("editor: reset keeps the user's menu", os.path.join(MOD, "src/org/lumen/menu/quick/QuickEditor.java"), "    public void reset() {\n", "    public void reset() { if (true) return;\n"),
+    # user report 2026-12-01: OK dead on every tile after the brightness key, then the settings key (window swap)
+    ("window swap: the editor of the old window stays", MC,
+     "        if (edit != null && editPanel == old) endEditor();\n", "", "z9x_swap"),
+    ("window swap: the picture strip of the old window stays", MC,
+     "        if (adjust != null && adjust.active() && stripPanel == old) adjust.stop();\n", "", "z9x_swap"),
+    # user report 2026-12-02 (TITAN Noir Max beta18): the 3D key over Professional settings left the 3D window unseen
+    ("side panel: a page pushed during its fade out stays faded out", QP,
+     "        boolean wasOpen = popup.getVisibility() == View.VISIBLE && !popupLeaving;",
+     "        boolean wasOpen = popup.getVisibility() == View.VISIBLE;", "titan_3d"),
+    ("side panel: its fade out not marked", QP, "        popupLeaving = true;\n", "", "titan_3d"),
+    # TITAN Noir Max user (beta19): BACK after a remote key's page went to the card first (stock: closes at once)
+    ("key back: BACK on the key's page goes up a level", QP,
+     "        if (keyEntry.backCloses(stack.size())) return false;     // a remote key's page: BACK closes, as stock\n", "",
+     "titan_keyback"),
+    ("key back: the key's page never named", MC, "        if (opens != before && ours() && !panel.isBar()) panel.keyOpened();",
+     "        if (false) panel.keyOpened();", "titan_keyback"),
+    ("key back: a pop below the key's page keeps the rule", QP,
+     "        Page top = stack.pop();\n        keyEntry.popped(stack.size());\n", "        Page top = stack.pop();\n", "titan_keyback"),
+    ("key back: every open names the key's page (a Home tile too)", MC,
+     "        show(section, null);\n    }\n",
+     "        int b = opens;\n        show(section, null);\n        keyOpened(b);\n    }\n", "titan_keyback"),
+    ("side panel: shown again but still marked (pops in again on every page change)", QP,
+     "        popupLeaving = false;\n", "", "titan_3d"),
+    # no mutant for showPopup's animate().cancel(): without it the drawn panel is the same (the fade in starts after the
+    # fade out, so its alpha is the last one written in every frame, and the fade out's end action does nothing while a
+    # page is pushed); it only spares those extra writes
 ]
 
 

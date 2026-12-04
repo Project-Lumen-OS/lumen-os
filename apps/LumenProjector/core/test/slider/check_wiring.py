@@ -14,7 +14,7 @@ HB = os.path.abspath(os.path.join(HERE, "..", ".."))
 # the one projector app: an HB source is in this folder (or the assembled tree of
 # build.sh), in the HB family adapter or in the core
 GSI_ROOT = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
-SRC_BASES = (HB, os.path.join(GSI_ROOT, "apps/LumenProjector/vendor/xgimi/aidl-gmpf"),
+SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"),
              os.path.join(GSI_ROOT, "apps/LumenProjector/core"))
 
 

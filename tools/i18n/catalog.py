@@ -26,6 +26,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LOCALES = ["ar", "be", "de", "es", "fr", "it", "ja", "kk", "ko", "pl", "pt", "pt-rBR", "ru", "tr", "uk", "zh-rCN",
            "zh-rTW"]
 MODULE = "apps/core/lumen-common-strings"
+SHARED = {ln.split("#", 1)[0].strip() for ln in open(os.path.join(
+    ROOT, "apps/LumenProjector/core.shared"), encoding="utf-8")} - {""}     # the core files every projector app takes
 STRING_RE = re.compile(r'(?ms)^[ \t]*<string\s+name="([^"]+)"([^>]*)>(.*?)</string>[ \t]*\n')
 
 
@@ -52,14 +54,19 @@ def load_all():
     """{(app, key): {locale: raw text}} of every translatable string in apps/*/res (aliases included as raw text)."""
     data = {}
     # an app is apps/<app>/res, a body module that is a whole app (apps/core/<module>, module.conf body=yes) or a
-    # shared app layer apps/common/<layer>/res (source app common/<layer>, e.g. the projector texts of every model)
+    # strings files every projector app takes (apps/LumenProjector/core.shared: source app common/projector)
     for f in sorted(set(git_files("apps/*/res/values*/*.xml") + git_files("apps/core/*/res/values*/*.xml")
-                        + git_files("apps/common/*/res/values*/*.xml"))):
+                        + git_files("support/apps/*/res/values*/*.xml")
+                        + git_files("apps/overlays/*/res/values*/*.xml"))):
         parts = f.split("/")
+        if parts[0] == "support":                                # a developer app (support/apps/X): source app X
+            parts = parts[1:]
         if len(parts) == 6 and parts[1] == "core":            # a core module: source app core/<module>
             parts = [parts[0], "core/" + parts[2]] + parts[3:]
-        if len(parts) == 6 and parts[1] == "common":            # a shared app layer: source app common/<layer>
-            parts = [parts[0], "common/" + parts[2]] + parts[3:]
+        if f.startswith("apps/LumenProjector/core/res/") and "res/values/" + parts[-1] in SHARED:
+            parts = [parts[0], "common/projector"] + parts[3:]
+        if len(parts) == 6 and parts[1] == "overlays":          # a shared overlay: source app overlays/<name>
+            parts = [parts[0], "overlays/" + parts[2]] + parts[3:]
         if len(parts) != 5:
             continue
         app, loc = parts[1], locale_of(parts[3])

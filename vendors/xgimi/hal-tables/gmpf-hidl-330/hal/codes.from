@@ -1,0 +1,11 @@
+# vendors/xgimi/hal-tables/gmpf-hidl-330/hal/codes.from: the HIDL gmpf codes of the RS 20 models of the 330-method IGmpf2 library (stock table of v1.6.55), derived BY METHOD NAME
+# from the Z9X call list (vendors/xgimi/tools/hal/derive.py, python3 vendors/xgimi/tools/hal/gen_codes.py --write): every RS 20 firmware numbers
+# IGmpf2 its own way (v1.6.52 312 methods, v1.6.55 330, the Z9X 333), so no number here is written by hand.
+calls	devices/g0082/hal/codes.tsv
+ref	IGmpf	vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv	BpHwGmpf
+ref	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv	BpHwGmpf2
+stock	IGmpf	vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.55.tsv	BpHwGmpf
+stock	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.55.tsv	BpHwGmpf2
+java	ProjectorBase@rs20-hal330	vendors/xgimi/hal-tables/gmpf-hidl-330/hal/app/src/org/lumen/projector/hal/HalCodes.java
+map	vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java	vendors/xgimi/hal-tables/gmpf-hidl-330/hal/app/src/org/lumen/projector/hal/Z9xCodes.java
+menu	vendors/xgimi/hal-tables/gmpf-hidl-330/gmpf-hidl-330.menu.json	vendors/xgimi/lines/rs20/rs20.menu.json

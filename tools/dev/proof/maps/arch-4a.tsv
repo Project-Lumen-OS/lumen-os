@@ -1,0 +1,11 @@
+# arch-4ab-1203 (architecture cleanup 4a, the vendor layer: the XGIMI HAL adapters): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The adapters of the one projector app leave the generic app folder for the XGIMI
+# vendor folder (the design notes: vendors/<vendor>/hal/<family>); the Java package paths inside them stay, so every
+# recipe assembles the same tree from its new base lines. Files whose bytes reach an APK (packed sources, the menu
+# profiles' "adapter" asset value, the vendor.conf asset) keep the old path text until an APK-changing round.
+apps/LumenProjector/vendor/xgimi/aidl-gmpf	vendors/xgimi/hal/aidl-gmpf
+apps/LumenProjector/vendor/xgimi/gmpf	vendors/xgimi/hal/gmpf
+apps/LumenProjector/vendor/xgimi/hidl	vendors/xgimi/hal/hidl
+apps/LumenProjector/vendor/xgimi/hidl-gmpf	vendors/xgimi/hal/hidl-gmpf
+apps/LumenProjector/vendor/xgimi/mt9681-aidl	vendors/xgimi/hal/mt9681-aidl
+apps/LumenProjector/vendor/xgimi/play6-hidl	vendors/xgimi/hal/play6-hidl

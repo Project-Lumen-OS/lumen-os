@@ -11,7 +11,7 @@ Licensing of this repository:
   - Files written by other people keep their own licences, and a file that mixes upstream code with
     our changes stays under the upstream licence. THIRD_PARTY_NOTICES.md lists every such part:
     Android Open Source Project and LineageOS files (Apache-2.0, LICENSES/Apache-2.0.txt),
-    apps/LumenAirPlay (GPL-3.0, apps/LumenAirPlay/LICENSE), Material Symbols icons (Apache-2.0),
+    apps/airplay (GPL-3.0, apps/airplay/LICENSE), Material Symbols icons (Apache-2.0),
     Lucide icons (ISC, LICENSES/ISC-Lucide.txt), the Inter typeface (SIL Open Font License 1.1) and
     CC BY artwork.
   - Git submodules under apps/third_party keep their own licences: UxPlay (GPL-3.0), libplist
@@ -31,7 +31,7 @@ What this repository does not contain:
     terms. The published system image ("Lumen OS without Google", tools/build_system.sh GMS=0) does
     not contain them either. Users can add them on their own projector from their own MindTheGapps
     download (installer command 'gapps'). The install guide names the exact upstream file and its
-    official URL. installer/lib/gapps_allow.txt (a copy of tools/ota/image/gapps_allow.txt) holds only
+    official URL. installer/lib/gapps_allow.txt (a copy of release/ota/image/gapps_allow.txt) holds only
     the sha256, sizes and paths of that zip and its files.
   - MediaTek or XGIMI binaries. Public images carry 0-byte placeholders. The installer copies the
     nine MediaTek and XGIMI codec and audio files from the user's own projector
@@ -44,6 +44,6 @@ projects, unmodified unless a patch in lineage/patches says otherwise):
     /system/etc/NOTICE.xml.gz.
   - LineageOS 21, Apache License 2.0 (and the licenses of its components).
   - Prata (Copyright 2011 The Prata Project Authors) and Onest (Copyright 2021 The Onest Project
-    Authors) fonts, SIL Open Font License 1.1, inside Lumen Home (apps/LumenHome/assets/fonts, with
+    Authors) fonts, SIL Open Font License 1.1, inside Lumen Home (apps/home/assets/fonts, with
     their OFL texts). The boot animation (tools/brand/gen_bootanim.py) is drawn from geometry and
     uses no font.

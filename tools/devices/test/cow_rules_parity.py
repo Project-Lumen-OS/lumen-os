@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """The rules for the *-cow leftovers of a finished update, kept the same in every installer (reads only).
 
-The in-trial installer (apps/LumenDsuInstall Snapshots.java) is the reference: it reads /metadata/ota like stock
+The in-trial installer (apps/live-installer Snapshots.java) is the reference: it reads /metadata/ota like stock
 libsnapshot and clears only what Snapshots.clearable proves stale. It and Lumen Installer's early word (core/StockUpdate.java
 judging the probe of assets/lumen_installer.sh) read the state file and name the files and snapshot devices through one
 module (apps/core/lumen-snapshot UpdateState); the probe script must name the same files and devices.
@@ -21,12 +21,12 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MOD = "apps/core/lumen-snapshot/src/org/lumen/snapshot/UpdateState.java"
-SNAP = "apps/LumenDsuInstall/src/org/lumen/dsuinstall/Snapshots.java"
-STOCK = "apps/LumenInstaller/src/org/lumen/installer/core/StockUpdate.java"
-LISH = "apps/LumenInstaller/assets/lumen_installer.sh"
+SNAP = "apps/live-installer/src/org/lumen/dsuinstall/Snapshots.java"
+STOCK = "apps/installer/src/org/lumen/installer/core/StockUpdate.java"
+LISH = "apps/installer/assets/lumen_installer.sh"
 PCSH = "installer/lumen-install.sh"
 PCPS = "installer/lumen-install.ps1"
-CCT = "apps/LumenDsuInstall/test/CowClearTests.java"
+CCT = "apps/live-installer/test/CowClearTests.java"
 HAVE = all(os.path.isfile(os.path.join(ROOT, x)) for x in (MOD, SNAP, STOCK, LISH, CCT))
 BAD = []
 

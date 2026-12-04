@@ -1,0 +1,11 @@
+# Recipe of Lumen Keyboard (com.android.inputmethod.leanback, APK name LumenKeyboard) for every model, read by
+# tools/devices/assemble_app.py (find_recipe falls back to it): the theme of every Lumen screen (apps/core/lumen-ui;
+# res/values/dimens.xml and color.xml are generated from tools/theme/tokens.json) and the one Inter file of the
+# shared menu with its licence, then the keyboard. One APK for every model, signed by each image recipe.
+app       LumenKeyboard
+module    lumen-ui
+file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
+file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
+top       apps/keyboard
+# never part of an app tree: build output, tests, tools, APKs, notes
+skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store app.layers

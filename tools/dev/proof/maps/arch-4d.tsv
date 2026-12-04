@@ -1,0 +1,15 @@
+# arch-4d-1203 (architecture cleanup 4d, the XGIMI vendor tools): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The HAL code table tools (method-name tables, stock extraction, the code checks),
+# the vendor stock extractor and the Play 6 HIDL provenance hash are XGIMI tools: vendors/xgimi/tools. The two Play 6
+# HAL guards, their tree helper and the handshake baseline they pin test the Play 6 HIDL adapter: its test folder
+# vendors/xgimi/hal/play6-hidl/test (the adapter itself moves there in step 4a).
+tools/hal	vendors/xgimi/tools/hal
+# hidl_stock.py stays: vendors/xgimi/vendor.conf (an asset of HbProjector and Play6Projector) runs it as
+# extract.hal-codes and every stock table it wrote names it in its header; it moves with the next APK-changing round
+tools/hal/hidl_stock.py	tools/hal/hidl_stock.py
+tools/vendor/extract.py	vendors/xgimi/tools/extract.py
+tools/play6/hidl_hash.py	vendors/xgimi/tools/hal/hidl_hash.py
+tools/play6/check_play6_hal.py	vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py
+tools/play6/check_handshake.py	vendors/xgimi/hal/play6-hidl/test/check_handshake.py
+tools/play6/play6_tree.py	vendors/xgimi/hal/play6-hidl/test/play6_tree.py
+tools/play6/baseline	vendors/xgimi/hal/play6-hidl/test/baseline

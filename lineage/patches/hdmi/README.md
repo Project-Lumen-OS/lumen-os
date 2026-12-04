@@ -6,7 +6,7 @@ service (all families: Z9X, HB, RS 20, X50 line). See the patch header for the r
 `0002-hdmi-standby-stock.patch`: which `<Standby>` from an HDMI device puts the projector to sleep, as the stock XGIMI
 framework of each model decides it (LineageOS 21 obeys only the current active source, so a voice speaker's "turn off"
 on Home or on another input was dropped). Every family: any device's `<Standby>`; the Z9X image sets
-`ro.lumen.cec.standby_rule=active_seen` (overlay/v1/build_prop_v1.txt) for the Z9X 6.15.62 rule: any device until another
+`ro.lumen.cec.standby_rule=active_seen` (devices/g0082/image/build_prop_v1.txt) for the Z9X 6.15.62 rule: any device until another
 device sent `<Active Source>` since the last standby, then only the active source. Evidence in the patch header; built
 into services.jar with 0001 (`services.py` applies every `0*.patch` in name order).
 

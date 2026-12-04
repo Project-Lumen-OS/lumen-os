@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A remote with the focus key on its side (devices/_remotes/focus_guide.tsv token focus_guide_side: the B990C remote,
+<!-- A remote with the focus key on its side (the vendor's remotes/focus_guide.tsv, token focus_guide_side: the B990C remote,
      stock SystemUI ic_focus_guide_remote_b990c / newsettings anim_remote_focus_guide_b990c), drawn for the small hint
      area of QpdTip FOCUS_SIDE: the view cropped to the remote, the side focus key with its two press rings in the accent
      colour. No model ships this remote today (focus_guide.tsv model rows), kept for the B990C row of the table. -->

@@ -21,7 +21,7 @@ mkdir -p "$OUT/pure" "$OUT/android"
   "$HERE"/src/org/lumen/qr/*.java
 echo "ok   android: the module compiles against android-34"
 other=$(grep -rlE 'ECC_PER_BLOCK|class Qr(Code)? ' --include=*.java "$G/apps/core" "$G/apps/LumenProjector/core/src" \
-  "$G/apps/LumenProjector/host/activity/src" "$G/apps/LumenProjector/vendor/xgimi/mt9681-aidl/src" "$G/apps/LumenProjector/vendor/xgimi/play6-hidl/src" "$G/apps/LumenSetup/src" \
+  "$G/apps/LumenProjector/host/activity/src" "$G/vendors/xgimi/hal/mt9681-aidl/src" "$G/vendors/xgimi/hal/play6-hidl/src" "$G/apps/setup/src" \
   | grep -v "^$HERE/src/" || true)
 if [ -n "$other" ]; then
   echo "FAIL another QR encoder: $other"

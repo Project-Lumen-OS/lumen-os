@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Generate values-<locale>/strings*.xml for org.lumen.projector, .tvinput, .airplay, .home, .setup and
-.updater from
+"""Generate values-<locale>/strings*.xml for org.lumen.projector, .tvinput, .airplay, .home, .setup, .updater
+and .files from
 compact per-language sources (langs/<locale>.txt), and validate every locale dir
 (including hand-written ones such as values-ru) against the English base.
-Target common = apps/common/projector/res: the strings files that the projector apps share (listed in
-apps/common/projector/FILES); the projector target skips them, and every projector recipe takes them
-from there as a base layer.
+Target common = the strings files of apps/LumenProjector/core/res listed in apps/LumenProjector/core.shared (the
+files every projector app takes, also the apps that take the core by lists); the projector target skips them and the
+common target takes only them.
 
 Source format (UTF-8):
-    @<app>/<file>          app = projector | common | tvinput | airplay | home | setup | updater | miracast, file = strings_panel.xml ...
+    @<app>/<file>          app = projector | common | tvinput | airplay | home | setup | updater | miracast | files, file = strings_panel.xml ...
     key=text               plain text, no XML escaping (the generator escapes)
     key#quantity=text      plural item
     # comment / blank lines ignored
@@ -26,15 +26,17 @@ import os, re, sys, glob
 import xml.etree.ElementTree as ET
 
 APPS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # gsi/apps (this file: apps/i18n/gen.py)
-RES = {"projector": APPS + "/LumenProjector/core/res", "tvinput": APPS + "/LumenTvInput/res",
-       "airplay": APPS + "/LumenAirPlay/res",
+RES = {"projector": APPS + "/LumenProjector/core/res", "tvinput": APPS + "/tvinput/res",
+       "airplay": APPS + "/airplay/res",
        # Lumen OS 1.0: new apps; every values-<locale>/strings.xml of these is generated
-       "home": APPS + "/LumenHome/res", "setup": APPS + "/LumenSetup/res",
+       "home": APPS + "/home/res", "setup": APPS + "/setup/res",
        "updater": APPS + "/core/lumen-updater/res",
        # screen mirroring receiver (Miracast sink), every values-<locale>/strings.xml generated
-       "miracast": APPS + "/LumenMiracast/res",
-       # strings files shared by the projector apps (single source, copied by apps/common/sync.sh projector)
-       "common": APPS + "/common/projector/res",
+       "miracast": APPS + "/miracast/res",
+       # Files (file manager), every values-<locale>/strings.xml generated
+       "files": APPS + "/files/res",
+       # the core's strings files every projector app takes (apps/LumenProjector/core.shared; same folder as projector)
+       "common": APPS + "/LumenProjector/core/res",
        # the shared string module: every text two places show, once (tools/i18n/share.py); the others alias it
        "strings": APPS + "/core/lumen-common-strings/res"}
 BASE_GLOB = {"strings": "lumen_strings*.xml"}     # the base files of a target, default strings*.xml
@@ -42,7 +44,7 @@ BASE_GLOB = {"strings": "lumen_strings*.xml"}     # the base files of a target, 
 # core.features stock-labels-aidl, curtain-align), translated from its stock trees by hand
 NOT_GENERATED = {"projector": ("strings_hb.xml", "strings_hb_curtain.xml", "strings_hb_game.xml")}
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHARED = APPS + "/common/projector/FILES"     # paths relative to an app dir; the projector target skips these
+SHARED = APPS + "/LumenProjector/core.shared"     # paths relative to the core; the projector target skips these
 
 # locale -> list of output dirs (values-pt and values-pt-rBR are the same text)
 LOCALES = {
@@ -123,7 +125,7 @@ def parse_res(path):
 
 
 def shared_files():
-    """Paths listed in apps/common/projector/FILES (empty set while there is none)."""
+    """Paths listed in apps/LumenProjector/core.shared (empty set while there is none)."""
     if not os.path.exists(SHARED):
         return set()
     with open(SHARED, encoding="utf-8") as fh:
@@ -137,6 +139,8 @@ def base_files():
         for f in sorted(glob.glob(res + "/values/" + BASE_GLOB.get(app, "strings*.xml"))):
             if app == "projector" and "res/values/" + os.path.basename(f) in shared:
                 continue  # target common
+            if app == "common" and "res/values/" + os.path.basename(f) not in shared:
+                continue  # target projector (the same folder)
             if os.path.basename(f) in NOT_GENERATED.get(app, ()):
                 continue
             b = parse_res(f)

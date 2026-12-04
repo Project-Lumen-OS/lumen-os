@@ -37,8 +37,8 @@ else tar -xzf "$T/ref-1.0.10.tgz" -C "$OUT/old"; fi
 # ---- the shared menu on the Z9X
 # RENDER_TREE / RENDER_PROFILE: an assembled tree and a profile to walk instead (mutate.py)
 if [ -n "${RENDER_TREE:-}" ]; then cp -R "$RENDER_TREE" "$OUT/tree"
-else python3 -B "$ROOT/tools/devices/assemble_app.py" --root "$ROOT" --device horse_popular --app Z9xProjector --out "$OUT/tree" >/dev/null; fi
-PROFILE=${RENDER_PROFILE:-$ROOT/devices/horse_popular/menu.json}
+else python3 -B "$ROOT/tools/devices/assemble_app.py" --root "$ROOT" --device g0082 --app Z9xProjector --out "$OUT/tree" >/dev/null; fi
+PROFILE=${RENDER_PROFILE:-$ROOT/devices/g0082/menu.json}
 N="$OUT/tree/src/org/lumen/projector/panel"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/nc" "$OUT/tree/src/org/lumen/menu"/*.java \
   "$OUT/tree/src/org/lumen/menu/utils/Texts.java" \

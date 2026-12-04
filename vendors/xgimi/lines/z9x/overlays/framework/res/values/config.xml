@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Z9X v6.1 / v6.2 power-key configuration (org.lumen.overlay.framework, static RRO on "android",
+     priority 2000, so these values win over TvFrameworkOverlay (0) and the Lineage product RRO (1)).
+     Names, types and values checked in the Lineage 21 source (~/lineage on the build laptop):
+       frameworks/base/core/res/res/values/config.xml:1150 config_longPressOnPowerBehavior (integer)
+       frameworks/base/core/res/res/values/config.xml:3641 config_globalActionsList (string-array,
+         translatable="false"); symbols.xml:453 / 1268.
+     Requirements: v6.1 requirements "Power, long press";
+     stock analysis (verdict.corrected_decisions) and
+     stock analysis -->
+<resources>
+    <!-- v6.5 (review 6.5, PowerKey): 0 = SHORT_PRESS_POWER_NOTHING (Lineage 21 config.xml
+         config_shortPressOnPowerBehavior, PhoneWindowManager SHORT_PRESS_POWER_NOTHING). Every
+         user power key is KEYCODE_STB_POWER (org.lumen.projector: lamp-only standby, the display stays
+         on). What is still KEYCODE_POWER (the factory remotes, a phone remote app's POWER, and
+         KEYCODE_TV_POWER, which PhoneWindowManager turns into POWER on a leanback TV) used to call
+         goToSleep while Android is awake, also during our standby: a display-off sleep, and the next
+         wake power-cycles the display chain (LightsHAL panel off/on, PNL_CUST / VB1 / TCON, DLPC
+         re-lock), which leaves block noise in one quadrant. With 0 a short POWER while awake does
+         nothing; from a real sleep POWER still wakes (wake key, interceptKeyBeforeQueueing), and the
+         long press still opens the power menu (config_longPressOnPowerBehavior 1 below).
+         Accepted: the factory remotes and phone remote apps lose short-press sleep. Earlier note:
+         v6.1-6.4 kept the live value 1 (SHORT_PRESS_POWER_GO_TO_SLEEP). -->
+    <integer name="config_shortPressOnPowerBehavior">0</integer>
+
+    <!-- User decision (2026-10-04): short press = sleep (live value 1, lamp off through
+         org.lumen.projector PowerPolicy); long press = power menu with "Power off" and "Restart".
+         1 = LONG_PRESS_POWER_GLOBAL_ACTIONS (Lineage 21 config.xml:1150). Known issue to fix next:
+         a real shutdown on the Z9X powers itself back on after 20-40 s (a wake source; under test).
+         v6.2: these values now serve only KEYCODE_POWER, i.e. the IR remote, the keypad and the
+         factory remotes: the IR / keypad POWER fallback, which also works when org.lumen.projector is
+         down. The BT remote power key is KEYCODE_STB_POWER -> org.lumen.projector (own fade + sleep,
+         own 3-item power menu; res/xml/global_keys.xml). Values unchanged. -->
+    <integer name="config_longPressOnPowerBehavior">1</integer>
+
+    <!-- Power menu entries (config_globalActionsList, "power" and "restart"): res/values/lumen_power_menu.xml of the
+         one framework RRO apps/overlays/framework, the same for every model. -->
+
+    <!-- ================= Lumen OS 1.0 (plan C9: this file is the single editor of framework values) ====
+
+         Speed (speed spec 5): 32 -> 16 cached processes (ActivityManagerConstants
+         CUR_MAX_CACHED_PROCESSES = this value, the empty-process limit becomes 8). On v6.4, 20 boot
+         leftovers lived until the cap of 32 was hit; a TV needs about 10 warm apps at most. The same
+         value is pinned in DeviceConfig by Z9xDeviceConfigOverlay (a server value would win over a
+         device_config default, not over this resource).
+         Lumen OS 1.0.1: 16 -> 10. With Kinopoisk, TorrServe, Lampa, a player and WebView kept warm, the frozen
+         cached apps filled zram (635 of 819 MB swapped, 227 MB free on a test projector) and the UI lagged. -->
+    <integer name="config_customizedMaxCachedProcesses">10</integer>
+
+    <!-- Speed spec 3.3 / 6.1: the Google Assistant (Katniss) is removed from the image, so the
+         ASSISTANT role (roles.xml: defaultHolders = config_defaultAssistant,
+         fallBackToDefaultHolder = true) falls back to org.lumen.projector. Its RecentsActivity handles
+         android.intent.action.ASSIST: a long press on HOME (Lineage action SEARCH,
+         invocation_type 5) opens Recent apps; any other ASSIST opens Lumen Home search.
+         VoiceInteractionManagerService then writes Settings.Secure.assistant to that activity. -->
+    <string name="config_defaultAssistant" translatable="false">org.lumen.projector</string>
+
+    <!-- HDMI-CEC defaults: res/values/lumen_cec.xml, written by tools/devices/cec_defaults.py from
+         devices/_image/cec_defaults.tsv (the stock XGIMI values of every model, cec-standby-stock 2026-11-15).
+         Before the table this file set "Turn off devices with the projector" (tv_send_standby_on_sleep) ON and
+         <Set Menu Language> OFF; every XGIMI stock has the first OFF and the second ON. The wake on One Touch
+         Play stays OFF as before (stock). org.lumen.projector (cec.CecPolicy) arms the PM51 wake source cec0 only
+         while the user has "Turn on with an HDMI device" on (init: z9x_power.rc, z9x_power_cec.rc). -->
+
+    <!-- ================= Lumen OS 1.0.0 ====
+
+         Default screensaver: the living sky of Lumen Home (org.lumen.home.sky.SkyDreamService, kept
+         enabled in classic-launcher mode). TvFrameworkOverlay sets com.android.dreams.basic Colors,
+         and BasicDreams is removed from the image, so the old default pointed at a missing package.
+         SettingsProvider (DatabaseHelper.loadSecureSettings) copies this value into Settings.Secure
+         screensaver_default_component on a fresh userdata only; DreamManagerService falls back to it
+         when screensaver_components is empty or names a missing dream. The active choice
+         (screensaver_components) is not set here: Z9xProjector's one-shot dream defaults and the user
+         (TvSettings > Screen saver, quick panel) own it. -->
+    <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.sky.SkyDreamService</string>
+
+    <!-- ================= Lumen OS 1.0.1 final, build suffix e (UI resolution 4K, overlay/v1/z9x_uires) ====
+
+         Max UI width 3840: the 4K start of lumen-1.0.1-20261009d (a test projector, slot _a) did everything
+         right at 'on fs' (OSD region bound read-only, vendor.display-size 3840x2160, ro.config.size_override
+         3840,2160, density_override 640; SF mode / client target, HWC Display Region and GOP Layer / Dst all
+         3840x2160 at 17 s), but `wm size` said "Physical size: 3840x2160 / Override size: 1920x1080" and
+         `dumpsys window displays` "init=3840x2160 640dpi base=1920x1080 640dpi", so z9x_uires.sh check failed
+         ("check: WM 1920x1080, GOP 1920x1080->3840x2160") and restarted once into 1080p, as designed.
+         Cause: `cmd overlay lookup android android:integer/config_maxUiWidth` = 1920, from TvFrameworkOverlay
+         (com.android.tv.overlay.framework, device/google/atv/overlay/TvFrameworkOverlay/res/values/config.xml:173;
+         framework default 0 = no cap, core/res/res/values/config.xml:4581, symbols.xml:3866). WindowManagerService
+         (:1181) hands it to DisplayContent, whose updateBaseDisplayMetrics (DisplayContent.java:3099) clamps
+         the base width to it and scales the height, and setForcedSize (:3172) clamps a forced size too, so
+         neither ro.config.size_override nor `wm size 3840x2160` can get past 1920.
+         3840 = the panel and the largest mode (z9x_uires MODES): 4K runs 1:1; 2K debug (2560) is no longer
+         capped either; 1080p (1920 wide) is below the cap, so nothing changes there. This RRO is ordered after
+         TvFrameworkOverlay and the Lineage product RRO (priority 2000, see AndroidManifest.xml), so its value
+         wins. Device check: `cmd overlay lookup android android:integer/config_maxUiWidth` prints 3840, and in
+         4K `wm size` shows no "Override size". Build guard: tools/lumen_v1.sh preflight (lumen_checks.py
+         maxui) refuses an APK set whose Z9xFrameworkKeysOverlay.apk lacks a value >= 3840 while
+         ro.z9x.uires.allow=1. -->
+    <integer name="config_maxUiWidth">3840</integer>
+</resources>

@@ -1,7 +1,7 @@
-# g0111: its gmpf AIDL rows beyond devices/_hal/gmpf-aidl/base.tsv (tools/hal/gen_codes.py)
+# g0111: its gmpf AIDL rows beyond vendors/xgimi/hal-tables/gmpf-aidl/base.tsv (vendors/xgimi/tools/hal/gen_codes.py)
 head	# aidl_codes.tsv: все транзакции HAL проектора xgimi.hardware.gmpf V1 на X50 (G0111, mt9681), из стокового дампа 2026-11-01.
 head	# Хэш интерфейса 715affd032170b4d256c28c9bbc3c6cbaf5de492 (у HB 908de964...). 14 сервисов, 1199 строк (1139 методов, 12 callback, 48 meta).
-head	# Сделано генераторами HB (devices/goat_elegant/research/gen: ndk_codes.py по vendor/lib/xgimi.hardware.gmpf-V1-ndk.so sha256 afc5c7fe...,
+head	# Сделано генераторами HB (devices/g0130/research/gen: ndk_codes.py по vendor/lib/xgimi.hardware.gmpf-V1-ndk.so sha256 afc5c7fe...,
 head	# java_codes.py по system_ext/framework/com.xgimi.middle.jar sha256 0e860b7a..., merge_codes.py: 0 расхождений) на билдере в
 head	# ~/devices/g0111_mt9681/work/gen. Все 1111 методов HB есть здесь с тем же кодом и сигнатурой; 40 новых в new_vs_hb.tsv.
 +	DisplayManager	207	isKeystoneAdjusted	KeystoneAdjustedResult_st(int)	int, IDisplayType::KeystoneAdjustedResult_st*	method	ndk+java

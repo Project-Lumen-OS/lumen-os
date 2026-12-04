@@ -6,7 +6,7 @@
 #   sh apps/core/lumen-menu/test/ui/run_prokeys.sh SERIAL [OUT [SHOTS [RENDERS]]]
 # MODELS="codename:App ..." (default the TITAN h0063 and the X50 Ultra g0111); TREE_PATCH as build.sh (a film frame:
 # a script that copies a JPEG to TREE/assets/walk_bg.jpg). DEVICE_MODELS="codename:App:pages ..." (default Z9X
-# horse_popular, HB goat_elegant: family, Play 6 dragon_healthy: play6): the models whose professional page their own
+# g0082, HB g0130: family, Play 6 g0058: play6): the models whose professional page their own
 # code builds, walked with --pages over the walk's HAL stand-in, in the family's overlay window (SYSTEM_ALERT_WINDOW).
 set -eu
 SERIAL=${1:?serial}
@@ -39,7 +39,7 @@ for pr in ${MODELS:-h0063:X50Projector g0111:X50Projector}; do
   "$ADB" -s "$SERIAL" uninstall "$pkg" >/dev/null 2>&1 || true
   first=0
 done
-for pr in ${DEVICE_MODELS:-horse_popular:Z9xProjector:family goat_elegant:HbProjector:family dragon_healthy:Play6Projector:play6}; do
+for pr in ${DEVICE_MODELS:-g0082:Z9xProjector:family g0130:HbProjector:family g0058:Play6Projector:play6}; do
   d=${pr%%:*} r=${pr#*:}; a=${r%%:*} pg=${r#*:}
   # the walk reaches the family's menu and HAL front by reflection: their sources go into the APK by name
   case $pg in

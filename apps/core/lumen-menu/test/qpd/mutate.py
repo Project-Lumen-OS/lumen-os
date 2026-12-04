@@ -24,8 +24,8 @@ CARD = PJ + 'panel/QpdCard.java'
 STY = PJ + 'panel/QpdStyle.java'
 QES = PJ + 'panel/QuickEditSheet.java'
 OUT = PJ + 'panel/OutputSheet.java'
-ROW = 'apps/common/projector/src/org/lumen/projector/ui/Row.java'
-Z9XF = 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java'
+ROW = 'apps/LumenProjector/core/src/org/lumen/projector/ui/Row.java'
+Z9XF = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java'
 
 MUTANTS = [
     ('section popup keeps the rows of the card tiles', CTL, '        for (String sec : spec.popups.keySet()) tilePopup(sec);\n', ''),
@@ -51,7 +51,16 @@ MUTANTS = [
     ('pane keys never mirrored', SRC, '        if (!right) return dir;\n', '        if (true) return dir;\n'),
     ('pane keys mirrored on the left side', SRC, '        if (!right) return dir;\n', ''),
     ('pane keys turn UP into LEFT', SRC, 'return dir == LEFT ? RIGHT : dir == RIGHT ? LEFT : dir;', 'return dir == LEFT ? RIGHT : LEFT;'),
-    ('card move ignores the side', PAN, 'host::hasPopup, card::isSlider, right);', 'host::hasPopup, card::isSlider, false);'),
+    ('card move ignores the side', PAN, 'host::hasPopup, card::isSlider, right, card::span);', 'host::hasPopup, card::isSlider, false, card::span);'),
+    # two wide tiles side by side (qmenu-wrap-1202): UP / DOWN by place, the card draws the packer's widths
+    ('card move by column again', PAN, 'host::hasPopup, card::isSlider, right, card::span);', 'host::hasPopup, card::isSlider, right);'),
+    ('editor card move by column again', PJ + 'panel/QuickEditMode.java', 'k -> false, k -> false, false, c::span);', 'k -> false, k -> false);'),
+    ('UP between tile rows by column', SRC, ': column(row.get(c), up, c, span);', ': Math.min(c, up.size() - 1);'),
+    ('DOWN between tile rows by column', SRC, ': column(row.get(c), dn, c, span), 0};', ': Math.min(c, dn.size() - 1), 0};'),
+    ('UP into the header by place', SRC, 'nc = r - 1 == 0 ? Math.min(c, up.size() - 1) : column', 'nc = r < 0 ? 0 : column'),
+    ('DOWN from the header by place', SRC, 'r == 0 ? Math.min(c, dn.size() - 1) :', 'r < 0 ? 0 :'),
+    ('a cell without a place still moves by place', SRC, '            if (s == null) return Math.min(c, to.size() - 1);\n', '            if (s == null) return 0;\n'),
+    ('card tiles at the old widths', PJ + 'panel/QpdCard.java', 'x + l.width(i), l.top + l.height', 'x + 272, l.top + l.height'),
     ('side sheet placed from the left', PAN, '            side(lp, QpdLayout.SIDE_X);\n', '            lp.leftMargin = px(QpdLayout.SIDE_X);\n'),
     ('sheet page placed from the left', PAN, '            side(lp, isAllMode() ? QpdLayout.ALL_X : QpdLayout.SIDE_X);',
      '            lp.leftMargin = px(isAllMode() ? QpdLayout.ALL_X : QpdLayout.SIDE_X);'),
@@ -343,7 +352,7 @@ MUTANTS = [
      'int grey = -1;'),
     ('a disabled row dimmed by transparency again', ROW, '        setAlpha(1f);                                       // the grey',
      '        setAlpha(enabled ? 1f : 0.4f);                                       // the grey'),
-    ('Theme grey drifts from the menu grey', 'apps/common/projector/src/org/lumen/projector/ui/Theme.java',
+    ('Theme grey drifts from the menu grey', 'apps/LumenProjector/core/src/org/lumen/projector/ui/Theme.java',
      'TEXT_DISABLED = Color.DISABLED_DARK;', 'TEXT_DISABLED = 0xFF999999;'),
     ('icon: the 3D screens slide out of their box again', 'apps/core/lumen-menu/res/drawable/lumen_qpd_ic_3d.xml',
      'valueFrom="-1.4"', 'valueFrom="-2.4"'),

@@ -22,7 +22,7 @@ public final class MenuProfile {
 
     /**
      * Hint pictures lumen-menu can draw (QpdTip). A profile names one only where the stock menu has that picture. The
-     * focus guide has one per remote kind: the model's own remote decides it (devices/_remotes/focus_guide.tsv).
+     * focus guide has one per remote kind: the model's own remote decides it (vendors/<vendor>/remotes/focus_guide.tsv).
      */
     public static final Set<String> HINT_PICTURES = set("picture_mode", "rear_projection", "eye_follow", "eye_rest",
             "game_mode", "curtain_fit", "dynamic_black", "focus_guide_front", "focus_guide_side");
@@ -53,8 +53,13 @@ public final class MenuProfile {
 
     private static final Set<String> TOP = set("schema", "device", "model", "adapter", "features", "hints", "keys",
             "game_menu", "sections", "pending", "note");
+    /**
+     * A choice whose options have an order of their own (levels, numbers, on and off, times): {"ordered": true}, LEFT /
+     * RIGHT stop at its ends as stock. Without it a choice is a list of named modes that goes round ({@link #wraps}).
+     */
+    public static final String ORDERED = "ordered";
     private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "note", "summary", "support", "jack",
-            "name", "iface", "chart");
+            "name", "iface", "chart", ORDERED);
     /** The vendor hotspot interface of network.hotspot (ro.vendor.wifi.sap.interface of the stock dumps: ap0). */
     private static final java.util.regex.Pattern IFACE = java.util.regex.Pattern.compile("[a-z]+[0-9]+");
     private static final Set<String> GAME_KEYS = set("enabled", "items", "themes", "cec_detect", "note", "gated", "sound",
@@ -141,6 +146,9 @@ public final class MenuProfile {
                 }
             } else if (par.containsKey("options") || par.containsKey("support")) {
                 problem(id + ": only a choice has options and support");
+            }
+            if (par.containsKey(ORDERED) && (id.kind != FeatureKind.CHOICE || !Boolean.TRUE.equals(par.get(ORDERED)))) {
+                problem(id + ": \"ordered\" is only true and only on a choice (a list of named modes has no key)");
             }
             if (par.containsKey("chart") && (FeatureId.FOCUS_MANUAL != id || !FocusChart.SHORT.equals(par.get("chart"))
                     && !FocusChart.OFF.equals(par.get("chart")))) {
@@ -490,6 +498,19 @@ public final class MenuProfile {
 
     /** True when some option of the choice is offered only for some kinds of content ({@link SignalRule}). */
     public boolean hasSupport(FeatureId feature) { return !supportOf(feature).isEmpty(); }
+
+    public boolean ordered(FeatureId feature) {
+        return has(feature) && feature.kind == FeatureKind.CHOICE && Boolean.TRUE.equals(features.get(feature).get(ORDERED));
+    }
+
+    /**
+     * True for a choice of named modes (no "ordered" key): LEFT / RIGHT go round, past the last option the first and
+     * before the first the last (ChoiceStep.next; TITAN user 2026-12-01). False for an ordered choice, anything else and
+     * a feature the profile lacks.
+     */
+    public boolean wraps(FeatureId feature) {
+        return has(feature) && feature.kind == FeatureKind.CHOICE && !ordered(feature);
+    }
 
     /** The kinds of content {@code option} is offered for; empty = every kind. */
     public List<Signal> support(FeatureId feature, String option) {

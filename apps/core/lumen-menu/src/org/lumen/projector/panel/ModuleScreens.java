@@ -116,7 +116,7 @@ final class ModuleScreens {
     private static android.content.Intent screen(FeatureId f) {
         return new android.content.Intent(CASTING_ACTION).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
     }
-    /** The casting screen (apps/LumenAirPlay CastActivity): AirPlay, screen mirroring and DLNA on one page. */
+    /** The casting screen (apps/airplay CastActivity): AirPlay, screen mirroring and DLNA on one page. */
     static final String CASTING_ACTION = "org.lumen.cast.SCREEN";
 
     /** Module screens that open over the menu (it steps aside and comes back after, as the stock text dialogs). */

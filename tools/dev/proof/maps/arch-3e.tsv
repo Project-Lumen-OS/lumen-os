@@ -1,0 +1,15 @@
+# arch-3e-1202 (architecture cleanup 3e, apps/common dissolved): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The shared projector files are part of the one projector core (the recipes that
+# take the whole core get them with it, the Play 6 and MT9681 recipes take them by the lists core.shared and
+# X50Projector.projector), the HIDL transport is a file of the XGIMI HIDL layer, and the theme tokens, the brand
+# drawables and GeoIp.java sit in lumen-ui's share/ folder, which the apps take file by file (never module content).
+# Removed without a successor: apps/common/projector/README.txt (its rules are the header of core.shared).
+apps/common/projector/src	apps/LumenProjector/core/src
+apps/common/projector/res	apps/LumenProjector/core/res
+apps/common/projector/FILES	apps/LumenProjector/core.shared
+apps/common/projector/test/org/lumen/projector/voice/VoiceTest.java	apps/LumenProjector/core/test/voice/VoiceTest.java
+apps/common/projector/test/run_voice_test.sh	apps/LumenProjector/core/test/voice/run.sh
+apps/common/hal/HidlCaller.java	apps/LumenProjector/vendor/xgimi/hidl/src/org/lumen/projector/hal/HidlCaller.java
+apps/common/GeoIp.java	apps/core/lumen-ui/share/GeoIp.java
+apps/common/tokens.xml	apps/core/lumen-ui/share/tokens.xml
+apps/common/brand	apps/core/lumen-ui/share/brand

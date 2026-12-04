@@ -25,6 +25,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.menu.KeyEntry;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.EqBandsRow;
@@ -112,6 +113,18 @@ final class QpdPanel extends PagedPanel {
     /** Follows the shared theme live while the window shows (lumen-ui ThemeFade cross fade). */
     private ThemeFade fade;
     private Popup popup;
+    /**
+     * Set when the side panel starts its fade out (hidePopup), cleared when it is shown again (showPopup). A key action
+     * that takes the menu back to the card and pushes a page in the same turn (the remote's 3D action over the
+     * Professional settings page) finds the panel still VISIBLE: that page must bring it back in, else the fade out
+     * ends at alpha 0 and the page stays unseen while it has the keys.
+     */
+    private boolean popupLeaving;
+    /**
+     * The page a remote key opened (MenuController.showByKey): BACK on it closes the window at once, as stock newsettings
+     * closes a page an outside caller opened; a page opened from there goes back to it first (KeyEntry).
+     */
+    private final KeyEntry keyEntry = new KeyEntry();
     private OutputSheet sheet;
     /** The pencil editor's sheet in the panel's place (showSide), or null. */
     private View side;
@@ -256,10 +269,14 @@ final class QpdPanel extends PagedPanel {
         if (root != null) render(1);
     }
 
+    /** The page now on top is the one a remote key opened: BACK on it closes the window (KeyEntry). */
+    void keyOpened() { keyEntry.opened(stack.size()); }
+
     @Override
     public boolean pop() {
         if (stack.size() <= 1) return false;
         Page top = stack.pop();
+        keyEntry.popped(stack.size());
         PageAccess.hidden(top);
         if (stack.size() <= 1) cats = null;              // leaving All settings
         else if (isAllMode()) allFocusList = true;
@@ -281,6 +298,7 @@ final class QpdPanel extends PagedPanel {
     @Override
     protected boolean onBack() {
         if (side != null && host.onSideBack()) return true;
+        if (keyEntry.backCloses(stack.size())) return false;     // a remote key's page: BACK closes, as stock
         if (stack.peek() instanceof SheetPage) return pop();
         if (isAllMode() && root != null) {
             switch (QpdLayout.backStep(stack.size(), all.inList(root.findFocus()))) {
@@ -310,6 +328,7 @@ final class QpdPanel extends PagedPanel {
     void openAll(List<Cat> categories, int index, String anchorKey, View focusRow) {
         if (categories == null || categories.isEmpty()) return;
         while (stack.size() > 1) PageAccess.hidden(stack.pop());
+        keyEntry.popped(stack.size());
         cats = new ArrayList<>(categories);
         cat = Math.max(0, Math.min(cats.size() - 1, index));
         allAnchor = anchorKey;
@@ -492,7 +511,7 @@ final class QpdPanel extends PagedPanel {
         String key = rows.get(cell[0]).get(cell[1]);
         if (card.isSlider(key) && (dir == QpdLayout.LEFT || dir == QpdLayout.RIGHT)) return false;
         if (!down) return true;
-        int[] to = QpdLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right);
+        int[] to = QpdLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right, card::span);
         if (to == null) return true;
         if (to[2] == QpdLayout.OPEN) {
             if (ev.getRepeatCount() == 0) host.openPopup(key);
@@ -652,7 +671,7 @@ final class QpdPanel extends PagedPanel {
             if (held != null) held.setHeld(true);
         }
         card.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        boolean wasOpen = popup.getVisibility() == View.VISIBLE;
+        boolean wasOpen = popup.getVisibility() == View.VISIBLE && !popupLeaving;   // on its way out: comes back in
         popup.fill(top, host.tipFor(top));
         place(anchor);
         // a popup pushed before the window was laid out (direct opens: KEYSTONE key, restorer, BACK from zoom) would
@@ -792,7 +811,8 @@ final class QpdPanel extends PagedPanel {
     }
 
     private void showPopup() {
-        popup.animate().cancel();
+        popup.animate().cancel();                        // a running fade out ends here, its end action never runs
+        popupLeaving = false;
         popup.setVisibility(View.VISIBLE);
         popup.setAlpha(0f);
         popup.setTranslationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT)));
@@ -812,6 +832,7 @@ final class QpdPanel extends PagedPanel {
         clearAccent();
         if (popup.getVisibility() != View.VISIBLE) return;
         popup.animate().cancel();
+        popupLeaving = true;
         popup.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT))).setDuration(CLOSE_MS)
                 .withEndAction(() -> {
                     if (stack.size() <= 1 || isAllMode()) {

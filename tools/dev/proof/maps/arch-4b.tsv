@@ -1,0 +1,10 @@
+# arch-4ab-1203 (architecture cleanup 4b, the vendor layer: the XGIMI modules): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The four shared source modules that only speak to XGIMI's vendor services (the gmpf
+# client and call layer, the raw Binder transport of XGIMI's AIDL services, the copy of the XGIMI firmware set, the
+# stock AI picture quality) leave the vendor-neutral apps/core for vendors/xgimi/modules. Their names and module.conf
+# stay; a recipe's "module NAME" finds them through assemble_app.py's module search path (apps/core, then
+# vendors/<vendor>/modules). Files whose bytes reach an APK keep the old path text until an APK-changing round.
+apps/core/lumen-gmpf	vendors/xgimi/modules/lumen-gmpf
+apps/core/lumen-hal	vendors/xgimi/modules/lumen-hal
+apps/core/lumen-fwcopy	vendors/xgimi/modules/lumen-fwcopy
+apps/core/lumen-aipq	vendors/xgimi/modules/lumen-aipq

@@ -156,7 +156,7 @@ public final class MediaPathTest {
                     !s.contains("ArcAside"));
         }
         C.ok("HB: the jack is no Auto candidate", Check.countCode(read(g, choices[0]), "AutoOutput.device(am, Family.JACK_SENSED)") == 1
-                && read(g, "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java").contains("public static final boolean JACK_SENSED = false;"));
+                && read(g, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java").contains("public static final boolean JACK_SENSED = false;"));
         String jack = read(g, "apps/core/lumen-audio/src/org/lumen/audio/JackOutput.java");
         C.ok("JackOutput: never removes the jack (no HEADSET_PLUG 0, players do not pause)",
                 Check.countCode(jack, "setWiredDeviceConnectionState(jack(), 1)") == 1 && !jack.contains(", 0)"));
@@ -172,7 +172,7 @@ public final class MediaPathTest {
                 read(g, "apps/core/lumen-audio/src/org/lumen/audio/PathSwitch.java").contains("if (MediaPath.formatAgain(prev, p)) sVendor.formatAgain("));
         C.ok("Z9X adapter: the stored format again", read(g, "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioPathReporter.java")
                 .contains("AudioOutputChoice.resendFormat(why);"));
-        C.ok("X50 adapter: the stored format again", read(g, "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java")
+        C.ok("X50 adapter: the stored format again", read(g, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java")
                 .contains("AudioOutput.resendFormat(why);"));
         String[] arcFormat = {"apps/LumenProjector/core/src/org/lumen/projector/audio/AudioOutputChoice.java",
                 "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/AudioOutput.java"};
@@ -185,10 +185,10 @@ public final class MediaPathTest {
             C.ok("ARC absent clears the mark: " + p, Check.countCode(s, "if (!arc) sFormatSinceArc = false;") == 1);
         }
         String[] recipes = {
-                "devices/horse_popular/app/Z9xProjector.layers",
-                "devices/goat_elegant/app/HbProjector.layers",
-                "devices/dragon_healthy/app/Play6Projector.layers",
-                "devices/_family/mt9681/app/X50Projector.layers",
+                "devices/g0082/app/Z9xProjector.layers",
+                "devices/g0130/app/HbProjector.layers",
+                "devices/g0058/app/Play6Projector.layers",
+                "vendors/xgimi/platforms/mt9681/app/X50Projector.layers",
         };
         for (String r : recipes) {
             boolean named = false;

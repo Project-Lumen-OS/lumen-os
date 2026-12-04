@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """x50_fixture.py: fake X50 z9x_blobs files for the host tests (devices/g0111/test/x50_blobs_test.sh,
-tools/devices/test/installer_x50_blobs.sh). A thin wrapper of tools/ota/test/blobs_fixture.py (unchanged, a Z9X
+tools/devices/test/installer_x50_blobs.sh). A thin wrapper of release/ota/test/blobs_fixture.py (unchanged, a Z9X
 gate input) with the X50 partition size, 16 MiB. Never reads or writes a real MediaTek / XGIMI file: every file is
 made-up text, and the test allow-list keeps the real one's structure (paths, sources, bind= / from= / label= /
 mode= / need= options) with the fake files' hashes.
@@ -17,7 +17,7 @@ mode= / need= options) with the fake files' hashes.
         --alt: those members are the alt= firmware's copies (<path>.alt, or <path>.alt.<FW> with --altfw FW)
     x50_fixture.py stock FILES_DIR ALLOW OUT_DIR ROOT [--drop PATH] [--corrupt PATH] [--symlink PATH] [--no-apex]
                    [--alt PATH[,PATH]] [--altfw FW]
-        a fake stock slot for the trial-run path of tools/ota/image/z9x_blobs.sh: OUT_DIR/system.tar and
+        a fake stock slot for the trial-run path of release/ota/image/z9x_blobs.sh: OUT_DIR/system.tar and
         OUT_DIR/system_ext.tar stand for the stock partitions (the test's mount stub extracts them), each file at
         its stock source path (system-as-root: system/...), the stock VNDK APEX system/apex/
         com.android.vndk.current.apex as a zip whose stored apex_payload.img is a tar of the /apex/... files, and
@@ -36,8 +36,8 @@ import tempfile
 import zipfile
 
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.dont_write_bytecode = True   # no __pycache__ in tools/ota/test
-sys.path.insert(0, os.path.join(G, "tools", "ota", "test"))
+sys.dont_write_bytecode = True   # no __pycache__ in release/ota/test
+sys.path.insert(0, os.path.join(G, "release", "ota", "test"))
 import blobs_fixture as bf  # noqa: E402
 
 bf.SIZE = 16 << 20

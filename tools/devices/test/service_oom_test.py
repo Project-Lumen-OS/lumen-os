@@ -10,8 +10,8 @@ processes instead (LR-EHTESV, X50 Ultra Max beta21: the log keeper's awk held ~3
 the projector app, the system stalled 19 min).
 
 Read: every .rc that a model stages (tools/build/build.py stage_files of every devices/<c>/build.conf) and the sources of the
-Z9X 1.0.9 base image that the Z9X, X50 family, TITAN and RS 20 images start from (tools/lumen_v1.sh installs
-overlay/v1/*.rc, overlay/v1/z9x_uires/*.rc and tools/ota/image/*.rc there). Rules:
+Z9X 1.0.9 base image that the Z9X, X50 family, TITAN and RS 20 images start from (tools/lumen_v1.sh installs the
+.rc files of its overlay/v1 copy (BASE_GLOBS), devices/g0082/image/z9x_uires/*.rc and release/ota/image/*.rc there). Rules:
   1. the option is spelled oom_score_adjust, once, with an integer in -1000..1000 (init/service_parser.cpp; init
      drops an unknown option such as oom_score_adj with a log line only, so a typo would silently leave -1000);
   2. a service that runs for the whole uptime is in LONG and its rc gives exactly that value (the stock nativeui
@@ -35,7 +35,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KEEPER_RC = "apps/core/lumen-report/image/lumen_report.rc"
 # the Z9X 1.0.9 base image (build/lumen_v1-1.0.9 tar): tools/lumen_v1.sh RCS, z9x_diag.rc, z9x_power*.rc, OTA_RC ...
-BASE_GLOBS = ("overlay/v1/*.rc", "overlay/v1/z9x_uires/*.rc", "tools/ota/image/*.rc")
+# (the .rc files of the old overlay/v1, by layer since the architecture cleanup 5a: tools/dev/proof/maps/arch-5a.tsv)
+BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/z9x_pwm_early.rc", "devices/g0130/image/z9x_power_cec.rc",
+              "vendors/*/image/nui_fifo.rc", "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc",
+              "devices/g0082/image/z9x_uires/*.rc", "release/ota/image/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
 STOCK = "stock"
 
@@ -66,6 +69,8 @@ SHORT = {
     "z9x_ota_health": "OTA gate step, one call",
     "z9x_ota_mark": "OTA gate step, one call",
     "z9x_ota_watch": "only while an update is pending: ends at boot_completed or its deadline (840 s at most)",
+    "z9x_ota_finish": "the updater's last install step on request: copies the last-copy partitions into the other "
+                      "half (two tries each, every read or write bounded by a timeout), answers, exits",
     "update_verifier": "exec_start at zygote-start: the boot waits for it",
     "z9x_rescue_ok": "marks the boot good once",
     "z9x_bootinfo": "copies three boot values once",
@@ -217,7 +222,7 @@ MUTANTS = [
     ("keeper out of range", KEEPER_RC, "    oom_score_adjust 800\n", "    oom_score_adjust 1001\n"),
     ("keeper two lines", KEEPER_RC, "    oom_score_adjust 800\n", "    oom_score_adjust 800\n    oom_score_adjust 900\n"),
     ("keeper not a number", KEEPER_RC, "    oom_score_adjust 800\n", "    oom_score_adjust high\n"),
-    ("nui reader killable", "overlay/v1/z9x_nui.rc", "    oom_score_adjust -1000\n\nservice z9x_nuihold",
+    ("nui reader killable", "vendors/xgimi/image/nui_fifo.rc", "    oom_score_adjust -1000\n\nservice z9x_nuihold",
      "    oom_score_adjust 0\n\nservice z9x_nuihold"),
     ("stock nativeui changed", "devices/g0111/image/x50_nui.rc", "    class main\n    oneshot\n",
      "    class main\n    oneshot\n    oom_score_adjust 0\n"),

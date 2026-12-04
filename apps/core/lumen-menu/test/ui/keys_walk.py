@@ -5,12 +5,13 @@ user may give an app reaches the Remote buttons screen while it waits for a key,
 
   python3 apps/core/lumen-menu/test/ui/keys_walk.py SERIAL PACKAGE      (run_keys.sh builds and installs the APK)
 
-The keys come from the data: each XGIMI remote row of devices/_remotes/keys.tsv with bind=app, resolved through the
-remote's own Lumen key layout (overlay/v1/keylayout, the scancode's line), so a layout that maps a key to a code the
+The keys come from the data: each XGIMI remote row of vendors/xgimi/remotes/keys.tsv with bind=app, resolved through the
+remote's own Lumen key layout (vendors/xgimi/image/keylayout, the scancode's line), so a layout that maps a key to a code the
 screen never sees (the Shortcut key as FEATURED_APP_1, eaten by PhoneWindowManager) turns this red. Per key: OK on
 "Assign a button" waits, the key opens its app list (target = that key), DOWN and OK give it the first choice, the
 list shows it bound. One PASS/FAIL line per check, exit 1 on any failure.
 """
+import glob
 import os
 import re
 import sys
@@ -40,7 +41,7 @@ def table_keys():
         if r["bind"] != "app" or r["remote"] not in remotes or not r["remote"].startswith("xgimi_"):
             continue
         vid, pid = remotes[r["remote"]]["vid_pid"].split(":")
-        kl = os.path.join(G, "overlay", "v1", "keylayout", "Vendor_%s_Product_%s.kl" % (vid, pid))
+        kl = sorted(glob.glob(os.path.join(G, "vendors", "*", "image", "keylayout", "Vendor_%s_Product_%s.kl" % (vid, pid))))[0]
         m = re.search(r"^key\s+%s\s+(\S+)" % r["scancode"], open(kl, encoding="utf-8").read(), re.M)
         name = m.group(1) if m else "-"
         out.append((r["remote"], r["scancode"], name, gen_catalog.KEYCODES.get(name)))

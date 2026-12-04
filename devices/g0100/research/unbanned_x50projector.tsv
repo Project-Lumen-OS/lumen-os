@@ -1,6 +1,6 @@
 # X50 Ultra Max (g0100, 2026-11-11): the X50 Ultra's per-app exceptions as they are (the same firmware build and the
 # same stock settings tree: the design notes); kept equal to devices/g0111/research/unbanned_x50projector.tsv
-# unbanned_x50projector.tsv: the maintainer's per-app exceptions to devices/goat_elegant/research/banned.tsv for the app X50Projector
+# unbanned_x50projector.tsv: the maintainer's per-app exceptions to devices/g0130/research/banned.tsv for the app X50Projector
 # ONLY (decision 2026-11-10: the X50 menu gets the light source level, the zoom and lens shift screen and the whole
 # keystone reset with exact stock parity; ambient light getter and laser current tables stay out). Read by
 # tools/devices/check_aidl_hal.py --unbanned, which tools/devices/check_hal.py passes only for the app named in

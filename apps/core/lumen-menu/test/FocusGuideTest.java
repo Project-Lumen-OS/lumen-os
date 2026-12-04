@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The focus page's remote picture is data per model (devices/_remotes/focus_guide.tsv): every profile with a
+ * The focus page's remote picture is data per model (vendors/<vendor>/remotes/focus_guide.tsv): every profile with a
  * "focus.guide" hint names the token that the stock RemoteFocusCell rule gives for the remote that model ships with,
  * every such model has a remote row, and the rule itself keeps the stock order (the side key only for B990C).
  *   java org.lumen.menu.FocusGuideTest REPO_ROOT
@@ -22,7 +22,9 @@ public final class FocusGuideTest {
         File root = new File(a[0]);
         List<String[]> rules = new ArrayList<>();
         Map<String, String> remotes = new LinkedHashMap<>();
-        for (String line : Files.readAllLines(new File(root, "devices/_remotes/focus_guide.tsv").toPath(), StandardCharsets.UTF_8)) {
+        File table = null;   // the vendor's remotes/focus_guide.tsv (vendors/<vendor>/remotes, one vendor has it)
+        for (File v : new File(root, "vendors").listFiles()) if (new File(v, "remotes/focus_guide.tsv").isFile()) table = new File(v, "remotes/focus_guide.tsv");
+        for (String line : Files.readAllLines(table.toPath(), StandardCharsets.UTF_8)) {
             if (line.isEmpty() || line.startsWith("#")) continue;
             String[] f = line.split("\t");
             if (f[0].equals("rule") && f.length == 6) rules.add(f);

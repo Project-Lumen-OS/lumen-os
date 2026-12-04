@@ -1,0 +1,9 @@
+# Recipe of the Play 6 updater (decision 2026-11-10 Q1, one updater 2026-11-13), read by
+# tools/devices/assemble_app.py: the one updater app apps/updater (README.md) with the Play 6 data of
+# devices/g0058/apps/updater: its target spec (the play6 channel, the recovery install on /cache) and its
+# AndroidManifest.xml (system uid and RECOVERY for /cache and the BCB, as AOSP's own non-A/B updaters run).
+# tools/play6/build_play6.sh and tools/arch/baseline.sh build the assembled tree.
+app       Play6Updater
+include   apps/updater/app.modules
+file      devices/g0058/apps/updater/AndroidManifest.xml AndroidManifest.xml
+gen       apps/updater/tools/UpdaterTarget.java devices/g0058/apps/updater/target.spec src/org/lumen/updater/Target.java

@@ -11,17 +11,19 @@ var.PREFIX, var.PCERT), PROPF / MPROPF the prop files it applied; IN also holds 
 (platform.x509.pem, FINGERPRINTS.txt of devices/<codename>/certs/apex). No model is named in this script: an X50
 family model is a descriptor.
 
-IN is the composer's input folder (remove.txt, x50_prop.txt, x50_model_prop.txt, x50_props.py, x50_netadb.rc,
-z9x_blobs.sh, z9x_blobs.rc, blobs.conf, x50_blobs_allow.txt, x50_nui.rc, x50_apk_check.py and stage/, the APKs built and signed
+IN is the composer's input folder (remove.txt, x50_prop.txt, x50_model_prop.txt, props.py, x50_netadb.rc,
+z9x_blobs.sh, z9x_blobs.rc, blobs.conf, x50_blobs_allow.txt, z9x_gapps.sh, x50_nui.rc, x50_apk_check.py and stage/, the APKs built and signed
 on the Mac).
 Allowed differences, and nothing else:
   removed   every path of remove.txt with everything below it;
   changed   system/build.prop and system/product/etc/build.prop (exactly the base files with the edits of
             x50_prop.txt and the lines of x50_model_prop.txt, then the one first-start setting of every image,
-            first_start_prop.txt through first_start.py apply: x50_props.py check), system/etc/init/z9x_setup.rc
-            (byte-identical to IN/z9x_setup.rc: the base's stock-data block without the Z9X's own language and
+            first_start_prop.txt through first_start.py apply: props.py check), system/etc/init/z9x_setup.rc
+            (byte-identical to IN/first_boot.rc: the base's stock-data block without the Z9X's own language and
             time zone), system/etc/init/z9x_blobs.rc and system/etc/z9x/z9x_blobs.sh (the one blobs reader of
             every model over the base's Z9X copy, byte-identical to IN/z9x_blobs.rc and IN/z9x_blobs.sh),
+            system/etc/z9x/z9x_gapps.sh (the Google services add-on reader of every model over the base's 1.0.9
+            copy, byte-identical to IN/z9x_gapps.sh: it also sets the one signal sys.lumen.gapps),
             system/etc/security/otacerts.zip
             (a zip without any certificate: no OTA payload verifies on the X50 test image); owner, mode and
             label of all three as in the base;
@@ -56,7 +58,7 @@ system/product/etc/default-permissions/z9x-updater.xml keeps the base's owner, m
 tree copy, the base's plus the licence header line), and system/etc/init/lumen_ota.rc,
 system/etc/lumen/lumen_ota.sh, system/etc/lumen/ota_gate.conf (hal=aidl, xgimi_middle among the health services) and
 system/app/LumenUpdater/LumenUpdater.apk are added from IN; the props say ro.lumen.ota.gate=1, ro.lumen.ota.device =
-PREFIX (the wire id), ro.product.ab_ota_partitions=<the XGIMI set of apps/core/lumen-fwcopy>, ro.lumen.version = V with its O1
+PREFIX (the wire id), ro.product.ab_ota_partitions=<the XGIMI set of vendors/xgimi/modules/lumen-fwcopy>, ro.lumen.version = V with its O1
 ro.lumen.version_code, ro.lumen.ota.manifest_url = update-PREFIX-test.json or -nogms.json on the tag x50. A model
 without updates has no ro.lumen.ota.* prop and no updater.
 Prints a summary and every violation; exit 0 = OK, 1 = violations.
@@ -115,7 +117,7 @@ import x50_perm_pkgs  # noqa: E402  (IN/x50_perm_pkgs.py + IN/apkinfo.py, staged
 import bootanim_check  # noqa: E402  (IN/bootanim_check.py, tools/brand, staged with this script)
 
 # The one APK of the X50 image that may name the gmpf HAL (maintainer's decision 2026-11-07, X50 work approved;
-# the design notes): the eye-follow fail-safe apps/X50EyeGuard, built and signed on the
+# the design notes): the eye-follow fail-safe apps/eyeguard, built and signed on the
 # Mac with the g0111 platform key (tools/devices/build_apps.sh g0111 build/g0111/stage) and staged by
 # tools/image/compose.sh (stage_dir). "calls" = devices/g0111/research/allowed_x50eyeguard.tsv (service, code,
 # method; '-' for the version and hash guard; no setter of the user's eye-protection settings, gsi-research/
@@ -329,6 +331,9 @@ MENU_APP = {
               ["GmTvManager", 32, "getMemcLevel", "0"],
               ["GmTvManager", 160, "toggleFDBoost", "0,0..1"],
               ["GmTvManager", 161, "getFDBoostStatus", "0"],
+              # of1299-1203: the original frame's stock timing step on the TITAN v1.2.99 (behind Gmpf.timingGuard)
+              ["DisplayManager", 49, "setOutputTiming", "6"],
+              ["GmTvManager", 132, "getImaxType", "-"],
               ["GmTvManager", 156, "toggleAIContrast", "0,0..1"],
               ["GmTvManager", 157, "getAIContrastStatus", "0"],
               ["DisplayManager", 205, "setRainbowReductionStatus", "0..1"],
@@ -528,13 +533,15 @@ for r in REMOVE:
 # the X50 power keys: these key layouts are the base's with exactly the edit of x50_power_keys.py (checked below)
 KL = "system/product/usr/keylayout"
 DIAG = "system/etc/xgimi/z9x_diag.sh"
-# the base's first boot over stock data without its own language and time zone (overlay/v1/z9x_setup.rc, block 3 empties
+# the base's first boot over stock data without its own language and time zone (vendors/xgimi/image/first_boot.rc, block 3 empties
 # the stock wizard's values so the one first-start setting applies), checked byte for byte below
 SETUP_RC = "system/etc/init/z9x_setup.rc"
 CHANGED = {"system/build.prop", "system/product/etc/build.prop", "system/etc/security/otacerts.zip", DIAG, SETUP_RC} \
     | {KL + "/" + n for n in x50_power_keys.FILES}
-# the one blobs reader of every model over the base's Z9X copy (maintainer, mode and label as the base's), byte for byte
-REPLACED = {"system/etc/init/z9x_blobs.rc": "z9x_blobs.rc", "system/etc/z9x/z9x_blobs.sh": "z9x_blobs.sh"}
+# the one blobs reader and the one Google services add-on reader of every model over the base's Z9X copies (maintainer, mode
+# and label as the base's), byte for byte
+REPLACED = {"system/etc/init/z9x_blobs.rc": "z9x_blobs.rc", "system/etc/z9x/z9x_blobs.sh": "z9x_blobs.sh",
+            "system/etc/z9x/z9x_gapps.sh": "z9x_gapps.sh"}
 # the base's services.jar fix (build.conf framework=, tools/build/framework.py), byte for byte the staged file
 sys.path.insert(0, IN)
 import framework  # noqa: E402  staged in IN with the builder
@@ -563,7 +570,7 @@ for k, (kind, old, new, rep) in SIGNED.items():
         bad.append("base_signed.tsv: %s replaces %s" % (k, rep))
 # the update client: the base's default permission file of org.lumen.updater goes with the Z9X updater (remove.txt)
 # and comes back with the base's owner, mode and label where the image carries the shared updater; its text is the
-# tree copy (tools/ota/image/z9x-updater-default-permissions.xml, pinned by steps.tsv): the base's permissions plus
+# tree copy (release/ota/image/z9x-updater-default-permissions.xml, pinned by steps.tsv): the base's permissions plus
 # the licence header line since the licence change, so the content differs from the base by that comment only
 UPD_PERM = "system/product/etc/default-permissions/z9x-updater.xml"
 VERIFIER = "system/etc/init/update_verifier.rc"
@@ -581,35 +588,35 @@ HOME_APP = {"path": "system/priv-app/Z9xHome/Z9xHome.apk", "staged": "stage/Z9xH
 HOME_OAT = "system/priv-app/Z9xHome/oat"
 CHANGED.add(HOME_APP["path"])
 removed |= {k for k in B if k == HOME_OAT or k.startswith(HOME_OAT + "/")}
-# t17 (t16 live BUG C): the HDMI input app of this tree (devices/g0111/app/X50TvInput.layers: apps/LumenTvInput plus the
+# t17 (t16 live BUG C): the HDMI input app of this tree (devices/g0111/app/X50TvInput.layers: apps/tvinput plus the
 # X50 source picker look), built and signed with the g0111 platform key on the Mac (tools/devices/build_apps.sh g0111,
 # staged as IN/stage/X50TvInput.apk), in place of the base's; its base oat files go
 TVIN_APP = {"path": "system/app/Z9xTvInput/Z9xTvInput.apk", "staged": "stage/X50TvInput.apk"}
 TVIN_OAT = "system/app/Z9xTvInput/oat"
 CHANGED.add(TVIN_APP["path"])
 removed |= {k for k in B if k == TVIN_OAT or k.startswith(TVIN_OAT + "/")}
-# the on-screen keyboard of every model (apps/LumenKeyboard, package com.android.inputmethod.leanback), built and signed
+# the on-screen keyboard of every model (apps/keyboard, package com.android.inputmethod.leanback), built and signed
 # with the model's platform key on the Mac (tools/devices/build_apps.sh, staged as IN/stage/LumenKeyboard.apk), in place
 # of the base's LeanbackIME; its base oat files go
 KBD_APP = {"path": "system/product/app/LeanbackIME/LeanbackIME.apk", "staged": "stage/LumenKeyboard.apk"}
 KBD_OAT = "system/product/app/LeanbackIME/oat"
 CHANGED.add(KBD_APP["path"])
 removed |= {k for k in B if k == KBD_OAT or k.startswith(KBD_OAT + "/")}
-# Lumen Setup of this tree (apps/LumenSetup through apps/LumenSetup/app.layers), built and signed with the model's
+# Lumen Setup of this tree (apps/setup through apps/setup/app.layers), built and signed with the model's
 # platform key on the Mac (tools/devices/build_apps.sh, staged as IN/stage/Z9xSetup.apk), in place of the base's
 # re-signed 1.0.9 copy (no theme step); its base oat files go
 SETUP_APP = {"path": "system/priv-app/Z9xSetup/Z9xSetup.apk", "staged": "stage/Z9xSetup.apk"}
 SETUP_OAT = "system/priv-app/Z9xSetup/oat"
 CHANGED.add(SETUP_APP["path"])
 removed |= {k for k in B if k == SETUP_OAT or k.startswith(SETUP_OAT + "/")}
-# screen casting on every model (2026-11-21): the AirPlay receiver with the casting screen of this tree (apps/LumenAirPlay,
+# screen casting on every model (2026-11-21): the AirPlay receiver with the casting screen of this tree (apps/airplay,
 # built and signed with the model's platform key on the Mac, staged as IN/stage/Z9xAirPlay.apk) in place of the base's
 # re-signed 1.0.9 copy, its base oat files go
 AIRPLAY_APP = {"path": "system/app/Z9xAirPlay/Z9xAirPlay.apk", "staged": "stage/Z9xAirPlay.apk"}
 AIRPLAY_OAT = "system/app/Z9xAirPlay/oat"
 CHANGED.add(AIRPLAY_APP["path"])
 removed |= {k for k in B if k == AIRPLAY_OAT or k.startswith(AIRPLAY_OAT + "/")}
-# the shared boot animation with the power-on sound (overlay/v1/bootanimation.zip, staged as IN/bootanimation.zip) over
+# the shared boot animation with the power-on sound (platform/image/bootanimation.zip, staged as IN/bootanimation.zip) over
 # the base's 1.0.9 member, which has none; owner, mode and label stay the base's, the frames too (checked below)
 # the Wi-Fi APEX with lineage/patches/wifi/0001 (staged as IN/com.android.wifi.capex) over the base's, byte for byte,
 # owner, mode and label as the base's; its service-wifi.jar odex and vdex (tools/base_patch/wifi_dexpreopt.sh, staged
@@ -651,16 +658,16 @@ ADDED = {"system/etc/init/x50_netadb.rc": (0, 0, 0o644, SYSF, "x50_netadb.rc"),
          "system/lib64/xgimi.hardware.gmpf-V1-ndk.so": (0, 0, 0o644, b"u:object_r:system_lib_file:s0\x00", None),
          os.path.dirname(HAL_APP["path"]): (0, 0, 0o755, SYSF, DIR),
          HAL_APP["path"]: (0, 0, 0o644, SYSF, HAL_APP["staged"]),
-         # the X50 power-key RRO (apps/X50PowerOverlay: resources only, no dex), the staged bytes
+         # the X50 power-key RRO (X50PowerOverlay: resources only, no dex), the staged bytes
          "system/product/overlay/X50PowerOverlay.apk": (0, 0, 0o644, SYSF, "stage/X50PowerOverlay.apk"),
-         # the system package installer in the Lumen look (apps/LumenPackageInstallerOverlay: resources only, no dex)
+         # the system package installer in the Lumen look (apps/overlays/packageinstaller: resources only, no dex)
          "system/product/overlay/LumenPackageInstallerOverlay.apk": (0, 0, 0o644, SYSF, "stage/LumenPackageInstallerOverlay.apk"),
-         # SystemUI with a right-to-left language (apps/LumenSystemUIOverlay: resources only, no dex)
+         # SystemUI with a right-to-left language (apps/overlays/systemui: resources only, no dex)
          "system/product/overlay/LumenSystemUIOverlay.apk": (0, 0, 0o644, SYSF, "stage/LumenSystemUIOverlay.apk"),
-         # install from a DSU try (t8, apps/LumenDsuInstall): the app, its init rc (gated, checked below), its script
+         # install from a DSU try (t8, apps/live-installer): the app, its init rc (gated, checked below), its script
          "system/priv-app/LumenDsuInstall": (0, 0, 0o755, SYSF, DIR),
          "system/priv-app/LumenDsuInstall/LumenDsuInstall.apk": (0, 0, 0o644, SYSF, "stage/LumenDsuInstall.apk"),
-         # Files (apps/LumenFiles): the file manager of every model, a priv-app without a permissions file
+         # Files (apps/files): the file manager of every model, a priv-app without a permissions file
          "system/priv-app/LumenFiles": (0, 0, 0o755, SYSF, DIR),
          "system/priv-app/LumenFiles/LumenFiles.apk": (0, 0, 0o644, SYSF, "stage/LumenFiles.apk"),
          "system/etc/init/lumen_dsu_install.rc": (0, 0, 0o644, SYSF, "lumen_dsu_install.rc"),
@@ -681,7 +688,7 @@ ADDED = {"system/etc/init/x50_netadb.rc": (0, 0, 0o644, SYSF, "x50_netadb.rc"),
          MENU_APP["path"]: (0, 0, 0o644, SYSF, MENU_APP["staged"]),
          "system/product/etc/default-permissions/x50-projector.xml": (0, 0, 0o644, SYSF, "x50-projector.xml"),
          # screen casting on every model (2026-11-21): the Miracast sink (priv-app), its privileged and default
-         # permissions, the Wi-Fi Direct device type TV (apps/LumenWifiP2pOverlay: resources only, no dex)
+         # permissions, the Wi-Fi Direct device type TV (apps/overlays/wifip2p: resources only, no dex)
          "system/priv-app/LumenMiracast": (0, 0, 0o755, SYSF, DIR),
          "system/priv-app/LumenMiracast/LumenMiracast.apk": (0, 0, 0o644, SYSF, "stage/LumenMiracast.apk"),
          "system/etc/permissions/privapp-permissions-lumen-miracast.xml": (0, 0, 0o644, SYSF,
@@ -693,7 +700,7 @@ ADDED = {"system/etc/init/x50_netadb.rc": (0, 0, 0o644, SYSF, "x50_netadb.rc"),
 # the public variant (a release version, 2026-11-11): no network adb, so no x50_netadb.rc (an extra file is refused)
 if PUBLIC:
     del ADDED["system/etc/init/x50_netadb.rc"]
-# the update client of a model with updates: the neutral gate (tools/devices/ota/image), its X50 data and the shared
+# the update client of a model with updates: the neutral gate (release/ota/image), its X50 data and the shared
 # updater signed with the model's platform key (its dex names no gmpf interface: the generic scan below)
 UPD_APP = "system/app/LumenUpdater/LumenUpdater.apk"
 if OTA:
@@ -710,6 +717,11 @@ import prebuilt  # noqa: E402  staged in IN with the builder
 for k, (kind, mode, want) in prebuilt.expected(IN).items():
     ADDED[k] = (0, 0, mode, SYSF, DIR if kind == "dir" else PIN)
     PINNED[k] = want
+# the Google sign-in helper of every image (tools/build/gmsprops.py): the 32-bit library, the 64-bit library and init
+# helper, the rc and the data file, each the staged file with the owner, mode and label of the Android build
+import gmsprops  # noqa: E402  staged in IN with the builder
+for k, (mode, uid, gid, label, _, src) in gmsprops.expected(IN, gmsprops.abi_of(os.path.join(base, "system"))).items():
+    ADDED[k] = (uid, gid, mode, label.encode() + b"\x00", src)
 EMPTY = hashlib.sha256(b"").hexdigest()
 
 for k in sorted(removed):
@@ -771,7 +783,7 @@ if DSU_RC in N:
     svc = [ln for ln in rc if ln.startswith("service ")]
     if len(svc) != 3 or any(not ln.endswith(" /system/bin/sh /system/etc/lumen/lumen_dsu_install.sh " + m)
                             for ln, m in zip(svc, ("check", "install", "reboot"))):
-        bad.append("lumen_dsu_install.rc: not the three services of apps/LumenDsuInstall/image: %r" % svc)
+        bad.append("lumen_dsu_install.rc: not the three services of apps/live-installer/image: %r" % svc)
     if sum(1 for ln in rc if ln.strip() == "disabled") != 3:
         bad.append("lumen_dsu_install.rc: every service must be disabled")
 # test image log buffers (t17, t16 live BUG B): the image's Android 14 logd ignores every persist.logd.size* /
@@ -845,15 +857,15 @@ for bp in ("system/build.prop", "system/product/etc/build.prop"):
         bad.append(bp + " sets the owner switch ro.lumen.dsu_install.x50_write (only the owner sets it, on the unit)")
 
 # the two build.prop files: exactly the edits
-r = subprocess.run([sys.executable, "-I", os.path.join(IN, "x50_props.py"), "check", os.path.join(IN, PROPF),
+r = subprocess.run([sys.executable, "-I", os.path.join(IN, "props.py"), "check", os.path.join(IN, PROPF),
                     os.path.join(IN, MPROPF), B["system/build.prop"],
                     B["system/product/etc/build.prop"], N["system/build.prop"], N["system/product/etc/build.prop"],
                     V, BID, os.path.join(IN, "first_start_prop.txt")], capture_output=True, text=True)
 print(r.stdout.strip())
 if r.returncode:
     bad.append("build.prop edits: " + (r.stdout + r.stderr).strip())
-if SETUP_RC in N and sha(N[SETUP_RC]) != sha(os.path.join(IN, "z9x_setup.rc")):
-    bad.append(SETUP_RC + " is not the staged z9x_setup.rc")
+if SETUP_RC in N and sha(N[SETUP_RC]) != sha(os.path.join(IN, "first_boot.rc")):
+    bad.append(SETUP_RC + " is not the staged first_boot.rc")
 props = {}
 for raw in open(N["system/product/etc/build.prop"], encoding="utf-8"):
     if "=" in raw and not raw.startswith("#"):
@@ -869,9 +881,9 @@ for k in ("ro.z9x.ota.manifest_url",) + (() if OTA else ("ro.product.ab_ota_part
         bad.append("product build.prop still has " + k)
 UPD_URL = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-%s.json"
 if OTA:
-    import x50_props  # noqa: E402  (IN/x50_props.py: the O1 code of @VC@)
+    import props as prop_writer  # noqa: E402  (IN/props.py: the O1 code of @VC@)
     for k, v in (("ro.product.ab_ota_partitions", "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system"), ("ro.lumen.ota.last_copy", "xgimiconfig"), ("ro.lumen.ota.gate", "1"),
-                 ("ro.lumen.ota.device", PREFIX), ("ro.lumen.version_code", str(x50_props.version_code(V)))):
+                 ("ro.lumen.ota.device", PREFIX), ("ro.lumen.version_code", str(prop_writer.version_code(V)))):
         if props.get(k) != v:
             bad.append("product build.prop: %s=%r, not %r (an image with updates)" % (k, props.get(k), v))
     # the updater's pair on the tag x50: never the installer's update-<id>-beta.json, never releases/latest
@@ -980,7 +992,7 @@ except Exception as e:
     bad.append("X50PowerOverlay.apk: %s" % e)
 
 # otacerts.zip without a certificate; with updates exactly the model's two OTA certificates (IN/otacerts.zip, made by
-# tools/devices/ota/make_otacerts.py: ota then ota_next), never its platform certificate
+# release/ota/make_otacerts.py: ota then ota_next), never its platform certificate
 try:
     z = zipfile.ZipFile(N["system/etc/security/otacerts.zip"])
     if OTA:
@@ -1056,7 +1068,7 @@ else:
         print("verify_tree_x50: Home %s sha256 %s on the %s key, oat removed" % (hp, sha(N[hp]), C))
 ap = AIRPLAY_APP["path"]
 if ap not in N or sha(N[ap]) != sha(os.path.join(IN, AIRPLAY_APP["staged"])):
-    bad.append("%s is not IN/%s (tools/devices/build_apps.sh, apps/LumenAirPlay/app.layers)" % (ap, AIRPLAY_APP["staged"]))
+    bad.append("%s is not IN/%s (tools/devices/build_apps.sh, apps/airplay/app.layers)" % (ap, AIRPLAY_APP["staged"]))
 else:
     with zipfile.ZipFile(N[ap]) as z:
         ap_dex = b"".join(z.read(n) for n in z.namelist() if re.fullmatch(r"classes\d*\.dex", n))
@@ -1067,7 +1079,7 @@ else:
     elif b"Lorg/lumen/airplay/CastActivity;" not in ap_dex:
         bad.append("%s has no casting screen (CastActivity): not the AirPlay receiver of this tree" % ap)
     elif not ap_libs:
-        bad.append("%s carries no libz9xairplay.so (apps/LumenAirPlay/tools/libs_from_pin.sh before the build)" % ap)
+        bad.append("%s carries no libz9xairplay.so (apps/airplay/tools/libs_from_pin.sh before the build)" % ap)
     else:
         print("verify_tree_x50: AirPlay %s sha256 %s on the %s key, %d native libraries, oat removed"
               % (ap, sha(N[ap]), C, len(ap_libs)))
@@ -1076,7 +1088,7 @@ if kp not in N or sha(N[kp]) != sha(os.path.join(IN, KBD_APP["staged"])):
     bad.append("%s is not IN/%s (tools/devices/build_apps.sh)" % (kp, KBD_APP["staged"]))
 sp = SETUP_APP["path"]
 if sp not in N or sha(N[sp]) != sha(os.path.join(IN, SETUP_APP["staged"])):
-    bad.append("%s is not IN/%s (tools/devices/build_apps.sh, apps/LumenSetup/app.layers)" % (sp, SETUP_APP["staged"]))
+    bad.append("%s is not IN/%s (tools/devices/build_apps.sh, apps/setup/app.layers)" % (sp, SETUP_APP["staged"]))
 else:
     import apkinfo  # noqa: E402  (IN/apkinfo.py, staged with this script)
     with zipfile.ZipFile(N[sp]) as z:

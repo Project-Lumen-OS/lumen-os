@@ -28,7 +28,7 @@ devices = naming.devices
 CATALOG = "https://github.com/Project-Lumen-OS/lumen-installer/releases/download/index/catalog-v2.json"
 DOCS = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/"
 FILES = ["docs/repo/ROOT_README.md", "docs/repo/README.ru.md", "docs/install/en.md", "docs/install/ru.md",
-         "apps/LumenInstaller/public/README.md", "apps/LumenInstaller/public/README.ru.md"]
+         "apps/installer/public/README.md", "apps/installer/public/README.ru.md"]
 WORDS = {
     "en": {"install": "Lumen OS Live, Install Lumen OS permanently", "live": "Lumen OS Live only",
            "computer": "Install with a computer", "beta": "beta",
@@ -57,6 +57,8 @@ def fetch(src, gh=False):
 def guide(c):
     """the install guide page: the model's own update wire, its slug or a family folder, else the guide of a model
     sharing its widest family (registry data only, docs/install/<page>/ must exist)"""
+    import layered
+
     def has(p):
         return p and os.path.isdir(os.path.join(G, "docs", "install", p))
 
@@ -65,7 +67,7 @@ def guide(c):
         for line in open(p, encoding="utf-8") if os.path.exists(p) else ():
             if line.startswith("wire_id="):
                 return line.split("=", 1)[1].strip()
-    fam = [os.path.basename(os.path.dirname(f)) for f in naming_layers(c)[1:] if "/_family/" in f]
+    fam = [os.path.basename(os.path.dirname(f)) for f in naming_layers(c)[1:] if layered.family_of(os.path.relpath(f, G))]
     for p in [wire(c), naming.tag_pattern(c).split("-{version}")[0]] + fam:
         if has(p):
             return p
@@ -150,8 +152,8 @@ def render(path, rs):
     with open(path, encoding="utf-8") as f:
         text = f.read()
     lang = "ru" if re.search(r"(^|[./])ru\.md$", path) else "en"
-    rel_docs = "docs/install/" if "README" in os.path.basename(path) and "LumenInstaller" not in path else ""
-    if "LumenInstaller" in path:
+    rel_docs = "docs/install/" if "README" in os.path.basename(path) and "apps/installer/" not in path else ""
+    if "apps/installer/" in path:
         rel_docs = DOCS
 
     def sub(m):

@@ -13,7 +13,7 @@ ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
 # one model of each family adapter: TITAN (X50 family), HB, Z9X, Play 6
-[ $# -gt 0 ] || set -- h0063:X50Projector goat_elegant:HbProjector horse_popular:Z9xProjector dragon_healthy:Play6Projector
+[ $# -gt 0 ] || set -- h0063:X50Projector g0130:HbProjector g0082:Z9xProjector g0058:Play6Projector
 "$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
 bad=0

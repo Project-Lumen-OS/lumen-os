@@ -1,0 +1,282 @@
+# The HB recipe (goat_elegant: Z9X HB G0130 / G0148, MT9660, 32-bit userspace, Android 13 vendor with VNDK 33):
+# steps of tools/build/engine.py, WHEN<TAB>OP<TAB>ARGS. What each image is and why: devices/g0130/image/README.md
+# and the T*_NOTES.md; the build host runs it as the normal user with sudo for the loop mounts and the root copy.
+# Flags: t1 (the bare first-boot image), test (tN), pub (x.y.z[-betaN|-rcN], the public release), usbadb, rel,
+# diagopt, otatest, dsutest; derived lumen (every image but t1), diag (diagopt or t1), info (LumenInfo: not in the
+# public release, 2026-11-04).
+# ---- inputs
+*	need	base.sha256	props.tsv	hb_prop.txt	hb_compat.rc	hb_netadb.rc	lumen_escape.rc	lumen_escape.sh	verify_tree.py	first_start_prop.txt	first_start.py	base_fixes.py	patches.tsv
+diag	need	earlylog.rc	earlylog.sh
+dsutest	need	hb_dsu_testadb.rc
+lumen	need	hb_model_props.rc	hb_model_props.tsv	hb_model_prop_dapengse.txt	hb_model_prop_dapenghm.txt	hb_model_prop_dapengfhm.txt	model_props.py	props.py
+lumen	need	hb_lumen_prop.txt	privapp-permissions-hbprojector.xml	bootanimation.zip	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	airplay-default-permissions.xml	sysconfig-nogms.xml	hb_audio.rc	hb_audio_policy_engine_stream_volumes.xml	hb_audio_policy_configuration.xml	hb_audio_policy_check.py	hb_vendor_services.rc	nui_fifo.rc	nui_fifo.sh	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3841.idc	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	check_privapp.py	apkinfo.py	z9x_gapps.rc	z9x_gapps.sh	z9x-gapps-sysconfig.xml	gapps_allow.txt	hb_media.rc	privapp-permissions-lumeninfo.xml	hb_bt.rc	hb_bt_sbc.py	lumen_dsu_install.rc	lumen_dsu_install.sh	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml
+lumen	sums	signed_stage
+lumen	listed	signed_stage	pinned/Z9xHome.apk	apps/HbSetup.apk	pinned/Z9xTvInput.apk	pinned/Z9xLineagePlatformOverlay.apk	apps/Z9xAirPlay.apk	apps/HbProjector.apk	apps/HbFrameworkOverlay.apk	apps/LumenInfo.apk	apps/HbTvInput.apk	apps/LumenDsuInstall.apk	base_signed/base_signed.tsv	apps/LumenKeyboard.apk	apps/LumenPackageInstallerOverlay.apk	apps/LumenSystemUIOverlay.apk	apps/LumenMiracast.apk	apps/LumenWifiP2pOverlay.apk	apps/LumenFiles.apk
+# the click volume file and the audio policy file, each against the pinned HB vendor file of the stock dump here
+lumen	run	audio_click.py	{V130}/vendor/etc/audio_policy_engine_stream_volumes.xml	{in}/hb_audio_policy_engine_stream_volumes.xml
+lumen	run	hb_audio_policy_check.py	{V130}/vendor/etc	{in}/hb_audio_policy_configuration.xml
+# the Google add-on: the Z9X boot side unchanged (the bytes the Z9X gate recorded), the HB allow-list of arm zips
+lumen	sha	z9x_gapps.rc	e04b2f66ae9097789a8ddc1d8e71eb8ad0a02d36c3b3ab9305d1c9f23ab426b1
+lumen	sha	z9x_gapps.sh	6dcc458f6b2090e37299486ac86dbb7b1389fac11045bb8e33b8151443353fc0
+lumen	sha	z9x-gapps-sysconfig.xml	2a1d7b2faa56b8c67295f0b26c282019b9f002ce81cc34c4a2a174a8eded276e
+lumen	run	gapps_shape.py	{in}/gapps_allow.txt
+# MediaTek's VNDK libstagefright_foundation.so (hb_media.rc): the stock HB system copy of the dump here, pinned
+lumen	sha	{SF_STOCK}	{SF_SHA}
+lumen	file_type	{SF_STOCK}	^ELF 32-bit LSB shared object, ARM, .* for Android 33
+lumen	tool	readelf	debugfs
+lumen	line	hb_media.rc	    mount none /system/lib/hb_vndk33/libstagefright_foundation.so /apex/com.android.vndk.v33/lib/libstagefright_foundation.so bind
+lumen	line	hb_media.rc	on post-fs-data && property:ro.lumen.hb.c2foundation=1
+lumen	line	hb_lumen_prop.txt	ro.lumen.hb.c2foundation=1
+# the install from a DSU try: every trigger needs ro.gsid.image_running=1, the props carry ro.lumen.dsu_install=1
+lumen	dsu_rc	lumen_dsu_install.rc
+lumen	line	hb_lumen_prop.txt	ro.lumen.dsu_install=1
+lumen	sh_n	lumen_dsu_install.sh
+# the public release: the one blobs reader of every model (tools/ota/image/z9x_blobs.sh) with the HB's settings
+# (blobs.conf) binds the user's own copies (blobs_allow.txt names them) from the z9x_blobs partition, and in a trial run
+# reads them from the stock slot (else the vendor HWC waits forever for IInterTunnel on the first HDMI frame)
+pub	need	z9x_blobs.rc	z9x_blobs.sh	blobs.conf	blobs_allow.txt
+pub	sha	z9x_blobs.rc	dac1ba5c1cec7df945d59891be1108ee7707b12475ca52e8499eb2b92d270b12
+pub	sha	z9x_blobs.sh	93635ce7ec690f1730dbb57a04857d87dd500e4b7599678e26e8c796b3e92e56
+pub	sha	blobs.conf	3438a4074580220c53a6cc0c8ea60fac5fd9bc3fbb22453b1b62c9ee2704b7fe
+pub	run	blobs_allow.py	{in}/blobs_allow.txt	{SF_SHA}	{in}/hb_audio_policy_configuration.xml	{V130}/vendor/etc/audio_policy_configuration.xml	{V148}/vendor/etc/audio_policy_configuration.xml
+# the OTA client: gate files, HB gate data and props, bootctl, otacerts, updater
+pub	need	lumen_ota.sh	lumen_ota.rc	lumen_update_verifier.rc	lumen_ota_escape.sh	ota_gate.conf	hb_ota_props.txt	otacerts.zip	bootctl	bootctl.sha256	z9x-updater-default-permissions.xml
+pub	listed	signed_stage	apps/LumenUpdater.apk
+pub	set	BC_SHA	bootctl.sha256	^([0-9a-f]{64})
+pub	sha	bootctl	{BC_SHA}
+pub	file_type	bootctl	^ELF 32-bit LSB pie executable, ARM, 
+pub	sha	z9x-updater-default-permissions.xml	0eee6ce8c4c0ccf65e022af5754634ca63e1058fb4b3912ab9f7d76a60a95bd7
+pub	line	lumen_ota.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_ota.sh count
+pub	line	lumen_update_verifier.rc	service update_verifier /system/bin/sh /system/etc/lumen/lumen_ota.sh verifier
+pub	sh_n	lumen_ota.sh
+pub	sh_n	lumen_ota_escape.sh
+pub	line	ota_gate.conf	hal=bootctl
+pub	run	ota_props.py	{in}/hb_ota_props.txt	{ota_channel}
+pub	run	otacerts.py	{in}/otacerts.zip
+# ---- the base: the pinned Play 6 LineageOS 21 gsi_tv_arm userdebug build (patches 0001-0006, 2026-10-24)
+*	base_pin
+*	out	fresh	mounts
+*	base_mount
+*	base_prefix	system/build.prop	ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 
+*	copy_base
+# 0a. the base's own boot image and system_server odex are the soong dexpreopt_arm output of this build
+*	boot_image_gate	{DEXP}	{sys}/framework/arm
+# 1. APEX modules uncompressed (apexd would unpack every .capex during post-fs-data, late for the PWM watchdog)
+*	unpack_capex	{sys}/apex
+# 1b. rule S1: the base's platform set, the four APEXes with a platform APK and mac_permissions, signed on the Mac
+lumen	base_signed	signed_stage/base_signed	{mb}	{root}	0644	system/framework/framework-res.apk	system/etc/selinux/plat_mac_permissions.xml	system/apex/com.android.permission.apex
+# 2. debloat (the shared GSI list, the HB lines, the launcher in the Lumen images); TvProvision stays in t1 (it provisions the device there), the Lumen images drop it
+lumen	rm	{sys}/product/priv-app/TvProvision
+*	keep_rules	debloat_gsi_tv_arm.txt	{sys}/framework/oat/arm/services.odex	system_ext/apex/com.android.vndk.v33.apex
+*	keep_rules	debloat.txt	{sys}/framework/oat/arm/services.odex
+lumen	keep_rules	debloat_launcher.txt	{sys}/framework/oat/arm/services.odex
+t1	exists	{sys}/product/priv-app/TvProvision
+*	remove	debloat_gsi_tv_arm.txt	{sys}
+*	remove	debloat.txt	{sys}
+lumen	remove	debloat_launcher.txt	{sys}
+# 3. added files: owner root, labels from the file contexts at mkfs time (5)
+*	mkdir	0755	{sys}/etc/xgimi	{sys}/etc/empty_dir
+#   3a. XGIMI's vendor apps hidden before the package scan
+*	install	0644	hb_compat.rc	{sys}/etc/init/hb_compat.rc
+#   3b. the fastbootd escape (every image), the USB-stick boot logger (--diag only)
+diag	install	0644	earlylog.rc	{sys}/etc/init/z9x_earlylog.rc
+diag	install	0755	earlylog.sh	{sys}/etc/xgimi/z9x_earlylog.sh
+*	install	0644	lumen_escape.rc	{sys}/etc/init/lumen_escape.rc
+pub	install	0755	lumen_ota_escape.sh	{sys}/etc/xgimi/lumen_escape.sh
+!pub	install	0755	lumen_escape.sh	{sys}/etc/xgimi/lumen_escape.sh
+#   3c. network adb on the stick variant only
+!usbadb,!rel	install	0644	hb_netadb.rc	{sys}/etc/init/hb_netadb.rc
+#   3d. the Lumen part
+lumen	mkdir	0755	{sys}/product/usr/keylayout	{sys}/product/usr/idc	{sys}/etc/default-permissions	{sys}/priv-app/Z9xHome	{sys}/priv-app/Z9xSetup	{sys}/priv-app/HbProjector	{sys}/app/Z9xTvInput	{sys}/app/Z9xAirPlay	{sys}/priv-app/LumenDsuInstall	{sys}/etc/lumen	{sys}/priv-app/LumenMiracast	{sys}/priv-app/LumenFiles
+lumen,info	mkdir	0755	{sys}/priv-app/LumenInfo
+lumen	install	0644	Vendor_000d_Product_3841.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3841.kl
+lumen	install	0644	Vendor_3697_Product_0001.kl	{sys}/product/usr/keylayout/Vendor_3697_Product_0001.kl
+lumen	install	0644	Vendor_3697_Product_0002.kl	{sys}/product/usr/keylayout/Vendor_3697_Product_0002.kl
+lumen	install	0644	Vendor_0001_Product_0001.kl	{sys}/product/usr/keylayout/Vendor_0001_Product_0001.kl
+lumen	install	0644	Vendor_000d_Product_3838.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3838.kl
+lumen	install	0644	Vendor_000d_Product_3839.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3839.kl
+lumen	install	0644	Vendor_000d_Product_3840.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3840.kl
+lumen	install	0644	Vendor_000d_Product_3842.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3842.kl
+lumen	install	0644	Vendor_000d_Product_3843.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3843.kl
+lumen	install	0644	Vendor_1d5a_Product_c081.kl	{sys}/product/usr/keylayout/Vendor_1d5a_Product_c081.kl
+lumen	install	0644	Vendor_26e3_Product_af02.kl	{sys}/product/usr/keylayout/Vendor_26e3_Product_af02.kl
+lumen	install	0644	Vendor_9999_Product_0666.kl	{sys}/product/usr/keylayout/Vendor_9999_Product_0666.kl
+lumen	install	0644	Vendor_9999_Product_0777.kl	{sys}/product/usr/keylayout/Vendor_9999_Product_0777.kl
+lumen	install	0644	Vendor_000d_Product_3841.idc	{sys}/product/usr/idc/Vendor_000d_Product_3841.idc
+lumen	link_is	{sys}/product/media/bootanimation-dark.zip	bootanimation.zip
+lumen	install	0644	bootanimation.zip	{sys}/product/media/bootanimation.zip
+lumen	install	0644	signed_stage/pinned/Z9xHome.apk	{sys}/priv-app/Z9xHome/Z9xHome.apk
+# Files (apps/files, org.lumen.files): the file manager of every model in place of the stock one; a priv-app, so the
+# package installer takes its APKs as a trusted source (one confirm window), no privileged permission, no permissions file
+lumen	install	0644	signed_stage/apps/LumenFiles.apk	{sys}/priv-app/LumenFiles/LumenFiles.apk
+lumen	install	0644	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml
+lumen	install	0644	home-default-permissions.xml	{sys}/etc/default-permissions/z9x-home-default-permissions.xml
+lumen	install	0644	projector-default-permissions.xml	{sys}/etc/default-permissions/z9x-projector-default-permissions.xml
+lumen	install	0644	signed_stage/apps/HbTvInput.apk	{sys}/app/Z9xTvInput/Z9xTvInput.apk
+lumen	install	0644	signed_stage/apps/Z9xAirPlay.apk	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk
+lumen	install	0644	airplay-default-permissions.xml	{sys}/etc/default-permissions/z9x-airplay-default-permissions.xml
+lumen	run_root	airplay_libs.py	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk
+# screen casting on every model (2026-11-21): the Miracast sink (apps/miracast, priv-app with its privileged and
+# default permissions; org.lumen.miracast runs from the first boot through z9x-sysconfig-nogms.xml) and the Wi-Fi
+# Direct device type TV (apps/overlays/wifip2p, static RRO); the stock vendor starts wpa_supplicant with p2p0
+lumen	install	0644	signed_stage/apps/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk
+lumen	install	0644	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml
+lumen	install	0644	lumen-miracast-default-permissions.xml	{sys}/etc/default-permissions/lumen-miracast-default-permissions.xml
+lumen	install	0644	signed_stage/apps/LumenWifiP2pOverlay.apk	{sys}/product/overlay/LumenWifiP2pOverlay.apk
+lumen	install	0644	signed_stage/pinned/Z9xLineagePlatformOverlay.apk	{sys}/product/overlay/Z9xLineagePlatformOverlay.apk
+lumen	install	0644	signed_stage/apps/HbFrameworkOverlay.apk	{sys}/product/overlay/HbFrameworkOverlay.apk
+# the system package installer in the Lumen look (apps/overlays/packageinstaller, static RRO, no dex): the GSI's TV
+# theme puts the uninstall guided step into a floating dialog (one letter per line), this overlay fixes it for every model
+lumen	install	0644	signed_stage/apps/LumenPackageInstallerOverlay.apk	{sys}/product/overlay/LumenPackageInstallerOverlay.apk
+# SystemUI with a right-to-left language (apps/overlays/systemui, static RRO, no dex): TvSystemUI's volume panel
+# gravity "end" became LEFT and its TV layout lacks the arrow it then rotates, so SystemUI died on every start
+lumen	install	0644	signed_stage/apps/LumenSystemUIOverlay.apk	{sys}/product/overlay/LumenSystemUIOverlay.apk
+lumen	install	0644	sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml
+lumen	install	0644	signed_stage/apps/HbSetup.apk	{sys}/priv-app/Z9xSetup/Z9xSetup.apk
+lumen	install	0644	privapp-permissions-setup.xml	{sys}/etc/permissions/privapp-permissions-z9xsetup.xml
+lumen	install	0644	signed_stage/apps/HbProjector.apk	{sys}/priv-app/HbProjector/HbProjector.apk
+lumen	install	0644	privapp-permissions-hbprojector.xml	{sys}/etc/permissions/privapp-permissions-hbprojector.xml
+lumen	install	0644	signed_stage/apps/LumenDsuInstall.apk	{sys}/priv-app/LumenDsuInstall/LumenDsuInstall.apk
+lumen	install	0644	lumen_dsu_install.rc	{sys}/etc/init/lumen_dsu_install.rc
+lumen	install	0755	lumen_dsu_install.sh	{sys}/etc/lumen/lumen_dsu_install.sh
+lumen,info	install	0644	signed_stage/apps/LumenInfo.apk	{sys}/priv-app/LumenInfo/LumenInfo.apk
+# the on-screen keyboard of every model: Lumen Keyboard (apps/keyboard, the LeanbackIME package with keyboard
+# languages and a language key) in LeanbackIME's place; the base's odex of the old APK goes
+lumen	rm	{sys}/product/app/LeanbackIME/oat
+lumen	install	0644	signed_stage/apps/LumenKeyboard.apk	{sys}/product/app/LeanbackIME/LeanbackIME.apk
+# the video player of every model: Lumen Play (com.xgimiru.player) as its published APK with its own key, so its own
+# updates install over it, a plain system app with its libraries unpacked and its licence notice (DLNA renderer and
+# browser send from the first boot: tools/build/prebuilt.py, devices/_image/prebuilt.tsv, build.conf prebuilt=)
+lumen	prebuilt	LumenPlay	arm32	{sys}/app/LumenPlay
+# the base's services.jar fix (stock XGIMI eARC link, tools/base_patch/services.py; build.conf framework=, tools/build/framework.py)
+lumen	framework	p6	{sys}
+lumen,info	install	0644	privapp-permissions-lumeninfo.xml	{sys}/etc/permissions/privapp-permissions-lumeninfo.xml
+lumen	install	0644	hb_audio.rc	{sys}/etc/init/hb_audio.rc
+lumen	install	0644	hb_audio_policy_engine_stream_volumes.xml	{sys}/etc/xgimi/hb_audio_policy_engine_stream_volumes.xml
+lumen,!pub	install	0644	hb_audio_policy_configuration.xml	{sys}/etc/xgimi/hb_audio_policy_configuration.xml
+lumen	install	0644	hb_vendor_services.rc	{sys}/etc/init/hb_vendor_services.rc
+# the stock model properties (hb_model_props.rc: the XGIMI init loads vendor/etc/xgimimodelname/<model>/build.prop,
+# LineageOS init does not), one block per model and firmware, each file proven against its stock dump file
+lumen	run	model_props.py	check	{in}	hb_model_props.tsv	V130={V130}	V148={V148}
+lumen	install	0644	hb_model_props.rc	{sys}/etc/init/hb_model_props.rc
+lumen	install	0644	nui_fifo.rc	{sys}/etc/init/z9x_nui.rc
+lumen	install	0755	nui_fifo.sh	{sys}/etc/xgimi/z9x_nui.sh
+# the wake reason helper of the shared CEC wake (cec/CecPolicy asks it at every sleep and wake), the Z9X files
+# unchanged: the HB kernel has /sys/mtk_pm/wakeup_reason/name (root only) and wakeup_source/cec0 (G0130 6.17.12 read
+# only 2026-11-29; stock mtk-pm.ko), so a wake by the remote is no longer taken for an HDMI-CEC wake and cec0 follows
+# the CEC wake setting at every sleep as on the Z9X
+lumen	need	z9x_power_cec.rc	z9x_power_wake.sh
+lumen	sh_n	z9x_power_wake.sh
+lumen	line	z9x_power_cec.rc	service z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh
+lumen	install	0644	z9x_power_cec.rc	{sys}/etc/init/z9x_power_cec.rc
+lumen	install	0755	z9x_power_wake.sh	{sys}/etc/xgimi/z9x_power_wake.sh
+lumen	mkdir	0755	{sys}/etc/z9x	{sys}/etc/z9x/gapps	{sys}/etc/z9x/gapps/sysconfig
+lumen	install	0644	z9x_gapps.rc	{sys}/etc/init/z9x_gapps.rc
+lumen	install	0755	z9x_gapps.sh	{sys}/etc/z9x/z9x_gapps.sh
+lumen	install	0644	gapps_allow.txt	{sys}/etc/z9x/gapps_allow.txt
+lumen	install	0644	z9x-gapps-sysconfig.xml	{sys}/etc/z9x/gapps/sysconfig/z9x-gapps.xml
+lumen	run_root	gapps_targets.py	{root}	{in}/gapps_allow.txt
+# Lumen Setup is HOME on wiped data; the projector app is the persistent system-uid app, no HbBoot
+lumen	apk_roles	{sys}	priv-app/Z9xSetup/Z9xSetup.apk:org.lumen.setup:setup	priv-app/Z9xHome/Z9xHome.apk:org.lumen.home:home	priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome	priv-app/HbProjector/HbProjector.apk:org.lumen.projector:persistent	priv-app/LumenInfo/LumenInfo.apk:org.lumen.info:plain?	priv-app/LumenDsuInstall/LumenDsuInstall.apk:org.lumen.dsuinstall:plain
+lumen	absent	{sys}/*/HbBoot
+lumen	absent	{sys}/*/*/HbBoot
+#   t10: MediaTek's VNDK copy for codec2 (test images); the public release binds the user's own copy instead
+lumen	run	c2_vndk.sh	{mb}	{t}	{SF_STOCK}	{SF_GSI_SHA}
+lumen,!pub	mkdir	0755	{sys}/lib/hb_vndk33
+lumen,!pub	install	0644	{SF_STOCK}	{sys}/lib/hb_vndk33/libstagefright_foundation.so
+lumen,!pub	install	0644	hb_media.rc	{sys}/etc/init/hb_media.rc
+lumen,pub	install	0644	z9x_blobs.rc	{sys}/etc/init/z9x_blobs.rc
+lumen,pub	install	0755	z9x_blobs.sh	{sys}/etc/z9x/z9x_blobs.sh
+lumen,pub	install	0644	blobs.conf	{sys}/etc/z9x/blobs.conf
+lumen,pub	install	0644	blobs_allow.txt	{sys}/etc/z9x/blobs_allow.txt
+#   Bluetooth: the base's libbluetooth_jni.so with SBC at 44.1 kHz, bound over the APEX copy (hb_bt.rc)
+lumen	run	bt_lib.sh	{mb}	{t}	{in}
+lumen	line	hb_bt.rc	    mount none /system/lib/hb_bt/libbluetooth_jni.so /apex/com.android.btservices/lib/libbluetooth_jni.so bind
+lumen	mkdir	0755	{sys}/lib/hb_bt
+lumen	install	0644	{t}/btchk/libbluetooth_jni.so	{sys}/lib/hb_bt/libbluetooth_jni.so
+lumen	install	0644	hb_bt.rc	{sys}/etc/init/hb_bt.rc
+lumen	cleanup	{t}/btchk
+lumen	run_root	check_privapp.py	{sys}
+#   3e. the public image: the OTA client
+pub	exists	{sys}/etc/init/update_verifier.rc
+pub	exists	{sys}/etc/security/otacerts.zip
+pub	line	{sys}/etc/init/update_verifier.rc	service update_verifier /system/bin/update_verifier
+pub	absent	{sys}/bin/bootctl
+pub	absent	{sys}/etc/lumen/lumen_ota.sh
+pub	absent	{sys}/etc/lumen/ota_gate.conf
+pub	absent	{sys}/etc/init/lumen_ota.rc
+pub	absent	{sys}/etc/init/z9x_ota.rc
+pub	absent	{sys}/etc/z9x/z9x_ota.sh
+pub	absent	{sys}/app/LumenUpdater
+pub	only	{sys}/etc/lumen	lumen_dsu_install.sh
+pub	run_root	otacerts_base.py	{sys}/etc/security/otacerts.zip	{in}/otacerts.zip
+pub	mkdir	0755	{sys}/etc/lumen	{sys}/app/LumenUpdater
+pub	install	0755	lumen_ota.sh	{sys}/etc/lumen/lumen_ota.sh
+pub	install	0644	ota_gate.conf	{sys}/etc/lumen/ota_gate.conf
+pub	install	0644	lumen_ota.rc	{sys}/etc/init/lumen_ota.rc
+pub	install	0644	lumen_update_verifier.rc	{sys}/etc/init/update_verifier.rc
+pub	install	0755	bootctl	{sys}/bin/bootctl
+pub	install	0644	otacerts.zip	{sys}/etc/security/otacerts.zip
+pub	install	0644	signed_stage/apps/LumenUpdater.apk	{sys}/app/LumenUpdater/LumenUpdater.apk
+pub	install	0644	z9x-updater-default-permissions.xml	{sys}/etc/default-permissions/z9x-updater-default-permissions.xml
+pub	apk_roles	{sys}	app/LumenUpdater/LumenUpdater.apk:org.lumen.updater:plain
+pub	echo	ota: gate, bootctl {BC_SHA}, otacerts.zip, LumenUpdater and update_verifier.rc installed (channel {ota_channel})
+#   3f. the Google sign-in helper of every image (tools/build/gmsprops.py, devices/_image/gmsprops): the 32-bit library
+#   and init helper, its rc and data file, each build checked against its pin; after the OTA block, whose 'only'
+#   check of /system/etc/lumen comes first. It acts only while Google services are there (sys.lumen.gapps of the
+#   add-on reader z9x_gapps.sh, the one signal of every model)
+lumen	gmsprops	arm32	{sys}
+#   3g. the HDMI receiver bridge of the signal panel (apps/core/lumen-signal/image, devices/g0130/signal.tsv
+#   hdmi_format): a root oneshot that asks the MStar receiver for its info dump and leaves the info lines for the app;
+#   after the OTA block like the sign-in helper, whose 'only' check of /system/etc/lumen comes first
+lumen	need	lumen_hdmirx.rc	lumen_hdmirx.sh
+lumen	sh_n	lumen_hdmirx.sh
+lumen	line	lumen_hdmirx.rc	service lumen_hdmirx /system/bin/sh /system/etc/lumen/lumen_hdmirx.sh
+lumen	line	lumen_hdmirx.sh	HELP=help
+lumen	install	0644	lumen_hdmirx.rc	{sys}/etc/init/lumen_hdmirx.rc
+lumen	install	0755	lumen_hdmirx.sh	{sys}/etc/lumen/lumen_hdmirx.sh
+#   3h. the problem report log helper of every image (apps/core/lumen-report/image, staged for every device by
+# tools/build/build.py COMMON_FILES): a root oneshot that hands the report app the scrubbed system log without a dialog
+lumen	need	lumen_report.rc	lumen_report.sh
+lumen	sh_n	lumen_report.sh
+lumen	line	lumen_report.rc	service lumen_report /system/bin/sh /system/etc/lumen/lumen_report.sh
+lumen	line	lumen_report.sh	HOSTS="org.lumen.projector org.lumen.x50.projector"
+lumen	install	0644	lumen_report.rc	{sys}/etc/init/lumen_report.rc
+lumen	install	0755	lumen_report.sh	{sys}/etc/lumen/lumen_report.sh
+# Lumen's power-on sound: init copies the projector app's gate to persist.sys.bootanim.play_sound (lumen-audio BootSound)
+lumen	need	lumen_boot_sound.rc
+lumen	install	0644	lumen_boot_sound.rc	{sys}/etc/init/lumen_boot_sound.rc
+# 3z. --dsu-test: network adb during a DSU try with the build host's adb PUBLIC key
+dsutest	run	adb_key.py	{home}/.android/adbkey.pub
+dsutest	noline	hb_dsu_testadb.rc	^on (?!.*property:ro\.gsid\.image_running=1)
+dsutest	install	0644	hb_dsu_testadb.rc	{sys}/etc/init/hb_dsu_testadb.rc
+dsutest	install	0644	{home}/.android/adbkey.pub	{sys}/etc/lumen/dsu_test_adb_keys
+# 4. properties, appended to /system/product/etc/build.prop (props.py write, the recipe props.tsv)
+*	run	props.py	write	{in}/props.tsv	root={in}	out={t}/props_added.txt	tag={tag}	vname={vname}	build_id={build_id}	vcode={vcode}	ota_channel={ota_channel}	flags={flags}
+*	line	{sys}/product/etc/build.prop	ro.build.characteristics=emulator
+*	append	{t}/props_added.txt	{sys}/product/etc/build.prop
+# the one first-start setting of every image (devices/_image/first_start_prop.txt: English, the time zone from the network)
+*	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
+# 4b. every APK and APEX of the finished tree, for the S1 check on the Mac (sign_device.py goat_elegant check-image)
+lumen	apk_apex_list	{t}/apk_apex.sha256
+# 5. erofs: labels from the system's own file contexts (plat + system_ext + product), one time, a UUID from TAG
+*	concat	{t}/file_contexts	{sys}/etc/selinux/plat_file_contexts	{sys}/system_ext/etc/selinux/system_ext_file_contexts	{sys}/product/etc/selinux/product_file_contexts
+*	pack	{root}
+# 6. the image against the base: every entry, only the debloat, APEXes, added files and props may differ
+*	mount_image
+*	run_root	first_start.py	check	{in}/first_start_prop.txt	{mn}/system	>first_start.log
+# the settings app (and every base APK of tools/base_patch) carries every fix of patches.tsv (devices/_image/checks/base_fixes.py)
+*	run_root	base_fixes.py	check	{in}/patches.tsv	{mn}/system	>base_fixes.log
+lumen	run_root	verify_tree.py	{mb}	{mn}	{tag}	{in}	>verify.log
+# the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
+lumen	run_root	gmsprops.py	check	{in}	arm32	{mn}/system	>gmsprops.log
+t1	run_root	verify_tree.py	{mb}	{mn}	{tag}	>verify.log
+*	umount	{mn}
+*	umount	{mb}
+# 7. size budget: the stock system_a (688,357,376) plus about 1.34 GB free in super
+*	budget	2028357376
+*	sha256
+!pub	info	BUILD_INFO.txt	tag={tag}	build_id={build_id}	base_sha256={base_sha256}	image=system_{tag}.img	size={size}	sha256={sha256}	budget=2028357376	source_date_epoch={ts}	uuid={uuid}	diag={DIAG}
+pub	info	BUILD_INFO.txt	tag={tag}	build_id={build_id}	base_sha256={base_sha256}	image=system_{tag}.img	size={size}	sha256={sha256}	budget=2028357376	source_date_epoch={ts}	uuid={uuid}	diag={DIAG}	version={v}	version_code={vcode}	ota_channel={ota_channel}	bootctl={BC_SHA}
+# the root copy is ~1.6 GB of root-owned files: removed, the image and the logs stay
+*	cleanup	{root}	{mb}	{mn}

@@ -50,7 +50,7 @@ BASE_PIN = "devices/g0111/image/base.sha256"
 
 def base_members(root=G):
     """{codename: fields} of every descriptor composed on the Z9X 1.0.9 image (base_pin BASE_PIN): the X50 family and
-    the RS 20 recipe (devices/_family/rs20). Their platform set is re-signed on the model's keys the same way
+    the RS 20 recipe (vendors/xgimi/lines/rs20). Their platform set is re-signed on the model's keys the same way
     (sign_x50_base.py, gen_x50_apex_keys.sh), whatever apps the recipe then adds."""
     out = {}
     d = os.path.join(root, "devices")

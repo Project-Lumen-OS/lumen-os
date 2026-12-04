@@ -8,7 +8,7 @@ import org.lumen.projector.ui.RoundTile;
 
 /**
  * The round tile of each {@link PowerItem}, its icon and its label, for both power menus: {@link PowerMenu} in the
- * menu's host and the gmpf / Play 6 power key's menu (apps/common/projector power.PowerMenu). Turn off screen and the
+ * menu's host and the gmpf / Play 6 power key's menu (apps/LumenProjector/core power.PowerMenu). Turn off screen and the
  * sleep timer carry the labels of their menu rows.
  */
 public final class PowerTiles {

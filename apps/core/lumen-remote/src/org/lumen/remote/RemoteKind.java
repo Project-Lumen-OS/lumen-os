@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.remote;
 
-/** What a row of the remote table is (devices/_remotes/remotes.tsv, column kind). */
+/** What a row of the remote table is (vendors/xgimi/remotes/remotes.tsv, column kind). */
 public enum RemoteKind {
     /** an XGIMI Bluetooth LE remote: paired by lumen-remote */
     BLE_REMOTE,

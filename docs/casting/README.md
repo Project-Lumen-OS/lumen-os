@@ -7,15 +7,15 @@ X50 Ultra Max, RS30 Ultra Max, TITAN H0061 to H0063). One code path, model diffe
 
 | Part | Where | Models |
 |---|---|---|
-| AirPlay receiver with the casting screen (org.lumen.airplay, APK Z9xAirPlay 1.0.11) | apps/LumenAirPlay, recipe app.layers | all, built on each model's own key |
-| Screen mirroring sink (Miracast, org.lumen.miracast) | apps/LumenMiracast, priv-app | all (new on HB, X50, X50 Max, TITAN) |
-| Wi-Fi Direct device type TV (static RRO) | apps/LumenWifiP2pOverlay | all |
+| AirPlay receiver with the casting screen (org.lumen.airplay, APK Z9xAirPlay 1.0.11) | apps/airplay, recipe app.layers | all, built on each model's own key |
+| Screen mirroring sink (Miracast, org.lumen.miracast) | apps/miracast, priv-app | all (new on HB, X50, X50 Max, TITAN) |
+| Wi-Fi Direct device type TV (static RRO) | apps/overlays/wifip2p | all |
 | DLNA renderer | Lumen Play (com.xgimiru.player, prebuilt=LumenPlay) | all |
 | Quick menu tile `mirroring`, All settings row `settings.casting` | devices/<c>/menu.json, lumen-menu | all |
 
 Model data: `devices/<c>/cast.conf` (`airplay=1`, `miracast=1`, `mirror_4k=0|1`). `tools/devices/cast_models.py check`
 enforces the rule (every recipe ships the three apps, the sink's permission files, Lumen Play, the two menu entries),
-`write` generates `apps/LumenAirPlay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
+`write` generates `apps/airplay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
 Only the Play 6 (1080p) has `mirror_4k=0`: the 4K (HEVC) mirroring option is hidden there.
 
 The DLNA card shows Lumen Play's real state: the casting screen asks its renderer for the device description on
@@ -67,7 +67,7 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
 
 ## Tests
 
-- `sh apps/LumenAirPlay/test/run.sh` (rules, model table, manifest wiring), `python3 apps/LumenAirPlay/test/mutate.py`
+- `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring), `python3 apps/airplay/test/mutate.py`
 - `python3 tools/devices/test/cast_models_test.py` (the rule, red cases, the source zip)
 - lumen-menu, HB menu, X50Projector, RS30 image tests (snapshots carry the new tile and row)
 - Renders (headless emulator, demo states): `~/lumen-build-tmp/casting/sheet.jpg`

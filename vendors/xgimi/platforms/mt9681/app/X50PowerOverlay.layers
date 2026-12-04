@@ -1,0 +1,7 @@
+# Recipe of the framework RRO of the MT9681 family (X50 Ultra and Ultra Max, TITAN, RS30 and their lines; APK
+# X50PowerOverlay, package org.lumen.x50.overlay.power), read by tools/devices/assemble_app.py: the shared RRO
+# (apps/overlays/framework) without the shared key routing, and the family data
+# vendors/xgimi/platforms/mt9681/overlays/framework with its own res/xml/global_keys.xml (keys to org.lumen.x50.projector).
+app       X50PowerOverlay
+include   apps/overlays/framework.layers
+top       {device}/overlays/framework

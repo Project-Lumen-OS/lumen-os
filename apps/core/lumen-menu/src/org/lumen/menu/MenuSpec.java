@@ -170,7 +170,7 @@ public final class MenuSpec {
                             FeatureId.PICTURE_CUSTOM_DELETE,
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
                             FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D,
-                            FeatureId.PICTURE_DBLE_OFF_3D},
+                            FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_NATIVE_FPS_OFF_3D},
                     {"hdmi", FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT}}},
             {SOUND, new Object[][]{
                     {null, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
@@ -178,7 +178,7 @@ public final class MenuSpec {
                             FeatureId.SOUND_KEY_TONE}}},
             {PROJECTION, new Object[][]{{null, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR}}},
             {GAME, new Object[][]{{null, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
-                    FeatureId.GAME_PICTURE_FREE}}},
+                    FeatureId.GAME_PICTURE_FREE, FeatureId.GAME_NATIVE_FPS}}},
             {EYE, new Object[][]{{null, FeatureId.EYE}}},
             {NETWORK, new Object[][]{                   // stock Settings > Network: Wi-Fi, a line, the hotspot rows
                     {null, FeatureId.NETWORK_WIFI},

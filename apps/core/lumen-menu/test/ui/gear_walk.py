@@ -7,7 +7,7 @@ broadcast = MenuController.onGearShort; that every family's receiver calls it is
 
     python3 gear_walk.py SERIAL PACKAGE [FIRST]   (adb from $ADB; run_gear.sh builds and installs the APKs)
 
-FIRST = the model's stock start, quick_menu (default) or picture (TITAN). Checks: a fresh install starts on FIRST and
+FIRST = the profile's start, quick_menu (every model since the decision of 2026-12-03, TITAN included) or picture. Checks: a fresh install starts on FIRST and
 the gear opens that screen; General lists the row once, right after Remote buttons, on FIRST; one key on it gives the
 other choice and stores it, the gear opens that one; the key back gives FIRST again. The card: the gear opens it and
 closes it again. Picture: the gear opens All settings on Picture with the focus on a row of the Picture page (not the
@@ -22,7 +22,7 @@ import time
 
 ADB = os.environ.get("ADB", "adb")
 SERIAL, PKG = sys.argv[1], sys.argv[2]
-FIRST = sys.argv[3] if len(sys.argv) > 3 else "quick_menu"            # the model's stock start (keys.gear_short)
+FIRST = sys.argv[3] if len(sys.argv) > 3 else "quick_menu"            # the profile's start (keys.gear_short)
 ACT = "org.lumen.menu.walk.MenuWalkActivity"
 KEY = {"up": 19, "down": 20, "left": 21, "right": 22, "ok": 23, "back": 4}
 ROW, BUTTONS = "Short press of the settings button", "Remote buttons"

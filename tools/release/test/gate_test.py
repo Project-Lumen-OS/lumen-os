@@ -49,7 +49,7 @@ def tree(dst):
             os.link(src, d)
         except OSError:
             shutil.copy2(src, d)
-    for e in ("apps", "devices", "tools", "overlay"):
+    for e in ("apps", "devices", "vendors", "tools", "platform"):
         shutil.copytree(os.path.join(G, e), os.path.join(dst, e), symlinks=True, copy_function=link,
                         ignore=lambda d, names: [n for n in names if n == "__pycache__" or
                                                  (n == "build" and os.path.relpath(d, G).startswith("apps"))])
@@ -100,18 +100,18 @@ def main():
     all_models = set(re.findall(r"^gate: (\S+) GREEN", out, re.M))
     x50 = members("mt9681") & all_models
     rs30 = {c for c, b in framework_of(G, all_models).items() if b == "rs30"}
-    core_models = {"horse_popular", "goat_elegant"}   # Play 6 takes only listed core files (not AfAfter) yet
+    core_models = {"g0082", "g0130"}   # Play 6 takes only listed core files (not AfAfter) yet
     cases = [
         ("a core file", "apps/LumenProjector/core/src/org/lumen/projector/AfAfter.java", lambda s: s + "\n",
          lambda c: core_models <= c and not (c & x50)),
-        ("an X50 projector file", "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java", lambda s: s + "\n",
+        ("an X50 projector file", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java", lambda s: s + "\n",
          lambda c: c == x50),
         ("one model's menu layer", "devices/h0062/menu.json", lambda s: s.replace('"note": "', '"note": "x', 1),
          lambda c: c == {"h0062"}),
         ("a shared build tool", "apps/build_apk.sh", lambda s: s + "\n", lambda c: c == all_models),
-        ("a pin row", "overlay/apps_v1/PINS.sha256",
+        ("a pin row", "devices/g0082/pins/PINS.sha256",
          lambda s: re.sub(r"^[0-9a-f]{64}(  Z9xHome\.apk)$", "0" * 64 + r"\1", s, count=1, flags=re.M),
-         lambda c: c == {"horse_popular"}),
+         lambda c: c == {"g0082"}),
         ("a base APK fix", "tools/base_patch/tvsettings_focus/SettingsPreferenceFragment.java", lambda s: s + "\n",
          lambda c: c == all_models, r"base_patch tvsettings_focus: rule \w+ -> \w+, same result pin"),
         ("a base APK fix's result pin", "tools/base_patch/patches.tsv",

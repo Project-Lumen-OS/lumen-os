@@ -52,7 +52,7 @@ public final class QuickTest {
             looks(dev, spec);
             everyRow(gsi, dev, spec);
         }
-        MenuSpec z9x = spec(gsi, "horse_popular"), x50 = spec(gsi, "g0111");
+        MenuSpec z9x = spec(gsi, "g0082"), x50 = spec(gsi, "g0111");
         json(z9x);
         repair(z9x);
         capacity(z9x, x50);
@@ -254,13 +254,16 @@ public final class QuickTest {
         EditResult five = circles.setLook("eye", Presentation.ROUND), six = circles.setLook("bluetooth", Presentation.ROUND);
         ok("capacity: five circles fit, a sixth is refused", five == EditResult.DONE && six == EditResult.FULL
                 && circles.layout().items.stream().filter(p -> p.as == Presentation.ROUND).count() == 5);
-        // squares stay square, rows hold four units
+        // squares stay square, rows hold four units; the default card keeps today's tile sizes
         for (QuickPacker.Line l : QuickPacker.pack(d).lines) {
             if (l.kind != LineKind.TILES) continue;
             int w = 0, wides = 0;
             for (Placement p : l.cells) { w += p.as == Presentation.WIDE ? 272 : 120; if (p.as == Presentation.WIDE) wides++; }
             w += 16 * (l.cells.size() - 1);
-            ok("row " + l + ": 544 wide, one wide tile at most", w <= 544 && wides <= 1);
+            ok("row " + l + ": 544 wide, one wide tile in the default card", w <= 544 && wides <= 1);
+            for (int i = 0; i < l.cells.size(); i++) {
+                ok("row " + l + ": cell " + i + " keeps today's width", l.width(i) == (l.cells.get(i).as == Presentation.WIDE ? 272 : 120));
+            }
         }
         QuickLayout four = new QuickLayout(1, Density.TILES, Arrays.asList(new Placement("sound", Presentation.SMALL),
                 new Placement("focus", Presentation.SMALL), new Placement("eye", Presentation.SMALL),
@@ -269,6 +272,205 @@ public final class QuickTest {
         ok("a fifth small tile opens the next row", QuickPacker.pack(four).lines.size() == 2 && QuickPacker.pack(four).lines.get(1).height == 120);
         ok("row of four small tiles: 124 px squares " + l4, l4.cells.size() == 4 && l4.four() && l4.height == 124);
         gaps(x50);
+        twoWide(x50);
+    }
+
+    static Placement w(String id) { return new Placement(id, Presentation.WIDE); }
+
+    static Placement s(String id) { return new Placement(id, Presentation.SMALL); }
+
+    static QuickLayout tiles(Placement... ps) { return new QuickLayout(1, Density.TILES, Arrays.asList(ps), Collections.emptyList()); }
+
+    /**
+     * Two wide tiles side by side (TITAN Noir Max user, Discord 2026-12-01: only one wide tile fitted a row): a line
+     * holds four units, any mix, so two wide tiles share it at half the card each; the editor puts a wide tile beside
+     * another one; up and down go to the tile under the middle of the one you are on. The stored value keeps its
+     * format: a menu stored before packs as before unless a wide tile stood alone with a wide tile after it, and it
+     * never stops fitting.
+     */
+    static void twoWide(MenuSpec x50) {
+        QuickPacker.Card c = QuickPacker.pack(tiles(w("a"), w("b"), s("c"), s("d")));
+        QuickPacker.Line l0 = c.lines.get(0);
+        ok("two wide: a line holds two wide tiles " + c, c.lines.size() == 2 && l0.cells.size() == 2 && l0.kind == LineKind.TILES
+                && l0.height == 120 && c.lineOf("b") == 0 && c.lineOf("c") == 1);
+        ok("two wide: half the card each, the gap between", l0.width(0) == 264 && l0.width(1) == 264 && l0.left(0) == 0
+                && l0.left(1) == 280 && l0.left(1) + l0.width(1) == QuickPacker.INNER);
+        QuickPacker.Line l1 = c.lines.get(1);
+        ok("two wide: the next line keeps its small squares", l1.width(0) == 120 && l1.left(1) == 136);
+        QuickPacker.Line one = QuickPacker.pack(tiles(w("a"), s("x"), w("b"))).lines.get(0);
+        ok("two wide: a wide tile and a small one leave no room for a second wide", !one.takes(Presentation.WIDE) && one.takes(Presentation.SMALL)
+                && one.width(0) == 272 && one.width(1) == 120 && one.left(1) == 288);
+        ok("two wide: a wide tile alone takes another wide one", QuickPacker.pack(tiles(w("a"))).lines.get(0).takes(Presentation.WIDE));
+        ok("two wide: a full pair takes nothing", !l0.takes(Presentation.WIDE) && !l0.takes(Presentation.SMALL));
+        QuickPacker.Card mix = QuickPacker.pack(tiles(s("p"), w("a"), s("q"), w("b"), w("c"), s("r"), s("t"), s("u")));
+        ok("two wide: lines fill in order " + mix, mix.lines.size() == 3 && mix.lineOf("q") == 0 && mix.lineOf("b") == 1
+                && mix.lineOf("c") == 1 && mix.lineOf("r") == 2 && mix.lines.get(2).four() == false && mix.lines.get(2).width(0) == 120);
+        // the tile under the middle of another one (UP / DOWN in the card and in the editor)
+        List<int[]> four = Arrays.asList(new int[]{0, 124}, new int[]{140, 264}, new int[]{280, 404}, new int[]{420, 544});
+        List<int[]> pair = Arrays.asList(new int[]{0, 264}, new int[]{280, 544});
+        ok("under: the right wide tile goes down to the first tile under it", QuickPacker.under(280, 544, four) == 2);
+        ok("under: the left wide tile goes down to the first tile", QuickPacker.under(0, 264, four) == 0);
+        ok("under: the second small tile goes up to the left wide tile", QuickPacker.under(140, 264, pair) == 0);
+        ok("under: the third and fourth go up to the right wide tile", QuickPacker.under(280, 404, pair) == 1 && QuickPacker.under(420, 544, pair) == 1);
+        ok("under: a small tile of a wide line goes to the square under it", QuickPacker.under(288, 408, four) == 2
+                && QuickPacker.under(424, 544, four) == 3);
+        ok("under: a line of one cell", QuickPacker.under(420, 544, Collections.singletonList(new int[]{0, 544})) == 0);
+        ok("under: nothing overlaps, the nearest middle", QuickPacker.under(500, 544, Collections.singletonList(new int[]{0, 120})) == 0
+                && QuickPacker.under(500, 544, Arrays.asList(new int[]{0, 120}, new int[]{136, 256})) == 1);
+        ok("under: an empty line", QuickPacker.under(0, 120, Collections.<int[]>emptyList()) == -1);
+        // the editor
+        QuickCatalog cat = QuickCatalog.of(x50, ALL);
+        QuickLayout d = QuickDefaults.of(x50, ALL);
+        QuickEditor e = new QuickEditor(cat, d, topOnly(d));
+        ok("editor: picture added and wide", e.add("picture") == EditResult.DONE
+                && (e.look("picture") == Presentation.WIDE || e.setLook("picture", Presentation.WIDE) == EditResult.DONE));
+        ok("editor: sound added and wide", e.add("sound") == EditResult.DONE
+                && (e.look("sound") == Presentation.WIDE || e.setLook("sound", Presentation.WIDE) == EditResult.DONE));
+        QuickPacker.Card ec = QuickPacker.pack(e.layout());
+        ok("editor: picture and sound side by side " + ec, ec.lineOf("picture") == 0 && ec.lineOf("sound") == 0 && ec.lines.get(0).cells.size() == 2);
+        ok("editor: a wide tile added to a line with one wide tile takes its free half", e.remove("sound") == EditResult.DONE
+                && e.add("input") == EditResult.DONE && e.look("input") == Presentation.WIDE
+                && QuickPacker.pack(e.layout()).lineOf("input") == 0);
+        QuickEditor m = new QuickEditor(cat, d, d.with(withTiles(d, w("picture"), s("sound"), w("input"))));
+        QuickPacker.Card mc = QuickPacker.pack(m.layout());
+        ok("editor: input on its own line first " + mc, mc.lineOf("input") == 1 && mc.lineOf("sound") == 0);
+        ok("editor: LEFT puts the wide tile beside the wide tile before it", m.move("input", QuickEditor.LEFT) == EditResult.DONE
+                && QuickPacker.pack(m.layout()).lineOf("input") == 0 && QuickPacker.pack(m.layout()).lineOf("picture") == 0
+                && QuickPacker.pack(m.layout()).lineOf("sound") == 1);
+        QuickEditor u = new QuickEditor(cat, d, d.with(withTiles(d, w("picture"), w("input"), s("sound"), s("focus"), s("bluetooth"), s("eye"))));
+        ok("editor: DOWN from the right wide tile trades places with the first tile under it (bluetooth)",
+                u.move("input", QuickEditor.DOWN) == EditResult.DONE && u.layout().indexOf("bluetooth") == u.layout().indexOf("picture") + 1
+                        && QuickPacker.pack(u.layout()).lineOf("input") == 1);
+        u = new QuickEditor(cat, d, d.with(withTiles(d, w("picture"), w("input"), s("sound"), s("focus"), s("bluetooth"), s("eye"))));
+        ok("editor: UP from the second small tile trades places with the left wide tile above it",
+                u.move("focus", QuickEditor.UP) == EditResult.DONE && u.layout().indexOf("focus") == u.layout().indexOf("input") - 1
+                        && QuickPacker.pack(u.layout()).lineOf("focus") == 0 && QuickPacker.pack(u.layout()).lineOf("picture") == 1);
+        // stored menus: the same format, the same lines unless a lone wide tile had a wide one after it, never too tall
+        QuickLayout back = QuickLayoutJson.parse(QuickLayoutJson.write(tiles(w("a"), w("b"))));
+        ok("stored: the format stays version 1, a pair round trips", back != null && back.version == 1 && QuickLayout.VERSION == 1
+                && QuickPacker.pack(back).lines.size() == 1);
+        stored();
+    }
+
+    /** The default's round items and sliders around {@code ps} as its tiles. */
+    static List<Placement> withTiles(QuickLayout d, Placement... ps) {
+        List<Placement> out = new ArrayList<>();
+        for (Placement p : d.items) if (p.as == Presentation.ROUND) out.add(p);
+        out.addAll(Arrays.asList(ps));
+        for (Placement p : d.items) if (p.as == Presentation.SLIDER) out.add(p);
+        return out;
+    }
+
+    /**
+     * Every menu a user could have stored (all orders of wide, small, slider and footer items up to 9, then random
+     * ones up to 22) packs as the packer of 2026-11-18 packed it (one wide tile per line) unless a line held one wide
+     * tile alone and a wide tile came next, and every one that fitted then fits now.
+     */
+    static void stored() {
+        int same = 0, joined = 0, wrongJoin = 0, lost = 0, n = 0;
+        java.util.Random rnd = new java.util.Random(1202);
+        List<char[]> seqs = new ArrayList<>();
+        for (int len = 1; len <= 9; len++) {
+            int total = (int) Math.pow(4, len);
+            for (int k = 0; k < total; k++) {
+                char[] s = new char[len];
+                for (int i = 0, x = k; i < len; i++, x /= 4) s[i] = "WSLF".charAt(x % 4);
+                seqs.add(s);
+            }
+        }
+        for (int k = 0; k < 60000; k++) {
+            char[] s = new char[4 + rnd.nextInt(19)];
+            for (int i = 0; i < s.length; i++) s[i] = "WWWSSSLF".charAt(rnd.nextInt(8));
+            seqs.add(s);
+        }
+        for (char[] s : seqs) {
+            List<Placement> ps = new ArrayList<>();
+            for (int i = 0; i < s.length; i++) {
+                Presentation as = s[i] == 'W' ? Presentation.WIDE : s[i] == 'S' ? Presentation.SMALL : s[i] == 'L' ? Presentation.SLIDER : Presentation.FOOTER;
+                ps.add(new Placement("i" + i, as));
+            }
+            QuickLayout l = new QuickLayout(1, Density.TILES, ps, Collections.emptyList());
+            QuickPacker.Card now = QuickPacker.pack(l);
+            List<List<String>> was = oldLines(ps);
+            int oldH = oldHeight(ps, was);
+            n++;
+            if (lines(now).equals(was)) same++;
+            else if (loneWideThenWide(ps, was)) joined++;
+            else wrongJoin++;
+            if (oldH <= QuickPacker.MAX_H && now.height > QuickPacker.MAX_H) lost++;
+        }
+        ok("stored: " + n + " menus, " + same + " pack as before, " + joined + " join a lone wide tile with the next wide one, "
+                + wrongJoin + " differ otherwise", wrongJoin == 0 && same > 0 && joined > 0);
+        ok("stored: no menu that fitted before is too tall now (" + lost + ")", lost == 0);
+    }
+
+    static List<List<String>> lines(QuickPacker.Card c) {
+        List<List<String>> out = new ArrayList<>();
+        for (QuickPacker.Line l : c.lines) {
+            List<String> r = new ArrayList<>();
+            for (Placement p : l.cells) r.add(p.id);
+            out.add(r);
+        }
+        return out;
+    }
+
+    /** The packer of 2026-11-18 (qm-editor): four units, a second wide tile opens a new line. */
+    static List<List<String>> oldLines(List<Placement> ps) {
+        List<List<String>> out = new ArrayList<>();
+        List<String> cur = null;
+        int units = 0;
+        boolean wide = false;
+        for (Placement p : ps) {
+            if (p.as == Presentation.FOOTER || p.as == Presentation.ROUND) continue;
+            if (p.as == Presentation.SLIDER) { out.add(new ArrayList<>(Collections.singletonList(p.id))); cur = null; continue; }
+            int u = p.as == Presentation.WIDE ? 2 : 1;
+            if (cur == null || units + u > 4 || p.as == Presentation.WIDE && wide) {
+                cur = new ArrayList<>();
+                out.add(cur);
+                units = 0;
+                wide = false;
+            }
+            cur.add(p.id);
+            units += u;
+            wide |= p.as == Presentation.WIDE;
+        }
+        return out;
+    }
+
+    static int oldHeight(List<Placement> ps, List<List<String>> lines) {
+        java.util.Map<String, Presentation> as = new java.util.HashMap<>();
+        boolean footer = false;
+        for (Placement p : ps) { as.put(p.id, p.as); footer |= p.as == Presentation.FOOTER; }
+        int y = 24 + 124;
+        for (int i = 0; i < lines.size(); i++) {
+            boolean sl = as.get(lines.get(i).get(0)) == Presentation.SLIDER;
+            boolean start = sl && (i == 0 || as.get(lines.get(i - 1).get(0)) != Presentation.SLIDER);
+            boolean end = sl && (i == lines.size() - 1 || as.get(lines.get(i + 1).get(0)) != Presentation.SLIDER);
+            if (i > 0) y += 16;
+            if (start) y += 6;
+            y += sl ? 96 : lines.get(i).size() == 4 ? 124 : 120;
+            if (end) y += 18;
+        }
+        if (footer) y += (lines.isEmpty() ? 0 : 16) + 68;
+        return y + 24;
+    }
+
+    /** True when the old packing put a wide tile alone on a line with a wide tile right after it in the menu. */
+    static boolean loneWideThenWide(List<Placement> ps, List<List<String>> was) {
+        java.util.Map<String, Integer> at = new java.util.HashMap<>();
+        for (int i = 0; i < ps.size(); i++) at.put(ps.get(i).id, i);
+        for (List<String> l : was) {
+            if (l.size() != 1) continue;
+            int i = at.get(l.get(0));
+            if (ps.get(i).as != Presentation.WIDE) continue;
+            for (int j = i + 1; j < ps.size(); j++) {
+                Presentation as = ps.get(j).as;
+                if (as == Presentation.FOOTER || as == Presentation.ROUND) continue;
+                if (as == Presentation.WIDE) return true;
+                break;
+            }
+        }
+        return false;
     }
 
     /**

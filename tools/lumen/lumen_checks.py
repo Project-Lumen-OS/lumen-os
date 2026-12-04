@@ -4,7 +4,7 @@
 
 Subcommands (every one exits non-zero with 'ERROR ...' lines on a failure):
   apks APPS_DIR TESTCERTS RELEASECERTS PLAN_OUT
-        validate the APK set of every app in overlay/apps_v1 (package, version, overlay target,
+        validate the APK set of every app in devices/g0082/pins (package, version, overlay target,
         signer, contract filters, dexpreopt eligibility) and write the install plan (TSV)
   maxui APK MIN_WIDTH          the framework RRO (Z9xFrameworkKeysOverlay.apk) sets
                                integer/config_maxUiWidth, once, default config, a plain integer
@@ -76,8 +76,8 @@ APKS = [
     ('Z9xHome', 'org.lumen.home', 'system/priv-app/Z9xHome', 'app'),
     ('Z9xSetup', 'org.lumen.setup', 'system/priv-app/Z9xSetup', 'app'),
     ('Z9xUpdater', 'org.lumen.updater', 'system/app/Z9xUpdater', 'app'),
-    # screen mirroring receiver (Miracast sink, apps/LumenMiracast): priv-app for its two signature|privileged
-    # Wi-Fi Direct / background-start permissions (overlay/v1/privapp-permissions-lumen-miracast.xml)
+    # screen mirroring receiver (Miracast sink, apps/miracast): priv-app for its two signature|privileged
+    # Wi-Fi Direct / background-start permissions (platform/image/etc/privapp-permissions-lumen-miracast.xml)
     ('LumenMiracast', 'org.lumen.miracast', 'system/priv-app/LumenMiracast', 'app'),
     ('Z9xFrameworkKeysOverlay', 'org.lumen.overlay.framework', '', 'rro'),
     ('Z9xLineagePlatformOverlay', 'org.lumen.overlay.lineageplatform', '', 'rro'),
@@ -106,7 +106,7 @@ NEEDS_ACTION = {
 HOME_PRIO = {'org.lumen.setup': 10, 'org.lumen.home': 3}                 # plan C3
 VERSION_NAME = '1.0.10'  # Lumen OS 1.0.10 (1.0.9 had '1.0.9', 1.0.8 had '1.0.8', the org.lumen rename; 1.0.3 had '1.0.3', 1.0.2 '1.0.2', ...)
 # Since 1.0.3 an app or RRO whose sources did not change keeps its earlier build byte for byte, and so its
-# version (overlay/apps_v1/README.txt): name -> the versionName it kept. A self-build (LUMEN_SELF=1,
+# version (devices/g0082/pins/README.txt): name -> the versionName it kept. A self-build (LUMEN_SELF=1,
 # docs/selfbuild) builds every APK from source, so there VERSION_NAME is accepted for them too.
 # 1.0.9: the three RROs have no source change since z9x-1.0.8 (Z9xLineagePlatformOverlay: only its README.txt, not
 # in the APK) and keep their 1.0.8 files. 1.0.8 kept none (the rename gave every APK a new package).
@@ -253,7 +253,7 @@ def check_airplay(p, m):
 # TvFrameworkOverlay (com.android.tv.overlay.framework) sets config_maxUiWidth 1920, and WindowManager
 # (DisplayContent.updateBaseDisplayMetrics / setForcedSize) clamps the base and any forced width to it:
 # the 4K start of lumen-1.0.1-20261009d ran WM at 1920x1080 over a 3840x2160 display and fell back
-# (overlay/v1/z9x_uires/README.md, "Why"). Our framework RRO (priority 2000, above TvFrameworkOverlay and
+# (devices/g0082/image/z9x_uires/README.md, "Why"). Our framework RRO (priority 2000, above TvFrameworkOverlay and
 # the Lineage product RRO) must lift it to at least the 4K mode's width.
 def find_aapt2():
     """An aapt2 for the cross-check, or None: $AAPT2, $BUILD_TOOLS, the Mac SDK (build_apk.sh's 36.0.0
@@ -310,7 +310,7 @@ def cmd_maxui(apk, minw):
             % (name, m['package'], m['overlay']))
     if not vals:
         err('%s: no integer/config_maxUiWidth: TvFrameworkOverlay\'s 1920 would cap the 4K UI at 1920x1080 '
-            '(apps/Z9xFrameworkKeysOverlay/res/values/config.xml)' % name)
+            '(the overlays/framework/res/values/config.xml of the z9x line in vendors/<vendor>/lines)' % name)
     elif len(vals) != 1 or not vals[0]['default']:
         err('%s: config_maxUiWidth must be set once, in the default configuration (res/values), not %r'
             % (name, [(v['config'], v['data']) for v in vals]))
@@ -746,7 +746,7 @@ def cmd_oatcheck(odex, ref, filt):
         err('%s: compilation-reason %r' % (odex, a.get('compilation-reason')))
     if 'dex2oat-cmdline' in a:
         # the build machine's paths (home directory = the builder's login) would ship in the image
-        err('%s: stores the dex2oat command line (dexpreopt_lumen.sh needs --avoid-storing-invocation)' % odex)
+        err('%s: stores the dex2oat command line (dexpreopt.sh needs --avoid-storing-invocation)' % odex)
     done('odex ok: %s (%s, cc=%s)' % (os.path.basename(odex), a.get('compiler-filter'), a.get('concurrent-copying')))
 
 

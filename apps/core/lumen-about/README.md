@@ -26,7 +26,7 @@ stock rows. Without the provider (an image without this module) the page stays a
 The same rows (`AboutRows.versions`, model data none, all in `FirmwareParts` and `LightEngine`) make the card Firmware
 versions of Lumen Installer on the XGIMI system, plus Android with its security update (`ro.build.version.release`,
 `ro.build.version.security_patch`) and the kernel (uname release, version part only), which the About page lists on
-its own. Lumen Installer takes the plain classes and the texts through `apps/LumenInstaller/lumen-about.files` (no
+its own. Lumen Installer takes the plain classes and the texts through `apps/installer/lumen-about.files` (no
 copy) and looks a text up by its name (`lumen_about_<rowtext>`). On the XGIMI system an ordinary app reads all of it:
 every dumped stock firmware boots with SELinux permissive and the config files are o+r (`test/models/stock_app.tsv`
 also lists what each image's policy would hide if one ever boots enforcing: those rows then simply stay away). No
@@ -100,7 +100,7 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
   else the catalog's `restore.file` of the model (an image whose SELinux policy keeps the app off that file).
 - Official file: Lumen Installer's signed catalog (`catalog-v2.json` + `.sig` on the release `index` of
   Project-Lumen-OS/lumen-installer, verified with the list certificate `assets/lumen_about/index.x509.pem`, the same
-  file as `apps/LumenInstaller/assets/index/index.x509.pem`). Each model entry may carry
+  file as `apps/installer/assets/index/index.x509.pem`). Each model entry may carry
   `"restore": {"file": NAME, "files": [{"stock": "v6.15.58", "version": "v6.15.62", "size": N, "url": URL}]}`, made
   by `tools/devices/installer_catalog.py` from `restore_*` keys of `devices/<codename>/catalog.conf`. A row is used
   only when its address is on XGIMI's firmware server and ends in the stick name, when that name is the one the

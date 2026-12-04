@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.View;
 
 import org.lumen.menu.MenuProfile;
+import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.projector.Device;
 import org.lumen.projector.KeyReceiver;
@@ -132,6 +133,7 @@ public final class Play6Menu {
     /** The old section names of the callers as MenuSpec sections (null = the card). */
     static String sectionOf(String section) {
         if (section == null) return null;
+        if (MenuRequest.byKey(section)) return MenuRequest.key(sectionOf(MenuRequest.unkey(section)));
         switch (section) {
             case QuickPanel.SECTION_PROJECTION: return MenuSpec.KEYSTONE;
             case QuickPanel.SECTION_PROJECTION_MODE: return MenuSpec.PROJECTION;

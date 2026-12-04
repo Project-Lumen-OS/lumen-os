@@ -1,0 +1,8 @@
+leanback row, setting on: switch=off compat=none filtered=no summary=-
+leanback row, setting off: switch=off compat=none filtered=no summary=-
+Enable, then OK in the dialog: switch=off compat=none filtered=no summary=-
+Disable, then OK in the dialog: switch=off compat=none filtered=no summary=-
+androidx switch row, setting on: switch=none compat=ON filtered=yes summary=-
+row with both switches, setting on: switch=off compat=ON filtered=yes summary=-
+plain view as switch_widget: switch=plain compat=none filtered=no summary=-
+disabled by an admin, setting on: switch=off compat=none filtered=no summary=string2131820545

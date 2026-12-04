@@ -2,7 +2,7 @@
 # with XGIMI stock firmware v1.3.38 (official FULL OTA XGIMI_HORSEPOPULAR_XR04E_FULL_V1.3.38.zip, md5 9a645472..., the same
 # object as XR03E, builder-llm ~/x50fw1338). Interface hash dda0c216eced6e8f14cbda50c8d2156a5de168f5 (v1.2.64: 715affd0...,
 # v1.2.54: ecadd76e...). 14 services, 1252 rows (1192 methods, 12 callback, 48 meta). Made with the HB generators
-# (devices/goat_elegant/research/gen: ndk_codes.py on vendor/lib/xgimi.hardware.gmpf-V1-ndk.so sha256 655bf61c...,
+# (devices/g0130/research/gen: ndk_codes.py on vendor/lib/xgimi.hardware.gmpf-V1-ndk.so sha256 655bf61c...,
 # java_codes.py on system_ext/framework/com.xgimi.middle.jar sha256 5b8df976..., merge_codes.py: 0 disagreements; the same
 # generators on the v1.2.64 OTA give aidl_codes.tsv byte for byte). Against aidl_codes.tsv (v1.2.64): all 1199 rows there
 # are here with the same code, method, signature and NDK proxy arguments; v1.3.38 only appends 53 methods (the 20 of the

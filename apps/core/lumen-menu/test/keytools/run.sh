@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The shared tool key rule (org.lumen.menu.KeyTools): sh apps/core/lumen-menu/test/keytools/run.sh
-#  1. KeyToolsTest: the rule alone, then the REAL window hosts (OverlayHost and Panel of apps/common/projector,
+#  1. KeyToolsTest: the rule alone, then the REAL window hosts (OverlayHost and Panel of apps/LumenProjector/core,
 #     ActivityPanelHost, PanelActivity and ToolActivity of lumen-menu) on host stubs of android.* over a fake screen that
 #     gives the key focus as WindowManager does. Owner bugs 2026-11-13: quick menu open, focus key held, LEFT moved the
 #     menu instead of the lens; the gear on the fine corner adjustment opened the quick menu.
@@ -12,7 +12,7 @@ set -eu
 T=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$T/../../../../.." && pwd)
 M=$G/apps/core/lumen-menu/src
-C=$G/apps/common/projector/src
+C=$G/apps/LumenProjector/core/src
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/keytools.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT

@@ -29,4 +29,7 @@
     <string name="dream_show">Show</string>
     <!-- Lumen Home's screensaver, only when its own name cannot be read (the row uses Home's label). -->
     <string name="dream_sky">Living sky</string>
+    <!-- Lumen OS 1.1: the row under Show that opens Lumen Home's Photos screensaver setup (photos from Google Photos
+         or a USB drive); shown while that screensaver is installed. -->
+    <string name="dream_photos_choose">Choose photos</string>
 </resources>

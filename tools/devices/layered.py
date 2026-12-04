@@ -4,7 +4,7 @@
 
 A model's devices/<codename>/build.conf or device.conf may name, on its first key line, the family file it builds on:
 
-    include=devices/_family/x50/x50.build.conf
+    include=vendors/<vendor>/lines/x50/x50.build.conf
 
 A family file has the same key=value format and may itself include a wider family file. The model's descriptor is
 then: every key of the family files (the widest first, in their file order), then the model's own keys. A model key
@@ -18,16 +18,30 @@ through lines() and put(), and every other reader uses them or this command line
     python3 layered.py FILE            the effective key=value lines of FILE, family keys resolved (exit 1 on an error)
     python3 layered.py --files FILE    FILE and every family file it includes, one path per line (what a build stages)
     python3 layered.py --find FILE NAME   the data file NAME of FILE's model: its own, else its nearest family's
-    python3 layered.py --members ROOT FAMILY   the models of devices/_family/FAMILY in the tree ROOT (test model lists)
+    python3 layered.py --members ROOT FAMILY   the models of the family folder FAMILY in the tree ROOT (test model lists)
+    python3 layered.py --family ROOT FAMILY    the folder of the family FAMILY in the tree ROOT (relative to ROOT)
+    python3 layered.py --resolve ROOT NAME     the registry folder NAME means in the tree ROOT: NAME itself, or the model
+                                               code devices/ALIASES.tsv gives an old registry name (horse_popular)
 
 An include is a path relative to the tree (gsi/); in a flat folder of staged inputs (<remote_dir>/in on the build host)
 it is the file of the same name next to FILE.
+
+Family files live in the vendor layer, one folder per family named by its axis:
+vendors/<vendor>/platforms/<soc>, lines/<line>, hal-tables/<library>, firmware/<package>, each with its files named
+after the folder (<family>.device.conf, .build.conf, .menu.json); the vendor's own widest file is
+vendors/<vendor>/<vendor>.device.conf. A family is named by its folder name, unique over the axes.
 """
 import os
 import sys
 
 INCLUDE = "include"
 TEMPLATE = "{codename}"
+# old registry names (the stock codenames the folders had before they took the model code) -> model code: kits and
+# builders that still say goat_elegant keep working; one row per name, OLD<TAB>CODE, '#' comments
+ALIASES = os.path.join("devices", "ALIASES.tsv")
+# the vendor layer: vendors/<vendor>/<axis>/<family>/ (the family folders of the include chains)
+VENDORS = "vendors"
+AXES = ("platforms", "lines", "hal-tables", "firmware")
 
 
 class LayerError(Exception):
@@ -35,10 +49,10 @@ class LayerError(Exception):
 
 
 def _root_of(path):
-    """The tree of a descriptor under <tree>/devices/, else None (a flat folder of staged inputs)."""
+    """The tree of a descriptor under <tree>/devices/ or <tree>/vendors/, else None (a flat folder of staged inputs)."""
     d = os.path.dirname(os.path.abspath(path))
     while d != os.path.dirname(d):
-        if os.path.basename(d) == "devices":
+        if os.path.basename(d) in ("devices", VENDORS):
             return os.path.dirname(d)
         d = os.path.dirname(d)
     return None
@@ -164,11 +178,55 @@ def text(path):
     return "".join("%s=%s\n" % kv for kv in effective(path).items())
 
 
+def families(root):
+    """{family name: its folder relative to ROOT} of every family folder of the vendor layer
+    (vendors/<vendor>/<axis>/<family>, AXES). LayerError when two folders share a name."""
+    out = {}
+    top = os.path.join(root, VENDORS)
+    for v in sorted(os.listdir(top)) if os.path.isdir(top) else []:
+        for axis in AXES:
+            d = os.path.join(top, v, axis)
+            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+                if os.path.isdir(os.path.join(d, f)):
+                    if f in out:
+                        raise LayerError("family %s twice: %s and %s" % (f, out[f], os.path.join(VENDORS, v, axis, f)))
+                    out[f] = os.path.join(VENDORS, v, axis, f)
+    return out
+
+
+def family_dir(root, family):
+    """The folder (relative to ROOT) of FAMILY: a family name, or a family folder path relative to the tree."""
+    if os.sep in family or "/" in family:
+        return os.path.normpath(family)
+    d = families(root).get(family)
+    if d is None:
+        raise LayerError("no family %s under %s/<vendor>/{%s}" % (family, VENDORS, ",".join(AXES)))
+    return d
+
+
+def vendor_path(root, rel):
+    """REL in the vendor layer, relative to ROOT: the one vendors/<vendor>/REL that exists. A generic tool or test
+    names the data of a vendor this way, never by the vendor's name (tools/arch/layers.py L1). LayerError when no
+    vendor or more than one has it."""
+    top = os.path.join(root, VENDORS)
+    hits = [v for v in (sorted(os.listdir(top)) if os.path.isdir(top) else []) if os.path.exists(os.path.join(top, v, rel))]
+    if len(hits) != 1:
+        raise LayerError("%s/<vendor>/%s: %s" % (VENDORS, rel, "in %s" % " and ".join(hits) if hits else "missing"))
+    return os.path.join(VENDORS, hits[0], rel)
+
+
+def family_of(rel):
+    """The family name of a path relative to the tree when it lies in a family folder (vendors/<v>/<axis>/<f>/...),
+    else None."""
+    p = rel.replace(os.sep, "/").split("/")
+    return p[3] if len(p) > 4 and p[0] == VENDORS and p[2] in AXES else None
+
+
 def members(root, family):
-    """The codenames whose device.conf includes devices/_family/FAMILY (directly or through a narrower family), sorted:
-    the model lists of tests come from here, not from a hand list."""
+    """The codenames whose device.conf includes the family folder FAMILY (directly or through a narrower family),
+    sorted: the model lists of tests come from here, not from a hand list."""
     out = []
-    want = os.path.join("devices", "_family", family) + os.sep
+    want = family_dir(root, family) + os.sep
     for c in sorted(os.listdir(os.path.join(root, "devices"))):
         conf = os.path.join(root, "devices", c, "device.conf")
         if os.path.isfile(conf) and any(os.path.relpath(f, root).startswith(want) for f in files(conf)[1:]):
@@ -176,10 +234,51 @@ def members(root, family):
     return out
 
 
+def aliases(root):
+    """{old name: model code} of devices/ALIASES.tsv in the tree ROOT ({} without the file). LayerError on a row that is
+    not OLD<TAB>CODE, a name given twice or a code that is itself an old name."""
+    p = os.path.join(root, ALIASES)
+    out = {}
+    if not os.path.isfile(p):
+        return out
+    with open(p, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            s = line.rstrip("\n")
+            if not s.strip() or s.startswith("#"):
+                continue
+            w = s.split("\t")
+            if len(w) != 2 or not all(x and x == x.strip() for x in w):
+                raise LayerError("%s:%d: not OLD<TAB>CODE: %r" % (ALIASES, n, s))
+            if w[0] in out:
+                raise LayerError("%s:%d: %s given twice" % (ALIASES, n, w[0]))
+            out[w[0]] = w[1]
+    for old, code in out.items():
+        if code in out:
+            raise LayerError("%s: %s -> %s, but %s is an old name too" % (ALIASES, old, code, code))
+    return out
+
+
+def resolve(root, name):
+    """The registry folder (devices/<folder>) NAME means: the model code of an old registry name, else NAME."""
+    return aliases(root).get(name, name)
+
+
+def old_name(root, code):
+    """The name tables that units and servers already read give the entry CODE: its old registry name
+    (devices/ALIASES.tsv: g0130 -> goat_elegant in the statistics and casting tables of shipped apps), else CODE."""
+    return next((old for old, c in aliases(root).items() if c == code), code)
+
+
 def main(argv):
     try:
+        if len(argv) == 3 and argv[0] == "--resolve":
+            print(resolve(argv[1], argv[2]))
+            return 0
         if len(argv) == 3 and argv[0] == "--members":
             print("\n".join(members(argv[1], argv[2])))
+            return 0
+        if len(argv) == 3 and argv[0] == "--family":
+            print(family_dir(argv[1], argv[2]))
             return 0
         if len(argv) == 2 and argv[0] == "--files":
             print("\n".join(files(argv[1])))

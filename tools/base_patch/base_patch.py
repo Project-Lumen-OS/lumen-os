@@ -8,12 +8,15 @@
                                                   APK with the patched classes.dex (what a signer does before it signs)
   base_patch.py list
 
-A fix is the source of the replaced class (with its nested classes) in the folder named by its id. build compiles
-it against apps/sdk/framework-full-headers.jar and android.jar (stubs/ for the app's own types), dexes it with d8 of
-the build tools and puts it into the base dex in place of the old class (DexSwap.java, dexlib2 of the pinned
-tools.tsv). It refuses a base dex other than the pinned one, proves with dexdump that every other class is unchanged
-and that every reference of the new classes resolves in the dex or the framework (link), and checks the result
-against its pin. apply keeps every other zip entry byte for byte.
+A fix is the source of the replaced class (with its nested classes) in the folder named by its id; the class column
+may name several, comma separated, a leading + for a class the base dex does not have. build compiles it against
+apps/sdk/framework-full-headers.jar and android.jar (stubs/ for the app's own types), dexes it with d8 of the build
+tools and puts it into the base dex in place of the old classes (DexSwap.java, dexlib2 of the pinned tools.tsv). It
+refuses a base dex other than the pinned one, proves with dexdump that every other class is unchanged and that every
+reference of the new classes resolves in the dex or the framework (link), and checks the result against its pin.
+A fix folder with manifest.json also changes the binary AndroidManifest.xml (axml.py: an activity, an alias, an
+intent filter), pinned the same way by the manifest.json's own base and out. apply keeps every other zip entry byte
+for byte.
 
 One file may carry several fixes: its rows apply in the order of patches.tsv, each on the result of the one before
 (the base pin of a row is the result pin of the row above it).
@@ -36,6 +39,8 @@ import urllib.request
 import zipfile
 import zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 DEX_DIR = os.path.join(G, "build", "base_patch")
@@ -43,6 +48,7 @@ FRAMEWORK = os.path.join(G, "apps", "sdk", "framework-full-headers.jar")
 API = 34
 PENDING = "PENDING"
 DEX = "classes.dex"
+MANIFEST = "AndroidManifest.xml"
 
 
 class Stop(Exception):
@@ -187,8 +193,13 @@ def dex_classes(dexdump, dex):
     return out
 
 
+def outers(cls):
+    """the classes a row's class column names (comma separated, a leading + marks a new one)"""
+    return [c.lstrip("+") for c in cls.split(",")]
+
+
 def swapped(cls, name):
-    return name == cls or name.startswith(cls[:-1] + "$")
+    return any(name == c or name.startswith(c[:-1] + "$") for c in outers(cls))
 
 
 def compare(dexdump, base, out, cls):
@@ -205,8 +216,13 @@ def compare(dexdump, base, out, cls):
     if extra:
         raise Stop(f"new classes outside {cls}: {extra[:3]}")
     added = sorted(n for n in b if swapped(cls, n))
-    if cls not in added:
-        raise Stop(f"{cls} missing in the result")
+    for c in outers(cls):
+        if c not in added:
+            raise Stop(f"{c} missing in the result")
+    fresh = [c[1:] for c in cls.split(",") if c.startswith("+")]
+    old = [c for c in fresh if c in a]
+    if old:
+        raise Stop(f"{old[0]} is marked new but the base dex has it")
     return len(kept), added
 
 
@@ -328,17 +344,60 @@ def link(dexdump, dex, cls, platform):
     return n
 
 
+PRIVATE = re.compile(r"name\s*:\s*'([^']+)'\s*\n\s*type\s*:\s*'([^']+)'\s*\n\s*access\s*:\s*0x[0-9a-f]+ \(([A-Z_ ]*)\)")
+
+
+def inbound(dexdump, dex, cls, platform):
+    """Every member of the classes of fix cls that the rest of the dex uses is still there, static where the opcode
+    says static, and not private. R8 widens access and inlines accessors: the shipped class can have a public field
+    (written by other classes) that its source keeps private, and a fix compiled from that source would fail at run
+    time. Returns the number of references checked."""
+    text = run([dexdump, "-d", dex])
+    classes = dex_members(text)
+    private = set()
+    blocks = []
+    for block in CLASS_HEAD.split(text)[1:]:
+        m = re.search(r"Class descriptor\s*:\s*'([^']+)'", block)
+        if not m:
+            raise Stop(f"{dex}: a class block without a descriptor")
+        blocks.append((m.group(1), block))
+        if swapped(cls, m.group(1)):
+            private.update((m.group(1), n, ty) for n, ty, acc in PRIVATE.findall(block) if "PRIVATE" in acc.split())
+    bad, n = [], 0
+    for name, block in blocks:
+        if swapped(cls, name):
+            continue
+        for op, holder, member, ty, kind in REF.findall(block):
+            if not swapped(cls, holder):
+                continue
+            n += 1
+            where = resolve(classes, platform, holder, (member, ty))
+            if where is None:
+                bad.append(f"{name} uses {holder}.{member}:{ty}, gone")
+            elif where != op.startswith(STATIC_OPS):
+                bad.append(f"{name} uses {holder}.{member}:{ty} ({op})")
+            elif (holder, member, ty) in private:
+                bad.append(f"{name} uses {holder}.{member}:{ty}, private in the fix")
+    if bad:
+        raise Stop(f"{len(bad)} uses of {cls} by the rest of the dex break, first {bad[0]}")
+    return n
+
+
 def build(fid, base_apk, out_dir=DEX_DIR):
     """the patched classes.dex of fix fid made from the base APK (a later fix of a chain on the ones before it)"""
     r = row(fid)
     if not r or r["id"] != fid:
         raise Stop(f"no fix {fid} in patches.tsv")
-    dex = apk_dex(base_apk)
+    dex, xml = apk_dex(base_apk), apk_manifest(base_apk)
     for prev in chain(r["path"]):
         if prev["id"] == fid:
             break
         dex = open(fixed_dex(prev, dex, out_dir), "rb").read()
-    return build_dex(r, dex, out_dir)
+        xml = fixed_manifest(prev, xml)
+    got = build_dex(r, dex, out_dir)
+    if manifest_spec(r) is not None:
+        print(f"{fid}: AndroidManifest.xml {sha256(xml)}, patched {sha256(fixed_manifest(r, xml))}")
+    return got
 
 
 def build_dex(r, dex, out_dir=DEX_DIR):
@@ -373,10 +432,12 @@ def build_dex(r, dex, out_dir=DEX_DIR):
         print(run([java, "-cp", w("swap") + os.pathsep + lib, "DexSwap", w("base.dex"), w("fix", DEX), w("out.dex"),
                    r["cls"], str(API)]).strip())
         kept, added = compare(t["dexdump"], w("base.dex"), w("out.dex"), r["cls"])
-        refs = link(t["dexdump"], w("out.dex"), r["cls"], platform_classes((FRAMEWORK, t["android.jar"])))
+        platform = platform_classes((FRAMEWORK, t["android.jar"]))
+        refs = link(t["dexdump"], w("out.dex"), r["cls"], platform)
+        uses = inbound(t["dexdump"], w("out.dex"), r["cls"], platform)
         got = sha256_file(w("out.dex"))
         print(f"{fid}: {kept} classes unchanged (dexdump), {len(added)} replaced, {refs} references resolve, "
-              f"patched classes.dex {got}")
+              f"{uses} uses by the other classes kept, patched classes.dex {got}")
         if r["out"] != PENDING and got != r["out"]:
             raise Stop(f"patched classes.dex {got}, patches.tsv pins {r['out']} (another toolchain? see README)")
         dst = os.path.join(out_dir, fid)
@@ -442,6 +503,37 @@ def swap_entry(src, dst, name, data):
             raise Stop(f"{dst}: {name} not written as asked")
 
 
+def manifest_spec(r):
+    """the manifest.json of fix r (README.md, "Manifest additions"), None when it changes no manifest"""
+    p = os.path.join(HERE, r["id"], "manifest.json")
+    if not os.path.isfile(p):
+        return None
+    import json
+    return json.load(open(p, encoding="utf-8"))
+
+
+def fixed_manifest(r, xml):
+    """the manifest bytes xml with fix r's manifest additions, checked against both pins of its manifest.json"""
+    spec = manifest_spec(r)
+    if spec is None:
+        return xml
+    import axml
+    if sha256(xml) != spec["base"]:
+        raise Stop(f"{r['path']}: AndroidManifest.xml {sha256(xml)}, the fix {r['id']} is written for {spec['base']}")
+    try:
+        out = axml.apply(spec, xml)
+    except axml.Stop as e:
+        raise Stop(f"{r['id']}: manifest: {e}")
+    if spec["out"] != PENDING and sha256(out) != spec["out"]:
+        raise Stop(f"{r['id']}: patched AndroidManifest.xml {sha256(out)}, manifest.json pins {spec['out']}")
+    return out
+
+
+def apk_manifest(apk):
+    with zipfile.ZipFile(apk) as z:
+        return z.read(MANIFEST)
+
+
 def fixed_dex(r, dex, out_dir):
     """the file of fix r's pinned result on the dex bytes (built when missing)"""
     have = sha256(dex)
@@ -462,11 +554,19 @@ def patched_apk(path, apk, work, dex_dir=None):
     fixes = chain(path)
     if not fixes:
         return None
-    data = apk_dex(apk)
+    data, xml = apk_dex(apk), apk_manifest(apk)
+    base_xml = xml
     for r in fixes:
         data = open(fixed_dex(r, data, dex_dir or DEX_DIR), "rb").read()
+        xml = fixed_manifest(r, xml)
     out = os.path.join(work, fixes[-1]["id"] + "-" + os.path.basename(path))
-    swap_entry(apk, out, DEX, data)
+    if xml == base_xml:
+        swap_entry(apk, out, DEX, data)
+    else:
+        mid = out + ".dex"
+        swap_entry(apk, mid, DEX, data)
+        swap_entry(mid, out, MANIFEST, xml)
+        os.remove(mid)
     return out
 
 
@@ -496,7 +596,7 @@ def main():
                 shutil.move(p, x.out)
             finally:
                 shutil.rmtree(work, ignore_errors=True)
-            print(f"{x.out}: {x.path} with the patched classes.dex")
+            print(f"{x.out}: {x.path} with the patched classes.dex (and manifest, where a fix has one)")
         else:
             for r in rows():
                 print("\t".join((r["id"], r["path"], r["cls"], r["base"][:16], r["out"][:16])))

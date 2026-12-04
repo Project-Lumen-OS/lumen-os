@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Lumen brand drawables: writes apps/common/brand/drawable/*.xml from lumen_brand.py.
+"""Lumen brand drawables: writes apps/core/lumen-ui/share/brand/drawable/*.xml from lumen_brand.py.
 
   lumen_mark.xml            the mark "2A Aperture, facets" (viewport 200 = the board's -100..100 box)
   lumen_mark_mono.xml       one colour (white) for small sizes and notifications: the facets split
@@ -14,7 +14,7 @@
                             a drawable cannot carry text)
 
 Every file is a self-contained VectorDrawable (no @drawable reference), so an app can take any one
-of them alone (apps/common/brand/sync.sh copies them).
+of them alone (apps/core/lumen-ui/share/brand/sync.sh copies them).
 
 Usage:  gen_drawables.py [--out DIR] [--preview DIR]
   --preview  also writes <name>.svg converted back FROM THE WRITTEN XML (an independent check of
@@ -29,13 +29,13 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "ota"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "release", "ota"))
 sys.dont_write_bytecode = True
 import licences  # noqa: E402
 import lumen_brand as B  # noqa: E402
 
 GSI = os.path.normpath(os.path.join(HERE, "..", ".."))
-OUT_DEFAULT = os.path.join(GSI, "apps", "common", "brand", "drawable")
+OUT_DEFAULT = os.path.join(GSI, "apps", "core", "lumen-ui", "share", "brand", "drawable")
 ANDROID = "http://schemas.android.com/apk/res/android"
 
 MONO_GAP = 9.0          # slit width of the single-colour mark (viewport units of 200)

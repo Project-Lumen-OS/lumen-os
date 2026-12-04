@@ -8,7 +8,7 @@ import android.os.SystemProperties;
 /**
  * Lumen OS running as a DSU try on the stock system (ro.gsid.image_running=1): no update work at all (an OTA would
  * target the stock slots); the updater screen checks for a newer version (LiveScreen) and offers "Install Lumen OS
- * permanently" (the app org.lumen.dsuinstall, apps/LumenDsuInstall) when that app is in the image and the kill switch
+ * permanently" (the app org.lumen.dsuinstall, apps/live-installer) when that app is in the image and the kill switch
  * ro.lumen.dsu_install=0 is not set. Inert on every normal boot.
  */
 public final class Dsu {

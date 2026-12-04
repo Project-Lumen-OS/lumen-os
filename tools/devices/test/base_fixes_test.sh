@@ -48,10 +48,19 @@ ok("table_last_result", t.get(TVS[len("system/"):], ([], None))[1] == tvs[-1][4]
 ok("table_focus_fix_in_chain", "tvsettings_focus" in t.get(TVS[len("system/"):], ([], None))[0], t)
 # each row's base pin is the result of the row above (the chain base_patch.py applies)
 ok("table_chain_links", all(tvs[i][3] == tvs[i - 1][4] for i in range(1, len(tvs))), tvs)
+# the Z9X image has no base signer: its recipe needs and adds every base file of the table from its stage (patched and
+# signed on the Mac) and drops the file's base oat/ folder, so a new row cannot skip the Z9X
+z9x = open(os.path.join(G, "devices", "g0082", "image", "steps.tsv"), encoding="utf-8").read()
+need = [l.split("\t") for l in z9x.splitlines() if l.startswith("*\tneed\t")]
+for path in sorted(set(r[0] for r in rows)):
+    apk = "stage/apk/" + os.path.basename(path)
+    ok("z9x_needs_%s" % os.path.basename(path), any(apk in n for n in need), apk)
+    ok("z9x_adds_%s" % os.path.basename(path), "*\ttar_add\t%s\t%s\t644\n" % (path, apk) in z9x, path)
+    ok("z9x_drops_oat_%s" % os.path.basename(path), "*\ttar_rm\t%s/oat\n" % os.path.dirname(path) in z9x, path)
 
 # ---- the build rule: every variant of every descriptor runs the check, both files staged for every device
 devs = sorted(c for c in os.listdir(os.path.join(G, "devices")) if os.path.isfile(os.path.join(G, "devices", c, "build.conf")))
-ok("every_model_has_a_descriptor", len(devs) == 26, devs)
+ok("every_model_has_a_descriptor", len(devs) == 27, devs)
 for f in ("devices/_image/checks/base_fixes.py", "tools/base_patch/patches.tsv"):
     ok("common_file_%s" % os.path.basename(f), f in build.COMMON_FILES, build.COMMON_FILES)
 for c in devs:

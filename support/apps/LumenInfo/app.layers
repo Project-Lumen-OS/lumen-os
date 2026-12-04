@@ -1,0 +1,7 @@
+# Recipe of LumenInfo, read by tools/devices/assemble_app.py: the one theme (apps/core/lumen-ui: Theme, Ui, Overlays)
+# plus this app. The Gradle APK tasks (./gradlew apk/apks: the test images of the HB, :support:LumenInfo:assemble) and
+# tools/arch/baseline.sh assemble it and build from the assembled tree (README.md).
+app       LumenInfo
+module    lumen-ui
+top       support/apps/LumenInfo
+skip      build/ test/ *.apk README*.md .DS_Store app.layers

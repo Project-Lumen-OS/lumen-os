@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick panel layout D (2026-11-11): Z9X only, not shared with apps/common. English base written by Lumen; translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_qpd.xml (ru hand-written). -->
+<!-- Quick panel layout D (2026-11-11): Z9X only, not in apps/LumenProjector/core.shared. English base written by Lumen; translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_qpd.xml (ru hand-written). -->
 <resources>
     <string name="lumen_qpd_autocorrect">Auto correction</string>
     <string name="lumen_qpd_autocorrect_value">One press</string>

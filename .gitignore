@@ -1,5 +1,5 @@
 # Lumen OS .gitignore (copied to the repo root as .gitignore). Defence in depth: the pre-push hook
-# runs tools/ota/check_publish.py on content, not only on names.
+# runs release/ota/check_publish.py on content, not only on names.
 
 # ---- keys: NEVER. Private keys never enter this repository.
 *.pk8

@@ -1,7 +1,7 @@
 # aidl_codes_v1254.tsv: all transactions of the projector HAL xgimi.hardware.gmpf V1 on the X50 (G0111 / G0100, mt9681)
 # with XGIMI stock firmware v1.2.54 (official FULL OTA XGIMI_HORSEPOPULAR_XR03E_FULL_V1.2.54.zip, md5 86d25f89...).
 # Interface hash ecadd76e79d0cdf0ad9fd7237cba71c772d83729 (v1.2.64: 715affd0...). 14 services, 1192 rows (1132 methods,
-# 12 callback, 48 meta). Made with the HB generators (devices/goat_elegant/research/gen: ndk_codes.py on
+# 12 callback, 48 meta). Made with the HB generators (devices/g0130/research/gen: ndk_codes.py on
 # vendor/lib/xgimi.hardware.gmpf-V1-ndk.so sha256 13dce888..., java_codes.py on system_ext/framework/com.xgimi.middle.jar
 # sha256 90f716fa..., merge_codes.py: 0 disagreements). Against aidl_codes.tsv (v1.2.64): every row here is there with
 # the same code, method, signature and NDK proxy arguments; v1.2.64 only appends DisplayManager 217..223 (user colour

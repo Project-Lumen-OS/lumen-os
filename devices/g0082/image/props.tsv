@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The Z9X props recipe (build-logic/image/props.py write root=<repository>, the Mac staging step before
+# tools/build/build.py): the two build.prop files of a release from the base tar's (old=OLD_SYSTEM oldp=OLD_PRODUCT,
+# out=OUTDIR, bid=, MANIFEST=). In place of the tail the base tar carries: the tail that tools/lumen_v1.sh prep appends
+# (the snippets of this tree, the OTA props with the build id and MANIFEST, the variant lines, ro.lumen.dsu_install=1,
+# ro.lumen.models (devices/g0082/device.conf models: the codes the blobs reader takes the stock slot's files on in a
+# trial run), then the one first-start setting of every image, devices/_image/first_start_prop.txt), and the About line.
+# Prints a unified diff of both files.
+*	var	VER	tools/lumen_v1.sh	VER
+*	var	models	devices/g0082/device.conf	models
+*	let	BUILD_ID	lumen-{VER}-{bid}
+*	head	bid8	{bid}	8
+*	textstrip	devices/g0082/image/build_prop_v1.txt
+*	line	# end of file
+*	emit	retail	{out}/system/build.prop	{old}	# Lumen OS 1.0 (appended to system/build.prop by lumen_v1.sh)	# end of file
+*	grab	bp	{out}/system/build.prop	ro.build.id
+*	about	about	{VER}
+*	setline	{out}/system/build.prop	^ro\.build\.display\.id=.*$	ro.build.display.id=Lumen OS {VER} ({bp}, {bid})	1
+*	setline	{out}/system/build.prop	^ro\.lineage\.display\.version=.*$	{about}	1
+*	textstrip	devices/g0082/image/product_prop_v1.txt
+*	textstrip	devices/g0082/image/z9x_uires/product_prop.txt
+*	line	# ---- OTA (tools/ota/image/ota_props.txt, L-OTA)
+*	textstrip	release/ota/image/ota_props.txt
+*	sub	^ro\.z9x\.build_id=lumen-{VER}-<DATE>$	ro.z9x.build_id={BUILD_ID}	1
+*	sub	<DATE>	{bid8}	*
+*	sub	^ro\.z9x\.ota\.manifest_url=.*/update-stable\.json$	ro.z9x.ota.manifest_url={MANIFEST}	1
+# the comment lines ship in build.prop: their text stays as released until an image-changing round
+*	line	# ---- public image (tools/lumen_v1.sh VARIANT=public, tools/ota/image/HANDOFF.md section 2)
+*	line	ro.z9x.variant=public
+*	line	# ---- no-Google edition (tools/lumen_v1.sh GMS=0)
+*	line	ro.z9x.gms=0
+*	line	# ---- install from the projector (apps/LumenDsuInstall, image/INTEGRATION.md): engine on
+*	line	ro.lumen.dsu_install=1
+*	line	# ---- the model codes of this image (devices/horse_popular/device.conf): a trial run's blobs reader
+*	line	ro.lumen.models={models}
+*	textstrip	devices/_image/first_start_prop.txt
+*	line	# end of file
+*	emit	retail	{out}/system/product/etc/build.prop	{oldp}	# Lumen OS 1.0 product defaults (appended to system/product/etc/build.prop by lumen_v1.sh).	# end of file
+*	forbid-in	\\	a build.prop line has a backslash	{out}/system/build.prop	{out}/system/product/etc/build.prop
+*	diff	{old}	{out}/system/build.prop	system/build.prop
+*	diff	{oldp}	{out}/system/product/etc/build.prop	system/product/etc/build.prop

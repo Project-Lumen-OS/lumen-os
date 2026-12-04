@@ -24,11 +24,11 @@ def model(code, install=False, way="trial"):
 
 class Naming(unittest.TestCase):
     def test_titles(self):
-        self.assertEqual(naming.title("horse_popular", "1.1.0-beta4"), "Lumen OS 1.1.0-beta4 \u00b7 Z9X (G0082)")
+        self.assertEqual(naming.title("g0082", "1.1.0-beta4"), "Lumen OS 1.1.0-beta4 \u00b7 Z9X (G0082)")
         # a model code with its own stock edition name keeps it (G0118: the Flagship edition) next to the entry's name
-        self.assertEqual(naming.title("goat_elegant", "1.0.10-beta24"),
+        self.assertEqual(naming.title("g0130", "1.0.10-beta24"),
                          "Lumen OS 1.0.10-beta24 \u00b7 Z9X HB (G0130, G0148), Z9X Flagship (G0118)")
-        self.assertEqual(naming.title("dragon_healthy", "1.0.10"), "Lumen OS 1.0.10 \u00b7 Play 6 (G0058)")
+        self.assertEqual(naming.title("g0058", "1.0.10"), "Lumen OS 1.0.10 \u00b7 Play 6 (G0058)")
         # the TITAN have the install and updates since titan-open-1129: no Live mark any more
         self.assertEqual(naming.title("h0063", "1.0.10-beta16"),
                          "Lumen OS 1.0.10-beta16 \u00b7 TITAN Noir Max (H0063)")
@@ -39,7 +39,7 @@ class Naming(unittest.TestCase):
                          "Lumen OS updates \u00b7 X50 Ultra (G0111), X50 Ultra Max (G0100)")
 
     def test_tags_are_the_catalog_patterns(self):
-        self.assertEqual(naming.tag("goat_elegant", "1.0.10-beta24"), "z9x-hb-1.0.10-beta24")
+        self.assertEqual(naming.tag("g0130", "1.0.10-beta24"), "z9x-hb-1.0.10-beta24")
         self.assertEqual(naming.tag("g0155", "1.0.10-beta9"), "rs30-1.0.10-beta9")
         with self.assertRaises(SystemExit):
             naming.tag("g0111", "1.0.10 beta")
@@ -77,22 +77,22 @@ class Table(unittest.TestCase):
 
     def test_rows(self):
         rs = {r["c"]: r for r in models_table.rows(self.CAT, self.REL)}
-        self.assertEqual(sorted(rs), ["dragon_healthy", "h0063", "horse_popular"])  # HB: no release in this list
-        self.assertEqual((rs["horse_popular"]["stable"], rs["horse_popular"]["beta"]), ("1.0.10", "1.1.0-beta4"))
-        self.assertEqual((rs["dragon_healthy"]["stable"], rs["dragon_healthy"]["beta"]), ("1.0.10", None))
-        self.assertEqual([rs[c]["what"] for c in ("horse_popular", "dragon_healthy", "h0063")],
+        self.assertEqual(sorted(rs), ["g0058", "h0063", "g0082"])  # HB: no release in this list
+        self.assertEqual((rs["g0082"]["stable"], rs["g0082"]["beta"]), ("1.0.10", "1.1.0-beta4"))
+        self.assertEqual((rs["g0058"]["stable"], rs["g0058"]["beta"]), ("1.0.10", None))
+        self.assertEqual([rs[c]["what"] for c in ("g0082", "g0058", "h0063")],
                          ["install", "computer", "live"])
         self.assertEqual(rs["h0063"]["guide"], "x50")
-        self.assertEqual(rs["horse_popular"]["guide"], "z9x")
+        self.assertEqual(rs["g0082"]["guide"], "z9x")
 
     def test_own_names_and_codes_in_the_catalog(self):
         rels = self.REL + [rel("z9x-hb-1.0.10-beta40")]
         # before the first image for the G0118 the catalog has no G0118 row: the HB row names the other two codes only
-        rs = [r for r in models_table.rows(self.CAT, rels) if r["c"] == "goat_elegant"]
+        rs = [r for r in models_table.rows(self.CAT, rels) if r["c"] == "g0130"]
         self.assertEqual([(r["name"], r["codes"]) for r in rs], [("XGIMI Z9X HB", "G0130, G0148")])
         # with its row: its own line under its stock edition name
         cat = {"models": self.CAT["models"] + [model("G0118", install=True)]}
-        rs = [r for r in models_table.rows(cat, rels) if r["c"] == "goat_elegant"]
+        rs = [r for r in models_table.rows(cat, rels) if r["c"] == "g0130"]
         self.assertEqual([(r["name"], r["codes"], r["what"]) for r in rs],
                          [("XGIMI Z9X Flagship", "G0118", "install"), ("XGIMI Z9X HB", "G0130, G0148", "install")])
 

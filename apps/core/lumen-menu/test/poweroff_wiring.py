@@ -22,10 +22,10 @@ def check(what, ok):
         FAILS.append(what)
 
 
-V = "apps/LumenProjector/vendor/xgimi/"
+V = "vendors/xgimi/hal/"
 P = "apps/LumenProjector/core/src/org/lumen/projector/power/"
 X = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
-common = read("apps/common/projector/src/org/lumen/projector/power/PowerMenu.java")
+common = read("apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java")
 check("Z9X HB RS20 Play 6 power menu: the Power off tile is Family.powerOff",
       "return guarded(() -> Family.powerOff(ctx));" in common)
 check("Z9X HB RS20 Play 6 power menu: the Sleep tile stays a sleep",
@@ -57,7 +57,7 @@ check("X50 Standby: the stock power off of a sleep (SleepRule) is Halt.powerOff,
       "else Halt.powerOff(sApp, why + \", \" + off);" in st and "sendKeyDownUpSync(KeyEvent.KEYCODE_POWER)" in st)
 # the stock menu (power-menu-1127): the items of PowerItem, the 15 s power off in the shared round panel, the power key
 # again powers off on every family
-rt = read("apps/common/projector/src/org/lumen/projector/ui/RoundTilePanel.java")
+rt = read("apps/LumenProjector/core/src/org/lumen/projector/ui/RoundTilePanel.java")
 check("round panel: no key stops the 15 s power off (stock: UP, DOWN and the keys that keep the focus keep it)",
       "stopCountdown(KeyEvent" not in rt and rt.count("stopCountdown(") == 3)
 check("round panel: the focus leaving Power off stops the count (stock onFocusChange)",

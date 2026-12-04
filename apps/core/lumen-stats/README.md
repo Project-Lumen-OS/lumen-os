@@ -6,7 +6,7 @@ channel of a version), `Models` the device registry table (`python3 tools/stats/
 serial, a DSU trial run, version and build), `StatsClient.maybeSend` the send with a host's `StatsState`.
 
 Hosts:
-- the updater (Z9X `apps/Z9xUpdater`, HB `LumenUpdater`, Play 6 `Play6Updater`): `Stats` adapts its `Store` (the install
+- the updater (`apps/updater`, the APKs Z9xUpdater, LumenUpdater and Play6Updater): `Stats` adapts its `Store` (the install
   id and the switch stay where they were, so an update does not make a new install id) and holds the first send after
   an update until the one-time notice was shown;
 - an app without an updater (Play6Projector, X50Projector on the X50 Ultra, Ultra Max and RS30): `StatsJob.schedule`

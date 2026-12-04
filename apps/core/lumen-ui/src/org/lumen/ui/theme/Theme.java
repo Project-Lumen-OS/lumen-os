@@ -2853,6 +2853,10 @@ public final class Theme {
         @ThemeDimen public static final int INFO_LABEL_W = 600;
         /** The updater's statistics notice card (never wider than the screen). */
         @ThemeDimen public static final int UPDATE_NOTICE_W = 1240;
+        /** The widest caption line of a photo screensaver (the Gallery's place and credit); longer ends in an ellipsis. */
+        @ThemeDimen public static final int DREAM_CAPTION_W = 1000;
+        /** The widest line of a screensaver's own text (the Photos screensaver without photos); longer wraps. */
+        @ThemeDimen public static final int DREAM_TEXT_W = 1200;
         /** A package installer button with its focus room: a 56 px pill and 6 px for the ring on each side. */
         @ThemeDimen public static final int PKG_BUTTON_H = 68;
         /** The least width of a package installer button. */
@@ -2920,6 +2924,7 @@ public final class Theme {
         @ThemeMs public static final int MS1600 = 1600;
         @ThemeMs public static final int MS5500 = 5500;
         @ThemeMs public static final int MS8000 = 8000;
+        @ThemeMs public static final int MS10000 = 10000;
         /** A focus arriving (2.0). (= MS160) */
         @ThemeMs public static final int FOCUS_IN = 160;
         /** A focus leaving (2.0). (= MS120) */
@@ -2946,6 +2951,10 @@ public final class Theme {
         @ThemeMs public static final int HERO_PAGE = 8000;
         /** The hero page change: one cross fade of the picture (owner pick, ~800 ms ease in out). (= MS800) */
         @ThemeMs public static final int HERO_FADE = 800;
+        /** How long one photo of the Gallery and Photos screensavers stays on screen, drifting slowly (Ken Burns). (= MS10000) */
+        @ThemeMs public static final int PHOTO_SLOT = 10000;
+        /** The Gallery and Photos screensavers changing photo: one plain cross fade, as the hero (owner pick). (= MS800) */
+        @ThemeMs public static final int PHOTO_FADE = 800;
         /** The shelf text going out within the hero fade. (= MS220) */
         @ThemeMs public static final int HERO_TEXT_OUT = 220;
         /** The shelf text coming in within the hero fade. (= MS480) */
@@ -2989,6 +2998,8 @@ public final class Theme {
         @ThemeScale public static final float ROW = 1.02f;
         /** Focus scale of a two-pane page row. */
         @ThemeScale public static final float PANE_ROW = 1.03f;
+        /** How far a photo of the Gallery and Photos screensavers drifts in (or out) over its time: a slow, calm Ken Burns. */
+        @ThemeScale public static final float PHOTO_ZOOM = 1.08f;
         /** Focus scale of a TvFocus button (dialogs, installers). */
         @ThemeScale public static final float TV_BUTTON = 1.04f;
         /** Focus scale of the round About button of the installers (the in-Live install). */

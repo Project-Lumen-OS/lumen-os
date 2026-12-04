@@ -267,8 +267,9 @@ def check(prop_path, src):
 # folders no image is built from: proof records, stock analysis and survey dumps, notes, the frozen v6.5 setup rc (read by no
 # recipe since the first-start setting), the tests (their fixtures set first-start keys on purpose)
 LINT_SKIP = re.compile(r"^(devices/_baseline/|devices/[^/]+/(research|survey[^/]*|live|offline|probe|telegram)/|"
-                       r"overlay/v65/|overlay/[^/]+/[^/]+/test/|tools/[^/]+/test/|tools/[^/]+/[^/]+/test/|devices/[^/]+/test/)")
-LINT_TOPS = ("devices", "overlay", "tools", "apps")
+                       r"devices/g0082/image/v65/|devices/[^/]+/image/[^/]+/test/|(?:tools|release)/[^/]+/test/|(?:tools|release)/[^/]+/[^/]+/test/|"
+                       r"devices/[^/]+/test/)")
+LINT_TOPS = ("devices", "platform", "tools", "release", "apps", "vendors")
 SELF = ("devices/_image/first_start_prop.txt", "devices/_image/checks/first_start.py")
 
 
@@ -323,11 +324,11 @@ def lint(root, prop_path=None):
                 rel = os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
                 if rel in SELF or LINT_SKIP.match(rel) or rel.endswith(".md"):
                     continue
-                if top == "apps" and not (("/res/" in rel and rel.endswith(".xml")) or "/image/" in rel):
+                if top in ("apps", "vendors") and not (("/res/" in rel and rel.endswith(".xml")) or "/image/" in rel):
                     continue
                 if not rel.endswith((".txt", ".prop", ".conf", ".rc", ".sh", ".tsv", ".py", ".xml")):
                     continue
-                if rel.endswith(".py") and not rel.startswith(("devices/", "overlay/", "tools/build/")):
+                if rel.endswith(".py") and not rel.startswith(("devices/", "platform/", "tools/build/")):
                     continue
                 try:
                     data = open(os.path.join(root, rel), encoding="utf-8").read()

@@ -177,27 +177,27 @@ public final class StrPrepareTest {
         ok("VendorSleep: holds the suspend, asks LampControl, sends through StrPrepare", vs.contains("PARTIAL_WAKE_LOCK")
                 && vs.contains("LampControl.isOffPending()") && vs.contains("StrPrepare.prepare(v)") && vs.contains("Family.strVendor(g)"));
         for (String fam : new String[] {"aidl-gmpf", "hidl-gmpf"}) {
-            ok(fam + ": Family.strVendor is the shared gmpf one", body(read(gsi, "apps/LumenProjector/vendor/xgimi/" + fam
+            ok(fam + ": Family.strVendor is the shared gmpf one", body(read(gsi, "vendors/xgimi/hal/" + fam
                     + "/src/org/lumen/projector/Family.java"), "strVendor(").contains("GmpfStrVendor.of(g)"));
         }
-        String sv = body(read(gsi, "apps/LumenProjector/vendor/xgimi/gmpf/src/org/lumen/projector/power/GmpfStrVendor.java"), "StrPrepare.Vendor of(");
+        String sv = body(read(gsi, "vendors/xgimi/hal/gmpf/src/org/lumen/projector/power/GmpfStrVendor.java"), "StrPrepare.Vendor of(");
         ok("GmpfStrVendor: strPrepareSleep, 28, 27 when the HAL has goToSleep", sv.contains("g.hasStrPrepareSleep()")
                 && sv.contains("g.strPrepareSleep()") && sv.contains("g.getScreenOn()") && sv.contains("g.setScreenOn(on)"));
-        String base = read(gsi, "apps/core/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java");
+        String base = read(gsi, "vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java");
         ok("GmpfBase: goToSleep with the fixed stock values", body(base, "public void strPrepareSleep()")
                 .contains("wire.i32I32(key(GO_TO_SLEEP), SLEEP_MODE_STR, SLEEP_TYPE_PREPARE)")
                 && base.contains("private static final int SLEEP_MODE_STR = 0;") && base.contains("private static final int SLEEP_TYPE_PREPARE = 0;"));
-        ok("Z9X table: IGmpf 241 goToSleep", read(gsi, "devices/horse_popular/hal/codes.tsv").contains("IGmpf\tGMPF_GO_TO_SLEEP\t241\tgoToSleep\tW=writeInt32,writeInt32 R=\t"));
-        for (String f : new String[] {"rs20-hal312", "rs20-hal330"}) {
-            ok(f + " table: IGmpf 241 goToSleep", read(gsi, "devices/_family/" + f + "/hal/codes.tsv").contains("IGmpf\tGMPF_GO_TO_SLEEP\t241\tgoToSleep\t"));
+        ok("Z9X table: IGmpf 241 goToSleep", read(gsi, "devices/g0082/hal/codes.tsv").contains("IGmpf\tGMPF_GO_TO_SLEEP\t241\tgoToSleep\tW=writeInt32,writeInt32 R=\t"));
+        for (String f : new String[] {"gmpf-hidl-312", "gmpf-hidl-330"}) {
+            ok(f + " table: IGmpf 241 goToSleep", read(gsi, "vendors/xgimi/hal-tables/" + f + "/hal/codes.tsv").contains("IGmpf\tGMPF_GO_TO_SLEEP\t241\tgoToSleep\t"));
         }
-        ok("HB table: PowerManager 6 goToSleep", read(gsi, "devices/goat_elegant/hal/codes.tsv").contains("PowerManager\tPM_GO_TO_SLEEP\t6\tgoToSleep\tvoid(int, int)\t"));
-        String V = "apps/LumenProjector/vendor/xgimi/";
+        ok("HB table: PowerManager 6 goToSleep", read(gsi, "devices/g0130/hal/codes.tsv").contains("PowerManager\tPM_GO_TO_SLEEP\t6\tgoToSleep\tvoid(int, int)\t"));
+        String V = "vendors/xgimi/hal/";
         ok("HB call carries the range 0,0", read(gsi, V + "aidl-gmpf/src/org/lumen/projector/hal/GmpfCall.java")
                 .contains("GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, \"goToSleep\", \"0,0\")"));
         ok("HB and Z9X maps name the call", read(gsi, V + "aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java").contains(".put(GO_TO_SLEEP, GmpfCall.GO_TO_SLEEP)")
                 && read(gsi, V + "hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java").contains(".put(GO_TO_SLEEP, HalCodes.GMPF_GO_TO_SLEEP)"));
-        String unban = read(gsi, "devices/goat_elegant/research/unbanned_hbprojector.tsv");
+        String unban = read(gsi, "devices/g0130/research/unbanned_hbprojector.tsv");
         ok("HB exception: PowerManager 6 with 0,0 only", unban.contains("HbProjector\tPowerManager\t6\tgoToSleep\targs:0,0\t"));
         String callers = read(gsi, "apps/check_hal_callers.py");
         ok("Z9X guard: 241 only with (0, 0)", callers.contains("241: {(0, 0)}") && !callers.contains("241: \"power\""));

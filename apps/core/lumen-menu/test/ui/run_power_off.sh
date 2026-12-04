@@ -13,7 +13,7 @@ OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
 ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
-[ $# -gt 0 ] || set -- g0111:X50Projector horse_popular:Z9xProjector goat_elegant:HbProjector dragon_healthy:Play6Projector
+[ $# -gt 0 ] || set -- g0111:X50Projector g0082:Z9xProjector g0130:HbProjector g0058:Play6Projector
 bad=0
 for m in "$@"; do
   d=${m%%:*} a=${m#*:}

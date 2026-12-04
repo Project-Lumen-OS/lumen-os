@@ -6,6 +6,7 @@ import android.app.DreamManager;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.content.res.Resources;
@@ -53,6 +54,15 @@ public final class DreamSettings {
     /** Lumen Home's living sky: the screensaver default since Lumen OS 1.0.1 (DreamDefaults). */
     public static final ComponentName SKY =
             ComponentName.unflattenFromString(DreamDefaults.SKY);
+    /** Lumen Home's Gallery screensaver (1.1): a choice of the Show row, never a default. */
+    public static final ComponentName GALLERY =
+            ComponentName.unflattenFromString(DreamDefaults.GALLERY);
+    /** Lumen Home's Photos screensaver (1.1): a choice of the Show row, never a default. */
+    public static final ComponentName PHOTOS =
+            ComponentName.unflattenFromString(DreamDefaults.PHOTOS);
+    /** Its page where the user chooses the photos (a USB drive or the projector's own storage). */
+    static final ComponentName PHOTOS_SETUP =
+            new ComponentName("org.lumen.home", "org.lumen.home.photos.PhotoSetupActivity");
 
     // Settings.Secure keys (@hide constants; literal names as in Settings.java, Lineage 21).
     private static final String SCREENSAVER_ENABLED = "screensaver_enabled";
@@ -299,12 +309,33 @@ public final class DreamSettings {
      * {@code dream_sky}. Main thread; one PackageManager lookup.
      */
     static CharSequence skyLabel(Context c) {
+        return dreamLabel(c, SKY, c.getString(R.string.dream_sky));
+    }
+
+    /** Lumen Home's Gallery screensaver is installed as a dream (it can be chosen). */
+    static boolean galleryInstalled(Context c) {
+        return isInstalledDream(c, GALLERY);
+    }
+
+    /** Lumen Home's Photos screensaver is installed as a dream (it can be chosen). */
+    static boolean photosInstalled(Context c) {
+        return isInstalledDream(c, PHOTOS);
+    }
+
+    /** A dream's name as TvSettings lists it (its own label, in the current language), else {@code fallback}. */
+    static CharSequence dreamLabel(Context c, ComponentName dream, CharSequence fallback) {
         try {
-            CharSequence l = c.getPackageManager().getServiceInfo(SKY, 0).loadLabel(c.getPackageManager());
+            CharSequence l = c.getPackageManager().getServiceInfo(dream, 0).loadLabel(c.getPackageManager());
             if (!TextUtils.isEmpty(l)) return l;
         } catch (Exception ignored) {     // not installed / disabled
         }
-        return c.getString(R.string.dream_sky);
+        return fallback;
+    }
+
+    /** Opens the Photos screensaver's page (Choose photos) over the menu. Main thread. */
+    static void openPhotos(Context c) {
+        Intent i = new Intent().setComponent(PHOTOS_SETUP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        c.startActivity(i);
     }
 
     /** z9x-lamp. */

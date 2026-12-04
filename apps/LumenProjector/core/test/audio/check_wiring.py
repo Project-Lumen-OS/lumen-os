@@ -12,7 +12,7 @@ HB = os.path.abspath(os.path.join(HERE, "..", ".."))
 # the one projector app: an HB source is in this folder (or the assembled tree of
 # build.sh), in the HB family adapter or in the core
 GSI_ROOT = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
-SRC_BASES = (HB, os.path.join(GSI_ROOT, "apps/LumenProjector/vendor/xgimi/aidl-gmpf"),
+SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"),
              os.path.join(GSI_ROOT, "apps/LumenProjector/core"))
 
 
@@ -87,7 +87,7 @@ aoc = first(os.path.join(HB, "../LumenProjector/core/src/org/lumen/projector/aud
 # one AudioPathReporter in the core since the one projector app; the HB's way to register is its family adapter
 apr = first(os.path.join(HB, "../LumenProjector/core/src/org/lumen/projector/audio/AudioPathReporter.java"),
             os.path.join(A, "AudioPathReporter.java"))
-fam = first(os.path.join(HB, "../LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java"),
+fam = first(os.path.join(HB, "../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java"),
             src_of("org/lumen/projector/Family.java"))
 
 # ---- rows
@@ -132,18 +132,18 @@ ps = core("PathSwitch.java")
 ok("the shared switch ends every path with its level stored first",
    0 <= body(ps, "private static void sink(int path, String why)").find("StockVolume.store(path")
    < body(ps, "private static void sink(int path, String why)").find("HalSink.end(am, ticket, path, path, why)"))
-TB = os.path.join(HB, "../../devices/goat_elegant/audio/chip_volume.tsv")
+TB = os.path.join(HB, "../../devices/g0130/audio/chip_volume.tsv")
 if not os.path.exists(TB):                    # the assembled tree of build.sh
-    TB = os.path.join(os.environ["LUMEN_GSI"], "devices/goat_elegant/audio/chip_volume.tsv")
+    TB = os.path.join(os.environ["LUMEN_GSI"], "devices/g0130/audio/chip_volume.tsv")
 tb = open(TB, encoding="utf-8").read()
 ok("HB table: the jack types on headphone_volume, path 4",
    re.search(r"^out\s+3\s+headphone_volume\s+-\s+4", tb, re.M) and re.search(r"^out\s+4\s+headphone_volume\s+-\s+4", tb, re.M))
-ok("HB recipe ships its table", "file      devices/goat_elegant/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv" in
-   open(os.path.join(HB, "../../devices/goat_elegant/app/HbProjector.layers"), encoding="utf-8").read()
-   if os.path.exists(os.path.join(HB, "../../devices/goat_elegant/app/HbProjector.layers")) else True)
-RC = os.path.join(HB, "../../devices/goat_elegant/image/hb_bt.rc")
+ok("HB recipe ships its table", "file      devices/g0130/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv" in
+   open(os.path.join(HB, "../../devices/g0130/app/HbProjector.layers"), encoding="utf-8").read()
+   if os.path.exists(os.path.join(HB, "../../devices/g0130/app/HbProjector.layers")) else True)
+RC = os.path.join(HB, "../../devices/g0130/image/hb_bt.rc")
 if not os.path.exists(RC):                    # the assembled tree of build.sh
-    RC = os.path.join(os.environ["LUMEN_GSI"], "devices/goat_elegant/image/hb_bt.rc")
+    RC = os.path.join(os.environ["LUMEN_GSI"], "devices/g0130/image/hb_bt.rc")
 rc = open(RC, encoding="utf-8").read()
 ok("hb_bt.rc keeps the stock 'no AVRCP absolute volume' at early-boot, off only by the user's stock switch",
    re.search(r"on early-boot\n    setprop persist\.bluetooth\.disableabsvol true\n", rc) is not None

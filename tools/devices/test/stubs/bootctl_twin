@@ -6,7 +6,7 @@ boot@1.2 HAL; research/OTA_TWIN.md section 4: misc read at 0x800 with a valid CR
 simulated boots and a simulated bootloader (U-Boot android_ab ab_select_slot) picks the next slot from it.
 
   bootctl_twin <verb> [args]    the AOSP bootctl verbs the gate uses, with the reply shapes of the real one
-  (system/extras/bootctl/bootctl.cpp of LineageOS 21, devices/goat_elegant/image/BOOTCTL.md):
+  (system/extras/bootctl/bootctl.cpp of LineageOS 21, devices/g0130/image/BOOTCTL.md):
     get-number-slots, get-current-slot, get-active-boot-slot, get-suffix N   one line, exit 0
     is-slot-bootable N, is-slot-marked-successful N   yes = "1" and exit 0; no = "0" and exit 70 (EX_SOFTWARE);
                                                       an error or an invalid slot = a message on stderr, exit 70

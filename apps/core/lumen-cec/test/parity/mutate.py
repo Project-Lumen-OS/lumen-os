@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../..")
 PAGE = "apps/core/lumen-cec/src/org/lumen/projector/cec/CecPage.java"
 POLICY = "apps/LumenProjector/core/src/org/lumen/projector/cec/CecPolicyDriver.java"
 X = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
-XA = "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/"
+XA = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/"
 SUITES = {
     "parity": ["sh", "apps/core/lumen-cec/test/parity/run.sh"],
     "x50": ["sh", "apps/LumenProjector/host/activity/test/run.sh"],
@@ -104,9 +104,9 @@ MUTANTS = [
      "GmTvManager\t53\tgetCecWakeUpState\tboolean()\targs:-\t", "#GmTvManager\t53\tgetCecWakeUpState\tboolean()\targs:-\t",
      ["x50"]),
     ("RS30 profile: no settings.cec", "devices/g0155/menu.json",
-     '  "include": "devices/_family/rs30/rs30.menu.json",\n',
-     '  "include": "devices/_family/rs30/rs30.menu.json",\n  "off": {"settings.cec": "mutant"},\n', ["x50"]),
-    ("X50 recipe: no lumen-cec", "devices/_family/mt9681/app/X50Projector.layers",
+     '  "include": "vendors/xgimi/lines/rs30-flagship/rs30-flagship.menu.json",\n',
+     '  "include": "vendors/xgimi/lines/rs30-flagship/rs30-flagship.menu.json",\n  "off": {"settings.cec": "mutant"},\n', ["x50"]),
+    ("X50 recipe: no lumen-cec", "vendors/xgimi/platforms/mt9681/app/X50Projector.layers",
      "module    lumen-cec\n", "", ["x50"]),
     ("ru: wake note missing", "apps/core/lumen-cec/res/values-ru/lumen_strings_cec.xml",
      '    <string name="lumen_cec_wake_note">', '    <string name="lumen_cec_wake_note_x">', ["parity"]),

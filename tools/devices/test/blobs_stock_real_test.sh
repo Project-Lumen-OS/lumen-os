@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The trial-run path of the one blobs reader tools/ota/image/z9x_blobs.sh on the REAL stock dumps of every model, with
+# The trial-run path of the one blobs reader release/ota/image/z9x_blobs.sh on the REAL stock dumps of every model, with
 # each model's real settings and allow-list: Z9X G0082 6.15.19 / 6.15.58 / 6.15.62, Z9X HB G0130 6.16.24 and G0148
 # 6.17.12, X50 Ultra G0111 1.2.64, RS30 Ultra Max G0155 1.1.42, TITAN Noir Pro H0062 1.2.99 and 1.2.54. Runs where
 # the dumps are (xgimi-builder ~/devices); nothing of a dump is ever copied out of that host or into the tree:
@@ -17,14 +17,14 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 D=${1:-$HOME/devices}
-READER=$G/tools/ota/image/z9x_blobs.sh
+READER=$G/release/ota/image/z9x_blobs.sh
 [ -d "$D/g0082_mt9952" ] || { echo "blobs_stock_real_test: skip (no stock dumps in $D)"; exit 0; }
 PATH=$PATH:/usr/sbin:/sbin
 command -v debugfs >/dev/null 2>&1 && command -v unzip >/dev/null 2>&1 || { echo "need debugfs and unzip"; exit 1; }
 mkdir -p "$HOME/scratch" && W=$(mktemp -d "$HOME/scratch/blobs_real.XXXXXX") || exit 1   # next to the dumps: cp -al
 trap 'rm -rf "$W"' EXIT
 BIN=$W/bin; mkdir -p "$BIN"
-for f in getprop setprop log timeout chcon chown blockdev; do cp "$G/tools/ota/test/stubs/$f" "$BIN/$f" && chmod 755 "$BIN/$f"; done
+for f in getprop setprop log timeout chcon chown blockdev; do cp "$G/release/ota/test/stubs/$f" "$BIN/$f" && chmod 755 "$BIN/$f"; done
 cat > "$BIN/mount" <<'EOF'
 #!/bin/sh
 # test stub. 'mount --bind SRC DST': records "<sha256 of SRC> DST". 'mount -t TYPE -o OPTS SRC DIR' (read-only
@@ -111,11 +111,11 @@ end() {
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; sed 's/^/     | /' "$T/logcat" | tail -8; fi
 }
 
-Z9XC=$G/tools/ota/image/blobs.conf; Z9XA=$G/tools/ota/image/blobs_allow.txt
-HBC=$G/devices/goat_elegant/image/blobs.conf; HBA=$G/devices/goat_elegant/image/blobs_allow.txt
+Z9XC=$G/release/ota/image/blobs.conf; Z9XA=$G/release/ota/image/blobs_allow.txt
+HBC=$G/devices/g0130/image/blobs.conf; HBA=$G/devices/g0130/image/blobs_allow.txt
 X50C=$G/devices/g0111/image/blobs.conf; X50A=$G/devices/g0111/image/x50_blobs_allow.txt
 RS30A=$G/devices/g0155/image/rs30_blobs_allow.txt
-HBM=$(sed -n 's/^models=//p' "$G/devices/goat_elegant/device.conf")
+HBM=$(sed -n 's/^models=//p' "$G/devices/g0130/device.conf")
 
 for v in v61519 v61558 v61562; do
   fs=$D/g0082_mt9952/official/$v/fs

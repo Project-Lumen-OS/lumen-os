@@ -9,7 +9,7 @@ T=$(cd "$(dirname "$0")" && pwd)                 # this suite (apps/core/lumen-m
 G=$(cd "$T/../../../../.." && pwd)                 # gsi/
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-horse_popular}" \
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
   --app "${MENU_APP:-Z9xProjector}" --out "$TREE/app" || { echo "FAIL: the app does not assemble"; rm -rf "$TREE"; exit 1; }
 HERE=$TREE/app
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
@@ -49,10 +49,10 @@ n=$(grep -c 'Family.registerAudioDevices(sApp, new AudioDeviceCallback() {' "$SR
 # the path reporter is the vendor adapter of lumen-audio PathSwitch: the switch's device callback through AudioPorts too
 n=$(grep -c 'Family.registerAudioDevices(app, cb, h, "AudioPathReporter");' "$SRC/audio/AudioPathReporter.java")
 [ "$n" = 1 ] || fail "AudioPathReporter: $n device callbacks through the family (want 1)"
-# the Z9X family registers it behind the audio policy check (AudioPorts), apps/LumenProjector/vendor/xgimi/hidl-gmpf Family
-n=$(grep -c 'AudioPorts.registerDeviceCallback(app, cb, h, tag);' "$G/apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java")
+# the Z9X family registers it behind the audio policy check (AudioPorts), vendors/xgimi/hal/hidl-gmpf Family
+n=$(grep -c 'AudioPorts.registerDeviceCallback(app, cb, h, tag);' "$G/vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java")
 [ "$n" = 1 ] || fail "Z9X Family: $n device callbacks through AudioPorts (want 1)"
-ZFAM="$G/apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java"
+ZFAM="$G/vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java"
 grep -qF 'Family.whenAudioUp(this, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(this));' "$SRC/App.java" \
   && grep -qF 'AudioPorts.whenUp(app, new Handler(android.os.Looper.getMainLooper()), tag, r);' "$ZFAM" \
   || fail "EarcLink installed before the audio policy answers"
@@ -106,7 +106,7 @@ has "$SEQ" 'if (EqWrite.plan(kind, false, sOnByUs, same) == EqWrite.NOTHING) {' 
 has "$ZF" 'SoundEq.afterVendorCall(g, "42(" + on + ")");' "volume leveling no longer re-applies a user curve after 42"
 # ---- a wake re-applies once (stock restores once): the SCREEN_ON schedules come from WakeReapply, no ARC write
 AIS="$SRC/audio/AiSoundEngine.java"
-P6EQ="$G/apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/audio/P6SoundEq.java"
+P6EQ="$G/vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/audio/P6SoundEq.java"
 grep -qE 'SCREEN_ON(_RESEND)?_MS = \{' "$SEQ" "$AIS" "$P6EQ" && fail "a fixed SCREEN_ON re-apply schedule is back"
 has "$SEQ" 'for (long d : WakeReapply.screenOn(VendorSoundWatch.watching())) reapply("screen on", d, 0);' "SoundEq wake re-apply not from WakeReapply"
 has "$SEQ" 'if (kind != KIND_FORCE && WakeReapply.skipOutput(AudioPathReporter.confirmedPath())) {' "SoundEq writes the speaker EQ on HDMI ARC"
@@ -116,9 +116,9 @@ has "$AIS" 'resend("HAL reconnected", WakeReapply.SCREEN_ON_MS, false);' "AiSoun
 has "$AIS" 'if (onlyUnconfirmed && sConfirmed) return;' "AiSoundEngine wake re-send after the sub-mode was already confirmed"
 has "$P6EQ" 'for (long d : WakeReapply.screenOn(false)) Hal.runDelayed((g, g2) -> wake(app, g, 0), d);' "Play 6 EQ wake re-apply not from WakeReapply"
 has "$P6EQ" 'if (WakeReapply.retry(apply(app, g, false, "screen on" + (attempt > 0 ? " (retry, the HAL refused)" : "")), attempt))' "Play 6 EQ retry not from WakeReapply"
-grep -qxF 'src/org/lumen/projector/audio/WakeReapply.java' "$G/devices/dragon_healthy/app/Play6Projector.gmpf" || fail "the Play 6 recipe lacks WakeReapply"
+grep -qxF 'src/org/lumen/projector/audio/WakeReapply.java' "$G/devices/g0058/app/Play6Projector.gmpf" || fail "the Play 6 recipe lacks WakeReapply"
 # ---- HB: the audio ports part of the core stays out of the HB app (its feature audio-ports, core.features)
-HB="$G/devices/goat_elegant/app/HbProjector.layers"
+HB="$G/devices/g0130/app/HbProjector.layers"
 F="$G/apps/LumenProjector/core.features"
 for p in src/org/lumen/projector/audio/AudioPorts.java src/org/lumen/projector/audio/AudioPortRules.java \
          'res/values*/strings_trial.xml'; do

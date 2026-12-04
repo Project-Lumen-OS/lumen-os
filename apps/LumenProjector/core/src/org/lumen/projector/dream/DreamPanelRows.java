@@ -19,7 +19,8 @@ import org.lumen.projector.ui.ToggleRow;
  * MODULE "screensaver" (v6.2): the "Screensaver" section on the quick panel's All settings page,
  * added through the panel's extension point (registered by {@link DreamLamp#install}), so no panel
  * file is edited. Rows: on/off, start after, screensaver light, turn off after, show (Lumen OS 1.0.1:
- * the living sky or the clock, both ways; it replaces "Use the clock screensaver"), start screensaver.
+ * the living sky or the clock, both ways; it replaces "Use the clock screensaver"; 1.1: also Lumen Home's
+ * Gallery and Photos), choose photos (opens the Photos screensaver's page; while it is installed), start screensaver.
  *
  * Main thread. Reads are cheap Settings lookups; every write goes through {@link DreamSettings},
  * which runs it on "z9x-lamp". No HAL call here (the lamp level is applied by DreamLamp while
@@ -31,9 +32,9 @@ final class DreamPanelRows implements QuickPanel.Extension {
     private Context app;
     private ToggleRow enabled;
     private ChoiceRow delay, light, sleep;
-    /** Lumen OS 1.0.1: "Show  < Living sky | Clock >" (only the clock while the sky is not installed). */
+    /** "Show  < Living sky | Gallery | Photos | Clock >" (DreamDefaults.showChoices: the clock alone without Home). */
     private ChoiceRow show;
-    private ComponentName[] showDreams;
+    private DreamShown[] showChoices;
     private NavRow startNow;
     private int[] delayMin;
     private int[] lampChoices;
@@ -88,22 +89,32 @@ final class DreamPanelRows implements QuickPanel.Extension {
             }
         }));
 
-        // the sky's name as TvSettings lists it (Lumen Home's label), the clock as ours
-        boolean sky = DreamSettings.skyInstalled(app);
-        showDreams = sky ? new ComponentName[]{DreamSettings.SKY, DreamSettings.CLOCK}
-                : new ComponentName[]{DreamSettings.CLOCK};
-        CharSequence[] showLabels = sky
-                ? new CharSequence[]{DreamSettings.skyLabel(app), app.getString(R.string.dream_label)}
-                : new CharSequence[]{app.getString(R.string.dream_label)};
+        // the names of Home's screensavers as TvSettings lists them (Lumen Home's labels), the clock as ours
+        boolean hasPhotos = DreamSettings.photosInstalled(app);
+        showChoices = DreamDefaults.showChoices(DreamSettings.skyInstalled(app), DreamSettings.galleryInstalled(app), hasPhotos);
+        CharSequence[] showLabels = new CharSequence[showChoices.length];
+        for (int i = 0; i < showChoices.length; i++) showLabels[i] = label(showChoices[i]);
         show = page.add(new ChoiceRow(app, app.getString(R.string.dream_show), showLabels, (row, i) -> {
             try {
-                if (i < 0 || i >= showDreams.length) return;
-                Log.i(TAG, "panel: show " + showDreams[i].flattenToShortString());
-                DreamSettings.makeActive(app, showDreams[i], this::refresh);
+                if (i < 0 || i >= showChoices.length) return;
+                ComponentName dream = dream(showChoices[i]);
+                Log.i(TAG, "panel: show " + dream.flattenToShortString());
+                DreamSettings.makeActive(app, dream, this::refresh);
             } catch (Throwable t) {
                 Log.w(TAG, "show row: " + t);
             }
         })).setCommitDelay(400);                              // quick LEFT/RIGHT presses: one write
+        show.setWraps(true);                                   // named screensavers go round, the times above stop
+        if (hasPhotos) {
+            page.add(new NavRow(app, app.getString(R.string.dream_photos_choose), () -> {   // usable while off too
+                try {
+                    Log.i(TAG, "panel: choose photos");
+                    DreamSettings.openPhotos(app);
+                } catch (Throwable t) {
+                    Log.w(TAG, "choose photos row: " + t);
+                }
+            }));
+        }
         startNow = page.add(new NavRow(app, app.getString(R.string.dream_start_now), () -> {
             try {
                 if (!KeyReceiver.isSetupComplete(app)) {
@@ -136,17 +147,30 @@ final class DreamPanelRows implements QuickPanel.Extension {
             for (int i = 0; i < sleepMs.length; i++) if (sleepMs[i] == ms || (sleepMs[i] < 0 && ms < 0)) si = i;
             sleep.setSelected(si);
             light.setRowEnabled(on);
-            DreamShown shown = DreamSettings.shown(app);
-            int si2 = -1;
-            for (int i = 0; i < showDreams.length; i++) {
-                if ((shown == DreamShown.SKY && DreamSettings.SKY.equals(showDreams[i]))
-                        || (shown == DreamShown.CLOCK && DreamSettings.CLOCK.equals(showDreams[i]))) si2 = i;
-            }
-            show.setSelected(si2);                            // another dream: "—"
+            show.setSelected(DreamDefaults.indexOf(showChoices, DreamSettings.shown(app)));  // another dream: "—"
             show.setRowEnabled(on);
             if (startNow != null) startNow.setRowEnabled(on);   // startNow() does nothing while off
         } catch (Throwable t) {
             Log.w(TAG, "screensaver rows: " + t);
+        }
+    }
+
+    private CharSequence label(DreamShown d) {
+        switch (d) {
+            case SKY: return DreamSettings.skyLabel(app);
+            // listed only while installed, so Home's label is there; the row's own name if it went meanwhile
+            case GALLERY: return DreamSettings.dreamLabel(app, DreamSettings.GALLERY, app.getString(R.string.lumen_gallery));
+            case PHOTOS: return DreamSettings.dreamLabel(app, DreamSettings.PHOTOS, app.getString(R.string.dream_photos_choose));
+            default: return app.getString(R.string.dream_label);
+        }
+    }
+
+    private static ComponentName dream(DreamShown d) {
+        switch (d) {
+            case SKY: return DreamSettings.SKY;
+            case GALLERY: return DreamSettings.GALLERY;
+            case PHOTOS: return DreamSettings.PHOTOS;
+            default: return DreamSettings.CLOCK;
         }
     }
 

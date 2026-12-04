@@ -18,7 +18,7 @@ VALUE_ROWS = ("ToggleRow", "ChoiceRow", "SliderRow", "P6ChoiceRow", "P6SliderRow
 
 
 def java_files(root):
-    for base, dirs, files in os.walk(os.path.join(root, "apps")):
+    for base, dirs, files in (w for top in ("apps", "vendors") for w in os.walk(os.path.join(root, top))):
         dirs[:] = [d for d in dirs if d not in ("test", "build", ".git")]
         for f in files:
             if f.endswith(".java"):

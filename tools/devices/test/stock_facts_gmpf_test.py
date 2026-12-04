@@ -19,7 +19,7 @@ RULE = os.path.join(G, "tools", "devices", "test", "stock_facts_gmpf.py")
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402
 
-COPY = ["devices", "tools/devices/layered.py", "tools/devices/menu_layers.py", "apps/core/lumen-hal/src/org/lumen/hal"]
+COPY = ["devices", "vendors", "tools/devices/layered.py", "tools/devices/menu_layers.py"]
 bad = 0
 
 
@@ -76,7 +76,7 @@ try:
         mutant(c + "_firmware", rel(src), line, line.replace("=v", "=v9.9.9 v", 1))
         # the gmpf hash of its newest firmware in GmpfHash.java
         h = [l.split("\t")[2] for f in files for l in open(f) if l.startswith("fact\tgmpf_hash\t")][0]
-        mutant(c + "_hash", "apps/core/lumen-hal/src/org/lumen/hal/GmpfHash.java", '"%s"' % h, '"%s"' % ("0" * 40))
+        mutant(c + "_hash", "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java", '"%s"' % h, '"%s"' % ("0" * 40))
         for k in ("support_filmmaker", "support_dolby_vision", "support_elder_color"):
             m = re.search(r"^feature\t%s\t(true|false)" % k, ownt, re.M)
             if m:
@@ -92,12 +92,12 @@ try:
         if wc:
             t = re.search(r"^type=(\d+)$", open(wc).read(), re.M)
             mutant(c + "_wall_type", rel(wc), t.group(0), "type=%d" % (int(t.group(1)) + 1))
-        rem = open(os.path.join(G, "devices/_remotes/remotes.tsv"), encoding="utf-8").read()
+        rem = open(os.path.join(G, "vendors/xgimi/remotes/remotes.tsv"), encoding="utf-8").read()
         rr = [l for l in rem.splitlines() if "\t000d:3838\t" in l and model in l.split("\t")[9].split(",")]
         if rr:
             cut = rr[0].split("\t")
             cut[9] = ",".join(x for x in cut[9].split(",") if x != model)
-            mutant(c + "_remote_3838", "devices/_remotes/remotes.tsv", rr[0], "\t".join(cut))
+            mutant(c + "_remote_3838", "vendors/xgimi/remotes/remotes.tsv", rr[0], "\t".join(cut))
         vc = re.search(r"^%s\t(\d+)\t" % model, open(os.path.join(G, "devices/_control/vcontrol.tsv")).read(), re.M)
         if vc:
             mutant(c + "_vcontrol", "devices/_control/vcontrol.tsv", vc.group(0), "%s\t%d\t" % (model, int(vc.group(1)) + 1))

@@ -20,6 +20,7 @@ on / power off pair of the XGIMI remotes (113 KPPOWER and 185 SECONDARY_POWER, s
 
   python3 tools/devices/test/resume_key_test.py
 """
+import glob
 import os
 import re
 import shutil
@@ -34,21 +35,21 @@ import resume_key  # noqa: E402
 import x50_power_keys  # noqa: E402
 
 LOG = os.path.join(ROOT, "devices", "g0111", "test", "fixtures", "x50_resume_key_1126.txt")
-V1 = os.path.join(ROOT, "overlay", "v1", "keylayout")
+V1 = sorted(glob.glob(os.path.join(ROOT, "vendors", "*", "image", "keylayout")))[0]   # the shared key layouts
 BASE109 = os.path.join(ROOT, "devices", "g0111", "test", "base109_keylayout")
 POWERKEY = os.path.join(ROOT, "apps", "LumenProjector", "core", "src", "org", "lumen", "projector", "power", "PowerKey.java")
 IR, KEYPAD = resume_key.IR, "Vendor_3697_Product_0002.kl"
 VENDOR = (IR, resume_key.SCANCODE)
-# family -> (descriptor whose recipe it is, base layouts, the recipe's edit, the framework overlay with the POWER rule)
+# family -> (descriptor whose recipe it is, base layouts, the recipe's edit, the framework RRO data with the POWER rule)
 FAM = {
-    "z9x": ("devices/horse_popular/build.conf", V1, None, "apps/Z9xFrameworkKeysOverlay/res/values/config.xml"),
-    "hb": ("devices/goat_elegant/build.conf", V1, None, "apps/HbFrameworkOverlay/res/values/config.xml"),
-    "rs20": ("devices/_family/rs20/rs20.build.conf", V1, None, "apps/Z9xFrameworkKeysOverlay/res/values/config.xml"),
-    "play6": ("devices/dragon_healthy/build.conf", V1, "resume_key", "apps/Play6FrameworkOverlay/res/values/config.xml"),
-    "x50": ("devices/_family/x50/x50.build.conf", BASE109, "x50_power_keys", "apps/X50PowerOverlay/res/values/config.xml"),
-    "titan": ("devices/_family/titan/titan.build.conf", BASE109, "x50_power_keys", "apps/X50PowerOverlay/res/values/config.xml"),
-    "rs30": ("devices/_family/rs30/rs30.build.conf", V1, "x50_power_keys", "apps/X50PowerOverlay/res/values/config.xml"),
-    "mira": ("devices/_family/mira/mira.build.conf", V1, "x50_power_keys", "apps/X50PowerOverlay/res/values/config.xml"),
+    "z9x": ("devices/g0082/build.conf", V1, None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
+    "hb": ("devices/g0130/build.conf", V1, None, "devices/g0130/overlays/framework/res/values/config.xml"),
+    "rs20": ("vendors/xgimi/lines/rs20/rs20.build.conf", V1, None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
+    "play6": ("devices/g0058/build.conf", V1, "resume_key", "devices/g0058/overlays/framework/res/values/config.xml"),
+    "x50": ("vendors/xgimi/lines/x50/x50.build.conf", BASE109, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
+    "titan": ("vendors/xgimi/lines/titan/titan.build.conf", BASE109, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
+    "rs30": ("vendors/xgimi/lines/rs30/rs30.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
+    "mira": ("vendors/xgimi/lines/mira/mira.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
 }
 SHORT = {0: "nothing", 1: "sleep"}
 # remote power keys: (file, scancode) -> what a press does while awake, per app kind ("app" = the projector app's
@@ -117,7 +118,7 @@ def recipe_shape(fam):
     conf, base, tool, _ = FAM[fam]
     text = recipe(conf)
     if base == V1:
-        check("%s: %s installs overlay/v1/keylayout/%s" % (fam, conf, IR), "overlay/v1/keylayout/" + IR in text)
+        check("%s: %s installs vendors/xgimi/image/keylayout/%s" % (fam, conf, IR), "vendors/xgimi/image/keylayout/" + IR in text)
     else:
         check("%s: %s is composed from the published 1.0.9 image" % (fam, conf), "z9x-1.0.9" in text)
     st = steps_text(conf)
@@ -172,7 +173,7 @@ def main():
           x50_power_keys.RESUME == {resume_key.IR: (resume_key.SCANCODE,)})
     check("every family of this replay has a row in resume_key.FAMILIES and back", set(FAM) == set(resume_key.FAMILIES))
     base = resume_key.edit(open(os.path.join(V1, IR), encoding="utf-8").read(), "z9x")
-    check("the base layout every image installs carries the rule (overlay/v1/keylayout/%s key %d WAKEUP)"
+    check("the base layout every image installs carries the rule (vendors/xgimi/image/keylayout/%s key %d WAKEUP)"
           % (IR, resume_key.SCANCODE), not base[1] and base[0] == open(os.path.join(V1, IR), encoding="utf-8").read())
     for fam in sorted(FAM):
         injects, why = resume_key.FAMILIES[fam]

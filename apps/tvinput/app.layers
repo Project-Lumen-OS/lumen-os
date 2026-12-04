@@ -1,0 +1,9 @@
+# Recipe of the HDMI input app (org.lumen.tvinput, APK name Z9xTvInput) for every model without its own one, read by
+# tools/devices/assemble_app.py (find_recipe falls back to it): the shared modules (app.modules), then the app. The
+# HB and X50 builds (devices/g0130/app/HbTvInput.layers, vendors/<vendor>/platforms/mt9681/app/X50TvInput.layers) are this app
+# with their model data on top (apps/tvinput/README.md).
+app       Z9xTvInput
+include   apps/tvinput/app.modules
+top       apps/tvinput
+# never part of an app tree: build output, APKs, notes, the recipes
+skip      build/ test/ *.apk CHANGES*.md README*.md .DS_Store BUILD_VERSION app.layers app.modules

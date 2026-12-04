@@ -10,7 +10,7 @@ G0155 services.jar). Lumen's BT remote power keys (113 KPPOWER, 185 SECONDARY_PO
 the press, so the vendor's key lands about 7 s later on an awake projector: as POWER it slept again (X50 beta16), as
 STB_POWER it is a press of the projector app's power key (Z9X, HB, RS 20: past the app's 1.5 s wake guard and the wake
 curtain it opens the power menu or sleeps). The rule: IR 116 = KEYCODE_WAKEUP, which wakes a sleeping Android and does
-nothing while awake. It lives in the base layout every image installs (overlay/v1/keylayout); the X50 family's image
+nothing while awake. It lives in the base layout every image installs (vendors/xgimi/image/keylayout); the X50 family's image
 base, the published 1.0.9 layouts, predates it and gets it from devices/g0111/image/x50_power_keys.py RESUME.
 No remote power key is this one (IR 190 / 75, keypad 30 / 116 / 260, BT 113 / 185, c081 / af02 116 keep their lines).
 
@@ -39,7 +39,7 @@ FAMILIES = {
     "hb": (True, "G0130: c24ca389, G0148: ffdb44b8 @0x2c90 (arm32)"),
     "x50": (True, "G0111 v1.2.64: 4ce049ba, v1.3.38: 8339556f @0x4328"),
     "titan": (True, "H0062 v1.2.54 / 1.2.99: c5a1afe4 / e15afda4, H0063 v1.3.38: 8339556f @0x4328"),
-    "rs30": (True, "G0155 / G0169: b2135eea, G0170: c7085bf3 @0x36ac (arm32)"),
+    "rs30": (True, "G0155 / G0169 / G0171: b2135eea, G0170: c7085bf3 @0x36ac (arm32)"),
     "mira": (True, "MIRA / AURA v1.3.1: befdb23d @0x36ac (arm32)"),
     "play6": (False, "G0058 v1.7.116 / 1.8.127: 7c030c42 (MStar): no sendPowerKeyToAndroid, no event table"),
 }

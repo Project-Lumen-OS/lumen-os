@@ -19,7 +19,7 @@ import java.util.Map;
 
 /**
  * The shared tool key rule (org.lumen.menu.KeyTools) on the REAL window hosts (OverlayHost and Panel of
- * apps/common/projector, ActivityPanelHost, PanelActivity and ToolActivity of lumen-menu) over a fake screen that gives
+ * apps/LumenProjector/core, ActivityPanelHost, PanelActivity and ToolActivity of lumen-menu) over a fake screen that gives
  * the key focus as WindowManager does: to the topmost window that is drawn and focusable, overlay windows above every
  * activity window. Owner bugs of 2026-11-13: (1) quick menu open, focus key held (manual focus), LEFT: the menu moved
  * and the lens did not; (2) the gear on the fine corner adjustment opened the quick menu instead of the view switch.

@@ -1,0 +1,67 @@
+# FILE<TAB>TEXT (must be there) or FILE<TAB>!TEXT (must not): HdmiWatcher asks BootWindow at its start and at every
+# port input added, and the settle window holds plug and CEC switches only
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	                bootEvent("input added");
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	        bootEvent("start");
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	if (!mBootWindow.openNow(SystemClock.uptimeMillis(), listed)) return;
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	if (mBootWindow.blocks(now, powerOnSource)) return
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	commonSkipReason(isPlug(reason), REASON_BOOT.equals(reason))
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	String skip = commonSkipReason(true, false);
+# no timer of its own: the open follows the port input (stock has no fixed wait)
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	!BootWindow.OPEN_BY_MS)
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	!this::bootCheck), BOOT_CHECK_DELAY_MS
+# Route: one routing call per session that becomes main (LR-5MVYWT: two <Set Stream Path> from one deviceSelect)
+apps/tvinput/src/org/lumen/tvinput/HdmiSession.java	post("route", () -> CecHelper.route(c, dev, port));
+apps/tvinput/src/org/lumen/tvinput/HdmiSession.java	!post("deviceSelect"
+apps/tvinput/src/org/lumen/tvinput/CecHelper.java	if (Route.forMain(deviceId, on, direct) == Route.PORT) {
+apps/tvinput/src/org/lumen/tvinput/CecHelper.java	boolean on = d != null && d.getDevicePowerStatus() == HdmiControlManager.POWER_STATUS_ON;
+apps/tvinput/src/org/lumen/tvinput/CecHelper.java	boolean direct = p != null && d.getPhysicalAddress() == p.getAddress();
+# HdmiFocus: the viewer asks for the audio focus on every resume and gives it back on stop (stock xhplayer)
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	Safe.run(TAG, "onResume", () -> focus(mFocus.onResume()));
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	Safe.run(TAG, "onStop", () -> focus(mFocus.onStop()));
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	new AudioFocusRequest.Builder(HdmiFocus.GAIN)
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	.setUsage(HdmiFocus.USAGE_MEDIA)
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	.setContentType(HdmiFocus.CONTENT_MOVIE)
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	int r = action == HdmiFocus.REQUEST ? am.requestAudioFocus(mFocusRequest)
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	: am.abandonAudioFocusRequest(mFocusRequest);
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	!setOnAudioFocusChangeListener
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	            String no = PlugSwitch.skipReason(inputId, showing);
+# PlugTip: the plug shows the stock tip and switches only when its time is up; a signal out, screen off and standby
+# reach it; the window takes Back only and closes the menus first (stock XRMService HDMITipWindowManager)
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	            PlugTipWindow.get(mContext).show(inputId, id -> tryOpen(id, REASON_PLUG_TIP));
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	if (prev != null && prev == TvInputManager.INPUT_STATE_CONNECTED) tip().onSignalOut(inputId);
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	        tip().dismiss(why);
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	HdmiInputs.openViewer(mContext, inputId, isPlug(reason) ? REASON_PLUG : reason);
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	return REASON_PLUG.equals(reason) || REASON_PLUG_TIP.equals(reason);
+apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java	used[0] = mTip.onKey(e.getKeyCode(),
+apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java	mTip.onCloseSystemDialogs(intent == null ? null : intent.getStringExtra("reason"))
+apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java	static final String REASON_MENU_HIDE = "lumen_plug_tip";
+apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java	mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java	mLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java	mTip.show(inputId, HdmiInputs.labelOf(mApp, inputId));
+apps/tvinput/AndroidManifest.xml	android.permission.SYSTEM_ALERT_WINDOW
+# BackKey: the viewer's BACK and ESCAPE and a BACK the source did not take go through BackKey with the HDMI option;
+# the option is on by default (stock), is one of the HDMI app's options and the menu's HDMI page writes it
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	&& mBack.leaves(e.getDownTime(), e.isCanceled(), Prefs.get(this, Prefs.BACK_LEAVES))) {
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	            mBack.down(e.getDownTime(), e.getRepeatCount());
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	                            mBack.down(event.getDownTime(), event.getRepeatCount());
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	                    back(event);
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	                    if (k.getAction() == KeyEvent.ACTION_UP) back(k);
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	!if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) finish();
+apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java	!if (k.getAction() == KeyEvent.ACTION_UP && !k.isCanceled()) finish();
+apps/tvinput/src/org/lumen/tvinput/Prefs.java	            case BACK_LEAVES:
+apps/tvinput/src/org/lumen/tvinput/HdmiStateProvider.java	HDMI_KEYS = {Prefs.AUTO_SWITCH, Prefs.RETURN_HOME, Prefs.BACK_LEAVES};
+apps/core/lumen-hdmiports/src/org/lumen/hdmiports/HdmiPorts.java	BACK_LEAVES = "back_leaves_input"
+apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java	(row, on) -> write(row, () -> HdmiPorts.setPref(app, HdmiPorts.BACK_LEAVES, on))));
+apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java	backLeaves.setPending(false).setChecked(prefs == null ? null : prefs.getBoolean(HdmiPorts.BACK_LEAVES, true));
+# PortRule: PortState hands the source AND the audio system on the port to the one rule, the provider serves its title,
+# and an ARC / eARC audio device added or removed (the soundbar woke or slept) recomputes the port states
+apps/tvinput/src/org/lumen/tvinput/PortState.java	s.audio = CecHelper.audioFor(c, s.port);
+apps/tvinput/src/org/lumen/tvinput/PortState.java	s.state = PortRule.classify(s.portInputId != null, s.inputState, s.device != null, s.power(),
+apps/tvinput/src/org/lumen/tvinput/PortState.java	        s.audio != null, s.audioPower(), s.picture, HdmiStateProvider.noSignal(s.port));
+apps/tvinput/src/org/lumen/tvinput/PortState.java	s.brand != null ? s.brand.name : Brands.realName(s.device), Brands.realName(s.audio));
+apps/tvinput/src/org/lumen/tvinput/PortState.java	!static int classify(
+apps/tvinput/src/org/lumen/tvinput/CecHelper.java	return onPort(list, portId, d -> d.getDeviceType() == HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM);
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	if (am != null) am.registerAudioDeviceCallback(mArcCallback, mHandler);
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	if (type == AudioDeviceInfo.TYPE_HDMI_ARC || type == AudioDeviceInfo.TYPE_HDMI_EARC) {
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	                PortState.changed(mContext, "arc device " + what);
+apps/tvinput/src/org/lumen/tvinput/HdmiStateProvider.java	if (s.title != null) p.putString("title", s.title);

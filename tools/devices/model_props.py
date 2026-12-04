@@ -13,7 +13,7 @@ never written.
 Table <x>_model_props.tsv, one row per model code and vendor firmware, tab separated:
   model  firmware  prop file  stock sha256  dump  lines
   dump   the name of the stock dump that has the file (given to check as NAME=PATH)
-  lines  rule: every line x50_props.model_rule keeps (all but the identity keys, persist.sys.* and the first-start
+  lines  rule: every line props.model_rule keeps (build-logic/image/props.py) (all but the identity keys, persist.sys.* and the first-start
                keys), in the stock order (the X50, RS30 and Titan images append the same lines to build.prop)
          read: only the rule's lines a Lumen image has a reader for, in the stock order, each one right below a
                '# read by ' comment that names the reader
@@ -24,7 +24,7 @@ Lines of the table that start with '## ' are the model's notes: they go into the
                                                   sha256 (PATH/vendor/etc/xgimimodelname/<model>/build.prop, or
                                                   PATH/vendor_a/...), each prop file is the lines its row says, and
                                                   DIR/<x>_model_props.rc is the rc the table makes
-DIR holds the table, the prop files, the rc and x50_props.py (flat in a recipe's input folder; in the repository the
+DIR holds the table, the prop files, the rc and props.py (flat in a recipe's input folder; in the repository the
 rule is read from devices/g0111/image). Standard library only.
 """
 import hashlib
@@ -56,12 +56,12 @@ def die(msg):
 
 
 def rule():
-    for d in (HERE, os.path.join(HERE, "..", "..", "devices", "g0111", "image")):
-        if os.path.isfile(os.path.join(d, "x50_props.py")):
+    for d in (HERE, os.path.join(HERE, "..", "..", "build-logic", "image")):
+        if os.path.isfile(os.path.join(d, "props.py")):
             sys.path.insert(0, d)
-            import x50_props
-            return x50_props
-    die("x50_props.py (the model prop rule) not found")
+            import props
+            return props
+    die("props.py (the model prop rule, build-logic/image) not found")
 
 
 def prefix(name):

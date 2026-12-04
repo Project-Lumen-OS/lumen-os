@@ -9,7 +9,7 @@
 # Image path /system/etc/z9x/gapps_allow.txt (the Z9X path). HB ONLY: the Z9X list is tools/ota/image/
 # gapps_allow.txt (arm64 zip) and must never get this block, nor this file its arm64 one (a 32-bit system
 # cannot run the arm64 APKs' native code).
-# Made and checked by devices/goat_elegant/image/hb_gapps_allow.py (tools/ota/gapps_allow.py with the zip name
+# Made and checked by devices/g0130/image/hb_gapps_allow.py (tools/ota/gapps_allow.py with the zip name
 # pattern widened to 'arm'; same rules): the zip's members the no-Google edition leaves out
 # (tools/lumen/nogms_remove.txt), without gapps.rc (z9x_gapps.sh sets its ro.com.google.gmsversion itself).
 # Never remove a published zip= block: a projector keeps its partition across Lumen OS updates.

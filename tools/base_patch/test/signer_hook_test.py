@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """The signers sign a base APK with its base_patch fix: HB, RS30 and Titan (tools/devices/sign_device.py), the X50
-family (devices/g0111/image/sign_x50_base.py) and the Play 6 (tools/play6/sign_play6.py)."""
+family (devices/g0111/image/sign_x50_base.py) and the Play 6 (tools/sign/sign_play6.py)."""
 import hashlib
 import inspect
 import os
@@ -14,7 +14,7 @@ G = os.path.dirname(os.path.dirname(os.path.dirname(T)))
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 sys.path.insert(0, os.path.join(G, "devices", "g0111", "image"))
-sys.path.insert(0, os.path.join(G, "tools", "play6"))
+sys.path.insert(0, os.path.join(G, "tools", "sign"))
 sys.path.insert(0, T)
 import sign_device as sd  # noqa: E402
 import sign_play6  # noqa: E402

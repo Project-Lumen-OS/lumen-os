@@ -8,18 +8,18 @@
 #               (docs/selfbuild: pinned source lineage/manifests/lumen-lineage-21.xml, WITH_DEXPREOPT flags
 #               of lineage/z9x_build_loop.sh)
 #   GAPPS_ZIP   MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip, the zip= line of
-#               tools/ota/image/gapps_allow.txt (sha256 checked). The no-Google image removes these apps
+#               release/ota/image/gapps_allow.txt (sha256 checked). The no-Google image removes these apps
 #               again (tools/lumen/nogms_remove.txt); they are here only so the base has the same layout
 #               as the one Lumen OS releases are built from.
 #   BLOBS_TAR   the codec and audio files of YOUR projector: backup/blobs-<serial>.img, written by the
 #               installer's `blobs` step (`installer/lumen-install.sh blobs`, on stock XGIMI firmware or on
-#               Lumen OS). Every file is checked against tools/ota/image/blobs_allow.txt.
+#               Lumen OS). Every file is checked against release/ota/image/blobs_allow.txt.
 #   OUT_TAR     the base tar for tools/build_system.sh (BASE=OUT_TAR)
 #
 # These are the steps the Lumen OS base (system_tv_v4.tar, 2026-10-03) was made with, in order:
 #   1. tools/ext4_to_tar.py: the GSI image as a tar with SELinux labels
 #   2. tools/compose_tv.py: + MindTheGapps ATV, the XGIMI compatibility rc, the fixed audio policy,
-#      key layouts (the published overlay/v1 copies of the three remotes; build_system.sh replaces all
+#      key layouts (the published vendors/<vendor>/image/keylayout copies of the three remotes; build_system.sh replaces all
 #      key layouts with those anyway)
 #   3. v3: no Lineage post-fs-data UI scaling (Lumen's own rc does it), build characteristics 'tv'
 #   4. v4: no TvProvision (second setup wizard), no Lineage Updater (+ its RRO), model "XGIMI Z9X",
@@ -36,10 +36,10 @@ REPO=$(cd "$H/.." && pwd)
 for f in "$IMG" "$ZIP" "$BLOBS"; do [ -f "$f" ] || die "no $f"; done
 [ ! -e "$OUT" ] || die "$OUT exists (remove it first)"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
-# overlay/v1 in the working tree, system/ in the published repository (same files)
-V1=$REPO/overlay/v1; [ -d "$V1/keylayout" ] || V1=$REPO/system
-KLDIR=$V1/keylayout; [ -d "$KLDIR" ] || KLDIR=$REPO/system/usr/keylayout
-[ -d "$KLDIR" ] || die "no key layouts (overlay/v1/keylayout or system/usr/keylayout)"
+# the key layouts of the vendor layer in the working tree, system/usr/keylayout in a published repository of before
+# (same files)
+KLDIR=$(ls -d "$REPO"/vendors/*/image/keylayout 2>/dev/null | head -n 1); [ -d "$KLDIR" ] || KLDIR=$REPO/system/usr/keylayout
+[ -d "$KLDIR" ] || die "no key layouts (vendors/<vendor>/image/keylayout or system/usr/keylayout)"
 GALLOW=$H/ota/image/gapps_allow.txt BALLOW=$H/ota/image/blobs_allow.txt
 [ -f "$GALLOW" ] && [ -f "$BALLOW" ] || die "missing $GALLOW or $BALLOW"
 

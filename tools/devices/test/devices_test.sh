@@ -15,12 +15,12 @@
 # left out of list and load(), and get and image refuse it. On the real tree (horse_popular, G0082) is the Z9X
 # and (horse_popular, G0111) the X50 stock analysis entry.
 #
-# OTA cases: ota_wire_id must equal installer_id; ota_tools takes only a
-# known folder that exists, and only with ota_engine=update_engine; for ota_tools=tools/devices/ota check-wire reads
-# devices/<codename>/ota.conf (missing, another wire id or two wire_id lines: red); ota.py runs the folder's tool
-# with --device and stops for a missing tool. The horse_popular route of the real tree: every case of
+# OTA cases: ota_wire_id must equal installer_id; ota_conf takes only yes,
+# and only with ota_engine=update_engine; for ota_conf=yes check-wire reads devices/<codename>/ota.conf (missing,
+# another wire id or two wire_id lines: red), without it the tools' own literals; ota.py runs the release/ota tool
+# with --device for ota_conf=yes and fails for a missing tool. The horse_popular route of the real tree: every case of
 # fixtures/ota_route/*.cases gives the same stdout, stderr and exit code (cmp) through ota.py as through the
-# tools/ota program itself, --help included, and --dry-run prints exactly the command tools/ota gets.
+# release/ota program itself, --help included, and --dry-run prints exactly the command release/ota gets.
 set -u
 D=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$D/../.." && pwd)
@@ -135,9 +135,9 @@ good "$R"; sed -i.bak 's/^tb.VERSION_PROP=.*/tb.VERSION_PROP=ro.z9x.version/' "$
 expect installer_prop_namespace 1 py --root "$R" check-installer
 good "$R"; sed -i.bak -e 's/^ota_engine=.*/ota_engine=update_engine/' -e 's/^ota_wire_id=.*/ota_wire_id=ta/' \
   "$R/devices/alpha_one/device.conf"
-mkdir -p "$R/tools/ota"; echo 'md = "pre-device=zz\n"' > "$R/tools/ota/make_ota.py"; echo '"device": "ta"' > "$R/tools/ota/make_manifest.py"
+mkdir -p "$R/release/ota"; echo 'md = "pre-device=zz\n"' > "$R/release/ota/make_ota.py"; echo '"device": "ta"' > "$R/release/ota/make_manifest.py"
 expect wire_mismatch 1 py --root "$R" check-wire
-echo 'md = "pre-device=ta\n"' > "$R/tools/ota/make_ota.py"
+echo 'md = "pre-device=ta\n"' > "$R/release/ota/make_ota.py"
 expect wire_match 0 py --root "$R" check-wire
 # build.conf: the registry reads its host keys (the builder checks the rest: tools/build/build.py check)
 good "$R"; printf '%s\n' host=h remote_dir=r variants=t: fs=erofs 'version=t:t[0-9]+' steps=x > "$R/devices/alpha_one/build.conf"
@@ -255,7 +255,10 @@ sed -i.bak 's/^tb\.ABI=.*/tb.ABI=arm64/' "$R/installer/lib/devices.conf"
 expect installer_abi_not_the_registrys 1 py --root "$R" check-installer
 
 # ---- the real tree: the Z9X and the X50 share ro.product.device, the model code tells them apart
-expect real_identify_z9x 0 test "$(cd "$G" && py identify horse_popular G0082)" = "$(printf 'horse_popular\tsupported')"
+expect real_identify_z9x 0 test "$(cd "$G" && py identify horse_popular G0082)" = "$(printf 'g0082\tsupported')"
+# the HB line: three model folders (g0130 the entry of the one image, g0148 and g0118 model.conf), one entry
+expect real_identify_hb_g0148 0 test "$(cd "$G" && py identify goat_elegant G0148)" = "$(printf 'g0130\tsupported')"
+expect real_identify_hb_g0118 0 test "$(cd "$G" && py identify goat_elegant G0118)" = "$(printf 'g0130\tsupported')"
 expect real_identify_x50 0 test "$(cd "$G" && py identify horse_popular G0111)" = "$(printf 'g0111\tsupported')"
 # since 2026-11-07 the X50 is a supported device of its own (test images only): never the Z9X's entry
 expect real_x50_family 0 test "$(py get g0111 family)" = horse_popular
@@ -267,41 +270,39 @@ expect real_x50_own_ids 0 sh -c 'test "$(python3 -B "$1/devices.py" get g0111 in
 expect real_x50_listed 0 sh -c 'python3 -B "$1/devices.py" list | cut -f1 | grep -qx g0111' sh "$D"
 expect real_x50_by_model 0 python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import devices
 assert devices.by_model(devices.ROOT, "G0111")["codename"] == "g0111"
-assert devices.by_model(devices.ROOT, "G0082")["codename"] == "horse_popular"
-assert devices.identify(devices.ROOT, "horse_popular", "G0082")["codename"] == "horse_popular"' "$D"
+assert devices.by_model(devices.ROOT, "G0082")["codename"] == "g0082"
+assert devices.identify(devices.ROOT, "horse_popular", "G0082")["codename"] == "g0082"' "$D"
 # the RS30 Ultra Max (G0155): a third entry of the family; its installer profile is data that is not finished (TODO)
 expect real_identify_rs30 0 test "$(cd "$G" && py identify horse_popular G0155)" = "$(printf 'g0155\tsupported')"
 expect real_rs30_profile_unfinished 0 sh -c 'cd "$2" && python3 -B "$1/devices.py" check-installer | grep -q "installer id rs30: NOT FINISHED, TODO for "' sh "$D" "$G"
 
-# ---- OTA: one id per device, the ota_tools folder, the wire id in ota.conf, the ota.py route
-ue() { # dir codename wire_id [ota_tools]: the device gets update_engine OTA
+# ---- OTA: one id per device, ota_conf=yes, the wire id in ota.conf, the ota.py route
+ue() { # dir codename wire_id [ota_conf value]: the device gets update_engine OTA
   sed -i.bak -e 's/^ota_engine=.*/ota_engine=update_engine/' -e "s/^ota_wire_id=.*/ota_wire_id=$3/" \
     "$1/devices/$2/device.conf"
-  [ -n "${4:-}" ] && echo "ota_tools=$4" >> "$1/devices/$2/device.conf"
+  [ -n "${4:-}" ] && echo "ota_conf=$4" >> "$1/devices/$2/device.conf"
   return 0
 }
-neutral() { # dir: alpha_one on tools/devices/ota with a matching ota.conf and stub tools that print their arguments
-  good "$1"; ue "$1" alpha_one ta tools/devices/ota
-  mkdir -p "$1/tools/devices/ota"
+neutral() { # dir: alpha_one with ota_conf=yes, a matching ota.conf and stub tools that print their arguments
+  good "$1"; ue "$1" alpha_one ta yes
+  mkdir -p "$1/release/ota"
   for t in make_ota.py make_manifest.py; do
-    printf 'import sys\nprint("%s " + " ".join(sys.argv[1:]))\n' "$t" > "$1/tools/devices/ota/$t"
+    printf 'import sys\nprint("%s " + " ".join(sys.argv[1:]))\n' "$t" > "$1/release/ota/$t"
   done
   printf '# test ota.conf\nwire_id=ta\nsuper_group=main=4096\n' > "$1/devices/alpha_one/ota.conf"
 }
 good "$R"; ue "$R" alpha_one tx
 expect wire_id_not_installer_id 1 py --root "$R" validate
 neutral "$R"
-expect ota_tools_valid 0 py --root "$R" validate
+expect ota_conf_valid 0 py --root "$R" validate
 expect ota_conf_match 0 py --root "$R" check-wire
-expect ota_conf_no_tools_ota_literal 0 test ! -e "$R/tools/ota"
-expect ota_get_tools 0 test "$(py --root "$R" get alpha_one ota_tools)" = "tools/devices/ota"
-neutral "$R"; sed -i.bak 's#^ota_tools=.*#ota_tools=tools/other#' "$R/devices/alpha_one/device.conf"; mkdir -p "$R/tools/other"
-expect ota_tools_unknown 1 py --root "$R" validate
-neutral "$R"; rm -rf "$R/tools/devices/ota"
-expect ota_tools_missing_dir 1 py --root "$R" validate
+expect ota_conf_no_tools_literal 0 sh -c '! grep -q "pre-device=ta" "$1/release/ota/make_ota.py"' sh "$R"
+expect ota_get_conf 0 test "$(py --root "$R" get alpha_one ota_conf)" = "yes"
+neutral "$R"; sed -i.bak 's#^ota_conf=.*#ota_conf=no#' "$R/devices/alpha_one/device.conf"
+expect ota_conf_not_yes 1 py --root "$R" validate
 neutral "$R"; sed -i.bak -e 's/^ota_engine=.*/ota_engine=none/' -e 's/^ota_wire_id=.*/ota_wire_id=none/' \
   "$R/devices/alpha_one/device.conf"
-expect ota_tools_needs_update_engine 1 py --root "$R" validate
+expect ota_conf_needs_update_engine 1 py --root "$R" validate
 neutral "$R"; rm "$R/devices/alpha_one/ota.conf"
 expect ota_conf_missing 1 py --root "$R" check-wire
 neutral "$R"; sed -i.bak '/^wire_id=/d' "$R/devices/alpha_one/ota.conf"
@@ -310,10 +311,10 @@ neutral "$R"; sed -i.bak 's/^wire_id=.*/wire_id=tb/' "$R/devices/alpha_one/ota.c
 expect ota_conf_wire_other 1 py --root "$R" check-wire
 neutral "$R"; echo "wire_id=ta" >> "$R/devices/alpha_one/ota.conf"
 expect ota_conf_wire_twice 1 py --root "$R" check-wire
-neutral "$R"; ue "$R" beta_two tb tools/ota
-expect ota_tools_explicit_default_needs_literals 1 py --root "$R" check-wire
-mkdir -p "$R/tools/ota"; echo 'md = "pre-device=tb\n"' > "$R/tools/ota/make_ota.py"; echo '"device": "tb"' > "$R/tools/ota/make_manifest.py"
-expect ota_tools_explicit_default_literals 0 py --root "$R" check-wire
+neutral "$R"; ue "$R" beta_two tb
+expect ota_no_conf_needs_literals 1 py --root "$R" check-wire
+mkdir -p "$R/release/ota"; echo 'md = "pre-device=tb\n"' > "$R/release/ota/make_ota.py"; echo '"device": "tb"' > "$R/release/ota/make_manifest.py"
+expect ota_no_conf_literals 0 py --root "$R" check-wire
 neutral "$R"
 expect ota_py_neutral_manifest 0 test "$(ota --root "$R" --device alpha_one manifest --out x 2>&1)" = \
   "make_manifest.py --device alpha_one --out x"
@@ -322,17 +323,17 @@ expect ota_py_neutral_payload 0 test "$(ota --root "$R" --device alpha_one paylo
 expect ota_py_neutral_finish 0 test "$(ota --root "$R" --device alpha_one finish --out d 2>&1)" = \
   "make_ota.py finish --device alpha_one --out d"
 expect ota_py_neutral_dry_run 0 test "$(ota --root "$R" --device alpha_one --dry-run manifest --out x | sed -n '3,$p')" = \
-  "$(printf '%s\n' "$(python3 -c 'import os, sys; print(os.path.abspath(sys.argv[1]))' "$R")/tools/devices/ota/make_manifest.py" \
+  "$(printf '%s\n' "$(python3 -c 'import os, sys; print(os.path.abspath(sys.argv[1]))' "$R")/release/ota/make_manifest.py" \
   --device alpha_one --out x)"
 expect ota_py_none_stops 1 ota --root "$R" --device beta_two manifest --help
 expect ota_py_unknown_device 1 ota --root "$R" --device gamma_three manifest --help
 expect ota_py_usage 2 ota --root "$R" --device alpha_one
-neutral "$R"; rm "$R/tools/devices/ota/make_manifest.py"
+neutral "$R"; rm "$R/release/ota/make_manifest.py"
 expect ota_py_neutral_tool_missing 1 ota --root "$R" --device alpha_one manifest --out x
 neutral "$R"; sed -i.bak 's/^wire_id=.*/wire_id=tb/' "$R/devices/alpha_one/ota.conf"
 expect ota_py_neutral_wire_mismatch 1 ota --root "$R" --device alpha_one manifest --out x
 
-# ---- the horse_popular route of the real tree: ota.py == tools/ota, byte for byte
+# ---- the horse_popular route of the real tree: ota.py == release/ota, byte for byte
 route() { # verb tool_path tool_prefix... -- : every case of fixtures/ota_route/<verb>.cases through both routes
   verb=$1 tool=$2; shift 2
   while IFS=$'\t' read -r name rest; do
@@ -351,17 +352,17 @@ route() { # verb tool_path tool_prefix... -- : every case of fixtures/ota_route/
       cmp "$1.want.rc" "$1.got.rc"' sh "$W/rt"
   done < "$FX/$verb.cases"
 }
-route manifest tools/ota/make_manifest.py
-route payload tools/ota/make_ota.py unsigned
-route finish tools/ota/make_ota.py finish
+route manifest release/ota/make_manifest.py
+route payload release/ota/make_ota.py unsigned
+route finish release/ota/make_ota.py finish
 expect route_manifest_help_text 0 sh -c 'cd "$1" && python3 -B tools/devices/ota.py manifest --help | diff - "$2"' sh "$G" \
-  <(cd "$G" && python3 -B tools/ota/make_manifest.py --help)
+  <(cd "$G" && python3 -B release/ota/make_manifest.py --help)
 expect route_payload_help_text 0 sh -c 'cd "$1" && python3 -B tools/devices/ota.py payload --help | diff - "$2"' sh "$G" \
-  <(cd "$G" && python3 -B tools/ota/make_ota.py unsigned --help)
+  <(cd "$G" && python3 -B release/ota/make_ota.py unsigned --help)
 expect route_dry_run 0 test "$(ota --dry-run payload --new a.img --out d)" = \
-  "$(printf '%s\n' "$(python3 -c 'import sys; print(sys.executable)')" -B "$G/tools/ota/make_ota.py" unsigned --new a.img --out d)"
+  "$(printf '%s\n' "$(python3 -c 'import sys; print(sys.executable)')" -B "$G/release/ota/make_ota.py" unsigned --new a.img --out d)"
 expect route_dry_run_manifest 0 test "$(ota --device horse_popular --dry-run manifest --version 1.0.8)" = \
-  "$(printf '%s\n' "$(python3 -c 'import sys; print(sys.executable)')" -B "$G/tools/ota/make_manifest.py" --version 1.0.8)"
+  "$(printf '%s\n' "$(python3 -c 'import sys; print(sys.executable)')" -B "$G/release/ota/make_manifest.py" --version 1.0.8)"
 
 # NAMES: the name users see per model code (installer catalog, Lumen OS Live, README tables, release titles): the
 # entry's name for its first code, the name with the code for the others, or a code's own model_names name with the
@@ -382,6 +383,53 @@ echo "model_names=Ttx:Test beta_two" >> "$R/devices/alpha_one/device.conf"
 expect names_taken_by_other_entry 1 py --root "$R" validate
 good "$R"; sed -i.bak 's/^name=Test beta_two$/name=Test alpha_one/' "$R/devices/beta_two/device.conf"
 expect names_two_entries_one_name 1 py --root "$R" validate
+
+# ---- devices/ALIASES.tsv: an old registry name (the stock codename a folder had) means its model code
+good "$R"; printf '# old name\tmodel code\nold_one\talpha_one\n' > "$R/devices/ALIASES.tsv"
+expect alias_valid 0 py --root "$R" validate
+expect alias_get 0 test "$(py --root "$R" get old_one codename)" = alpha_one
+expect alias_resolve 0 test "$(python3 -B "$D/layered.py" --resolve "$R" old_one)" = alpha_one
+expect alias_other_name_unchanged 0 test "$(python3 -B "$D/layered.py" --resolve "$R" beta_two)" = beta_two
+good "$R"; printf 'old_one\tgone_one\n' > "$R/devices/ALIASES.tsv"
+expect alias_to_no_entry 1 py --root "$R" validate
+good "$R"; printf 'beta_two\talpha_one\n' > "$R/devices/ALIASES.tsv"
+expect alias_old_folder_left 1 py --root "$R" validate
+good "$R"; printf 'old_one alpha_one\n' > "$R/devices/ALIASES.tsv"
+expect alias_not_two_fields 1 py --root "$R" validate
+good "$R"; printf 'old_one\talpha_one\nold_one\tbeta_two\n' > "$R/devices/ALIASES.tsv"
+expect alias_twice 1 py --root "$R" validate
+good "$R"; printf 'old_one\tmid_one\nmid_one\talpha_one\n' > "$R/devices/ALIASES.tsv"
+expect alias_chain 1 py --root "$R" validate
+
+# ---- devices/<code>/model.conf: a model code sold on another entry's image, named by its code, sharing the line file
+line() { # dir: alpha_one sold as Tta and Ttm on one image, its stock facts in vendors/t/lines/tl, devices/ttm a model folder
+  good "$1"; mkdir -p "$1/vendors/t/lines/tl" "$1/devices/ttm"
+  printf '# test line\nplatform=tp1\n' > "$1/vendors/t/lines/tl/tl.device.conf"
+  { echo "include=vendors/t/lines/tl/tl.device.conf"
+    sed -e '/^platform=/d' -e 's/^models=Tta$/models=Tta Ttm/' "$1/devices/alpha_one/device.conf"; } > "$1/devices/alpha_one/d"
+  mv "$1/devices/alpha_one/d" "$1/devices/alpha_one/device.conf"
+  printf '# test model\nmodel=Ttm\nline=vendors/t/lines/tl/tl.device.conf\nimage=alpha_one\n' > "$1/devices/ttm/model.conf"
+}
+line "$R"
+expect model_folder_valid 0 py --root "$R" validate
+expect model_folder_no_entry 0 test "$(py --root "$R" list | grep -c '^ttm')" = 0
+expect model_folder_identify 0 test "$(py --root "$R" identify alpha_one Ttm)" = "$(printf 'alpha_one\tsupported')"
+line "$R"; sed -i.bak 's/^image=.*/image=beta_two/' "$R/devices/ttm/model.conf"
+expect model_folder_not_a_model_of_its_image 1 py --root "$R" validate
+line "$R"; sed -i.bak 's/^image=.*/image=gone_one/' "$R/devices/ttm/model.conf"
+expect model_folder_image_no_entry 1 py --root "$R" validate
+line "$R"; sed -i.bak 's/^model=.*/model=Ttn/' "$R/devices/ttm/model.conf"
+expect model_folder_not_its_code 1 py --root "$R" validate
+line "$R"; sed -i.bak 's#^line=.*#line=vendors/t/lines/tl/none.device.conf#' "$R/devices/ttm/model.conf"
+expect model_folder_line_missing 1 py --root "$R" validate
+line "$R"; sed -i.bak '/^include=/d' "$R/devices/alpha_one/device.conf"; echo platform=tp1 >> "$R/devices/alpha_one/device.conf"
+expect model_folder_line_not_included 1 py --root "$R" validate
+line "$R"; echo 'name=x' >> "$R/devices/ttm/model.conf"
+expect model_folder_other_key 1 py --root "$R" validate
+line "$R"; mkdir -p "$R/devices/tta"; printf 'model=Tta\nline=vendors/t/lines/tl/tl.device.conf\nimage=alpha_one\n' > "$R/devices/tta/model.conf"
+expect model_folder_first_model 1 py --root "$R" validate
+line "$R"; cp "$R/devices/alpha_one/device.conf" "$R/devices/ttm/device.conf"
+expect model_folder_with_device_conf 1 py --root "$R" validate
 
 echo "devices_test: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]

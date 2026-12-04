@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# ota_tools_test.sh: host test of tools/devices/ota (make_ota, sign_payload, make_manifest, verify_manifest,
+# ota_tools_test.sh: host test of release/ota (make_ota, sign_payload, make_manifest, verify_manifest,
 # make_otacerts, check_release, ota_conf) and of the separation from the Z9X tools (the design notes,
 # step S6). Runs on the Mac or the build host:
 #
@@ -18,8 +18,9 @@
 # dir is written, nothing is uploaded, no projector is contacted. Exit 0 only when every case passes.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
-DEV=goat_elegant
-OTA=$G/tools/devices/ota
+DEV=g0130
+KD=goat_elegant   # the HB's key folder name (keys_dir=~/.lumen-keys/goat_elegant): release key folders never move
+OTA=$G/release/ota
 for t in mkfs.erofs dump.erofs openssl python3; do
   command -v "$t" > /dev/null || { echo "ota_tools_test: no $t"; exit 1; }
 done
@@ -65,11 +66,11 @@ mkkey() {  # dir name bits CN: <dir>/<name>.pk8 (DER PKCS#8, 600) + <dir>/<name>
 fpr() { openssl x509 -in "$1" -outform DER | { command -v sha256sum > /dev/null && sha256sum || shasum -a 256; } | cut -d' ' -f1; }
 fpr_file() { { command -v sha256sum > /dev/null && sha256sum || shasum -a 256; } < "$1" | cut -d' ' -f1; }
 Z9K=$HOME/.lumen-keys
-HBK=$HOME/.lumen-keys/$DEV/ota
+HBK=$HOME/.lumen-keys/$KD/ota
 mkdir -p "$Z9K"; chmod 700 "$Z9K"
 mkkey "$Z9K" ota 4096 "test fake Z9X OTA"
 mkkey "$Z9K" ota_next 4096 "test fake Z9X OTA next"
-mkdir -p "$HOME/.lumen-keys/$DEV"; chmod 700 "$HOME/.lumen-keys/$DEV"
+mkdir -p "$HOME/.lumen-keys/$KD"; chmod 700 "$HOME/.lumen-keys/$KD"
 mkkey "$HBK" ota 4096 "test fake device OTA"
 mkkey "$HBK" ota_next 4096 "test fake device OTA next"
 mkkey "$WORK/small" ota 2048 "test fake 2048"
@@ -84,18 +85,19 @@ mktree() {  # dir [ota.conf sed expression] [registry: s10 (OTA switched on, def
   local R=$1 sedx=${2-} reg=${3:-s10}
   mkdir -p "$R/devices/$DEV/certs" "$R/installer/certs/hb" "$R/installer/lib/hb"
   ln -s "$G/tools" "$R/tools"
-  mkdir -p "$R/devices"; ln -s "$G/devices/_vendor" "$R/devices/_vendor"; ln -s "$G/devices/_family" "$R/devices/_family"
+  ln -s "$G/release" "$R/release"
+  mkdir -p "$R/devices"; ln -s "$G/vendors" "$R/vendors"
   mkdir -p "$R/devices/$DEV/image"
   (cd "$G/devices/$DEV/image" && find . -maxdepth 1 -type f ! -name '*.pyc' -exec cp {} "$R/devices/$DEV/image/" \;)
   echo "$(fpr_file "$OFX/bootctl")  bootctl (ota_tools_test.sh stand-in)" > "$R/devices/$DEV/image/bootctl.sha256"
-  for d in horse_popular dragon_healthy; do mkdir -p "$R/devices/$d"; cp "$G/devices/$d/device.conf" "$R/devices/$d/"; done
+  for d in g0082 g0058; do mkdir -p "$R/devices/$d"; cp "$G/devices/$d/device.conf" "$R/devices/$d/"; done
   if [ "$reg" = pre ]; then
     sed -e 's/^ota_engine=.*/ota_engine=none/' -e 's/^ota_wire_id=.*/ota_wire_id=none/' -e 's/^channel=.*/channel=none/' \
-        -e '/^ota_tools=/d' "$G/devices/$DEV/device.conf" > "$R/devices/$DEV/device.conf"
+        -e '/^ota_conf=/d' "$G/devices/$DEV/device.conf" > "$R/devices/$DEV/device.conf"
   else
     sed -e 's/^ota_engine=.*/ota_engine=update_engine/' -e 's/^ota_wire_id=.*/ota_wire_id=hb/' \
         -e 's/^channel=.*/channel=hb-nogms hb-test/' "$G/devices/$DEV/device.conf" > "$R/devices/$DEV/device.conf"
-    grep -q '^ota_tools=' "$R/devices/$DEV/device.conf" || echo "ota_tools=tools/devices/ota" >> "$R/devices/$DEV/device.conf"
+    grep -q '^ota_conf=' "$R/devices/$DEV/device.conf" || echo "ota_conf=yes" >> "$R/devices/$DEV/device.conf"
   fi
   if [ -n "$sedx" ]; then sed -e "$sedx" "$G/devices/$DEV/ota.conf" > "$R/devices/$DEV/ota.conf"
   else cp "$G/devices/$DEV/ota.conf" "$R/devices/$DEV/ota.conf"; fi
@@ -151,7 +153,7 @@ if kind == "hb":
     prop = {"ro.adb.secure": "1", "persist.sys.usb.config": "none", "ro.lumen.device": "goat_elegant",
             "ro.lumen.version": ver, "ro.lumen.version_code": str(code), "ro.lumen.build_id": "lumen-hb-%s-%s" % (ver, seed),
             "ro.lumen.ota.device": "hb", "ro.lumen.ota.gate": "1",
-            "ro.lumen.models": [l for l in open(os.path.join(G, "devices/goat_elegant/device.conf"))
+            "ro.lumen.models": [l for l in open(os.path.join(G, "devices/g0130/device.conf"))
                                 if l.startswith("models=")][0].split("=", 1)[1].strip(),
             "ro.lumen.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-%s.json" % chan,
             "ro.product.ab_ota_partitions": "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "ro.lumen.ota.last_copy": "xgimiconfig"}
@@ -159,16 +161,16 @@ if kind == "hb":
               "system/bin", "system/app/LumenUpdater", "system/app/Z9xAirPlay"):
         os.makedirs(os.path.join(d, x))
     OFX = os.environ["OFX"]
-    for src, dst in (("tools/ota/image/z9x_blobs.rc", "system/etc/init/z9x_blobs.rc"),
-                     ("tools/ota/image/z9x_blobs.sh", "system/etc/z9x/z9x_blobs.sh"),
-                     ("devices/goat_elegant/image/blobs.conf", "system/etc/z9x/blobs.conf"),
-                     ("devices/goat_elegant/image/blobs_allow.txt", "system/etc/z9x/blobs_allow.txt"),
-                     ("tools/devices/ota/image/lumen_ota.sh", "system/etc/lumen/lumen_ota.sh"),
-                     ("tools/devices/ota/image/lumen_ota.rc", "system/etc/init/lumen_ota.rc"),
-                     ("tools/devices/ota/image/lumen_update_verifier.rc", "system/etc/init/update_verifier.rc"),
-                     ("tools/devices/ota/image/lumen_ota_escape.sh", "system/etc/xgimi/lumen_escape.sh"),
-                     ("devices/goat_elegant/image/ota_gate.conf", "system/etc/lumen/ota_gate.conf"),
-                     ("tools/ota/image/z9x-updater-default-permissions.xml",
+    for src, dst in (("release/ota/image/z9x_blobs.rc", "system/etc/init/z9x_blobs.rc"),
+                     ("release/ota/image/z9x_blobs.sh", "system/etc/z9x/z9x_blobs.sh"),
+                     ("devices/g0130/image/blobs.conf", "system/etc/z9x/blobs.conf"),
+                     ("devices/g0130/image/blobs_allow.txt", "system/etc/z9x/blobs_allow.txt"),
+                     ("release/ota/image/lumen_ota.sh", "system/etc/lumen/lumen_ota.sh"),
+                     ("release/ota/image/lumen_ota.rc", "system/etc/init/lumen_ota.rc"),
+                     ("release/ota/image/lumen_update_verifier.rc", "system/etc/init/update_verifier.rc"),
+                     ("release/ota/image/lumen_ota_escape.sh", "system/etc/xgimi/lumen_escape.sh"),
+                     ("devices/g0130/image/ota_gate.conf", "system/etc/lumen/ota_gate.conf"),
+                     ("release/ota/image/z9x-updater-default-permissions.xml",
                       "system/etc/default-permissions/z9x-updater-default-permissions.xml"),
                      (OFX + "/bootctl", "system/bin/bootctl"),
                      (OFX + "/otacerts.zip", "system/etc/security/otacerts.zip"),
@@ -231,7 +233,7 @@ mkimg "$I/nobc/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms
 mkimg "$I/apunal/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms apunal \
   "/system/app/Z9xAirPlay/Z9xAirPlay.apk=$OFX/Z9xAirPlay_unaligned.apk"
 mkimg "$I/z9xgate/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms z9xgate \
-  "/system/etc/init/z9x_ota.rc=$G/tools/ota/image/z9x_ota.rc"
+  "/system/etc/init/z9x_ota.rc=$G/release/ota/image/z9x_ota.rc"
 # the gate's toybox tools (1.0.10-beta6): tar no link to toybox; a toybox without tar -O and blockdev --getsize64
 mkdir -p "$I/notar" "$I/oldtb"
 printf 'toybox 0.7.0\0' > "$OFX/toybox_old"
@@ -386,16 +388,16 @@ mystery=1'
 fi
 
 if want device_; then
-  refuse "make_ota refuses the Z9X (its tools are tools/ota)" "its OTA tools are tools/ota" \
-    py "$OTA/make_ota.py" --root "$FX" --device horse_popular unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "sign_payload refuses the Z9X" "its OTA tools are tools/ota" \
-    py "$OTA/sign_payload.py" --root "$FX" --device horse_popular "$WORK/x" --image "$NEW"
-  refuse "make_manifest refuses the Z9X" "its OTA tools are tools/ota" \
-    py "$OTA/make_manifest.py" --root "$FX" --device horse_popular --image "$NEW" --full x --changelog x --channel public-nogms --out "$WORK/x"
-  refuse "make_otacerts refuses the Z9X" "its OTA tools are tools/ota" \
-    py "$OTA/make_otacerts.py" --root "$FX" --device horse_popular --out "$WORK/x.zip"
+  refuse "make_ota --device refuses the Z9X (no ota.conf: its packages are made without --device)" "no ota_conf=yes" \
+    py "$OTA/make_ota.py" --root "$FX" --device g0082 unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
+  refuse "sign_payload refuses the Z9X" "no ota_conf=yes" \
+    py "$OTA/sign_payload.py" --root "$FX" --device g0082 "$WORK/x" --image "$NEW"
+  refuse "make_manifest refuses the Z9X" "no ota_conf=yes" \
+    py "$OTA/make_manifest.py" --root "$FX" --device g0082 --image "$NEW" --full x --changelog x --channel public-nogms --out "$WORK/x"
+  refuse "make_otacerts refuses the Z9X" "no ota_conf=yes" \
+    py "$OTA/make_otacerts.py" --root "$FX" --device g0082 --out "$WORK/x.zip"
   refuse "the Play 6 refused" "recovery-block" \
-    py "$OTA/make_ota.py" --root "$FX" --device dragon_healthy unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
+    py "$OTA/make_ota.py" --root "$FX" --device g0058 unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
   refuse "--device after the subcommand (as tools/devices/ota.py passes it) is read too" "public-image check refused" \
     py "$OTA/make_ota.py" --root "$FX" unsigned --device $DEV --new "$I/z9x/lumen-os-1.0.8-nogms-system.img" --version 1.0.8 --out "$WORK/x"
   refuse "the tree's registry now (ota_engine=none): no manifest" "ota_engine=none" \
@@ -690,8 +692,8 @@ for n in ('ota', 'ota_next'): z.writestr(zipfile.ZipInfo(n + '.x509.pem', (2009,
   expect 0 "an HB-signed manifest verifies against the HB otacerts.zip" vf --root "$FX" "$M/update-hb-nogms.json" --cert "$WORK/hb_oc.zip"
   refuse "an HB-signed manifest fails against the Z9X otacerts.zip (HB verifier)" "signature does not verify" \
     vf --root "$FX" "$M/update-hb-nogms.json" --cert "$WORK/z9x_oc.zip"
-  refuse "an HB-signed manifest fails in tools/ota/verify_manifest.py with the Z9X otacerts.zip" "signature does not verify" \
-    py "$G/tools/ota/verify_manifest.py" "$M/update-hb-nogms.json" --cert "$WORK/z9x_oc.zip"
+  refuse "an HB-signed manifest fails in release/ota/verify_manifest.py with the Z9X otacerts.zip" "signature does not verify" \
+    py "$G/release/ota/verify_manifest.py" "$M/update-hb-nogms.json" --cert "$WORK/z9x_oc.zip"
   # the reverse: a Z9X manifest signed with the throwaway Z9X key
   mkdir -p "$WORK/zm"
   py -c "
@@ -701,8 +703,8 @@ import json; json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms',
   'sha256': '0' * 64, 'payload_offset': 1, 'payload_size': 1, 'metadata_url': 'https://x/y', 'payload_properties': []}]},
   open('$WORK/zm/update-public-nogms.json', 'w'), indent=2)"
   openssl dgst -sha256 -keyform DER -sign "$Z9K/ota.pk8" -out "$WORK/zm/update-public-nogms.json.sig" "$WORK/zm/update-public-nogms.json"
-  expect 0 "sanity: the Z9X manifest verifies in tools/ota/verify_manifest.py with the Z9X otacerts.zip" \
-    py "$G/tools/ota/verify_manifest.py" "$WORK/zm/update-public-nogms.json" --cert "$WORK/z9x_oc.zip"
+  expect 0 "sanity: the Z9X manifest verifies in release/ota/verify_manifest.py with the Z9X otacerts.zip" \
+    py "$G/release/ota/verify_manifest.py" "$WORK/zm/update-public-nogms.json" --cert "$WORK/z9x_oc.zip"
   refuse "a Z9X-signed manifest fails against the HB otacerts.zip" "signature does not verify" \
     vf --root "$FX" "$WORK/zm/update-public-nogms.json" --cert "$WORK/hb_oc.zip"
   refuse "a Z9X manifest is refused by the HB verifier (device, channel)" "device hb" \
@@ -711,25 +713,25 @@ import json; json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms',
   openssl dgst -sha256 -keyform DER -sign "$Z9K/ota.pk8" -out "$WORK/zm/update-hb-nogms.json.sig" "$WORK/zm/update-hb-nogms.json"
   refuse "an HB manifest signed with the Z9X key fails in the HB verifier" "signature does not verify" \
     vf --root "$FX" "$WORK/zm/update-hb-nogms.json"
-  # tools/ota (unchanged) refuses the HB files
-  refuse "tools/ota/verify_manifest.py refuses an HB manifest even with its own signature valid (device)" "device z9x" \
-    py "$G/tools/ota/verify_manifest.py" "$M/update-hb-nogms.json" --cert "$WORK/hb_oc.zip"
+  # the Z9X rules (no --device) refuse the HB files
+  refuse "release/ota/verify_manifest.py refuses an HB manifest even with its own signature valid (device)" "device z9x" \
+    py "$G/release/ota/verify_manifest.py" "$M/update-hb-nogms.json" --cert "$WORK/hb_oc.zip"
   D=$WORK/zsp; cp -R "$WORK/p_full_off" "$D"; rm -f "$D"/*.sig
-  refuse "tools/ota/sign_payload.py refuses an HB package dir" "ota.json has no variant" \
-    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/tools/ota/sign_payload.py" "$D" --image "$NEW"
-  [ ! -f "$D/payload.sig" ] && ok "the Z9X key signed nothing" || bad "tools/ota/sign_payload.py wrote a signature"
-  refuse "tools/ota/make_manifest.py refuses an HB image" "no manifest" \
-    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/tools/ota/make_manifest.py" --version 1.0.8 --version-code 10010 \
+  refuse "release/ota/sign_payload.py refuses an HB package dir" "ota.json has no variant" \
+    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/sign_payload.py" "$D" --image "$NEW"
+  [ ! -f "$D/payload.sig" ] && ok "the Z9X key signed nothing" || bad "release/ota/sign_payload.py wrote a signature"
+  refuse "release/ota/make_manifest.py refuses an HB image" "no manifest" \
+    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/make_manifest.py" --version 1.0.8 --version-code 10010 \
     --build-id x --build-utc 1 --image "$NEW" --full "$WORK/zips/lumen-os-hb-1.0.8-beta1-nogms-full-ota.zip" \
     --changelog "$WORK/changelog.json" --channel public-nogms --out "$WORK/zmo"
-  [ ! -e "$WORK/zmo" ] && ok "tools/ota/make_manifest.py wrote nothing" || bad "tools/ota/make_manifest.py wrote a manifest"
-  refuse "tools/ota/check_release_assets.py refuses an HB image" "FAIL" \
-    env DUMP="$DUMP_EROFS" python3 -B "$G/tools/ota/check_release_assets.py" "$NEW"
+  [ ! -e "$WORK/zmo" ] && ok "release/ota/make_manifest.py wrote nothing" || bad "release/ota/make_manifest.py wrote a manifest"
+  refuse "release/ota/check_release_assets.py refuses an HB image" "FAIL" \
+    env DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/check_release_assets.py" "$NEW"
   D=$WORK/zfin; cp -R "$WORK/p_full_off" "$D"; rm -f "$D"/*.zip "$D"/*-payload_metadata.bin
-  refuse "tools/ota/make_ota.py finish refuses an HB package dir" "ota.json has no variant" \
-    env DELTA_GENERATOR="$WORK/bin/delta_generator" PATH="$WORK/bin:$PATH" python3 -B "$G/tools/ota/make_ota.py" finish \
+  refuse "release/ota/make_ota.py finish refuses an HB package dir" "ota.json has no variant" \
+    env DELTA_GENERATOR="$WORK/bin/delta_generator" PATH="$WORK/bin:$PATH" python3 -B "$G/release/ota/make_ota.py" finish \
     --out "$D" --cert "$HBK/ota.x509.pem"
-  ls "$D"/*-ota.zip > /dev/null 2>&1 && bad "tools/ota/make_ota.py finish made a package" || ok "tools/ota/make_ota.py finish made no package"
+  ls "$D"/*-ota.zip > /dev/null 2>&1 && bad "release/ota/make_ota.py finish made a package" || ok "release/ota/make_ota.py finish made no package"
 fi
 
 if want release_; then

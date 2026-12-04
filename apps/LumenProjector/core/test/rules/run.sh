@@ -18,12 +18,12 @@ M="$HERE/src/org/lumen"
 P="$HERE/src/org/lumen/projector/panel"
 mkdir -p "$OUT/z"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/z" "$M"/menu/*.java "$M"/menu/utils/*.java \
-  "$HERE/../vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java" "$P/PanelRules.java" "$P/RefusalReason.java" "$P/ColorTempRule.java" "$P/Lamp3d.java" \
+  "$HERE/../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java" "$P/PanelRules.java" "$P/RefusalReason.java" "$P/ColorTempRule.java" "$P/Lamp3d.java" \
   "$P/KstGameLock.java" "$M/projector/panel/SoundState.java" "$HERE/test/rules/Z9xPictureSettingsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/z" org.lumen.projector.panel.Z9xPictureSettingsTest
 # the closed look of those rows (ProjectorFeatures.locked): the adapter hands the menu the same rule on its last read
 # Z9xFeatures lives in the XGIMI HIDL vendor layer (One projector app, step 1b), next to Z9xMenuRules
-V="$HERE/../vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel"
+V="$HERE/../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel"
 grep -qxF '    @Override public Note locked(FeatureId f, MenuState now) { return Z9xMenuRules.locked(f, last); }' "$V/Z9xFeatures.java" \
   || { echo "FAIL locked look: Z9xFeatures does not draw the picture settings rows closed from Z9xMenuRules.locked"; exit 1; }
 echo "ok   locked look: Z9xFeatures.locked = Z9xMenuRules.locked on the last read"

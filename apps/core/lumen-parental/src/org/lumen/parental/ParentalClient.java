@@ -6,7 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 
 /**
- * The projector menu's side of Lumen Home's ParentalProvider (apps/LumenHome, it holds the state) and the contract
+ * The projector menu's side of Lumen Home's ParentalProvider (apps/home, it holds the state) and the contract
  * both sides read. Binder calls: worker thread.
  */
 public final class ParentalClient {

@@ -14,7 +14,7 @@ import org.lumen.projector.power.StandbyController;
 /**
  * HB only (hb-t5): the receiver of Lumen Home's "Projector" shortcut tiles on the HB (AndroidManifest.xml
  * names it for org.lumen.projector.action.SHOW_PANEL, same signature permission). Two actions differ from
- * the shared {@link PanelRequestReceiver} (a Z9X-owned file of apps/common/projector, so not edited here);
+ * the shared {@link PanelRequestReceiver} (a Z9X-owned file of apps/LumenProjector/core, so not edited here);
  * everything else is handed to it unchanged:
  * <ul>
  * <li>{@code sleep_timer} opens {@link HbSleepTimerPanel} (the timer card itself) instead of the power menu

@@ -20,7 +20,7 @@ own key (and so its code) as an alias: <string name="their_key">@string/lumen_x<
 
 A group is kept (known_dups.tsv) when its translations differ (another grammatical context, or a translation that
 still has to be agreed), when a place lacks locales (an app shows English for those), when a place is built without
-a recipe (LumenInfo, LumenKeyboard, LumenMiracast, Z9xTvInput's LumenTvInput) or the text has markup.
+a recipe (LumenInfo, LumenKeyboard, LumenMiracast, Z9xTvInput's apps/tvinput) or the text has markup.
 Exit 0 green, 1 red, 2 usage.
 """
 import os
@@ -40,9 +40,9 @@ STRING_RE = re.compile(r'(?ms)^[ \t]*<string\s+name="([^"]+)"([^>]*)>(.*?)</stri
 # the translation sources of the generated texts: apps/i18n/gen.py (langs, and pending translations not merged yet)
 LANG_DIRS = ["apps/i18n/langs", "apps/i18n/pending/*"]
 # generated units -> their section app name (apps/i18n/gen.py RES)
-GEN = {"apps/LumenProjector/core": "projector", "apps/LumenTvInput": "tvinput", "apps/LumenAirPlay": "airplay",
-       "apps/LumenHome": "home", "apps/LumenSetup": "setup", "apps/core/lumen-updater": "updater",
-       "apps/LumenMiracast": "miracast", "apps/common/projector": "common", MODULE: "strings"}
+GEN = {"apps/LumenProjector/core": "projector", "apps/tvinput": "tvinput", "apps/airplay": "airplay",
+       "apps/home": "home", "apps/setup": "setup", "apps/core/lumen-updater": "updater",
+       "apps/miracast": "miracast", "apps/files": "files", MODULE: "strings"}
 
 
 def git_files(pattern):
@@ -62,7 +62,7 @@ def strings_in(path):
 def load():
     """{unit: {loc: {name: (file, attrs, raw)}}} of every <string> under apps/*/res and apps/*/*/res."""
     units = {}
-    for f in git_files("apps/*res/values*/*.xml"):
+    for f in git_files("apps/*res/values*/*.xml") + git_files("support/apps/*res/values*/*.xml"):
         parts = f.split("/")
         i = parts.index("res")
         if i + 3 != len(parts):
@@ -140,7 +140,7 @@ def partial_apps(recs):
     and Russian): the module would add 16 locale folders to it, so its places stay copies."""
     out = set()
     for f, units, mods in recs:
-        tops = [u for u in units if u.startswith("apps/") and not u.startswith(("apps/core/", "apps/common/"))
+        tops = [u for u in units if u.startswith("apps/") and not u.startswith("apps/core/")
                 and own_texts(u)]
         if any(not all(os.path.isdir(os.path.join(ROOT, u, "res", "values-" + l)) for l in LOCALES) for u in tops):
             out |= units

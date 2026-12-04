@@ -30,7 +30,7 @@ FORBIDDEN = (
     ("slot (ko)", re.compile(r"슬롯")),
     ("slot (zh)", re.compile(r"槽位|插槽")),
 )
-ROOTS = ("apps", "overlay", "devices")
+ROOTS = ("apps", "platform", "devices", "vendors")
 REF = re.compile(r"@(android:)?string/[A-Za-z0-9_.]+")
 SKIP = {"build", ".git", "node_modules", "__pycache__"}
 

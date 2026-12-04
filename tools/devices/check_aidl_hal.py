@@ -6,7 +6,7 @@ transport. Run through tools/devices/check_hal.py for devices with hal_check=aid
   check_aidl_hal.py --app APP --codes CODES_TSV [--codes CODES_TSV ...] --banned BANNED_TSV --allowed ALLOWED_TSV
                     [--module MODULE] [--unbanned UNBANNED_TSV] [--dex DEX]
 
---module MODULE: the transport is the shared source module MODULE (apps/core/lumen-hal: org.lumen.hal.AidlTransport, as
+--module MODULE: the transport is the shared source module MODULE (vendors/xgimi/modules/lumen-hal: org.lumen.hal.AidlTransport, as
 the app's recipe assembles it): its src/ is checked together with APP/src. Then the transport file (rule 1) holds the
 one transact site, whose code is '<c>.code()' of a parameter typed with the type variable C, and the allow list (rules
 2 to 6) is the one app file that declares 'enum Iface implements AidlTransport.Service' and 'enum Call implements
@@ -15,7 +15,7 @@ IBinder or ServiceManager, and no other file implements AidlTransport.Method.
 
 Fail-closed: every option but --dex is required, and a call that no rule names is refused. Source-level check
 over APP/src (javac does not shrink and d8 runs without R8, so every compiled call is in the dex). Comments and
-string contents are masked first (tools/play6/javascan.py), descriptors are read from the unmasked text at the
+string contents are masked first (tools/devices/javascan.py), descriptors are read from the unmasked text at the
 same place.
 1. Exactly one file contains '.transact(' and it holds exactly one such site; its code argument is '<c>.code'
    where <c> is a Call parameter of the enclosing method. ServiceManager (by name or by reflection) only in that
@@ -70,7 +70,7 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "play6"))
+sys.path.insert(0, HERE)
 import javascan  # noqa: E402
 
 META = {"getInterfaceVersion": 0x00FFFFFF, "getInterfaceHash": 0x00FFFFFE}
@@ -229,7 +229,7 @@ def check(app, codes, banned, allowed, module=None, unbanned=None):
         return errs, 0, 0, None
     tf = tfiles[0]
     raw, mk = files[tf]
-    # the module layout (--module, or an assembled tree that holds apps/core/lumen-hal): the transport is the shared
+    # the module layout (--module, or an assembled tree that holds vendors/xgimi/modules/lumen-hal): the transport is the shared
     # AidlTransport, the allow list another file
     module = module or tf.replace(os.sep, "/").endswith("src/org/lumen/hal/AidlTransport.java")
     # the allow-list enums: enum Iface / enum Call nested in the allow-list file, or each a top-level type of its own
@@ -314,7 +314,7 @@ def check(app, codes, banned, allowed, module=None, unbanned=None):
     ifaces = {k: (v[1:] if v.startswith("I") else v) for k, v in ifaces.items()}
     calls = {}
     specs = {}
-    # the generated HalCodes classes of the app (tools/hal/gen_codes.py): a Call names its code as HalCodes.NAME
+    # the generated HalCodes classes of the app (vendors/xgimi/tools/hal/gen_codes.py): a Call names its code as HalCodes.NAME
     halcodes = {}
     for f, (r, m) in files.items():
         if os.path.basename(f).endswith("HalCodes.java"):

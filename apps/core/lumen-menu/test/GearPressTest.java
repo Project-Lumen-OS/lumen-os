@@ -19,8 +19,6 @@ public final class GearPressTest {
                 + ", \"game_menu\": {\"enabled\": false}}";
     }
 
-    /** The models whose stock gear opens the settings window (keyaction version 1): TITAN Noir, Noir Pro, Noir Max. */
-    static final java.util.Set<String> STOCK_SETTINGS_WINDOW = java.util.Set.of("h0061", "h0062", "h0063");
 
     public static void main(String[] a) {
         GearPress g = new GearPress();
@@ -91,10 +89,11 @@ public final class GearPressTest {
         check(!odd.ok() && odd.gearShortChoice() == GearKeyChoice.QUICK_MENU,
                 "an unknown keys.gear_short is a problem and the button keeps the quick menu");
         check(broken.gearShortChoice() == GearKeyChoice.QUICK_MENU, "a broken profile keeps the quick menu");
-        // the stock default of every model (rule 2.0): vendor/etc/xgimi_action_config.xml keycode 122 by
-        // persist.vendor.xgimi.keyaction.version (XgimiWindowManager default 2): only the TITAN build.prop files
-        // (xgimimodelname/H0061, H0062, H0063, every v1.3.38 and older MT9681 vendor) set 1 = the settings window,
-        // every other model the quick menu (MISCKEY); each profile has the row with both choices
+        // every model starts on the quick menu, the same press on every family (2026-12-03, TITAN Noir Max user:
+        // "the settings button goes straight into Picture > Brightness"). Stock TITAN differs (vendor/etc/
+        // xgimi_action_config.xml keycode 122 by persist.vendor.xgimi.keyaction.version: the TITAN build.prop files
+        // xgimimodelname/H0061, H0062, H0063 set 1 = the settings window, every other model 2 = the quick menu, MISCKEY):
+        // that look is the row's Picture choice, off until the user picks it; each profile has the row with both choices
         if (a.length > 0) {
             int n = 0;
             for (java.io.File d : new java.io.File(a[0], "devices").listFiles()) {
@@ -110,8 +109,7 @@ public final class GearPressTest {
                 MenuProfile p = MenuProfile.parse(raw);
                 if (!p.ok()) continue;                                // MenuSpecTest reports broken profiles
                 n++;
-                GearKeyChoice stock = STOCK_SETTINGS_WINDOW.contains(d.getName()) ? GearKeyChoice.PICTURE : GearKeyChoice.QUICK_MENU;
-                check(p.gearShortChoice() == stock, d.getName() + ": the settings button starts as stock, " + stock.token);
+                check(p.gearShortChoice() == GearKeyChoice.QUICK_MENU, d.getName() + ": the settings button starts on the quick menu");
                 check(p.has(FeatureId.SETTINGS_GEAR_KEY)
                         && java.util.Arrays.asList("quick_menu", "picture").equals(p.options(FeatureId.SETTINGS_GEAR_KEY)),
                         d.getName() + ": General has Short press of the settings button with both choices");

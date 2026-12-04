@@ -76,17 +76,31 @@ apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensMemoryActivity
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensOpen.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Menu.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MenuActivity.java	2
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	20
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	21
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MoveActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/PictureItem.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/RotateActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50SetupBridge.java	3
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SleepNotice.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Standby.java	1
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/StockLight.java	26
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/StockLight.java	27
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SubtitleMask.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SubtitleMaskActivity.java	4
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java	4
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Power.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50ThreeD.java	4
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Zoom.java	4
+# the former apps/common/projector (cleanup step 3e, where the legacy rule did not count them): the shared core
+# files that still name XGIMI in their code
+apps/LumenProjector/core/src/org/lumen/projector/Ui.java	1
+apps/LumenProjector/core/src/org/lumen/projector/Z9xKeys.java	4
+apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java	2
+apps/LumenProjector/core/src/org/lumen/projector/power/WakeCurtain.java	1
+apps/LumenProjector/core/src/org/lumen/projector/source/TifHdmiState.java	1
+apps/LumenProjector/core/src/org/lumen/projector/ui/DialogPanel.java	2
+apps/LumenProjector/core/src/org/lumen/projector/ui/Notify.java	1
+apps/LumenProjector/core/src/org/lumen/projector/ui/NotifyRequestReceiver.java	2
+apps/LumenProjector/core/src/org/lumen/projector/ui/PagedPanel.java	1
+apps/LumenProjector/core/src/org/lumen/projector/ui/Row.java	1
+apps/LumenProjector/core/src/org/lumen/projector/ui/Theme.java	44
+apps/LumenProjector/core/src/org/lumen/projector/voice/AppMatcher.java	1

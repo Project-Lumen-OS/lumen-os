@@ -1,6 +1,0 @@
-{
-  "include": "devices/_family/z9x/z9x.menu.json",
-  "device": "horse_popular",
-  "model": "G0082",
-  "note": "Z9X (G0082): the reference profile, layout D and the game menu as in Z9X 1.0.10. Eye protection is one switch (no follow mode on this model). Hint pictures: only the two the Z9X stock tree has (picture mode, rear projection). 3D: the five modes of the stock tree (image_3d_info_state: close, lr, tb, lrTo2d, tbTo2d), so the 3D tile takes the network place and network goes to the top row."
-}

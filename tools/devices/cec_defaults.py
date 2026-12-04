@@ -4,7 +4,7 @@
 (2026-11-15: do it the way stock does it; stock sends no <Standby> to the HDMI devices when it sleeps).
 
   cec_defaults.py [--root DIR] check        exit 0 when everything below holds, 1 with every reason otherwise
-  cec_defaults.py [--root DIR] write        (re)writes res/values/lumen_cec.xml of every framework RRO
+  cec_defaults.py [--root DIR] write        (re)writes res/values/lumen_cec.xml of every framework RRO data folder
   cec_defaults.py stock APK...              the covered values of stock framework-res.apk files, one column each
                                             (how the columns of devices/_image/cec_stock.tsv were read)
 
@@ -22,8 +22,9 @@ check:
   - every stock dump column (and only those columns) agrees with the table for every covered resource, every
     supported device has a dump of its own stock firmware
   - every supported device's image has exactly one framework RRO (an app of its build.conf whose overlay targets
-    "android"); its res/values/lumen_cec.xml equals the rendered table; no other resource file under apps/ sets a
-    config_cec* value (no device keeps its own copy)
+    "android"), built from the one RRO apps/overlays/framework; the res/values/lumen_cec.xml of its data folder
+    (devices/<m>/overlays/framework, else its family's) equals the rendered table; no other resource file under
+    apps/, devices/ or vendors/ sets a config_cec* value (no device keeps its own copy)
   - every device recipe with the lumen-cec module ships the table as assets/lumen_cec/defaults.tsv
 The RRO states every _default bool of every covered setting (not only those that differ from LineageOS): an older
 overlay of lower priority in the same image (the Z9X 1.0.9 base of the X50 images) cannot leave a value of its own.
@@ -274,10 +275,10 @@ def render(vals, sources):
     return "\n".join(out) + "\n"
 
 
-def framework_rro(root, app):
-    """True when apps/<app> is a static overlay on framework-res ("android")."""
-    m = os.path.join(root, "apps", app, "AndroidManifest.xml")
-    return os.path.isfile(m) and re.search(r'android:targetPackage="android"', open(m, encoding="utf-8").read())
+def framework_rro(root, codename, app):
+    """True when the device's app is a static overlay on framework-res ("android", assemble_app.framework_overlay)."""
+    import assemble_app
+    return assemble_app.framework_overlay(root, codename, app)
 
 
 def device_apps(root, codename):
@@ -291,18 +292,26 @@ def device_apps(root, codename):
 
 
 def rros(root, errs):
-    """{rro app: [codenames]} of every supported device with a build.conf."""
+    """{data folder of the framework RRO: [names]} of every supported device with a build.conf, by the names of the
+    table (devices.layered.old_name: the shipped table and the RRO texts keep goat_elegant for devices/g0130). The data
+    folder is the top layer of the device's recipe of the one RRO (assemble_app.framework_rro_data)."""
+    import assemble_app
     out = {}
-    for c in sorted(devices.load(root)):
+    for c in sorted(devices.load(root), key=lambda c: devices.layered.old_name(root, c)):
         apps = device_apps(root, c)
         if apps is None:
             continue
-        fw = [a for a in apps if framework_rro(root, a)]
+        fw = [a for a in apps if framework_rro(root, c, a)]
         if len(fw) != 1:
             errs.append("devices/%s/build.conf: %d framework RROs (%s): the CEC defaults need exactly one"
                         % (c, len(fw), " ".join(fw) or "none"))
             continue
-        out.setdefault(fw[0], []).append(c)
+        data = assemble_app.framework_rro_data(root, c, fw[0])
+        if not data:
+            errs.append("devices/%s: %s is not built from %s (a recipe with its data folder as the top layer)"
+                        % (c, fw[0], assemble_app.FRAMEWORK_RRO))
+            continue
+        out.setdefault(data, []).append(devices.layered.old_name(root, c))
     return out
 
 
@@ -323,7 +332,8 @@ def check(root, write=False):
     table = Table(open(os.path.join(root, TABLE), encoding="utf-8").read())
     stock_ = Stock(open(os.path.join(root, STOCK), encoding="utf-8").read())
     errs += table.errs + stock_.errs
-    known = devices.load(root)
+    # the table (an asset of every projector app) names a device as the apps shipped it: the old registry name
+    known = {devices.layered.old_name(root, c): d for c, d in devices.load(root).items()}
     for dev, _s in table.resets:
         if dev not in known:
             errs.append("%s: reset on %s: no such supported device" % (TABLE, dev))
@@ -336,37 +346,40 @@ def check(root, write=False):
     errs += stock_errors(table, stock_, known)
     # ---- the framework RRO of every image
     by_rro = rros(root, errs)
-    for rro, cs in sorted(by_rro.items()):
+    for data, cs in sorted(by_rro.items()):
         vals = [table.image_values(c) for c in cs]
         if any(v != vals[0] for v in vals):
-            errs.append("apps/%s serves %s, whose stock CEC values differ: one RRO cannot carry both"
-                        % (rro, " ".join(cs)))
+            errs.append("%s serves %s, whose stock CEC values differ: one RRO cannot carry both"
+                        % (data, " ".join(cs)))
             continue
         want = render(vals[0], ", ".join("devices/%s" % c for c in cs))
-        path = os.path.join(root, "apps", rro, RRO_FILE)
+        rel = os.path.join(data, RRO_FILE)
+        path = os.path.join(root, rel)
         if write:
             if not os.path.isfile(path) or open(path, encoding="utf-8").read() != want:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(want)
-                notes.append("wrote apps/%s/%s" % (rro, RRO_FILE))
+                notes.append("wrote %s" % rel)
         elif not os.path.isfile(path):
-            errs.append("apps/%s/%s missing (cec_defaults.py write)" % (rro, RRO_FILE))
+            errs.append("%s missing (cec_defaults.py write)" % rel)
         elif open(path, encoding="utf-8").read() != want:
-            errs.append("apps/%s/%s differs from %s (cec_defaults.py write)" % (rro, RRO_FILE, TABLE))
+            errs.append("%s differs from %s (cec_defaults.py write)" % (rel, TABLE))
         else:
-            notes.append("apps/%s: the stock CEC defaults for %s" % (rro, " ".join(cs)))
-    generated = {os.path.join("apps", r, RRO_FILE) for r in by_rro}
-    for top, dirs, files in os.walk(os.path.join(root, "apps")):
-        dirs[:] = sorted(d for d in dirs if d not in ("build", "test", ".git"))
-        for f in sorted(files):
-            if not f.endswith(".xml") or "/res/values" not in top.replace(os.sep, "/") + "/":
-                continue
-            rel = os.path.relpath(os.path.join(top, f), root)
-            if rel in generated:
-                continue
-            hit = CEC_RES.findall(open(os.path.join(top, f), encoding="utf-8", errors="replace").read())
-            if hit:
-                errs.append("%s sets %s: the CEC defaults live only in %s" % (rel, ", ".join(sorted(set(hit))), TABLE))
+            notes.append("%s: the stock CEC defaults for %s" % (data, " ".join(cs)))
+    generated = {os.path.join(d, RRO_FILE) for d in by_rro}
+    for where in ("apps", "devices", "vendors"):
+        for top, dirs, files in os.walk(os.path.join(root, where)):
+            dirs[:] = sorted(d for d in dirs if d not in ("build", "test", ".git", "_baseline"))
+            for f in sorted(files):
+                if not f.endswith(".xml") or "/res/values" not in top.replace(os.sep, "/") + "/":
+                    continue
+                rel = os.path.relpath(os.path.join(top, f), root)
+                if rel in generated:
+                    continue
+                hit = CEC_RES.findall(open(os.path.join(top, f), encoding="utf-8", errors="replace").read())
+                if hit:
+                    errs.append("%s sets %s: the CEC defaults live only in %s"
+                                % (rel, ", ".join(sorted(set(hit))), TABLE))
     # ---- the table as the asset of every app with the CEC page
     recipes = recipes_with_cec(root)
     for rel, t in recipes:

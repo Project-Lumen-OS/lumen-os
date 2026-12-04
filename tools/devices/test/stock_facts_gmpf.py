@@ -47,13 +47,13 @@ def java_consts(text):
     return dict(re.findall(r'static final String (\w+) = "([^"]*)";', text))
 
 
-HASH_JAVA = read("apps/core/lumen-hal/src/org/lumen/hal/GmpfHash.java")
-MODEL_JAVA = read("apps/core/lumen-hal/src/org/lumen/hal/GmpfModel.java")
-FIRMWARE_JAVA = read("apps/core/lumen-hal/src/org/lumen/hal/GmpfFirmware.java")
+HASH_JAVA = read("vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java")
+MODEL_JAVA = read("vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java")
+FIRMWARE_JAVA = read("vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java")
 CONSTS = java_consts(HASH_JAVA)
 RULES = {n: [CONSTS.get(a.strip().replace("GmpfHash.", ""), a.strip()) for a in args.split(",")]
          for n, args in re.findall(r"static final HashRule (\w+) = new HashRule\(([^)]*)\)", HASH_JAVA)}
-REMOTES = [r for r in rows("devices/_remotes/remotes.tsv") if len(r) > 9]
+REMOTES = [r for r in rows("vendors/xgimi/remotes/remotes.tsv") if len(r) > 9]
 VCONTROL = {r[0]: r for r in rows("devices/_control/vcontrol.tsv")}
 CEC = [l.split() for l in read("devices/_image/cec_stock.tsv").splitlines() if l.startswith("dump ")]
 checked = 0

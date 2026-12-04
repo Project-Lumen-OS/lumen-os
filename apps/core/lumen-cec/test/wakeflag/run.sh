@@ -54,19 +54,19 @@ need apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java \
 need apps/LumenProjector/core/src/org/lumen/projector/Play6App.java \
   'step("CecFrameworkWake.install", () -> org.lumen.projector.cec.CecFrameworkWake.install(app));'
 for fam in hidl-gmpf aidl-gmpf; do
-  need "apps/LumenProjector/vendor/xgimi/$fam/src/org/lumen/projector/Family.java" 'return org.lumen.projector.cec.GmpfCecWake.INSTANCE;'
+  need "vendors/xgimi/hal/$fam/src/org/lumen/projector/Family.java" 'return org.lumen.projector.cec.GmpfCecWake.INSTANCE;'
 done
-need apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.Play6CecWake.INSTANCE;'
-# the stock code of every family's flag (by method, the stock table of each row is proven by tools/hal/check_codes.py)
-need devices/horse_popular/hal/codes.tsv "$(printf 'GMPF_GET_CEC_WAKE_UP_STATE\t645\tgetCecWakeUpState')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\tsetCecWakeUp')"
-need devices/dragon_healthy/hal/codes.tsv "$(printf 'GMPF_GET_CEC_WAKE_UP_STATE\t645\tgetCecWakeUpState')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\tsetCecWakeUp')"
-need devices/goat_elegant/hal/codes.tsv "$(printf 'TV_SET_CEC_WAKE_UP\t52\tsetCecWakeUp')" "$(printf 'TV_GET_CEC_WAKE_UP_STATE\t53\tgetCecWakeUpState')"
-need devices/goat_elegant/research/allowed.tsv "$(printf 'GmTvManager\t52\tsetCecWakeUp')" "$(printf 'GmTvManager\t53\tgetCecWakeUpState')"
-for r in rs20-hal312 rs20-hal330; do
-  need "devices/_family/$r/hal/codes.tsv" "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\tsetCecWakeUp')"
+need vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.Play6CecWake.INSTANCE;'
+# the stock code of every family's flag (by method, the stock table of each row is proven by vendors/xgimi/tools/hal/check_codes.py)
+need devices/g0082/hal/codes.tsv "$(printf 'GMPF_GET_CEC_WAKE_UP_STATE\t645\tgetCecWakeUpState')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\tsetCecWakeUp')"
+need devices/g0058/hal/codes.tsv "$(printf 'GMPF_GET_CEC_WAKE_UP_STATE\t645\tgetCecWakeUpState')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\tsetCecWakeUp')"
+need devices/g0130/hal/codes.tsv "$(printf 'TV_SET_CEC_WAKE_UP\t52\tsetCecWakeUp')" "$(printf 'TV_GET_CEC_WAKE_UP_STATE\t53\tgetCecWakeUpState')"
+need devices/g0130/research/allowed.tsv "$(printf 'GmTvManager\t52\tsetCecWakeUp')" "$(printf 'GmTvManager\t53\tgetCecWakeUpState')"
+for r in gmpf-hidl-312 gmpf-hidl-330; do
+  need "vendors/xgimi/hal-tables/$r/hal/codes.tsv" "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\tsetCecWakeUp')"
 done
 # the X50 family writes it itself through its stock sequences (CecSequences): no second writer there, only the hold
-X=apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java
+X=vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java
 if grep -q 'useVendorWake' "$G/$X"; then echo "FAIL $X: the X50 driver writes TV 52 itself, it registers no vendor wake"; fail=1; fi
 need "$X" 'return CecSequences.vendor(new Gmpf());'
 [ $fail = 0 ] || exit 1

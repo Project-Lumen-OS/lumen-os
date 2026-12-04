@@ -13,21 +13,21 @@ import scratch  # noqa: E402
 Z9X = 'apps/LumenProjector/core/'
 PJ = Z9X + 'src/org/lumen/projector/'
 SS = 'apps/core/lumen-menu/src/org/lumen/projector/panel/SoundState.java'
-RULES = 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java'
-PAGES = 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuPages.java'
+RULES = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java'
+PAGES = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuPages.java'
 PORT_RULES = PJ + 'audio/AudioPortRules.java'
 AP = PJ + 'audio/AudioPorts.java'
 APR = PJ + 'audio/AudioPathReporter.java'
 APPJ = PJ + 'App.java'
 DE = Z9X + 'res/values-de/strings_trial.xml'
-HB = 'devices/goat_elegant/app/HbProjector.layers'
+HB = 'devices/g0130/app/HbProjector.layers'
 MC = 'apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java'
 GATE = 'apps/core/lumen-menu/src/org/lumen/projector/panel/RepaintGate.java'
 SEQ = PJ + 'audio/SoundEq.java'
-EQW = 'apps/LumenProjector/vendor/xgimi/gmpf/src/org/lumen/projector/audio/EqWrite.java'
-WR = 'apps/LumenProjector/vendor/xgimi/gmpf/src/org/lumen/projector/audio/WakeReapply.java'
+EQW = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/audio/EqWrite.java'
+WR = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/audio/WakeReapply.java'
 AIS = PJ + 'audio/AiSoundEngine.java'
-P6EQ = 'apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/audio/P6SoundEq.java'
+P6EQ = 'vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/audio/P6SoundEq.java'
 
 MUTANTS = [
     ('wake re-applies five times again', WR, 'return watching ? new long[0] : new long[] {SCREEN_ON_MS};', 'return new long[] {SCREEN_ON_MS, 10_000, 20_000, 30_000, 60_000};'),
@@ -59,13 +59,13 @@ MUTANTS = [
     ('trial notice on an installed system', PORT_RULES, '"1".equals(gsidRunning) && !"ok".equals(blobs)', '!"ok".equals(blobs)'),
     ('AudioPathReporter registers directly', APR, 'Family.registerAudioDevices(app, cb, h, "AudioPathReporter");',
      'app.getSystemService(android.media.AudioManager.class).registerAudioDeviceCallback(cb, h);'),
-    ('EarcLink installed directly', 'apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java', 'AudioPorts.whenUp(app, new Handler(android.os.Looper.getMainLooper()), tag, r);',
+    ('EarcLink installed directly', 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java', 'AudioPorts.whenUp(app, new Handler(android.os.Looper.getMainLooper()), tag, r);',
      'org.lumen.projector.cec.EarcLink.install(this); org.lumen.projector.audio.AudioPorts.whenUp(this, new android.os.Handler(android.os.Looper.getMainLooper()),'),
     ('no back-off between probes', AP, 'sProbe.postDelayed(AudioPorts::probe, next);', 'sProbe.postDelayed(AudioPorts::probe, 100);'),
     ('trial notice every boot', AP, '            if (p.getBoolean(key, false)) return;\n', ''),
     ('trial notice over the setup wizard', AP, '                if (!setupDone()) {', '                if (false) {'),
     ('a German trial string missing', DE, '<string name="trial_no_sound_text">', '<string name="trial_no_sound_textx">'),
-    ('HB gets the gate', HB, 'patch     devices/goat_elegant/app/HbProjector.manifest.diff\n', 'feature   audio-ports\npatch     devices/goat_elegant/app/HbProjector.manifest.diff\n'),
+    ('HB gets the gate', HB, 'patch     devices/g0130/app/HbProjector.manifest.diff\n', 'feature   audio-ports\npatch     devices/g0130/app/HbProjector.manifest.diff\n'),
     # ---- the equalizer page read loop and the lost preset step (owner 1.1.0-beta2)
     ('refresh reads during a repaint', MC, '        if (repaint.quiet()) return;', '        if (false) return;'),
     ('refreshPage(Page) outside the gate', MC, 'repaint.repaint(() -> p.refreshPage());', 'p.refreshPage();'),

@@ -1,0 +1,84 @@
+# The stock facts of the XGIMI RS30 Pro Flagship (G0171) behind its model data, read from the official v1.2.11 FULL OTA
+# (no dump of a unit yet): https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/
+# MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip, unpacked on xgimi-llm
+# ~/devices/g0171_fw/v1211 (unpack.sh + codes.sh); its metadata post-timestamp is the ro.build.date.utc of the unit in the
+# Lumen Installer report LR-5DVDA9 (apps/installer/test/fixtures/stock/G0171/getprop.txt). One XGIMI build for XR05C
+# (G0171), XR06C (G0157, G0169) and XR08C (G0155): the .bin and the FULL zip of the three names are one object each.
+# tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against these lines. Columns (tab separated):
+# kind, key, value, evidence.
+fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.2.11:user/test-keys	getprop ro.build.fingerprint (report LR-5DVDA9; the FULL OTA post-build is the MediaTek one, below)
+fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.2.11:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
+fact	build_utc	1794816898	post-timestamp = getprop ro.build.date.utc (Mon Nov 16 16:14:58 CST 2026)
+fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi11161614:user/test-keys	vendor/build.prop ro.vendor.build.fingerprint = getprop
+fact	branch	[origin/MT9681_YND3.5_4K120HZ_MP_Release_20260903]	vendor/build.prop ro.vendor.xgimi.buildbrach = getprop
+fact	zip	XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip 1818586010 md5 bc51d09645ec211e590552d9934c896d	the official FULL OTA (md5 = its plain ETag, checked after download; sha256 5af5af4db3614063fc2831a6b0301f9af44f5bc711e027f5021c134602361b79)
+fact	boot_sha256	b71d4bb4f799a4556793b216187683145ea5ffb5e012dc045637fc73114c6497	boot.img of the FULL OTA (the recipe's stock kernel, Linux 5.15.192-android14-11)
+fact	vendor_sha256	71d97a1860a01c221d18b6c6b9e5c95d0b28eeda35a3f1fa6598401b7431db3a	vendor.img of the FULL OTA
+fact	vbmeta_sha256	18f53c9f87a6bfd0f68fddebd33f0c1040088b61e1984dcd6f75285fa61f81a5	vbmeta.img of the FULL OTA
+fact	gmpf_hash	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (org.lumen.hal.GmpfHash RS30, the G0155 v1.1.42 hash)
+fact	gmpf_methods	1228	codes.sh over vendor/lib/xgimi.hardware.gmpf-V1-ndk.so and system_ext/framework/com.xgimi.middle.jar: every row equal to devices/g0155/research/aidl_codes.tsv
+fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0171-v1.2.11, the G0155 v1.1.42 bytes)
+fact	newsettings	6.03.06.03 497c931fc13842da18c53ac33dcb8886194e842b6083657cc8bb16f5dd32864f	system/priv-app/release_838_newsettings (the G0170 v1.2.5 and X50 v1.3.38 APK)
+fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (apps/core/lumen-control VcontrolModels G0171)
+fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions = getprop
+fact	slot	_b	getprop ro.boot.slot_suffix, ro.boot.dynamic_partitions true (report LR-5DVDA9)
+fact	verified_boot	orange	getprop ro.boot.verifiedbootstate (bootloader 01.01.261116)
+fact	remote_firmware	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version (the remote that was paired)
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes
+fact	kl_3840_sha256	a2b8400d8f89a18363fb18d796cd74a2187e99cef2225a1810306da04fa05a03	vendor/usr/keylayout/Vendor_000d_Product_3840.kl
+fact	power_hal	b2135eea	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (devices/_image/resume_key.py rs30: the G0155 / G0169 one)
+fact	blob_nativeui	8315e9167933b23ee1162f9b63ff2e8e064da7fcbd8389ff3aee4bf40f0abaa9	system/bin/nativeui (image/g0171_blobs_allow.txt, the G0155 v1.1.42 file)
+fact	blob_gmpf_ndk	46a62afae62ce2355a6ae9d035043bbc73f4891b9c34d031dc8dd7f151cf6591	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/g0171_blobs_allow.txt, the G0155 v1.1.42 file)
+fact	group_oem	4613734400	payload dynamic_partition_metadata group_oem (system, vendor, product, system_ext; build.conf budget)
+fact	size_vendor	1487421440	vendor.img of the FULL OTA (build.conf budget)
+fact	size_product	65830912	product.img of the FULL OTA (build.conf budget)
+fact	size_system_ext	24244224	system_ext.img of the FULL OTA (build.conf budget)
+fact	product	Product_athena35profs	xgimiconfig/G0171/system.ini ProductName
+fact	show_name	RS30 Pro 旗舰版	xgimiconfig/G0171/system.ini DeviceShowName (旗舰版 = Flagship)
+fact	restore_bin	XGIMI_HORSEPOPULAR_XR05C.bin	xgimiconfig/G0171/system.ini UpdateBinName
+fact	model_prop_sha256	5cc8162fdece6f31b1f8b561fd1f8426db2ec07222df0468b9aa78be9b399fc6	vendor/etc/xgimimodelname/G0171/build.prop (image/g0171_model_prop.txt)
+fact	feature_sha256	541e464361e2b6e379c29e36159cd63efa359b3ddfd5253c70a8cc7a78b2dc4d	xgimiconfig/G0171/feature/feature.xml
+# settings_tree_product_athena35profs against settings_tree_product_athena35ultramax (the G0155 tree, the same file in
+# the v1.1.42 and v1.2.11 newsettings): node for node and in the same order (383 nodes, nothing added or removed), so
+# the menu is the Flagship line's (vendors/xgimi/lines/rs30-flagship/rs30-flagship.menu.json)
+tree	picture_modes	image_mode_4_state	ai sport imax movie color_accuracy bright performance	the athena35ultramax list (image_mode_light_athena3 = bright)
+tree	iris	picture_iris_ring_adjustment_athena3ultramax	f2 f3 f4 f5_5 f7 dynamic	the G0155 iris
+tree	memc	image_mode_motion_compensation_v4	off low medium high original	with the original frame (feature real_cinema_mode 1)
+tree	color_temp	image_mode_4_color_temp_athena35	standard movie d65 balanced	the G0155 colour temperature
+# feature.xml of xgimiconfig/G0171 (v1.2.11 = the v1.1.66 file = the G0155 file of the same builds but one comment line;
+# against the G0155 v1.1.42 file only support_vrr_only_at_top_speed differs)
+feature	real_cinema_mode	1	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_brightness_boost	0	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_filmmaker	false	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_imax	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_dolby_vision	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	dolby_vision_screen_version	2	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_hdr_vivid	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_hfr	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_vrr_only_at_top_speed	false	feature.xml of xgimiconfig/G0171 (v1.2.11): VRR at any game speed (G0155 v1.1.66 / v1.2.11 false too; its v1.1.42 file has true)
+feature	support_amd_free_sync_premium	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	hgig_mode	1	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	edid_2_version_val	1	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_hdmi_resolution_val	1	feature.xml of xgimiconfig/G0171 (v1.2.11) (as the G0155: no Lumen row)
+feature	support_wall_color_adjust_type	5	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_ambient_light	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_human_detect_type	1	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_human_detect_source_type	4	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_elder_color	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_optical_zoom	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_pantilt_type	1	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_dts_vx_effect	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_spdif	false	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	support_lan_rj45	false	feature.xml of xgimiconfig/G0171 (v1.2.11)
+feature	supported_rainbow_reduction	true	feature.xml of xgimiconfig/G0171 (v1.2.11)
+# hardware config (xgimiconfig/G0171, the G0155 values)
+hw	hdmi_ports	3	tv/edid14_1..3.bin, tvconfig.db tbl_Hdmi_Hardware_Mapping: HDMI 1 = port 2 (CEC, ARC), HDMI 2 = port 0 (CEC), HDMI 3 = port 1 (no CEC)
+hw	hdmi_map	1:2,2:0,3:1	tv/tvconfig.db tbl_Hdmi_Hardware_Mapping u8HdmiIndex -> u8HdmiPortId
+hw	aperture_type	3	aperture/aperture.ini (its own iris step curves, the G0155 type)
+hw	tof_type	10	Tof/Tof.ini: multi-point ToF (tof88_Long_config.yaml)
+hw	camera_type	6	camera/camera.ini: GC02M 2 MP, 1280x720, the wall colour camera
+hw	pantilt_type	2	panTilt/panTilt.ini
+hw	tiltshift_type	2	tiltshift/tiltshift.ini
+hw	zoom_motor	1	zoom/zoom.ini ZoomControlEn
+hw	human_source_mode	4	xlab/HumanDetect.ini SOURCE_MODE (MULTTOFDETECT_START 1)
+hw	audio	spdif_jack_type=1 device_arc=1 device_headset=0	audio/audio.ini

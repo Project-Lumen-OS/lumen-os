@@ -9,14 +9,14 @@ T=$(mktemp -d "${TMPDIR:-/tmp}/gmpf_fw_calls.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 bad=0
 python3 -B "$G/tools/devices/test/gmpf_firmware_calls.py" "$G" || bad=1
-P=apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector
-H=apps/core/lumen-hal/src/org/lumen/hal
+P=vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector
+H=vendors/xgimi/modules/lumen-hal/src/org/lumen/hal
 mk() {   # mk NAME FILE OLD NEW: a copy of the files the rule reads with one change, the rule must fail
   rm -rf "$T/r"; mkdir -p "$T/r"
   (cd "$G" && tar cf - $P/Gmpf.java $P/GmpfCall.java $P/GmpfIface.java $P/HalCodes.java $H/GmpfHash.java $H/GmpfModel.java \
     $H/GmpfFirmware.java devices/g0111/research/aidl_codes.tsv devices/g0111/research/aidl_codes_v1254.tsv \
     devices/g0111/research/aidl_codes_v1338.tsv devices/h0062/research/aidl_codes_v1299.tsv \
-    devices/g0155/research/aidl_codes.tsv devices/g0170/research/aidl_codes_v125.tsv devices/*/device.conf devices/_family tools/devices/layered.py) | tar xf - -C "$T/r"
+    devices/g0155/research/aidl_codes.tsv devices/g0170/research/aidl_codes_v125.tsv devices/*/device.conf vendors tools/devices/layered.py) | tar xf - -C "$T/r"
   if ! python3 -B - "$T/r/$2" "$3" "$4" <<'PY'
 import sys
 p, old, new = sys.argv[1:4]

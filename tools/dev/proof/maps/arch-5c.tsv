@@ -1,0 +1,18 @@
+# arch-5c: one OTA tool set release/ota (docs/architecture: cleanup phase 5c). The device-neutral forks of make_ota,
+# sign_payload, make_manifest and verify_manifest are merged into the one program of each name (the model is data:
+# --device and devices/<codename>/ota.conf); the Play 6 block OTA tools go to release/ota/block.
+tools/ota	release/ota
+tools/devices/ota/image	release/ota/image
+tools/devices/ota/twin	release/ota/twin
+tools/devices/ota/ota_conf.py	release/ota/ota_conf.py
+tools/devices/ota/check_release.py	release/ota/check_release.py
+tools/devices/ota/fwset.py	release/ota/fwset.py
+tools/devices/ota/make_otacerts.py	release/ota/make_otacerts.py
+tools/devices/ota/ORIGINS.tsv	release/ota/ORIGINS.tsv
+tools/devices/ota/make_ota.py	release/ota/make_ota.py
+tools/devices/ota/sign_payload.py	release/ota/sign_payload.py
+tools/devices/ota/make_manifest.py	release/ota/make_manifest.py
+tools/devices/ota/verify_manifest.py	release/ota/verify_manifest.py
+tools/devices/ota	release/ota
+tools/play6/ota/make_manifest_play6.py	release/ota/block/make_manifest.py
+tools/play6/ota	release/ota/block

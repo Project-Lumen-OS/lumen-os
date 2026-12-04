@@ -19,6 +19,8 @@
     <string name="lumen_m_inches">%1$d pouces</string>
     <string name="lumen_m_original_120">Indisponible quand Ultra 120 Hz est activé</string>
     <string name="lumen_m_original_3d">Indisponible en 3D</string>
+    <string name="lumen_m_original_imax">Indisponible avec un contenu IMAX</string>
+    <string name="lumen_m_original_video">Choisissez-le à nouveau pendant la lecture d\'une vidéo</string>
     <string name="lumen_m_imax_no_gain">Non réglable en IMAX Enhanced</string>
     <string name="lumen_m_imax_no_filter">Les filtres de style ne fonctionnent pas en IMAX Enhanced</string>
 </resources>

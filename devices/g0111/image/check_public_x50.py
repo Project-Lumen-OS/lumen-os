@@ -24,14 +24,14 @@ Read only. Prints one line per finding and a summary.
 
   python3 -B check_public_x50.py IMAGE --dump dump.erofs
 
-The image file itself (the OTA tools' scanner, devices/<codename>/ota.conf scanner=; tools/devices/ota/ota_conf.py
+The image file itself (the OTA tools' scanner, devices/<codename>/ota.conf scanner=; release/ota/ota_conf.py
 check_image runs it before a payload or a manifest is made). Reads the erofs image with dump.erofs, never mounts or
 writes it. The stock-file scan above needs the dump and ran at compose time; here: the model (ro.lumen.device), the
 placeholders, network adb as above, and the update client of a model with updates (2026-11-14): props
 ro.lumen.ota.gate=1, ro.lumen.ota.device = its ota.conf wire id, ro.product.ab_ota_partitions = its list,
 ro.lumen.ota.manifest_url = update-<wire id>-test.json or -nogms.json on the tag x50 (never the installer's
 update-<wire id>-beta.json), ro.lumen.version with its O1 ro.lumen.version_code; otacerts.zip = what
-tools/devices/ota/make_otacerts.py builds for the model; the gate files byte-identical to tools/devices/ota/image and
+release/ota/make_otacerts.py builds for the model; the gate files byte-identical to release/ota/image and
 devices/g0111/image/ota_gate.conf; no Z9X gate; the updater APK.
 """
 import hashlib
@@ -119,9 +119,9 @@ def stock_set(dump, cache):
 # ---- image mode (the OTA tools' scanner)
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 URL = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-%s.json"
-GATE = {"/system/etc/lumen/lumen_ota.sh": "tools/devices/ota/image/lumen_ota.sh",
-        "/system/etc/init/lumen_ota.rc": "tools/devices/ota/image/lumen_ota.rc",
-        "/system/etc/init/update_verifier.rc": "tools/devices/ota/image/lumen_update_verifier.rc",
+GATE = {"/system/etc/lumen/lumen_ota.sh": "release/ota/image/lumen_ota.sh",
+        "/system/etc/init/lumen_ota.rc": "release/ota/image/lumen_ota.rc",
+        "/system/etc/init/update_verifier.rc": "release/ota/image/lumen_update_verifier.rc",
         "/system/etc/lumen/ota_gate.conf": "devices/g0111/image/ota_gate.conf"}
 ADB = ("/system/etc/init/x50_netadb.rc", "/adb_keys", "/system/etc/adb_keys", "/system/product/etc/security/adb_keys")
 
@@ -144,7 +144,7 @@ def props_of(*texts):
 
 
 def image_mode(img, dump):
-    sys.path.insert(0, os.path.join(REPO, "tools", "devices", "ota"))
+    sys.path.insert(0, os.path.join(REPO, "release", "ota"))
     import ota_conf  # noqa: E402
     bad = []
     sp, pp = cat(dump, img, "/system/build.prop"), cat(dump, img, "/system/product/etc/build.prop")
@@ -204,7 +204,7 @@ def image_mode(img, dump):
             with tempfile.NamedTemporaryFile(suffix=".zip") as t:
                 t.write(z or b"")
                 t.flush()
-                r = subprocess.run([sys.executable, "-B", os.path.join(REPO, "tools", "devices", "ota", "make_otacerts.py"),
+                r = subprocess.run([sys.executable, "-B", os.path.join(REPO, "release", "ota", "make_otacerts.py"),
                                     "--root", REPO, "--device", c, "--check", t.name], capture_output=True, text=True)
             if r.returncode:
                 bad.append("ota: otacerts.zip is not what make_otacerts.py builds for %s" % c)

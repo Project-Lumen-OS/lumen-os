@@ -16,8 +16,8 @@ XgimiWindowManager.mSystemActive is false (set by xgimiGotoSleep, cleared only b
 and xgimiGotoSleep refuses while it is false (services.jar 1.3.38 PhoneWindowManager.java:643-651,
 XgimiWindowManager.java:318-325, 452-459). On stock that key is the wake itself (the BT KPPOWER line has no WAKE flag).
 
-This test takes the image's key layouts as the image recipe builds them (overlay/v1/keylayout + x50_power_keys.py
-apply) and the framework value of apps/X50PowerOverlay, and replays the log's key events through the framework rules
+This test takes the image's key layouts as the image recipe builds them (vendors/xgimi/image/keylayout + x50_power_keys.py
+apply) and the framework value of X50PowerOverlay (mt9681 data), and replays the log's key events through the framework rules
 that decide them (Lineage 21 PhoneWindowManager: POWER while awake = config_shortPressOnPowerBehavior, while asleep =
 wake; WAKEUP wakes and does nothing while awake; STB_POWER = the global key of org.lumen.x50.projector). The vendor's
 resume key must never put an awake projector to sleep; every user power key must keep what it does today.
@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.join(ROOT, "devices", "g0111", "image"))
 import x50_power_keys  # noqa: E402
 
 LOG = os.path.join(HERE, "fixtures", "x50_resume_key_1126.txt")
-OVERLAY = os.path.join(ROOT, "apps", "X50PowerOverlay", "res", "values", "config.xml")
+OVERLAY = os.path.join(ROOT, "vendors", "xgimi", "platforms", "mt9681", "overlays", "framework", "res", "values", "config.xml")
 IR = "Vendor_3697_Product_0001.kl"      # "MTK Smart TV IR Receiver" (dumpsys input KeyLayoutFile, live 2026-11-26)
 VENDOR_RESUME_SCANCODE = 116            # KEY_POWER in the power HAL's event (DAT_00104300)
 BT_REMOTE = ("Vendor_000d_Product_3840.kl", 113)
@@ -119,7 +119,7 @@ def user_keys(kl, short):
 
 
 # the image's base (the published 1.0.9 layouts the recipe edits) and the tree's later base
-BASES = (os.path.join(ROOT, "devices", "g0111", "test", "base109_keylayout"), os.path.join(ROOT, "overlay", "v1", "keylayout"))
+BASES = (os.path.join(ROOT, "devices", "g0111", "test", "base109_keylayout"), os.path.join(ROOT, "vendors", "xgimi", "image", "keylayout"))
 
 
 def main():

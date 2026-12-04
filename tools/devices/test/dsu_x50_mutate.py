@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""dsu_x50_mutate.py: mutants of the X50 family's install from the trial (apps/LumenDsuInstall: the x50 / x50max /
+"""dsu_x50_mutate.py: mutants of the X50 family's install from the trial (apps/live-installer: the x50 / x50max /
 titannoir / titanpro / titanmax rows of Revisions, Profile.X50 / X50MAX / TITAN_NOIR / TITAN_PRO / TITAN_MAX, the eye and
 stock-vbmeta rules of Engine, the write guard of vbmeta_s, the image check). Each mutant breaks one rule in a scratch copy of the app; the "x50" cases of DsuTests (X50Tests.java and the
 X50 cases of DsuTests.java, -Donly=x50) must turn red for every one of them. Never touches the tree it reads.
@@ -27,7 +27,7 @@ T99 = 'row("titanpro", "H0062", TITAN, "1.2.99", RevisionVerdict.DRY, "Product_d
 T54 = 'row("titanpro", "H0062", TITAN, "1.2.54", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,'
 TANY = 'row("titanpro", "H0062", TITAN, ANY, RevisionVerdict.REFUSE, null, null,'
 XP = '16 << 20, "aidl", "f2fs", true, ALLOW_X50, true, "g0111");'
-# the shared XGIMI set (apps/core/lumen-fwcopy), named relative to the app copy
+# the shared XGIMI set (vendors/xgimi/modules/lumen-fwcopy), named relative to the app copy
 FWM = dsu_z9x_mutate.FWCOPY_SRC + "FwModel.java"
 TP = 'TITAN_PRO = x50Family("titanpro", "H0062", "XGIMI TITAN Noir Pro", "h0062");'
 TM = 'TITAN_MAX = x50Family("titanmax", "H0063", "XGIMI TITAN Noir Max", "h0063");'

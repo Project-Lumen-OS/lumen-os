@@ -117,14 +117,14 @@ public final class ThemeApiTest {
 
     /** Screens that sized their text in sp before the theme: they keep following the user's text size (Ui.textSp). */
     static final String[] SP_SCREENS = {
-        "apps/LumenAirPlay/src/org/lumen/airplay/AirPlayDialogs.java",
-        "apps/LumenAirPlay/src/org/lumen/airplay/MirrorActivity.java",
-        "apps/LumenDsuInstall/src/org/lumen/dsuinstall/Look.java",
-        "apps/LumenInfo/src/org/lumen/info/MainActivity.java",
-        "apps/LumenKeyboard/src/org/lumen/keyboard/LanguagesActivity.java",
-        "apps/LumenMiracast/src/org/lumen/miracast/MirrorActivity.java",
-        "apps/LumenMiracast/src/org/lumen/miracast/PromptOverlay.java",
-        "apps/LumenTvInput/src/org/lumen/tvinput/BrandCard.java",
+        "apps/airplay/src/org/lumen/airplay/AirPlayDialogs.java",
+        "apps/airplay/src/org/lumen/airplay/MirrorActivity.java",
+        "apps/live-installer/src/org/lumen/dsuinstall/Look.java",
+        "support/apps/LumenInfo/src/org/lumen/info/MainActivity.java",
+        "apps/keyboard/src/org/lumen/keyboard/LanguagesActivity.java",
+        "apps/miracast/src/org/lumen/miracast/MirrorActivity.java",
+        "apps/miracast/src/org/lumen/miracast/PromptOverlay.java",
+        "apps/tvinput/src/org/lumen/tvinput/BrandCard.java",
         "apps/core/lumen-ui/src/org/lumen/ui/TvFocus.java",
         "apps/core/lumen-updater/src/org/lumen/updater/Ui.java",
     };
@@ -134,6 +134,15 @@ public final class ThemeApiTest {
      * at font scale 1 on every screen, so only the user's font scale moves it; Ui.textSp sets the role, then that size
      * in sp; every screen that used sp before the theme sizes its text through it.
      */
+    /** Every path under the app roots: apps/, the vendor layer vendors/ and the developer apps of support/apps/. */
+    static java.util.stream.Stream<java.nio.file.Path> appTree(File gsi) throws java.io.IOException {
+        File dev = new File(gsi, "support/apps");
+        java.util.stream.Stream<java.nio.file.Path> a = java.nio.file.Files.walk(new File(gsi, "apps").toPath());
+        File ven = new File(gsi, "vendors");
+        if (ven.isDirectory()) a = java.util.stream.Stream.concat(a, java.nio.file.Files.walk(ven.toPath()));
+        return dev.isDirectory() ? java.util.stream.Stream.concat(a, java.nio.file.Files.walk(dev.toPath())) : a;
+    }
+
     static void fontScale(File gsi) throws Exception {
         float[][] screens = {{1f, 1f}, {1f, 2f}, {2f, 4f}, {2f, 2f}, {1.5f, 2.625f}}; // real px per design px, density
         int bad = 0, n = 0;
@@ -161,10 +170,10 @@ public final class ThemeApiTest {
         c.ok("Inter.of reports the weight: a glyph Inter lacks (Arabic, Chinese) falls back at the role's weight",
                 chain.contains(".setWeight(weight)"));
         int copies = 0;
-        try (java.util.stream.Stream<java.nio.file.Path> all = java.nio.file.Files.walk(new File(gsi, "apps").toPath())) {
+        try (java.util.stream.Stream<java.nio.file.Path> all = appTree(gsi)) {
             for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) all::iterator) {
                 String rel = gsi.toPath().relativize(p).toString();
-                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/LumenInstaller/")
+                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/installer/")
                         || rel.endsWith("org/lumen/ui/Inter.java")) continue;
                 if (Check.read(p.toFile()).contains("new Typeface.Builder(")) {
                     copies++;
@@ -175,10 +184,10 @@ public final class ThemeApiTest {
         c.ok("one Inter path: no screen builds the face itself (Inter.of / Ui.font)", copies == 0);
         int raw = 0;
         java.util.regex.Pattern line = java.util.regex.Pattern.compile("setLineSpacing\\([^;]*\\.line\\)");
-        try (java.util.stream.Stream<java.nio.file.Path> all = java.nio.file.Files.walk(new File(gsi, "apps").toPath())) {
+        try (java.util.stream.Stream<java.nio.file.Path> all = appTree(gsi)) {
             for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) all::iterator) {
                 String rel = gsi.toPath().relativize(p).toString();
-                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/LumenInstaller/")) continue;
+                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/installer/")) continue;
                 for (String l : Check.read(p.toFile()).split("\n")) {
                     if (line.matcher(l).find() && !l.contains(".line != 0f)")) {
                         raw++;

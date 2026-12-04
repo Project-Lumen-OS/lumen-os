@@ -172,14 +172,14 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(pal["light"]["menuValueFocused"] & 0xFFFFFFFF, 0xE0FFFFFF)
 
     def test_tokens_xml_holds_what_xml_reads(self):
-        out = next(o for o in tokens()["xml"]["outputs"] if o["path"] == "apps/common/tokens.xml")
+        out = next(o for o in tokens()["xml"]["outputs"] if o["path"] == "apps/core/lumen-ui/share/tokens.xml")
         written, reads = {v[1] for v in out["values"]}, set()
-        for top in ("apps", "devices", "tools"):
+        for top in ("apps", "devices", "vendors", "tools"):
             for d, dirs, fs in os.walk(os.path.join(ROOT, top)):
                 dirs[:] = [x for x in dirs if x not in ("build", ".git", "out")]
                 for f in fs:
                     p = os.path.join(d, f)
-                    if f.endswith((".xml", ".java")) and not p.endswith("apps/common/tokens.xml"):
+                    if f.endswith((".xml", ".java")) and not p.endswith("apps/core/lumen-ui/share/tokens.xml"):
                         with open(p, encoding="utf-8", errors="replace") as fh:
                             reads |= set(re.findall(r"(?:@color/|R\.color\.)((?:lumen_(?:light|dark)_|z9x_)\w+)",
                                                     fh.read()))
@@ -324,11 +324,11 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(sorted(hits), [("color", "#FF202020"), ("radius", "12dp"), ("stroke", "2dp")])
 
     def test_scope(self):
-        self.assertTrue(scan.in_scope("apps/LumenHome/src/org/lumen/home/ui/RowView.java"))
+        self.assertTrue(scan.in_scope("apps/home/src/org/lumen/home/ui/RowView.java"))
         self.assertFalse(scan.in_scope("apps/core/lumen-ui/src/org/lumen/ui/theme/Ui.java"))     # the theme
         self.assertFalse(scan.in_scope("apps/core/lumen-ui/src/org/lumen/ui/Palette.java"))      # generated
-        self.assertFalse(scan.in_scope("apps/LumenHome/test/home2/HeroMotionTest.java"))
-        self.assertFalse(scan.in_scope("apps/LumenHome/res/values-ru/strings.xml"))
+        self.assertFalse(scan.in_scope("apps/home/test/home2/HeroMotionTest.java"))
+        self.assertFalse(scan.in_scope("apps/home/res/values-ru/strings.xml"))
 
     def test_generated_resource_files_are_not_scanned(self):
         root = tempfile.mkdtemp()
@@ -422,22 +422,22 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(rc, 0, out)
 
     def test_strict_leaves_out_only_the_exempt_app(self):
-        inst = os.path.join(self.root, "apps", "LumenInstaller", "src", "org", "x", "B.java")
+        inst = os.path.join(self.root, "apps", "installer", "src", "org", "x", "B.java")
         os.makedirs(os.path.dirname(inst))
         with open(inst, "w", encoding="utf-8") as f:
             f.write(UI + "class B { void f() { g.setColor(0xFF112233); } }\n")
         self.write("g.setColor(Theme.Color.WHITE);")
         rc, out = self.run_check("--strict")
         self.assertEqual(rc, 0, out)
-        self.assertIn("apps/LumenInstaller/src/org/x/B.java: 1 raw values, not counted: Lumen OS Live", out)
+        self.assertIn("apps/installer/src/org/x/B.java: 1 raw values, not counted: Lumen OS Live", out)
         self.assertIn("GREEN, 0 raw values outside the theme (1 more in STRICT_EXEMPT paths)", out)
         self.run_check("--update")
         with open(inst, "w", encoding="utf-8") as f:
             f.write(UI + "class B { void f() { g.setColor(0xFF112233); v.setDuration(300); } }\n")
         rc, out = self.run_check()
         self.assertEqual(rc, 1, out)
-        self.assertIn("apps/LumenInstaller/src/org/x/B.java: 2 raw values, the baseline allows 1", out)
-        self.assertEqual(sorted(check_theme.STRICT_EXEMPT), ["apps/LumenInstaller/"])
+        self.assertIn("apps/installer/src/org/x/B.java: 2 raw values, the baseline allows 1", out)
+        self.assertEqual(sorted(check_theme.STRICT_EXEMPT), ["apps/installer/"])
 
     def test_file_mode_names_the_token(self):
         rc, out = self.run_check("--file", "apps/x/src/org/x/A.java")

@@ -17,7 +17,7 @@ KeyToolsTest proves the rule and the window hosts; this checks the device glue i
 import os, re, sys
 
 Z, HB, P6, X = ("apps/LumenProjector/core/src/org/lumen/projector/", "apps/HbProjector/src/org/lumen/projector/",
-                "apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/")
+                "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/")
 GEAR_SHORT = ("        if (action == KeyEvent.ACTION_UP && GEAR.up(ev.getDownTime(), ev.isCanceled()) && !KeyTools.menuKey(false)) {\n"
               "            QuickPanel.gearShort(ctx);")
 GEAR_LONG = "    private static void gearLong(Context ctx) {\n        if (KeyTools.menuKey(true)) return;"
@@ -66,12 +66,12 @@ CHECKS += [
      ["        super.onResume();\n        KeyTools.shown(this);", "        KeyTools.gone(this);\n        super.onPause();"], []),
     ("apps/core/lumen-menu/src/org/lumen/projector/ui/ActivityPanelHost.java", "the activity host joins the rule",
      ["        KeyTools.addHost(this);", "public final class ActivityPanelHost implements PanelHost, KeyTools.Host {"], []),
-    ("apps/common/projector/src/org/lumen/projector/ui/OverlayHost.java", "the overlay host joins the rule",
+    ("apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java", "the overlay host joins the rule",
      ["        KeyTools.addHost(this);", "public final class OverlayHost implements KeyTools.Host {"], []),
 ]
 # the gear's short press reaches the user's choice (MenuController.onGearShort: the card or Picture settings) on every
 # family: the core QuickPanel, each gmpf / Play 6 Family hook, the owners, the X50 menu
-VX = "apps/LumenProjector/vendor/xgimi/"
+VX = "vendors/xgimi/hal/"
 CHECKS += [
     (Z + "panel/QuickPanel.java", "the gear short press goes to the family's menu hook",
      ["    public static void gearShort(Context ctx) {\n        try {\n            Family.menuGearShort(ctx);"], []),

@@ -59,7 +59,7 @@ public final class WakeReplayTest {
      * no answer (sys.z9x.wake_now='')" and every BLE remote wake after an armed sleep was taken for a CEC wake (card
      * "Turned on by an HDMI device" after 90 s, sleep 30 s later, storm pause after the fourth). Z9X beta (beta-1126c
      * live_z9x): the helper answers "(null)" at the sleep and "keypad0" after a remote wake. Arg: the repository root
-     * (the real overlay/v1/z9x_power_cec.rc names the script).
+     * (the real devices/g0130/image/z9x_power_cec.rc names the script).
      */
     static void wakeReason(String repo) throws IOException {
         eq("helper silent after an armed sleep (HB beta30, BLE wake): the user's wake", null,
@@ -76,10 +76,10 @@ public final class WakeReplayTest {
         eq("cec0 after a sleep that was not armed: the user's wake", null, WakeRules.cecWake(false, "keypad0", "cec0"));
         eq("silent helper after a sleep that was not armed: the user's wake", null, WakeRules.cecWake(false, null, null));
 
-        String rc = new String(Files.readAllBytes(Paths.get(repo, "overlay/v1/z9x_power_cec.rc")), StandardCharsets.UTF_8);
+        String rc = new String(Files.readAllBytes(Paths.get(repo, "devices/g0130/image/z9x_power_cec.rc")), StandardCharsets.UTF_8);
         String script = WakeRules.wakeHelperScript(rc);
         eq("the real z9x_power_cec.rc runs its script from /system/etc", true, script != null && script.startsWith("/system/etc/"));
-        eq("the script the rc runs is overlay/v1/z9x_power_wake.sh by name", true,
+        eq("the script the rc runs is devices/g0130/image/z9x_power_wake.sh by name", true,
                 script != null && script.endsWith("/z9x_power_wake.sh"));
         eq("an rc without the service names no script", null, WakeRules.wakeHelperScript("on boot\n    write /x 1\n"));
         eq("another service of the same shape is not the helper", null,

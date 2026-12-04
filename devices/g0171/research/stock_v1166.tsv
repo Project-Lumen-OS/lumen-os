@@ -1,0 +1,44 @@
+# The stock facts of the XGIMI RS30 Pro Flagship (G0171) on its stock v1.1.66, the second firmware its data covers
+# (the first and recommended one: stock_v1211.tsv). Read from a test unit on v1.1.66 (read only over adb, 2026-12-04:
+# getprop, sha256sum of the stock files, /proc/config.gz) and from the official v1.1.66 FULL OTA of the same build:
+# https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/
+# MTK9681_DOHKO_1.1.66_20261021-022104/ (XGIMI_HORSEPOPULAR_XR05C.bin, XR06C and XR08C are one object, the FULL zip of
+# XR05C and XR08C too), unpacked on xgimi-llm ~/devices/g0169_mt9681/fw1166/u; its metadata post-timestamp is the
+# ro.build.date.utc of the unit. Against v1.2.11 (~/devices/g0171_fw/v1211) every input of the trial image is the same:
+# the gmpf interface hash and its 1228 codes, the vendor and system gmpf libraries and com.xgimi.middle.jar, the seven
+# files of the blobs set g0171-v1211-a (sha256 also read on the unit), the vendor sepolicy and VINTF files, the kernel
+# (one build, Tue Jun 16 15:08:50 CST 2026, the same config; the boot ramdisk differs only in its two build.prop files
+# and sbin/temp_control), the model's feature.xml, system.ini, model props, tvconfig.db, the hardware ini files, the
+# remote list and key layout, the power HAL, framework-res, vcontrol and the settings tree athena35profs (and every node
+# definition it uses). What differs are vendor internals (xgimi.hardware.gmpf-service, libxgimi.so, the Mali, Wi-Fi and
+# MDLA kernel modules, the vendor apps), which run as the unit's own vendor under stock and under Lumen OS Live alike.
+# tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against these lines. Columns (tab separated):
+# kind, key, value, evidence.
+fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	getprop ro.build.fingerprint (the owner's unit; the FULL OTA post-build is the MediaTek one, below)
+fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
+fact	build_utc	1792524418	post-timestamp = getprop ro.build.date.utc of the unit (Wed Oct 21 03:26:58 CST 2026)
+fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi10210326:user/test-keys	vendor/build.prop ro.vendor.build.fingerprint = getprop
+fact	branch	[origin/MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020]	vendor/build.prop ro.vendor.xgimi.buildbrach = getprop
+fact	zip	XGIMI_HORSEPOPULAR_XR08C_FULL_V1.1.66.zip 1734297643 md5 8b2f54859b897c283aaf8ddb7f50931a	the official FULL OTA (md5 = its plain ETag, the same ETag as XR05C_FULL_V1.1.66.zip; sha256 3c2334bce343bb6bcfa75503c30436d0baf66d43a4dc472a359dd68508a648b6)
+fact	boot_sha256	9df2845dc07404ae8ea864b21c228edf8d3e7465267e0c9170309c72ee34eaee	boot.img of the FULL OTA (Linux 5.15.192-android14-11-ge5fdb87d7fa5, the v1.2.11 kernel build; /proc/version of the unit)
+fact	vendor_sha256	aedefa343c0caf9c8f13bac4025d3cdd7c05184361a9fec61b79b5afc3ca1602	vendor.img of the FULL OTA (1419026432 B)
+fact	vbmeta_sha256	a9bab4b2cfd51a4b63cf468c9360afd48e365c8b9edff532283a64072fc54b16	vbmeta.img of the FULL OTA
+fact	gmpf_hash	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (org.lumen.hal.GmpfHash RS30; the library sha256 00eb0865 of v1.2.11 and of the unit)
+fact	gmpf_methods	1228	codes.sh over vendor/lib/xgimi.hardware.gmpf-V1-ndk.so and system_ext/framework/com.xgimi.middle.jar: aidl_codes.tsv byte-equal to the v1.2.11 one = devices/g0155/research/aidl_codes.tsv
+fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk = the unit's (devices/_image/cec_stock.tsv G0171-v1.1.66, the v1.2.11 bytes)
+fact	newsettings	6.03.04.28 9a7baa650ceedf34cb966a0c84376cda64224c1fe5cb842b80d286011fd23f75	system/priv-app/release_838_newsettings: settings_tree_product_athena35profs and picture.json byte-equal to v1.2.11
+fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (the v1.2.11 APK, sha256 350d0640)
+fact	slot	_a	getprop ro.boot.slot_suffix of the unit, ro.boot.dynamic_partitions true
+fact	verified_boot	orange	getprop ro.boot.verifiedbootstate of the unit (bootloader 01.01.261021, ro.boot.selinux permissive)
+fact	remote_firmware	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of the unit
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes (the v1.2.11 file)
+fact	kl_3840_sha256	a2b8400d8f89a18363fb18d796cd74a2187e99cef2225a1810306da04fa05a03	vendor/usr/keylayout/Vendor_000d_Product_3840.kl (the v1.2.11 file, also on the unit)
+fact	power_hal	b2135eea	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the v1.2.11 file, also on the unit)
+fact	blob_nativeui	8315e9167933b23ee1162f9b63ff2e8e064da7fcbd8389ff3aee4bf40f0abaa9	system/bin/nativeui (image/g0171_blobs_allow.txt, also on the unit)
+fact	blob_gmpf_ndk	46a62afae62ce2355a6ae9d035043bbc73f4891b9c34d031dc8dd7f151cf6591	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/g0171_blobs_allow.txt, also on the unit)
+fact	size_vendor	1419026432	vendor.img of the FULL OTA (smaller than the v1.2.11 vendor the build.conf budget keeps)
+fact	size_product	65830912	product.img of the FULL OTA
+fact	size_system_ext	24244224	system_ext.img of the FULL OTA
+fact	restore_bin	XGIMI_HORSEPOPULAR_XR05C.bin	xgimiconfig/G0171/system.ini UpdateBinName (the v1.2.11 file); 2360939264 B, ETag 13f9c2c74b626ce4dbc090eb8db6bdc4
+fact	model_prop_sha256	5cc8162fdece6f31b1f8b561fd1f8426db2ec07222df0468b9aa78be9b399fc6	vendor/etc/xgimimodelname/G0171/build.prop (the v1.2.11 file, also on the unit)
+fact	feature_sha256	541e464361e2b6e379c29e36159cd63efa359b3ddfd5253c70a8cc7a78b2dc4d	xgimiconfig/G0171/feature/feature.xml (the v1.2.11 file, also on the unit)

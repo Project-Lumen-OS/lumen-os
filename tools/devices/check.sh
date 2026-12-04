@@ -16,7 +16,7 @@
 #   hal       tools/devices/check_hal.py --device <c>
 #   build     tools/build/build.py check <c>: the image descriptor and every variant plan (a dry run, nothing built)
 #   device    every model with an image: the one gate (tools/release/gate.py check) and its pin rebuild (gate.py pins);
-#             dragon_healthy: check K (tools/play6/check_handshake.py) on its assembled Play6Projector tree
+#             g0058: check K (vendors/xgimi/hal/play6-hidl/test/check_handshake.py) on its assembled Play6Projector tree
 # Once: the tests in tools/devices/test/*.sh and the publish audit (to a temp manifest; no REVIEW row).
 # Mac only, no device, no network, no key of an image. Writes only build/devices_check/ (the throwaway key) and
 # what the Z9X gate writes itself (build/play6/z9x_gate.log). Prints one line per step and a summary.
@@ -121,7 +121,7 @@ for c in $DEVS; do
     step "$c.pins" python3 -B tools/release/gate.py pins --model "$c"
   fi
   case $c in
-    dragon_healthy) step "$c.check_k" python3 -B tools/play6/check_handshake.py "$W/apps/$c/Play6Projector" ;;
+    g0058) step "$c.check_k" python3 -B vendors/xgimi/hal/play6-hidl/test/check_handshake.py "$W/apps/$c/Play6Projector" ;;
   esac
 done
 
@@ -140,7 +140,7 @@ publish() {
 vocabulary() {
   python3 -B tools/i18n/share.py check || return 1
   python3 -B tools/i18n/catalog.py validate || return 1
-  for a in $(grep -l 'module *lumen-common-strings' apps/*/app.layers devices/*/app/*.layers devices/_family/*/app/*.layers 2>/dev/null | xargs -n1 awk '$1 == "top" { sub("apps/", "", $2); print $2 }' | sort -u); do
+  for a in $(grep -l 'module *lumen-common-strings' apps/*/app.layers devices/*/app/*.layers vendors/*/*/*/app/*.layers 2>/dev/null | xargs -n1 awk '$1 == "top" { sub("apps/", "", $2); print $2 }' | sort -u); do
     [ -d "apps/$a/res" ] || continue
     python3 -B tools/i18n/catalog.py adopt "$a" --check || return 1
   done
@@ -148,8 +148,8 @@ vocabulary() {
 step i18n_vocabulary vocabulary
 # no user-visible string of any app carries DSU, vbmeta or slot, in any language (tools/i18n/ui_words.py)
 step i18n_ui_words python3 -B tools/i18n/test/ui_words_test.py
-# the gmpf AIDL code tables: every AIDL model's full table = devices/_hal/gmpf-aidl/base.tsv + its hal/codes.delta.tsv
-step hal_codes python3 -B tools/hal/gen_codes.py --check
+# the gmpf AIDL code tables: every AIDL model's full table = vendors/xgimi/hal-tables/gmpf-aidl/base.tsv + its hal/codes.delta.tsv
+step hal_codes python3 -B vendors/xgimi/tools/hal/gen_codes.py --check
 step publish_audit publish
 
 echo "check.sh: $(grep -c '^ok' "$SUM") ok, $(grep -c '^RED' "$SUM") red"

@@ -1,5 +1,5 @@
 {
-  "include": "devices/_family/mira/mira.menu.json",
+  "include": "vendors/xgimi/lines/mira/mira.menu.json",
   "device": "g0104",
   "model": "G0104",
   "note": "XGIMI AURA 3 Max (G0104, Product_oscar, MIRA line): its stock settings tree (settings_tree_product_oscar, newsettings 6.03.00.105 of v1.3.1) against the G0155 tree is the line's (devices/_family/mira/mira.menu.json), with the iris f/2.0 .. f/7.0 and dynamic, the Dolby Vision modes, Filmmaker, colour accuracy and the colour temperature 17 named fresh; facts research/stock_v131.tsv.",
@@ -62,7 +62,8 @@
         "f5_5",
         "f7",
         "dynamic"
-      ]
+      ],
+      "ordered": true
     },
     "picture.custom_base": {
       "options": [
@@ -92,7 +93,8 @@
         "200",
         "250",
         "300"
-      ]
+      ],
+      "ordered": true
     },
     "picture.dv_screen.gain": {
       "options": [
@@ -112,7 +114,8 @@
         "18",
         "19",
         "20"
-      ]
+      ],
+      "ordered": true
     }
   },
   "off": {

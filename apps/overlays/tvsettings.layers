@@ -1,0 +1,9 @@
+# apps/overlays/tvsettings.layers: the lines every TvSettings RRO recipe shares (an include fragment of
+# tools/devices/assemble_app.py). The shared resources once, from apps/overlays/tvsettings: the fix for
+# SwitchPreferenceCompat rows whose switch never moved (res/values/switch.xml and its layout) and the link-time stub
+# of TvSettings' ids (stub/, apps/build_apk.sh). Each model's recipe adds its own data folder as the top layer
+# (devices/<code>/overlays/tvsettings: AndroidManifest.xml with its package, version and priority, and its values,
+# such as the Z9X's HDR format list). apps/overlays/tvsettings/README.md
+base      apps/overlays/tvsettings
+# never part of an app tree: the folder's notes
+skip      test/ README*.md .DS_Store

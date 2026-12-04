@@ -42,6 +42,7 @@ public class MenuWalkActivity extends Activity {
         echoRows(getIntent().getStringExtra("echo"));
         echoRules(getIntent().getStringExtra("echo_hide"), getIntent().getStringExtra("echo_grey"));
         echoRefuse(getIntent().getStringExtra("echo_refuse"));
+        echoToast(getIntent().getStringExtra("echo_toast"));
         final java.util.Set<FeatureId> implemented = getIntent().getBooleanExtra("rows_gate", false) ? rows() : EnumSet.allOf(FeatureId.class);
         echoTops(getIntent().getStringExtra("echo_top"));
         game = "on".equals(getIntent().getStringExtra("game"));
@@ -61,8 +62,10 @@ public class MenuWalkActivity extends Activity {
                             if (echo.containsKey((FeatureId) a[0])) {           // stored, the adapter's read-back
                                 sets.add(((FeatureId) a[0]).id + "=" + a[1]);
                                 echo.put((FeatureId) a[0], (String) a[1]);
-                                answer(() -> ((Consumer<ProjectorFeatures.Result>) a[2])
-                                        .accept(ProjectorFeatures.Result.done(echoState())));
+                                String t = toastOn.get(((FeatureId) a[0]).id + "=" + a[1]);
+                                answer(() -> ((Consumer<ProjectorFeatures.Result>) a[2]).accept(t == null
+                                        ? ProjectorFeatures.Result.done(echoState())
+                                        : ProjectorFeatures.Result.done(echoState(), ProjectorFeatures.Note.toast(t))));
                                 return null;
                             }
                             ((Consumer<ProjectorFeatures.Result>) a[2]).accept(ProjectorFeatures.Result.failed(null)); return null;
@@ -83,8 +86,10 @@ public class MenuWalkActivity extends Activity {
                         default: return null;
                     }
                 });
-        ActivityPanelHost host = ActivityPanelHost.install(getApplicationContext(),
-                (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show());
+        ActivityPanelHost host = ActivityPanelHost.install(getApplicationContext(), (c, t) -> {
+            notes.add(String.valueOf(t));                                    // dumped as walk.note
+            android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show();
+        });
         menu = new MenuController(getApplicationContext(), dev,
                 getIntent().getBooleanExtra("real_pages", false) ? realPages(dev) : null, host);
         String section = getIntent().getStringExtra("section");    // "general": All settings
@@ -154,6 +159,24 @@ public class MenuWalkActivity extends Activity {
             if (f != null) refuse.add(f);
         }
     }
+
+    /**
+     * {@code echo_toast} (comma list of id=value:res): a write of that value to an echo row is stored and answered
+     * done with the toast of string resource res, as an adapter's done-with-a-note (the X50 original frame whose stock
+     * timing step the TITAN v1.2.99 vendor refused: test/ui/original_frame_walk.py).
+     */
+    private final java.util.Map<String, String> toastOn = new java.util.LinkedHashMap<>();
+
+    private void echoToast(String s) {
+        if (s == null || s.isEmpty()) return;
+        for (String t : s.split(",")) {
+            int c = t.lastIndexOf(':');
+            if (c > 0) toastOn.put(t.substring(0, c).trim(), t.substring(c + 1).trim());
+        }
+    }
+
+    /** Every note and toast text the menu showed through the host, in order (dumped as walk.note). */
+    private static final List<String> notes = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private static java.util.Set<FeatureId> rows() {
         java.util.Set<FeatureId> out = EnumSet.noneOf(FeatureId.class);
@@ -246,6 +269,7 @@ public class MenuWalkActivity extends Activity {
             w.println("walk.gear choice=" + org.lumen.projector.panel.GearKeyPrefs.choice(getApplicationContext()).token
                     + " all=" + allCat);
             w.println("walk.set " + String.join(";", sets));
+            for (String n : notes) w.println("walk.note " + n.replace('\n', ' '));
             if (page != null) {
                 List<View> rows = page.rows();
                 for (int i = 0; i < rows.size(); i++) w.println("walk.row i=" + i + " " + describe(rows.get(i)));
@@ -358,10 +382,12 @@ public class MenuWalkActivity extends Activity {
                 + " vis=" + (v.getVisibility() == View.VISIBLE) + " on="
                 + (v instanceof org.lumen.projector.ui.Row ? ((org.lumen.projector.ui.Row) v).isRowEnabled() : v.isEnabled())
                 + " alpha=" + v.getAlpha());
-        for (String n : new String[]{"key", "title", "value", "text", "checked", "index", "known", "blank", "min", "max"}) {
+        for (String n : new String[]{"key", "title", "value", "text", "checked", "index", "known", "blank", "min", "max", "wraps"}) {
             Object o = field(v, n);
             if (o != null) s.append(' ').append(n).append('=').append(String.valueOf(o).replace('\n', ' '));
         }
+        Object opts = field(v, "options");                    // a choice row: how many options it steps through
+        if (opts instanceof CharSequence[]) s.append(" count=").append(((CharSequence[]) opts).length);
         CharSequence cd = v.getContentDescription();
         if (cd != null) s.append(" desc=").append(String.valueOf(cd).replace('\n', ' '));
         return s.toString();

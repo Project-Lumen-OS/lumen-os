@@ -4,9 +4,9 @@
 
 Usage: patch_tar.py in.tar out.tar ACTION...
   --sub PATH REGEX REPL     regex-replace inside a text file (multiline mode), keeps its metadata
-  --add PATH SRC MODE [LABEL]
-                            add or replace a file (root:root, MODE in octal, SELinux LABEL,
-                            default u:object_r:system_file:s0)
+  --add PATH SRC MODE [LABEL [UID:GID]]
+                            add or replace a file (root:root unless UID:GID, MODE in octal, SELinux
+                            LABEL, default u:object_r:system_file:s0)
   --mkdir PATH MODE [LABEL] add a directory (root:root, MODE in octal, SELinux LABEL, default
                             u:object_r:system_file:s0); a directory that already exists in the
                             tar is kept as it is (with its own label)
@@ -20,6 +20,8 @@ Usage: patch_tar.py in.tar out.tar ACTION...
 
 LABEL is optional: it is taken only when the token after MODE does not start with '--', and it
 must look like u:object_r:TYPE:s0. Without it the behaviour is exactly the old one (system_file).
+UID:GID after a LABEL is the maintainer of an added file (the Android build's fs_config: /system/bin is
+0:2000); without it the file is root:root as before.
 Files changed by --sub keep their owner, mode and xattrs (security.selinux etc.).
 New directories are written before new files, parents first. Every new file or directory must
 have its parent directory in the tar (or created by --mkdir): mkfs.erofs would otherwise invent
@@ -32,6 +34,7 @@ import tarfile
 
 LABEL = 'u:object_r:system_file:s0'
 LABEL_RX = re.compile(r'^u:object_r:[a-z0-9_]+:s0$')
+OWNER_RX = re.compile(r'^([0-9]{1,5}):([0-9]{1,5})$')
 MTIME = 1230768000
 PAX_TIMES = ('mtime', 'atime', 'ctime')
 
@@ -54,6 +57,16 @@ def opt_label(argv, j, what):
     return LABEL, j
 
 
+def opt_owner(argv, j, label_given):
+    """Optional UID:GID at argv[j], only after an explicit LABEL: ((uid, gid), next index). Absent -> ((0, 0), j)."""
+    if label_given and j < len(argv) and not argv[j].startswith('--'):
+        m = OWNER_RX.match(argv[j])
+        if not m:
+            sys.exit(f'bad owner {argv[j]!r} (want UID:GID)')
+        return (int(m.group(1)), int(m.group(2))), j + 1
+    return (0, 0), j
+
+
 def parse(argv):
     subs, adds, mkdirs, removes, i = {}, {}, {}, [], 0
     while i < len(argv):
@@ -62,7 +75,8 @@ def parse(argv):
             subs.setdefault(argv[i + 1], []).append((argv[i + 2], argv[i + 3])); i += 4
         elif a == '--add':
             label, j = opt_label(argv, i + 4, f'--add {argv[i + 1]}')
-            adds[argv[i + 1].strip('/')] = (open(argv[i + 2], 'rb').read(), int(argv[i + 3], 8), label); i = j
+            owner, j = opt_owner(argv, j, j > i + 4)
+            adds[argv[i + 1].strip('/')] = (open(argv[i + 2], 'rb').read(), int(argv[i + 3], 8), label, owner); i = j
         elif a == '--mkdir':
             mode = int(argv[i + 2], 8)
             if not 0 <= mode <= 0o7777:
@@ -81,8 +95,8 @@ def parse(argv):
     return subs, adds, mkdirs, removes
 
 
-def meta(ti, mode, label=LABEL):
-    ti.mode, ti.uid, ti.gid, ti.uname, ti.gname, ti.mtime = mode, 0, 0, '', '', MTIME
+def meta(ti, mode, label=LABEL, owner=(0, 0)):
+    ti.mode, ti.uid, ti.gid, ti.uname, ti.gname, ti.mtime = mode, owner[0], owner[1], '', '', MTIME
     ti.pax_headers = {'SCHILY.xattr.security.selinux': label + '\x00'}
     return ti
 
@@ -134,15 +148,16 @@ def main():
             ti.type = tarfile.DIRTYPE
             dst.addfile(meta(ti, mode, label)); dirs.add(path)
             print(f'mkdir {path} ({oct(mode)}, {label})')
-        for path, (data, mode, label) in adds.items():
+        for path, (data, mode, label, owner) in adds.items():
             if path in dirs:
                 sys.exit(f'--add {path}: is a directory in the tar')
             if parent(path) not in dirs:
                 sys.exit(f'--add {path}: parent {parent(path)} is not in the tar (use --mkdir)')
             ti = tarfile.TarInfo(path)
             ti.size = len(data)
-            dst.addfile(meta(ti, mode, label), io.BytesIO(data)); done.add(path)
-            print(f'added {path} ({oct(mode)}{"" if label == LABEL else ", " + label})')
+            dst.addfile(meta(ti, mode, label, owner), io.BytesIO(data)); done.add(path)
+            print(f'added {path} ({oct(mode)}{"" if label == LABEL else ", " + label}'
+                  f'{"" if owner == (0, 0) else ", %d:%d" % owner})')
     missing = (set(subs) | set(removes)) - done
     if missing:
         sys.exit(f'not found in tar: {sorted(missing)}')

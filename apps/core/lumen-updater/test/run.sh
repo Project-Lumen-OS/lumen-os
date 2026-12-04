@@ -10,8 +10,8 @@
 #   4. parity with the three updaters it replaced (test/parity/run.sh: behaviour transcript + static face);
 #   5. always the newest build (NewestTest: a fake GitHub over HTTPS on loopback) and the wiring of every path into Newest;
 #   6. deltas only for their exact source build, the full package after any delta failure (DeltaTest).
-# Host only, no device, no network (the download test talks to its own server on loopback). Writes only a temp dir. The model checks stay with each model's layer
-# (apps/Z9xUpdater/test/run.sh, apps/LumenUpdater/test/ota/run.sh, apps/Play6Updater/test/run.sh).
+# Host only, no device, no network (the download test talks to its own server on loopback). Writes only a temp dir. The model checks stay with the
+# one updater app (apps/updater/test/{fixed,neutral,recovery}/run.sh).
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
@@ -200,7 +200,7 @@ facts() {
   esac
 }
 
-for spec in "horse_popular Z9xUpdater" "goat_elegant LumenUpdater" "dragon_healthy Play6Updater"; do
+for spec in "g0082 Z9xUpdater" "g0130 LumenUpdater" "g0058 Play6Updater"; do
   set -- $spec
   A=$OUT/$2
   python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$1" --app "$2" --out "$A" --quiet
@@ -245,7 +245,7 @@ mkdir -p "$N"
   -validity 2 -storetype PKCS12 -keystore "$N/ks.p12" -storepass lumentest -keypass lumentest -noprompt 2>/dev/null
 find "$HERE/test/parity/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/stubs.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$N/stubs" -cp "$HJ:$AJ" @"$OUT/stubs.files"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device horse_popular --app Z9xUpdater --out "$N/app" --quiet
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app Z9xUpdater --out "$N/app" --quiet
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -implicit:class -d "$N/c" -cp "$N/stubs:$OUT/json:$HJ:$AJ" \
   -sourcepath "$N/app/src" "$TS/NewestTest.java"
 "$JAVA_HOME/bin/java" -Djava.io.tmpdir="$N" -Djavax.net.ssl.trustStore="$N/ks.p12" -Djavax.net.ssl.trustStorePassword=lumentest \
@@ -338,8 +338,8 @@ if hold != prop:
 req = re.search(r'REQUEST = "([^"]+)", REQUEST_VALUE = "finish"', r(S + "/Finish.java")).group(1)
 if 'static final String REQUEST = "%s";' % req not in r(S + "/Preflight.java"):
     bad.append("the gate request property differs from Preflight.REQUEST")
-rc = r(G + "/tools/devices/ota/image/lumen_ota.rc")
-if "on property:%s=finish" % req not in rc or "sys.z9x.ota.finish" not in r(G + "/tools/devices/ota/image/lumen_ota.sh"):
+rc = r(G + "/release/ota/image/lumen_ota.rc")
+if "on property:%s=finish" % req not in rc or "sys.z9x.ota.finish" not in r(G + "/release/ota/image/lumen_ota.sh"):
     bad.append("lumen_ota.rc / .sh: the finish request and its answer")
 if 'ANSWER = "sys.z9x.ota.finish"' not in r(S + "/Finish.java"):
     bad.append("Finish.ANSWER")

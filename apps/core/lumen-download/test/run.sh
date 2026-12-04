@@ -5,7 +5,7 @@
 # throttle per connection, cut connections, a server that ignores Range). Loopback only, writes only a temp dir:
 #   sh apps/core/lumen-download/test/run.sh
 # The apps' own use of it is tested with them: apps/core/lumen-updater/test/download.sh (PackageDownload) and
-# apps/LumenInstaller/test/run.sh (the image and app update downloads of Engine).
+# apps/installer/test/run.sh (the image and app update downloads of Engine).
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}

@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # check_aidl_hal_module_test.sh: tools/devices/check_aidl_hal.py on an app whose transport is the shared source module
-# apps/core/lumen-hal (org.lumen.hal.AidlTransport; the X50 eye guard, devices/g0111/app/X50EyeGuard.layers).
+# vendors/xgimi/modules/lumen-hal (org.lumen.hal.AidlTransport; the X50 eye guard, devices/g0111/app/X50EyeGuard.layers).
 #
 #   bash tools/devices/test/check_aidl_hal_module_test.sh
 #
@@ -22,12 +22,13 @@ MT=src/org/lumen/hal/AidlTransport.java
 
 copy() {
   rm -rf "$W/app" "$W/mod"; mkdir -p "$W/app" "$W/mod"
-  cp -R "$G/apps/X50EyeGuard/src" "$W/app/src"; cp -R "$G/apps/core/lumen-hal/src" "$W/mod/src"
+  cp -R "$G/apps/eyeguard/src" "$W/app/src"; cp -R "$G/vendors/xgimi/apps/eyeguard/src/." "$W/app/src/"
+  cp -R "$G/vendors/xgimi/modules/lumen-hal/src" "$W/mod/src"
 }
 run() { # dir [extra args...]
   d=$1; shift
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$d" --codes "$R/aidl_codes.tsv" \
-    --banned "$G/devices/goat_elegant/research/banned.tsv" --allowed "$R/allowed_x50eyeguard.tsv" "$@" > "$W/out" 2>&1
+    --banned "$G/devices/g0130/research/banned.tsv" --allowed "$R/allowed_x50eyeguard.tsv" "$@" > "$W/out" 2>&1
 }
 result() { # name want got pattern
   if [ "$3" = "$2" ] && grep -q -- "$4" "$W/out"; then PASS=$((PASS + 1)); echo "ok   $1: $(grep -m1 -- "$4" "$W/out")"

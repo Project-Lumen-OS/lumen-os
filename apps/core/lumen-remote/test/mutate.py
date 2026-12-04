@@ -69,11 +69,11 @@ def run(name, f, old, new):
     tmp = tempfile.mkdtemp()
     try:
         root = os.path.join(tmp, "g")
-        for rel in ("apps/core/lumen-remote", "tools/remotes", "devices/_remotes"):
+        for rel in ("apps/core/lumen-remote", "tools/remotes", "vendors/xgimi/remotes"):
             shutil.copytree(os.path.join(G, rel), os.path.join(root, rel))
         # gen_catalog.py --check (run.sh) imports the licence header helper
-        os.makedirs(os.path.join(root, "tools/ota"))
-        shutil.copy2(os.path.join(G, "tools/ota/licences.py"), os.path.join(root, "tools/ota/licences.py"))
+        os.makedirs(os.path.join(root, "release/ota"))
+        shutil.copy2(os.path.join(G, "release/ota/licences.py"), os.path.join(root, "release/ota/licences.py"))
         path = os.path.join(root, "apps/core/lumen-remote", f)
         text = open(path, encoding="utf-8").read()
         if text.count(old) != 1:

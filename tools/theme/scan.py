@@ -12,7 +12,7 @@ import os
 import re
 
 # ---------------------------------------------------------------------------------------------------------- scope
-ROOTS = ("apps", "tools/base_patch")
+ROOTS = ("apps", "vendors", "support/apps", "tools/base_patch")
 # never UI: translations, generated string tables, build output, test code, the SDK stubs
 SKIP_DIRS = {"test", "tests", "build", "out", "i18n", "sdk", "stubs", ".git", "lib", "jni", "assets"}
 SKIP_FILES = {"AndroidManifest.xml"}
@@ -21,7 +21,7 @@ THEME_FILES = {
     "tools/theme/tokens.json",
     "apps/core/lumen-ui/src/org/lumen/ui/theme/Theme.java",
     "apps/core/lumen-ui/src/org/lumen/ui/Palette.java",
-    "apps/common/tokens.xml",
+    "apps/core/lumen-ui/share/tokens.xml",
 }
 # the theme API itself (Theme, Ui, Overlays, the annotations): it is where the values live
 THEME_DIRS = ("apps/core/lumen-ui/src/org/lumen/ui/theme/",)
@@ -65,7 +65,7 @@ def generated(root):
             tok = json.load(f)
     except (OSError, ValueError):
         return set()
-    return {p for o in tok.get("xml", {}).get("outputs", []) for p in [o["path"]] + o.get("copies", [])}
+    return {o["path"] for o in tok.get("xml", {}).get("outputs", [])}
 
 
 def files(root):

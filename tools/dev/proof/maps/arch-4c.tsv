@@ -1,0 +1,36 @@
+# arch-4c-1203 (architecture cleanup 4c, the XGIMI vendor layer of the device data): the moves of the step, OLD<TAB>NEW
+# (tools/dev/proof/rename_paths.py). The family folders of devices/_family mixed four axes; under vendors/xgimi/ each
+# folder names its axis: platforms/<soc> (the chip and BSP layer), lines/<line> (a product line), hal-tables/<lib> (one
+# vendor HAL library: its code tables and the menu layer of what it cannot serve), firmware/<pkg> (one official stock
+# package). A family file keeps the name of its folder (<folder>.device.conf, .build.conf, .menu.json). The vendor's own
+# facts (vendor.conf, xgimi.device.conf), the HAL tables (devices/_hal) and the XGIMI remotes (devices/_remotes) are
+# vendor data too. No content changes in the moved files except the include= values and the path strings they cite.
+devices/_vendor/xgimi	vendors/xgimi
+devices/_hal	vendors/xgimi/hal-tables
+devices/_remotes	vendors/xgimi/remotes
+devices/_family/mt9681	vendors/xgimi/platforms/mt9681
+devices/_family/hb	vendors/xgimi/lines/hb
+devices/_family/mira	vendors/xgimi/lines/mira
+devices/_family/rs20	vendors/xgimi/lines/rs20
+devices/_family/rs30	vendors/xgimi/lines/rs30
+devices/_family/titan	vendors/xgimi/lines/titan
+devices/_family/x50	vendors/xgimi/lines/x50
+devices/_family/z9x	vendors/xgimi/lines/z9x
+devices/_family/x50ultra	vendors/xgimi/lines/x50-ultra
+devices/_family/x50ultra/x50ultra.build.conf	vendors/xgimi/lines/x50-ultra/x50-ultra.build.conf
+devices/_family/x50ultra/x50ultra.device.conf	vendors/xgimi/lines/x50-ultra/x50-ultra.device.conf
+devices/_family/x50ultra/x50ultra.menu.json	vendors/xgimi/lines/x50-ultra/x50-ultra.menu.json
+devices/_family/rs30old	vendors/xgimi/lines/rs30-v1
+devices/_family/rs30old/rs30old.build.conf	vendors/xgimi/lines/rs30-v1/rs30-v1.build.conf
+devices/_family/rs30old/rs30old.device.conf	vendors/xgimi/lines/rs30-v1/rs30-v1.device.conf
+devices/_family/rs30old/rs30old.menu.json	vendors/xgimi/lines/rs30-v1/rs30-v1.menu.json
+devices/_family/rs20-hal312	vendors/xgimi/hal-tables/gmpf-hidl-312
+devices/_family/rs20-hal312/rs20-hal312.device.conf	vendors/xgimi/hal-tables/gmpf-hidl-312/gmpf-hidl-312.device.conf
+devices/_family/rs20-hal312/rs20-hal312.menu.json	vendors/xgimi/hal-tables/gmpf-hidl-312/gmpf-hidl-312.menu.json
+devices/_family/rs20-hal330	vendors/xgimi/hal-tables/gmpf-hidl-330
+devices/_family/rs20-hal330/rs20-hal330.device.conf	vendors/xgimi/hal-tables/gmpf-hidl-330/gmpf-hidl-330.device.conf
+devices/_family/rs20-hal330/rs20-hal330.menu.json	vendors/xgimi/hal-tables/gmpf-hidl-330/gmpf-hidl-330.menu.json
+devices/_family/rs20-1650	vendors/xgimi/firmware/rs20-1.6.50
+devices/_family/rs20-1650/rs20-1650.device.conf	vendors/xgimi/firmware/rs20-1.6.50/rs20-1.6.50.device.conf
+devices/_family/rs20-1652	vendors/xgimi/firmware/rs20-1.6.52
+devices/_family/rs20-1652/rs20-1652.device.conf	vendors/xgimi/firmware/rs20-1.6.52/rs20-1.6.52.device.conf

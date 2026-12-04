@@ -3,7 +3,7 @@ package org.lumen.menu.quick;
 
 /** One line of the packed card ({@link QuickPacker}). */
 public enum LineKind {
-    /** a row of tiles: one wide tile and up to two small ones, or up to four small ones */
+    /** a row of tiles: four units, a wide tile two of them (two wide tiles, a wide one and two small ones, four small ones) */
     TILES,
     /** a slider across the card */
     SLIDER,

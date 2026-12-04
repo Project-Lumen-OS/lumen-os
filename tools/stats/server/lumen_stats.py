@@ -109,6 +109,7 @@ FAMILIES = {
         "G0125": "g0125",
         "G0155": "g0155",
         "G0170": "g0170",
+        "G0171": "g0171",
         "H0061": "h0061",
         "H0062": "h0062",
         "H0063": "h0063"
@@ -136,6 +137,7 @@ NAMES = {
     "g0125": "XGIMI RS30 Pro",
     "g0155": "XGIMI RS30 Ultra Max Flagship",
     "g0170": "XGIMI RS30 Ultra Highlight",
+    "g0171": "XGIMI RS30 Pro Flagship",
     "goat_elegant": "XGIMI Z9X HB",
     "h0061": "XGIMI TITAN Noir",
     "h0062": "XGIMI TITAN Noir Pro",

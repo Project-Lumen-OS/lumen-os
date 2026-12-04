@@ -68,6 +68,7 @@ final class HdmiPage {
                     BG.execute(() -> { HdmiPorts.setBootSource(app, port); load(); });
                 }));
         boot.setCommitDelay(MenuController.CHOICE_COMMIT_MS);
+        boot.setWraps(true);                                   // the home screen and named inputs go round
         page.add(new TextRow(app, s(R.string.lumen_m_hdmi_boot_note)));
         portsHeader = page.add(new HeaderRow(app, s(R.string.lumen_m_hdmi_inputs)));
         autoSwitch.setPending(true);

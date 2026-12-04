@@ -1,0 +1,18 @@
+{
+  "include": "vendors/xgimi/lines/rs30-flagship/rs30-flagship.menu.json",
+  "device": "g0171",
+  "model": "G0171",
+  "note": "RS30 Pro 旗舰版 (G0171, Product_athena35profs): its own stock settings tree (newsettings 6.03.06.03 of its stock v1.2.11, settings_tree_product_athena35profs, read from the official v1.2.11 FULL OTA) is the athena35ultramax tree of the G0155 node for node (383 nodes, the same order), and its feature.xml is the G0155's of the same build (v1.1.66 and v1.2.11: only a comment differs), so this profile is the G0155 one (the Flagship line layer vendors/xgimi/lines/rs30-flagship, devices/g0155/menu.json has the stock evidence of every row): iris f/2.0, f/3.0, f/4.0, f/5.5, f/7.0 and dynamic, motion compensation with the original frame (real_cinema_mode 1), the colour temperature with balanced, the RS30 picture modes and the same game menu, 3D, eye protection and HDMI rows. Its own row: VRR at any game speed, its v1.2.11 feature.xml has support_vrr_only_at_top_speed false (XGIMI opened it in the 1.1.66 build; the G0155 profile follows its v1.1.42 file, true). Facts: research/stock_v1211.tsv.",
+  "features": {
+    "network.hotspot": {"name": "Lumen RS30 Pro Flagship", "iface": "ap0"}
+  },
+  "game_menu": {"vrr_top_speed": false},
+  "sections": {
+    "keystone": {
+      "stock": "settings_tree_product_athena35profs projection_screen (G0171 V1.2.11, official FULL OTA), test/stock/projection_screen.json"
+    },
+    "picture": {
+      "stock": "settings_tree_product_athena35profs image (G0171 V1.2.11, official FULL OTA), test/stock/picture_image.json"
+    }
+  }
+}

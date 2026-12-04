@@ -69,7 +69,7 @@ public final class SignalRuleTest {
 
         // ---- Z9X HB and Z9X: the stock dapengse / dapeng lists (HDR Vivid only for HDR Vivid content, colour
         //      accuracy for SDR, HDR, HDR10)
-        for (String dev : new String[]{"goat_elegant", "horse_popular"}) {
+        for (String dev : new String[]{"g0130", "g0082"}) {
             MenuProfile p = profile(root, dev);
             check(p.ok() && p.hasSupport(FeatureId.PICTURE_MODE), dev + ": picture modes follow the content");
             eq(set("hdr_vivid"), greyed(p, Signal.SDR, "standard"), dev + ": SDR greys HDR Vivid");
@@ -110,8 +110,8 @@ public final class SignalRuleTest {
                         dev + " " + k.token + ": the Dolby Vision modes greyed, the normal ones open");
             }
         }
-        check(!profile(root, "goat_elegant").options(FeatureId.PICTURE_MODE).contains("dv_bright")
-                && !profile(root, "horse_popular").options(FeatureId.PICTURE_MODE).contains("dv_bright"),
+        check(!profile(root, "g0130").options(FeatureId.PICTURE_MODE).contains("dv_bright")
+                && !profile(root, "g0082").options(FeatureId.PICTURE_MODE).contains("dv_bright"),
                 "Z9X HB and Z9X: no Dolby Vision modes (no Dolby Vision display)");
         MenuProfile rs30 = profile(root, "g0155");
         Set<String> rs30Normal = allBut(rs30, "ai");
@@ -119,7 +119,7 @@ public final class SignalRuleTest {
         eq(rs30Normal, greyed(rs30, Signal.DOLBY, "ai"), "RS30: Dolby Vision closes every normal picture mode");
 
         // ---- Dolby Vision and the runtime list: user picture modes close too, other content leaves them open
-        MenuProfile hb = profile(root, "goat_elegant");
+        MenuProfile hb = profile(root, "g0130");
         java.util.List<String> withUser = new java.util.ArrayList<>(hb.options(FeatureId.PICTURE_MODE));
         withUser.add(CustomModes.token(101));
         MenuState dvUser = MenuState.builder().signal(Signal.DOLBY).put(FeatureId.PICTURE_MODE, "standard")
@@ -179,7 +179,7 @@ public final class SignalRuleTest {
         eq(set("ai", "hdr_vivid"), SignalRule.greyed(dv, FeatureId.PICTURE_MODE, hdr), "the hdr read alone greys by the kind");
         MenuState unread = MenuState.builder().hdr(null).build();
         check(unread.signal() == null && unread.format() == null, "no hdr read = nothing read");
-        MenuProfile p6 = profile(root, "dragon_healthy");
+        MenuProfile p6 = profile(root, "g0058");
         check(!p6.hasSupport(FeatureId.PICTURE_MODE), "Play 6: its stock tree has no support lists");
         for (Signal s : Signal.values()) eq(Collections.emptySet(), greyed(p6, s, "ai"), "Play 6 greys nothing on " + s.token);
 

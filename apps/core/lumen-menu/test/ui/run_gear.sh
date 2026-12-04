@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Settings button walk on an EMULATOR (never a user's projector): builds the test APK of each model (test/ui/build.sh)
 # and runs test/ui/gear_walk.py (Short press of the settings button: the quick settings card or All settings on Picture).
-#   sh apps/core/lumen-menu/test/ui/run_gear.sh SERIAL [OUT] [DEVICE:APP[:FIRST] ...]   (FIRST: the stock start, quick_menu)
+#   sh apps/core/lumen-menu/test/ui/run_gear.sh SERIAL [OUT] [DEVICE:APP[:FIRST] ...]   (FIRST: the start, quick_menu on
+#   every model since 2026-12-03; picture only for a profile that sets keys.gear_short picture)
 set -eu
 SERIAL=${1:?serial}; shift
 OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
@@ -10,8 +11,8 @@ OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
 ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
-[ $# -gt 0 ] || set -- h0063:X50Projector:picture g0111:X50Projector g0155:X50Projector horse_popular:Z9xProjector \
-  goat_elegant:HbProjector dragon_healthy:Play6Projector
+[ $# -gt 0 ] || set -- h0063:X50Projector g0111:X50Projector g0155:X50Projector g0082:Z9xProjector \
+  g0130:HbProjector g0058:Play6Projector
 "$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
 bad=0

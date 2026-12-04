@@ -14,14 +14,14 @@ apps/core/lumen-cec/src/org/lumen/projector/cec/CecVendorWake.java
 apps/LumenProjector/core/src/org/lumen/projector/cec/CecFrameworkWake.java
 apps/LumenProjector/core/src/org/lumen/projector/Play6App.java
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java
-apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java
-apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java
-apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/Family.java
-apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java
-devices/goat_elegant/hal/codes.tsv
-devices/goat_elegant/research/allowed.tsv
-devices/horse_popular/hal/codes.tsv
-devices/dragon_healthy/hal/codes.tsv"
+vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java
+vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java
+vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/Family.java
+vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java
+devices/g0130/hal/codes.tsv
+devices/g0130/research/allowed.tsv
+devices/g0082/hal/codes.tsv
+devices/g0058/hal/codes.tsv"
 i=0
 for f in $FILES; do i=$((i + 1)); cp "$G/$f" "$T/$i"; done
 restore() { i=0; for f in $FILES; do i=$((i + 1)); cp "$T/$i" "$G/$f"; done; }
@@ -105,15 +105,15 @@ F=apps/LumenProjector/core/src/org/lumen/projector/cec/CecFrameworkWake.java
 mutant $F 'Hal.addConnectedListener(CecVendorWake::again);' '' "Play 6: no retry after a reconnect"
 mutant $F 'CecVendorWake.Writer.FRAMEWORK, "p6-cec"' 'CecVendorWake.Writer.PAGE, "p6-cec"' "Play 6 does not follow the framework switches"
 mutant apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java 'CecVendorWake.Writer.PAGE,' 'CecVendorWake.Writer.FRAMEWORK,' "the X50 line gets a second writer next to its stock page"
-mutant apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java 'return CecSequences.vendor(new Gmpf());' 'return null;' "the X50 line has no flag for the hold"
+mutant vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java 'return CecSequences.vendor(new Gmpf());' 'return null;' "the X50 line has no flag for the hold"
 mutant apps/LumenProjector/core/src/org/lumen/projector/Play6App.java 'step("CecFrameworkWake.install", () -> org.lumen.projector.cec.CecFrameworkWake.install(app));' '' "Play 6 never installs the vendor flag"
-mutant apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.GmpfCecWake.INSTANCE;' 'return null;' "Z9X / RS 20 without the vendor flag"
-mutant apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.GmpfCecWake.INSTANCE;' 'return null;' "HB without the vendor flag"
-mutant apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.Play6CecWake.INSTANCE;' 'return null;' "Play 6 without the vendor flag"
-mutant apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java '    @Override public void install(Context app) { }' '    @Override public void install(Context app) { org.lumen.projector.cec.CecSettings.useVendorWake(null); }' "the X50 driver registers a second writer"
-mutant devices/goat_elegant/hal/codes.tsv "$(printf 'TV_SET_CEC_WAKE_UP\t52\t')" "$(printf 'TV_SET_CEC_WAKE_UP\t51\t')" "HB writes another code"
-mutant devices/goat_elegant/research/allowed.tsv "$(printf 'GmTvManager\t52\tsetCecWakeUp')" "$(printf 'GmTvManager\t51\tsetCecWakeUp')" "HB allow row of another code"
-mutant devices/horse_popular/hal/codes.tsv "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\t')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t644\t')" "Z9X writes another code"
-mutant devices/dragon_healthy/hal/codes.tsv "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\t')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t644\t')" "Play 6 writes another code"
+mutant vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.GmpfCecWake.INSTANCE;' 'return null;' "Z9X / RS 20 without the vendor flag"
+mutant vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.GmpfCecWake.INSTANCE;' 'return null;' "HB without the vendor flag"
+mutant vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/Family.java 'return org.lumen.projector.cec.Play6CecWake.INSTANCE;' 'return null;' "Play 6 without the vendor flag"
+mutant vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Cec.java '    @Override public void install(Context app) { }' '    @Override public void install(Context app) { org.lumen.projector.cec.CecSettings.useVendorWake(null); }' "the X50 driver registers a second writer"
+mutant devices/g0130/hal/codes.tsv "$(printf 'TV_SET_CEC_WAKE_UP\t52\t')" "$(printf 'TV_SET_CEC_WAKE_UP\t51\t')" "HB writes another code"
+mutant devices/g0130/research/allowed.tsv "$(printf 'GmTvManager\t52\tsetCecWakeUp')" "$(printf 'GmTvManager\t51\tsetCecWakeUp')" "HB allow row of another code"
+mutant devices/g0082/hal/codes.tsv "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\t')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t644\t')" "Z9X writes another code"
+mutant devices/g0058/hal/codes.tsv "$(printf 'GMPF_SET_CEC_WAKE_UP\t646\t')" "$(printf 'GMPF_SET_CEC_WAKE_UP\t644\t')" "Play 6 writes another code"
 echo "cec wake flag mutants: $killed killed, $alive alive"
 [ "$alive" = 0 ]

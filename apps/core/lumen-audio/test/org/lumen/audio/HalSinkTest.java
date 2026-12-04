@@ -156,17 +156,17 @@ public final class HalSinkTest {
         C.eq("PathSwitch: one switch_end writer", 1, Check.countCode(ps, "HalSink.end("));
         String[] reporters = {
                 "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioPathReporter.java",
-                "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java",
-                "apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/audio/BtAudio.java"};
+                "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java",
+                "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/audio/BtAudio.java"};
         for (String r : reporters) {
             String s = read(g, r);
             C.ok(r + ": no own sink (PathSwitch)", Check.countCode(s, "HalSink.") == 0 && installs(s) == 1);
         }
         // no switch_end / switch_start written past HalSink anywhere in the apps
-        for (String app : new String[] {"LumenProjector/vendor/xgimi/aidl-gmpf", "LumenProjector/core", "LumenProjector/host/activity", "LumenProjector/vendor/xgimi/mt9681-aidl", "Play6Projector",
-                "LumenProjector/vendor/xgimi/play6-hidl"}) {
+        for (String app : new String[] {"vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/core", "apps/LumenProjector/host/activity", "vendors/xgimi/hal/mt9681-aidl", "apps/Play6Projector",
+                "vendors/xgimi/hal/play6-hidl"}) {
             List<File> files = new java.util.ArrayList<>();
-            walk(new File(g, "apps/" + app + "/src"), files);
+            walk(new File(g, app + "/src"), files);
             for (File f : files) {
                 String s = Check.read(f);
                 C.ok(app + "/" + f.getName() + ": no switch_end past HalSink", Check.countCode(s, "\"xgimi_audiopath_switch_end=") == 0);

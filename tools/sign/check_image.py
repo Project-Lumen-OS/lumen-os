@@ -20,9 +20,9 @@ Checks (every failure is listed, exit 1 if any):
             with --base: ro.build.fingerprint / ro.product.* / ro.build.version.* identical to the base
   updater   system/app/Z9xUpdater/Z9xUpdater.apk present, signed with the release platform key,
             sysconfig initial-package-state org.lumen.updater stopped="false"
-  ota       (unless --no-ota-plumbing) the OTA init files of tools/ota/image are in the tar, byte-identical
+  ota       (unless --no-ota-plumbing) the OTA init files of release/ota/image are in the tar, byte-identical
   uires     (1.0.1) z9x_uires.sh and the replaced init.lineage.atv.scaling.rc byte-identical to
-            overlay/v1/z9x_uires; effective ro.surface_flinger.max_graphics_width/height 3840/2160;
+            devices/g0082/image/z9x_uires; effective ro.surface_flinger.max_graphics_width/height 3840/2160;
             ro.config.size_override, vendor.display-size and vendor.mstar.resize.framebuffer set once
             by that rc and by no build.prop or other init file; effective ro.config.density_override is
             the one value of every image (devices/_image/first_start_prop.txt, product build.prop) and
@@ -37,13 +37,13 @@ Checks (every failure is listed, exit 1 if any):
   blobs     public: no MediaTek/XGIMI file (by sha256 over EVERY member, and by path), the codec
             placeholders exist with size 0 (0644, root, system_lib_file), no libcodec2store, no XGIMI
             audio file; z9x_blobs.sh / z9x_blobs.rc / blobs.conf / blobs_allow.txt and the replaced xgimi_compat.rc
-            byte-identical to tools/ota/image (tools/ota/image/README.md section 2), every allow-list hash a known
+            byte-identical to release/ota/image (release/ota/image/README.md section 2), every allow-list hash a known
             MTK_SHA entry, no init file or script of ours using a dropped file; private (your own
             image): MTK codec libs allowed, reported
   gapps     public (both editions): the boot side of the user's Google services add-on (z9x_gapps.sh 0755,
             z9x_gapps.rc, gapps_allow.txt, the sysconfig layer system/etc/z9x/gapps/sysconfig/z9x-gapps.xml,
-            tools/ota/image/README.md section 2b) byte-identical to tools/ota/image, root, system_file; the allow-list passes
-            tools/ota/gapps_allow.py (only zips the add-on may take, only files the no-Google edition leaves
+            release/ota/image/README.md section 2b) byte-identical to release/ota/image, root, system_file; the allow-list passes
+            release/ota/gapps_allow.py (only zips the add-on may take, only files the no-Google edition leaves
             out). It holds hashes and paths, never a Google file; the sysconfig layer sits outside every
             sysconfig directory, so SystemConfig reads it only through z9x_gapps.sh's overlay. z9x_gapps.sh is
             the one script that may set ro.com.google.gmsversion (edition check (d) reads init files only)
@@ -78,7 +78,7 @@ sys.path.insert(0, HERE)
 import sign_tar  # noqa: E402
 
 GSI = os.path.dirname(os.path.dirname(HERE))
-OTA_IMAGE = os.path.join(GSI, "tools", "ota", "image")
+OTA_IMAGE = os.path.join(GSI, "release", "ota", "image")
 
 AB_OTA = "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig"
 # MediaTek / XGIMI binaries that must never be in a public image (public sha256 values only)
@@ -110,7 +110,7 @@ NEVER_PUBLIC = [
     r"^system/etc/xgimi/libstagefright_foundation(64)?\.so$",
     r"^system/etc/xgimi/audio_policy_configuration\.xml$",
 ]
-# public images (tools/ota/image/README.md section 2): tools/ota/image/<file> -> image path, byte-identical
+# public images (release/ota/image/README.md section 2): release/ota/image/<file> -> image path, byte-identical
 PUBLIC_FILES = {
     "z9x_blobs.sh": "system/etc/z9x/z9x_blobs.sh",
     "z9x_blobs.rc": "system/etc/init/z9x_blobs.rc",
@@ -119,7 +119,7 @@ PUBLIC_FILES = {
     "xgimi_compat_public.rc": "system/etc/init/xgimi_compat.rc",
 }
 PUBLIC_MODES = {"system/etc/z9x/z9x_blobs.sh": 0o755}
-# public images, both editions (tools/ota/image/README.md section 2b): the boot side of the Google services add-on
+# public images, both editions (release/ota/image/README.md section 2b): the boot side of the Google services add-on
 GAPPS_FILES = {
     "z9x_gapps.sh": "system/etc/z9x/z9x_gapps.sh",
     "z9x_gapps.rc": "system/etc/init/z9x_gapps.rc",
@@ -130,7 +130,7 @@ GAPPS_MODES = {"system/etc/z9x/z9x_gapps.sh": 0o755}
 # the update channel: the fixed pre-release tag z9x (since 1.0.8; images up to 1.0.7 read releases/latest/download)
 MANIFEST_BASE = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x"
 # Lumen OS without Google (GMS=0): the Google members a no-Google image must not carry (one list for
-# tools/lumen_v1.sh, this gate and tools/ota/check_release_assets.py)
+# tools/lumen_v1.sh, this gate and release/ota/check_release_assets.py)
 NOGMS_LIST = os.path.join(GSI, "tools", "lumen", "nogms_remove.txt")
 GOOGLE_PKG = re.compile(r"^(com\.google\.|com\.mtg\.|com\.android\.vending$)")
 GOOGLE_XML_PKG = ('package="com.google.android.gms"', 'package="com.google.android.gsf"', 'package="com.android.vending"')
@@ -146,7 +146,7 @@ DROPPED_USE = re.compile(r"/system/etc/xgimi/(libstagefright_foundation(64)?\.so
 PROP_FILES = ["system/build.prop", "system/system_ext/etc/build.prop", "system/product/etc/build.prop"]
 SYSCONFIG = "system/etc/sysconfig/z9x.xml"
 UPDATER = "system/app/Z9xUpdater/Z9xUpdater.apk"
-# tools/ota/image/<file> -> image path (tools/ota/image/README.md)
+# release/ota/image/<file> -> image path (release/ota/image/README.md)
 OTA_FILES = {
     "z9x_ota.rc": "system/etc/init/z9x_ota.rc",
     "z9x_ota.sh": "system/etc/z9x/z9x_ota.sh",
@@ -155,9 +155,9 @@ OTA_FILES = {
     "z9x_rescue.rc": "system/etc/init/z9x_rescue.rc",
     "z9x_rescue.sh": "system/etc/z9x/z9x_rescue.sh",
 }
-# 1.0.1 UI resolution (overlay/v1/z9x_uires/README.md): overlay/v1/z9x_uires/<file> -> image path. The rc
+# 1.0.1 UI resolution (devices/g0082/image/z9x_uires/README.md): devices/g0082/image/z9x_uires/<file> -> image path. The rc
 # replaces LineageOS's file of that path and is the only place that sets the mode props.
-UIRES = os.path.join(GSI, "overlay", "v1", "z9x_uires")
+UIRES = os.path.join(GSI, "devices", "g0082", "image", "z9x_uires")
 UIRES_FILES = {
     "z9x_uires.sh": "system/etc/z9x/z9x_uires.sh",
     "init.lineage.atv.scaling.rc": "system/product/etc/init/init.lineage.atv.scaling.rc",
@@ -375,7 +375,7 @@ def check_nogms(rd, sha, data, p, signers_tsv=None, nogms=None):
 
 def check_public_blobs(sha, size, data, meta):
     """A public image: no MediaTek / XGIMI file (by hash over every member and by path), 0-byte Codec2
-    placeholders, the z9x_blobs pieces byte-identical to tools/ota/image (tools/ota/image/README.md section 2)."""
+    placeholders, the z9x_blobs pieces byte-identical to release/ota/image (release/ota/image/README.md section 2)."""
     errs = []
     for n, h in sorted(sha.items()):
         if h in MTK_SHA:
@@ -394,10 +394,10 @@ def check_public_blobs(sha, size, data, meta):
     for src, dst in PUBLIC_FILES.items():
         s = os.path.join(OTA_IMAGE, src)
         if dst not in sha:
-            errs.append(f"blobs: {dst} missing (tools/ota/image/HANDOFF.md section 2)")
+            errs.append(f"blobs: {dst} missing (release/ota/image/HANDOFF.md section 2)")
             continue
         if not os.path.exists(s) or hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
-            errs.append(f"blobs: {dst} differs from tools/ota/image/{src}")
+            errs.append(f"blobs: {dst} differs from release/ota/image/{src}")
         want = (PUBLIC_MODES.get(dst, 0o644), 0, 0, SYSTEM_FILE)
         if dst in meta and meta[dst] != want:
             errs.append(f"blobs: {dst}: mode/uid/gid/label {meta[dst]}, expected {want}")
@@ -424,23 +424,23 @@ def check_public_blobs(sha, size, data, meta):
 
 
 def check_gapps_addon(sha, data, meta, ota_image=None):
-    """A public image: the add-on's boot side byte-identical to tools/ota/image, its allow-list by the rules of
-    tools/ota/gapps_allow.py (tools/ota/image/README.md section 2b)."""
+    """A public image: the add-on's boot side byte-identical to release/ota/image, its allow-list by the rules of
+    release/ota/gapps_allow.py (release/ota/image/README.md section 2b)."""
     ota_image = ota_image or OTA_IMAGE
     errs = []
     for src, dst in GAPPS_FILES.items():
         s = os.path.join(ota_image, src)
         if dst not in sha:
-            errs.append(f"gapps: {dst} missing (tools/ota/image/HANDOFF.md section 2b)")
+            errs.append(f"gapps: {dst} missing (release/ota/image/HANDOFF.md section 2b)")
             continue
         if not os.path.exists(s) or hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
-            errs.append(f"gapps: {dst} differs from tools/ota/image/{src}")
+            errs.append(f"gapps: {dst} differs from release/ota/image/{src}")
         want = (GAPPS_MODES.get(dst, 0o644), 0, 0, SYSTEM_FILE)
         if dst in meta and meta[dst] != want:
             errs.append(f"gapps: {dst}: mode/uid/gid/label {meta[dst]}, expected {want}")
     allow = os.path.join(ota_image, "gapps_allow.txt")
     if os.path.exists(allow):
-        sys.path.insert(0, os.path.join(GSI, "tools", "ota"))
+        sys.path.insert(0, os.path.join(GSI, "release", "ota"))
         import gapps_allow  # noqa: E402
         errs += [f"gapps: gapps_allow.txt: {e}" for e in gapps_allow.check(allow)]
     for n in sha:
@@ -515,7 +515,7 @@ def main():
     # build.prop, read last); the mode props are never in a build.prop
     for k, v in (("ro.surface_flinger.max_graphics_width", "3840"), ("ro.surface_flinger.max_graphics_height", "2160")):
         if p.get(k) != v:
-            errs.append(f"props: effective {k}={p.get(k)!r}, expected {v!r} (overlay/v1/z9x_uires/product_prop.txt)")
+            errs.append(f"props: effective {k}={p.get(k)!r}, expected {v!r} (devices/g0082/image/z9x_uires/product_prop.txt)")
     density = first_start_density()
     if density is None or p.get(DENSITY_PROP) != density:
         errs.append(f"props: effective {DENSITY_PROP}={p.get(DENSITY_PROP)!r}, expected {density!r} "
@@ -570,21 +570,21 @@ def main():
         for src, dst in OTA_FILES.items():
             s = os.path.join(OTA_IMAGE, src)
             if dst not in sha:
-                errs.append(f"ota: {dst} missing (tools/ota/image/HANDOFF.md)")
+                errs.append(f"ota: {dst} missing (release/ota/image/HANDOFF.md)")
             elif os.path.exists(s) and hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
-                errs.append(f"ota: {dst} differs from tools/ota/image/{src}")
+                errs.append(f"ota: {dst} differs from release/ota/image/{src}")
 
-    # ---- UI resolution (1.0.1): both members byte-identical to overlay/v1/z9x_uires; no other init file
+    # ---- UI resolution (1.0.1): both members byte-identical to devices/g0082/image/z9x_uires; no other init file
     # sets a mode prop (the uires rc sets them once, 'on fs')
     print("== ui resolution")
     for src, dst in UIRES_FILES.items():
         s = os.path.join(UIRES, src)
         if dst not in sha:
-            errs.append(f"uires: {dst} missing (overlay/v1/z9x_uires/README.md)")
+            errs.append(f"uires: {dst} missing (devices/g0082/image/z9x_uires/README.md)")
         elif not os.path.exists(s):
             errs.append(f"uires: no {s} to compare {dst} with")
         elif hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
-            errs.append(f"uires: {dst} differs from overlay/v1/z9x_uires/{src}")
+            errs.append(f"uires: {dst} differs from devices/g0082/image/z9x_uires/{src}")
     rc = UIRES_FILES["init.lineage.atv.scaling.rc"]
     for n in sorted(data):
         if not n.startswith(INIT_DIRS) or n == rc:

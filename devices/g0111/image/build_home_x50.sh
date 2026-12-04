@@ -1,10 +1,10 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# build_home_x50.sh: Lumen Home (apps/LumenHome) for an X50 family image, built from this tree and signed with that
+# build_home_x50.sh: Lumen Home (apps/home) for an X50 family image, built from this tree and signed with that
 # model's platform key on the Mac (t12, t11 review P0.3). The Z9X 1.0.9 base's Home talks only to org.lumen.projector,
 # which the X50 image does not have; this tree's Home picks org.lumen.x50.projector on an X50 family image
 # (ro.z9x.device=x50, proj/ProjectorTarget). The
-# Z9X image is not touched: its Home stays the pinned overlay/apps_v1 APK.
+# Z9X image is not touched: its Home stays the pinned devices/g0082/pins APK.
 #   sh devices/g0111/image/build_home_x50.sh [OUT_DIR]      default build/g0111/stage -> OUT_DIR/Z9xHome.apk
 # compose_x50.sh installs it over the base's /system/priv-app/Z9xHome/Z9xHome.apk and drops the base's oat files
 # (they were compiled for the base APK); verify_tree_x50.py HOME_APP checks it. The private key is read here only.
@@ -25,13 +25,13 @@ KEY_PK8=$KD/platform.pk8
 KEY_PEM=$G/devices/$C/certs/platform.x509.pem
 [ -f "$KEY_PK8" ] || die "no $C platform key (owner, on the Mac)"
 [ "$(certsha "$KEY_PEM")" = "$(certsha "$KD/platform.x509.pem")" ] || die "$KEY_PEM is not the certificate of the $C key"
-grep -q 'X50_IMAGE = "x50"' "$G/apps/LumenHome/src/org/lumen/home/proj/ProjectorTarget.java" \
+grep -q 'X50_IMAGE = "x50"' "$G/apps/home/src/org/lumen/home/proj/ProjectorTarget.java" \
   || die "this tree's Home has no X50 family projector target (proj/ProjectorTarget, ro.z9x.device=x50)"
 [ -f "$G/apps/core/lumen-menu/assets/fonts/InterVariable.ttf" ] || die "apps/core/lumen-menu/assets/fonts missing (Home's recipe takes the font there)"
 mkdir -p "$OUT"
 B=$(mktemp -d "${TMPDIR:-/tmp}/home_x50.XXXXXX")
 trap 'rm -rf "$B"' EXIT
-# Home's recipe (apps/LumenHome/app.layers: the shared icon set apps/core/lumen-icons) assembled first
+# Home's recipe (apps/home/app.layers: the shared icon set apps/core/lumen-icons) assembled first
 python3 -B "$G/tools/devices/assemble_app.py" --device "$C" --app Z9xHome --out "$B/tree" --quiet \
   || die "the Z9xHome recipe does not assemble"
 env -u TMDB_KEY_FILE KEY_PK8="$KEY_PK8" KEY_PEM="$KEY_PEM" BUILD_DIR="$B/build" \

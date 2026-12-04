@@ -9,7 +9,8 @@ each model of the registry: what its image is built from is recorded, and any ch
   gate.py [--root GSI] pins   [--model C ...]           run the pin rebuild check of each model in pins.tsv
 
 What a record holds (one file per model, the same lines for every model):
-  tools   sha256 of the shared build inputs (apps/build_apk.sh, apps/sdk, tools/devices, tools/build)
+  tools   sha256 of the shared build inputs (the APK step: apps/build_apk.sh and build-logic ApkBuilder.kt, apps/sdk,
+          tools/devices, tools/build)
   image   sha256 of the image inputs: every file the image descriptor names (devices/<c>/build.conf effective, through
           tools/devices/layered.py: props, overlays, tools, steps, base pin) and what tools/build/build.py files stages
   app     APP, the sha256 of its assembled tree (tools/devices/assemble_app.py --list: every source, resource and data
@@ -36,7 +37,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REC = "devices/_baseline/gate"
-TOOLS = ("apps/build_apk.sh", "apps/sdk", "tools/devices", "tools/build", "apps/check_hal_callers.py")
+TOOLS = ("apps/build_apk.sh", "build-logic/src/main/kotlin/org/lumen/gradle/ApkBuilder.kt", "apps/sdk", "tools/devices",
+         "tools/build", "apps/check_hal_callers.py")
 SKIP_DIRS = {"__pycache__", "test", ".DS_Store"}
 BP = "tools/base_patch"   # fixes in the code of base APKs and of services.jar (patch_lines)
 BP_TABLES = ("patches.tsv", "framework.tsv")
@@ -318,7 +320,9 @@ def main(argv):
     ap.add_argument("--full", action="store_true", help="pins: rebuild every pin, not only those whose inputs changed")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
-    ms = a.model or models(root)
+    sys.path.insert(0, os.path.join(root, "tools", "devices"))
+    import layered   # an old registry name (devices/ALIASES.tsv: goat_elegant) means its model code (g0130)
+    ms = [layered.resolve(root, c) for c in a.model] if a.model else models(root)
     red = 0
     if a.cmd == "pins":   # the pin rebuild check of every model whose image ships prebuilt APKs (pins.tsv)
         for c in ms:

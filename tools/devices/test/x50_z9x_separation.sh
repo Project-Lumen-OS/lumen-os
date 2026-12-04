@@ -18,7 +18,7 @@
 # image      x50_prop.txt names the X50 (ro.lumen.device g0111 = the profile's LUMEN_PROP, ro.lumen.model G0111,
 #            ro.z9x.device not z9x), takes away the Z9X OTA (manifest URL, partition list) and remove.txt the
 #            Z9X updater
-# OTA        (open since 2026-11-14) g0111 / g0100 update through tools/devices/ota with their own wire ids, channels
+# OTA        (open since 2026-11-14) g0111 / g0100 update through release/ota with their own wire ids, channels
 #            and otacerts.zip; the public prop files read the updater's beta channel on the tag x50 (never the
 #            installer's update-<id>-beta.json, never releases/latest); test images and the TITANs have no updater;
 #            the Z9X manifests and the Z9X updater name only the device z9x; check-wire passes
@@ -37,23 +37,23 @@ check() {  # name command...: passes when the command exits 0
 py() { python3 -B "$G/tools/devices/devices.py" --root "$G" "$@"; }
 reg() { py get "$1" "$2"; }
 conf() { awk -v k="$1.$2=" '{ sub(/\r$/, "") } index($0, k) == 1 { print substr($0, length(k) + 1) }' "$CONF"; }
-X=$(reg g0111 installer_id); Z=$(reg horse_popular installer_id)
-[ "$X" = x50 ] && [ "$Z" = z9x ] || { echo "installer ids: g0111 '$X', horse_popular '$Z'"; exit 1; }
+X=$(reg g0111 installer_id); Z=$(reg g0082 installer_id)
+[ "$X" = x50 ] && [ "$Z" = z9x ] || { echo "installer ids: g0111 '$X', g0082 '$Z'"; exit 1; }
 
 # ---------------------------------------------------------------- registry
 check identify_x50 test "$(py identify horse_popular G0111)" = "$(printf 'g0111\tsupported')"
-check identify_z9x test "$(py identify horse_popular G0082)" = "$(printf 'horse_popular\tsupported')"
+check identify_z9x test "$(py identify horse_popular G0082)" = "$(printf 'g0082\tsupported')"
 check identify_other_model_none eval '! py identify horse_popular G0000 >/dev/null 2>&1'
 check registry_same_family test "$(reg g0111 family)" = horse_popular
-check registry_models_apart test "$(reg g0111 models)" = G0111 -a "$(reg horse_popular models)" = G0082
-check registry_hardware_apart test "$(reg g0111 hardware)" != "$(reg horse_popular hardware)"
-check registry_fastboot_product_shared test "$(reg g0111 fastboot_product)" = "$(reg horse_popular fastboot_product)"
-check registry_keys_apart test "$(reg g0111 keys_dir)" = "~/.lumen-keys/g0111" -a "$(reg horse_popular keys_dir)" != "$(reg g0111 keys_dir)"
+check registry_models_apart test "$(reg g0111 models)" = G0111 -a "$(reg g0082 models)" = G0082
+check registry_hardware_apart test "$(reg g0111 hardware)" != "$(reg g0082 hardware)"
+check registry_fastboot_product_shared test "$(reg g0111 fastboot_product)" = "$(reg g0082 fastboot_product)"
+check registry_keys_apart test "$(reg g0111 keys_dir)" = "~/.lumen-keys/g0111" -a "$(reg g0082 keys_dir)" != "$(reg g0111 keys_dir)"
 check registry_validate eval 'py validate >/dev/null'
 
 # ---------------------------------------------------------------- installer profiles
 check profile_models test "$(conf "$X" MODEL) $(conf "$Z" MODEL)" = "G0111 G0082"
-check profile_boards test "$(conf "$X" BOARD)" = "$(reg g0111 hardware)" -a "$(conf "$Z" BOARD)" = "$(reg horse_popular hardware)"
+check profile_boards test "$(conf "$X" BOARD)" = "$(reg g0111 hardware)" -a "$(conf "$Z" BOARD)" = "$(reg g0082 hardware)"
 check profile_x50_family test "$(conf "$X" FAMILY)" = "$Z" -a -z "$(conf "$X" FB_PRODUCT)" -a -n "$(conf "$Z" FB_PRODUCT)"
 check profile_z9x_no_family test -z "$(conf "$Z" FAMILY)"
 check profile_x50_restore_file test "$(conf "$X" RESTORE_BIN)" = XGIMI_HORSEPOPULAR_XR04E.bin
@@ -112,11 +112,11 @@ check image_no_ab_ota_partitions has "-ro.product.ab_ota_partitions"
 check image_no_z9x_updater grep -q '^system/app/Z9xUpdater[[:space:]]' "$G/devices/g0111/image/remove.txt"
 
 # ---------------------------------------------------------------- OTA (open since 2026-11-14, owner order)
-check ota_x50_registry test "$(reg g0111 ota_engine) $(reg g0111 ota_wire_id) $(reg g0111 ota_tools)" = "update_engine x50 tools/devices/ota"
+check ota_x50_registry test "$(reg g0111 ota_engine) $(reg g0111 ota_wire_id) $(reg g0111 ota_conf)" = "update_engine x50 yes"
 check ota_x50_channels test "$(reg g0111 channel)" = "x50-nogms x50-test x50-beta"
 check ota_x50max_apart test "$(reg g0100 ota_wire_id) $(reg g0100 channel)" = "x50max x50max-nogms x50max-test x50max-beta"
-check ota_tools_take_x50 eval '(cd "$G/tools/devices/ota" && python3 -B -c "import sys, ota_conf; ota_conf.device(sys.argv[1], \"g0111\", publish=True); ota_conf.device(sys.argv[1], \"g0100\", publish=True)" "$G") >/dev/null 2>&1'
-check ota_tools_x50_own_certs eval '(cd "$G" && python3 -B tools/devices/ota/make_otacerts.py --device g0111 --check devices/g0111/image/otacerts.zip && python3 -B tools/devices/ota/make_otacerts.py --device g0100 --check devices/g0100/image/otacerts.zip) >/dev/null 2>&1'
+check ota_tools_take_x50 eval '(cd "$G/release/ota" && python3 -B -c "import sys, ota_conf; ota_conf.device(sys.argv[1], \"g0111\", publish=True); ota_conf.device(sys.argv[1], \"g0100\", publish=True)" "$G") >/dev/null 2>&1'
+check ota_tools_x50_own_certs eval '(cd "$G" && python3 -B release/ota/make_otacerts.py --device g0111 --check devices/g0111/image/otacerts.zip && python3 -B release/ota/make_otacerts.py --device g0100 --check devices/g0100/image/otacerts.zip) >/dev/null 2>&1'
 check ota_otacerts_apart eval '! cmp -s "$G/devices/g0111/image/otacerts.zip" "$G/devices/g0100/image/otacerts.zip"'
 XU=$G/devices/g0111/image/x50_prop_pub.txt
 XM=$G/devices/g0111/image/x50max_prop_pub.txt
@@ -132,11 +132,11 @@ check ota_pub_version_code eval 'grep -qxF "+ro.lumen.version_code=@VC@" "$XU" &
 check ota_test_image_none eval '! grep -q "ro.lumen.ota" "$XP"'
 # the TITAN have updates since titan-open-1129 (their own wire ids), from their family file; the shared X50 recipe file
 # (also the RS 20's) and the platform file never derive the ota flag
-check ota_titan eval 'for c in h0061 h0062 h0063; do grep -qx "+ro.lumen.ota.gate=1" "$G/devices/$c/image/${c}_prop_pub.txt" && python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qx "derive=ota:pub" || exit 1; done; ! cat "$G/devices/_family/x50/x50.build.conf" "$G/devices/_family/mt9681/mt9681.build.conf" | grep -q "^derive=.*ota"'
+check ota_titan eval 'for c in h0061 h0062 h0063; do grep -qx "+ro.lumen.ota.gate=1" "$G/devices/$c/image/${c}_prop_pub.txt" && python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qx "derive=ota:pub" || exit 1; done; ! cat "$G/vendors/xgimi/lines/x50/x50.build.conf" "$G/vendors/xgimi/platforms/mt9681/mt9681.build.conf" | grep -q "^derive=.*ota"'
 check ota_gate_aidl grep -qx "hal=aidl" "$G/devices/g0111/image/ota_gate.conf"
 check ota_derive eval 'python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -qx "derive=ota:pub" && python3 "$G/tools/devices/layered.py" "$G/devices/g0100/build.conf" | grep -qx "derive=ota:pub"'
-check ota_z9x_manifest_device grep -q '"device": "z9x"' "$G/tools/ota/make_manifest.py"
-check ota_z9x_updater_device grep -qF '.device("z9x")' "$G/apps/Z9xUpdater/src/org/lumen/updater/Target.java"
+check ota_z9x_manifest_device grep -q '"device": "z9x"' "$G/release/ota/make_manifest.py"
+check ota_z9x_updater_device grep -qx 'device z9x' "$G/devices/g0082/apps/updater/target.spec"
 check ota_check_wire eval 'py check-wire >/dev/null'
 
 echo "x50 / z9x separation: $PASS passed, $FAIL failed"

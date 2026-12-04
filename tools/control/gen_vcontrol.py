@@ -18,7 +18,7 @@ import menu_layers  # noqa: E402
 TSV = os.path.join("devices", "_control", "vcontrol.tsv")
 OUT = os.path.join("apps", "core", "lumen-control", "src", "org", "lumen", "control", "vcontrol", "VcontrolModels.java")
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
-sys.path.insert(0, os.path.join(GSI, "tools", "ota"))
+sys.path.insert(0, os.path.join(GSI, "release", "ota"))
 import devices  # noqa: E402
 import licences  # noqa: E402
 
@@ -89,7 +89,7 @@ def wiring(root=GSI):
             words = [ln.split() for ln in assemble_app.recipe_text(root, codename, path).splitlines()]
             if ["module", "lumen-control"] in words:
                 # the app layer: the last top or base layer with a manifest (a family recipe's top may hold only
-                # generated code classes over the app as base, devices/_family/rs20/app/Z9xProjector.layers)
+                # generated code classes over the app as base, vendors/xgimi/lines/rs20/app/Z9xProjector.layers)
                 layers = [w[1] for w in words if len(w) >= 2 and w[0] in ("top", "base")]
                 apps = [x for x in layers if os.path.isfile(os.path.join(root, x, "AndroidManifest.xml"))]
                 recipes.append((name, apps[-1:], path))

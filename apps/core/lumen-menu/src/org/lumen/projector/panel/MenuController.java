@@ -220,6 +220,8 @@ public final class MenuController {
     private QpdPanel panel;
     /** The stock picture adjustment: the menu hides, a three row strip adjusts (null until first used). */
     private AdjustMode adjust;
+    /** The window the picture strip shows in (AdjustMode), null without a strip. */
+    private QpdPanel stripPanel;
     private OutputPages outputs;
     private MenuState state;
     private String lastAllCat;
@@ -248,6 +250,13 @@ public final class MenuController {
     private QuickCatalog quickCatalog;
     private QuickLayout quickDefaults, quickStored, quickShown;
     private QuickEditMode edit;
+    /**
+     * The menu window the pencil editor lives in (its sheet beside that window's card). The editor ends with that
+     * window: when it closes, and before another window replaces it (user report 2026-12-01: the brightness key, then
+     * the settings key put a new card on screen while the editor's window was still on its way out; its close never
+     * reached the editor, every tile's OK went to an editor that was not there and only the arrows worked).
+     */
+    private QpdPanel editPanel;
     /** Tiles by id and look ("id|kind"), so a look change in the editor keeps each look's view. */
     private final Map<String, QpdTile> tileViews = new HashMap<>();
     /** Number sliders the user put on the card (the volume, a picture slider), by feature. */
@@ -607,6 +616,7 @@ public final class MenuController {
                     else refresh();
                 }));
                 cr.setCommitDelay(FeatureId.PICTURE_MODE == f ? PICTURE_MODE_COMMIT_MS : CHOICE_COMMIT_MS);
+                cr.setWraps(profile.wraps(f));                     // named modes go round, levels stop (menu.json "ordered")
                 if (FeatureId.PICTURE_MODE == f) cr.setOnOpen(() -> safe("picture mode list", this::openModeList));
                 row = p.add(cr);
                 TextRow note = p.add(new TextRow(app, ""));
@@ -1267,14 +1277,50 @@ public final class MenuController {
         if (panel == null || !panel.isShowing() || panel.isBar()) return;
         while (panel.depth() > 1 && panel.pop()) { /* the editor takes the panel's place */ }
         loadQuick();
+        editPanel = panel;
         edit = new QuickEditMode(app, editHost, quickCatalog, quickDefaults, quickShown, quickStored);
         edit.start();
+    }
+
+    /** True while the pencil editor shows in the window on screen (its sheet beside the card): it takes OK itself. */
+    private boolean editing() {
+        return edit != null && panel != null && panel == editPanel && panel.hasSide();
+    }
+
+    /**
+     * Ends the pencil editor as Готово does (a move is given back, the rest stored when changed), also when its close
+     * fails: the editor never outlives its window.
+     */
+    private void endEditor() {
+        QuickEditMode e = edit;
+        if (e == null) return;
+        try {
+            e.close();
+        } catch (Throwable t) {
+            Log.w(TAG, "editor close: " + t);
+        } finally {
+            if (edit == e) {
+                edit = null;
+                editPanel = null;
+                loadQuick();
+            }
+        }
+    }
+
+    /**
+     * Another window replaces {@code old} (the brightness bar, a section opened by a remote key, All settings over the
+     * bar): the editor and the picture strip of {@code old} end first, as when it closes.
+     */
+    private void leaving(QpdPanel old) {
+        if (old == null) return;
+        if (edit != null && editPanel == old) endEditor();
+        if (adjust != null && adjust.active() && stripPanel == old) adjust.stop();
     }
 
     private final QuickEditMode.Host editHost = new QuickEditMode.Host() {
         @Override public void preview(QuickLayout l) { showQuick(l); }
         @Override public QpdCard card() { return card; }
-        @Override public QpdPanel panel() { return panel; }
+        @Override public QpdPanel panel() { return editPanel != null ? editPanel : panel; }
         @Override public CharSequence title(String id) { return quickTitle(id); }
         @Override public int icon(String id) { return quickIcon(id); }
         @Override public CharSequence groupTitle(String g) {
@@ -1286,13 +1332,15 @@ public final class MenuController {
             return QuickSearch.open(app, now, then);
         }
         @Override public void done(boolean store, QuickLayout value) {
+            QpdPanel own = editPanel;
             edit = null;
+            editPanel = null;
             if (store && !(value == null ? quickStore.clear() : quickStore.save(QuickLayoutJson.write(value)))) {
                 host.toast(R.string.lumen_m_toast_failed);
             }
             loadQuick();
             card.remember(QuickCatalog.EDIT);
-            if (panel != null && panel.isShowing()) card.focusRemembered();
+            if (panel != null && panel == own && panel.isShowing()) card.focusRemembered();   // Готово: back on the pencil
         }
     };
 
@@ -1456,8 +1504,12 @@ public final class MenuController {
         show(null);
     }
 
-    /** Opens the card, or the popup of a section ("general" = All settings, "lamp" = the light bar). */
+    /**
+     * Opens the card, or the popup of a section ("general" = All settings, "lamp" = the light bar). A place a remote
+     * key opened (MenuRequest.KEY) opens the same way, and BACK on its page closes the menu ({@link #showByKey}).
+     */
     public void show(String section) {
+        if (MenuRequest.byKey(section)) { showByKey(MenuRequest.unkey(section)); return; }
         if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }
         if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }
         if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }
@@ -1471,6 +1523,27 @@ public final class MenuController {
         }
         if (section != null && spec.hasSection(section) && refusedPage(section)) return;
         show(section, null);
+    }
+
+    /** Opens of a page stack in the menu window (openSection, openAll): {@link #keyOpened} names the key's page after one. */
+    private int opens;
+
+    /**
+     * A place a remote key opened (MenuRequest.KEY: a key action of the stock custom keys, the picture keys, the keystone
+     * key): as {@link #show(String)}, and BACK on the page it opened closes the menu at once; a page the user opens from
+     * there goes back to it first (QpdPanel KeyEntry). Stock newsettings SettingTreeCell.pageBack closes the settings
+     * window when its stack holds the one page an outside caller opened. TITAN Noir Max user, beta19: BACK went to the
+     * card first, a second BACK closed.
+     */
+    private void showByKey(String place) {
+        int before = opens;
+        show(place);
+        keyOpened(before);
+    }
+
+    /** After a key's open: the page now on top of the menu window is the key's, when that open showed a page stack. */
+    private void keyOpened(int before) {
+        if (opens != before && ours() && !panel.isBar()) panel.keyOpened();
     }
 
     /**
@@ -1534,11 +1607,13 @@ public final class MenuController {
             }
 
             @Override public void openOn(View row) {
+                int before = opens;
                 Page pro = proPage();
                 showProPage();
                 if (pro != null && panel != null && panel.isShowing() && panel.currentPage() == pro) {
-                    PageAccess.activate((Row) row);           // the row's own open: its page above, BACK to this one
+                    PageAccess.activate((Row) row);           // the row's own open: its page above
                 }
+                keyOpened(before);                            // a remote key's page: BACK on it closes the menu
             }
 
             @Override public PanelHost host() { return host; }
@@ -1603,6 +1678,7 @@ public final class MenuController {
 
     /** As {@link #openSection(String, View)} with {@code above} (a page that row opens) on top, BACK leads to the row. */
     private void openSection(String key, View focusRow, Page above) {
+        opens++;
         List<Page> open = new ArrayList<>();
         Page target = popupPage(key);
         popupUntouched = target != null && focusRow == null;
@@ -1632,6 +1708,7 @@ public final class MenuController {
             panel.resetAutoHide();
             return;
         }
+        leaving(panel);
         freshOpen();
         QpdPanel v = new QpdPanel(root, card, qpdHost, false);   // fresh page stack each open; rows are reused
         for (Page p : open) v.push(p);                          // before the window exists: no slide
@@ -1649,6 +1726,7 @@ public final class MenuController {
             panel.resetAutoHide();
             return;
         }
+        leaving(panel);
         freshOpen();
         QpdPanel v = new QpdPanel(root, card, qpdHost, true);
         if (panel != null && panel.isShowing()) host.dismiss(panel);
@@ -1696,6 +1774,7 @@ public final class MenuController {
 
     private void openAll(String category, View focusRow) {
         popupUntouched = false;
+        opens++;
         loadFull(false);
         List<QpdPanel.Cat> cats = new ArrayList<>();
         for (String c : spec.allSettings) {
@@ -1713,6 +1792,7 @@ public final class MenuController {
             panel.resetAutoHide();
             return;
         }
+        leaving(panel);
         freshOpen();
         QpdPanel v = new QpdPanel(root, card, qpdHost, false);
         v.openAll(cats, idx, MenuSpec.GENERAL, focusRow);     // before the window exists: no slide
@@ -1728,7 +1808,7 @@ public final class MenuController {
 
     private void onTile(String id) {
         if (panel == null || !panel.isShowing()) return;      // closed during the press
-        if (edit != null) return;                             // the editor takes OK itself
+        if (editing()) return;                                // the editor takes OK itself
         card.remember(id);
         if (MenuSpec.GENERAL.equals(id)) { openAll(null, null); return; }
         if (MenuSpec.THEME.equals(id)) { cycleTheme(); return; }
@@ -2177,7 +2257,7 @@ public final class MenuController {
         int towardsEnd = towardsStart == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
         int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStart ? -1 : 0;
         if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too
-        if (edit != null && panel != null && panel.hasSide()) return edit.onKey(ev);   // the pencil editor's keys
+        if (editing()) return edit.onKey(ev);                 // the pencil editor's keys
         if (fullEdit != null && panel != null && fullEdit.onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor
         if (adjust().onKey(ev, f)) return true;               // OK on a picture setting: the strip, its UP / DOWN / OK / BACK
         // BACK while an equalizer band is being adjusted only ends adjusting
@@ -2593,7 +2673,12 @@ public final class MenuController {
 
     private AdjustMode adjust() {
         if (adjust == null) adjust = new AdjustMode(app, new AdjustMode.Menu() {
-            @Override public void showStrip(AdjustStrip strip) { if (panel != null) panel.showStrip(strip); }
+            @Override public void showStrip(AdjustStrip strip) {
+                if (strip != null) stripPanel = panel;              // the strip lives in this window and ends with it
+                QpdPanel in = strip == null && stripPanel != null ? stripPanel : panel;
+                if (strip == null) stripPanel = null;
+                if (in != null) in.showStrip(strip);
+            }
             @Override public List<View> pageRows() {
                 Page p = panel == null ? null : panel.currentPage();
                 return p == null ? Collections.emptyList() : p.rows();
@@ -2824,8 +2909,8 @@ public final class MenuController {
     private final QpdPanel.Host qpdHost = new QpdPanel.Host() {
         @Override public boolean onKey(KeyEvent ev) { return MenuController.this.onKey(ev); }
         @Override public void onClosed(QpdPanel p) {
-            if (edit != null && panel == p) edit.close();      // closed while editing: as Готово (stored when changed)
-            if (adjust != null && panel == p) adjust.stop();   // closed while adjusting: the strip goes too
+            if (edit != null && (panel == p || editPanel == p)) endEditor();   // closed while editing: as Готово
+            if (adjust != null && (panel == p || stripPanel == p)) adjust.stop();   // closed while adjusting: the strip goes too
             if (p.allCategory() != null) lastAllCat = p.allCategory();
             boostAsk.cancel();
             sliderOff.cancel();
@@ -2855,7 +2940,7 @@ public final class MenuController {
             QpdTile t = k == null ? null : card.tile(k);
             return t == null || t.kind == QpdTile.SMALL || t.kind == QpdTile.ROUND ? null : t.value();
         }
-        @Override public boolean onSideBack() { return edit != null && edit.onBack(); }
+        @Override public boolean onSideBack() { return editing() && edit.onBack(); }
         @Override public boolean hasPopup(String key) {
             if (FeatureId.EYE.id.equals(key) && !eyeHasPopup()) return false;   // a switch only: OK is all it does
             if (quickItem(key)) return FeatureId.of(key).kind != FeatureKind.ACTION && quickPage(key) != null;

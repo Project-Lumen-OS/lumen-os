@@ -123,7 +123,7 @@ for p in profiles:
     j = json.loads(read(p))
     if "settings.report" not in j.get("features", {}):
         fail("%s does not name settings.report" % os.path.relpath(p, G))
-    ad = os.path.join(G, j["adapter"])
+    ad = os.path.join(G, menu_layers.adapter_source(G, j["adapter"]))
     if os.path.isfile(ad) and "SETTINGS_REPORT" in read(ad):
         fail("%s: the adapter handles settings.report (the menu opens module screens itself)" % j["device"])
 MC = read(os.path.join(G, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"))
@@ -196,7 +196,7 @@ for f, w in wiring:
 print("ok   consent wiring: %d lines" % len(wiring))
 
 left = []
-for root, _, fs in os.walk(os.path.join(G, "apps")):
+for root, _, fs in (w for a in ("apps", "support/apps") for w in os.walk(os.path.join(G, a))):
     for f in fs:
         if f.endswith((".java", ".xml", ".layers")):
             p = os.path.join(root, f)
@@ -221,7 +221,7 @@ for f in senders:
     if "Intent.FLAG_RECEIVER_REGISTERED_ONLY" not in src:
         fail("%s: STANDBY_CHANGED is no longer for registered receivers" % f)
 for k, path in (("STANDBY_ACTIVITY", "apps/%s/src/org/lumen/projector/power/StandbyActivity.java"),
-                ("HDMI_VIEWER", "apps/LumenTvInput/src/org/lumen/tvinput/PassthroughActivity.java")):
+                ("HDMI_VIEWER", "apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java")):
     comp = re.search(r'%s = "([^"/]+)/([^"]+)"' % k, AL)
     pkg, cls = comp.group(1), comp.group(2)
     for app in (["LumenProjector/core"] if k == "STANDBY_ACTIVITY" else [None]):   # one StandbyActivity since step 2b
@@ -229,7 +229,7 @@ for k, path in (("STANDBY_ACTIVITY", "apps/%s/src/org/lumen/projector/power/Stan
         if not os.path.isfile(p) or ("class " + cls.rsplit(".", 1)[1]) not in read(p) \
                 or ("package " + cls.rsplit(".", 1)[0] + ";") not in read(p):
             fail("Alive.%s names %s/%s, not found at %s" % (k, pkg, cls, os.path.relpath(p, G)))
-    man = os.path.join(G, "apps", "LumenTvInput" if k == "HDMI_VIEWER" else "LumenProjector/core", "AndroidManifest.xml")
+    man = os.path.join(G, "apps", "tvinput" if k == "HDMI_VIEWER" else "LumenProjector/core", "AndroidManifest.xml")
     if 'package="%s"' % pkg not in read(man):
         fail("Alive.%s: package %s is not the one of %s" % (k, pkg, os.path.relpath(man, G)))
 print("ok   unexpected-stop watch: standby contract of %d senders, standby screen and HDMI viewer" % len(senders))

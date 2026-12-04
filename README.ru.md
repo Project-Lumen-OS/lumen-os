@@ -77,7 +77,6 @@ Lumen OS обновляется сама. Программа обновлени�
 - [Lumen OS Live](https://github.com/Project-Lumen-OS/lumen-installer)
 - [Сообщить о проблеме](https://github.com/Project-Lumen-OS/lumen-os/issues)
 - [Что нового в каждой версии](CHANGELOG.md)
-- [Собрать Lumen OS самому](docs/selfbuild/ru.md)
 
 ## Поддержать проект
 

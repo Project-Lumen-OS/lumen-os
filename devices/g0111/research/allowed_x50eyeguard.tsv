@@ -1,8 +1,8 @@
-# allowed_x50eyeguard.tsv: the complete list of gmpf calls the X50 eye-protection fail-safe (apps/X50EyeGuard,
+# allowed_x50eyeguard.tsv: the complete list of gmpf calls the X50 eye-protection fail-safe (apps/eyeguard,
 # org.lumen.x50.eyeguard) may send on the X50 (G0111, X50 Ultra, mt9681, stock v1.2.64). Every row is a Call of
-# apps/X50EyeGuard/src/org/lumen/x50/eyeguard/Gmpf.java and every Call a row (rule 6 of tools/devices/check_aidl_hal.py,
+# vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Gmpf.java and every Call a row (rule 6 of tools/devices/check_aidl_hal.py,
 # which the app's test/run.sh runs on its sources and on its dex, with research/aidl_codes.tsv and
-# devices/goat_elegant/research/banned.tsv).
+# devices/g0130/research/banned.tsv).
 # 2026-11-07 boot handshake (B1): every vendor
 # human-detection path waits for SystemManager 32 setBootAnimState(2), so the app sends the stock handshake (32 with 1
 # and 2, 36 with 1, PowerManager 2 with 0 and 1, each value a constant of one Gmpf method). These are per-boot runtime

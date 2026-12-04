@@ -119,20 +119,20 @@ public final class Check {
         return null;
     }
 
-    /** The codenames of the models of FAMILY (devices/_family/<FAMILY>/, every model whose include chain names it),
+    /** The codenames of the models of FAMILY (vendors/<v>/<axis>/<FAMILY>/, every model whose include chain names it),
      *  sorted: tools/devices/layered.py --members, so a new model is checked without editing a test. */
     public static java.util.List<String> members(File gsi, String family) throws Exception {
         return java.util.Arrays.asList(run(gsi, "python3", new File(gsi, "tools/devices/layered.py").getPath(), "--members",
                 gsi.getPath(), family).trim().split("\\s+"));
     }
 
-    /** The family folders of a model's device.conf include chain, nearest first (tools/devices/layered.py --files: the
-     *  descriptor, then each devices/_family/<f>/ file it reads). */
+    /** The family folders of a model's device.conf include chain relative to the tree, nearest first (tools/devices/
+     *  layered.py --files: the descriptor, then each vendors/<v>/<axis>/<f>/ file it reads). */
     public static java.util.List<String> families(File gsi, String codename) throws Exception {
         java.util.List<String> out = new java.util.ArrayList<>();
         String files = run(gsi, "python3", new File(gsi, "tools/devices/layered.py").getPath(), "--files",
                 new File(gsi, "devices/" + codename + "/device.conf").getPath());
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("devices/_family/([^/\\s]+)/").matcher(files);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(vendors/[^/\\s]+/(?:platforms|lines|hal-tables|firmware)/[^/\\s]+)/").matcher(files);
         while (m.find()) if (!out.contains(m.group(1))) out.add(m.group(1));
         return out;
     }

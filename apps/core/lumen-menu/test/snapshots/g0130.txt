@@ -1,0 +1,162 @@
+device goat_elegant model G0130
+card
+  top: round theme | round general
+  row 1: wide keystone.ak_now | small keystone | small zoom
+  row 2: wide picture | small sound | small focus
+  row 3: wide input | small bluetooth | small network
+  row 4: wide game | small projection (yields) | small mirroring | small eye
+  slider: lamp 1..10, Boost at 11 (hint: brighter)
+section keystone  (stock order: settings_tree_product_dapengse = settings_tree_product_dapenghm = settings_tree_product_dapengfhm projection_screen (G0130 V6.16.24, G0148 V6.17.12), test/stock/projection_screen.json)
+  action keystone.ak_now
+  action keystone.fit_now
+  screen keystone.manual
+  action focus.af_now
+  screen focus.manual
+  page focus.settings
+  -- auto_correction
+  toggle keystone.on_power
+  toggle keystone.on_move
+  toggle keystone.obstacle
+  toggle keystone.curtain  hint picture curtain_fit
+  -- size_position
+  screen zoom
+  -- smart
+  screen keystone.wall_color
+  -- more
+  action keystone.restore
+  choice projection.mode [auto, table, ceiling]
+  toggle projection.rear  hint picture rear_projection
+section focus
+  action focus.af_now
+  screen focus.manual
+  toggle focus.smart
+  info focus.guide  hint picture focus_guide_front
+section lamp
+  slider lamp 1..10
+  toggle boost
+section picture
+  choice picture.mode [ai, standard, sport, color_accuracy, hdr_vivid, performance]  support color_accuracy for sdr hdr hdr10, hdr_vivid for hdr_vivid  hint picture picture_mode
+  action picture.custom_new
+  choice picture.custom_base [standard, sport, color_accuracy]
+  slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
+  choice picture.color_temp [standard, movie]
+  choice picture.memc [off, low, medium, high] ordered
+  screen picture.pro
+  action picture.reset
+  page picture.inputs
+  action picture.custom_delete
+  action picture.reset_all
+  toggle picture.anti_rbe
+  -- hdmi
+  choice hdmi.range [auto, full, limited]
+  choice hdmi.edid [compat, enhanced] ordered
+  choice picture.aspect [auto, r16_9, r4_3, original]
+section sound
+  choice sound.mode [ai, music, movie, karaoke, sports]
+  toggle sound.earc
+  output page sound.output [auto, speaker, arc, wired, bt, usb] jack manual
+    at its bottom sound.format [pcm, passthrough, auto]
+  toggle sound.key_tone
+section projection
+  choice projection.mode [auto, table, ceiling]
+  toggle projection.rear  hint picture rear_projection
+section game
+  choice game.mode [off, on, auto] ordered
+  choice game.speed [basic_hfr, top_speed_hfr] ordered
+  choice game.allm [signal, device]
+  toggle game.picture_free
+section eye
+  choice eye [off, on] ordered
+section network
+  screen network.wifi
+  -- line
+  toggle network.hotspot
+  screen network.hotspot_name
+  screen network.hotspot_password
+  action network.hotspot_reset
+section source
+  screen source.list
+  screen settings.cec
+  screen settings.hdmi
+section bluetooth
+  screen bluetooth.add
+  toggle bluetooth.abs_volume
+section general
+  -- language_time
+  screen settings.language
+  screen settings.date_time
+  choice voice.language [system, ru, en, uk, kk, de, fr, es, it, pt, pl, tr, zh, ja, ko, ar]
+  -- power
+  choice settings.power_key [power_menu, sleep]
+  screen settings.sleep_timer
+  -- display_menu
+  choice eye [off, on] ordered
+  choice eye.elder_color [off, low, medium, high] ordered
+  choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
+  choice settings.menu_side [left, right] ordered
+  choice settings.menu_density [normal, compact]
+  -- remote_voice
+  screen settings.remote
+  screen settings.remote_keys
+  choice settings.gear_key [quick_menu, picture]
+  toggle voice.speak
+  screen voice.key
+  -- apps_devices
+  choice settings.launcher [lumen, classic]
+  screen settings.recents
+  screen settings.casting
+  screen settings.parental
+  -- more
+  page settings.advanced
+  -- storage_updates
+  screen settings.storage
+  screen settings.update
+  screen settings.about
+  -- help
+  screen settings.report
+  toggle settings.stats
+  screen settings.licences
+  screen settings.system
+section developer
+  screen signal.panel
+  screen sensors.panel
+  toggle signal.pin
+  choice signal.refresh [normal, fast] ordered
+  info settings.temperature
+  screen settings.diagnostics
+  screen dev.mirror_diag
+  -- system
+  screen settings.ui_resolution
+  screen dev.system_info
+  toggle dev.network_adb
+  screen dev.android
+page picture.inputs
+  toggle picture.inputs.same
+  action picture.inputs.copy
+  action picture.inputs.undo
+page settings.power_on_off
+  choice power.boot_source [home, hdmi1, hdmi2]
+  toggle power.on_music
+  toggle power.on_ac
+page settings.advanced
+  page settings.power_on_off
+page focus.settings
+  toggle focus.smart
+  info focus.guide  hint picture focus_guide_front
+popup keystone (rows with a tile of their own left out)
+  keystone.fit_now
+  keystone.manual
+  -- auto_correction
+  keystone.on_power
+  keystone.on_move
+  keystone.obstacle
+  keystone.curtain
+  -- smart
+  keystone.wall_color
+  -- more
+  keystone.restore
+all settings: general keystone picture network source bluetooth sound developer
+keys: gear short quick_menu, gear long game_menu, eye_gear_short restore_off
+game menu: lat vrr hfr pic dark ar aim fps
+  themes: ps xbox switch pad apple windows computer, CEC detection on
+pending (not shown): hint.keystone.ak_now game.color_space game.hdr

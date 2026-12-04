@@ -59,8 +59,8 @@ def main():
     try:
         base = os.path.join(tmp, "tree")
         subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/assemble_app.py"), "--root", G, "--device",
-                        "horse_popular", "--app", "Z9xProjector", "--out", base], check=True, stdout=subprocess.DEVNULL)
-        prof0 = menu_layers.materialize(os.path.join(G, "devices/horse_popular/menu.json"))   # the effective profile
+                        "g0082", "--app", "Z9xProjector", "--out", base], check=True, stdout=subprocess.DEVNULL)
+        prof0 = menu_layers.materialize(os.path.join(G, "devices/g0082/menu.json"))   # the effective profile
         env0 = dict(os.environ, RENDER_TREE=base, RENDER_PROFILE=prof0)
         r = subprocess.run(["sh", os.path.join(HERE, "run.sh")], env=env0, capture_output=True, text=True)
         if r.returncode != 0:

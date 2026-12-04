@@ -12,7 +12,7 @@ post-fs-data; X50 dump vendor/etc/init/xgimi.hardware.gmpf-service.rc). And the 
 ~30000 FaceCutoutBin lines per boot, which push the first ~24 s of every boot out of the rotating logcat
 , so the capture silences that tag next to Motion_det_ctl.
 The edit: every gmpf_main becomes xgimi_middle (service state, pid and boot time props, messages), the pidof fallback
-names the HAL's process, and the logcat filter gains FaceCutoutBin:S. The Z9X file in overlay/v1 is not touched.
+names the HAL's process, and the logcat filter gains FaceCutoutBin:S. The Z9X file in devices/g0082/image/v1 is not touched.
 Exit 0 = OK, 1 = the base is not the expected script or NEW is not the edit, 2 = usage.
 """
 import sys

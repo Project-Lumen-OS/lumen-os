@@ -122,7 +122,7 @@ final class QuickEditMode {
         QpdCard c = card();
         int[] at = c.focusedCell();
         if (at == null) { c.focusRemembered(); return; }
-        int[] to = QpdLayout.move(c.rows(), at[0], at[1], dir, k -> false, k -> false);
+        int[] to = QpdLayout.move(c.rows(), at[0], at[1], dir, k -> false, k -> false, false, c::span);
         if (to == null) {
             if (QpdLayout.toward(dir, right()) == QpdLayout.RIGHT) focusSheet(null);   // the key towards the sheet
             return;

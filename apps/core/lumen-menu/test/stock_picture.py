@@ -103,12 +103,19 @@ NODES = {
 #    holds (the last of the anchors the group has)
 #  - picture.dble_off_3d: the Lumen option Turn off DBLE in 3D (off = stock), right under the 3D row it acts with, on a
 #    tree with the family's dynamic black switch (a row of DBLE_ROWS on its picture settings page)
+#  - picture.native_fps_off_3d: the Lumen option Turn off Original frame rate in 3D (off = stock), right under the DBLE
+#    option (under the 3D row where the tree has no DBLE), on a profile that lists it: the tree alone does not tell (the
+#    option is Lumen's, on the models whose motion compensation offers the original frame); which model offers it is the
+#    adapter's (X50Features.withFrameOff3d, X50FeaturesTest)
 #  - picture.iris_light: the Lumen option Allow lowering brightness at F5.5 and F7 (off = stock), right under the iris
 LUMEN_AFTER = [("picture.dv_screen", "picture.mode"), ("picture.inputs", "picture.reset"),
                ("picture.keep_contrast", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
                                           "picture.db_page", "picture.dynamic_black", "picture.black_tuning")),
-               ("picture.dble_off_3d", "picture.3d"), ("picture.iris_light", "picture.iris")]
+               ("picture.dble_off_3d", "picture.3d"), ("picture.native_fps_off_3d", ("picture.3d", "picture.dble_off_3d")),
+               ("picture.iris_light", "picture.iris")]
 DBLE_ROWS = {"picture.db_page", "picture.dynamic_black"}
+# the Lumen rows placed only on a profile that lists them (derive_groups listed=)
+LISTED_ONLY = {"picture.native_fps_off_3d"}
 # and the group Lumen keeps at the end of Picture: the HDMI signal rows and the aspect ratio (stock: the HDMI input
 # page and the signal source settings, not the image page)
 LUMEN_TAIL = ("hdmi", ["hdmi.range", "hdmi.edid", "picture.aspect"])
@@ -120,8 +127,9 @@ def name_of(n):
     return (n, None) if isinstance(n, str) else next(iter(n.items()))
 
 
-def derive_groups(tree, nodes, inside=False):
-    """[(header or None, [features or {"page": id, "groups": [...]}])] of one stock list (the image page or its page)."""
+def derive_groups(tree, nodes, inside=False, listed=None):
+    """[(header or None, [features or {"page": id, "groups": [...]}])] of one stock list (the image page or its page);
+    a row of LISTED_ONLY only when LISTED (the rows the profile lists, None: every row) has it."""
     groups, cur = [], None
     for n in nodes:
         name, kids = name_of(n)
@@ -139,7 +147,7 @@ def derive_groups(tree, nodes, inside=False):
             if cur is None:
                 cur = [None, []]
                 groups.append(cur)
-            cur[1].append({"page": what, "groups": derive_groups(tree, kids or [], True)})
+            cur[1].append({"page": what, "groups": derive_groups(tree, kids or [], True, listed)})
         elif kind == ROW:
             if cur is None:
                 cur = [None, []]
@@ -151,6 +159,8 @@ def derive_groups(tree, nodes, inside=False):
         anchors = (anchor,) if isinstance(anchor, str) else anchor
         if row == "picture.dble_off_3d" and not DBLE_ROWS & rows_of(
                 [{"rows": r} for _, r in groups]):
+            continue
+        if row in LISTED_ONLY and listed is not None and row not in listed:
             continue
         for g in groups:
             at = [g[1].index(a) for a in anchors if a in g[1]]
@@ -235,7 +245,7 @@ def main(argv):
             continue
         same = True
         for t in names:
-            want = derive_groups(t, trees[t])
+            want = derive_groups(t, trees[t], listed=rows_of(order["groups"]))
             have = without_unshown(order["groups"], off_rows(p, feats), rows_of(want))
             if have != want:
                 print("FAIL stock picture %s: sections.picture is not the %s image page\n  profile %s\n  stock   %s"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """sign_device.py: the sign stage of rule S1 for a device of the registry, on the
-model of tools/play6/sign_play6.py, which it imports read only (read_base, scan, apex_needs, normalized,
+model of tools/sign/sign_play6.py, which it imports read only (read_base, scan, apex_needs, normalized,
 write_apex_tsv, tar_members, sign_one) and never edits. Mac only for everything that touches the device key; the
 two key-free APEX steps run on the device's build host (build.conf host) with tools/sign/apex_laptop.py,
 unchanged. The device's platform key never leaves the Mac and is never printed.
@@ -9,7 +9,7 @@ unchanged. The device's platform key never leaves the Mac and is never printed.
   sign_device.py CODENAME base-import SRC   SRC: a copy of the base system tree (SRC/system/...), e.g.
                                             build/play6/base_platform; copied to base_dir only when every file
                                             equals the pinned base image on the build host (sha256)
-  sign_device.py CODENAME pinned            the pinned overlay/apps_v1 APKs -> build/CODENAME/signed/pinned
+  sign_device.py CODENAME pinned            the pinned devices/g0082/pins APKs -> build/CODENAME/signed/pinned
   sign_device.py CODENAME apex-prepare      APEXes of the base with an APK on the AOSP test platform cert
   sign_device.py CODENAME apex-repack       (build host, key-free) payloads rebuilt unsigned
   sign_device.py CODENAME apex-sign         payload + container signed, offline checks
@@ -60,7 +60,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 SIGN = os.path.join(G, "tools", "sign")
 sys.path.insert(0, SIGN)
-sys.path.insert(0, os.path.join(G, "tools", "play6"))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(G, "tools", "base_patch"))
 import apex_sign  # noqa: E402  (read only)
@@ -71,7 +70,7 @@ import devices  # noqa: E402
 import sign_play6  # noqa: E402  (read only: the helpers named in the header)
 import sign_tar  # noqa: E402  (read only)
 
-APPS_V1 = os.path.join(G, "overlay", "apps_v1")
+APPS_V1 = os.path.join(G, "devices", "g0082", "pins")
 APEX_ALGORITHM = sign_play6.APEX_ALGORITHM
 FRAMEWORK_RES = "system/framework/framework-res.apk"
 PLAT_MAC = "system/etc/selinux/plat_mac_permissions.xml"
@@ -80,7 +79,7 @@ JOB_MARKER = ".sign_device_job"
 NO_PINNED = "none"
 SIGN_KEYS = ("base_image_remote", "base_sha256", "base_dir", "pinned", "host_bin_remote", "module_keys_remote",
              "test_keys_remote", "apex_work_remote", "stage")
-# the selection of tools/play6/base_export.sh (sign_tar TEXT_EXT plus APKs and APEXes)
+# the selection of tools/build/base_export.sh (sign_tar TEXT_EXT plus APKs and APEXes)
 FIND_SEL = ("-name '*.apk' -o -name '*.apex' -o -name '*.capex' -o -name '*.xml' -o -name '*.prop' -o -name '*.rc' "
             "-o -name '*.json' -o -name '*.txt' -o -name '*.conf' -o -name '*.cfg' -o -name '*.csv' -o -name '*.pem' "
             "-o -name '*.sh'")
@@ -268,7 +267,7 @@ def check_base(x):
 
 # ------------------------------------------------------------------ pinned
 def pinned_apps(conf):
-    """sign.conf pinned: the overlay/apps_v1 APK names, or none for a device whose image carries no pinned APK."""
+    """sign.conf pinned: the devices/g0082/pins APK names, or none for a device whose image carries no pinned APK."""
     v = conf["pinned"]
     return [] if v == NO_PINNED else v.split()
 
@@ -289,7 +288,7 @@ def stage_pinned(x):
         if app + ".apk" in pins and pins[app + ".apk"] != old:
             die(f"{src} does not match its pin in PINS.sha256")
         info = sign_tar.inspect_apk(src, x.tools, x.env)
-        cls, detail = sign_tar.classify("overlay/apps_v1/" + app + ".apk", info, x.test, {})
+        cls, detail = sign_tar.classify("devices/g0082/pins/" + app + ".apk", info, x.test, {})
         if cls != "resign" or detail != "platform" or sign_play6.signer(info) != x.tp:
             die(f"{src}: expected exactly the AOSP test platform signer, found {cls} {detail}")
         todo.append((app, src, old, info))
@@ -303,7 +302,7 @@ def stage_pinned(x):
         log(f"{app}.apk ({info['package']}): AOSP test platform -> {x.c} platform")
     with open(os.path.join(part, "pinned.tsv"), "w") as o:
         o.write(f"# sign_device.py {x.c} pinned {time.strftime('%Y-%m-%d %H:%M:%S')}; platform cert {key['sha256']}\n")
-        o.write("# apk\tpackage\tsource sha256 (overlay/apps_v1)\tsigned sha256\n")
+        o.write("# apk\tpackage\tsource sha256 (devices/g0082/pins)\tsigned sha256\n")
         for r in rows:
             o.write("\t".join(r) + "\n")
     if todo:
@@ -818,7 +817,7 @@ def stage_stage(x):
     for a in apps:
         src = os.path.join(x.out, a + ".apk")
         if not os.path.isfile(src):
-            die(f"no {src} (sh tools/devices/build_apps.sh {x.c})")
+            die(f"no {src} (./gradlew apks -Pmodel={x.c} -Plumen.keys=release -Plumen.apksOut={x.out})")
         info = sign_tar.inspect_apk(src, x.tools, x.env)
         if not info["ok"] or [d for d, _ in info["signers"]] != [x.dev]:
             die(f"{src}: not signed by exactly the {x.c} platform certificate")
@@ -863,7 +862,8 @@ def main():
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 2))
     a = ap.parse_args()
-    x = Ctx(a.codename, a.jobs)
+    import layered   # an old registry name (devices/ALIASES.tsv: goat_elegant) means its model code (g0130)
+    x = Ctx(layered.resolve(G, a.codename), a.jobs)
     if a.stage in ("base-import", "check-image") and not a.arg:
         die(f"{a.stage} needs its argument")
     if a.stage == "base-import":

@@ -14,9 +14,9 @@ g0111) are platform apps of the X50 image and a Z9X-signed app is not.
                                   sha256 below) -> build/g0111/base_platform; each file must equal the one in the
                                   pinned base image on the build host (sha256 listing of the mounted image)
   sign_x50_base.py apex-prepare   the APEXes whose payload holds an APK on the Z9X platform certificate
-                                  (x50_apex_modules.txt): that APK re-signed with the g0111 platform key -> job
+                                  (apex_modules.txt): that APK re-signed with the g0111 platform key -> job
   sign_x50_base.py apex-repack    (build host, key-free) payloads rebuilt unsigned with the APKs swapped
-  sign_x50_base.py apex-sign      payload + container signed with the g0111 APEX keys (gen_x50_apex_keys.sh)
+  sign_x50_base.py apex-sign      payload + container signed with the g0111 APEX keys (gen_device_keys.sh --apex)
   sign_x50_base.py apex-verify    (build host, key-free) deapexer comparison of original and final
   sign_x50_base.py base           every system APK on the Z9X platform certificate re-signed with the g0111 platform
                                   key (except what remove.txt drops), the four verified APEXes, the mac_permissions
@@ -75,7 +75,7 @@ Z9X_PLATFORM = os.path.join(G, "tools", "sign", "release_certs", "platform.x509.
 MINE = os.path.join(G, "devices", C, "certs", "platform.x509.pem")
 APEX_PUB = os.path.join(G, "devices", C, "certs", "apex")
 APEX_KEYS = os.path.expanduser("~/.lumen-keys/%s/apex" % C)
-MODULES = os.path.join(HERE, "x50_apex_modules.txt")
+MODULES = os.path.join(HERE, "apex_modules.txt")
 REMOVE = os.path.join(HERE, "remove.txt")
 OUT = os.path.join(G, "build", C)
 BASE = os.path.join(OUT, "base_platform")
@@ -141,49 +141,18 @@ class X50:
 
 
 def x50_module_keys(x, mods, base_apex):
-    """The X50's own APEX keys of each module (gen_x50_apex_keys.sh), checked like sign_play6.play6_apex_keys: private
-    files mode 600, payload key RSA-4096 matching its public forms, the public files equal to devices/g0111/certs/apex,
-    and none of them a key another projector trusts or an AOSP test key. base_apex is not compared: these APEXes get
-    new keys (a preinstalled APEX is trusted by its own apex_pubkey on the verified system partition)."""
+    """The X50's own APEX keys of each module (tools/devices/gen_device_keys.sh --apex), checked by the one APEX key
+    check sign_play6.own_apex_keys against devices/<C>/certs/apex: none of them a key another projector trusts, an AOSP
+    test key or a platform certificate. base_apex is not compared: these APEXes get new keys (a preinstalled APEX is
+    trusted by its own apex_pubkey on the verified system partition)."""
     want = set(modules())
     if set(mods) - want:
-        die(f"APEXes to re-sign that x50_apex_modules.txt does not list: {sorted(set(mods) - want)}")
-    if not os.path.isdir(APEX_KEYS) or os.stat(APEX_KEYS).st_mode & 0o077:
-        die(f"{APEX_KEYS} missing or not mode 700 (bash devices/g0111/image/gen_x50_apex_keys.sh)")
-    keys = {}
-    tmp = tempfile.mkdtemp(prefix="sign-x50-key-")
-    try:
-        for m in mods:
-            k = {"module": m}
-            for ext in ("pem", "pk8", "x509.pem", "avbpubkey", "pubkey.pem"):
-                k[ext] = os.path.join(APEX_KEYS, f"{m}.{ext}")
-                if not os.path.isfile(k[ext]):
-                    die(f"missing {k[ext]} (bash devices/g0111/image/gen_x50_apex_keys.sh)")
-            for ext in ("pem", "pk8"):
-                if os.stat(k[ext]).st_mode & 0o077:
-                    die(f"{k[ext]} must be mode 600")
-            t = run([x.openssl, "pkey", "-in", k["pem"], "-noout", "-text"])
-            if not t.startswith("Private-Key: (4096 bit"):
-                die(f"{k['pem']}: not an RSA-4096 key")
-            apexlib.run_avb(["extract_public_key", "--key", k["pem"], "--output", os.path.join(tmp, "a")])
-            if open(os.path.join(tmp, "a"), "rb").read() != open(k["avbpubkey"], "rb").read():
-                die(f"{k['avbpubkey']} does not match {k['pem']}")
-            for ext in ("x509.pem", "avbpubkey", "pubkey.pem"):
-                q = os.path.join(APEX_PUB, f"{m}.{ext}")
-                if not os.path.isfile(q) or open(q, "rb").read() != open(k[ext], "rb").read():
-                    die(f"{q} missing or different from {k[ext]}")
-            c = sign_tar.release_cert(APEX_KEYS, m, x.openssl)
-            k.update(cert_sha256=c["sha256"], avbpubkey_bytes=open(k["avbpubkey"], "rb").read())
-            k["payload_key_sha256"] = apexlib.sha256_bytes(k["avbpubkey_bytes"])
-            for d, what in ((k["cert_sha256"], "container certificate"), (k["payload_key_sha256"], "payload key")):
-                if d in x.foreign or d in x.s1test:
-                    die(f"{m}: the {what} is trusted by another projector or an AOSP test key (rule S1)")
-            if k["cert_sha256"] in (x.sdk, x.dev, x.tp):
-                die(f"{m}: the container certificate is a platform certificate")
-            keys[m] = k
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-    return keys
+        die(f"APEXes to re-sign that apex_modules.txt does not list: {sorted(set(mods) - want)}")
+    refuse = {d: "trusted by another projector" for d in x.foreign}
+    refuse.update({d: "an AOSP test key" for d in x.s1test})
+    refuse.update({d: "a platform certificate" for d in (x.sdk, x.dev, x.tp)})
+    return sign_play6.own_apex_keys(APEX_KEYS, APEX_PUB, mods, x.openssl, refuse,
+                                    "bash tools/devices/gen_device_keys.sh --apex %s %s" % (C, os.path.relpath(MODULES, G)))
 
 
 def apk_signers(path):
@@ -312,7 +281,7 @@ def stage_base(x):
             die("APKs inside APEXes that do not verify:\n  " + "\n  ".join(aerr))
         mods = sorted(apexlib.module_of(os.path.basename(n)) for n in need)
         if mods != sorted(modules()):
-            die(f"the APEXes with a Z9X platform APK are {mods}, x50_apex_modules.txt lists {sorted(modules())}")
+            die(f"the APEXes with a Z9X platform APK are {mods}, apex_modules.txt lists {sorted(modules())}")
         apex_final, why = sign_device.verified_apex(x, need, dict(apex),
                                                     {n: [(ip, f) for ip, f, _ in v] for n, v in need.items()})
         if apex_final is None:

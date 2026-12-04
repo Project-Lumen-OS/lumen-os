@@ -17,7 +17,7 @@ Drivers:
 | projector | driver | rows | power switches |
 |---|---|---|---|
 | Z9X, Z9X HB | `apps/LumenProjector/core/.../cec/CecPolicyDriver` (the HB gets it through its base) | all | framework only, the power policy `CecPolicy` (night guard, storm limit, PM51 wake source) behind them |
-| X50 Ultra, X50 Ultra Max, RS30 Ultra Max | `apps/LumenProjector/vendor/xgimi/mt9681-aidl/.../X50Cec` | stock `signal_setting_control_cec`: HDMI-CEC on, turn on with an HDMI device, switch to a device, a note under each of the first two (stock tips), none greyed while HDMI-CEC is off | the stock calls of newsettings `SignalRepository.setCEC` / `setDeviceAutoStart` (framework settings and GmTvManager 52 setCecWakeUp, read 53) |
+| X50 Ultra, X50 Ultra Max, RS30 Ultra Max | `vendors/xgimi/hal/mt9681-aidl/.../X50Cec` | stock `signal_setting_control_cec`: HDMI-CEC on, turn on with an HDMI device, switch to a device, a note under each of the first two (stock tips), none greyed while HDMI-CEC is off | the stock calls of newsettings `SignalRepository.setCEC` / `setDeviceAutoStart` (framework settings and GmTvManager 52 setCecWakeUp, read 53) |
 
 The projector vendor's own wake flag (`org.lumen.cec.CecWakeFlag`, stock `setCecWakeUp` / `getCecWakeUpState`): the
 vendor HDMI-CEC HAL drops a received `<Standby>` while it is off ("Alice, turn off" did nothing on HB, Z9X, RS 20, Play

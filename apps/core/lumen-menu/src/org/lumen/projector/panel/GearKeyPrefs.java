@@ -8,8 +8,8 @@ import org.lumen.menu.MenuProfile;
 
 /**
  * Where the app keeps "Short press of the settings button" (General, FeatureId.SETTINGS_GEAR_KEY): its own preferences,
- * nothing stored until the first change, so the profile's keys.gear_short (the model's stock: Picture on TITAN, else
- * the quick menu) holds until then. The menu reads {@link #choice} at each short press (MenuController.onGearShort), on every family.
+ * nothing stored until the first change, so the profile's keys.gear_short (the quick menu on every model
+ * 2026-12-03) holds until then. The menu reads {@link #choice} at each short press (MenuController.onGearShort), on every family.
  */
 public final class GearKeyPrefs {
     private GearKeyPrefs() {}

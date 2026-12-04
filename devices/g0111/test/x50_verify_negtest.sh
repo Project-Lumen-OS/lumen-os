@@ -4,7 +4,7 @@
 # host (image.conf host; Linux: the xattrs and labels are real there). Run on the Mac after
 # 'bash tools/image/compose.sh g0111 tN stage':
 #   bash devices/g0111/test/x50_verify_negtest.sh tN
-# On the Mac: two APKs of apps/X50EyeGuard signed with the AOSP test key (apps/sdk), one unchanged, one with a
+# On the Mac: two APKs of X50EyeGuard signed with the AOSP test key (apps/sdk), one unchanged, one with a
 # HAL call more (DisplayManager 61, not allowed). On the host, in ~/<remote_dir>/negtest-tN (removed at the end), each case is a
 # hard-link copy of ~/<remote_dir>/x50-tN-net/root (cp -al: the staged tree itself is never changed) and a copy of
 # ~/<remote_dir>/in, with one change, checked by the staged verify_tree_x50.py against the mounted base image:
@@ -37,9 +37,11 @@ W=$(mktemp -d "${TMPDIR:-/tmp}/x50_negtest.XXXXXX") && W=$(cd "$W" && pwd) || ex
 trap 'rm -rf "$W"' EXIT
 retry() { local i; for i in 1 2 3 4 5 6; do "$@" && return 0; sleep 10; done; return 1; }
 for n in testkey fifth; do
-  cp -R "$G/apps/X50EyeGuard" "$W/app_$n"; rm -rf "$W/app_$n/build" "$W/app_$n/test"
+  # the two halves of X50EyeGuard (vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers)
+  cp -R "$G/apps/eyeguard" "$W/app_$n"; cp -R "$G/vendors/xgimi/apps/eyeguard/." "$W/app_$n/"
+  rm -rf "$W/app_$n/build" "$W/app_$n/test" "$W/app_$n/README.md"
   # the source modules of devices/g0111/app/X50EyeGuard.layers (their src/ only)
-  cp -R "$G/apps/core/lumen-ui/src/." "$G/apps/core/lumen-hal/src/." "$W/app_$n/src/"
+  cp -R "$G/apps/core/lumen-ui/src/." "$G/vendors/xgimi/modules/lumen-hal/src/." "$W/app_$n/src/"
 done
 python3 -B - "$W/app_fifth/src/org/lumen/x50/eyeguard/GmpfCall.java" <<'PY' || exit 1
 import sys

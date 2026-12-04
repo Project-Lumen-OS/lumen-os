@@ -15,6 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
 MODULE = "apps/core/lumen-control"
 C = MODULE + "/src/org/lumen/control/"
 V = C + "vcontrol/"
@@ -98,7 +100,7 @@ MUTANTS = {
     # the model table and every projector app's wiring
     "tsv_version": ("devices/_control/vcontrol.tsv", "G0082\t20500320\t", "G0082\t20500321\t", True),
     "tsv_play6_hidden": ("devices/_control/vcontrol.tsv", "G0058\t20500319\tv2.5.3.19", "G0058\t-\tv2.5.3.19", True),
-    "wiring_g0155_recipe": ("devices/_family/mt9681/app/X50Projector.layers", "module    lumen-control\n", ""),
+    "wiring_g0155_recipe": (layered.vendor_path(G, "platforms/mt9681/app/X50Projector.layers"), "module    lumen-control\n", ""),
     "wiring_play6_start": ("apps/LumenProjector/core/src/org/lumen/projector/Play6App.java", "            org.lumen.control.android.PhoneRemote.start(app);", "            // no phone remote"),
     "wiring_z9x_twice": ("apps/LumenProjector/core/src/org/lumen/projector/App.java", "        org.lumen.control.android.PhoneRemote.start(this);", "        org.lumen.control.android.PhoneRemote.start(this);\n        org.lumen.control.android.PhoneRemote.start(this);"),
 }

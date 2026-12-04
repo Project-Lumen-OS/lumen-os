@@ -33,7 +33,7 @@ section lamp
 section picture
   choice picture.mode [ai, sport, hdr_vivid, color_accuracy, office, performance]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10  hint picture picture_mode
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
-  choice picture.memc [off, low, medium, high]
+  choice picture.memc [off, low, medium, high] ordered
   toggle picture.ai_contrast
   toggle picture.super_res
   toggle picture.ultra120
@@ -43,9 +43,10 @@ section picture
   action picture.reset_all
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d]
   toggle picture.dble_off_3d
+  toggle picture.native_fps_off_3d
   -- hdmi
   choice hdmi.range [auto, full, limited]
-  choice hdmi.edid [compat, enhanced]
+  choice hdmi.edid [compat, enhanced] ordered
   choice picture.aspect [auto, r4_3, r16_9, original]
 section sound
   choice sound.enhancement [harman, dts_vx]
@@ -60,12 +61,12 @@ section projection
   choice projection.mode [auto, table, ceiling]
   toggle projection.rear  hint picture rear_projection
 section game
-  choice game.mode [off, on, auto]
-  choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr]
+  choice game.mode [off, on, auto] ordered
+  choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr] ordered
   choice game.allm [signal, device]
   toggle game.picture_free
 section eye
-  choice eye [off, on]
+  choice eye [off, on] ordered
 section network
   screen network.wifi
   -- line
@@ -89,8 +90,8 @@ section general
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
   -- display_menu
-  choice eye [off, on]
-  choice settings.menu_side [left, right]
+  choice eye [off, on] ordered
+  choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   -- remote_voice
   screen settings.remote
@@ -118,7 +119,7 @@ section developer
   screen signal.panel
   screen sensors.panel
   toggle signal.pin
-  choice signal.refresh [normal, fast]
+  choice signal.refresh [normal, fast] ordered
   info settings.temperature
   screen settings.diagnostics
   screen dev.mirror_diag
@@ -161,6 +162,7 @@ popup picture (rows with a tile of their own left out)
   picture.inputs
   picture.reset_all
   picture.dble_off_3d
+  picture.native_fps_off_3d
   -- hdmi
   hdmi.range
   hdmi.edid

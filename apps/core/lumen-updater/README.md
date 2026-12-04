@@ -47,8 +47,8 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 | | Z9X G0082 | HB G0130/G0148 | Play 6 G0058 | X50 family G0111/G0100/H0061/H0062/H0063 |
 |---|---|---|---|---|
-| layer | apps/Z9xUpdater | apps/LumenUpdater (neutral) | apps/Play6Updater | apps/LumenUpdater (neutral) |
-| manifest file | apps/LumenUpdater (same file, recipe `file`) | apps/LumenUpdater | apps/Play6Updater (system uid, RECOVERY) | apps/LumenUpdater |
+| target spec | devices/g0082/apps/updater/target.spec | apps/updater/target.spec (neutral) | devices/g0058/apps/updater/target.spec | apps/updater/target.spec (neutral) |
+| manifest file | apps/updater | apps/updater | devices/g0058/apps/updater (system uid, RECOVERY) | apps/updater |
 | props | ro.z9x | ro.lumen | ro.lumen | ro.lumen |
 | wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063): the registry installer_id |
 | versions | LEGACY | O1 | LEGACY | O1 (ro.lumen.version_code) |
@@ -101,8 +101,8 @@ screen only call it.
 
 ## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since titan-open-1129 on the three TITAN)
 
-The X50 updater is the neutral recipe (one family recipe devices/_family/x50/app/LumenUpdater.layers, a byte copy of
-apps/LumenUpdater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) and devices/<codename>/ota.conf
+The X50 updater is the neutral recipe (one family recipe vendors/xgimi/lines/x50/app/LumenUpdater.layers, a byte copy of
+apps/updater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) and devices/<codename>/ota.conf
 (tools/devices/ota, like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
 (H0063), super group
 group_oem 4613734400, lz4 snapshots, manifests on the tag x50, ab_ota_partitions = optee owl satf xgimiconfig (what the
@@ -121,14 +121,14 @@ payload on the X50 Ultra (beta4 to beta5, 2026-11-14: VABC partition writer, 984
 booted and the merge ended (MergeCompleted in 20 s, no COW in /data). 1.0.10-beta5 and beta6 shipped the HB's storage
 check, which refuses compression: their cloud and USB stick installs stop at "compression on". A unit on them takes
 the fixed updater as an update of the system app (adb install), then updates over the cloud. The updater's
-versionCode (apps/LumenUpdater/BUILD_VERSION) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
+versionCode (the version line of apps/updater/LumenUpdater.layers, until 2026-12-02 apps/LumenUpdater/BUILD_VERSION) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
 of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas and is 7 since the TITAN wire ids: raise it with every later change of the updater, or a copy installed
 that way stays in front of the image's own.
 
 ## The last copy (Finish, owner 2026-12-02)
 
 An image whose `ro.lumen.ota.last_copy` names partitions (the X50 family and the HB: `xgimiconfig`, the vendor's
-read-write config, apps/core/lumen-fwcopy `FwModel.lastCopy`) keeps them out of `ro.product.ab_ota_partitions`. The
+read-write config, vendors/xgimi/modules/lumen-fwcopy `FwModel.lastCopy`) keeps them out of `ro.product.ab_ota_partitions`. The
 install then runs with `SWITCH_SLOT_ON_REBOOT=0`: update_engine writes the other half and ends with 52 without the switch
 (ApplyEnd `FINISH`). The worker that follows the install runs the last step (UpdateService `finish`):
 
@@ -189,4 +189,5 @@ Host test `test/org/lumen/updater/DeltaTest.java`, mutants `delta_*` in `test/mu
   complete file is checked without network). The download itself: `sh apps/core/lumen-download/test/run.sh`.
 - `test/jobs_mutate.py`, `test/mutate.py`: mutants of the worker, the download and of the model data and rules.
 - `test/run.sh` also pins the model table above per recipe (TargetFactsTest) and the two install ways (KindTest).
-- Model data: `apps/Z9xUpdater/test/run.sh`, `apps/LumenUpdater/test/ota/run.sh`, `apps/Play6Updater/test/run.sh`.
+- Model data (the one updater app apps/updater, its target specs): `apps/updater/test/fixed/run.sh` (Z9X),
+  `apps/updater/test/neutral/run.sh` (HB, X50 family), `apps/updater/test/recovery/run.sh` (Play 6).

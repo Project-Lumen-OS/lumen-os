@@ -1,7 +1,7 @@
 # tools/theme/check_theme.py: raw UI values outside the theme, per file (count TAB path). Only shrinks:
 # migrate a file to the theme, then `python3 tools/theme/check_theme.py --update`.
-9	apps/LumenInstaller/contrib/on/ContribCard.java
-25	apps/LumenInstaller/src/org/lumen/installer/AboutActivity.java
-33	apps/LumenInstaller/src/org/lumen/installer/Look.java
-60	apps/LumenInstaller/src/org/lumen/installer/MainActivity.java
-21	apps/LumenInstaller/src/org/lumen/installer/TvFocus.java
+9	apps/installer/contrib/on/ContribCard.java
+25	apps/installer/src/org/lumen/installer/AboutActivity.java
+33	apps/installer/src/org/lumen/installer/Look.java
+60	apps/installer/src/org/lumen/installer/MainActivity.java
+21	apps/installer/src/org/lumen/installer/TvFocus.java

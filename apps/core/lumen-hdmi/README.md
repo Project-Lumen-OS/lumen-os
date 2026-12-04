@@ -19,7 +19,7 @@ The HDMI link of every projector app, written once (Z9X, Z9X HB, X50 Ultra, Ultr
 - `HdmiAudioKeys` (plain Java): the audio HAL keys stock XRMService sends for the HDMI input from the GmTvManager
   events. Signal status 3 sends `xgimi_source_hdmi=1`, any other status `xgimi_source_hdmi=0` and 500 ms later
   `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`
-  (devices/horse_popular/research/HDMI_PARITY.md section 4).
+  (devices/g0082/research/HDMI_PARITY.md section 4).
 - `HdmiAudio` (Android): sends those keys with AudioManager.setParameters at the vendor event, as stock does inside its
   GmTvManager listener, on its own thread "lumen-hdmi-audio" in the vendor's order, never behind the model's HAL thread
   (report LR-5WQ7M9). An app installs it with a reader of getCurrentInputSource that works off its HAL thread (Z9X and
@@ -58,7 +58,7 @@ missing (`test/cec_x50_live_sleep.txt`). `SleepSource.goToSleep` is the one Andr
 screen when the standby began, `standbyBegins`), `HdmiTvClient.selectDevice(ADDR_INTERNAL)` first (the framework
 sends the frame only while a device is the active source), then goToSleep at once; the framework's standby frames
 follow when the display is off. The X50 family presses the system power key for its standby: `tvTakesSource` before
-the key. A sleep the framework starts itself (the remote's KEYCODE_POWER on the X50 family) is covered by LumenTvInput
+the key. A sleep the framework starts itself (the remote's KEYCODE_POWER on the X50 family) is covered by the HDMI input app (apps/tvinput)
 (ExitSelect: the internal source at once when the session ends while Android is not interactive). Independent of the
 standby switch, as stock. run.sh fails on any `goToSleep(SystemClock...)` outside SleepSource. Tests: `SleepCecTest`
 (both traces, the AOSP standby model checked on the live trace).

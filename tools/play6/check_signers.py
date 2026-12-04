@@ -26,11 +26,11 @@ signer itself. Red:
    hashtree are the Play 6 payload key of the module (tools/sign/apexlib.verify_signed_apex, public keys
    only); and every APK inside its payload passes 1 to 4.
 6. foreign signers, the Google test edition (build_test.sh --gms): the
-   certificates of tools/play6/gms/signers.tsv (Google and MindTheGapps; those APKs are installed as shipped
+   certificates of devices/g0058/gms/signers.tsv (Google and MindTheGapps; those APKs are installed as shipped
    and never re-signed). Without --gms (every no-Google set) an APK carrying any of them is red. With --gms an
    APK of a package listed there must have exactly its listed signer, and every other certificate apksigner
    reports for it (source stamp, v3 lineage) must be in its row; one of those certificates on a package that
-   is not listed is red. The file is private (tools/play6/gms/ is never published); when it is absent, rule 6 is
+   is not listed is red. The file is private (devices/g0058/gms/ is never published); when it is absent, rule 6 is
    off without --gms and --gms is a usage error.
 Before any file, the Play 6 certificate itself must be none of 2 and 3 and no AOSP test certificate at all,
 and no foreign certificate of rule 6 may be a Lumen release, AOSP test or Play 6 certificate.
@@ -58,7 +58,7 @@ TESTCERTS = os.path.join(SIGN, "testcerts")
 SDK_PLATFORM = os.path.join(G, "apps", "sdk", "platform.x509.pem")
 PLAY6_CERT = os.path.join(HERE, "certs", "platform.x509.pem")
 PLAY6_APEX_CERTS = os.path.join(HERE, "certs", "apex")
-GMS_SIGNERS = os.path.join(HERE, "gms", "signers.tsv")
+GMS_SIGNERS = os.path.join(G, "devices", "g0058", "gms", "signers.tsv")
 APEX_ALGORITHM = "SHA256_RSA4096"
 sys.path.insert(0, SIGN)
 import apexlib  # noqa: E402  (read only: module_of, public_apex_key, verify_signed_apex)
@@ -114,7 +114,7 @@ def test_digests():
 
 
 def foreign_signers(path=GMS_SIGNERS):
-    """Rule 6: {package: {"path", "signer", "others" (set), "note"}} of tools/play6/gms/signers.tsv, or None
+    """Rule 6: {package: {"path", "signer", "others" (set), "note"}} of devices/g0058/gms/signers.tsv, or None
     when the private file is absent."""
     if not os.path.isfile(path):
         return None
@@ -220,10 +220,10 @@ class S1:
         if not self.gms:
             what = (f"carries {', '.join(sorted({d[:16] for d in hits}))}, a Google / MindTheGapps certificate"
                     if hits else "is a package")
-            return [f"{what} of the Google test edition (tools/play6/gms/signers.tsv): never in a no-Google set"], ""
+            return [f"{what} of the Google test edition (devices/g0058/gms/signers.tsv): never in a no-Google set"], ""
         if not row:
             return [f"a Google test edition certificate ({hits[0][:16]}) on a package that "
-                    f"tools/play6/gms/signers.tsv does not list"], ""
+                    f"devices/g0058/gms/signers.tsv does not list"], ""
         errs = []
         if signers[0][0] != row["signer"]:
             errs.append(f"signer {signers[0][0][:16]} is not the listed {row['signer'][:16]}")
@@ -314,7 +314,7 @@ def main():
     ap.add_argument("--cert", default=PLAY6_CERT, help="the Play 6 platform certificate (public)")
     ap.add_argument("--apex-certs", default=PLAY6_APEX_CERTS, help="the Play 6 APEX public keys (dir)")
     ap.add_argument("--gms", action="store_true",
-                    help="the Google test edition: rule 6 allows the APKs of tools/play6/gms/signers.tsv")
+                    help="the Google test edition: rule 6 allows the APKs of devices/g0058/gms/signers.tsv")
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 2))
     ap.add_argument("paths", nargs="+")
     a = ap.parse_args()

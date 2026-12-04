@@ -8,10 +8,10 @@ built here from layers, the widest first:
 
     devices/_menu/base.menu.json                every row every model shows the same way (General, developer, network,
                                                 the tiles, the menu's own settings) with the shared values
-    devices/_family/<family>/<family>.menu.json what a family adds or switches off (stock orders, game menu, rows)
+    vendors/<v>/<axis>/<family>/<family>.menu.json   what a family adds or switches off (stock orders, game menu, rows)
     devices/<codename>/menu.json                the model: only what differs from its family
 
-A layer other than the base names the layer it builds on in its first key: {"include": "devices/_family/x50/x50.menu.json", ...}.
+A layer other than the base names the layer it builds on in its first key: {"include": "vendors/xgimi/lines/x50/x50.menu.json", ...}.
 Merge, layer by layer:
     features   a row the layer gives replaces the inherited value in place or is added (a capability of this model;
                where it shows is its one place in the shared tree, MenuSpec SECTIONS); "after": {"row": "anchor"}
@@ -348,9 +348,20 @@ FID = "apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java"
 SHARED_SECTIONS = ("GENERAL", "DEVELOPER", "NETWORK", "SOURCE", "BLUETOOTH")
 MODULE_SETS = ("MODULE_SCREENS", "MODULE_SETTINGS", "HOTSPOT_ROWS", "MODULE_INFO", "MODULE_PAGES")
 # the source folders of the device apps whose adapters sit behind the shared menu
-DEVICE_SRC = ("apps/LumenProjector/host/activity/src", "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src", "apps/LumenProjector/vendor/xgimi/play6-hidl/src", "apps/LumenProjector/core/src",
-              "apps/common/projector/src")
+DEVICE_SRC = ("apps/LumenProjector/host/activity/src", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/play6-hidl/src", "apps/LumenProjector/core/src")
 ADDED = ("features", "hints", "keys", "game_menu")
+
+
+def adapter_source(root, adapter):
+    """The source file (relative to root) of the adapter a profile names. The profile ships in the APK
+    (assets/lumen_menu/menu.json), so it keeps the path the adapter had when that asset last changed: a folder a
+    cleanup step moved since keeps its old name there until an APK-changing round (the XGIMI HAL adapters
+    apps/LumenProjector/vendor/<vendor>/<family> are vendors/<vendor>/hal/<family> since cleanup step 4a)."""
+    old = "apps/LumenProjector/vendor/"
+    if not os.path.exists(os.path.join(root, adapter)) and adapter.startswith(old) and "/" in adapter[len(old):]:
+        v, rest = adapter[len(old):].split("/", 1)
+        return "vendors/%s/hal/%s" % (v, rest)
+    return adapter
 
 
 def _src(root, rel):
@@ -466,7 +477,7 @@ def guard(root):
             if os.path.dirname(p) not in fam:
                 errs.append("%s: its menu builds on %s, outside its family chain %s" % (c, p, " ".join(fam) or "(none)"))
     # 6
-    for d, _, fs in os.walk(os.path.join(root, "devices")):
+    for d, _, fs in [w for top in ("devices", "vendors") for w in os.walk(os.path.join(root, top))]:
         for f in fs:
             if f.endswith(".layers"):
                 for n, line in enumerate(open(os.path.join(d, f), encoding="utf-8"), 1):

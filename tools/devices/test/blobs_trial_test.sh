@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests of the trial-run path of the one blobs reader tools/ota/image/z9x_blobs.sh with the data of the Z9X HB
-# (devices/goat_elegant/image/blobs.conf: the flattened VNDK APEX of Android 13, two from= rules for the audio policy of
-# stock 6.16.24 and 6.17.12) and of the Z9X (tools/ota/image/blobs.conf: the com.android.vndk.current.apex file, lib and
+# Host tests of the trial-run path of the one blobs reader release/ota/image/z9x_blobs.sh with the data of the Z9X HB
+# (devices/g0130/image/blobs.conf: the flattened VNDK APEX of Android 13, two from= rules for the audio policy of
+# stock 6.16.24 and 6.17.12) and of the Z9X (release/ota/image/blobs.conf: the com.android.vndk.current.apex file, lib and
 # lib64, the codec2 libraries). A trial run on stock has no z9x_blobs partition: without these files the HB's vendor
 # codec2 plugin does not load, IInterTunnel is never registered and the HWC freezes the picture on the first HDMI frame
 # (tester report 2026-11-14, G0148 6.17.12), and neither model has the vendor sound path. The X50 family's trial path:
@@ -13,15 +13,15 @@
 # Every case gets a fake root (Z9X_ROOT): the test allow-lists keep the real ones' structure with made-up files (no
 # MediaTek / XGIMI file is ever used); the stock slot is dev/block/mapper/system_<slot> (and system_ext_<slot>), tars the
 # mount stub extracts; /vendor holds the stock audio policy of one firmware (the from= source and the bind target).
-# Stubs: tools/ota/test/stubs (getprop, setprop, log, timeout, chcon, chown, blockdev) and this test's mount / umount.
+# Stubs: release/ota/test/stubs (getprop, setprop, log, timeout, chcon, chown, blockdev) and this test's mount / umount.
 # Every case fails on any output of the reader. Exit status 0 only when every case passes. Never touches anything
 # outside its temp dir.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-READER=$G/tools/ota/image/z9x_blobs.sh
-HBIMG=$G/devices/goat_elegant/image
-STUBS=$G/tools/ota/test/stubs
+READER=$G/release/ota/image/z9x_blobs.sh
+HBIMG=$G/devices/g0130/image
+STUBS=$G/release/ota/test/stubs
 ONLY=${1-}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/blobs_trial_test.XXXXXX") || exit 1
 trap 'rm -rf "$WORK"' EXIT
@@ -94,7 +94,7 @@ MODELS=$(sed -n 's/^ro\.lumen\.models=//p' "$HBIMG/hb_prop.txt")
 # ---------------------------------------------------------------- Z9X data (the shared fixtures)
 ZF=$WORK/z9x
 mkdir -p "$ZF"
-python3 "$G/tools/ota/test/blobs_fixture.py" allow "$G/tools/ota/image/blobs_allow.txt" "$WORK/z9x_allow.txt" "$ZF" || exit 1
+python3 "$G/release/ota/test/blobs_fixture.py" allow "$G/release/ota/image/blobs_allow.txt" "$WORK/z9x_allow.txt" "$ZF" || exit 1
 ZALLOW=$WORK/z9x_allow.txt
 ZSET=$(sed -n 's/^set=//p' "$ZALLOW")
 zlines() { awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 { t = "/system/" $2; for (i = 4; i <= NF; i++) if ($i ~ /^bind=/) t = substr($i, 6); print $1, $2, t }' "$ZALLOW"; }
@@ -143,7 +143,7 @@ z9x_begin() {  # case name [x50_fixture.py stock options]: a trial run on stock 
   CASE=$1; CFAIL=0; shift; STOCKP=system_b
   T=$WORK/$SHN/$CASE; R=$T/root
   mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt"
-  cp "$ZALLOW" "$R/system/etc/z9x/blobs_allow.txt"; cp "$G/tools/ota/image/blobs.conf" "$R/system/etc/z9x/blobs.conf"
+  cp "$ZALLOW" "$R/system/etc/z9x/blobs_allow.txt"; cp "$G/release/ota/image/blobs.conf" "$R/system/etc/z9x/blobs.conf"
   zlines | while read -r h p t; do
     mkdir -p "$(dirname "$R$t")"
     case "$t" in /system/*) : > "$R$t" ;; *) echo "the system's own $t" > "$R$t" ;; esac
@@ -369,7 +369,7 @@ done
 # static: the image data the reader relies on
 if want static; then
   CASE=static; SHN=-; CFAIL=0; T=$WORK; : > "$T/out"; : > "$T/logcat"
-  dm=$(sed -n 's/^models=//p' "$G/devices/goat_elegant/device.conf")
+  dm=$(sed -n 's/^models=//p' "$G/devices/g0130/device.conf")
   [ -n "$MODELS" ] && [ "$MODELS" = "$dm" ] || fail "hb_prop.txt ro.lumen.models '$MODELS' != device.conf models '$dm'"
   grep -q '^ro.lumen.models=' "$HBIMG/hb_lumen_prop.txt" && fail "ro.lumen.models belongs to hb_prop.txt (every image), not hb_lumen_prop.txt"
   want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=flat"
@@ -381,10 +381,10 @@ if want static; then
     grep -qxF "$l" "$HBIMG/steps.tsv" || fail "HB steps.tsv lacks: $l"
   done
   # one reader for every model: no recipe names another one, every image's ro.lumen.models is its device.conf models
-  grep -n -E 'hb_blobs_trial|blobs_stock_dsu|x50_blobs\.(sh|rc)' "$G"/devices/*/build.conf "$G"/devices/_family/*/*.conf "$G"/devices/*/image/steps.tsv \
+  grep -n -E 'hb_blobs_trial|blobs_stock_dsu|x50_blobs\.(sh|rc)' "$G"/devices/*/build.conf "$G"/vendors/*/*/*/*.conf "$G"/devices/*/image/steps.tsv \
     && fail "a second blobs reader in a recipe"
-  for c in $(cd "$G/devices" && ls -d */build.conf | sed 's|/build.conf||' | grep -v '^dragon_healthy$'); do
-    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -q 'tools/ota/image/z9x_blobs.sh' || fail "$c build.conf lacks the one reader"
+  for c in $(cd "$G/devices" && ls -d */build.conf | sed 's|/build.conf||' | grep -v '^g0058$'); do
+    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -q 'release/ota/image/z9x_blobs.sh' || fail "$c build.conf lacks the one reader"
   done
   for pc in g0111/image/x50_prop.txt:g0111 g0111/image/x50_prop_pub.txt:g0111 g0111/image/x50max_prop_pub.txt:g0100 \
             h0061/image/h0061_prop_pub.txt:h0061 h0062/image/h0062_prop_pub.txt:h0062 h0063/image/h0063_prop_pub.txt:h0063; do
@@ -394,30 +394,30 @@ if want static; then
   # the RS30 recipe is shared (g0155, g0170): it checks ro.lumen.models={MODEL}, each model's build.conf sets MODEL
   grep -qxF "*	line	{mn}/system/product/etc/build.prop	ro.lumen.models={MODEL}" \
     "$G/devices/g0155/image/steps.tsv" || fail "RS30 steps.tsv: no ro.lumen.models line"
-  # the RS30 family's one prop file names ro.lumen.models from var.MODEL (x50_props.py MODEL=), so every member's
+  # the RS30 family's one prop file names ro.lumen.models from var.MODEL (props.py MODEL=), so every member's
   # var.MODEL is its device.conf models and its var.NAME its device.conf name
-  grep -qx '+ro.lumen.models=@MODEL@' "$G/devices/_family/rs30/image/rs30_prop.txt" || fail "rs30_prop.txt: ro.lumen.models is not @MODEL@"
+  grep -qx '+ro.lumen.models=@MODEL@' "$G/vendors/xgimi/lines/rs30/image/rs30_prop.txt" || fail "rs30_prop.txt: ro.lumen.models is not @MODEL@"
   for c in $(python3 "$G/tools/devices/layered.py" --members "$G" rs30); do
     python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qxF "var.MODEL=$(sed -n 's/^models=//p' "$G/devices/$c/device.conf")" \
       || fail "$c build.conf: var.MODEL is not its device.conf models"
     python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qxF "var.NAME=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf" | sed -n 's/^name=//p')" \
       || fail "$c build.conf: var.NAME is not its device.conf name"
   done
-  grep -q "^models=G0082\$" "$G/devices/horse_popular/device.conf" || fail "Z9X device.conf models changed"
-  grep -qxF "*	tar_line	{tar}	system/product/etc/build.prop	ro.lumen.models=G0082" "$G/devices/horse_popular/image/steps.tsv" \
+  grep -q "^models=G0082\$" "$G/devices/g0082/device.conf" || fail "Z9X device.conf models changed"
+  grep -qxF "*	tar_line	{tar}	system/product/etc/build.prop	ro.lumen.models=G0082" "$G/devices/g0082/image/steps.tsv" \
     || fail "Z9X steps.tsv: no ro.lumen.models line"
-  grep -qF "nro.lumen.models='" "$G/devices/horse_popular/image/z9x_props.py" || fail "z9x_props.py writes no ro.lumen.models"
+  grep -qF "	line	ro.lumen.models={models}" "$G/devices/g0082/image/props.tsv" || fail "the Z9X props recipe writes no ro.lumen.models"
   for l in '*	tar_add	system/etc/z9x/z9x_blobs.sh	z9x_blobs.sh	755' '*	tar_add	system/etc/z9x/blobs.conf	blobs.conf	644' \
            '*	tar_add	system/etc/init/z9x_blobs.rc	z9x_blobs.rc	644'; do
-    grep -qxF "$l" "$G/devices/horse_popular/image/steps.tsv" || fail "Z9X steps.tsv lacks: $l"
+    grep -qxF "$l" "$G/devices/g0082/image/steps.tsv" || fail "Z9X steps.tsv lacks: $l"
   done
   # the HB recipe pins the reader, its rc and the HB settings by sha256: the pins are these files
-  for f in "$G/tools/ota/image/z9x_blobs.rc" "$G/tools/ota/image/z9x_blobs.sh" "$HBIMG/blobs.conf"; do
+  for f in "$G/release/ota/image/z9x_blobs.rc" "$G/release/ota/image/z9x_blobs.sh" "$HBIMG/blobs.conf"; do
     grep -qxF "pub	sha	$(basename "$f")	$(sha256sum "$f" | cut -d' ' -f1)" "$HBIMG/steps.tsv" \
       || fail "HB steps.tsv: no sha pin of the current $(basename "$f")"
   done
   # every model's reader settings carry exactly the keys the reader takes
-  for f in "$G/tools/ota/image/blobs.conf" "$G/devices/g0111/image/blobs.conf" "$HBIMG/blobs.conf"; do
+  for f in "$G/release/ota/image/blobs.conf" "$G/devices/g0111/image/blobs.conf" "$HBIMG/blobs.conf"; do
     k=$(grep -v -e '^#' -e '^$' "$f" | cut -d= -f1 | tr '\n' ' ')
     [ "$k" = "tag allow blocks tmpfs maxf eye src_partition stock_apex " ] || fail "$f keys: $k"
   done

@@ -10,7 +10,8 @@
 # A red step fails the build. The image build signs with the model's platform key (tools/devices/build_apps.sh).
 set -eu
 G=$(cd "$(dirname "$0")/../.." && pwd)
-C=$1 A=$2
+# an old registry name (devices/ALIASES.tsv: goat_elegant) means its model code (g0130)
+C=$(python3 -B "$G/tools/devices/layered.py" --resolve "$G" "$1") A=$2
 W=$G/build/test_build/$C.$A
 K=$G/build/testkey
 T=$W/assembled

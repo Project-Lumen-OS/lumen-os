@@ -14,17 +14,17 @@ Z_APR = "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioPathReporte
 H_APR = "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioPathReporter.java"
 Z_AOC = "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioOutputChoice.java"
 H_AOC = "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioOutputChoice.java"    # one output choice since the one projector app
-H_FAM = "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/Family.java"
-P_BT = "apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/audio/BtAudio.java"
+H_FAM = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java"
+P_BT = "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/audio/BtAudio.java"
 X_RULES = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/AudioRules.java"
 X_OUT = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/AudioOutput.java"
-X_PATH = "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java"
+X_PATH = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java"
 SO = "apps/core/lumen-audio/src/org/lumen/audio/SinkOrder.java"
 HS = "apps/core/lumen-audio/src/org/lumen/audio/HalSink.java"
 AP = "apps/core/lumen-audio/src/org/lumen/audio/A2dpPick.java"
 SM = "apps/core/lumen-audio/src/org/lumen/audio/SoundbarMode.java"
-H_SAM = "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/cec/HbSystemAudio.java"
-H_RULES = "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/audio/HbAudioRules.java"
+H_SAM = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/cec/HbSystemAudio.java"
+H_RULES = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/audio/HbAudioRules.java"
 DO = "apps/core/lumen-audio/src/org/lumen/audio/DspOwned.java"
 CL = "apps/core/lumen-audio/src/org/lumen/audio/ChipLevels.java"
 CK = "apps/core/lumen-audio/src/org/lumen/audio/ChipKey.java"
@@ -34,16 +34,16 @@ PS = "apps/core/lumen-audio/src/org/lumen/audio/PathSwitch.java"
 AK = "apps/core/lumen-audio/src/org/lumen/audio/AutoPick.java"
 AO = "apps/core/lumen-audio/src/org/lumen/audio/AutoOutput.java"
 JO = "apps/core/lumen-audio/src/org/lumen/audio/JackOutput.java"
-H_JACK = "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/audio/HbWiredJack.java"
+H_JACK = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/audio/HbWiredJack.java"
 AUDIO_LINE = "module    lumen-audio\n"
 BS = "apps/core/lumen-audio/src/org/lumen/audio/BootSound.java"
 BR = "apps/core/lumen-audio/src/org/lumen/audio/BootSoundRules.java"
 BRC = "apps/core/lumen-audio/image/lumen_boot_sound.rc"
-SR = "apps/common/projector/src/org/lumen/projector/panel/SettingsRows.java"
+SR = "apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java"
 MS = "apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.java"
 VE = "apps/core/lumen-audio/src/org/lumen/audio/VendorAudioEvents.java"
 VR = "apps/core/lumen-audio/src/org/lumen/audio/VendorAudioRelay.java"
-HAC = "apps/LumenProjector/vendor/xgimi/hidl/src/org/lumen/projector/hal/HidlAudioCallback.java"
+HAC = "vendors/xgimi/hal/hidl/src/org/lumen/projector/hal/HidlAudioCallback.java"
 MUTANTS = [
     # the vendor's audio events (stock XgimiServices.registerAudioEvent): events 1 and 6 to the audio HAL keys
     (VE, "vendor events: source change is event 2", "EVENT_SOURCE_CHANGE = 1;", "EVENT_SOURCE_CHANGE = 2;"),
@@ -56,9 +56,9 @@ MUTANTS = [
      "msg = req.readString();\n            type = req.readInt32();"),
     ("apps/LumenProjector/core/src/org/lumen/projector/App.java", "vendor events: core app never registers",
      "g.setAudioListener(org.lumen.audio.VendorAudioRelay::onAudioEvent);", "Log.i(TAG, \"audio listener\");"),
-    ("apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java", "vendor events: X50 only on a new binder",
+    ("vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java", "vendor events: X50 only on a new binder",
      "            audioCallback(g);\n            d.connected();", "            d.connected();"),
-    ("apps/core/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java", "vendor events: HB uses the HIDL op",
+    ("vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java", "vendor events: HB uses the HIDL op",
      "key(has(SET_AUDIO_CALLBACK) ? SET_AUDIO_CALLBACK : SET_AUDIO_LISTENER)", "key(SET_AUDIO_LISTENER)"),
     # the optical jack (path 1): heard only alone, never over the speaker the vendor policy pairs it with
     (MP, "optical: heard before every output", "HEARD = {BT, WIRED, USB, ARC, SPEAKER, OPTICAL};", "HEARD = {OPTICAL, BT, WIRED, USB, ARC, SPEAKER};"),
@@ -99,10 +99,10 @@ MUTANTS = [
     (MP, "heard: null list", "if (paths == null) return NONE;", "if (paths == null) return SPEAKER;"),
     (MP, "formatAgain: first report too", "return prev != NONE && next != NONE && prev != next;", "return next != NONE && prev != next;"),
     (MP, "formatAgain: same path too", "return prev != NONE && next != NONE && prev != next;", "return prev != NONE && next != NONE;"),
-    ("devices/goat_elegant/app/HbProjector.layers", "HB recipe without the module", AUDIO_LINE, ""),
-    ("devices/horse_popular/app/Z9xProjector.layers", "Z9X recipe without the module", AUDIO_LINE, ""),
-    ("devices/dragon_healthy/app/Play6Projector.layers", "Play 6 recipe without the module", AUDIO_LINE, ""),
-    ("devices/_family/mt9681/app/X50Projector.layers", "RS30 recipe without the module", AUDIO_LINE, ""),
+    ("devices/g0130/app/HbProjector.layers", "HB recipe without the module", AUDIO_LINE, ""),
+    ("devices/g0082/app/Z9xProjector.layers", "Z9X recipe without the module", AUDIO_LINE, ""),
+    ("devices/g0058/app/Play6Projector.layers", "Play 6 recipe without the module", AUDIO_LINE, ""),
+    ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "RS30 recipe without the module", AUDIO_LINE, ""),
     (SO, "order: an older ticket after a newer one goes", "if (ticket <= written) return false;", "if (false) return false;"),
     (SO, "order: the same ticket twice", "if (ticket <= written) return false;", "if (ticket < written) return false;"),
     (SO, "order: the route is ignored", "if (routeNow != ROUTE_UNKNOWN && forRoute != routeNow) return false;", "if (false) return false;"),
@@ -255,18 +255,18 @@ MUTANTS = [
     (X_PATH, "X50: not the shared switch", "        PathSwitch.install(ctx, VENDOR);\n", ""),
     (P_BT, "Play 6: not the shared switch", "        PathSwitch.install(", "        if (false) PathSwitch.install("),
     (PS, "switch: no boot step at a late install", '        if (booted()) sH.post(() -> boot("process start"));', "        if (false) sH.post(() -> {});"),
-    ("devices/horse_popular/audio/chip_volume.tsv", "Z9X table: jack on the speaker key", "out     4     headphone_volume  -       4", "out     4     spk_volume        -       4"),
-    ("devices/goat_elegant/audio/chip_volume.tsv", "HB table: no USB", "out     22    usb_volume        -       6     # USB headset 0x4000000\n", ""),
-    ("devices/_family/rs30/audio/chip_volume.tsv", "RS30 table: A2DP without device ids", "out     8     bluetooth_volume  128     3", "out     8     bluetooth_volume  -       3"),
-    ("devices/dragon_healthy/audio/chip_volume.tsv", "Play 6 table: levels only before the end", "levels  after-end\n", ""),
-    ("devices/dragon_healthy/audio/chip_volume.tsv", "Play 6 table: the A14 device ids", "out     8     bluetooth_volume  -       3", "out     8     bluetooth_volume  128     3"),
+    ("devices/g0082/audio/chip_volume.tsv", "Z9X table: jack on the speaker key", "out     4     headphone_volume  -       4", "out     4     spk_volume        -       4"),
+    ("devices/g0130/audio/chip_volume.tsv", "HB table: no USB", "out     22    usb_volume        -       6     # USB headset 0x4000000\n", ""),
+    ("vendors/xgimi/lines/rs30/audio/chip_volume.tsv", "RS30 table: A2DP without device ids", "out     8     bluetooth_volume  128     3", "out     8     bluetooth_volume  -       3"),
+    ("devices/g0058/audio/chip_volume.tsv", "Play 6 table: levels only before the end", "levels  after-end\n", ""),
+    ("devices/g0058/audio/chip_volume.tsv", "Play 6 table: the A14 device ids", "out     8     bluetooth_volume  -       3", "out     8     bluetooth_volume  128     3"),
     ("devices/h0062/audio/chip_volume.tsv", "Titan table: no dock fixed", "fixed   31 ", "# xxxx 31 "),
-    ("devices/_family/mt9681/app/X50Projector.layers", "Ultra Max recipe without the table", "file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv\n", ""),
-    ("overlay/v1/z9x_base.rc", "Z9X image: the user's Bluetooth absolute volume ON is lost", "on early-boot && property:persist.lumen.bt_absvol=1\n    setprop persist.bluetooth.disableabsvol false\n", ""),
-    ("overlay/play6/play6_base.rc", "Play 6 image: the user's Bluetooth absolute volume ON is lost", "on early-boot && property:persist.lumen.bt_absvol=1\n    setprop persist.bluetooth.disableabsvol false\n", ""),
-    ("devices/goat_elegant/image/hb_bt.rc", "HB image: the user's Bluetooth absolute volume ON is lost", "on early-boot && property:persist.lumen.bt_absvol=1\n    setprop persist.bluetooth.disableabsvol false\n", ""),
-    ("overlay/v1/z9x_base.rc", "Z9X image: absolute volume on", "    setprop persist.bluetooth.disableabsvol true\n", "    setprop persist.bluetooth.disableabsvol false\n"),
-    ("overlay/play6/play6_base.rc", "Play 6 image: absolute volume on", "    setprop persist.bluetooth.disableabsvol true\n", "    setprop persist.bluetooth.disableabsvol false\n"),
+    ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "Ultra Max recipe without the table", "file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv\n", ""),
+    ("vendors/xgimi/image/always_on.rc", "Z9X image: the user's Bluetooth absolute volume ON is lost", "on early-boot && property:persist.lumen.bt_absvol=1\n    setprop persist.bluetooth.disableabsvol false\n", ""),
+    ("devices/g0058/image/play6_base.rc", "Play 6 image: the user's Bluetooth absolute volume ON is lost", "on early-boot && property:persist.lumen.bt_absvol=1\n    setprop persist.bluetooth.disableabsvol false\n", ""),
+    ("devices/g0130/image/hb_bt.rc", "HB image: the user's Bluetooth absolute volume ON is lost", "on early-boot && property:persist.lumen.bt_absvol=1\n    setprop persist.bluetooth.disableabsvol false\n", ""),
+    ("vendors/xgimi/image/always_on.rc", "Z9X image: absolute volume on", "    setprop persist.bluetooth.disableabsvol true\n", "    setprop persist.bluetooth.disableabsvol false\n"),
+    ("devices/g0058/image/play6_base.rc", "Play 6 image: absolute volume on", "    setprop persist.bluetooth.disableabsvol true\n", "    setprop persist.bluetooth.disableabsvol false\n"),
 ]
 
 def run():

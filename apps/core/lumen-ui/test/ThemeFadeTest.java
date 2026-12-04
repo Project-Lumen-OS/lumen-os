@@ -195,12 +195,12 @@ public final class ThemeFadeTest {
         c.ok("theme: Motion.THEME is 350 ms", theme.contains("public static final int THEME = 350;"));
 
         String[][] users = {
-                {"apps/LumenHome/src/org/lumen/home/HomeActivity.java", "ThemeFade.activity(this, this::restyle)"},
-                {"apps/LumenSetup/src/org/lumen/setup/SetupActivity.java", "ThemeFade.activity(this, this::restyle)"},
+                {"apps/home/src/org/lumen/home/HomeActivity.java", "ThemeFade.activity(this, this::restyle)"},
+                {"apps/setup/src/org/lumen/setup/SetupActivity.java", "ThemeFade.activity(this, this::restyle)"},
                 {"apps/core/lumen-menu/src/org/lumen/projector/panel/QpdPanel.java", "ThemeFade.follow(root, host::onTheme)"},
                 {"apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java", "ThemeFade.follow(r,"},
                 {"apps/core/lumen-report/src/org/lumen/report/ReportActivity.java", "ThemeFade.activity(this, p ->"},
-                {"apps/LumenFiles/src/org/lumen/files/ui/FilesActivity.java", "ThemeFade.activity(this, p ->"},
+                {"apps/files/src/org/lumen/files/ui/FilesActivity.java", "ThemeFade.activity(this, p ->"},
                 {"apps/core/lumen-source/src/org/lumen/source/SourceOsd.java", "ThemeFade.follow(root,"},
         };
         for (String[] u : users) {

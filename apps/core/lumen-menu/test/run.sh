@@ -19,7 +19,7 @@ G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")  
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
   "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/HdmiRangeRuleTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
-  "$HERE/test/ProKeyRuleTest.java" \
+  "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" \
   "$HERE"/src/org/lumen/menu/quick/*.java "$HERE/test/quick/QuickTest.java" "$HERE/test/quick/FullLayoutTest.java"
 bad=0
 n=0
@@ -43,10 +43,10 @@ done
 # the build check (apps/build_apk.sh): every profile names only FeatureId ids, a typo fails it
 IDS="$HERE/tools/menu_ids.py"; FID="$HERE/src/org/lumen/menu/FeatureId.java"
 if python3 "$IDS" "$FID" "$G"/devices/*/menu.json; then echo "ok   menu_ids: every profile id is a FeatureId"; else bad=1; fi
-sed 's/"keystone.ak_now"/"keystone.ak_nwo"/' "$G/devices/horse_popular/menu.json" > "$OUT/typo.json"
+sed 's/"keystone.ak_now"/"keystone.ak_nwo"/' "$G/devices/g0082/menu.json" > "$OUT/typo.json"
 if python3 "$IDS" "$FID" "$OUT/typo.json" 2>/dev/null; then echo "FAIL menu_ids: a typo id passed"; bad=1; else echo "ok   menu_ids: a typo id fails"; fi
-sed 's/{"rows": \["keystone.realtime", /{"rows": ["keystone.realtme", /' "$G/devices/horse_popular/menu.json" > "$OUT/typo2.json"
-if cmp -s "$G/devices/horse_popular/menu.json" "$OUT/typo2.json" || python3 "$IDS" "$FID" "$OUT/typo2.json" 2>/dev/null; then
+sed 's/{"rows": \["keystone.realtime", /{"rows": ["keystone.realtme", /' "$G/devices/g0082/menu.json" > "$OUT/typo2.json"
+if cmp -s "$G/devices/g0082/menu.json" "$OUT/typo2.json" || python3 "$IDS" "$FID" "$OUT/typo2.json" 2>/dev/null; then
   echo "FAIL menu_ids: a typo in a stock order row passed"; bad=1
 else echo "ok   menu_ids: a typo in a stock order row fails"; fi
 sed 's/"picture.black_tuning", "picture.keep_contrast"\]/"picture.black_tunng", "picture.keep_contrast"]/' "$G/devices/g0111/menu.json" > "$OUT/typo3.json"
@@ -60,6 +60,10 @@ if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.me
 else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" || bad=1; fi
 # the gear key: one shared press rule (GearPress); that every app runs it is checked by tools/devices/test/keylayout_gear_test.py
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest "$G" || bad=1   # with every profile: the settings button
+# BACK on a place a remote key opened closes the menu at once, as stock (KeyEntry, MenuRequest.KEY); the menu window and
+# every family's receiver carry it (key_entry_wiring.py); test/ui/key_back_walk.py proves it with keys on the emulator
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.KeyEntryTest || bad=1
+if [ -d "$G/vendors/xgimi/hal" ]; then python3 "$HERE/test/key_entry_wiring.py" "$LAYERS_ROOT" || bad=1; fi
 # its short press goes to the user's choice (General, Short press of the settings button): the card, or All settings on
 # Picture with the focus in its list; a second press closes either; the choice is stored by the menu's own module row
 # (test/ui/gear_walk.py proves it with keys on the emulator)
@@ -95,7 +99,7 @@ done
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.FullLayoutTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ElderColorRuleTest || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GeneralChoicesTest || bad=1
-# the focus page's remote picture: the model's own remote (devices/_remotes/focus_guide.tsv, stock RemoteFocusCell)
+# the focus page's remote picture: the model's own remote (vendors/xgimi/remotes/focus_guide.tsv, stock RemoteFocusCell)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.FocusGuideTest "$G" || bad=1
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChartTest "$G" || bad=1
 python3 -B "$HERE/test/chart/chart_wiring.py" "$LAYERS_ROOT" > "$OUT/chart_wiring.txt" || { cat "$OUT/chart_wiring.txt"; bad=1; }
@@ -116,6 +120,24 @@ printf '%s\n' "$MC_AFTER" | grep -qxF '            forgetSlide(f);' \
 sed -n '/    private void forgetSlide(FeatureId f) {/,/^    }/p' "$HERE/src/org/lumen/projector/panel/MenuController.java" \
   | grep -qF 'if (e.getValue() == f && e.getKey() instanceof SliderRow) e.getKey().setTag(null);' \
   || { echo "FAIL slider step: forgetSlide leaves the sliders of the row busy"; bad=1; }
+# a list with no order of its own goes round, an ordered one stops (TITAN user 2026-12-01; menu.json "ordered",
+# MenuProfile.wraps, ChoiceStep.next; MenuSpecTest checks every profile's lists): every choice row of a profile takes
+# the profile's kind, the shared row steps, draws its arrows and lets a held key rest by ChoiceStep, the quick menu's
+# row frame draws the arrows of the row's keys (LEFT the previous choice in every language, test/qpd/run.sh rtl)
+grep -qxF '                cr.setWraps(profile.wraps(f));                     // named modes go round, levels stop (menu.json "ordered")' \
+  "$HERE/src/org/lumen/projector/panel/MenuController.java" \
+  || { echo "FAIL choice order: MenuController's choice rows do not take the profile's ordered or going round"; bad=1; }
+CR="$LAYERS_ROOT/apps/LumenProjector/core/src/org/lumen/projector/ui/ChoiceRow.java"
+sed -n '/    protected boolean onStep(int dir, int repeatCount) {/,/^    }/p' "$CR" \
+  | grep -qxF '        changeTo(ChoiceStep.next(index, options.length, dir, ChoiceStep.round(wraps, repeatCount)));' \
+  && grep -qxF '    public boolean canStep(int dir) { return ChoiceStep.arrow(index, options.length, dir, wraps); }' "$CR" \
+  && grep -qxF '        drawChevronLeft(c, left, cy, focused, !canStep(-1));' "$CR" \
+  && grep -qxF '        drawChevronRight(c, right, cy, focused, !canStep(1));' "$CR" \
+  || { echo "FAIL choice order: ChoiceRow does not step, draw its arrows or rest a held key by ChoiceStep"; bad=1; }
+QRF="$HERE/src/org/lumen/projector/panel/QpdRowFrame.java"
+grep -qxF '                drawChevron(c, left, cy, s, true, ch.canStep(-1) ? 1f : 0.3f, f);' "$QRF" \
+  && grep -qxF '                drawChevron(c, right - s, cy, s, false, ch.canStep(1) ? 1f : 0.3f, f);' "$QRF" \
+  || { echo "FAIL choice order: the quick menu's choice arrows are not those of the row's LEFT and RIGHT"; bad=1; }
 # a picture slider passes an adapter's gate by its picture.pq row (ProjectorFeatures.offers, FeatureId.row)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.OffersTest "$G" || bad=1
 # section headers never stand without rows: MenuSpec.headerShown, the rule MenuController.apply runs
@@ -309,10 +331,10 @@ lw '    private boolean isLamp(View v) { return v != null && (v == lamp || pageL
 [ "$(grep -cxF '        for (SliderRow r : pageLamps) applyLampRow(r, st);' "$LMC")" = 1 ] && [ "$(grep -cxF '        applyLampRow(lamp, st);' "$LMC")" = 1 ] \
   || { echo "FAIL lamp slider: the page twins do not show the card slider's value"; bad=1; }
 # a slider whose profile range goes below 0 is two-way (stock TwoTowardProgressComponent, the dynamic black level
-# tuning -40..40): its value shows its sign, the fill grows from 0 (apps/common/projector SliderRow)
+# tuning -40..40): its value shows its sign, the fill grows from 0 (apps/LumenProjector/core SliderRow)
 lw '                if (lo < 0) sr.setFormatter(v -> v > 0 ? "+" + v : Integer.toString(v));   // a two-way slider, 0 in the middle' \
   "a two-way slider shows the sign of its value"
-SRW="$G/apps/common/projector/src/org/lumen/projector/ui/SliderRow.java"
+SRW="$G/apps/LumenProjector/core/src/org/lumen/projector/ui/SliderRow.java"
 if [ -f "$SRW" ]; then
   for w in '            if (min < 0 && max > 0) {                 // a two-way slider (stock TwoTowardProgressComponent): from 0' \
            '                r.left = Math.min(zero, at);' '                r.right = Math.max(zero, at);'; do
@@ -471,8 +493,8 @@ for w in '        if (problem != 0) {' '            showProblem(problem);' '    
   grep -qxF -- "$w" "$TE" || { echo "FAIL hotspot: TextEditActivity lost: $w"; bad=1; }
 done
 # the HB manifest is the core one plus its patch
-HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/goat_elegant/app/HbProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
-P6M=$(mktemp -d); cp "$G/devices/dragon_healthy/app/Play6Projector.manifest.xml" "$P6M/AndroidManifest.xml"
+HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/g0130/app/HbProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
+P6M=$(mktemp -d); cp "$G/devices/g0058/app/Play6Projector.manifest.xml" "$P6M/AndroidManifest.xml"
 for m in "$G"/apps/LumenProjector/core "$HBM" "$P6M" "$G"/apps/LumenProjector/host/activity; do
   for w in TETHER_PRIVILEGED OVERRIDE_WIFI_CONFIG NETWORK_SETTINGS ACCESS_WIFI_STATE; do
     grep -q "<uses-permission android:name=\"android.permission.$w\" />" "$m/AndroidManifest.xml" \
@@ -578,9 +600,9 @@ mkdir -p "$OUT/halt"
   "$HERE/test/halt/stubs/android/os/PowerManager.java" "$HERE/test/halt/stubs/android/content/Context.java" \
   "$HERE/test/halt/stubs/android/util/Log.java" "$HERE/test/halt/HaltTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/halt" org.lumen.projector.panel.HaltTest || bad=1
-if [ -d "$G/apps/LumenProjector/vendor" ]; then python3 "$HERE/test/poweroff_wiring.py" "$G" || bad=1; fi
+if [ -d "$G/vendors/xgimi/hal" ]; then python3 "$HERE/test/poweroff_wiring.py" "$G" || bad=1; fi
 # BACK on another app's screen (System language, Android settings) comes back to the menu page, every family
-if [ -d "$G/apps/LumenProjector/vendor" ]; then python3 "$HERE/test/screen_return_wiring.py" "$G" || bad=1; fi
+if [ -d "$G/vendors/xgimi/hal" ]; then python3 "$HERE/test/screen_return_wiring.py" "$G" || bad=1; fi
 python3 "$HERE/test/ui/poweroff_log_test.py" || bad=1
 for s in "$HERE"/test/snapshots/*.txt; do
   [ -f "$s" ] || continue

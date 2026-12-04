@@ -1,0 +1,11 @@
+# Recipe of the updater for every model whose image names its OTA facts in ro.lumen.ota.* properties (the HB and the
+# X50 family), read by tools/devices/assemble_app.py: the one updater app apps/updater (README.md) with the neutral
+# target apps/updater/target.spec and the update_engine manifest. Rule: every model folder that ships it keeps
+# a byte copy of this file as devices/<code>/app/LumenUpdater.layers or vendors/<v>/<axis>/<f>/app/LumenUpdater.layers
+# (apps/updater/test/neutral/run.sh checks that the copies are identical); the model's copy is the one assembled.
+app       LumenUpdater
+include   apps/updater/app.modules
+file      apps/updater/AndroidManifest.xml AndroidManifest.xml
+gen       apps/updater/tools/UpdaterTarget.java apps/updater/target.spec src/org/lumen/updater/Target.java
+# the build version of this APK (its manifest has none)
+version   7 1.0.6

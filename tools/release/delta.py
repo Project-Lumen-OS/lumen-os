@@ -10,8 +10,8 @@ new release, the channel manifest lists the delta in its optional "incremental" 
 updater takes a delta only when its running build is exactly the source and falls back to the full package when
 the delta fails (apps/core/lumen-updater DeltaRule). Keys never leave the Mac: it signs two 32-byte digests.
 
-The model's OTA tools come from its registry entry (device.conf ota_tools = tools/devices/ota, else tools/ota), so
-no model is named here; `--like` is the new release's full package folder (its ota.json), whose timestamp and super
+The model's OTA rules come from its registry entry (device.conf ota_conf=yes: --device and its ota.conf, else the
+Z9X rules of the same release/ota tools), so no model is named here; `--like` is the new release's full package folder (its ota.json), whose timestamp and super
 group the delta repeats.
 
   source CODENAME --channel URL|FILE [--tag TAG] --out SRC   build host: download and check the source release
@@ -38,7 +38,7 @@ import urllib.request
 import zipfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-sys.path[:0] = [os.path.join(G, "tools", "devices"), os.path.join(G, "tools", "devices", "ota")]
+sys.path[:0] = [os.path.join(G, "tools", "devices"), os.path.join(G, "release", "ota")]
 import devices  # noqa: E402
 import ota_conf  # noqa: E402  (image_props: dump.erofs, read only)
 
@@ -63,11 +63,11 @@ def family(codename):
     d = devices.get(G, codename)
     if d.get("ota_engine", "none") != "update_engine":
         die(f"{codename}: no update_engine updates (ota_engine={d.get('ota_engine')}), no delta")
-    if d.get("ota_tools"):
-        return {"tools": d["ota_tools"], "props": "ro.lumen", "cmd": ["tools/devices/ota/make_ota.py", "--device", codename],
+    if devices.ota_conf(d):
+        return {"conf": True, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py", "--device", codename],
                 "cert": os.path.join(G, "devices", codename, "certs", "ota.x509.pem"),
                 "key": os.path.join(os.path.expanduser(d["keys_dir"]), "ota", "ota.pk8")}
-    return {"tools": "tools/ota", "props": "ro.z9x", "cmd": ["tools/ota/make_ota.py"],
+    return {"conf": False, "props": "ro.z9x", "cmd": ["release/ota/make_ota.py"],
             "cert": os.path.join(G, "tools", "sign", "release_certs", "ota.x509.pem"),
             "key": os.path.expanduser("~/.lumen-keys/ota.pk8")}
 
@@ -151,7 +151,7 @@ def delta_generator():
 
 def payload_parts(path):
     """old and new system sha256 (hex) a CrAU v2 payload names."""
-    import sign_payload as spl  # tools/devices/ota: the protobuf wire reader
+    import sign_payload as spl  # release/ota: the protobuf wire reader
     manifest, _ = spl.read_manifest(path)
     parts = spl.top_fields(manifest).get(13, [])
     if len(parts) != 1:
@@ -219,9 +219,9 @@ def cmd_build(a):
                                                 "--out", a.out, "--threads", str(a.threads)]
     if like.get("timestamp"):
         cmd += ["--timestamp", str(like["timestamp"])]
-    if fam["tools"] != "tools/ota":
+    if fam["conf"]:
         cmd += ["--old-published", os.path.join(a.source, "SHA256SUMS")]
-    if fam["tools"] == "tools/ota" and like.get("super_group"):
+    if not fam["conf"] and like.get("super_group"):
         cmd += ["--super-group", "%s=%d" % (like["super_group"]["name"], like["super_group"]["size"])]
     print("+ " + " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=G, check=True)
@@ -278,7 +278,7 @@ def cmd_finish(a):
     info = json.load(open(os.path.join(a.dir, "ota.json")))
     src = json.load(open(os.path.join(a.dir, "source.json")))
     cmd = [sys.executable, "-B"] + fam["cmd"] + ["finish", "--out", a.dir]
-    if fam["tools"] == "tools/ota":
+    if not fam["conf"]:
         name = "lumen-os-%s-nogms-from-%s-ota.zip" % (info["version"], src["version"])
         cmd += ["--cert", fam["cert"], "--name", name]
     subprocess.run(cmd, cwd=G, check=True)

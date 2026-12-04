@@ -22,7 +22,7 @@ config folder comparison: gsi-research/H0061_TITAN_NOIR.md.
 - Own: the light engine tables (`dlp/dlp.ini`, `dlp01.ini`, `dispcomm.ini`), no `dlp/FlashImage.img` and no `dlp/cali`
   per colour space calibration LUTs, calibration files, EDID files, temperature control tables, and the stock default light
   level 3 (`env/CustomerEnvTbl.xml` prepare_env_lumen_level, the Pro 2). None of these is a Lumen setting.
-- In-trial installer (apps/LumenDsuInstall): profile `titannoir`, image `h0061`, DRY rows on v1.2.99 and v1.2.54 (check and dry
+- In-trial installer (apps/live-installer): profile `titannoir`, image `h0061`, DRY rows on v1.2.99 and v1.2.54 (check and dry
   run only), every other version refused. Every other image is refused on it.
 - Lumen Installer: `catalog.conf` (tag `titannoir-{version}`, the trial copy `system_dsu.img`), in catalog-v2.json only (Lumen
   Installer 1.0.4 and later). Trial only on every stock version (no installer.conf).

@@ -6,10 +6,12 @@ The RS30's B870C remote (HID 000d:3840, stock vendor/usr/keylayout/Vendor_000d_P
 picture keys the X50's remote does not have; Lumen's base layout leaves those scancodes unmapped. Stock opens a picture
 page with each: 172 PICTURE_MODE (Settings image/mode), 217 PRO_SETTING
 (image/mode_setting), 234 BRIGHTNESS (brightness/brightness_misckey). This step adds them, after x50_power_keys.py, as
-keycodes no other line of any Lumen key layout sends (so the X50 overlay entries that route them to
-org.lumen.x50.projector/.KeyReceiver change nothing on the X50): the picture mode popup, the whole picture page, the
-light level bar. SHORTCUT_1 / SHORTCUT_2 (135 / 136, stock user-assigned custom keys) are MACRO_1 / MACRO_2 of
-"Remote buttons" (x50_power_keys.py, devices/_remotes/keys.tsv), not this step's.
+keycodes no other key of any Lumen key layout sends (the X50 overlay entries route them to
+org.lumen.x50.projector/.KeyReceiver): the picture mode popup, the whole picture page, the light level bar. The same
+XGIMI key on another 000d remote (the same scancode and keycode: 172 PICTURE_MODE of the X50 family's 000d:3843 remote,
+TV_ZOOM_MODE by x50_power_keys.py) is that key, not another one. SHORTCUT_1 / SHORTCUT_2 (135 / 136, stock
+user-assigned custom keys) are MACRO_1 / MACRO_2 of "Remote buttons" (x50_power_keys.py,
+vendors/xgimi/remotes/keys.tsv), not this step's.
 
     rs30_menu_keys.py apply KL_DIR      edit the .kl file of KL_DIR in place (inode, owner, mode, label kept)
     rs30_menu_keys.py check BASE_DIR NEW_DIR
@@ -55,7 +57,7 @@ def edit(text):
 
 
 def keycodes(d):
-    """{keycode label: [file, ...]} of every .kl line of folder d (comments stripped)."""
+    """{keycode label: [(file, scancode), ...]} of every .kl line of folder d (comments stripped)."""
     seen = {}
     for name in sorted(os.listdir(d)):
         if not name.endswith(".kl"):
@@ -63,14 +65,24 @@ def keycodes(d):
         for l in open(os.path.join(d, name), encoding="utf-8"):
             m = KEYCODE.match(l.split("#", 1)[0])
             if m:
-                seen.setdefault(m.group(1), []).append(name)
+                seen.setdefault(m.group(1), []).append((name, int(ANY_KEY.match(l).group(1))))
     return seen
 
 
+# the XGIMI remotes (HID vendor 000d) share one scancode set: the same scancode there is the same stock key
+SAME_KEY = "Vendor_000d_"
+
+
 def unused(d):
-    """The added keycodes must not be sent by any other line of the folder (else the global key steals it there)."""
+    """The added keycodes must not be sent by any other key of the folder (else the global key steals it there); the
+    same scancode on another 000d remote is the same XGIMI key (the X50 family's 3843 PICTURE_MODE)."""
     seen = keycodes(d)
-    return ["%s is already sent by %s" % (key, ", ".join(seen[key])) for _, key, _ in ADD if key in seen]
+    bad = []
+    for sc, key, _ in ADD:
+        other = [n for n, s in seen.get(key, ()) if not (s == sc and n.startswith(SAME_KEY))]
+        if other:
+            bad.append("%s is already sent by %s" % (key, ", ".join(other)))
+    return bad
 
 
 def apply(d):

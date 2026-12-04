@@ -142,6 +142,9 @@ PT_SERVER=0
 PT_SLEEP=/bin/sleep     # the watchdog's clock: the system's own sleep, never one found on PATH
 [ -x "$PT_SLEEP" ] || PT_SLEEP=/usr/bin/sleep
 [ -x "$PT_SLEEP" ] || PT_SLEEP=$(command -pv sleep 2>/dev/null || echo sleep)
+# tests only: a fake clock for the watchdog (release/ota/test/installer_profiles.sh), so a time limit runs out when
+# a fake adb or fastboot hangs, never because the test host is busy
+if [ -n "${LUMEN_TEST_CLOCK:-}" ]; then PT_SLEEP=$LUMEN_TEST_CLOCK; fi
 STATE_DIR=${LUMEN_STATE_DIR:-$HOME/.lumen-installer}
 BACKUP_ROOT=${LUMEN_BACKUP_DIR:-$HOME/Lumen-backup}
 GUIDE_BASE="https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install"   # one guide per projector and language
