@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests on GitHub-hosted runners (docs/testing.md): every module on the Gradle test build runs its JUnit 5 +
-# Truth tests, its Robolectric tests, its script checks and PIT, then tools/gradle/pit_report.py --check (a surviving
+# Host tests on GitHub-hosted runners (docs/testing.md): ./gradlew hostTests, so every module on the Gradle test build
+# runs its JUnit 5 + Truth tests, its Robolectric tests, its script checks and PIT, then its pitCheck (a surviving
 # mutant must be killed or proven equivalent in the module's test/pit-equivalents.tsv). Dependencies come from Maven
 # Central and Google's Maven, each file checked against gradle/verification-metadata.xml; no secret, no Android SDK,
 # no file outside the repository. The Gradle wrapper's distribution is pinned by sha256.
@@ -32,17 +32,18 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'tools/gradle/build-logic/build.gradle.kts') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
           restore-keys: gradle-${{ runner.os }}-
       - name: host tests and PIT
-        run: |
-          export JAVA_HOME=${JAVA_HOME_21_X64:-$JAVA_HOME}
-          bash tools/gradle/ci.sh "$RUNNER_TEMP/host-tests" --no-daemon --no-build-cache
+        run: JAVA_HOME=${JAVA_HOME_21_X64:-$JAVA_HOME} ./gradlew --no-daemon --console=plain --continue --no-build-cache hostTests
       - name: reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: host-test-reports
-          path: ${{ runner.temp }}/host-tests
+          path: |
+            build/gradle/*/reports/tests
+            build/gradle/*/reports/pitest
+            build/gradle/*/reports/pit.txt
           if-no-files-found: ignore
           retention-days: 14
