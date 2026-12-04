@@ -19,7 +19,11 @@ TITAN, MIRA и AURA, список ниже. Сайт и инструкция п�
 | Проектор | Код модели | Что можно | Инструкция |
 |---|---|---|---|
 | XGIMI Z9X | G0082 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/z9x/ru.md) |
+| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/hb/ru.md) |
 | XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/hb/ru.md) |
+| XGIMI TITAN Noir | H0061 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
+| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
+| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50max/ru.md) |
 | XGIMI Play 6 | G0058 | Установка с компьютера | [инструкция](docs/install/play6/ru.md) |
@@ -36,14 +40,12 @@ TITAN, MIRA и AURA, список ниже. Сайт и инструкция п�
 | XGIMI RS 20 Ultra | G0067 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
 | XGIMI RS 20 Ultra Master | G0078 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
 | XGIMI RS30 Pro | G0125 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
+| XGIMI RS30 Pro Flagship | G0171 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
 | XGIMI RS30 Pro Max | G0124 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
 | XGIMI RS30 Ultra | G0114 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
 | XGIMI RS30 Ultra Highlight | G0170 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
 | XGIMI RS30 Ultra Max | G0115 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
 | XGIMI RS30 Ultra Max Flagship | G0155 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI TITAN Noir | H0061 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI TITAN Noir Max | H0063 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI TITAN Noir Pro | H0062 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
 <!-- models:end -->
 
 Lumen OS Live запускает Lumen OS с проектора и не трогает систему XGIMI. Установить Lumen OS насовсем значит заменить

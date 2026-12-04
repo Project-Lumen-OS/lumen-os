@@ -19,7 +19,11 @@ see the list below. Website and install guide: [lumen-os.net](https://lumen-os.n
 | Projector | Model code | What you can do | Guide |
 |---|---|---|---|
 | XGIMI Z9X | G0082 | Lumen OS Live, Install Lumen OS permanently | [guide](docs/install/z9x/en.md) |
+| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Install Lumen OS permanently | [guide](docs/install/hb/en.md) |
 | XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Install Lumen OS permanently | [guide](docs/install/hb/en.md) |
+| XGIMI TITAN Noir | H0061 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/x50/en.md) |
+| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/x50/en.md) |
+| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/x50/en.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/x50/en.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/x50max/en.md) |
 | XGIMI Play 6 | G0058 | Install with a computer | [guide](docs/install/play6/en.md) |
@@ -36,14 +40,12 @@ see the list below. Website and install guide: [lumen-os.net](https://lumen-os.n
 | XGIMI RS 20 Ultra | G0067 | Lumen OS Live only, beta | [guide](docs/install/z9x/en.md) |
 | XGIMI RS 20 Ultra Master | G0078 | Lumen OS Live only, beta | [guide](docs/install/z9x/en.md) |
 | XGIMI RS30 Pro | G0125 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
+| XGIMI RS30 Pro Flagship | G0171 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
 | XGIMI RS30 Pro Max | G0124 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
 | XGIMI RS30 Ultra | G0114 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
 | XGIMI RS30 Ultra Highlight | G0170 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
 | XGIMI RS30 Ultra Max | G0115 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
 | XGIMI RS30 Ultra Max Flagship | G0155 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
-| XGIMI TITAN Noir | H0061 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
-| XGIMI TITAN Noir Max | H0063 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
-| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |
 <!-- models:end -->
 
 Lumen OS Live starts Lumen OS from the projector and leaves the XGIMI system as it is. Install Lumen OS permanently

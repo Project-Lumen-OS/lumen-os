@@ -77,7 +77,7 @@ class Table(unittest.TestCase):
 
     def test_rows(self):
         rs = {r["c"]: r for r in models_table.rows(self.CAT, self.REL)}
-        self.assertEqual(sorted(rs), ["g0058", "h0063", "g0082"])  # HB: no release in this list
+        self.assertEqual(sorted(rs), ["g0058", "g0082", "h0063"])  # HB: no release in this list
         self.assertEqual((rs["g0082"]["stable"], rs["g0082"]["beta"]), ("1.0.10", "1.1.0-beta4"))
         self.assertEqual((rs["g0058"]["stable"], rs["g0058"]["beta"]), ("1.0.10", None))
         self.assertEqual([rs[c]["what"] for c in ("g0082", "g0058", "h0063")],
