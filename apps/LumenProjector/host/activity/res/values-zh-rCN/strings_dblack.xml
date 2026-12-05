@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">请先打开动态黑位增强</string>
+    <string name="db_mask_title">动态黑位的字幕遮挡区</string>
+    <string name="db_mask_desc">按 OK 键在调整大小和移动之间切换。\n按方向键改变大小或移动区域。</string>
+    <string name="db_mask_scale">大小</string>
+    <string name="db_mask_move">移动</string>
+    <string name="db_mask_start">开始</string>
+</resources>

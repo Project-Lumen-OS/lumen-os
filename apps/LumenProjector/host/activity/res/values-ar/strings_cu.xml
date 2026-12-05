@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">حجم الكتلة</string>
+    <string name="cu_professional">احترافي</string>
+    <string name="cu_reset_current">إعادة ضبط الإعدادات الحالية</string>
+    <string name="cu_exit">هل تريد الخروج من ضبط تجانس الألوان؟</string>
+    <string name="cu_switch">بعد التبديل لن تُطبَّق إعدادات الوضع الحالي. هل تريد التبديل؟</string>
+    <string name="cu_enter_title">ملاحظة</string>
+    <string name="cu_enter_desc">لكي يعمل ضبط تجانس الألوان بشكل صحيح يجب أولًا استعادة الصورة الافتراضية.</string>
+    <string name="cu_later">لاحقًا</string>
+    <string name="cu_restore">استعادة</string>
+</resources>

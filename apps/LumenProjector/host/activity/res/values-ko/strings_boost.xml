@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-picture-stock: the stock Boost refusals (newsettings three_d_not_image_mode, imax_enhanced_dont_support; stock
+     texts where the stock build has the language) -->
+<resources>
+    <string name="boost_not_3d">3D 설정을 비활성화하고 다시 해보세요.</string>
+    <string name="boost_not_imax">IMAX Enhanced 모드에서는 지원되지 않습니다.</string>
+</resources>

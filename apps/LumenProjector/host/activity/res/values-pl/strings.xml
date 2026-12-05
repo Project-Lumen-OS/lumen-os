@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Autofokus</string>
+    <string name="row_smart_af">Inteligentny autofokus</string>
+    <string name="row_manual_keystone">Korekcja czterech rogów</string>
+    <string name="row_power_on_ak">Automatyczny trapez przy włączaniu</string>
+    <string name="row_move_ak">Automatyczny trapez po przesunięciu</string>
+    <string name="row_screen_align">Dopasuj do ramki ekranu</string>
+    <string name="row_placement">Ustawienie</string>
+    <string name="row_eye_mode">Tryb ochrony oczu</string>
+    <string name="row_remote">Sparuj pilota</string>
+    <string name="row_permissions">Uprawnienia</string>
+    <string name="eye_unknown">Stan nieznany</string>
+    <string name="eye_off_title">Wyłączyć ochronę oczu?</string>
+    <string name="eye_off_desc">Obraz nie będzie już przyciemniany, gdy ktoś spojrzy w obiektyw. Chroń oczy i nie patrz bezpośrednio w światło.</string>
+    <string name="eye_on_title">Włączyć ochronę oczu?</string>
+    <string name="eye_on_desc">Kamera i czujnik odległości obserwują obszar przed obiektywem i przyciemniają obraz, gdy ktoś w niego patrzy.</string>
+    <string name="put_desk">Stół</string>
+    <string name="put_front_desk">Przód, stół</string>
+    <string name="put_rear_desk">Tył, stół</string>
+    <string name="ceiling_title">Zamontować na suficie?</string>
+    <string name="ceiling_desc">Obraz zostanie odwrócony. Niektóre funkcje nie są dostępne na suficie.</string>
+    <string name="ceiling_confirm">Zmień</string>
+    <string name="sound_news">Wiadomości</string>
+    <string name="sound_game">Gry</string>
+    <string name="sound_vocal">Głos</string>
+    <string name="sleep_left">Pozostało %1$d min</string>
+    <string name="perms_ok">Przyznane</string>
+    <string name="perms_missing">Brak uprawnienia Bluetooth</string>
+    <string name="working">W toku</string>
+    <string name="started">Uruchomiono</string>
+    <string name="failed">Niepowodzenie</string>
+    <string name="ak_not_started">Korekcja trapezu nie uruchomiła się</string>
+    <string name="unavailable">Niedostępne</string>
+    <string name="hal_unreachable">Usługa projektora niedostępna: %1$s</string>
+    <string name="focusing">Ustawianie ostrości…</string>
+    <string name="remote_connected">Połączono: %1$s</string>
+    <string name="remote_bonded">Sparowany, niepołączony</string>
+    <string name="remote_none">Brak sparowanego pilota</string>
+    <string name="remote_battery_low">Słaba bateria pilota</string>
+    <string name="done">Gotowe</string>
+    <string name="eye_on_follow">Tryb śledzenia</string>
+    <string name="eye_on_full">Tryb wyłączenia ekranu</string>
+    <string name="eye_mode_follow">Tryb śledzenia</string>
+    <string name="eye_mode_full">Tryb wyłączenia ekranu</string>
+</resources>

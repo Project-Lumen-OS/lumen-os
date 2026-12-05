@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">먼저 다이내믹 블랙 레벨 향상을 켜세요</string>
+    <string name="db_mask_title">다이내믹 블랙 자막 마스크</string>
+    <string name="db_mask_desc">OK를 누르면 크기 조정과 이동이 바뀝니다.\n화살표로 크기를 바꾸거나 영역을 옮깁니다.</string>
+    <string name="db_mask_scale">크기</string>
+    <string name="db_mask_move">이동</string>
+    <string name="db_mask_start">시작</string>
+</resources>

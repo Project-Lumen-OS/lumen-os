@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">자동 초점</string>
+    <string name="row_smart_af">스마트 자동 초점</string>
+    <string name="row_manual_keystone">네 모서리 보정</string>
+    <string name="row_power_on_ak">전원을 켤 때 자동 키스톤</string>
+    <string name="row_move_ak">이동 시 자동 키스톤</string>
+    <string name="row_screen_align">스크린 테두리에 맞추기</string>
+    <string name="row_placement">설치 위치</string>
+    <string name="row_eye_mode">눈 보호 모드</string>
+    <string name="row_remote">리모컨 페어링</string>
+    <string name="row_permissions">권한</string>
+    <string name="eye_unknown">상태 알 수 없음</string>
+    <string name="eye_off_title">눈 보호를 끄시겠습니까?</string>
+    <string name="eye_off_desc">누군가 렌즈를 들여다봐도 화면이 더 이상 어두워지지 않습니다. 눈을 보호하고 광원을 직접 바라보지 마세요.</string>
+    <string name="eye_on_title">눈 보호를 켜시겠습니까?</string>
+    <string name="eye_on_desc">카메라와 거리 센서가 렌즈 앞 영역을 감시하고 누군가 들여다보면 화면을 어둡게 합니다.</string>
+    <string name="put_desk">테이블</string>
+    <string name="put_front_desk">전면, 테이블</string>
+    <string name="put_rear_desk">후면, 테이블</string>
+    <string name="ceiling_title">천장에 설치하시겠습니까?</string>
+    <string name="ceiling_desc">화면이 뒤집힙니다. 천장에서는 일부 기능을 사용할 수 없습니다.</string>
+    <string name="ceiling_confirm">변경</string>
+    <string name="sound_news">뉴스</string>
+    <string name="sound_game">게임</string>
+    <string name="sound_vocal">보컬</string>
+    <string name="sleep_left">%1$d분 남음</string>
+    <string name="perms_ok">허용됨</string>
+    <string name="perms_missing">블루투스 권한 없음</string>
+    <string name="working">실행 중</string>
+    <string name="started">시작됨</string>
+    <string name="failed">실패</string>
+    <string name="ak_not_started">자동 키스톤 보정을 시작하지 못했습니다</string>
+    <string name="unavailable">사용할 수 없음</string>
+    <string name="hal_unreachable">프로젝터 서비스에 연결할 수 없음: %1$s</string>
+    <string name="focusing">초점 맞추는 중…</string>
+    <string name="remote_connected">연결됨: %1$s</string>
+    <string name="remote_bonded">페어링됨, 연결 안 됨</string>
+    <string name="remote_none">페어링된 리모컨 없음</string>
+    <string name="remote_battery_low">리모컨 배터리 부족</string>
+    <string name="done">완료</string>
+    <string name="eye_on_follow">추적 모드</string>
+    <string name="eye_on_full">화면 꺼짐 모드</string>
+    <string name="eye_mode_follow">추적 모드</string>
+    <string name="eye_mode_full">화면 꺼짐 모드</string>
+</resources>

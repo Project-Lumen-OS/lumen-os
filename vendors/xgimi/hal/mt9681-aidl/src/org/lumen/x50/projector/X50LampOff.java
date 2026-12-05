@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import android.content.Context;
+import android.util.Log;
+
+import org.lumen.menu.LampOff;
+import org.lumen.projector.ui.BootMark;
+import org.lumen.projector.ui.LampOffHost;
+
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+
+/**
+ * The X50 family light of the shared "Turn off screen" ({@link LampOff}): the stock sequences of {@link LightSequences}
+ * on the menu's HAL thread, the off result on the main thread. The one LampOff of the app: the menu row
+ * (X50Features), the power key (KeyReceiver through PowerPress) and the sleep path (App, SCREEN_OFF) all use
+ * {@link #get}.
+ */
+final class X50LampOff implements LampOff.Light {
+    private static X50LampOff sLight;
+
+    private final LightHal hal;
+    private final Executor halThread, main;
+
+    X50LampOff(LightHal hal, Executor halThread, Executor main) {
+        this.hal = hal;
+        this.halThread = halThread;
+        this.main = main;
+    }
+
+    /** The app's LampOff; the first call restores the state of this boot (App start). */
+    static synchronized LampOff get(Context c) {
+        if (sLight == null) sLight = new X50LampOff(new Gmpf(), X50Menu.halThread(), X50Menu.mainThread());
+        return LampOffHost.get(c, sLight);
+    }
+
+    private static final String SLEEP_PREFS = "lumen_lamp_off_sleep";
+    private static LampOff.Marker sSleepMark;
+
+    /** "The light was off by Turn off screen when Android went to sleep", kept over a restart of the app in the sleep. */
+    private static synchronized LampOff.Marker sleepMark(Context c) {
+        if (sSleepMark == null) sSleepMark = new BootMark(c.getApplicationContext(), SLEEP_PREFS);
+        return sSleepMark;
+    }
+
+    /**
+     * Android goes to sleep (App SCREEN_OFF): the standby owns the light from here (LampOff.onSleep), so the power key
+     * is the system's again; the wake gives a light that is still off back ({@link #onScreenOn}).
+     */
+    static void onScreenOff(Context c) {
+        LampOff l = get(c);
+        if (l.isOff()) sleepMark(c).mark(true);
+        l.onSleep();
+    }
+
+    /**
+     * Android woke (App SCREEN_ON): after a sleep with the light off, the stock relight (read first, nothing if on). The
+     * mark clears only once the relight ran, a failed one is tried again at the next wake.
+     */
+    static void onScreenOn(Context c) {
+        LampOff.Marker m = sleepMark(c);
+        if (!m.thisBoot()) return;
+        get(c);
+        sLight.relight(() -> m.mark(false));
+    }
+
+    /**
+     * The light as the stock wake check reads it (DisplayManager 28 getScreenOnOff, XgimiSmsController.getScreenOnOff)
+     * on the HAL thread, the answer on the main thread; a failed read counts as not on.
+     */
+    static void readLight(Context c, Consumer<Boolean> done) {
+        get(c);
+        X50LampOff l = sLight;
+        l.halThread.execute(() -> {
+            boolean on = false;
+            try {
+                on = l.hal.screenOn();
+            } catch (Exception e) {
+                Log.w(App.TAG, "wake light check: " + e);
+            }
+            final boolean result = on;
+            l.main.execute(() -> done.accept(result));
+        });
+    }
+
+    @Override public void off(Consumer<Boolean> done) {
+        halThread.execute(() -> {
+            boolean off = false;
+            try {
+                off = LightSequences.off(hal);
+                Log.i(App.TAG, "turn off screen: reads off " + off);
+            } catch (Exception e) {
+                Log.w(App.TAG, "turn off screen: " + e);
+            }
+            final boolean result = off;
+            main.execute(() -> done.accept(result));
+        });
+    }
+
+    @Override public void on() {
+        relight(null);
+    }
+
+    /** LightSequences.on on the HAL thread, then {@code ran} (if any) when it did not fail. */
+    private void relight(Runnable ran) {
+        halThread.execute(() -> {
+            try {
+                LightSequences.on(hal);
+                Log.i(App.TAG, "turn off screen ends: light on");
+                if (ran != null) ran.run();
+            } catch (Exception e) {
+                Log.w(App.TAG, "turn off screen ends: " + e);
+            }
+        });
+    }
+}

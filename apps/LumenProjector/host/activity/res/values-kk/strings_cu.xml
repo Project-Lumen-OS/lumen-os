@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">Блок өлшемі</string>
+    <string name="cu_professional">Кәсіби</string>
+    <string name="cu_reset_current">Ағымдағы параметрлерді қалпына келтіру</string>
+    <string name="cu_exit">Түс біркелкілігін реттеуден шығу керек пе?</string>
+    <string name="cu_switch">Ауыстырғаннан кейін ағымдағы режимнің параметрлері қолданылмайды. Ауыстыру керек пе?</string>
+    <string name="cu_enter_title">Ескерту</string>
+    <string name="cu_enter_desc">Түс біркелкілігін реттеу дұрыс жұмыс істеуі үшін алдымен бастапқы кескінді қалпына келтіру керек.</string>
+    <string name="cu_later">Кейінірек</string>
+    <string name="cu_restore">Қалпына келтіру</string>
+</resources>

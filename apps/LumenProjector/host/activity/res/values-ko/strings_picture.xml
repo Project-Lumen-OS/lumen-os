@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">밝은</string>
+    <string name="pm_performance_desc">이 모드를 켜기 전에 통풍구가 막혀 있지 않고 실내 온도가 25 °C 이하인지 확인하세요. 오래 켜 두지 마세요. 프로젝터가 과열될 수 있고, 그러면 수명이 짧아집니다.</string>
+    <string name="iris_not_picture_mode">이 화질 모드에서는 사용할 수 없음</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">游戏模式「极速」下不支持自动梯形校正</string>
+    <string name="game_fast_keystone">游戏模式「极速」下不支持手动梯形校正</string>
+    <string name="game_fast_zoom">游戏模式「极速」下不支持缩放与位移</string>
+    <string name="game_fast_rotation">游戏模式「极速」下不支持画面旋转</string>
+    <string name="lm_save">保存当前位置</string>
+    <string name="lm_default_name">位置 %1$d</string>
+    <string name="lm_name_title">位置名称</string>
+    <string name="lm_empty">暂无已保存的位置</string>
+    <string name="lm_go">移动镜头到此位置</string>
+    <string name="lm_rename">重命名</string>
+    <string name="lm_update">将当前位置保存到此</string>
+    <string name="lm_delete">删除</string>
+    <string name="lm_saved">已保存</string>
+    <string name="lm_name_empty">请输入名称</string>
+    <string name="lm_name_taken">名称已存在</string>
+    <string name="lm_failed">投影仪未执行</string>
+    <string name="lm_moving">镜头移动中</string>
+    <string name="lm_full">没有空间保存更多位置，请先删除一个</string>
+</resources>

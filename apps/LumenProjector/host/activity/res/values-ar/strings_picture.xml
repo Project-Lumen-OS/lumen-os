@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">ساطع</string>
+    <string name="pm_performance_desc">قبل تفعيل هذا الوضع، تأكّد من أن فتحات التهوية غير مغطاة وأن حرارة الغرفة لا تتجاوز 25 °C. لا تتركه مفعّلًا لفترة طويلة. قد ترتفع حرارة جهاز العرض، وهذا يقصّر عمره.</string>
+    <string name="iris_not_picture_mode">غير متاح في وضع الصورة هذا</string>
+</resources>

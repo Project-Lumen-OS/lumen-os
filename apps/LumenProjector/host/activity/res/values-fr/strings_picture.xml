@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Lumineux</string>
+    <string name="pm_performance_desc">Avant d\'activer ce mode, vérifiez que les aérations ne sont pas couvertes et que la pièce ne dépasse pas 25 °C. Ne le laissez pas activé trop longtemps. Le projecteur peut surchauffer, et cela réduit sa durée de vie.</string>
+    <string name="iris_not_picture_mode">Indisponible dans ce mode d\'image</string>
+</resources>

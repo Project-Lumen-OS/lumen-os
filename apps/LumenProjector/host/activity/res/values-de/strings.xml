@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Autofokus</string>
+    <string name="row_smart_af">Intelligenter Autofokus</string>
+    <string name="row_manual_keystone">Vier-Ecken-Korrektur</string>
+    <string name="row_power_on_ak">Trapezkorrektur beim Einschalten</string>
+    <string name="row_move_ak">Trapezkorrektur bei Bewegung</string>
+    <string name="row_screen_align">An Leinwandrahmen anpassen</string>
+    <string name="row_placement">Aufstellung</string>
+    <string name="row_eye_mode">Augenschutzmodus</string>
+    <string name="row_remote">Fernbedienung koppeln</string>
+    <string name="row_permissions">Berechtigungen</string>
+    <string name="eye_unknown">Status unbekannt</string>
+    <string name="eye_off_title">Augenschutz ausschalten?</string>
+    <string name="eye_off_desc">Das Bild wird nicht mehr abgedunkelt, wenn jemand ins Objektiv schaut. Schütze deine Augen und schau nicht direkt ins Licht.</string>
+    <string name="eye_on_title">Augenschutz einschalten?</string>
+    <string name="eye_on_desc">Kamera und Abstandssensor beobachten den Bereich vor dem Objektiv und dunkeln das Bild ab, wenn jemand hineinschaut.</string>
+    <string name="put_desk">Tisch</string>
+    <string name="put_front_desk">Vorne, Tisch</string>
+    <string name="put_rear_desk">Hinten, Tisch</string>
+    <string name="ceiling_title">An der Decke montieren?</string>
+    <string name="ceiling_desc">Das Bild wird gedreht. Einige Funktionen sind an der Decke nicht verfügbar.</string>
+    <string name="ceiling_confirm">Ändern</string>
+    <string name="sound_news">Nachrichten</string>
+    <string name="sound_game">Spiel</string>
+    <string name="sound_vocal">Stimme</string>
+    <string name="sleep_left">Noch %1$d Min.</string>
+    <string name="perms_ok">Erteilt</string>
+    <string name="perms_missing">Bluetooth-Berechtigung fehlt</string>
+    <string name="working">Läuft</string>
+    <string name="started">Gestartet</string>
+    <string name="failed">Fehlgeschlagen</string>
+    <string name="ak_not_started">Trapezkorrektur wurde nicht gestartet</string>
+    <string name="unavailable">Nicht verfügbar</string>
+    <string name="hal_unreachable">Projektordienst nicht erreichbar: %1$s</string>
+    <string name="focusing">Fokussierung…</string>
+    <string name="remote_connected">Verbunden: %1$s</string>
+    <string name="remote_bonded">Gekoppelt, nicht verbunden</string>
+    <string name="remote_none">Keine Fernbedienung gekoppelt</string>
+    <string name="remote_battery_low">Batterie der Fernbedienung schwach</string>
+    <string name="done">Fertig</string>
+    <string name="eye_on_follow">Modus folgen</string>
+    <string name="eye_on_full">Bildschirm-aus-Modus</string>
+    <string name="eye_mode_follow">Modus folgen</string>
+    <string name="eye_mode_full">Bildschirm-aus-Modus</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">色塊大小</string>
+    <string name="cu_professional">專業</string>
+    <string name="cu_reset_current">重設目前設定</string>
+    <string name="cu_exit">是否退出色均調整？</string>
+    <string name="cu_switch">切換模式後將不套用目前模式的資料，是否切換？</string>
+    <string name="cu_enter_title">提示</string>
+    <string name="cu_enter_desc">為了確保色均調整的效果，需要先恢復預設畫面才能啟用此功能</string>
+    <string name="cu_later">稍後設定</string>
+    <string name="cu_restore">一鍵恢復</string>
+</resources>

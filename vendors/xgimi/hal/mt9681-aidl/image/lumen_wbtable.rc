@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen laser table copy (install as /system/etc/init/lumen_wbtable.rc; script /system/etc/lumen/lumen_wbtable.sh 0755).
+# Shipped in the images of the models whose stock locks the light at f/5.5 and f/7 (the X50 family image steps).
+#
+# The option "Allow lowering brightness at F5.5 and F7" of org.lumen.projector (system uid) needs this unit's own laser
+# tables, which the vendor keeps in /mnt/vendor/xgimisps/whitebalance (0700 root). Once per boot, before any app runs,
+# this root step copies them read-only into /dev/lumen_wb (tmpfs, 0750 root:system, gone at reboot); the app reads the
+# copies (UnitLaserTables) and keeps the stock lock when they are not there.
+# Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_hdmirx, lumen_ota count); the image
+# runs permissive. post-fs-data: the vendor fstab mounts /mnt/vendor/xgimisps and xgimiconfig at "on fs" (mount_all
+# --early, no latemount). exec blocks init for the copy (about 0.5 MB), so the copies are complete before zygote starts.
+
+on post-fs-data
+    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_wbtable.sh

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">Önce dinamik siyah seviyesi iyileştirmeyi açın</string>
+    <string name="db_mask_title">Dinamik siyah için altyazı maskesi</string>
+    <string name="db_mask_desc">Boyut ve taşıma arasında geçmek için OK tuşuna basın.\nBoyutu değiştirmek veya alanı taşımak için okları kullanın.</string>
+    <string name="db_mask_scale">Boyut</string>
+    <string name="db_mask_move">Taşı</string>
+    <string name="db_mask_start">Başla</string>
+</resources>

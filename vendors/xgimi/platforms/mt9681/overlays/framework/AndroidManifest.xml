@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- X50 family (g0111, g0100, g0155): static RRO on framework-res ("android") for the power key and the remote keys
+     of an image that has no org.lumen.projector (README.md). Priority 2100: above the Z9X base's
+     org.lumen.overlay.framework (2000) of the X50 images and the LineageOS TvFrameworkOverlay (0) of the RS30 image in
+     /system/product/overlay, which has no overlay config.xml, so static overlays on "android" are ordered by priority
+     and this one wins (its res/xml/global_keys.xml replaces the base file as a whole; its two config values replace
+     the base ones).
+     Install: /system/product/overlay/X50PowerOverlay.apk (root 0644 system_file) by devices/g0111/image/compose_x50.sh
+     and devices/g0155/image/compose_rs30.sh.
+     Signed with the device's platform key (tools/devices/build_apps.sh CODENAME); a preinstalled overlay on the product
+     partition passes the overlayable policy of framework-res (no <overlayable> for these resources).
+     No code, no permissions, no sharedUserId. min/target SDK 34 come from build_apk.sh. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.x50.overlay.power"
+    android:versionCode="1"
+    android:versionName="0.1">
+    <overlay
+        android:targetPackage="android"
+        android:isStatic="true"
+        android:priority="2100" />
+    <application android:hasCode="false" />
+</manifest>

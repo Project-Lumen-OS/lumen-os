@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">Автотрапеция недоступна в игровом режиме Турбо</string>
+    <string name="game_fast_keystone">Ручная трапеция недоступна в игровом режиме Турбо</string>
+    <string name="game_fast_zoom">Масштаб и сдвиг недоступны в игровом режиме Турбо</string>
+    <string name="game_fast_rotation">Поворот картинки недоступен в игровом режиме Турбо</string>
+    <string name="lm_save">Сохранить текущее положение</string>
+    <string name="lm_default_name">Положение %1$d</string>
+    <string name="lm_name_title">Название положения</string>
+    <string name="lm_empty">Сохранённых положений пока нет</string>
+    <string name="lm_go">Переместить объектив сюда</string>
+    <string name="lm_rename">Переименовать</string>
+    <string name="lm_update">Сохранить сюда текущее положение</string>
+    <string name="lm_delete">Удалить</string>
+    <string name="lm_saved">Сохранено</string>
+    <string name="lm_name_empty">Введите название</string>
+    <string name="lm_name_taken">Такое название уже есть</string>
+    <string name="lm_failed">Проектор этого не сделал</string>
+    <string name="lm_moving">Объектив перемещается</string>
+    <string name="lm_full">Места для ещё одного положения нет. Сначала удалите одно.</string>
+</resources>

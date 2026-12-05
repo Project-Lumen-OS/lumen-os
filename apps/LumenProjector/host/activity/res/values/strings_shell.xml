@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts the projector shell classes and the shared menu (apps/core/lumen-menu) name outside lumen_*: Ui, PagedPanel
+     (apps/LumenProjector/core), QpdLampRow, QpdMirror, GmController, GmView (module); the apps/LumenProjector/core and
+     Z9X translations. -->
+<resources>
+    <string name="toast_not_ready">@string/lumen_the_projector_is_not_ready</string>
+    <string name="panel_title">@string/lumen_quick_settings</string>
+    <string name="toast_failed">@string/lumen_could_not_do_that</string>
+    <string name="panel_speed_top_note">@string/lumen_top_speed_keystone_correction_is</string>
+    <string name="panel_boost">@string/lumen_boost</string>
+    <string name="panel_aspect_original">@string/lumen_original</string>
+    <string name="game_chip_hz">@string/lumen_1_d_hz</string>
+</resources>

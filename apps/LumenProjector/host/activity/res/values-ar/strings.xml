@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">تركيز تلقائي</string>
+    <string name="row_smart_af">تركيز تلقائي ذكي</string>
+    <string name="row_manual_keystone">تصحيح الزوايا الأربع</string>
+    <string name="row_power_on_ak">تصحيح تلقائي عند التشغيل</string>
+    <string name="row_move_ak">تصحيح تلقائي عند التحريك</string>
+    <string name="row_screen_align">الملاءمة مع إطار الشاشة</string>
+    <string name="row_placement">الوضعية</string>
+    <string name="row_eye_mode">وضع حماية العين</string>
+    <string name="row_remote">إقران جهاز التحكم</string>
+    <string name="row_permissions">الأذونات</string>
+    <string name="eye_unknown">الحالة غير معروفة</string>
+    <string name="eye_off_title">إيقاف حماية العين؟</string>
+    <string name="eye_off_desc">لن تخفت الصورة بعد الآن عندما ينظر أحد إلى العدسة. احمِ عينيك ولا تنظر مباشرة إلى الضوء.</string>
+    <string name="eye_on_title">تفعيل حماية العين؟</string>
+    <string name="eye_on_desc">تراقب الكاميرا وحساس المسافة المنطقة أمام العدسة وتخفت الصورة عندما ينظر أحد إليها.</string>
+    <string name="put_desk">طاولة</string>
+    <string name="put_front_desk">أمامي، طاولة</string>
+    <string name="put_rear_desk">خلفي، طاولة</string>
+    <string name="ceiling_title">التركيب على السقف؟</string>
+    <string name="ceiling_desc">تُقلب الصورة. بعض الوظائف غير متاحة على السقف.</string>
+    <string name="ceiling_confirm">تغيير</string>
+    <string name="sound_news">أخبار</string>
+    <string name="sound_game">ألعاب</string>
+    <string name="sound_vocal">صوت بشري</string>
+    <string name="sleep_left">متبقٍ %1$d دقيقة</string>
+    <string name="perms_ok">ممنوحة</string>
+    <string name="perms_missing">إذن Bluetooth مفقود</string>
+    <string name="working">جارٍ التنفيذ</string>
+    <string name="started">بدأ</string>
+    <string name="failed">فشل</string>
+    <string name="ak_not_started">لم يبدأ تصحيح شبه المنحرف</string>
+    <string name="unavailable">غير متاح</string>
+    <string name="hal_unreachable">خدمة جهاز العرض غير متاحة: %1$s</string>
+    <string name="focusing">جارٍ التركيز…</string>
+    <string name="remote_connected">متصل: %1$s</string>
+    <string name="remote_bonded">مقترن، غير متصل</string>
+    <string name="remote_none">لا يوجد جهاز تحكم مقترن</string>
+    <string name="remote_battery_low">بطارية جهاز التحكم ضعيفة</string>
+    <string name="done">تم</string>
+    <string name="eye_on_follow">وضع التتبع</string>
+    <string name="eye_on_full">وضع إيقاف الشاشة</string>
+    <string name="eye_mode_follow">وضع التتبع</string>
+    <string name="eye_mode_full">وضع إيقاف الشاشة</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Control de protección ocular</string>
+    <string name="eye_title">Protección ocular</string>
+    <string name="eye_failed">No se pudo apagar la imagen. No mire al objetivo y reinicie el proyector.</string>
+    <string name="eye_reason_missing">los archivos de la máscara de su proyector no están instalados</string>
+    <string name="eye_reason_bad">un archivo de la máscara no superó la comprobación</string>
+    <string name="eye_reason_setup">no se pudo preparar la máscara</string>
+    <string name="eye_reason_down">la máscara dejó de funcionar</string>
+    <string name="eye_reason_not_running">la máscara no está en ejecución</string>
+    <string name="eye_blanked">La detección de personas no funciona: %1$s. La imagen se apagó para proteger sus ojos. Reinicie el proyector.</string>
+    <string name="eye_blanked_restart">El programa de detección de personas se reinició. La imagen se apagó para proteger sus ojos. Volverá sola en unos segundos.</string>
+    <string name="eye_reason_detector">el proyector no confirmó su arranque</string>
+    <string name="eye_reason_no_answer">el proyector no respondió</string>
+    <string name="eye_reason_late">el proyector tardó demasiado en arrancar</string>
+    <string name="eye_reason_restarted">el programa de control del proyector se reinició</string>
+    <string name="eye_reason_detector_missing">el programa de detección no arrancó</string>
+    <string name="eye_reason_detector_unsteady">el programa de detección se detiene una y otra vez</string>
+    <string name="eye_blanked_mask">En los ajustes de protección ocular está elegido el modo Seguimiento, pero %1$s. La imagen se apagó para proteger sus ojos.</string>
+    <string name="eye_ok">Aceptar</string>
+    <string name="eye_foreign">Esta versión de Lumen OS está hecha para otro modelo de proyector. La protección ocular no puede funcionar aquí, por eso la imagen sigue apagada.</string>
+</resources>

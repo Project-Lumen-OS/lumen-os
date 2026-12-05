@@ -1,0 +1,7 @@
+# The family models a check of the X50Projector tests leaves out, with the reason (test/org/lumen/x50/projector/
+# FamilyModels.java reads it): one place for every such gap, so a model joins a check by deleting its row here.
+# A row names a member of the mt9681 family (tools/devices/layered.py --members) and a check, the reason is required.
+# codename<TAB>check<TAB>reason
+g0104	light	the AURA 3 Max light rows (the iris of picture_iris_ring_adjustment, no dynamic black switch: its four step image_mode_set_dynamic_state, iris f/2.0 modes of its pq database not read) are not in the light stand, whose iris lock, Boost and dynamic black checks assume the X50 or RS30 rows
+g0109	light	the MIRA 4K light rows (no iris node, the dynamic black with its level tuning) are not in the light stand, whose iris checks assume an iris on every model
+g0110	light	the MIRA 4K Pro light rows (no iris node, the dynamic black with its level tuning) are not in the light stand, whose iris checks assume an iris on every model

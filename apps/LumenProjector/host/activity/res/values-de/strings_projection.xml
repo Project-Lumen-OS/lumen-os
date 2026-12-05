@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">Automatische Trapezkorrektur ist im Spielmodus Turbo nicht verfügbar</string>
+    <string name="game_fast_keystone">Manuelle Trapezkorrektur ist im Spielmodus Turbo nicht verfügbar</string>
+    <string name="game_fast_zoom">Zoom und Verschiebung sind im Spielmodus Turbo nicht verfügbar</string>
+    <string name="game_fast_rotation">Bilddrehung ist im Spielmodus Turbo nicht verfügbar</string>
+    <string name="lm_save">Aktuelle Position speichern</string>
+    <string name="lm_default_name">Position %1$d</string>
+    <string name="lm_name_title">Name der Position</string>
+    <string name="lm_empty">Noch keine gespeicherten Positionen</string>
+    <string name="lm_go">Objektiv hierher bewegen</string>
+    <string name="lm_rename">Umbenennen</string>
+    <string name="lm_update">Aktuelle Position hier speichern</string>
+    <string name="lm_delete">Löschen</string>
+    <string name="lm_saved">Gespeichert</string>
+    <string name="lm_name_empty">Geben Sie einen Namen ein</string>
+    <string name="lm_name_taken">Dieser Name ist schon vergeben</string>
+    <string name="lm_failed">Der Projektor hat es nicht ausgeführt</string>
+    <string name="lm_moving">Das Objektiv bewegt sich</string>
+    <string name="lm_full">Kein Platz für eine weitere Position. Löschen Sie zuerst eine.</string>
+</resources>

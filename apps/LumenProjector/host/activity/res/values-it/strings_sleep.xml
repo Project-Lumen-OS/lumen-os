@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_warn_minutes">Spegnimento tra 5 minuti</string>
+    <string name="sleep_warn_seconds">Spegnimento tra %1$d s</string>
+</resources>

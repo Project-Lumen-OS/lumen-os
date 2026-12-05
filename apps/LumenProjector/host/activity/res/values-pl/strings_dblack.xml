@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">Najpierw włącz dynamiczną poprawę poziomu czerni</string>
+    <string name="db_mask_title">Maska napisów dla dynamicznej czerni</string>
+    <string name="db_mask_desc">Naciśnij OK, aby przełączać między rozmiarem a przesuwaniem.\nStrzałkami zmieniasz rozmiar lub przesuwasz obszar.</string>
+    <string name="db_mask_scale">Rozmiar</string>
+    <string name="db_mask_move">Przesuń</string>
+    <string name="db_mask_start">Zacznij</string>
+</resources>

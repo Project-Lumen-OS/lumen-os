@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">Schalte zuerst die dynamische Schwarzwertverbesserung ein</string>
+    <string name="db_mask_title">Untertitelmaske für den dynamischen Schwarzwert</string>
+    <string name="db_mask_desc">Drücke OK, um zwischen Größe und Verschieben zu wechseln.\nMit den Pfeiltasten änderst du die Größe oder verschiebst den Bereich.</string>
+    <string name="db_mask_scale">Größe</string>
+    <string name="db_mask_move">Verschieben</string>
+    <string name="db_mask_start">Starten</string>
+</resources>

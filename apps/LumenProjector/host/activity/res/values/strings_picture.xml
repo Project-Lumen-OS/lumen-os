@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- t14 picture page. Texts reused from Z9xProjector / Play6Projector / HbProjector under the
+     same meaning (and their translations); new here: pm_soft, pm_isf_day, pm_isf_night, pm_bright (RS30, the stock
+     image_set_bright_mode). The performance warning (RS30) says what the stock RS30 dialog says (vents, 25 °C, not for
+     long, overheating shortens its life), its OK is the shared "Turn on". The iris refusals (stock newsettings
+     SettingMutexManager toasts): office = the shared office text, performance = Z9xProjector rules_not_performance,
+     iris_not_picture_mode new (the RS30 vendor rule, stock SystemUI display_aperture_blocked_by_picmode_tip). -->
+<resources>
+    <string name="row_picture_mode">@string/lumen_picture_mode</string>
+    <string name="row_dynamic_contrast">@string/lumen_dynamic_contrast</string>
+    <string name="row_dynamic_black">@string/lumen_dynamic_black_enhancement</string>
+    <string name="pm_ai">@string/lumen_ai_picture</string>
+    <string name="pm_sport">@string/lumen_sport</string>
+    <string name="pm_soft">@string/lumen_soft</string>
+    <string name="pm_isf_day">@string/lumen_isf_day</string>
+    <string name="pm_isf_night">@string/lumen_isf_night</string>
+    <string name="pm_bright">Bright</string>
+    <string name="pm_color_accuracy">@string/lumen_color_accuracy</string>
+    <string name="pm_office">@string/lumen_office</string>
+    <string name="pm_standard">@string/lumen_standard</string>
+    <string name="pm_movie">@string/lumen_movie</string>
+    <string name="pm_game">@string/lumen_game</string>
+    <string name="pm_user">@string/lumen_custom</string>
+    <string name="pm_performance">@string/lumen_performance</string>
+    <string name="pm_other">@string/lumen_other</string>
+    <string name="black_not_office">@string/lumen_not_available_in_the_office_mode</string>
+    <!-- The stock refusals of the gamut under Boost and the aspect ratio in game mode (newsettings SettingMutexManager;
+         PictureSequences, HdmiSequences). The picture settings page says the shared PictureSettingsRule texts. -->
+    <string name="rules_not_boost">@string/lumen_not_available_at_the_boost_brightness_level</string>
+    <string name="blocked_game">@string/lumen_not_available_while_game_mode_is_on</string>
+    <string name="pm_filmmaker" translatable="false">Filmmaker Mode</string>
+    <string name="pm_imax" translatable="false">IMAX Enhanced</string>
+    <string name="pm_hdr_vivid" translatable="false">HDR Vivid</string>
+    <string name="pm_performance_desc">Before you turn on this mode, make sure the vents are not covered and the room is not warmer than 25 °C. Do not leave it on for long. The projector can overheat, and that makes it wear out sooner.</string>
+    <string name="pm_performance_confirm">@string/lumen_turn_on</string>
+    <string name="iris_not_office">@string/lumen_not_available_in_the_office_mode</string>
+    <string name="iris_not_performance">@string/lumen_not_available_in_the_performance_mode</string>
+    <string name="iris_not_picture_mode">Not available in this picture mode</string>
+</resources>

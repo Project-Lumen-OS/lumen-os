@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- t20 zoom and lens shift screen (LensActivity) and the menu row: the Z9X panel's own texts
+     (apps/LumenProjector/core res strings_stock.xml zs_* / strings_kst.xml zoom_*), no new translation -->
+<resources>
+    <string name="row_zoom_shift">@string/lumen_zoom_and_shift</string>
+    <string name="zs_title">@string/lumen_zoom_and_shift</string>
+    <string name="zs_mode_size">@string/lumen_size</string>
+    <string name="zs_mode_shift">@string/lumen_position</string>
+    <string name="zs_hint_size">@string/lumen_right_bigger_left_smaller_ok</string>
+    <string name="zs_hint_shift">@string/lumen_arrows_move_the_picture_ok</string>
+    <string name="zs_refused">@string/lumen_the_projector_did_not_move</string>
+    <string name="zs_unavailable">@string/lumen_zoom_and_shift_is_not</string>
+    <string name="zoom_position">@string/lumen_size_1_d_of_2</string>
+    <string name="zoom_limit_big">@string/lumen_this_is_the_biggest_picture</string>
+    <string name="zoom_limit_small">@string/lumen_this_is_the_smallest_picture</string>
+    <string name="zoom_wait">@string/lumen_preparing</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Яркий</string>
+    <string name="pm_performance_desc">Перед включением этого режима проверьте, что вентиляционные отверстия ничем не закрыты, а в комнате не теплее 25 °C. Не оставляйте его включённым надолго. Проектор может перегреться, а от этого он прослужит меньше.</string>
+    <string name="iris_not_picture_mode">Недоступно в этом режиме изображения</string>
+</resources>

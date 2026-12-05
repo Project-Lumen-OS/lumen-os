@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Аўтафокус</string>
+    <string name="row_smart_af">Разумны аўтафокус</string>
+    <string name="row_manual_keystone">Трапецыя па чатырох вуглах</string>
+    <string name="row_power_on_ak">Аўтатрапецыя пры ўключэнні</string>
+    <string name="row_move_ak">Аўтатрапецыя пры перамяшчэнні</string>
+    <string name="row_screen_align">Падгонка пад рамку экрана</string>
+    <string name="row_placement">Размяшчэнне</string>
+    <string name="row_eye_mode">Рэжым аховы вачэй</string>
+    <string name="row_remote">Падключыць пульт</string>
+    <string name="row_permissions">Дазволы</string>
+    <string name="eye_unknown">Стан невядомы</string>
+    <string name="eye_off_title">Выключыць ахову вачэй?</string>
+    <string name="eye_off_desc">Выява больш не будзе зацямняцца, калі хтосьці глядзіць у аб’ектыў. Беражыце вочы і не глядзіце проста на святло.</string>
+    <string name="eye_on_title">Уключыць ахову вачэй?</string>
+    <string name="eye_on_desc">Камера і датчык адлегласці сочаць за зонай перад аб’ектывам і зацямняюць выяву, калі хтосьці глядзіць у яго.</string>
+    <string name="put_desk">На стале</string>
+    <string name="put_front_desk">Прамая, на стале</string>
+    <string name="put_rear_desk">Адваротная, на стале</string>
+    <string name="ceiling_title">Усталяваць на столь?</string>
+    <string name="ceiling_desc">Выява пераварочваецца. Некаторыя функцыі на столі недаступныя.</string>
+    <string name="ceiling_confirm">Змяніць</string>
+    <string name="sound_news">Навіны</string>
+    <string name="sound_game">Гульні</string>
+    <string name="sound_vocal">Голас</string>
+    <string name="sleep_left">Засталося %1$d хв</string>
+    <string name="perms_ok">Выдадзены</string>
+    <string name="perms_missing">Няма дазволу Bluetooth</string>
+    <string name="working">Выконваецца</string>
+    <string name="started">Запушчана</string>
+    <string name="failed">Памылка</string>
+    <string name="ak_not_started">Аўтатрапецыя не запусцілася</string>
+    <string name="unavailable">Недаступна</string>
+    <string name="hal_unreachable">Служба праектара недаступная: %1$s</string>
+    <string name="focusing">Факусіроўка…</string>
+    <string name="remote_connected">Падключаны: %1$s</string>
+    <string name="remote_bonded">Спалучаны, не падключаны</string>
+    <string name="remote_none">Пульт не падключаны</string>
+    <string name="remote_battery_low">Батарэя пульта разрадзілася</string>
+    <string name="done">Гатова</string>
+    <string name="eye_on_follow">Рэжым адсочвання</string>
+    <string name="eye_on_full">Рэжым выключэння экрана</string>
+    <string name="eye_mode_follow">Рэжым адсочвання</string>
+    <string name="eye_mode_full">Рэжым выключэння экрана</string>
+</resources>

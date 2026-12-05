@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">شغّل تحسين مستوى الأسود الديناميكي أولا</string>
+    <string name="db_mask_title">قناع الترجمة للأسود الديناميكي</string>
+    <string name="db_mask_desc">اضغط OK للتبديل بين تغيير الحجم والتحريك.\nاستخدم الأسهم لتغيير الحجم أو تحريك المنطقة.</string>
+    <string name="db_mask_scale">الحجم</string>
+    <string name="db_mask_move">تحريك</string>
+    <string name="db_mask_start">ابدأ</string>
+</resources>

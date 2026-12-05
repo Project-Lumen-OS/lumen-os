@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-hdmi rows (Menu.Row SOUND_OUTPUT .. HDMI_INPUTS): the texts of apps/LumenProjector/core / apps/HbProjector, reused as is.
+     hdmi_only (t15): the short value of Play6Projector / Z9xProjector panel_tile_hdmi_only, so a row keeps its title.
+     allm_signal / allm_device (t16): Z9xProjector panel_allm_signal / panel_allm_device, the ALLM row values. -->
+<resources>
+    <string name="row_earc" translatable="false">eARC</string>
+    <string name="section_hdmi">@string/lumen_hdmi_settings</string>
+    <string name="row_sound_output">@string/lumen_sound_output</string>
+    <string name="row_audio_format">@string/lumen_audio_format</string>
+    <string name="row_hdmi_version">@string/lumen_hdmi_mode</string>
+    <string name="row_hdmi_range">@string/lumen_color_range</string>
+    <string name="row_game_mode">@string/lumen_game_mode</string>
+    <string name="row_allm">@string/lumen_auto_game_mode</string>
+    <string name="allm_signal">@string/lumen_on_allm_signal</string>
+    <string name="allm_device">@string/lumen_on_game_console</string>
+    <string name="row_hdmi_inputs">@string/lumen_hdmi_input_options</string>
+    <string name="out_auto">@string/lumen_auto_output</string>
+    <string name="out_speaker">@string/lumen_projector_speaker</string>
+    <string name="out_optical">@string/lumen_optical_out</string>
+    <string name="out_arc">@string/lumen_hdmi_arc</string>
+    <string name="out_earc">@string/lumen_hdmi_earc</string>
+    <string name="out_bt">@string/lumen_bluetooth</string>
+    <string name="out_wired">@string/lumen_headphones</string>
+    <string name="out_usb">@string/lumen_usb_audio</string>
+    <string name="fmt_pcm">@string/lumen_pcm</string>
+    <string name="fmt_bypass">@string/lumen_passthrough</string>
+    <string name="fmt_auto">@string/lumen_auto</string>
+    <string name="edid_14">@string/lumen_compatible_hdmi_1_4</string>
+    <string name="edid_20">@string/lumen_enhanced_hdmi_2_0</string>
+    <string name="range_auto">@string/lumen_auto_short</string>
+    <string name="range_full">@string/lumen_full</string>
+    <string name="range_limited">@string/lumen_limited</string>
+    <string name="game_off">@string/lumen_off</string>
+    <string name="game_on">@string/lumen_on</string>
+    <string name="game_auto">@string/lumen_auto_short</string>
+    <string name="hdmi_only">@string/lumen_hdmi_only</string>
+</resources>

@@ -1,0 +1,6 @@
+# the shared menu module (apps/core/lumen-menu) uses the R of the Z9X / HB projector package
+org.lumen.projector
+# the Lumen icon set module (apps/core/lumen-icons) uses its own R class
+org.lumen.icons
+# the parental controls module (apps/core/lumen-parental, the menu's Parental controls page) uses its own R class
+org.lumen.parental

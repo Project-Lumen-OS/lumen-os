@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Focagem automática</string>
+    <string name="row_smart_af">Focagem automática inteligente</string>
+    <string name="row_manual_keystone">Correção dos quatro cantos</string>
+    <string name="row_power_on_ak">Trapézio automático ao ligar</string>
+    <string name="row_move_ak">Trapézio automático ao mover</string>
+    <string name="row_screen_align">Ajustar à moldura do ecrã</string>
+    <string name="row_placement">Colocação</string>
+    <string name="row_eye_mode">Modo de proteção ocular</string>
+    <string name="row_remote">Emparelhar o comando</string>
+    <string name="row_permissions">Permissões</string>
+    <string name="eye_unknown">Estado desconhecido</string>
+    <string name="eye_off_title">Desativar a proteção ocular?</string>
+    <string name="eye_off_desc">A imagem deixa de escurecer quando alguém olha para a objetiva. Proteja os olhos e não olhe diretamente para a luz.</string>
+    <string name="eye_on_title">Ativar a proteção ocular?</string>
+    <string name="eye_on_desc">A câmara e o sensor de distância vigiam a zona à frente da objetiva e escurecem a imagem quando alguém olha para ela.</string>
+    <string name="put_desk">Mesa</string>
+    <string name="put_front_desk">Frontal, mesa</string>
+    <string name="put_rear_desk">Traseira, mesa</string>
+    <string name="ceiling_title">Montar no teto?</string>
+    <string name="ceiling_desc">A imagem é invertida. Algumas funções não estão disponíveis no teto.</string>
+    <string name="ceiling_confirm">Alterar</string>
+    <string name="sound_news">Notícias</string>
+    <string name="sound_game">Jogo</string>
+    <string name="sound_vocal">Voz</string>
+    <string name="sleep_left">Faltam %1$d min</string>
+    <string name="perms_ok">Concedidas</string>
+    <string name="perms_missing">Falta a permissão de Bluetooth</string>
+    <string name="working">A processar</string>
+    <string name="started">Iniciado</string>
+    <string name="failed">Falhou</string>
+    <string name="ak_not_started">A correção do trapézio não começou</string>
+    <string name="unavailable">Indisponível</string>
+    <string name="hal_unreachable">Serviço do projetor inacessível: %1$s</string>
+    <string name="focusing">A focar…</string>
+    <string name="remote_connected">Ligado: %1$s</string>
+    <string name="remote_bonded">Emparelhado, não ligado</string>
+    <string name="remote_none">Nenhum comando emparelhado</string>
+    <string name="remote_battery_low">Bateria do comando fraca</string>
+    <string name="done">Pronto</string>
+    <string name="eye_on_follow">Modo de seguimento</string>
+    <string name="eye_on_full">Modo de ecrã desligado</string>
+    <string name="eye_mode_follow">Modo de seguimento</string>
+    <string name="eye_mode_full">Modo de ecrã desligado</string>
+</resources>

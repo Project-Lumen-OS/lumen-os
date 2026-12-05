@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">オートフォーカス</string>
+    <string name="row_smart_af">スマートオートフォーカス</string>
+    <string name="row_manual_keystone">4隅補正</string>
+    <string name="row_power_on_ak">起動時の自動台形補正</string>
+    <string name="row_move_ak">移動時の自動台形補正</string>
+    <string name="row_screen_align">スクリーン枠に合わせる</string>
+    <string name="row_placement">設置</string>
+    <string name="row_eye_mode">目の保護モード</string>
+    <string name="row_remote">リモコンをペアリング</string>
+    <string name="row_permissions">権限</string>
+    <string name="eye_unknown">状態不明</string>
+    <string name="eye_off_title">目の保護をオフにしますか？</string>
+    <string name="eye_off_desc">誰かがレンズをのぞいても画面が暗くならなくなります。目を保護し、光源を直接見ないようにしてください。</string>
+    <string name="eye_on_title">目の保護をオンにしますか？</string>
+    <string name="eye_on_desc">カメラと距離センサーがレンズ前方を監視し、誰かがのぞくと画面を暗くします。</string>
+    <string name="put_desk">テーブル</string>
+    <string name="put_front_desk">前面、テーブル</string>
+    <string name="put_rear_desk">背面、テーブル</string>
+    <string name="ceiling_title">天井に設置しますか？</string>
+    <string name="ceiling_desc">画面が反転します。天井では一部の機能を使用できません。</string>
+    <string name="ceiling_confirm">変更</string>
+    <string name="sound_news">ニュース</string>
+    <string name="sound_game">ゲーム</string>
+    <string name="sound_vocal">ボーカル</string>
+    <string name="sleep_left">残り %1$d 分</string>
+    <string name="perms_ok">許可済み</string>
+    <string name="perms_missing">Bluetooth の権限がありません</string>
+    <string name="working">実行中</string>
+    <string name="started">開始しました</string>
+    <string name="failed">失敗</string>
+    <string name="ak_not_started">自動台形補正を開始できませんでした</string>
+    <string name="unavailable">利用できません</string>
+    <string name="hal_unreachable">プロジェクターのサービスに接続できません: %1$s</string>
+    <string name="focusing">フォーカス中…</string>
+    <string name="remote_connected">接続済み: %1$s</string>
+    <string name="remote_bonded">ペアリング済み、未接続</string>
+    <string name="remote_none">ペアリングされたリモコンはありません</string>
+    <string name="remote_battery_low">リモコンの電池残量が少なくなっています</string>
+    <string name="done">完了</string>
+    <string name="eye_on_follow">フォローモード</string>
+    <string name="eye_on_full">画面オフモード</string>
+    <string name="eye_mode_follow">フォローモード</string>
+    <string name="eye_mode_full">画面オフモード</string>
+</resources>

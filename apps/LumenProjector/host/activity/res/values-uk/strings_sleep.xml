@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_warn_minutes">Вимкнення через 5 хвилин</string>
+    <string name="sleep_warn_seconds">Вимкнення через %1$d с</string>
+</resources>

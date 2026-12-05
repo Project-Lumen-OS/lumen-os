@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">目の保護の監視</string>
+    <string name="eye_title">目の保護</string>
+    <string name="eye_failed">映像をオフにできませんでした。レンズをのぞき込まず、プロジェクターを再起動してください。</string>
+    <string name="eye_reason_missing">お使いのプロジェクターのマスクファイルがインストールされていません</string>
+    <string name="eye_reason_bad">マスクファイルがチェックに合格しませんでした</string>
+    <string name="eye_reason_setup">マスクを準備できませんでした</string>
+    <string name="eye_reason_down">マスクが停止しました</string>
+    <string name="eye_reason_not_running">マスクが動作していません</string>
+    <string name="eye_blanked">人物検知が動作していません: %1$s。目を守るため映像をオフにしました。プロジェクターを再起動してください。</string>
+    <string name="eye_blanked_restart">人物検知プログラムが再起動しました。目を守るため映像をオフにしました。数秒で自動的に元に戻ります。</string>
+    <string name="eye_reason_detector">プロジェクターが起動を確認できませんでした</string>
+    <string name="eye_reason_no_answer">プロジェクターが応答しませんでした</string>
+    <string name="eye_reason_late">プロジェクターの起動に時間がかかりすぎました</string>
+    <string name="eye_reason_restarted">プロジェクターの制御プログラムが再起動しました</string>
+    <string name="eye_reason_detector_missing">検知プログラムが起動しませんでした</string>
+    <string name="eye_reason_detector_unsteady">検知プログラムが停止を繰り返しています</string>
+    <string name="eye_blanked_mask">目の保護の設定で追従モードが選ばれていますが、%1$s。目を守るため映像をオフにしました。</string>
+    <string name="eye_ok">OK</string>
+    <string name="eye_foreign">この Lumen OS ビルドは別のプロジェクター機種向けです。ここでは目の保護が働かないため、映像はオフのままです。</string>
+</resources>

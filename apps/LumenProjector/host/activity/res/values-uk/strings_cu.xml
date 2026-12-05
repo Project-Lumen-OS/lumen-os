@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">Розмір блоку</string>
+    <string name="cu_professional">Професійний</string>
+    <string name="cu_reset_current">Скинути поточні налаштування</string>
+    <string name="cu_exit">Вийти з налаштування рівномірності кольору?</string>
+    <string name="cu_switch">Після перемикання налаштування поточного режиму не застосовуватимуться. Перемкнути?</string>
+    <string name="cu_enter_title">Примітка</string>
+    <string name="cu_enter_desc">Щоб налаштування рівномірності кольору працювало правильно, спочатку потрібно відновити початкове зображення.</string>
+    <string name="cu_later">Пізніше</string>
+    <string name="cu_restore">Відновити</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">明亮</string>
+    <string name="pm_performance_desc">开启此模式前，请确认通风口没有被遮挡，且室温不超过 25 °C。不要长时间开着它。投影仪可能会过热，这会缩短它的使用寿命。</string>
+    <string name="iris_not_picture_mode">此图像模式下不可用</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">Аўтатрапецыя недаступная ў гульнявым рэжыме Турба</string>
+    <string name="game_fast_keystone">Ручная трапецыя недаступная ў гульнявым рэжыме Турба</string>
+    <string name="game_fast_zoom">Маштаб і зрух недаступныя ў гульнявым рэжыме Турба</string>
+    <string name="game_fast_rotation">Паварот відарыса недаступны ў гульнявым рэжыме Турба</string>
+    <string name="lm_save">Захаваць бягучае становішча</string>
+    <string name="lm_default_name">Становішча %1$d</string>
+    <string name="lm_name_title">Назва становішча</string>
+    <string name="lm_empty">Захаваных становішчаў пакуль няма</string>
+    <string name="lm_go">Перамясціць аб\'ектыў сюды</string>
+    <string name="lm_rename">Перайменаваць</string>
+    <string name="lm_update">Захаваць сюды бягучае становішча</string>
+    <string name="lm_delete">Выдаліць</string>
+    <string name="lm_saved">Захавана</string>
+    <string name="lm_name_empty">Увядзіце назву</string>
+    <string name="lm_name_taken">Такая назва ўжо ёсць</string>
+    <string name="lm_failed">Праектар гэтага не зрабіў</string>
+    <string name="lm_moving">Аб\'ектыў рухаецца</string>
+    <string name="lm_full">Няма месца для яшчэ аднаго становішча. Спачатку выдаліце адно.</string>
+</resources>

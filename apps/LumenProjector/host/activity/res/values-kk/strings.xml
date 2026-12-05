@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Автофокус</string>
+    <string name="row_smart_af">Ақылды автофокус</string>
+    <string name="row_manual_keystone">Төрт бұрышты трапеция</string>
+    <string name="row_power_on_ak">Қосқанда автотрапеция</string>
+    <string name="row_move_ak">Жылжытқанда автотрапеция</string>
+    <string name="row_screen_align">Экран жақтауына сәйкестендіру</string>
+    <string name="row_placement">Орналасуы</string>
+    <string name="row_eye_mode">Көзді қорғау режимі</string>
+    <string name="row_remote">Пультті қосу</string>
+    <string name="row_permissions">Рұқсаттар</string>
+    <string name="eye_unknown">Күйі белгісіз</string>
+    <string name="eye_off_title">Көзді қорғауды өшіру керек пе?</string>
+    <string name="eye_off_desc">Біреу объективке қарағанда сурет енді күңгірттенбейді. Көзіңізді қорғаңыз және жарыққа тура қарамаңыз.</string>
+    <string name="eye_on_title">Көзді қорғауды қосу керек пе?</string>
+    <string name="eye_on_desc">Камера мен қашықтық датчигі объектив алдындағы аймақты бақылап, біреу оған қарағанда суретті күңгірттейді.</string>
+    <string name="put_desk">Үстелде</string>
+    <string name="put_front_desk">Тура, үстелде</string>
+    <string name="put_rear_desk">Кері, үстелде</string>
+    <string name="ceiling_title">Төбеге орнату керек пе?</string>
+    <string name="ceiling_desc">Сурет төңкеріледі. Төбеде кейбір функциялар қолжетімсіз.</string>
+    <string name="ceiling_confirm">Өзгерту</string>
+    <string name="sound_news">Жаңалықтар</string>
+    <string name="sound_game">Ойын</string>
+    <string name="sound_vocal">Дауыс</string>
+    <string name="sleep_left">%1$d мин қалды</string>
+    <string name="perms_ok">Берілген</string>
+    <string name="perms_missing">Bluetooth рұқсаты жоқ</string>
+    <string name="working">Орындалуда</string>
+    <string name="started">Іске қосылды</string>
+    <string name="failed">Қате</string>
+    <string name="ak_not_started">Трапецияны түзету іске қосылмады</string>
+    <string name="unavailable">Қолжетімсіз</string>
+    <string name="hal_unreachable">Проектор қызметі қолжетімсіз: %1$s</string>
+    <string name="focusing">Фокустау…</string>
+    <string name="remote_connected">Қосылған: %1$s</string>
+    <string name="remote_bonded">Жұпталған, қосылмаған</string>
+    <string name="remote_none">Пульт жұпталмаған</string>
+    <string name="remote_battery_low">Пульт батареясы таусылып барады</string>
+    <string name="done">Дайын</string>
+    <string name="eye_on_follow">Бақылау режимі</string>
+    <string name="eye_on_full">Экранды өшіру режимі</string>
+    <string name="eye_mode_follow">Бақылау режимі</string>
+    <string name="eye_mode_full">Экранды өшіру режимі</string>
+</resources>

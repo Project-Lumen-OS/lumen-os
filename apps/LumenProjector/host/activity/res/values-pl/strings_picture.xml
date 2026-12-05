@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Jasny</string>
+    <string name="pm_performance_desc">Zanim włączysz ten tryb, sprawdź, czy otwory wentylacyjne nie są zasłonięte, a w pokoju nie jest cieplej niż 25 °C. Nie zostawiaj go włączonego na długo. Projektor może się przegrzać, a wtedy posłuży krócej.</string>
+    <string name="iris_not_picture_mode">Niedostępne w tym trybie obrazu</string>
+</resources>

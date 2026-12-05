@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">ゲームモード 最速 では自動台形補正は使えません</string>
+    <string name="game_fast_keystone">ゲームモード 最速 では手動台形補正は使えません</string>
+    <string name="game_fast_zoom">ゲームモード 最速 ではズームと移動は使えません</string>
+    <string name="game_fast_rotation">ゲームモード 最速 では画面の回転は使えません</string>
+    <string name="lm_save">現在の位置を保存</string>
+    <string name="lm_default_name">位置 %1$d</string>
+    <string name="lm_name_title">位置の名前</string>
+    <string name="lm_empty">保存した位置はまだありません</string>
+    <string name="lm_go">レンズをこの位置へ</string>
+    <string name="lm_rename">名前を変更</string>
+    <string name="lm_update">現在の位置をここに保存</string>
+    <string name="lm_delete">削除</string>
+    <string name="lm_saved">保存しました</string>
+    <string name="lm_name_empty">名前を入力してください</string>
+    <string name="lm_name_taken">この名前はすでに使われています</string>
+    <string name="lm_failed">プロジェクターが実行しませんでした</string>
+    <string name="lm_moving">レンズが移動しています</string>
+    <string name="lm_full">これ以上保存できません。先に1つ削除してください。</string>
+</resources>

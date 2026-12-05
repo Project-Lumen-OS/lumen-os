@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- X50 (g0111) global keys: replaces the Z9X base's file as a whole (org.lumen.x50.overlay.power, priority 2100).
+     The X50 image has no org.lumen.projector, so every key the Z9X file sent there did nothing
+     (gsi-stock analysis B15). Read by GlobalKeyManager.loadGlobalKeys (Lineage 21): root
+     <global_keys version="1">, attributes keyCode / component / dispatchWhenNonInteractive.
+     Changes against the Z9X file:
+       - KEYCODE_STB_POWER (rs30-power): the XGIMI BT remotes' own power keys (stock KPPOWER 113, SECONDARY_POWER 185;
+         devices/g0111/image/x50_power_keys.py REMOTE) go to org.lumen.x50.projector/.KeyReceiver: the stock
+         kPPowerPress rule (lumen-menu PowerPress: short = power menu, held = standby, with the light off = the light
+         back). As the Z9X: NO dispatchWhenNonInteractive, so with the screen off the WAKE press only wakes the
+         projector (the framework swallows it). IR, keypad and the other remotes stay KEYCODE_POWER, which the framework
+         handles itself (res/values/config.xml): the fallback.
+       - KEYCODE_SETTINGS (gear): the X50 projector menu org.lumen.x50.projector/.KeyReceiver (t11, apps/X50Projector;
+         before t11 it was not here and opened Android TV Settings, which the menu now links to).
+       - KEYCODE_TV_INPUT (Source): org.lumen.x50.projector/.KeyReceiver, the Source key of every model
+         (apps/core/lumen-source: straight to the next input with a small card, as stock).
+     t12: every projector key goes to org.lumen.x50.projector/.KeyReceiver (apps/X50Projector KeyReceiver says what
+     each one does: voice search, auto / manual focus, focus steps, keystone, Ambient = screen saver, app slots = the
+     app list), plus the stock keys the base layouts dropped (devices/g0111/image/x50_power_keys.py ADD: sound mode
+     TV_AUDIO_DESCRIPTION, remote low battery TV_DATA_SERVICE). None names org.lumen.projector any more; a focus step
+     still never reaches the app in front as a media key.
+     t14: KEYCODE_TV_MEDIA_CONTEXT_MENU = stock MENU of the X50 remotes (BT 127, IR / keypad 139: the gear held; the
+     base key layouts, x50_power_keys.py GEAR_HOLD): the long gear press (game menu on HDMI game mode, four-corner reset
+     on that screen, else Android settings). -->
+<global_keys version="1">
+    <!-- TvFrameworkOverlay's entries (check_global_keys.py), KEYCODE_TV_INPUT replaced below -->
+    <key keyCode="KEYCODE_DVR" component="com.google.android.tv/.receiver.GlobalKeyReceiver" />
+    <key keyCode="KEYCODE_GUIDE" component="com.google.android.tv/.receiver.GlobalKeyReceiver" />
+    <key keyCode="KEYCODE_TV" component="com.google.android.tv/.receiver.GlobalKeyReceiver" />
+    <!-- TvFrameworkOverlay original: <key keyCode="KEYCODE_TV_INPUT" component="com.google.android.tv/.receiver.GlobalKeyReceiver" /> -->
+    <!-- Source: the projector app, the same Source key module as every model (apps/core/lumen-source) -->
+    <key keyCode="KEYCODE_TV_INPUT" component="org.lumen.x50.projector/.KeyReceiver" />
+    <!-- t11: the gear key opens the X50 projector menu (apps/X50Projector KeyReceiver) -->
+    <key keyCode="KEYCODE_SETTINGS" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_PAIRING" component="com.android.tv.settings/.GlobalKeyReceiver" dispatchWhenNonInteractive="true" />
+
+    <!-- org.lumen.tvinput: the direct HDMI keys -->
+    <key keyCode="KEYCODE_TV_INPUT_HDMI_1" component="org.lumen.tvinput/.GlobalKeyReceiver" />
+    <key keyCode="KEYCODE_TV_INPUT_HDMI_2" component="org.lumen.tvinput/.GlobalKeyReceiver" />
+    <key keyCode="KEYCODE_TV_INPUT_HDMI_3" component="org.lumen.tvinput/.GlobalKeyReceiver" />
+
+    <!-- t12: the projector keys, to the X50 projector app -->
+    <key keyCode="KEYCODE_SEARCH" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_FOCUS" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_CONTENTS_MENU" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_MEDIA_STEP_BACKWARD" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_MEDIA_STEP_FORWARD" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_SATELLITE_SERVICE" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_NETWORK" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_TERRESTRIAL_ANALOG" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_TERRESTRIAL_DIGITAL" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_SATELLITE" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_SATELLITE_BS" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_SATELLITE_CS" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_AUDIO_DESCRIPTION" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_DATA_SERVICE" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_MEDIA_CONTEXT_MENU" component="org.lumen.x50.projector/.KeyReceiver" />
+
+    <!-- ===== "Remote buttons" (apps/core/lumen-remote keys, vendors/xgimi/remotes/keys.tsv) ===== -->
+    <!-- Remote keys a user may give an app that had no route of their own: the shortcut key (BT 184 SHORTCUT, mapped
+         ALL_APPS before: without an app it still opens the app list) and the custom keys 1..4 (Xgimi-RC-S3R
+         135 / 136 / 217 / 354, RS30 remote 135 / 136: without an app they ask which app to open, as stock does). -->
+    <key keyCode="KEYCODE_TV_RADIO_SERVICE" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_MACRO_1" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_MACRO_2" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_MACRO_3" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_MACRO_4" component="org.lumen.x50.projector/.KeyReceiver" />
+    <!-- rs30-power: the remote power key (stock kPPowerPress), to the X50 app; asleep it only wakes (no
+         dispatchWhenNonInteractive, as the Z9X) -->
+    <key keyCode="KEYCODE_STB_POWER" component="org.lumen.x50.projector/.KeyReceiver" />
+    <!-- rs30-menu: the RS30 remote's picture keys (devices/g0155/image/rs30_menu_keys.py: B870C 000d:3840 scancodes 172
+         PICTURE_MODE, 217 PRO_SETTING, 234 BRIGHTNESS), keycodes no key layout of the X50 or RS30 image sends otherwise,
+         so nothing changes on the X50: the picture mode popup, the whole picture page, the light level bar -->
+    <key keyCode="KEYCODE_TV_ZOOM_MODE" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_TIMER_PROGRAMMING" component="org.lumen.x50.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_NUMBER_ENTRY" component="org.lumen.x50.projector/.KeyReceiver" />
+</global_keys>

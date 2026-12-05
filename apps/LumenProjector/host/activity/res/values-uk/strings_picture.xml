@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Яскравий</string>
+    <string name="pm_performance_desc">Перед увімкненням цього режиму перевірте, що вентиляційні отвори нічим не закриті, а в кімнаті не тепліше за 25 °C. Не залишайте його увімкненим надовго. Проєктор може перегрітися, і через це прослужить менше.</string>
+    <string name="iris_not_picture_mode">Недоступно в цьому режимі зображення</string>
+</resources>

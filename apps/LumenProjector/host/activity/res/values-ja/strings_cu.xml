@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">ブロックサイズ</string>
+    <string name="cu_professional">プロ</string>
+    <string name="cu_reset_current">現在の設定をリセット</string>
+    <string name="cu_exit">色均一性の調整を終了しますか？</string>
+    <string name="cu_switch">切り替えると現在のモードの設定は適用されなくなります。切り替えますか？</string>
+    <string name="cu_enter_title">お知らせ</string>
+    <string name="cu_enter_desc">色均一性の調整を正しく行うには、先に初期の画面に戻す必要があります。</string>
+    <string name="cu_later">後で</string>
+    <string name="cu_restore">元に戻す</string>
+</resources>

@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import org.lumen.hal.HashRule;
+import org.lumen.hal.GmpfModel;
+import org.lumen.hal.GmpfFirmware;
+import android.os.SystemProperties;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+
+import org.lumen.signal.SignalFormat;
+import org.lumen.signal.SignalItem;
+import org.lumen.signal.SignalReader;
+import org.lumen.signal.SignalValues;
+import org.lumen.signal.SteadyRate;
+
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * The signal panel's reader (apps/core/lumen-signal) for the X50 family (X50 Ultra, Ultra Max, RS30 Ultra Max, Titan)
+ * over this app's one Gmpf on the x50-hal thread, the same getters the game menu and the HDMI rows already call:
+ * GmTvManager 122 getVideoInfo, 38 getHdmiInfo (HDMI or DVI), 78 getHdrType, 64 getHdmiRange, 39 getEdidVersion, 146 VRR, DisplayManager 179 output
+ * rate (also with 122: it tells 23.976 from 24 Hz) and 148 game mode, and the panel's own reads: GmTvManager 131 ALLM,
+ * 173 FreeSync, 163 IMAX Enhanced and
+ * Filmmaker Mode, 153 the port, 75 Dolby Vision mode, 192 HGiG, 175 tone mapping, TemperatureManager 7 (red laser)
+ * and 6, and the menu's own picture mode (GmTvManager 34) and MEMC reads (32, FD boost for Original, only on models
+ * whose menu has MEMC). Which of these a model shows is its devices/&lt;c&gt;/signal.tsv.
+ */
+public final class X50SignalReader implements SignalReader {
+    private static final String TAG = "LumenSignal";
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final Set<SignalItem> ITEMS = Collections.unmodifiableSet(EnumSet.of(SignalItem.HDMI_INFO,
+            SignalItem.HDR, SignalItem.CHIP_RATE, SignalItem.RANGE, SignalItem.ASPECT, SignalItem.EDID, SignalItem.ALLM, SignalItem.VRR,
+            SignalItem.FREESYNC, SignalItem.IMAX, SignalItem.FILMMAKER, SignalItem.PORT_HW, SignalItem.DV_MODE,
+            SignalItem.GAME, SignalItem.HGIG, SignalItem.TONE_MAP, SignalItem.TEMP_LIGHT, SignalItem.TEMP_SYSTEM,
+            SignalItem.PICTURE_MODE, SignalItem.MEMC));
+    /** getHdmiHwConfig fields: hwPortId, cecEnable, arcEnable, physicalAddr. */
+    private static final int HW_CEC = 1, HW_ARC = 2, HW_ADDRESS = 3, HW_FIELDS = 4;
+    /**
+     * getVideoInfo: {ok, width, height, frame rate 1/100 Hz, bHdmiOrDvi, video type}. bHdmiOrDvi is not read: it says 0
+     * under an HDMI source, so HDMI or DVI comes from 38 getHdmiInfo (HdmiInfo).
+     */
+    private static final int OK = 0, WIDTH = 1, HEIGHT = 2, RATE = 3, FIELDS = 5;
+    private static final int CENTI = 100;
+
+    /**
+     * The colour space line (GmTvManager 204) only where the running firmware has the call (org.lumen.hal.GmpfFirmware;
+     * Gmpf.hdmiColorSpace checks the guarded hash again).
+     */
+    @Override public Set<SignalItem> items() {
+        if (!GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(App.bootModel()),
+                SystemProperties.get(HashRule.FIRMWARE_PROP, ""))) return ITEMS;
+        Set<SignalItem> s = EnumSet.copyOf(ITEMS);
+        s.add(SignalItem.COLOR_SPACE);
+        return Collections.unmodifiableSet(s);
+    }
+
+    /** The menu's colour space token of a stock OSD colour space code, null for any other (stock shows "--"). */
+    static String colorSpaceToken(int code) {
+        switch (code) {
+            case 1: return "bt2020";
+            case 2: return "p3";
+            case 3: return "bt709";
+            case 4: return "native";
+            case 7: return "adobe";
+            default: return null;
+        }
+    }
+
+    @Override public int hdmiPort() { return Math.max(0, HdmiSource.shownHdmiSource()); }
+
+    @Override public void read(List<SignalItem> items, int port, Consumer<SignalValues> cb) {
+        HalThread.post("signal panel", g -> {
+            SignalValues v = null;
+            try {
+                v = readOnHal(g, items, port);
+            } finally {
+                final SignalValues r = v;
+                MAIN.post(() -> cb.accept(r));
+            }
+        });
+    }
+
+    static SignalValues readOnHal(Gmpf g, List<SignalItem> items, int port) {
+        SignalValues v = new SignalValues();
+        for (SignalItem i : items) {
+            try {
+                switch (i) {
+                    case HDMI_INFO: {
+                        int[] s = g.videoInfo();
+                        if (s != null && s.length >= FIELDS && s[OK] == 1
+                                && SignalFormat.plausible(s[WIDTH], s[HEIGHT], s[RATE])) {
+                            v.width = s[WIDTH];
+                            v.height = s[HEIGHT];
+                            // MI_EXTIN timing in 0.1 Hz steps, rounded (libporting PlatformScaler getVideoInfo): 23.976
+                            // and 29.97 Hz read 2400 and 3000; the chip read of the same moment tells them from 24 and 30
+                            v.rateStepCenti = SignalValues.STEP_TENTH_HZ;
+                            v.rateCenti = SteadyRate.narrowed(s[RATE], v.rateStepCenti, chipCenti(g), SignalValues.STEP_WHOLE_HZ);
+                            v.dvi = HdmiInfo.dvi(g.hdmiInfo());
+                        }
+                        break;
+                    }
+                    case HDR: v.hdrType = g.hdrType(); break;
+                    case CHIP_RATE: {
+                        v.chipRateCenti = chipCenti(g);
+                        // the chip's mHz / 1000, cut down (libxgimi DispDispatchV3 getDispOutputFps)
+                        if (v.chipRateCenti > 0) v.chipStepCenti = SignalValues.STEP_WHOLE_HZ;
+                        break;
+                    }
+                    case RANGE: v.range = SignalFormat.rangeToken(g.hdmiRange()); break;
+                    case EDID: v.edid = SignalFormat.edidToken(g.edidVersion()); break;
+                    case ASPECT: v.aspectSetting = SignalFormat.aspectSettingToken(g.aspect()); break;
+                    case VRR: {
+                        if (port < 1) break;
+                        int r = g.vrr(port);
+                        if (r == 0 || r == 1) v.vrr = r == 1;
+                        break;
+                    }
+                    case ALLM: if (port >= 1) v.allm = g.allmStatus(port); break;
+                    case FREESYNC: v.freesync = g.freeSync(); break;
+                    case IMAX: v.imax = g.contentFlag(GmpfParcels.IMAX_KEY) == 1; break;
+                    case FILMMAKER: v.filmmaker = g.contentFlag(GmpfParcels.FILMMAKER_KEY) == 1; break;
+                    case PORT_HW: {
+                        int[] f = port >= 1 ? g.hdmiHwConfig(port) : null;
+                        if (f != null && f.length >= HW_FIELDS) {
+                            v.cec = f[HW_CEC] != 0;
+                            v.arc = f[HW_ARC] != 0;
+                            v.physicalAddress = f[HW_ADDRESS];
+                        }
+                        break;
+                    }
+                    case DV_MODE: v.dvMode = g.dolbyVisionPicMode(); break;
+                    case HGIG: v.hgig = g.hgig(); break;
+                    case TONE_MAP: v.toneMap = g.hdrMapping() == 1; break;
+                    case TEMP_LIGHT: v.tempLight = SignalFormat.temp(g.laserTemperature()); break;
+                    case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.systemTemperature()); break;
+                    // the menu's own reads and tokens (X50PictureRows): picture mode, MEMC with Original (FD boost)
+                    case PICTURE_MODE: v.pictureMode = ModelMenu.of(App.bootModel()).pictureToken(g.pictureMode()); break;
+                    case MEMC: v.memc = PictureSequences.memcToken(PictureSequences.memcRead(g)); break;
+                    case COLOR_SPACE:
+                        if (port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3) {
+                            v.colorSpace = colorSpaceToken(g.hdmiColorSpace(port));
+                        }
+                        break;
+                    case GAME: {
+                        int[] p = g.gameProp();
+                        if (p != null && p.length >= 1) v.game = p[0] == 0;
+                        break;
+                    }
+                    default: break;
+                }
+            } catch (Throwable t) {
+                Log.d(TAG, i + ": " + t);
+            }
+        }
+        return v;
+    }
+
+    /**
+     * DisplayManager 179 getDispOutputFps in 1/100 Hz, 0 when unread: on this family the receiver's input rate in mHz
+     * cut to whole Hz (libxgimi DispDispatchV3 logs "VideoFrameRate: 24 Hz, InputSourceFreq: 23 Hz, FinalFps: 23 Hz"
+     * for a 23.976 Hz source, its VRR freq 23977).
+     */
+    private static int chipCenti(Gmpf g) {
+        try {
+            int f = g.outputFps();
+            return f > 0 && f <= 240 ? f * CENTI : 0;
+        } catch (Throwable t) {
+            Log.d(TAG, "outputFps: " + t);
+            return 0;
+        }
+    }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Brillante</string>
+    <string name="pm_performance_desc">Antes de activar este modo, comprueba que las rejillas de ventilación no estén tapadas y que la habitación no supere los 25 °C. No lo dejes activado mucho tiempo. El proyector puede calentarse demasiado y eso acorta su vida.</string>
+    <string name="iris_not_picture_mode">No disponible en este modo de imagen</string>
+</resources>

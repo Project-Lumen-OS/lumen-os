@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">自动对焦</string>
+    <string name="row_smart_af">智能自动对焦</string>
+    <string name="row_manual_keystone">四角校正</string>
+    <string name="row_power_on_ak">开机自动梯形校正</string>
+    <string name="row_move_ak">移动后自动梯形校正</string>
+    <string name="row_screen_align">自动对齐幕布</string>
+    <string name="row_placement">摆放方式</string>
+    <string name="row_eye_mode">防射眼模式</string>
+    <string name="row_remote">配对遥控器</string>
+    <string name="row_permissions">权限</string>
+    <string name="eye_unknown">状态未知</string>
+    <string name="eye_off_title">关闭智能防射眼？</string>
+    <string name="eye_off_desc">有人看向镜头时画面将不再变暗。请注意保护眼睛，避免直视光源。</string>
+    <string name="eye_on_title">开启智能防射眼？</string>
+    <string name="eye_on_desc">摄像头和距离传感器会监测镜头前方区域，有人看向镜头时使画面变暗。</string>
+    <string name="put_desk">桌面</string>
+    <string name="put_front_desk">正投，桌面</string>
+    <string name="put_rear_desk">背投，桌面</string>
+    <string name="ceiling_title">切换为吊顶？</string>
+    <string name="ceiling_desc">画面将倒置。吊顶时部分功能不可用。</string>
+    <string name="ceiling_confirm">切换</string>
+    <string name="sound_news">新闻</string>
+    <string name="sound_game">游戏</string>
+    <string name="sound_vocal">人声</string>
+    <string name="sleep_left">剩余 %1$d 分钟</string>
+    <string name="perms_ok">已授予</string>
+    <string name="perms_missing">缺少蓝牙权限</string>
+    <string name="working">执行中</string>
+    <string name="started">已开始</string>
+    <string name="failed">失败</string>
+    <string name="ak_not_started">自动梯形校正未启动</string>
+    <string name="unavailable">不可用</string>
+    <string name="hal_unreachable">无法连接投影仪服务: %1$s</string>
+    <string name="focusing">正在对焦…</string>
+    <string name="remote_connected">已连接: %1$s</string>
+    <string name="remote_bonded">已配对，未连接</string>
+    <string name="remote_none">未配对遥控器</string>
+    <string name="remote_battery_low">遥控器电量低</string>
+    <string name="done">完成</string>
+    <string name="eye_on_follow">跟随模式</string>
+    <string name="eye_on_full">安心模式</string>
+    <string name="eye_mode_follow">跟随模式</string>
+    <string name="eye_mode_full">安心模式</string>
+</resources>

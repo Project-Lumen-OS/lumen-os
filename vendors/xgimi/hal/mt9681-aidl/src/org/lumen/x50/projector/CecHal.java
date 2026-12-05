@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+/**
+ * The vendor HDMI-CEC wake calls of the X50 family (implemented by {@link Gmpf}, faked by test/CecRowsTest). Plain Java,
+ * no Android type. Stock caller: newsettings signal/SignalRepository (setCEC, setDeviceAutoStart, isDeviceAutoStart)
+ * through gmuiapi GmDeviceManager.setCecWakeUp / getCecWakeUpState = GmTvManager.
+ */
+interface CecHal {
+    /** GmTvManager 53 getCecWakeUpState: HDMI devices may turn the projector on (stock node signal_auto_startup). */
+    boolean cecWakeUp() throws Exception;
+
+    /** GmTvManager 52 setCecWakeUp(z). */
+    boolean cecWakeUpSet(boolean on) throws Exception;
+}

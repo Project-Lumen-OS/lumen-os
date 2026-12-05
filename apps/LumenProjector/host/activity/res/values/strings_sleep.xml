@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The quick menu D's sleep timer page (X50MenuPages): the choice in minutes, the text of
+         apps/LumenProjector/core power_timer_min in every locale (X50FeaturesTest holds them equal; no new translation). -->
+    <string name="sleep_minutes">@string/lumen_1_d_min</string>
+    <!-- The stock warnings of the timer (SleepNotice): own wording of the shutdown app's dialog_title_5_minute and
+         dialog_title_10_second; the button and the note are apps/LumenProjector/core power_timer_cancel and
+         power_timer_canceled in every locale (SleepRowsTest holds them equal; no new translation). -->
+    <string name="sleep_warn_minutes">Turning off in 5 minutes</string>
+    <string name="sleep_warn_seconds">Turning off in %1$d s</string>
+    <string name="sleep_timer_stop">@string/lumen_turn_off_timer</string>
+    <string name="sleep_timer_stopped">@string/lumen_sleep_timer_off</string>
+</resources>

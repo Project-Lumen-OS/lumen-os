@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">明るい</string>
+    <string name="pm_performance_desc">このモードをオンにする前に、通気口がふさがれていないこと、室温が 25 °C 以下であることを確認してください。長時間オンのままにしないでください。プロジェクターが熱くなりすぎて、寿命が短くなることがあります。</string>
+    <string name="iris_not_picture_mode">この映像モードでは使用できません</string>
+</resources>

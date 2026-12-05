@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">先にダイナミックブラックレベルの強調をオンにしてください</string>
+    <string name="db_mask_title">ダイナミックブラックの字幕マスク</string>
+    <string name="db_mask_desc">OK を押すとサイズ変更と移動が切り替わります。\n矢印でサイズを変えるか範囲を動かします。</string>
+    <string name="db_mask_scale">サイズ</string>
+    <string name="db_mask_move">移動</string>
+    <string name="db_mask_start">開始</string>
+</resources>

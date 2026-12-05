@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Controllo protezione occhi</string>
+    <string name="eye_title">Protezione occhi</string>
+    <string name="eye_failed">Impossibile spegnere l\'immagine. Non guardare nell\'obiettivo e riavvia il proiettore.</string>
+    <string name="eye_reason_missing">i file della maschera del tuo proiettore non sono installati</string>
+    <string name="eye_reason_bad">un file della maschera non ha superato il controllo</string>
+    <string name="eye_reason_setup">non è stato possibile preparare la maschera</string>
+    <string name="eye_reason_down">la maschera ha smesso di funzionare</string>
+    <string name="eye_reason_not_running">la maschera non è in esecuzione</string>
+    <string name="eye_blanked">Il rilevamento delle persone non è attivo: %1$s. L’immagine è stata spenta per proteggere gli occhi. Riavvia il proiettore.</string>
+    <string name="eye_blanked_restart">Il programma di rilevamento delle persone si è riavviato. L’immagine è stata spenta per proteggere gli occhi. Tornerà da sola tra pochi secondi.</string>
+    <string name="eye_reason_detector">il proiettore non ha confermato l’avvio</string>
+    <string name="eye_reason_no_answer">il proiettore non ha risposto</string>
+    <string name="eye_reason_late">il proiettore ha impiegato troppo tempo ad avviarsi</string>
+    <string name="eye_reason_restarted">il programma di controllo del proiettore si è riavviato</string>
+    <string name="eye_reason_detector_missing">il programma di rilevamento non si è avviato</string>
+    <string name="eye_reason_detector_unsteady">il programma di rilevamento continua a fermarsi</string>
+    <string name="eye_blanked_mask">Nelle impostazioni di protezione degli occhi è scelta la modalità Segui, ma %1$s. L\'immagine è stata spenta per proteggere i tuoi occhi.</string>
+    <string name="eye_ok">OK</string>
+    <string name="eye_foreign">Questa versione di Lumen OS è fatta per un altro modello di proiettore. La protezione degli occhi qui non può funzionare, quindi l\'immagine resta spenta.</string>
+</resources>

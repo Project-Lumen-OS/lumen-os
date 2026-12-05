@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">Автотрапеция Турбо ойын режимінде қолжетімсіз</string>
+    <string name="game_fast_keystone">Қолмен трапеция Турбо ойын режимінде қолжетімсіз</string>
+    <string name="game_fast_zoom">Масштаб пен ығысу Турбо ойын режимінде қолжетімсіз</string>
+    <string name="game_fast_rotation">Суретті бұру Турбо ойын режимінде қолжетімсіз</string>
+    <string name="lm_save">Ағымдағы күйді сақтау</string>
+    <string name="lm_default_name">Күй %1$d</string>
+    <string name="lm_name_title">Күйдің атауы</string>
+    <string name="lm_empty">Сақталған күйлер әлі жоқ</string>
+    <string name="lm_go">Объективті осында жылжыту</string>
+    <string name="lm_rename">Атауын өзгерту</string>
+    <string name="lm_update">Ағымдағы күйді осында сақтау</string>
+    <string name="lm_delete">Жою</string>
+    <string name="lm_saved">Сақталды</string>
+    <string name="lm_name_empty">Атауын жазыңыз</string>
+    <string name="lm_name_taken">Бұл атау бар</string>
+    <string name="lm_failed">Проектор мұны орындамады</string>
+    <string name="lm_moving">Объектив жылжып жатыр</string>
+    <string name="lm_full">Тағы бір күйге орын жоқ. Алдымен біреуін жойыңыз.</string>
+</resources>

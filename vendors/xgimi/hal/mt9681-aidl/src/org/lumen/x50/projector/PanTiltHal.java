@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+/**
+ * The RS30 Ultra Max's screen displacement page with its pan-tilt head (stock newsettings move_only:
+ * keystone/view/zoommove/onlymove/OnlyDisplacementView over displacement/PtzViewModel): one method per vendor call,
+ * the order is PanTiltMove's. Gmpf sends them only where ModelMenu names zoom.move.
+ */
+interface PanTiltHal {
+    /** DisplayManager 72 translationKst directions (PtzViewModel.onKey: DPAD up 1, down 2, left 3, right 4). */
+    int UP = 1;
+    int DOWN = 2;
+    int LEFT = 3;
+    int RIGHT = 4;
+    /** translationKst(d, true): 0 = the picture can move that way, -1 = it is at its edge. */
+    int CAN_MOVE = 0;
+    int AT_EDGE = -1;
+    /**
+     * SystemManager 122 pantiltElectricMove(cmd, 0f): the head turns up 6, down 7, left 3, right 4 (PtzViewModel
+     * setArrowTint), and stops with 8 after up / down, 5 after left / right (onKey ACTION_UP). Nothing else is sent.
+     */
+    int HEAD_UP = 6;
+    int HEAD_DOWN = 7;
+    int HEAD_LEFT = 3;
+    int HEAD_RIGHT = 4;
+    int HEAD_STOP_TILT = 8;
+    int HEAD_STOP_PAN = 5;
+
+    /** DisplayManager 72 translationKst(direction, onlyCheck). */
+    int translate(int direction, boolean onlyCheck) throws Exception;
+
+    /** SystemManager 122 pantiltElectricMove(cmd, 0f), cmd one of the HEAD_ values only. */
+    boolean headMove(int cmd) throws Exception;
+
+    /** MotionDetectionManager 7 getAccTriggerAK(): auto keystone after a move is on. */
+    boolean moveAk() throws Exception;
+
+    /** MotionDetectionManager 15 temporarySwitchTrigger(2, on): pauses / resumes that auto keystone. */
+    boolean moveAkTriggerSet(boolean on) throws Exception;
+}

@@ -1,0 +1,106 @@
+# X50EyeGuard, the XGIMI half (vendors/xgimi/apps/eyeguard): eye-follow fail-safe of the MT9681 family
+
+This folder is the vendor half of the app `org.lumen.x50.eyeguard` (APK X50EyeGuard): the stock boot handshake
+(`Handshake`, `BootEnv`), the armed check (`Armed`, `Detector`, `StockSwitch`, `BlankCause`), the drawer state
+(`NuiState`, `NuiKind`), the model check (`Device`), the HAL transport and its generated code table (`Gmpf`, `GmpfCall`,
+`GmpfIface`, `HalCodes`), the app entry and its watch loop (`App`, `Watch`) and the host tests (`test/`). The generic
+half, `apps/eyeguard` (manifest, texts, cover, notice, guard state, log pace), is the top layer of the one recipe
+`vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers`; both halves keep the package path, so the APK is the one it was
+before the split (arch-cleanup 4e).
+
+X50 only. On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
+`/system/bin/nativeui` draws a black silhouette over a person in front of the lens. On Lumen that program comes from
+the user's own projector (need=eye blobs, `devices/g0111/README.md`) and the image reports its state in
+`sys.lumen.nui`. The vendor never checks that the mask was drawn (`devices/g0111/research/NATIVEUI.md` section 5), so
+without the drawer eye follow masks nothing. This app is the fail-safe for that case.
+
+## Eye-protection settings: only the projector menu writes them
+
+This app sends no setter of the eye-protection settings; the switch and the mode are rows of the projector menu
+(`apps/X50Projector`: 61 `setHumanDetectOnOff` + `persist.sys.humandetect.enable` + 127 / 62 read back, 126 for the
+mode, exactly as stock newsettings MoreRepository / MoreViewModel; since t20 with argument ranges the transport
+enforces). The vendor keeps the stock eye-protection settings outside `/data`, in its Env store (xgimicri partition), which the
+stock system, a DSU trial and Lumen share (`gsi-research/X50_EYE_PERSIST.md`, libxgimi disassembly and xgimicri dumps):
+61 `setHumanDetectOnOff` / 101 `setHumanDetectOnOffEx` write `HumanDetect_OnOff` (the stock switch "smart eye
+protection", 智能防射眼; off = the vendor never starts the detector `hd_server2`), 126 `setHumanDetectMode` writes
+`hd_cutout_mask_mod` (follow / safe mode). 66 `setHumanDetectScreenOnOff` is not stored, but it drives the vendor's
+own eye-protection cover (light flag 0x400, events 503 / 603). None of them is sent by this app; it only reads 127
+(mode) and 62 (switch). The blank is the app's own black full-screen window.
+
+## What it does
+
+- Sends the stock boot handshake that every vendor human-detection path waits for (`Handshake`, ported from
+  `apps/HbBoot`; stock evidence `devices/g0111/research/HANDSHAKE.md`): SystemManager 32 `setBootAnimState(1)` while the
+  boot animation runs, 36 `setSystemUIState(1)`, PowerManager 2 `goToBootCompleted(0)`, after the animation 32 `(2)`,
+  after unlock 2 `(1)`; once per boot (boot_id), direct boot aware like stock SystemUI / XRMService.
+- Checks that human detection is armed (`Armed`): the handshake (`(2)` delivered at most 270 s after `xgimi_middle`
+  started, the same `xgimi_middle` pid since, 33 `getBootAnimState` reading 2, an unreadable read retried 5 times
+  3 s apart), the detector itself where the model has a detector service (`Detector`, service from
+  `GmpfModel.detector`: X50 Ultra and Ultra Max `init.svc.hd_server2=running` with one pid for 12 s, started at most
+  30 s after `xgimi_middle`; RS30 none, its vendor detects people with the multi-point ToF inside `xgimi_middle`
+  (HumanDetect.ini SOURCE_MODE 4, MULTTOFDETECT_START 1) and never starts `hd_server2`, so the handshake's pid check
+  covers it), and the user's switch (`StockSwitch`, `Armed.withSwitch`): 62 `getHumanDetectOnOff`
+  (the vendor's Env store, shared by stock, DSU and Lumen; thread `x50-switch`, once the service answers, then every
+  60 s, every 2 s for 30 s after a poke). `persist.sys.humandetect.enable` decides nothing: each
+  system keeps its own copy in its own `/data`, so it goes stale (t13 live: switched on again in stock, the same DSU
+  trial still had `false` from an earlier menu write and stayed covered while 62 read on and `hd_server2` ran). A
+  change of the property only pokes the 62 reader; X50Projector makes it follow 62 at boot. Before a value: PENDING
+  inside the 270 s window.
+- Switch off = nothing to guard (`ArmState.OFF`), exactly as stock: newsettings `MoreRepository.setHumanDetectOnOff`
+  asks first ("brightness is no longer lowered when someone is in front of the lens, avoid looking into the light",
+  Turn off / Cancel with Cancel focused; in Lumen the X50Projector menu dialog), then the vendor runs no detection and
+  the picture stays on. No cover, no card, not even for a missing drawer; a blank running for another reason ends.
+  Switched on again (`StockSwitch.Edge`), the vendor starts `hd_server2` from that moment: PENDING (picture on) for
+  30 s to start plus 12 s to run steadily, then the normal rules (not running = blank, fail closed).
+- Not armed = a blank episode (`Guard`): the cover goes on (`Cover`, `CoverActivity`: black, full screen, Back
+  swallowed, read back), every 60 s again, and a hidden cover (Home, another app) is put back within 2 s. The notice is
+  one card in the middle of the cover, the text once (`CoverCard`; no dialog over it): BLANKED "human detection is not
+  running: <reason> ... the picture was turned off" (the reason of the latest NOT_ARMED check in plain words,
+  `BlankCause` -> `Notice.causeRes`: the projector did not answer, took too long to start, its control program
+  restarted, did not confirm its start-up, the detection program did not start or keeps stopping) or BLANKED_MASK.
+  One restart of the detection program (`hd_server2` lost its pid after a steady run, init brings it back) is not
+  "keeps stopping": its own card says the program restarted and the picture comes back by itself in a few seconds,
+  no restart of the projector (LR-EHTESV). The restart card comes only for 3 stops within 10 min, or when the
+  program is not running steadily 42 s (30 s start + 12 s steady) after its last stop; a calm card already shown is
+  told again with the new reason (`Detector.Track.notSteady`, `Guard`).
+  The card has no button. The gear key over the cover opens X50Projector's menu on its eye-protection row.
+- The blank ends when detection is ARMED with the drawer OK, or protection is switched off, on 2 consecutive checks
+  (1 s polls): the cover goes, a blank notice still on screen is closed. A later NOT_ARMED blanks again and tells again.
+- Watches `sys.lumen.nui`, `init.svc.nativeui` and `sys.boot_completed` every second (`Watch`). The drawer is usable
+  only with `sys.lumen.nui=ok` and `init.svc.nativeui=running` (`NuiState`). While it is not (`Guard`): reads the mode
+  (127). The full-screen mode (1) is the user's choice and needs no drawer: nothing happens but a recheck every 60 s.
+  Any other value, or no answer, is eye follow without a mask: the picture is covered (BLANKED_MASK notice) until the
+  drawer runs again with detection armed. The mode itself is never written.
+- A cover that fails 3 times or sticks for 15 s: "the picture could not be turned off, do not look into the lens"
+  (FAILED). A dialog (`NoticeActivity`, dark card, TvFocus OK button) when it runs as a persistent system app, a long
+  toast otherwise.
+- The complete call list is `devices/g0111/research/allowed_x50eyeguard.tsv` (8 calls), enforced by
+  `tools/devices/check_aidl_hal.py` on the sources and the dex; `EyeGuardTest` refuses any Call or row of 61, 66, 101,
+  126. Interface guard: version 1 and the X50 hash `715affd0...` (stock v1.2.64, any firmware) or `ecadd76e...` only
+  on stock v1.2.54 (`org.lumen.hal.HashRule`; that table, `devices/g0111/research/aidl_codes_v1254.tsv`, has every call
+  of this app with the same code), or nothing is sent.
+- Idle anywhere but the Lumen X50 image (`Device`: `ro.lumen.device=g0111` and `ro.boot.xgimi.modelname=G0111`).
+
+The switch and mode are written only by the user's own explicit choice in X50Projector's menu rows (stock confirm
+dialogs), never as a side effect of a safety action.
+
+## Build and test
+
+    sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]   # host tests (Device, NuiState, Armed, StockSwitch, Handshake, Enforce, Guard, CoverCard, statics) + HAL check
+    sh vendors/xgimi/apps/eyeguard/test/mutate.sh      # mutations of handshake, armed check, switch, cover, restore, call table: each must turn run.sh red
+    ./gradlew apk -Pmodel=g0111 -Papp=X50EyeGuard      # the test-key APK of the recipe (both halves and the modules)
+
+The test-key build is for checks only. For an image it is built by `./gradlew apks -Pmodel=g0111 -Plumen.keys=release
+-Plumen.apksOut=build/g0111/stage` with the X50's own platform key (`~/.lumen-keys/g0111`, Mac only) and installed as
+`/system/app/X50EyeGuard/X50EyeGuard.apk` (persistent needs the system partition), allowed in
+`devices/g0111/image/hal_apps.json` (HAL_APP: that path, the staged bytes, the g0111 signer, exactly the eight
+calls). In the X50 test image since t3; the cover since t9.
+
+## Unproven (needs the projector)
+
+- That the cover activity starts from the background and stays on top on the X50 (persistent system app; Home and
+  other apps hide it until the watch puts it back, at most about 2 s later).
+- That 62 reads the same value as the stock toggle on Lumen (it reads the vendor's Env key; checked by disassembly
+  and the xgimicri dumps only).
+- That mode 1 on Lumen covers a person without the stock UI (X50_PARITY.md section 2).
+- That a normally signed app reaches the gmpf service and reads `init.svc.*` (the X50 boots SELinux permissive).

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-picture-stock: the stock Boost refusals (newsettings three_d_not_image_mode, imax_enhanced_dont_support; stock
+     texts where the stock build has the language) -->
+<resources>
+    <string name="boost_not_3d">Deshabilita los ajustes 3D e inténtalo de nuevo</string>
+    <string name="boost_not_imax">No compatible con el modo IMAX Enhanced</string>
+</resources>

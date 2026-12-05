@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">Памер блока</string>
+    <string name="cu_professional">Прафесійны</string>
+    <string name="cu_reset_current">Скінуць бягучыя налады</string>
+    <string name="cu_exit">Выйсці з налады раўнамернасці колеру?</string>
+    <string name="cu_switch">Пасля пераключэння налады бягучага рэжыму не будуць ужывацца. Пераключыць?</string>
+    <string name="cu_enter_title">Заўвага</string>
+    <string name="cu_enter_desc">Каб налада раўнамернасці колеру працавала правільна, спачатку трэба аднавіць зыходны малюнак.</string>
+    <string name="cu_later">Пазней</string>
+    <string name="cu_restore">Аднавіць</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">自動對焦</string>
+    <string name="row_smart_af">智慧自動對焦</string>
+    <string name="row_manual_keystone">四角校正</string>
+    <string name="row_power_on_ak">開機自動梯形校正</string>
+    <string name="row_move_ak">移動後自動梯形校正</string>
+    <string name="row_screen_align">自動對齊布幕</string>
+    <string name="row_placement">擺放方式</string>
+    <string name="row_eye_mode">防射眼模式</string>
+    <string name="row_remote">配對遙控器</string>
+    <string name="row_permissions">權限</string>
+    <string name="eye_unknown">狀態不明</string>
+    <string name="eye_off_title">關閉智慧防射眼？</string>
+    <string name="eye_off_desc">有人看向鏡頭時畫面將不再變暗。請小心保護您的眼睛，避免直視光源。</string>
+    <string name="eye_on_title">開啟智慧防射眼？</string>
+    <string name="eye_on_desc">攝影機和距離感應器會監測鏡頭前方區域，有人看向鏡頭時使畫面變暗。</string>
+    <string name="put_desk">桌面</string>
+    <string name="put_front_desk">正投，桌面</string>
+    <string name="put_rear_desk">背投，桌面</string>
+    <string name="ceiling_title">切換為吊掛？</string>
+    <string name="ceiling_desc">畫面將倒置。吊掛時部分功能無法使用。</string>
+    <string name="ceiling_confirm">切換</string>
+    <string name="sound_news">新聞</string>
+    <string name="sound_game">遊戲</string>
+    <string name="sound_vocal">人聲</string>
+    <string name="sleep_left">剩餘 %1$d 分鐘</string>
+    <string name="perms_ok">已授予</string>
+    <string name="perms_missing">缺少藍牙權限</string>
+    <string name="working">執行中</string>
+    <string name="started">已開始</string>
+    <string name="failed">失敗</string>
+    <string name="ak_not_started">自動梯形校正未啟動</string>
+    <string name="unavailable">無法使用</string>
+    <string name="hal_unreachable">無法連線投影機服務: %1$s</string>
+    <string name="focusing">正在對焦…</string>
+    <string name="remote_connected">已連線: %1$s</string>
+    <string name="remote_bonded">已配對，未連線</string>
+    <string name="remote_none">未配對遙控器</string>
+    <string name="remote_battery_low">遙控器電量低</string>
+    <string name="done">完成</string>
+    <string name="eye_on_follow">追蹤模式</string>
+    <string name="eye_on_full">畫面關閉模式</string>
+    <string name="eye_mode_follow">追蹤模式</string>
+    <string name="eye_mode_full">畫面關閉模式</string>
+</resources>

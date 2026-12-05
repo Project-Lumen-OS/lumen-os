@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Көзді қорғауды бақылау</string>
+    <string name="eye_title">Көзді қорғау</string>
+    <string name="eye_failed">Суретті өшіру мүмкін болмады. Объективке қарамаңыз және проекторды қайта іске қосыңыз.</string>
+    <string name="eye_reason_missing">проекторыңыздағы маска файлдары орнатылмаған</string>
+    <string name="eye_reason_bad">маска файлы тексеруден өтпеді</string>
+    <string name="eye_reason_setup">масканы дайындау мүмкін болмады</string>
+    <string name="eye_reason_down">маска жұмысын тоқтатты</string>
+    <string name="eye_reason_not_running">маска іске қосылмаған</string>
+    <string name="eye_blanked">Адамды анықтау жұмыс істемейді: %1$s. Көзді қорғау үшін сурет өшірілді. Проекторды қайта іске қосыңыз.</string>
+    <string name="eye_blanked_restart">Адамды анықтау бағдарламасы қайта іске қосылды. Көзді қорғау үшін сурет өшірілді. Ол бірнеше секундтан кейін өзі қайтады.</string>
+    <string name="eye_reason_detector">проектор іске қосылуын растамады</string>
+    <string name="eye_reason_no_answer">проектор жауап бермеді</string>
+    <string name="eye_reason_late">проектор тым ұзақ іске қосылды</string>
+    <string name="eye_reason_restarted">проектордың басқару бағдарламасы қайта іске қосылды</string>
+    <string name="eye_reason_detector_missing">тану бағдарламасы іске қосылмады</string>
+    <string name="eye_reason_detector_unsteady">тану бағдарламасы үнемі тоқтап қалады</string>
+    <string name="eye_blanked_mask">Көзді қорғау параметрлерінде «Бақылау» режимі таңдалған, бірақ %1$s. Көзді қорғау үшін сурет өшірілді.</string>
+    <string name="eye_ok">OK</string>
+    <string name="eye_foreign">Бұл Lumen OS жинағы басқа проектор үлгісіне арналған. Мұнда көзді қорғау жұмыс істей алмайды, сондықтан сурет өшірулі қалады.</string>
+</resources>

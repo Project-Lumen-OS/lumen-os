@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Mise au point auto</string>
+    <string name="row_smart_af">Mise au point auto intelligente</string>
+    <string name="row_manual_keystone">Correction des quatre coins</string>
+    <string name="row_power_on_ak">Trapèze auto à l’allumage</string>
+    <string name="row_move_ak">Trapèze auto au déplacement</string>
+    <string name="row_screen_align">Ajuster au cadre de l’écran</string>
+    <string name="row_placement">Installation</string>
+    <string name="row_eye_mode">Mode de protection des yeux</string>
+    <string name="row_remote">Associer la télécommande</string>
+    <string name="row_permissions">Autorisations</string>
+    <string name="eye_unknown">État inconnu</string>
+    <string name="eye_off_title">Désactiver la protection des yeux ?</string>
+    <string name="eye_off_desc">L’image ne s’assombrira plus quand quelqu’un regarde l’objectif. Protégez vos yeux et ne regardez pas directement la lumière.</string>
+    <string name="eye_on_title">Activer la protection des yeux ?</string>
+    <string name="eye_on_desc">La caméra et le capteur de distance surveillent la zone devant l’objectif et assombrissent l’image quand quelqu’un le regarde.</string>
+    <string name="put_desk">Table</string>
+    <string name="put_front_desk">Avant, table</string>
+    <string name="put_rear_desk">Arrière, table</string>
+    <string name="ceiling_title">Installer au plafond ?</string>
+    <string name="ceiling_desc">L’image est retournée. Certaines fonctions ne sont pas disponibles au plafond.</string>
+    <string name="ceiling_confirm">Changer</string>
+    <string name="sound_news">Actualités</string>
+    <string name="sound_game">Jeu</string>
+    <string name="sound_vocal">Voix</string>
+    <string name="sleep_left">%1$d min restantes</string>
+    <string name="perms_ok">Accordées</string>
+    <string name="perms_missing">Autorisation Bluetooth manquante</string>
+    <string name="working">En cours</string>
+    <string name="started">Démarré</string>
+    <string name="failed">Échec</string>
+    <string name="ak_not_started">Le trapèze auto n\'a pas démarré</string>
+    <string name="unavailable">Indisponible</string>
+    <string name="hal_unreachable">Service du projecteur injoignable : %1$s</string>
+    <string name="focusing">Mise au point…</string>
+    <string name="remote_connected">Connectée : %1$s</string>
+    <string name="remote_bonded">Associée, non connectée</string>
+    <string name="remote_none">Aucune télécommande associée</string>
+    <string name="remote_battery_low">Pile de la télécommande faible</string>
+    <string name="done">Terminé</string>
+    <string name="eye_on_follow">Mode Suivi</string>
+    <string name="eye_on_full">Mode Coupure de l\'écran</string>
+    <string name="eye_mode_follow">Mode Suivi</string>
+    <string name="eye_mode_full">Mode Coupure de l\'écran</string>
+</resources>

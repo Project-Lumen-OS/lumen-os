@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_warn_minutes">Выключэнне праз 5 хвілін</string>
+    <string name="sleep_warn_seconds">Выключэнне праз %1$d с</string>
+</resources>

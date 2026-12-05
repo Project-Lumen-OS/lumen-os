@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">تصحيح شبه المنحرف التلقائي غير متاح في وضع الألعاب توربو</string>
+    <string name="game_fast_keystone">تصحيح شبه المنحرف اليدوي غير متاح في وضع الألعاب توربو</string>
+    <string name="game_fast_zoom">التكبير والإزاحة غير متاحين في وضع الألعاب توربو</string>
+    <string name="game_fast_rotation">تدوير الصورة غير متاح في وضع الألعاب توربو</string>
+    <string name="lm_save">حفظ الوضع الحالي</string>
+    <string name="lm_default_name">الوضع %1$d</string>
+    <string name="lm_name_title">اسم الوضع</string>
+    <string name="lm_empty">لا توجد أوضاع محفوظة بعد</string>
+    <string name="lm_go">نقل العدسة إلى هنا</string>
+    <string name="lm_rename">إعادة تسمية</string>
+    <string name="lm_update">حفظ الوضع الحالي هنا</string>
+    <string name="lm_delete">حذف</string>
+    <string name="lm_saved">تم الحفظ</string>
+    <string name="lm_name_empty">اكتب اسما</string>
+    <string name="lm_name_taken">هذا الاسم مستخدم بالفعل</string>
+    <string name="lm_failed">لم ينفذ جهاز العرض ذلك</string>
+    <string name="lm_moving">العدسة تتحرك</string>
+    <string name="lm_full">لا مكان لوضع آخر. احذف وضعا أولا.</string>
+</resources>

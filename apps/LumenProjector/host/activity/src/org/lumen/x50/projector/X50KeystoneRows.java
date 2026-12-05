@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuSpec;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures.Result;
+
+import java.util.function.Consumer;
+
+import static org.lumen.menu.utils.MenuValues.copyValues;
+import static org.lumen.menu.utils.MenuValues.onOff;
+import static org.lumen.menu.utils.MenuValues.read;
+import static org.lumen.x50.projector.X50MenuTokens.*;
+
+/**
+ * Keystone and focus switches, Auto keystone now, keystone reset, and the level angles (read only while the keystone
+ * page is on screen, inside the stock AngleMonitorDialog calls of {@link Sequences.AngleWatch}).
+ */
+final class X50KeystoneRows extends X50Rows {
+    /** The switch features in the stock read order. */
+    private static final FeatureId[] SWITCHES = {FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER,
+            FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE, FeatureId.FOCUS_SMART};
+
+    /** The stock angle dialog's calls (HAL thread only). */
+    private final Sequences.AngleWatch angles;
+    /** Main thread: the generation of the angle reads (a new onScreen ends the old reads) and where they go. */
+    private int angleGen;
+    private Consumer<MenuState> angleLive;
+
+    X50KeystoneRows(X50RowsEnv env) {
+        super(env);
+        this.angles = new Sequences.AngleWatch(hal);
+    }
+
+    void readSwitches(MenuState.Builder b) {
+        for (FeatureId f : SWITCHES) {
+            read(b, x -> x.on(f, hal.get(toggleOf(f))));
+        }
+    }
+
+    /** The level angles only inside the stock dialog's calls, i.e. while the keystone page is on screen. */
+    void readAngles(MenuState.Builder b) {
+        if (angles.active()) {
+            read(b, x -> {
+                MenuState a = anglesState(Sequences.levelAngles(hal));
+                if (a != null) copyValues(a, x);
+            });
+        }
+    }
+
+    @Override Result set(FeatureId feature, String value) throws Exception {
+        HalToggle t = toggleOf(feature);
+        if (t == null) return null;
+        boolean want = onOff(value);
+        return check(Sequences.toggle(hal, t, want) == want);
+    }
+
+    /** Runs Auto keystone now or the keystone reset (HAL thread), or null when it is not one of them. */
+    Result run(FeatureId action) throws Exception {
+        switch (action) {
+            case KEYSTONE_AK_NOW: {
+                int v = Sequences.autoKeystone(hal);
+                return v == Menu.AK_STARTED ? Result.done(null) : Result.refused(R_AK, null);
+            }
+            case KEYSTONE_RESTORE:
+                // the whole stock reset; its return value is only whether the chip half switched the mode back
+                Sequences.keystoneReset(hal);
+                return check(true);
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * The keystone page came on screen (stock AngleMonitorDialog show): the watch starts on the HAL thread, the angles
+     * are read at once and every Menu.ANGLE_REFRESH_MS, the heartbeat runs every Sequences.ANGLE_HEARTBEAT_MS. Any
+     * other page or none (dismiss): the reads end and the watch stops (move AK resumed if it paused it).
+     */
+    void onScreen(String section, Consumer<MenuState> live) {
+        boolean want = live != null && MenuSpec.KEYSTONE.equals(section)
+                && (features.contains(FeatureId.KEYSTONE_ANGLE_H) || features.contains(FeatureId.KEYSTONE_ANGLE_V));
+        final int gen = ++angleGen;
+        boolean was = angleLive != null;
+        angleLive = want ? live : null;
+        if (!want) {
+            if (was) env.halThread.execute(this::anglesStop);
+            return;
+        }
+        if (!was) env.halThread.execute(this::anglesStart);
+        angleRead(gen);
+        host.later(() -> angleBeat(gen), Sequences.ANGLE_HEARTBEAT_MS);
+    }
+
+    private void anglesStart() {
+        try {
+            angles.start();
+        } catch (Exception e) {
+            // the reads below then find no angle; the stop undoes what started
+        }
+    }
+
+    private void anglesStop() {
+        try {
+            angles.stop();
+        } catch (Exception e) {
+            // nothing more to undo
+        }
+    }
+
+    /** One read of the angles on the HAL thread, then the next one 500 ms later; a failed read ends the reads. */
+    private void angleRead(int gen) {
+        if (gen != angleGen || angleLive == null) return;           // a read of an older page ends here (main)
+        env.halThread.execute(() -> {
+            MenuState s;
+            try {
+                s = angles.active() ? anglesState(Sequences.levelAngles(hal)) : null;
+            } catch (Exception e) {
+                return;                                      // as the old menu: no more reads after a failure
+            }
+            final MenuState got = s;
+            env.main.execute(() -> {
+                if (gen != angleGen || angleLive == null) return;
+                if (got != null) angleLive.accept(got);
+                host.later(() -> angleRead(gen), Menu.ANGLE_REFRESH_MS);
+            });
+        });
+    }
+
+    private void angleBeat(int gen) {
+        if (gen != angleGen || angleLive == null) return;
+        env.halThread.execute(() -> {
+            try {
+                angles.beat();
+            } catch (Exception e) {
+                // the next beat tries again
+            }
+        });
+        host.later(() -> angleBeat(gen), Sequences.ANGLE_HEARTBEAT_MS);
+    }
+}

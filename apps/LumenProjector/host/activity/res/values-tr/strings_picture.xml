@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Parlak</string>
+    <string name="pm_performance_desc">Bu modu açmadan önce havalandırma deliklerinin kapalı olmadığından ve oda sıcaklığının 25 °C\'yi aşmadığından emin olun. Uzun süre açık bırakmayın. Projektör aşırı ısınabilir ve bu, ömrünü kısaltır.</string>
+    <string name="iris_not_picture_mode">Bu görüntü modunda kullanılamaz</string>
+</resources>

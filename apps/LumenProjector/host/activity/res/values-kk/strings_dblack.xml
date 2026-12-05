@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">Алдымен қара деңгейін динамикалық жақсартуды қосыңыз</string>
+    <string name="db_mask_title">Динамикалық қараға арналған субтитр маскасы</string>
+    <string name="db_mask_desc">Өлшем мен жылжыту арасында ауысу үшін OK басыңыз.\nӨлшемді өзгерту не аймақты жылжыту үшін көрсеткілерді басыңыз.</string>
+    <string name="db_mask_scale">Өлшем</string>
+    <string name="db_mask_move">Жылжыту</string>
+    <string name="db_mask_start">Бастау</string>
+</resources>

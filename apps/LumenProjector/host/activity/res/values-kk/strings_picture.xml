@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Жарқын</string>
+    <string name="pm_performance_desc">Бұл режимді қоспас бұрын желдету саңылаулары ештеңемен жабылмағанын және бөлмеде 25 °C-тан жылы емес екенін тексеріңіз. Оны ұзақ уақыт қосулы қалдырмаңыз. Проектор қызып кетуі мүмкін, сонда ол азырақ қызмет етеді.</string>
+    <string name="iris_not_picture_mode">Бұл кескін режимінде қолжетімсіз</string>
+</resources>

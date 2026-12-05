@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Hell</string>
+    <string name="pm_performance_desc">Bevor du diesen Modus einschaltest, achte darauf, dass die Lüftungsöffnungen frei sind und der Raum nicht wärmer als 25 °C ist. Lass ihn nicht lange eingeschaltet. Der Projektor kann überhitzen und hält dann weniger lange.</string>
+    <string name="iris_not_picture_mode">In diesem Bildmodus nicht verfügbar</string>
+</resources>

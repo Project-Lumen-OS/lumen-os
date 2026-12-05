@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">Dimensione blocco</string>
+    <string name="cu_professional">Professionale</string>
+    <string name="cu_reset_current">Ripristina le impostazioni attuali</string>
+    <string name="cu_exit">Uscire dalla regolazione dell\'uniformità del colore?</string>
+    <string name="cu_switch">Dopo il cambio le impostazioni della modalità attuale non verranno applicate. Cambiare?</string>
+    <string name="cu_enter_title">Nota</string>
+    <string name="cu_enter_desc">Perché la regolazione dell\'uniformità del colore funzioni bene, occorre prima ripristinare l\'immagine predefinita.</string>
+    <string name="cu_later">Più tardi</string>
+    <string name="cu_restore">Ripristina</string>
+</resources>

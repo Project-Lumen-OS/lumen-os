@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- X50 power key (org.lumen.x50.overlay.power, static RRO on "android", priority 2100 over the Z9X base's 2000).
+     The X50 image maps the IR, keypad and other user power keys back to KEYCODE_POWER WAKE
+     (devices/g0111/image/x50_power_keys.py), as stock does; the XGIMI BT remotes' own power keys are KEYCODE_STB_POWER
+     for org.lumen.x50.projector (global_keys.xml, rs30-power), whose standby presses this POWER key. Stock X50 v1.2.64 (services.jar PhoneWindowManager.powerPress, config 10 = XGIMI suspend ->
+     XgimiWindowManagerDomestic.reallyGoToSleep -> XgimiWindowManager.xgimiGotoSleep): a short press shows the
+     shutdown animation and calls PowerManager.goToSleep(uptime, 100, GO_TO_SLEEP_FLAG_NO_DOZE); no projector HAL
+     call, the vendor follows the Android sleep (STR, ro.vendor.mstar.str.enable=user_mode). The Lineage framework
+     has no XGIMI case 10, so the X50 uses the plain AOSP value of the same end: 1 = SHORT_PRESS_POWER_GO_TO_SLEEP
+     (PhoneWindowManager.sleepDefaultDisplayFromPowerButton -> PowerManager.goToSleep, reason power button).
+     The Z9X base sets 0 because its own projector app does the standby there; the X50 has no such app.
+     While asleep, POWER wakes (PhoneWindowManager.interceptPowerKeyDown, independent of these values). -->
+<resources>
+    <integer name="config_shortPressOnPowerBehavior">1</integer>
+    <!-- Long press: 1 = LONG_PRESS_POWER_GLOBAL_ACTIONS, the system power menu with exactly "power" (power off) and
+         "restart" (res/values/lumen_power_menu.xml, the shared copy every framework RRO carries; before it only the
+         Z9X 1.0.9 base of the X50 Ultra and TITAN images held that list, the RS30, AURA 3 Max and MIRA 4K images showed Android's
+         seven-entry default). Stock X50 uses 2 (shut off after a confirmation); the menu is the same choice with a
+         restart next to it. Stated here so the X50 does not depend on the Z9X value. -->
+    <integer name="config_longPressOnPowerBehavior">1</integer>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Otomatik odak</string>
+    <string name="row_smart_af">Akıllı otomatik odak</string>
+    <string name="row_manual_keystone">Dört köşe düzeltme</string>
+    <string name="row_power_on_ak">Açılışta otomatik yamuk</string>
+    <string name="row_move_ak">Taşınınca otomatik yamuk</string>
+    <string name="row_screen_align">Ekran çerçevesine sığdır</string>
+    <string name="row_placement">Yerleşim</string>
+    <string name="row_eye_mode">Göz koruması modu</string>
+    <string name="row_remote">Kumandayı eşle</string>
+    <string name="row_permissions">İzinler</string>
+    <string name="eye_unknown">Durum bilinmiyor</string>
+    <string name="eye_off_title">Göz koruması kapatılsın mı?</string>
+    <string name="eye_off_desc">Biri objektife baktığında görüntü artık karartılmaz. Gözlerinizi koruyun ve doğrudan ışığa bakmayın.</string>
+    <string name="eye_on_title">Göz koruması açılsın mı?</string>
+    <string name="eye_on_desc">Kamera ve mesafe sensörü objektifin önündeki alanı izler ve biri ona baktığında görüntüyü karartır.</string>
+    <string name="put_desk">Masa</string>
+    <string name="put_front_desk">Ön, masa</string>
+    <string name="put_rear_desk">Arka, masa</string>
+    <string name="ceiling_title">Tavana monte edilsin mi?</string>
+    <string name="ceiling_desc">Görüntü ters çevrilir. Tavanda bazı işlevler kullanılamaz.</string>
+    <string name="ceiling_confirm">Değiştir</string>
+    <string name="sound_news">Haberler</string>
+    <string name="sound_game">Oyun</string>
+    <string name="sound_vocal">Vokal</string>
+    <string name="sleep_left">%1$d dk kaldı</string>
+    <string name="perms_ok">Verildi</string>
+    <string name="perms_missing">Bluetooth izni yok</string>
+    <string name="working">Çalışıyor</string>
+    <string name="started">Başlatıldı</string>
+    <string name="failed">Başarısız</string>
+    <string name="ak_not_started">Yamuk düzeltme başlamadı</string>
+    <string name="unavailable">Kullanılamıyor</string>
+    <string name="hal_unreachable">Projektör hizmetine ulaşılamıyor: %1$s</string>
+    <string name="focusing">Odaklanıyor…</string>
+    <string name="remote_connected">Bağlı: %1$s</string>
+    <string name="remote_bonded">Eşlendi, bağlı değil</string>
+    <string name="remote_none">Eşlenmiş kumanda yok</string>
+    <string name="remote_battery_low">Kumanda pili zayıf</string>
+    <string name="done">Tamam</string>
+    <string name="eye_on_follow">Takip modu</string>
+    <string name="eye_on_full">Ekran kapatma modu</string>
+    <string name="eye_mode_follow">Takip modu</string>
+    <string name="eye_mode_full">Ekran kapatma modu</string>
+</resources>

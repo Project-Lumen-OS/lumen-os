@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Augenschutz-Wächter</string>
+    <string name="eye_title">Augenschutz</string>
+    <string name="eye_failed">Das Bild konnte nicht ausgeschaltet werden. Schauen Sie nicht in das Objektiv und starten Sie den Projektor neu.</string>
+    <string name="eye_reason_missing">die Maskendateien Ihres Projektors sind nicht installiert</string>
+    <string name="eye_reason_bad">eine Maskendatei hat die Prüfung nicht bestanden</string>
+    <string name="eye_reason_setup">die Maske konnte nicht eingerichtet werden</string>
+    <string name="eye_reason_down">die Maske funktioniert nicht mehr</string>
+    <string name="eye_reason_not_running">die Maske läuft nicht</string>
+    <string name="eye_blanked">Die Personenerkennung läuft nicht: %1$s. Das Bild wurde zum Schutz der Augen ausgeschaltet. Starten Sie den Projektor neu.</string>
+    <string name="eye_blanked_restart">Das Programm der Personenerkennung wurde neu gestartet. Das Bild wurde zum Schutz der Augen ausgeschaltet. Es kommt in wenigen Sekunden von selbst zurück.</string>
+    <string name="eye_reason_detector">der Projektor hat seinen Start nicht bestätigt</string>
+    <string name="eye_reason_no_answer">der Projektor hat nicht geantwortet</string>
+    <string name="eye_reason_late">der Projektor hat zu lange zum Starten gebraucht</string>
+    <string name="eye_reason_restarted">das Steuerprogramm des Projektors wurde neu gestartet</string>
+    <string name="eye_reason_detector_missing">das Erkennungsprogramm ist nicht gestartet</string>
+    <string name="eye_reason_detector_unsteady">das Erkennungsprogramm hält immer wieder an</string>
+    <string name="eye_blanked_mask">In den Augenschutz-Einstellungen ist „Folgen“ gewählt, aber %1$s. Das Bild wurde zum Schutz Ihrer Augen ausgeschaltet.</string>
+    <string name="eye_ok">OK</string>
+    <string name="eye_foreign">Dieser Lumen OS Build ist für ein anderes Projektormodell gemacht. Der Augenschutz kann hier nicht arbeiten, deshalb bleibt das Bild aus.</string>
+</resources>

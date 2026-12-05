@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Контроль защиты глаз</string>
+    <string name="eye_title">Защита глаз</string>
+    <string name="eye_failed">Не удалось выключить изображение. Не смотрите в объектив и перезапустите проектор.</string>
+    <string name="eye_reason_missing">файлы маски с вашего проектора не установлены</string>
+    <string name="eye_reason_bad">файл маски не прошёл проверку</string>
+    <string name="eye_reason_setup">маску не удалось подготовить</string>
+    <string name="eye_reason_down">маска перестала работать</string>
+    <string name="eye_reason_not_running">маска не запущена</string>
+    <string name="eye_blanked">Распознавание человека не работает: %1$s. Изображение выключено для защиты глаз. Перезапустите проектор.</string>
+    <string name="eye_blanked_restart">Программа распознавания человека перезапустилась. Изображение выключено для защиты глаз. Оно вернётся само через несколько секунд.</string>
+    <string name="eye_reason_detector">проектор не подтвердил запуск</string>
+    <string name="eye_reason_no_answer">проектор не ответил</string>
+    <string name="eye_reason_late">проектор запускался слишком долго</string>
+    <string name="eye_reason_restarted">управляющая программа проектора перезапустилась</string>
+    <string name="eye_reason_detector_missing">программа распознавания не запустилась</string>
+    <string name="eye_reason_detector_unsteady">программа распознавания всё время останавливается</string>
+    <string name="eye_blanked_mask">В настройках защиты глаз выбран «Режим отслеживания», но %1$s. Изображение выключено для защиты глаз.</string>
+    <string name="eye_ok">ОК</string>
+    <string name="eye_foreign">Эта сборка Lumen OS сделана для другой модели проектора. Защита глаз здесь работать не может, поэтому изображение остаётся выключенным.</string>
+</resources>

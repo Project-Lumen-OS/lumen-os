@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Messa a fuoco automatica</string>
+    <string name="row_smart_af">Messa a fuoco automatica intelligente</string>
+    <string name="row_manual_keystone">Correzione dei quattro angoli</string>
+    <string name="row_power_on_ak">Trapezio automatico all’accensione</string>
+    <string name="row_move_ak">Trapezio automatico allo spostamento</string>
+    <string name="row_screen_align">Adatta alla cornice dello schermo</string>
+    <string name="row_placement">Posizionamento</string>
+    <string name="row_eye_mode">Modalità protezione occhi</string>
+    <string name="row_remote">Associa il telecomando</string>
+    <string name="row_permissions">Autorizzazioni</string>
+    <string name="eye_unknown">Stato sconosciuto</string>
+    <string name="eye_off_title">Disattivare la protezione occhi?</string>
+    <string name="eye_off_desc">L’immagine non si oscurerà più quando qualcuno guarda nell’obiettivo. Proteggi gli occhi e non guardare direttamente la luce.</string>
+    <string name="eye_on_title">Attivare la protezione occhi?</string>
+    <string name="eye_on_desc">La fotocamera e il sensore di distanza controllano la zona davanti all’obiettivo e oscurano l’immagine quando qualcuno ci guarda.</string>
+    <string name="put_desk">Tavolo</string>
+    <string name="put_front_desk">Frontale, tavolo</string>
+    <string name="put_rear_desk">Posteriore, tavolo</string>
+    <string name="ceiling_title">Montare a soffitto?</string>
+    <string name="ceiling_desc">L’immagine viene capovolta. Alcune funzioni non sono disponibili a soffitto.</string>
+    <string name="ceiling_confirm">Cambia</string>
+    <string name="sound_news">Notizie</string>
+    <string name="sound_game">Giochi</string>
+    <string name="sound_vocal">Voce</string>
+    <string name="sleep_left">Mancano %1$d min</string>
+    <string name="perms_ok">Concesse</string>
+    <string name="perms_missing">Autorizzazione Bluetooth mancante</string>
+    <string name="working">In corso</string>
+    <string name="started">Avviato</string>
+    <string name="failed">Non riuscito</string>
+    <string name="ak_not_started">La correzione del trapezio non è partita</string>
+    <string name="unavailable">Non disponibile</string>
+    <string name="hal_unreachable">Servizio del proiettore non raggiungibile: %1$s</string>
+    <string name="focusing">Messa a fuoco…</string>
+    <string name="remote_connected">Connesso: %1$s</string>
+    <string name="remote_bonded">Associato, non connesso</string>
+    <string name="remote_none">Nessun telecomando associato</string>
+    <string name="remote_battery_low">Batteria del telecomando scarica</string>
+    <string name="done">Fatto</string>
+    <string name="eye_on_follow">Modalità Segui</string>
+    <string name="eye_on_full">Modalità schermo spento</string>
+    <string name="eye_mode_follow">Modalità Segui</string>
+    <string name="eye_mode_full">Modalità schermo spento</string>
+</resources>

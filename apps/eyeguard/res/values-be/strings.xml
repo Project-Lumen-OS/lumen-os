@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Кантроль аховы вачэй</string>
+    <string name="eye_title">Ахова вачэй</string>
+    <string name="eye_failed">Не атрымалася выключыць выяву. Не глядзіце ў аб\'ектыў і перазапусціце праектар.</string>
+    <string name="eye_reason_missing">файлы маскі з вашага праектара не ўсталяваныя</string>
+    <string name="eye_reason_bad">файл маскі не прайшоў праверку</string>
+    <string name="eye_reason_setup">маску не ўдалося падрыхтаваць</string>
+    <string name="eye_reason_down">маска перастала працаваць</string>
+    <string name="eye_reason_not_running">маска не запушчана</string>
+    <string name="eye_blanked">Распазнаванне чалавека не працуе: %1$s. Выява выключана для аховы вачэй. Перазапусціце праектар.</string>
+    <string name="eye_blanked_restart">Праграма распазнавання чалавека перазапусцілася. Выява выключана для аховы вачэй. Яна вернецца сама праз некалькі секунд.</string>
+    <string name="eye_reason_detector">праектар не пацвердзіў запуск</string>
+    <string name="eye_reason_no_answer">праектар не адказаў</string>
+    <string name="eye_reason_late">праектар запускаўся занадта доўга</string>
+    <string name="eye_reason_restarted">праграма кіравання праектарам перазапусцілася</string>
+    <string name="eye_reason_detector_missing">праграма распазнавання не запусцілася</string>
+    <string name="eye_reason_detector_unsteady">праграма распазнавання ўвесь час спыняецца</string>
+    <string name="eye_blanked_mask">У наладах аховы вачэй выбраны рэжым «Сачэнне», але %1$s. Выява выключана для аховы вачэй.</string>
+    <string name="eye_ok">OK</string>
+    <string name="eye_foreign">Гэтая зборка Lumen OS зроблена для іншай мадэлі праектара. Ахова вачэй тут не можа працаваць, таму выява застаецца выключанай.</string>
+</resources>

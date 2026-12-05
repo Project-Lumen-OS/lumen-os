@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_warn_minutes">Desliga dentro de 5 minutos</string>
+    <string name="sleep_warn_seconds">Desliga dentro de %1$d s</string>
+</resources>

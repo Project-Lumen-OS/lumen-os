@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.util.Log;
+import org.lumen.projector.power.SleepAlarm;
+
+
+/**
+ * BOOT_COMPLETED: schedule the anonymous statistics (every model of this app); clear
+ * a sleep timer of the previous boot; the eye-switch sync of App (62 read, persist.sys.humandetect.enable follows it,
+ * sys.lumen.x50.eye for the installer) if the process start did not get through; x50-hdmi: report the sound path to
+ * the vendor and apply the sound output, SPDIF off and the audio format.
+ */
+public final class BootReceiver extends BroadcastReceiver {
+    @Override public void onReceive(Context c, Intent i) {
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) return;
+        org.lumen.stats.StatsJob.schedule(c);   // anonymous statistics (apps/core/lumen-stats): no updater in this image
+        if (!App.isX50()) return;
+        SleepAlarm.clear(c);
+        AudioOutput.onBootCompleted(c);
+        AudioPath.onBootCompleted(c);
+        // a plain thread, no goAsync: the sync may wait for the vendor service (up to App.EYE_SYNC_MAX_MS), longer
+        // than a broadcast may stay open; the process is persistent
+        new Thread(() -> {
+            try {
+                App.followEyeSwitch("boot completed");
+            } catch (RuntimeException e) {
+                Log.w(App.TAG, "boot eye sync: " + e);
+            }
+        }, "x50-boot-eye").start();
+    }
+}

@@ -11,7 +11,7 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (478):
+- Files (482):
   - `apps/core/lumen-updater/` (6)
   - `apps/keyboard/` (2)
   - `apps/keyboard/res/` (263)
@@ -43,6 +43,7 @@ files and checks that none of them carries the Lumen licence.
   - `tools/sign/third_party/` (2)
   - `vendors/xgimi/image/` (14)
   - `vendors/xgimi/lines/` (3)
+  - `vendors/xgimi/platforms/` (4)
 
 ## Material Symbols (google/material-design-icons)
 

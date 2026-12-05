@@ -130,7 +130,19 @@ PRIVKEY = re.compile(rb"-----BEGIN (RSA |EC |DSA |ENCRYPTED |OPENSSH )?PRIVATE K
 KEYFILE = re.compile(r"\.(pk8|p12|pfx|jks|keystore|key)$", re.I)
 BINARY_NAME = re.compile(r"\.(img|img\.xz|tar|tgz|zip|apk|apex|capex|so|odex|vdex|oat|art|jar|bin)$", re.I)
 NEVER = re.compile(r"^(backup|logs|research|build|out)/|(^|/)c2store/|(^|/)vendor_dump/|(^|/)\.lumen-keys(/|$)|"
-                   r"(^|/)keys/(?!public/|README)|(^|/)blobs[^/]*\.img$")
+                   r"(^|/)blobs[^/]*\.img$")
+# a folder named keys holds keys (keys/public/ and its README are the published certificates), unless it sits in
+# source code: the Java package org/lumen/remote/keys (key rebinding), its test folder and its test stubs are code
+KEY_DIR = re.compile(r"(^|/)keys/(?!public/|README)")
+SOURCE_ROOT = re.compile(r"(^|/)(src|test|stubs)/")
+
+
+def never_path(name):
+    """True for a path on the never-publish list: the private folders, dumps, and a real key folder."""
+    if NEVER.search(name):
+        return True
+    m = KEY_DIR.search(name)
+    return bool(m) and not SOURCE_ROOT.search(name[:m.start() + 1])
 # SHA-256 of the DER public key of each PUBLISHED AOSP test key (tools/sign/testcerts); nothing else
 # with a private key may ever be published
 AOSP_TEST_PUBKEYS = {
@@ -217,7 +229,7 @@ def check(root, rels, reader=None, lic=False):
             size = len(data)
         why = []
         name = rel.rsplit("@", 1)[0] if reader is not None else rel     # push mode: "path@blob"
-        if NEVER.search(name):
+        if never_path(name):
             why.append("path on the never-publish list")
         testkey = bool(KEYFILE.search(name) or PRIVKEY.search(data)) and is_aosp_test_key(data, name)
         if KEYFILE.search(name) and not testkey:

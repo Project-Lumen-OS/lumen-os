@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Luminoso</string>
+    <string name="pm_performance_desc">Prima di attivare questa modalità, controlla che le prese d\'aria non siano coperte e che la stanza non superi i 25 °C. Non lasciarla attiva a lungo. Il proiettore può surriscaldarsi e così dura meno.</string>
+    <string name="iris_not_picture_mode">Non disponibile in questa modalità immagine</string>
+</resources>

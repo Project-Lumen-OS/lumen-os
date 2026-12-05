@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+     The statistics switch row (MenuRow.STATS): the text of apps/LumenProjector/core res/values/strings_stats.xml stats_row
+     (no new translation). -->
+<resources>
+    <string name="row_stats">@string/lumen_send_anonymous_statistics</string>
+</resources>

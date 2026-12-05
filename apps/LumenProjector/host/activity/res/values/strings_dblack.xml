@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<resources>
+    <string name="db_off">Turn on “Dynamic black level enhancement” first</string>
+    <string name="db_mask_title">Subtitle mask for dynamic black</string>
+    <string name="db_mask_desc">Press OK to switch between resize and move.\nPress the arrows to change the size or move the area.</string>
+    <string name="db_mask_scale">Resize</string>
+    <string name="db_mask_move">Move</string>
+    <string name="db_mask_start">Start</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">護眼監護</string>
+    <string name="eye_title">護眼</string>
+    <string name="eye_failed">無法關閉畫面。請勿直視鏡頭，並重新啟動投影機。</string>
+    <string name="eye_reason_missing">未安裝來自您投影機的遮罩檔案</string>
+    <string name="eye_reason_bad">某個遮罩檔案未通過檢查</string>
+    <string name="eye_reason_setup">無法準備遮罩</string>
+    <string name="eye_reason_down">遮罩已停止運作</string>
+    <string name="eye_reason_not_running">遮罩未執行</string>
+    <string name="eye_blanked">人體偵測未執行：%1$s。為保護眼睛，畫面已關閉。請重新啟動投影機。</string>
+    <string name="eye_blanked_restart">人體偵測程式已重新啟動。為保護眼睛，畫面已關閉。幾秒後畫面會自動恢復。</string>
+    <string name="eye_reason_detector">投影機未確認啟動完成</string>
+    <string name="eye_reason_no_answer">投影機沒有回應</string>
+    <string name="eye_reason_late">投影機啟動時間過長</string>
+    <string name="eye_reason_restarted">投影機的控制程式已重新啟動</string>
+    <string name="eye_reason_detector_missing">偵測程式沒有啟動</string>
+    <string name="eye_reason_detector_unsteady">偵測程式反覆停止</string>
+    <string name="eye_blanked_mask">護眼設定中選擇了跟隨模式，但%1$s。為保護您的眼睛，畫面已關閉。</string>
+    <string name="eye_ok">確定</string>
+    <string name="eye_foreign">此 Lumen OS 版本適用於其他型號的投影機。護眼功能在這裡無法運作，因此畫面保持關閉。</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مراقبة حماية العين</string>
+    <string name="eye_title">حماية العين</string>
+    <string name="eye_failed">تعذّر إيقاف الصورة. لا تنظر إلى العدسة وأعد تشغيل جهاز العرض.</string>
+    <string name="eye_reason_missing">ملفات القناع من جهاز العرض الخاص بك غير مثبتة</string>
+    <string name="eye_reason_bad">أحد ملفات القناع لم يجتز الفحص</string>
+    <string name="eye_reason_setup">تعذّر تجهيز القناع</string>
+    <string name="eye_reason_down">توقف القناع عن العمل</string>
+    <string name="eye_reason_not_running">القناع لا يعمل</string>
+    <string name="eye_blanked">اكتشاف الأشخاص لا يعمل: %1$s. تم إيقاف الصورة لحماية عينيك. أعد تشغيل جهاز العرض.</string>
+    <string name="eye_blanked_restart">أُعيد تشغيل برنامج اكتشاف الأشخاص. تم إيقاف الصورة لحماية عينيك. ستعود الصورة تلقائيًا خلال بضع ثوانٍ.</string>
+    <string name="eye_reason_detector">لم يؤكد جهاز العرض اكتمال التشغيل</string>
+    <string name="eye_reason_no_answer">لم يستجب جهاز العرض</string>
+    <string name="eye_reason_late">استغرق تشغيل جهاز العرض وقتًا طويلًا جدًا</string>
+    <string name="eye_reason_restarted">أُعيد تشغيل برنامج التحكم في جهاز العرض</string>
+    <string name="eye_reason_detector_missing">لم يبدأ برنامج الكشف</string>
+    <string name="eye_reason_detector_unsteady">يتوقف برنامج الكشف باستمرار</string>
+    <string name="eye_blanked_mask">تم اختيار وضع التتبّع في إعدادات حماية العين، لكن %1$s. تم إيقاف الصورة لحماية عينيك.</string>
+    <string name="eye_ok">حسنًا</string>
+    <string name="eye_foreign">إصدار Lumen OS هذا مخصص لطراز آخر من أجهزة العرض. لا يمكن أن تعمل حماية العين هنا، لذلك تبقى الصورة مطفأة.</string>
+</resources>

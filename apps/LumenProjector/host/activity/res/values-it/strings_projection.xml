@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
+     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
+     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<resources>
+    <string name="game_fast_ak">La correzione trapezoidale automatica non è disponibile in modalità gioco Turbo</string>
+    <string name="game_fast_keystone">La correzione trapezoidale manuale non è disponibile in modalità gioco Turbo</string>
+    <string name="game_fast_zoom">Zoom e spostamento non sono disponibili in modalità gioco Turbo</string>
+    <string name="game_fast_rotation">La rotazione dell’immagine non è disponibile in modalità gioco Turbo</string>
+    <string name="lm_save">Salva la posizione attuale</string>
+    <string name="lm_default_name">Posizione %1$d</string>
+    <string name="lm_name_title">Nome della posizione</string>
+    <string name="lm_empty">Nessuna posizione salvata</string>
+    <string name="lm_go">Porta l\'obiettivo qui</string>
+    <string name="lm_rename">Rinomina</string>
+    <string name="lm_update">Salva qui la posizione attuale</string>
+    <string name="lm_delete">Elimina</string>
+    <string name="lm_saved">Salvato</string>
+    <string name="lm_name_empty">Scrivi un nome</string>
+    <string name="lm_name_taken">Questo nome esiste già</string>
+    <string name="lm_failed">Il proiettore non l\'ha fatto</string>
+    <string name="lm_moving">L\'obiettivo si sta muovendo</string>
+    <string name="lm_full">Non c\'è posto per un\'altra posizione. Eliminane prima una.</string>
+</resources>

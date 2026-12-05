@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pm_bright">Яркі</string>
+    <string name="pm_performance_desc">Перад уключэннем гэтага рэжыму праверце, што вентыляцыйныя адтуліны нічым не закрытыя, а ў пакоі не цяплей за 25 °C. Не пакідайце яго ўключаным надоўга. Праектар можа перагрэцца, а ад гэтага ён праслужыць менш.</string>
+    <string name="iris_not_picture_mode">Недаступна ў гэтым рэжыме відарыса</string>
+</resources>

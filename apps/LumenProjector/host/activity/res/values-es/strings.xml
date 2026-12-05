@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="row_auto_focus">Enfoque automático</string>
+    <string name="row_smart_af">Enfoque automático inteligente</string>
+    <string name="row_manual_keystone">Corrección de cuatro esquinas</string>
+    <string name="row_power_on_ak">Trapecio automático al encender</string>
+    <string name="row_move_ak">Trapecio automático al mover</string>
+    <string name="row_screen_align">Ajustar al marco de la pantalla</string>
+    <string name="row_placement">Colocación</string>
+    <string name="row_eye_mode">Modo de protección ocular</string>
+    <string name="row_remote">Vincular el mando</string>
+    <string name="row_permissions">Permisos</string>
+    <string name="eye_unknown">Estado desconocido</string>
+    <string name="eye_off_title">¿Desactivar la protección ocular?</string>
+    <string name="eye_off_desc">La imagen ya no se oscurecerá cuando alguien mire al objetivo. Protege tus ojos y no mires directamente a la luz.</string>
+    <string name="eye_on_title">¿Activar la protección ocular?</string>
+    <string name="eye_on_desc">La cámara y el sensor de distancia vigilan la zona delante del objetivo y oscurecen la imagen cuando alguien lo mira.</string>
+    <string name="put_desk">Mesa</string>
+    <string name="put_front_desk">Frontal, mesa</string>
+    <string name="put_rear_desk">Trasera, mesa</string>
+    <string name="ceiling_title">¿Montar en el techo?</string>
+    <string name="ceiling_desc">La imagen se invierte. Algunas funciones no están disponibles en el techo.</string>
+    <string name="ceiling_confirm">Cambiar</string>
+    <string name="sound_news">Noticias</string>
+    <string name="sound_game">Juegos</string>
+    <string name="sound_vocal">Voz</string>
+    <string name="sleep_left">Quedan %1$d min</string>
+    <string name="perms_ok">Concedidos</string>
+    <string name="perms_missing">Falta el permiso de Bluetooth</string>
+    <string name="working">En curso</string>
+    <string name="started">Iniciado</string>
+    <string name="failed">Error</string>
+    <string name="ak_not_started">La corrección del trapecio no se inició</string>
+    <string name="unavailable">No disponible</string>
+    <string name="hal_unreachable">Servicio del proyector no disponible: %1$s</string>
+    <string name="focusing">Enfocando…</string>
+    <string name="remote_connected">Conectado: %1$s</string>
+    <string name="remote_bonded">Vinculado, no conectado</string>
+    <string name="remote_none">Ningún mando vinculado</string>
+    <string name="remote_battery_low">Batería del mando baja</string>
+    <string name="done">Listo</string>
+    <string name="eye_on_follow">Modo Seguimiento</string>
+    <string name="eye_on_full">Modo Pantalla apagada</string>
+    <string name="eye_mode_follow">Modo Seguimiento</string>
+    <string name="eye_mode_full">Modo Pantalla apagada</string>
+</resources>

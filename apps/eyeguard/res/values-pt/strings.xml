@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Controlo da proteção ocular</string>
+    <string name="eye_title">Proteção ocular</string>
+    <string name="eye_failed">Não foi possível desligar a imagem. Não olhe para a objetiva e reinicie o projetor.</string>
+    <string name="eye_reason_missing">os ficheiros da máscara do seu projetor não estão instalados</string>
+    <string name="eye_reason_bad">um ficheiro da máscara não passou na verificação</string>
+    <string name="eye_reason_setup">não foi possível preparar a máscara</string>
+    <string name="eye_reason_down">a máscara deixou de funcionar</string>
+    <string name="eye_reason_not_running">a máscara não está em execução</string>
+    <string name="eye_blanked">A deteção de pessoas não está a funcionar: %1$s. A imagem foi desligada para proteger os olhos. Reinicie o projetor.</string>
+    <string name="eye_blanked_restart">O programa de deteção de pessoas reiniciou. A imagem foi desligada para proteger os olhos. Volta sozinha dentro de alguns segundos.</string>
+    <string name="eye_reason_detector">o projetor não confirmou o arranque</string>
+    <string name="eye_reason_no_answer">o projetor não respondeu</string>
+    <string name="eye_reason_late">o projetor demorou demasiado a arrancar</string>
+    <string name="eye_reason_restarted">o programa de controlo do projetor reiniciou</string>
+    <string name="eye_reason_detector_missing">o programa de deteção não arrancou</string>
+    <string name="eye_reason_detector_unsteady">o programa de deteção para constantemente</string>
+    <string name="eye_blanked_mask">Nas definições de proteção ocular está escolhido o modo Seguir, mas %1$s. A imagem foi desligada para proteger os seus olhos.</string>
+    <string name="eye_ok">OK</string>
+    <string name="eye_foreign">Esta versão do Lumen OS foi feita para outro modelo de projetor. A proteção ocular não pode funcionar aqui, por isso a imagem fica desligada.</string>
+</resources>

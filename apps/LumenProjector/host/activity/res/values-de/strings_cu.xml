@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- x50-1338-menu2: the colour uniformity adjustment (ColorUniformityActivity) -->
+<resources>
+    <string name="cu_block_size">Blockgröße</string>
+    <string name="cu_professional">Professionell</string>
+    <string name="cu_reset_current">Aktuelle Einstellungen zurücksetzen</string>
+    <string name="cu_exit">Anpassung der Farbgleichmäßigkeit beenden?</string>
+    <string name="cu_switch">Nach dem Wechsel werden die Einstellungen des aktuellen Modus nicht mehr angewendet. Wechseln?</string>
+    <string name="cu_enter_title">Hinweis</string>
+    <string name="cu_enter_desc">Damit die Anpassung der Farbgleichmäßigkeit richtig funktioniert, muss zuerst das Standardbild wiederhergestellt werden.</string>
+    <string name="cu_later">Später</string>
+    <string name="cu_restore">Wiederherstellen</string>
+</resources>

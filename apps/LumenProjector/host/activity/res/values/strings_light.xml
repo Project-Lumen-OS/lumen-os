@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- t20 light source row: the Z9X panel's texts (apps/LumenProjector/core strings_panel.xml panel_lamp / panel_boost) -->
+<resources>
+    <string name="row_light">@string/lumen_brightness</string>
+    <string name="light_boost">@string/lumen_boost</string>
+</resources>

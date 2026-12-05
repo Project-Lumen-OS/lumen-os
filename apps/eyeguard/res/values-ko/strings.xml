@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">눈 보호 감시</string>
+    <string name="eye_title">눈 보호</string>
+    <string name="eye_failed">화면을 끌 수 없습니다. 렌즈를 들여다보지 말고 프로젝터를 다시 시작하세요.</string>
+    <string name="eye_reason_missing">프로젝터의 마스크 파일이 설치되어 있지 않습니다</string>
+    <string name="eye_reason_bad">마스크 파일이 검사를 통과하지 못했습니다</string>
+    <string name="eye_reason_setup">마스크를 준비할 수 없습니다</string>
+    <string name="eye_reason_down">마스크가 작동을 멈췄습니다</string>
+    <string name="eye_reason_not_running">마스크가 실행되고 있지 않습니다</string>
+    <string name="eye_blanked">사람 감지가 작동하지 않습니다: %1$s. 눈을 보호하기 위해 화면을 껐습니다. 프로젝터를 다시 시작하세요.</string>
+    <string name="eye_blanked_restart">사람 감지 프로그램이 다시 시작되었습니다. 눈을 보호하기 위해 화면을 껐습니다. 몇 초 후 화면이 자동으로 다시 켜집니다.</string>
+    <string name="eye_reason_detector">프로젝터가 시작을 확인하지 못했습니다</string>
+    <string name="eye_reason_no_answer">프로젝터가 응답하지 않았습니다</string>
+    <string name="eye_reason_late">프로젝터 시작이 너무 오래 걸렸습니다</string>
+    <string name="eye_reason_restarted">프로젝터 제어 프로그램이 다시 시작되었습니다</string>
+    <string name="eye_reason_detector_missing">감지 프로그램이 시작되지 않았습니다</string>
+    <string name="eye_reason_detector_unsteady">감지 프로그램이 계속 멈춥니다</string>
+    <string name="eye_blanked_mask">눈 보호 설정에서 따라가기 모드가 선택되어 있지만 %1$s. 눈을 보호하기 위해 화면을 껐습니다.</string>
+    <string name="eye_ok">확인</string>
+    <string name="eye_foreign">이 Lumen OS 빌드는 다른 프로젝터 모델용입니다. 여기서는 눈 보호가 작동할 수 없어 화면이 꺼진 상태로 유지됩니다.</string>
+</resources>

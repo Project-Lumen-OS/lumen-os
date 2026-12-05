@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.media.AudioManager;
+import android.os.PowerManager;
+import android.os.SystemProperties;
+import android.util.Log;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+
+/**
+ * The vendor half of every Android sleep of the X50 family (App SCREEN_OFF, whatever put Android to sleep: the power
+ * key, the timer, CEC, the idle timeout), in the stock mode the vendor flags choose ({@link SleepSequences#sleep}).
+ * <p>STR (the normal case): as stock xgimiPrepareSleep inside goToSleep. A sleep Lumen starts (the power key path,
+ * Standby.press, and every org.lumen.hdmi.SleepSource sleep) sends it BEFORE the system power key / goToSleep
+ * ({@link #beforeSleep}), so it comes before the framework's ARC termination and {@code <Standby>} as on stock; a sleep
+ * Lumen did not start (an incoming CEC {@code <Standby>}, adb) sends it at SCREEN_OFF. A partial wake lock (at most
+ * {@link #HOLD_MS}) keeps the kernel from suspending before the vendor answered, so the prepare always comes before
+ * the power HAL's own goToSleep(2, 1) at the suspend entry. When Android wakes without an STR in between
+ * (suspend_stats success unchanged: a press inside the seconds before the suspend), nothing resumed the vendor, so the
+ * light is given back the stock way (LightSequences.on: read first, nothing when it reads on).
+ * <p>Light standby (PJLink on, the serial control on with console type 2, or boot mode above 0): as stock
+ * XgimiWindowManagerDomestic SleepThread, music muted and gotoSleep(4, 2); a wake lock is held until the wake, so the
+ * kernel never suspends and the vendor's PJLink and serial control keep answering. At the wake: wakeUp(2), music
+ * unmuted, the light back when it reads off. The state sits in device-protected prefs, so a restart of this process
+ * during the standby still ends it at the next wake. Both jobs run on the one HAL thread, in order.
+ */
+final class X50Sleep {
+    static final long HOLD_MS = 10_000L;
+    private static final String SUSPENDS = "/sys/power/suspend_stats/success";
+    private static final String PREFS = "x50_sleep";
+    private static final String LIGHT = "light_standby";
+
+    /** suspend_stats success at the last STR prepare, null when no prepare waits for its wake. HAL thread. */
+    private static String sSuspendsAtSleep;
+    /** Held for the whole light standby (no STR), released at the wake. HAL thread. */
+    private static PowerManager.WakeLock sLight;
+    /** The STR prepare of this sleep went out before the sleep ({@link #beforeSleep}). HAL thread. */
+    private static boolean sPrepared;
+    /** {@link #beforeSleep} waits at most this long for the vendor (stock: a synchronous call in goToSleep). */
+    static final long BEFORE_WAIT_MS = 2_000L;
+
+    private X50Sleep() {}
+
+    /**
+     * Before a Lumen sleep (org.lumen.hdmi.SleepSource.beforeSleep, never on the HAL thread): the stock STR prepare now
+     * when this sleep is an STR one (the light standby stays at SCREEN_OFF, as SleepSequences decides there). Waits for
+     * the vendor, at most {@link #BEFORE_WAIT_MS}.
+     */
+    static void beforeSleep(Context c) {
+        boolean temperatureErr = SystemProperties.getBoolean("sys.xgimi.xrm.temperature_err", false);
+        boolean otaOnBoot = SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        HalThread.post("vendor sleep before the sleep", g -> {
+            try {
+                if (sPrepared || SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;
+                SleepSequences.prepare(g);
+                sPrepared = true;
+                Log.i(App.TAG, "sleep: vendor goToSleep(0, 0) sent before the sleep (stock xgimiPrepareSleep in goToSleep)");
+            } finally {
+                done.countDown();
+            }
+        });
+        try {
+            if (!done.await(BEFORE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                Log.w(App.TAG, "sleep: the vendor did not answer in " + BEFORE_WAIT_MS + " ms, the sleep goes on");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    static void onScreenOff(Context c) {
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        PowerManager.WakeLock w = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:x50sleep");
+        w.setReferenceCounted(false);
+        w.acquire(HOLD_MS);
+        String at = suspends();
+        boolean temperatureErr = SystemProperties.getBoolean("sys.xgimi.xrm.temperature_err", false);
+        boolean otaOnBoot = SystemProperties.getInt("xgimi.ota.update.onboot", 0) == 2;
+        HalThread.post("vendor sleep", g -> {
+            try {
+                if (sPrepared) {
+                    sPrepared = false;
+                    sSuspendsAtSleep = at;
+                    Log.i(App.TAG, "sleep: the vendor prepare went out before the sleep, nothing more at SCREEN_OFF");
+                    return;
+                }
+                String light = SleepSequences.sleep(g, temperatureErr, otaOnBoot);
+                if (light == null) {
+                    sSuspendsAtSleep = at;
+                    Log.i(App.TAG, "sleep: vendor goToSleep(0, 0) sent (stock xgimiPrepareSleep)");
+                    return;
+                }
+                sSuspendsAtSleep = null;
+                prefs(c).edit().putBoolean(LIGHT, true).commit();
+                if (sLight == null) {
+                    sLight = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:x50lightstandby");
+                    sLight.setReferenceCounted(false);
+                }
+                sLight.acquire();
+                music(c, AudioManager.ADJUST_MUTE);
+                Log.i(App.TAG, "sleep: light standby (stock needGotoSleep " + light + "), vendor goToSleep(4, 2) sent, no STR");
+            } finally {
+                w.release();
+            }
+        });
+    }
+
+    static void onScreenOn(Context c) {
+        String now = suspends();
+        HalThread.post("vendor wake", g -> {
+            sPrepared = false;
+            String before = sSuspendsAtSleep;
+            sSuspendsAtSleep = null;
+            if (prefs(c).getBoolean(LIGHT, false)) {
+                prefs(c).edit().putBoolean(LIGHT, false).commit();
+                try {
+                    g.lightWake();
+                    music(c, AudioManager.ADJUST_UNMUTE);
+                    LightSequences.on(g);
+                    Log.i(App.TAG, "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)");
+                } finally {
+                    if (sLight != null) sLight.release();
+                }
+                return;
+            }
+            if (before == null || !before.equals(now)) return;   // an STR ran: the power HAL resumed the vendor
+            Log.i(App.TAG, "wake without STR: the light back (the vendor was not resumed)");
+            LightSequences.on(g);
+        });
+    }
+
+    /** Stock SleepThread: adjustStreamVolume(STREAM_MUSIC, ADJUST_MUTE / ADJUST_UNMUTE, 0). */
+    private static void music(Context c, int how) {
+        c.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, how, 0);
+    }
+
+    private static SharedPreferences prefs(Context c) {
+        return c.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static String suspends() {
+        try (BufferedReader r = new BufferedReader(new FileReader(SUSPENDS))) {
+            String s = r.readLine();
+            return s == null ? "" : s.trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+}

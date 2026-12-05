@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  org.lumen.x50.eyeguard: the X50 (G0111, codename g0111) eye-protection fail-safe. README.md has the details.
+  It sends the stock boot handshake (setBootAnimState 1 / 2, setSystemUIState 1, goToBootCompleted 0 / 1) that every
+  vendor human-detection path waits for, and covers the picture with its own black full-screen window (CoverActivity)
+  whenever human detection is not armed (handshake, the detector hd_server2) or eye follow is chosen while the mask
+  drawer (/system/bin/nativeui, the user's own blobs) is not running. Eye protection switched off by the user (switch
+  62 off) covers nothing: stock keeps the picture on and runs no detection then. It only READS the
+  user's eye-protection settings (mode 127, switch 62); the projector menu's eye rows write them the stock way (61 +
+  persist prop, 126; X50Projector). The vendor keeps them outside /data,
+  shared with the stock system (gsi-stock analysis); persist.sys.humandetect.enable (per-system /data,
+  can be stale) decides nothing. directBootAware: the handshake starts before unlock,
+  as on stock (SystemUI, XRMService). persistent: the process runs from boot on and keeps the watch alive; a
+  persistent system app may also start its cover and notice activities from the background. usesNonSdkApi:
+  android.os.SystemProperties and ServiceManager (honoured for system apps only). Permission: RECEIVE_BOOT_COMPLETED
+  (normal) only; this app sends no eye-protection setter.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.x50.eyeguard"
+    android:versionCode="1"
+    android:versionName="0.1">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".App"
+        android:label="@string/app_name"
+        android:persistent="true"
+        android:directBootAware="true"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:usesNonSdkApi="true">
+
+        <activity
+            android:name=".NoticeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.x50.eyeguard.notice"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar" />
+
+        <activity
+            android:name=".CoverActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="org.lumen.x50.eyeguard.cover"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
