@@ -44,6 +44,7 @@ def mutant(name, rel, old, new, count=1):
         os.makedirs(os.path.dirname(d), exist_ok=True)
         (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, d)
     p = os.path.join(root, rel)
+    layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
     s = open(p, encoding="utf-8").read()
     if old not in s:
         print("FAIL mutant %s: %r not in %s" % (name, old[:60], rel))
@@ -62,7 +63,7 @@ def rel(p):
 
 
 try:
-    for dc in sorted(glob.glob(os.path.join(G, "devices", "*", "device.conf"))):
+    for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
         c = os.path.basename(os.path.dirname(dc))
         files = sorted(f for d in layered.dirs(dc) for f in glob.glob(os.path.join(d, "research", "stock_v*.tsv")))
         if not files:
@@ -105,8 +106,8 @@ try:
         if cec:
             mutant(c + "_cec_sha", "devices/_image/cec_stock.tsv", cec[0], cec[0].replace(cec[0].split()[3], "f" * 64))
         cat = os.path.join(G, "devices", c, "catalog.conf")
-        if os.path.isfile(cat) and "fact\trestore_bin\t" in ownt:
-            rf = re.search(r"^restore_file=(\S+)$", open(cat).read(), re.M)
+        if layered.exists(cat) and "fact\trestore_bin\t" in ownt:
+            rf = re.search(r"^restore_file=(\S+)$", layered.read_text(cat), re.M)
             mutant(c + "_restore_file", rel(cat), rf.group(0), "restore_file=XGIMI_HORSEPOPULAR_XR99C.bin")
 finally:
     shutil.rmtree(T, ignore_errors=True)

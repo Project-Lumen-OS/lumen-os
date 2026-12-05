@@ -13,9 +13,11 @@ export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64} ANDROID_SDK=${
 export KEY_PK8=${KEY_PK8:-$HOME/fixreds/testkey.pk8} KEY_PEM=${KEY_PEM:-$HOME/fixreds/testkey.x509.pem}
 rm -rf "$OUT"; mkdir -p "$OUT/log" "$OUT/apk" "$OUT/tree"
 cd "$SRC" || exit 2
+# the descriptors of SRC through its own reader (an older tree has only the key=value files)
+if [ -f tools/devices/descriptor.sh ]; then G=$(pwd); . tools/devices/descriptor.sh; else desc_exists() { [ -f "$1" ]; }; fi
 pairs() {
   for c in $(ls devices); do
-    [ -f "devices/$c/device.conf" ] || continue
+    desc_exists "devices/$c/device.conf" || continue
     if grep -q -- "--recipes" tools/devices/assemble_app.py; then
       python3 -B tools/devices/assemble_app.py --root . --recipes "$c" | while IFS="$(printf '\t')" read -r a p; do echo "$c $a"; done
     else

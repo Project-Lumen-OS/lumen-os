@@ -1,0 +1,27 @@
+# vendors/xgimi/lines/mira/mira.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/rs30'
+
+[device]
+# Lumen OS device registry, line file: MIRA line (MIRA 4K G0109, MIRA 4K Pro G0110, AURA 3 Max G0104) (vendors/xgimi/lines/mira/README.md). Data only, read by
+# tools/devices/devices.py through tools/devices/layered.py (devices/README.md). One XGIMI build serves every model of
+# the line (the model chosen at boot from ro.boot.xgimi.modelname): the models here differ only in their own files.
+# Facts from the official FULL OTAs, no dump: research/stock_v*.tsv. TRIAL ONLY, as every RS30: no computer
+# installer profile, no install for good, no OTA, no release channel.
+vendor_firmware = 'v1.3.1'
+hal_codes = 'vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv'
+installer_id = '{codename}'
+
+[build]
+# Lumen OS build descriptor, line file: MIRA line (MIRA 4K G0109, MIRA 4K Pro G0110, AURA 3 Max G0104) on the RS30 recipe (devices/g0155/image/steps.tsv). Data only
+# (devices/README.md); {codename} is the including model's.
+remote_dir = '{codename}-out'
+# super group group_oem 4613734400 (the payload's dynamic partition metadata, every firmware of the line) minus the
+# largest kept vendor 1460457472, product 65830912 and system_ext 24207360 of v1.3.1
+budget = '3063238656'
+blobs = 'vendors/xgimi/lines/mira/image/mira_blobs_allow.txt'
+'var.ALLOWF' = 'mira_blobs_allow.txt'
+'var.TAGP' = '{codename}'
+# the official v1.3.1 FULL OTA unpacked on the build host (no dump of a unit): its boot.img is the stock kernel
+'var.DUMP' = '{env:MIRA_FW|{home}/devices/mira_fw/v131}'
+'var.KBOOT' = '{DUMP}/img/boot.img'

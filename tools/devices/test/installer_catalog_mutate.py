@@ -20,6 +20,8 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import layered  # noqa: E402
 SRC = "tools/devices/installer_catalog.py"
 IDX = "tools/devices/installer_index.py"
 REV = "tools/devices/test/dsu_revisions.py"
@@ -197,7 +199,7 @@ def run_one(m):
     base = tempfile.mkdtemp(prefix="ic_mut_", dir=os.environ.get("TMPDIR"))
     try:
         r = tree(base, rel)
-        src = open(os.path.join(G, rel), encoding="utf-8").read()
+        src = layered.read_text(os.path.join(G, rel))   # a descriptor: its own text (written as a file, it wins)
         if src.count(old) != 1:
             return name, "ERROR", "text found %d times" % src.count(old)
         open(os.path.join(r, rel), "w", encoding="utf-8").write(src.replace(old, new))

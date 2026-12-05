@@ -122,6 +122,26 @@ object Proc {
 }
 
 /**
+ * The descriptors of the registry (devices/<code>/device.conf, build.conf, ota.conf ...) through
+ * tools/devices/layered.py, the one reader: a descriptor's file, else its table in the folder's TOML file
+ * (devices/<code>/model.toml, vendors/<v>/<axis>/<family>/<family>.toml).
+ */
+object Descriptor {
+    /** The own key=value text of a descriptor, null when the folder has none. */
+    fun text(gsi: File, conf: File): String? {
+        val p = ProcessBuilder(listOf("python3", "-B", File(gsi, "tools/devices/layered.py").path, "--text", conf.path))
+            .directory(gsi).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val text = p.inputStream.bufferedReader().readText()
+        return if (p.waitFor() == 0) text else null
+    }
+
+    /** The descriptor exists (its file or its table). */
+    fun exists(gsi: File, conf: File): Boolean =
+        ProcessBuilder(listOf("python3", "-B", File(gsi, "tools/devices/layered.py").path, "--exists", conf.path))
+            .directory(gsi).redirectError(ProcessBuilder.Redirect.DISCARD).start().waitFor() == 0
+}
+
+/**
  * The model registry as the pipeline tasks read it: `-Pmodel=` takes a model code (g0082, G0130) and resolves to the
  * registry folder under devices/ that serves it (devices/README.md). A folder's own name works too, and so does an old
  * name listed in devices/ALIASES.tsv (old name, model code). Every other fact of a model stays with the scripts that
@@ -133,8 +153,8 @@ class ModelRegistry(gsi: File) {
     init {
         val devices = File(gsi, "devices")
         for (d in devices.listFiles(File::isDirectory) ?: emptyArray()) {
-            val conf = File(d, "device.conf")
-            if (d.name.startsWith("_") || !conf.isFile) continue
+            val conf = if (d.name.startsWith("_")) null else Descriptor.text(gsi, File(d, "device.conf"))
+            if (conf == null) continue
             folderOf[d.name.lowercase(Locale.ROOT)] = d.name
             for (code in value(conf, "models").split(Regex("\\s+"))) {
                 if (code.isNotEmpty()) folderOf.putIfAbsent(code.lowercase(Locale.ROOT), d.name)
@@ -159,10 +179,10 @@ class ModelRegistry(gsi: File) {
     }
 
     companion object {
-        /** One key of a device.conf (the last line that sets it), "" when it has none. */
-        fun value(conf: File, key: String): String {
+        /** One key of a device.conf's text (the last line that sets it), "" when it has none. */
+        fun value(conf: String, key: String): String {
             var v = ""
-            for (line in conf.readLines()) if (line.startsWith("$key=")) v = line.substring(key.length + 1).trim()
+            for (line in conf.lines()) if (line.startsWith("$key=")) v = line.substring(key.length + 1).trim()
             return v
         }
     }

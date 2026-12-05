@@ -1,13 +1,14 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# x50_verify_negtest.sh: verify_tree_x50.py's HAL-app exception, end to end on a REAL staged X50 tree on the build
+# x50_verify_negtest.sh: the X50 image check's HAL-app exception (build-logic/image/verify.py with the X50 family recipe
+# devices/g0111/image/verify.tsv), end to end on a REAL staged X50 tree on the build
 # host (image.conf host; Linux: the xattrs and labels are real there). Run on the Mac after
 # 'bash tools/image/compose.sh g0111 tN stage':
 #   bash devices/g0111/test/x50_verify_negtest.sh tN
 # On the Mac: two APKs of X50EyeGuard signed with the AOSP test key (apps/sdk), one unchanged, one with a
 # HAL call more (DisplayManager 61, not allowed). On the host, in ~/<remote_dir>/negtest-tN (removed at the end), each case is a
 # hard-link copy of ~/<remote_dir>/x50-tN-net/root (cp -al: the staged tree itself is never changed) and a copy of
-# ~/<remote_dir>/in, with one change, checked by the staged verify_tree_x50.py against the mounted base image:
+# ~/<remote_dir>/in, with one change, checked by the staged verify.py and verify.tsv against the mounted base image:
 #   unchanged    no change: OK
 #   testkey      the tree's and the staged APK = the test-key build: refused, its v2/v3 signer
 #   fifth_call   both = the build with one call more (61): refused, the calls (and the signer)
@@ -75,8 +76,9 @@ setfile() {  # tree path src: one file replaced (a new inode) with the owner, mo
 prep() { sudo rm -rf "$N/c_$1"; mkdir -p "$N/c_$1"; cp -a "$O/in" "$N/c_$1/in"; sudo cp -al "$T/root" "$N/c_$1/root"; }
 check() {  # name want-rc text...
   local n=$1 want=$2 ok=1 t; shift 2
-  sudo python3 -I "$N/c_$n/in/verify_tree_x50.py" "$N/mnt_base" "$N/c_$n/root" "$N/c_$n/in" "$V" "$BID" \
-    g0111 x50_prop.txt x50_model_prop.txt G0111 x50 "$PC" > "$N/$n.log" 2>&1
+  sudo python3 -I "$N/c_$n/in/verify.py" "$N/c_$n/in/verify.tsv" base="$N/mnt_base" new="$N/c_$n/root" in="$N/c_$n/in" \
+    v="$V" bid="$BID" codename=g0111 propf=x50_prop.txt mpropf=x50_model_prop.txt model=G0111 prefix=x50 pcert="$PC" \
+    > "$N/$n.log" 2>&1
   local rc=$?
   [ "$rc" = "$want" ] || ok=0
   for t in "$@"; do grep -qF -- "$t" "$N/$n.log" || ok=0; done
@@ -84,8 +86,8 @@ check() {  # name want-rc text...
   sudo rm -rf "$N/c_$n"
 }
 TK=$N/testkey.apk; FIVE=$N/fifth.apk; REAL=$O/in/stage/X50EyeGuard.apk
-prep unchanged; check unchanged 0 "verify_tree_x50: OK" "HAL app $APP" "verify_tree_x50: platform set g0111" "0 on the Z9X platform key" \
-  "verify_tree_x50: ART ro.dalvik.vm.enable_uffd_gc=true, boot image and services.odex concurrent-copying=false"
+prep unchanged; check unchanged 0 "verify: OK" "HAL app $APP" "verify: platform set g0111" "0 on the Z9X platform key" \
+  "verify: ART ro.dalvik.vm.enable_uffd_gc=true, boot image and services.odex concurrent-copying=false"
 # the stock X50's value in the image: refused (a property differs from the base; the boot image is the uffd one)
 prep uffd_false; P=$N/c_uffd_false/root/system/product/etc/build.prop
 sudo cp --preserve=all "$P" "$P.new"
@@ -103,12 +105,12 @@ check fifth_call 1 "(the one HAL app): the calls are" "'DisplayManager', 61, 'se
 prep not_staged; setfile "$N/c_not_staged/root" "$APP" "$TK"
 check not_staged 1 "added $APP is not the staged stage/X50EyeGuard.apk"
 prep missing; sudo rm -f "$N/c_missing/root/$APP"
-check missing 1 "missing added file $APP" "the HAL app $APP is not in the image"
+check missing 1 "added file missing: $APP" "the HAL app $APP is not in the image"
 prep elsewhere; setfile "$N/c_elsewhere/root" system/app/Other/Other.apk "$REAL"
 check elsewhere 1 "added path not allowed: system/app/Other/Other.apk" "names the gmpf HAL: system/app/Other/Other.apk!classes.dex"
 FW=system/framework/framework-res.apk
 prep z9x_framework; setfile "$N/c_z9x_framework/root" "$FW" "$N/mnt_base/$FW"
-check z9x_framework 1 "$FW is not the file sign_x50_base.py signed" "$FW is not signed by the g0111 platform certificate alone" \
+check z9x_framework 1 "not the file base_signed.tsv signed: $FW" "$FW is not signed by the g0111 platform certificate alone" \
   "signed by the Z9X release platform certificate: $FW"
 SP=system/priv-app/SettingsProvider/SettingsProvider.apk
 prep z9x_app; setfile "$N/c_z9x_app/root" "$SP" "$N/mnt_base/$SP"

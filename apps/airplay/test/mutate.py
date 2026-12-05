@@ -87,7 +87,7 @@ def shipping():
     import devices
     out = []
     for c in sorted(os.listdir(os.path.join(g, "devices"))):
-        if os.path.isfile(os.path.join(g, "devices", c, "build.conf")):
+        if devices.layered.exists(os.path.join(g, "devices", c, "build.conf")):
             m = devices.get(g, c).get("models", "")
             out += m.split() if isinstance(m, str) else list(m)
     return " ".join(sorted(set(out)))

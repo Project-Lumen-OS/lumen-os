@@ -105,7 +105,7 @@ def tree(tmp):
         else:
             shutil.copy(s, d)
     for c in os.listdir(os.path.join(ROOT, "devices")):
-        for rel in ("build.conf", "device.conf", "image/steps.tsv"):
+        for rel in ("model.toml", "image/steps.tsv"):
             s = os.path.join(ROOT, "devices", c, rel)
             if os.path.isfile(s):
                 d = os.path.join(root, "devices", c, rel)
@@ -126,6 +126,7 @@ def one(m):
     try:
         root = tree(tmp)
         p = os.path.join(root, rel)
+        layered.unfold(p)   # a descriptor of the copy as its own file (the file wins over the TOML table)
         text = open(p, encoding="utf-8").read()
         if text.count(old) != 1:
             return name, "BROKEN (%d matches)" % text.count(old)

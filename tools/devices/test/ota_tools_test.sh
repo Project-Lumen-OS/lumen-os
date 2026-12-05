@@ -18,6 +18,7 @@
 # dir is written, nothing is uploaded, no projector is contacted. Exit 0 only when every case passes.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 DEV=g0130
 KD=goat_elegant   # the HB's key folder name (keys_dir=~/.lumen-keys/goat_elegant): release key folders never move
 OTA=$G/release/ota
@@ -86,21 +87,22 @@ mktree() {  # dir [ota.conf sed expression] [registry: s10 (OTA switched on, def
   mkdir -p "$R/devices/$DEV/certs" "$R/installer/certs/hb" "$R/installer/lib/hb"
   ln -s "$G/tools" "$R/tools"
   ln -s "$G/release" "$R/release"
+  ln -s "$G/build-logic" "$R/build-logic"
   mkdir -p "$R/devices"; ln -s "$G/vendors" "$R/vendors"
   mkdir -p "$R/devices/$DEV/image"
   (cd "$G/devices/$DEV/image" && find . -maxdepth 1 -type f ! -name '*.pyc' -exec cp {} "$R/devices/$DEV/image/" \;)
   echo "$(fpr_file "$OFX/bootctl")  bootctl (ota_tools_test.sh stand-in)" > "$R/devices/$DEV/image/bootctl.sha256"
-  for d in g0082 g0058; do mkdir -p "$R/devices/$d"; cp "$G/devices/$d/device.conf" "$R/devices/$d/"; done
+  for d in g0082 g0058; do mkdir -p "$R/devices/$d"; desc_text "$G/devices/$d/device.conf" > "$R/devices/$d/device.conf"; done
   if [ "$reg" = pre ]; then
-    sed -e 's/^ota_engine=.*/ota_engine=none/' -e 's/^ota_wire_id=.*/ota_wire_id=none/' -e 's/^channel=.*/channel=none/' \
-        -e '/^ota_conf=/d' "$G/devices/$DEV/device.conf" > "$R/devices/$DEV/device.conf"
+    desc_text "$G/devices/$DEV/device.conf" | sed -e 's/^ota_engine=.*/ota_engine=none/' -e 's/^ota_wire_id=.*/ota_wire_id=none/' \
+        -e 's/^channel=.*/channel=none/' -e '/^ota_conf=/d' > "$R/devices/$DEV/device.conf"
   else
-    sed -e 's/^ota_engine=.*/ota_engine=update_engine/' -e 's/^ota_wire_id=.*/ota_wire_id=hb/' \
-        -e 's/^channel=.*/channel=hb-nogms hb-test/' "$G/devices/$DEV/device.conf" > "$R/devices/$DEV/device.conf"
+    desc_text "$G/devices/$DEV/device.conf" | sed -e 's/^ota_engine=.*/ota_engine=update_engine/' -e 's/^ota_wire_id=.*/ota_wire_id=hb/' \
+        -e 's/^channel=.*/channel=hb-nogms hb-test/' > "$R/devices/$DEV/device.conf"
     grep -q '^ota_conf=' "$R/devices/$DEV/device.conf" || echo "ota_conf=yes" >> "$R/devices/$DEV/device.conf"
   fi
-  if [ -n "$sedx" ]; then sed -e "$sedx" "$G/devices/$DEV/ota.conf" > "$R/devices/$DEV/ota.conf"
-  else cp "$G/devices/$DEV/ota.conf" "$R/devices/$DEV/ota.conf"; fi
+  if [ -n "$sedx" ]; then desc_text "$G/devices/$DEV/ota.conf" | sed -e "$sedx" > "$R/devices/$DEV/ota.conf"
+  else desc_text "$G/devices/$DEV/ota.conf" > "$R/devices/$DEV/ota.conf"; fi
   cp "$HBK/ota.x509.pem" "$HBK/ota_next.x509.pem" "$R/devices/$DEV/certs/"
   cp "$WORK/plat/platform.x509.pem" "$R/devices/$DEV/certs/"
   { echo "# test certificates"; echo "ota/ota  $(fpr "$HBK/ota.x509.pem")"; echo "ota_next  $(fpr "$HBK/ota_next.x509.pem")"; } \
@@ -138,6 +140,8 @@ cat > "$WORK/mkimg.py" << 'EOF'
 """mkimg.py OUT KIND VERSION CHANNEL SEED [KEY=VALUE ...]: a tiny erofs system image (KIND hb or z9x)."""
 import os, shutil, subprocess, sys
 G = os.environ["G"]
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import layered  # the descriptors: a file, else its table in the folder's TOML
 out, kind, ver, chan, seed = sys.argv[1:6]
 extra = dict(x.split("=", 1) for x in sys.argv[6:])
 d = out + ".d"
@@ -153,7 +157,7 @@ if kind == "hb":
     prop = {"ro.adb.secure": "1", "persist.sys.usb.config": "none", "ro.lumen.device": "goat_elegant",
             "ro.lumen.version": ver, "ro.lumen.version_code": str(code), "ro.lumen.build_id": "lumen-hb-%s-%s" % (ver, seed),
             "ro.lumen.ota.device": "hb", "ro.lumen.ota.gate": "1",
-            "ro.lumen.models": [l for l in open(os.path.join(G, "devices/g0130/device.conf"))
+            "ro.lumen.models": [l for l in layered.open_text(os.path.join(G, "devices/g0130/device.conf"))
                                 if l.startswith("models=")][0].split("=", 1)[1].strip(),
             "ro.lumen.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-%s.json" % chan,
             "ro.product.ab_ota_partitions": "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "ro.lumen.ota.last_copy": "xgimiconfig"}
@@ -178,7 +182,7 @@ if kind == "hb":
                      (OFX + "/Z9xAirPlay.apk", "system/app/Z9xAirPlay/Z9xAirPlay.apk")):
         shutil.copyfile(os.path.join(G, src), os.path.join(d, dst))
     os.chmod(os.path.join(d, "system/bin/bootctl"), 0o755)
-    # 1.0.10-beta6: the toybox applets the boot gate runs (check_public_hb.py GATE_TOOLS), with the options it uses
+    # 1.0.10-beta6: the toybox applets the boot gate runs (devices/g0130/image/public.tsv applets), with the options it uses
     open(os.path.join(d, "system/bin/toybox"), "wb").write(b"toybox 0.8.10-android\0O(to-stdout)\0(getsize64)\0" + seed.encode())
     os.chmod(os.path.join(d, "system/bin/toybox"), 0o755)
     for x in ("blockdev", "cut", "dd", "head", "od", "sed", "sha256sum", "tar", "timeout", "tr", "wc"):
@@ -223,7 +227,7 @@ mkimg "$I/oldlast/lumen-os-hb-1.0.7-beta1-nogms-system.img" hb 1.0.7-beta1 hb-no
   ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig
 mkimg "$I/oldmore/lumen-os-hb-1.0.7-beta1-nogms-system.img" hb 1.0.7-beta1 hb-nogms oldmore ro.lumen.ota.last_copy=- \
   ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig,mboot
-# the OTA client of the image (check_public_hb.py): the GSI otacerts.zip (AOSP test key), no bootctl, a Z9X gate file
+# the OTA client of the image (devices/g0130/image/public.tsv): the GSI otacerts.zip (AOSP test key), no bootctl, a Z9X gate file
 mkdir -p "$I/aospoc" "$I/nobc" "$I/z9xgate" "$I/apunal"
 py -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').write(sys.argv[2], 'testkey.x509.pem')" \
   "$OFX/aosp_otacerts.zip" "$G/tools/sign/testcerts/testkey.x509.pem"
@@ -508,7 +512,8 @@ else: assert dm['vabc'] == 1 and dm['compression'] == 'lz4', dm
   expect 0 "sign_payload and finish with their own TMPDIR" env TMPDIR="$T" bash -c \
     'python3 -B "$1/sign_payload.py" --device "$2" --root "$3" "$4" --image "$5" && python3 -B "$1/make_ota.py" --device "$2" --root "$3" finish --out "$4"' \
     _ "$OTA" $DEV "$FX" "$D" "$NEW"
-  printf 'x' | dd of="$D/payload.sig" bs=1 seek=0 conv=notrunc 2> /dev/null
+  # flip the first byte (a fixed 'x' left the signature as it was whenever it began with 0x78: 1 run in 256 went red)
+  python3 -c 'import sys; b = bytearray(open(sys.argv[1], "rb").read()); b[0] ^= 0xff; open(sys.argv[1], "wb").write(b)' "$D/payload.sig"
   expect 1 "finish stops on a changed payload.sig (after its temp dir is made)" \
     env TMPDIR="$T" python3 -B "$OTA/make_ota.py" --device $DEV --root "$FX" finish --out "$D"
   left=$(find "$T" -maxdepth 1 -name 'lumen-ota-*' | wc -l | tr -d ' ')

@@ -31,9 +31,9 @@ T_PARITY = "sh apps/core/lumen-updater/test/parity/run.sh"
 T_DL = "sh apps/core/lumen-updater/test/download.sh"
 # the parity run must turn red with the German consent text gone (only the "key still there" rule catches it):
 # green when it does, red when the rewritten-text rule lets a missing text through
-T_PARITY_GONE = ("cp " + RES + "values-de/strings.xml /tmp/lumen_mut_de.xml && "
-                 "grep -v 'name=.consent_body.>' /tmp/lumen_mut_de.xml > " + RES + "values-de/strings.xml && "
-                 "{ sh apps/core/lumen-updater/test/parity/run.sh; r=$?; cp /tmp/lumen_mut_de.xml " + RES
+T_PARITY_GONE = ("cp " + RES + "values-de/strings.xml ${TMPDIR:-/tmp}/lumen_mut_de.xml && "
+                 "grep -v 'name=.consent_body.>' ${TMPDIR:-/tmp}/lumen_mut_de.xml > " + RES + "values-de/strings.xml && "
+                 "{ sh apps/core/lumen-updater/test/parity/run.sh; r=$?; cp ${TMPDIR:-/tmp}/lumen_mut_de.xml " + RES
                  + "values-de/strings.xml; [ $r -ne 0 ]; }")
 
 # the last copy's own test, alone (Finish: the request, the answer, the hold; seconds)

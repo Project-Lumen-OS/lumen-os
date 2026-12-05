@@ -3,12 +3,12 @@
 # (tools/devices/build_apps.sh: the projector app with the model's HIDL table and menu), the Z9X 1.1.0 image files the
 # 1.0.9 base lacks, and the model's identity props. Steps of tools/build/engine.py, WHEN<TAB>OP<TAB>ARGS; the stage pass
 # (--stage-only) composes and checks the tree, the image pass (--image-only) packs and checks the image. Trial only: no
-# updater, no install from the trial, otacerts.zip empty. verify_rs20.py proves every changed file came from the inputs.
+# updater, no install from the trial, otacerts.zip empty. build-logic/image/verify.py (verify.tsv) proves every changed file came from the inputs.
 *	need	com.android.wifi.capex	service-wifi.odex	service-wifi.vdex
 *	sha	com.android.wifi.capex	{WIFI_APEX_SHA}
 *	sha	service-wifi.odex	{WIFI_ODEX_SHA}
 *	sha	service-wifi.vdex	{WIFI_VDEX_SHA}
-*	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify_rs20.py	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	z9x_gapps.sh	first_start_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay_libs.py	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
+*	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	z9x_gapps.sh	first_start_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay_libs.py	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
 *	need	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl
 *	need	stage/Z9xProjector.apk	stage/Z9xHome.apk	stage/Z9xSetup.apk	stage/Z9xTvInput.apk	stage/Z9xAirPlay.apk	stage/Z9xFrameworkKeysOverlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenFiles.apk	stage/base_signed/base_signed.tsv
 *	sh_n	nui_fifo.sh
@@ -115,7 +115,7 @@
 !image	run_root	base_fixes.py	check	{in}/patches.tsv	{sys}	>base_fixes_stage.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 !image	run_root	gmsprops.py	check	{in}	arm64	{sys}	>gmsprops_stage.log
-!image	run_root	verify_rs20.py	{mb}	{root}	{in}	{v}	{bid}	{codename}	{MODEL}	{NAME}	{TAGP}	>verify_stage.log
+!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	model={MODEL}	name={NAME}	tagp={TAGP}	>verify_stage.log
 !image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}
 !image	echo	stage: OK {t}/STAGE_INFO.txt
 stage	stop
@@ -129,7 +129,7 @@ stage	stop
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 *	run_root	gmsprops.py	check	{in}	arm64	{mn}/system	>gmsprops.log
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
-*	run_root	verify_rs20.py	{mb}	{mn}	{in}	{v}	{bid}	{codename}	{MODEL}	{NAME}	{TAGP}	>verify.log
+*	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	model={MODEL}	name={NAME}	tagp={TAGP}	>verify.log
 *	budget	2500000000
 *	sha256
 *	info	BUILD_INFO.txt	@file({t}/STAGE_INFO.txt)	image=system_{tag}.img	size={size}	sha256={sha256}	budget=2500000000	source_date_epoch={ts}	uuid={uuid}	mkfs={pack_tool}/mkfs.erofs -b4096 -zlz4hc -E noinline_data

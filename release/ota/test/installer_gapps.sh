@@ -48,7 +48,7 @@ IMGN=lumen-os-1.0.7-nogms-system.img   # the release image of the --gapps-zip ca
 mkdir -p "$W/bin" "$W/stubs" "$W/keys"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$W/keys/k.key" -out "$W/keys/k.pem" -subj /CN=lumen-test -days 2 >/dev/null 2>&1 \
   || { echo "openssl cannot make a test key"; exit 1; }
-for f in getprop setprop log timeout mount umount blockdev chcon chown; do cp "$HERE/stubs/$f" "$W/stubs/$f"; done
+for f in getprop setprop log timeout mount umount blockdev chcon chown sync; do cp "$HERE/stubs/$f" "$W/stubs/$f"; done
 chmod 755 "$W/stubs/"*
 python3 "$HERE/gapps_fixture.py" make "$IMGDIR/gapps_allow.txt" "$W/fx" || exit 1
 ZIP=$(ls "$W/fx/zip/"*.zip); OTHER=$(ls "$W/fx/other/"*.zip)
@@ -79,10 +79,14 @@ if [ "$1" = devices ]; then
 fi
 [ "$1" = -s ] && shift 2
 [ "$(cat "$FB/mode")" = android ] && [ ! -e "$FB/noadb" ] || { echo "adb: device '$FB_SERIAL' not found" >&2; exit 1; }
-run_dev() {  # script on the projector (as root only)
+run_dev() {  # script on the projector (as root only). Its output goes through files, never straight into the
+  # installer's pipe: a script that hangs (or a child it leaves) cannot hold that pipe open, so the installer's
+  # watchdog (LUMEN_TIMEOUT_MAX of inst) ends the call at once and the case is red within minutes
   [ -f "$FB/root" ] || { echo "sh: $1: Permission denied"; return 1; }
   s=$1; shift
-  env Z9X_ROOT="$DEV" Z9X_T="$T" PATH="$STUBS:$PATH" sh "$DEV$s" "$@"
+  env Z9X_ROOT="$DEV" Z9X_T="$T" PATH="$STUBS:$PATH" sh "$DEV$s" "$@" < /dev/null > "$FB/dev.$$.out" 2> "$FB/dev.$$.err"; r=$?
+  cat "$FB/dev.$$.out"; cat "$FB/dev.$$.err" >&2; rm -f "$FB/dev.$$.out" "$FB/dev.$$.err"
+  return $r
 }
 case "$1" in
   root) [ -e "$FB/root_disabled" ] && { rm -f "$FB/root_disabled"; echo "ADB Root access is disabled by system setting - enable in Settings -> System -> Developer options"; exit 1; }
@@ -205,10 +209,12 @@ partition() {  # a filled partition z9x_gapps_b (the real gapps_fill.sh, as on t
     || fail "setup fill: $(cat "$C/fill.out")"
   rm -rf "$DEV/data/local/tmp/lumen-gapps"
 }
-inst() {  # answers args... -> runs the installer copy; exit status in RC, output in $C/out
+inst() {  # answers args... -> runs the installer copy; exit status in RC, output in $C/out. Every adb and fastboot
+  # call of the installer has at most LUMEN_TIMEOUT_MAX s (its own watchdog): a fake that hangs is a red within two
+  # minutes, never a 30 minute stall (each answers within seconds, also on a busy host)
   local ans=$1; shift
   printf '%b' "$ans" | env LUMEN_PLATFORM_TOOLS="$W/bin" PATH="$W/bin:$PATH" FB="$FB" T="$T" DEV="$DEV" STUBS="$W/stubs" FB_SERIAL=$SER EU="$EU" \
-    LUMEN_STATE_DIR="$C/state" LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" \
+    LUMEN_STATE_DIR="$C/state" LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" LUMEN_TIMEOUT_MAX=120 \
     bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
   RC=$?
 }
@@ -243,6 +249,7 @@ expect_out "The setup now has a Google sign-in step"
 grep -q "^-s $SER shell rm -rf /data/local/tmp/lumen-gapps /metadata/z9x_gapps$" "$FB/adb.log" || fail "the zip / marker were not removed"
 [ "$(pushed)" = 3 ] || fail "$(pushed) pushes, want 3 (fill.sh, fill.sh, the zip)"
 grep -qx "step_gapps=done" "$C/state/state" && grep -qx "gapps=$NAME" "$C/state/state" || fail "state: $(cat "$C/state/state")"
+[ "$(cat "$T/sync.log" 2>/dev/null | grep -c .)" = 1 ] || fail "syncs on the projector: $(cat "$T/sync.log" 2>/dev/null | grep -c .), want 1 (the fill, before the unmount)"
 end
 
 begin install_wipe_ru

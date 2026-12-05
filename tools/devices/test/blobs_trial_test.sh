@@ -19,6 +19,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 READER=$G/release/ota/image/z9x_blobs.sh
 HBIMG=$G/devices/g0130/image
 STUBS=$G/release/ota/test/stubs
@@ -369,7 +370,7 @@ done
 # static: the image data the reader relies on
 if want static; then
   CASE=static; SHN=-; CFAIL=0; T=$WORK; : > "$T/out"; : > "$T/logcat"
-  dm=$(sed -n 's/^models=//p' "$G/devices/g0130/device.conf")
+  dm=$(desc_text "$G/devices/g0130/device.conf" | sed -n 's/^models=//p')
   [ -n "$MODELS" ] && [ "$MODELS" = "$dm" ] || fail "hb_prop.txt ro.lumen.models '$MODELS' != device.conf models '$dm'"
   grep -q '^ro.lumen.models=' "$HBIMG/hb_lumen_prop.txt" && fail "ro.lumen.models belongs to hb_prop.txt (every image), not hb_lumen_prop.txt"
   want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=flat"
@@ -381,14 +382,15 @@ if want static; then
     grep -qxF "$l" "$HBIMG/steps.tsv" || fail "HB steps.tsv lacks: $l"
   done
   # one reader for every model: no recipe names another one, every image's ro.lumen.models is its device.conf models
-  grep -n -E 'hb_blobs_trial|blobs_stock_dsu|x50_blobs\.(sh|rc)' "$G"/devices/*/build.conf "$G"/vendors/*/*/*/*.conf "$G"/devices/*/image/steps.tsv \
+  grep -n -E 'hb_blobs_trial|blobs_stock_dsu|x50_blobs\.(sh|rc)' "$G"/devices/*/model.toml "$G"/vendors/*/*/*/*.toml "$G"/devices/*/image/steps.tsv \
     && fail "a second blobs reader in a recipe"
-  for c in $(cd "$G/devices" && ls -d */build.conf | sed 's|/build.conf||' | grep -v '^g0058$'); do
+  for c in $(ls "$G/devices" | grep -v '^g0058$'); do
+    desc_exists "$G/devices/$c/build.conf" || continue
     python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -q 'release/ota/image/z9x_blobs.sh' || fail "$c build.conf lacks the one reader"
   done
   for pc in g0111/image/x50_prop.txt:g0111 g0111/image/x50_prop_pub.txt:g0111 g0111/image/x50max_prop_pub.txt:g0100 \
             h0061/image/h0061_prop_pub.txt:h0061 h0062/image/h0062_prop_pub.txt:h0062 h0063/image/h0063_prop_pub.txt:h0063; do
-    dm=$(sed -n 's/^models=//p' "$G/devices/${pc#*:}/device.conf")
+    dm=$(desc_text "$G/devices/${pc#*:}/device.conf" | sed -n 's/^models=//p')
     grep -qx "+ro.lumen.models=$dm" "$G/devices/${pc%%:*}" || fail "${pc%%:*}: ro.lumen.models is not '$dm'"
   done
   # the RS30 recipe is shared (g0155, g0170): it checks ro.lumen.models={MODEL}, each model's build.conf sets MODEL
@@ -398,12 +400,12 @@ if want static; then
   # var.MODEL is its device.conf models and its var.NAME its device.conf name
   grep -qx '+ro.lumen.models=@MODEL@' "$G/vendors/xgimi/lines/rs30/image/rs30_prop.txt" || fail "rs30_prop.txt: ro.lumen.models is not @MODEL@"
   for c in $(python3 "$G/tools/devices/layered.py" --members "$G" rs30); do
-    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qxF "var.MODEL=$(sed -n 's/^models=//p' "$G/devices/$c/device.conf")" \
+    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qxF "var.MODEL=$(desc_text "$G/devices/$c/device.conf" | sed -n 's/^models=//p')" \
       || fail "$c build.conf: var.MODEL is not its device.conf models"
     python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qxF "var.NAME=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf" | sed -n 's/^name=//p')" \
       || fail "$c build.conf: var.NAME is not its device.conf name"
   done
-  grep -q "^models=G0082\$" "$G/devices/g0082/device.conf" || fail "Z9X device.conf models changed"
+  desc_text "$G/devices/g0082/device.conf" | grep -q "^models=G0082\$" || fail "Z9X device.conf models changed"
   grep -qxF "*	tar_line	{tar}	system/product/etc/build.prop	ro.lumen.models=G0082" "$G/devices/g0082/image/steps.tsv" \
     || fail "Z9X steps.tsv: no ro.lumen.models line"
   grep -qF "	line	ro.lumen.models={models}" "$G/devices/g0082/image/props.tsv" || fail "the Z9X props recipe writes no ro.lumen.models"

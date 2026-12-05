@@ -76,6 +76,7 @@ class HostTestPlugin : Plugin<Project> {
         /** JUnit Platform, one FAIL line per failed test, a summary line per test task. */
         fun junit(t: Test) {
             t.useJUnitPlatform()
+            t.jvmArgumentProviders.add(t.project.objects.newInstance(TmpDirArg::class.java))
             t.testLogging.setEvents(setOf(TestLogEvent.FAILED))
             t.testLogging.exceptionFormat = TestExceptionFormat.SHORT
             t.testLogging.showStackTraces = false
@@ -185,10 +186,18 @@ class PitestPlugin : Plugin<Project> {
         pit.exportLineCoverage.set(true)
         pit.threads.set(maxOf(1, Runtime.getRuntime().availableProcessors() / 2))
         pit.verbose.set(false)
-        // the -D files of the test task (lumen.fileProperty, lumen.readsTree) for PIT's test JVMs too, through the
-        // extension (the plugin sets the task's own child JVM arguments from it), and what makes them as inputs
+        // explicit heaps for PIT's own JVMs (without one a JVM takes a quarter of the memory it sees, 8 GiB under a
+        // 32 GiB job cap): the test JVMs run the module's tests like the test task's 512 MB workers
+        pit.mainProcessJvmArgs.add("-Xmx1g")
+        pit.jvmArgs.add("-Xmx1g")
+        // PIT's own JVMs keep their temporary files under TMPDIR too, like the test JVMs (TmpDirArg)
+        pit.mainProcessJvmArgs.addAll(p.provider { tmpDirArgs() })
+        // the -D files of the test task (lumen.fileProperty, lumen.readsTree) and its java.io.tmpdir (TmpDirArg) for
+        // PIT's test JVMs too, through the extension (the plugin sets the task's own child JVM arguments from it), and
+        // what makes them as inputs
         pit.jvmArgs.addAll(p.provider {
-            test(p).jvmArgumentProviders.filter { it is FileArg || it is TreeArg }.flatMap { it.asArguments() }
+            test(p).jvmArgumentProviders.filter { it is FileArg || it is TreeArg || it is TmpDirArg }
+                .flatMap { it.asArguments() }
         })
         p.tasks.withType(PitestTask::class.java).configureEach {
             for (c in test(p).jvmArgumentProviders) {

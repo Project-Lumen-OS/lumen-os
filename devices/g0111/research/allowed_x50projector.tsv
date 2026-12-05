@@ -1,6 +1,6 @@
 # allowed_x50projector.tsv: the complete list of gmpf calls apps/X50Projector (org.lumen.x50.projector, the X50 gear-key
 # menu) may send on the X50 (G0111). Read by tools/devices/check_aidl_hal.py (apps/LumenProjector/host/activity/test/run.sh, rule 6:
-# every Call of Gmpf.java is a row and every row a Call) and mirrored in devices/g0111/image/verify_tree_x50.py MENU_APP.
+# every Call of Gmpf.java is a row and every row a Call) and mirrored in devices/g0111/image/hal_apps.json MENU_APP.
 # Codes: found BY METHOD NAME in devices/g0111/research/aidl_codes.tsv (X50 hash 715affd0...), never copied from the Z9X
 # (test/run.sh checks every row against that table; all of them also have the same code on the HB table, which is why
 # the HB's banned.tsv applies). Stock evidence: the X50 stock apps decompiled on xgimi-builder

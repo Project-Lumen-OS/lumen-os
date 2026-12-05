@@ -1,11 +1,11 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_menu_apk_check_test.sh: the second HAL exception of the X50 image (t11): MENU_APP of
-# devices/g0111/image/verify_tree_x50.py, the projector menu apps/X50Projector.
+# devices/g0111/image/hal_apps.json, the projector menu apps/X50Projector.
 #   sh devices/g0111/test/x50_menu_apk_check_test.sh [X50Projector.apk] [X50EyeGuard.apk]
 #   sources   MENU_APP holds to its sources: calls = research/allowed_x50projector.tsv, ifaces = the Iface list of
 #             apps/X50Projector GmpfIface.java, cert = devices/g0111/certs/platform.x509.pem, path = /system/priv-app/
-#             X50Projector, an app of the registry, installed by devices/g0111/image/steps.tsv, checked by verify_tree_x50.py
+#             X50Projector, an app of the registry, installed by devices/g0111/image/steps.tsv, checked by verify.tsv
 #   real      the built APK passes x50_apk_check against MENU_APP (250 calls; t17: 70 - power-on AF 4 / 5 - MD 5 = 67;
 #             t18: + MD 9 getAutoReverse for the projection Auto radio; t20: + 21 with their argument ranges = 89; core-menu-x50game: + 12 game menu calls = 101; rs30-power: + 5 light calls = 106; rs30-menu: + the RS30 rows 12 = 118; x50-iris: + 199 / 200 = 120; quick-3d-x50: + the nine 3D calls = 129; rs30-parity-picture: + 18 picture rows less 78 of quick-3d-x50 = 146; rs30-parity-system: + 6 sound = 152; rs30-parity-system2: + TemperatureManager 6 = 153; cec-core: + GmTvManager 52 / 53 = 155; rs30-parity-projection: + rotation 2, lens memory 6 = 163; x50-parity-gaps: + aspect ratio 35 / 36 = 165; rs30-parity-picture2: + 25 colour and screen calls = 190; x50-feedback1: + the shift position 98 = 191; x50-picture-stock: + the Boost switch 151, its IMAX read 127, the tuning 192 / 193 = 195; ai-mode-stock: + GmTvManager 1 = 196; x50-parity-core: + GmTvManager 106 = 197; x50-live-1124: + DisplayManager 37 for the About FPGA row = 245 as built; x50-game-1128: + GmTvManager 191 setHGiGMode = 246; stamp-hdmi-1129: + GmAudioManager 1 setAudioCallback, DisplayManager 168 with (b, 4) for the HDMI switch blank; x50fam-parity-1129: + DisplayManager 204 / 206 rainbow reduction = 258; of1299-1203: + DisplayManager 49 setOutputTiming(6) and GmTvManager 132 getImaxType for the TITAN v1.2.99 original frame = 260 as built)
 #   crossed   the menu APK against HAL_APP and the eye guard APK against MENU_APP: both refused
@@ -13,7 +13,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 CHK=$G/devices/g0111/image/x50_apk_check.py
-VER=$G/devices/g0111/image/verify_tree_x50.py
+VER=$G/devices/g0111/image/hal_apps.json
 APK=${1:-$G/build/g0111/stage/X50Projector.apk}
 EYE=${2:-$G/build/g0111/stage/X50EyeGuard.apk}
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50_menu_check.XXXXXX") || exit 1
@@ -70,9 +70,9 @@ if "\tplace\t%s\t{sys}/priv-app/X50Projector/X50Projector.apk\t" % h["staged"] n
     bad.append("steps.tsv does not install %s at %s" % (h["staged"], h["path"]))
 if "X50Remote.apk" in comp:
     bad.append("steps.tsv still installs the separate X50Remote app (merged into X50Projector)")
-vsrc = open(ver, encoding="utf-8").read()
-if "x50_apk_check.problems(rep, MENU_APP)" not in vsrc or 'the menu HAL app %s is not in the image' not in vsrc:
-    bad.append("verify_tree_x50.py does not check the menu app with x50_apk_check")
+vsrc = open(os.path.join(G, "devices/g0111/image/verify.tsv"), encoding="utf-8").read()
+if "\thal-app\tMENU_APP\thal_apps.json\tthe menu HAL app\n" not in vsrc or "\thal-scan\tgmpf\t" not in vsrc:
+    bad.append("verify.tsv does not check the menu app with x50_apk_check (hal-app MENU_APP of hal_apps.json, hal-scan gmpf)")
 # t12: 61 / 126 are the stock eye-protection user rows of the menu (newsettings MoreRepository); 101, the vendor cover
 # 66 with false, the heartbeat and the ambient light switch / getter stay forbidden, and the eye guard (HAL_APP) may still not set
 # any of them. t20: the maintainer's three unbans (11, 88, 3) exist for the menu only, each with exactly the args of

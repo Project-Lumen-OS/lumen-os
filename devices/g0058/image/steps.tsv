@@ -62,7 +62,7 @@ gms	need	gms/members.txt	gms/lumen-gapps.xml	gms/gms.tsv
 #    ; left to the vendor's early-boot, a first boot on clean data comes too late
 *	install	0644	play6_early_mik.rc	{sys}/etc/init/play6_early_mik.rc
 # 1d. keystone like stock: the stock SurfaceFlinger warps the whole UI on the GPU with GL_LINEAR on every layer into a
-#     4x MSAA target (GLESTrapezoidalRenderEngine), lineage/patches/play6/0002 does the same since lumen-os d0ba63d.
+#     4x MSAA target (GLESTrapezoidalRenderEngine), lineage/patches/sf/0001 does the same since lumen-os d0ba63d.
 #     The base build in /out is older, its own binary warps with nearest sampling, so every frame of an auto keystone
 #     run crawls. The binary built over this very base replaces it. fs_config
 #     and file_contexts of build_image give it root:shell 0755 and surfaceflinger_exec as before

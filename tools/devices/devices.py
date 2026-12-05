@@ -206,7 +206,7 @@ def _paths(root):
     if not os.path.isdir(d):
         return []
     return sorted(os.path.join(d, n, "device.conf") for n in os.listdir(d)
-                  if os.path.isfile(os.path.join(d, n, "device.conf")))
+                  if layered.exists(os.path.join(d, n, "device.conf")))
 
 
 def _device(vals):
@@ -303,7 +303,7 @@ def image(root, codename):
     if d is not None and status(d) != "supported":
         _refuse_research(d)
     p = os.path.join(root, "devices", codename, "build.conf")
-    if not os.path.isfile(p):
+    if not layered.exists(p):
         raise RegistryError("%s has no build.conf" % codename)
     vals, errs = parse(p, IMAGE_KEYS + IMAGE_OPTIONAL, others=True)
     if errs:
@@ -320,7 +320,7 @@ def image(root, codename):
 def validate_image(root, codename, image_fs, errs, notes):
     rel = "devices/%s/build.conf" % codename
     p = os.path.join(root, rel)
-    if not os.path.isfile(p):
+    if not layered.exists(p):
         return
     vals, e = parse(p, IMAGE_KEYS + IMAGE_OPTIONAL, others=True)
     errs += e
@@ -391,9 +391,9 @@ def model_folders(root=ROOT):
         problems += ["no %s=" % k for k in MODEL_KEYS if k not in vals and not problems]
         if not problems and vals["model"].lower() != n:
             problems.append("model %s, but the folder is %s (the model code in lower case)" % (vals["model"], n))
-        if not problems and not os.path.isfile(os.path.join(root, vals["line"])):
+        if not problems and not layered.exists(os.path.join(root, vals["line"])):
             problems.append("line %s does not exist" % vals["line"])
-        if os.path.isfile(os.path.join(d, n, "device.conf")):
+        if layered.exists(os.path.join(d, n, "device.conf")):
             problems.append("a model folder holds no device.conf (devices/%s is a registry entry)" % n)
         out.append((n, p, vals, problems))
     return out
@@ -415,7 +415,7 @@ def validate(root):
             for k in sorted(set(REQUIRED + list(OPTIONAL)) - set(RESEARCH_REQUIRED)):
                 if k in vals:
                     errs.append("%s: %s given for a research entry (it has no image, install or OTA)" % (rel, k))
-            if os.path.isfile(os.path.join(os.path.dirname(p), "build.conf")):
+            if layered.exists(os.path.join(os.path.dirname(p), "build.conf")):
                 errs.append("%s: a research entry has no build.conf" % rel)
         fam = vals.get("family") or vals.get("codename")
         if not research and "vendor" in vals:
@@ -696,10 +696,10 @@ def wire_conf(root, d):
     the values list is None when the file is missing."""
     rel = WIRE_CONF.format(codename=d["codename"])
     p = os.path.join(root, rel)
-    if not os.path.isfile(p):
+    if not layered.exists(p):
         return rel, None
     vals = []
-    with open(p, encoding="utf-8") as f:
+    with layered.open_text(p) as f:
         for line in f:
             line = line.rstrip("\n")
             if line.startswith("wire_id="):

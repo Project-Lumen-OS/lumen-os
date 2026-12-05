@@ -1,0 +1,39 @@
+# devices/g0077/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/firmware/rs20-1.6.52'
+
+[facts]   # given by more than one kind of this folder
+codename = 'g0077'
+
+[device]
+# XGIMI RS 20 Pro Master (G0077, stock Product_athenapromaster, USB file XGIMI_HORSEPOPULAR_XR07A.bin): the model keys only (devices/g0077/stock.tsv).
+codename = { fact = 'codename' }
+name = 'XGIMI RS 20 Pro Master'
+models = 'G0077'
+app_prefix = 'Rs20ProMaster'
+installer_id = 'rs20promaster'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS 20 Pro Master (G0077). Data only, read by tools/build/build.py; the RS 20 recipe
+# (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+codename = { fact = 'codename' }
+model = 'G0077'
+'var.NAME' = 'XGIMI RS 20 Pro Master'
+'var.MODEL' = 'G0077'
+'var.TAGP' = 'rs20promaster'
+'var.PREFIX' = 'rs20promaster'
+# the stock firmware of this model (devices/g0077/stock.tsv) and its model prop file
+'var.FW' = 'v1652'
+'var.STOCK_MODEL_SHA' = '96cd948193b5e08e7cca19ccc92d2b1a4f9bb199c556ff78c6c3d1b66691ac73'
+'var.PCERT' = '921ac19965a0e3879b890a7f16deb653e2ac7fe27b7f8bcecad6a4547f4928e2'
+
+[catalog]
+# Lumen Installer catalog data of the RS 20 Pro Master (G0077), tools/devices/installer_catalog.py: trial only
+# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# (devices/g0077/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.52/stock.tsv folder).
+tag = 'rs20promaster-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0077/certs/ota.x509.pem devices/g0077/certs/ota_next.x509.pem'
+restore_file = 'XGIMI_HORSEPOPULAR_XR07A.bin'
+restore_files = 'v1.6.52:2632061744:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR07A.bin'
+restore_stock = 'G0077:v1.6.52>v1.6.52'

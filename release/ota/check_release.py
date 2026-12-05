@@ -218,7 +218,7 @@ def siblings(dev):
     root, c, out = dev["root"], dev["ota"], {}
     for code, o in sorted(ota_conf.devices.load(root).items()):
         conf = os.path.join(root, "devices", code, "ota.conf")
-        if code == dev["codename"] or not os.path.isfile(conf):
+        if code == dev["codename"] or not ota_conf.devices.layered.exists(conf):
             continue
         oc = ota_conf.parse(conf)
         if oc["manifest_tag"] == c["manifest_tag"] and oc["repo"] == c["repo"]:
@@ -231,8 +231,8 @@ def siblings(dev):
 def installer_conf(dev):
     path = os.path.join(dev["root"], "devices", dev["codename"], "installer.conf")
     out = {}
-    if os.path.isfile(path):
-        for raw in open(path, encoding="utf-8"):
+    if ota_conf.devices.layered.exists(path):
+        for raw in ota_conf.devices.layered.read_text(path).splitlines():
             if "=" in raw and not raw.lstrip().startswith("#"):
                 k, v = raw.rstrip("\n").split("=", 1)
                 out[k.strip()] = v.strip()

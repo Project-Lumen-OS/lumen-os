@@ -338,7 +338,7 @@ for reason, places, want, what in (("", True, False, "no opt-out, the helper pla
 models = {}
 for c in sorted(os.listdir(os.path.join(G, "devices"))):
     dc = os.path.join(G, "devices", c, "device.conf")
-    if os.path.isfile(dc) and layered.effective(dc).get("image") != "none":
+    if layered.exists(dc) and layered.effective(dc).get("image") != "none":
         models[c] = layered.effective(dc)["abi"]
 ok(len(models) >= 26, "%d models with an image" % len(models))
 ok(not [c for c in models if build.descriptor(G, c).raw.get(build.GMSPROPS_OFF)],
@@ -431,24 +431,26 @@ for c in sorted(models):
 ok(len(signal_models) == 17, "%d models (Z9X, Z9X HB, Play 6, X50 Ultra and Ultra Max, three TITAN, nine RS 20) set the "
    "shared signal from their image's reader" % len(signal_models))
 # the X50 family and TITAN are built on the Z9X 1.0.9 image, whose own reader copy says it only as sys.z9x.gapps: the
-# image check holds the placed reader byte for byte (verify_tree_x50.py REPLACED, as RS 20's verify_rs20.py checks it)
-vx = open(os.path.join(G, "devices/g0111/image/verify_tree_x50.py")).read()
-ok(re.search(r'^REPLACED = \{[^}]*"system/etc/z9x/z9x_gapps\.sh": "z9x_gapps\.sh"', vx, re.M) is not None,
-   "verify_tree_x50.py: the image's z9x_gapps.sh is the staged one, byte for byte (REPLACED)")
+# image check holds the placed reader byte for byte (a replace row of the X50 recipe; RS 20's check is content-addressed)
+vx = open(os.path.join(G, "devices/g0111/image/verify.tsv")).read()
+ok(re.search(r'^\*\treplace\tsystem/etc/z9x/z9x_gapps\.sh\tz9x_gapps\.sh$', vx, re.M) is not None,
+   "the X50 verify.tsv: the image's z9x_gapps.sh is the staged one, byte for byte (replace)")
 
 # ---- one source: no recipe or check names the helper's files by hand, the content checks take expected()
 for f in sorted(families):
     rows = [ln for ln in open(os.path.join(G, f)).read().split("\n") if ln and not ln.startswith("#")]
     ok(not any(gmsprops.LIB in ln or "gmsprops_arm" in ln or gmsprops.CONF in ln for ln in rows),
        "%s: no hand row of the helper's files (the step does it)" % f)
-for f in ("devices/g0130/image/verify_tree.py", "devices/g0111/image/verify_tree_x50.py",
-          "vendors/xgimi/lines/rs20/image/verify_rs20.py"):
+engine = open(os.path.join(G, "build-logic/image/verify.py")).read()
+ok('self.module("gmsprops")' in engine and ".expected(self.v[\"in\"], g.abi_of(" in engine,
+   "build-logic/image/verify.py: add-gmsprops takes the helper's files from gmsprops.expected()")
+for f in ("devices/g0130/image/verify.tsv", "devices/g0111/image/verify.tsv", "vendors/xgimi/lines/rs20/image/verify.tsv"):
     src = open(os.path.join(G, f)).read()
-    ok("gmsprops.expected(" in src and gmsprops.LIB not in src and gmsprops.CONF not in src,
-       "%s: the helper's files come from gmsprops.expected()" % f)
-vi = open(os.path.join(G, "vendors/xgimi/lines/rs30/image/verify_image.sh")).read()
-ok(re.search(r'^chk "[^"]*" \'sudo python3 -I "\$R/tools/build/gmsprops\.py" check "\$O/in" "\$ABI" "\$S" ', vi, re.M) is not None,
-   "vendors/xgimi/lines/rs30/image/verify_image.sh checks the helper of the image (a chk of gmsprops.py check IN ABI image)")
+    ok(re.search(r"^[^#\t]*\tadd-gmsprops$", src, re.M) is not None and gmsprops.LIB not in src and gmsprops.CONF not in src,
+       "%s: the helper's files come from gmsprops.expected() (add-gmsprops)" % f)
+vi = open(os.path.join(G, "vendors/xgimi/lines/rs30/image/verify.tsv")).read()
+ok(re.search(r'^\*\tok-run\t[^\t]*\tpython3\t-I\t\{tree\}/tools/build/gmsprops\.py\tcheck\t\{out\}/in\t\{d_abi\}\t\{sys\}$', vi, re.M)
+   is not None, "vendors/xgimi/lines/rs30/image/verify.tsv checks the helper of the image (gmsprops.py check IN ABI image)")
 for c in ("g0130", "g0082"):
     conf = layered.effective(os.path.join(G, "devices", c, "build.conf"))
     ok(gmsprops.LIB not in conf.get("host_inputs", "") and "gmsprops" not in conf.get("overlays", ""),
@@ -490,7 +492,7 @@ def linked(rel, real):
 
 linked("", {"devices/g0155", "vendors/xgimi/lines/rs30"})
 steps_p, conf_p = os.path.join(cp, "devices/g0155/image/steps.tsv"), os.path.join(cp, "vendors/xgimi/lines/rs30/rs30.build.conf")
-steps0, conf0 = open(steps_p).read(), open(conf_p).read()
+steps0, conf0 = open(steps_p).read(), open(layered.unfold(conf_p)).read()   # the family descriptor as its own file
 
 
 def rs30_check(steps, conf):

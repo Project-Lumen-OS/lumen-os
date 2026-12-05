@@ -119,4 +119,3 @@ keys/public/releasekey.x509.pem	tools/sign/release_certs/releasekey.x509.pem
 keys/public/sdk_sandbox.x509.pem	tools/sign/release_certs/sdk_sandbox.x509.pem
 keys/public/shared.x509.pem	tools/sign/release_certs/shared.x509.pem
 release/ota/image/README.md	release/ota/image/HANDOFF.md
-tools/build_system.sh	tools/lumen_v1.sh

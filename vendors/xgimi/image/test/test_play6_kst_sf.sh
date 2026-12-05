@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the keystone SurfaceFlinger in every Play 6 image (devices/g0058/image/steps.tsv step 1d,
-# docs/play6/research/keystone_lag.md). The base build in /out predates lineage/patches/play6/0002 with stock sampling
+# docs/play6/research/keystone_lag.md). The base build in /out predates lineage/patches/sf/0001 with stock sampling
 # (GL_LINEAR on every layer, edge AA, 4x MSAA), so its own /system/bin/surfaceflinger warps the UI with nearest
 # sampling. The images after play6-1.0.7-kst1 lost the kst1 binary that fixed it. Checks:
 #   - build.conf pins SF_SHA (the binary) and SF_BASE_SHA (the base's own binary it replaces): 64 hex, different
@@ -9,7 +9,8 @@
 #   - every variant of the recipe (test, diag, ota, gms, no-dexpreopt, usb-adb): the input is needed, pinned and an ARM
 #     executable, the base's binary is pinned, all before copy_dir. One install 0755 of it at system/bin/surfaceflinger
 #     after copy_dir and before pack, no other step touches that path
-#   - check_public_play6.py checks the same two pins from build.conf (one source)
+#   - the public-image check (build-logic/image/check_public.py, devices/g0058/image/public.tsv) checks the same
+#     two pins from build.conf (one source)
 #   - patch 0002 still carries the stock sampling the pinned binary was built with
 #   - the private binary, when it is here (build/play6/sf/surfaceflinger): sha256 = SF_SHA, a 32-bit ARM executable
 #     with both log strings of that patch
@@ -17,9 +18,12 @@
 # Run: bash vendors/xgimi/image/test/test_play6_kst_sf.sh   (IMG=lumen-os-play6-<v>-nogms-system.img for an image)
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
-CONF=$G/devices/g0058/build.conf
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+# the Play 6 build descriptor's own text (devices/g0058/build.conf, its table in model.toml)
+CONF=$(mktemp "${TMPDIR:-/tmp}/p6sf_conf.XXXXXX") && desc_text "$G/devices/g0058/build.conf" > "$CONF" || exit 1
+trap 'rm -f "$CONF"' EXIT
 STEPS=$G/devices/g0058/image/steps.tsv
-PATCH=$G/lineage/patches/play6/0002-sf-play6-keystone-warp.patch
+PATCH=$G/lineage/patches/sf/0001-sf-keystone-warp.patch
 BIN=$G/build/play6/sf/surfaceflinger
 fails=0; n=0
 check() { n=$((n + 1)); if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
@@ -54,17 +58,19 @@ done
 check "no step of the recipe is limited to some variants for surfaceflinger" \
   '[ -z "$(grep -v "^#" "$STEPS" | grep surfaceflinger | grep -v "^\*	")" ]'
 
-# check_public_play6.py: the same pins, read from build.conf, and its verdict on the three cases
-cp_out=$(cd "$G/tools/play6" && python3 -B -c '
-import sys
-sys.argv = ["x"]
-import check_public_play6 as c
-w, b = c.conf_var("SF_SHA"), c.conf_var("SF_BASE_SHA")
-print(c.SF, w, b, c.sf_problem(w) is None, c.sf_problem(b) is not None and "base build" in c.sf_problem(b),
-      c.sf_problem("0" * 64) is not None, c.sf_problem("none") is not None)' 2>&1)
-check "check_public_play6.py reads both pins from build.conf" \
+# the public-image check (build-logic/image/check_public.py, rules devices/g0058/image/public.tsv): the same pins,
+# read from build.conf, and its verdict on the three cases
+cp_out=$(cd "$G/build-logic/image" && python3 -B -c '
+import check_public as c
+sf = "/system/bin/surfaceflinger"
+p = c.probe("g0058", sf, None)
+w, b = p["want"], p["base"]
+v = {k: c.probe("g0058", sf, k)["findings"] for k in (w, b, "0" * 64)}
+print(sf[1:], w, b, v[w] == [], len(v[b]) == 1 and "base build" in v[b][0], len(v["0" * 64]) == 1,
+      len(p["findings"]) == 1)' 2>&1)
+check "the public-image check reads both pins from build.conf" \
   '[ "$(echo "$cp_out" | cut -d" " -f1-3)" = "system/bin/surfaceflinger $SF_SHA $SF_BASE_SHA" ]'
-check "check_public_play6.py: pinned binary ok, the base's binary, another one and none fail" \
+check "the public-image check: pinned binary ok, the base's binary, another one and none fail" \
   '[ "$(echo "$cp_out" | cut -d" " -f4-)" = "True True True True" ]'
 
 # patch 0002: the stock sampling the pinned binary carries
@@ -82,7 +88,7 @@ if [ -f "$BIN" ]; then
   check "it carries the keystone log and the MSAA fallback log of 0002" \
     'LC_ALL=C grep -a -q "Lumen keystone %s: lt %d:%d" "$BIN" && LC_ALL=C grep -a -q "Lumen keystone: no %dx MSAA output surface" "$BIN"'
 else
-  echo "skip the private binary checks: no $BIN (gsi/build/play6/kst1/surfaceflinger, lineage/play6_sf_build.sh)"
+  echo "skip the private binary checks: no $BIN (gsi/build/play6/kst1/surfaceflinger, build-logic/base/base.sh build g0058 lib)"
 fi
 
 # an image

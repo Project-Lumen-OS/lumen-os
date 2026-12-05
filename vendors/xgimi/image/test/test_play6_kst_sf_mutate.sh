@@ -1,23 +1,25 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mutation check of vendors/xgimi/image/test/test_play6_kst_sf.sh: each edit below would let a Play 6 image ship without the keystone
-# SurfaceFlinger with stock sampling (or swap it over a base it was not built for, or let check_public_play6.py pass
-# such an image). The test must turn red on each, and pass unmutated.
+# SurfaceFlinger with stock sampling (or swap it over a base it was not built for, or let the public-image check
+# build-logic/image/check_public.py with the Play 6 rules pass such an image). The test must turn red on each, and pass unmutated.
 #   sh vendors/xgimi/image/test/test_play6_kst_sf_mutate.sh
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 W=$(mktemp -d "${TMPDIR:-/tmp}/p6sfmut.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 PASS=0
 FAIL=0
 C=devices/g0058/build.conf
 S=devices/g0058/image/steps.tsv
-K=tools/play6/check_public_play6.py
-P=lineage/patches/play6/0002-sf-play6-keystone-warp.patch
+K=build-logic/image/check_public.py
+R=devices/g0058/image/public.tsv
+P=lineage/patches/sf/0001-sf-keystone-warp.patch
 setup() {
   rm -rf "$W/t"; mkdir -p "$W/t/lineage/patches" "$W/t/build/play6/sf"
-  cp -R "$G/devices" "$G/vendors" "$G/tools" "$G/overlay" "$W/t/"
-  cp -R "$G/lineage/patches/play6" "$W/t/lineage/patches/"
+  cp -R "$G/devices" "$G/vendors" "$G/tools" "$G/build-logic" "$W/t/"
+  cp -R "$G/lineage/patches/sf" "$W/t/lineage/patches/"
   if [ -f "$G/build/play6/sf/surfaceflinger" ]; then ln -s "$G/build/play6/sf/surfaceflinger" "$W/t/build/play6/sf/surfaceflinger"; fi
 }
 suite() { bash "$W/t/vendors/xgimi/image/test/test_play6_kst_sf.sh" > "$W/out" 2>&1; }
@@ -25,6 +27,7 @@ suite() { bash "$W/t/vendors/xgimi/image/test/test_play6_kst_sf.sh" > "$W/out" 2
 mut() {
   setup
   name=$1; f=$2; old=$3; new=$4
+  desc_unfold "$W/t/$f" 2>/dev/null || :   # a descriptor of the copy as its own file (the file wins over the TOML table)
   if ! python3 -B - "$W/t/$f" "$old" "$new" <<'PY'
 import sys
 p, old, new = sys.argv[1:4]
@@ -56,9 +59,9 @@ mut pin_wrong "$C" 'var.SF_SHA=7c2cd71bcc7a23adda8b10818cc4f62045b4c90b7d9ec7ca4
 mut pin_is_base "$C" 'var.SF_SHA=7c2cd71bcc7a23adda8b10818cc4f62045b4c90b7d9ec7ca49e56b4c7a921f3b' 'var.SF_SHA=f51b92de1d9996d8ee03fae651b71a3cd7283c6028770dccf4d60615e8720b49'
 mut pin_twice "$C" 'var.SF_SHA=7c2cd71b' 'var.SF_SHA=7c2cd71bcc7a23adda8b10818cc4f62045b4c90b7d9ec7ca49e56b4c7a921f3b\nvar.SF_SHA=7c2cd71b'
 mut not_staged "$C" ' gms build/play6/sf/surfaceflinger' ' gms'
-mut check_skips_base "$K" '    if got == base_sf:\n' '    if False:\n'
-mut check_passes_any "$K" '    if got != want:\n' '    if False:\n'
-mut check_other_conf "$K" 'BUILD_CONF = os.path.join(GSI, "devices", "g0058", "build.conf")' 'BUILD_CONF = os.path.join(GSI, "devices", "g0130", "build.conf")'
+mut check_skips_base "$K" '        if base is not None and got == base:\n' '        if False:\n'
+mut check_passes_any "$K" '        elif got != want:\n' '        elif False:\n'
+mut check_other_conf "$R" 'let\tconf\tdevices/{model}/build.conf' 'let\tconf\tdevices/g0130/build.conf'
 mut patch_no_msaa "$P" '== 1 ? 4 : 0;' '== 1 ? 0 : 0;'
 mut patch_nearest "$P" 'if (layer.source.buffer.useTextureFiltering || CC_UNLIKELY(display.keystone)) {' 'if (layer.source.buffer.useTextureFiltering) {'
 mut patch_no_edge_aa "$P" '+            if (CC_UNLIKELY(display.keystone)) paint.setAntiAlias(true);\n' ''

@@ -1,0 +1,40 @@
+# devices/g0087/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/hal-tables/gmpf-hidl-330'
+
+[facts]   # given by more than one kind of this folder
+codename = 'g0087'
+
+[device]
+# XGIMI RS 20 (G0087, stock Product_athenayouth, USB file XGIMI_HORSEPOPULAR_XR03C.bin): the model keys only (devices/g0087/stock.tsv).
+codename = { fact = 'codename' }
+name = 'XGIMI RS 20'
+models = 'G0087'
+app_prefix = 'Rs20'
+vendor_firmware = 'v1.6.55'
+installer_id = 'rs20'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS 20 (G0087). Data only, read by tools/build/build.py; the RS 20 recipe
+# (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+codename = { fact = 'codename' }
+model = 'G0087'
+'var.NAME' = 'XGIMI RS 20'
+'var.MODEL' = 'G0087'
+'var.TAGP' = 'rs20'
+'var.PREFIX' = 'rs20'
+# the stock firmware of this model (devices/g0087/stock.tsv) and its model prop file
+'var.FW' = 'v1655'
+'var.STOCK_MODEL_SHA' = 'ee159c620381cc25806b6ae2b7b9cdae909fe74723bd8e761c5755b22c793db7'
+'var.PCERT' = '922027d0ad23d49df549537d4c0717a274365787a4a58cd01a0519010fb1ceab'
+
+[catalog]
+# Lumen Installer catalog data of the RS 20 (G0087), tools/devices/installer_catalog.py: trial only
+# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# (devices/g0087/stock.tsv update_bin, devices/_family/rs20-1655/stock.tsv folder).
+tag = 'rs20-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0087/certs/ota.x509.pem devices/g0087/certs/ota_next.x509.pem'
+restore_file = 'XGIMI_HORSEPOPULAR_XR03C.bin'
+restore_files = 'v1.6.55:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.55_20260214-103117/XGIMI_HORSEPOPULAR_XR03C.bin'
+restore_stock = 'G0087:v1.6.55>v1.6.55'

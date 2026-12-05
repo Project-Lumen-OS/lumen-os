@@ -189,7 +189,9 @@ try:
     # which app a folder builds (devices.app_name: X50Projector = apps/LumenProjector/host/activity)
     shutil.copy(os.path.join(G, "apps/app_dirs.tsv"), os.path.join(t, "apps/app_dirs.tsv"))
     conf = os.path.join(t, "vendors/xgimi/platforms/mt9681/mt9681.device.conf")
-    base = open(conf, encoding="utf-8").read()
+    sys.path.insert(0, os.path.join(G, "tools", "devices"))
+    import layered
+    base = open(layered.unfold(conf), encoding="utf-8").read()   # the family's descriptor as its own file in the copy
     for name, old, new, want in [
         ("eye guard entry", "hal_unbanned=apps/LumenProjector/host/activity:", "hal_unbanned=apps/eyeguard:", "the list must be"),
         ("not a HAL app", "hal_unbanned=apps/LumenProjector/host/activity:", "hal_unbanned=apps/overlays/framework:", "is not a HAL app"),

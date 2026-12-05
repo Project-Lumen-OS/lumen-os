@@ -180,6 +180,10 @@
 # the emulator's tether list (wlan only) outranks the vendor TetheringRROOverlay (ap0): it goes, so the hotspot of the
 # Network popup (lumen-system Hotspot) hands phones an address
 *	tar_rm	system/product/overlay/EmulatorTetheringConfigOverlay.apk
+# the DeviceConfig RRO of the 1.0.9 copy goes: its two items (max_cached_processes 10, use_freezer true) equal what
+# the framework already gives (config_customizedMaxCachedProcesses 10 of Z9xFrameworkKeysOverlay, the AOSP freezer
+# default), so it changed nothing
+*	tar_rm	system/product/overlay/Z9xDeviceConfigOverlay.apk
 # the six 1.0.8 data bridges (org.z9x.*) of the 1.0.9 copy go: Lumen OS 1.1.0 imports nothing from 1.0.7 or older, the
 # apps no longer read them, and tools/lumen/lumen_checks.py packages refuses an image that still has them
 *	tar_rm	system/app/LumenBridgeProjector

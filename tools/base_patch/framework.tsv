@@ -7,7 +7,7 @@
 #                                        frameworks/base/services, the LineageOS 21 sources of the replaced classes
 #   file   NAME  PATH  BASE_SHA256  PATCHED_SHA256   a file of the base image and the one the fix puts in its place
 # z9x:  the Z9X 1.0.9 anp image (lineage_gsi_tv_arm64, uffd GC): Z9X, the X50 family, TITAN, RS 20
-# p6:   the Play 6 base play6-out (lineage_gsi_tv_arm with lineage/patches/play6, concurrent copying GC): HB, Play 6
+# p6:   the Play 6 base play6-out (lineage_gsi_tv_arm with the [base] patches of g0058, concurrent copying GC): HB, Play 6
 # rs30: the RS30 base ~/rs30-base of builder-llm (lineage_gsi_tv_arm, play6 patches, uffd GC): RS30 lines, MIRA, AURA
 base	z9x	arm64	cmc	dex2oatd	out
 input	z9x	class_loader_jar	0f39ec56c0c38c3f79258ecba05574d1db1a5fe8870c48654160fba6ee530df5

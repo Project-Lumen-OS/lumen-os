@@ -16,6 +16,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 D=${1:-$HOME/devices}
 READER=$G/release/ota/image/z9x_blobs.sh
 [ -d "$D/g0082_mt9952" ] || { echo "blobs_stock_real_test: skip (no stock dumps in $D)"; exit 0; }
@@ -115,7 +116,7 @@ Z9XC=$G/release/ota/image/blobs.conf; Z9XA=$G/release/ota/image/blobs_allow.txt
 HBC=$G/devices/g0130/image/blobs.conf; HBA=$G/devices/g0130/image/blobs_allow.txt
 X50C=$G/devices/g0111/image/blobs.conf; X50A=$G/devices/g0111/image/x50_blobs_allow.txt
 RS30A=$G/devices/g0155/image/rs30_blobs_allow.txt
-HBM=$(sed -n 's/^models=//p' "$G/devices/g0130/device.conf")
+HBM=$(desc_text "$G/devices/g0130/device.conf" | sed -n 's/^models=//p')
 
 for v in v61519 v61558 v61562; do
   fs=$D/g0082_mt9952/official/$v/fs

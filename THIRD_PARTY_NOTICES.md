@@ -11,9 +11,7 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (481):
-  - `apps/Z9xDeviceConfigOverlay/` (1)
-  - `apps/Z9xDeviceConfigOverlay/res/` (1)
+- Files (478):
   - `apps/core/lumen-updater/` (6)
   - `apps/keyboard/` (2)
   - `apps/keyboard/res/` (263)
@@ -25,11 +23,14 @@ files and checks that none of them carries the Lumen licence.
   - `devices/g0082/overlays/` (2)
   - `devices/g0111/test/` (16)
   - `devices/g0130/overlays/` (3)
-  - `lineage/patches/` (1)
+  - `lineage/patches/bt/` (2)
+  - `lineage/patches/codec2/` (1)
   - `lineage/patches/hdmi/` (3)
-  - `lineage/patches/play6/` (6)
+  - `lineage/patches/input/` (1)
+  - `lineage/patches/kernel-compat/` (1)
+  - `lineage/patches/sf/` (1)
+  - `lineage/patches/tvinput/` (1)
   - `lineage/patches/wifi/` (1)
-  - `lineage/patches/z9x/` (1)
   - `tools/base_patch/intentresolver_focus/` (1)
   - `tools/base_patch/services_hdmi/` (2)
   - `tools/base_patch/test/` (25)

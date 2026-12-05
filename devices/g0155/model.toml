@@ -1,0 +1,93 @@
+# devices/g0155/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/rs30-flagship'
+
+[facts]   # given by more than one kind of this folder
+model = 'G0155'
+codename = 'g0155'
+
+[device]
+# Lumen OS device registry: XGIMI RS30 Ultra Max 旗舰版 (devices/g0155/README.md). Data
+# only, never sourced: tools/devices/devices.py reads it (format and keys in its header).
+# Its firmware is built from the same XGIMI product image as the Z9X (G0082) and the X50 Ultra (G0111), so it
+# reports ro.product.device horse_popular too; devices/g0082 is the Z9X, devices/g0111 the X50. This entry
+# gives the pair (horse_popular, G0155) its own name g0155, its own keys and its own image, so no tool takes it for
+# either of them. Stock dump 2026-11-07 (builder-llm ~/devices/g0155_mt9681): v1.1.42, ro.build.date Wed Oct 7
+# 13:52:50 CST 2026, branch MT9681_YDN3.5_RS30UltraMax_OTA_Release_20260925, Product_athena35ultramax, board mt9681,
+# 32-bit userspace (zygote32, armeabi-v7a only) on an arm64 5.15 kernel with CONFIG_USERFAULTFD=y, VNDK 34.
+# 2026-11-12: TEST IMAGES ONLY (trial). The X50 apps run on it unchanged: every HAL code they send is the same on its
+# stock table (devices/g0111/hal/codes.tsv proves each row against devices/g0155/research/aidl_codes.tsv too); only the
+# interface hash differs (org.lumen.hal.GmpfModel). Its menu offers only what its stock settings tree has (menu.json).
+# Lumen OS reaches it only as a trial (2026-11-12): no computer installer profile, no install for good, no OTA,
+# no release channel. No verified G0155 restore file exists yet.
+codename = { fact = 'codename' }
+name = 'XGIMI RS30 Ultra Max Flagship'
+models = 'G0155'
+vendor_firmware = 'v1.1.42'
+# the X50 family's apps (apps/X50*) under its own recipes (devices/g0155/app); none is RS30 only. Lumen Home and the
+# screen mirroring receiver with its Wi-Fi Direct overlay are the shared apps, built from source on the g0155 key, and
+# so is Lumen Setup (Z9xSetup, the first start: remote, language, Wi-Fi, time zone, picture, then provisioned)
+app_prefix = 'Rs30'
+installer_id = 'rs30'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS30 Ultra Max Flagship (g0155). Data only, read by tools/build/build.py
+# (tools/build/README.md); steps devices/g0155/image/steps.tsv. Test images only (rs30-tN-net, trial only).
+# Base: its own arm32 LineageOS 21 lineage_gsi_tv_arm built with uffd GC on builder-llm, pinned in
+# image/base.sha256, AOSP test keys. stage_dir: the Mac's sign output (tools/devices/sign_device.py g0155 all: the
+# base's platform set on the g0155 platform key and the registry apps built by build_apps.sh g0155), never a key.
+# Variants: net = the trial image (needs the stage), unsigned = the same tree without the stage (base test keys, no
+# Lumen app: a build check of the host side, never for a unit). Since t3 the image also carries the shared apps of the
+# other Lumen images: Lumen Home (the one HOME), screen mirroring (LumenMiracast + LumenWifiP2pOverlay) and AirPlay
+# (since 2026-11-21 built from this tree with the casting screen, signed_stage/apps). Since beta3 Lumen Setup (Z9xSetup) runs the first start and
+# provisions the device, as on the X50, the HB and the Play 6 (TvProvision goes in the signed variants).
+codename = { fact = 'codename' }
+model = { fact = 'model' }
+blobs = 'devices/g0155/image/rs30_blobs_allow.txt'
+remote_dir = 'rs30-out'
+# super group 4613734400 minus the kept vendor, product and system_ext of v1.1.42 (partitions)
+budget = '3104694272'
+'var.DUMP' = '{env:RS30_DUMP|{home}/devices/g0155_mt9681/dump}'
+# the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
+'var.TAGP' = 'rs30'
+'var.NAME' = 'XGIMI RS30 Ultra Max Flagship'
+'var.MODEL' = 'G0155'
+'var.PRODUCT' = 'Product_athena35ultramax'
+'var.ALLOWF' = 'rs30_blobs_allow.txt'
+
+[catalog]
+# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
+# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
+# trial only (2026-11-12): no update channel; the release ships the trial image as system_dsu.img
+tag = 'rs30-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0155/certs/ota.x509.pem devices/g0155/certs/ota_next.x509.pem'
+
+[wallcolor]
+# devices/g0155/wallcolor.conf: the stock wall colour adaptation of G0155 (apps/core/lumen-wallcolor README.md), in the
+# projector app as assets/lumen_wallcolor/model.conf. Stock: G0155 V1.1.42 xgimiconfig/G0155 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
+model = { fact = 'model' }
+# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
+# stock type 5 has no pattern of its own in SystemUI release_848: it falls back to the type 1 picture (white start disc)
+type = '5'
+ambient_light = 'true'
+# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
+camera = 'CameraType 6, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
+# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
+
+[base]
+# The LineageOS 21 base build of this model: build-logic/base/base.sh (keys and their types: TYPES['base'] of
+# tools/devices/layered.py), from the pinned tree of lineage/manifests/lumen-lineage-21.xml; patches names folders of
+# lineage/patches, laid over the read-only tree by build-logic/base/overlay.sh.
+# The RS30 base (devices/g0155/image/base.sha256; G0170 and G0171 build on it too): the Play 6 patch set plus the
+# Codec2 store patch, WITH uffd GC (the RS30 kernel is arm64 with CONFIG_USERFAULTFD=y; ART 14 then always runs CMC,
+# so a concurrent copying boot image would make odrefresh compile before zygote).
+product = 'gsi_tv_arm'
+targets = 'systemimage apksigner'
+patches = 'kernel-compat sf tvinput input bt codec2'
+dexpreopt = 'boot-and-system-server'
+uffd_gc = 'true'
+out = 'separate'
+attempts = '6'
+jobs = '18'

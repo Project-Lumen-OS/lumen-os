@@ -62,6 +62,19 @@ abstract class TreeArg : CommandLineArgumentProvider {
 }
 
 /**
+ * `-Djava.io.tmpdir=$TMPDIR` for a test JVM when TMPDIR is set (none when it is not). Java ignores TMPDIR, so without
+ * it the temporary files of the tests (Files.createTempDirectory, File.createTempFile) go to the host's /tmp, which is
+ * a small RAM disk on some hosts. The folder is never an input: the results stay up to date across folders.
+ */
+abstract class TmpDirArg : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = tmpDirArgs()
+}
+
+/** The `-Djava.io.tmpdir` argument of TMPDIR, or nothing when TMPDIR is not set. */
+fun tmpDirArgs(): List<String> = System.getenv("TMPDIR")?.takeIf { it.isNotEmpty() }
+    ?.let { listOf("-Djava.io.tmpdir=$it") } ?: emptyList()
+
+/**
  * testClasspath: the test runtime classpath of a module, one path per line (main and test classes compiled), for the
  * tools that run tests outside Gradle (tools/gradle/assert_parity.py --run).
  */

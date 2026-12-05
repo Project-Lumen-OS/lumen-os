@@ -8,11 +8,13 @@ present (HB_V130 / HB_V148, Z9X_V61519 / Z9X_V61558 / Z9X_V61562), so the check-
 import os, shutil, subprocess, sys, tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import layered  # noqa: E402
 I = "devices/g0130/image/"
 Z = "devices/g0082/image/"
 PY = "tools/devices/model_props.py"
 RC, TSV, SE, FHM = I + "hb_model_props.rc", I + "hb_model_props.tsv", I + "hb_model_prop_dapengse.txt", I + "hb_model_prop_dapengfhm.txt"
-ST, VT, BC = I + "steps.tsv", I + "verify_tree.py", "devices/g0130/build.conf"
+ST, VT, BC = I + "steps.tsv", I + "verify.tsv", "devices/g0130/build.conf"
 ZRC, ZTSV, ZP, ZST, ZBC = Z + "z9x_model_props.rc", Z + "z9x_model_props.tsv", Z + "z9x_model_prop_dapeng.txt", Z + "steps.tsv", \
     "devices/g0082/build.conf"
 TRAP = "devices/g0082/image/v1/z9x_trapezoid.rc"
@@ -58,7 +60,7 @@ MUT = [
     ("hb_conf_not_staged", BC, " devices/g0130/image/hb_model_prop_dapengfhm.txt ", " "),
     ("hb_conf_rule_not_staged", BP, '"build-logic/image/compose.sh", "build-logic/image/props.py",', '"build-logic/image/compose.sh",'),
     ("hb_conf_loader_copy", BC, " tools/devices/model_props.py ", " devices/g0130/image/hb_model_props.py tools/devices/model_props.py "),
-    ("hb_verify_unknown_rc", VT, '        "system/etc/init/hb_model_props.rc": os.path.join(IN, "hb_model_props.rc"),\n', ""),
+    ("hb_verify_unknown_rc", VT, "in\tadd\tsystem/etc/init/hb_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\thb_model_props.rc\n", ""),
     # ---- Z9X data and recipe
     ("z_rc_hand_edit", ZRC, "incremental=v6.15.62\n    setprop ro.xgimi.product.name Product_dapeng\n",
      "incremental=v6.15.62\n    setprop ro.xgimi.product.name Product_dapengse\n"),
@@ -89,13 +91,16 @@ FILES = sorted({m[1] for m in MUT} | {I + "hb_model_prop_dapenghm.txt", I + "hb_
                                      "devices/g0130/device.conf", "devices/g0082/device.conf",
                                      "devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt",
                                      "devices/g0082/image/z9x_uires/product_prop.txt", "release/ota/image/ota_props.txt",
-                                     "tools/devices/test/model_props_test.py"})
+                                     "tools/devices/test/model_props_test.py", "tools/devices/layered.py"})
 
 
 def tree(dst):
     for f in FILES:
         os.makedirs(os.path.dirname(os.path.join(dst, f)), exist_ok=True)
-        shutil.copy2(os.path.join(G, f), os.path.join(dst, f))
+        if os.path.isfile(os.path.join(G, f)):
+            shutil.copy2(os.path.join(G, f), os.path.join(dst, f))
+        else:   # a descriptor held by its folder's TOML: its own key=value text
+            open(os.path.join(dst, f), "w", encoding="utf-8").write(layered.read_text(os.path.join(G, f)))
 
 
 def run(root):

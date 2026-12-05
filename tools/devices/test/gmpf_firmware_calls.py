@@ -80,12 +80,12 @@ for h in accepted + sorted({x for v in firmwares.values() for x in v}):
 # each model's HashRule accepts exactly the hashes of its own HAL tables (device.conf hal_codes, hal_codes_also)
 for _, code, model, rule in models:
     conf = os.path.join(G, "devices", code, "device.conf")
-    if not os.path.isfile(conf):
+    sys.path.insert(0, os.path.join(G, "tools", "devices"))
+    import layered
+    if not layered.exists(conf):
         bad.append("model %s: no devices/%s/device.conf" % (model, code))
         continue
     own = set()
-    sys.path.insert(0, os.path.join(G, "tools", "devices"))
-    import layered
     eff = layered.effective(conf)                    # the model's own keys and its family's (one table for a line)
     for v in (eff.get("hal_codes", ""), eff.get("hal_codes_also", "")):
         for rel in v.split():

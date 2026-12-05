@@ -40,9 +40,9 @@
 
          Speed (speed spec 5): 32 -> 16 cached processes (ActivityManagerConstants
          CUR_MAX_CACHED_PROCESSES = this value, the empty-process limit becomes 8). On v6.4, 20 boot
-         leftovers lived until the cap of 32 was hit; a TV needs about 10 warm apps at most. The same
-         value is pinned in DeviceConfig by Z9xDeviceConfigOverlay (a server value would win over a
-         device_config default, not over this resource).
+         leftovers lived until the cap of 32 was hit; a TV needs about 10 warm apps at most.
+         ActivityManagerConstants takes this resource whenever DeviceConfig has no
+         activity_manager/max_cached_processes (the image sets none; a server value would win over both).
          Lumen OS 1.0.1: 16 -> 10. With Kinopoisk, TorrServe, Lampa, a player and WebView kept warm, the frozen
          cached apps filled zram (635 of 819 MB swapped, 227 MB free on a test projector) and the UI lagged. -->
     <integer name="config_customizedMaxCachedProcesses">10</integer>

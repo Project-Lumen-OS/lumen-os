@@ -13,6 +13,7 @@
 set -u
 H=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$H/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 APP=LumenSystemUIOverlay
 F=0
 bad() { echo "FAIL $*"; F=$((F + 1)); }
@@ -41,10 +42,11 @@ EOF
 }
 
 # 1. wiring
-for b in "$G"/devices/*/build.conf; do
-  c=$(basename "$(dirname "$b")")
+for c in $(ls "$G/devices"); do
+  b=$G/devices/$c/build.conf
+  desc_exists "$b" || continue
   B=$(python3 "$G/tools/devices/layered.py" "$b") D=
-  [ -f "$G/devices/$c/device.conf" ] && D=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf")
+  desc_exists "$G/devices/$c/device.conf" && D=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf")
   echo "$B" | grep -qE "^apps=.*\b$APP\b" && ok "$c build.conf" || bad "$c build.conf apps= lacks $APP"
   if echo "$D" | grep -q '^apps='; then
     echo "$D" | grep -qE "^apps=.*\b$APP\b" && ok "$c device.conf" || bad "$c device.conf apps= lacks $APP"
@@ -54,8 +56,8 @@ for b in "$G"/devices/*/build.conf; do
     && ok "$c $s installs it" \
     || bad "$c: $s does not install $APP into product/overlay"
 done
-grep -q "system/product/overlay/$APP.apk" "$G/devices/g0111/image/verify_tree_x50.py" && ok "X50 verifier" || bad "verify_tree_x50.py does not allow $APP"
-grep -q "system/product/overlay/$APP.apk" "$G/devices/g0130/image/verify_tree.py" && ok "HB verifier" || bad "HB verify_tree.py does not allow $APP"
+grep -q "system/product/overlay/$APP.apk" "$G/devices/g0111/image/verify.tsv" && ok "X50 verifier" || bad "the X50 verify.tsv does not allow $APP"
+grep -q "system/product/overlay/$APP.apk" "$G/devices/g0130/image/verify.tsv" && ok "HB verifier" || bad "the HB verify.tsv does not allow $APP"
 grep -q "same.*product/overlay/$APP.apk" "$G/devices/g0155/image/steps.tsv" && ok "RS30 image check" || bad "g0155 steps do not check $APP in the image"
 grep -q "apps/overlays/systemui\" \"\$OUT/$APP.apk\"" "$G/tools/build/build_play6.sh" && ok "Play 6 build" || bad "build_play6.sh does not build $APP"
 grep -q "build/play6/$APP.apk" "$G/tools/build/build_test.sh" && ok "Play 6 build test" || bad "build_test.sh does not list $APP"

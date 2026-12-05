@@ -1,0 +1,28 @@
+# vendors/xgimi/lines/rs30-v1/rs30-v1.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/rs30'
+
+[device]
+# Lumen OS device registry, line file: RS30 old line (RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115) (vendors/xgimi/lines/rs30-v1/README.md). Data only, read by
+# tools/devices/devices.py through tools/devices/layered.py (devices/README.md). One XGIMI build serves every model of
+# the line (the model chosen at boot from ro.boot.xgimi.modelname): the models here differ only in their own files.
+# Facts from the official FULL OTAs, no dump: research/stock_v*.tsv. TRIAL ONLY, as every RS30: no computer
+# installer profile, no install for good, no OTA, no release channel.
+vendor_firmware = 'v1.2.27 v1.1.47'
+hal_codes = 'vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1227.tsv'
+hal_codes_also = 'vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1147.tsv'
+installer_id = '{codename}'
+
+[build]
+# Lumen OS build descriptor, line file: RS30 old line (RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115) on the RS30 recipe (devices/g0155/image/steps.tsv). Data only
+# (devices/README.md); {codename} is the including model's.
+remote_dir = '{codename}-out'
+# super group group_oem 4613734400 (the payload's dynamic partition metadata, every firmware of the line) minus the
+# largest kept vendor 1450934272, product 65830912 and system_ext 24252416 of v1.2.27/v1.1.47
+budget = '3072716800'
+blobs = 'vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt'
+'var.ALLOWF' = 'rs30old_blobs_allow.txt'
+'var.TAGP' = '{codename}'
+# the official v1.2.27 FULL OTA unpacked on the build host (no dump of a unit): its boot.img is the stock kernel
+'var.DUMP' = '{env:RS30OLD_FW|{home}/devices/rs30old_fw/v1227}'
+'var.KBOOT' = '{DUMP}/img/boot.img'

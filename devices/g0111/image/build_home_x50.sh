@@ -7,7 +7,7 @@
 # Z9X image is not touched: its Home stays the pinned devices/g0082/pins APK.
 #   sh devices/g0111/image/build_home_x50.sh [OUT_DIR]      default build/g0111/stage -> OUT_DIR/Z9xHome.apk
 # compose_x50.sh installs it over the base's /system/priv-app/Z9xHome/Z9xHome.apk and drops the base's oat files
-# (they were compiled for the base APK); verify_tree_x50.py HOME_APP checks it. The private key is read here only.
+# (they were compiled for the base APK); the image check (verify.tsv) checks it. The private key is read here only.
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$H/../../.." && pwd)

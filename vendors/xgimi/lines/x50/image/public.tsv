@@ -1,0 +1,91 @@
+# The public-image rules of the five models on the X50 recipe (X50 Ultra, Ultra Max, TITAN Noir, Noir Pro, Noir Max;
+# 2026-11-11, the public X50 beta), read by build-logic/image/check_public.py (the format is in its header).
+#
+#   python3 -B build-logic/image/check_public.py --model CODE IMAGE --dump dump.erofs
+# The image file itself (the OTA tools' scanner, devices/<code>/ota.conf; release/ota/ota_conf.py check_image runs it
+# before a payload or a manifest is made), read with dump.erofs, never mounted or written. The stock-file scan needs
+# the dump and runs at compose time (below); here: the model (ro.lumen.device), the placeholders, network adb, and the
+# update client of a model with updates (since 2026-11-14): props ro.lumen.ota.gate=1, ro.lumen.ota.device = its
+# ota.conf wire id, ro.product.ab_ota_partitions = its list, ro.lumen.ota.manifest_url = update-<wire id>-test.json or
+# -nogms.json on the tag x50 (never the installer's update-<wire id>-beta.json), ro.lumen.version with its
+# ro.lumen.version_code; otacerts.zip = what release/ota/make_otacerts.py builds for the model; the gate files
+# byte-identical to release/ota/image and devices/g0111/image/ota_gate.conf; no Z9X gate; the updater APK.
+#
+#   sudo python3 -I build-logic/image/check_public.py --model CODE IMAGE_ROOT BASE_ROOT DUMP_FS [CACHE]
+# IMAGE_ROOT the composed image, mounted read-only (or its staged tree); BASE_ROOT the pinned base (the published
+# Lumen OS 1.0.9 Z9X image, already public), mounted read-only; DUMP_FS the stock X50 dump's file trees
+# (~/devices/g0111_mt9681/work/fs: system_root, vendor, odm, product, system_ext, mnt): every XGIMI file and every entry
+# of the stock apps there is "XGIMI"; CACHE an optional file for the sha256 list of DUMP_FS (made once, reused). Blocks:
+#   - a file of the image that the base does not hold byte for byte whose sha256 is a stock file or a stock app entry
+#     of at least 64 bytes (an XGIMI binary, library, config, picture or sound copied in), or an entry of such size
+#     inside an added or changed APK / JAR / zip with such a sha256; bytes the public base already carries anywhere (a
+#     file or a zip entry of Lumen OS 1.0.9: AOSP files that XGIMI's own build also has) are already public and pass,
+#     and so do the entries of an app that enters as our published APK (devices/_image/prebuilt.tsv, Lumen Play, its
+#     sha256 equal to the pin): its open-source library files (a BouncyCastle provider list, a picture) match stock apps
+#   - the eye-protection drawer and the gmpf NDK library not being 0-byte placeholders (the user's own projector gives
+#     them at run time)
+#   - network adb: x50_netadb.rc, any adb_keys, service.adb.tcp.port / persist.adb.tcp.port, ro.adb.secure=0
+if	mode=tree
+fs	dir
+report	each	check_public_x50: BLOCK {msg}
+report	after	check_public_x50: {files} files, {new} not byte-equal to the public base, {stock} stock hashes ({stock_new} not in the public base), {n} blocked
+report	good	check_public_x50: OK
+report	bad	check_public_x50: BLOCKED
+stock-scan	64	devices/_image/prebuilt.tsv	system_root,vendor,odm,product,system_ext,mnt	XGIMI file: {rel} (sha256 {sha16} is a stock file)	XGIMI file inside {rel}: {entry} (sha256 {sha16})
+msg	placeholder.missing	placeholder {rel} missing
+msg	placeholder.big	{rel} is not a 0-byte placeholder ({bytes} bytes)
+placeholder	placeholder	/system/bin/nativeui
+placeholder	placeholder	/system/lib64/xgimi.hardware.gmpf-V1-ndk.so
+named	suffix	each	network / preset adb: {rel}	adb_keys	x50_netadb.rc
+grep	{rel}: {line}	^(service\.adb\.tcp\.port=|persist\.adb\.tcp\.port=)|^ro\.adb\.secure=0$	/system/build.prop	/system/product/etc/build.prop
+else
+fs	erofs
+report	ok	check_public_x50: {msg}
+report	each	check_public_x50: BLOCK {msg}
+report	good	check_public_x50: image {name}: OK
+report	bad	check_public_x50: image {name}: BLOCKED
+props	line	/system/build.prop,/system/product/etc/build.prop	check_public_x50: BLOCK {img}: no /system/build.prop or /system/product/etc/build.prop	-	/system/build.prop	/system/system_ext/etc/build.prop	/system/product/etc/build.prop
+model-prop	ro.lumen.device	[gh][0-9]{{4}}	ro.lumen.device={device!r} is no X50 family model
+msg	placeholder.missing	placeholder {rel} missing
+msg	placeholder.big	{rel} is not a 0-byte placeholder ({bytes} bytes)
+placeholder	placeholder	/system/bin/nativeui
+placeholder	placeholder	/system/lib64/xgimi.hardware.gmpf-V1-ndk.so
+msg	adb.found	network / preset adb: {path}
+absent	adb	/system/etc/init/x50_netadb.rc
+absent	adb	/adb_keys
+absent	adb	/system/etc/adb_keys
+absent	adb	/system/product/etc/security/adb_keys
+noprop	service.adb.tcp.port	{key}={got}
+noprop	persist.adb.tcp.port	{key}={got}
+propis	ro.adb.secure	0	ro.adb.secure=0
+if	prop:ro.lumen.ota.gate=1 clean
+otaconf	device	{device}	ota: {error}
+if	has:ota
+msg	ota.bad	ota: {key}={got!r}, not {want!r}
+prop	ota	ro.lumen.ota.device	{wire_id}
+prop	ota	ro.product.ab_ota_partitions	{ab_csv}
+prop	ota	ro.lumen.ota.last_copy	{last_copy_csv}
+prop-in	ro.lumen.ota.manifest_url	ota: ro.lumen.ota.manifest_url={got!r} is not the updater's pair on the tag x50	https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{wire_id}-test.json	https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{wire_id}-nogms.json
+vcode	{prop?:ro.lumen.version}	ota: ro.lumen.version_code={got!r}, {prop:ro.lumen.version} needs {vc}	ota: {error}
+msg	gate.missing	ota: {path} is not {src}
+msg	gate.differs	ota: {path} is not {src}
+same	gate	/system/etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc
+same	gate	/system/etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc
+same	gate	/system/etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh
+same	gate	/system/etc/lumen/ota_gate.conf	devices/g0111/image/ota_gate.conf
+msg	z9xgate.found	ota: the Z9X gate {path} is in the image
+absent	z9xgate	/system/etc/init/z9x_ota.rc
+absent	z9xgate	/system/etc/z9x/z9x_ota.sh
+msg	updater.missing	ota: no updater APK /system/app/LumenUpdater/LumenUpdater.apk
+msg	updater.notapk	ota: no updater APK /system/app/LumenUpdater/LumenUpdater.apk
+apk	updater	/system/app/LumenUpdater/LumenUpdater.apk	pk
+msg	otacerts.build	ota: otacerts.zip is not what make_otacerts.py builds for {device}
+otacerts	/system/etc/security/otacerts.zip	{device}	-	-
+if	clean
+say	updates of {device}: wire id {wire_id}, {prop:ro.lumen.ota.manifest_url}, version code {prop:ro.lumen.version_code}, gate and otacerts as the repo
+end
+end
+elif	prop:ro.lumen.ota.gate!=1
+noprefix	ro.lumen.ota.	an image without the gate has {key}
+end
+end

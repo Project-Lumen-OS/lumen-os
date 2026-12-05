@@ -12,6 +12,7 @@
 #   bash devices/g0155/test/rs30_image_test.sh
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 T=$(mktemp -d "${TMPDIR:-/tmp}/rs30img.XXXXXX") && [ -d "$T" ] || { echo "FAIL cannot create a temp dir under ${TMPDIR:-/tmp}" >&2; exit 2; }
 trap 'rm -rf "$T"' EXIT
 pass=0 fail=0
@@ -247,6 +248,7 @@ copy() {
 mut() {  # NAME WANT FILE OLD NEW: the edit must make checks report a line starting with WANT
   name=$1 want=$2; shift 2
   copy
+  desc_unfold "$T/t/$1" 2>/dev/null || :   # a descriptor of the copy as its own file (the file wins over the TOML table)
   python3 -B - "$T/t/$1" "$2" "$3" <<'PY' || { no "$name (edit not applied)"; return; }
 import sys
 p, old, new = sys.argv[1:4]

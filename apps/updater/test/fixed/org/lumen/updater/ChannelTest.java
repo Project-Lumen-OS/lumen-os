@@ -18,7 +18,7 @@ public final class ChannelTest {
     }
 
     public static void main(String[] a) {
-        // the channel tag z9x (images from 1.0.8 on, tools/lumen_v1.sh MANIFEST_BASE)
+        // the channel tag z9x (images from 1.0.8 on, devices/g0082/build.conf var.MANIFEST_BASE)
         String b = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/";
         // what images up to 1.0.7 read: the same file names on the Latest release
         String old = "https://github.com/Project-Lumen-OS/lumen-os/releases/latest/download/";

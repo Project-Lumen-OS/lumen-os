@@ -29,8 +29,8 @@ for c in g0082 g0130 g0058 g0155 g0170 g0111 g0100 h0061 h0062 h0063; do
   grep -qE "(\{sys\}/|system/)product/overlay/$APP\.apk" "$G/$s" && ok "$c $s installs it" \
     || bad "$c: $s does not install $APP into product/overlay"
 done
-grep -q "system/product/overlay/$APP.apk" "$G/devices/g0111/image/verify_tree_x50.py" && ok "X50 verifier" || bad "verify_tree_x50.py does not allow $APP"
-grep -q "system/product/overlay/$APP.apk" "$G/devices/g0130/image/verify_tree.py" && ok "HB verifier" || bad "HB verify_tree.py does not allow $APP"
+grep -q "system/product/overlay/$APP.apk" "$G/devices/g0111/image/verify.tsv" && ok "X50 verifier" || bad "the X50 verify.tsv does not allow $APP"
+grep -q "system/product/overlay/$APP.apk" "$G/devices/g0130/image/verify.tsv" && ok "HB verifier" || bad "the HB verify.tsv does not allow $APP"
 grep -q "same.*product/overlay/$APP.apk" "$G/devices/g0155/image/steps.tsv" && ok "RS30 image check" || bad "g0155 steps do not check $APP in the image"
 grep -q -- "--app $APP " "$G/tools/build/build_play6.sh" && ok "Play 6 build" || bad "build_play6.sh does not build $APP"
 

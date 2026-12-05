@@ -1,0 +1,7 @@
+# vendors/xgimi/xgimi.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+
+[device]
+# The XGIMI vendor layer of the device registry: the widest descriptor of every
+# XGIMI model. A family file of an XGIMI line (or a model without a family) names it on its first key line (include=).
+vendor = 'xgimi'

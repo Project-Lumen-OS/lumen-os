@@ -83,9 +83,9 @@ def facts_of(c):
 
 
 def conf(path):
-    if not os.path.isfile(path):
+    if not layered.exists(path):
         return None
-    return dict(l.split("=", 1) for l in open(path, encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
+    return dict(l.split("=", 1) for l in layered.read_text(path).splitlines() if "=" in l and not l.startswith("#"))
 
 
 def sha_header(rel):
@@ -138,7 +138,7 @@ for c, d in sorted(devices.load_all(G).items()):
             elif line.startswith("# blocked\t"):
                 blocked.append(line.split("\t")[1])
         ok("%s: no image recipe while its HAL table is blocked (%s)" % (c, " ".join(blocked) or "not blocked"),
-           not blocked or not os.path.isfile(os.path.join(G, "devices", c, "build.conf")))
+           not blocked or not layered.exists(os.path.join(G, "devices", c, "build.conf")))
     try:
         menu = menu_layers.effective(os.path.join(G, "devices", c, "menu.json"))
     except (menu_layers.LayerError, layered.LayerError, ValueError) as e:
@@ -180,7 +180,7 @@ for c, d in sorted(devices.load_all(G).items()):
     if fact.get("scope") == "trial":
         ok("%s: trial only: no updates, no channel, no installer.conf" % c,
            dev.get("ota_engine") == "none" and dev.get("channel") == "none"
-           and not os.path.isfile(os.path.join(G, "devices", c, "installer.conf")))
+           and not layered.exists(os.path.join(G, "devices", c, "installer.conf")))
 ok("stock facts read for %d models" % models, models > 0)
 print("stock_facts: %d failed" % len(bad))
 sys.exit(1 if bad else 0)

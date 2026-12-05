@@ -49,7 +49,7 @@ def live_only(d):
 def tag_pattern(codename):
     """devices/<c>/catalog.conf tag=, e.g. 'z9x-hb-{version}'"""
     p = os.path.join(G, "devices", codename, "catalog.conf")
-    for line in open(p, encoding="utf-8"):
+    for line in devices.layered.open_text(p):
         k, _, v = line.partition("=")
         if k.strip() == "tag":
             return v.strip()
@@ -84,7 +84,7 @@ def slug(name, code=None, taken=()):
 def taken_slugs():
     out = set()
     for c in devices.load(G):
-        if os.path.exists(os.path.join(G, "devices", c, "catalog.conf")):
+        if devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
             out.add(tag_pattern(c).split("-{version}")[0])
     return out
 
@@ -93,7 +93,7 @@ def of_tag(t):
     """(codename, version) of a published tag, the longest slug first (rs30ultra before rs30); None if no model's"""
     best = None
     for c in devices.load(G):
-        if not os.path.exists(os.path.join(G, "devices", c, "catalog.conf")):
+        if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
             continue
         m = re.fullmatch(re.escape(tag_pattern(c)).replace(re.escape("{version}"), "(%s)" % VERSION), t)
         if m and (best is None or len(tag_pattern(c)) > len(tag_pattern(best[0]))):

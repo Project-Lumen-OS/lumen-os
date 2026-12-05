@@ -1,0 +1,87 @@
+# devices/g0171/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/rs30-flagship'
+
+[facts]   # given by more than one kind of this folder
+model = 'G0171'
+codename = 'g0171'
+
+[device]
+# Lumen OS device registry: XGIMI RS30 Pro 旗舰版 (Flagship edition, G0171, Lumen codename g0171; devices/g0171/README.md).
+# Data only, never sourced: tools/devices/devices.py reads it (format and keys in its header).
+# The RS30 3.5 line of the shared MT9681 image (the model chosen at boot from ro.boot.xgimi.modelname): the XGIMI
+# build of the athenathirtyfiveultramax project (branch MT9681_YND3.5_4K120HZ_MP_Release_20260903), whose v1.2.11 is one
+# object for XR05C (G0171), XR06C (G0157, G0169) and XR08C (G0155). It reports the product device of that image too. This
+# entry gives the model G0171 its own name g0171, its own keys and its own image. First stock read: a
+# Lumen Installer report (LR-5DVDA9, stock v1.2.11, ro.build.date Mon Nov 16 16:14:58 CST 2026, Product_athena35profs,
+# board mt9681, 32-bit userspace armeabi-v7a only, VNDK 34, slot _b), then the official v1.2.11 FULL OTA (md5 = ETag).
+# The G0155's data with its own identity (the Flagship line file): its settings tree athena35profs is the athena35ultramax
+# tree node for node, its feature.xml is the G0155's of the same build (VRR at any game speed since 1.1.66), its gmpf
+# table and stock files are the G0155's v1.1.42 ones byte for byte.
+# Stock firmware: v1.2.11 (recommended) and v1.1.66, the build a test unit runs (research/stock_v1166.tsv: every
+# input of the image is the same on both, its gmpf table, blobs, vendor policy, kernel config, model files and tree).
+# TRIAL ONLY, as the G0155: no computer installer profile, no install for good, no OTA, no release channel.
+codename = { fact = 'codename' }
+name = 'XGIMI RS30 Pro Flagship'
+models = 'G0171'
+vendor_firmware = 'v1.2.11 v1.1.66'
+app_prefix = 'G0171'
+installer_id = 'g0171'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS30 Pro Flagship (g0171, G0171). Data only, read by tools/build/build.py
+# (tools/build/README.md); steps devices/g0155/image/steps.tsv, the RS30 recipe with this model's files and identity
+# (the vars below). Trial images only (rs30proflagship-tN-net, released as rs30proflagship-<version>).
+# Base: the RS30 base of the G0155, pinned in devices/g0155/image/base.sha256, AOSP test
+# keys. stage_dir: the Mac's sign output (tools/devices/sign_device.py g0171 all: the base's platform set on the g0171
+# platform key and the registry apps built for g0171), never a key. Variants: net = the trial image (needs the stage),
+# unsigned = the same tree without the stage (a build check of the host side, never for a unit).
+codename = { fact = 'codename' }
+model = { fact = 'model' }
+blobs = 'devices/g0171/image/g0171_blobs_allow.txt'
+remote_dir = 'rs30proflagship-out'
+# super group group_oem 4613734400 (the v1.2.11 FULL OTA payload's dynamic partition metadata) minus the kept vendor
+# 1487421440, product 65830912 and system_ext 24244224 of v1.2.11
+budget = '3036237824'
+# the official v1.2.11 FULL OTA unpacked on xgimi-llm (~/devices/g0171_fw/v1211: img/, fs/, the same layout as the RS30
+# old line's FULL OTAs): no dump of a unit yet
+'var.DUMP' = '{env:G0171_FW|{home}/devices/g0171_fw/v1211}'
+# the stock kernel: the official boot.img of XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip (sha256 b71d4bb4...6497)
+'var.KBOOT' = '{DUMP}/img/boot.img'
+# the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
+'var.TAGP' = 'rs30proflagship'
+'var.NAME' = 'XGIMI RS30 Pro Flagship'
+'var.MODEL' = 'G0171'
+'var.PRODUCT' = 'Product_athena35profs'
+'var.ALLOWF' = 'g0171_blobs_allow.txt'
+
+[catalog]
+# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
+# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
+# Trial only, as the RS30 Ultra Max G0155: no update channel, no install for good; the release ships the trial image as
+# system_dsu.img (what trial.sh checks), SHA256SUMS signed with this model's OTA key. The slug is the name's
+# (tools/release/naming.py --slug "XGIMI RS30 Pro Flagship" G0171).
+tag = 'rs30proflagship-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0171/certs/ota.x509.pem devices/g0171/certs/ota_next.x509.pem'
+# The way back (Settings > About > Back to the XGIMI system): each stock version goes back with its own official XGIMI
+# file, the model's UpdateBinName (xgimiconfig G0171 system.ini XR05C) in the folder of that build (athenathirtyfiveultramax
+# project, the same object as XR06C and XR08C): v1.1.66 (folder 65.9 min before the unit's ro.build.date Wed Oct 21
+# 03:26:58 CST 2026; plain md5 ETag 13f9c2c74b626ce4dbc090eb8db6bdc4) and v1.2.11 (folder 23.7 min before the
+# ro.build.date Mon Nov 16 16:14:58 CST 2026 of report LR-5DVDA9; ETag 63b9ece7e05776f63d1f5e813581780e).
+restore_file = 'XGIMI_HORSEPOPULAR_XR05C.bin'
+restore_files = 'v1.1.66:2360939264:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.66_20261021-022104/XGIMI_HORSEPOPULAR_XR05C.bin v1.2.11:2441351936:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR05C.bin'
+restore_stock = 'G0171:v1.2.11>v1.2.11,v1.1.66>v1.1.66'
+
+[wallcolor]
+# devices/g0171/wallcolor.conf: the stock wall colour adaptation of G0171 (apps/core/lumen-wallcolor README.md), in the
+# projector app as assets/lumen_wallcolor/model.conf. Stock: G0171 V1.2.11 xgimiconfig/G0171 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
+model = { fact = 'model' }
+# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
+# stock type 5 has no pattern of its own in SystemUI release_848: it falls back to the type 1 picture (white start disc)
+type = '5'
+ambient_light = 'true'
+# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
+camera = 'CameraType 6, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
+# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

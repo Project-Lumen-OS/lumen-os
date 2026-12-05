@@ -32,6 +32,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, "devices", "_image"))
 sys.path.insert(0, os.path.join(ROOT, "devices", "g0111", "image"))
 import resume_key  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools", "devices"))
+import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
 import x50_power_keys  # noqa: E402
 
 LOG = os.path.join(ROOT, "devices", "g0111", "test", "fixtures", "x50_resume_key_1126.txt")
@@ -79,7 +81,7 @@ def check(name, ok):
 
 def recipe(conf):
     """The descriptor's text with its include= chain."""
-    text = open(os.path.join(ROOT, conf), encoding="utf-8").read()
+    text = layered.read_text(os.path.join(ROOT, conf))
     for inc in re.findall(r"(?m)^include=(\S+)", text):
         text += "\n" + recipe(inc)
     return text

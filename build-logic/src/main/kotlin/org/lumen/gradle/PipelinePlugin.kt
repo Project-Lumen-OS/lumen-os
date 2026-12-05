@@ -73,7 +73,7 @@ class PipelinePlugin : Plugin<Project> {
             this.gsi.set(gsi)
             program.set(File(gsi, "apps/updater/tools/UpdaterTarget.java"))
             data.from(p.fileTree(gsi) {
-                include("apps/updater/target.spec", "devices/*/apps/updater/target.spec", "devices/*/ota.conf")
+                include("apps/updater/target.spec", "devices/*/apps/updater/target.spec", "devices/*/model.toml")
             })
             outputDir.set(File(out, "updater-targets"))
             onlyIf("the tree has the updater (an export without it skips)") {
@@ -151,8 +151,7 @@ class PipelinePlugin : Plugin<Project> {
         task(p, "gateRecord", "record the gate (tools/release/gate.py record): only in a merge round",
             listOf("python3", "-B", "tools/release/gate.py", "record") + gm).configure { this.model.set(model) }
         // the pin half of the one gate: every model with prebuilt APKs (devices/_baseline/gate/pins.tsv) rebuilds each
-        // pin byte for byte from its commit. Today that check is tools/release/z9x_gate.sh for g0082; arch-cleanup 5e
-        // folds it into gate.py (PIPELINE.md, section 9), and this task stays the entry
+        // pin byte for byte from its commit (gate.py pins: the pin folder, record and input spec of pins.tsv)
         val full = p.providers.gradleProperty("full").map { it != "false" }.getOrElse(false)
         task(p, "gatePins", "rebuild every pinned APK of each model with pins, or of -Pmodel= [-Pfull]: only the pins " +
             "whose inputs changed, every pin with -Pfull (tools/release/gate.py pins; Mac)",

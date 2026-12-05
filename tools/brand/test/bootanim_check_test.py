@@ -117,7 +117,7 @@ class Recipes(unittest.TestCase):
     def family(self):
         out = []
         for c in sorted(os.listdir(os.path.join(G, "devices"))):
-            if os.path.isfile(os.path.join(G, "devices", c, "build.conf")) and conf(c).get("steps") == self.X50_STEPS:
+            if layered.exists(os.path.join(G, "devices", c, "build.conf")) and conf(c).get("steps") == self.X50_STEPS:
                 out.append(c)
         return out
 

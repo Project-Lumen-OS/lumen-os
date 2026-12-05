@@ -318,7 +318,7 @@ abstract class ApkSetTask : DefaultTask() {
         /** The apps of the model's image: build.conf apps= (the image recipe, family files resolved), else device.conf apps=. */
         fun imageApps(): List<String> {
             val conf = File(root, "devices/$c/build.conf")
-            if (conf.isFile) {
+            if (Descriptor.exists(root, conf)) {
                 val eff = Proc.out(listOf("python3", "-B", "tools/devices/layered.py", conf.path), root)
                     ?: throw GradleException("tools/devices/layered.py cannot read $conf")
                 val apps = eff.lines().lastOrNull { it.startsWith("apps=") }?.removePrefix("apps=")?.trim() ?: ""

@@ -1,0 +1,50 @@
+# devices/g0110/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/mira'
+
+[facts]   # given by more than one kind of this folder
+model = 'G0110'
+codename = 'g0110'
+
+[device]
+# Lumen OS device registry: XGIMI MIRA 4K Pro (G0110, Lumen codename g0110, vendors/xgimi/lines/mira/README.md). Data only, never
+# sourced: tools/devices/devices.py reads it. Its line file holds the firmware; this file only the model's identity.
+codename = { fact = 'codename' }
+name = 'XGIMI MIRA 4K Pro'
+models = 'G0110'
+app_prefix = 'G0110'
+
+[build]
+# Lumen OS build descriptor: XGIMI MIRA 4K Pro (G0110). Data only, read by tools/build/build.py; the RS30 recipe
+# (devices/g0155/image/steps.tsv) with this model's identity. Trial images only.
+codename = { fact = 'codename' }
+model = { fact = 'model' }
+'var.NAME' = 'XGIMI MIRA 4K Pro'
+'var.MODEL' = 'G0110'
+'var.PRODUCT' = 'Product_bollywoodpro'
+
+[catalog]
+# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of the XGIMI MIRA 4K Pro are
+# published. Trial only, as every RS30: no update channel, no install for good; the release ships the trial image as
+# system_dsu.img, SHA256SUMS signed with this model's OTA key.
+tag = 'g0110-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0110/certs/ota.x509.pem devices/g0110/certs/ota_next.x509.pem'
+# The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0110
+# system.ini) in the folder of that build (sizes and md5 from the CDN, sha256 after a full download: the line's
+# research/stock_v*.tsv and the site's restore sums).
+restore_file = 'XGIMI_HORSEPOPULAR_XR06G.bin'
+restore_files = 'v1.3.1:2404520704:https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.3.1_20260629-152744/XGIMI_HORSEPOPULAR_XR06G.bin'
+restore_stock = 'G0110:v1.3.1>v1.3.1'
+
+[wallcolor]
+# devices/g0110/wallcolor.conf: the stock wall colour adaptation of G0110 (apps/core/lumen-wallcolor README.md), in the
+# projector app as assets/lumen_wallcolor/model.conf. Stock: G0110 v1.3.1 xgimiconfig/G0110 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
+model = { fact = 'model' }
+# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
+type = '2'
+ambient_light = 'false'
+# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
+camera = 'CameraType 4, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
+# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

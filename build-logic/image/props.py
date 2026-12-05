@@ -234,14 +234,26 @@ def split_subs(a):
     return a, subs
 
 
+def descriptor_text(path):
+    """A descriptor's key=value text through tools/devices/layered.py, the one reader (its file, else its table in the
+    folder's TOML): layered.py staged next to this file, else the tree's."""
+    for d in (HERE, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools", "devices")):
+        if os.path.isfile(os.path.join(d, "layered.py")):
+            sys.path.insert(0, d)
+            import layered
+            return layered.read_text(path)
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
 def model_mark(subs):
     """the comment line above the model lines: MARK=, else var.PROPMARK of the staged descriptor next to this file"""
     if "MARK" in subs:
         return subs.pop("MARK")
     conf = os.path.join(HERE, "build.conf")
-    if os.path.isfile(conf):
+    if os.path.isfile(os.path.join(HERE, "recipe.py")):   # staged: the descriptor is its file or its folder's TOML
         import recipe
-        mark = recipe.Descriptor(conf, None).raw.get("var.PROPMARK")
+        mark = recipe.layered.exists(conf) and recipe.Descriptor(conf, None).raw.get("var.PROPMARK")
         if mark:
             return mark
     die("no MARK= word and no var.PROPMARK in a staged build.conf: the comment line above the model lines is data")
@@ -313,7 +325,7 @@ class Recipe:
         self.vals[name] = self.expand(text)[:int(n)]
 
     def op_var(self, name, path, key):
-        m = re.search(r"^%s=(\S+(?: \S+)*)$" % re.escape(key), open(self.file(path)).read(), re.M)
+        m = re.search(r"^%s=(\S+(?: \S+)*)$" % re.escape(key), descriptor_text(self.file(path)), re.M)
         self.vals[name] = m.group(1) if m else die("%s has no %s= line" % (path, key))
 
     def op_about(self, name, version):

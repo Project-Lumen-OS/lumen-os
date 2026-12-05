@@ -30,13 +30,20 @@ def read_conf(path):
     return layered.effective(path)
 
 
+def has_conf(path):
+    """a descriptor (its file, or its table in the folder's TOML: tools/devices/layered.py) exists"""
+    sys.path.insert(0, os.path.join(G, "tools", "devices"))
+    import layered
+    return layered.exists(path)
+
+
 def members(root=G):
     """{codename: {model, keys, remote_dir, prefix, pcert}} of every descriptor that takes the X50 recipe."""
     out = {}
     d = os.path.join(root, "devices")
     for c in sorted(os.listdir(d)):
         p = os.path.join(d, c, "build.conf")
-        if c.startswith("_") or not os.path.isfile(p):
+        if c.startswith("_") or not has_conf(p):
             continue
         conf = read_conf(p)
         if conf.get("steps") != STEPS:
@@ -56,7 +63,7 @@ def base_members(root=G):
     d = os.path.join(root, "devices")
     for c in sorted(os.listdir(d)):
         p = os.path.join(d, c, "build.conf")
-        if c.startswith("_") or not os.path.isfile(p):
+        if c.startswith("_") or not has_conf(p):
             continue
         conf = read_conf(p)
         if conf.get("base_pin") == BASE_PIN:

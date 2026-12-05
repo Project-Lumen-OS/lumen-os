@@ -5,6 +5,7 @@
 # Usage: bash apps/overlays/systemui/test/mutants.sh   (needs the SDK that run.sh uses)
 set -eu
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 W=$(mktemp -d "${TMPDIR:-/tmp}/sysui_mut.XXXXXX"); trap 'rm -rf "$W"' EXIT
 : "${W:?}"
 git -C "$G" ls-files -z | (cd "$G" && xargs -0 cp --parents -t "$W" 2>/dev/null || true)
@@ -29,8 +30,8 @@ MUTANTS=(
   "HB steps install|devices/g0130/image/steps.tsv|/install\t0644\tsigned_stage\/apps\/LumenSystemUIOverlay/d"
   "Z9X tar_add|devices/g0082/image/steps.tsv|/tar_add\tsystem\/product\/overlay\/LumenSystemUIOverlay/d"
   "Play 6 steps install|devices/g0058/image/steps.tsv|/install\t0644\tLumenSystemUIOverlay/d"
-  "X50 verifier|devices/g0111/image/verify_tree_x50.py|/overlay\/LumenSystemUIOverlay.apk/d"
-  "HB verifier|devices/g0130/image/verify_tree.py|/overlay\/LumenSystemUIOverlay.apk/d"
+  "X50 verifier|devices/g0111/image/verify.tsv|/overlay\/LumenSystemUIOverlay.apk/d"
+  "HB verifier|devices/g0130/image/verify.tsv|/overlay\/LumenSystemUIOverlay.apk/d"
   "Play 6 build|tools/build/build_play6.sh|/apps\/overlays\/systemui\" /d"
 )
 bash "$W/$O/test/run.sh" > "$W/base.out" 2>&1 || { tail -5 "$W/base.out"; echo "the unchanged copy fails"; exit 1; }
@@ -38,6 +39,7 @@ k=0 n=0
 for m in "${MUTANTS[@]}"; do
   IFS='|' read -r name file expr <<< "$m"
   n=$((n + 1))
+  desc_unfold "$W/$file" 2>/dev/null || :   # a descriptor of the copy as its own file (the file wins over the TOML table)
   cp "$W/$file" "$W/$file.orig"
   sed -i "$expr" "$W/$file"
   if cmp -s "$W/$file" "$W/$file.orig"; then echo "NOOP    $name"; mv "$W/$file.orig" "$W/$file"; continue; fi

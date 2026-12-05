@@ -9,7 +9,7 @@ starts (tools/brand/gen_bootanim.py writes the zip so). ZIP passes when every en
 the one sound is part0/audio.wav, RIFF PCM 16 bit 48 kHz stereo of 2.0 to 3.5 s. With --base (the zip of the image's
 base, the Z9X 1.0.9 member for the X50 family): every other entry is the base's, same names, order and bytes, so only
 the sound was added (gen_bootanim.py --add-audio). The 1.0.9 member has no sound: an image shipping it boots silent
-from cold, which is refused here. verify_tree_x50.py imports problems(); the X50 family and RS30 recipes run it on the
+from cold, which is refused here. build-logic/image/verify.py calls problems() (check-pair of the X50 recipe); the X50 family and RS30 recipes run it on the
 staged input. Exit 0 = OK, 1 = refused, 2 = usage.
 """
 import struct

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# x50_apk_check_test.sh: the one exception of the X50 image check (devices/g0111/image/verify_tree_x50.py HAL_APP:
+# x50_apk_check_test.sh: the one exception of the X50 image check (devices/g0111/image/hal_apps.json HAL_APP:
 # X50EyeGuard may name the gmpf HAL) and its reader devices/g0111/image/x50_apk_check.py. On the Mac (Android
 # SDK and JDK as apps/build_apk.sh), no projector, no network, never reads a private key:
 #   bash devices/g0111/test/x50_apk_check_test.sh [APK]
@@ -25,7 +25,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 CHK=$G/devices/g0111/image/x50_apk_check.py
-VER=$G/devices/g0111/image/verify_tree_x50.py
+VER=$G/devices/g0111/image/hal_apps.json
 APK=${1:-$G/build/g0111/stage/X50EyeGuard.apk}
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50_apk_check.XXXXXX") && W=$(cd "$W" && pwd) || exit 1
 trap 'rm -rf "$W"' EXIT
@@ -95,9 +95,10 @@ if conf.get("stage_dir") != "build/g0111/stage" or "devices/g0111/image/x50_apk_
 comp = open(os.path.join(G, "devices/g0111/image/steps.tsv"), encoding="utf-8").read()
 if "\tplace\t%s\t{sys}/app/%s/%s.apk\t" % (h["staged"], name, name) not in comp:
     bad.append("steps.tsv does not install %s at %s" % (h["staged"], h["path"]))
-vsrc = open(ver, encoding="utf-8").read()
-if "import x50_apk_check" not in vsrc or "x50_apk_check.problems(rep, HAL_APP)" not in vsrc:
-    bad.append("verify_tree_x50.py does not check the HAL app with x50_apk_check")
+vsrc = open(os.path.join(G, "devices/g0111/image/verify.tsv"), encoding="utf-8").read()
+if "\thal-app\tHAL_APP\thal_apps.json\t" not in vsrc or "\thal-scan\tgmpf\t" not in vsrc \
+        or "devices/g0111/image/hal_apps.json" not in conf.get("tools", "").split():
+    bad.append("verify.tsv does not check the HAL app with x50_apk_check (hal-app HAL_APP of hal_apps.json, hal-scan gmpf)")
 print("\n".join(bad) or "sources: OK")
 sys.exit(1 if bad else 0)
 PY

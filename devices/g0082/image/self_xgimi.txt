@@ -1,0 +1,6 @@
+# The XGIMI / MediaTek audio files of the base that the public Z9X image leaves out (selfbuild.tsv): the base's
+# xgimi_compat.rc binds them; on the public image z9x_blobs.sh binds the user's own copies (bind= lines of
+# release/ota/image/blobs_allow.txt) and release/ota/image/xgimi_compat_public.rc replaces that rc.
+system/etc/xgimi/audio_policy_configuration.xml
+system/etc/xgimi/libstagefright_foundation.so
+system/etc/xgimi/libstagefright_foundation64.so

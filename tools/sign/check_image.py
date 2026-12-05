@@ -130,7 +130,7 @@ GAPPS_MODES = {"system/etc/z9x/z9x_gapps.sh": 0o755}
 # the update channel: the fixed pre-release tag z9x (since 1.0.8; images up to 1.0.7 read releases/latest/download)
 MANIFEST_BASE = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x"
 # Lumen OS without Google (GMS=0): the Google members a no-Google image must not carry (one list for
-# tools/lumen_v1.sh, this gate and release/ota/check_release_assets.py)
+# the self-build (tools/lumen/inputs.py suffix), this gate and release/ota/check_release_assets.py)
 NOGMS_LIST = os.path.join(GSI, "tools", "lumen", "nogms_remove.txt")
 GOOGLE_PKG = re.compile(r"^(com\.google\.|com\.mtg\.|com\.android\.vending$)")
 GOOGLE_XML_PKG = ('package="com.google.android.gms"', 'package="com.google.android.gsf"', 'package="com.android.vending"')
@@ -222,12 +222,12 @@ def lumen_signers(certdir=RELEASE_CERTS):
 
 
 def suffix_errors(bid, variant, gms):
-    """The build id suffix formula of tools/lumen_v1.sh suffix_check."""
+    """The build id suffix formula (the self-build: tools/lumen/inputs.py suffix)."""
     errs = []
     core = re.sub(r"^lumen-[0-9.]+-\d{8}", "", bid)
     if variant == "public":
         if not core.endswith("p"):
-            errs.append(f"variant: public build id {bid!r} must end in 'p' (tools/lumen_v1.sh BUILD_ID_SUFFIX)")
+            errs.append(f"variant: public build id {bid!r} must end in 'p' (BUILD_ID_SUFFIX)")
         core = core[:-1] if core.endswith("p") else core
     elif core.endswith("p"):
         errs.append(f"variant: private build id {bid!r} ends in 'p' (reserved for public builds)")
@@ -454,7 +454,7 @@ def main():
     ap.add_argument("--tar", required=True)
     ap.add_argument("--img")
     ap.add_argument("--variant", choices=("private", "public"), default="private")
-    ap.add_argument("--gms", choices=("0", "1"), default="1", help="0 = Lumen OS without Google (tools/lumen_v1.sh GMS=0)")
+    ap.add_argument("--gms", choices=("0", "1"), default="1", help="0 = Lumen OS without Google (GMS=0)")
     ap.add_argument("--base")
     ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
     ap.add_argument("--no-ota-plumbing", action="store_true")
@@ -505,7 +505,7 @@ def main():
     for k in ("ro.z9x.build_id", "ro.z9x.version"):
         if not p.get(k):
             errs.append(f"props: {k} missing")
-    # lumen-<version>-<yyyymmdd>[suffix] (tools/lumen_v1.sh BUILD_ID_SUFFIX: 1-4 of [a-z0-9], a letter first)
+    # lumen-<version>-<yyyymmdd>[suffix] (BUILD_ID_SUFFIX: 1-4 of [a-z0-9], a letter first)
     if p.get("ro.z9x.version") and not re.fullmatch(r"lumen-%s-\d{8}([a-z][a-z0-9]{0,3})?" % re.escape(p["ro.z9x.version"]),
                                                     p.get("ro.z9x.build_id", "")):
         errs.append(f"props: ro.z9x.build_id={p.get('ro.z9x.build_id')!r} is not lumen-{p['ro.z9x.version']}-<yyyymmdd>[suffix]")

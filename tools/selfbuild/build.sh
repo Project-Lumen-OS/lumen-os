@@ -12,7 +12,7 @@
 #
 # Environment:
 #   LINEAGE      your LineageOS 21 tree, synced from lineage/manifests/lumen-lineage-21.xml, with
-#                lineage/patches and lineage/patches/z9x applied, `breakfast gsi_tv_arm64` +
+#                lineage/patches/codec2 and lineage/patches/tvinput applied, `breakfast gsi_tv_arm64` +
 #                `m systemimage apksigner` done (required)
 #   APKSIGNER    an apksigner with --alignment-preserved (default: the one `m apksigner` builds; the
 #                prebuilt in prebuilts/sdk is too old)
@@ -33,6 +33,7 @@ die() { echo "selfbuild: $*" >&2; exit 1; }
 log() { echo "selfbuild: $*"; }
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+DESC_TREE=$REPO; . "$REPO/tools/devices/descriptor.sh"
 LINEAGE=${LINEAGE:-}
 KEYS_DIR=${KEYS_DIR:-$HOME/.lumen-self-keys}
 KEY_OU=${KEY_OU:-self-build}
@@ -42,8 +43,8 @@ SDK=$WORK/sdk
 BASE_TAR=$WORK/base.tar
 case $WORK in *[[:space:]]*) die "WORK must not contain spaces: $WORK" ;; esac
 case $(cd "$(dirname "$KEYS_DIR")" 2>/dev/null && pwd)/ in "$REPO"/*) die "KEYS_DIR must be outside this repository" ;; esac
-VER=$(sed -n 's/^VER=//p' "$REPO/tools/build_system.sh" 2>/dev/null || sed -n 's/^VER=//p' "$REPO/tools/lumen_v1.sh")
-[ -n "$VER" ] || die "cannot read the version (VER=) of tools/build_system.sh"
+VER=$(python3 -B "$REPO/tools/devices/layered.py" "$REPO/devices/g0082/build.conf" | sed -n 's/^release=//p')   # model data
+[ -n "$VER" ] || die "cannot read the version (release= of devices/g0082/build.conf)"
 VC=$(echo "$VER" | awk -F. '{print $1*100 + $2*10 + $3 + 1}')   # 1.0.2 -> 103 (apps' versionCode)
 
 need_lineage() {
@@ -115,7 +116,7 @@ cmd_tree() {
   log "  $n files moved to their build-tree paths"
   # z9x_setup.rc must stay byte-identical to the v6.5 file it came from (the build checks that copy): the first boot
   # rc the Z9X recipe stages (overlays= of devices/g0082/build.conf)
-  a=$(sed -n 's/^overlays=//p' "$TREE/devices/g0082/build.conf" | tr ' ' '\n' | grep '/first_boot\.rc$' | head -n 1)
+  a=$(desc_text "$TREE/devices/g0082/build.conf" | sed -n 's/^overlays=//p' | tr ' ' '\n' | grep '/first_boot\.rc$' | head -n 1)
   [ -n "$a" ] && [ -f "$TREE/$a" ] || die "no first_boot.rc in the overlays= of devices/g0082/build.conf"
   mkdir -p "$TREE/devices/g0082/image/v65"; cp -p "$TREE/$a" "$TREE/devices/g0082/image/v65/z9x_setup.rc"
   # the AOSP test platform key (public) signs the apps first; the sign stage re-signs them with yours
@@ -124,9 +125,10 @@ cmd_tree() {
   a=$(ls "$L"/out/soong/.intermediates/frameworks/base/framework/android_common/*/turbine-combined/framework.jar 2>/dev/null | head -n 1)
   [ -n "$a" ] || die "no framework header jar in $L/out/soong (finish 'm systemimage')"
   cp "$a" "$TREE/apps/sdk/framework-full-headers.jar"
-  log "3/6 libcodec2_vndk with lineage/patches (devices/g0082/image/v1/c2vndk), libandroid_servers with lineage/patches/z9x (devices/g0082/image/v1/syslib)"
-  git -C "$L/frameworks/av" apply --reverse --check "$REPO/lineage/patches/frameworks_av_C2Store_igba_hidl.patch" 2>/dev/null \
-    || die "lineage/patches/frameworks_av_C2Store_igba_hidl.patch is not applied in $L/frameworks/av (apply it, rebuild: docs/selfbuild)"
+  log "3/6 libcodec2_vndk with lineage/patches/codec2 (devices/g0082/image/v1/c2vndk), libandroid_servers with lineage/patches/tvinput (devices/g0082/image/v1/syslib)"
+  # the patch names a/frameworks/av/... (every patch of lineage/patches is relative to the tree root): -p3 there
+  git -C "$L/frameworks/av" apply -p3 --reverse --check "$REPO/lineage/patches/codec2/0001-c2store-igba-hidl.patch" 2>/dev/null \
+    || die "lineage/patches/codec2/0001-c2store-igba-hidl.patch is not applied in $L/frameworks/av (git apply -p3, rebuild)"
   # the system variant of the patched library (soong output; also there when the patch came after the
   # first build and only `m libcodec2_vndk` ran), else the installed copy; either must be newer than the
   # patched C2Store.cpp
@@ -140,24 +142,24 @@ cmd_tree() {
     mkdir -p "$TREE/devices/g0082/image/v1/c2vndk/system/${b%%:*}"; cp "$a" "$TREE/devices/g0082/image/v1/c2vndk/system/${b%%:*}/libcodec2_vndk.so"
     log "  ${b%%:*}: ${a#$L/}"
   done
-  # 1.0.3: libandroid_servers with lineage/patches/z9x (devices/g0082/image/v1/syslib; the image build, SYSLIB=1 from 1.0.3,
+  # 1.0.3: libandroid_servers with lineage/patches/tvinput (devices/g0082/image/v1/syslib; the image build, SYSLIB=1 from 1.0.3,
   # checks that each copy carries the fix). These patches are against frameworks/base (paths
   # a/frameworks/base/...), applied there with git apply -p3; the installed copies must be newer than every
   # patched file.
   local p f newest=""
-  for p in "$REPO"/lineage/patches/z9x/*.patch; do
+  for p in "$REPO"/lineage/patches/tvinput/*.patch; do
     [ -f "$p" ] || continue
     for f in $(sed -n 's#^+++ b/##p' "$p" | sed 's/[[:space:]].*//'); do
-      case $f in frameworks/base/*) ;; *) die "lineage/patches/z9x/${p##*/}: $f is not in frameworks/base (build.sh 'tree' applies these there)" ;; esac
+      case $f in frameworks/base/*) ;; *) die "lineage/patches/tvinput/${p##*/}: $f is not in frameworks/base (build.sh 'tree' applies these there)" ;; esac
       if [ -z "$newest" ] || [ "$L/$f" -nt "$newest" ]; then newest=$L/$f; fi
     done
     git -C "$L/frameworks/base" apply -p3 --reverse --check "$p" 2>/dev/null \
-      || die "lineage/patches/z9x/${p##*/} is not applied in $L/frameworks/base (git apply -p3, then rebuild: docs/selfbuild)"
+      || die "lineage/patches/tvinput/${p##*/} is not applied in $L/frameworks/base (git apply -p3, then rebuild)"
   done
-  [ -n "$newest" ] || die "no patch in lineage/patches/z9x"
+  [ -n "$newest" ] || die "no patch in lineage/patches/tvinput"
   for b in lib lib64; do
     a=$L/out/target/product/generic_arm64/system/$b/libandroid_servers.so
-    [ -f "$a" ] && [ "$a" -nt "$newest" ] || die "no system/$b/libandroid_servers.so built after lineage/patches/z9x: run 'm libandroid_servers' (or 'm systemimage') in $L"
+    [ -f "$a" ] && [ "$a" -nt "$newest" ] || die "no system/$b/libandroid_servers.so built after lineage/patches/tvinput: run 'm libandroid_servers' (or 'm systemimage') in $L"
     mkdir -p "$TREE/devices/g0082/image/v1/syslib/system/$b"; cp "$a" "$TREE/devices/g0082/image/v1/syslib/system/$b/libandroid_servers.so"
     log "  $b: ${a#$L/}"
   done
@@ -195,7 +197,7 @@ cmd_apps() {
     ANDROID_NDK=$ANDROID_NDK sh "$TREE/apps/airplay/jni/build_native.sh"
   fi
   for a in Z9xProjector Z9xTvInput Z9xAirPlay Z9xHome Z9xSetup Z9xUpdater Z9xFrameworkKeysOverlay \
-           Z9xLineagePlatformOverlay Z9xDeviceConfigOverlay Z9xTvSettingsHdrOverlay; do
+           Z9xLineagePlatformOverlay Z9xTvSettingsHdrOverlay; do
     log "app $a"
     d=$(cd "$TREE" && python3 -B tools/devices/assemble_app.py --app-dir "$a")   # apps/app_dirs.tsv: renamed folders
     src=$TREE/$d
@@ -219,13 +221,14 @@ cmd_apps() {
 
 cmd_image() {
   sdk_view
-  [ -f "$TREE/tools/lumen_v1.sh" ] || die "no $TREE (run 'tree' first)"
+  [ -f "$TREE/tools/build/build.py" ] || die "no $TREE (run 'tree' first)"
   [ -s "$KEYS_DIR/platform.pk8" ] && [ -s "$KEYS_DIR/public/apex/FINGERPRINTS.txt" ] || die "no keys in $KEYS_DIR (run 'keys')"
   command -v dump.erofs >/dev/null || die "no dump.erofs (install erofs-utils)"
-  ( cd "$TREE" && LUMEN_SELF=1 KEYS_DIR=$KEYS_DIR LUMEN_RELEASE_CERTS=$KEYS_DIR/public VARIANT=public GMS=0 \
+  # the self-build of the Z9X recipe (devices/g0082/build.conf option self, devices/g0082/image/selfbuild.tsv)
+  ( cd "$TREE" && LUMEN_SELF=1 KEYS_DIR=$KEYS_DIR LUMEN_RELEASE_CERTS=$KEYS_DIR/public GMS=0 \
       BASE=$BASE_TAR LUMEN_OUT=$WORK/out RELDIR=$WORK/release LINEAGE=$LINEAGE \
       BUILD_DATE=${BUILD_DATE:-$(date -u +%Y%m%d)} BUILD_ID_SUFFIX=${BUILD_ID_SUFFIX:-snp} \
-      bash tools/lumen_v1.sh self )
+      python3 -B tools/build/build.py self g0082 )
   log "release files: $WORK/release (install: $WORK/release/installer/lumen-install.sh --image $WORK/release/lumen-os-$VER-nogms-system.img)"
 }
 

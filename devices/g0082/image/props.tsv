@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The Z9X props recipe (build-logic/image/props.py write root=<repository>, the Mac staging step before
 # tools/build/build.py): the two build.prop files of a release from the base tar's (old=OLD_SYSTEM oldp=OLD_PRODUCT,
-# out=OUTDIR, bid=, MANIFEST=). In place of the tail the base tar carries: the tail that tools/lumen_v1.sh prep appends
-# (the snippets of this tree, the OTA props with the build id and MANIFEST, the variant lines, ro.lumen.dsu_install=1,
+# out=OUTDIR, bid=, MANIFEST=). In place of the tail the base tar carries: the tail that the self-build appends
+# (devices/g0082/image/selfbuild.tsv: the snippets of this tree, the OTA props with the build id and MANIFEST, the variant lines, ro.lumen.dsu_install=1,
 # ro.lumen.models (devices/g0082/device.conf models: the codes the blobs reader takes the stock slot's files on in a
 # trial run), then the one first-start setting of every image, devices/_image/first_start_prop.txt), and the About line.
 # Prints a unified diff of both files.
-*	var	VER	tools/lumen_v1.sh	VER
+*	var	VER	devices/g0082/build.conf	release
 *	var	models	devices/g0082/device.conf	models
 *	let	BUILD_ID	lumen-{VER}-{bid}
 *	head	bid8	{bid}	8

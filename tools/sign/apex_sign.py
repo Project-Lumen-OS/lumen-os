@@ -178,16 +178,16 @@ class Local(Remote):
             die(f"--local {base!r}: use a path without spaces or shell characters")
         self.host = "this machine"
         self.dir, self.tools, self.tar = os.path.join(base, "apex_work"), os.path.join(base, "tools"), os.path.abspath(a.inp)
-        self.env = dict(os.environ, LUMEN_APEX_LOCAL="1")
+        self.procenv = dict(os.environ, LUMEN_APEX_LOCAL="1")
 
     def sh(self, cmd, check=True):
-        r = subprocess.run(["bash", "-c", cmd], text=True, env=self.env)
+        r = subprocess.run(["bash", "-c", cmd], text=True, env=self.procenv)
         if check and r.returncode != 0:
             die(f"local step failed ({r.returncode}): {cmd}")
         return r.returncode
 
     def out(self, cmd):
-        return subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, env=self.env).stdout
+        return subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, env=self.procenv).stdout
 
     def push(self, src, dst, extra=()):
         subprocess.run(["rsync", "-rt", *extra, src, dst], check=True)

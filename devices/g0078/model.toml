@@ -1,0 +1,39 @@
+# devices/g0078/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/firmware/rs20-1.6.52'
+
+[facts]   # given by more than one kind of this folder
+codename = 'g0078'
+
+[device]
+# XGIMI RS 20 Ultra Master (G0078, stock Product_athenaultramax, USB file XGIMI_HORSEPOPULAR_XR09A.bin): the model keys only (devices/g0078/stock.tsv).
+codename = { fact = 'codename' }
+name = 'XGIMI RS 20 Ultra Master'
+models = 'G0078'
+app_prefix = 'Rs20UltraMaster'
+installer_id = 'rs20ultramaster'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS 20 Ultra Master (G0078). Data only, read by tools/build/build.py; the RS 20 recipe
+# (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+codename = { fact = 'codename' }
+model = 'G0078'
+'var.NAME' = 'XGIMI RS 20 Ultra Master'
+'var.MODEL' = 'G0078'
+'var.TAGP' = 'rs20ultramaster'
+'var.PREFIX' = 'rs20ultramaster'
+# the stock firmware of this model (devices/g0078/stock.tsv) and its model prop file
+'var.FW' = 'v1652'
+'var.STOCK_MODEL_SHA' = '39b9ca2ab0aa7b2865cd9f88ea221e90ddad02e8db510a97d85d7dd4558030ec'
+'var.PCERT' = '8620a2bff155b3ae8f3593ada031405daec2bb2daa293c38a3210623c82a4e44'
+
+[catalog]
+# Lumen Installer catalog data of the RS 20 Ultra Master (G0078), tools/devices/installer_catalog.py: trial only
+# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# (devices/g0078/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.52/stock.tsv folder).
+tag = 'rs20ultramaster-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0078/certs/ota.x509.pem devices/g0078/certs/ota_next.x509.pem'
+restore_file = 'XGIMI_HORSEPOPULAR_XR09A.bin'
+restore_files = 'v1.6.52:2632061744:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR09A.bin'
+restore_stock = 'G0078:v1.6.52>v1.6.52'

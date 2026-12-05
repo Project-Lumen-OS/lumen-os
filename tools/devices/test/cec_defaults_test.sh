@@ -43,7 +43,7 @@ def copy(rel):
 
 for rel in ("tools/devices/cec_defaults.py", "tools/devices/devices.py", "tools/devices/assemble_app.py", "tools/devices/layered.py", "tools/devices/patch_file.py",
             "tools/devices/menu_layers.py", "devices/_menu/*.json", "vendors/*/*/*/*.menu.json", "devices/*/menu.json",
-            "tools/lumen/apkinfo.py", "devices/ALIASES.tsv", "devices/*/device.conf", "vendors/*/*/*/*.conf", "vendors/*/*.conf", "vendors/*/*/*/app/*.layers",
+            "tools/lumen/apkinfo.py", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/*/*/*/*.toml", "vendors/*/*.toml", "devices/*/device.conf", "vendors/*/*/*/*.conf", "vendors/*/*.conf", "vendors/*/*/*/app/*.layers",
             "devices/*/build.conf", "devices/*/app/*.layers", "devices/_image/cec_*.tsv", "apps/*/AndroidManifest.xml",
             "apps/**/res/values*/*.xml", "apps/app_dirs.tsv", "apps/**/*.layers", "apps/**/*.modules", "apps/overlays/framework.*", "apps/overlays/framework/res/**",
             "devices/**/overlays/framework/**", "vendors/**/overlays/framework/**"):
@@ -52,6 +52,7 @@ for rel in ("tools/devices/cec_defaults.py", "tools/devices/devices.py", "tools/
 
 def edit(rel, old, new):
     p = os.path.join(T, rel)
+    layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
     s = open(p, encoding="utf-8").read()
     assert old in s, (rel, old)
     open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))

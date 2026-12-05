@@ -1,0 +1,152 @@
+# The public-image rules of the XGIMI Play 6 image (lumen-os-play6-<version>-nogms-system.img as it will be published),
+# checked before its SHA256SUMS is signed, read by build-logic/image/check_public.py (the format is in its header):
+#   python3 -B build-logic/image/check_public.py --model g0058 IMAGE [--room BYTES] [--no-signers]
+# The ext4 image is read with debugfs (E2FS=<dir>, Homebrew e2fsprogs on the Mac, or the PATH one on a Linux build
+# host): one rdump of the whole image into a temp folder (about the image size), never mounted or written. Every
+# finding is listed, exit 1 if any:
+#   - the ext4 magic at 1080 and the size: at most --room bytes (default 1,601,175,552 = 1527 MiB, the least room the
+#     installer finds for system in super on stock V1.8.127);
+#   - effective props (system, system_ext, then product build.prop; the last line of a key wins): ro.adb.secure=1,
+#     persist.sys.usb.config=none, service.adb.tcp.port=5555, ro.lumen.device=play6,
+#     ro.lumen.version = the version of the file name, ro.lumen.version_code = major*10000+minor*100+patch of it,
+#     ro.lumen.build_id = lumen-play6-<version>-<8 digits>, no ro.lumen.gms;
+#   - no test-build file (the boot logger, lumen_escape, boot timing, D's experiments), no file named adb_keys, no
+#     Google file, no OTA updater (Play 6 updates over the cable only, since 2026-10-13), no Wi-Fi or Bluetooth driver
+#     of our own (no AIC file: V1.8.127 drives both chips itself, since 2026-11-12);
+#   - the Lumen system files byte-identical to their repo copies, among them the early projector driver chain
+#     play6_early_mik.rc (every image), mode 0644;
+#   - /system/bin/surfaceflinger is the keystone SurfaceFlinger pinned in devices/g0058/build.conf (SF_SHA: stock
+#     sampling), not the base build's own (SF_BASE_SHA, nearest sampling);
+#   - the screen mirroring receiver (priv-app), its Wi-Fi Direct TV overlay and the AirPlay receiver, whose
+#     armeabi-v7a library must be stored and page-aligned in the APK (devices/_image/checks/airplay_libs.py);
+#   - build-time AOT of Lumen Home, the projector app, Lumen Setup and the two receivers: odex + vdex next to each APK,
+#     compiled 'speed' against this very boot image (bootclasspath-checksums equal to the base's webview.odex);
+#   - no file with the sha256 of a MediaTek blob of tools/sign/check_image.py (MTK_SHA);
+#   - rule S1 on every APK of the image: tools/play6/check_signers.py (no Lumen release or AOSP test platform
+#     certificate left; org.lumen.* only on the Play 6 platform certificate). --no-signers skips it (no SDK).
+if	mode=tree
+stop	check_public: the Play 6 rules read an image file (no tree mode)
+end
+fs	ext4
+report	ok	ok   {msg}
+report	fail	FAIL {msg}
+report	good	\ncheck_public_play6: OK ({name})
+report	bad	\ncheck_public_play6: {n} problem(s)
+name	check_public_play6: {name} is not named lumen-os-play6-<version>-nogms-system.img	lumen-os-play6-([0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9]+)?)-nogms-system\.img
+magic	1080	53ef	ext4 magic	no ext4 magic at 1080	error
+size	1601175552	size {size} bytes, {left} MiB left of {room}	image is {size} bytes, more than the {room} bytes of room for system
+tool	check_public_play6: needs debugfs (e2fsprogs, or E2FS=<dir>)
+open	check_public_play6: debugfs rdump failed: {stderr}
+# props
+props	line	-	-	no {path}	/system/build.prop	/system/system_ext/etc/build.prop	/system/product/etc/build.prop
+code	vc	xyz	{version}
+msg	props.bad	prop {key}={got!r}, expected {want!r}
+prop	props	ro.adb.secure	1
+prop	props	persist.sys.usb.config	none
+prop	props	service.adb.tcp.port	5555
+prop	props	ro.lumen.device	play6
+prop	props	ro.lumen.version	{version}
+prop	props	ro.lumen.version_code	{vc}
+prop-re	ro.lumen.build_id	lumen-play6-{version!e}-[0-9]{{8}}	ro.lumen.build_id={got!r} is not lumen-play6-{version}-<date>
+noprop	ro.lumen.gms	ro.lumen.gms is set: a Google mark in the no-Google image
+show	props: {list}	ro.adb.secure	persist.sys.usb.config	service.adb.tcp.port	ro.lumen.device	ro.lumen.version	ro.lumen.version_code	ro.lumen.build_id
+# absent files
+msg	gone.found	{path} is in the image (test build, OTA, Google or AIC file)
+absent	gone	/system/etc/init/z9x_earlylog.rc
+absent	gone	/system/etc/xgimi/z9x_earlylog.sh
+absent	gone	/system/etc/xgimi/earlylog_usb.sh
+absent	gone	/system/etc/init/lumen_escape.rc
+absent	gone	/system/etc/xgimi/lumen_escape.sh
+absent	gone	/system/etc/init/play6_boottiming.rc
+absent	gone	/system/etc/xgimi/play6_boottiming.sh
+absent	gone	/system/product/etc/init/play6_perf.rc
+absent	gone	/system/app/Play6Updater
+absent	gone	/system/app/LumenBridgeUpdater
+absent	gone	/system/etc/init/lumen_recovery.rc
+absent	gone	/system/app/LumenBridgeProjector
+absent	gone	/system/app/LumenBridgeHome
+absent	gone	/system/app/LumenBridgeSetup
+absent	gone	/system/app/LumenBridgeTvInput
+absent	gone	/system/etc/sysconfig/lumen-gapps.xml
+absent	gone	/system/product/priv-app/PrebuiltGmsCorePano
+absent	gone	/system/system_ext/priv-app/GoogleServicesFramework
+absent	gone	/system/product/priv-app/Phonesky
+absent	gone	/system/product/priv-app/Tubesky
+absent	gone	/system/etc/aic8800
+absent	gone	/system/etc/init/play6_aic.rc
+absent	gone	/system/etc/xgimi/play6_aic.sh
+absent	gone	/system/lib/libbt-vendor-aic.so
+absent	gone	/system/etc/bluetooth/aicbt.conf
+named	base+links	list	adb_keys in the image: {list}	adb_keys
+noprop	ro.lumen.p6.aic	ro.lumen.p6.aic is set: an AIC mark in the image
+say	no test-build, OTA, Google, AIC or adb_keys file ({n_gone} paths checked)
+# Lumen files equal to the repo (the recipe installs each as it is)
+msg	same.missing	{path} missing
+msg	same.differs	{path} differs from {src}
+same	same	/system/etc/init/play6_compat.rc	devices/g0058/image/play6_compat.rc
+same	same	/system/etc/init/play6_base.rc	devices/g0058/image/play6_base.rc
+same	same	/system/etc/init/play6_early_mik.rc	devices/g0058/image/play6_early_mik.rc
+same	same	/system/etc/init/lumen_gapps.rc	devices/g0058/image/lumen_gapps.rc
+same	same	/system/etc/xgimi/lumen_gapps.sh	devices/g0058/image/lumen_gapps.sh
+same	same	/system/etc/init/z9x_nui.rc	vendors/xgimi/image/nui_fifo.rc
+same	same	/system/etc/xgimi/z9x_nui.sh	vendors/xgimi/image/nui_fifo.sh
+same	same	/system/product/usr/keylayout/Vendor_000d_Product_3841.kl	devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl
+same	same	/system/product/usr/keylayout/Vendor_3697_Product_0001.kl	vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl
+same	same	/system/product/usr/keylayout/Vendor_3697_Product_0002.kl	vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl
+same	same	/system/product/usr/keylayout/Vendor_0001_Product_0001.kl	vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl
+same	same	/system/product/usr/keylayout/Vendor_000d_Product_3838.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl
+same	same	/system/product/usr/keylayout/Vendor_000d_Product_3839.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl
+same	same	/system/product/usr/keylayout/Vendor_000d_Product_3840.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl
+same	same	/system/product/usr/keylayout/Vendor_000d_Product_3842.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl
+same	same	/system/product/usr/keylayout/Vendor_000d_Product_3843.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl
+same	same	/system/product/usr/keylayout/Vendor_1d5a_Product_c081.kl	vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl
+same	same	/system/product/usr/keylayout/Vendor_26e3_Product_af02.kl	vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl
+same	same	/system/product/usr/keylayout/Vendor_9999_Product_0666.kl	vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl
+same	same	/system/product/usr/keylayout/Vendor_9999_Product_0777.kl	vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl
+same	same	/system/product/usr/idc/Vendor_000d_Product_3841.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc
+same	same	/system/etc/permissions/privapp-permissions-z9xhome.xml	platform/image/etc/privapp-permissions-home.xml
+same	same	/system/etc/permissions/privapp-permissions-z9xsetup.xml	platform/image/etc/privapp-permissions-setup.xml
+same	same	/system/etc/default-permissions/z9x-home-default-permissions.xml	platform/image/etc/home-default-permissions.xml
+same	same	/system/product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml
+same	same	/system/etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml
+same	same	/system/etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml
+same	same	/system/product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml
+same	same	/system/etc/default-permissions/z9x-airplay-default-permissions.xml	platform/image/etc/airplay-default-permissions.xml
+say	{n_same} Lumen system files equal to their repo copies
+# metadata of the files init reads (the recipe installs them 0644)
+msg	mode644.bad	{path} is not mode 0644
+mode	mode644	0644	/system/etc/init/play6_early_mik.rc
+say	mode 0644: /system/etc/init/play6_early_mik.rc
+# the keystone SurfaceFlinger: both pins from the build descriptor (the one source the recipe checks too)
+let	conf	devices/{model}/build.conf
+confkey	sf_sha	{conf}	var.SF_SHA	check_public_play6: no var.SF_SHA in {file}
+confkey	sf_base	{conf}	var.SF_BASE_SHA	check_public_play6: no var.SF_BASE_SHA in {file}
+msg	sf.base	{path} is the base build's own (nearest-sampling keystone), not the pinned {want}
+msg	sf.differs	{path} sha256 {got}, want the pinned keystone SurfaceFlinger {want}
+msg	sf.ok	{path} is the pinned keystone SurfaceFlinger (stock sampling)
+pin	sf	/system/bin/surfaceflinger	{sf_sha}	{sf_base}	none	-	-
+# screen mirroring and AirPlay
+since	receivers
+msg	receivers.missing	{path} missing (screen mirroring / AirPlay)
+present	receivers	/system/priv-app/LumenMiracast/LumenMiracast.apk
+present	receivers	/system/app/Z9xAirPlay/Z9xAirPlay.apk
+present	receivers	/system/product/overlay/LumenWifiP2pOverlay.apk
+run	/system/app/Z9xAirPlay/Z9xAirPlay.apk	devices/_image/checks/airplay_libs.py	{path}: {out}
+if	clean:receivers
+say	receivers: /system/priv-app/LumenMiracast/LumenMiracast.apk, /system/app/Z9xAirPlay/Z9xAirPlay.apk, /system/product/overlay/LumenWifiP2pOverlay.apk, the AirPlay armeabi-v7a library stored and page-aligned
+end
+# AOT
+aot-ref	/system/product/app/webview/oat/arm/webview.odex	arm	speed
+msg	aot.missing	no odex/vdex for {path}
+msg	aot.bad	{path} odex: filter {filter!r}, checksums {sums!r} (base {base!r})
+aot	aot	/system/priv-app/Z9xHome/Z9xHome.apk
+aot	aot	/system/app/Play6Projector/Play6Projector.apk
+aot	aot	/system/priv-app/Z9xSetup/Z9xSetup.apk
+aot	aot	/system/priv-app/LumenMiracast/LumenMiracast.apk
+aot	aot	/system/app/Z9xAirPlay/Z9xAirPlay.apk
+say	AOT odex for {n_aot} apps against the base boot image
+# MediaTek blobs, file count
+table-py	mtk	tools/sign/check_image.py	MTK_SHA
+scan	{files} files hashed, no MediaTek blob	mtk	MediaTek blob in the image: {path}
+# rule S1 on every APK
+signers	tools/play6/check_signers.py	check_signers.py on {n} APKs: exit {rc}	rule S1 on {n} APKs: {tail}

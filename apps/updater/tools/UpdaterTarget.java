@@ -204,15 +204,29 @@ public final class UpdaterTarget {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
+    /** A descriptor's own key=value text through tools/devices/layered.py, the one reader (its file, else its table in
+     *  the folder's TOML file devices/&lt;model&gt;/model.toml); null when the model has none. */
+    static String descriptor(Path root, Path conf) throws IOException {
+        Process p = new ProcessBuilder("python3", "-B", root.resolve("tools/devices/layered.py").toString(), "--text",
+                conf.toString()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        String text = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        try {
+            return p.waitFor() == 0 ? text : null;
+        } catch (InterruptedException e) {
+            throw new IOException(e);
+        }
+    }
+
     /** The wire_id of every devices/&lt;model&gt;/ota.conf that says vabc=yes (the vendor's compressed snapshots). */
     static TreeSet<String> vabc(Path root) throws IOException, SpecError {
         TreeSet<String> ids = new TreeSet<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(root.resolve("devices"))) {
             for (Path d : ds) {
                 Path conf = d.resolve("ota.conf");
-                if (!Files.isRegularFile(conf)) continue;
+                String text = descriptor(root, conf);
+                if (text == null) continue;
                 String id = null, on = null;
-                for (String l : Files.readAllLines(conf, StandardCharsets.UTF_8)) {
+                for (String l : text.split("\n")) {
                     if (l.startsWith("wire_id=")) id = l.substring(8).trim();
                     if (l.startsWith("vabc=")) on = l.substring(5).trim();
                 }

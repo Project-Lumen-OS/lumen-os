@@ -283,7 +283,7 @@ def framework_rro(root, codename, app):
 
 def device_apps(root, codename):
     p = os.path.join(root, "devices", codename, "build.conf")
-    if not os.path.isfile(p):
+    if not devices.layered.exists(p):
         return None
     vals, errs = devices.parse(p, ("apps",), others=True)
     if errs:

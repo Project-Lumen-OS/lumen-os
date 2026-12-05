@@ -35,6 +35,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 INST=$G/installer
 CONF=$INST/lib/devices.conf
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_x50.XXXXXX") && W=$(cd "$W" && pwd) || exit 1
@@ -43,7 +44,7 @@ PASS=0; FAIL=0; CFAIL=0; CASE=
 SER=X50SEPTEST01
 ADDR=192.0.2.62:5555
 conf() { awk -v k="$1.$2=" 'index($0, k) == 1 { print substr($0, length(k) + 1) }' "$CONF"; }
-X=$(sed -n 's/^installer_id=//p' "$G/devices/g0111/device.conf")
+X=$(desc_text "$G/devices/g0111/device.conf" | sed -n 's/^installer_id=//p')
 [ -n "$X" ] && [ -n "$(conf "$X" NAME)" ] || { echo "lib/devices.conf has no profile for devices/g0111 (installer_id '$X')"; exit 1; }
 XNAME=$(conf "$X" NAME); XMODEL=$(conf "$X" MODEL); XBOARD=$(conf "$X" BOARD); XFW=$(conf "$X" VENDOR_OK | awk '{print $1}')
 XTOK=$(conf "$X" IMAGE_TOKEN); XCERT=$(conf "$X" CERT); XALLOW=$(conf "$X" BLOBS_ALLOW); XBS=$(conf "$X" BLOBS_SIZE)
@@ -55,7 +56,8 @@ ZVP=$(conf z9x VERSION_PROP)
 # an arm32 model of the horse_popular family whose installer profile is not finished (TODO), the RS30 Ultra Max line
 # (installer_id of its devices/ entry: the models on the RS30 recipe without a profile of their own are skipped)
 RID=""
-for f in "$G"/devices/*/device.conf; do
+for f in $(ls "$G/devices"); do
+  f=$G/devices/$f/device.conf; desc_exists "$f" || continue
   e=$(python3 "$G/tools/devices/layered.py" "$f")
   echo "$e" | grep -qx 'abi=arm32' && echo "$e" | grep -qx 'family=horse_popular' || continue
   id=$(echo "$e" | sed -n 's/^installer_id=//p')
@@ -68,7 +70,7 @@ RCERT=$(conf "$RID" CERT); RLP=$(conf "$RID" LUMEN_PROP)
   || { echo "lib/devices.conf has no unfinished arm32 profile of the horse_popular family"; exit 1; }
 # the X50 Ultra Max (devices/g0100): the X50 Ultra's firmware and board, no profile of its own (trial only)
 MREG=$G/devices/g0100/device.conf
-MID=$(sed -n 's/^installer_id=//p' "$MREG"); MMODEL=$(sed -n 's/^models=//p' "$MREG" | awk '{print $1}')
+MID=$(desc_text "$MREG" | sed -n 's/^installer_id=//p'); MMODEL=$(desc_text "$MREG" | sed -n 's/^models=//p' | awk '{print $1}')
 MBOARD=$(python3 "$G/tools/devices/layered.py" "$MREG" | sed -n 's/^hardware=//p')
 [ -n "$MID" ] && [ -n "$MMODEL" ] && [ "$MBOARD" = "$XBOARD" ] || { echo "devices/g0100 is not an X50 Ultra Max entry"; exit 1; }
 [ "$XFAM" = z9x ] || { echo "the $X profile is not on the Z9X's product image (FAMILY '$XFAM')"; exit 1; }

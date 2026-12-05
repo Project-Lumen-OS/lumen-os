@@ -1,0 +1,38 @@
+# Property edits of every RS30 family PUBLIC image (devices/g0155/image/steps.tsv with a release version x.y.z(-betaN),
+# build-logic/image/props.py; format in devices/g0111/image/x50_prop.txt). Same as rs30_prop.txt without the test adb
+# lines and without "test" in the name, as the X50 family's x50_prop_pub.txt. One file for every model of the family:
+# @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are the model's build.conf var.NAME, var.TAGP, codename and var.MODEL.
+# Network adb (owner rule: a keyless network shell is never in a release): no x50_netadb.rc, no service.adb.tcp.port,
+# and adb asks for the computer's key. The base's system_ext/etc/build.prop ("GSI always disables adb
+# authentication") and every stock vendor/build.prop of the family (G0155, G0170, G0171, RS30 old line, MIRA, AURA 3)
+# set ro.adb.secure=0, and init reads the vendor after system and system_ext: only product/etc/build.prop, read last,
+# wins over them, so ro.adb.secure=1 goes there. Network debugging stays the user's switch (All settings > For
+# developers, NetworkAdb: service.adb.tcp.port, the base's init.lineage.atv.rc restarts adbd), as on the X50.
+[system]
+ro.product.system.model=@NAME@
+ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
+ro.build.version.incremental=eng.root.20261112.004111.@TAGP@.@V@.@BID@
+ro.build.date=@DATE@
+ro.build.date.utc=@UTC@
+ro.system.build.version.incremental=eng.root.20261112.004111.@TAGP@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm/generic:14/AP2A.240905.003/eng.root.20261112.004111.@TAGP@.@V@.@BID@:userdebug/test-keys
+ro.system.build.date=@DATE@
+ro.system.build.date.utc=@UTC@
+[product]
+ro.product.product.model=@NAME@
++bluetooth.device.default_name=@NAME@
+# the USB port stays in host mode as on stock (vendor init.mt9681.usb.rc runs usb_otg_agent device on adb, the
+# ToF module and the USB-A port sit on that controller)
++persist.sys.usb.config=mtp
+# a TV, as stock (the GSI says emulator)
+ro.build.characteristics=tv
+# public image: adb asks for the computer's key (over the stock vendor's and the GSI's ro.adb.secure=0)
++ro.adb.secure=1
+# the release name (Settings > About shows it through about_version.py)
++ro.lumen.version=@V@
++ro.lumen.device=@CODENAME@
++ro.lumen.model=@MODEL@
++ro.lumen.models=@MODEL@
++ro.lumen.family=horse_popular
++ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm-uffd-20261112

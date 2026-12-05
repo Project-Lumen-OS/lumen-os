@@ -7,7 +7,7 @@ image/z9x_model_props.*).
 Per image: the committed rc is exactly what its table makes, every prop file keeps only lines the shared model rule
 (x50_props.model_rule) keeps and no key the image sets itself, every supported model and firmware of device.conf has
 its block keyed on both, and the recipe stages, proves (model_props.py check) and adds the rc. HB: every line of the
-rule, the AI scene the app writes is the scene every file names, verify_tree.py knows the file. Z9X: only the lines
+rule, the AI scene the app writes is the scene every file names, the image check (verify.tsv) knows the file. Z9X: only the lines
 with a reader, each named, none of the seven z9x_trapezoid.rc lines twice, and z9x_trapezoid.rc is the stock
 '##trapezoid' block. With the stock dumps present (HB_V130 / HB_V148, default ~/devices/g01{30,48}_mt9660/work/fs;
 Z9X_V61519 / Z9X_V61558 / Z9X_V61562, default the xgimi-builder dumps under ~/devices/g0082_mt9952) it runs the
@@ -30,6 +30,10 @@ def ok(what, cond):
         print("FAIL " + what)
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML (this test's own tree)
+
+
 def read(p):
     return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 
@@ -40,7 +44,7 @@ def gen(d, table):
 
 def conf(path):
     out = {}
-    for l in read(path).split("\n"):
+    for l in layered.read_text(path).split("\n"):
         if l and not l.startswith("#") and "=" in l:
             k, _, v = l.partition("=")
             out[k.strip()] = v.strip()
@@ -145,15 +149,15 @@ for im in IMAGES:
     check_line = "\trun\tmodel_props.py\tcheck\t{in}\t%s\t%s\n" % (TSV, dump_args)
     ok(x + " steps.tsv: the build host proves the files against the dumps", check_line in steps)
     for k in im["dumps"]:
-        ok("%s build.conf: the dump %s" % (x, k), ("var.%s=" % k) in read(os.path.join(D, "build.conf")))
+        ok("%s build.conf: the dump %s" % (x, k), ("var.%s=" % k) in layered.read_text(os.path.join(D, "build.conf")))
     im["check_line"] = check_line
 
-# ---- HB: installed by compose, verify_tree knows the file, the AI scene the app writes is the scene the files name
+# ---- HB: installed by compose, the image check (verify.tsv) knows the file, the AI scene the app writes is the scene the files name
 steps = read(os.path.join(G, "devices/g0130/image/steps.tsv"))
 ok("hb steps.tsv: the rc is installed", "lumen\tinstall\t0644\thb_model_props.rc\t{sys}/etc/init/hb_model_props.rc\n" in steps)
 ok("hb steps.tsv: proven before installed", steps.find("model_props.py\tcheck") < steps.find("install\t0644\thb_model_props.rc"))
-ok("hb verify_tree.py: the rc is an expected file", '"system/etc/init/hb_model_props.rc": os.path.join(IN, "hb_model_props.rc"),'
-   in read(os.path.join(G, "devices/g0130/image/verify_tree.py")))
+ok("hb verify.tsv: the rc is an expected file", "in\tadd\tsystem/etc/init/hb_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\thb_model_props.rc\n"
+   in read(os.path.join(G, "devices/g0130/image/verify.tsv")))
 hp = read(os.path.join(G, "vendors", "xgimi", "hal", "aidl-gmpf", "src", "org", "lumen", "projector", "panel",
                      "HbPictureRows.java"))
 ok("hb app: the AI mode hands its write to the shared AI picture quality", "org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);" in hp)

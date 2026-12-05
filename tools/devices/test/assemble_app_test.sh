@@ -13,6 +13,7 @@
 # a class outside the module's package, no module.conf. The tree is only read.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 W=$(mktemp -d "${TMPDIR:-/tmp}/assemble_test.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
@@ -34,7 +35,7 @@ for r in "$G"/devices/*/app/*.layers; do
 done
 # a family recipe (vendors/<v>/<axis>/<f>/app) assembles for every model that sees it
 for c in $(cd "$G/devices" && ls -d */ | tr -d / | grep -v '^_'); do
-  [ -f "$G/devices/$c/device.conf" ] || continue
+  desc_exists "$G/devices/$c/device.conf" || continue
   python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --recipes "$c" | while IFS=$(printf '\t') read -r app rel; do
     case $rel in vendors/*) echo "$c $app" ;; esac
   done

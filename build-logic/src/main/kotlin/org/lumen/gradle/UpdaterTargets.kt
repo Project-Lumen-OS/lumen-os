@@ -30,7 +30,7 @@ abstract class UpdaterTargets : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val program: Property<File>
 
-    /** Every target spec and every devices/<code>/ota.conf (the compressed-snapshot list reads them). */
+    /** Every target spec and every devices/<code>/model.toml (its ota table: the compressed-snapshot list reads them). */
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val data: ConfigurableFileCollection

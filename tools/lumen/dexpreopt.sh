@@ -3,7 +3,7 @@
 # dexpreopt.sh: build-time AOT ("speed") of one /system APK of an image, against the SAME boot image that the base
 # build put into the base system (plan C10, speed spec 4; Play 6: the design notes,
 # the design notes and step 14). One tool for every base: the 64-bit Z9X base on the
-# build laptop (tools/lumen_v1.sh) and the 32-bit Play 6 base inside the lineage-builder container (the Play 6
+# build laptop (the self-build, tools/lumen/dexpreopt_plan.sh) and the 32-bit Play 6 base inside the lineage-builder container (the Play 6
 # recipe, devices/g0058/image/steps.tsv).
 #
 #   bash dexpreopt.sh ISA APK DEVICE_PATH OUTDIR REF_ODEX

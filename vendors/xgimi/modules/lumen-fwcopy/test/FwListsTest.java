@@ -20,7 +20,19 @@ public final class FwListsTest {
     static final List<String> BAD = new ArrayList<>();
     static Path g;
 
-    static String read(String rel) throws IOException { return new String(Files.readAllBytes(g.resolve(rel)), StandardCharsets.UTF_8); }
+    static String read(String rel) throws IOException {
+        if (!rel.endsWith(".conf") || !rel.matches("(devices|vendors)/.*")) return new String(Files.readAllBytes(g.resolve(rel)), StandardCharsets.UTF_8);
+        // a descriptor (devices/<c>/ota.conf): through tools/devices/layered.py, the one reader (its table in model.toml)
+        Process p = new ProcessBuilder("python3", "-B", g.resolve("tools/devices/layered.py").toString(), "--text",
+                g.resolve(rel).toString()).redirectErrorStream(true).start();
+        String text = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        try {
+            if (p.waitFor() != 0) throw new IOException(rel + ": " + text.trim());
+        } catch (InterruptedException e) {
+            throw new IOException(e);
+        }
+        return text;
+    }
 
     /** every value of KEY= in the file (comma or space list), as a comma list; a prop edit file may add the key (+KEY=) */
     static List<String> values(String rel, String key) throws IOException {
@@ -61,7 +73,7 @@ public final class FwListsTest {
         g = Paths.get(System.getProperty("gsi"));
         String pr = "ro.product.ab_ota_partitions";
         want("release/ota/image/ota_props.txt", pr, FwModel.Z9X);
-        want("tools/lumen_v1.sh", "AB_OTA", FwModel.Z9X);
+        want("devices/g0082/build.conf", "var.AB_OTA", FwModel.Z9X);
         want("devices/g0130/ota.conf", "ab_ota_partitions", FwModel.HB);
         want("devices/g0130/image/hb_ota_props.txt", pr, FwModel.HB);
         want("devices/g0111/ota.conf", "ab_ota_partitions", FwModel.X50);
@@ -84,9 +96,9 @@ public final class FwListsTest {
         // the Z9X keeps update_engine's copy: no last copy in its image
         hasNot("release/ota/image/ota_props.txt", lc);
         has("apps/core/lumen-updater/src/org/lumen/updater/Preflight.java", "FwSet.checkLastList(");
-        has("devices/g0130/image/verify_tree.py", "\"" + FwSet.updateList(FwModel.HB) + "\"");
+        has("devices/g0130/image/verify.tsv", "\t" + FwSet.updateList(FwModel.HB) + "\t");
         has("devices/g0130/image/checks/ota_props.py", "\"" + FwSet.updateList(FwModel.HB) + "\"");
-        has("devices/g0111/image/verify_tree_x50.py", "\"" + FwSet.updateList(FwModel.X50) + "\"");
+        has("devices/g0111/image/verify.tsv", "\t" + FwSet.updateList(FwModel.X50) + "\t");
         has("tools/devices/test/x50_z9x_separation.sh", pr + "=" + FwSet.updateList(FwModel.X50));
         // the apps: the installer and the updater take the set from the module
         has("apps/live-installer/app.layers", "module    lumen-fwcopy");

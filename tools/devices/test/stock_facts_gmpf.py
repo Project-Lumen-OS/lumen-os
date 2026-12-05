@@ -40,7 +40,8 @@ def rows(p):
 
 
 def kv(p):
-    return dict(l.split("=", 1) for l in read(p).splitlines() if "=" in l and not l.startswith("#")) if p else {}
+    return dict(l.split("=", 1) for l in layered.read_text(os.path.join(G, p)).splitlines()
+                if "=" in l and not l.startswith("#")) if p else {}
 
 
 def java_consts(text):
@@ -57,7 +58,7 @@ REMOTES = [r for r in rows("vendors/xgimi/remotes/remotes.tsv") if len(r) > 9]
 VCONTROL = {r[0]: r for r in rows("devices/_control/vcontrol.tsv")}
 CEC = [l.split() for l in read("devices/_image/cec_stock.tsv").splitlines() if l.startswith("dump ")]
 checked = 0
-for dc in sorted(glob.glob(os.path.join(G, "devices", "*", "device.conf"))):
+for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
     c = os.path.basename(os.path.dirname(dc))
     dirs = layered.dirs(dc)
     files = sorted(f for d in dirs for f in glob.glob(os.path.join(d, "research", "stock_v*.tsv")))
@@ -183,7 +184,7 @@ for dc in sorted(glob.glob(os.path.join(G, "devices", "*", "device.conf"))):
     if "product" in mfact:
         ok(pre + "var.PRODUCT = system.ini ProductName", bconf.get("var.PRODUCT") == mfact["product"])
     cat = os.path.join(G, "devices", c, "catalog.conf")
-    if "restore_bin" in mfact and os.path.isfile(cat):
+    if "restore_bin" in mfact and layered.exists(cat):
         cc = kv(os.path.relpath(cat, G))
         ok(pre + "restore file = system.ini UpdateBinName", cc.get("restore_file") == mfact["restore_bin"])
         ok(pre + "restore rows for every stock version", sorted(q.split(">")[0] for p in cc.get("restore_stock", "").split() for q in p.split(":", 1)[1].split(",")) == sorted(fw))

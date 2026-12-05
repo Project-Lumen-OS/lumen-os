@@ -30,7 +30,7 @@ WORK=$(cd "$WORK" && pwd)
 trap 'rm -rf "$WORK"' EXIT
 BIN=$WORK/bin
 mkdir -p "$BIN"
-for f in getprop setprop log timeout mount umount blockdev chcon chown; do
+for f in getprop setprop log timeout mount umount blockdev chcon chown sync; do
   cp "$HERE/stubs/$f" "$BIN/$f" && chmod 755 "$BIN/$f"
 done
 PASS=0; FAIL=0; CASE=; CFAIL=0; SHN=-
@@ -412,7 +412,7 @@ cases() {
     end
   fi
   if want bad_manifest_two_zips; then
-    begin bad_manifest_two_zips; grep '^zip=' "$(mf)" >> "$(mf)"; run
+    begin bad_manifest_two_zips; z=$(grep '^zip=' "$(mf)"); echo "$z" >> "$(mf)"; run   # GNU grep refuses FILE >> FILE
     expect_prop sys.z9x.gapps bad:manifest; expect_nothing_mounted
     end
   fi

@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_perm_pkgs_test.sh: host tests of devices/g0111/image/x50_perm_pkgs.py (t11 review P0.1d) on small trees built
-# from the real X50Projector APK and its real default-permissions file, and its hook in verify_tree_x50.py.
+# from the real X50Projector APK and its real default-permissions file, and its hook in the X50 image check (devices/g0111/image/verify.tsv).
 #   sh devices/g0111/test/x50_perm_pkgs_test.sh [X50Projector.apk]     (default build/g0111/stage/X50Projector.apk)
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -58,9 +58,9 @@ python3 -I "$PY" > "$W/out" 2>&1; rc=$?; expect usage 2 "NEW_ROOT"
 mkdir -p "$W/empty"; run "$W/empty"; expect not_a_tree_refused 1 "no APK found"
 run "$W/ok" "$W/empty"; expect not_a_base_refused 1 "not the base tree"
 
-V=$G/devices/g0111/image/verify_tree_x50.py
-if grep -q 'x50_perm_pkgs.problems(NEW_ROOT, BASE_ROOT)' "$V" && ! grep -q 'x50_perm_pkgs.problems(new' "$V" && python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -q 'x50_perm_pkgs.py' \
-    && python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -q 'tools/lumen/apkinfo.py'; then ok "verify_tree_x50 runs it, build.conf stages it"
-else echo "hook" > "$W/out"; bad "verify_tree_x50 runs it, build.conf stages it"; fi
+V=$G/devices/g0111/image/verify.tsv
+if grep -qE '^\*[[:space:]]check[[:space:]]x50_perm_pkgs[[:space:]]problems[[:space:]]new[[:space:]]base$' "$V" && ! grep -qE '[[:space:]]x50_perm_pkgs[[:space:]]problems[[:space:]]base[[:space:]]' "$V" && python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -q 'x50_perm_pkgs.py' \
+    && python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -q 'tools/lumen/apkinfo.py'; then ok "verify.tsv runs it, build.conf stages it"
+else echo "hook" > "$W/out"; bad "verify.tsv runs it, build.conf stages it"; fi
 echo "x50_perm_pkgs_test: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

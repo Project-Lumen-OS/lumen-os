@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """x50_apk_check.py: what one APK can do with the X50's gmpf HAL, read from its bytes with the Python standard
-library only (the build host has no Android tool). verify_tree_x50.py uses it for the one APK of the X50 image that
-may name the HAL (its HAL_APP: apps/eyeguard); the host tests run it on the built APK and on mutants
+library only (the build host has no Android tool). The image check (build-logic/image/verify.py, the X50 family
+recipe devices/g0111/image/verify.tsv) uses it for the APKs of the X50 image that may name the HAL (HAL_APP: apps/eyeguard,
+MENU_APP: the projector menu, in devices/g0111/image/hal_apps.json); the host tests run it on the built APK and on mutants
 (devices/g0111/test/x50_apk_check_test.sh).
 
   python3 -I x50_apk_check.py APK                       print the report
-  python3 -I x50_apk_check.py APK --expect VERIFY_PY    and check it against HAL_APP of verify_tree_x50.py
+  python3 -I x50_apk_check.py APK --expect HAL_APPS     and check it against HAL_APP of hal_apps.json
+        [--name MENU_APP]                               ... or another entry of it
         [--cert SHA256]                                 ... with another signer certificate (tests: the test key)
   exit 0 = report printed (and every expectation met), 1 = a problem, 2 = usage
 
@@ -31,8 +33,8 @@ initialiser and its rows (service, code, method[, args]) are exactly expect["cal
 part without the leading I, '-' for a meta call without interface; args: the t20 argument range, the Call's fourth
 constructor String, which org.lumen.hal.AidlTransport enforces before the transact).
 """
-import ast
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -382,12 +384,12 @@ def problems(rep, expect):
     return bad
 
 
-def expect_from(verify_py, name="HAL_APP"):
-    """HAL_APP (or, with name, another literal such as MENU_APP of t11) of verify_tree_x50.py, without running it"""
-    for node in ast.parse(open(verify_py, encoding="utf-8").read()).body:
-        if isinstance(node, ast.Assign) and [getattr(t, "id", None) for t in node.targets] == [name]:
-            return ast.literal_eval(node.value)
-    raise ValueError("%s has no %s" % (verify_py, name))
+def expect_from(hal_apps, name="HAL_APP"):
+    """HAL_APP (or, with name, another entry such as MENU_APP of t11) of hal_apps.json (devices/g0111/image)"""
+    data = json.load(open(hal_apps, encoding="utf-8"))
+    if name not in data:
+        raise ValueError("%s has no %s" % (hal_apps, name))
+    return data[name]
 
 
 def main(a):

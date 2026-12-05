@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Targeted mutants of the HDMI relink, the stock HDMI mode values (EdidModes) and the game profile gate: each one
 change must turn test/run.sh red.
-  python3 apps/core/lumen-hdmi/test/mutate.py [-k substring]
+  [MUT_SHARD=I/N] python3 apps/core/lumen-hdmi/test/mutate.py [-k substring]
 Every mutant runs on a scratch copy of the files run.sh reads (the repo itself is never written)."""
 import os, shutil, subprocess, sys, tempfile
 
@@ -268,41 +268,67 @@ MUTANTS = [
     ('inactive: sleeps on every read after', IS, '        target = -1;\n        return true;', '        return true;'),
 ]
 
-COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar'] + ['%s.layers' % r for r in (
-    'devices/g0082/app/Z9xProjector', 'devices/g0130/app/HbProjector', 'vendors/xgimi/platforms/mt9681/app/X50Projector',
+COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar', 'apps/core/lumen-testkit/javac_cache.sh'] + [
+    '%s.layers' % r for r in (
+        'devices/g0082/app/Z9xProjector', 'devices/g0130/app/HbProjector', 'vendors/xgimi/platforms/mt9681/app/X50Projector',
     )]
+
+
+def copy(t, f=None):
+    """The files run.sh reads (and F, the file a mutant edits) copied under T."""
+    files = set(COPY) | ({f} if f else set()) | {line.split('\t')[0] for line in open(os.path.join(HERE, 'wiring.tsv'))
+                                                 if line.strip()}
+    for p in files:
+        src, dst = os.path.join(G, p), os.path.join(t, p)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if os.path.isdir(src):
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+        else:
+            shutil.copy(src, dst)
+
+
+def run(t, env):
+    return subprocess.run(['sh', os.path.join(t, 'apps/core/lumen-hdmi/test/run.sh')], capture_output=True, text=True,
+                          env=env)
 
 
 def main():
     k = sys.argv[sys.argv.index('-k') + 1] if '-k' in sys.argv else ''
+    shard = os.environ.get('MUT_SHARD', '')     # I/N: every N-th mutant from the I-th (0-based), N parallel runs
+    i, n = (int(x) for x in shard.split('/')) if shard else (0, 1)
+    chosen = [m for x, m in enumerate(MUTANTS) if x % n == i and (not k or k in m[0])]
+    # every run of this process: javac reused where a mutant does not touch the compile (run.sh jc,
+    # apps/core/lumen-testkit/javac_cache.sh)
+    cache = tempfile.mkdtemp(prefix='hdmi_javac.')
+    env = dict(os.environ, LUMEN_JAVAC_CACHE=cache)
     killed = survived = 0
-    for name, f, old, new in MUTANTS:
-        if k and k not in name:
-            continue
+    try:
         with tempfile.TemporaryDirectory() as t:
-            files = set(COPY) | {f} | {line.split('\t')[0] for line in open(os.path.join(HERE, 'wiring.tsv')) if line.strip()}
-            for p in files:
-                src, dst = os.path.join(G, p), os.path.join(t, p)
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                if os.path.isdir(src):
-                    shutil.copytree(src, dst, dirs_exist_ok=True)
-                else:
-                    shutil.copy(src, dst)
-            target = os.path.join(t, f)
-            text = open(target).read()
-            if text.count(old) != 1:
-                print('BAD   %s: the text is in %s %d times' % (name, f, text.count(old)))
-                survived += 1
-                continue
-            open(target, 'w').write(text.replace(old, new))
-            r = subprocess.run(['sh', os.path.join(t, 'apps/core/lumen-hdmi/test/run.sh')], capture_output=True,
-                               text=True)
+            copy(t)
+            r = run(t, env)
             if r.returncode != 0:
-                killed += 1
-                print('kill  ' + name)
-            else:
-                survived += 1
-                print('ALIVE ' + name)
+                print('the unmutated suite is red, nothing to measure')
+                print((r.stdout + r.stderr)[-2000:])
+                sys.exit(2)
+        print('ok    unmutated suite green')
+        for name, f, old, new in chosen:
+            with tempfile.TemporaryDirectory() as t:
+                copy(t, f)
+                target = os.path.join(t, f)
+                text = open(target).read()
+                if text.count(old) != 1:
+                    print('BAD   %s: the text is in %s %d times' % (name, f, text.count(old)))
+                    survived += 1
+                    continue
+                open(target, 'w').write(text.replace(old, new))
+                if run(t, env).returncode != 0:
+                    killed += 1
+                    print('kill  ' + name, flush=True)
+                else:
+                    survived += 1
+                    print('ALIVE ' + name, flush=True)
+    finally:
+        shutil.rmtree(cache, ignore_errors=True)
     print('mutants: %d killed, %d alive' % (killed, survived))
     sys.exit(1 if survived else 0)
 

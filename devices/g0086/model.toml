@@ -1,0 +1,39 @@
+# devices/g0086/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/firmware/rs20-1.6.50'
+
+[facts]   # given by more than one kind of this folder
+codename = 'g0086'
+
+[device]
+# XGIMI RS 20 Plus New (G0086, stock Product_athenamaster, USB file XGIMI_HORSEPOPULAR_XR03A2.bin): the model keys only (devices/g0086/stock.tsv).
+codename = { fact = 'codename' }
+name = 'XGIMI RS 20 Plus New'
+models = 'G0086'
+app_prefix = 'Rs20PlusNew'
+installer_id = 'rs20plusnew'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS 20 Plus New (G0086). Data only, read by tools/build/build.py; the RS 20 recipe
+# (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+codename = { fact = 'codename' }
+model = 'G0086'
+'var.NAME' = 'XGIMI RS 20 Plus New'
+'var.MODEL' = 'G0086'
+'var.TAGP' = 'rs20plusnew'
+'var.PREFIX' = 'rs20plusnew'
+# the stock firmware of this model (devices/g0086/stock.tsv) and its model prop file
+'var.FW' = 'v1650'
+'var.STOCK_MODEL_SHA' = '4b22094cc55db38958dfe1261eefa23357bbf3898bc1996e925755b30ee42ea9'
+'var.PCERT' = 'cc599564782a26940036ee30ce99e33100858cdbcf4c2a8f75c0ca6845b730b0'
+
+[catalog]
+# Lumen Installer catalog data of the RS 20 Plus New (G0086), tools/devices/installer_catalog.py: trial only
+# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# (devices/g0086/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.50/stock.tsv folder).
+tag = 'rs20plusnew-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0086/certs/ota.x509.pem devices/g0086/certs/ota_next.x509.pem'
+restore_file = 'XGIMI_HORSEPOPULAR_XR03A2.bin'
+restore_files = 'v1.6.50:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR03A2.bin'
+restore_stock = 'G0086:v1.6.50>v1.6.50'

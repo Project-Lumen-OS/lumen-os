@@ -5,8 +5,8 @@
 #   bash tools/selfbuild/make_base.sh SYSTEM_IMG GAPPS_ZIP BLOBS_TAR OUT_TAR
 #
 #   SYSTEM_IMG  out/target/product/generic_arm64/system.img of `breakfast gsi_tv_arm64; m systemimage`
-#               (docs/selfbuild: pinned source lineage/manifests/lumen-lineage-21.xml, WITH_DEXPREOPT flags
-#               of lineage/z9x_build_loop.sh)
+#               (pinned source lineage/manifests/lumen-lineage-21.xml; build-logic/base/base.sh build g0082, the
+#               WITH_DEXPREOPT flags of the [base] table of devices/g0082/model.toml)
 #   GAPPS_ZIP   MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip, the zip= line of
 #               release/ota/image/gapps_allow.txt (sha256 checked). The no-Google image removes these apps
 #               again (tools/lumen/nogms_remove.txt); they are here only so the base has the same layout

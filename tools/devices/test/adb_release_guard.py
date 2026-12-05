@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+"""adb_release_guard.py: no release image of any model is an adb shell for the whole LAN.
+
+    python3 -B tools/devices/test/adb_release_guard.py [--root GSI] [--quiet]     exit 0 green, 1 red
+
+For every model with a build descriptor (devices/<c>/build.conf: its [build] table of model.toml and the family TOMLs
+it extends, tools/devices/layered.py), every release version its version= takes (a kind
+whose pattern takes x.y.z or x.y.z-betaN: the kind a published beta is built from) and every variant that resolves for
+it, the planned steps (tools/build/build.py plan) must give an image that:
+  1. EXISTS: a model whose descriptor knows only a test kind (tN) ships its test image as the beta; up to rs30-pub-1204
+     the RS30 recipe (G0155, G0170, G0171, RS30 old line, MIRA, AURA 3) did, with network adb open (a release made by a
+     converter of the test image names it in CONVERTERS, with the line the converter must write);
+  2. places no network adb init file (x50_netadb.rc, hb_netadb.rc: any file named *netadb*);
+  3. never sets ro.adb.secure=0, and says ro.adb.secure=1 in the file init reads last: /system/product/etc/build.prop.
+     Every stock vendor/build.prop of these firmware lines sets ro.adb.secure=0 and the GSI base's system_ext says 0 too;
+     init (Android 14 PropertyLoadBootDefaults) reads system, system_ext, vendor, odm and product in that order and a
+     later file wins, so a 1 in /system/build.prop alone loses to the vendor. The product value comes from the plan's
+     prop edits (build-logic/image/props.py apply: [product]; props.py write: the block appended to the product file;
+     else the descriptor's props= files), or from its base when the plan proves the base is a Lumen image (a base_line
+     or base_prefix step naming a Lumen build: the Z9X 1.0.9 image, whose product file the Z9X self-build checks for
+     ro.adb.secure=1, devices/g0082/image/selfbuild.tsv).
+Mutants: tools/devices/test/adb_release_mutate.py.
+"""
+import argparse
+import os
+import re
+import sys
+
+sys.dont_write_bytecode = True
+RELEASE_SAMPLES = ("1.0.10-beta1", "1.0.11-beta1", "1.0.10", "1.0.10-rc1")
+# the models whose release is a converted test image: codename -> (converter, a line it must hold)
+CONVERTERS = {"g0058": ("release/image/release_image.sh", "ro.adb.secure=1")}
+PLACE_OPS = {"place": (0, 1), "install": (1, 2), "tar_add": (1, 0), "append": (0, 1), "copy_dir": (0, 1)}
+NETADB = re.compile(r"netadb", re.I)
+KEY = "ro.adb.secure"
+LUMEN_BASE = re.compile(r"(=lumen-|Lumen OS )")
+
+
+def load(root):
+    sys.path[:0] = [os.path.join(root, "tools", "build"), os.path.join(root, "build-logic", "image")]
+    import build  # noqa: E402  # pyright: ignore[reportMissingImports]
+    import props  # noqa: E402  # pyright: ignore[reportMissingImports]
+    import recipe  # noqa: E402  # pyright: ignore[reportMissingImports]
+    return build, props, recipe
+
+
+def release_versions(d):
+    """[(kind, version)] of the descriptor's release kinds: one sample per kind (samples= first, else a made one)"""
+    out = []
+    for kind, rx in d.kinds():
+        cands = [s for s in d.list("samples") if rx.match(s)] + list(RELEASE_SAMPLES)
+        rel = [c for c in cands if re.fullmatch(r"\d+\.\d+\.\d+(-(beta|rc)\d+)?", c) and rx.match(c)]
+        if rel:
+            out.append((kind, rel[0]))
+    return out
+
+
+def staged_paths(build, root, d):
+    """{basename: repository path} of what the descriptor stages (flat, so a step names a file by its basename)"""
+    return {os.path.basename(f): os.path.join(root, f) for f in build.stage_files(root, d)}
+
+
+def placed_netadb(steps):
+    hits = []
+    for n, op, a in steps:
+        if op in PLACE_OPS:
+            s, t = PLACE_OPS[op]
+            for i in (s, t):
+                if i < len(a) and NETADB.search(os.path.basename(a[i])):
+                    hits.append("step %d %s %s" % (n, op, " ".join(a)))
+                    break
+    return hits
+
+
+def prop_lines(path):
+    for raw in open(path, encoding="utf-8"):
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            yield line
+
+
+def kv(line):
+    k, eq, v = line.lstrip("+").partition("=")
+    return (k, v) if eq else (None, None)
+
+
+def apply_rule(props, files, a):
+    """props.py apply EDITS MODEL ... V BID [K=V...]: (product value or None, [problems])"""
+    a, subs = props.split_subs(["apply"] + list(a))
+    subs.pop("MARK", None)
+    ed, mo, v = a[1], a[2], a[5]
+    ep, mp = files.get(os.path.basename(ed)), files.get(os.path.basename(mo))
+    bad = []
+    if not ep or not os.path.isfile(ep):
+        return None, ["prop edits %s are not staged" % os.path.basename(ed)]
+    try:
+        e = props.read_edits(ep, v, "202601010000", subs)
+    except SystemExit:
+        return None, ["props.py cannot read %s" % os.path.basename(ed)]
+    prod = None
+    for sec in ("system", "product"):
+        for op, k, val in e[sec]:
+            if k == KEY and op != "del" and val != "1":
+                bad.append("%s [%s] sets %s=%s" % (os.path.basename(ep), sec, KEY, val))
+            if k == KEY and sec == "product":
+                prod = None if op == "del" else val
+    sys_only = [op for op, k, _ in e["system"] if k == KEY and op != "del"]
+    if sys_only and prod is None:
+        bad.append("%s sets %s only in [system]: the stock vendor's %s=0 wins over it (product is read last)"
+                   % (os.path.basename(ep), KEY, KEY))
+    if mp and os.path.isfile(mp):   # the model's stock props, appended to the product file
+        for line in prop_lines(mp):
+            k, val = kv(line)
+            if k == KEY:
+                prod = val
+                if val != "1":
+                    bad.append("%s sets %s=%s" % (os.path.basename(mp), KEY, val))
+    return prod, bad
+
+
+def write_rule(recipe, files, a, flags):
+    """props.py write RECIPE ...: the block of the rows that hold for FLAGS (line, rows, text, textstrip)"""
+    rp = files.get(os.path.basename(a[0]))
+    if not rp:
+        return None, ["props recipe %s is not staged" % os.path.basename(a[0])]
+    block = []
+    for _, when, op, args in recipe.read_steps(rp):
+        if not recipe.holds(when, flags):
+            continue
+        if op == "line" and args:
+            block.append(args[0])
+        elif op in ("rows", "text", "textstrip") and args:
+            src = files.get(os.path.basename(args[0]))
+            if not src:
+                return None, ["%s names %s, which is not staged" % (os.path.basename(rp), args[0])]
+            drop = re.compile(args[1]) if op == "rows" and len(args) > 1 else None
+            block += [l for l in prop_lines(src) if not (drop and drop.search(l))]
+    prod, bad = None, []
+    for line in block:
+        k, val = kv(line)
+        if k == KEY:
+            prod = val
+            if val != "1":
+                bad.append("%s (flags %s) writes %s=%s" % (os.path.basename(rp), ",".join(sorted(flags)), KEY, val))
+    return prod, bad
+
+
+def conf_rule(root, d):
+    """no prop step in the plan: the descriptor's props= files are its prop sources"""
+    prod, bad = None, []
+    for f in d.list("props"):
+        p = os.path.join(root, f)
+        if not os.path.isfile(p):
+            bad.append("props= %s does not exist" % f)
+            continue
+        for line in prop_lines(p):
+            k, val = kv(line)
+            if k == KEY:
+                if val != "1":
+                    bad.append("%s sets %s=%s" % (f, KEY, val))
+                elif "product" in os.path.basename(f):
+                    prod = val
+    return prod, bad
+
+
+def prop_steps(steps):
+    return [(op, a) for _, op, a in steps if op in ("run", "run_root") and a[:1] == ["props.py"] and a[1:2] in (["apply"], ["write"])]
+
+
+def lumen_base(steps):
+    return any(op in ("base_line", "base_prefix") and len(a) > 1 and LUMEN_BASE.search(a[1]) for _, op, a in steps)
+
+
+def check_plan(mods, root, d, files, v, steps, others_write):
+    build, props, recipe = mods
+    bad = ["places a network adb file: %s" % h for h in placed_netadb(steps)]
+    ps = prop_steps(steps)
+    if not ps and others_write:
+        return bad, "props written by another variant"
+    prod, why, src = None, [], "props= files"
+    if not ps:
+        prod, why = conf_rule(root, d)
+    for op, a in ps:
+        if a[1] == "apply":
+            p, w = apply_rule(props, files, a[2:])
+        else:
+            p, w = write_rule(recipe, files, a[2:], v.flags)
+        prod, why = (p if p is not None else prod), why + w
+        src = "props.py %s %s" % (a[1], os.path.basename(a[2]))
+    bad += why
+    if prod == "1":
+        note = "%s: product %s=1" % (src, KEY)
+    elif lumen_base(steps):
+        note = "%s: product %s from the Lumen base" % (src, KEY)
+    else:
+        bad.append("the product build.prop does not say %s=1 (%s; the base is no Lumen image), so the stock vendor's "
+                   "%s=0 wins" % (KEY, src, KEY))
+        note = src
+    return bad, note
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
+    ap.add_argument("--quiet", action="store_true")
+    a = ap.parse_args(argv)
+    root = os.path.abspath(a.root)
+    mods = load(root)
+    build, _, recipe = mods
+    models = sorted(c for c in os.listdir(os.path.join(root, "devices"))
+                    if recipe.layered.exists(os.path.join(root, "devices", c, "build.conf")))
+    red, plans = [], 0
+    for c in models:
+        d = build.descriptor(root, c)
+        files = staged_paths(build, root, d)
+        rels = release_versions(d)
+        if not rels:
+            conv = CONVERTERS.get(c)
+            if conv and os.path.isfile(os.path.join(root, conv[0])) and conv[1] in open(os.path.join(root, conv[0]), encoding="utf-8").read():
+                if not a.quiet:
+                    print("ok   %s: releases converted by %s (%s)" % (c, conv[0], conv[1]))
+                continue
+            red.append("%s: no release version kind in %s (version=%s): its betas would be test images"
+                       % (c, "devices/%s/build.conf" % c, d.raw["version"]))
+            continue
+        for kind, ver in rels:
+            planned = []
+            for name, args in build.variants(d):
+                try:
+                    v, steps = build.plan_variant(d, ver, args, root)
+                except recipe.RecipeError:
+                    continue   # refused: no such image of this version
+                planned.append((name, v, steps))
+            if not planned:
+                red.append("%s %s (%s): no variant resolves" % (c, ver, kind))
+            writes = any(prop_steps(s) for _, _, s in planned)
+            for name, v, steps in planned:
+                plans += 1
+                bad, note = check_plan(mods, root, d, files, v, steps, writes)
+                for b in bad:
+                    red.append("%s %s %s: %s" % (c, ver, name, b))
+                if not bad and not a.quiet:
+                    print("ok   %s %s %s (%s): no network adb file, %s" % (c, ver, name, kind, note))
+    for r in red:
+        print("FAIL " + r)
+    print("adb_release_guard: %d models, %d release plans, %d failed" % (len(models), plans, len(red)))
+    return 1 if red else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

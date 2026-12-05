@@ -72,7 +72,7 @@ ok("SignalItem: HAL items found (%d)" % len(hal), len(hal) >= 9)
 BANNED = re.compile(r"IGmpf 194|IGmpf 275|IGmpf2 252|isPlayingHDRVideo|getCurHwCurrent|LightSensor", re.I)
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  (a model's data: its own file, else its family's, devices/README.md)
-models = sorted(c for c in os.listdir(os.path.join(G, "devices")) if os.path.isfile(os.path.join(G, "devices", c, "device.conf")))
+models = sorted(c for c in os.listdir(os.path.join(G, "devices")) if layered.exists(os.path.join(G, "devices", c, "device.conf")))
 have = {c: layered.find(os.path.join(G, "devices", c, "device.conf"), "signal.tsv") for c in models}
 ok("signal.tsv of 8 models (%d)" % len([c for c in have if have[c]]), len([c for c in have if have[c]]) >= 8)
 devs = sorted(set(p for p in have.values() if p))

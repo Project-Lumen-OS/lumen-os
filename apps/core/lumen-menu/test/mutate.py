@@ -1225,9 +1225,20 @@ def anchors():
 def main():
     if "--anchors" in sys.argv[1:]:
         anchors()
+    # every run of this process: javac reused where a mutant does not touch the compile (test/run.sh jc,
+    # apps/core/lumen-testkit/javac_cache.sh), the run ends at its first red check (the verdict is any red check)
+    cache = tempfile.mkdtemp(prefix="lumen_menu_javac.")
+    env = {"LUMEN_JAVAC_CACHE": cache, "LUMEN_FAIL_FAST": "1"}
+    try:
+        measure(env)
+    finally:
+        shutil.rmtree(cache, ignore_errors=True)
+
+
+def measure(env):
     tmp = tempfile.mkdtemp(prefix="lumen_menu_mut.")
     try:
-        rc, out = scratch.run(scratch.tree(tmp), SUITE)
+        rc, out = scratch.run(scratch.tree(tmp), SUITE, env)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if rc != 0:
@@ -1247,7 +1258,7 @@ def main():
             p = os.path.join(root, t)
             src = open(p, encoding="utf-8").read()
             open(p, "w", encoding="utf-8").write(src.replace(old, new))
-            rc, out = scratch.run(root, SUITE)
+            rc, out = scratch.run(root, SUITE, env)
             if rc != 0:
                 killed += 1
                 why = next((l for l in out.splitlines() if l.startswith("FAIL")), "red")

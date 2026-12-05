@@ -5,6 +5,7 @@
 # does not have (or drops one it has). Every mutant must turn the rule red. Reads only this repository's files.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 T=$(mktemp -d "${TMPDIR:-/tmp}/stock_facts.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 bad=0
@@ -13,6 +14,7 @@ FILES="devices vendors tools/devices"
 mk() {   # mk NAME FILE OLD NEW: a copy of the files the rule reads with one change, the rule must fail
   rm -rf "$T/r"; mkdir -p "$T/r"
   (cd "$G" && tar cf - $FILES) | tar xf - -C "$T/r"
+  desc_unfold "$T/r/$2" 2>/dev/null || :   # a descriptor of the copy as its own file (the file wins over the TOML table)
   if ! python3 -B - "$T/r/$2" "$3" "$4" <<'PY'
 import sys
 p, old, new = sys.argv[1:4]

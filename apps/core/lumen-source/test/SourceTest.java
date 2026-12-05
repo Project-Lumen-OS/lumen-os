@@ -112,13 +112,22 @@ public final class SourceTest {
                 "no dash in the card");
     }
 
+    /** The folder holds a model's device.conf (its file or its table in model.toml: tools/devices/layered.py). */
+    private static boolean hasDescriptor(File devices, File d) throws Exception {
+        File gsi = devices.getAbsoluteFile().getParentFile();
+        Process p = new ProcessBuilder("python3", "-B", new File(gsi, "tools/devices/layered.py").getPath(), "--exists",
+                new File(d, "device.conf").getPath()).redirectErrorStream(true).start();
+        p.getInputStream().readAllBytes();
+        return p.waitFor() == 0;
+    }
+
     private static TreeMap<String, SourceRule> models(File devices) throws Exception {
         TreeMap<String, SourceRule> out = new TreeMap<>();
         File[] ds = devices.listFiles();
         if (ds == null) return out;
         for (File d : ds) {
             File f = new File(d, "source.tsv");
-            if (!f.isFile() && new File(d, "device.conf").isFile()) f = family(devices, d);
+            if (!f.isFile() && hasDescriptor(devices, d)) f = family(devices, d);
             if (f != null && f.isFile()) out.put(d.getName(), SourceRule.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)));
         }
         return out;

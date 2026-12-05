@@ -14,10 +14,10 @@ the image recipes of the tree (no image, no device). Per model (MODELS below, da
 usage: check_images.py [MODEL...]      MODEL = a key of MODELS or its codename (g0155 = rs30); exit 0 green, 1 red
 """
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "devices"))
-import patch_file  # noqa: E402
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "devices"))
+import patch_file  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PERMS = ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT",
@@ -28,8 +28,8 @@ PERMS = ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONN
 # source xml), privileged route ("signature" or the privapp xml the recipe installs))
 MODELS = {
     "z9x": ("devices/g0082/app/Z9xProjector.layers", "apps/LumenProjector/core/AndroidManifest.xml",
-            ["tools/lumen_v1.sh"],
-            ("tools/lumen_v1.sh", "system/product/etc/default-permissions/z9x-projector.xml",
+            ["devices/g0082/image/selfbuild.tsv"],
+            ("devices/g0082/image/selfbuild.tsv", "system/product/etc/default-permissions/z9x-projector.xml",
              "platform/image/etc/projector-default-permissions.xml"),
             "signature"),
     "hb": ("devices/g0130/app/HbProjector.layers", "devices/g0130/app/HbProjector.manifest.diff",
@@ -43,14 +43,14 @@ MODELS = {
                "platform/image/etc/projector-default-permissions.xml"),
               "signature"),
     # the X50 and the Ultra Max start from the published Z9X 1.0.9 image (devices/g0111/image/base.sha256), whose key
-    # layouts tools/lumen_v1.sh installed
+    # layouts the Z9X recipe from a base tar installed (devices/g0082/image/selfbuild.tsv)
     "x50": ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
-            ["tools/lumen_v1.sh"],
+            ["devices/g0082/image/selfbuild.tsv"],
             ("devices/g0111/image/steps.tsv", "{sys}/product/etc/default-permissions/x50-projector.xml",
              "apps/LumenProjector/host/activity/image/x50-projector.xml"),
             "signature"),
     "x50max": ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "apps/LumenProjector/host/activity/AndroidManifest.xml",
-               ["tools/lumen_v1.sh"],
+               ["devices/g0082/image/selfbuild.tsv"],
                ("devices/g0111/image/steps.tsv", "{sys}/product/etc/default-permissions/x50-projector.xml",
                 "apps/LumenProjector/host/activity/image/x50-projector.xml"),
                "signature"),

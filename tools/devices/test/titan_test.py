@@ -258,7 +258,7 @@ def catalog_cases(c, mc, iid, prod, *_):
     check(conf.get("tag") == iid + "-{version}" and conf.get("image") == "lumen-os-%s-{version}-nogms-system.img" % iid
           and conf.get("beta_manifest") == chan and "certs" not in conf,
           "%s catalog: its own tag, the updates release image, its own beta channel (certificates in installer.conf)" % c)
-    inst = ix.read_conf(D / "installer.conf") if (D / "installer.conf").exists() else {}
+    inst = ix.read_conf(D / "installer.conf") if registry.layered.exists(str(D / "installer.conf")) else {}
     check(inst.get("status") == "supported" and inst.get("profile") == iid and inst.get("beta_manifest") == chan
           and inst.get("beta_channel") == iid + "-beta" and inst.get("beta_device") == iid
           and inst.get("beta_image") == "lumen-os-%s-{version}-nogms-system.img" % iid

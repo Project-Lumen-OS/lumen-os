@@ -6,7 +6,8 @@ each model of the registry: what its image is built from is recorded, and any ch
   gate.py [--root GSI] check  [--model C ...] [--apk]   compare with the records, exit 1 on any change or no record
   gate.py [--root GSI] record [--model C ...] [--apk]   write the records (devices/_baseline/gate/<codename>.tsv)
   gate.py [--root GSI] show   --model C                 the record lines the tree gives now
-  gate.py [--root GSI] pins   [--model C ...]           run the pin rebuild check of each model in pins.tsv
+  gate.py [--root GSI] pins   [--model C ...] [--full] [--record]
+                                                        the pin rebuild check of each model in pins.tsv (Mac)
 
 What a record holds (one file per model, the same lines for every model):
   tools   sha256 of the shared build inputs (the APK step: apps/build_apk.sh and build-logic ApkBuilder.kt, apps/sdk,
@@ -18,10 +19,14 @@ What a record holds (one file per model, the same lines for every model):
   input   PATH, the sha256 of an image input the tree does not track (boot animation, stock analysis tables): a checkout
           with another copy is named by path
   pin     APP, the sha256 of a prebuilt APK the image ships (devices/_baseline/gate/pins.tsv names the model's pin
-          folder and the check that rebuilds each pin from its commit)
+          folder, the record of its pin check and its input spec)
   patch   FIX, RULE, RESULT: a fix of tools/base_patch the image carries (patch_lines): each patches.tsv row (every
           image signs its base APKs through it), the services.jar fix of the model's base (build.conf framework=) and
           'tool', the code that builds and swaps them. A check names the fix whose rule or pinned result moved.
+The pin check (pins; part of every record unless --no-pins): every pinned APK of a model with pins rebuilds byte for
+byte from its sources, or, with a row in the pin folder's next.tsv, HEAD builds the accepted next-release sha256 and
+the pin rebuilds from its pin commit; any change of an input the model's pin_inputs.tsv names since the recorded green
+run is judged by its rule rows (rebuild, or red when no rebuild can prove it). Log: build/gate/pins_<model>.log.
 A shared change shows as a changed app line in every model it reaches, never as one model's special case: the
 re-record after a proven refactor is one 'gate.py record' for every model, its diff the list of what changed where.
 Exit 0 green, 1 red, 2 usage.
@@ -88,8 +93,7 @@ def models(root):
 def image_inputs(root, c):
     _, layered, _ = devices(root)
     conf = os.path.join(root, "devices", c, "build.conf")
-    paths = set(os.path.relpath(p, root) for p in [conf] + [os.path.join(root, f) for f in
-                                                           layered_files(root, conf)])
+    paths = set(os.path.relpath(os.path.join(root, f), root) for f in layered_files(root, conf))
     for k, v in layered.effective(conf).items():
         for w in v.replace(",", " ").split():
             w = w.split("=", 1)[-1]
@@ -103,7 +107,7 @@ def image_inputs(root, c):
 
 
 def layered_files(root, conf):
-    out = subprocess.run([sys.executable, "-B", os.path.join(root, "tools/devices/layered.py"), "--files", conf],
+    out = subprocess.run([sys.executable, "-B", os.path.join(root, "tools/devices/layered.py"), "--sources", conf],
                          cwd=root, capture_output=True, text=True).stdout
     return [ln.strip() for ln in out.splitlines() if ln.strip()]
 
@@ -151,7 +155,7 @@ def pins(root, c):
             w = ln.rstrip("\n").split("\t")
             if len(w) >= 3 and not ln.startswith("#") and w[0] == c:
                 rows.append(w)
-    for _, folder, _check in rows:
+    for folder in (w[1] for w in rows):
         lst = os.path.join(root, folder, "PINS.sha256")
         for ln in (open(lst, encoding="utf-8") if os.path.isfile(lst) else []):
             w = ln.split()
@@ -311,6 +315,410 @@ def head(root):
                           text=True).stdout.strip()
 
 
+# ------------------------------------------------------------------ pins: the pin rebuild check of a model with pins
+# pins.tsv row: model, pin folder, record (sha256 of every input of the last green run), input spec (the model's
+# pin_inputs.tsv: what is hashed and how a change is judged). Every pinned APK must rebuild byte for byte from its
+# sources, or (pin folder next.tsv: app, pin commit, accepted sha256) HEAD builds the accepted next-release sha256 AND
+# the pin rebuilds from its pin commit. Nothing expected is written in the code: pins (PINS.sha256), versions (aapt2
+# dump badging of each pin) and the inputs are read at run time; builds run in a scratch dir (BUILD_DIR set).
+
+def pin_spec(root, path):
+    s = {"apps": [], "tree": [], "file": [], "drop": [], "rule": [], "tmdb": [], "gone": [], "native": [],
+         "check": []}
+    for ln in open(os.path.join(root, path), encoding="utf-8"):
+        if ln.startswith("#") or not ln.strip():
+            continue
+        w = ln.rstrip("\n").split("\t")
+        s[w[0]].append(w[1:] if len(w) > 2 else w[1])
+    return s
+
+
+def pin_inputs(root, spec):
+    import re
+    out = set()
+    dirs = sorted(d.rstrip("/") for g in spec["apps"] for d in glob.glob(os.path.join(root, g) + "/")
+                  if os.path.isdir(d))
+    dirs = [os.path.relpath(d, root) for d in dirs]
+    p = os.path.join(root, "apps/app_dirs.tsv")
+    for ln in (open(p, encoding="utf-8") if os.path.isfile(p) else []):
+        w = ln.rstrip("\n").split("\t")
+        if not ln.startswith("#") and len(w) > 1 and w[1].startswith("apps/"):
+            dirs.append(w[1].rstrip("/"))
+    for a in dirs:
+        if os.path.isfile(os.path.join(root, a, "AndroidManifest.xml")):
+            out.add(a + "/AndroidManifest.xml")
+        for s in ("src", "res", "assets", "lib", "stub", "jni"):
+            if os.path.isdir(os.path.join(root, a, s)):
+                out |= set(walk_files(root, a + "/" + s))
+    for t in spec["tree"]:
+        out |= set(walk_files(root, t))
+    out |= set(spec["file"])
+    rx = [re.compile(r) for r in spec["drop"]]
+    return sorted((f for f in out if not any(r.search(f) for r in rx)), key=lambda f: f.encode())
+
+
+def walk_files(root, rel):   # find REL -type f (a file: itself, a missing path: nothing), no symlinked dirs
+    p = os.path.join(root, rel)
+    if os.path.isfile(p) and not os.path.isdir(p):
+        return [rel]
+    out = []
+    for d, ds, fs in os.walk(p):
+        out += [os.path.relpath(os.path.join(d, f), root) for f in fs if os.path.isfile(os.path.join(d, f))
+                and not os.path.islink(os.path.join(d, f))]
+    return out
+
+
+def pin_hash(root, files):
+    rows = {}
+    for f in files:
+        p = os.path.join(root, f)
+        rows[f] = sha_file(p) if os.path.isfile(p) else "missing"
+    return rows
+
+
+def pin_rows_text(rows):
+    return "".join("%s  %s\n" % (rows[f], f) for f in sorted(rows, key=lambda f: f.encode()))
+
+
+class PinRun:
+    def __init__(self, root, c, folder, record, spec_path, full, do_record, rerecord=False):
+        self.root, self.c, self.folder, self.record, self.rerecord = root, c, folder, record, rerecord
+        self.spec = pin_spec(root, spec_path)
+        self.full, self.do_record, self.red = full, do_record, 0
+        os.makedirs(os.path.join(root, "build/gate"), exist_ok=True)
+        self.log = open(os.path.join(root, "build/gate", "pins_%s.log" % c), "w")
+
+    def say(self, s):
+        print(s)
+        self.log.write(s + "\n")
+        self.log.flush()
+
+    def bad(self, s):
+        self.red = 1
+        self.say("RED: " + s)
+
+    def sh(self, cmd, cwd=None, env=None):
+        return subprocess.run(cmd, shell=isinstance(cmd, str), cwd=cwd or self.root, env=env, capture_output=True,
+                              text=True)
+
+    def pinned(self):
+        return sorted((f[:-4] for f in os.listdir(os.path.join(self.root, self.folder)) if f.endswith(".apk")),
+                      key=lambda n: n.encode())
+
+    def pin_of(self, n):
+        p = os.path.join(self.root, self.folder, "PINS.sha256")
+        got = ""
+        for ln in (open(p, encoding="utf-8") if os.path.isfile(p) else []):
+            w = ln.split()
+            if not ln.startswith("#") and len(w) == 2 and w[1] == n + ".apk":
+                got = w[0]
+        return got
+
+    def next_of(self, n, col):
+        p = os.path.join(self.root, self.folder, "next.tsv")
+        got = ""
+        for ln in (open(p, encoding="utf-8") if os.path.isfile(p) else []):
+            w = ln.rstrip("\n").split("\t")
+            if not ln.startswith("#") and w[0] == n and len(w) > col - 1:
+                got = w[col - 1]
+        return got
+
+    def as_apk(self, p):   # a path of a renamed folder (apps/app_dirs.tsv) as the same path under apps/<APK name>
+        t = os.path.join(self.root, "apps/app_dirs.tsv")
+        rows = [ln.rstrip("\n").split("\t") for ln in (open(t, encoding="utf-8") if os.path.isfile(t) else [])
+                if not ln.startswith("#")]
+        for pre in ("apps/overlays/", "apps/"):
+            if p.startswith(pre) and "/" in p[len(pre):]:
+                d, rest = p[len(pre):].split("/", 1)
+                n = next((w[0] for w in rows if len(w) > 1 and w[1] == pre + d), None)
+                if n:
+                    return "apps/%s/%s" % (n, rest)
+                if pre == "apps/overlays/":
+                    continue
+                break
+        return p
+
+    def judge(self, changed, apks):
+        import fnmatch
+        rebuild, every = [], False
+        for st, p in changed:
+            q = self.as_apk(p)
+            what = next((r[1] for r in self.spec["rule"] if fnmatch.fnmatchcase(q, r[0])), "image")
+            first = q[len("apps/"):].split("/", 1)[0] if q.startswith("apps/") else ""
+            if what == "shared":
+                self.say("  %s %s  (shared build input: every pinned APK is rebuilt)" % (st, p))
+                every = True
+            elif what == "pin-apk":
+                n = os.path.basename(p)[:-4]
+                if st == "D":
+                    self.say("  %s %s" % (st, p))
+                    self.bad("pinned APK %s.apk removed" % n)
+                else:
+                    self.say("  %s %s  (rebuild %s, for the report)" % (st, p, n))
+                    rebuild.append(n)
+                    self.bad("pin changed since the recorded green run: %s (the owner confirms the new pin, then "
+                             "re-record)" % p)
+            elif what == "pin-list":
+                self.say("  %s %s  (pin list: every pinned APK is rebuilt, for the report)" % (st, p))
+                every = True
+                self.bad("pin list changed since the recorded green run: %s (the owner confirms it, then re-record)"
+                         % p)
+            elif what == "build":
+                self.say("  %s %s  (build input of the assembled apps: every pinned APK is rebuilt)" % (st, p))
+                every = True
+            elif what == "jni":
+                if first in apks:
+                    self.say("  %s %s" % (st, p))
+                    self.bad("native source of %s changed, no rebuild can prove it (build_apk.sh never compiles "
+                             "jni/): %s" % (first, p))
+                else:
+                    self.say("  %s %s  (not a pinned APK, not in the image)" % (st, p))
+            elif what == "app":
+                if first in apks:
+                    self.say("  %s %s  (rebuild %s)" % (st, p, first))
+                    rebuild.append(first)
+                else:
+                    self.say("  %s %s  (not a pinned APK, not in the image)" % (st, p))
+            else:
+                self.say("  %s %s" % (st, p))
+                self.bad("image input changed, no rebuild can prove it: %s" % p)
+        return list(dict.fromkeys(rebuild)), every
+
+    def src_of(self, tree, n, out):
+        """the source dir build_apk.sh builds for app n of tree: its recipe assembled into out (with the tree's own
+        assemble_app.py: an old pin commit has its own), or apps/<name> itself when it has no recipe there"""
+        code = ('import sys, os; sys.path.insert(0, "tools/devices")\nimport assemble_app as a\n'
+                'c = sys.argv[2] if os.path.isdir("devices/" + sys.argv[2]) else sys.argv[3]\n'
+                'r = a.find_recipe(".", c, sys.argv[1])\n'
+                'fam = r and ("/devices/_family/" in "/" + os.path.relpath(r, ".") or '
+                'os.path.relpath(r, ".").startswith("vendors/"))\n'
+                'print(("--device %s --app %s" % (c, sys.argv[1])) if fam else r) if r and '
+                'a.parse(".", r, c if fam else None)["identical"] != "allow" else print("")')
+        if not os.path.isfile(os.path.join(tree, "tools/devices/assemble_app.py")):
+            return None
+        r = self.sh([sys.executable, "-B", "-c", code, n, self.c, self.old_dir()], cwd=tree)
+        if r.returncode:
+            return None
+        r = r.stdout.strip()
+        if not r:
+            d = self.sh([sys.executable, "-B", os.path.join(self.root, "tools/devices/assemble_app.py"), "--root",
+                         tree, "--app-dir", n]).stdout.strip()
+            return os.path.join(tree, d)
+        a = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py"] + r.split() + ["--out", out, "--quiet"],
+                    cwd=tree)
+        open(out + ".log", "w").write(a.stdout + a.stderr)
+        return out if a.returncode == 0 else None
+
+    def old_dir(self):   # the model's folder name before the model-code rename (devices/ALIASES.tsv)
+        p = os.path.join(self.root, "devices/ALIASES.tsv")
+        for ln in (open(p, encoding="utf-8") if os.path.isfile(p) else []):
+            w = ln.rstrip("\n").split("\t")
+            if not ln.startswith("#") and len(w) > 1 and w[1] == self.c:
+                return w[0]
+        return self.c
+
+    def build(self, tree, src, out, vc, vn, key, bdir):
+        env = dict(os.environ, BUILD_DIR=bdir, VERSION_CODE=vc, VERSION_NAME=vn, TMDB_KEY_FILE=key)
+        r = self.sh(["sh", "apps/build_apk.sh", src, out], cwd=tree, env=env)
+        open(out + ".log", "w").write(r.stdout + r.stderr)
+        return r.returncode == 0 and os.path.isfile(out)
+
+    def at_commit(self, n, cm, vc, vn, key):
+        d = os.path.join(self.w, "at_" + cm)
+        if not os.path.isdir(d):
+            dv = ["devices/" + self.c]
+            if self.sh(["git", "cat-file", "-e", "%s:devices/%s" % (cm, self.c)]).returncode:
+                dv = ["devices/" + self.old_dir()]
+            dv += [f for f in ("devices/_family", "devices/_vendor", "devices/ALIASES.tsv", "vendors")
+                   if self.sh(["git", "cat-file", "-e", "%s:%s" % (cm, f)]).returncode == 0]
+            os.makedirs(d)
+            if self.sh("git archive %s apps tools/devices %s | tar -x -C '%s'" % (cm, " ".join(dv), d)).returncode:
+                return ""
+            for a in self.spec["native"]:
+                pin = os.path.join(self.root, self.folder, a + ".apk")
+                ad = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py", "--root", d, "--app-dir", a]
+                             ).stdout.strip()
+                if os.path.isdir(os.path.join(d, ad)) and os.path.isfile(pin):
+                    if self.sh(["unzip", "-q", "-o", pin, "lib/*"], cwd=os.path.join(d, ad)).returncode:
+                        return ""
+        src = self.src_of(d, n, os.path.join(self.w, "at_tree_" + n))
+        out = os.path.join(self.w, n + ".at.apk")
+        if not src or not self.build(d, src, out, vc, vn, key, os.path.join(self.w, "at_" + n)):
+            return ""
+        return sha_file(out)
+
+    def run(self):
+        import datetime as dt
+        import fnmatch
+        root = self.root
+        sdk = os.environ.get("ANDROID_SDK", os.path.expanduser("~/Library/Android/sdk"))
+        aapt2 = os.path.join(os.environ.get("BUILD_TOOLS", os.path.join(sdk, "build-tools/36.0.0")), "aapt2")
+        if not os.access(aapt2, os.X_OK):
+            self.say("gate pins: missing %s" % aapt2)
+            return 2
+        if os.access("/usr/libexec/java_home", os.X_OK):
+            r = self.sh(["/usr/libexec/java_home", "-v", "21"])
+            if r.returncode:
+                self.say("gate pins: needs JDK 21 (/usr/libexec/java_home -v 21)")
+                return 2
+            os.environ["JAVA_HOME"] = r.stdout.strip()
+        elif not self.sh("'%s/bin/javac' -version 2>&1 | grep -q '^javac 21\\.'" %
+                         os.environ.get("JAVA_HOME", "/nonexistent")).returncode == 0:
+            self.say("gate pins: needs JAVA_HOME = JDK 21")
+            return 2
+        self.w = tempfile.mkdtemp(prefix="gate_pins.", dir=os.environ.get("TMPDIR"))
+        self.say("gate pins %s: %s full=%d record=%d scratch=%s" % (self.c, dt.datetime.now().strftime(
+            "%Y-%m-%d %H:%M:%S"), self.full, self.do_record, self.w))
+        files = pin_inputs(root, self.spec)
+        now = pin_hash(root, files)
+        open(os.path.join(self.w, "inputs.now"), "w").write(pin_rows_text(now))
+        self.say("inputs: %d files" % len(now))
+        for f in files:
+            if now[f] == "missing":
+                self.bad("input missing: %s" % f)
+        apks = self.pinned()
+        rebuild = []
+        rec = os.path.join(root, self.record)
+        if os.path.isfile(rec) and not self.rerecord:
+            lines = open(rec, encoding="utf-8").read().splitlines()
+            ok = {}
+            for ln in lines:
+                if ln and not ln.startswith("#"):
+                    sha, p = ln.split("  ", 1)
+                    ok[p] = sha
+            changed = []
+            for p in sorted(set(ok) | set(now), key=lambda f: f.encode()):
+                a, b = ok.get(p), now.get(p)
+                if a != b:
+                    changed.append(("A" if a is None else "D" if b is None else "M", p))
+            self.say("changed since the recorded green run (%s): %d" % (lines[0][2:] if lines else "", len(changed)))
+            rebuild, every = self.judge(changed, apks)
+            self.full |= every
+        elif self.rerecord:   # the records round: the change was proven by the round, every pin must rebuild now
+            self.say("re-record (gate.py record): every pinned APK is rebuilt, %s is written on green" % self.record)
+            self.full = True
+        else:
+            self.say("no recorded green run (%s): every pinned APK is rebuilt" % self.record)
+            if not self.do_record:
+                self.bad("nothing recorded yet: run --full --record (plan step 0, or after the owner's OK)")
+            self.full = True
+        if self.full:
+            rebuild = apks
+        for n in apks:
+            want = self.pin_of(n)
+            have = sha_file(os.path.join(root, self.folder, n + ".apk"))
+            if want and want != have:
+                self.bad("%s/%s.apk is %s, PINS.sha256 says %s" % (self.folder, n, have, want))
+        nb = 0
+        for n in rebuild:
+            pin = os.path.join(self.folder, n + ".apk")
+            gone = next((g for g in self.spec["gone"] if fnmatch.fnmatchcase(n, g[0])), None)
+            if gone:
+                self.bad("%s: %s, delete %s" % (n, gone[1], pin))
+                continue
+            d = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py", "--app-dir", n]).stdout.strip()
+            recipes = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py", "--recipes", self.c]).stdout
+            if not os.path.isfile(os.path.join(root, d, "AndroidManifest.xml")) and \
+                    not os.path.isfile(os.path.join(root, d, "app.layers")) and \
+                    n not in [ln.split("\t")[0] for ln in recipes.splitlines()]:
+                self.bad("%s: no source tree %s" % (n, d))
+                continue
+            badge = self.sh([aapt2, "dump", "badging", pin]).stdout.split("\n")[0]
+            import re
+            vc = (re.search(r" versionCode='([^']*)'", badge) or [None, ""])[1]
+            vn = (re.search(r" versionName='([^']*)'", badge) or [None, ""])[1]
+            if not vc or not vn:
+                self.bad("%s: cannot read the version of %s" % (n, pin))
+                continue
+            key = pinkey = ""
+            deflt = os.environ.get("TMDB_KEY_FILE") or os.path.expanduser("~/.lumen-keys/tmdb.txt")
+            if n in self.spec["tmdb"]:
+                if self.sh(["unzip", "-l", pin, "assets/tmdb_key"]).returncode == 0:
+                    pinkey = deflt
+                    if not os.access(pinkey, os.R_OK):
+                        self.bad("%s: the pin carries a TMDB key, but %s is not readable" % (n, pinkey))
+                        continue
+                key = deflt
+                if not os.access(key, os.R_OK):
+                    self.bad("%s: the app ships with the TMDB key, but %s is not readable" % (n, key))
+                    continue
+            src = self.src_of(root, n, os.path.join(self.w, "tree_" + n))
+            if not src:
+                self.bad("%s: its recipe does not assemble (%s/tree_%s.log)" % (n, self.w, n))
+                continue
+            out = os.path.join(self.w, n + ".apk")
+            if not self.build(root, src, out, vc, vn, key, os.path.join(self.w, n)):
+                self.bad("%s: build failed (%s.log)" % (n, out))
+                continue
+            nb += 1
+            got, have, want = sha_file(out), sha_file(os.path.join(root, pin)), self.pin_of(n)
+            nxt, ncm = self.next_of(n, 3), self.next_of(n, 2)
+            if got == have and (not want or got == want):
+                self.say("  %s %s/%s: identical to the pin (%s)%s" % (n, vn, vc, got, ", PINS.sha256 too" if want
+                                                                       else ""))
+                if nxt:
+                    self.bad("%s: HEAD rebuilds the pin again, its %s/next.tsv row is stale (remove it, re-record)"
+                             % (n, self.folder))
+            elif nxt and got == nxt:
+                at = self.at_commit(n, ncm, vc, vn, pinkey)
+                if at and at == have and (not want or at == want):
+                    self.say("  %s %s/%s: HEAD builds the accepted next-release APK (%s, next.tsv); the pin rebuilds "
+                             "from %s (%s)" % (n, vn, vc, got, ncm, at))
+                else:
+                    self.bad("%s %s/%s: HEAD builds the accepted next-release APK, but %s builds %s, pinned %s" % (
+                        n, vn, vc, ncm, at or "nothing (%s/%s.at.apk.log)" % (self.w, n), have))
+            else:
+                ent = lambda a: self.sh("unzip -p '%s' classes.dex 2>/dev/null | shasum -a 256" % a).stdout
+                has = lambda a: self.sh(["unzip", "-l", a, "classes.dex"]).returncode == 0
+                if has(os.path.join(root, pin)) or has(out):
+                    what = ("resources / signature (classes.dex identical)" if ent(os.path.join(root, pin)) ==
+                            ent(out) else "code (classes.dex differs)")
+                else:
+                    what = "resources / signature (no code)"
+                self.bad("%s %s/%s: rebuilt %s, pinned %s%s%s: %s" % (n, vn, vc, got, have, ", PINS.sha256 " + want
+                                                                      if want else "", ", accepted next-release " +
+                                                                      nxt if nxt else "", what))
+        self.say("rebuilt: %d of %d planned (%d pinned APKs)" % (nb, len(rebuild), len(apks)))
+        for name, cmd in self.spec["check"]:
+            r = self.sh(cmd.replace("{work}", self.w))
+            o = (r.stdout + r.stderr).strip()
+            if r.returncode == 0:
+                self.say("  %s: %s" % (name, o.splitlines()[-1] if o else "OK"))
+            else:
+                self.bad("%s: %s" % (name, o))
+        end = pin_hash(root, pin_inputs(root, self.spec))
+        if end != now:
+            self.bad("pin inputs changed during the run: %s" % " ".join(
+                sorted(f for f in set(end) | set(now) if end.get(f) != now.get(f))[:20]))
+        if self.red:
+            self.say("gate pins %s: RED (nothing edited, reverted or recorded; scratch kept: %s)" % (self.c, self.w))
+            return 1
+        if self.do_record:
+            os.makedirs(os.path.dirname(rec), exist_ok=True)
+            with open(rec + ".tmp", "w") as f:
+                f.write("# gate.py pins --record %s, full=%d, %d inputs\n" % (
+                    dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), self.full, len(now)))
+                f.write(pin_rows_text(now))
+            os.replace(rec + ".tmp", rec)
+            self.say("recorded: %s" % self.record)
+        import shutil
+        shutil.rmtree(self.w, ignore_errors=True)
+        self.say("gate pins %s: GREEN" % self.c)
+        return 0
+
+
+def run_pins(root, ms, full, do_record, rerecord=False):
+    red = 0
+    for c in ms:
+        for row in read_pins(root, c):
+            if len(row) < 4:
+                print("gate: RED %s: pins.tsv row needs model, pin folder, record, input spec" % c)
+                red = 1
+                continue
+            red |= 1 if PinRun(root, c, row[1], row[2], row[3], full, do_record, rerecord).run() else 0
+    return red
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(HERE)))
@@ -318,6 +726,8 @@ def main(argv):
     ap.add_argument("--model", action="append")
     ap.add_argument("--apk", action="store_true")
     ap.add_argument("--full", action="store_true", help="pins: rebuild every pin, not only those whose inputs changed")
+    ap.add_argument("--record", action="store_true", help="pins: on green, write the input record of pins.tsv")
+    ap.add_argument("--no-pins", action="store_true", help="record: leave the pin record of models with pins as it is")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
     sys.path.insert(0, os.path.join(root, "tools", "devices"))
@@ -325,11 +735,7 @@ def main(argv):
     ms = [layered.resolve(root, c) for c in a.model] if a.model else models(root)
     red = 0
     if a.cmd == "pins":   # the pin rebuild check of every model whose image ships prebuilt APKs (pins.tsv)
-        for c in ms:
-            for row in read_pins(root, c):
-                cmd = row[2] + (" --full" if a.full else "")
-                print("gate: %s pins: %s" % (c, cmd))
-                red |= 1 if subprocess.call(cmd, shell=True, cwd=root) else 0
+        red = run_pins(root, ms, a.full, a.record)
         print("gate: pins %s" % ("RED" if red else "GREEN"))
         return red
     with tempfile.TemporaryDirectory(prefix="gate_") as work:
@@ -370,6 +776,10 @@ def main(argv):
                 print("gate: RED %s: %s" % (c, x))
             red |= 1 if d else 0
             print("gate: %s %s" % (c, "changed (%d)" % len(d) if d else "GREEN"))
+    if a.cmd == "record" and not a.no_pins and not red:   # one round records both: every pin rebuilds, then its inputs
+        pr = run_pins(root, ms, True, True, rerecord=True)
+        print("gate: pins %s" % ("RED, pin record not written" if pr else "GREEN, recorded"))
+        red |= pr
     print("gate: %s (%d models)" % ("RED" if red else "GREEN", len(ms)))
     return red
 

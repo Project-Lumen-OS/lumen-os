@@ -114,6 +114,10 @@ def mutate(base, clean, name, edits):
     subprocess.run(["cp", "-al", clean, tree], check=True)
     for rel, old, new in edits:
         p = os.path.join(tree, rel)
+        if not os.path.isfile(p):   # a descriptor held by its folder's TOML: its own text, written as a file, wins
+            s = layered.read_text(p)
+            open(p + ".tmp", "w", encoding="utf-8").write(s)
+            os.rename(p + ".tmp", p)
         s = open(p, encoding="utf-8").read()
         if s.count(old) != 1:
             return name, "BROKEN", "%s: %r found %d times" % (rel, old[:60], s.count(old))

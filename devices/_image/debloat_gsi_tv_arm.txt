@@ -1,5 +1,5 @@
 # The debloat shared by every image built on the 32-bit LineageOS 21 TV GSI base (lineage_gsi_tv_arm: HB, Play 6):
-# AOSP and GSI leftovers (the Z9X REMOVE list of tools/lumen_v1.sh, arm names), emulator and phone overlays, the
+# AOSP and GSI leftovers (the Z9X list devices/g0082/image/self_remove.txt, arm names), emulator and phone overlays, the
 # SetupWraith overlays, the LineageOS updater, and the VNDK APEXes no supported vendor uses. Each device list adds
 # its own lines (its VNDK, its setup choice). Every path must be in the base and nothing else may vanish
 # (tools/build/tree.py remove); no APEX that puts jars on the classpath and no provisioning app (keep-rules).

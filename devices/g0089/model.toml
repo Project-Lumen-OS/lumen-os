@@ -1,0 +1,39 @@
+# devices/g0089/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/firmware/rs20-1.6.50'
+
+[facts]   # given by more than one kind of this folder
+codename = 'g0089'
+
+[device]
+# XGIMI RS 20 Pro Max Highlight (G0089, stock Product_athenapromasterhl, USB file XGIMI_HORSEPOPULAR_XR07A2.bin): the model keys only (devices/g0089/stock.tsv).
+codename = { fact = 'codename' }
+name = 'XGIMI RS 20 Pro Max Highlight'
+models = 'G0089'
+app_prefix = 'Rs20ProMaxHb'
+installer_id = 'rs20promaxhb'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS 20 Pro Max Highlight (G0089). Data only, read by tools/build/build.py; the RS 20 recipe
+# (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+codename = { fact = 'codename' }
+model = 'G0089'
+'var.NAME' = 'XGIMI RS 20 Pro Max Highlight'
+'var.MODEL' = 'G0089'
+'var.TAGP' = 'rs20promaxhighbrightness'
+'var.PREFIX' = 'rs20promaxhighbrightness'
+# the stock firmware of this model (devices/g0089/stock.tsv) and its model prop file
+'var.FW' = 'v1650'
+'var.STOCK_MODEL_SHA' = '2eca9dceecc942d1402ceba519843a65c1e8e1d7da3a8870513e656ae716518f'
+'var.PCERT' = '505350a20a709d46999e314316568876e83e9b876e4c1bb023a15ffea034a70c'
+
+[catalog]
+# Lumen Installer catalog data of the RS 20 Pro Max Highlight (G0089), tools/devices/installer_catalog.py: trial only
+# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# (devices/g0089/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.50/stock.tsv folder).
+tag = 'rs20promaxhighbrightness-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0089/certs/ota.x509.pem devices/g0089/certs/ota_next.x509.pem'
+restore_file = 'XGIMI_HORSEPOPULAR_XR07A2.bin'
+restore_files = 'v1.6.50:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR07A2.bin'
+restore_stock = 'G0089:v1.6.50>v1.6.50'

@@ -27,14 +27,14 @@ def ok(what, cond):
 
 
 def copy_tree():
-    """The parts of the tree cast_models reads: devices/*/{build,device,cast}.conf + menu.json and the table."""
+    """The parts of the tree cast_models reads: devices/*/model.toml (the descriptors) + menu.json and the table."""
     t = tempfile.mkdtemp()
     for c in os.listdir(os.path.join(G, "devices")):
         src = os.path.join(G, "devices", c)
-        if not os.path.isfile(os.path.join(src, "build.conf")):
+        if not layered.exists(os.path.join(src, "build.conf")):
             continue
         os.makedirs(os.path.join(t, "devices", c))
-        for f in ("build.conf", "device.conf", "cast.conf", "menu.json"):
+        for f in ("model.toml", "build.conf", "device.conf", "cast.conf", "menu.json"):
             if os.path.isfile(os.path.join(src, f)):
                 shutil.copy(os.path.join(src, f), os.path.join(t, "devices", c, f))
     # the family files the descriptors include and the vendor layer (vendors/, tools/devices/layered.py)
@@ -47,6 +47,7 @@ def copy_tree():
 
 def edit(root, rel, old, new):
     p = os.path.join(root, rel)
+    layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
     s = open(p, encoding="utf-8").read()
     assert old in s, (rel, old)
     open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
@@ -62,7 +63,7 @@ def main():
     # every registry model with a build recipe, by the registry's own reader (no hand count: G0170 made it ten)
     import devices as registry
     ok("every shipping device", devs == sorted(c for c in registry.load(G)
-                                               if os.path.isfile(os.path.join(G, "devices", c, "build.conf"))) and len(devs) >= 10)
+                                               if layered.exists(os.path.join(G, "devices", c, "build.conf"))) and len(devs) >= 10)
     ok("Play 6 offers no 4K", "G0058\tdragon_healthy\tarm32\t0" in cast_models.table(G))
     vp = lambda rel: layered.vendor_path(G, rel)  # noqa: E731
     xu, tm = vp("lines/x50-ultra/x50-ultra.build.conf"), vp("lines/titan/titan.menu.json")
@@ -91,7 +92,7 @@ def main():
             shutil.rmtree(t)
     t = copy_tree()
     try:
-        os.remove(os.path.join(t, "devices", "g0111", "cast.conf"))
+        layered.drop(os.path.join(t, "devices", "g0111", "cast.conf"))
         ok("red: a device without cast.conf", red(t))
     finally:
         shutil.rmtree(t)

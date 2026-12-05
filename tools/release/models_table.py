@@ -64,7 +64,7 @@ def guide(c):
 
     def wire(x):
         p = os.path.join(G, "devices", x, "ota.conf")
-        for line in open(p, encoding="utf-8") if os.path.exists(p) else ():
+        for line in naming.devices.layered.open_text(p) if naming.devices.layered.exists(p) else ():
             if line.startswith("wire_id="):
                 return line.split("=", 1)[1].strip()
     fam = [os.path.basename(os.path.dirname(f)) for f in naming_layers(c)[1:] if layered.family_of(os.path.relpath(f, G))]
@@ -96,7 +96,7 @@ def what_of(cms):
 def rows(catalog, releases):
     by_code = {}
     for c in devices.load(G):
-        if os.path.exists(os.path.join(G, "devices", c, "catalog.conf")):
+        if naming.devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
             for code in devices.get(G, c)["models"]:
                 by_code[code] = c
     seen, out = set(), []

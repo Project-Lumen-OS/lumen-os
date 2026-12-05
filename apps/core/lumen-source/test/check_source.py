@@ -34,7 +34,7 @@ for c, app in APPS.items():
     ok(src and re.search(r"^file\s+%s\s+assets/lumen_source/source\.tsv\s*$" % re.escape(os.path.relpath(src, G)), r, re.M),
        c + ": recipe ships its source.tsv")
     ok(src is not None, c + ": devices/%s/source.tsv (or its family's)" % c)
-ok(sorted(c for c in os.listdir(os.path.join(G, "devices")) if os.path.isfile(os.path.join(G, "devices", c, "device.conf"))
+ok(sorted(c for c in os.listdir(os.path.join(G, "devices")) if layered.exists(os.path.join(G, "devices", c, "device.conf"))
           and layered.find(os.path.join(G, "devices", c, "device.conf"), "source.tsv")) == sorted(APPS),
    "source.tsv only for the projector models")
 

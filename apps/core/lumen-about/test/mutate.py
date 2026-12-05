@@ -180,6 +180,9 @@ def main():
         alive = []
         for name, (rel, old, new) in MUTANTS.items():
             f = os.path.join(tree, rel)
+            sys.path.insert(0, os.path.join(G, "tools", "devices"))
+            import layered
+            layered.unfold(f)   # a descriptor of the copy as its own file (the file wins over the TOML table)
             src = open(f, encoding="utf-8").read()
             if src.count(old) != 1:
                 print(f"BROKEN {name}: anchor found {src.count(old)} times in {rel}")

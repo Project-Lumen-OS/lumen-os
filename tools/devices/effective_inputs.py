@@ -34,7 +34,7 @@ out = {}
 entry = devices.load_all(root).get(c)
 out["registry"] = entry
 p = os.path.join(root, "devices", c, "build.conf")
-if os.path.isfile(p):
+if recipe.layered.exists(p):
     d = recipe.Descriptor(p, c)
     raw = d.raw
     order = {}
@@ -57,7 +57,9 @@ def run(cmd, cwd):
 
 def codenames(root):
     d = os.path.join(root, "devices")
-    return sorted(c for c in os.listdir(d) if not c.startswith((".", "_")) and os.path.isfile(os.path.join(d, c, "device.conf")))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    import layered
+    return sorted(c for c in os.listdir(d) if not c.startswith((".", "_")) and layered.exists(os.path.join(d, c, "device.conf")))
 
 
 def write(path, text):

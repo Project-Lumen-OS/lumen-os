@@ -16,7 +16,8 @@ appears at most once, unknown keys are an error; a list is space-separated. Keys
   vabc               yes: Virtual A/B compression (lz4, as the Z9X); no: legacy uncompressed snapshots
                      (virtual_ab_compression=false: the vendor's ro.virtual_ab.compression.enabled=false)
   sig_size           RSA signature size in bytes: 512 (an RSA-4096 OTA key)
-  scanner            the public-image check, run as: python3 -B SCANNER IMAGE --dump DUMP_EROFS (exit 0 = clean)
+  scanner            the public-image check, run as: python3 -B SCANNER --model CODENAME IMAGE --dump DUMP_EROFS
+                     (exit 0 = clean; build-logic/image/check_public.py, the model's rules are its data)
   manifest_tag       the one fixed pre-release tag that holds update-<channel>.json and .sig (never "latest")
   package_tag        the per-version pre-release tag of the packages, with {version} (e.g. z9x-hb-{version})
   repo               the GitHub repository, owner/name
@@ -122,7 +123,7 @@ def version_code(v):
 def parse(path):
     """devices/<codename>/ota.conf -> dict (list keys split); OtaError with every reason."""
     vals, errs = {}, []
-    with open(path, encoding="utf-8") as f:
+    with devices.layered.open_text(path) as f:
         for n, line in enumerate(f, 1):
             line = line.rstrip("\n")
             if not line.strip() or line.startswith("#"):
@@ -210,7 +211,7 @@ def device(root, codename, publish=False):
     if d["ota_engine"] not in ("update_engine", "none"):
         raise OtaError("%s: ota_engine %s, these tools are for update_engine only" % (d["name"], d["ota_engine"]))
     rel = "devices/%s/ota.conf" % codename
-    if not os.path.isfile(os.path.join(root, rel)):
+    if not devices.layered.exists(os.path.join(root, rel)):
         raise OtaError("%s: no %s" % (d["name"], rel))
     c = parse(os.path.join(root, rel))
     want = fwset.update_list(d["models"])
@@ -350,7 +351,8 @@ def check_image(dev, img, dump=None, scan=True):
     dump = dump or tool("dump.erofs")
     sc = os.path.join(root, c["scanner"])
     print("+ %s %s (the device's public-image check)" % (c["scanner"], os.path.basename(img)), flush=True)
-    r = subprocess.run([sys.executable, "-B", sc, img, "--dump", dump], capture_output=True, text=True) if scan else None
+    r = subprocess.run([sys.executable, "-B", sc, "--model", dev["codename"], img, "--dump", dump], capture_output=True,
+                       text=True) if scan else None
     if r is not None and r.returncode:
         tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
         raise OtaError("%s: the device's public-image check refused it: %s" % (os.path.basename(img), " | ".join(tail)))

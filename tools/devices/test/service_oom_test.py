@@ -116,7 +116,7 @@ def rc_files(root):
     sys.path.insert(0, os.path.join(root, "tools", "build"))
     import build
     out = {}
-    for conf in sorted(glob.glob(os.path.join(root, "devices", "*", "build.conf"))):
+    for conf in sorted(build.recipe.layered.glob(os.path.join(root, "devices", "*", "build.conf"))):
         c = os.path.basename(os.path.dirname(conf))
         out[c] = sorted({f for f in build.stage_files(root, build.descriptor(root, c)) if f.endswith(".rc")})
     base = set()

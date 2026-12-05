@@ -5,7 +5,7 @@
 # diagopt, otatest, dsutest; derived lumen (every image but t1), diag (diagopt or t1), info (LumenInfo: not in the
 # public release, 2026-11-04).
 # ---- inputs
-*	need	base.sha256	props.tsv	hb_prop.txt	hb_compat.rc	hb_netadb.rc	lumen_escape.rc	lumen_escape.sh	verify_tree.py	first_start_prop.txt	first_start.py	base_fixes.py	patches.tsv
+*	need	base.sha256	props.tsv	hb_prop.txt	hb_compat.rc	hb_netadb.rc	lumen_escape.rc	lumen_escape.sh	verify.py	verify.tsv	first_start_prop.txt	first_start.py	base_fixes.py	patches.tsv
 diag	need	earlylog.rc	earlylog.sh
 dsutest	need	hb_dsu_testadb.rc
 lumen	need	hb_model_props.rc	hb_model_props.tsv	hb_model_prop_dapengse.txt	hb_model_prop_dapenghm.txt	hb_model_prop_dapengfhm.txt	model_props.py	props.py
@@ -267,10 +267,10 @@ lumen	apk_apex_list	{t}/apk_apex.sha256
 *	run_root	first_start.py	check	{in}/first_start_prop.txt	{mn}/system	>first_start.log
 # the settings app (and every base APK of tools/base_patch) carries every fix of patches.tsv (devices/_image/checks/base_fixes.py)
 *	run_root	base_fixes.py	check	{in}/patches.tsv	{mn}/system	>base_fixes.log
-lumen	run_root	verify_tree.py	{mb}	{mn}	{tag}	{in}	>verify.log
+lumen	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	tag={tag}	in={in}	>verify.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 lumen	run_root	gmsprops.py	check	{in}	arm32	{mn}/system	>gmsprops.log
-t1	run_root	verify_tree.py	{mb}	{mn}	{tag}	>verify.log
+t1	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	tag={tag}	>verify.log
 *	umount	{mn}
 *	umount	{mb}
 # 7. size budget: the stock system_a (688,357,376) plus about 1.34 GB free in super

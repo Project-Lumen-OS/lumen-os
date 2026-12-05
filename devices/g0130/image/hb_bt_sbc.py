@@ -5,7 +5,7 @@
     python3 -I hb_bt_sbc.py IN_SO OUT_SO
 
 IN_SO must be the pinned base copy (/lib/libbluetooth_jni.so of the base's com.android.btservices.apex, Lumen's own
-build of the Play 6 base, lineage/patches/play6 0005). In a2dp_sbc_encoder_update the Play 6 patch 0005 compiled to
+build of the Play 6 base, lineage/patches/bt/0001). In a2dp_sbc_encoder_update the Play 6 patch 0005 compiled to
     movw r1, #44100 ; cmp r0, r1 ; itt eq ; movweq r0, #48000 ; streq.w r0, [r4, #0x49c]
 ("if (sample_rate == 44100) sample_rate = 48000"). The movweq at file offset FIX_OFF becomes movweq r0, #44100, so the
 feeding stays at the SBC rate: lumen_sbc_out_rate equals the feeding rate, the down-sampler is never used and the

@@ -19,11 +19,12 @@
 #             g0058: check K (vendors/xgimi/hal/play6-hidl/test/check_handshake.py) on its assembled Play6Projector tree
 # Once: the tests in tools/devices/test/*.sh and the publish audit (to a temp manifest; no REVIEW row).
 # Mac only, no device, no network, no key of an image. Writes only build/devices_check/ (the throwaway key) and
-# what the Z9X gate writes itself (build/play6/z9x_gate.log). Prints one line per step and a summary.
+# what the Z9X gate writes itself (build/gate/pins_g0082.log). Prints one line per step and a summary.
 # Exit 0 when every step is green, 1 otherwise, 2 usage.
 set -u
 G=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$G" || exit 2
+. "$G/tools/devices/descriptor.sh"
 REL=
 if [ "${1:-}" = "--release" ]; then REL=--release; shift; fi
 [ $# = 1 ] || { echo "usage: check.sh [--release] (CODENAME | all)" >&2; exit 2; }
@@ -116,7 +117,7 @@ for c in $DEVS; do
   step "$c.build" python3 -B tools/build/build.py check "$c"
   # the one gate, the same for every model with an image (tools/release/gate.py), and the pin rebuild of a model whose
   # image ships prebuilt APKs (devices/_baseline/gate/pins.tsv, incremental here)
-  if [ -f "devices/$c/build.conf" ]; then
+  if desc_exists "devices/$c/build.conf"; then
     step "$c.gate" python3 -B tools/release/gate.py check --model "$c"
     step "$c.pins" python3 -B tools/release/gate.py pins --model "$c"
   fi

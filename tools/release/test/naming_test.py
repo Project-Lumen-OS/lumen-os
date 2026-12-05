@@ -44,7 +44,7 @@ class Naming(unittest.TestCase):
         with self.assertRaises(SystemExit):
             naming.tag("g0111", "1.0.10 beta")
         for c in naming.devices.load(G):
-            if os.path.exists(os.path.join(G, "devices", c, "catalog.conf")):
+            if naming.devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
                 self.assertEqual(naming.of_tag(naming.tag(c, "1.0.10-beta3")), (c, "1.0.10-beta3"), c)
         # longest slug wins, channel tags and old v-tags belong to no model
         self.assertEqual(naming.of_tag("rs30ultra-1.0.10-beta4"), ("g0170", "1.0.10-beta4"))

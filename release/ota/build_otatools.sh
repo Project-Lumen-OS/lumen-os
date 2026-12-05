@@ -1,17 +1,16 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# build_otatools.sh: one-time build of the OTA host tools on the build laptop (NOT run in v1; run it
+# build_otatools.sh: one-time build of the OTA host tools on a build host (NOT run in v1; run it
 # only when the first OTA is prepared, with the owner's OK, because it is a ~10-20 min build).
 #
-#   On the laptop (container lineage-builder, same as z9x_build_loop.sh):
-#     docker run -d --name z9x-build -v ~/lineage:/src -v ~/z9x/release/ota/build_otatools.sh:/b.sh:ro \
+#   On a build host with the synced tree (build-logic/base/base.sh sync), in the lineage-builder container:
+#     docker run -d --name lumen-otatools -v "$LINEAGE:/src" -v "$PWD/release/ota/build_otatools.sh:/b.sh:ro" \
 #       -e JOBS=8 lineage-builder bash /b.sh
-#     setsid -f bash ~/lineage-docker/z9x_thermal.sh 8 >> ~/z9x_thermal.log 2>&1 < /dev/null
 #
 # Builds delta_generator (payload generation + signature insertion + verification),
 # brillo_update_payload and ota_extractor, then bundles them with their shared libraries as
-# ~/lineage/out/otatools-lumen.tar, so any Linux box (or a container) can run release/ota/make_ota.py
-# when the laptop is gone (risk R9). No key is involved: signing is split, the Mac signs hashes.
+# <tree>/out/otatools-lumen.tar, so any Linux box (or a container) can run release/ota/make_ota.py
+# without the tree (risk R9). No key is involved: signing is split, the Mac signs hashes.
 set -eo pipefail   # no -u: build/envsetup.sh reads unset variables (TOP)
 cd /src
 source build/envsetup.sh

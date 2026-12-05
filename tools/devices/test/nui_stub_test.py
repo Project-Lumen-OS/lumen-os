@@ -11,13 +11,15 @@ import re
 import sys
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
 NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
 # the registry devices that ship the stub (their model codes, the HB's G0118 among them)
 STUB_DEVICES = ("g0082", "g0130", "g0058")
 
 
 def registry_models(codename):
-    for line in open(os.path.join(G, "devices", codename, "device.conf"), encoding="utf-8"):
+    for line in layered.open_text(os.path.join(G, "devices", codename, "device.conf")):
         if line.startswith("models="):
             return set(line.split("=", 1)[1].split())
     return set()

@@ -1,0 +1,104 @@
+# devices/g0082/pin_inputs.tsv: what the pin rebuild check of tools/release/gate.py (gate.py pins, pins.tsv row g0082)
+# hashes and how it judges a change of each input since the recorded green run (devices/_baseline/arch/z9x_inputs.ok).
+# The Z9X image ships the released APKs of devices/g0082/pins: every pin must rebuild byte for byte from its sources
+# (or, with a devices/g0082/pins/next.tsv row, from its pin commit while HEAD builds the accepted next-release sha256).
+# Rows (tab separated; read top to bottom):
+#   apps   GLOB        app folders (and the apps/ folders of apps/app_dirs.tsv): AndroidManifest.xml and every file
+#                      of src res assets lib stub jni
+#   tree   PATH        every file under PATH (a file: itself; a missing path: nothing)
+#   file   PATH        one input (missing = red)
+#   drop   REGEX       inputs left out (python re.search on the path)
+#   rule   GLOB  WHAT  the judgement of a changed input, first matching row (GLOB on the path with a renamed app folder
+#                      read as apps/<APK name>, apps/app_dirs.tsv): shared / build = every pin is rebuilt (shared build
+#                      input / build input of the assembled apps), pin-apk / pin-list = a change in the pin folder (red
+#                      until the new pin is confirmed and re-recorded), image = red, no rebuild can prove it, jni = red when it is
+#                      the native source of a pinned app, app = rebuild that app when it is pinned; no row = image
+#   tmdb   APP         the app is built with the TMDB key file (TMDB_KEY_FILE, default ~/.lumen-keys/tmdb.txt)
+#   gone   GLOB TEXT   a pinned APK of that name is a stale file of an old checkout (red with TEXT)
+#   native APP         the pin's own native libs go into its tree when a pin commit is rebuilt
+#   check  NAME CMD    a shell check of the shared sources (green on exit 0; {work} = the scratch folder)
+apps	apps/Z9x*
+tree	apps/core
+tree	apps/LumenProjector
+tree	vendors
+tree	apps/i18n
+tree	apps/sdk
+tree	platform/image
+tree	devices/g0082/image/v1
+tree	devices/g0082/image/v65
+tree	devices/g0082/image/z9x_uires
+tree	devices/g0082/image/build_prop_v1.txt
+tree	devices/g0082/image/product_prop_v1.txt
+tree	devices/g0082/image/z9x_pwm_early.rc
+tree	devices/g0130/image/z9x_power_cec.rc
+tree	devices/g0130/image/z9x_power_wake.sh
+tree	devices/g0082/pins
+tree	tools/lumen
+tree	tools/sign
+tree	release/ota
+tree	devices/g0082/app
+tree	devices/g0082/apps
+tree	devices/g0082/audio
+tree	devices/g0082/overlays
+tree	vendors/xgimi/lines/z9x/app
+tree	vendors/xgimi/lines/z9x/overlays
+file	apps/build_apk.sh
+file	build-logic/src/main/kotlin/org/lumen/gradle/ApkBuilder.kt
+file	apps/check_hal_callers.py
+file	apps/check_global_keys.py
+file	devices/g0082/image/selfbuild.tsv
+file	vendors/xgimi/lines/z9x/self_inputs.py
+file	devices/g0082/image/self_base.txt
+file	devices/g0082/image/self_remove.txt
+file	devices/g0082/image/self_xgimi.txt
+file	devices/g0082/image/self_ota_head.txt
+file	devices/g0082/image/self_edition_props.txt
+file	tools/compose_tv.py
+file	devices/g0082/pins/next.tsv
+file	tools/devices/assemble_app.py
+file	tools/devices/devices.py
+file	devices/g0082/menu.json
+file	apps/app_dirs.tsv
+file	apps/updater/R_EXTRA_PACKAGES
+file	apps/updater/app.modules
+file	apps/updater/tools/UpdaterTarget.java
+file	apps/overlays/framework.layers
+file	apps/overlays/framework.features
+drop	(^|/)__pycache__/|\.pyc$|(^|/)\.DS_Store$|^vendors/[^/]+/image/diag/lumen_escape\.|^vendors/[^/]+/remotes/stock/
+drop	^vendors/[^/]+/image/(xgimi_compat\.rc|audio_policy_configuration\.xml|mtv_core_hardware\.xml)$
+rule	apps/i18n/*	shared
+rule	apps/sdk/*	shared
+rule	apps/build_apk.sh	shared
+rule	build-logic/src/main/kotlin/org/lumen/gradle/ApkBuilder.kt	shared
+rule	apps/check_hal_callers.py	shared
+rule	apps/check_global_keys.py	shared
+rule	devices/g0082/pins/*.apk	pin-apk
+rule	devices/g0082/pins/*	pin-list
+rule	platform/image/*	image
+rule	vendors/*/image/*	image
+rule	devices/g0082/image/*	image
+rule	devices/g0130/image/z9x_power_*	image
+rule	apps/core/*	build
+rule	apps/LumenProjector/*	build
+rule	vendors/*	build
+rule	devices/g0082/app/*	build
+rule	devices/g0082/apps/*	build
+rule	devices/g0082/audio/*	build
+rule	devices/g0082/overlays/*	build
+rule	devices/g0082/menu.json	build
+rule	tools/devices/assemble_app.py	build
+rule	tools/devices/devices.py	build
+rule	apps/app_dirs.tsv	build
+rule	apps/overlays/framework.*	build
+rule	apps/Z9x*/jni/*	jni
+rule	apps/Z9x*/*	app
+tmdb	Z9xHome
+gone	LumenBridge*	the 1.0.8 bridges are gone since 1.1.0
+native	Z9xAirPlay
+check	assemble Z9xProjector	python3 -B tools/devices/assemble_app.py --device g0082 --app Z9xProjector
+check	assemble HbProjector	python3 -B tools/devices/assemble_app.py --device g0130 --app HbProjector
+check	assemble Play6Projector	python3 -B tools/devices/assemble_app.py --device g0058 --app Play6Projector
+check	power_menu_test	python3 -B apps/overlays/framework/test/power_menu_test.py
+check	gen.py --check-only	python3 -B apps/i18n/gen.py --check-only
+check	Z9X HAL callers	python3 -B tools/devices/assemble_app.py --device g0082 --app Z9xProjector --out {work}/hal_tree --quiet && python3 -B apps/check_hal_callers.py {work}/hal_tree/src
+check	theme	python3 -B tools/theme/gen_theme.py --check && python3 -B tools/theme/check_theme.py && python3 -B tools/theme/check_theme.py --strict

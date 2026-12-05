@@ -17,6 +17,7 @@
 # Run: bash vendors/xgimi/image/test/test_play6_early_mik.sh   (P6_STOCK_VENDOR=<dump>/fs/vendor for the dump checks)
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 RC=$G/devices/g0058/image/play6_early_mik.rc
 V=${P6_STOCK_VENDOR:-}   # the private stock dump: logs/play6_<serial>/v1.7.116/fs/vendor, found below
 if [ -z "$V" ]; then for d in "$G"/logs/play6_*/v1.7.116/fs/vendor; do [ -f "$d/etc/init/init.fusion.rc" ] && { V=$d; break; }; done; fi
@@ -52,7 +53,7 @@ check "no diag-only line for it in the steps" '! grep -E "^diag[[:space:]]" "$G/
 STOCK=$G/vendors/xgimi/image/test/early_mik_stock.tsv
 FUSION_OK="002bb22bdc8fff87ddceda226a9b5e496424a011d845fa62f51c13ed408fdddd"   # chain order compared (kheaders..mik)
 PINFILES="/vendor/etc/init/init.fusion.rc /vendor/etc/init/hw/init.mt5889.rc /vendor/etc/init/hw/init.xgimi.gmpf.rc /vendor/bin/gmpf_main /vendor/lib/libporting.so /vendor/lib/modules/mik.ko"
-fws=$( { sed -n 's/^vendor_firmware=//p' "$G/devices/g0058/device.conf"; sed -n 's/^play6\.VENDOR_OK=//p' "$G/installer/lib/devices.conf"; } | tr ' ' '\n' | grep . | sort -u | tr '\n' ' ')
+fws=$( { desc_text "$G/devices/g0058/device.conf" | sed -n 's/^vendor_firmware=//p'; sed -n 's/^play6\.VENDOR_OK=//p' "$G/installer/lib/devices.conf"; } | tr ' ' '\n' | grep . | sort -u | tr '\n' ' ')
 check "the registry and the installer name at least one firmware" '[ -n "$fws" ]'
 for fw in $fws; do
   have=$(awk -F'\t' -v f="$fw" '$1==f {print $2}' "$STOCK" | sort | tr '\n' ' ')

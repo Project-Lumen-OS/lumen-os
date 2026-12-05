@@ -10,7 +10,7 @@ file still naming the old package would have left the remote without Bluetooth p
 package named by such a file that is NEW or CHANGED against the base (all files when no base is given) must be the
 package of an APK of the image (system, product and system_ext app / priv-app, framework-res = "android"). Files kept
 byte-equal from the Z9X base are only counted (the base names Google and phone packages a TV GSI never ships).
-verify_tree_x50.py runs problems() on the staged tree and on the image; devices/g0111/test/x50_perm_pkgs_test.sh tests
+verify.tsv runs problems() on the staged tree and on the image; devices/g0111/test/x50_perm_pkgs_test.sh tests
 it on the Mac. apkinfo.py (tools/lumen, read only, staged next to this file) parses the binary manifests.
 Exit 0 = OK, 1 = a file names a missing package, 2 = usage.
 """
@@ -60,7 +60,7 @@ def packages(root):
                     try:
                         with zipfile.ZipFile(p) as z:
                             pkg = apkinfo.manifest_facts(z.read("AndroidManifest.xml")).get("package")
-                    except Exception:  # noqa: BLE001  (an unreadable APK names nothing; verify_tree checks APKs)
+                    except Exception:  # noqa: BLE001  (an unreadable APK names nothing; the image check reads APKs)
                         continue
                     if pkg:
                         out.setdefault(pkg, os.path.relpath(p, root))

@@ -31,7 +31,7 @@ import layered  # noqa: E402
 import menu_layers  # noqa: E402
 def on_recipe(steps):
     """The models whose build.conf (with its family files) names STEPS: no hand list."""
-    return [c for c in sorted(os.listdir(os.path.join(G, "devices"))) if os.path.isfile(os.path.join(G, "devices", c, "build.conf"))
+    return [c for c in sorted(os.listdir(os.path.join(G, "devices"))) if layered.exists(os.path.join(G, "devices", c, "build.conf"))
             and layered.effective(os.path.join(G, "devices", c, "build.conf")).get("steps") == steps]
 
 
@@ -72,7 +72,7 @@ for d in sorted(os.listdir(os.path.join(G, "devices"))):
     dc = os.path.join(G, "devices", d, "device.conf")
     if not os.path.isfile(mj):
         continue
-    if os.path.isfile(dc) and layered.effective(dc).get("image") == "none":
+    if layered.exists(dc) and layered.effective(dc).get("image") == "none":
         continue  # data without an image recipe yet (devices.py image=none): no image to drop the overlay from
     feats = menu_layers.effective(mj).get("features", {})
     hs = feats.get("network.hotspot")

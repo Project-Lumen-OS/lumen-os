@@ -41,11 +41,13 @@ def run(*a):
 def prop_files():
     """(descriptor, prop file) of every X50-family descriptor: the PROPF values of its build.conf and includes"""
     out = set()
-    for conf in sorted(glob.glob(os.path.join(G, "devices", "*", "build.conf"))):
+    sys.path.insert(0, os.path.join(G, "tools", "devices"))
+    import layered
+    for conf in sorted(layered.glob(os.path.join(G, "devices", "*", "build.conf"))):
         dev = os.path.basename(os.path.dirname(conf))
         text, todo = "", [conf]
         while todo:
-            t = open(todo.pop()).read()
+            t = layered.read_text(todo.pop())
             text += t
             todo += [os.path.join(G, m) for m in re.findall(r"^include=(\S+)$", t, re.M)]
         for name in re.findall(r"^var\.PROPF(?:\.\w+)?=(\S+)$", text, re.M):
@@ -130,7 +132,7 @@ try:
         s = open(os.path.join(G, rel)).read()
         ok("uses_about_version_" + rel.split("/")[1], "\tabout\t" in s and "(kmuradoff)" not in s, rel)
     for rel in ("vendors/xgimi/lines/x50/x50.build.conf", "vendors/xgimi/lines/rs30/rs30.build.conf", "devices/g0130/build.conf"):
-        ok("stages_about_version_" + rel.split("/")[-1], "devices/_image/checks/about_version.py" in open(os.path.join(G, rel)).read())
+        ok("stages_about_version_" + rel.split("/")[-1], "devices/_image/checks/about_version.py" in layered.read_text(os.path.join(G, rel)))
     for rel in ("devices/g0111/image/steps.tsv", "devices/g0155/image/steps.tsv"):
         ok("image_check_step_" + rel.split("/")[1], re.search(r"^\*\trun_root\tabout_version\.py\tcheck\t\{mn\}/system/build\.prop\t", open(os.path.join(G, rel)).read(), re.M) is not None)
 finally:

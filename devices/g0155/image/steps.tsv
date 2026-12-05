@@ -1,10 +1,10 @@
 # The RS30 recipe (RS30 Ultra Max g0155, RS30 Ultra g0170: one recipe, each model's files and identity as build.conf
-# vars PROPF, MPROPF, ALLOWF, PRODUCT, MODEL, KBOOT): steps of tools/build/engine.py, WHEN<TAB>OP<TAB>ARGS. Test images
-# only (trial).
+# vars PROPF, MPROPF, ALLOWF, PRODUCT, MODEL, KBOOT): steps of tools/build/engine.py, WHEN<TAB>OP<TAB>ARGS. Lumen OS Live
+# (trial) images: a test image tN for live checks, a public image for a release version x.y.z(-betaN).
 # Base: its own arm32 LineageOS 21 TV GSI built with uffd GC, AOSP test keys. The changes are the X50 test
 # image's pieces that apply to this vendor: every APEX uncompressed (no .capex left for apexd's first boot), the debloat
 # of debloat.txt (setup wizard, sample launcher, updater, emulator overlays), identity and model props (USB in host
-# mode and a TV, as stock), network adb, the vendor app folders hidden (XGIMI-key system apps abort PackageManager), the
+# mode and a TV, as stock), network adb in the test images, the vendor app folders hidden (XGIMI-key system apps abort PackageManager), the
 # one blobs reader of every model with the X50 family's settings, rs30_blobs_allow.txt and the stock eye-protection
 # drawer (in a trial read only from the stock slot), Lumen's key layouts and input configs with the user power keys back to POWER (x50_power_keys.py), and with the
 # Mac's signed stage (!unsigned) the platform set on the g0155 key, X50EyeGuard (boot handshake, eye-protection
@@ -14,8 +14,10 @@
 # (LumenMiracast, LumenWifiP2pOverlay), AirPlay (the released pin on the g0155 key), the Lumen boot animation and the
 # sysconfig that lets every Lumen package run from the first boot. Since beta3 Lumen Setup runs the first start (as on
 # the X50, the HB and the Play 6) and TvProvision goes from the signed variants.
-# Flags: test (tN), unsigned (--unsigned: the same tree without the stage, a host build check only).
-*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	x50_netadb.rc	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_nui.rc	xgimi_compat_public.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv
+# Flags: test (tN: network adb with no key prompt, x50_netadb.rc and rs30_prop.txt, never released) or pub (a release
+# version: rs30_prop_pub.txt, no network adb, adb asks for the computer's key; network debugging is the user's switch,
+# as on the X50), unsigned (--unsigned: the same tree without the stage, a host build check only).
+*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_nui.rc	xgimi_compat_public.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv
 !unsigned	need	signed_stage/SHA256SUMS	signed_stage/apps/X50EyeGuard.apk	signed_stage/apps/X50Projector.apk	signed_stage/apps/X50PowerOverlay.apk	signed_stage/apps/X50TvInput.apk	signed_stage/apps/LumenKeyboard.apk	signed_stage/base_signed/base_signed.tsv
 !unsigned	need	signed_stage/apps/Z9xSetup.apk	signed_stage/apps/Z9xHome.apk	signed_stage/apps/LumenMiracast.apk	signed_stage/apps/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk	signed_stage/apps/Z9xAirPlay.apk
 !unsigned	need	signed_stage/apps/LumenFiles.apk
@@ -50,12 +52,13 @@
 # the one first-start setting of every image (devices/_image/first_start_prop.txt): English over the vendor's Chinese,
 # no fixed time zone over its Asia/Shanghai
 *	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
-# the vendor app folders hidden, network adb, the blobs reader with the eye-protection drawer
+# the vendor app folders hidden, network adb (test images only), the blobs reader with the eye-protection drawer
 *	mkdir	0755	{sys}/etc/empty_dir	{sys}/etc/z9x
 *	label	{sys}/etc/empty_dir	{LABEL}
 *	label	{sys}/etc/z9x	{LABEL}
 *	place	xgimi_compat_public.rc	{sys}/etc/init/xgimi_compat.rc	0644	0	0	{LABEL}
-*	place	x50_netadb.rc	{sys}/etc/init/x50_netadb.rc	0644	0	0	{LABEL}
+test	need	x50_netadb.rc
+test	place	x50_netadb.rc	{sys}/etc/init/x50_netadb.rc	0644	0	0	{LABEL}
 *	place	z9x_blobs.rc	{sys}/etc/init/z9x_blobs.rc	0644	0	0	{LABEL}
 # Lumen's power-on sound: init copies the projector app's gate to persist.sys.bootanim.play_sound (lumen-audio BootSound)
 *	need	lumen_boot_sound.rc
@@ -266,6 +269,14 @@ unsigned	is_dir	{mn}/system/product/priv-app/TVLauncherNoGMS
 *	line	{mn}/system/product/etc/build.prop	persist.sys.usb.config=mtp
 *	line	{mn}/system/product/etc/build.prop	ro.build.characteristics=tv
 *	line	{mn}/system/product/etc/build.prop	ro.xgimi.product.name={PRODUCT}
+# a public image is no shell for the LAN: no network adb rc, no adb port, and adb asks for the computer's key in the
+# file init reads last (product: over the GSI's system_ext and the stock vendor's ro.adb.secure=0)
+pub	nofind	{mn}/system	*netadb*
+pub	line	{mn}/system/product/etc/build.prop	ro.adb.secure=1
+pub	noline	{mn}/system/product/etc/build.prop	^ro\.adb\.secure=(?!1$)
+pub	noline	{mn}/system/product/etc/build.prop	^(service|persist)\.adb\.tcp\.port=
+pub	noline	{mn}/system/product/etc/build.prop	^persist\.sys\.usb\.config=.*adb
+test	exists	{mn}/system/etc/init/x50_netadb.rc
 *	same	{mn}/system/etc/z9x/x50_blobs_allow.txt	{ALLOWF}
 *	same	{mn}/system/etc/z9x/z9x_blobs.sh	z9x_blobs.sh
 *	same	{mn}/system/etc/z9x/blobs.conf	blobs.conf

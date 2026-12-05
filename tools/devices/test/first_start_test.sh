@@ -49,7 +49,7 @@ ok("decision_vendor_pair_emptied", all(want.get(k) == "" for k in
 rc, out = run(TOOL, "lint", G)
 ok("lint_repository", rc == 0, out)
 ok("lint_build_py_check", build.first_start_lint(G) == [], build.first_start_lint(G))
-devs = sorted(c for c in os.listdir(os.path.join(G, "devices")) if os.path.isfile(os.path.join(G, "devices", c, "build.conf")))
+devs = sorted(c for c in os.listdir(os.path.join(G, "devices")) if build.recipe.layered.exists(os.path.join(G, "devices", c, "build.conf")))
 ok("every_model_has_a_descriptor", {"g0082", "g0130", "g0058", "g0111", "g0100", "g0155"} <= set(devs), devs)
 for c in devs:
     d = build.descriptor(G, c)
@@ -219,7 +219,7 @@ for name, rel, text, word in (
     ok(name, any(rel in e and word in e for e in errs), errs)
     os.unlink(os.path.join(R, rel))
 
-# ---- the X50 prop check (verify_tree_x50.py): base + edits + model, then first_start.py apply
+# ---- the X50 prop check (the X50 verify.tsv, props.py check): base + edits + model, then first_start.py apply
 X = os.path.join(W, "x50")
 os.makedirs(os.path.join(X, "base/product/etc"))
 open(os.path.join(X, "base/build.prop"), "w").write("ro.product.system.model=Z9X\nro.build.id=A\nro.lineage.display.version=1.0.9 (kmuradoff)\n")

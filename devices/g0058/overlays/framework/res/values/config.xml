@@ -72,8 +72,8 @@
          processes (ActivityManagerConstants CUR_MAX_CACHED_PROCESSES; the empty-process limit becomes 4).
          t10 kept 24 cached processes 9 minutes after boot; on kernel 4.19 they cannot be frozen, so they
          also keep running code. No GMS on the Play 6, so no device_config value overrides this resource
-         (the base SimpleDeviceConfig RRO sets no activity_manager key). The Z9X ships 10; never the Z9X's
-         use_freezer DeviceConfig line here. -->
+         (the base SimpleDeviceConfig RRO sets no activity_manager key). The Z9X ships 10. The cached-app
+         freezer is on by default wherever the kernel has it (CachedAppOptimizer DEFAULT_USE_FREEZER); 4.19 lacks it. -->
     <integer name="config_customizedMaxCachedProcesses">8</integer>
 
     <!-- As the Z9X: the Google Assistant (Katniss) is not on the image, so the ASSISTANT role (roles.xml:

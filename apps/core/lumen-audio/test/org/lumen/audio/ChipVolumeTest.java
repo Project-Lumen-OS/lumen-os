@@ -262,7 +262,7 @@ public final class ChipVolumeTest {
             String t = Check.read(new File(g, pf));
             C.ok(pf + ": no AVRCP absolute volume (stock)", t.contains("\npersist.bluetooth.disableabsvol=true\n") && !t.contains("disableabsvol=false"));
         }
-        C.ok("Z9X image recipe: no click curve copy", !Check.read(new File(g, "tools/lumen_v1.sh")).contains("stream_volumes.xml"));
+        C.ok("Z9X self-build recipe: no click curve copy", !Check.read(new File(g, "devices/g0082/image/selfbuild.tsv")).contains("stream_volumes.xml"));
         String steps = Check.read(new File(g, "devices/g0082/image/steps.tsv"));
         C.ok("Z9X beta recipe: the tree's z9x_base.rc in the image", steps.contains("\ttar_add\tsystem/etc/init/z9x_base.rc\talways_on.rc\t644\n")
                 && steps.contains("\ttar_same\t{tar}\tsystem/etc/init/z9x_base.rc\talways_on.rc\n"));

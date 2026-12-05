@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""lumen_checks.py: the Python checks of tools/lumen_v1.sh (Lumen OS 1.0 system image).
+"""lumen_checks.py: the Python checks of the Z9X system image built from a base tar (the self-build,
+devices/g0082/image/selfbuild.tsv; the input rules are tools/lumen/inputs.py and the model's own).
 
 Subcommands (every one exits non-zero with 'ERROR ...' lines on a failure):
   apks APPS_DIR TESTCERTS RELEASECERTS PLAN_OUT
@@ -8,10 +9,11 @@ Subcommands (every one exits non-zero with 'ERROR ...' lines on a failure):
         signer, contract filters, dexpreopt eligibility) and write the install plan (TSV)
   maxui APK MIN_WIDTH          the framework RRO (Z9xFrameworkKeysOverlay.apk) sets
                                integer/config_maxUiWidth, once, default config, a plain integer
-                               >= MIN_WIDTH (UI resolution 4K: lumen_v1.sh preflight while
+                               >= MIN_WIDTH (UI resolution 4K: the model's input check while
                                ro.z9x.uires.allow=1); read tool-free and, when an aapt2 is found,
                                cross-checked with 'aapt2 dump resources'
-  base BASE_TAR REMOVE...      the base tar has every path this build relies on, nothing it adds
+  base BASE_TAR REMOVE...      the base tar has every path this build relies on, nothing it adds (the lists in
+                               $BASE_SPEC; a REMOVE word @FILE is the paths of FILE)
   verify BASE_TAR OUT_TAR SPEC member diff and content checks of the output against the base
   packages TAR                 package-level checks over every APK in a tar (removed / required
                                packages, HOME priorities, partner customization, org.lumen signers)
@@ -23,6 +25,8 @@ Subcommands (every one exits non-zero with 'ERROR ...' lines on a failure):
                                base tar's system/framework/arm64 boot image
   oatcheck ODEX REF_ODEX FILTER   header keys of a generated odex against a reference odex
   oatkey ODEX KEY              print one oat header key (e.g. concurrent-copying)
+  planrows PLAN APPS_DIR ODEX_DIR OUT
+                               the image rows of the install plan of apks (tools/build/engine.py include)
 """
 import hashlib
 import io
@@ -81,7 +85,6 @@ APKS = [
     ('LumenMiracast', 'org.lumen.miracast', 'system/priv-app/LumenMiracast', 'app'),
     ('Z9xFrameworkKeysOverlay', 'org.lumen.overlay.framework', '', 'rro'),
     ('Z9xLineagePlatformOverlay', 'org.lumen.overlay.lineageplatform', '', 'rro'),
-    ('Z9xDeviceConfigOverlay', 'org.lumen.overlay.deviceconfig', '', 'rro'),
     ('Z9xTvSettingsHdrOverlay', 'org.lumen.overlay.tvsettings.hdr', '', 'pinned'),
 ]
 # unchanged v6.5 builds (nothing edits them in Lumen OS 1.0; re-signed with the release key by the
@@ -94,7 +97,6 @@ PINNED = {
 RRO = {  # package -> (target, priority, isStatic)
     'org.lumen.overlay.framework': ('android', 2000, True),
     'org.lumen.overlay.lineageplatform': ('lineageos.platform', 2000, True),
-    'org.lumen.overlay.deviceconfig': ('org.protonaosp.deviceconfig', 2000, True),
     'org.lumen.overlay.tvsettings.hdr': ('com.android.tv.settings', 10, True),
 }
 # contract filters (plan C1-C5, C16/C17, speed 3.3, brand 6.3) that the image depends on
@@ -114,7 +116,7 @@ VERSION_NAME = '1.0.10'  # Lumen OS 1.0.10 (1.0.9 had '1.0.9', 1.0.8 had '1.0.8'
 # z9x-1.0.9 files (Z9xUpdater: only the repo name of its fallback URL changed, GitHub redirects the old one),
 # LumenMiracast keeps the 1.0.9 / 109 build pinned for screen mirroring (z9x-az2); Z9xHome (install lock) is
 # built for 1.0.10 (manifest 110 / 1.0.10).
-KEPT_VERSION = {'Z9xFrameworkKeysOverlay': '1.0.8', 'Z9xLineagePlatformOverlay': '1.0.8', 'Z9xDeviceConfigOverlay': '1.0.8',
+KEPT_VERSION = {'Z9xFrameworkKeysOverlay': '1.0.8', 'Z9xLineagePlatformOverlay': '1.0.8',
                 'Z9xSetup': '1.0.9', 'Z9xUpdater': '1.0.9', 'LumenMiracast': '1.0.9'}
 
 
@@ -357,16 +359,36 @@ def load_meta(path, want_data=()):
     return meta, data
 
 
+def list_file(path):
+    """The paths of a list file: one per line, # comments and white space ignored."""
+    return [re.sub(r'\s', '', l.split('#', 1)[0]) for l in open(path, encoding='utf-8')
+            if re.sub(r'\s', '', l.split('#', 1)[0])]
+
+
 def cmd_base(base, removes):
     env = os.environ
     adds = [l for l in env.get('NEW_PATHS', '').split('\n') if l]
     need_dirs = [l for l in env.get('NEED_DIRS', '').split('\n') if l]
     need_files = [l for l in env.get('NEED_FILES', '').split('\n') if l]
     vndk = dict(l.split('=') for l in env.get('VNDK', '').split())
+    # BASE_SPEC: the same lists as rows of a file (new / dir / file PATH; own PATH: a member a rebuild of the user's
+    # own replaces, checked like a vndk one against its own sha256 in the base); a REMOVE word @FILE: FILE's paths
+    if env.get('BASE_SPEC'):
+        for line in open(env['BASE_SPEC'], encoding='utf-8'):
+            w = line.split('#', 1)[0].split()
+            if len(w) != 2 or w[0] not in ('new', 'dir', 'file', 'own'):
+                if w:
+                    err('%s: %r' % (env['BASE_SPEC'], line))
+                continue
+            {'new': adds, 'dir': need_dirs, 'file': need_files}.get(w[0], []).append(w[1])
+            if w[0] == 'own':
+                vndk[w[1]] = 'own'
+    removes = [r for x in removes for r in (list_file(x[1:]) if x.startswith('@') else [x])]
     liblabel = env['LIBLABEL']
     want = set(vndk) | {'system/usr/keylayout/Generic.kl', 'system/build.prop',
                         'system/product/etc/build.prop'}
     meta, data = load_meta(base, want)
+    vndk = {p: (sha256(data[p]) if h == 'own' and p in data else h) for p, h in vndk.items()}
     dirs = {n for n, v in meta.items() if v[0] == tarfile.DIRTYPE}
     for d in need_dirs:
         if d not in dirs:
@@ -526,7 +548,7 @@ FORBIDDEN = {
 }
 REQUIRED = ['android', 'lineageos.platform', 'org.lumen.projector', 'org.lumen.tvinput', 'org.lumen.airplay',
             'org.lumen.home', 'org.lumen.setup', 'org.lumen.updater', 'org.lumen.miracast', 'org.lumen.overlay.framework',
-            'org.lumen.overlay.lineageplatform', 'org.lumen.overlay.deviceconfig',
+            'org.lumen.overlay.lineageplatform',
             'org.lumen.overlay.tvsettings.hdr',
             'org.protonaosp.deviceconfig',
             'com.android.tv.settings', 'com.android.providers.tv']
@@ -777,6 +799,26 @@ def cmd_bootgate(base, dirs):
     done('boot image gate ok: %d files identical' % n)
 
 
+def cmd_planrows(plan, apps, odex, out):
+    """The image rows of the install plan (tools/build/engine.py include): each APK into its folder (an overlay into
+    the existing system/product/overlay), with its odex and vdex when dexpreopt made them."""
+    rows = []
+    for line in open(plan):
+        n, _pkg, dest, dexo = line.rstrip('\n').split('\t')[:4]
+        d = dest.rsplit('/', 1)[0]
+        if d != 'system/product/overlay':
+            rows.append(('tar_mkdir', d, '755'))
+        rows.append(('tar_add', dest, os.path.join(apps, n + '.apk'), '644'))
+        o = os.path.join(odex, n, 'oat', 'arm64', n + '.odex')
+        if dexo == 'yes' and os.path.isfile(o) and os.path.getsize(o) > 0:
+            rows += [('tar_mkdir', d + '/oat', '755'), ('tar_mkdir', d + '/oat/arm64', '755'),
+                     ('tar_add', '%s/oat/arm64/%s.odex' % (d, n), o, '644'),
+                     ('tar_add', '%s/oat/arm64/%s.vdex' % (d, n), o[:-len('.odex')] + '.vdex', '644')]
+    with open(out, 'w') as f:
+        f.write(''.join('*\t%s\n' % '\t'.join(r) for r in rows))
+    done('plan rows: %d' % len(rows))
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -791,6 +833,7 @@ def main():
     elif c == 'bootgate' and len(a) >= 3: cmd_bootgate(a[1], a[2:])
     elif c == 'oatcheck' and len(a) == 4: cmd_oatcheck(*a[1:])
     elif c == 'oatkey' and len(a) == 3: cmd_oatkey(*a[1:])
+    elif c == 'planrows' and len(a) == 5: cmd_planrows(*a[1:])
     else:
         sys.exit(__doc__)
 

@@ -59,7 +59,7 @@ for path in sorted(set(r[0] for r in rows)):
     ok("z9x_drops_oat_%s" % os.path.basename(path), "*\ttar_rm\t%s/oat\n" % os.path.dirname(path) in z9x, path)
 
 # ---- the build rule: every variant of every descriptor runs the check, both files staged for every device
-devs = sorted(c for c in os.listdir(os.path.join(G, "devices")) if os.path.isfile(os.path.join(G, "devices", c, "build.conf")))
+devs = sorted(c for c in os.listdir(os.path.join(G, "devices")) if build.recipe.layered.exists(os.path.join(G, "devices", c, "build.conf")))
 ok("every_model_has_a_descriptor", len(devs) == 27, devs)
 for f in ("devices/_image/checks/base_fixes.py", "tools/base_patch/patches.tsv"):
     ok("common_file_%s" % os.path.basename(f), f in build.COMMON_FILES, build.COMMON_FILES)

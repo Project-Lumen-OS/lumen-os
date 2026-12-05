@@ -4,6 +4,7 @@
 # recipe, a wrong iface or a wrong default name must turn it red. Run from the repository root (check.sh does).
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 T=$(mktemp -d "${TMPDIR:-/tmp}/hotspot_image.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 bad=0
@@ -11,10 +12,11 @@ python3 -B "$G/tools/devices/test/hotspot_image.py" "$G" || bad=1
 L=$(cd "$G" && echo vendors/*/lines)   # the vendor's line layers (one vendor today)
 mk() {   # mk NAME FILE SED: a copy of the files the rule reads with one change, the rule must fail
   rm -rf "$T/r"; mkdir -p "$T/r/tools/devices/test"
-  (cd "$G" && tar cf - devices/*/menu.json devices/*/device.conf devices/*/build.conf vendors devices/*/image/steps.tsv \
+  (cd "$G" && tar cf - devices/*/menu.json devices/*/model.toml vendors devices/*/image/steps.tsv \
     devices/*/image/debloat.txt devices/_image/debloat_gsi_tv_arm.txt devices/g0111/image/remove.txt 2>/dev/null) | tar xf - -C "$T/r"
+  desc_unfold "$T/r/$2" 2>/dev/null || :   # a descriptor of the copy as its own file (the file wins over the TOML table)
   sed -i.bak "$3" "$T/r/$2" && rm -f "$T/r/$2.bak"
-  if cmp -s "$G/$2" "$T/r/$2"; then echo "FAIL hotspot image mutant $1: the change did not apply"; bad=1; return; fi
+  if desc_text "$G/$2" | cmp -s - "$T/r/$2"; then echo "FAIL hotspot image mutant $1: the change did not apply"; bad=1; return; fi
   if python3 -B "$G/tools/devices/test/hotspot_image.py" "$T/r" > "$T/out" 2>&1; then
     echo "FAIL hotspot image mutant $1 survived"; bad=1
   else echo "ok   hotspot image mutant $1 killed"; fi

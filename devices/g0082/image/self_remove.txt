@@ -1,0 +1,70 @@
+# The base members the Z9X self-build leaves out (devices/g0082/image/selfbuild.tsv, tar_rm_list): one path per
+# line. The no-Google edition also drops tools/lumen/nogms_remove.txt, the public image the XGIMI files of
+# devices/g0082/image/self_xgimi.txt.
+# v6: sample launcher
+system/product/priv-app/TvSampleLeanbackLauncher
+system/product/etc/permissions/com.example.sampleleanbacklauncher.xml
+# user decision 2026-10-06: Google Assistant / Google app for TV
+system/product/priv-app/Katniss
+# speed spec 3.1: GApps that do nothing useful here
+system/product/priv-app/DfuService
+system/product/priv-app/GoogleOneTimeInitializer
+system/product/app/GoogleCalendarSyncAdapter
+system/system_ext/priv-app/GoogleFeedback
+# speed spec 3.1: AOSP/GSI leftovers
+system/system_ext/priv-app/EmulatorRadioConfig
+system/priv-app/DynamicSystemInstallationService
+system/priv-app/NfcNci
+system/etc/permissions/NfcNci.xml
+system/app/SecureElement
+system/app/PrintSpooler
+system/priv-app/ManagedProvisioning
+system/product/overlay/ManagedProvisioning__lineage_gsi_tv_arm64__auto_generated_rro_product.apk
+system/priv-app/LocalTransport
+system/app/CameraExtensionsProxy
+system/app/BasicDreams
+system/app/WallpaperBackup
+# speed spec 3.1: emulator / phone overlays (never enabled on a TV)
+system/product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk
+system/product/overlay/framework-res__emulator__auto_generated_characteristics_rro.apk
+system/product/overlay/NavigationBarMode2Button
+system/product/overlay/EmulationPixel2XL
+system/product/overlay/EmulationPixel3
+system/product/overlay/EmulationPixel3XL
+system/product/overlay/EmulationPixel3a
+system/product/overlay/EmulationPixel3aXL
+system/product/overlay/EmulationPixel4
+system/product/overlay/EmulationPixel4XL
+system/product/overlay/EmulationPixel4a
+system/product/overlay/EmulationPixel5
+system/product/overlay/EmulationPixel6
+system/product/overlay/EmulationPixel6Pro
+system/product/overlay/EmulationPixel6a
+system/product/overlay/EmulationPixel7
+system/product/overlay/EmulationPixel7Pro
+system/product/overlay/EmulationPixel7a
+system/product/overlay/EmulationPixel8
+system/product/overlay/EmulationPixel8Pro
+system/product/overlay/EmulationPixelFold
+system/product/overlay/SystemUIEmulationPixel3
+system/product/overlay/SystemUIEmulationPixel3XL
+system/product/overlay/SystemUIEmulationPixel3a
+system/product/overlay/SystemUIEmulationPixel3aXL
+system/product/overlay/SystemUIEmulationPixel4
+system/product/overlay/SystemUIEmulationPixel4XL
+system/product/overlay/SystemUIEmulationPixel4a
+system/product/overlay/SystemUIEmulationPixel5
+system/product/overlay/SystemUIEmulationPixel6
+system/product/overlay/SystemUIEmulationPixel6Pro
+system/product/overlay/SystemUIEmulationPixel6a
+system/product/overlay/SystemUIEmulationPixel7
+system/product/overlay/SystemUIEmulationPixel7Pro
+system/product/overlay/SystemUIEmulationPixel7a
+system/product/overlay/SystemUIEmulationPixel8
+system/product/overlay/SystemUIEmulationPixel8Pro
+system/product/overlay/SystemUIEmulationPixelFold
+# setup spec 3 + plan C22: our first-run replaces Lineage's; the feedback consent goes with GoogleFeedback
+system/system_ext/priv-app/LineageSetupWizard
+system/product/overlay/LineageSetupWizard__lineage_gsi_tv_arm64__auto_generated_rro_product.apk
+system/product/overlay/LineageGoogleSetupWraithPairingOverlay
+system/system_ext/priv-app/TvFeedbackConsent

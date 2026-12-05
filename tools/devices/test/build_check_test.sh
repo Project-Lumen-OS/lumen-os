@@ -50,7 +50,8 @@ t refuse_bad_version 1 b plan g0130 1.0.10-gamma1 --release
 t refuse_g0100_test 1 b plan g0100 t20
 t rs30_net_tag 0 has 'tag=rs30-t2-net .*ota_channel=none' g0155 t2
 t rs30_unsigned_tag 0 has 'tag=rs30-t2-unsigned .*flags=test,unsigned' g0155 t2 --unsigned
-t refuse_rs30_version 1 b plan g0155 1.0.10
+t rs30_pub_tag 0 has 'tag=rs30-1.0.10-beta17-pub .*ota_channel=none flags=pub$' g0155 1.0.10-beta17
+t refuse_rs30_version 1 b plan g0155 1.0.10-gamma1
 # the RS30 placeholders: a 0-byte file for every allow-listed file without bind=, each after an absent check
 rs30_placeholders() {
   python3 -B - "$G/devices/g0155/image/rs30_blobs_allow.txt" "$G/devices/g0155/image/steps.tsv" <<'EOF'

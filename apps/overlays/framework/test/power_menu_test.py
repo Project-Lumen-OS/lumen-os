@@ -48,7 +48,7 @@ def models(root, a):
     d = os.path.join(root, "devices")
     return {m: a.layered.effective(os.path.join(d, m, "build.conf")).get("apps", "").split()
             for m in sorted(os.listdir(d))
-            if not m.startswith("_") and os.path.isfile(os.path.join(d, m, "build.conf"))}
+            if not m.startswith("_") and a.layered.exists(os.path.join(d, m, "build.conf"))}
 
 
 def check(root):
@@ -130,6 +130,7 @@ def self_test():
 
         def edit(t, rel, old, new):
             p = os.path.join(t, rel)
+            layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
             s = open(p, encoding="utf-8").read()
             assert old in s, (rel, old)
             open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))

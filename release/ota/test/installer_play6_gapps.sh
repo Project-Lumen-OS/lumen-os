@@ -56,7 +56,7 @@ FW=$(conf play6 VENDOR_OK | awk '{print $1}')
 mkdir -p "$W/bin" "$W/stubs" "$W/fx" "$W/keys"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$W/keys/k.key" -out "$W/keys/k.pem" -subj /CN=lumen-test -days 2 >/dev/null 2>&1 \
   || { echo "openssl cannot make a test key"; exit 1; }
-for f in getprop setprop log mount umount blockdev chcon chown; do cp "$HERE/stubs/$f" "$W/stubs/$f"; done
+for f in getprop setprop log mount umount blockdev chcon chown sync; do cp "$HERE/stubs/$f" "$W/stubs/$f"; done
 cat > "$W/stubs/mke2fs" <<'EOF'
 #!/bin/sh
 # stub: the last argument is the partition (a file or a directory in the test): it becomes an empty ext4
@@ -134,10 +134,13 @@ st=$(state "$ADDR")
 if [ "$1" = get-state ]; then [ "$st" = device ] && { echo device; exit 0; }; echo "error: device $st" >&2; exit 1; fi
 [ "$st" = device ] || { echo "error: device '$ADDR' $st" >&2; exit 1; }
 gp() { awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "$T/props"; }
-run_dev() {  # a script on the projector (as root only)
+run_dev() {  # a script on the projector (as root only); its output through files, as in installer_gapps.sh: a
+  # script that hangs cannot hold the installer's pipe open, the installer's watchdog (LUMEN_TIMEOUT_MAX) ends the call
   [ -f "$FB/root" ] || { echo "sh: $1: Permission denied"; return 1; }
   s=$1; shift
-  env LUMEN_ROOT="$DEV" Z9X_T="$T" PATH="$STUBS:$PATH" sh "$DEV$s" "$@"
+  env LUMEN_ROOT="$DEV" Z9X_T="$T" PATH="$STUBS:$PATH" sh "$DEV$s" "$@" < /dev/null > "$FB/dev.$$.out" 2> "$FB/dev.$$.err"; r=$?
+  cat "$FB/dev.$$.out"; cat "$FB/dev.$$.err" >&2; rm -f "$FB/dev.$$.out" "$FB/dev.$$.err"
+  return $r
 }
 case "$1" in
   root) [ "$(gp ro.debuggable)" = 1 ] || { echo "adbd cannot run as root in production builds"; exit 1; }
@@ -269,7 +272,7 @@ EOB
 inst() {  # answers args... -> the installer copy; exit status in RC, output in $C/out
   local ans=$1; shift
   printf '%b' "$ans" | env LUMEN_PLATFORM_TOOLS="$W/bin" PATH="$W/bin:$PATH" FB="$FB" T="$T" DEV="$DEV" STUBS="$W/stubs" ADDR="$ADDR" FB_SERIAL=$SER \
-    LUMEN_STATE_DIR="$C/state" LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" \
+    LUMEN_STATE_DIR="$C/state" LUMEN_BACKUP_DIR="$C/backup" LANG="${LANG_CASE:-en_US.UTF-8}" LUMEN_TIMEOUT_MAX=120 \
     bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
   RC=$?
 }
@@ -332,6 +335,7 @@ cmp -s "$DEV/dev/block/mapper/lumen_gapps/etc/sysconfig/lumen-gapps.xml" "$INST/
 grep -q "mke2fs -F -q -t ext4 -b 4096 -I 256 -m 0 -O ^has_journal,^metadata_csum -L lumen_gapps" "$T/mke2fs.log" || fail "mke2fs: $(cat "$T/mke2fs.log")"
 [ -s "$T/e2fsck.log" ] || fail "no e2fsck"
 grep -q "u:object_r:system_file:s0" "$T/chcon.log" || fail "no system_file label"
+[ "$(cat "$T/sync.log" 2>/dev/null | grep -c .)" = 3 ] || fail "syncs on the projector: $(cat "$T/sync.log" 2>/dev/null | grep -c .), want 3 (off; fill before the unmount and at its end)"
 n_off=$(grep -n "fill.sh off" "$FB/adb.log" | cut -d: -f1); n_fb=$(grep -n "reboot fastboot" "$FB/adb.log" | cut -d: -f1)
 n_fill=$(grep -n "fill.sh fill" "$FB/adb.log" | cut -d: -f1); n_bc=$(grep -n "am broadcast" "$FB/adb.log" | cut -d: -f1)
 [ "$n_off" -lt "$n_fb" ] && [ "$n_fb" -lt "$n_fill" ] && [ "$n_fill" -lt "$n_bc" ] || fail "order: off $n_off, fastboot $n_fb, fill $n_fill, reset $n_bc"

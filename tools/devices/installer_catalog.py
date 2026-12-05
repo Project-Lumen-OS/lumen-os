@@ -580,7 +580,7 @@ def image_models(read):
 # ------------------------------------------------------------------------------------------------ descriptors
 def read_conf(path):
     out = {}
-    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(registry.layered.read_text(str(path)).splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if "=" not in line:
@@ -921,7 +921,7 @@ def build(serial=None, net=None, trial_rules=True, published=None):
     models = []
     for d in devs:
         cp = G / "devices" / d["codename"] / "catalog.conf"
-        if not cp.is_file():
+        if not registry.layered.exists(str(cp)):
             continue
         conf = read_conf(cp)
         ents = entries_of(d, conf, rows, iconf)

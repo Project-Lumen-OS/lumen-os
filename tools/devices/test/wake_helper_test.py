@@ -73,7 +73,7 @@ def check(root):
         return [(SRC, "%s has no 'service z9x_power_wake /system/bin/sh /system/etc/...' line" % RC)], how
     want = {RC_PATH, rel(script)}
     devs = sorted(c for c in os.listdir(os.path.join(root, "devices"))
-                  if not c.startswith(("_", ".")) and os.path.isfile(os.path.join(root, "devices", c, "build.conf")))
+                  if not c.startswith(("_", ".")) and build.recipe.layered.exists(os.path.join(root, "devices", c, "build.conf")))
     for c in devs:
         try:
             d = build.descriptor(root, c)
@@ -169,6 +169,9 @@ def scratch(src):
 
 def edit(root, path, old, new):
     p = os.path.join(root, path)
+    sys.path.insert(0, os.path.join(root, "tools", "devices"))
+    import layered
+    layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
     t = open(p).read()
     assert t.count(old) == 1, "mutant anchor not unique in %s: %r" % (path, old)
     open(p, "w").write(t.replace(old, new))

@@ -1,0 +1,208 @@
+# devices/g0130/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/hb'
+
+[facts]   # given by more than one kind of this folder
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-test.json'
+codename = 'g0130'
+
+[device]
+# Lumen OS device registry: XGIMI Z9X HB (ro.product.device). Data only, never sourced: tools/devices/devices.py
+# reads it (format and keys in its header). One key=value per line; a list is space-separated.
+# The model folders of the HB line are devices/g0130 (this entry: the one image of the line), devices/g0148 and
+# devices/g0118 (model.conf); the stock facts the three model codes share are the line file vendors/xgimi/lines/hb.
+codename = { fact = 'codename' }
+name = 'XGIMI Z9X HB'
+# one XGIMI build for the model codes G0130, G0148 and G0118; the installer's MODELS_OK says which stock firmware each
+# code may run, models[0] is the installer's MODEL. G0118 is the stock Flagship
+# edition (xgimiconfig/G0118/system.ini BluetoothDeviceName "Z9X 4K" + the word for flagship): its own name, the same
+# image (boot chain, vendor and partitions are the G0148 6.17.12 ones byte for byte, only the speaker amplifier differs:
+# TI, not Awinic)
+models = 'G0130 G0148 G0118'
+model_names = 'G0118:XGIMI Z9X Flagship'
+hal_family = 'aidl-gmpf'
+install_flow = 'ab-fastbootd'
+ota_engine = 'update_engine'
+ota_wire_id = 'hb'
+prop_namespace = 'ro.lumen'
+keys_dir = '~/.lumen-keys/goat_elegant'
+app_prefix = 'Hb'
+# 2026-11-04 OTA: update_engine with the OTA tools of release/ota and
+#   the data of devices/g0130/ota.conf (ota_conf=yes); hb-nogms is the public channel, hb-test the staging one
+#   (ota.conf stage_channel); manifests on the fixed pre-release tag z9x-hb, never releases/latest
+channel = 'hb-nogms hb-test'
+ota_conf = 'yes'
+installer_id = 'hb'
+forks = 'devices/g0130/forks.tsv'
+hal_check = 'aidl-table'
+hal_app = 'vendors/xgimi/hal/aidl-gmpf'
+hal_codes = 'devices/g0130/research/aidl_codes.tsv'
+# V6.17.12: XGIMI changed the frozen gmpf V1 in place (hash 715affd0, 40 methods more, FOCUS 102 changed): every call
+# the app sends must be the same row in both tables
+hal_codes_also = 'devices/g0130/research/aidl_codes_v61712.tsv'
+hal_banned = 'devices/g0130/research/banned.tsv'
+hal_allowed = 'devices/g0130/research/allowed.tsv'
+# the maintainer's per-app exception (2026-11-27): PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step only
+hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_hbprojector.tsv'
+# t3 had BtPair (apps/Z9xBtPair, org.lumen.btpair); removed: the remote pairing is the lumen-remote module of HbProjector
+# t5: HbFrameworkOverlay (org.lumen.overlay.hb), the framework key RRO: remote keys to org.lumen.projector / org.lumen.tvinput
+# t11: LumenInfo (org.lumen.info, support/apps/LumenInfo): signal info screen and overlay, priv-app, sharedUserId system;
+#      its HAL calls are checked by its own host test (support/apps/LumenInfo/test, Hb.PLAN against research/allowed.tsv
+#      plus research/allowed_lumeninfo.tsv, the maintainer's extra read-only getters of 2026-11-01)
+# 2026-11-04 OTA: LumenUpdater (org.lumen.updater, the shared recipe devices/g0130/app/LumenUpdater.layers),
+#   /system/app/LumenUpdater, the HB platform key
+# 2026-11-04 1.0.8-beta3: HbTvInput (org.lumen.tvinput, the recipe devices/g0130/app/HbTvInput.layers on
+#   apps/tvinput: boot source choice on power-on and every wake, BACK to the CEC source), the HB platform key; the
+#   image puts it where the pinned Z9xTvInput was (/system/app/Z9xTvInput, same package, data kept)
+# 2026-11-04 1.0.8-beta5: Z9xSetup built from apps/setup with the HB platform key (the statistics switch on its last
+#   page) in place of the pinned devices/g0082/pins copy; same package org.lumen.setup and versionCode 108
+# 1.0.10-beta1: HbSetup (org.lumen.setup, the recipe devices/g0130/app/HbSetup.layers on apps/setup: the
+#   DSU-try offer "Install Lumen OS on this projector") in place of the Z9xSetup build, same image path and package
+#   (2026-11-18: the offer is shared by every model, HbSetup is the plain shared app under its HB APK name);
+#   LumenDsuInstall (org.lumen.dsuinstall, apps/live-installer: the install from a DSU try into the inactive slot),
+#   /system/priv-app/LumenDsuInstall, the HB platform key
+apps = 'HbProjector HbFrameworkOverlay LumenInfo LumenUpdater HbTvInput HbSetup LumenDsuInstall Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles'
+
+[build]
+# Lumen OS build descriptor: XGIMI Z9X HB (goat_elegant, G0130, G0148 and G0118: one image). Data only, read by
+# tools/build/build.py (tools/build/README.md); steps devices/g0130/image/steps.tsv. stage_dir: the signed
+# outputs of tools/devices/sign_device.py goat_elegant (APKs, APEXes, mac_permissions; never a key). The pinned 32-bit
+# bootctl is ~/<remote_dir>/in/bootctl on the host (image/build_bootctl.sh puts it there); the Google sign-in helper
+# of every image comes from tools/build/build.py (tools/build/gmsprops.py).
+# Variants: adb, stick and diag are the test builds of a tN VERSION; release with tN is the secured test image, with
+# a version (x.y.z[-betaN|-rcN]) the public release; otatest reads update-hb-test.json; dsutest is the DSU TEST image.
+codename = { fact = 'codename' }
+model = 'G0130 G0148 G0118'
+keys = 'goat_elegant'
+'ota_channel.otatest' = 'hb-test'
+'ota_channel.pub' = 'hb-nogms'
+ota_channel = 'none'
+base = 'ext4 {home}/lumen-builder-backup/play6-out/target/product/generic/system.img'
+base_pin = 'devices/g0130/image/base.sha256'
+apps = 'HbProjector HbFrameworkOverlay LumenInfo LumenUpdater HbTvInput HbSetup LumenDsuInstall Z9xHome Z9xTvInput Z9xLineagePlatformOverlay Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles'
+# apps that enter the image as their published APK with their own key (devices/_image/prebuilt.tsv)
+prebuilt = 'LumenPlay'
+props = 'devices/g0130/image/props.tsv devices/g0130/image/hb_prop.txt devices/g0130/image/hb_lumen_prop.txt devices/g0130/image/hb_ota_props.txt'
+overlays = 'devices/g0130/image/hb_compat.rc devices/g0130/image/hb_netadb.rc vendors/xgimi/image/diag/earlylog.rc vendors/xgimi/image/diag/earlylog.sh vendors/xgimi/image/diag/lumen_escape.rc vendors/xgimi/image/diag/lumen_escape.sh devices/g0130/image/privapp-permissions-hbprojector.xml devices/g0130/image/hb_audio.rc devices/g0130/image/hb_audio_policy_engine_stream_volumes.xml devices/g0130/image/hb_audio_policy_configuration.xml devices/g0130/image/hb_vendor_services.rc devices/g0130/image/hb_model_props.rc devices/g0130/image/hb_model_props.tsv devices/g0130/image/hb_model_prop_dapengse.txt devices/g0130/image/hb_model_prop_dapenghm.txt devices/g0130/image/hb_model_prop_dapengfhm.txt devices/g0130/image/hb_media.rc devices/g0130/image/hb_bt.rc devices/g0130/image/privapp-permissions-lumeninfo.xml vendors/xgimi/image/nui_fifo.rc vendors/xgimi/image/nui_fifo.sh devices/g0130/image/z9x_power_cec.rc devices/g0130/image/z9x_power_wake.sh platform/image/bootanimation.zip platform/image/etc/privapp-permissions-home.xml platform/image/etc/privapp-permissions-setup.xml platform/image/etc/home-default-permissions.xml platform/image/etc/airplay-default-permissions.xml platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/sysconfig-nogms.xml vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl platform/image/etc/projector-default-permissions.xml vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc release/ota/image/z9x_gapps.rc release/ota/image/z9x_gapps.sh release/ota/image/z9x-gapps-sysconfig.xml devices/g0130/image/gapps_allow.txt release/ota/image/z9x_blobs.rc release/ota/image/z9x_blobs.sh devices/g0130/image/blobs.conf devices/g0130/image/blobs_allow.txt release/ota/image/lumen_ota.sh release/ota/image/lumen_ota.rc release/ota/image/lumen_update_verifier.rc release/ota/image/lumen_ota_escape.sh devices/g0130/image/ota_gate.conf devices/g0130/image/otacerts.zip devices/g0130/image/bootctl.sha256 release/ota/image/z9x-updater-default-permissions.xml apps/live-installer/image/lumen_dsu_install.rc apps/live-installer/image/lumen_dsu_install.sh apps/core/lumen-signal/image/lumen_hdmirx.rc apps/core/lumen-signal/image/lumen_hdmirx.sh devices/g0130/image/hb_dsu_testadb.rc devices/_image/debloat_gsi_tv_arm.txt devices/_image/debloat_launcher.txt devices/g0130/image/debloat.txt apps/core/lumen-audio/image/lumen_boot_sound.rc'
+tools = 'devices/g0130/image/verify.tsv devices/_image/checks/about_version.py tools/devices/model_props.py devices/g0130/image/hb_audio_policy_check.py devices/g0130/image/hb_bt_sbc.py tools/build/check_privapp.py tools/lumen/apkinfo.py devices/g0130/image/checks/audio_click.py devices/g0130/image/checks/gapps_shape.py devices/g0130/image/checks/blobs_allow.py devices/g0130/image/checks/ota_props.py devices/g0130/image/checks/otacerts.py devices/_image/checks/airplay_libs.py devices/g0130/image/checks/gapps_targets.py devices/g0130/image/checks/otacerts_base.py devices/g0130/image/checks/c2_vndk.sh devices/g0130/image/checks/bt_lib.sh devices/g0130/image/checks/adb_key.py'
+steps = 'devices/g0130/image/steps.tsv'
+host = 'xgimi-builder'
+remote_dir = 'hb-out'
+stage_dir = 'build/goat_elegant/signed_stage'
+host_inputs = 'bootctl'
+variants = 'adb:--usb-adb stick: diag:--diag release:--release otatest:--release,--ota-test dsutest:--release,--dsu-test'
+fs = 'erofs'
+pack = 'erofs -zlz4hc,9 --mount-point=/ --file-contexts={t}/file_contexts'
+pack_tool = '{home}/lumen-builder-backup/play6-out/host/linux-x86/bin'
+version = 't1:t1 test:t[0-9].* pub:(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(-[A-Za-z0-9]+)?'
+options = '--usb-adb:usbadb --release:rel --diag:diagopt --ota-test:otatest --dsu-test:dsutest'
+derive = 'lumen:!t1 diag:diagopt|t1 info:!pub|otatest'
+refuse = 'pub,!rel:a version VARIANT is the public release: --release; otatest,!pub:--ota-test is for a version VARIANT (the OTA-capable public image); usbadb,rel:--usb-adb and --release do not go together; dsutest,!pub|dsutest,!rel|dsutest,otatest:--dsu-test is for a version VARIANT with --release (not --ota-test); diagopt,rel:a release image carries no boot logger (--diag); t1,rel:t1 is the bare first-boot image, never a release'
+samples = 't1 t20 1.0.10-beta10'
+tag = 'hb-{v}'
+tag_suffix = 'usbadb:-adb !usbadb,!rel:-stick rel:-release diagopt:-diag dsutest:-dsutest'
+'vcode.pub' = 'o1'
+vcode = 'test'
+'vname.pub' = '{v}'
+vname = 'hb-{v}'
+build_id = '{env:BUILD_ID|{BID0}-{utcmin}}'
+uuid = 'lumen-hb:{tag}:{base_sha256}'
+budget = '2028357376'
+'var.BID0.pub' = 'lumen-hb-{v}'
+'var.BID0' = 'hb-{v}'
+'var.DIAG.diag' = '1'
+'var.DIAG' = '0'
+'var.DEXP' = '{home}/lumen-builder-backup/play6-out/soong/dexpreopt_arm'
+'var.V130' = '{home}/devices/g0130_mt9660/work/fs'
+'var.V148' = '{home}/devices/g0148_mt9660/work/fs'
+'var.SF_STOCK' = '{V130}/system/system/apex/com.android.vndk.current/lib/libstagefright_foundation.so'
+'var.SF_SHA' = 'b029d806d78f9d560723afe75dc3ff4600d38765f734cf03334d74030961854f'
+'var.SF_GSI_SHA' = '1c11aeffe96d88f722a8a43acb3b03a17f511ee7c079baf9391eb84523f06f58'
+# the base's services.jar fix (tools/base_patch/framework.tsv)
+framework = 'p6'
+
+[catalog]
+# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
+# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
+tag = 'z9x-hb-{version}'
+image = 'lumen-os-hb-{version}-nogms-system.img'
+stable_manifest = { fact = 'stable_manifest' }
+beta_manifest = { fact = 'beta_manifest' }
+leftovers_cleared_from = '1.0.10-beta12'
+# The way back (Settings > About > Back to the XGIMI system, apps/core/lumen-about): the file name the XGIMI recovery
+# USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
+# model the stock versions with the official version each goes back with (docs/install/hb/en.md, Back to stock).
+restore_file = 'XGIMI_GOATELEGANT_XR03D.bin'
+restore_files = 'v6.16.24:2160464496:https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.16.24_20260428-152516/XGIMI_GOATELEGANT_XR03D.bin v6.17.12:2178814576:https://product-library.static.xgimi.com/firmware/release/MTK9660_AOSP/dapeng/MTK9660_AOSP_GEMINI_6.17.12_20260728-200706/XGIMI_GOATELEGANT_XR03D.bin'
+restore_stock = 'G0130:v6.16.24>v6.16.24,v6.17.12>v6.17.12 G0148:v6.17.12>v6.17.12 G0118:v6.17.12>v6.17.12'
+
+[installer]
+# Lumen Installer: this device in the signed list of projectors (tools/devices/installer_index.py, its docstring has
+# the keys). The installer app knows no model: the list built from this file, device.conf, the in-trial installer's
+# table (Revisions.java) and installer/lib/devices.conf says what it may do on each model code. Data only.
+status = 'supported'
+profile = 'hb'
+stable_manifest = { fact = 'stable_manifest' }
+stable_channel = 'hb-nogms'
+stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-{version}/'
+stable_image = 'lumen-os-hb-{version}-nogms-system.img'
+# the beta channel on the same tag: the manifest the updater's Beta updates switch reads
+beta_manifest = { fact = 'beta_manifest' }
+beta_channel = 'hb-test'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-{version}/'
+beta_image = 'lumen-os-hb-{version}-nogms-system.img'
+certs = 'devices/g0130/certs/ota.x509.pem devices/g0130/certs/ota_next.x509.pem'
+# a G0148 on 6.16.24 is cross-flashed (6.16.24 has no G0148 config): the design notes
+'refused_G0148_v6.16.24_en' = 'This G0148 runs XGIMI firmware 6.16.24, which is made for other models. First put back its own XGIMI firmware 6.17.12, the guide shows how. Nothing was changed.'
+'refused_G0148_v6.16.24_ru' = 'На этом G0148 стоит прошивка XGIMI 6.16.24 от других моделей. Сначала верните родную прошивку XGIMI 6.17.12, это описано в инструкции. Ничего не изменилось.'
+# a G0118 on 6.16.24 was never read (every G0118 report so far runs 6.17.12, its own stock): the way to 6.17.12 first
+'refused_G0118_v6.16.24_en' = 'This G0118 runs XGIMI firmware 6.16.24. Lumen OS needs its XGIMI firmware 6.17.12. First put 6.17.12 on it, the guide shows how. Nothing was changed.'
+'refused_G0118_v6.16.24_ru' = 'На этом G0118 стоит прошивка XGIMI 6.16.24. Для Lumen OS нужна его прошивка XGIMI 6.17.12. Сначала поставьте 6.17.12, это описано в инструкции. Ничего не изменилось.'
+
+[ota]
+# Lumen OS OTA data of the XGIMI Z9X HB, host side: read by release/ota/ota_conf.py (format and keys in its
+# header) and by tools/devices/devices.py check-wire (the one wire_id line). Data only, never sourced.
+# Design: the design notes; facts: the design notes.
+wire_id = 'hb'
+# lpdump of the stock super: group_oem_a / group_oem_b, maximum 3460300800 bytes each
+super_group = 'group_oem=3460300800'
+# vendor/build.prop ro.virtual_ab.compression.enabled=false: legacy (uncompressed) Virtual A/B snapshots
+vabc = 'no'
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+manifest_tag = 'z9x-hb'
+package_tag = 'z9x-hb-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+# design decision (2026-11-04): mboot_a == mboot_b in the dump, so no mboot; vbmeta is never written by an update
+ab_ota_partitions = 'armfw boot bootdata dtbo optee tvconfig tvservice vbmeta_system'
+# the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
+# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy, owner
+# 2026-12-02), the image names it in ro.lumen.ota.last_copy
+last_copy = 'xgimiconfig'
+stage_channel = 'hb-test'
+
+[cast]
+# Screen casting on the Z9X HB G0130 / G0148 / G0118: data of the one shared feature (AirPlay receiver org.lumen.airplay with the
+# casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
+# The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
+# one shared feature set on EVERY model), so only real hardware differences live here.
+# Stock evidence: xgimi-builder:~/devices/g0130_mt9660/work/fs/vendor and g0148_mt9660/work/fs/vendor (G0148 also carries the AIC8800 Wi-Fi driver). Same on every dump read: android.hardware.wifi.direct in
+# vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
+# (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
+airplay = '1'
+miracast = '1'
+# offer the 4K (HEVC) mirroring quality: the projector shows 4K and its decoder takes it
+mirror_4k = '1'
+
+[wallcolor]
+# devices/goat_elegant/wallcolor.conf: the stock wall colour adaptation of G0130 (apps/core/lumen-wallcolor README.md), in the
+# projector app as assets/lumen_wallcolor/model.conf. Stock: G0130 V6.16.24 and G0148 V6.17.12 xgimiconfig/G0130, G0148 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
+model = 'G0130'
+# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
+type = '3'
+ambient_light = 'false'
+# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
+camera = 'CameraType 8, icSpring 32e6:9005 UVC 640x480, node usb1/1-2/1-2.1/1-2.1:1.0/video4linux (same on G0148); cameraserver is off in the vendor (config.disable_cameraservice)'
+# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

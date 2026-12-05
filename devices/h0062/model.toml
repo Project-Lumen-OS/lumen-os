@@ -1,0 +1,141 @@
+# devices/h0062/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/titan'
+
+[facts]   # given by more than one kind of this folder
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titanpro-beta.json'
+codename = 'h0062'
+model = 'H0062'
+
+[device]
+# Lumen OS device registry: XGIMI TITAN Noir Pro (devices/h0062/README.md). Data only,
+# never sourced: tools/devices/devices.py reads it (format and keys in its header).
+# The overseas X50 Ultra (newsettings product dianahypro, config folder xgimiconfig/H0062, restore file
+# XGIMI_HORSEPOPULAR_XR04EOS.bin) on the same XGIMI firmware line as the X50 Ultra (devices/g0111): the overseas FULL
+# OTAs XR03EOS V1.2.54 and V1.2.99 have the same kernel and kernel config, boot ramdisk, fstab, boot HAL, super group and
+# partition list as the G0111 1.2.64 dump. It reports ro.product.device horse_popular like the X50, this entry gives
+# the pair (horse_popular, H0062) its own name h0062, its own keys and its own image, so no tool takes it for an X50.
+# 2026-11-13: not built and not published yet. Since titan-open-1129 (2026-11-29, no unit read): the install from
+# the trial LIVE on v1.3.38 (apps/live-installer Revisions, DRY on v1.2.99 and v1.2.54) and OTA (ota.conf); no
+# computer installer profile. Light level, iris and DLP dynamic black as its stock tree has them (StockLight).
+codename = { fact = 'codename' }
+name = 'XGIMI TITAN Noir Pro'
+models = 'H0062'
+# the X50 family's apps live under the X50 Ultra's prefix (apps/X50*), none is TITAN only
+app_prefix = 'X50Titan'
+ota_wire_id = 'titanpro'
+channel = 'titanpro-nogms titanpro-test titanpro-beta'
+installer_id = 'titanpro'
+
+[build]
+# Lumen OS build descriptor: XGIMI TITAN Noir Pro (h0062). Data only, read by tools/build/build.py. The X50 family recipe
+# (devices/g0111/image/steps.tsv) with this model's identity: own keys, apps and platform set in stage_dir (built and
+# signed on the Mac: tools/devices/build_apps.sh h0062, X50_CODENAME=h0062 sign_x50_base.py all and build_home_x50.sh), its
+# public certificates (platform.x509.pem = var.PCERT, the APEX FINGERPRINTS.txt), the model props of the stock H0062
+# file. Release versions only (no test variant; updates since titan-open-1129). The kernel check reads the X50 family kernel of the G0111
+# dump: the overseas OTAs V1.2.54 and V1.2.99 have the same kernel and the same 6056 config options
+#. Files are dated at the build id (epoch={bidepoch}, as the RS30).
+codename = { fact = 'codename' }
+model = { fact = 'model' }
+# the public image reads the updater's beta channel on the tag x50 (titan-open-1129; devices/h0062/ota.conf
+# stage_channel), as the X50 Ultra Max
+'ota_channel.pub' = 'titanpro-test'
+remote_dir = 'titanpro-out'
+tag = 'titanpro-{v}-pub'
+'var.PREFIX' = 'titanpro'
+'var.MODEL' = 'H0062'
+'var.PCERT' = '7102d62c299d30c8aef1f4cd403bd89622ee94e854b320058cf4eb4ccb8efdbf'
+'var.STOCK_MODEL_SHA' = 'a75145a19fb35f7133ecbbbc66946b973577c95ca2a896d39a778c84344f9daf'
+
+[catalog]
+# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
+# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
+# Its model code H0062 is not a G and four digits: Lumen Installer 1.0.3 refuses the whole catalog.json for such a
+# code, so installer_catalog.py writes this entry into catalog-v2.json only (read by 1.0.4 and later). Since
+# titan-open-1129 the X50 way: installer.conf (the certificates, install on the LIVE rows: v1.3.38), the image of
+# the updates release (lumen-os-titanpro-<version>-nogms-system.img, signed SHA256SUMS with this model's OTA key) and
+# the beta channel the updater reads names the same build.
+tag = 'titanpro-{version}'
+image = 'lumen-os-titanpro-{version}-nogms-system.img'
+beta_manifest = { fact = 'beta_manifest' }
+# Every TITAN build with the install open (1.0.10-beta15 on) clears what a finished XGIMI update left in super, as
+# Android does (LumenDsuInstall Snapshots.clearable). TITAN units reach V1.3.38 by an XGIMI update, so the app on
+# the XGIMI system must not call the install closed for those leftovers.
+leftovers_cleared_from = '1.0.10-beta15'
+# the way back (Settings > About > Back to the XGIMI system, lumen-os.net/restore): the official overseas v1.2.99 file
+# of this model on XGIMI's firmware server, downloaded in full 2026-11-21 (md5 = ETag c7f8f1a7200860b63aa7c61131bc4207,
+# sha256 0863e149...42cea4fc, the same bytes under all three TITAN names). v1.2.54 has no file there.
+# v1.3.38: the overseas file of the build of 2026-11-16 (folder MTK9681_DOHKO_1.3.38_20261116-213152, 2734101008 B,
+# plain ETag 4921e560c39548b4982b72ae012ddfcc, the same object under all three TITAN names; its FULL OTA zip was
+# downloaded on xgimi-llm, md5 = ETag 453bfd0e..., gsi-research/H0063_FW_1.3.38.md).
+restore_file = 'XGIMI_HORSEPOPULAR_XR04EOS.bin'
+restore_files = 'v1.2.99:2519405360:https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.2.99_20260907-104602/XGIMI_HORSEPOPULAR_XR04EOS.bin v1.3.38:2734101008:https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.38_20261116-213152/XGIMI_HORSEPOPULAR_XR04EOS.bin'
+restore_stock = 'H0062:v1.2.99>v1.2.99,v1.3.38>v1.3.38'
+
+[installer]
+# Lumen Installer: this device in the signed list of projectors (tools/devices/installer_index.py, its docstring has
+# the keys). The installer app knows no model: the list built from this file, device.conf, the in-trial installer's
+# table (Revisions.java) and installer/lib/devices.conf says what it may do on each model code. Data only.
+# A beta channel only, as the X50 (titan-open-1129): the app reads it after the user chose Version: Beta. Install from
+# the trial on the LIVE rows of the in-trial table (2026-11-29: v1.3.38, gsi-research/H0063_FW_1.3.38.md).
+status = 'supported'
+profile = 'titanpro'
+beta_manifest = { fact = 'beta_manifest' }
+beta_channel = 'titanpro-beta'
+beta_device = 'titanpro'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/titanpro-{version}/'
+beta_image = 'lumen-os-titanpro-{version}-nogms-system.img'
+certs = 'devices/h0062/certs/ota.x509.pem devices/h0062/certs/ota_next.x509.pem'
+
+[ota]
+# Lumen OS OTA data of the XGIMI TITAN Noir Pro (H0062), host side: read by release/ota/ota_conf.py (format and keys in
+# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since titan-open-1129 (maintainer
+# 2026-11-29: the install opens on v1.3.38, rules.md 2.34): the X50 Ultra Max's data (devices/g0100/ota.conf: the overseas
+# v1.3.38 has the X50 v1.3.38 super, slots and partitions, gsi-research/H0063_FW_1.3.38.md) with its own wire id,
+# channels and package tag.
+wire_id = 'titanpro'
+# the TITAN v1.3.38 FULL OTA (gsi-research/H0063_FW_1.3.38.md section 2): group_oem, maximum 4613734400 bytes
+super_group = 'group_oem=4613734400'
+# Virtual A/B compression on in that OTA's vendor (lz4, COW version 2), as on the X50
+vabc = 'yes'
+# devices/h0062/certs/ota.x509.pem: RSA-4096
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+# the X50 family's fixed tag: the installer's update-<id>-beta.json, and the updater's update-<id>-test.json (beta)
+# and update-<id>-nogms.json (stable) beside it, never the same file
+manifest_tag = 'x50'
+package_tag = 'titanpro-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+# the XGIMI set of vendors/xgimi/modules/lumen-fwcopy (the X50 family's: what XGIMI's own update writes into the other slot, copied
+# unchanged from the running slot by update_engine and by the in-trial install; ota_conf.py checks the list)
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+# the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
+# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy, owner
+# 2026-12-02), the image names it in ro.lumen.ota.last_copy
+last_copy = 'xgimiconfig'
+stage_channel = 'titanpro-test'
+
+[cast]
+# Screen casting on the TITAN Noir Pro H0062: data of the one shared feature (AirPlay receiver org.lumen.airplay with the
+# casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
+# The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
+# one shared feature set on EVERY model), so only real hardware differences live here.
+# Stock evidence: xgimi-builder:~/devices/h0062_mt9681/official/v1299/fs/vendor (v1.2.99). Same on every dump read: android.hardware.wifi.direct in
+# vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
+# (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
+airplay = '1'
+miracast = '1'
+# offer the 4K (HEVC) mirroring quality: the projector shows 4K and its decoder takes it
+mirror_4k = '1'
+
+[wallcolor]
+# devices/h0062/wallcolor.conf: the stock wall colour adaptation of H0062 (apps/core/lumen-wallcolor README.md), in the
+# projector app as assets/lumen_wallcolor/model.conf. Stock: H0062 V1.2.99 xgimiconfig/H0062 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
+model = { fact = 'model' }
+# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
+type = '3'
+ambient_light = 'true'
+# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
+camera = 'CameraType 5, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
+# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

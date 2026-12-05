@@ -1,25 +1,20 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of the members tools/lumen_v1.sh VARIANT=public builds differently from the owner's private
-# image (Codec2 placeholders, z9x_blobs pieces, xgimi_compat.rc, the XGIMI audio files dropped), on the
-# Mac, no base tar, no proprietary file:
+# Host test of the members that make the Z9X self-build's image public and no-Google (Codec2 placeholders,
+# z9x_blobs pieces, xgimi_compat.rc, the XGIMI audio files and the Google members dropped, the boot side of the
+# Google services add-on), on the Mac, no base tar, no proprietary file:
 #   bash release/ota/test/public_members.sh
-# A small test base tar (the parent dirs, labels and members those steps touch, made-up contents) goes
-# through 'lumen_v1.sh members' (the very codec_members / public_preflight / public_base_check code of
-# prep, then patch_tar and prep's member diff, lumen_checks.py verify). OTAIMG is a copy of release/ota/image
-# whose blobs_allow.txt has test hashes for the bind= files (blobs_fixture.py). The result must pass the
-# public rules of tools/sign/check_image.py (check_public_blobs: no MediaTek / XGIMI hash or path, 0-byte
-# placeholders 0644 system_lib_file, z9x_blobs files byte-identical, no use of a dropped file).
-# Both public editions also get the boot side of the Google services add-on (z9x_gapps.sh 0755, z9x_gapps.rc,
-# gapps_allow.txt, the sysconfig layer under system/etc/z9x/gapps): check_image.check_gapps_addon must pass.
-# Negative cases: a public build id without 'p', a base xgimi_compat.rc that differs from the public one
-# beyond the three binds, a base XGIMI file that is not the allow-listed one; and, only where the owner's
-# devices/g0082/image/v1/c2store exists (never in git), the PRIVATE members fail the public rules.
-# Lumen OS without Google (GMS=0, docs/NOGMS_PLAN.md section 13): the test base also has a few made-up
-# Google members (Tubesky/Tubesky.apk, gapps.rc, sysconfig/google.xml); 'VARIANT=public GMS=0
-# BUILD_ID_SUFFIX=enp' must remove exactly those of tools/lumen/nogms_remove.txt, and the path rules of
-# check_image.check_nogms must pass on the output and fail on the base; GMS=0 with a private image, GMS=0
-# with 'ep', GMS=1 with 'enp' and GMS=2 must be refused.
+# A small test base tar (the parent dirs, labels and members those steps touch, made-up contents) goes through
+# 'tools/build/build.py self g0082 members' (the very rows of devices/g0082/image/selfbuild.tsv, with the public and
+# base checks of the self-build's input rules, then patch_tar and the member diff, lumen_checks.py verify). OTAIMG is a copy
+# of release/ota/image whose blobs_allow.txt has test hashes for the bind= files (blobs_fixture.py). The result must
+# pass the public rules of tools/sign/check_image.py (check_public_blobs: no MediaTek / XGIMI hash or path, 0-byte
+# placeholders 0644 system_lib_file, z9x_blobs files byte-identical, no use of a dropped file) and
+# check_image.check_gapps_addon. The test base also has a few made-up Google members (Tubesky/Tubesky.apk, gapps.rc,
+# sysconfig/google.xml): exactly those of tools/lumen/nogms_remove.txt must leave, and the path rules of
+# check_image.check_nogms must pass on the output and fail on the base.
+# Negative cases: a build id suffix without 'p' or without 'np', a base xgimi_compat.rc that differs from the public
+# one beyond the three binds, a base XGIMI file that is not the allow-listed one.
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir.
 set -u
 export PYTHONDONTWRITEBYTECODE=1
@@ -79,12 +74,13 @@ with tarfile.open(out, "w", format=tarfile.PAX_FORMAT) as t:
             t.addfile(ti, io.BytesIO(data))
 PY
 }
-members() {  # variant suffix base [gms] -> RC, output in $C/out, tar in $C/out_dir
+members() {  # suffix base -> RC, output in $C/out, tar $C/out_dir/self/$TAR, its member spec $C/out_dir/self/spec.txt
   mkdir -p "$C/out_dir"
-  env OTAIMG="$W/otaimg" V1="$W/v1" VARIANT="$1" GMS="${4:-1}" BUILD_ID_SUFFIX="$2" BUILD_DATE=20261009 MTIME_EPOCH=1791561600 \
-    OUTDIR="$C/out_dir" BASE="$3" bash "$GSI/tools/lumen_v1.sh" members > "$C/out" 2>&1
+  env OTAIMG="$W/otaimg" V1="$W/v1" BUILD_ID_SUFFIX="$1" BUILD_DATE=20261009 MTIME_EPOCH=1791561600 \
+    LUMEN_OUT="$C/out_dir" BASE="$2" python3 -B "$GSI/tools/build/build.py" self g0082 members > "$C/out" 2>&1
   RC=$?
 }
+TAR=system_tv_lumen_v1_public_nogms_unsigned.tar
 nogms_paths() {  # tar -> the path errors of check_image.check_nogms (b): members at / under nogms_remove.txt
   python3 - "$1" "$GSI/tools/sign" <<'PY'
 import sys
@@ -134,27 +130,31 @@ end() {
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; sed 's/^/     | /' "$C/out" | tail -12; fi
 }
 
-begin public_members
-mkbase "$C/base.tar"; members public ep "$C/base.tar"
-[ "$RC" = 0 ] || fail "lumen_v1.sh members exit $RC"
-T=$C/out_dir/members_lumen_v1_public.tar
+begin nogms_members
+mkbase "$C/base.tar"; members enp "$C/base.tar"
+[ "$RC" = 0 ] || fail "build.py self g0082 members exit $RC"
+T=$C/out_dir/self/$TAR; S=$C/out_dir/self/spec.txt
 grep -q "member diff ok" "$C/out" || fail "no member diff"
-grep -q "blobs_allow ok: set=z9x-v61558-b, 6 placeholders" "$C/out" || fail "public_preflight did not check the allow-list"
+grep -q "nogms_remove ok: 26 paths" "$C/out" || fail "the nogms check did not check the list"
+grep -q "blobs_allow ok: set=z9x-v61558-b, 6 placeholders" "$C/out" || fail "the public check did not check the allow-list"
 grep -q "xgimi_compat_public.rc = base xgimi_compat.rc minus their binds" "$C/out" || fail "no base check"
 if [ -f "$T" ]; then
-  public_rules "$T" > "$C/rules"
-  [ ! -s "$C/rules" ] || fail "public rules: $(cat "$C/rules")"
   for r in system/etc/xgimi/audio_policy_configuration.xml system/etc/xgimi/libstagefright_foundation.so \
-           system/etc/xgimi/libstagefright_foundation64.so; do
-    grep -qx "R $r" "$T.spec" || fail "spec lacks R $r"
+           system/etc/xgimi/libstagefright_foundation64.so system/product/priv-app/Tubesky system/product/etc/init/gapps.rc \
+           system/product/etc/sysconfig/google.xml; do
+    grep -qx "R $r" "$S" || fail "spec lacks R $r"
   done
-  grep -qx "A system/system_ext/lib64/libc2plugin_store.so 644 u:object_r:system_lib_file:s0" "$T.spec" || fail "placeholder spec line"
-  grep -qx "A system/etc/z9x/z9x_blobs.sh 755" "$T.spec" || fail "z9x_blobs.sh spec line"
-  grep -qx "P system/etc/init/xgimi_compat.rc 644 u:object_r:system_file:s0" "$T.spec" || fail "xgimi_compat.rc spec line"
+  [ "$(grep -c '^R ' "$S")" = 6 ] || fail "expected 6 R lines (3 XGIMI + 3 Google), got $(grep -c '^R ' "$S")"
+  grep -qx "A system/system_ext/lib64/libc2plugin_store.so 644 u:object_r:system_lib_file:s0" "$S" || fail "placeholder spec line"
+  grep -qx "A system/etc/z9x/z9x_blobs.sh 755" "$S" || fail "z9x_blobs.sh spec line"
+  grep -qx "P system/etc/init/xgimi_compat.rc 644 u:object_r:system_file:s0" "$S" || fail "xgimi_compat.rc spec line"
   for l in "A system/etc/z9x/z9x_gapps.sh 755" "A system/etc/init/z9x_gapps.rc 644" "A system/etc/z9x/gapps_allow.txt 644" \
            "A system/etc/z9x/gapps 755" "A system/etc/z9x/gapps/sysconfig 755" "A system/etc/z9x/gapps/sysconfig/z9x-gapps.xml 644"; do
-    grep -qx "$l" "$T.spec" || fail "spec lacks '$l'"
+    grep -qx "$l" "$S" || fail "spec lacks '$l'"
   done
+  nogms_paths "$T" > "$C/paths"; [ ! -s "$C/paths" ] || fail "Google paths left: $(cat "$C/paths")"
+  nogms_paths "$C/base.tar" > "$C/bpaths"; [ "$(wc -l < "$C/bpaths" | tr -d ' ')" = 3 ] || fail "the base should show 3 Google paths: $(cat "$C/bpaths")"
+  public_rules "$T" > "$C/rules"; [ ! -s "$C/rules" ] || fail "public rules: $(cat "$C/rules")"
   gapps_rules "$T" > "$C/grules"; [ ! -s "$C/grules" ] || fail "gapps rules: $(cat "$C/grules")"
   # the gate sees an add-on file that is not release/ota/image's
   cp -R "$W/otaimg" "$C/otaimg2"; echo "# changed" >> "$C/otaimg2/z9x_gapps.sh"
@@ -183,77 +183,26 @@ else
 fi
 end
 
-begin nogms_members
-mkbase "$C/base.tar"; members public enp "$C/base.tar" 0
-[ "$RC" = 0 ] || fail "lumen_v1.sh members (GMS=0) exit $RC"
-T=$C/out_dir/members_lumen_v1_public_nogms.tar
-grep -q "member diff ok" "$C/out" || fail "no member diff"
-grep -q "nogms_remove ok: 26 paths" "$C/out" || fail "nogms_preflight did not check the list"
-if [ -f "$T" ]; then
-  for r in system/product/priv-app/Tubesky system/product/etc/init/gapps.rc system/product/etc/sysconfig/google.xml; do
-    grep -qx "R $r" "$T.spec" || fail "spec lacks R $r"
-  done
-  [ "$(grep -c '^R ' "$T.spec")" = 6 ] || fail "expected 6 R lines (3 XGIMI + 3 Google), got $(grep -c '^R ' "$T.spec")"
-  nogms_paths "$T" > "$C/paths"; [ ! -s "$C/paths" ] || fail "Google paths left: $(cat "$C/paths")"
-  nogms_paths "$C/base.tar" > "$C/bpaths"; [ "$(wc -l < "$C/bpaths" | tr -d ' ')" = 3 ] || fail "the base should show 3 Google paths: $(cat "$C/bpaths")"
-  public_rules "$T" > "$C/rules"; [ ! -s "$C/rules" ] || fail "public rules: $(cat "$C/rules")"
-  gapps_rules "$T" > "$C/grules"; [ ! -s "$C/grules" ] || fail "gapps rules: $(cat "$C/grules")"
-  grep -qx "A system/etc/z9x/z9x_gapps.sh 755" "$T.spec" || fail "no add-on boot side in the no-Google image"
-else
-  fail "no $T"
-fi
-end
-
-begin nogms_private_refused
-mkbase "$C/base.tar"; members private en "$C/base.tar" 0
-[ "$RC" != 0 ] && grep -q "GMS=0 needs VARIANT=public" "$C/out" || fail "GMS=0 with a private image was accepted"
-end
-
 begin nogms_suffix_without_n
-mkbase "$C/base.tar"; members public ep "$C/base.tar" 0
-[ "$RC" != 0 ] && grep -q "BUILD_ID_SUFFIX must end in 'np'" "$C/out" || fail "GMS=0 with 'ep' was accepted"
-end
-
-begin gms_suffix_with_n
-mkbase "$C/base.tar"; members public enp "$C/base.tar" 1
-[ "$RC" != 0 ] && grep -q "reserved for no-Google builds" "$C/out" || fail "GMS=1 with 'enp' was accepted"
-end
-
-begin gms_bad_value
-mkbase "$C/base.tar"; members public enp "$C/base.tar" 2
-[ "$RC" != 0 ] && grep -q "GMS must be 1 or 0" "$C/out" || fail "GMS=2 was accepted"
+mkbase "$C/base.tar"; members ep "$C/base.tar"
+[ "$RC" != 0 ] && grep -q "BUILD_ID_SUFFIX must end in 'np'" "$C/out" || fail "the no-Google edition with 'ep' was accepted"
 end
 
 begin public_suffix_without_p
-mkbase "$C/base.tar"; members public e "$C/base.tar"
+mkbase "$C/base.tar"; members e "$C/base.tar"
 [ "$RC" != 0 ] && grep -q "BUILD_ID_SUFFIX must end in 'p'" "$C/out" || fail "a public build id without 'p' was accepted"
 end
 
 begin public_base_compat_differs
-mkbase "$C/base.tar" "    setprop qemu.hw.mainkeys 1"; members public ep "$C/base.tar"
+mkbase "$C/base.tar" "    setprop qemu.hw.mainkeys 1"; members enp "$C/base.tar"
 [ "$RC" != 0 ] && grep -q "is not the base's xgimi_compat.rc without the binds" "$C/out" || fail "a changed base xgimi_compat.rc was accepted"
 end
 
 begin public_base_file_differs
-mkbase "$C/base.tar" "" libstagefright_foundation64.so; members public ep "$C/base.tar"
+mkbase "$C/base.tar" "" libstagefright_foundation64.so; members enp "$C/base.tar"
 [ "$RC" != 0 ] && grep -q "base system/etc/xgimi/libstagefright_foundation64.so .* is not the blobs_allow.txt entry" "$C/out" \
   || fail "a base XGIMI file other than the allow-listed one was accepted"
 end
-
-if [ -d "$GSI/devices/g0082/image/v1/c2store" ]; then
-  begin private_fails_public_rules
-  mkbase "$C/base.tar"
-  mkdir -p "$W/v1p"; cp -R "$W/v1/c2vndk" "$W/v1p/"; cp -R "$GSI/devices/g0082/image/v1/c2store" "$W/v1p/"
-  env OTAIMG="$W/otaimg" V1="$W/v1p" VARIANT=private BUILD_ID_SUFFIX=e MTIME_EPOCH=1791561600 OUTDIR="$C" BASE="$C/base.tar" \
-    bash "$GSI/tools/lumen_v1.sh" members > "$C/out" 2>&1 || fail "private members exit $?"
-  public_rules "$C/members_lumen_v1.tar" > "$C/rules"
-  grep -q "z9x_gapps" "$C/members_lumen_v1.tar.spec" && fail "the private image got the add-on's boot side"
-  grep -q "MediaTek / XGIMI file" "$C/rules" && grep -q "expected 0" "$C/rules" && grep -q "must not be in a public image" "$C/rules" \
-    || fail "the private members passed the public rules: $(cat "$C/rules")"
-  end
-else
-  echo "skip private_fails_public_rules (no devices/g0082/image/v1/c2store here)"
-fi
 
 echo "public members: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

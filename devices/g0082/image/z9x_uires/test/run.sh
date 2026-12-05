@@ -47,7 +47,13 @@ STOCK_SF=$GSI/../z9x-firmware-dump/info/surfaceflinger.txt
 SH=${SH:-sh}
 ONLY=${1-}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/z9x_uires_test.XXXXXX") || exit 1
-trap 'chmod -R u+w "$WORK" 2>/dev/null; rm -rf "$WORK"' EXIT
+# the cases leave read-only folders (the stock vendor tree, /metadata, /dev): write access back before the removal,
+# also when the run is stopped (a CI lane's fail fast sends TERM; only a KILL leaves the tree to tools/ci/runner/disk.sh)
+work_rm() { chmod -R u+rwX "$WORK" 2>/dev/null; rm -rf "$WORK"; }
+trap work_rm EXIT
+trap 'work_rm; trap - EXIT; exit 129' HUP
+trap 'work_rm; trap - EXIT; exit 130' INT
+trap 'work_rm; trap - EXIT; exit 143' TERM
 BIN=$WORK/bin
 mkdir -p "$BIN"
 for f in getprop setprop log sleep timeout dumpsys mount umount chcon stat ls; do

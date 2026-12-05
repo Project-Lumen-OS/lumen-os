@@ -83,12 +83,12 @@ sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  (a model's data: its own file, else its family's, devices/README.md)
 for c in sorted(os.listdir(os.path.join(G, "devices"))):
     dconf = os.path.join(G, "devices", c, "device.conf")
-    tsv = layered.find(dconf, "signal.tsv") if os.path.isfile(dconf) else None
+    tsv = layered.find(dconf, "signal.tsv") if layered.exists(dconf) else None
     if not tsv or layered.effective(dconf).get("image") == "none":   # image=none: no image recipe yet
         continue
     has = re.search(r"^hdmi_format\t", read(tsv), re.M) is not None
     conf = os.path.join(G, "devices", c, "build.conf")
-    cf = layered.text(conf) if os.path.exists(conf) else ""
+    cf = layered.text(conf) if layered.exists(conf) else ""
     # the steps file the build.conf names (the X50 family shares devices/g0111/image/steps.tsv)
     m = re.search(r"^steps=(\S+)", cf, re.M)
     steps = os.path.join(G, m.group(1) if m else "devices/%s/image/steps.tsv" % c)

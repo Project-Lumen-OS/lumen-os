@@ -98,6 +98,23 @@ public final class Check {
     private static final java.util.regex.Pattern STRING =
             java.util.regex.Pattern.compile("<string\\s+name=\"([^\"]+)\"[^>]*>(.*?)</string>", java.util.regex.Pattern.DOTALL);
 
+    /** path -> {size and time of the file read, its first text of every name}: resolve() looks an alias up in every
+     *  module's strings files, and each strings() call resolves every alias of a file; reading and matching each file
+     *  anew per alias made one projector suite spend 20 of its 24 s here. A file that changed is read again. */
+    private static final java.util.Map<String, Object[]> NAMES = new java.util.HashMap<>();
+
+    @SuppressWarnings("unchecked")
+    private static synchronized java.util.Map<String, String> names(File f) throws Exception {
+        String stamp = f.length() + ":" + f.lastModified();
+        Object[] got = NAMES.get(f.getPath());
+        if (got != null && got[0].equals(stamp)) return (java.util.Map<String, String>) got[1];
+        java.util.Map<String, String> m = new java.util.HashMap<>();
+        java.util.regex.Matcher x = STRING.matcher(read(f));
+        while (x.find()) m.putIfAbsent(x.group(1), x.group(2));      // the first one, as a scan from the top finds it
+        NAMES.put(f.getPath(), new Object[]{stamp, m});
+        return m;
+    }
+
     private static String resolve(File root, String folder, String key, int depth) throws Exception {
         File[] mods = new File(root, "apps/core").listFiles();
         if (mods == null || depth > 8) return null;
@@ -108,12 +125,9 @@ public final class Check {
             java.util.Arrays.sort(fs);
             for (File f : fs) {
                 if (!f.getName().endsWith(".xml")) continue;
-                java.util.regex.Matcher m = STRING.matcher(read(f));
-                while (m.find()) {
-                    if (!m.group(1).equals(key)) continue;
-                    String v = m.group(2);
-                    return v.trim().startsWith("@string/") ? resolve(root, folder, v.trim().substring(8), depth + 1) : v;
-                }
+                String v = names(f).get(key);
+                if (v == null) continue;
+                return v.trim().startsWith("@string/") ? resolve(root, folder, v.trim().substring(8), depth + 1) : v;
             }
         }
         return null;

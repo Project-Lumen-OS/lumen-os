@@ -550,6 +550,27 @@ expect_out "system was not written. The projector still has its old system"
 grep -q 'format' "$FB/fb.log" && fail "wiped after a failed write: $(tr '\n' ';' < "$FB/fb.log")"
 end
 
+begin pt_server_stopped_by_owner_only
+# the own adb server is stopped once, by the installer's own shell, never by a child it forked: bash can run the EXIT
+# trap in a watchdog child of pt_run that gets its TERM before it has dropped the traps (CI run 47407521754: a second
+# kill-server; 77 of 16000 runs of pt_run's shape on a loaded builder). Here that child is forced: the EXIT trap's
+# command run in a background subshell, between the installer's functions (extracted as they are) and its exit
+{ echo 'm() { echo "$*"; }; say() { echo "$*"; }; ok() { say "$*"; }; die() { say "STOP: $*"; exit 1; }'
+  echo "PT_OPT='$C/inst/tools/platform-tools'; ADB_PORT=5038; PT_SLEEP=/bin/sleep; PT_SERVER=0; PT_OWNER="
+  sed -n '/^# -* adb and fastboot (own copy/,/^adbs()/p' "$C/inst/lumen-install.sh" | sed '$d'
+  cat <<'EOF'
+pt_setup
+[ "$(trap -p EXIT)" = "trap -- 'pt_cleanup' EXIT" ] || { echo "EXIT trap not pt_cleanup: $(trap -p EXIT)"; exit 2; }
+( pt_cleanup ) </dev/null & wait $!
+echo child-ended >> "$FB/adb.log"; exit 1
+EOF
+} > "$C/owner.sh"
+env FB="$FB" FB_SERIAL=$SER bash "$C/owner.sh" > "$C/out" 2>&1; RC=$?
+expect_rc 1; expect_out "own_adb_server_port 5038"
+[ "$(tr '\n' ' ' < "$FB/adb.log")" = "version start-server child-ended kill-server " ] \
+  || fail "not one kill-server from the installer's own shell: $(tr '\n' ';' < "$FB/adb.log")"
+end
+
 begin pt_reused_without_download
 fake_curl fail; inst_path "$C/curl" '' check
 expect_rc 0; expect_out "Platform-Tools 35.0.2 (tools/platform-tools, checked), own adb server on port 5038"

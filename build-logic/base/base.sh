@@ -1,0 +1,210 @@
+#!/bin/bash
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# base.sh: the LineageOS 21 base build of a model, one script for every model; the model is data, the [base] table
+# of devices/<code>/model.toml (keys and types: TYPES['base'] of tools/devices/layered.py).
+#
+#   build-logic/base/base.sh sync                    repo init + sync of lineage/manifests/lumen-lineage-21.xml (the
+#                                                    pinned tree every base is built from) into LINEAGE
+#   build-logic/base/base.sh plan CODE [system|lib]  what the build would run (container command, environment, make
+#                                                    line, patches and the files they change, docker line); runs nothing
+#   build-logic/base/base.sh build CODE [system|lib] overlay.sh, then the build in the container (memory guard)
+#   build-logic/base/base.sh inside ...              the build in the container (base.sh build mounts this script)
+#
+# system = the base system image (targets=), lib = single modules the image swaps in (lib_targets=, e.g. a patched
+# libandroid_servers). out=separate builds a READ-ONLY tree into the out folder with the patch sets of patches= laid
+# over it (build-logic/base/overlay.sh), so one synced tree serves every model; out=tree builds the tree as it is
+# into its own out/ (no patches).
+#
+# Build host settings (environment; nothing of a host is in this repository):
+#   LINEAGE        the synced tree (required for sync and build)
+#   BASE_OUT       the out folder (default ~/lumen-base/<code>-<mode>); result <BASE_OUT>/target/product/generic*/
+#   BASE_IMAGE     the build container image (default lineage-builder, lineage/Dockerfile)
+#   JOBS           make jobs (default jobs= of the model)
+#   BASE_MEM       docker --memory and --memory-swap of the build and the sync (default: no limit)
+#   BASE_FLOOR_MB  stop the container when host MemAvailable+SwapFree falls below this (default 6144, 0 = off)
+#   nohup bash build-logic/base/base.sh build g0155 > ~/lumen-base/g0155.log 2>&1 < /dev/null &
+set -euo pipefail
+die() { echo "base: $*" >&2; exit 1; }
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/../.." && pwd)
+IMAGE=${BASE_IMAGE:-lineage-builder}
+FLOOR_MB=${BASE_FLOOR_MB:-6144}
+stamp() { date "+%F %T"; }
+sha_check() { if command -v sha256sum >/dev/null; then sha256sum --quiet -c "$1"; else shasum -a 256 --quiet -c "$1"; fi; }
+
+# conf CODE MODE: the model's build as P_* variables (product, targets, patch sets, dexpreopt, uffd GC, out, attempts,
+# jobs); a lib build takes the lib_ keys (their defaults: the system build's values)
+conf() {
+  local code=$1 mode=$2 kv p=""
+  case $mode in system) ;; lib) p=lib_ ;; *) die "mode $mode: system or lib" ;; esac
+  kv=$(python3 -B "$REPO/tools/devices/layered.py" --typed "$REPO/devices/$code/base.conf") \
+    || die "devices/$code: no valid [base] table in model.toml"
+  get() { printf '%s\n' "$kv" | sed -n "s/^$1=//p"; }
+  P_PRODUCT=$(get product)
+  if [ "$mode" = lib ]; then P_TARGETS=$(get lib_targets); else P_TARGETS=$(get targets); fi
+  [ -n "$P_TARGETS" ] || die "devices/$code has no $mode build (${p}targets)"
+  P_PATCHES=$(get "${p}patches") P_DEX=$(get "${p}dexpreopt") P_UFFD=$(get "${p}uffd_gc") P_OUT=$(get "${p}out")
+  P_ATTEMPTS=$(get "${p}attempts") P_JOBS=${JOBS:-$(get "${p}jobs")}
+  local s
+  for s in $P_PATCHES; do [ -d "$REPO/lineage/patches/$s" ] || die "devices/$code: no patch set lineage/patches/$s"; done
+  [ "$P_OUT" = separate ] || [ -z "$P_PATCHES" ] || die "devices/$code $mode: out=tree builds the tree as it is (no patches)"
+  P_CODE=$code P_MODE=$mode P_NAME=lumen-base-$code-$mode
+  P_W=${BASE_OUT:-$HOME/lumen-base/$code-$mode}
+}
+
+# the environment of the build: env_pre before build/envsetup.sh, env_post after it (one K=V per line)
+env_pre() { [ "$1" != separate ] || printf 'OUT_DIR=%s\nPYTHONDONTWRITEBYTECODE=1\n' "${BASE_ROOT:-}/out"; }
+env_post() {
+  [ "$1" != boot-and-system-server ] || printf 'WITH_DEXPREOPT=true\nWITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true\n'
+  printf 'SKIP_ABI_CHECKS=true\nALLOW_MISSING_DEPENDENCIES=true\n'
+  [ -z "$2" ] || printf 'OVERRIDE_ENABLE_UFFD_GC=%s\n' "$2"
+}
+
+# the files the patch sets change, sorted (the overrides overlay.sh writes)
+patched_files() {
+  local s p
+  for s in "$@"; do for p in "$REPO/lineage/patches/$s"/*.patch; do
+    grep -E '^\+\+\+ b/' "$p" | sed -e 's#^+++ b/##' -e 's#[[:space:]].*##'
+  done; done | LC_ALL=C sort -u
+}
+
+# docker_args OVERRIDE_OPTIONS: the docker run arguments of the build (D array)
+docker_args() {
+  D=(run --name "$P_NAME")
+  [ -z "${BASE_MEM:-}" ] || D+=(--memory="$BASE_MEM" --memory-swap="$BASE_MEM")
+  D+=(-e "JOBS=$P_JOBS")
+  if [ "$P_OUT" = separate ]; then
+    D+=(-v "$LINEAGE:/src:ro" -v "$P_W:/out" -v "$P_W/repo_TRACE_FILE:/src/.repo/TRACE_FILE")
+    # shellcheck disable=SC2206   # the -v options of overlay.sh, one word each (no spaces in the paths)
+    D+=($1)
+  else
+    D+=(-v "$LINEAGE:/src")
+  fi
+  # shellcheck disable=SC2206
+  D+=(-v "$HERE/base.sh:/base.sh:ro" "$IMAGE" bash /base.sh inside "$P_PRODUCT" "$P_OUT" "$P_DEX" "$P_UFFD" \
+    "$P_ATTEMPTS" $P_TARGETS)
+}
+
+plan() {
+  [ $# -ge 1 ] || die "usage: base.sh plan CODE [system|lib]"
+  conf "$1" "${2:-system}"
+  LINEAGE=${LINEAGE:-\$LINEAGE}
+  local f o=""
+  echo "base $P_CODE $P_MODE"
+  echo "product $P_PRODUCT"
+  echo "env $( (env_pre "$P_OUT"; env_post "$P_DEX" "$P_UFFD") | tr '\n' ' ' | sed 's/ $//')"
+  echo "make m -j$P_JOBS $P_TARGETS"
+  echo "attempts $P_ATTEMPTS"
+  for f in $P_PATCHES; do (cd "$REPO/lineage/patches" && ls "$f"/*.patch) | sed 's/^/patch /'; done
+  for f in $(patched_files $P_PATCHES); do echo "file $f"; o="$o-v $P_W/overrides/$f:/src/$f:ro "; done
+  docker_args "$o"
+  echo "docker ${D[*]}"
+}
+
+guard() {   # stop container $1 when the host runs out of memory
+  [ "$FLOOR_MB" -gt 0 ] && [ -r /proc/meminfo ] || return 0
+  sleep 30
+  while sleep 5; do
+    docker ps -q --filter "name=^$1$" | grep -q . || return 0
+    local a
+    a=$(awk '/^MemAvailable:/{a=$2} /^SwapFree:/{s=$2} END{print int((a+s)/1024)}' /proc/meminfo)
+    if [ "$a" -lt "$FLOOR_MB" ]; then echo "=== $(stamp) host memory $a MB < $FLOOR_MB MB: stopping $1"; docker stop "$1"; return 0; fi
+  done
+}
+
+build() {
+  [ $# -ge 1 ] || die "usage: base.sh build CODE [system|lib]"
+  conf "$1" "${2:-system}"
+  : "${LINEAGE:?set LINEAGE to the synced LineageOS 21 tree (base.sh sync)}"
+  [ -f "$LINEAGE/build/envsetup.sh" ] || die "$LINEAGE is not a synced tree (base.sh sync)"
+  local o="" rc
+  mkdir -p "$P_W"
+  if [ "$P_OUT" = separate ]; then
+    # shellcheck disable=SC2086
+    o=$(bash "$HERE/overlay.sh" "$LINEAGE" "$P_W" $P_PATCHES) || die "the patches do not apply (overlay.sh)"
+    # the build-manifest rule appends to .repo/TRACE_FILE: an empty writable one over the read-only tree's
+    : > "$P_W/repo_TRACE_FILE"
+  fi
+  docker_args "$o"
+  echo "=== $(stamp) $P_NAME: m -j$P_JOBS $P_TARGETS (patches: ${P_PATCHES:-none})"
+  docker rm -f "$P_NAME" >/dev/null 2>&1 || true
+  docker "${D[@]}" & local pid=$!
+  guard "$P_NAME" & wait "$pid" || true
+  rc=$(docker inspect -f '{{.State.ExitCode}}' "$P_NAME")
+  echo "=== $(stamp) $P_NAME exit $rc"
+  [ "$rc" = 0 ] || exit "$rc"
+  local img
+  [ "$P_MODE" = system ] || return 0
+  for img in "$P_W"/target/product/*/system.img "$LINEAGE"/out/target/product/*/system.img; do
+    [ ! -f "$img" ] || sha256sum "$img" | tee "$P_W/system.img.sha256"
+  done
+}
+
+sync() {
+  : "${LINEAGE:?set LINEAGE to the folder of the tree}"
+  mkdir -p "$LINEAGE"
+  local m=()
+  [ -z "${BASE_MEM:-}" ] || m=(--memory="$BASE_MEM")
+  docker rm -f lumen-base-sync >/dev/null 2>&1 || true
+  docker run --rm --name lumen-base-sync "${m[@]}" -v "$LINEAGE:/src" -v "$REPO/lineage/manifests:/in:ro" "$IMAGE" \
+    bash -c '
+    set -e; cd /src
+    M=/src/.lumen_manifest
+    if [ ! -e .repo/.lumen_pinned ]; then
+      rm -rf .repo "$M"; mkdir -p "$M"; cd "$M"; git init -q -b main
+      sed "s#fetch=\"\.\.\"#fetch=\"https://github.com/\"#" /in/lumen-lineage-21.xml > default.xml
+      git add default.xml; git commit -qm pinned; cd /src
+      repo init -q -u "$M" -b main -m default.xml --depth=1 --git-lfs
+      touch .repo/.lumen_pinned
+    fi
+    for i in 1 2 3 4; do repo sync -q -c -j16 --no-tags --no-clone-bundle --force-sync && exit 0; echo "sync retry $i"; sleep 30; done
+    exit 1' &
+  local pid=$!
+  guard lumen-base-sync & wait "$pid"
+}
+
+# inside PRODUCT OUT DEXPREOPT UFFD_GC ATTEMPTS TARGET...: the build in the container (/src the tree, /out the out
+# folder when OUT=separate). A step that fails the same way twice in a row stops the build: EXIT=1; out of attempts:
+# EXIT=3; no breakfast: EXIT=2; overrides not mounted: EXIT=3 before anything is built.
+inside() {
+  set +euo pipefail   # build/envsetup.sh reads unset variables
+  [ $# -ge 6 ] || { echo "base: usage: base.sh inside PRODUCT OUT DEXPREOPT UFFD_GC ATTEMPTS TARGET..."; exit 2; }
+  local product=$1 out=$2 dex=$3 uffd=$4 attempts=$5 S=${BASE_ROOT:-}/src O=${BASE_ROOT:-}/out log kv
+  shift 5
+  cd "$S" || exit 2
+  log=$S/attempt.log
+  if [ "$out" = separate ]; then
+    log=$O/attempt.log
+    if [ ! -f "$O/overrides.sha256" ]; then echo "EXIT=3 no /out/overrides.sha256 (overlay.sh first) $(stamp)"; exit 3; fi
+    if [ -s "$O/overrides.sha256" ] && ! sha_check "$O/overrides.sha256"; then
+      echo "EXIT=3 an override is not mounted, /src has the unpatched file $(stamp)"; exit 3
+    fi
+  fi
+  while read -r kv; do [ -z "$kv" ] || export "${kv?}"; done < <(env_pre "$out")
+  source build/envsetup.sh
+  while read -r kv; do [ -z "$kv" ] || export "${kv?}"; done < <(env_post "$dex" "$uffd")
+  breakfast "$product" || { echo "EXIT=2 breakfast $(stamp)"; exit 2; }
+  local last="" same=0 attempt failed
+  for attempt in $(seq 1 "$attempts"); do
+    echo "=== ATTEMPT $attempt $(stamp)"
+    m -j"${JOBS:?no JOBS}" "$@" 2>&1 | tee "$log"
+    if [ "${PIPESTATUS[0]}" = 0 ]; then echo "EXIT=0 $(stamp)"; exit 0; fi
+    failed=$(grep -m1 "^FAILED: " "$log" | cut -c1-300)
+    echo "=== FAILED STEP: $failed"
+    if [ -n "$failed" ] && [ "$failed" = "$last" ]; then same=$((same + 1)); else same=1; fi
+    last=$failed
+    if [ "$same" -ge 2 ]; then echo "EXIT=1 repeats: $failed $(stamp)"; exit 1; fi
+  done
+  echo "EXIT=3 out of attempts $(stamp)"
+  exit 3
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+case $cmd in
+  plan) plan "$@" ;;
+  build) build "$@" ;;
+  sync) sync ;;
+  inside) inside "$@" ;;
+  *) sed -n '3,25p' "$0" >&2; exit 2 ;;
+esac

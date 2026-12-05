@@ -22,10 +22,10 @@ known = devices.load_all(g)
 
 def includes(conf, seen):
     """The device.conf of a model, then every conf it includes (its families), in order."""
-    if conf in seen or not os.path.isfile(conf):
+    if conf in seen or not devices.layered.exists(conf):
         return
     seen.append(conf)
-    for line in open(conf, encoding="utf-8"):
+    for line in devices.layered.open_text(conf):
         if line.startswith("include="):
             includes(os.path.join(g, line.split("=", 1)[1].strip()), seen)
 

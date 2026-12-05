@@ -87,12 +87,12 @@ finally:
 
 # ---- 2. the tree
 D = os.path.join(G, "devices")
-models = sorted(c for c in os.listdir(D) if not c.startswith((".", "_")) and os.path.isfile(os.path.join(D, c, "device.conf")))
+models = sorted(c for c in os.listdir(D) if not c.startswith((".", "_")) and layered.exists(os.path.join(D, c, "device.conf")))
 members = {}
 for c in models:
     for name in ("build.conf", "device.conf"):
         p = os.path.join(D, c, name)
-        if not os.path.isfile(p):
+        if not layered.exists(p):
             continue
         try:
             layered.effective(p)
@@ -169,22 +169,33 @@ for f, d in sorted(fams.items()):
                 ok("%s/%s is named after its folder (%s%s)" % (d, p, f, kind), p == f + kind)
 for d in sorted(os.listdir(os.path.join(G, "vendors"))) if os.path.isdir(os.path.join(G, "vendors")) else []:
     for x in sorted(os.listdir(os.path.join(G, "vendors", d))):
-        if os.path.isdir(os.path.join(G, "vendors", d, x, "")) and any(n.endswith(".device.conf") for n in os.listdir(os.path.join(G, "vendors", d, x))):
+        if os.path.isdir(os.path.join(G, "vendors", d, x, "")) and any(n.endswith((".device.conf", ".toml")) for n in os.listdir(os.path.join(G, "vendors", d, x))):
             ok("vendors/%s/%s: a family folder outside the axes %s" % (d, x, " ".join(layered.AXES)), False)
 ok("no family folder left under devices/ (devices/_family moved to vendors/<v>/<axis>/)",
    not os.path.isdir(os.path.join(G, "devices", "_family")))
 
 # ---- 3. staging
-for c in ("g0111", "h0063", "g0155", "g0170"):
-    if not os.path.isfile(os.path.join(D, c, "build.conf")):
+for c in ("g0082", "g0111", "h0063", "g0155", "g0170"):
+    if not layered.exists(os.path.join(D, c, "build.conf")):
         continue
     out = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/build/build.py"), "files", c], cwd=G,
                          capture_output=True, text=True).stdout.split()
-    fams = [os.path.relpath(p, G) for p in layered.files(os.path.join(D, c, "build.conf"))]
+    fams = [os.path.relpath(p, G) for p in layered.sources(os.path.join(D, c, "build.conf"))]
     ok("%s: build.py files stages the descriptor and its family files %s" % (c, " ".join(fams[1:])),
        all(f in out for f in fams) and "tools/devices/layered.py" in out)
     names = [os.path.basename(f) for f in out]
     ok("%s: staged names are unique" % c, len(names) == len(set(names)))
+    # the build host reads build.conf from that flat folder: every TOML the extends chain opens must be staged (a
+    # model whose family keeps no build table, the Z9X, still opens its family files)
+    flat = tempfile.mkdtemp()
+    for f in layered.sources(os.path.join(D, c, "build.conf")):
+        shutil.copy(f, flat)
+    try:
+        same = layered.read_text(os.path.join(flat, "build.conf")) == layered.read_text(os.path.join(D, c, "build.conf"))
+    except (OSError, layered.LayerError):
+        same = False
+    shutil.rmtree(flat)
+    ok("%s: a flat folder of its staged sources reads the same build.conf" % c, same)
 
 print("family_test: %s" % ("RED %d" % len(bad) if bad else "GREEN"))
 sys.exit(1 if bad else 0)

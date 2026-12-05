@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(sys.argv[1], "tools", "devices"))
 import devices
 out = []
 for c in sorted(os.listdir(os.path.join(sys.argv[1], "devices"))):
-    if os.path.isfile(os.path.join(sys.argv[1], "devices", c, "build.conf")):
+    if devices.layered.exists(os.path.join(sys.argv[1], "devices", c, "build.conf")):
         m = devices.get(sys.argv[1], c).get("models", "")
         out += m.split() if isinstance(m, str) else list(m)
 print(" ".join(sorted(set(out))))

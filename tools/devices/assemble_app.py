@@ -173,7 +173,7 @@ def device_dirs(root, codename):
     relative to root: where the device's app recipes and data files are looked up (tools/devices/layered.py)."""
     codename = layered.resolve(root, codename)   # an old registry name (devices/ALIASES.tsv) means its model code
     conf = os.path.join(root, "devices", codename, "device.conf")
-    if not os.path.isfile(conf):
+    if not layered.exists(conf):
         return [os.path.join("devices", codename)]
     return [os.path.relpath(d, root) for d in layered.dirs(conf)]
 
@@ -182,7 +182,7 @@ def data_path(root, codename, name, where):
     """{device}/NAME of a recipe (a file, or a folder such as a top layer): the device's own devices/<c>/NAME, else the
     nearest family folder's NAME."""
     for d in device_dirs(root, codename):
-        if os.path.exists(os.path.join(root, d, name)):
+        if os.path.exists(os.path.join(root, d, name)) or layered.exists(os.path.join(root, d, name)):   # a descriptor
             return os.path.join(d, name)
     raise RecipeError("%s: %s: no %s in %s" % (where, codename, name, " ".join(device_dirs(root, codename))))
 
@@ -496,6 +496,8 @@ def assemble(root, recipe, release=False, codename=None):
             origin_of[b] = a[1]
         else:
             src = os.path.join(root, a)
+            if not os.path.isfile(src) and layered.exists(src):   # a descriptor held by its folder's TOML (its text)
+                src = materialize(src)
             if not os.path.isfile(src):
                 errors.append("%s: no file %s" % (where, a))
                 continue
@@ -664,6 +666,21 @@ def safe_out(root, out, recipe, codename=None):
         raise RecipeError("--out %s is not a scratch folder" % out)
 
 
+def materialize(path):
+    """A file with the text of the descriptor PATH (layered.read_text: its file, else its table in the folder's TOML)
+    for an app recipe's file line (a model's wallcolor.conf as an asset), cached by its content."""
+    body = layered.read_text(path).encode("utf-8")
+    d = os.path.join(tempfile.gettempdir(), "lumen-descriptors")
+    os.makedirs(d, exist_ok=True)
+    out = os.path.join(d, hashlib.sha256(body).hexdigest() + ".conf")
+    if not os.path.isfile(out):
+        tmp = out + ".%d" % os.getpid()
+        with open(tmp, "wb") as f:
+            f.write(body)
+        os.replace(tmp, out)
+    return out
+
+
 def write(files, out):
     if os.path.isdir(out):
         shutil.rmtree(out)
@@ -761,7 +778,7 @@ def all_recipes(root):
     out = []
     d = os.path.join(root, "devices")
     for c in sorted(os.listdir(d)):
-        if not c.startswith((".", "_")) and os.path.isfile(os.path.join(d, c, "device.conf")):
+        if not c.startswith((".", "_")) and layered.exists(os.path.join(d, c, "device.conf")):
             out += [(c, a, p) for a, p in sorted(recipes(root, c).items())]
     return out
 

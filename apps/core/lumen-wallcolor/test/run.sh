@@ -11,6 +11,7 @@
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_wallcolor.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
@@ -19,12 +20,14 @@ S=$HERE/src/org/lumen/wallcolor
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/WallColorStep.java" "$S/WallColorHal.java" \
   "$S/WallColorEvent.java" "$S/WallColorMessage.java" "$S/WallColorView.java" "$S/WallColorFlow.java" \
   "$S/WallColorPattern.java" "$S/WallColorModel.java" "$S/WallColorLog.java" "$HERE/test/WallColorTest.java"
+# each model's wall colour data as the app gets it (its text: devices/<c>/wallcolor.conf, its table in model.toml)
+for c in g0082 g0130 g0111 g0100 g0155 h0061 h0062 h0063; do desc_text "$G/devices/$c/wallcolor.conf" > "$OUT/$c.wallcolor.conf"; done
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.wallcolor.WallColorTest \
-  "$G/devices/g0082/wallcolor.conf" false 3 "$G/devices/g0130/wallcolor.conf" false 3 \
-  "$G/devices/g0111/wallcolor.conf" true 3 "$G/devices/g0100/wallcolor.conf" true 3 \
-  "$G/devices/g0155/wallcolor.conf" true 5 "$G/devices/h0061/wallcolor.conf" true 3 \
-  "$G/devices/h0062/wallcolor.conf" true 3 \
-  "$G/devices/h0063/wallcolor.conf" true 3 || bad=1
+  "$OUT/g0082.wallcolor.conf" false 3 "$OUT/g0130.wallcolor.conf" false 3 \
+  "$OUT/g0111.wallcolor.conf" true 3 "$OUT/g0100.wallcolor.conf" true 3 \
+  "$OUT/g0155.wallcolor.conf" true 5 "$OUT/h0061.wallcolor.conf" true 3 \
+  "$OUT/h0062.wallcolor.conf" true 3 \
+  "$OUT/h0063.wallcolor.conf" true 3 || bad=1
 python3 - "$HERE" <<'PY' || bad=1
 import os, re, sys
 here = sys.argv[1]

@@ -139,6 +139,7 @@ PT_OPT=${LUMEN_PLATFORM_TOOLS:-}   # --platform-tools DIR
 PT_DIR=""               # the adb and fastboot in use (set by pt_setup)
 PT_SHA=""
 PT_SERVER=0
+PT_OWNER=""             # the shell that started our adb server (pt_setup): only that one stops it (pt_cleanup)
 PT_SLEEP=/bin/sleep     # the watchdog's clock: the system's own sleep, never one found on PATH
 [ -x "$PT_SLEEP" ] || PT_SLEEP=/usr/bin/sleep
 [ -x "$PT_SLEEP" ] || PT_SLEEP=$(command -pv sleep 2>/dev/null || echo sleep)
@@ -380,7 +381,7 @@ pt_setup() {  # adb and fastboot of our own, checked; our own adb server started
   done
   PT_ADBV=$(printf '%s\n' "$PT_ADBV" | head -n 1 | awk '{print $NF}'); PT_FBV=$(printf '%s\n' "$PT_FBV" | head -n 1 | awk '{print $3}')
   trap pt_cleanup EXIT; trap 'exit 1' TERM; trap 'exit 130' INT
-  PT_SERVER=1
+  PT_OWNER=${BASHPID:-$BASH_SUBSHELL}; PT_SERVER=1   # bash 3.2 (macOS /bin/bash) has no BASHPID
   pt_run 20 "$dir/adb" start-server >/dev/null 2>&1 </dev/null
   case $? in
     0) ;;
@@ -389,8 +390,13 @@ pt_setup() {  # adb and fastboot of our own, checked; our own adb server started
   esac
   ok "Platform-Tools $(printf '%s' "$PT_FBV" | cut -d- -f1) ($src), $(m own_adb_server_port) $ADB_PORT"
 }
-pt_cleanup() {  # only our own adb server, never another program's
-  [ "$PT_SERVER" = 1 ] && pt_run 10 "$PT_DIR/adb" kill-server >/dev/null 2>&1 </dev/null
+pt_cleanup() {  # only our own adb server, never another program's, and only from the shell that started it
+  # (PT_OWNER): bash can run this EXIT trap in a watchdog child of pt_run too. The EXIT trap makes bash catch TERM
+  # itself, so a TERM that reaches the child before it has dropped the installer's traps runs the EXIT trap there
+  # instead of just ending it: a second kill-server (CI run 47407521754; 77 of 16000 runs of pt_run's shape on a
+  # loaded builder)
+  [ "$PT_SERVER" = 1 ] && [ "${BASHPID:-$BASH_SUBSHELL}" = "$PT_OWNER" ] \
+    && pt_run 10 "$PT_DIR/adb" kill-server >/dev/null 2>&1 </dev/null
   PT_SERVER=0
 }
 adbs() { adb -s "${ADB_T:-$SERIAL}" "$@"; }   # ADB_T: the Play 6 over Wi-Fi; never set on the Z9X

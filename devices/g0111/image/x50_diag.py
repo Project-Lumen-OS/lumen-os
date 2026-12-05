@@ -3,7 +3,7 @@
 """x50_diag.py: the X50 edit of the base's boot logger /system/etc/xgimi/z9x_diag.sh (compose_x50.sh step 6b).
 
   x50_diag.py apply FILE          edit the base script in place (inode, owner, mode and label kept)
-  x50_diag.py check BASE NEW      NEW is exactly BASE with the edit (verify_tree_x50.py runs check())
+  x50_diag.py check BASE NEW      NEW is exactly BASE with the edit (verify.tsv runs check())
 
 Why: the Z9X logger watches the vendor service gmpf_main, which the X50 vendor defines but never runs (its
 init.svc.gmpf_main stays empty: t6 / t7 DSU events.txt "gmpf_main not running ('') for 12 s", a false alarm every boot);

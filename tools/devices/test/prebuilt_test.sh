@@ -54,7 +54,7 @@ ok(all(w in notice for w in ("https://github.com/kmuradoff/kino-player/tree/v2.0
 abi = {}
 for c in sorted(os.listdir(os.path.join(G, "devices"))):
     dc = os.path.join(G, "devices", c, "device.conf")
-    if os.path.isfile(dc) and layered.effective(dc).get("image") != "none":   # image=none: no recipe yet
+    if layered.exists(dc) and layered.effective(dc).get("image") != "none":   # image=none: no recipe yet
         abi[c] = layered.effective(dc)["abi"]
 for c, a in sorted(abi.items()):
     conf = layered.text(os.path.join(G, "devices", c, "build.conf")).split("\n")

@@ -12,6 +12,7 @@
 # Run: bash vendors/xgimi/image/test/test_play6_no_aic.sh   or   IMG=<image> bash vendors/xgimi/image/test/test_play6_no_aic.sh
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 fails=0; n=0
 check() { n=$((n + 1)); if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
 AICRE='aic8800|play6_aic|libbt-vendor-aic|aicbt|(^|[ /	])aic/|[ 	]sums[ 	]+aic|p6\.aic'
@@ -24,7 +25,7 @@ for o in none --diag --ota --gms --no-dexpreopt --usb-adb; do
 done
 files=$(python3 -B "$G/tools/build/build.py" files g0058 2>&1)
 check "the staged repository files hold no AIC file" '[ -n "$files" ] && ! printf "%s\n" "$files" | grep -q -E "$AICRE"'
-check "steps and descriptor name no AIC file outside comments" '! grep -h -v "^#" "$G/devices/g0058/image/steps.tsv" "$G/devices/g0058/build.conf" | grep -q -E "$AICRE"'
+check "steps and descriptor name no AIC file outside comments" '! { cat "$G/devices/g0058/image/steps.tsv"; desc_text "$G/devices/g0058/build.conf"; } | grep -v "^#" | grep -q -E "$AICRE"'
 check "no AIC property in the image props" '! grep -q -E "^[^#]*p6\.aic" "$G/devices/g0058/image/product_prop.txt"'
 check "the AIC init files are gone from the tree" '[ ! -e "$G/devices/g0058/image/play6_aic.rc" ] && [ ! -e "$G/devices/g0058/image/play6_aic.sh" ] && [ ! -e "$G/tools/play6/aic" ]'
 

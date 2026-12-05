@@ -64,8 +64,9 @@ M = [  # (name, file, old, new)
     ("rs20_stage_check_only", RS20, "*\trun_root\tgmsprops.py\tcheck\t{in}\tarm64\t{mn}/system\t>gmsprops.log\n", ""),
     ("hb_hand_row", HB, "lumen\tgmsprops\tarm32\t{sys}\n",
      "lumen\tgmsprops\tarm32\t{sys}\nlumen\tline\tgms_props.conf\tserial=2\n"),
-    ("x50_verify_hand", "devices/g0111/image/verify_tree_x50.py", "gmsprops.expected(IN, ", "gmsprops.staged(IN, "),
-    ("rs30_verify_no_check", layered.vendor_path(G, "lines/rs30/image/verify_image.sh"), 'chk "the Google sign-in helper: gmsprops.py check', 'echo "'),
+    ("x50_verify_hand", "devices/g0111/image/verify.tsv", "*\tadd-gmsprops\n", ""),
+    ("rs30_verify_no_check", layered.vendor_path(G, "lines/rs30/image/verify.tsv"), "*\tok-run\tthe Google sign-in helper: gmsprops.py check",
+     "*\techo\tthe Google sign-in helper: gmsprops.py check"),
     # the one Google services signal of every model (sys.lumen.gapps): the rc check, the readers, the recipes
     ("rc_trigger_unchecked", GM, "    if len(at) != 1 or text[at[0] + 1:at[0] + 2] != [RC_LINES[0]]:", "    if False:"),
     ("rc_trigger_any_command", GM, " or text[at[0] + 1:at[0] + 2] != [RC_LINES[0]]:", ":"),
@@ -73,7 +74,7 @@ M = [  # (name, file, old, new)
     ("signal_old_name", GM, 'SIGNAL = "sys.lumen.gapps"', 'SIGNAL = "sys.z9x.gapps"'),
     ("reader_no_signal", "release/ota/image/z9x_gapps.sh", '  setprop sys.lumen.gapps "$sv"\n', ""),
     ("x50_keeps_base_reader", X50, "!image\tplace\tz9x_gapps.sh\t{sys}/etc/z9x/z9x_gapps.sh\t0755\t0\t0\t{LABEL}\n", ""),
-    ("x50_verify_base_reader", "devices/g0111/image/verify_tree_x50.py", ',\n            "system/etc/z9x/z9x_gapps.sh": "z9x_gapps.sh"}', "}"),
+    ("x50_verify_base_reader", "devices/g0111/image/verify.tsv", "*\treplace\tsystem/etc/z9x/z9x_gapps.sh\tz9x_gapps.sh\n", ""),
     ("titan_reader_not_staged", layered.vendor_path(G, "lines/titan/titan.build.conf"), " release/ota/image/z9x_gapps.sh ", " "),
     ("rs20_no_reader", RS20, "!image\tplace\tz9x_gapps.sh\t{sys}/etc/z9x/z9x_gapps.sh\t0755\t0\t0\t{LABEL}\n", ""),
     ("hb_no_reader", HB, "lumen\tinstall\t0755\tz9x_gapps.sh\t{sys}/etc/z9x/z9x_gapps.sh\n", ""),
@@ -98,6 +99,7 @@ def one(m):
                 os.symlink(os.path.join(G, d), os.path.join(w, d))
         if old:
             p = os.path.join(w, rel)
+            layered.unfold(p)   # a descriptor of the copy as its own file (the file wins over the TOML table)
             text = open(p, encoding="utf-8").read()
             if text.count(old) != 1:
                 return name, "broken (%d matches)" % text.count(old)

@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Test stub of toybox sync (gapps_fill.sh, lib/play6/gapps_fill.sh): the test's partitions are directories, so there
+# is nothing to flush; logs "sync" to $Z9X_T/sync.log. Never the host's sync: that flushes every disk of the host and
+# sat in D state for over 30 minutes on a busy builder (installer_gapps install_wipe, CI run 47395335475).
+[ -z "${Z9X_T:-}" ] || echo sync >> "$Z9X_T/sync.log"
+exit 0

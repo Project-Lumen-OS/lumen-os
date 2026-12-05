@@ -192,11 +192,11 @@ ok(icons <= have, "icons from apps/core/lumen-icons: missing %s" % sorted(icons 
 # 8. every image of every model carries Files at /system/priv-app/LumenFiles
 sys.path.insert(0, os.path.join(ROOT, "tools", "devices"))
 import layered  # noqa: E402
-for bc in sorted(glob.glob(os.path.join(ROOT, "devices/*/build.conf"))):
+for bc in sorted(layered.glob(os.path.join(ROOT, "devices/*/build.conf"))):
     t = layered.text(bc)
     m = re.search(r"^apps=(.*)$", t, re.M)
     ok(m and "LumenFiles" in m.group(1).split(), "%s apps= has LumenFiles" % os.path.relpath(bc, ROOT))
-for dc in sorted(glob.glob(os.path.join(ROOT, "devices/*/device.conf"))):
+for dc in sorted(layered.glob(os.path.join(ROOT, "devices/*/device.conf"))):
     m = re.search(r"^apps=(.*)$", layered.text(dc), re.M)
     if m:
         ok("LumenFiles" in m.group(1).split(), "%s apps= builds LumenFiles" % os.path.relpath(dc, ROOT))

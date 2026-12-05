@@ -9,9 +9,9 @@
 # 1. checks that ~/lineage is at the revisions of lineage/manifests/lumen-lineage-21.xml for build/make,
 #    hardware/interfaces and system/extras (the projects bootctl and libboot_control_client come from);
 # 2. builds only the soong module bootctl in the lineage-builder container, with the flags of
-#    lineage/play6_build_loop.sh (the base build) and no play6 override (none of the patched files is a
+#    the Play 6 base build ([base] of devices/g0058/model.toml) and no patch overlay (none of the patched files is a
 #    bootctl dependency). ~/lineage is mounted READ-ONLY; everything is written under ~/lineage/out/hb-bootctl
-#    (OUT_DIR), including the empty repo trace file the build-manifest rule needs (play6_sf_build.sh). The
+#    (OUT_DIR), including the empty repo trace file the build-manifest rule needs (build-logic/base/base.sh). The
 #    container runs detached (name hb-bootctl): a dropped ssh does not stop it, and a second run waits for it
 #    (on 2026-11-04 the first run's ssh was closed by the remote side after ~10 min of docker wait; run it again);
 #    log ~/lineage/out/hb-bootctl/bootctl_build.log;

@@ -1,0 +1,250 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The X50 family image check (build-logic/image/verify.py; steps.tsv runs it as root on the staged tree and on the
+# mounted image): the tree against the Z9X 1.0.9 base image, entry by entry (type, owner, group, mode, content, link,
+# SELinux label, file capability), the composer's inputs IN and the model's build descriptor (codename, model,
+# var.PREFIX, var.PCERT, the two prop files it applied). Allowed differences, and nothing else:
+#   removed   every path of remove.txt (remove_ota.txt too with updates) with everything below it, the oat files of the
+#             apps this tree replaces, the .capex of each signed APEX
+#   changed   the two build.prop files (exactly the edits: props.py check), z9x_setup.rc (IN/first_boot.rc), the blobs
+#             reader and the Google services add-on reader (byte for byte their IN files), otacerts.zip, the boot
+#             logger (x50_diag.py), the power key layouts (x50_power_keys.py), the platform set (base_signed.tsv), the
+#             tree's Home, TV input, keyboard, Setup and AirPlay, the Wi-Fi APEX and its odex / vdex, the boot animation
+#   added     the rows below (uid:gid, mode, label, the IN file each copies), the prebuilt apps, the Google sign-in helper
+# Then: the DSU install rc, the test log buffers (logcat -G at boot completed, Android 14 logd), the props of the image
+# and of an image with updates (O1 version code, the manifest on the tag x50), ART properties and the boot image GC,
+# otacerts.zip, no blob of the two allow-lists, the platform set on the model's keys and no APK or APEX on the Z9X
+# platform key, the two HAL apps (hal_apps.json: their exact calls, x50_apk_check.py) and no other gmpf name, no
+# native-UI fifo reader. A release-shaped variant (1.0.10-beta1) is the public image: no network adb, no adb keys.
+*	need	base	new	in	v	bid	codename	propf	mpropf	model	prefix	pcert
+*	die-unless	codename	[a-z][a-z0-9_]+	bad identity {codename} {model} {prefix} {pcert}
+*	die-unless	model	[A-Z][0-9]{4}	bad identity {codename} {model} {prefix} {pcert}
+*	die-unless	prefix	[a-z0-9]+	bad identity {codename} {model} {prefix} {pcert}
+*	die-unless	pcert	[0-9a-f]{64}	bad identity {codename} {model} {prefix} {pcert}
+*	flag	public	v	[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?
+!public	die-unless	v	t[0-9]{1,2}	variant {v} is neither tN nor a release version
+# a model with updates (since 2026-11-14, rules.md 2.34; build.conf derive=ota:pub): its public prop file turns the
+# neutral boot gate on; PREFIX is its wire id, the release name the bare version its O1 code is made from
+*	flag-line	ota	{propf}	+ro.lumen.ota.gate=1
+ota,!public	die	{propf}: a test image ({v}) never carries the updater
+public	let	kind	public
+!public	let	kind	test
+*	die-lacks	{propf}	+ro.lumen.device={codename}	{codename} {kind}: {propf} lacks '+ro.lumen.device={codename}'
+*	die-lacks	{propf}	+ro.lumen.model={model}	{codename} {kind}: {propf} lacks '+ro.lumen.model={model}'
+*	die-lacks	{propf}	+ro.lumen.models={model}	{codename} {kind}: {propf} lacks '+ro.lumen.models={model}'
+*	die-lacks	{propf}	ro.z9x.build_id=lumen-{prefix}-@V@-@BID@	{codename} {kind}: {propf} lacks 'ro.z9x.build_id=lumen-{prefix}-@V@-@BID@'
+ota	die-lacks	{propf}	ro.lumen.version=@V@	{codename} {kind}: {propf} lacks 'ro.lumen.version=@V@'
+!ota	die-lacks	{propf}	ro.lumen.version={prefix}-@V@	{codename} {kind}: {propf} lacks 'ro.lumen.version={prefix}-@V@'
+*	die-lacks	{propf}	ro.z9x.device=x50	{codename} {kind}: {propf} lacks 'ro.z9x.device=x50'
+public	die-prefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0	{propf} is not a public prop file
+!public	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0	{propf} is not a test prop file
+*	die-noprefix	{mpropf}	ro.xgimi.product.name=Product_	{mpropf} is no stock model file (no ro.xgimi.product.name)
+*	labels	raw
+*	scan	.
+*	gone-list	remove.txt	below
+ota	gone-list	remove_ota.txt	below
+# changed: the build.prop edits, otacerts.zip, the boot logger, the base's first boot over stock data without its own
+# language and time zone (vendors/xgimi/image/first_boot.rc), the power key layouts
+*	change	system/build.prop	system/product/etc/build.prop	system/etc/security/otacerts.zip	system/etc/xgimi/z9x_diag.sh	system/etc/init/z9x_setup.rc
+*	change-module	x50_power_keys	FILES	system/product/usr/keylayout
+# the one blobs reader and the one Google services add-on reader of every model over the base's Z9X copies
+*	replace	system/etc/init/z9x_blobs.rc	z9x_blobs.rc
+*	replace	system/etc/z9x/z9x_blobs.sh	z9x_blobs.sh
+*	replace	system/etc/z9x/z9x_gapps.sh	z9x_gapps.sh
+# the base's services.jar fix (build.conf framework=, tools/build/framework.py)
+*	replace-framework
+# t12: the platform set on the model's keys (every row of base_signed.tsv: the base file at the same path, or a .capex
+# replaced by its signed .apex with the owner, mode and label of the .capex)
+*	signed	stage/base_signed/base_signed.tsv	strict
+# the update client: the base's default permission file of org.lumen.updater comes back with the shared updater (uid:gid,
+# mode and label of the base; its text the tree copy with the licence header line)
+ota	keep	system/product/etc/default-permissions/z9x-updater.xml
+ota	change	system/etc/init/update_verifier.rc	system/product/etc/default-permissions/z9x-updater.xml
+*	must-sign	system/framework/framework-res.apk	system/etc/selinux/plat_mac_permissions.xml	system/apex/com.android.permission.apex
+# this tree's Home, TV input, keyboard, Setup and AirPlay, built and signed with the model's platform key on the Mac,
+# in place of the base's (their base oat files go; the apk rows below check them)
+*	change	system/priv-app/Z9xHome/Z9xHome.apk	system/app/Z9xTvInput/Z9xTvInput.apk	system/product/app/LeanbackIME/LeanbackIME.apk	system/priv-app/Z9xSetup/Z9xSetup.apk	system/app/Z9xAirPlay/Z9xAirPlay.apk
+*	unsign	system/priv-app/Z9xHome/Z9xHome.apk	system/app/Z9xTvInput/Z9xTvInput.apk	system/product/app/LeanbackIME/LeanbackIME.apk	system/priv-app/Z9xSetup/Z9xSetup.apk	system/app/Z9xAirPlay/Z9xAirPlay.apk
+*	gone-path	system/priv-app/Z9xHome/oat
+*	gone-path	system/app/Z9xTvInput/oat
+*	gone-path	system/product/app/LeanbackIME/oat
+*	gone-path	system/priv-app/Z9xSetup/oat
+*	gone-path	system/app/Z9xAirPlay/oat
+# the Wi-Fi APEX with lineage/patches/wifi/0001 and its service-wifi.jar odex / vdex, the shared boot animation with
+# the power-on sound: byte for byte the staged files, owner, mode and label as the base's
+*	replace	system/apex/com.android.wifi.capex	com.android.wifi.capex
+# (the odex name joins its parts with an at sign: {at}, so the name is never read as a mail address)
+*	let	at	@
+*	replace	system/framework/oat/arm64/apex{at}com.android.wifi{at}javalib{at}service-wifi.jar{at}classes.odex	service-wifi.odex
+*	replace	system/framework/oat/arm64/apex{at}com.android.wifi{at}javalib{at}service-wifi.jar{at}classes.vdex	service-wifi.vdex
+*	replace	system/product/media/bootanimation.zip	bootanimation.zip
+# the platform certificate of the model: var.PCERT of its descriptor (sha256 of the DER) = the staged certificate
+*	cert	platform.x509.pem	pcert	IN/platform.x509.pem is not the descriptor's platform certificate {pcert} of {codename}
+# added: PATH UID:GID MODE LABEL SRC (SRC an IN file, '-' a 0-byte placeholder the blobs reader binds the user's own
+# file over, '/' a folder); the public variant has no network adb (no x50_netadb.rc)
+!public	add	system/etc/init/x50_netadb.rc	0:0	644	u:object_r:system_file:s0	x50_netadb.rc
+*	add	system/etc/init/x50_nui.rc	0:0	644	u:object_r:system_file:s0	x50_nui.rc
+*	add	system/etc/init/lumen_boot_sound.rc	0:0	644	u:object_r:system_file:s0	lumen_boot_sound.rc
+*	add	system/etc/z9x/blobs.conf	0:0	644	u:object_r:system_file:s0	blobs.conf
+*	add	system/etc/z9x/x50_blobs_allow.txt	0:0	644	u:object_r:system_file:s0	x50_blobs_allow.txt
+*	add	system/bin/nativeui	0:2000	755	u:object_r:nativeui_main_exec:s0	-
+*	add	system/lib64/xgimi.hardware.gmpf-V1-ndk.so	0:0	644	u:object_r:system_lib_file:s0	-
+*	add	system/app/X50EyeGuard	0:0	755	u:object_r:system_file:s0	/
+*	add	system/app/X50EyeGuard/X50EyeGuard.apk	0:0	644	u:object_r:system_file:s0	stage/X50EyeGuard.apk
+*	add	system/product/overlay/X50PowerOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/X50PowerOverlay.apk
+*	add	system/product/overlay/LumenPackageInstallerOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenPackageInstallerOverlay.apk
+*	add	system/product/overlay/LumenSystemUIOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenSystemUIOverlay.apk
+*	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
+*	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	stage/LumenDsuInstall.apk
+*	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
+*	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFiles.apk
+*	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
+*	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
+*	add	system/etc/lumen/lumen_dsu_install.sh	0:0	755	u:object_r:system_file:s0	lumen_dsu_install.sh
+*	add	system/etc/init/lumen_hdmirx.rc	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.rc
+*	add	system/etc/lumen/lumen_hdmirx.sh	0:0	755	u:object_r:system_file:s0	lumen_hdmirx.sh
+*	add	system/etc/init/lumen_wbtable.rc	0:0	644	u:object_r:system_file:s0	lumen_wbtable.rc
+*	add	system/etc/lumen/lumen_wbtable.sh	0:0	755	u:object_r:system_file:s0	lumen_wbtable.sh
+*	add	system/etc/init/lumen_report.rc	0:0	644	u:object_r:system_file:s0	lumen_report.rc
+*	add	system/etc/lumen/lumen_report.sh	0:0	755	u:object_r:system_file:s0	lumen_report.sh
+*	add	system/priv-app/X50Projector	0:0	755	u:object_r:system_file:s0	/
+*	add	system/priv-app/X50Projector/X50Projector.apk	0:0	644	u:object_r:system_file:s0	stage/X50Projector.apk
+*	add	system/product/etc/default-permissions/x50-projector.xml	0:0	644	u:object_r:system_file:s0	x50-projector.xml
+*	add	system/priv-app/LumenMiracast	0:0	755	u:object_r:system_file:s0	/
+*	add	system/priv-app/LumenMiracast/LumenMiracast.apk	0:0	644	u:object_r:system_file:s0	stage/LumenMiracast.apk
+*	add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumen-miracast.xml
+*	add	system/product/etc/default-permissions/lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	lumen-miracast-default-permissions.xml
+*	add	system/product/overlay/LumenWifiP2pOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenWifiP2pOverlay.apk
+*	add	system/etc/sysconfig/lumen-cast.xml	0:0	644	u:object_r:system_file:s0	lumen-cast-sysconfig.xml
+# the update client of a model with updates: the neutral gate (release/ota/image), its X50 data, the shared updater
+ota	add	system/etc/init/lumen_ota.rc	0:0	644	u:object_r:system_file:s0	lumen_ota.rc
+ota	add	system/etc/lumen/lumen_ota.sh	0:0	755	u:object_r:system_file:s0	lumen_ota.sh
+ota	add	system/etc/lumen/ota_gate.conf	0:0	644	u:object_r:system_file:s0	ota_gate.conf
+ota	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
+ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
+*	add-prebuilt
+*	add-gmsprops
+*	diff	types	nobase	differ	signed-base	summary=base %(base)d entries, new %(new)d; removed %(removed)d, changed %(changed)d, added %(listed)d, identical %(identical)d
+# install from a DSU try: every trigger needs ro.gsid.image_running=1, three disabled services run only the root script
+*	flag-file	dsurc	system/etc/init/lumen_dsu_install.rc
+dsurc	rc-on	system/etc/init/lumen_dsu_install.rc	each	on property:sys\.lumen\.dsu\.request=(check|install|reboot) && property:ro\.gsid\.image_running=1	lumen_dsu_install.rc: trigger without ro.gsid.image_running=1: 
+dsurc	rc-services	system/etc/init/lumen_dsu_install.rc	3	lumen_dsu_install.rc: not the three services of apps/live-installer/image: 	 /system/bin/sh /system/etc/lumen/lumen_dsu_install.sh check	 /system/bin/sh /system/etc/lumen/lumen_dsu_install.sh install	 /system/bin/sh /system/etc/lumen/lumen_dsu_install.sh reboot
+dsurc	rc-count	system/etc/init/lumen_dsu_install.rc	strip	disabled	3	lumen_dsu_install.rc: every service must be disabled
+# test image log buffers (t17): the Android 14 logd ignores every persist.logd.size* / ro.logd.size* property
+# (LogSize.cpp reads them only with ro.hardware.type=automotive) and sets 256 KiB at each Init(), so x50_netadb.rc sizes
+# the buffers with logcat -G from three one-shot services once the boot has completed, and nothing may run a logd
+# --reinit after that; the logd gate itself and the policy that gives the services a domain allowed to talk to logd
+*	flag-file	netadb	system/etc/init/x50_netadb.rc
+netadb	section
+netadb	rc-block	system/etc/init/x50_netadb.rc	system/etc/init/x50_netadb.rc: the log buffers must be sized in one 'on property:sys.boot_completed=1' block: on property:sys.boot_completed=1 / start x50-logsize-main / start x50-logsize-system / start x50-logsize-crash	on property:sys.boot_completed=1	    start x50-logsize-main	    start x50-logsize-system	    start x50-logsize-crash
+netadb	rc-service	system/etc/init/x50_netadb.rc	service x50-logsize-main /system/bin/logcat -b main -G 16M	system/etc/init/x50_netadb.rc: 'service x50-logsize-main /system/bin/logcat -b main -G 16M' must be the one-shot, disabled logcat -G as user logd / group log	    oneshot	    disabled	    user logd	    group log
+netadb	rc-service	system/etc/init/x50_netadb.rc	service x50-logsize-system /system/bin/logcat -b system -G 4M	system/etc/init/x50_netadb.rc: 'service x50-logsize-system /system/bin/logcat -b system -G 4M' must be the one-shot, disabled logcat -G as user logd / group log	    oneshot	    disabled	    user logd	    group log
+netadb	rc-service	system/etc/init/x50_netadb.rc	service x50-logsize-crash /system/bin/logcat -b crash -G 1M	system/etc/init/x50_netadb.rc: 'service x50-logsize-crash /system/bin/logcat -b crash -G 1M' must be the one-shot, disabled logcat -G as user logd / group log	    oneshot	    disabled	    user logd	    group log
+netadb	rc-only	system/etc/init/x50_netadb.rc	x50-logsize-	3	system/etc/init/x50_netadb.rc: the only services are the three x50-logsize ones (adbd is the base's)
+netadb	no-line	system/etc/init/x50_netadb.rc	\s*setprop\s+(persist|ro)\.logd\.size	system/etc/init/x50_netadb.rc: no logd size property (Android 14 logd ignores them; t14 / t15 relied on them)
+netadb	no-line	system/etc/init/x50_netadb.rc	.*--reinit|\s*start\s+(x50-)?logd-reinit\b	system/etc/init/x50_netadb.rc: no logd --reinit (it sets the 256 KiB default again, after logcat -G too)
+netadb	no-line	system/etc/init/x50_netadb.rc	on property:persist\.logd\.size	system/etc/init/x50_netadb.rc: no trigger on the vendor's log size value (it ran too early in t14)
+netadb	no-line	system/etc/init/x50_netadb.rc	\s*(stop |setprop (persist\.)?log\.tag)	system/etc/init/x50_netadb.rc: must not stop a service or silence a log tag
+netadb	rc-scan	system/etc/init/	\s*(start\s+\S*logd-reinit|exec\b.*logd\s+--reinit)	boot_completed
+netadb	bytes-has	system/bin/logd	system/bin/logd: not the Android 14 logd whose size properties are gated (recheck x50_netadb.rc's logcat -G reason)	automotive	persist.logd.size.
+netadb	text-has	system/etc/selinux/plat_sepolicy.cil	system/etc/selinux/plat_sepolicy.cil: @0@ missing: the x50-logsize services would have no domain or no logd access	(typetransition init logcat_exec process logpersist)	(allow init logpersist (process (transition)))	(allow logpersist logd (unix_stream_socket (connectto)))
+netadb	text-re	system/etc/selinux/plat_file_contexts	^/system/bin/logcat\s+(--\s+)?u:object_r:logcat_exec:s0$	system/etc/selinux/plat_file_contexts: /system/bin/logcat is not logcat_exec
+netadb	section-note	log buffers via logcat -G at boot completed (logd system/bin/logd gates its size properties)
+# the projector menu's default permissions (the remote pairing): its own package, BLUETOOTH_SCAN and _CONNECT only
+*	findall	system/product/etc/default-permissions/x50-projector.xml	package="([^"]+)"	ordered	org.lumen.x50.projector	system/product/etc/default-permissions/x50-projector.xml: not exactly BLUETOOTH_SCAN + BLUETOOTH_CONNECT for org.lumen.x50.projector
+*	findall	system/product/etc/default-permissions/x50-projector.xml	<permission name="([^"]+)"	sorted	android.permission.BLUETOOTH_CONNECT,android.permission.BLUETOOTH_SCAN	system/product/etc/default-permissions/x50-projector.xml: not exactly BLUETOOTH_SCAN + BLUETOOTH_CONNECT for org.lumen.x50.projector
+*	bytes-re-absent	system/build.prop	^ro\.lumen\.dsu_install\.x50_write=	system/build.prop sets the owner switch ro.lumen.dsu_install.x50_write (only the owner sets it, on the unit)
+*	bytes-re-absent	system/product/etc/build.prop	^ro\.lumen\.dsu_install\.x50_write=	system/product/etc/build.prop sets the owner switch ro.lumen.dsu_install.x50_write (only the owner sets it, on the unit)
+# the two build.prop files: exactly the edits
+*	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt
+*	file-is	system/etc/init/z9x_setup.rc	first_boot.rc	system/etc/init/z9x_setup.rc is not the staged first_boot.rc
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.device	{codename}	product build.prop: ro.lumen.device=@got@, not '{codename}'
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.model	{model}	product build.prop: ro.lumen.model=@got@, not '{model}'
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.models	{model}	product build.prop: ro.lumen.models=@got@, not '{model}'
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.family	horse_popular	product build.prop: ro.lumen.family=@got@, not 'horse_popular'
+*	prop-is	system/product/etc/build.prop	first	ro.z9x.device	x50	product build.prop: ro.z9x.device=@got@, not 'x50'
+*	prop-is	system/product/etc/build.prop	first	ro.z9x.ota.gate	0	product build.prop: ro.z9x.ota.gate=@got@, not '0'
+*	prop-is	system/product/etc/build.prop	first	ro.z9x.rescue	0	product build.prop: ro.z9x.rescue=@got@, not '0'
+*	prop-is	system/product/etc/build.prop	first	ro.z9x.version_code	0	product build.prop: ro.z9x.version_code=@got@, not '0'
+*	prop-is	system/product/etc/build.prop	first	persist.vendor.xgimi.hd_server	2	product build.prop: persist.vendor.xgimi.hd_server=@got@, not '2'
+*	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.z9x.ota.manifest_url
+!ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.product.ab_ota_partitions
+# an image with updates: the XGIMI set of vendors/xgimi/modules/lumen-fwcopy, the gate, the wire id, the O1 code, the
+# updater's pair on the tag x50 (never the installer's update-<id>-beta.json, never releases/latest)
+ota	o1	vc	v
+ota	prop-is	system/product/etc/build.prop	first	ro.product.ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system	product build.prop: ro.product.ab_ota_partitions=@got@, not 'boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system' (an image with updates)
+ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.last_copy	xgimiconfig	product build.prop: ro.lumen.ota.last_copy=@got@, not 'xgimiconfig' (an image with updates)
+ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	1	product build.prop: ro.lumen.ota.gate=@got@, not '1' (an image with updates)
+ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.device	{prefix}	product build.prop: ro.lumen.ota.device=@got@, not '{prefix}' (an image with updates)
+ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	{vc}	product build.prop: ro.lumen.version_code=@got@, not '{vc}' (an image with updates)
+ota	prop-in	system/product/etc/build.prop	first	ro.lumen.ota.manifest_url	https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-test.json|https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-nogms.json	ro.lumen.ota.manifest_url @got@ is not update-{prefix}-test.json or -nogms.json on the tag x50
+ota	file-is	system/etc/init/update_verifier.rc	lumen_update_verifier.rc	system/etc/init/update_verifier.rc is not the neutral gate's lumen_update_verifier.rc
+ota	text-all	system/etc/lumen/ota_gate.conf	ota_gate.conf: not the X50 data (hal=aidl, xgimi_middle among the health services)	^hal=aidl$	^health=\S*(\s+\S+)*?\s+xgimi_middle(\s|$)
+ota	absent-any	the Z9X boot gate or a bootctl is in an image with the neutral gate	system/etc/init/z9x_ota.rc	system/etc/z9x/z9x_ota.sh	system/bin/bootctl
+ota	note	updates on: wire id {prefix}, version code {vc}
+!ota	prop-prefix-none	system/product/etc/build.prop	first	ro.lumen.ota.	an image without updates has @0@
+!ota	absent	an image without updates has @0@	system/app/LumenUpdater/LumenUpdater.apk
+*	prop-starts	system/product/etc/build.prop	first	ro.z9x.build_id	lumen-{prefix}-{v}-	ro.z9x.build_id @got@ is not a lumen-{prefix}-{v} build id
+ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{v}	ro.lumen.version @got@ is not {v}
+!ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{prefix}-{v}	ro.lumen.version @got@ is not {prefix}-{v}
+# the public variant: adb only as the base (Lumen OS 1.0.9) has it, never open on the network
+public	adb-public	system/product/etc/build.prop	system/build.prop
+public	names	end	adb_keys|/x50_netadb.rc	public image carries adb keys or x50_netadb.rc
+public	note	public variant {prefix}-{v} ({model}): no network adb, no adb keys
+# ART (t4): the base's boot image and system_server odex, compiled for the userfaultfd GC, stay; so no ART, dexopt or
+# zygote property may differ from the base, and ro.dalvik.vm.enable_uffd_gc must match the GC of every boot image file
+# (odrefresh takes the boot image on /system only then; the X50 kernel has CONFIG_USERFAULTFD=y)
+*	art	^(ro\.)?dalvik\.vm\.|^pm\.dexopt\.|^ro\.zygote$|^persist\.sys\.dalvik\.	system/build.prop	system/product/etc/build.prop
+*	oat-gc	system/product/etc/build.prop	system/build.prop	system/framework/arm64/boot.oat	system/framework/arm/boot.oat	system/framework/oat/arm64/services.odex
+# the power keys (devices/g0111/README.md, "Power key"): every user power key is the system POWER again, nothing else
+*	run	last	key layouts: 	x50_power_keys.py	check	{base}/system/product/usr/keylayout	{new}/system/product/usr/keylayout
+*	zip-nocode	system/product/overlay/X50PowerOverlay.apk	X50PowerOverlay.apk carries code
+# otacerts.zip without a certificate; with updates exactly the model's two OTA certificates, never its platform one
+ota	file-is	system/etc/security/otacerts.zip	otacerts.zip	otacerts.zip is not the staged otacerts.zip of {codename}
+ota	zip-names	system/etc/security/otacerts.zip	ota.x509.pem,ota_next.x509.pem	otacerts.zip holds @got@, not ota.x509.pem and ota_next.x509.pem
+ota	zip-pems	system/etc/security/otacerts.zip	platform.x509.pem
+!ota	zip-names	system/etc/security/otacerts.zip	-	otacerts.zip holds @got@
+# the blob sets never in the image: the Z9X one of the base and the X50 one (the eye-protection drawer and its library)
+*	blob-list	13	base:system/etc/z9x/blobs_allow.txt	x50_blobs_allow.txt
+*	blob-rule	x50_blobs_allow.txt	set=x50-	 need=eye	2
+*	blob-scan
+# t12: each re-signed APEX container on its APEX certificate of the model (devices/<C>/certs/apex/FINGERPRINTS.txt)
+*	apex-certs	FINGERPRINTS.txt	4
+*	apk	system/priv-app/Z9xHome/Z9xHome.apk	stage/Z9xHome.apk	devices/g0111/image/build_home_x50.sh
+*	apk-signer	pcert
+*	apk-dex	classes.dex	@0@ does not name org.lumen.x50.projector (not the device-aware Home)	org.lumen.x50.projector
+*	apk-note	Home system/priv-app/Z9xHome/Z9xHome.apk sha256 @sha@ on the {codename} key, oat removed
+*	apk	system/app/Z9xAirPlay/Z9xAirPlay.apk	stage/Z9xAirPlay.apk	tools/devices/build_apps.sh, apps/airplay/app.layers
+*	apk-signer	pcert
+*	apk-dex	all	@0@ has no casting screen (CastActivity): not the AirPlay receiver of this tree	Lorg/lumen/airplay/CastActivity;
+*	apk-libs	/libz9xairplay.so	@0@ carries no libz9xairplay.so (apps/airplay/tools/libs_from_pin.sh before the build)
+*	apk-note	AirPlay system/app/Z9xAirPlay/Z9xAirPlay.apk sha256 @sha@ on the {codename} key, @libs@ native libraries, oat removed
+*	apk	system/product/app/LeanbackIME/LeanbackIME.apk	stage/LumenKeyboard.apk	tools/devices/build_apps.sh
+*	apk	system/priv-app/Z9xSetup/Z9xSetup.apk	stage/Z9xSetup.apk	tools/devices/build_apps.sh, apps/setup/app.layers
+*	apk-signer	pcert
+*	apk-package	org.lumen.setup	@0@ is package @got@, not org.lumen.setup (the base app's package)
+*	apk-dex	all	@0@ has no theme step and no org.lumen.ui module: not the Lumen Setup of this tree	Lorg/lumen/setup/steps/ThemeStep;	Lorg/lumen/ui/
+*	apk-note	Setup system/priv-app/Z9xSetup/Z9xSetup.apk sha256 @sha@ on the {codename} key, theme step, oat removed
+*	check-pair	bootanim_check	problems	system/product/media/bootanimation.zip	boot animation system/product/media/bootanimation.zip sha256 @sha@: 
+*	apk	system/app/Z9xTvInput/Z9xTvInput.apk	stage/X50TvInput.apk	tools/devices/build_apps.sh g0111
+*	apk-signer	pcert
+*	apk-package	org.lumen.tvinput	@0@ is package @got@, not org.lumen.tvinput (the base app's package)
+*	apk-dex	classes.dex	@0@ is not the base TV input of X50TvInput.layers (a source picker, or no PortState)	!Lorg/lumen/tvinput/InputPickerActivity;	Lorg/lumen/tvinput/PortState;
+*	apk-note	TV input system/app/Z9xTvInput/Z9xTvInput.apk sha256 @sha@ on the {codename} key, oat removed
+*	signed-by	pcert	@0@ is not signed by the {codename} platform certificate alone: @got@	system/framework/framework-res.apk
+*	not-signed-by	43690bdf8027f77c41b365c1b83da1cf340d030db98a4524575dbc6417ecb320	platform set {codename} (@signed@ signed files of base_signed.tsv), framework-res {pcert}, @n@ APK/APEX signers read, @z@ on the Z9X platform key
+# t12: the boot logger is exactly the X50 edit of the base's (service xgimi_middle, FaceCutoutBin silenced)
+*	check	x50_diag	check	b:system/etc/xgimi/z9x_diag.sh	n:system/etc/xgimi/z9x_diag.sh
+# every default-permissions / privapp / sysconfig file new or changed against the base names only packages of APKs in
+# the image
+*	check	x50_perm_pkgs	problems	new	base
+# the two APKs that may name the gmpf HAL (decided 2026-11-07; t11 the menu): hal_apps.json, each exactly its
+# interfaces, calls (the allowed_x50*.tsv of research/) and the model's platform certificate; no other APK, jar, dex or
+# ELF names the X50 AIDL gmpf or the Z9X HIDL gmpf; no Z9X updater
+*	hal-app	HAL_APP	hal_apps.json	the one HAL app
+*	hal-app	MENU_APP	hal_apps.json	the menu HAL app
+*	hal-scan	gmpf	xgimi\.hardware\.gmpf\.I[A-Z]	Lxgimi/hardware/gmpf/I[A-Z]	xgimi\.hardware\.gmpf@
+*	names	file	Z9xUpdater	a Z9X updater file is in the image: @0@
+# the human-shape mask is drawn by the stock nativeui: no reader may answer the vendor's native-UI fifo without drawing
+# (the X50 hardware safety rules), so only the blobs reader and x50_nui.rc (checked byte for byte) name it
+*	absent	the Z9X ACK-only fifo reader @0@ is in the image	system/etc/init/z9x_nui.rc	system/etc/xgimi/z9x_nui.sh
+*	text-scan	system/etc/	nuififo	1048576	@0@ names the native-UI fifo	system/etc/z9x/z9x_blobs.sh	system/etc/init/x50_nui.rc

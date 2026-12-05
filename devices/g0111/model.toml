@@ -1,0 +1,144 @@
+# devices/g0111/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/x50-ultra'
+
+[facts]   # given by more than one kind of this folder
+codename = 'g0111'
+model = 'G0111'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-beta.json'
+
+[device]
+# Lumen OS device registry: XGIMI X50 Ultra (README.md). Data only, never sourced:
+# tools/devices/devices.py reads it (format and keys in its header).
+# Its firmware is built from the same XGIMI product image as the Z9X, so it reports ro.product.device
+# horse_popular; devices/g0082 is the Z9X. This entry gives the pair (horse_popular, G0111) its own
+# name g0111, so no tool takes it for the Z9X. Facts: the stock dump on xgimi-builder (~/devices/g0111_mt9681,
+# info/getprop.txt: ro.boot.hardware mt9681, ro.board.platform mt5877, ro.vndk.version 34, vendor v1.2.64).
+# 2026-11-07: supported for TEST images only (devices/g0111/image, x50-tN). Own keys (keys_dir, certs/) and the
+# installer profile x50 (installer/lib/devices.conf, FAMILY=z9x) exist; no OTA, no release channel yet
+# (README.md "Keys", "Installer profile").
+codename = { fact = 'codename' }
+name = 'XGIMI X50 Ultra'
+models = 'G0111'
+ota_wire_id = 'x50'
+app_prefix = 'X50'
+# the updater's pair on the tag x50 (update-x50-nogms.json stable, update-x50-test.json beta, what beta images read)
+# and the installer's file update-x50-beta.json (Lumen Installer, installer.conf beta_channel): never the same file
+channel = 'x50-nogms x50-test x50-beta'
+installer_id = 'x50'
+
+[build]
+# Lumen OS build descriptor: XGIMI X50 Ultra (g0111). Data only, read by tools/build/build.py (tools/build/README.md).
+# Base: the published Z9X 1.0.9 image in ~/<remote_dir>/base (pinned in base.sha256; Lumen's own image, no XGIMI
+# file). stage_dir: the X50's own APKs and platform set, built and signed with its keys on the Mac
+# (tools/devices/build_apps.sh g0111 build/g0111/stage; never a key). The steps (devices/g0111/image/steps.tsv) are
+# shared with the X50 Ultra Max (g0100). Variants are the two halves of a build:
+#   stage  the staged tree ~/<remote_dir>/TAG/root, checked against the base (verify_stage.log)
+#   image  the erofs image of that tree, fsck, the kernel rule check, the mounted image checked again
+codename = { fact = 'codename' }
+model = { fact = 'model' }
+# the public image reads the updater's beta channel on the tag x50 (2026-11-14; devices/g0111/ota.conf
+# stage_channel), a test image has no updater
+'ota_channel.pub' = 'x50-test'
+props = 'devices/g0111/image/x50_prop.txt devices/g0111/image/x50_model_prop.txt devices/g0111/image/x50_prop_pub.txt'
+overlays = 'devices/g0111/certs/platform.x509.pem devices/g0111/certs/apex/FINGERPRINTS.txt devices/g0111/image/remove.txt devices/g0111/image/x50max_prop_pub.txt devices/g0111/image/x50max_model_prop.txt devices/g0111/image/x50_netadb.rc release/ota/image/z9x_blobs.sh release/ota/image/z9x_blobs.rc release/ota/image/z9x_gapps.sh devices/g0111/image/blobs.conf devices/g0111/image/x50_blobs_allow.txt devices/g0111/image/x50_nui.rc apps/live-installer/image/lumen_dsu_install.rc apps/live-installer/image/lumen_dsu_install.sh apps/LumenProjector/host/activity/image/x50-projector.xml vendors/xgimi/image/first_boot.rc release/ota/image/lumen_ota.sh release/ota/image/lumen_ota.rc release/ota/image/lumen_update_verifier.rc devices/g0111/image/ota_gate.conf devices/g0111/image/otacerts.zip devices/g0111/image/remove_ota.txt release/ota/image/z9x-updater-default-permissions.xml apps/core/lumen-audio/image/lumen_boot_sound.rc apps/core/lumen-signal/image/lumen_hdmirx.rc apps/core/lumen-signal/image/lumen_hdmirx.sh vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.rc vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh platform/image/bootanimation.zip platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/lumen-cast-sysconfig.xml devices/_image/checks/airplay_libs.py'
+remote_dir = 'x50-out'
+version = 'test:t[0-9]|t[0-9][0-9] pub:[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'
+samples = 't20 1.0.10-beta3'
+'tag.test' = 'x50-{v}-net'
+tag = 'x50-{v}-pub'
+'var.PREFIX' = 'x50'
+'var.PCERT' = '3a741e26026295ba510b6135b98294198013e271b8916db50a80a45be6fd76d2'
+'var.MODEL' = 'G0111'
+'var.public.pub' = '1'
+'var.public' = '0'
+'var.PROPF.pub' = 'x50_prop_pub.txt'
+'var.PROPF' = 'x50_prop.txt'
+'var.MPROPF' = 'x50_model_prop.txt'
+'var.STOCK_MODEL_SHA' = '16d66b7c2b99831c29c006d1cb6a04f0af555502a98fa40bacafc65ac3ff1525'
+
+[catalog]
+# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
+# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
+tag = 'x50-{version}'
+image = 'lumen-os-x50-{version}-nogms-system.img'
+beta_manifest = { fact = 'beta_manifest' }
+# The way back (Settings > About > Back to the XGIMI system, apps/core/lumen-about): the file name the XGIMI recovery
+# USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
+# model the stock versions with the official version each goes back with (the release notes of x50-1.0.10-beta3: your
+# version or a higher one, never a lower one).
+restore_file = 'XGIMI_HORSEPOPULAR_XR04E.bin'
+restore_files = 'v1.2.54:2693731168:https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.54_20260615-231328/XGIMI_HORSEPOPULAR_XR04E.bin v1.2.64:2693993312:https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.64_20260629-115816/XGIMI_HORSEPOPULAR_XR04E.bin v1.3.38:2867991104:https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.3.38_20261118-170828/XGIMI_HORSEPOPULAR_XR04E.bin'
+restore_stock = 'G0111:v1.2.64>v1.2.64,v1.2.54>v1.2.54,v1.3.38>v1.3.38'
+# Lumen OS 1.0.10-beta5 and beta6 refuse every update (their LumenUpdater 1, fixed in LumenUpdater 2 of beta7):
+# Lumen Installer 1.0.6 updates that app with the copy a release carries (the image's own APK, platform key), then
+# the newer beta comes over the internet. No release carries the file = no row.
+app_update = 'lumen-updater-x50-{version}.apk 1.0.10-beta5 1.0.10-beta6'
+
+[installer]
+# Lumen Installer: this device in the signed list of projectors (tools/devices/installer_index.py, its docstring has
+# the keys). The installer app knows no model: the list built from this file, device.conf, the in-trial installer's
+# table (Revisions.java) and installer/lib/devices.conf says what it may do on each model code. Data only.
+# A beta channel only: the app reads it after the user chose Version: Beta. Trial only (no in-trial table rows).
+status = 'supported'
+profile = 'x50'
+beta_manifest = { fact = 'beta_manifest' }
+beta_channel = 'x50-beta'
+beta_device = 'x50'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50-{version}/'
+beta_image = 'lumen-os-x50-{version}-nogms-system.img'
+certs = 'devices/g0111/certs/ota.x509.pem devices/g0111/certs/ota_next.x509.pem'
+
+[ota]
+# Lumen OS OTA data of the XGIMI X50 Ultra (G0111), host side: read by release/ota/ota_conf.py (format and keys in
+# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since 2026-11-14 (maintainer
+# order): the registry says ota_engine=update_engine and the public image carries the updater
+# (apps/core/lumen-updater/README.md, "X50 family"); the X50 Ultra Max (devices/g0100/ota.conf) is the same data with
+# its own wire id.
+wire_id = 'x50'
+# the design notes (dump of 2026-11-08): group_oem_a / group_oem_b, maximum 4613734400 bytes each
+super_group = 'group_oem=4613734400'
+# the stock vendor's ro.virtual_ab.compression.enabled=true (read on the installed G0111, 2026-11-13): lz4 snapshots
+vabc = 'yes'
+# devices/g0111/certs/ota.x509.pem: RSA-4096
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+# the X50 family's fixed tag: the installer's update-<id>-beta.json, and the updater's update-<id>-test.json (beta)
+# and update-<id>-nogms.json (stable) beside it, never the same file
+manifest_tag = 'x50'
+package_tag = 'x50-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+# the XGIMI set of vendors/xgimi/modules/lumen-fwcopy (2026-11-15): what XGIMI's own update writes into the other slot,
+# copied unchanged from the running slot by update_engine and by the in-trial install (vbmeta never, vendor,
+# product, system_ext are dynamic and shared by both slots, not copied; ota_conf.py checks the list against the module)
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+# the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
+# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy, owner
+# 2026-12-02), the image names it in ro.lumen.ota.last_copy
+last_copy = 'xgimiconfig'
+stage_channel = 'x50-test'
+
+[cast]
+# Screen casting on the X50 Ultra G0111: data of the one shared feature (AirPlay receiver org.lumen.airplay with the
+# casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
+# The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
+# one shared feature set on EVERY model), so only real hardware differences live here.
+# Stock evidence: xgimi-builder:~/devices/g0111_mt9681/work/fs/vendor (v1.2.64) and xgimi-llm:~/x50fw1338/new/fs/vendor (v1.3.38). Same on every dump read: android.hardware.wifi.direct in
+# vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
+# (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
+airplay = '1'
+miracast = '1'
+# offer the 4K (HEVC) mirroring quality: the projector shows 4K and its decoder takes it
+mirror_4k = '1'
+
+[wallcolor]
+# devices/g0111/wallcolor.conf: the stock wall colour adaptation of G0111 (apps/core/lumen-wallcolor README.md), in the
+# projector app as assets/lumen_wallcolor/model.conf. Stock: G0111 V1.2.64 xgimiconfig/G0111 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
+model = { fact = 'model' }
+# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
+type = '3'
+ambient_light = 'true'
+# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
+camera = 'CameraType 5, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
+# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

@@ -7,6 +7,7 @@
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
+. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_files_access.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
@@ -18,7 +19,7 @@ n=0
 # every model's projector app recipe, its own or its family's (tools/devices/assemble_app.py --recipes), once per model
 T=$(mktemp "${TMPDIR:-/tmp}/files_access.XXXXXX")
 for c in $(cd "$G/devices" && ls); do
-  [ -f "$G/devices/$c/device.conf" ] && python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --recipes "$c"
+  desc_exists "$G/devices/$c/device.conf" && python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --recipes "$c"
 done | awk -F'\t' '$1 ~ /Projector$/ {print $2}' > "$T"
 while IFS= read -r rel; do
   n=$((n + 1))

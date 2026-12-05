@@ -1,0 +1,86 @@
+# devices/g0170/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/rs30'
+
+[facts]   # given by more than one kind of this folder
+codename = 'g0170'
+model = 'G0170'
+
+[device]
+# Lumen OS device registry: XGIMI RS30 Ultra 高亮版 (high brightness edition, G0170, Lumen codename g0170;
+# devices/g0170/README.md). Data only, never sourced: tools/devices/devices.py reads it
+# (format and keys in its header).
+# The RS30 3.5 line of the MT9681 horse_popular image (the model chosen at boot from ro.boot.xgimi.modelname): its own
+# XGIMI build branch MT9681_YDN3.5_2-3Q_MP, whose v1.2.5 xgimiconfig carries G0157, G0167, G0168 and G0170 next to the
+# X50, TITAN and Z9X folders but no G0155 (the G0155 v1.1.42 build is another branch). It reports ro.product.device
+# horse_popular too. This entry gives the pair (horse_popular, G0170) its own name g0170, its own keys
+# and its own image. First stock read: a Lumen Installer report of 2026-11-21 (stock v1.2.5, ro.build.date Thu Nov 12
+# 17:38:12 CST 2026, branch MT9681_YDN3.5_2-3Q_MP_20260729, Product_athena35ultrahl, board mt9681, 32-bit userspace
+# armeabi-v7a only, kernel 5.15.192, VNDK 34). The G0155 data with its own identity: the same arm32 base and recipe,
+# the X50 family apps, its own stock settings tree (athena35ultrahl = the athena35ultramax tree with the single iris,
+# motion compensation without the original frame and the warm colour temperature).
+# TRIAL ONLY, as the G0155: no computer installer profile, no install for good, no OTA, no release channel.
+codename = { fact = 'codename' }
+name = 'XGIMI RS30 Ultra Highlight'
+models = 'G0170'
+vendor_firmware = 'v1.2.5'
+# the X50 family's apps under its own recipes (devices/g0170/app), the same apps as the G0155
+app_prefix = 'Rs30Ultra'
+installer_id = 'rs30ultra'
+hal_codes = 'devices/g0170/research/aidl_codes_v125.tsv'
+
+[build]
+# Lumen OS build descriptor: XGIMI RS30 Ultra (g0170, G0170). Data only, read by tools/build/build.py
+# (tools/build/README.md); steps devices/g0155/image/steps.tsv, the RS30 recipe of the G0155 with this model's files and
+# identity (the vars below). Trial images only (rs30ultra-tN-net).
+# Base: the RS30 base of the G0155 (its own arm32 LineageOS 21 lineage_gsi_tv_arm built with uffd GC on builder-llm,
+# the design notes), pinned in devices/g0155/image/base.sha256, AOSP test keys. stage_dir: the Mac's sign
+# output (tools/devices/sign_device.py g0170 all: the base's platform set on the g0170 platform key and the registry
+# apps built by build_apps.sh g0170), never a key. Variants: net = the trial image (needs the stage), unsigned = the
+# same tree without the stage (base test keys, no Lumen app: a build check of the host side, never for a unit). The
+# apps are the G0155 ones: Lumen Home, Lumen Setup, screen mirroring, AirPlay, keyboard, files and Lumen Play.
+codename = { fact = 'codename' }
+model = { fact = 'model' }
+blobs = 'devices/g0170/image/g0170_blobs_allow.txt'
+remote_dir = 'rs30ultra-out'
+# super group group_oem 4613734400 (the v1.2.5 FULL OTA payload's dynamic partition metadata) minus the kept vendor
+# 1485750272, product 65830912 and system_ext 24252416 of v1.2.5
+budget = '3037900800'
+# the full dump of a unit on stock v1.2.5 (xgimi-llm ~/devices/g0170_mt9681/dump, LumenDump of 2026-11-21): its
+# active slot equals the official v1.2.5 FULL OTA byte for byte (devices/g0170/research/stock_v125.tsv)
+'var.DUMP' = '{env:G0170_DUMP|{home}/devices/g0170_mt9681/dump}'
+# the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
+'var.TAGP' = 'rs30ultra'
+'var.NAME' = 'XGIMI RS30 Ultra Highlight'
+'var.MODEL' = 'G0170'
+'var.PRODUCT' = 'Product_athena35ultrahl'
+'var.ALLOWF' = 'g0170_blobs_allow.txt'
+# the stock kernel: var.KBOOT of the RS30 family, the boot partition of this dump (the same bytes as boot.img of
+# XGIMI_HORSEPOPULAR_XR07C_FULL_V1.2.5.zip, sha256 647af2bd...23cc)
+
+[catalog]
+# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
+# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
+# Trial only, as the RS30 Ultra Max G0155: no update channel, no install for good; the release ships the trial image as
+# system_dsu.img (what trial.sh checks), SHA256SUMS signed with this model's OTA key.
+tag = 'rs30ultra-{version}'
+image = 'system_dsu.img'
+certs = 'devices/g0170/certs/ota.x509.pem devices/g0170/certs/ota_next.x509.pem'
+# The way back (Settings > About > Back to the XGIMI system): the official XGIMI file of its own stock v1.2.5, the
+# model's UpdateBinName (xgimiconfig G0170 system.ini XR07C) in the folder of that build (the RS30 3.5 line build sits
+# in the athenathirtyfivepro project; built 2026-11-12 17:38:12 CST, the unit's ro.build.date; the same object as XR04C2).
+restore_file = 'XGIMI_HORSEPOPULAR_XR07C.bin'
+restore_files = 'v1.2.5:2414220032:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfivepro/MTK9681_DOHKO_1.2.5_20261112-171555/XGIMI_HORSEPOPULAR_XR07C.bin'
+restore_stock = 'G0170:v1.2.5>v1.2.5'
+
+[wallcolor]
+# devices/g0170/wallcolor.conf: the stock wall colour adaptation of G0170 (apps/core/lumen-wallcolor README.md), in the
+# projector app as assets/lumen_wallcolor/model.conf. Stock: G0170 V1.2.5 xgimiconfig/G0170 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
+model = { fact = 'model' }
+# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
+type = '3'
+ambient_light = 'true'
+# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
+camera = 'CameraType 6, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
+# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

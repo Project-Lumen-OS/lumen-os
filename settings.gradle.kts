@@ -3,7 +3,7 @@
 // (docs/repo/TESTING.md) and drives the APK, image, gate and release steps as tasks of group lumen
 // (./gradlew tasks --group lumen) that call today's engines unchanged: apps/build_apk.sh and tools/devices/assemble_app.py
 // for APKs, tools/build for images, tools/release for the gate and the release kit. Those engines are replaced one by
-// one later (PIPELINE.md, migration order); the release gates (tools/release/gate.py, tools/release/z9x_gate.sh) never
+// one later (PIPELINE.md, migration order); the release gates (tools/release/gate.py with its pin check) never
 // read anything Gradle writes. Build outputs go to build/gradle (or the folder given as -Plumen.out), never into a
 // source folder.
 //
