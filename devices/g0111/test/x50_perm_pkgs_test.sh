@@ -59,7 +59,7 @@ mkdir -p "$W/empty"; run "$W/empty"; expect not_a_tree_refused 1 "no APK found"
 run "$W/ok" "$W/empty"; expect not_a_base_refused 1 "not the base tree"
 
 V=$G/devices/g0111/image/verify.tsv
-if grep -qE '^\*[[:space:]]check[[:space:]]x50_perm_pkgs[[:space:]]problems[[:space:]]new[[:space:]]base$' "$V" && ! grep -qE '[[:space:]]x50_perm_pkgs[[:space:]]problems[[:space:]]base[[:space:]]' "$V" && python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -q 'x50_perm_pkgs.py' \
+if grep -qE '^(\*|xgimi)[[:space:]]check[[:space:]]x50_perm_pkgs[[:space:]]problems[[:space:]]new[[:space:]]base$' "$V" && ! grep -qE '[[:space:]]x50_perm_pkgs[[:space:]]problems[[:space:]]base[[:space:]]' "$V" && python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -q 'x50_perm_pkgs.py' \
     && python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -q 'tools/lumen/apkinfo.py'; then ok "verify.tsv runs it, build.conf stages it"
 else echo "hook" > "$W/out"; bad "verify.tsv runs it, build.conf stages it"; fi
 echo "x50_perm_pkgs_test: $PASS passed, $FAIL failed"

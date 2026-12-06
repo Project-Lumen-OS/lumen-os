@@ -33,6 +33,19 @@ public final class Family {
         return org.lumen.projector.power.GmpfStrVendor.of(g);
     }
 
+    /**
+     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
+     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): Z9X v6.15.58 (sha256 15e96508) strMaxCount =
+     * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :680, strSuspendCnt = 1 :681, ++ in xgimiPrepareSleep
+     * :5106, getShutdownMode :5119 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :4908;
+     * RS 20 v1.6.52 (XR03A FULL zip, sha256 af8d3da2) the same at :680, :681, :5098, :5111, :4900. Every sleep reaches
+     * goToSleep(100): XgimiWindowManager.xgimiGotoSleep (Z9X :288, RS 20 :277). No model of either vendor sets the
+     * property (vendor/etc/xgimimodelname: only the factory boards AA222 / AA233 set 0).
+     */
+    public static org.lumen.projector.power.SleepRule.Stock sleepRule() {
+        return new org.lumen.projector.power.SleepRule.Stock("persist.xgimi.max_str_cnt", 15);
+    }
+
     /** power.StandbyActivity: how long the window keeps the focus after a wake by OK (0: it closes at once). */
     public static final long WAKE_HOLD_MS = 0;
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */

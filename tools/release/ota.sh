@@ -1,0 +1,182 @@
+#!/bin/bash
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# ota.sh: the build-host half of one release of a model with update_engine updates (tools/release/README.md), the same
+# steps for every such model; what differs (wire id, certificates, sibling, channel files, asset names) comes from
+# tools/release/model.py and the registry. Keys never come here: the Mac signs the digests and the small files with
+# tools/release/sign.sh in between. Every subcommand ends <STEP>_OK or <STEP>_RED: <what>.
+#
+#   ota.sh unsigned CODENAME VERSION IMAGE OUT
+#       release/ota/make_ota.py unsigned -> OUT/{payload.unsigned.bin,payload.hash,metadata.hash,ota.json} (OTA_CONF=yes:
+#       --device; no: the timestamp of now and model.py SUPER_GROUP), then sign_payload.py --check-only: ota.json, the
+#       public-image check and both digests recomputed without a key.
+#       Next: the Mac runs `sign.sh CODENAME VERSION DIR --digests` on OUT's payload.hash + metadata.hash and puts
+#       payload.sig + metadata.sig back into OUT.
+#   ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json
+#       make_ota.py finish (the release names of model.py; OTA_CONF=no: --cert and the release gate
+#       check_release_assets.py on the image and the package), the payload verifies with the model's certificate and
+#       NOT with the sibling's (when delta_generator is on PATH), ota_extractor rebuilds IMAGE byte for byte, then the
+#       unsigned file of every updater channel of model.py CHANNEL_LIST in OUT/channel (make_manifest.py --unsigned).
+#   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json [MIN_VERSION_CODE]
+#       KIT = the layout publish.sh uploads: the image, the full package and every delta file of OUT as hard links,
+#       SHA256SUMS (the image line), notes.md and one file per channel of CHANNEL_LIST in KIT/channel/: an updater
+#       channel from finish (with the delta entry of tools/release/delta.py when there is one), an installer channel
+#       in the shape of its live file (the image, requires from the registry and the image, trial_only and a blobs set
+#       the image does not list kept from the live file). Next: the Mac signs KIT's small files (sign.sh), then
+#       verify.sh and publish.sh here.
+set -uo pipefail
+H=$(cd "$(dirname "$0")" && pwd); G=$(cd "$H/../.." && pwd)
+CMD=${1:-}; C=${2:-}; V=${3:-}; IMG=${4:-}; OUT=${5:-}
+die() { echo "${STEP:-OTA}_RED: $*"; exit 1; }
+[ -n "$CMD" ] && [ -n "$C" ] && [ -n "$V" ] && [ -n "$IMG" ] && [ -n "$OUT" ] || { sed -n '3,25p' "$0"; exit 2; }
+[ -f "$IMG" ] || die "no image $IMG"
+eval "$(python3 -B "$H/model.py" "$C" "$V")" || die "model.py $C $V"
+[ "$KIND" = ota ] || die "$C has no update_engine updates (KIND=$KIND)"
+FULL=${IMAGE%-system.img}-full-ota.zip
+sha() { if command -v sha256sum > /dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
+cd "$G" || die "no tree $G"
+
+beta_json() {  # OUT OTA_JSON CHANGELOG LIVE WIRE CHANNEL V VCODE MODEL NAME SHA SIZE URL VF BS: an Installer channel file
+  python3 -B - "$@" <<'PY'
+import json, sys, time, urllib.request
+out, ota, cl, live, wire, chan, v, vc, model, name, sha, size, url, vf, bs = sys.argv[1:16]
+info = json.load(open(ota, encoding="utf-8"))
+text = json.load(open(cl, encoding="utf-8"))
+assert set(text) >= {"en", "ru"}, "the changelog needs en and ru"
+try:
+    old = json.load(urllib.request.urlopen(live, timeout=60))
+except Exception as e:  # a model's first release with updates has no live beta file yet
+    sys.exit("no live %s (%s): give LIVE_BETA=<file or URL of the previous beta channel file>" % (live, e))
+assert old["device"] == wire and old["channel"] == chan and old["model"] == model, old
+assert int(vc) > old["version_code"], "version_code %s is not above the live %s" % (vc, old["version_code"])
+m = {"schema": 1, "device": wire, "channel": chan, "published_utc": int(time.time()), "version": v,
+     "version_code": int(vc), "build_utc": info["timestamp"], "build_id": info["build_id"],
+     # the blobs set the in-trial installer binds: the image's own list, else (an image without a blobs reader list,
+     # the X50 line) the set the live file of this channel names
+     "requires": {"vendor_incremental": vf.split(), "min_version_code": 0,
+                  "blobs_set": bs.split() or old["requires"]["blobs_set"]},
+     "model": model, "trial_only": old["trial_only"],
+     "image": {"name": name, "size": int(size), "sha256": sha, "url": url},
+     "changelog": {"en": text["en"], "ru": text["ru"]}, "packages": []}
+open(out, "w", encoding="utf-8").write(json.dumps(m, indent=2, ensure_ascii=False) + "\n")
+print(chan + " channel file: trial_only %s kept from the live file, requires %s" % (m["trial_only"], m["requires"]))
+PY
+}
+
+case $CMD in
+unsigned)
+  STEP=UNSIGNED
+  rm -rf "$OUT"; mkdir -p "$OUT" || die "mkdir $OUT"
+  if [ "$OTA_CONF" = yes ]; then
+    python3 -B release/ota/make_ota.py --device "$C" unsigned --new "$IMG" --version "$V" --out "$OUT" \
+      --threads "${OTA_THREADS:-8}" > "$OUT/make_ota.log" 2>&1 || { tail -20 "$OUT/make_ota.log"; die "make_ota unsigned"; }
+    python3 -B release/ota/sign_payload.py --device "$C" "$OUT" --image "$IMG" --check-only > "$OUT/payload_check.log" 2>&1
+  else
+    # the payload's max timestamp is the time of now: never below the build any unit runs
+    python3 -B release/ota/make_ota.py unsigned --new "$IMG" --version "$V" --timestamp "$(date +%s)" \
+      --super-group "$SUPER_GROUP" --out "$OUT" --threads "${OTA_THREADS:-8}" > "$OUT/make_ota.log" 2>&1 \
+      || { tail -20 "$OUT/make_ota.log"; die "make_ota unsigned"; }
+    python3 -B release/ota/sign_payload.py "$OUT" --image "$IMG" --check-only > "$OUT/payload_check.log" 2>&1
+  fi
+  cat "$OUT/payload_check.log"
+  grep -qE "^PAYLOAD_CHECK_OK ($C|$WIRE)$" "$OUT/payload_check.log" || die "payload check"
+  [ "$(od -An -tx1 -v "$OUT/payload.hash" | tr -d ' \n')" = "$(awk '/^PAYLOAD_DIGEST /{print $2}' "$OUT/payload_check.log")" ] \
+    && [ "$(od -An -tx1 -v "$OUT/metadata.hash" | tr -d ' \n')" = "$(awk '/^METADATA_DIGEST /{print $2}' "$OUT/payload_check.log")" ] \
+    || die "payload.hash / metadata.hash differ from the recomputed digests"
+  echo "$(sha "$IMG")  $IMAGE" > "$OUT/SHA256SUMS"
+  echo "UNSIGNED_OK $C $TAG image $(cut -c1-64 "$OUT/SHA256SUMS") $(wc -c < "$IMG" | tr -d ' ')"
+  ;;
+finish)
+  STEP=FINISH; CL=${6:-}
+  [ -f "$CL" ] || die "no changelog JSON"
+  for f in payload.sig metadata.sig ota.json; do [ -s "$OUT/$f" ] || die "no $OUT/$f (sign.sh --digests on the Mac first)"; done
+  if [ "$OTA_CONF" = yes ]; then
+    python3 -B release/ota/make_ota.py --device "$C" finish --out "$OUT" > "$OUT/finish.log" 2>&1 \
+      || { tail -20 "$OUT/finish.log"; die "make_ota finish"; }
+  else
+    python3 -B release/ota/make_ota.py finish --out "$OUT" --cert "$CERT" --name "$FULL" > "$OUT/finish.log" 2>&1 \
+      || { tail -20 "$OUT/finish.log"; die "make_ota finish"; }
+  fi
+  [ -s "$OUT/$FULL" ] || die "make_ota finish wrote no $FULL"
+  if [ "$OTA_CONF" != yes ]; then
+    python3 -B release/ota/check_release_assets.py "$IMG" "$OUT/$FULL" > "$OUT/release_assets.log" 2>&1 \
+      || { tail -20 "$OUT/release_assets.log"; die "check_release_assets (the image and the package)"; }
+    echo "ok   check_release_assets: the image and the package"
+  fi
+  W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_ota.XXXXXX"); : "${W:?}"; trap 'rm -rf "$W"' EXIT
+  if command -v delta_generator > /dev/null && [ -f "$OUT/payload.bin" ]; then
+    openssl x509 -in "$CERT" -pubkey -noout > "$W/own.pem" || die "certificate"
+    delta_generator --in_file="$OUT/payload.bin" --public_key="$W/own.pem" > /dev/null 2>&1 \
+      && echo "ok   the payload verifies with the $C OTA certificate" || die "the payload does not verify with $CERT"
+    if [ -n "$SIBLING_CERT" ]; then
+      openssl x509 -in "$SIBLING_CERT" -pubkey -noout > "$W/sib.pem"
+      ! delta_generator --in_file="$OUT/payload.bin" --public_key="$W/sib.pem" > /dev/null 2>&1 \
+        && echo "ok   the sibling certificate refuses it" || die "the payload verifies with the sibling $SIBLING_CERT"
+    fi
+  else
+    echo "note no delta_generator or payload.bin here: the payload signature is checked by verify.sh where it is"
+  fi
+  if command -v ota_extractor > /dev/null && [ -f "$OUT/payload.bin" ]; then
+    # ota_extractor opens <output_dir>/system.img and never creates the folder itself
+    mkdir -p "$W/x" || die "mkdir $W/x"
+    ota_extractor --payload "$OUT/payload.bin" --output_dir "$W/x" --partitions system > "$W/x.log" 2>&1 \
+      || { tail -5 "$W/x.log"; die "ota_extractor"; }
+    [ "$(sha "$W/x/system.img")" = "$(sha "$IMG")" ] && echo "ok   ota_extractor rebuilds the image byte for byte" \
+      || die "the payload does not rebuild $IMG"
+    rm -rf "$W/x"
+  fi
+  rm -f "$OUT/payload.unsigned.bin"
+  rm -rf "$OUT/channel"; mkdir -p "$OUT/channel"
+  BID=$(python3 -B -c "import json,sys; print(json.load(open(sys.argv[1]))['build_id'])" "$OUT/ota.json" 2>/dev/null || true)
+  for cs in $CHANNEL_LIST; do
+    CH=${cs%%:*}; [ "${cs#*:}" = updater ] || continue
+    if [ "$OTA_CONF" = yes ]; then
+      python3 -B release/ota/make_manifest.py --device "$C" --image "$IMG" --full "$OUT/$FULL" --changelog "$CL" \
+        --channel "$CH" --out "$OUT/channel" --unsigned ${MIN_VERSION_CODE:+--min-version-code "$MIN_VERSION_CODE"} \
+        > "$OUT/manifest_$CH.log" 2>&1 || { tail -20 "$OUT/manifest_$CH.log"; die "make_manifest $CH"; }
+    else
+      TS=$(python3 -B -c "import json,sys; print(json.load(open(sys.argv[1]))['timestamp'])" "$OUT/ota.json") || die "timestamp of ota.json"
+      BID=$(cd release/ota && python3 -B -c "import ota_conf, sys; p = ota_conf.image_props(sys.argv[1]); print(p.get('ro.lumen.build_id') or p['ro.z9x.build_id'])" "$IMG") \
+        || die "the build id of the image"
+      VARGS=$(python3 -B tools/devices/devices.py get "$C" vendor_firmware | tr ' ' '\n' | sed 's/^/--vendor /' | tr '\n' ' ')
+      BARGS=$(cd release/ota && python3 -B -c "import make_manifest, sys; print(' '.join('--blobs-set ' + b for b in make_manifest.blobs_sets(sys.argv[1])))" "$IMG")
+      # shellcheck disable=SC2086
+      python3 -B release/ota/make_manifest.py --version "$V" --version-code "$VCODE" --build-id "$BID" --build-utc "$TS" \
+        --image "$IMG" --full "$OUT/$FULL" --changelog "$CL" --channel "$CH" --out "$OUT/channel" --unsigned $VARGS $BARGS \
+        ${MIN_VERSION_CODE:+--min-version-code "$MIN_VERSION_CODE"} > "$OUT/manifest_$CH.log" 2>&1 \
+        || { tail -20 "$OUT/manifest_$CH.log"; die "make_manifest $CH"; }
+    fi
+    [ -s "$OUT/channel/update-$CH.json" ] && [ ! -e "$OUT/channel/update-$CH.json.sig" ] || die "manifest files of $CH"
+  done
+  echo "FINISH_OK $C $TAG $FULL $(sha "$OUT/$FULL") ${BID:+build $BID}"
+  ;;
+kit)
+  STEP=KIT; K=${6:-}; NOTES=${7:-}; CL=${8:-}
+  [ -n "$K" ] && [ -f "$NOTES" ] && [ -f "$CL" ] || die "usage: kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG"
+  [ -s "$OUT/$FULL" ] && [ -s "$OUT/SHA256SUMS" ] || die "run unsigned + finish first"
+  rm -rf "$K"; mkdir -p "$K/channel" || die "mkdir $K"
+  ln -f "$IMG" "$K/$IMAGE" && ln -f "$OUT/$FULL" "$K/$FULL" && ln -f "$OUT/${FULL%-ota.zip}-payload_metadata.bin" "$K/" \
+    || die "links into $K (one file system)"
+  for f in "$OUT"/*-from-*-ota.zip "$OUT"/*-from-*-payload_metadata.bin; do [ -f "$f" ] && ln -f "$f" "$K/"; done
+  cp "$OUT/SHA256SUMS" "$K/SHA256SUMS"; cp "$NOTES" "$K/notes.md"
+  CF=""
+  for cs in $CHANNEL_LIST; do
+    CH=${cs%%:*}; CF="$CF $K/channel/update-$CH.json"
+    if [ "${cs#*:}" = updater ]; then
+      [ -s "$OUT/channel/update-$CH.json" ] || die "no $OUT/channel/update-$CH.json (finish first)"
+      cp "$OUT/channel/update-$CH.json" "$K/channel/"; continue
+    fi
+    LIVE=${LIVE_BETA:-https://github.com/$REPO/releases/download/$MANIFEST_TAG/update-$CH.json}
+    VF=$(python3 -B tools/devices/devices.py get "$C" vendor_firmware) || die "vendor_firmware of $C"
+    BS=$(cd release/ota && python3 -B -c "import make_manifest, sys; print(' '.join(make_manifest.blobs_sets(sys.argv[1])))" "$IMG") || die "blobs set of the image"
+    ISHA=$(sha "$IMG"); ISIZE=$(wc -c < "$IMG" | tr -d ' '); IURL=https://github.com/$REPO/releases/download/$TAG/$IMAGE
+    beta_json "$K/channel/update-$CH.json" "$OUT/ota.json" "$CL" "$LIVE" "$WIRE" "$CH" "$V" "$VCODE" "$MODEL" "$IMAGE" "$ISHA" "$ISIZE" "$IURL" "$VF" "$BS" || die "the Installer channel file $CH"
+  done
+  # shellcheck disable=SC2086
+  python3 -B release/ota/check_publish.py --files "$K/notes.md" "$K/SHA256SUMS" $CF > "$K.check_publish.log" 2>&1 \
+    || { tail -5 "$K.check_publish.log"; die "check_publish"; }
+  (cd "$K" && ls -la && { command -v sha256sum > /dev/null && sha256sum -c --strict SHA256SUMS || shasum -a 256 -c SHA256SUMS; }) \
+    || die "SHA256SUMS of $K"
+  echo "KIT_OK $C $TAG $K"
+  ;;
+*) sed -n '3,25p' "$0"; exit 2 ;;
+esac

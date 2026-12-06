@@ -34,7 +34,7 @@ t other_base_refused 1 python3 -I "$PY" apply "$W/other"
 t usage 2 python3 -I "$PY"
 t z9x_file_untouched 0 cmp "$SRC" "$W/base"
 V=$G/devices/g0111/image/verify.tsv
-t verify_runs_it 0 grep -qE '^\*[[:space:]]check[[:space:]]x50_diag[[:space:]]check[[:space:]]b:system/etc/xgimi/z9x_diag\.sh[[:space:]]n:system/etc/xgimi/z9x_diag\.sh$' "$V"
+t verify_runs_it 0 grep -qE '^(\*|xgimi)[[:space:]]check[[:space:]]x50_diag[[:space:]]check[[:space:]]b:system/etc/xgimi/z9x_diag\.sh[[:space:]]n:system/etc/xgimi/z9x_diag\.sh$' "$V"
 t compose_applies_it 0 grep -qE 'x50_diag.py.apply.[{]sys[}]/etc/xgimi/z9x_diag.sh' "$G/devices/g0111/image/steps.tsv"
 echo "x50_diag_test: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

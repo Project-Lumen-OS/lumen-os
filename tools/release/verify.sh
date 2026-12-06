@@ -4,8 +4,8 @@
 # on the files in DIR (the kit before upload, or the files downloaded back from GitHub after it):
 #   SHA256SUMS lists exactly the image (and trial.sh for a trial) and they match; SHA256SUMS.sig verifies with the
 #   model's certificate and NOT with a sibling's; a trial.sh names this image's size and sha256 and this model;
-#   for a model with updates: both channel manifests (CHANNEL_DIR, default DIR/channel) verify the same way and point
-#   at this release's files, and when delta_generator is on PATH the payload of the OTA zip is signed by the model.
+#   for a model with updates: every channel file of model.py CHANNEL_LIST (CHANNEL_DIR, default DIR/channel) verifies
+#   the same way and points at this release's files (an installer file at the image, an updater file at the packages), and when delta_generator is on PATH the payload of the OTA zip is signed by the model.
 # Ends VERIFY_OK, or VERIFY_RED with every failed check.
 set -uo pipefail
 C=${1:?CODENAME}; V=${2:?VERSION}; DIR=${3:?DIR}; CH=${4:-$3/channel}
@@ -39,22 +39,22 @@ if [ "$KIND" = trial ] && [ -f "$DIR/trial.sh" ] && [ -f "$DIR/system_dsu.img" ]
 fi
 if [ "$KIND" = ota ]; then
   zip=${IMAGE%-system.img}-full-ota.zip
-  for ch in beta test; do
-    f=$CH/update-$WIRE-$ch.json
+  for cs in $CHANNEL_LIST; do
+    ch=${cs%%:*}; shape=${cs#*:}; f=$CH/update-$ch.json
     [ -f "$f" ] || { bad "no $f"; continue; }
     sigok "$f"
-    python3 - "$f" "$WIRE" "$ch" "$V" "$VCODE" "https://github.com/$REPO/releases/download/$TAG" "$IMAGE" "$zip" "$DIR" <<'PY' \
-      && ok "update-$WIRE-$ch.json points at $TAG" || bad "update-$WIRE-$ch.json fields"
+    python3 - "$f" "$WIRE" "$ch" "$V" "$VCODE" "https://github.com/$REPO/releases/download/$TAG" "$IMAGE" "$zip" "$DIR" "$shape" <<'PY' \
+      && ok "update-$ch.json ($shape) points at $TAG" || bad "update-$ch.json fields"
 import hashlib, json, os, sys
-f, wire, ch, v, vc, url, img, z, d = sys.argv[1:10]
+f, wire, ch, v, vc, url, img, z, d, shape = sys.argv[1:11]
 m = json.load(open(f, encoding="utf-8"))
-assert m["device"] == wire and m["channel"] == "%s-%s" % (wire, ch) and m["version"] == v and m["version_code"] == int(vc), m
+assert m["device"] == wire and m["channel"] == ch and m["version"] == v and m["version_code"] == int(vc), m
 def same(name, rec):
     p = os.path.join(d, name)
     assert rec["url"] == url + "/" + name, rec["url"]
     if os.path.isfile(p):
         assert rec["size"] == os.path.getsize(p) and rec["sha256"] == hashlib.sha256(open(p, "rb").read()).hexdigest(), name
-if ch == "beta":
+if shape == "installer":
     same(img, m["image"])
 else:
     p = m["packages"]

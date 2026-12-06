@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">10 seviyesinde Boost\'u açmak için → tuşuna iki kez basın.</string>
     <string name="lumen_m_eye_follow">Takip modu</string>
     <string name="lumen_m_eye_rest">Ekran kapatma modu</string>
+    <string name="lumen_m_option_factory">%1$s (fabrika ayarı)</string>
     <string name="lumen_m_pm_bright">Parlak</string>
     <string name="lumen_m_pm_cinema">Sinema</string>
     <string name="lumen_m_pm_gorgeous">Canlı</string>

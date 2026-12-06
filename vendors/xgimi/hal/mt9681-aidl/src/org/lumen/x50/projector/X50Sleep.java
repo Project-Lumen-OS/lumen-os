@@ -8,6 +8,9 @@ import android.os.PowerManager;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.projector.panel.Halt;
+import org.lumen.projector.power.SleepRule;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 
@@ -22,6 +25,10 @@ import java.io.FileReader;
  * the power HAL's own goToSleep(2, 1) at the suspend entry. When Android wakes without an STR in between
  * (suspend_stats success unchanged: a press inside the seconds before the suspend), nothing resumed the vendor, so the
  * light is given back the stock way (LightSequences.on: read first, nothing when it reads on).
+ * <p>Sleep or power off (the core's power.SleepRule, stock getShutdownMode inside goToSleep(100)): an STR sleep asks it
+ * once, before its prepare (in {@link #beforeSleep} or at SCREEN_OFF); where stock powers off (setup not complete, the
+ * 15th sleep of a boot) the shared Halt powers the projector off and no prepare goes out. The light standby never asks
+ * (stock needGotoSleep leaves goToSleep(100) out).
  * <p>Light standby (PJLink on, the serial control on with console type 2, or boot mode above 0): as stock
  * XgimiWindowManagerDomestic SleepThread, music muted and gotoSleep(4, 2); a wake lock is held until the wake, so the
  * kernel never suspends and the vendor's PJLink and serial control keep answering. At the wake: wakeUp(2), music
@@ -30,6 +37,8 @@ import java.io.FileReader;
  */
 final class X50Sleep {
     static final long HOLD_MS = 10_000L;
+    /** The stock power off of a sleep holds the CPU this long at most (ShutdownThread takes its own lock). */
+    static final long HALT_HOLD_MS = 60_000L;
     private static final String SUSPENDS = "/sys/power/suspend_stats/success";
     private static final String PREFS = "x50_sleep";
     private static final String LIGHT = "light_standby";
@@ -40,6 +49,8 @@ final class X50Sleep {
     private static PowerManager.WakeLock sLight;
     /** The STR prepare of this sleep went out before the sleep ({@link #beforeSleep}). HAL thread. */
     private static boolean sPrepared;
+    /** This sleep became the stock power off ({@link #stockPowerOff}). */
+    private static volatile boolean sPoweringOff;
     /** {@link #beforeSleep} waits at most this long for the vendor (stock: a synchronous call in goToSleep). */
     static final long BEFORE_WAIT_MS = 2_000L;
 
@@ -57,6 +68,7 @@ final class X50Sleep {
         HalThread.post("vendor sleep before the sleep", g -> {
             try {
                 if (sPrepared || SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;
+                if (stockPowerOff(c, "before the sleep")) return;   // getShutdownMode comes before the prepare
                 SleepSequences.prepare(g);
                 sPrepared = true;
                 Log.i(App.TAG, "sleep: vendor goToSleep(0, 0) sent before the sleep (stock xgimiPrepareSleep in goToSleep)");
@@ -89,8 +101,9 @@ final class X50Sleep {
                     Log.i(App.TAG, "sleep: the vendor prepare went out before the sleep, nothing more at SCREEN_OFF");
                     return;
                 }
-                String light = SleepSequences.sleep(g, temperatureErr, otaOnBoot);
+                String light = SleepSequences.sleep(g, temperatureErr, otaOnBoot, () -> stockPowerOff(c, "screen off"));
                 if (light == null) {
+                    if (sPoweringOff) return;
                     sSuspendsAtSleep = at;
                     Log.i(App.TAG, "sleep: vendor goToSleep(0, 0) sent (stock xgimiPrepareSleep)");
                     return;
@@ -113,6 +126,7 @@ final class X50Sleep {
     static void onScreenOn(Context c) {
         String now = suspends();
         HalThread.post("vendor wake", g -> {
+            SleepRule.woke();                                   // behind this sleep's asks on this same thread
             sPrepared = false;
             String before = sSuspendsAtSleep;
             sSuspendsAtSleep = null;
@@ -137,6 +151,40 @@ final class X50Sleep {
     /** Stock SleepThread: adjustStreamVolume(STREAM_MUSIC, ADJUST_MUTE / ADJUST_UNMUTE, 0). */
     private static void music(Context c, int how) {
         c.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, how, 0);
+    }
+
+    /** The stock power off of a sleep has started (Standby.press then sends no power key). */
+    static boolean poweringOff() {
+        return sPoweringOff;
+    }
+
+    /**
+     * The stock choice of an STR sleep (the core's one rule, power.SleepRule: stock asks getShutdownMode inside
+     * goToSleep(100), after needGotoSleep chose no light standby). True when this sleep is a power off, which is then
+     * under way: the shared Halt (Android's shutdown) on its own thread, the CPU held until ShutdownThread has it, no
+     * prepare sent. HAL thread.
+     */
+    private static boolean stockPowerOff(Context c, String where) {
+        String off = SleepRule.decide(c);
+        if (off == null) return false;
+        if (sPoweringOff) return true;
+        sPoweringOff = true;
+        final String why = "sleep (" + where + "): " + off + ", stock powers off instead of STR";
+        Log.i(App.TAG, why);
+        PowerManager.WakeLock w = c.getSystemService(PowerManager.class)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:x50halt");
+        w.setReferenceCounted(false);
+        w.acquire(HALT_HOLD_MS);
+        new Thread(() -> {
+            try {
+                Halt.powerOff(c, why);
+            } catch (Throwable t) {
+                sPoweringOff = false;
+                w.release();
+                Log.e(App.TAG, "stock power off failed: " + t);
+            }
+        }, "x50-halt").start();
+        return true;
     }
 
     private static SharedPreferences prefs(Context c) {

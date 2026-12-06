@@ -60,9 +60,10 @@ def conf(path):
 
 
 def devices(root):
-    top = os.path.join(root, "devices")
-    return sorted(c for c in os.listdir(top)
-                  if not c.startswith(("_", ".")) and _layered().exists(os.path.join(top, c, "build.conf")))
+    """The models with screen casting: every model with the capability apps (layered.flag_off)."""
+    top, lay = os.path.join(root, "devices"), _layered()
+    return sorted(c for c in os.listdir(top) if not c.startswith(("_", ".")) and lay.exists(os.path.join(top, c, "build.conf"))
+                  and not lay.flag_off(os.path.join(top, c, "build.conf"), "apps"))
 
 
 def problems(root):

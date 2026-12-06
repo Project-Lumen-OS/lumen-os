@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">吊掛</string>
     <string name="lumen_close">關閉</string>
     <string name="lumen_gallery">畫廊</string>
+    <string name="lumen_show">顯示</string>
+    <string name="lumen_live_landscape">動態風景</string>
+    <string name="lumen_photos">相片</string>
+    <string name="lumen_clock">時鐘</string>
     <string name="lumen_color">顏色</string>
     <string name="lumen_color_accuracy">精準色彩</string>
     <string name="lumen_color_accuracy_2">精準色彩</string>

@@ -119,10 +119,10 @@ def published_cases(c, rels, exact):
 def files_cases(c, t):
     """catalog.json (Lumen Installer 1.0.3: G codes only) and catalog-v2.json (1.0.4: every capital letter), one build,
     each file checked against its own live serial"""
-    ch = c
+    ch = ic.for_file(c, 2)
     v1, v2 = ic.for_file(ch, 1), ic.for_file(ch, 2)
     check([e["model"] for e in v1["models"]] == [e["model"] for e in c["models"] if e["model"][0] == "G"] and v1["serial"] == v2["serial"]
-          and [e["model"] for e in v2["models"] if e["model"][0] != "G"] == ["H0061", "H0062", "H0063"] and v2 == c,
+          and [e["model"] for e in v2["models"] if e["model"][0] != "G"] == ["H0061", "H0062", "H0063"] and v2 == ch,
           "files: catalog.json leaves the H0061, H0062 and H0063 rows out, catalog-v2.json keeps them, one serial")
     for what, x, v, good in (("H rows in catalog.json", ch, 1, False), ("H rows in catalog-v2.json", ch, 2, True),
                              ("catalog.json without them", v1, 1, True)):
@@ -143,7 +143,7 @@ def files_cases(c, t):
     out = t / "out"
     check(ic.main(["x", "build", "--serial", "50", "--from", str(FIX), "--out-dir", str(out)]) == 0
           and json.loads((out / "catalog.json").read_text()) == dict(v1, serial=50)
-          and json.loads((out / "catalog-v2.json").read_text()) == dict(c, serial=50),
+          and json.loads((out / "catalog-v2.json").read_text()) == dict(ch, serial=50),
           "build --out-dir: catalog.json (G rows) and catalog-v2.json (every row), serial 50")
     check(ic.main(["x", "check", str(out / "catalog-v2.json"), "--from", str(FIX)]) == 0
           and ic.main(["x", "check", str(out / "catalog.json"), "--from", str(FIX)]) == 0, "check: each file against a fresh build")
@@ -200,6 +200,147 @@ def files_cases(c, t):
     put(2, 90)
     check(run(50, *o1) == 0 and run(50, *o2) == 2 and run(95, *o1, *o2) == 0,
           "live: each file against its own serial (catalog.json 10, catalog-v2.json 90)")
+
+
+def live_cases(c, t):
+    """Lumen Installer 1.0.15 knows no model and no maker: in catalog-v3.json every row carries its match rules and its
+    stock system's facts from vendors/<vendor>/live.conf, and the catalog its makers; catalog.json and catalog-v2.json
+    stay exactly what the older apps read (no live keys, no makers), and a projector of another maker (JMGO KD11CN) is
+    a row of catalog-v3.json only"""
+    xg = ic.live_conf("xgimi")
+    check({k: xg[k] for k in ic.LEGACY} == ic.LEGACY and set(xg) == set(ic.LEGACY),
+          "LEGACY = vendors/xgimi/live.conf (the facts apps 1.0.3 to 1.0.14 have in code)")
+    v3 = ic.for_file(c, 3)
+    g = builds(v3, "G0130")[1]
+    check(g["match"] == [{"all": [{"prop": "ro.boot.xgimi.modelname", "equals": "G0130"}]},
+                         {"all": [{"prop": "ro.xgimi.modelname", "equals": "G0130"}]}]
+          and g["maker"] == "XGIMI" and g["stock_prop"] == "ro.vendor.build.version.incremental"
+          and g["root"] == {"route": "service", "cmd_prop": "vendor.xgimi.system.debug.cmd", "service": "debugserver",
+                            "trigger_prop": "vendor.xgimi.system.debugserver"}
+          and g["product_prop"] == "ro.vendor.xgimi.product.name" and g["config_file"] == "/mnt/vendor/xgimiconfig/G0130/system.ini",
+          "catalog-v3.json: an XGIMI row says its match rules, maker, stock property, root route, product and config file")
+    check("config_file" not in builds(v3, "G0082")[1], "no config file for a row without config_check")
+    check([m["maker"] for m in v3.get("makers", [])] == ["JMGO", "XGIMI"] and "makers" not in ic.for_file(c, 2)
+          and "makers" not in ic.for_file(c, 1), "makers: every live.conf, in catalog-v3.json only")
+    for v in (1, 2):
+        x = ic.for_file(c, v)
+        check(all(not any(k in e for k in ic.LIVE_KEYS) for e in x["models"]), "catalog file %d: no live keys" % v)
+    check([e["model"] for e in v3["models"]] == [e["model"] for e in ic.for_file(c, 2)["models"]]
+          and [{k: x for k, x in e.items() if k not in ic.LIVE_KEYS} for e in v3["models"]] == ic.for_file(c, 2)["models"],
+          "catalog-v3.json = catalog-v2.json plus the live keys while no other maker is published")
+    ic.strict(v3, 3)
+    # a JMGO row: catalog-v3.json only
+    kd = ic.registry.get(str(G), "kd11cn")
+    conf = ic.read_conf(G / "devices" / "kd11cn" / "catalog.conf")
+    jl = ic.live_keys(ic.live_conf("jmgo"), "KD11CN", False)
+    check(jl == {"match": [{"all": [{"prop": "ro.boot.jmgo.device", "equals": "KD11CN"}]}], "maker": "JMGO",
+                 "stock_prop": "ro.vendor.build.version.incremental", "root": {"route": "adb"}},
+          "live keys of KD11CN: its own property, its maker, its stock adb: %s" % jl)
+    note = ic.notes_of(conf)
+    check(list(note) == ["en", "ru"] and "JMGO" in note["en"] and kd["hardware"] == "mt9952", "KD11CN note en first, board mt9952")
+    j = copy.deepcopy(builds(c, "G0155")[1])
+    j.update(model="KD11CN", name="JMGO N5S Ultra Max", board="mt9952", stock=[{"version": "1.1.52.6", "install": False}], **jl)
+    j["note"] = note
+    for b in j["builds"]:
+        b.update(stock=["1.1.52.6"], install=False, clears_leftovers=False)
+    c3 = dict(c, models=c["models"] + [j])
+    w1, w2, w3 = (ic.for_file(c3, v) for v in (1, 2, 3))
+    check("KD11CN" not in [e["model"] for e in w1["models"] + w2["models"]] and w3["models"][-1] == j
+          and w1 == ic.for_file(c, 1) and w2 == ic.for_file(c, 2), "files: the KD11CN row in catalog-v3.json only, the older files unchanged")
+    ic.strict(w3, 3)
+    # an XGIMI code with other live facts, or a note: catalog-v3.json only
+    x = copy.deepcopy(builds(v3, "G0155")[1])
+    x["root"] = {"route": "adb"}
+    y = copy.deepcopy(builds(v3, "G0155")[1])
+    y["note"] = {"en": "x"}
+    check(ic.needs(builds(v3, "G0155")[1]) == 1 and ic.needs(builds(v3, "H0062")[1]) == 2 and ic.needs(x) == 3 and ic.needs(y) == 3
+          and ic.needs(j) == 3, "needs: XGIMI G row 1, H row 2, other root or a note 3, KD11CN 3")
+    for what, cat, v in (("KD11CN in catalog-v2.json", c3, 2), ("KD11CN in catalog.json", c3, 1)):
+        try:
+            ic.strict(cat, v)
+            check(False, "strict: %s taken" % what)
+        except ValueError:
+            check(True, "strict: %s refused" % what)
+    for k, bad in (("root", {"route": "su"}), ("root", {"route": "service", "service": "x"}), ("maker", "<b>"),
+                   ("match", []), ("match", [{"all": [{"prop": "ro.boot.jmgo.device", "equals": "KD12CN"}]}]),
+                   ("match", [{"all": [{"prop": "ro boot", "equals": "KD11CN"}]}]),
+                   ("match", [{"all": [{"prop": "ro.a.b", "equals": "KD11CN", "matches": "K.*"}]}]),
+                   ("match", [{"all": [{"prop": "ro.a.b", "equals": "KD11CN"}, {"prop": "ro.c.d", "matches": "("}]}]),
+                   ("config_file", "/mnt/../x"), ("note", {"ru": "x"}), ("note", {"en": "x" * 401}),
+                   ("model", "KD1"), ("model", "kd11cn"), ("model", "KD11CNKD11CNK")):
+        z = copy.deepcopy(w3)
+        z["models"][-1][k] = bad
+        try:
+            ic.strict(z, 3)
+            check(False, "strict catalog-v3.json takes %s=%r" % (k, bad))
+        except ValueError:
+            check(True, "strict catalog-v3.json refuses %s=%r" % (k, bad))
+    # a code with a small letter, even with its own rule that names it (Catalog.java CODE: capitals and digits)
+    for code in ("kd11cn", "Kd11CN", "KD11cN"):
+        z = copy.deepcopy(w3)
+        z["models"][-1].update(model=code, match=[{"all": [{"prop": "ro.boot.jmgo.device", "equals": code}]}])
+        try:
+            ic.strict(z, 3)
+            check(False, "strict catalog-v3.json takes the code %r with its own rule" % code)
+        except ValueError:
+            check(True, "strict catalog-v3.json refuses the code %r with its own rule" % code)
+        check(ic.needs(z["models"][-1]) > 3, "needs: no file takes the code %r" % code)
+    # a stock version without its v (another maker's form, 1.1.52.6): catalog-v3.json only, the apps before 1.0.15
+    # read XGIMI's v1.1.42 form only
+    nv = copy.deepcopy(ic.for_file(c, 2))
+    r = builds(nv, "G0155")[1]
+    r["stock"] = [dict(s, version=s["version"].lstrip("vV")) for s in r["stock"]]
+    for b in r["builds"]:
+        b["stock"] = [s.lstrip("vV") for s in b["stock"]]
+    check(ic.needs(r) == 3 and ic.needs(builds(ic.for_file(c, 2), "G0155")[1]) == 1,
+          "needs: a G row with stock %s only in catalog-v3.json, with its v in catalog.json" % [s["version"] for s in r["stock"]])
+    for v in (1, 2):
+        try:
+            ic.strict(nv, v)
+            check(False, "strict file %d takes a stock version without its v" % v)
+        except ValueError:
+            check(True, "strict file %d refuses a stock version without its v" % v)
+    nocf = copy.deepcopy(w3)
+    del builds(nocf, "G0130")[1]["config_file"]
+    try:
+        ic.strict(nocf, 3)
+        check(False, "strict catalog-v3.json takes a config_check row without its config_file")
+    except ValueError:
+        check(True, "strict catalog-v3.json refuses a config_check row without its config_file")
+    ok_rules = copy.deepcopy(w3)
+    ok_rules["models"][-1]["match"] = [{"all": [{"prop": "ro.boot.jmgo.device", "equals": "KD11CN"},
+                                                {"prop": "ro.build.fingerprint", "matches": "JMGO/KD11CN.*"}]}]
+    ic.strict(ok_rules, 3)
+    real = ic.registry.vendor_conf
+    ic.registry.vendor_conf = lambda path: dict(real(path), root="su")
+    try:
+        check(dies(lambda: ic.live_conf("jmgo"), "root"), "a live.conf root the app does not know stops the build")
+    finally:
+        ic.registry.vendor_conf = real
+    for lines, why in (("tag=a-{version}\nimage=s.img\nnote.ru=x\n", "a note without English"),
+                       ("tag=a-{version}\nimage=s.img\nnote.en=%s\n" % ("x" * 401), "a note over 400 characters"),
+                       ("tag=a-{version}\nimage=s.img\nnotes.en=x\n", "an unknown key")):
+        f = t / "note.conf"
+        f.write_text(lines)
+        check(dies(lambda: ic.read_conf(f)), "catalog.conf: %s stops the build" % why)
+    # build writes the three files; check and verify read catalog-v3.json by its name or --v3
+    out = t / "out3"
+    check(ic.main(["x", "build", "--serial", "52", "--from", str(FIX), "--out-dir", str(out)]) == 0
+          and json.loads((out / "catalog-v3.json").read_text()) == dict(v3, serial=52)
+          and json.loads((out / "catalog-v2.json").read_text()) == dict(ic.for_file(c, 2), serial=52)
+          and ic.main(["x", "check", str(out / "catalog-v3.json"), "--from", str(FIX)]) == 0, "build --out-dir: catalog-v3.json too")
+    f = t / "sv3" / "catalog-v3.json"
+    f.parent.mkdir(exist_ok=True)
+    f.write_bytes(ic.dump(dict(w3, serial=53)))
+    ic.main(["x", "sign", str(f), "--key", str(t / "k.pk8")])
+    g2 = t / "sv3" / "catalog-v2.json"
+    g2.write_bytes(ic.dump(dict(w3, serial=53)))
+    ic.main(["x", "sign", str(g2), "--key", str(t / "k.pk8")])
+    check(ic.main(["x", "verify", str(f), str(f) + ".sig", str(t / "k.x509.pem")]) == 0
+          and ic.main(["x", "verify", str(g2), str(g2) + ".sig", str(t / "k.x509.pem")]) == 1,
+          "verify: the KD11CN row and the live keys only as catalog-v3.json")
+    check(ic.version_of("x.json", ["--v3"]) == 3 and ic.version_of("a/catalog-v3.json", []) == 3 and ic.version_of("a/catalog-v2.json", []) == 2
+          and ic.version_of("a/catalog.json", []) == 1, "version_of: names and flags")
 
 
 # the TITAN betas in FIX: the trial-only beta1 of 2026-11-13 (system_dsu.img, no longer a build: catalog.conf names the
@@ -732,7 +873,7 @@ def guard_cases(c, t):
             rn = ic.main(["x", "build", "--serial", "2", "--from", str(d), "--out-dir", str(t / ("md_bare_" + str(val)))])
         same = all(json.loads((out / ic.FILES[v]).read_text()) == dict(ic.for_file(c, v), serial=2) for v in ic.FILES)
         bare = json.loads((t / ("md_bare_" + str(val)) / ic.FILES[2]).read_text()) if rn == 0 else {}
-        check(rb == 0 and same and rc == [0, 0] and builds(bare, "G0082")[0] is None,
+        check(rb == 0 and same and rc == [0] * len(ic.FILES) and builds(bare, "G0082")[0] is None,
               "an image that %s: build --live keeps the live rows (0 changed), check of the live files passes, a build "
               "without --live leaves it out (%s %s %s %s)" % (what, rb, same, rc, rn))
     d = with_models("md_gone", lambda r: r.pop(sha["G0111"]))
@@ -846,6 +987,7 @@ def main():
     c1 = ic.for_file(c, 1)
     ic.strict(c1)
     ic.strict(c, 2)
+    ic.strict(ic.for_file(c, 3), 3)
     published_cases(c, rels, True)
     _, z = builds(c, "G0082")
     check(z["stock"] == [{"version": "v6.15.58", "install": True}, {"version": "v6.15.62", "install": True},
@@ -948,6 +1090,7 @@ def main():
         f.write_bytes(ic.dump(c1).replace(b'"v1.1.42"', b'"v1.1.43"'))
         check(ok and ic.main(["x", "verify", str(f), str(f) + ".sig", str(t / "k.x509.pem")]) != 0, "sign and verify, a changed catalog fails")
         files_cases(c, t)
+        live_cases(c, t)
         titan_cases(c, t)
         app_update_cases(c, t)
         index_cases(t)

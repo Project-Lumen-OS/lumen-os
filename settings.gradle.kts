@@ -76,6 +76,12 @@ for ((name, test) in found) {
     project(":$name").projectDir = test
 }
 
+// the Kotlin command line of our own tools (tools/kt, docs/repo/KOTLIN.md): the project :kt, its folder tools/kt
+if (file("tools/kt/build.gradle.kts").isFile) {
+    include(":kt")
+    project(":kt").projectDir = file("tools/kt")
+}
+
 // every app folder of apps/: its own manifest or BUILD_VERSION, a recipe of a model, or the source of an APK name in
 // apps/app_dirs.tsv (the one projector app); the shared folders (common, core, i18n, sdk) are none of these
 val appDirsTsv = file("apps/app_dirs.tsv")

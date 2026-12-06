@@ -255,13 +255,13 @@ PY
 t "registry: g0111 builds X50PowerOverlay; build.conf stages x50_power_keys.py" sh -c \
   "python3 '$G/tools/devices/layered.py' '$G/devices/g0111/device.conf' | grep -qE '^apps=(.* )?X50PowerOverlay( .*)?$' && python3 '$G/tools/devices/layered.py' '$G/devices/g0111/build.conf' | grep -q 'devices/g0111/image/x50_power_keys.py'"
 t "compose and verify name the key edit and the RRO" sh -c \
-  "grep -qE 'x50_power_keys.py.apply.[{]sys[}]/product/usr/keylayout' '$G/devices/g0111/image/steps.tsv' && grep -q '{sys}/product/overlay/X50PowerOverlay.apk' '$G/devices/g0111/image/steps.tsv' && grep -qE '^\\*[[:space:]]add[[:space:]]system/product/overlay/X50PowerOverlay\\.apk[[:space:]]0:0[[:space:]]644[[:space:]]u:object_r:system_file:s0[[:space:]]stage/X50PowerOverlay\\.apk$' '$G/devices/g0111/image/verify.tsv'"
+  "grep -qE 'x50_power_keys.py.apply.[{]sys[}]/product/usr/keylayout' '$G/devices/g0111/image/steps.tsv' && grep -q '{sys}/product/overlay/X50PowerOverlay.apk' '$G/devices/g0111/image/steps.tsv' && grep -qE '^(\\*|xgimi)[[:space:]]add[[:space:]]system/product/overlay/X50PowerOverlay\\.apk[[:space:]]0:0[[:space:]]644[[:space:]]u:object_r:system_file:s0[[:space:]]stage/X50PowerOverlay\\.apk$' '$G/devices/g0111/image/verify.tsv'"
 fresh
 pk apply "$T/new" > /dev/null
 t "every layout the edit changes is one of its files" sh -c \
   "cd '$T/new' && for n in *.kl; do cmp -s \"\$n\" '$T/base/'\"\$n\" || python3 -B \"\$PKT\" files | grep -qx \"\$n\" || exit 1; done"
 t "verify.tsv lets exactly the edited layouts differ (FILES, the remote power keys included)" sh -c \
-  "grep -qE '^\\*[[:space:]]change-module[[:space:]]x50_power_keys[[:space:]]FILES[[:space:]]system/product/usr/keylayout$' '$G/devices/g0111/image/verify.tsv' && ! grep -q 'TABLE' '$G/devices/g0111/image/verify.tsv'"
+  "grep -qE '^(\\*|xgimi)[[:space:]]change-module[[:space:]]x50_power_keys[[:space:]]FILES[[:space:]]system/product/usr/keylayout$' '$G/devices/g0111/image/verify.tsv' && ! grep -q 'TABLE' '$G/devices/g0111/image/verify.tsv'"
 t "nothing outside the X50 names the RRO or the key tool" sh -c \
   "! grep -rhE 'X50PowerOverlay|x50_power_keys' '$G/release/ota' '$G/tools/play6' '$G/installer' '$G/devices/g0082' '$G/devices/g0130' 2>/dev/null | grep -q ."
 

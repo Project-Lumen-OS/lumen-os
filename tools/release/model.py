@@ -7,9 +7,16 @@
     python3 tools/release/model.py CODENAME VERSION --json     the same as JSON
 
 Keys: CODENAME MODEL NAME PREFIX KIND (ota: installs and OTA, trial: trial image only) KEYS (the model's key folder, Mac
-only) CERT (its public OTA certificate) SIBLING_CERT (the OTA certificate of another model of its family: a signature
-that verifies with it is a wrong-key build) REPO TAG (and TITLE, both from naming.py) ASSETS (the release assets in upload order) IMAGE (the image
-asset) and for KIND=ota: WIRE MANIFEST_TAG CHANNELS (the installer and updater channel files with their .sig) VCODE.
+only) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs) SIBLING_CERT
+(the OTA certificate of another model of its family: a signature that verifies with it is a wrong-key build) REPO TAG
+(and TITLE, both from naming.py) ASSETS (the release assets in upload order) IMAGE (the image asset, the catalog's
+image name) and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
+rules of release/ota without --device, with SUPER_GROUP from the build table) OTA_KEY (the private OTA key on the Mac)
+WIRE MANIFEST_TAG CHANNEL_LIST (each release channel as NAME:SHAPE, SHAPE installer = the Lumen Installer file of an
+image, updater = the packages file make_manifest.py writes) CHANNELS (their files with the .sig) VCODE.
+The channels are model data: the Installer's beta channel (catalog beta_manifest, on MANIFEST_TAG) and the updater's
+staging channel (ota stage_channel). One file when both are the same channel (it then carries the packages); a model
+without an ota table has the Installer's beta channel only, in the packages shape its updater reads.
 """
 import json
 import os
@@ -67,23 +74,62 @@ def facts(codename, version=None):
            "KIND": kind, "KEYS": os.path.expanduser(d["keys_dir"]), "REPO": REPO,
            "CERT": os.path.join(G, "devices", codename, "certs", "ota.x509.pem"),
            "SIBLING_CERT": os.path.join(G, "devices", sib, "certs", "ota.x509.pem") if sib else ""}
+    inst = os.path.join(G, "devices", codename, "installer.conf")
+    certs = layered.effective(inst).get("certs", "").split() if layered.exists(inst) else []
+    if certs:
+        out["CERT"] = os.path.join(G, certs[0])
     if kind == "ota":
-        import ota_conf
-        oc = ota_conf.device(G, codename)["ota"]
-        out.update({"WIRE": oc["wire_id"], "MANIFEST_TAG": oc["manifest_tag"]})
+        out.update(ota_facts(codename, d, bconf))
     if version:
         out["TAG"] = naming.tag(codename, version)
         out["TITLE"] = naming.title(codename, version)
         if kind == "ota":
-            base = "lumen-os-%s-%s-nogms" % (prefix, version)
-            out["IMAGE"] = base + "-system.img"
+            out["IMAGE"] = out.pop("IMAGE_PATTERN").replace("{version}", version)
+            base = out["IMAGE"][:-len("-system.img")]
             out["ASSETS"] = " ".join(("SHA256SUMS", "SHA256SUMS.sig", base + "-full-payload_metadata.bin",
                                       base + "-full-ota.zip", out["IMAGE"]))
-            out["CHANNELS"] = " ".join("update-%s-%s.json%s" % (out["WIRE"], ch, s) for ch in ("beta", "test") for s in ("", ".sig"))
             out["VCODE"] = str(version_code(version))
         else:
             out["IMAGE"] = "system_dsu.img"
             out["ASSETS"] = "SHA256SUMS SHA256SUMS.sig trial.sh system_dsu.img"
+    out.pop("IMAGE_PATTERN", None)
+    return out
+
+
+URL = re.compile(r"https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/update-([a-z0-9-]+)\.json")
+
+
+def ota_facts(codename, d, bconf):
+    """The release facts of a model with update_engine updates, all from its descriptors (see the module docstring)."""
+    if d["ota_engine"] != "update_engine":
+        raise ValueError("%s: ota_engine %s, this kit makes update_engine releases" % (codename, d["ota_engine"]))
+    cat = layered.effective(os.path.join(G, "devices", codename, "catalog.conf"))
+    m = URL.fullmatch(cat.get("beta_manifest", ""))
+    if not m or m.group(1) != REPO:
+        raise ValueError("%s: no catalog beta_manifest on %s (the Lumen Installer's beta channel)" % (codename, REPO))
+    tag, beta = m.group(2), m.group(3)
+    if "-nogms-system.img" not in cat.get("image", "") or "{version}" not in cat["image"]:
+        raise ValueError("%s: catalog image %r is not lumen-os-...{version}-nogms-system.img" % (codename, cat.get("image")))
+    keys = os.path.expanduser(d["keys_dir"])
+    out = {"IMAGE_PATTERN": cat["image"], "MANIFEST_TAG": tag}
+    if devices.ota_conf(d):
+        import ota_conf
+        oc = ota_conf.device(G, codename)["ota"]
+        stage = oc.get("stage_channel")
+        if oc["manifest_tag"] != tag or not stage:
+            raise ValueError("%s: catalog beta_manifest on %s, ota manifest_tag %s, stage_channel %r"
+                             % (codename, tag, oc["manifest_tag"], stage))
+        chans = [(stage, "updater")] if beta == stage else [(beta, "installer"), (stage, "updater")]
+        out.update({"OTA_CONF": "yes", "WIRE": oc["wire_id"], "OTA_KEY": os.path.join(keys, "ota", "ota.pk8")})
+    else:
+        sg = bconf.get("var.SUPER_GROUP", "")
+        if not re.fullmatch(r"[A-Za-z0-9_]+=\d+", sg):
+            raise ValueError("%s: no ota table, so its build table needs var.SUPER_GROUP NAME=SIZE (lpdump)" % codename)
+        chans = [(beta, "updater")]
+        out.update({"OTA_CONF": "no", "WIRE": d["ota_wire_id"], "OTA_KEY": os.path.join(keys, "ota.pk8"),
+                    "SUPER_GROUP": sg})
+    out["CHANNEL_LIST"] = " ".join("%s:%s" % c for c in chans)
+    out["CHANNELS"] = " ".join("update-%s.json%s" % (ch, s) for ch, _ in chans for s in ("", ".sig"))
     return out
 
 

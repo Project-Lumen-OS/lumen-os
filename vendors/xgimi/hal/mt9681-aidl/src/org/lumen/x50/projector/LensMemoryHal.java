@@ -3,8 +3,9 @@ package org.lumen.x50.projector;
 
 /**
  * The vendor calls of the stock lens memory of the X50 Ultra and Ultra Max (newsettings data/DataRepository: the
- * lens_memory list of settings_tree_product_dianapro), each one ProjectorFocusManager call that Gmpf sends only on a
- * model whose ModelMenu names FeatureId.ZOOM_MEMORY. 107-110 are BANNED rows of devices/goat_elegant/research/banned.tsv
+ * lens_memory list of settings_tree_product_dianapro; 2026-12-04: the RS30 Flagships too, whose AgileWall app sends
+ * the same calls), each one ProjectorFocusManager call that Gmpf sends only on a gmpf hash whose firmware has it
+ * (GmpfFirmware.LENS_MEMORY). 107-110 are BANNED rows of devices/goat_elegant/research/banned.tsv
  * (R-nimble), unbanned for this app only with their argument ranges (devices/g0111/research/unbanned_x50projector.tsv,
  * gsi-stock analysis: the vendor keeps the positions in two keys of its own Env store and moves the
  * lens with its own motor control, no calibration and no partition is written). Plain Java so LensMemory is host-tested.

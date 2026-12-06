@@ -15,6 +15,7 @@ and every mutant is killed. Equivalent mutants are listed with the reason and no
 """
 import concurrent.futures
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,9 @@ G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.absp
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
 R = "release/ota/image/z9x_blobs.sh"
+# the property the Z9X data names (blobs.conf model_prop): a mutant reads it instead of the one blobs.conf names
+Z9X_PROP = re.search(r"^model_prop=(\S+)$", open(os.path.join(G, "release/ota/image/blobs.conf"), encoding="utf-8").read(),
+                     re.M).group(1)
 TESTS = [["sh", "tools/devices/test/blobs_trial_test.sh"], ["sh", "release/ota/test/blobs.sh"],
          ["sh", "devices/g0111/test/x50_blobs_test.sh"], ["python3", "tools/devices/test/blobs_parity.py", "--shells", "sh"],
          ["bash", "tools/devices/test/installer_x50_blobs.sh"], ["bash", "release/ota/test/public_members.sh"]]
@@ -34,7 +38,7 @@ BINDOK = '0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.
 MUTANTS = [
     ("trial_on_installed", [(R, '  [ "$(getprop ro.gsid.image_running)" = 1 ] || fail missing "no $name"\n', "")]),
     ("no_models_check", [(R, 'case " $(getprop ro.lumen.models) " in *" $mdl "*) ;;', 'case " $(getprop ro.lumen.models) " in *) ;;')]),
-    ("no_code_check", [(R, "case $mdl in [A-Z][0-9][0-9][0-9][0-9]) ;;", "case $mdl in *) ;;")]),
+    ("no_code_check", [(R, "  case $mdl in $MODELC) ;;", "  case $mdl in *) ;;")]),
     ("stock_over_partition", [(R, 'if ! { [ -b "$dev" ] || { [ -n "$R" ] && [ -f "$dev" ]; }; }; then', "if true; then")]),
     ("src_never", [(R, '[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop', '[ "$src" = partition ] || setprop')]),
     ("src_always", [(R, '[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop', "setprop")]),
@@ -77,12 +81,16 @@ MUTANTS = [
     ("conf_no_apex_check", [(R, "case \"$APEXK\" in zip|flat) ;; *) cbad=${cbad:-stock_apex} ;; esac\n", "")]),
     ("eye_line_on_eye0", [(R, '  if [ $e = 1 ] && [ "$EYE" = 0 ]; then bad=${bad:-option:$p}; continue; fi\n', "")]),
     ("tag_ignored", [(R, "*) TAG=$tag ;; esac", "*) ;; esac")]),
+    ("conf_model_prop_ignored", [(R, 'mdl=$(getprop "$MODELP")', "mdl=$(getprop %s)" % Z9X_PROP)]),
+    ("conf_model_code_ignored", [(R, "  case $mdl in $MODELC) ;;", "  case $mdl in [A-Z]*) ;;")]),
+    ("conf_model_code_unchecked", [(R, "[ -n \"$MODELC\" ] && [ -z \"$_mc\" ] || cbad=${cbad:-model_code}\n", "")]),
+    ("conf_no_model_prop_check", [(R, "case \"$MODELP\" in [a-z]*[a-z]) case \"$MODELP\" in *[!a-z0-9._]*) cbad=${cbad:-model_prop} ;; esac ;; *) cbad=${cbad:-model_prop} ;; esac\n", "")]),
     # the per-model data
     ("hb_conf_zip", [("devices/g0130/image/blobs.conf", "stock_apex=flat\n", "stock_apex=zip\n")]),
     ("z9x_conf_flat", [("release/ota/image/blobs.conf", "stock_apex=zip\n", "stock_apex=flat\n")]),
     ("x50_conf_eye0", [("devices/g0111/image/blobs.conf", "eye=1\n", "eye=0\n")]),
     ("x50_conf_src0", [("devices/g0111/image/blobs.conf", "src_partition=1\n", "src_partition=0\n")]),
-    ("hb_models_short", [("devices/g0130/image/hb_prop.txt", "ro.lumen.models=G0130 G0148\n", "ro.lumen.models=G0130\n")]),
+    ("hb_models_short", [("devices/g0130/image/hb_prop.txt", "ro.lumen.models=G0130 G0148 G0118\n", "ro.lumen.models=G0130 G0118\n")]),
     ("x50_models_gone", [("devices/g0111/image/x50_prop_pub.txt", "+ro.lumen.models=G0111\n", "")]),
     ("x50max_models_x50", [("devices/g0111/image/x50max_prop_pub.txt", "+ro.lumen.models=G0100\n", "+ro.lumen.models=G0111\n")]),
     ("titan_models_gone", [("devices/h0062/image/h0062_prop_pub.txt", "+ro.lumen.models=H0062\n", "")]),

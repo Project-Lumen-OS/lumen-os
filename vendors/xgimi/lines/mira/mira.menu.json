@@ -38,6 +38,7 @@
     "picture.iris_light": "no iris on MIRA; AURA 3 Max: no stock xgimipq.db read yet, the aperture -> light link is not proven here (devices/_menu/stock_iris_light.tsv)",
     "picture.iris": "no picture_iris_ring_adjustment node in the bollywood trees (AURA 3 adds its own)",
     "picture.anti_rbe": "the v1.3.1 gmpf table has no DisplayManager 203 / 205 (GmpfFirmware.RAINBOW_REDUCTION), the bollywood trees no picture_anti_rbe",
+    "picture.anti_rbe_off_3d": "Turn off rainbow reduction in 3D needs the rainbow reduction row, which this line's stock does not have",
     "zoom": "no zoom_and_optical_shift in the line's trees (feature.xml support_optical_zoom false)",
     "zoom.move": "no move_only in the line's trees (support_pantilt_type 0)",
     "keystone.realtime": "no keystone_non_inductive_real_time in the line's trees",

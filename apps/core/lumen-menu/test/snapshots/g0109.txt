@@ -82,6 +82,7 @@ section general
   -- display_menu
   screen settings.screensaver_now
   choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
   choice eye.elder_color [off, low, medium, high] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered

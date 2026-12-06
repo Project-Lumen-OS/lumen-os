@@ -8,7 +8,7 @@ set -u
 SRC=$1; OUT=$2
 # The proof of a refactor of recipes or model data: run it on a worktree of the base and on the branch, then
 # diff BASE_OUT/APKS HEAD_OUT/APKS (apps/build_apk.sh with a fixed SOURCE_DATE_EPOCH and one throwaway key gives the
-# same bytes for the same inputs). JAVA_HOME, ANDROID_SDK, KEY_PK8 and KEY_PEM default to the xgimi-llm paths.
+# same bytes for the same inputs). JAVA_HOME, ANDROID_SDK, KEY_PK8 and KEY_PEM default to the build hosts' paths.
 export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64} ANDROID_SDK=${ANDROID_SDK:-$HOME/lumen-tools/android-sdk}
 export KEY_PK8=${KEY_PK8:-$HOME/fixreds/testkey.pk8} KEY_PEM=${KEY_PEM:-$HOME/fixreds/testkey.x509.pem}
 rm -rf "$OUT"; mkdir -p "$OUT/log" "$OUT/apk" "$OUT/tree"

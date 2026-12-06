@@ -22,6 +22,7 @@ public final class ChoiceStepTest {
         ok("a question: the step stays", !ChoiceStep.forget(ResultKind.ASK));
         ok("no answer kind: nothing forgotten", !ChoiceStep.forget(null));
         steps();
+        rests();
         System.out.println("ChoiceStepTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
@@ -61,5 +62,37 @@ public final class ChoiceStepTest {
         for (int r = 0; r < 6; r++) held = ChoiceStep.next(held, 4, 1, ChoiceStep.round(true, r));
         ok("held key: RIGHT held from the second option rests on the last", held == 3);
         ok("held key: then a press gives the first", ChoiceStep.next(held, 4, 1, ChoiceStep.round(true, 0)) == 0);
+    }
+
+    /**
+     * The iris moves once per sweep, as stock (owner's RS30 Flagship 2026-12-06: Lumen's iris clicked, stock's moved
+     * smoothly). Stock sends one SetIrisLevel per pick; every Lumen step that rests its row's delay is sent, and the
+     * vendor drives each one at the motor's full speed right away (setApertureMode 0 puts MotorRunPPS back, the move
+     * does not wait), so a calm sweep F2 -> F7 started and stopped the motor at every stop.
+     */
+    static void rests() {
+        long card = 200, page = 500;                        // SliderRow's own rest, MenuController.CHOICE_COMMIT_MS
+        long iCard = ChoiceStep.commitMs(FeatureId.PICTURE_IRIS, card), iPage = ChoiceStep.commitMs(FeatureId.PICTURE_IRIS, page);
+        long[] calm = {0, 600, 1200, 1800};                 // F2 -> F7: four presses 0.6 s apart, the label read
+        long[] quick = {0, 150, 300, 450};                  // the same with quick presses
+        ok("iris card: a calm sweep moves the iris once", sends(calm, iCard) == 1);
+        ok("iris page: a calm sweep moves the iris once", sends(calm, iPage) == 1);
+        ok("iris card: a quick sweep moves the iris once", sends(quick, iCard) == 1);
+        ok("iris: a pause on a stop still sends that stop", sends(new long[] {0, 1500}, iCard) == 2
+                && sends(new long[] {0, 1500}, iPage) == 2);
+        ok("iris: the rest stays short (under a second)", iCard < 1000 && iPage < 1000);
+        ok("iris: the same rest on the card and the page", iCard == iPage);
+        ok("picture mode: its long rest kept", ChoiceStep.commitMs(FeatureId.PICTURE_MODE, page) == 700);
+        ok("other rows: their own rest", ChoiceStep.commitMs(FeatureId.PICTURE_COLOR_TEMP, page) == page
+                && ChoiceStep.commitMs(FeatureId.PICTURE_COLOR_TEMP, card) == card && ChoiceStep.commitMs(null, card) == card);
+    }
+
+    /** The sends of a row whose every step starts its rest again (ChoiceRow.changeTo, SliderRow): one per rest kept. */
+    static int sends(long[] presses, long rest) {
+        int n = 0;
+        for (int i = 0; i < presses.length; i++) {
+            if (i == presses.length - 1 || presses[i + 1] - presses[i] >= rest) n++;
+        }
+        return n;
     }
 }

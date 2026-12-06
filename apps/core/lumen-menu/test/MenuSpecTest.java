@@ -437,6 +437,19 @@ public final class MenuSpecTest {
         check(on.ok() && on.ordered(FeatureId.PICTURE_MEMC) && !on.wraps(FeatureId.PICTURE_MEMC)
                 && !on.ordered(FeatureId.PICTURE_GAMUT) && on.wraps(FeatureId.PICTURE_GAMUT), "ordered: read " + on.problems());
         check(!on.wraps(FeatureId.PICTURE_MODE) && !on.ordered(FeatureId.PICTURE_MODE), "ordered: a choice the model lacks neither stops nor goes round");
+        // the factory option of a choice (menu.json "stock", MenuProfile.stockOption: the RS30 eye mode its stock keeps
+        // without a row, 2026-12-04)
+        MenuProfile fac = MenuProfile.parse(head + "\"eye\": {\"options\": [\"off\", \"follow\", \"rest\"], \"ordered\": true, \"stock\": \"rest\"}, "
+                + "\"picture.memc\": {\"options\": [\"off\", \"low\"]}" + tail);
+        check(fac.ok() && "rest".equals(fac.stockOption(FeatureId.EYE)) && fac.stockOption(FeatureId.PICTURE_MEMC) == null
+                && fac.stockOption(FeatureId.PICTURE_MODE) == null, "stock: read " + fac.problems());
+        for (String bad : new String[]{"\"eye\": {\"options\": [\"off\", \"follow\", \"rest\"], \"stock\": \"full\"}",
+                "\"eye\": {\"options\": [\"off\", \"follow\", \"rest\"], \"stock\": 1}",
+                "\"eye\": {\"options\": [\"off\", \"follow\", \"rest\"], \"stock\": [\"rest\"]}",
+                "\"lamp\": {\"min\": 1, \"max\": 10, \"stock\": \"1\"}"}) {
+            MenuProfile b = MenuProfile.parse(head + bad + tail);
+            check(!b.ok() && b.stockOption(FeatureId.EYE) == null && b.stockOption(FeatureId.LAMP) == null, "stock: refused " + bad);
+        }
         for (String bad : new String[]{"\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": false}",
                 "\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": \"true\"}",
                 "\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": 1}",
@@ -500,7 +513,29 @@ public final class MenuSpecTest {
             if (has) check(p.options(FeatureId.SETTINGS_SCREENSAVER_DELAY).equals(java.util.Arrays.asList("never", "m1", "m5", "m10", "m30", "m60")),
                     d[0] + ": the stock start after list");
             check(p.features().contains(FeatureId.SETTINGS_TEMPERATURE), d[0] + ": the system temperature row (sys_tempe, every tree)");
+            // ports-m1m5-1206: the Show row (Lumen OS 1.1 Gallery and Photos) with the screensaver rows; the Z9X and HB
+            // have it in their own screensaver section (core dream/DreamPanelRows)
+            check(p.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW) == has, d[0] + ": the Show row with the screensaver rows");
+            if (has) check(p.options(FeatureId.SETTINGS_SCREENSAVER_SHOW).equals(java.util.Arrays.asList("sky", "gallery", "photos", "clock"))
+                    && !p.ordered(FeatureId.SETTINGS_SCREENSAVER_SHOW), d[0] + ": Show lists the four screensavers, a named list that goes round");
         }
+        // the Show row: a module setting of lumen-system's one list (ScreensaverShow, ScreensaverDreams), offered only with
+        // a dream installed, its options those installed under their own names, every write read back
+        check(MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
+                && FeatureId.SETTINGS_SCREENSAVER_SHOW.kind == FeatureKind.CHOICE, "the Show row is a module setting, a choice");
+        check(ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return !ScreensaverDreams.options(c).isEmpty();")
+                && ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return ScreensaverDreams.get(c);")
+                && ms.contains("            return ScreensaverDreams.set(c, value);")
+                && ms.contains("        java.util.List<String> opts = ScreensaverDreams.options(c);")
+                && ms.contains("        b.options(FeatureId.SETTINGS_SCREENSAVER_SHOW, opts);")
+                && ms.contains("            if (l != null) b.label(FeatureId.SETTINGS_SCREENSAVER_SHOW, t, l.toString());")
+                && ms.contains("        if (p.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(c, b);"),
+                "Show row: lumen-system list, read, write with read back, the installed dreams under their own names");
+        MenuProfile x50 = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0111/menu.json")), StandardCharsets.UTF_8));
+        List<FeatureId> general = MenuSpec.of(x50).rowsOf("general");
+        check(general.indexOf(FeatureId.SETTINGS_SCREENSAVER_SHOW) > 0
+                && general.indexOf(FeatureId.SETTINGS_SCREENSAVER_SHOW) == general.indexOf(FeatureId.SETTINGS_SCREENSAVER_DELAY) + 1,
+                "General: Show right under Start after");
     }
 
     /**

@@ -4,6 +4,7 @@
 #  1. SystemIntentTest: the ways of every SettingsPage in order, each chain ends on the settings root;
 #  2. SystemPages.open walks the chain: a missing or refusing way goes on, true only when a way started;
 #  3. ColourVisionTest: the stock colour vision tokens on Android's daltonizer settings (map-backed stub);
+#     ScreensaverDelayTest, ScreensaverShowTest: the screensaver's start after and Show rows (map-backed stubs);
 #  4. no Android settings action outside SystemIntent in the apps that use the module.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -17,14 +18,27 @@ bad=0
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.system.SystemIntentTest || bad=1
 mkdir -p "$OUT/cv"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/cv" "$HERE/src/org/lumen/system/ColourVision.java" \
-  "$HERE/test/stubs/android/content/Context.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
+  "$HERE/test/stubs/android/content/Context.java" \
+  "$HERE/test/stubs/android/content/pm/PackageManager.java" "$HERE/test/stubs/android/content/pm/ServiceInfo.java" \
+  "$HERE/test/stubs/android/content/ComponentName.java" "$HERE/test/stubs/android/app/DreamManager.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
   "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/ColourVisionTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/cv" org.lumen.system.ColourVisionTest || bad=1
 mkdir -p "$OUT/sd"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sd" "$HERE/src/org/lumen/system/ScreensaverDelay.java" \
-  "$HERE/test/stubs/android/content/Context.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
+  "$HERE/test/stubs/android/content/Context.java" \
+  "$HERE/test/stubs/android/content/pm/PackageManager.java" "$HERE/test/stubs/android/content/pm/ServiceInfo.java" \
+  "$HERE/test/stubs/android/content/ComponentName.java" "$HERE/test/stubs/android/app/DreamManager.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
   "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/ScreensaverDelayTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/sd" org.lumen.system.ScreensaverDelayTest || bad=1
+# the screensaver's Show choice (ScreensaverShow) and its Android side (ScreensaverDreams) on map-backed stubs
+mkdir -p "$OUT/ss"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/ss" "$HERE/src/org/lumen/system/ScreensaverShow.java" \
+  "$HERE/src/org/lumen/system/ScreensaverDreams.java" "$HERE/test/stubs/android/Manifest.java" \
+  "$HERE/test/stubs/android/app/DreamManager.java" "$HERE/test/stubs/android/content/ComponentName.java" \
+  "$HERE/test/stubs/android/content/Context.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
+  "$HERE/test/stubs/android/content/pm/PackageManager.java" "$HERE/test/stubs/android/content/pm/ServiceInfo.java" \
+  "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/ScreensaverShowTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/ss" org.lumen.system.ScreensaverShowTest || bad=1
 mkdir -p "$OUT/hs"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/hs" "$HERE/src/org/lumen/system/HotspotRules.java" \
   "$HERE/src/org/lumen/system/HotspotProblem.java" "$HERE/test/HotspotRulesTest.java"

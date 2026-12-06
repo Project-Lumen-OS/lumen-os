@@ -14,8 +14,9 @@ import java.util.Set;
  * The X50 family's table of the user's option Same contrast and DBLE everywhere (PictureHolds, engine org.lumen.aipq.PictureHold):
  * one field per held setting whose row this model offers, over the stock calls of that row and the values it writes
  * (the list is in PictureHolds). The dynamic black is also the one of the option Turn off DBLE in 3D (engine
- * org.lumen.aipq.ThreeDBlack, {@link #look}); the hold leaves it alone while 3D is on or Lumen owes it back. Plain
- * Java, the calls on the caller's HAL thread.
+ * org.lumen.aipq.ThreeDBlack, {@link #look}); the hold leaves it alone while 3D is on or Lumen owes it back. The same
+ * engine turns off the rainbow reduction in 3D ({@link #rbe3d}, {@link #lookRbe}). Plain Java, the calls on the caller's
+ * HAL thread.
  */
 final class PictureHoldTable {
     private PictureHoldTable() {}
@@ -61,22 +62,88 @@ final class PictureHoldTable {
      * key the vendor keeps it under (GmTvManager 4 input, 34 picture mode, 78 video type); null on a model without the
      * dynamic black or the 3D row.
      */
-    static ThreeDBlack.Dble dble3d(Hal h, ProPictureHal pro, ThreeDHal td) {
+    static ThreeDBlack.Setting dble3d(Hal h, ProPictureHal pro, ThreeDHal td) {
         PictureHold.Field f = dble(h, pro);
         if (f == null || td == null || !PictureHolds.rows().contains(FeatureId.PICTURE_3D)) return null;
-        return new ThreeDBlack.Dble(f, () -> td.format3d() != ThreeDHal.FORMAT_OFF, td::currentInputSource, h::pictureMode,
+        return new ThreeDBlack.Setting(f, () -> td.format3d() != ThreeDHal.FORMAT_OFF, td::currentInputSource, h::pictureMode,
                 pro::hdrType);
+    }
+
+    /**
+     * The rainbow reduction switch as Lumen's row writes it (PictureSequences.antiRbeSet: 205, then 203 read), with the
+     * colour temperature kept where the model has its row and the picture mode lets it be written (the vendor puts it
+     * back to standard, TITAN testers 2026-11-19). True when the switch reads {@code on} after.
+     */
+    static boolean antiRbeWrite(Hal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {
+        boolean[] now = {false};
+        Keep.Action rbe = () -> now[0] = PictureSequences.antiRbeSet(p, on);
+        if (pro != null && PictureHolds.rows().contains(FeatureId.PICTURE_COLOR_TEMP)
+                && ProPictureSequences.colorTempAllowed(h.pictureMode())) {
+            Keep.across(pro::lightMode, pro::lightModeSet, rbe);            // the vendor resets it
+        } else {
+            rbe.run();
+        }
+        return now[0];
+    }
+
+    /**
+     * The rainbow reduction switch of Turn off rainbow reduction in 3D: {@link #antiRbeWrite}, and the dynamic black
+     * kept through it where the model has its switch and stock lets it be written (the vendor link xgimipq.db
+     * settings_t_chain 31 / 32, rainbow_reduction_status -> dynamic_black_sw, moves it; Lumen only borrows the rainbow
+     * reduction, so the user's DBLE and Turn off DBLE in 3D are not moved by it).
+     */
+    private static void antiRbeBorrow(Hal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {
+        Keep.Action rbe = () -> antiRbeWrite(h, p, pro, on);
+        if (dble(h, pro) == null || !PictureHolds.video(pro.hdrType()) || !Sequences.dynamicBlackAllowed(h.pictureMode())) {
+            rbe.run();
+            return;
+        }
+        int black = h.dynamicBlack();
+        if (black != 0 && black != 1) {                                 // a value the stock switch never writes: left alone
+            rbe.run();
+            return;
+        }
+        Keep.across(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), rbe);
+    }
+
+    /**
+     * The rainbow reduction of Turn off rainbow reduction in 3D: its switch ({@link #antiRbeBorrow}) and, where the model
+     * has the mode row (TITAN), the mode (DisplayManager 204 / 206: standard, enhanced), the 3D read (DisplayManager 24
+     * not 1: any 3D), no key (xgimipq.db keeps rainbow_reduction_status outside settings_field_info: one value for every
+     * input, picture mode and video type); null on a model without the rainbow reduction or the 3D row.
+     */
+    static ThreeDBlack.Setting rbe3d(Hal h, PictureHal p, ProPictureHal pro, ThreeDHal td) {
+        Set<FeatureId> rows = PictureHolds.rows();
+        if (h == null || p == null || td == null || !rows.contains(FeatureId.PICTURE_ANTI_RBE)
+                || !rows.contains(FeatureId.PICTURE_3D)) {
+            return null;
+        }
+        PictureHold.Part sw = new PictureHold.Part(p::antiRbe, v -> antiRbeBorrow(h, p, pro, v == PictureHal.ON), 0, PictureHal.ON);
+        PictureHold.Field f = !rows.contains(FeatureId.PICTURE_ANTI_RBE_MODE)
+                ? new PictureHold.Field(RBE, () -> true, sw)
+                : new PictureHold.Field(RBE, () -> true, sw, new PictureHold.Part(p::antiRbeMode, p::antiRbeModeSet,
+                        PictureHal.RBE_STANDARD, PictureHal.RBE_ENHANCED));
+        return new ThreeDBlack.Setting(f, () -> td.format3d() != ThreeDHal.FORMAT_OFF);
+    }
+
+    /** The name of the rainbow reduction in the engine (not a held setting of Same contrast and DBLE everywhere). */
+    static final String RBE = "rainbow_reduction";
+
+    /** HAL thread: the 3D read now ({@code m}, null when unread) for Turn off rainbow reduction in 3D; the engine's answer. */
+    static int lookRbe(ThreeDMode m, Hal h, PictureHal p, ProPictureHal pro, ThreeDHal td) {
+        ThreeDBlack.Setting r = rbe3d(h, p, pro, td);
+        return m == null || r == null ? PictureHold.SKIPPED : PictureHolds.rbe3d().look(m.glasses(), r);
     }
 
     /** The dynamic black of Same contrast and DBLE everywhere: never written while 3D is on or Lumen owes it back. */
     static PictureHold.Field black(Hal h, ProPictureHal pro, ThreeDHal td) {
-        ThreeDBlack.Dble d = dble3d(h, pro, td);
+        ThreeDBlack.Setting d = dble3d(h, pro, td);
         return d != null ? PictureHolds.threeD().held(d) : dble(h, pro);
     }
 
     /** HAL thread: the 3D read now ({@code m}, null when unread) for Turn off DBLE in 3D; the engine's answer. */
     static int look(ThreeDMode m, Hal h, ProPictureHal pro, ThreeDHal td) {
-        ThreeDBlack.Dble d = dble3d(h, pro, td);
+        ThreeDBlack.Setting d = dble3d(h, pro, td);
         return m == null || d == null ? PictureHold.SKIPPED : PictureHolds.threeD().look(m.glasses(), d);
     }
 

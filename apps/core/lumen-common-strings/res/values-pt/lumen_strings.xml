@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">Teto</string>
     <string name="lumen_close">Fechar</string>
     <string name="lumen_gallery">Galeria</string>
+    <string name="lumen_show">Mostrar</string>
+    <string name="lumen_live_landscape">Paisagem viva</string>
+    <string name="lumen_photos">Fotos</string>
+    <string name="lumen_clock">Relógio</string>
     <string name="lumen_color">Cor</string>
     <string name="lumen_color_accuracy">Cores precisas</string>
     <string name="lumen_color_accuracy_2">Cores precisas</string>

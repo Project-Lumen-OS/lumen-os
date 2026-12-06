@@ -6,7 +6,6 @@
     <string name="files_internal">プロジェクターのストレージ</string>
     <string name="files_network_sub">共有フォルダとメディアサーバー</string>
     <string name="cat_video">動画</string>
-    <string name="cat_photo">写真</string>
     <string name="cat_archive">アーカイブ</string>
     <string name="kind_folder">フォルダ</string>
     <string name="kind_video">動画</string>

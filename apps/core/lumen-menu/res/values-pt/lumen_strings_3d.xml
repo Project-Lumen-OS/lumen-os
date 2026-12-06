@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">Desligar o DBLE em 3D</string>
     <string name="lumen_m_dble_off_3d_note">Para óculos 3D DLP-Link</string>
     <string name="lumen_m_native_fps_off_3d">Desligar a taxa de quadros original em 3D</string>
+    <string name="lumen_m_anti_rbe_off_3d">Desligar a redução do arco-íris em 3D</string>
 </resources>

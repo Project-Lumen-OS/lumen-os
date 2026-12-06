@@ -1,0 +1,81 @@
+# Vendor_1d5a_Product_c080.kl of the stock JMGO vendor (dump_reader.py keylayouts): the lines whose key label the Lumen
+# system knows; dropped: none
+# Copyright (C) 2010 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+#
+# Generic key layout file for full alphabetic US English PC style external keyboards.
+#
+# This file is intentionally very generic and is intended to support a broad range of keyboards.
+# Do not edit the generic key layout to support a specific keyboard; instead, create
+# a new key layout file with the required keyboard configuration.
+#
+
+key usage 0x0c0093 1
+key usage 0x0c0061 2
+key usage 0x0c0088 3
+key usage 0x0c0063 4
+key usage 0x0c0089 5
+key usage 0x0c0065 6
+key usage 0x0c008a 7
+key usage 0x0c008b 8
+key usage 0x0c0082 9
+key usage 0x0c0083 0
+key usage 0x0c0091 TV_INPUT
+key usage 0x0c0223 HOME
+key usage 0x0c0040 MENU
+key usage 0x0c0224 BACK
+key usage 0x0c0094 BACK
+key 103  DPAD_UP
+key 105  DPAD_LEFT
+key usage 0x0c0041 DPAD_CENTER
+key 353 DPAD_CENTER
+key 106  DPAD_RIGHT
+key 108  DPAD_DOWN
+key 217  VOICE_ASSIST
+key usage 0x0c00e9 VOLUME_UP
+key usage 0x0c00ea VOLUME_DOWN
+key usage 0x0c009c CHANNEL_UP
+key usage 0x0c009d CHANNEL_DOWN
+key usage 0x0c0060 INFO
+key usage 0x0c00bc STEM_3
+key usage 0x0c0069 PROG_RED
+key usage 0x0c006a PROG_GREEN
+key usage 0x0c006b PROG_YELLOW
+key usage 0x0c006c PROG_BLUE
+key usage 0x0c00cd MEDIA_PLAY_PAUSE
+key usage 0x0c00b4 MEDIA_REWIND
+key usage 0x0c00b3 MEDIA_FAST_FORWARD
+key usage 0x0c00b7 MEDIA_STOP
+key usage 0x0c00b0 MEDIA_PLAY
+key usage 0x0c00b1 MEDIA_PAUSE
+key usage 0x0c0289 PERIOD
+key usage 0x0c0233 MEDIA_PREVIOUS
+key usage 0x0c0234 MEDIA_NEXT
+
+key usage 0x0c00e2 VOLUME_MUTE
+key usage 0x0c022f TV_ZOOM_MODE
+key usage 0x0c0097 TV_TELETEXT
+#key usage 0x0c0097 CAPTIONS
+key usage 0x0c008D SLEEP
+key usage 0x0c00a0 TV_AUDIO_DESCRIPTION
+
+
+key usage 0x0c018e STEM_1
+key usage 0x0c0092 TV_INPUT_COMPOSITE_2
+key usage 0x0c0073 STEM_2
+key usage 0x0c006f YEN
+key usage 0x0c0098 KANA
+
+

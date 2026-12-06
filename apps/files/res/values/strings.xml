@@ -7,7 +7,7 @@
     <string name="files_network_sub">Shares and media servers</string>
     <string name="cat_video">Videos</string>
     <string name="cat_music">@string/lumen_music</string>
-    <string name="cat_photo">Photos</string>
+    <string name="cat_photo">@string/lumen_photos</string>
     <string name="cat_apk">@string/lumen_apps</string>
     <string name="cat_archive">Archives</string>
     <string name="kind_folder">Folder</string>

@@ -39,19 +39,22 @@ final class PictureHolds {
 
     private static volatile PictureHold sHold = new PictureHold(null);
     private static volatile ThreeDBlack s3d = new ThreeDBlack(sHold, null);
+    private static volatile ThreeDBlack sRbe3d = ThreeDBlack.antiRbe(null);
     private static volatile ThreeDOriginalFrame sFrame = new ThreeDOriginalFrame(null);
     private static volatile GameOriginalFrame sGame = new GameOriginalFrame(null);
     private static volatile Set<FeatureId> sRows = Collections.emptySet();
 
     /**
      * The app's store, once at its start (null: the options read off and take no value): this option, Turn off DBLE
-     * in 3D (org.lumen.aipq.ThreeDBlack, the same triggers and store; PictureHoldTable.look) and Turn off Original frame
-     * rate in 3D (org.lumen.aipq.ThreeDOriginalFrame; PictureHoldTable.lookFrame) and Allow original frame rate in game
-     * mode (org.lumen.aipq.GameOriginalFrame; X50GameFrame).
+     * in 3D (org.lumen.aipq.ThreeDBlack, the same triggers and store; PictureHoldTable.look), Turn off rainbow reduction
+     * in 3D (the same engine, its own keys; PictureHoldTable.lookRbe) and Turn off Original frame rate in 3D
+     * (org.lumen.aipq.ThreeDOriginalFrame; PictureHoldTable.lookFrame) and Allow original frame rate in game mode
+     * (org.lumen.aipq.GameOriginalFrame; X50GameFrame).
      */
     static void use(PictureHold.Store s) {
         PictureHold h = new PictureHold(s);
         s3d = new ThreeDBlack(h, s);
+        sRbe3d = ThreeDBlack.antiRbe(s);
         sFrame = new ThreeDOriginalFrame(s);
         sGame = new GameOriginalFrame(s);
         sHold = h;
@@ -61,6 +64,9 @@ final class PictureHolds {
 
     /** The option Turn off DBLE in 3D over the same store. */
     static ThreeDBlack threeD() { return s3d; }
+
+    /** The option Turn off rainbow reduction in 3D over the same store (the engine of Turn off DBLE in 3D). */
+    static ThreeDBlack rbe3d() { return sRbe3d; }
 
     /** The option Turn off Original frame rate in 3D over the same store. */
     static ThreeDOriginalFrame frame3d() { return sFrame; }
@@ -77,7 +83,8 @@ final class PictureHolds {
 
     /**
      * {@code rows} with the option rows: Same contrast and DBLE everywhere where one held setting's row is among them,
-     * Turn off DBLE in 3D where the 3D row and a dynamic black switch are.
+     * Turn off DBLE in 3D where the 3D row and a dynamic black switch are, Turn off rainbow reduction in 3D where the 3D
+     * row and the rainbow reduction row are (devices/_menu/stock_anti_rbe.tsv).
      */
     static Set<FeatureId> withOption(Set<FeatureId> rows) {
         Set<FeatureId> s = new java.util.LinkedHashSet<>(rows);
@@ -90,6 +97,9 @@ final class PictureHolds {
         if (rows.contains(FeatureId.PICTURE_3D) && (rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK)
                 || rows.contains(FeatureId.PICTURE_DB_SWITCH))) {
             s.add(FeatureId.PICTURE_DBLE_OFF_3D);
+        }
+        if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {
+            s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);
         }
         return s;
     }

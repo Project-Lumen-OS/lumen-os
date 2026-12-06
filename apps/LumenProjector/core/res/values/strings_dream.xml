@@ -5,7 +5,7 @@
 <resources>
 
     <!-- Screensaver name in TvSettings > Device preferences > Screen saver (next to Backdrop, Colors). -->
-    <string name="dream_label">Clock</string>
+    <string name="dream_label">@string/lumen_clock</string>
 
     <!-- Quick panel section "Screensaver" (panel module uses these with DreamSettings). -->
     <string name="dream_section">@string/lumen_screensaver</string>
@@ -25,10 +25,10 @@
          instantly), followed by the separate "Standby, then power off after" window
          (power_standby_summary); so this is "Standby after", not "Turn off after". No "Never". -->
     <string name="dream_sleep_after">Standby after</string>
-    <!-- Lumen OS 1.0.1: quick panel row "Show  < Living sky | Clock >" (the clock option is dream_label). -->
-    <string name="dream_show">Show</string>
+    <!-- Lumen OS 1.0.1: quick panel row "Show  < Live landscape | Clock >" (the clock option is dream_label). -->
+    <string name="dream_show">@string/lumen_show</string>
     <!-- Lumen Home's screensaver, only when its own name cannot be read (the row uses Home's label). -->
-    <string name="dream_sky">Living sky</string>
+    <string name="dream_sky">@string/lumen_live_landscape</string>
     <!-- Lumen OS 1.1: the row under Show that opens Lumen Home's Photos screensaver setup (photos from Google Photos
          or a USB drive); shown while that screensaver is installed. -->
     <string name="dream_photos_choose">Choose photos</string>

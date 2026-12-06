@@ -40,6 +40,11 @@ public final class TitanUxTest {
             dbleOff3d(m, "");
         }
         for (String m : new String[]{"H0063", "G0111"}) dbleOff3d(m, DynamicBlackTest.V1338);      // the switch page, the level
+        for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170", "G0171", "G0114", "G0109",
+                "G0104"}) {
+            rbeOff3d(m);
+        }
+        rbeOff3dNoPicture("G0111");
         for (String m : new String[]{"G0111", "G0100", "G0155", "H0061", "H0062", "H0063", "G0170", "G0114", "G0109", "G0104"}) {
             frameOff3d(m);
         }
@@ -546,6 +551,214 @@ public final class TitanUxTest {
         ok(at + "option off: stored", r.set(row, "off").kind == ResultKind.DONE && "off".equals(r.read().get(row)));
         PictureHolds.use(null);
         ok(at + "no store: reads off, takes nothing", "off".equals(r.read().get(row)) && r.set(row, "on").kind != ResultKind.DONE);
+    }
+
+    /**
+     * Turn off rainbow reduction in 3D (org.lumen.aipq.ThreeDBlack.antiRbe over PictureHoldTable.rbe3d, the engine of Turn
+     * off DBLE in 3D): the row where the model has the 3D row and the rainbow reduction row, off by default = stock (3D on
+     * and off, the rainbow reduction as the vendor has it, no 205 from Lumen). On: 3D for glasses switches it off with
+     * the row's own 205(0), 203 read back, the colour temperature and the dynamic black kept through the vendor's links;
+     * its end (Off, the video watch, the vendor, another input: one value for every input) gives it back with 205(1) and,
+     * on TITAN, the mode as it was; "as 2D" is no glasses 3D; the user's own switch in 3D stays; a trigger and the boot
+     * after a restart in 3D give it back; with Turn off DBLE in 3D on too, each gives back its own.
+     */
+    static void rbeOff3d(String m) throws Exception {
+        java.util.Map<String, Integer> store = keepStore();
+        Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
+        ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
+        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, pro);
+        String at = m + ", rainbow reduction in 3D: ";
+        FeatureId row = FeatureId.PICTURE_ANTI_RBE_OFF_3D;
+        Set<FeatureId> impl = r.f.implemented();
+        boolean has = impl.contains(FeatureId.PICTURE_3D) && impl.contains(FeatureId.PICTURE_ANTI_RBE);
+        ok(at + "the row " + (has ? "is" : "is not") + " the model's (3D and rainbow reduction)", impl.contains(row) == has);
+        if (!has) {
+            ok(at + "no row: the option is refused", r.set(row, "on").kind != ResultKind.DONE);
+            PictureHolds.use(null);
+            return;
+        }
+        boolean mode = impl.contains(FeatureId.PICTURE_ANTI_RBE_MODE);
+        boolean black = impl.contains(FeatureId.PICTURE_DYNAMIC_BLACK) || impl.contains(FeatureId.PICTURE_DB_SWITCH);
+        String sbs = "sbs";
+        r.hal.picMode = blackMode(r);
+        r.td.picture = r.hal.picMode;
+        boolean temp = impl.contains(FeatureId.PICTURE_COLOR_TEMP) && ProPictureSequences.colorTempAllowed(r.hal.picMode);
+        pic.rbe = 1;
+        pic.rbeMode = PictureHal.RBE_ENHANCED;
+        r.hal.black = 1;
+        pro.lightMode = 24;                                               // D65
+        // the vendor's links of the switch (xgimipq.db settings_t_chain): the dynamic black follows it, the colour
+        // temperature goes back to standard
+        pic.onRbe = () -> {
+            r.hal.black = pic.rbe;
+            pro.lightMode = 0;
+        };
+        ok(at + "off by default (stock)", "off".equals(r.read().get(row)));
+        pic.log.clear();
+        r.set3d(sbs);
+        ok(at + "off: 3D on, rainbow reduction stays on, no 205 from Lumen", r.td.format == ThreeDHal.FORMAT_SBS
+                && pic.rbe == 1 && !has(pic.log, "setRainbowReduction"));
+        r.set3d("off");
+        drain(r, 3);
+        ok(at + "off: 3D off, nothing written", pic.rbe == 1 && !has(pic.log, "setRainbowReduction"));
+        // on: off with the row's own call at the start of glasses 3D, back exactly at the end
+        ok(at + "on: stored under its own key and read back", r.set(row, "on").kind == ResultKind.DONE
+                && Integer.valueOf(1).equals(store.get(org.lumen.aipq.ThreeDBlack.RBE_OPTION))
+                && !store.containsKey(org.lumen.aipq.ThreeDBlack.OPTION) && "on".equals(r.read().get(row)));
+        r.clear();
+        pic.log.clear();
+        pro.log.clear();
+        r.set3d(sbs);
+        int off = pic.log.indexOf("setRainbowReductionStatus(0)");
+        ok(at + "3D side by side: rainbow reduction off with the row's 205(0), 203 read back", r.td.format == ThreeDHal.FORMAT_SBS
+                && pic.rbe == 0 && off >= 0 && pic.log.lastIndexOf("getRainbowReductionStatus()") > off);
+        ok(at + "  the mode left as it is" + (mode ? " (204 read, no 206)" : " (no mode row: 204 not read)"),
+                pic.rbeMode == PictureHal.RBE_ENHANCED && !has(pic.log, "setRainbowReductionLevel")
+                && has(pic.log, "getRainbowReductionLevel()") == mode);
+        ok(at + "  the colour temperature " + (temp ? "kept (4(24) after the switch)" : "not written (no row here)"),
+                temp ? pro.lightMode == 24 && has(pro.log, "4 setDlpLumensMode(24)") : !has(pro.log, "setDlpLumensMode"));
+        ok(at + "  the dynamic black " + (black ? "kept through the vendor link (172(1) after the switch)" : "not written (no row)"),
+                black ? r.hal.black == 1 && r.hal.log.contains("setDynamicBlackType(1)") : !has(r.hal.log, "setDynamicBlackType"));
+        ok(at + "  an open menu reads again", r.host.log.contains("menu changed"));
+        pic.log.clear();
+        r.read();
+        ok(at + "a menu read in the same 3D: no rainbow reduction write", !has(pic.log, "setRainbowReduction")
+                && "off".equals(r.read().get(FeatureId.PICTURE_ANTI_RBE)));
+        if (mode) pic.rbeMode = PictureHal.RBE_STANDARD;                  // a vendor that drops the mode with the switch
+        pic.log.clear();
+        r.clear();
+        r.set3d("off");
+        ok(at + "3D off: rainbow reduction back on with 205(1)" + (mode ? " and the enhanced mode with 206(1)" : "") + ", read back",
+                pic.rbe == 1 && pic.log.contains("setRainbowReductionStatus(1)") && pic.rbeMode == PictureHal.RBE_ENHANCED
+                && (!mode || pic.log.indexOf("setRainbowReductionStatus(1)") < pic.log.indexOf("setRainbowReductionLevel(1)")));
+        ok(at + "  the colour temperature and the dynamic black as before 3D", pro.lightMode == (temp ? 24 : 0)
+                && r.hal.black == 1);
+        drain(r, 3);
+        pic.log.clear();
+        r.set3d("sbs_2d");
+        ok(at + "3D as 2D (no glasses): rainbow reduction stays on", r.td.to2d && pic.rbe == 1 && !has(pic.log, "setRainbowReduction"));
+        r.set3d("off");
+        drain(r, 3);
+        // the watch: the video ends, Lumen sends Off, rainbow reduction back after the vendor's black frame
+        r.set3d("tb");
+        ok(at + "3D top and bottom: rainbow reduction off", pic.rbe == 0);
+        r.td.video = false;
+        pic.log.clear();
+        r.clear();
+        drain(r, 4);
+        ok(at + "the video ends: the watch sends Off, rainbow reduction back on", r.td.format == ThreeDHal.FORMAT_OFF
+                && pic.rbe == 1 && r.td.log.contains("enable3D(1)") && pic.log.contains("setRainbowReductionStatus(1)"));
+        r.td.video = true;
+        // the vendor ends 3D itself on an input change: one value for every input, given back there at once
+        r.set3d(sbs);
+        r.td.format = ThreeDHal.FORMAT_OFF;
+        r.td.source = 23;
+        pic.log.clear();
+        drain(r, 3);
+        ok(at + "the vendor ends 3D on another input: rainbow reduction back on there", pic.rbe == 1
+                && pic.log.contains("setRainbowReductionStatus(1)"));
+        r.td.source = 0;
+        // a trigger with only this option at work (rainbow reduction owed): the checks, the look gives it back
+        r.set3d(sbs);
+        r.td.format = ThreeDHal.FORMAT_OFF;                               // 3D gone, no watch read yet
+        List<Long> checks = new ArrayList<>();
+        PictureChecks.onTvEvent(0, "status:3", checks::add);
+        ok(at + "  owed, the option alone (no other option on): a stable signal schedules the checks",
+                !PictureHolds.on() && !PictureHolds.threeD().active() && !IrisLight.holding()
+                && checks.size() == org.lumen.aipq.PictureHold.CHECKS_MS.length);
+        int back = PictureHoldTable.lookRbe(X50ThreeD.read(r.td), r.hal, pic, pro, r.td);   // X50AiPq.holdCheck's look
+        ok(at + "  the trigger's look gives it back", back == org.lumen.aipq.PictureHold.WRITTEN && pic.rbe == 1);
+        drain(r, 3);
+        // the app restarted (or the projector went off) in 3D: a new engine over the same store gives it back at the boot
+        r.set3d(sbs);
+        ok(at + "3D on again: off", pic.rbe == 0);
+        java.util.Map<String, Integer> kept = new java.util.HashMap<>(store);
+        PictureHolds.use(new org.lumen.aipq.PictureHold.Store() {
+            @Override public int get(String key, int none) { return kept.getOrDefault(key, none); }
+
+            @Override public boolean put(String key, int value) { kept.put(key, value); return true; }
+        });
+        r.td.format = ThreeDHal.FORMAT_OFF;                               // the boot shows 2D
+        checks.clear();
+        PictureChecks.screenOn(checks::add);
+        ok(at + "the boot after 3D: the checks run (owed in the store)", checks.size() == org.lumen.aipq.PictureHold.CHECKS_MS.length);
+        back = PictureHoldTable.lookRbe(X50ThreeD.read(r.td), r.hal, pic, pro, r.td);
+        ok(at + "  the first look gives it back", back == org.lumen.aipq.PictureHold.WRITTEN && pic.rbe == 1);
+        ok(at + "  a second look writes nothing", PictureHoldTable.lookRbe(X50ThreeD.read(r.td), r.hal, pic, pro, r.td)
+                == org.lumen.aipq.PictureHold.SKIPPED);
+        r.set3d("off");
+        drain(r, 3);
+        // a picture mode where stock refuses the dynamic black row (PC, office, HDR Vivid): the switch alone, the vendor's
+        // own link moves the dynamic black, Lumen sends no 172 there
+        int refused = -1;
+        for (int pm : r.hal.menu.pictureModes()) if (!Sequences.dynamicBlackAllowed(pm)) { refused = pm; break; }
+        if (black && refused >= 0) {
+            r.hal.picMode = refused;
+            r.td.picture = refused;
+            r.hal.log.clear();
+            r.set3d(sbs);
+            ok(at + "picture mode " + refused + " (no dynamic black row there): off in 3D, no 172 from Lumen", pic.rbe == 0
+                    && !has(r.hal.log, "setDynamicBlackType"));
+            r.set3d("off");
+            drain(r, 3);
+            ok(at + "  back on at the end, still no 172", pic.rbe == 1 && !has(r.hal.log, "setDynamicBlackType"));
+            r.hal.picMode = blackMode(r);
+            r.td.picture = r.hal.picMode;
+            r.hal.black = 1;
+            pro.lightMode = 24;                                           // the vendor link's standard there: D65 again
+        }
+        // the user's own rainbow reduction in 3D wins
+        r.set3d(sbs);
+        ok(at + "the user switches rainbow reduction on in 3D: done", r.set(FeatureId.PICTURE_ANTI_RBE, "on").kind == ResultKind.DONE
+                && pic.rbe == 1);
+        r.read();
+        pic.log.clear();
+        r.set3d("off");
+        drain(r, 3);
+        ok(at + "  3D off: his rainbow reduction stays, nothing written", pic.rbe == 1 && !has(pic.log, "setRainbowReduction"));
+        // the option switched on while 3D is on: off at once; off again in 3D: still given back at the end
+        ok(at + "option off", r.set(row, "off").kind == ResultKind.DONE);
+        r.set3d(sbs);
+        ok(at + "option off: 3D on, rainbow reduction on", pic.rbe == 1);
+        ok(at + "option on in 3D: off at once", r.set(row, "on").kind == ResultKind.DONE && pic.rbe == 0);
+        ok(at + "option off in 3D: stays off for this 3D", r.set(row, "off").kind == ResultKind.DONE && pic.rbe == 0);
+        r.set3d("off");
+        drain(r, 3);
+        ok(at + "  3D off: given back all the same", pic.rbe == 1);
+        // Turn off DBLE in 3D next to it: each gives back its own
+        if (impl.contains(FeatureId.PICTURE_DBLE_OFF_3D)) {
+            r.set(row, "on");
+            r.set(FeatureId.PICTURE_DBLE_OFF_3D, "on");
+            r.hal.dbLevel = Hal.DYNAMIC_BLACK_HIGH;
+            r.set3d(sbs);
+            ok(at + "both options: 3D on, DBLE and rainbow reduction off", r.hal.black == 0 && pic.rbe == 0);
+            r.set3d("off");
+            drain(r, 3);
+            ok(at + "  3D off: both back on, the DBLE level as before", r.hal.black == 1 && pic.rbe == 1
+                    && r.hal.dbLevel == Hal.DYNAMIC_BLACK_HIGH);
+            r.set(FeatureId.PICTURE_DBLE_OFF_3D, "off");
+        }
+        ok(at + "option off: stored", r.set(row, "off").kind == ResultKind.DONE && "off".equals(r.read().get(row)));
+        pic.onRbe = null;
+        PictureHolds.use(null);
+        ok(at + "no store: reads off, takes nothing", "off".equals(r.read().get(row)) && r.set(row, "on").kind != ResultKind.DONE);
+    }
+
+    /**
+     * Turn off rainbow reduction in 3D where the model offers the row but the adapter has no picture client (X50Features
+     * takes null where there is none): the row reads nothing and the option is refused, nothing stored
+     * (X50PictureRows.rbeOff3dRow guards the write as it guards the read).
+     */
+    static void rbeOff3dNoPicture(String m) throws Exception {
+        java.util.Map<String, Integer> store = keepStore();
+        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, null, new ProPictureTest.FakePro());
+        FeatureId row = FeatureId.PICTURE_ANTI_RBE_OFF_3D;
+        String at = m + ", rainbow reduction in 3D without the picture client: ";
+        ok(at + "the model offers the row", r.f.implemented().contains(row));
+        ok(at + "the row reads nothing", r.read().get(row) == null);
+        ok(at + "the option is refused, nothing stored", r.set(row, "on").kind == ResultKind.REFUSED
+                && !store.containsKey(org.lumen.aipq.ThreeDBlack.RBE_OPTION));
+        PictureHolds.use(null);
     }
 
     /**

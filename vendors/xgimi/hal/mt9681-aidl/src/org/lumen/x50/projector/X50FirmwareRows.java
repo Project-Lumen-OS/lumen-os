@@ -13,7 +13,8 @@ import java.util.Set;
  * The stock rows only some XGIMI firmwares have (org.lumen.hal.GmpfFirmware, gsi-stock analysis): which
  * firmware row a feature is, and the profile less the rows the running firmware does not offer. The dynamic black page
  * (X50DynamicBlackRows) also needs this model's stock dynamic black; the colour uniformity adjustment
- * (ColorUniformityActivity) is a screen of its own. Gmpf.firmwareGuard refuses their calls on any other hash.
+ * (ColorUniformityActivity) and the lens memory (LensMemoryActivity) are screens of their own. Gmpf.firmwareGuard refuses
+ * their calls on any other hash.
  */
 final class X50FirmwareRows {
     private X50FirmwareRows() {}
@@ -34,6 +35,8 @@ final class X50FirmwareRows {
             case PICTURE_ANTI_RBE:
             case PICTURE_ANTI_RBE_MODE:
                 return GmpfFirmware.RAINBOW_REDUCTION;
+            case ZOOM_MEMORY:
+                return GmpfFirmware.LENS_MEMORY;
             default:
                 return null;
         }

@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">Wyłączaj DBLE w 3D</string>
     <string name="lumen_m_dble_off_3d_note">Do okularów 3D DLP-Link</string>
     <string name="lumen_m_native_fps_off_3d">Wyłączaj oryginalną liczbę klatek w 3D</string>
+    <string name="lumen_m_anti_rbe_off_3d">Wyłączaj redukcję efektu tęczy w 3D</string>
 </resources>

@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * HAL (typed whitelist only): 177 getDlpLumensLevel, 176 setDlpLumensLevel (1..10, range-checked
  * by GmpfClient), 196 getScreenOnOff and IGmpf2 51 isBoost (read-only). At most
- * {@link #MAX_STEPS} 176 calls per fade (spread over ~18 s) plus one restore; never below 1, never
+ * {@link #MAX_STEPS} 176 calls per fade (spread over ~18 s) plus one restore and one retry of it; never below 1, never
  * brighter than the user's level while fading. No dim while Boost is on or unknown.
  *
  * Crash safety (same idea as the dream module's DreamLamp): the vendor most likely persists 176
@@ -32,6 +32,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * aborts the fade first). 176 is never sent while 196 reads false (effect unknown); such a restore
  * waits for {@link #onLampOn}.
  *
+ * A restore that cannot finish is not lost. When the HAL is down the task is dropped, when a call fails the
+ * level is still ours: the restore is tried once more 300 ms later, and until it is done the next HAL connect,
+ * lamp-on or lamp-off task gives the level back. A new fade drops that request.
+ *
  * Threads: API on main; HAL work on "z9x-hal" (sSaved / sLast / sTarget confined there); prefs on
  * "z9x-powerui". Everything wrapped: the persistent process must never crash.
  */
@@ -41,6 +45,7 @@ public final class TimerLamp {
     private static final String K_SAVED = "saved";
     private static final String K_TARGET = "target";
     static final int MAX_STEPS = 5;
+    private static final long RETRY_MS = 300;                        // one more try after a failed HAL call
 
     private static Context sApp;
     private static SafeHandler sWorker;
@@ -51,6 +56,12 @@ public final class TimerLamp {
     private static int sLast;         // last level we set
     private static int sTarget;       // fade target (1)
     private static boolean sPendingLampOn;
+
+    /**
+     * A restore was asked for and the level is not back yet: the HAL was down when the task ran, the lamp was off,
+     * or a call failed. The next HAL connect gives it back. A new fade clears it, so a running fade is left alone.
+     */
+    private static volatile boolean sRestoreWanted;
 
     // ---- marker mirror (written on z9x-powerui, read on z9x-hal)
     private static volatile int sMarkerSaved;
@@ -92,6 +103,7 @@ public final class TimerLamp {
             return;
         }
         final int gen = sGen.incrementAndGet();
+        sRestoreWanted = false;
         Hal.query((g, g2) -> {
             int boost;
             try { boost = g2.isBoost() ? 1 : 0; } catch (Throwable t) { boost = -1; }
@@ -151,7 +163,23 @@ public final class TimerLamp {
     public static void restore() {
         if (sApp == null) return;
         sGen.incrementAndGet();
-        Hal.run((g, g2) -> restoreCore(g, "restore"));
+        sRestoreWanted = true;
+        Hal.run(restoreOrRetry("restore"));
+    }
+
+    /** z9x-hal: restoreCore, and once more {@link #RETRY_MS} later when a HAL call failed (the level is still ours). */
+    private static Hal.Task restoreOrRetry(String why) {
+        return (g, g2) -> {
+            try {
+                restoreCore(g, why);
+            } catch (Exception e) {
+                Log.w(TAG, why + ": " + e + ", one retry in " + RETRY_MS + " ms");
+                final int gen = sGen.get();
+                Hal.runDelayed((g1, g3) -> {
+                    if (gen == sGen.get()) restoreCore(g1, why + " retry");
+                }, RETRY_MS);
+            }
+        };
     }
 
     /** z9x-hal ONLY: PowerPolicy's lamp-off task, before 196 / 195(false). */
@@ -174,7 +202,7 @@ public final class TimerLamp {
         Hal.run((g, g2) -> {
             if (sSaved != 0) {
                 sGen.incrementAndGet();
-                restoreCore(g, "after lamp on");
+                restoreOrRetry("after lamp on").run(g, g2);
             } else if (sMarkerUnstepped) {
                 sGen.incrementAndGet();
                 restoreCore(g, "after lamp on");                     // drops an unstepped marker
@@ -192,8 +220,10 @@ public final class TimerLamp {
                 Log.i(TAG, why + ": fade never stepped, marker dropped");
                 sWorker.post(TimerLamp::clearMarker);
             }
+            sRestoreWanted = false;
             return;
         }
+        sRestoreWanted = true;                                       // until the level is back (cleared below)
         if (!g.getScreenOn()) {                                      // 196: never 176 with the lamp off
             sPendingLampOn = true;
             Log.i(TAG, why + ": lamp is off, restore deferred to lamp-on");
@@ -202,13 +232,14 @@ public final class TimerLamp {
         sPendingLampOn = false;
         int now = g.getLampLevel();
         int saved = sSaved, tgt = sTarget;
-        sSaved = 0;
-        if (now >= tgt && now < saved) {
+        if (LampRules.fadeOwns(now, tgt, saved)) {
             g.setLampLevel(saved);
             Log.i(TAG, why + ": lamp " + now + " -> " + saved);
         } else {
             Log.i(TAG, why + ": lamp reads " + now + " (not ours), kept");
         }
+        sSaved = 0;                                                  // after the 176: a failed one keeps the level ours
+        sRestoreWanted = false;
         sWorker.post(TimerLamp::clearMarker);
     }
 
@@ -218,13 +249,19 @@ public final class TimerLamp {
      */
     private static void recover() {
         try {
-            if (sSaved != 0 || sMarkerSaved == 0 || sMarkerUnstepped) return;   // live fade of ours
+            if (sSaved != 0) {
+                // live state of ours: a running fade is left alone, a restore that could not run is done now
+                if (sRestoreWanted) Hal.run(restoreOrRetry("reconnect"));
+                return;
+            }
+            sRestoreWanted = false;                                  // nothing of this process to give back
+            if (sMarkerSaved == 0 || sMarkerUnstepped) return;
             final int saved = sMarkerSaved, tgt = sMarkerTarget;
             Hal.run((g, g2) -> {
                 if (sSaved != 0 || sMarkerSaved == 0 || sMarkerUnstepped) return;
                 if (!g.getScreenOn()) return;                        // retried on the next connect
                 int now = g.getLampLevel();
-                if (now >= tgt && now < saved) {
+                if (LampRules.fadeOwns(now, tgt, saved)) {
                     g.setLampLevel(saved);
                     Log.i(TAG, "recovered after restart: lamp " + now + " -> " + saved);
                 } else {

@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">Bei 10 zweimal → drücken, um Boost einzuschalten.</string>
     <string name="lumen_m_eye_follow">Modus folgen</string>
     <string name="lumen_m_eye_rest">Bildschirm-aus-Modus</string>
+    <string name="lumen_m_option_factory">%1$s (Werkseinstellung)</string>
     <string name="lumen_m_pm_bright">Hell</string>
     <string name="lumen_m_pm_cinema">Kino</string>
     <string name="lumen_m_pm_gorgeous">Lebendig</string>

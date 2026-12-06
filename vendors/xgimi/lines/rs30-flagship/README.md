@@ -11,5 +11,8 @@ What the line file holds, once for its models (on the RS30 family `vendors/xgimi
 - `rs30-flagship.menu.json`: the rows of the athena35ultramax settings tree that differ from the RS30 family menu (iris
   f/2.0 .. f/7.0 and dynamic, colour temperature with balanced, motion compensation with the original frame and its two
   Lumen options, the iris light lock with the stock reason). The trees `athena35ultramax`, `athena35profs` and
-  `athena35ultrafs` are the same file content.
+  `athena35ultrafs` are the same file content. Beyond that tree (owner 2026-12-04): the TITAN lens memory list
+  (`zoom.memory` on the Smart group after the wall colour, ProjectorFocusManager 107..111 / 121: the calls of the stock
+  AgileWall app, libxgimi NimbleOpt_Process in v1.1.42, v1.1.66 and v1.2.11, one store shared with AgileWall). The
+  follow / rest eye choice with rest as the factory setting is the RS30 family's (`vendors/xgimi/lines/rs30`).
 Each model keeps its own identity, stock citations, hotspot name, firmware version and facts.

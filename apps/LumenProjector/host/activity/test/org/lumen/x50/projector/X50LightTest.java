@@ -152,8 +152,8 @@ public final class X50LightTest {
                 && power.contains("if (reboot) Halt.restart(app, \"power menu\");")
                 && !power.contains("setEnvironment") && !power.contains("Gmpf"));
         String standby = Check.read(new File(src, "Standby.java"));
-        ok("Standby: the stock power off of a sleep (SleepRule) is the shared Halt, the sleep the power key",
-                standby.contains("                else Halt.powerOff(sApp, why + \", \" + off);")
+        ok("Standby: the sleep is the power key, none while the stock power off of the sleep runs (X50Sleep, SleepRule)",
+                standby.contains("                if (X50Sleep.poweringOff()) Log.i(")
                 && standby.contains("new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER);"));
         CHECK.done();
     }

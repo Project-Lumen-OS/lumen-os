@@ -150,6 +150,9 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	ok-run	first start: first_start.py check over the image	python3	-B	{tree}/devices/_image/checks/first_start.py	check	{tree}/devices/_image/first_start_prop.txt	{sys}
 *	last-prop	first start: ro.product.locale en-US, persist.sys.language / country empty last in product	product/etc/build.prop	ro.product.locale:en-US	persist.sys.language:	persist.sys.country:	+persist.sys.language
 *	no-line-re	first start: no fixed time zone in the image	^persist\.sys\.timezone=.	build.prop	product/etc/build.prop	system_ext/etc/build.prop
+# the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt as staged in OUT/in, the one list
+# of every XGIMI image): each row is the value init keeps
+*	vendor-props	vendor log tags at INFO, last in product (not in force: @0@)	product/etc/build.prop	{out}/in/vendor_log_prop.txt
 # the Google sign-in helper of every image (tools/build/gmsprops.py): the layout of this userspace (abi of device.conf)
 # with the bytes staged for the build (OUT/in), owners, modes and labels
 *	ok-run	the Google sign-in helper: gmsprops.py check ({d_abi}) over the image	python3	-I	{tree}/tools/build/gmsprops.py	check	{out}/in	{d_abi}	{sys}

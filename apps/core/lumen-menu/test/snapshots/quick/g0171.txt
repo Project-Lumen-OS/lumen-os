@@ -14,6 +14,7 @@ catalogue
     settings.sleep_timer action wide/small/round
     settings.screensaver_now action wide/small/round
     settings.screensaver_delay choice wide/small/round
+    settings.screensaver_show choice wide/small/round
     eye.elder_color choice wide/small/round
     settings.colour_vision choice wide/small/round
     settings.menu_side choice wide/small/round
@@ -49,6 +50,7 @@ catalogue
     zoom.move action wide/small/round
     keystone.rotation action wide/small/round
     keystone.wall_color action wide/small/round
+    zoom.memory action wide/small/round
     keystone.restore action wide/small/round
     projection.mode choice wide/small/round
     projection.rear toggle small/wide/round
@@ -116,6 +118,7 @@ catalogue
     picture.reset_all action wide/small/round
     picture.dble_off_3d toggle small/wide/round
     picture.native_fps_off_3d toggle small/wide/round
+    picture.anti_rbe_off_3d toggle small/wide/round
     picture.style_filter choice wide/small/round
     picture.anti_rbe toggle small/wide/round
     hdmi.range choice wide/small/round

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The user's picture settings of the XGIMI system in Lumen OS Live (lumen_carry.sh; install as
+# /system/etc/init/lumen_carry.rc, script /system/etc/lumen/lumen_carry.sh 0755). Shipped in the image of every XGIMI
+# model with Lumen OS Live; without a copy from Lumen Installer both steps only look and end.
+#
+# load at post-fs-data: /data is mounted, and the system init files run before the vendor's, so this runs before the
+# vendor's own post-fs-data starts its picture service (xgimi.hardware.gmpf-service.rc of every MT9660 and MT9681
+# stock: "on post-fs-data / start xgimi_middle"). exec blocks init for the copy (well under 1 MiB). A service that has
+# the database open already makes the script skip, never replace it.
+# apply at boot completed: the Android settings of the copy (the names of the user's own picture modes) need the
+# settings service. Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_wbtable,
+# lumen_hdmirx); the image runs permissive.
+
+on post-fs-data
+    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_carry.sh load
+
+on property:sys.boot_completed=1
+    exec_background u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_carry.sh apply

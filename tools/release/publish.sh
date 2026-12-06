@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# publish.sh CODENAME VERSION KIT [--dry-run] (builder-llm; the token comes from the Mac in process memory only:
-#   gh auth token | ssh xgimi-llm 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh g0111 1.0.10-beta13 <kit>')
+# publish.sh CODENAME VERSION KIT [--dry-run] (the build host, builder-ryzen; the token comes from the Mac in process
+#   memory only: gh auth token | ssh xgimi-ryzen 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh g0111 1.0.10-beta13 <kit>')
 # One model's beta, whatever the model: KIT holds the release files named by tools/release/model.py ASSETS (images may
 # be hard links into the build output) and, for a model with updates, KIT/channel/ with the two signed channel
 # manifests and KIT/notes.md. Steps, each resumable (a rerun keeps what is already uploaded with the right size):

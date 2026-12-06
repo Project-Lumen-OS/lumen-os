@@ -44,8 +44,9 @@ public final class Family {
         }
     }
 
-    /** cec.EarcLink: the sound output keeps its format through a link change on this family. */
+    /** cec.EarcLink: the link moved to or from eARC, the output format is sent again (AudioPath, as after a path switch). */
     public static void earcFormatAgain(String why) {
+        org.lumen.x50.projector.AudioPath.earcFormatAgain(why);
     }
 
     /** power.StandbyStateProvider: no lamp-only standby on this family (the power key and the sleep timer put the whole
@@ -61,6 +62,20 @@ public final class Family {
 
     /** power.SleepAlarm: the log tag of the timer's lines (the app's own). */
     public static final String SLEEP_TAG = "X50Proj";
+
+    /**
+     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
+     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
+     * strMaxCount = SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :684, strSuspendCnt = 1 :685, ++ in
+     * xgimiPrepareSleep :5193, getShutdownMode :5206 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by
+     * goToSleep(100) :4995; the same getShutdownMode in TITAN H0062 v1.2.99, RS30 G0155 v1.1.42, G0169 v1.1.66, G0170
+     * v1.2.5, G0171 v1.2.11, MIRA v1.3.1 and the RS30 v1 line v1.2.27. Every sleep that is no light standby reaches
+     * goToSleep(100): XgimiWindowManagerDomestic.xgimiGotoSleep, after needGotoSleep (X50Sleep asks the rule there).
+     * No model sets the property (vendor/etc/xgimimodelname: only the factory boards AA222 / AA233 set 0).
+     */
+    public static org.lumen.projector.power.SleepRule.Stock sleepRule() {
+        return new org.lumen.projector.power.SleepRule.Stock("persist.xgimi.max_str_cnt", 15);
+    }
 
     /** power.SleepAlarm: the stock offsets of its warnings, their notices and the power key at the end (the host's). */
     public static org.lumen.projector.power.SleepHost sleepHost() {

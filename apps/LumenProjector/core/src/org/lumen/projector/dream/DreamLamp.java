@@ -14,6 +14,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.power.LampRules;
 import org.lumen.projector.power.StandbyController;
 
 import java.util.ArrayList;
@@ -50,6 +51,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <b>Restore rule.</b> The saved level goes back only while 177 reads at or below our dim level
  * (ours, or dimmed further by the power module's sleep-timer fade, TimerLamp, whose own restore
  * only touches levels inside its range); a higher level was raised by someone else and is kept.
+ * A 177 or 176 that fails during the restore is tried once more 300 ms later; if that fails too the state
+ * and the marker stay, so the next hook (HAL reconnect, lamp-on, screen off, lamp-off task) gives the level
+ * back. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
  *
  * <b>Ordering against PowerPolicy's lamp-off</b> (SCREEN_OFF -> z9x-power -> z9x-hal: motor stop,
  * 196, 195(false)): this class registers its own SCREEN_OFF receiver one step above App's
@@ -78,7 +82,7 @@ public final class DreamLamp {
     private static final String K_TS = "ts";
 
     private static final long DONE_TIMEOUT_MS = 700;     // the UI never waits longer for the HAL
-    private static final long RETRY_MS = 300;            // one 176 retry after a RemoteException
+    private static final long RETRY_MS = 300;            // one retry after a 177 / 176 RemoteException
     private static final long LAMP_ON_POLL_MS = 1_000;   // deferred restore after SCREEN_ON
     private static final int LAMP_ON_POLL_TRIES = 12;    // PowerPolicy STR path polls up to 7 s
     /** Dim this long after ACTION_DREAMING_STARTED (as ClockDream's own DIM_DELAY_MS). */
@@ -360,7 +364,12 @@ public final class DreamLamp {
             // Write-ahead marker on z9x-lamp, then the 176 on z9x-hal.
             worker().post(() -> {
                 commitMarker(cur, lvl);
-                boolean q = Hal.run((g, g2) -> dimOnHal(g, gen, cur, lvl, done));
+                // ifSkipped: the HAL dropped after the 177 read. No 176 went out, so the marker goes too
+                boolean q = Hal.runDelayed((g, g2) -> dimOnHal(g, gen, cur, lvl, done), 0, () -> {
+                    if (sSaved == 0) postClearMarker();
+                    endInFlight(gen);
+                    Ui.main().post(done);
+                });
                 if (!q) {
                     clearMarker();
                     endInFlight(gen);
@@ -384,10 +393,12 @@ public final class DreamLamp {
                 if (sSaved == 0) postClearMarker();
                 return;
             }
-            g.setLampLevel(lvl);                                 // 176
+            // the state first: a 176 that fails may still have been taken by the vendor, and the restore reads the
+            // level before it writes (a level that is not at or below the dim level is kept)
             sSaved = cur;
             sDimLevel = lvl;
             sDimmed = true;
+            g.setLampLevel(lvl);                                 // 176
             Log.i(TAG, "dim " + cur + "->" + lvl);
         } finally {
             endInFlight(gen);
@@ -395,7 +406,8 @@ public final class DreamLamp {
         }
     }
 
-    private static boolean dimInFlight() {
+    /** A dim was asked for and has neither written its 176 nor given up yet (package: the host tests read it). */
+    static boolean dimInFlight() {
         return sInFlightGen != 0;
     }
 
@@ -448,28 +460,28 @@ public final class DreamLamp {
             Log.i(TAG, "restore (" + why + "): lamp is off, deferred to the next lamp-on");
             return;
         }
-        int cur = g.getLampLevel();                              // 177
         final int saved = sSaved;
         // At or below our dim level: ours (or dimmed further by the sleep-timer fade, TimerLamp,
         // which restores only levels inside its own range). The user cannot change the level while
         // the dream runs (any key wakes it and this restore is queued first), so a HIGHER level
         // means the user / vendor raised it: keep that.
-        if (cur >= 1 && cur <= sDimLevel) {
-            try {
+        try {
+            int cur = g.getLampLevel();                          // 177
+            if (LampRules.dreamOwns(cur, sDimLevel)) {
                 g.setLampLevel(saved);                           // 176
                 Log.i(TAG, "restore (" + why + ") " + cur + "->" + saved);
-            } catch (android.os.RemoteException e) {
-                Log.w(TAG, "restore: 176 failed (" + e + "), one retry in " + RETRY_MS + " ms");
-                Hal.runDelayed((g1, g2) -> {
-                    int c1 = g1.getLampLevel();
-                    if (c1 >= 1 && c1 <= sDimLevel) g1.setLampLevel(saved);
-                    Log.i(TAG, "restore retry: level now " + g1.getLampLevel());
-                    finishRestore();
-                }, RETRY_MS);
-                return;
+            } else {
+                Log.i(TAG, "restore (" + why + "): level is " + cur + " (raised meanwhile), kept");
             }
-        } else {
-            Log.i(TAG, "restore (" + why + "): level is " + cur + " (raised meanwhile), kept");
+        } catch (android.os.RemoteException e) {
+            Log.w(TAG, "restore: 177 / 176 failed (" + e + "), one retry in " + RETRY_MS + " ms");
+            Hal.runDelayed((g1, g2) -> {
+                int c1 = g1.getLampLevel();
+                if (LampRules.dreamOwns(c1, sDimLevel)) g1.setLampLevel(saved);
+                Log.i(TAG, "restore retry: level now " + g1.getLampLevel());
+                finishRestore();
+            }, RETRY_MS);
+            return;
         }
         finishRestore();
     }
@@ -564,7 +576,7 @@ public final class DreamLamp {
                         return;
                     }
                     int cur = g.getLampLevel();
-                    if (cur >= 1 && cur <= dimL) {
+                    if (LampRules.dreamOwns(cur, dimL)) {
                         g.setLampLevel(saved);
                         Log.i(TAG, "recover " + cur + "->" + saved);
                     } else {

@@ -5,3 +5,10 @@
 # The XGIMI vendor layer of the device registry: the widest descriptor of every
 # XGIMI model. A family file of an XGIMI line (or a model without a family) names it on its first key line (include=).
 vendor = 'xgimi'
+
+[build]
+# Lumen OS build descriptor, the vendor layer: what every XGIMI image takes (tools/build/build.py stages it for every
+# model). vendor_props: the vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt), appended to the
+# product build.prop by each family's props recipe (props.py apply VENDOR=, the rows op of a props.tsv recipe) and
+# checked by each family's verify.tsv (vendor-props).
+vendor_props = 'vendors/xgimi/image/vendor_log_prop.txt'

@@ -80,7 +80,8 @@ final class X50PictureRows extends X50Rows {
 
     /**
      * 3D, the last Picture row: the mode read back (24 / 25), none outside this model's options; starts the watch. Then
-     * the option Turn off DBLE in 3D under it and its look at this 3D (a 3D pick reads back here too).
+     * the options Turn off DBLE in 3D, Turn off original frame rate in 3D and Turn off rainbow reduction in 3D under it
+     * and their look at this 3D (a 3D pick reads back here too).
      */
     void readThreeD(MenuState.Builder b) {
         if (!threeD()) return;
@@ -89,6 +90,7 @@ final class X50PictureRows extends X50Rows {
         watch.watchIfOn(m);
         if (dbleOff3dRow()) b.on(FeatureId.PICTURE_DBLE_OFF_3D, PictureHolds.threeD().on());
         if (frameOff3dRow()) b.on(FeatureId.PICTURE_NATIVE_FPS_OFF_3D, PictureHolds.frame3d().on());
+        if (rbeOff3dRow()) b.on(FeatureId.PICTURE_ANTI_RBE_OFF_3D, PictureHolds.rbe3d().on());
         look3d(m);
     }
 
@@ -104,16 +106,22 @@ final class X50PictureRows extends X50Rows {
     /** The option Turn off DBLE in 3D: this model's row (the 3D row and a dynamic black switch, X50Features.featuresOf). */
     private boolean dbleOff3dRow() { return features.contains(FeatureId.PICTURE_DBLE_OFF_3D) && env.pro != null; }
 
+    /** The option Turn off rainbow reduction in 3D: this model's row (the 3D row and the rainbow reduction row, PictureHolds). */
+    private boolean rbeOff3dRow() { return features.contains(FeatureId.PICTURE_ANTI_RBE_OFF_3D) && env.picture != null; }
+
     /**
      * HAL thread: the 3D read now for Turn off DBLE in 3D (PictureHoldTable.look: DBLE off when glasses 3D starts,
-     * given back when it ends) and Turn off Original frame rate in 3D (PictureHoldTable.lookFrame: the original frame
-     * back when 3D is off); an open menu reads again after a write.
+     * given back when it ends), then Turn off rainbow reduction in 3D (PictureHoldTable.lookRbe: the same, after DBLE)
+     * and Turn off Original frame rate in 3D (PictureHoldTable.lookFrame: the original frame back when 3D is off); an
+     * open menu reads again after a write.
      */
     private void look3d(ThreeDMode m) {
         if (env.threeD == null) return;
         int r = env.pro == null ? org.lumen.aipq.PictureHold.SKIPPED : PictureHoldTable.look(m, hal, env.pro, env.threeD);
+        int a = PictureHoldTable.lookRbe(m, hal, env.picture, env.pro, env.threeD);
         int f = PictureHoldTable.lookFrame(m, env.picture);
-        if (r == org.lumen.aipq.PictureHold.WRITTEN || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();
+        if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN
+                || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();
     }
 
     /**
@@ -323,13 +331,10 @@ final class X50PictureRows extends X50Rows {
             case PICTURE_ANTI_RBE: {
                 if (!extra(feature)) return Result.refused(R_UNAVAILABLE, readNow());
                 boolean want = onOff(value);
-                boolean[] on = {false};
-                Keep.Action rbe = () -> on[0] = PictureSequences.antiRbeSet(p, want);
-                if (keepsColorTemp()) Keep.across(env.pro::lightMode, env.pro::lightModeSet, rbe);  // the vendor resets it
-                else rbe.run();
+                boolean on = PictureHoldTable.antiRbeWrite(hal, p, env.pro, want);   // the colour temperature kept
                 // the vendor link rainbow_reduction_status -> dynamic_black_sw: the user's option puts the held one back
                 PictureHolds.after(PictureHoldTable.black(hal, env.pro, env.threeD));
-                return check(on[0] == want);
+                return check(on == want);
             }
             case PICTURE_KEEP_CONTRAST: {
                 if (!keepRow()) return Result.refused(R_UNAVAILABLE, readNow());
@@ -340,6 +345,13 @@ final class X50PictureRows extends X50Rows {
                 boolean want = onOff(value);
                 boolean done = PictureHolds.threeD().option(want);
                 if (done && want) look3d(X50ThreeD.read(env.threeD));     // 3D on already: DBLE off now
+                return check(done);
+            }
+            case PICTURE_ANTI_RBE_OFF_3D: {                               // Lumen option, off = stock (ThreeDBlack.antiRbe)
+                if (!rbeOff3dRow() || !threeD()) return Result.refused(R_UNAVAILABLE, readNow());
+                boolean want = onOff(value);
+                boolean done = PictureHolds.rbe3d().option(want);
+                if (done && want) look3d(X50ThreeD.read(env.threeD));     // 3D on already: the rainbow reduction off now
                 return check(done);
             }
             case PICTURE_NATIVE_FPS_OFF_3D: {                             // Lumen option, off = stock (ThreeDOriginalFrame)
@@ -357,15 +369,6 @@ final class X50PictureRows extends X50Rows {
             default:
                 return null;
         }
-    }
-
-    /**
-     * The colour temperature row is kept through the anti rainbow switch (TITAN testers: the vendor puts it back to
-     * standard): only where the row is there and the picture mode lets it be written (not office).
-     */
-    private boolean keepsColorTemp() throws Exception {
-        return env.pro != null && features.contains(FeatureId.PICTURE_COLOR_TEMP)
-                && ProPictureSequences.colorTempAllowed(hal.pictureMode());
     }
 
     /**

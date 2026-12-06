@@ -61,7 +61,8 @@ public class OverlayWalkActivity extends Activity {
                     (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show()) : null;
             X50Menu.AndroidSide side = new X50Menu.AndroidSide(app);
             X50Features f = new X50Features((Hal) fake, (HdmiHal) fake, null, null, null, null, null, (k, val) -> { },
-                    "G0111", "1.3.38", Executors.newSingleThreadExecutor(), new Handler(Looper.getMainLooper())::post, side);
+                    "G0111", "1.3.38", Executors.newSingleThreadExecutor(), new Handler(Looper.getMainLooper())::post, side,
+                    MenuController.profile(app).options(org.lumen.menu.FeatureId.EYE));
             menu = new MenuController(app, f, null, host);
             side.menu = menu;
         }

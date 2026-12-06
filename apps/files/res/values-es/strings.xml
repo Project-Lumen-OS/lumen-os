@@ -6,7 +6,6 @@
     <string name="files_internal">Almacenamiento del proyector</string>
     <string name="files_network_sub">Carpetas compartidas y servidores multimedia</string>
     <string name="cat_video">Vídeos</string>
-    <string name="cat_photo">Fotos</string>
     <string name="cat_archive">Archivos comprimidos</string>
     <string name="kind_folder">Carpeta</string>
     <string name="kind_video">Vídeo</string>

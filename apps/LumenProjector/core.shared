@@ -180,6 +180,8 @@ src/org/lumen/projector/power/SleepTimerCard.java
 src/org/lumen/projector/home/PanelRequestReceiver.java
 src/org/lumen/projector/source/SourceRequestReceiver.java
 src/org/lumen/projector/power/StandbyStateProvider.java
+# the one stock sleep or power off rule (its facts from the family adapter's Family.sleepRule): Play6PowerKey asks it
+src/org/lumen/projector/power/SleepRule.java
 # Lumen OS 1.0.5: voice assistant
 res/values/strings_voice.xml
 res/values-ar/strings_voice.xml

@@ -10,7 +10,7 @@ import java.util.Locale;
 final class X50MenuTokens {
     private X50MenuTokens() {}
 
-    /** eye options (stock more_eye_state: switch, follow, be at ease; RS30 more_eye: the switch only). */
+    /** eye options (stock more_eye_state: switch, follow, be at ease; the RS30 old line more_eye: the switch only). */
     static final String EYE_OFF = "off", EYE_ON = "on", EYE_FOLLOW = "follow", EYE_REST = "rest";
 
     /** sound.mode tokens in the X50 tree order (sound_effect) and their values (Sequences.SOUND_MODES). */
@@ -153,9 +153,18 @@ final class X50MenuTokens {
         return outputToken(k) != null && outputToken(k).equals(token) ? k : null;
     }
 
-    /** eye token of a model whose eye protection is one switch (ModelMenu.eyeModes false). */
+    /** eye token of a model whose eye row is one switch (its profile's eye options are off / on, {@link #eyeModes}). */
     static String eyeSwitchToken(Boolean on) {
         return on == null ? null : on ? EYE_ON : EYE_OFF;
+    }
+
+    /**
+     * Does the eye row of this model's menu profile offer the vendor modes (follow / rest: DisplayManager 126 / 127)?
+     * The menu layers say it (vendors/xgimi/lines/x50 and lines/rs30: off / follow / rest; the RS30 old line rs30-v1:
+     * off / on); no options or the switch = only the switch calls 61 / 62.
+     */
+    static boolean eyeModes(java.util.List<String> options) {
+        return options != null && (options.contains(EYE_FOLLOW) || options.contains(EYE_REST));
     }
 
     static String eyeToken(Boolean on, Integer mode) {

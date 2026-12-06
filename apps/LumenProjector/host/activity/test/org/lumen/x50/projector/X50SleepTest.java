@@ -111,7 +111,7 @@ public final class X50SleepTest {
                 SleepHal.MODE_LIGHT == 4 && SleepHal.TYPE_LIGHT == 2 && SleepHal.WAKE_LIGHT == 2 && SleepHal.CONSOLE_USB_SERIAL == 2);
         List<String> reads = List.of("225", "221", "48", "248");
         f = new Fake();
-        String why = SleepSequences.sleep(f, false, false);
+        String why = SleepSequences.sleep(f, false, false, () -> false);
         ok("every flag off: the stock reads, then the STR prepare " + f.log, why == null
                 && f.log.equals(List.of("225", "221", "48", "248", "PM6(0,0)", "28", "27(false)")));
         int[][] cases = {   // pjlink, console, boot, type, light
@@ -123,7 +123,7 @@ public final class X50SleepTest {
             f.console = k[1] == 1;
             f.boot = k[2];
             f.type = k[3];
-            why = SleepSequences.sleep(f, false, false);
+            why = SleepSequences.sleep(f, false, false, () -> false);
             List<String> want = new ArrayList<>(reads);
             if (k[4] == 1) want.add("PM6(4,2)");
             else want.addAll(List.of("PM6(0,0)", "28", "27(false)"));
@@ -135,10 +135,30 @@ public final class X50SleepTest {
             f.pjlink = true;
             f.console = true;
             f.type = 2;
-            why = SleepSequences.sleep(f, e == 0, e == 1);
+            why = SleepSequences.sleep(f, e == 0, e == 1, () -> false);
             ok((e == 0 ? "a temperature error" : "an update at boot") + ": the STR prepare even with the flags on " + f.log,
                     why == null && f.log.equals(List.of("225", "221", "48", "248", "PM6(0,0)", "28", "27(false)")));
         }
+
+        // the stock choice (getShutdownMode, the core's power.SleepRule) of an STR sleep: asked after the light standby
+        // check, a power off sends nothing; the light standby never asks it (stock needGotoSleep skips goToSleep(100))
+        boolean[] asked = {false};
+        f = new Fake();
+        why = SleepSequences.sleep(f, false, false, () -> { asked[0] = true; return true; });
+        ok("STR sleep that stock powers off: the stock reads, the choice, no prepare " + f.log,
+                why == null && asked[0] && f.log.equals(reads));
+        asked[0] = false;
+        f = new Fake();
+        f.pjlink = true;
+        why = SleepSequences.sleep(f, false, false, () -> { asked[0] = true; return true; });
+        List<String> lightWant = new ArrayList<>(reads);
+        lightWant.add("PM6(4,2)");
+        ok("light standby: the choice is never asked, gotoSleep(4, 2) " + f.log, why != null && !asked[0] && f.log.equals(lightWant));
+        asked[0] = false;
+        f = new Fake();
+        why = SleepSequences.sleep(f, true, false, () -> { asked[0] = true; return false; });
+        ok("a temperature error: no light standby, the choice is asked, then the prepare " + f.log, why == null && asked[0]
+                && f.log.equals(List.of("225", "221", "48", "248", "PM6(0,0)", "28", "27(false)")));
 
         String appSrc = read(new File(src, "App.java"));
         int off = appSrc.indexOf("Intent.ACTION_SCREEN_OFF.equals(i.getAction())");
@@ -165,12 +185,12 @@ public final class X50SleepTest {
         int so = sleep.indexOf("static void onScreenOff(Context c)");
         ok("X50Sleep.onScreenOff: a prepare sent before the sleep is not sent again",
                 so > 0 && sleep.indexOf("if (sPrepared) {", so) > 0
-                        && sleep.indexOf("if (sPrepared) {", so) < sleep.indexOf("SleepSequences.sleep(g, temperatureErr, otaOnBoot)", so));
+                        && sleep.indexOf("if (sPrepared) {", so) < sleep.indexOf("SleepSequences.sleep(g, temperatureErr, otaOnBoot, ", so));
         ok("X50Sleep: no STR since the prepare (suspend_stats success unchanged) -> the stock relight, else nothing",
                 sleep.contains("/sys/power/suspend_stats/success") && sleep.contains("LightSequences.on(g);")
                         && sleep.contains("!before.equals(now)) return;"));
         ok("X50Sleep: the stock light standby: the vendor props, music muted, a wake lock until the wake, state in prefs",
-                sleep.contains("SleepSequences.sleep(g, temperatureErr, otaOnBoot)")
+                sleep.contains("SleepSequences.sleep(g, temperatureErr, otaOnBoot, () -> stockPowerOff(c, \"screen off\"))")
                         && sleep.contains("\"sys.xgimi.xrm.temperature_err\", false")
                         && sleep.contains("SystemProperties.getInt(\"xgimi.ota.update.onboot\", 0) == 2")
                         && sleep.contains("music(c, AudioManager.ADJUST_MUTE)") && sleep.contains("sLight.acquire();")

@@ -82,7 +82,8 @@ public final class X50Menu {
         Gmpf g = new Gmpf();
         AndroidSide side = new AndroidSide(app);
         X50Features f = new X50Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),
-                SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, side);
+                SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, side,
+                MenuController.profile(app).options(FeatureId.EYE));      // the eye switch or its modes: the menu layer
         sFeatures = f;
         Log.i(App.TAG, "quick menu D built (activity host, " + App.bootModel() + ")");
         return f;

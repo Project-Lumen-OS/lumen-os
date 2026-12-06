@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">Disattiva DBLE in 3D</string>
     <string name="lumen_m_dble_off_3d_note">Per occhiali 3D DLP-Link</string>
     <string name="lumen_m_native_fps_off_3d">Disattiva la frequenza fotogrammi originale in 3D</string>
+    <string name="lumen_m_anti_rbe_off_3d">Disattiva la riduzione arcobaleno in 3D</string>
 </resources>

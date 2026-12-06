@@ -80,7 +80,8 @@ public class MenuWalkActivity extends Activity {
         X50Features f = new X50Features((Hal) fake, (HdmiHal) fake, null, picture ? (ProPictureHal) fake : null,
                 picture ? (ColorHal) fake : null, null, null,
                 (k, val) -> PROPS.put(k, val), model == null ? "G0111" : model, "1.3.38",
-                Executors.newSingleThreadExecutor(), new Handler(Looper.getMainLooper())::post, side);
+                Executors.newSingleThreadExecutor(), new Handler(Looper.getMainLooper())::post, side,
+                MenuController.profile(getApplicationContext()).options(org.lumen.menu.FeatureId.EYE));
         menu = new MenuController(getApplicationContext(), f, null, host);
         side.menu = menu;
         new Handler(Looper.getMainLooper()).postDelayed(() -> menu.show(null), 700);

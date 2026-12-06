@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">Désactiver le DBLE en 3D</string>
     <string name="lumen_m_dble_off_3d_note">Pour les lunettes 3D DLP-Link</string>
     <string name="lumen_m_native_fps_off_3d">Désactiver la fréquence d’images d’origine en 3D</string>
+    <string name="lumen_m_anti_rbe_off_3d">Désactiver la réduction de l\'effet arc-en-ciel en 3D</string>
 </resources>

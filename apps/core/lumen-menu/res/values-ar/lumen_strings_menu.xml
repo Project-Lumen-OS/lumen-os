@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">عند المستوى 10، اضغط ← مرتين لتفعيل Boost.</string>
     <string name="lumen_m_eye_follow">وضع التتبع</string>
     <string name="lumen_m_eye_rest">وضع إيقاف الشاشة</string>
+    <string name="lumen_m_option_factory">%1$s (إعداد المصنع)</string>
     <string name="lumen_m_pm_bright">ساطع</string>
     <string name="lumen_m_pm_cinema">سينما</string>
     <string name="lumen_m_pm_gorgeous">زاهٍ</string>

@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">3D에서 DBLE 끄기</string>
     <string name="lumen_m_dble_off_3d_note">DLP-Link 3D 안경용</string>
     <string name="lumen_m_native_fps_off_3d">3D에서 원본 프레임 속도 끄기</string>
+    <string name="lumen_m_anti_rbe_off_3d">3D에서 레인보우 감소 끄기</string>
 </resources>

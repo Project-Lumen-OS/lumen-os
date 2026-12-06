@@ -32,7 +32,7 @@ final class DreamPanelRows implements QuickPanel.Extension {
     private Context app;
     private ToggleRow enabled;
     private ChoiceRow delay, light, sleep;
-    /** "Show  < Living sky | Gallery | Photos | Clock >" (DreamDefaults.showChoices: the clock alone without Home). */
+    /** "Show  < Live landscape | Gallery | Photos | Clock >" (DreamDefaults.showChoices: the clock alone without Home). */
     private ChoiceRow show;
     private DreamShown[] showChoices;
     private NavRow startNow;

@@ -10,9 +10,10 @@ import java.util.List;
 
 /**
  * What this app must know of each X50 family model's own stock menu: its picture modes (the picture.mode token of
- * devices/&lt;c&gt;/menu.json and the vendor id, in the stock order), whether its eye protection has modes or is a
- * plain switch, the colour
- * gamut values and colour temperatures of its own tree, and its own stock rows beyond the family ones. One vendor id
+ * devices/&lt;c&gt;/menu.json and the vendor id, in the stock order), the colour gamut values and colour temperatures of
+ * its own tree, and its own stock rows beyond the family ones. Whether the eye row has the vendor modes and where the
+ * lens memory list shows are the model's menu layers (eye options, zoom.memory; X50MenuTokens.eyeModes,
+ * X50FirmwareRows), not this table. One vendor id
  * names different modes on different stock trees (newsettings res raw/picture: 1 is Standard on one and Movie on
  * another), so the table is per model. Keyed on ro.boot.xgimi.modelname through the X50 family table (GmpfModel): each
  * row names the models it is for, any other model reads as the X50. The light level, the iris and the dynamic black of
@@ -20,16 +21,15 @@ import java.util.List;
  */
 enum ModelMenu {
     /**
-     * X50 Ultra and Ultra Max: Sequences.PICTURE_MODES; eye protection with follow / rest (more_eye_state); the family
-     * picture rows of its stock tree (settings_tree_product_dianapro / dianamax: image_mode_4_color_temp_diana standard /
-     * movie / D65, picture_gamut_diana native / BT.2020 / DCI-P3 / BT.709, no Adobe RGB) and their own stock row the RS30
-     * tree does not have: the lens memory list (lens_memory, ProjectorFocusManager 107-111 / 121) and the General page
-     * high altitude switch (high_altitude_mode, SystemManager 226 / 227), and the dynamic black page of the XGIMI
+     * X50 Ultra and Ultra Max: Sequences.PICTURE_MODES; the family picture rows of its stock tree
+     * (settings_tree_product_dianapro / dianamax: image_mode_4_color_temp_diana standard / movie / D65, picture_gamut_diana
+     * native / BT.2020 / DCI-P3 / BT.709, no Adobe RGB) and their own stock row the RS30 tree does not have: the General
+     * page high altitude switch (high_altitude_mode, SystemManager 226 / 227), and the dynamic black page of the XGIMI
      * v1.3.38 tree (dynamic_black_setting, only on that firmware, X50DynamicBlackRows) and its keystone page's colour
      * uniformity adjustment (color_uniformity_adjustment, on every firmware with its calls, X50FirmwareRows).
      */
     X50(new String[]{"ai", "sport", "soft", X50MenuTokens.PM_IMAX, "filmmaker", "isf_day", "isf_night", "color_accuracy", "office"},
-            Sequences.PICTURE_MODES, true, true, Family.with(FeatureId.ZOOM_MEMORY, FeatureId.SETTINGS_HIGH_ALTITUDE,
+            Sequences.PICTURE_MODES, true, Family.with(FeatureId.SETTINGS_HIGH_ALTITUDE,
                     FeatureId.SETTINGS_SERIAL, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP,
                     FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP, FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER,
                     FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
@@ -38,14 +38,14 @@ enum ModelMenu {
             new String[]{"standard", "movie", "d65"},
             new String[]{"native", "bt2020", "p3", "bt709"}, X50ThreeD.SIX, Family.NONE),
     /**
-     * RS30 Ultra Max: Sequences.RS30_PICTURE_MODES; eye protection is one switch (more_eye);
-     * colour temperature with balanced and the gamut with Adobe RGB (settings_tree_product_athena35ultramax:
-     * image_mode_4_color_temp_athena35, picture_gamut_athenaultra), and its own stock row the X50 tree does not have:
+     * RS30 Ultra Max: Sequences.RS30_PICTURE_MODES; colour temperature with balanced and the gamut with Adobe RGB
+     * (settings_tree_product_athena35ultramax: image_mode_4_color_temp_athena35, picture_gamut_athenaultra), and its own
+     * stock row the X50 tree does not have:
      * screen displacement with the pan-tilt head (move_only); devices/g0155/stock analysis The RS30 Pro
      * Flagship G0171 has the same tree (settings_tree_product_athena35profs = athena35ultramax node for node).
      */
     RS30(new String[]{"ai", "sport", X50MenuTokens.PM_IMAX, "movie", "color_accuracy", "bright", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.RS30_PICTURE_MODES, false, true, Family.with(FeatureId.ZOOM_MOVE),
+            Sequences.RS30_PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE),
             new String[]{"standard", "movie", "d65", "balanced"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_ULTRA_MAX, GmpfModel.RS30_PRO_FLAGSHIP),
     /**
@@ -54,7 +54,7 @@ enum ModelMenu {
      * (image_mode_4_color_temp_athena3), its iris is StockLight's.
      */
     RS30_ULTRA(new String[]{"ai", "sport", X50MenuTokens.PM_IMAX, "movie", "color_accuracy", "bright", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.RS30_PICTURE_MODES, false, true, Family.with(FeatureId.ZOOM_MOVE),
+            Sequences.RS30_PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE),
             new String[]{"standard", "movie", "d65", "warm"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_ULTRA),
     /**
@@ -63,21 +63,20 @@ enum ModelMenu {
      * of the office locks), the colour temperature of image_mode_4_color_temp_athena3 (17 named warm, as the G0170).
      */
     RS30_OLD(new String[]{"ai", "sport", X50MenuTokens.PM_IMAX, "movie", "color_accuracy", "office", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.RS30_PICTURE_MODES, false, true, Family.with(FeatureId.ZOOM_MOVE),
+            Sequences.RS30_PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE),
             new String[]{"standard", "movie", "d65", "warm"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_PRO, GmpfModel.RS30_PRO_MAX, GmpfModel.RS30_ULTRA_G0114, GmpfModel.RS30_ULTRA_MAX_G0115),
     /**
      * TITAN Noir (H0061), Pro (H0062) and Max (H0063): Sequences.TITAN_PICTURE_MODES (their trees dianahy, dianahypro
-     * and dianahymax are byte-equal), eye protection with follow / rest (more_eye_state, as the X50); the family picture rows of the X50 tree
-     * (dianahypro has the same image_mode_setting nodes, image_mode_4_color_temp_diana standard / movie / D65 and
-     * picture_gamut_diana), the lens memory list and the high altitude switch of the X50 Ultra (dianahypro lens_memory,
-     * high_altitude_mode), the dynamic black page of the v1.3.38 newsettings dianahy* trees (offered only on a TITAN
+     * and dianahymax are byte-equal); the family picture rows of the X50 tree (dianahypro has the same image_mode_setting
+     * nodes, image_mode_4_color_temp_diana standard / movie / D65 and picture_gamut_diana), the high altitude switch of
+     * the X50 Ultra (dianahypro high_altitude_mode), the dynamic black page of the v1.3.38 newsettings dianahy* trees (offered only on a TITAN
      * firmware whose gmpf hash has its calls: none yet, the overseas v1.2.99 has not) and the colour uniformity
      * adjustment of those trees (its calls are in the v1.2.99 table too), and the rainbow reduction mode of their
      * picture_anti_rbe_entrance page (standard / enhanced, DisplayManager 204 / 206 in the v1.2.99 and v1.3.38 tables).
      */
     TITAN(new String[]{"standard", "movie", "sport", "filmmaker", X50MenuTokens.PM_IMAX, "isf_day", "isf_night", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.TITAN_PICTURE_MODES, true, true, Family.with(FeatureId.ZOOM_MEMORY, FeatureId.SETTINGS_HIGH_ALTITUDE,
+            Sequences.TITAN_PICTURE_MODES, true, Family.with(FeatureId.SETTINGS_HIGH_ALTITUDE,
                     FeatureId.SETTINGS_SERIAL, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP,
                     FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP, FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER,
                     FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
@@ -95,7 +94,7 @@ enum ModelMenu {
      * its eye protection is off in Lumen (support_human_detect_source_type 0: no person detection Lumen can watch).
      */
     MIRA(new String[]{"ai", "sport", "cinema", "gorgeous", "eye_care", "office", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.MIRA_PICTURE_MODES, false, false, Family.with(),
+            Sequences.MIRA_PICTURE_MODES, false, Family.with(),
             new String[]{"standard", "movie", "d65"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.MIRA_ABSENT, GmpfModel.MIRA_4K, GmpfModel.MIRA_4K_PRO),
     /**
@@ -103,7 +102,7 @@ enum ModelMenu {
      * temperature of image_mode_4_color_temp_oscar (17 named fresh), the MIRA projection page and eye protection rule.
      */
     AURA_3(new String[]{"ai", "sport", "color_accuracy", "cinema", "gorgeous", "filmmaker", X50MenuTokens.PM_IMAX, "office", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.AURA_PICTURE_MODES, false, true, Family.with(),
+            Sequences.AURA_PICTURE_MODES, true, Family.with(),
             new String[]{"standard", "movie", "d65", "fresh"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.MIRA_ABSENT, GmpfModel.AURA_3_MAX);
 
@@ -160,8 +159,6 @@ enum ModelMenu {
 
     private final String[] tokens;
     private final int[] ids;
-    /** Eye protection has follow / rest modes (DisplayManager 126); false = only the switch (61). */
-    final boolean eyeModes;
     /**
      * The picture mode list offers Dolby Vision Bright and Dark while Dolby Vision plays (stock image_mode_4_state nodes
      * image_mode_picture_dolby_bright / _soft, support DOLBY, in every family tree; ColorHal 74 / 75).
@@ -179,12 +176,11 @@ enum ModelMenu {
     /** The family rows (X50Features.BASE) this model's stock has not or Lumen cannot drive on it. */
     private final FeatureId[] absent;
 
-    ModelMenu(String[] tokens, int[] ids, boolean eyeModes, boolean dolbyModes, FeatureId[] extras, String[] colorTemps,
+    ModelMenu(String[] tokens, int[] ids, boolean dolbyModes, FeatureId[] extras, String[] colorTemps,
               String[] gamuts, List<String> threeD, FeatureId[] absent, GmpfModel... models) {
         if (tokens.length != ids.length) throw new IllegalArgumentException(name() + ": picture tokens and ids differ");
         this.tokens = tokens;
         this.ids = ids;
-        this.eyeModes = eyeModes;
         this.dolbyModes = dolbyModes;
         this.models = models;
         this.extras = extras;

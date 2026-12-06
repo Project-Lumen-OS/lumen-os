@@ -18,6 +18,7 @@
 *	setline	{out}/system/build.prop	^ro\.build\.display\.id=.*$	ro.build.display.id=Lumen OS {VER} ({bp}, {bid})	1
 *	setline	{out}/system/build.prop	^ro\.lineage\.display\.version=.*$	{about}	1
 *	textstrip	devices/g0082/image/product_prop_v1.txt
+*	textstrip	vendors/xgimi/image/vendor_log_prop.txt
 *	textstrip	devices/g0082/image/z9x_uires/product_prop.txt
 *	line	# ---- OTA (tools/ota/image/ota_props.txt, L-OTA)
 *	textstrip	release/ota/image/ota_props.txt

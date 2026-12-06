@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">在 10 级时连按两次 → 开启 Boost。</string>
     <string name="lumen_m_eye_follow">跟随模式</string>
     <string name="lumen_m_eye_rest">安心模式</string>
+    <string name="lumen_m_option_factory">%1$s（出厂设置）</string>
     <string name="lumen_m_pm_bright">明亮</string>
     <string name="lumen_m_pm_cinema">影院</string>
     <string name="lumen_m_pm_gorgeous">艳丽</string>

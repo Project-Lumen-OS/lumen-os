@@ -6,7 +6,6 @@
     <string name="files_internal">Stockage du projecteur</string>
     <string name="files_network_sub">Partages et serveurs multimédias</string>
     <string name="cat_video">Vidéos</string>
-    <string name="cat_photo">Photos</string>
     <string name="cat_archive">Archives</string>
     <string name="kind_folder">Dossier</string>
     <string name="kind_video">Vidéo</string>

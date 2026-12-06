@@ -72,6 +72,7 @@ section general
   choice eye [off, on] ordered
   screen settings.screensaver_now
   choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   -- remote_voice

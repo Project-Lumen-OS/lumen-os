@@ -54,6 +54,7 @@ section picture  (stock order: settings_tree_product_dianapro image (G0111 V1.2.
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d, frame_packing]
   toggle picture.dble_off_3d
   toggle picture.native_fps_off_3d
+  toggle picture.anti_rbe_off_3d
   choice picture.style_filter [original, custom]
   toggle picture.anti_rbe
   -- hdmi
@@ -104,6 +105,7 @@ section general
   choice eye [off, follow, rest] ordered  hint picture eye_follow
   screen settings.screensaver_now
   choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
   choice eye.elder_color [off, low, medium, high] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered
@@ -254,6 +256,7 @@ popup picture (rows with a tile of their own left out)
   -- image_more
   picture.dble_off_3d
   picture.native_fps_off_3d
+  picture.anti_rbe_off_3d
   picture.style_filter
   picture.anti_rbe
   -- hdmi

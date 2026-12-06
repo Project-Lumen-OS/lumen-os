@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS on the JMGO KD11CN: the MediaTek files the image takes at boot read-only from the user's own stock slot
+# (Lumen OS Live: release/ota/image/z9x_blobs.sh stock_collect). Hashes only; the files themselves are proprietary
+# and are never in git or in an image. Read from the stock 1.1.52.6 dump (devices/kd11cn/README.md):
+#   - the Codec2 store plugin and the soft codec common library: byte for byte the X50 line's copies (v1.2.64);
+#   - the c2.info interface library: JMGO's own build;
+#   - the VNDK libstagefright_foundation the vendor codec2 plugin needs: the stock VNDK APEX copy, byte for byte the
+#     copy the X50 line binds;
+#   - the vendor audio policy without its three AUDIO_FORMAT_AV3A profiles (a format the Lumen system does not
+#     know, the same edit as the X50 line's), derived from the stock file by deleting those lines.
+# Format: the header of devices/g0111/image/x50_blobs_allow.txt.
+set=kd11cn-v115260-a
+4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea system_ext/lib/libc2plugin_store.so /system_ext/lib/libc2plugin_store.so
+4f6d375fb4d7c0aae92ccd901ca01e9a0a8c368c145c1c45a666a8a1c0f66d5c system_ext/lib64/libc2plugin_store.so /system_ext/lib64/libc2plugin_store.so
+955a12eb127095c95a572a59f725f426503171420d07ce77dfa1e4a87f736b83 system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so /system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so
+5248571a99d5d4d3929062eda4702b1af44c6e888987550400ae2ceb7816d744 system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so /system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so
+66e9a1676bcaa8a7dddb724eab3e5d9f4b474ea857bf09eca1ea2e2372953b83 lib/libcodec2_soft_common.so /system/lib/libcodec2_soft_common.so
+21dffeba0d3fae032d53b607d838141d58aea2e826a0a44e803d9ae73e260645 lib64/libcodec2_soft_common.so /system/lib64/libcodec2_soft_common.so
+d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727 etc/vndk/libstagefright_foundation.so /apex/com.android.vndk.v34/lib/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib/libstagefright_foundation.so
+8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c etc/vndk/libstagefright_foundation64.so /apex/com.android.vndk.v34/lib64/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib64/libstagefright_foundation.so
+ba2b113d1a2600b29039e01db5dfa380b788d0295ea71bde150d80c06eae740b etc/audio/audio_policy_configuration.xml /vendor/etc/audio_policy_configuration.xml bind=/vendor/etc/audio_policy_configuration.xml from=213d4ff539ba8f94cfe5bdf6f01fd1c3a0be714ff60c34735790ecb455b46a28:104,106d;173,175d;245,247d

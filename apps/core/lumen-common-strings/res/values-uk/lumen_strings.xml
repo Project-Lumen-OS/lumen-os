@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">Стеля</string>
     <string name="lumen_close">Закрити</string>
     <string name="lumen_gallery">Галерея</string>
+    <string name="lumen_show">Показувати</string>
+    <string name="lumen_live_landscape">Живий пейзаж</string>
+    <string name="lumen_photos">Фото</string>
+    <string name="lumen_clock">Годинник</string>
     <string name="lumen_color">Колір</string>
     <string name="lumen_color_accuracy">Точні кольори</string>
     <string name="lumen_color_accuracy_2">Точні кольори</string>

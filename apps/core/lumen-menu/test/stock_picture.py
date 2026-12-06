@@ -107,15 +107,20 @@ NODES = {
 #    option (under the 3D row where the tree has no DBLE), on a profile that lists it: the tree alone does not tell (the
 #    option is Lumen's, on the models whose motion compensation offers the original frame); which model offers it is the
 #    adapter's (X50Features.withFrameOff3d, X50FeaturesTest)
+#  - picture.anti_rbe_off_3d: the Lumen option Turn off rainbow reduction in 3D (off = stock), right under the other 3D
+#    options (the 3D row, Turn off DBLE in 3D, Turn off Original frame rate in 3D, whichever the profile has), on a
+#    profile that lists it (the models with the 3D row and the rainbow reduction row: PictureHolds.withOption,
+#    devices/_menu/stock_anti_rbe.tsv)
 #  - picture.iris_light: the Lumen option Allow lowering brightness at F5.5 and F7 (off = stock), right under the iris
 LUMEN_AFTER = [("picture.dv_screen", "picture.mode"), ("picture.inputs", "picture.reset"),
                ("picture.keep_contrast", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
                                           "picture.db_page", "picture.dynamic_black", "picture.black_tuning")),
                ("picture.dble_off_3d", "picture.3d"), ("picture.native_fps_off_3d", ("picture.3d", "picture.dble_off_3d")),
+               ("picture.anti_rbe_off_3d", ("picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d")),
                ("picture.iris_light", "picture.iris")]
 DBLE_ROWS = {"picture.db_page", "picture.dynamic_black"}
 # the Lumen rows placed only on a profile that lists them (derive_groups listed=)
-LISTED_ONLY = {"picture.native_fps_off_3d"}
+LISTED_ONLY = {"picture.native_fps_off_3d", "picture.anti_rbe_off_3d"}
 # and the group Lumen keeps at the end of Picture: the HDMI signal rows and the aspect ratio (stock: the HDMI input
 # page and the signal source settings, not the image page)
 LUMEN_TAIL = ("hdmi", ["hdmi.range", "hdmi.edid", "picture.aspect"])

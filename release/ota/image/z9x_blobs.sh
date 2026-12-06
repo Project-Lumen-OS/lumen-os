@@ -32,8 +32,8 @@
 # z9x_blobs partition: steps 1-2 take the allow-listed files read-only from the stock slot of this boot instead
 # (stock_collect below), into the same folder; steps 3-6 are the same, so every file is checked against the same
 # allow-list and bound at the same place, and a file that does not verify stays out. Only when this unit's model
-# code (ro.boot.xgimi.modelname) is one of the codes this image is for (ro.lumen.models) and only when no z9x_blobs
-# partition is there (a trial on a unit with Lumen OS installed reads the partition).
+# code (the property blobs.conf model_prop names) is one of the codes this image is for (ro.lumen.models) and only
+# when no z9x_blobs partition is there (a trial on a unit with Lumen OS installed reads the partition).
 # Results: sys.z9x.blobs = ok | missing | bad:<why> | partial, sys.z9x.blobs.set = <set id>, sys.z9x.blobs.src =
 # partition (written only with src_partition=1) | stock_a | stock_b (a trial run), and with eye=1 sys.lumen.nui =
 # ok | missing | bad:<why> (the X50 family's x50_nui.rc starts the drawer only on ok).
@@ -55,6 +55,10 @@
 #   src_partition  1: sys.z9x.blobs.src=partition on an installed unit too
 #   stock_apex     how the stock slot keeps its APEXes, for a trial run: zip (<name>.apex with apex_payload.img) or
 #                  flat (a folder whose apex_manifest.pb names it)
+#   model_prop     the property that names the model on a unit of this vendor (vendors/<vendor>/vendor.conf
+#                  model_prop), read by a trial run only
+#   model_code     the shape of that vendor's model codes: [A-Z] and [0-9] classes only (XGIMI
+#                  [A-Z][0-9][0-9][0-9][0-9]): a code of another shape is no model code, on the unit and in the image
 TAG=z9x_blobs
 R=${Z9X_ROOT:-}        # empty on the projector; the host tests point it at a temp dir
 CONF=$R/system/etc/z9x/blobs.conf
@@ -70,11 +74,11 @@ fail() { setprop sys.z9x.blobs "$1"; nui "$1"; say "$1${2:+: $2}"; exit 0; }
 
 # ---------------------------------------------------------------- the model's reader settings
 [ -f "$CONF" ] || fail bad:conf "no $CONF"
-tag=; allown=; BLOCKS=; TMPFS=; MAXF=; eye=; SRCP=; APEXK=; cbad=
+tag=; allown=; BLOCKS=; TMPFS=; MAXF=; eye=; SRCP=; APEXK=; MODELP=; MODELC=; cbad=
 while IFS='=' read -r k v; do
   case "$k" in
     tag) tag=$v ;; allow) allown=$v ;; blocks) BLOCKS=$v ;; tmpfs) TMPFS=$v ;; maxf) MAXF=$v ;; eye) eye=$v ;;
-    src_partition) SRCP=$v ;; stock_apex) APEXK=$v ;; ''|\#*) ;; *) cbad=${cbad:-key:$k} ;;
+    src_partition) SRCP=$v ;; stock_apex) APEXK=$v ;; model_prop) MODELP=$v ;; model_code) MODELC=$v ;; ''|\#*) ;; *) cbad=${cbad:-key:$k} ;;
   esac
 done < "$CONF"
 case "$tag" in [a-z]*[a-z0-9]) case "$tag" in *[!a-z0-9_]*) cbad=${cbad:-tag} ;; *) TAG=$tag ;; esac ;; *) cbad=${cbad:-tag} ;; esac
@@ -85,6 +89,10 @@ case "$TMPFS" in [1-9]m|[1-9][0-9]m) ;; *) cbad=${cbad:-tmpfs} ;; esac
 case "$MAXF" in [1-9][0-9][0-9][0-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;; *) cbad=${cbad:-maxf} ;; esac
 case "$SRCP" in 0|1) ;; *) cbad=${cbad:-src_partition} ;; esac
 case "$APEXK" in zip|flat) ;; *) cbad=${cbad:-stock_apex} ;; esac
+case "$MODELP" in [a-z]*[a-z]) case "$MODELP" in *[!a-z0-9._]*) cbad=${cbad:-model_prop} ;; esac ;; *) cbad=${cbad:-model_prop} ;; esac
+_mc=$MODELC   # model_code: one or more [A-Z] / [0-9] classes, nothing else
+while :; do case "$_mc" in '[A-Z]'*) _mc=${_mc#'[A-Z]'} ;; '[0-9]'*) _mc=${_mc#'[0-9]'} ;; *) break ;; esac; done
+[ -n "$MODELC" ] && [ -z "$_mc" ] || cbad=${cbad:-model_code}
 [ -z "$cbad" ] || fail bad:conf "$CONF: $cbad"
 ALLOW=$R/system/etc/z9x/$allown
 
@@ -266,10 +274,11 @@ case "$cur" in _a|_b) ;; *) fail missing "no slot suffix" ;; esac
 src=partition
 if ! { [ -b "$dev" ] || { [ -n "$R" ] && [ -f "$dev" ]; }; }; then
   [ "$(getprop ro.gsid.image_running)" = 1 ] || fail missing "no $name"
-  # a trial run on stock: only on a model this image is for (ro.lumen.models, from its build descriptor), an XGIMI
-  # model code (a capital letter and four digits) the unit itself reports
-  mdl=$(getprop ro.boot.xgimi.modelname)
-  case $mdl in [A-Z][0-9][0-9][0-9][0-9]) ;; *) fail missing "no $name, and this unit reports no model code (${mdl:-unset})" ;; esac
+  # a trial run on stock: only on a model this image is for (ro.lumen.models, from its build descriptor), a model
+  # code of the vendor's shape (model_code) the unit itself reports in its vendor's model property (model_prop)
+  mdl=$(getprop "$MODELP")
+  # shellcheck disable=SC2254   # MODELC is a pattern on purpose (checked above: [A-Z] / [0-9] classes only)
+  case $mdl in $MODELC) ;; *) fail missing "no $name, and this unit reports no model code (${mdl:-unset})" ;; esac
   case " $(getprop ro.lumen.models) " in *" $mdl "*) ;; *) fail missing "no $name, and this image is not for $mdl" ;; esac
   src=stock$cur
 fi

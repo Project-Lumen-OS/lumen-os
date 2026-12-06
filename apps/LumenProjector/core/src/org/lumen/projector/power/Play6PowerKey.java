@@ -117,10 +117,12 @@ public final class Play6PowerKey {
         try { PowerActions.onScreenChanged(); } catch (Throwable t) { Log.w(TAG, "actions: " + t); }
         try { SleepTimer.onScreenOff(c); } catch (Throwable t) { Log.w(TAG, "SleepTimer.onScreenOff: " + t); }
         try { WakeCurtain.onScreenOff(c); } catch (Throwable t) { Log.w(TAG, "WakeCurtain.onScreenOff: " + t); }
+        try { PowerActions.onSleep(c); } catch (Throwable t) { Log.w(TAG, "sleep rule: " + t); }
     }
 
     /** SCREEN_ON, main thread. */
     private static void onScreenOn(Context c) {
+        SleepRule.woke();                                               // the next sleep gets its own stock answer
         try { onScreenOnKey(); } catch (Throwable t) { Log.w(TAG, "key state: " + t); }
         try { org.lumen.projector.AiScenePolicy.reassert("screen on"); } catch (Throwable t) { Log.w(TAG, "ai: " + t); }
         try { PowerActions.onScreenChanged(); } catch (Throwable t) { Log.w(TAG, "actions: " + t); }
@@ -401,6 +403,14 @@ public final class Play6PowerKey {
                 LampStandby.enter(app, why);
                 return;
             }
+            String off = SleepRule.decide(app);                         // the stock choice, before the lamp-off
+            if (off != null) {
+                Log.i(TAG, "power off instead of STR (" + why + "): " + off + ", as stock");
+                sBusy = false;
+                Ui.main().removeCallbacks(sBusyTimeout);
+                halt(app, false, "sleep: " + off);
+                return;
+            }
             Log.i(TAG, "STR (" + why + "): lamp off, then the Android sleep");
             final boolean[] sent = {false};
             final Runnable go = () -> {
@@ -449,6 +459,7 @@ public final class Play6PowerKey {
                     if (pm != null && pm.isInteractive()) {
                         Log.w(TAG, "still interactive " + SLEEP_CHECK_MS + " ms after goToSleep: lamp on, revealing");
                         sBusy = false;
+                        SleepRule.woke();                                   // no sleep happened
                         Lamp.on("sleep refused", null);                 // the STR path turned it off first
                         WakeCurtain.fastReveal();
                     }
@@ -464,15 +475,32 @@ public final class Play6PowerKey {
          * afterwards is observed in test B22 only (the vendor power area is not analysed).
          */
         public static void powerOff(Context ctx) {
-            halt(ctx, false);
+            halt(ctx, false, "power menu");
         }
 
         /** Power menu "Restart": the same ShutdownThread path as the system menu's RestartAction. */
         public static void restart(Context ctx) {
-            halt(ctx, true);
+            halt(ctx, true, "power menu");
         }
 
-        private static void halt(Context ctx, final boolean reboot) {
+        /**
+         * SCREEN_OFF (main thread): a sleep Lumen did not start asks the stock rule too (SleepRule, once per sleep: our
+         * STR path asked already and gets the same answer); a power off keeps the CPU up until ShutdownThread has it.
+         */
+        static void onSleep(Context app) {
+            String off = SleepRule.decide(app);
+            if (off == null) return;
+            Log.i(TAG, "power off instead of STR (screen off): " + off + ", as stock");
+            try {
+                app.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:p6halt")
+                        .acquire(HALT_BUSY_TIMEOUT_MS);
+            } catch (Throwable t) {
+                Log.w(TAG, "halt wakelock: " + t);
+            }
+            halt(app, false, "sleep: " + off);
+        }
+
+        private static void halt(Context ctx, final boolean reboot, final String why) {
             if (sBusy) return;
             final Context app = ctx.getApplicationContext();
             setBusy(app, HALT_BUSY_TIMEOUT_MS);
@@ -486,9 +514,9 @@ public final class Play6PowerKey {
                     // REBOOT permission (signature|privileged, granted by the platform signature).
                     // Reason SHUTDOWN_USER_REQUESTED, like the system menu.
                     if (reboot) {
-                        org.lumen.projector.panel.Halt.restart(app, "power menu");   // blocks
+                        org.lumen.projector.panel.Halt.restart(app, why);   // blocks
                     } else {
-                        org.lumen.projector.panel.Halt.powerOff(app, "power menu");
+                        org.lumen.projector.panel.Halt.powerOff(app, why);
                     }
                 } catch (Throwable t) {
                     sHaltInFlight = false;

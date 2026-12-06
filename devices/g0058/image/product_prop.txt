@@ -33,15 +33,9 @@ ro.build.characteristics=tv
 # background dexopt (idle + AC): one thread on the vendor's background CPU (cpuset background = 3)
 dalvik.vm.background-dex2oat-threads=1
 dalvik.vm.background-dex2oat-cpu-set=3
-# vendor debug logging below INFO dropped at the source (gmpf_main about 50 lines/s on t10), only D's six
-# tags. MCU_BUS, IOT_CTRL and FACTORY_ENV stay at their default: they are the only vendor traces of the
-# power state that test B19 needs. Re-enable one on a test build with: setprop log.tag.Motion_det_ctl D
-log.tag.Motion_det_ctl=I
-log.tag.GM_DISP_CTRL=I
-log.tag.GmTvManagerService=I
-log.tag.XGIMI_PERCEPTION_DEBUG=I
-log.tag.XlabControl=I
-log.tag.gralloc4=I
+# vendor debug logging below INFO (gmpf_main about 50 lines/s on t10): the one list of every XGIMI image,
+# vendors/xgimi/image/vendor_log_prop.txt, appended after this file by props.tsv. MCU_BUS, IOT_CTRL and FACTORY_ENV
+# stay at their default: they are the only vendor traces of the power state that test B19 needs.
 
 # ---- Lumen Home on the Play 6 GPU (Mali-G52, one core at 504 MHz; every frame is also composed by the GPU):
 # docs/play6/research/performance.md 4, docs/play6/impl/t13-home.md, t14-home.md. Read by Lumen Home (Props.java)

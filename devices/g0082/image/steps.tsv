@@ -123,6 +123,14 @@
 *	line	lumen_hdmirx.sh	HELP=help
 *	tar_add	system/etc/init/lumen_hdmirx.rc	lumen_hdmirx.rc	644
 *	tar_add	system/etc/lumen/lumen_hdmirx.sh	lumen_hdmirx.sh	755
+# the user's XGIMI picture settings in Lumen OS Live (vendors/xgimi/image/lumen_carry.sh, the copy Lumen OS Live's
+# app makes on the XGIMI system): loaded at post-fs-data before the vendor opens its picture store
+*	need	lumen_carry.rc	lumen_carry.sh
+*	sh_n	lumen_carry.sh
+*	line	lumen_carry.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_carry.sh load
+*	line	lumen_carry.sh	DB=xgimidisp.db
+*	tar_add	system/etc/init/lumen_carry.rc	lumen_carry.rc	644
+*	tar_add	system/etc/lumen/lumen_carry.sh	lumen_carry.sh	755
 # the OTA plumbing, UI resolution, blobs and Google add-on boot files of the 1.0.9 tar from the tree: check_image.py wants
 # them byte equal to tools/ota/image and devices/g0082/image/z9x_uires (since the licence change the tree copies carry the
 # licence header line, the only difference); root:root and the system_file label, as the 1.0.9 members
@@ -219,6 +227,8 @@
 #HELD *	tar_same	{tar}	system/etc/init/z9x_pwm_early.rc	z9x_pwm_early.rc
 *	tar_same	{tar}	system/etc/init/lumen_hdmirx.rc	lumen_hdmirx.rc
 *	tar_same	{tar}	system/etc/lumen/lumen_hdmirx.sh	lumen_hdmirx.sh
+*	tar_same	{tar}	system/etc/init/lumen_carry.rc	lumen_carry.rc
+*	tar_same	{tar}	system/etc/lumen/lumen_carry.sh	lumen_carry.sh
 *	tar_same	{tar}	system/etc/init/lumen_report.rc	lumen_report.rc
 *	tar_same	{tar}	system/etc/lumen/lumen_report.sh	lumen_report.sh
 *	tar_same	{tar}	system/etc/init/lumen_boot_sound.rc	lumen_boot_sound.rc

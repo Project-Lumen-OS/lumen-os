@@ -56,7 +56,8 @@ platform and hardware):
   hal_transport     the vendor gmpf HAL: hidl, aidl
   image_fs          system image file system: erofs, ext4
   slots             single, ab, ab-virtual
-  install_flow      z9x-usb, play6-wifi (the two built-in flows of the installer), ab-fastbootd
+  install_flow      z9x-usb, play6-wifi (the two built-in flows of the installer), ab-fastbootd, or live (Lumen OS Live
+                    only: a test image started from /data, no install path; no installer profile)
   ota_engine        update_engine, recovery-block, none
   ota_wire_id       device id in OTA metadata and manifests, never changed once shipped (none without OTA);
                     with OTA it equals installer_id
@@ -129,7 +130,7 @@ ENUMS = {
     "hal_transport": ("hidl", "aidl"),
     "image_fs": ("erofs", "ext4"),
     "slots": ("single", "ab", "ab-virtual"),
-    "install_flow": ("z9x-usb", "play6-wifi", "ab-fastbootd"),
+    "install_flow": ("z9x-usb", "play6-wifi", "ab-fastbootd", "live"),
     "ota_engine": ("update_engine", "recovery-block", "none"),
     "hal_check": ("z9x-callers", "play6-hidl", "aidl-table", "none"),
     "status": ("supported", "research"),

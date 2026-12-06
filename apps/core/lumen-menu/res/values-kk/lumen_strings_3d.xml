@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">3D режимінде DBLE өшіру</string>
     <string name="lumen_m_dble_off_3d_note">DLP-Link 3D көзілдірігі үшін</string>
     <string name="lumen_m_native_fps_off_3d">3D режимінде бастапқы кадр жиілігін өшіру</string>
+    <string name="lumen_m_anti_rbe_off_3d">3D режимінде кемпірқосақ әсерін азайтуды өшіру</string>
 </resources>

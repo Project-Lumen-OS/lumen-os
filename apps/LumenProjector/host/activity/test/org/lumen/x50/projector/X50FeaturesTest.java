@@ -208,7 +208,8 @@ public final class X50FeaturesTest {
             IrisLight.unitDir(unitDir);
             RealCinema.reader(m -> stockFeatureXml(m, firmware));
             if (pic != null) pic.timingStep = RealCinema.timingStep(model);   // as Gmpf.originalTimingStep for the boot model
-            f = new X50Features(wrap.apply(hal), hdmi, pic, pro, color, td, sound, props::put, model, firmware, DIRECT, DIRECT, host);
+            f = new X50Features(wrap.apply(hal), hdmi, pic, pro, color, td, sound, props::put, model, firmware, DIRECT, DIRECT, host,
+                    eyeOptions(model));
         }
 
         List<String> all() {
@@ -355,6 +356,22 @@ public final class X50FeaturesTest {
         statics(app);
         wiring(app, gsi);
         CHECK.done();
+    }
+
+    /**
+     * The eye options of the model's menu profile as the app passes them (X50Menu.newFeatures: MenuController.profile),
+     * read from the tree the suite runs on (-Dlumen.gsi, the menu layers' view); null where the model has no profile.
+     */
+    static List<String> eyeOptions(String bootModel) {
+        String g = System.getProperty("lumen.gsi");
+        if (g == null || bootModel == null || bootModel.trim().isEmpty()) return null;
+        String c = bootModel.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!new File(g, "devices/" + c + "/menu.json").isFile()) return null;
+        try {
+            return profile(new File(g), c).options(FeatureId.EYE);
+        } catch (Exception e) {
+            throw new IllegalStateException("profile " + c, e);
+        }
     }
 
     static MenuProfile profile(File gsi, String c) throws Exception {
@@ -521,6 +538,7 @@ public final class X50FeaturesTest {
         java.util.Set<FeatureId> noSaver = new java.util.LinkedHashSet<>(u.features());
         noSaver.remove(FeatureId.SETTINGS_SCREENSAVER_NOW);
         noSaver.remove(FeatureId.SETTINGS_SCREENSAVER_DELAY);
+        noSaver.remove(FeatureId.SETTINGS_SCREENSAVER_SHOW);    // Lumen OS 1.1, kept with the other screensaver rows
         noSaver.remove(FeatureId.SETTINGS_PARENTAL);
         noSaver.add(FeatureId.PICTURE_ANTI_RBE_MODE);         // its picture_anti_rbe_entrance page has the mode (dianapro has not)
         // Turn off Original frame rate in 3D is in both profiles (the unit's real_cinema_mode decides, RealCinema)
@@ -528,6 +546,7 @@ public final class X50FeaturesTest {
         ok("TITAN Noir Pro profile = the Ultra profile but the screensaver rows and the parent page (stock dianahypro has "
                 + "neither), plus the rainbow reduction mode",
                 new java.util.LinkedHashSet<>(t.features()).equals(noSaver) && u.features().contains(FeatureId.SETTINGS_SCREENSAVER_DELAY)
+                && u.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
                 && u.features().contains(FeatureId.SETTINGS_PARENTAL)
                 && t.hints().equals(u.hints()) && t.pending().isEmpty());
         ok("TITAN picture.mode tokens = its tree list in its order", t.options(FeatureId.PICTURE_MODE).equals(ModelMenu.TITAN.listTokens()));
@@ -908,13 +927,19 @@ public final class X50FeaturesTest {
             int at = pic.indexOf(FeatureId.PICTURE_3D);
             List<FeatureId> more = new ArrayList<>(List.of(FeatureId.PICTURE_3D));
             for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_NATIVE_FPS_OFF_3D,
-                    FeatureId.PICTURE_STYLE_FILTER, FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE}) {
+                    FeatureId.PICTURE_ANTI_RBE_OFF_3D, FeatureId.PICTURE_STYLE_FILTER, FeatureId.PICTURE_ANTI_RBE,
+                    FeatureId.PICTURE_ANTI_RBE_MODE}) {
                 if (p.has(f)) more.add(f);
             }
             more.addAll(List.of(FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT));
-            ok(c[1] + ": 3D opens the stock More group (then Lumen's Turn off DBLE and Turn off Original frame rate in 3D"
-                    + " under it, style filter, anti-RBE and its TITAN mode), the HDMI rows after it " + pic, at > 0
+            ok(c[1] + ": 3D opens the stock More group (then Lumen's Turn off DBLE, Turn off Original frame rate and Turn"
+                    + " off rainbow reduction in 3D under it, style filter, anti-RBE and its TITAN mode), the HDMI rows after it "
+                    + pic, at > 0
                     && pic.get(at - 1) == FeatureId.PICTURE_RESET_ALL && pic.subList(at, pic.size()).equals(more));
+            ok(c[1] + ": Turn off rainbow reduction in 3D exactly where the profile and the adapter have rainbow reduction",
+                    p.has(FeatureId.PICTURE_ANTI_RBE_OFF_3D) == p.has(FeatureId.PICTURE_ANTI_RBE)
+                    && X50Features.featuresOf(c[1]).contains(FeatureId.PICTURE_ANTI_RBE_OFF_3D)
+                    == X50Features.featuresOf(c[1]).contains(FeatureId.PICTURE_ANTI_RBE));
             boolean original = p.options(FeatureId.PICTURE_MEMC).contains("original");
             ok(c[1] + ": Turn off Original frame rate in 3D exactly where motion compensation offers the original frame",
                     p.has(FeatureId.PICTURE_NATIVE_FPS_OFF_3D) == original
@@ -1169,34 +1194,67 @@ public final class X50FeaturesTest {
         ok("screen mirroring tile on every model (casting is shared, owner 2026-11-21)", p.has(FeatureId.MIRRORING)
                 && X50Features.featuresOf("G0111").contains(FeatureId.MIRRORING) && X50Features.featuresOf("G0100").contains(FeatureId.MIRRORING)
                 && X50Features.featuresOf("H0061").contains(FeatureId.MIRRORING) && X50Features.featuresOf("H0063").contains(FeatureId.MIRRORING));
-        ok("RS30 eye options off / on (stock more_eye is one switch)", p.options(FeatureId.EYE).equals(List.of("off", "on")));
+        ok("RS30 eye options off / follow / rest (owner 2026-12-04: the TITAN choice; stock more_eye shows only the switch)",
+                p.options(FeatureId.EYE).equals(List.of("off", "follow", "rest")) && p.ordered(FeatureId.EYE));
+        ok("RS30 eye: rest is the factory mode (every unit ships hd_cutout_mask_mod 1, stock has no row for it)",
+                "rest".equals(p.stockOption(FeatureId.EYE)) && "rest".equals(profile(gsi, "g0171").stockOption(FeatureId.EYE))
+                && "rest".equals(profile(gsi, "g0170").stockOption(FeatureId.EYE)));
+        ok("the X50 and TITAN eye has no factory mode (their stock menu has the mode row)", profile(gsi, "g0111").stockOption(FeatureId.EYE) == null
+                && profile(gsi, "h0063").stockOption(FeatureId.EYE) == null);
+        ok("the RS30 old line keeps its stock switch", profile(gsi, "g0115").options(FeatureId.EYE).equals(List.of("off", "on"))
+                && profile(gsi, "g0115").stockOption(FeatureId.EYE) == null);
         ok("RS30 eye has no hint picture (more_eye has no tipsImg)", p.hint(FeatureId.EYE) == null);
+        ok("RS30 Flagship lens memory row on G0155 and G0171, not on the G0170", p.has(FeatureId.ZOOM_MEMORY)
+                && profile(gsi, "g0171").has(FeatureId.ZOOM_MEMORY) && !profile(gsi, "g0170").has(FeatureId.ZOOM_MEMORY));
         ok("RS30 picture.mode tokens = its tree list in its order", p.options(FeatureId.PICTURE_MODE).equals(ModelMenu.RS30.listTokens()));
         ok("RS30: nothing pending", p.pending().isEmpty());
         ok("RS30 game menu: VRR only at top speed (stock support_vrr_only_at_top_speed), the X50s without the rule", p.gameVrrTopSpeed()
                 && !profile(gsi, "g0111").gameVrrTopSpeed() && !profile(gsi, "g0100").gameVrrTopSpeed());
+        for (String m : new String[]{"G0155", "G0171", "G0170"}) {
+            Rig r = new Rig(m);
+            r.hal.eye = true;
+            r.hal.eyeMode = Hal.EYE_MODE_FULL;
+            r.clear();
+            ok(m + " eye read on + the factory mode 1 = rest", "rest".equals(r.read().get(FeatureId.EYE)) && r.hal.log.contains("getHumanDetectMode()")
+                    && !any(r.hal.log, "setHumanDetect"));
+            r.hal.eyeMode = Hal.EYE_MODE_FOLLOW;
+            ok(m + " eye read on + 0 = follow", "follow".equals(r.read().get(FeatureId.EYE)));
+            r.hal.eye = false;
+            r.clear();
+            ok(m + " eye read off, the mode not read, nothing sent", "off".equals(r.read().get(FeatureId.EYE))
+                    && !r.hal.log.contains("getHumanDetectMode()") && !any(r.hal.log, "setHumanDetect"));
+            r.clear();
+            Result x = r.set(FeatureId.EYE, "follow");
+            ok(m + " eye follow from off asked first (stock dialog), nothing sent", x.kind == ResultKind.ASK
+                    && "eye_on_title".equals(x.confirm.title) && !any(r.hal.log, "setHumanDetect"));
+            x = r.setConfirmed(FeatureId.EYE, "follow");
+            ok(m + " eye follow after yes = 61(true) + prop, then 126(0), read back follow", x.kind == ResultKind.DONE
+                    && r.hal.log.contains("setHumanDetectOnOff(true)") && "true".equals(r.props.get(Sequences.EYE_PROP))
+                    && any(r.hal.log, "setHumanDetectMode(0") && "follow".equals(x.after.get(FeatureId.EYE)));
+            r.clear();
+            x = r.set(FeatureId.EYE, "rest");
+            ok(m + " back to the factory mode while on = 126(1) only: the stock value again, no question", x.kind == ResultKind.DONE
+                    && any(r.hal.log, "setHumanDetectMode(1") && !any(r.hal.log, "setHumanDetectOnOff") && "rest".equals(x.after.get(FeatureId.EYE))
+                    && r.hal.eyeMode == Hal.EYE_MODE_FULL);
+            r.clear();
+            ok(m + " eye on (the old switch value) sends nothing", r.set(FeatureId.EYE, "on").kind == ResultKind.FAILED
+                    && !any(r.hal.log, "setHumanDetect"));
+            r.clear();
+            x = r.answered(FeatureId.EYE, "off", true);
+            ok(m + " eye off = 61(false) + prop false, the mode untouched", x.kind == ResultKind.DONE && r.hal.log.contains("setHumanDetectOnOff(false)")
+                    && "false".equals(r.props.get(Sequences.EYE_PROP)) && "off".equals(x.after.get(FeatureId.EYE))
+                    && !any(r.hal.log, "setHumanDetectMode"));
+        }
         Rig r = new Rig("G0155");
-        r.hal.eye = true;
-        r.hal.eyeMode = Hal.EYE_MODE_FULL;
-        r.clear();
-        ok("RS30 eye read on = on, the mode never read", "on".equals(r.read().get(FeatureId.EYE)) && !r.hal.log.contains("getHumanDetectMode()"));
-        r.hal.eye = false;
-        ok("RS30 eye read off", "off".equals(r.read().get(FeatureId.EYE)));
-        r.clear();
-        Result x = r.set(FeatureId.EYE, "on");
-        ok("RS30 eye on from off asked first (stock dialog), nothing sent", x.kind == ResultKind.ASK
-                && "eye_on_title".equals(x.confirm.title) && !any(r.hal.log, "setHumanDetect"));
-        x = r.setConfirmed(FeatureId.EYE, "on");
-        ok("RS30 eye on = 61(true) + persist.sys.humandetect.enable=true, no mode call, read back on",
-                x.kind == ResultKind.DONE && r.hal.log.contains("setHumanDetectOnOff(true)") && "true".equals(r.props.get(Sequences.EYE_PROP))
-                        && !any(r.hal.log, "setHumanDetectMode") && "on".equals(x.after.get(FeatureId.EYE)));
-        r.clear();
-        ok("RS30 eye follow (an X50 mode) sends nothing", r.set(FeatureId.EYE, "follow").kind == ResultKind.FAILED
-                && !any(r.hal.log, "setHumanDetect"));
-        r.clear();
-        x = r.answered(FeatureId.EYE, "off", true);
-        ok("RS30 eye off = 61(false) + prop false", x.kind == ResultKind.DONE && r.hal.log.contains("setHumanDetectOnOff(false)")
-                && "false".equals(r.props.get(Sequences.EYE_PROP)) && "off".equals(x.after.get(FeatureId.EYE)));
+        Result x;
+        Rig old = new Rig("G0115");
+        old.hal.eye = true;
+        old.hal.eyeMode = Hal.EYE_MODE_FULL;
+        old.clear();
+        ok("RS30 old line eye read on = on, the mode never read", "on".equals(old.read().get(FeatureId.EYE)) && !old.hal.log.contains("getHumanDetectMode()"));
+        old.clear();
+        ok("RS30 old line eye follow (a mode it does not offer) sends nothing", old.set(FeatureId.EYE, "follow").kind == ResultKind.FAILED
+                && !any(old.hal.log, "setHumanDetect"));
         Rig u = new Rig("G0111");
         u.clear();
         ok("X50 eye on (not an X50 option) sends nothing", u.set(FeatureId.EYE, "on").kind == ResultKind.FAILED && !any(u.hal.log, "setHumanDetect"));
@@ -2306,7 +2364,9 @@ public final class X50FeaturesTest {
         ok("X50Menu: the game menu with X50GameIo in the activity host", xm.contains("        ProjectorMenu.installGameMenu(app);")
                 && pm.contains("            GameMenu.install(c, io, Family.menuHost(c));")
                 && fam.contains("        return new org.lumen.projector.panel.X50GameIo();"));
-        ok("X50Menu: the adapter gets Gmpf as its 3D HAL", xm.contains("new X50Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),\n                SystemProperties.get(HashRule.FIRMWARE_PROP, \"\"), HAL, MAIN::post, side);")
+        ok("X50Menu: the adapter gets Gmpf as its 3D HAL and the eye options of the model's menu profile", xm.contains(
+                "new X50Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),\n                SystemProperties.get(HashRule.FIRMWARE_PROP, \"\"), HAL, MAIN::post, side,\n"
+                + "                MenuController.profile(app).options(FeatureId.EYE));")
                 && fam.contains("        return org.lumen.x50.projector.X50Menu.newFeatures(app);"));
         ok("X50Menu: a value changed by itself re-reads the shown menu on the main thread (MenuController.refreshIfShowing)",
                 xm.contains("            MAIN.post(() -> { MenuController menu = menu(); if (menu != null) menu.refreshIfShowing(); });")

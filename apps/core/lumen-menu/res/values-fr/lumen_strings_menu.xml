@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">Au niveau 10, appuyez deux fois sur → pour activer Boost.</string>
     <string name="lumen_m_eye_follow">Mode Suivi</string>
     <string name="lumen_m_eye_rest">Mode Coupure de l\'écran</string>
+    <string name="lumen_m_option_factory">%1$s (réglage d\'usine)</string>
     <string name="lumen_m_pm_bright">Lumineux</string>
     <string name="lumen_m_pm_cinema">Cinéma</string>
     <string name="lumen_m_pm_gorgeous">Éclatant</string>

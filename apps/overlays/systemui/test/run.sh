@@ -46,6 +46,7 @@ for c in $(ls "$G/devices"); do
   b=$G/devices/$c/build.conf
   desc_exists "$b" || continue
   B=$(python3 "$G/tools/devices/layered.py" "$b") D=
+  echo "$B" | grep -qE '^flags_off=(.* )?apps( |$)' && { ok "$c: no capability apps (no app of this tree)"; continue; }
   desc_exists "$G/devices/$c/device.conf" && D=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf")
   echo "$B" | grep -qE "^apps=.*\b$APP\b" && ok "$c build.conf" || bad "$c build.conf apps= lacks $APP"
   if echo "$D" | grep -q '^apps='; then

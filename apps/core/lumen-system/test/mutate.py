@@ -14,7 +14,27 @@ SP = "src/org/lumen/system/SystemPages.java"
 CV = "src/org/lumen/system/ColourVision.java"
 HR = "src/org/lumen/system/HotspotRules.java"
 HS = "src/org/lumen/system/Hotspot.java"
+SS = "src/org/lumen/system/ScreensaverShow.java"
+SD = "src/org/lumen/system/ScreensaverDreams.java"
 MUTANTS = [
+    # ---- ports-m1m5-1206: the screensaver's Show choice (ScreensaverShow) and its Android side (ScreensaverDreams)
+    ("screensaver show: the short form pkg/.Cls not read", SS, "String first = normalize(components.split(\",\")[0]);",
+     "String first = components.split(\",\")[0].trim();"),
+    ("screensaver show: the last entry counts", SS, "String first = normalize(components.split(\",\")[0]);",
+     "String first = normalize(components.substring(components.lastIndexOf(',') + 1));"),
+    ("screensaver show: every dream offered", SS, "if (installed.test(DREAMS[i])) out.add(TOKENS[i]);", "out.add(TOKENS[i]);"),
+    ("screensaver show: Gallery and Photos swapped", SS, '"org.lumen.home/org.lumen.home.photos.GalleryDreamService",\n            "org.lumen.home/org.lumen.home.photos.PhotoDreamService",',
+     '"org.lumen.home/org.lumen.home.photos.PhotoDreamService",\n            "org.lumen.home/org.lumen.home.photos.GalleryDreamService",'),
+    ("screensaver show: any service is a dream", SD, "return si != null && Manifest.permission.BIND_DREAM_SERVICE.equals(si.permission);",
+     "return si != null;"),
+    ("screensaver show: an empty name", SD, "return l == null || l.length() == 0 ? null : l;", "return l;"),
+    ("screensaver show: a dream that went written", SD, "if (flat == null || !installed(c, flat)) return false;", "if (flat == null) return false;"),
+    ("screensaver show: no read back", SD, "return activate(c, flat) && token.equals(get(c));", "return activate(c, flat);"),
+    ("screensaver show: no setting when DreamManager refuses", SD,
+     "            boolean ok = Settings.Secure.putString(c.getContentResolver(), COMPONENTS, cn.flattenToString());",
+     "            boolean ok = false;"),
+    ("screensaver show: the first entry of another key", SD, 'static final String COMPONENTS = "screensaver_components";',
+     'static final String COMPONENTS = "screensaver_default_component";'),
     ("bluetooth: Bluetooth settings before Remotes & Accessories", SI,
      "return Arrays.asList(new SystemIntent(SLICE_SETTINGS, TV_SETTINGS, SLICE_URI, ACCESSORIES),\n                        of(BLUETOOTH), of(ROOT));",
      "return Arrays.asList(of(BLUETOOTH), new SystemIntent(SLICE_SETTINGS, TV_SETTINGS, SLICE_URI, ACCESSORIES),\n                        of(ROOT));"),

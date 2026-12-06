@@ -90,6 +90,7 @@ final class MenuLabels {
             case "picture.keep_contrast": return R.string.lumen_m_keep_contrast;
             case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d;
             case "picture.native_fps_off_3d": return R.string.lumen_m_native_fps_off_3d;
+            case "picture.anti_rbe_off_3d": return R.string.lumen_m_anti_rbe_off_3d;
             case "picture.hdr": return R.string.lumen_m_hdr_enh;
             case "picture.hdr.screen_size": return R.string.lumen_m_screen_size;
             case "picture.hdr.screen_gain": return R.string.lumen_m_screen_gain;
@@ -191,6 +192,7 @@ final class MenuLabels {
             case "settings.temperature": return R.string.lumen_m_temperature;
             case "settings.screensaver_now": return R.string.lumen_m_dream_now;
             case "settings.screensaver_delay": return R.string.lumen_m_dream_delay;
+            case "settings.screensaver_show": return R.string.lumen_m_dream_show;
             case "settings.high_altitude": return R.string.lumen_m_high_altitude;
             case "settings.launcher": return R.string.lumen_m_launcher_row;
             case "settings.recents": return R.string.lumen_m_recents_title;
@@ -350,6 +352,7 @@ final class MenuLabels {
             case "picture.3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.dble_off_3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.native_fps_off_3d": return R.drawable.lumen_qpd_ic_3d;
+            case "picture.anti_rbe_off_3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.iris": case "picture.iris_light": return R.drawable.lumen_qpd_ic_iris;
             case "projection": return R.drawable.lumen_qpd_ic_proj;
             case "sound": return R.drawable.lumen_qpd_ic_snd;
@@ -616,6 +619,10 @@ final class MenuLabels {
             case "settings.screensaver_delay|m10": return R.string.lumen_m_dream_m10;
             case "settings.screensaver_delay|m30": return R.string.lumen_m_dream_m30;
             case "settings.screensaver_delay|m60": return R.string.lumen_m_dream_m60;
+            case "settings.screensaver_show|sky": return R.string.lumen_m_dream_sky;
+            case "settings.screensaver_show|gallery": return R.string.lumen_m_dream_gallery;
+            case "settings.screensaver_show|photos": return R.string.lumen_m_dream_photos;
+            case "settings.screensaver_show|clock": return R.string.lumen_m_dream_clock;
             case "settings.colour_vision|off": return R.string.lumen_m_panel_off;
             case "settings.colour_vision|gray": return R.string.lumen_m_colour_vision_gray;
             case "settings.colour_vision|red_green": return R.string.lumen_m_colour_vision_red_green;

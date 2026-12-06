@@ -125,7 +125,7 @@ public final class ContrastFields {
      * no call on a projector without the 3D calls) and the key the vendor keeps it under (getCurrentInputSource,
      * getPictureMode, getHdrType); null where this projector has no dynamic black row.
      */
-    public static ThreeDBlack.Dble dble3d(GmpfBase<?> g, Gmpf2Base<?> g2, Modes modes) {
+    public static ThreeDBlack.Setting dble3d(GmpfBase<?> g, Gmpf2Base<?> g2, Modes modes) {
         PictureHold.Field f = field(BLACK, g, g2, modes);
         return f == null ? null : dble3d(f, g);
     }
@@ -145,8 +145,8 @@ public final class ContrastFields {
                 v -> g2.setNativeFrameRate(v == FRAME_ON), FRAME_OFF, FRAME_ON, ultra120);
     }
 
-    private static ThreeDBlack.Dble dble3d(PictureHold.Field black, GmpfBase<?> g) {
-        return new ThreeDBlack.Dble(black, () -> g.getCurrent3DFormat() != Mode3D.OFF.wire, g::getCurrentInputSource,
+    private static ThreeDBlack.Setting dble3d(PictureHold.Field black, GmpfBase<?> g) {
+        return new ThreeDBlack.Setting(black, () -> g.getCurrent3DFormat() != Mode3D.OFF.wire, g::getCurrentInputSource,
                 g::getPictureModeRaw, g::getHdrType);
     }
 

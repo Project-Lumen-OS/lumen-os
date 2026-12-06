@@ -82,7 +82,7 @@ public final class ThreeDBlackTest {
     private static MapStore store;
     private static PictureHold hold;
     private static ThreeDBlack t;
-    private static ThreeDBlack.Dble d;
+    private static ThreeDBlack.Setting d;
 
     private static void fresh() {
         v = new Vendor();
@@ -91,7 +91,7 @@ public final class ThreeDBlackTest {
         t = new ThreeDBlack(hold, store);
         PictureHold.Field dble = new PictureHold.Field("dynamic_black", () -> v.open,
                 new PictureHold.Part(v::getSw, v::setSw, 0, 1), new PictureHold.Part(v::getLevel, v::setLevel, 1, 3));
-        d = new ThreeDBlack.Dble(dble, v::in3d, v::input, v::mode, v::hdr);
+        d = new ThreeDBlack.Setting(dble, v::in3d, v::input, v::mode, v::hdr);
     }
 
     /** 3D for glasses starts (the family read it back on): the vendor's format, then the engine's look. */
@@ -299,7 +299,7 @@ public final class ThreeDBlackTest {
                 new PictureHold.Part(() -> 1, x -> { }, 0, 1));
         fresh();
         t.option(true);
-        check(t.look(true, new ThreeDBlack.Dble(boom, v::in3d, v::input)) == PictureHold.FAILED, "a vendor that throws: FAILED");
+        check(t.look(true, new ThreeDBlack.Setting(boom, v::in3d, v::input)) == PictureHold.FAILED, "a vendor that throws: FAILED");
 
         // ---- Same contrast and DBLE everywhere: never in 3D, the 3D off never taken as the user's value
         fresh();
@@ -374,7 +374,175 @@ public final class ThreeDBlackTest {
         hold.screenOn(later::add);
         check(later.size() == 2, "option off but owed: the checks still run");
 
+        antiRbe();
+
         System.out.println(failed == 0 ? "ThreeDBlackTest: all green" : "ThreeDBlackTest: " + failed + " failed");
         if (failed != 0) System.exit(1);
+    }
+
+    /** The vendor's rainbow reduction: one switch and one mode for every key (no settings_field_info row), calls logged. */
+    static final class Rainbow {
+        final List<String> log = new ArrayList<>();
+        int sw = 1, mode = 1, format3d = 1;
+        boolean takes = true;
+        /** what the vendor does to the mode when the switch goes off (the stock database keeps it: no change) */
+        Integer modeOnOff;
+
+        int getSw() { log.add("get rbe"); return sw; }
+
+        void setSw(int x) {
+            log.add("set rbe " + x);
+            if (!takes) return;
+            sw = x;
+            if (x == 0 && modeOnOff != null) mode = modeOnOff;
+        }
+
+        int getMode() { log.add("get rbe mode"); return mode; }
+
+        void setMode(int x) {
+            log.add("set rbe mode " + x);
+            if (takes) mode = x;
+        }
+
+        boolean in3d() { log.add("get 3d"); return format3d != 1; }
+
+        boolean writes() {
+            for (String l : log) if (l.startsWith("set ")) return true;
+            return false;
+        }
+    }
+
+    /** The rainbow reduction with its mode (TITAN) or the switch alone (X50, RS30): one value for every key. */
+    private static ThreeDBlack.Setting rainbow(Rainbow r, boolean mode) {
+        PictureHold.Part sw = new PictureHold.Part(r::getSw, r::setSw, 0, 1);
+        PictureHold.Field f = mode
+                ? new PictureHold.Field("rainbow_reduction", () -> true, sw, new PictureHold.Part(r::getMode, r::setMode, 0, 1))
+                : new PictureHold.Field("rainbow_reduction", () -> true, sw);
+        return new ThreeDBlack.Setting(f, r::in3d);
+    }
+
+    /**
+     * Turn off rainbow reduction in 3D: the same engine (ThreeDBlack.antiRbe) over the rainbow reduction, its own option
+     * and owed values in the store the DBLE option uses, no hold of its own; given back exactly (switch and mode) when 3D
+     * ends, also by a new engine after a restart or a boot in 3D.
+     */
+    private static void antiRbe() {
+        fresh();
+        Rainbow r = new Rainbow();
+        ThreeDBlack e = ThreeDBlack.antiRbe(store);
+        ThreeDBlack.Setting rbe = rainbow(r, true);
+        check(!e.on() && !e.active(), "rbe: off by default (stock), nothing owed");
+        r.format3d = 2;
+        check(e.look(true, rbe) == PictureHold.SKIPPED && r.log.isEmpty(), "rbe off: 3D starts, nothing read or written");
+        r.format3d = 1;
+        check(e.look(false, rbe) == PictureHold.SKIPPED && r.log.isEmpty(), "rbe off: 3D ends, nothing read or written");
+        check(e.option(true) && e.on() && Integer.valueOf(1).equals(store.m.get(ThreeDBlack.RBE_OPTION)),
+                "rbe option on: stored under its own key and read back");
+        check(!ThreeDBlack.RBE_OPTION.equals(ThreeDBlack.OPTION) && !t.on() && !t.active(), "  Turn off DBLE in 3D stays off");
+        r.format3d = 2;
+        check(e.look(true, rbe) == PictureHold.WRITTEN && r.sw == 0 && r.mode == 1,
+                "rbe on: glasses 3D starts: rainbow reduction off, its mode untouched");
+        check(r.log.contains("set rbe 0") && !r.log.toString().contains("set rbe mode"),
+                "  through the row's own setter (switch 0), nothing else written " + r.log);
+        check(r.log.get(r.log.size() - 1).equals("get rbe"), "  the write read back");
+        check(e.active() && !t.active() && v.log.isEmpty(), "  owed by this option alone, DBLE not read");
+        r.log.clear();
+        check(e.look(true, rbe) == PictureHold.SKIPPED && r.log.isEmpty(), "  the same 3D session: nothing read or written");
+        r.format3d = 1;
+        check(e.look(false, rbe) == PictureHold.WRITTEN && r.sw == 1 && r.mode == 1 && !r.log.toString().contains("set rbe mode"),
+                "3D ends: rainbow reduction back on, the mode as it was (not written) " + r.log);
+        check(e.on() && !e.owesAny(), "  nothing owed any more");
+        // the exact mode: the vendor moved it while the switch was off
+        r.modeOnOff = 0;
+        r.format3d = 2;
+        e.look(true, rbe);
+        r.log.clear();
+        r.format3d = 1;
+        check(e.look(false, rbe) == PictureHold.WRITTEN && r.sw == 1 && r.mode == 1
+                        && r.log.indexOf("set rbe 1") >= 0 && r.log.indexOf("set rbe 1") < r.log.indexOf("set rbe mode 1"),
+                "a vendor that drops the mode with the switch: switch, then the stored mode written back " + r.log);
+        r.modeOnOff = null;
+        // the switch alone (X50, RS30: no mode row)
+        Rainbow x = new Rainbow();
+        ThreeDBlack.Setting plain = rainbow(x, false);
+        x.format3d = 2;
+        check(e.look(true, plain) == PictureHold.WRITTEN && x.sw == 0, "the switch alone: off in 3D");
+        x.format3d = 1;
+        check(e.look(false, plain) == PictureHold.WRITTEN && x.sw == 1 && !x.log.toString().contains("mode"),
+                "  back on at the end, no mode read or written");
+        // already off: nothing to give back
+        r.sw = 0;
+        r.log.clear();
+        r.format3d = 2;
+        check(e.look(true, rbe) == PictureHold.SAME && !r.writes() && !e.owesAny(), "rainbow reduction already off: nothing written, nothing owed");
+        r.format3d = 1;
+        check(e.look(false, rbe) == PictureHold.SKIPPED && r.sw == 0, "  and nothing at the end");
+        r.sw = 1;
+        // the user's own change in 3D wins
+        r.format3d = 2;
+        e.look(true, rbe);
+        r.sw = 1;                                                    // the user switched it on in 3D
+        r.log.clear();
+        r.format3d = 1;
+        check(e.look(false, rbe) == PictureHold.SAME && r.sw == 1 && !r.writes() && !e.owesAny(), "the user's own switch on in 3D stays, nothing owed");
+        // a vendor that refuses: still owed, given back at the next look
+        r.format3d = 2;
+        e.look(true, rbe);
+        r.takes = false;
+        r.format3d = 1;
+        check(e.look(false, rbe) == PictureHold.FAILED && e.owesAny(), "a vendor that refuses the way back: FAILED, still owed");
+        r.takes = true;
+        check(e.look(false, rbe) == PictureHold.WRITTEN && r.sw == 1 && !e.owesAny(), "  the next look gives it back");
+        // the option off in 3D: what was taken still comes back
+        r.format3d = 2;
+        e.look(true, rbe);
+        check(e.option(false) && !e.on() && e.active(), "option off in 3D: off, still owed");
+        r.format3d = 1;
+        check(e.look(false, rbe) == PictureHold.WRITTEN && r.sw == 1 && !e.active(), "  3D ends: given back, nothing left");
+
+        // ---- both options over one store: each takes and gives back its own setting
+        fresh();
+        Rainbow b = new Rainbow();
+        ThreeDBlack both = ThreeDBlack.antiRbe(store);
+        ThreeDBlack.Setting rb = rainbow(b, true);
+        t.option(true);
+        both.option(true);
+        b.format3d = 2;
+        check(start() == PictureHold.WRITTEN && both.look(true, rb) == PictureHold.WRITTEN && v.sw() == 0 && b.sw == 0,
+                "both options: glasses 3D starts, DBLE and rainbow reduction off");
+        check(t.owesAny() && both.owesAny(), "  each owes its own");
+        check(stop() == PictureHold.WRITTEN && v.sw() == 1 && b.sw == 0 && both.owesAny() && !t.owesAny(),
+                "  the DBLE look at the end gives DBLE back only");
+        b.format3d = 1;
+        check(both.look(false, rb) == PictureHold.WRITTEN && b.sw == 1 && !both.owesAny() && v.sw() == 1,
+                "  the rainbow look gives the rainbow reduction back only");
+        both.option(false);
+        check(t.on() && !both.on(), "  each option its own key");
+
+        // ---- a restart or a boot in 3D: a new engine over the same store
+        fresh();
+        Rainbow c = new Rainbow();
+        ThreeDBlack.Setting rc = rainbow(c, true);
+        ThreeDBlack one = ThreeDBlack.antiRbe(store);
+        one.option(true);
+        c.format3d = 2;
+        one.look(true, rc);
+        ThreeDBlack two = ThreeDBlack.antiRbe(store);
+        c.log.clear();
+        check(two.look(true, rc) == PictureHold.SKIPPED && !c.writes() && c.sw == 0, "restart in 3D with it owed: nothing written twice");
+        ThreeDBlack boot = ThreeDBlack.antiRbe(store);              // the projector died in 3D, the boot shows 2D
+        c.format3d = 1;
+        check(boot.look(false, rc) == PictureHold.WRITTEN && c.sw == 1 && !boot.owesAny(), "the boot after 3D: given back at the first look");
+
+        // ---- no hold of its own: the hold's triggers stay with Turn off DBLE in 3D
+        fresh();
+        ThreeDBlack.antiRbe(store).option(true);
+        List<Long> later = new ArrayList<>();
+        hold.screenOn(later::add);
+        check(later.isEmpty(), "the rainbow engine takes no hold link (the family's own triggers run it)");
+        t.option(true);
+        hold.screenOn(later::add);
+        check(later.size() == PictureHold.CHECKS_MS.length, "  the DBLE engine keeps the hold's link");
+        check(ThreeDBlack.antiRbe(null).option(true) == false && !ThreeDBlack.antiRbe(null).on(), "rbe without a store: off, takes nothing");
     }
 }

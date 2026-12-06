@@ -6,7 +6,6 @@
     <string name="files_internal">投影仪存储空间</string>
     <string name="files_network_sub">共享文件夹和媒体服务器</string>
     <string name="cat_video">视频</string>
-    <string name="cat_photo">照片</string>
     <string name="cat_archive">压缩包</string>
     <string name="kind_folder">文件夹</string>
     <string name="kind_video">视频</string>

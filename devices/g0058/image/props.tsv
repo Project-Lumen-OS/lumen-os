@@ -8,6 +8,10 @@
 exps	let	expnote	, experiments EXP-{exps}
 *	line
 *	text	product_prop.txt
+# the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI
+# image; it took over the six lines of product_prop.txt), each key once in the block
+*	rows	vendor_log_prop.txt
+*	unique	rows	the vendor log row %s is not in the block once
 *	line	ro.lumen.version={vname}
 *	line	ro.lumen.version_code={vcode}
 *	line	ro.lumen.build_id={build_id}

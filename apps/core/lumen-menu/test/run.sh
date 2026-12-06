@@ -16,7 +16,7 @@ LAYERS_ROOT=$G   # the layer files themselves (the view below has them merged)
 G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE"/src/org/lumen/menu/*.java "$HERE"/src/org/lumen/menu/utils/*.java "$HERE/test/MenuSpecTest.java" "$HERE/test/MenuSnapshot.java" \
-  "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/PowerPressTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SleepRuleTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
+  "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/PowerPressTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
   "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/HdmiRangeRuleTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
@@ -113,6 +113,15 @@ sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoom
 # (Z9X HB 2026-11-30: a refused sharpness stayed at 13 under the finger, then fell back to 50 when brightness moved;
 # emulator proof with remote keys on one model of every family: test/ui/run_pq.sh)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChoiceStepTest || red
+# the iris moves once per sweep as stock (owner's RS30 Flagship 2026-12-06: a click per stop): the page row and the
+# quick menu's iris slider rest by ChoiceStep.commitMs, a slider keeps the read-back off until its own commit went
+MCF="$HERE/src/org/lumen/projector/panel/MenuController.java"
+grep -qxF '                cr.setCommitDelay(ChoiceStep.commitMs(f, CHOICE_COMMIT_MS));   // the iris: one move per sweep' "$MCF" \
+  && sed -n '/    private QpdSliderRow choiceSlider(/,/^    }/p' "$MCF" \
+    | grep -qxF '        r.setCommitDelay(ChoiceStep.commitMs(f, r.commitDelay()));   // the iris: one move per sweep, as the page row' \
+  || { echo "FAIL iris rest: a page row or the quick menu's iris slider does not rest by ChoiceStep.commitMs"; red; }
+sed -n '/    private static boolean sliderBusy(SliderRow r) {/,/^    }/p' "$MCF" | grep -qF 'r.commitDelay() + ANSWER_MS' \
+  || { echo "FAIL iris rest: a read-back moves the iris slider before its own commit went"; red; }
 MC_AFTER=$(sed -n '/    private void after(FeatureId f, String value, ProjectorFeatures.Result r) {/,/^    }/p' \
   "$HERE/src/org/lumen/projector/panel/MenuController.java")
 printf '%s\n' "$MC_AFTER" | grep -qxF '        if (ChoiceStep.forget(r.kind)) {                              // a step the device did not take: its value at once' \
@@ -141,6 +150,19 @@ QRF="$HERE/src/org/lumen/projector/panel/QpdRowFrame.java"
 grep -qxF '                drawChevron(c, left, cy, s, true, ch.canStep(-1) ? 1f : 0.3f, f);' "$QRF" \
   && grep -qxF '                drawChevron(c, right - s, cy, s, false, ch.canStep(1) ? 1f : 0.3f, f);' "$QRF" \
   || { echo "FAIL choice order: the quick menu's choice arrows are not those of the row's LEFT and RIGHT"; red; }
+# the factory option (menu.json "stock", 2026-12-04): every list the user picks from names it as the factory
+# setting, in every language, and the eye tile's switch goes to it when no mode was used yet
+for w in '            CheckRow cr = p.add(new CheckRow(app, listLabel(f, o), false, () -> safe("mode " + f, () -> choose(f, o))));' \
+         '                        CheckRow cr = p.add(new CheckRow(app, listLabel(f, o), false, () -> safe("radio " + f, () -> choose(f, o))));' \
+         '            list.add(p.add(new CheckRow(app, listLabel(f, o), o.equals(cur), () -> safe("radio " + f, () -> choose(f, o)))));' \
+         '        return token.equals(profile.stockOption(f)) ? app.getString(R.string.lumen_m_option_factory, l) : l;' \
+         '                prefs.getString(KEY_EYE_ON, null), profile.stockOption(FeatureId.EYE));'; do
+  grep -qxF -- "$w" "$HERE/src/org/lumen/projector/panel/MenuController.java" || { echo "FAIL factory option: MenuController lost: $w"; red; }
+done
+for d in "$HERE"/res/values*; do
+  grep -qE '<string name="lumen_m_option_factory">%1\$s[^<]+</string>' "$d/lumen_strings_menu.xml" \
+    || { echo "FAIL factory option: $(basename "$d") has no lumen_m_option_factory with the option's name"; red; }
+done
 # a picture slider passes an adapter's gate by its picture.pq row (ProjectorFeatures.offers, FeatureId.row)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.OffersTest "$G" || red
 # section headers never stand without rows: MenuSpec.headerShown, the rule MenuController.apply runs
@@ -274,8 +296,6 @@ if [ -f "$ZPK" ]; then
   if [ -n "$z" ] && [ "$z" = "$m" ]; then echo "ok   wake echo = the Z9X HB wake echo ($m ms)"
   else echo "FAIL wake echo '$m' ms, the Z9X HB PowerKey guards '$z' ms"; red; fi
 fi
-# the stock sleep or power off rule (getShutdownMode: setup, the 15th sleep of a boot)
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.SleepRuleTest || red
 # the brightness slider: LEFT at its minimum asks like Boost (SliderOff), LEFT again while the hint is up goes the
 # "Turn off screen" row's own way (menu closes first), lamp.off only. Boost asks through the same PressAgain
 # lamp.off is a row of the base profile: every model with a light level offers it unless one of its layers switches it

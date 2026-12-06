@@ -8,14 +8,17 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.x50.projector.X50MenuTokens.*;
 
-/** Eye protection: only the stock user-row calls (a switch, or a switch and modes); the cover belongs to X50EyeGuard. */
+/**
+ * Eye protection: only the stock user-row calls (a switch, or a switch and modes, as the model's menu profile offers
+ * them: X50RowsEnv.eyeModes); the cover belongs to X50EyeGuard.
+ */
 final class X50EyeRows extends X50Rows {
     X50EyeRows(X50RowsEnv env) { super(env); }
 
     void readRows(MenuState.Builder b) {
         read(b, x -> {
             Boolean on = Sequences.eyeSwitch(hal, env.props);
-            if (!env.menu.eyeModes) {
+            if (!env.eyeModes) {
                 x.put(FeatureId.EYE, eyeSwitchToken(on));
                 return;
             }
@@ -37,7 +40,7 @@ final class X50EyeRows extends X50Rows {
     @Override Result set(FeatureId feature, String value) throws Exception {
         if (FeatureId.EYE != feature) return null;
         if (EYE_OFF.equals(value)) return check(!Sequences.eyeSet(hal, env.props, false));
-        if (!env.menu.eyeModes) {
+        if (!env.eyeModes) {
             if (!EYE_ON.equals(value)) throw new IllegalArgumentException("eye " + value);
             return check(Sequences.eyeSet(hal, env.props, true));
         }

@@ -6,7 +6,6 @@
     <string name="files_internal">Memoria del proiettore</string>
     <string name="files_network_sub">Cartelle condivise e server multimediali</string>
     <string name="cat_video">Video</string>
-    <string name="cat_photo">Foto</string>
     <string name="cat_archive">Archivi</string>
     <string name="kind_folder">Cartella</string>
     <string name="kind_video">Video</string>

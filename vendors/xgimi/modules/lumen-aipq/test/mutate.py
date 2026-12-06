@@ -58,6 +58,11 @@ MUTANTS = [
     ("3d: no trigger while owed", TD, "public boolean active() { return on() || owesAny(); }", "public boolean active() { return on(); }"),
     ("3d: an odd level given back", TD, "kept &= put(part(s, i), f.parts[i].stock(v) ? v : PictureHold.NONE);", "kept &= put(part(s, i), v);"),
     ("3d: written although not stored", TD, "        if (!kept || !put(slot(s), ON)) return PictureHold.FAILED;", "        put(slot(s), ON);"),
+    # Turn off rainbow reduction in 3D: the same engine (ThreeDBlack.antiRbe), its own option key and owed slots
+    ("rbe: the DBLE option's key", TD, "return new ThreeDBlack(null, store, RBE_OPTION, RBE_SLOT);", "return new ThreeDBlack(null, store, OPTION, RBE_SLOT);"),
+    ("rbe: owed on the DBLE slots", TD, "return new ThreeDBlack(null, store, RBE_OPTION, RBE_SLOT);", "return new ThreeDBlack(null, store, RBE_OPTION, DBLE_SLOT);"),
+    ("rbe: one prefix for both engines", TD, "    private String slot(int s) { return prefix + s; }", "    private String slot(int s) { return DBLE_SLOT + s; }"),
+    ("rbe: the option key ignored", TD, "    public boolean on() { return get(option) == ON; }", "    public boolean on() { return get(OPTION) == ON; }"),
     ("3d: no hold check at the end of 3D", TD, "        if (Boolean.TRUE.equals(was) && hold != null) safely(() -> hold.check(held(d)));\n", ""),
     ("3d: the hold checked before the way back", TD, "        int r = owesAny() ? safely(() -> leave(d)) : PictureHold.SKIPPED;\n        if (Boolean.TRUE.equals(was) && hold != null) safely(() -> hold.check(held(d)));", "        if (Boolean.TRUE.equals(was) && hold != null) safely(() -> hold.check(d.field));\n        int r = owesAny() ? safely(() -> leave(d)) : PictureHold.SKIPPED;"),
     # Turn off Original frame rate in 3D (ThreeDOriginalFrame)

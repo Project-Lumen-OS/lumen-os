@@ -428,7 +428,7 @@ for c in sorted(models):
     rc = os.path.join(G, gmsprops.DATA, gmsprops.RC)
     ok(rc in [os.path.join(G, f) for f in build.stage_files(G, d)] and gmsprops.rc_problems(rc) == [],
        "%s: its rc applies the helper on %s" % (c, gmsprops.SIGNAL))
-ok(len(signal_models) == 17, "%d models (Z9X, Z9X HB, Play 6, X50 Ultra and Ultra Max, three TITAN, nine RS 20) set the "
+ok(len(signal_models) == 18, "%d models (Z9X, Z9X HB, Play 6, X50 Ultra and Ultra Max, three TITAN, nine RS 20, JMGO KD11CN) set the "
    "shared signal from their image's reader" % len(signal_models))
 # the X50 family and TITAN are built on the Z9X 1.0.9 image, whose own reader copy says it only as sys.z9x.gapps: the
 # image check holds the placed reader byte for byte (a replace row of the X50 recipe; RS 20's check is content-addressed)

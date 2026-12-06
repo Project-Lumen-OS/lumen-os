@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">Plafond</string>
     <string name="lumen_close">Fermer</string>
     <string name="lumen_gallery">Galerie</string>
+    <string name="lumen_show">Afficher</string>
+    <string name="lumen_live_landscape">Paysage vivant</string>
+    <string name="lumen_photos">Photos</string>
+    <string name="lumen_clock">Horloge</string>
     <string name="lumen_color">Couleur</string>
     <string name="lumen_color_accuracy">Couleurs fidèles</string>
     <string name="lumen_color_accuracy_2">Couleurs fidèles</string>

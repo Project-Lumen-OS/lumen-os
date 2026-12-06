@@ -26,6 +26,7 @@ section keystone  (stock order: settings_tree_product_athena35profs projection_s
   info keystone.angle_v
   -- smart
   screen keystone.wall_color
+  screen zoom.memory
   -- more
   action keystone.restore
   choice projection.mode [auto, table, ceiling]
@@ -51,6 +52,7 @@ section picture  (stock order: settings_tree_product_athena35profs image (G0171 
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d]
   toggle picture.dble_off_3d
   toggle picture.native_fps_off_3d
+  toggle picture.anti_rbe_off_3d
   choice picture.style_filter [original, custom]
   toggle picture.anti_rbe
   -- hdmi
@@ -75,7 +77,7 @@ section game
   toggle game.picture_free
   toggle game.native_fps
 section eye
-  choice eye [off, on] ordered
+  choice eye [off, follow, rest] ordered factory rest
 section network
   screen network.wifi
   -- line
@@ -98,9 +100,10 @@ section general
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
   -- display_menu
-  choice eye [off, on] ordered
+  choice eye [off, follow, rest] ordered factory rest
   screen settings.screensaver_now
   choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
   choice eye.elder_color [off, low, medium, high] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered
@@ -217,6 +220,7 @@ popup keystone (rows with a tile of their own left out)
   keystone.angle_v
   -- smart
   keystone.wall_color
+  zoom.memory
   -- more
   keystone.restore
 popup picture (rows with a tile of their own left out)
@@ -232,6 +236,7 @@ popup picture (rows with a tile of their own left out)
   -- image_more
   picture.dble_off_3d
   picture.native_fps_off_3d
+  picture.anti_rbe_off_3d
   picture.style_filter
   picture.anti_rbe
   -- hdmi

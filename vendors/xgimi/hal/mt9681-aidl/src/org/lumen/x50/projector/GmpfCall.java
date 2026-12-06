@@ -297,7 +297,7 @@ enum GmpfCall implements AidlTransport.Method {
     // rs30-parity-projection: the stock picture rotation page (RotateWind: 142 read, 134 clockwise 5 / counter 6 by
     // 0.5 degree, the reset by the session's angle) on all three models, and the stock lens memory of the X50 Ultra and
     // Ultra Max (DataRepository: 111 / 121 reads, 109 save, 108 rename / save again, 110 delete, 107 go there), refused
-    // on a model whose ModelMenu does not name zoom.memory; 107-110 unbanned for this app only
+    // on a gmpf hash whose firmware has not the calls (GmpfFirmware.LENS_MEMORY); 107-110 unbanned for this app only
     GET_SCREEN_ROTATION_INFO(GmpfIface.SYSTEM, HalCodes.SM_GET_SCREEN_ROTATION_INFO, "getScreenRotationInfo", "-"),
     SET_SCREEN_ROTATION(GmpfIface.SYSTEM, HalCodes.SM_SET_SCREEN_ROTATION, "setScreenRotation", "5..6,f:0.5..90"),
     // stock-gaps-1: the stock General page high altitude switch (MoreRepository.setHighAltitudeMode), refused on a model

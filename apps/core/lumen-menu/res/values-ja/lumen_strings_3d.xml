@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">3DではDBLEをオフにする</string>
     <string name="lumen_m_dble_off_3d_note">DLP-Link対応3Dメガネ用</string>
     <string name="lumen_m_native_fps_off_3d">3Dではオリジナルフレームレートをオフにする</string>
+    <string name="lumen_m_anti_rbe_off_3d">3Dではレインボー低減をオフにする</string>
 </resources>

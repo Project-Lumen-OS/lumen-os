@@ -26,7 +26,8 @@
     "sound.leveling": "HbMenuFeatures has no SOUND_LEVELING: not on this model's stock tree or hardware (kept off as before)",
     "picture.dynamic_contrast": "HbMenuFeatures has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
     "settings.screensaver_now": "HB keeps the system screensaver (module row, kept off as before): open for the owner",
-    "settings.screensaver_delay": "HB keeps the system screensaver (module row, kept off as before): open for the owner"
+    "settings.screensaver_delay": "HB keeps the system screensaver (module row, kept off as before): open for the owner",
+    "settings.screensaver_show": "HB has the Show choice in its own screensaver section (core dream/DreamPanelRows, the same lumen-system ScreensaverShow list), kept off here so it is not shown twice"
   },
   "keys": {"eye_gear_short": "restore_off"},
   "game_menu": {"items": ["lat", "vrr", "hfr", "pic", "dark", "ar", "aim", "fps"]},

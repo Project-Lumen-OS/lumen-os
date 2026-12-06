@@ -6,7 +6,6 @@
     <string name="files_internal">Armazenamento do projetor</string>
     <string name="files_network_sub">Pastas compartilhadas e servidores de mídia</string>
     <string name="cat_video">Vídeos</string>
-    <string name="cat_photo">Fotos</string>
     <string name="cat_archive">Arquivos compactados</string>
     <string name="kind_folder">Pasta</string>
     <string name="kind_video">Vídeo</string>

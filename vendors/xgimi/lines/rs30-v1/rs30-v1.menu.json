@@ -31,10 +31,12 @@
           "hdr10"
         ]
       }
-    }
+    },
+    "eye": {"options": ["off", "on"], "ordered": true, "note": "the old line keeps the plain switch of its stock more_eye: the follow and screen-off choice of the RS30 3.5 line (vendors/xgimi/lines/rs30) is not proven in its v1.1.47 / v1.2.27 vendors"}
   },
   "off": {
     "picture.iris_light": "the single iris (f/5.0) of G0114 / G0124 / G0125 is not the option's f/5.5 / f/7; G0115's own firmware xgimipq.db is not read (devices/_menu/stock_iris_light.tsv)",
-    "picture.anti_rbe": "no picture_anti_rbe node in the old line's tree and no supported_rainbow_reduction in its feature.xml"
+    "picture.anti_rbe": "no picture_anti_rbe node in the old line's tree and no supported_rainbow_reduction in its feature.xml",
+    "picture.anti_rbe_off_3d": "Turn off rainbow reduction in 3D needs the rainbow reduction row, which the old line's stock does not have"
   }
 }

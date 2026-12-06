@@ -239,6 +239,9 @@ def z9x_main(argv):
     ap.add_argument("--clean-delta", action="store_true",
                     help="private --image and --old-image, payload proven free of MediaTek / XGIMI bytes (delta_proof.py)")
     ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    ap.add_argument("--check-only", action="store_true",
+                    help="every check, no key (the build host, before the Mac signs): prints the recomputed digests "
+                         "PAYLOAD_DIGEST / METADATA_DIGEST and ends PAYLOAD_CHECK_OK z9x")
     a = ap.parse_args(argv)
     info = json.load(open(os.path.join(a.dir, "ota.json")))
     if info.get("variant") not in ("public", "private", "clean-delta"):
@@ -267,6 +270,11 @@ def z9x_main(argv):
                                      lambda top: check_groups(top, info), False)
     check_hashes(a.dir, info, ph, mh, "laptop")
     print(f"payload checked: system {nsize} bytes sha256 {nhash[:16]}... = --image; hashes recomputed and equal")
+    if a.check_only:
+        print("PAYLOAD_DIGEST " + ph.hex())
+        print("METADATA_DIGEST " + mh.hex())
+        print("PAYLOAD_CHECK_OK z9x")
+        return
     sign_tar.check_keys_dir(a.keys)
     key = sign_tar.release_cert(a.keys, "ota", "openssl", need_key=True)
     pub = os.path.join(tempfile.mkdtemp(prefix="lumen-ota-"), "pub.pem")
@@ -299,6 +307,9 @@ def device_main(argv):
     ap.add_argument("--image", required=True, help="the new system image as checked on the Mac")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
     ap.add_argument("--keys", help="the OTA key folder (default: the registry's keys_dir/ota)")
+    ap.add_argument("--check-only", action="store_true",
+                    help="every check, no key (the build host, before the Mac signs): prints the recomputed digests "
+                         "PAYLOAD_DIGEST / METADATA_DIGEST and ends PAYLOAD_CHECK_OK <device>")
     a = ap.parse_args(argv)
     try:
         dev = ota_conf.device(os.path.abspath(a.root), a.device)
@@ -322,6 +333,12 @@ def device_main(argv):
     check_hashes(a.dir, info, ph, mh, "build host")
     print(f"payload checked: system {nsize} bytes sha256 {nhash[:16]}... = --image; dynamic partition metadata = "
           f"ota.conf (vabc={c['vabc']}); hashes recomputed and equal")
+    if a.check_only:
+        print("PAYLOAD_DIGEST " + ph.hex())
+        print("METADATA_DIGEST " + mh.hex())
+        print(f"VERSION {info['version']} CODE {info.get('version_code')} NEW_SHA256 {info.get('new_sha256')}")
+        print("PAYLOAD_CHECK_OK " + a.device)
+        return
     try:
         key = ota_conf.signing_key(dev, a.keys)
     except ota_conf.OtaError as e:

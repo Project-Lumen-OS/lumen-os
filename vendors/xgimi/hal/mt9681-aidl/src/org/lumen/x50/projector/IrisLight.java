@@ -200,6 +200,7 @@ final class IrisLight {
         if (!on()) return Sequences.irisSend(h, level);
         int before = h.irisLevel();
         if (narrow(level) && !narrow(before)) keepOpen(h, open(before));   // still the user's open level
+        if (open(level)) dimBeforeOpening(h, before, boost);
         int back = Sequences.irisSend(h, level);
         if (narrow(back)) {
             int n = narrowLevel(back);
@@ -255,6 +256,24 @@ final class IrisLight {
         if (!fresh && level(get(OPEN))) return;
         int stored = h.lightLevel();
         if (level(stored)) put(OPEN, stored);
+    }
+
+    /**
+     * Leaving f/5.5 or f/7 for an open iris with a narrow level held above the user's open level: the open level (at
+     * most the top of the stop the light is still at) goes to the vendor's store BEFORE the iris opens. The vendor puts
+     * its stored level on when the iris opens (settings_t_chain aperture_f_num 20 / 30 / 40 -> lumens_level, extend 5),
+     * and that stored level is the narrow one the light row sent (DisplayManager 6 stores at any iris). Sent the other
+     * way round (iris first, open level after, as before this change) the narrow level runs for a moment at the open
+     * iris: a light flash whenever the narrow level is above the open one (only possible with an open level below the
+     * stop's top; X50 Ultra beta 27 report: flashes only when F2..F4 is below 5 and F5.5 / F7 is another level).
+     * This order only moves the light down at the narrow stop and then up to the open level: no step above either.
+     * The user's narrow level stays kept (the stock setter, not {@link #lightSend}).
+     */
+    private static void dimBeforeOpening(Hal h, int before, boolean boost) throws Exception {
+        if (!narrow(before) || !holding() || !tabled(h)) return;
+        int open = get(OPEN), n = narrowLevel(before);
+        if (!level(open) || n == 0 || open >= n) return;
+        Sequences.lightSend(h, Math.min(open, top(before)), boost);
     }
 
     /**

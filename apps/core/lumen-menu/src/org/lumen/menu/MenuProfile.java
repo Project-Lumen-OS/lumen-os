@@ -58,8 +58,15 @@ public final class MenuProfile {
      * RIGHT stop at its ends as stock. Without it a choice is a list of named modes that goes round ({@link #wraps}).
      */
     public static final String ORDERED = "ordered";
+    /**
+     * The option of a choice the projector's own system keeps as its factory value while that system offers no row to
+     * choose it again ({"stock": "rest"}: the RS30 eye protection mode, which the stock menu never shows but the vendor
+     * stores outside /data for both systems). The menu names it as the factory setting, so the user sees the way back,
+     * and an on switch with no mode used yet goes to it ({@link #stockOption}).
+     */
+    public static final String STOCK = "stock";
     private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "note", "summary", "support", "jack",
-            "name", "iface", "chart", ORDERED);
+            "name", "iface", "chart", ORDERED, STOCK);
     /** The vendor hotspot interface of network.hotspot (ro.vendor.wifi.sap.interface of the stock dumps: ap0). */
     private static final java.util.regex.Pattern IFACE = java.util.regex.Pattern.compile("[a-z]+[0-9]+");
     private static final Set<String> GAME_KEYS = set("enabled", "items", "themes", "cec_detect", "note", "gated", "sound",
@@ -146,6 +153,10 @@ public final class MenuProfile {
                 }
             } else if (par.containsKey("options") || par.containsKey("support")) {
                 problem(id + ": only a choice has options and support");
+            }
+            if (par.containsKey(STOCK) && !(par.get("options") instanceof List      // only a choice has options
+                    && ((List<?>) par.get("options")).contains(par.get(STOCK)))) {
+                problem(id + ": \"stock\" is only on a choice and names one of its options");
             }
             if (par.containsKey(ORDERED) && (id.kind != FeatureKind.CHOICE || !Boolean.TRUE.equals(par.get(ORDERED)))) {
                 problem(id + ": \"ordered\" is only true and only on a choice (a list of named modes has no key)");
@@ -498,6 +509,13 @@ public final class MenuProfile {
 
     /** True when some option of the choice is offered only for some kinds of content ({@link SignalRule}). */
     public boolean hasSupport(FeatureId feature) { return !supportOf(feature).isEmpty(); }
+
+    /** The choice's factory option ({@link #STOCK}), null when the profile names none. */
+    public String stockOption(FeatureId feature) {
+        if (!has(feature)) return null;
+        Object o = features.get(feature).get(STOCK);
+        return o instanceof String ? (String) o : null;
+    }
 
     public boolean ordered(FeatureId feature) {
         return has(feature) && feature.kind == FeatureKind.CHOICE && Boolean.TRUE.equals(features.get(feature).get(ORDERED));

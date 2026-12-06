@@ -16,5 +16,9 @@ public class SystemProperties {
         return "1".equals(v) || "true".equals(v) || "y".equals(v) || "yes".equals(v) || "on".equals(v);
     }
 
+    public static int getInt(String k, int def) {
+        try { return Integer.parseInt(P.get(k).trim()); } catch (RuntimeException e) { return def; }
+    }
+
     public static void set(String k, String v) { P.put(k, v); }
 }

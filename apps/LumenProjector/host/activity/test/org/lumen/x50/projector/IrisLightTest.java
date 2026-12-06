@@ -46,6 +46,7 @@ public final class IrisLightTest {
     public static void main(String[] a) throws Exception {
         unitReader();
         unitRefusals();
+        perMilleNames();
         X50FeaturesTest.unitDir = SLAVA;
         for (String m : new String[]{"G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0115", "G0104", "G0170",
                 "G0114", "G0109"}) {
@@ -61,6 +62,7 @@ public final class IrisLightTest {
         tops(X50);
         modes(X50);
         holds(X50);
+        openOrder(X50);
         staleGetter(X50);
         off(X50);
         edges(X50);
@@ -199,6 +201,40 @@ public final class IrisLightTest {
     /** The red current of level 1 of the first table of a wbElecs file (after the level 0 entry), as group 1. */
     private static final String LEVEL1 = "(\\},\\{\"luminance\":[^,]*,\"electric\":\\{\"s16R\":)";
 
+    /**
+     * iris-flash-1206: a unit of the RS30 Flagship line names its tables by the stop's per mille
+     * (G0171 stock dump LR-3WT772: wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json, zoom segments 0 and 1.35 of its
+     * aperture.ini). The reader takes those where the step name is absent, from the same aperture.ini data (segments,
+     * per mille curve), never a model check; a missing segment still refuses. Here Slava's 1.2x tables stand in for the
+     * contents (f/5.5 8, f/7 7), with the G0171 aperture.ini curves.
+     */
+    static void perMilleNames() throws Exception {
+        File d = tmp();
+        String ini = "[APERTURE_TYPE]\napertureType = 3;\n[APERTURE_MODE_INFORMATION]\n"
+                + "apertureBasedOnZoomRatioSegNums = 2;\napertureOnZoomRatio_1 = 0;\n"
+                + "aperturePerMillCurve =              {1000,  800,    600,    400,    200};\n"
+                + "apertureStepIris1CurveZoomSeg_1 =   {37,    13,     9,      6,      1};\n"
+                + "apertureStepIris2CurveZoomSeg_1 =   {0,     0,     18,      28,     45};\n"
+                + "apertureOnZoomRatio_2 = 1.35;\n"
+                + "apertureStepIris1CurveZoomSeg_2 =  {37,    13,     9,       8,      0};\n"
+                + "apertureStepIris2CurveZoomSeg_2 =  {0,     0,     18,      25,     45};\n";
+        Files.write(new File(d, UnitLaserTables.APERTURE).toPath(), ini.getBytes("UTF-8"));
+        File f55 = new File(SLAVA, "wbElecsEN_LENS_THREE_SEG_iris0LvL1200_iris1LvL4_iris2LvL25.json");
+        File f70 = new File(SLAVA, "wbElecsEN_LENS_THREE_SEG_iris0LvL1200_iris1LvL0_iris2LvL27.json");
+        for (String zoom : new String[]{"0", "1350"}) {
+            Files.copy(f55.toPath(), new File(d, "wbElecsEN_LENS_THREE_SEG_iris0LvL" + zoom + "_iris1LvL400.json").toPath());
+            Files.copy(f70.toPath(), new File(d, "wbElecsEN_LENS_THREE_SEG_iris0LvL" + zoom + "_iris1LvL200.json").toPath());
+        }
+        Files.write(new File(d, UnitLaserTables.DONE).toPath(), new byte[0]);
+        UnitLaserTables u = UnitLaserTables.read(d);
+        ok("per mille names: read from the aperture.ini segments 0 and 1350", u != null
+                && u.at(IrisLight.F5_5).size() == 2 * UnitLaserTables.read(SLAVA).at(IrisLight.F5_5).size() / 5);
+        ok("per mille names: the tops of those tables (f/5.5 8, f/7 7)", u != null && IrisLight.cap(u.at(IrisLight.F5_5)) == 8
+                && IrisLight.cap(u.at(IrisLight.F7)) == 7);
+        new File(d, "wbElecsEN_LENS_THREE_SEG_iris0LvL1350_iris1LvL200.json").delete();
+        ok("per mille names: a stop missing in one zoom segment still refuses", UnitLaserTables.read(d) == null);
+    }
+
     /** Any gap or another shape: no tables, so the option is not offered (the stock lock). */
     static void unitRefusals() throws Exception {
         ok("refused: no folder, an empty folder", UnitLaserTables.read(null) == null
@@ -227,7 +263,12 @@ public final class IrisLightTest {
             if (n.startsWith("wbElecs")) f.renameTo(new File(d, n.replaceAll("_iris1LvL0_iris2LvL[0-9]+", "_iris1LvL200")
                     .replaceAll("_iris1LvL4_iris2LvL[0-9]+", "_iris1LvL400")));
         }
-        ok("refused: tables named by the per mille value (no live key of that form)", UnitLaserTables.read(d) == null);
+        // iris-flash-1206: the reader now takes the RS30 Flagship per mille names too (perMilleNames);
+        // the option stays off on that line by its model data (StockIrisLight: G0155 / G0169 / G0171 not listed)
+        // until a live vendor log shows it drives these files. Slava's X50 renamed this way therefore reads.
+        ok("per mille names read; the RS30 Flagship models stay without the option (model data)",
+                UnitLaserTables.read(d) != null && !StockIrisLight.has("G0155") && !StockIrisLight.has("G0171")
+                        && !StockIrisLight.has("G0169"));
         d = copy(SLAVA);
         Files.write(new File(d, UnitLaserTables.OTA).toPath(), "[{\"key\": \"EN_LENS_FIVE_SEG+EN_LUMENS_MOVIE\"}]"
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -383,7 +424,7 @@ public final class IrisLightTest {
                 && l.indexOf("SetIrisLevel(70)") >= 0 && l.indexOf("setDlpLumensLevel(6)") > l.indexOf("SetIrisLevel(70)"));
         r.hal.log.clear();
         r.set(FeatureId.PICTURE_IRIS, "f4");
-        ok(m + ": on: back at f/4.0 the open level 4 put back (the vendor put the stored 6 on), read back, forgotten",
+        ok(m + ": on: back at f/4.0 the open level 4 put back (sent before the iris opens), read back, forgotten",
                 r.hal.applied == 4 && r.hal.light == 4 && has(r.hal.log, "setDlpLumensLevel(4)")
                 && Integer.valueOf(0).equals(st.get(IrisLight.OPEN)));
         ok(m + ": on: at f/4.0 the full range (no top)", r.read().top(FeatureId.LAMP) == null);
@@ -600,6 +641,61 @@ public final class IrisLightTest {
                     && !has(r.hal.log, "setDlpLumensLevel"));
             r.hal.lensDisp = 0;
         }
+        r.set(FeatureId.PICTURE_IRIS_LIGHT, "off");
+        noStore();
+    }
+
+    /**
+     * iris-flash-1206 (X50 Ultra beta 27, Slava: flashes only when the level at F2..F4 is below 5 and F5.5 / F7 has
+     * another level): opening the iris from f/5.5 with a narrow level above the open one must never run the light above
+     * the open level at the open iris. The vendor puts its STORED level on when the iris opens, and that is the narrow
+     * level the light row stored; so the open level goes to the store first (at the narrow stop), then the iris opens.
+     * The other way round (open level above the narrow one) needs no extra write: the light only goes up.
+     */
+    static void openOrder(String m) throws Exception {
+        Map<String, Integer> st = store();
+        X50FeaturesTest.Rig r = rig(m);
+        r.set(FeatureId.PICTURE_IRIS_LIGHT, "on");
+        r.set(FeatureId.LAMP, "3");                               // the open level, below the f/5.5 top
+        r.set(FeatureId.PICTURE_IRIS, "f5_5");
+        r.set(FeatureId.LAMP, "5");                               // the narrow level, above the open one
+        ok(m + ": order: at f/5.5 the narrow 5 runs, the open 3 kept", r.hal.applied == 5 && r.hal.iris == 55
+                && Integer.valueOf(3).equals(st.get(IrisLight.OPEN)) && Integer.valueOf(5).equals(st.get(IrisLight.NARROW)));
+        r.hal.lightTrace.clear();
+        r.hal.log.clear();
+        r.set(FeatureId.PICTURE_IRIS, "f4");
+        int maxOpen = 0;
+        StringBuilder t = new StringBuilder();
+        for (int[] e : r.hal.lightTrace) {
+            t.append(e[0]).append(':').append(e[1]).append(' ');
+            if (IrisLight.open(e[0])) maxOpen = Math.max(maxOpen, e[1]);
+        }
+        ok(m + ": order: f/5.5 -> f/4.0 never runs the light above the open 3 at the open iris (" + t + ")",
+                maxOpen == 3 && r.hal.applied == 3 && r.hal.light == 3 && r.hal.iris == 40);
+        ok(m + ": order: the open level went to the store before the iris opened " + r.hal.log,
+                r.hal.log.indexOf("setDlpLumensLevel(3)") >= 0
+                        && r.hal.log.indexOf("setDlpLumensLevel(3)") < r.hal.log.indexOf("SetIrisLevel(40)")
+                        && count(r.hal.log, "setDlpLumensLevel(") == 1);
+        ok(m + ": order: the user's narrow 5 is still kept, the open level forgotten as put back",
+                Integer.valueOf(5).equals(st.get(IrisLight.NARROW)) && st.getOrDefault(IrisLight.OPEN, 0) == 0);
+        r.set(FeatureId.PICTURE_IRIS, "f5_5");
+        ok(m + ": order: back into f/5.5 the narrow 5 again", r.hal.applied == 5);
+        r.set(FeatureId.PICTURE_IRIS, "f7");
+        r.hal.log.clear();
+        r.set(FeatureId.PICTURE_IRIS, "f5_5");
+        ok(m + ": order: narrow to narrow writes no open level first", count(r.hal.log, "setDlpLumensLevel(3)") == 0);
+        // the other way round: an open level above the narrow one, the light only goes up when the iris opens
+        r.set(FeatureId.PICTURE_IRIS, "f4");
+        r.set(FeatureId.LAMP, "7");
+        r.set(FeatureId.PICTURE_IRIS, "f5_5");
+        r.hal.lightTrace.clear();
+        r.hal.log.clear();
+        r.set(FeatureId.PICTURE_IRIS, "f4");
+        int max = 0;
+        for (int[] e : r.hal.lightTrace) if (IrisLight.open(e[0])) max = Math.max(max, e[1]);
+        ok(m + ": order: open 7 above narrow 5: no write before the iris, light up to 7 " + r.hal.log,
+                max == 7 && r.hal.applied == 7 && r.hal.log.indexOf("SetIrisLevel(40)") < r.hal.log.indexOf("setDlpLumensLevel(7)")
+                        && count(r.hal.log, "setDlpLumensLevel(") == 1);
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "off");
         noStore();
     }

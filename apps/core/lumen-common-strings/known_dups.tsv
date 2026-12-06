@@ -85,7 +85,6 @@ Hide details	apps/installer:about_log_hide apps/live-installer:btn_hide_details	
 High	apps/core/lumen-common-strings:lumen_high apps/core/lumen-common-strings:lumen_high_2	translations differ: be it ja pl pt pt-rBR ru uk
 Home screen	apps/core/lumen-common-strings:lumen_home_screen apps/core/lumen-common-strings:lumen_home_screen_2 apps/core/lumen-common-strings:lumen_home_screen_3	translations differ: fr kk
 How to go back	apps/installer:about_back_title apps/live-installer:about_back_title	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_back_title(1) apps/live-installer:about_back_title(1)
-In Lumen OS Live just restart the projector. It goes back to the XGIMI system.	apps/installer:about_back_1 apps/live-installer:about_back_1	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_back_1(1) apps/live-installer:about_back_1(1)
 Input	apps/core/lumen-common-strings:lumen_input apps/core/lumen-common-strings:lumen_input_2 apps/core/lumen-signal:lumen_signal_sec_input	not in all 17 locales: apps/core/lumen-signal:lumen_signal_sec_input(1); translations differ: be ru uk
 Input source	apps/home:source_title apps/core/lumen-menu:lumen_m_sec_source	translations differ: ar de zh-rTW
 Install	apps/files:files_install apps/live-installer:btn_install	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:btn_install(1)
@@ -136,7 +135,6 @@ Pause	apps/installer:btn_pause apps/core/lumen-common-strings:lumen_pause	in an 
 Paused	apps/LumenProjector/core:voice_paused apps/core/lumen-updater:dl_paused	translations differ: ar de es fr it ja kk ko pl pt pt-rBR
 Peace of mind mode	apps/LumenProjector/host/activity:eye_mode_full apps/LumenProjector/host/activity:eye_on_full apps/core/lumen-menu:lumen_m_eye_rest	pt and pt-rBR differ
 Performance	apps/core/lumen-common-strings:lumen_performance apps/core/lumen-common-strings:lumen_performance_2	translations differ: ru
-Photos	apps/files:cat_photo apps/home:photos_dream_label	same translations
 Picture	apps/core/lumen-common-strings:lumen_picture apps/core/lumen-menu:lumen_gm_group_picture apps/core/lumen-menu:lumen_m_hdr_image	translations differ: be ja kk ko ru zh-rCN zh-rTW
 Picture mode	apps/core/lumen-common-strings:lumen_picture_mode apps/core/lumen-menu:lumen_gm_pic	translations differ: be fr kk ko ru zh-rCN zh-rTW
 Position	apps/core/lumen-common-strings:lumen_position apps/core/lumen-sensors:lumen_sensors_sec_position	not in all 17 locales: apps/core/lumen-sensors:lumen_sensors_sec_position(1)
@@ -196,7 +194,6 @@ USB drive	apps/home:bk_usb apps/home:usb_drive	translations differ: ar de it ja 
 Video	apps/files:kind_video apps/home:folder_video support/apps/LumenInfo:sec_video	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:sec_video(1); translations differ: pl
 What happens	apps/installer:about_what_title apps/live-installer:about_what_title	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_what_title(1) apps/live-installer:about_what_title(1)
 Wi-Fi	apps/core/lumen-about:lumen_about_wifi apps/core/lumen-menu:lumen_m_hotspot_wifi	in an app with English and Russian only: apps/core/lumen-about; translations differ: zh-rCN
-XGIMI firmware: %1$s	apps/installer:about_stock apps/live-installer:about_stock	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_stock(1) apps/live-installer:about_stock(1)
 Yellow	apps/LumenProjector/core:p6_amb_c_yellow apps/core/lumen-common-strings:lumen_yellow	translations differ: ja zh-rCN zh-rTW
 address %1$s	support/apps/LumenInfo:v_phys_addr apps/core/lumen-signal:lumen_signal_port_address	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:v_phys_addr(1) apps/core/lumen-signal:lumen_signal_port_address(1)
 always	support/apps/LumenInfo:v_match_always support/apps/LumenInfo:v_surround_always	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:v_match_always(1) support/apps/LumenInfo:v_surround_always(1)

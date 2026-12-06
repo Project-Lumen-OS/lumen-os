@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">Desactivar DBLE en 3D</string>
     <string name="lumen_m_dble_off_3d_note">Para gafas 3D DLP-Link</string>
     <string name="lumen_m_native_fps_off_3d">Desactivar la frecuencia de imagen original en 3D</string>
+    <string name="lumen_m_anti_rbe_off_3d">Desactivar la reducción del arcoíris en 3D</string>
 </resources>

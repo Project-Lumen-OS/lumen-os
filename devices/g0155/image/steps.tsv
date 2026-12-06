@@ -17,7 +17,7 @@
 # Flags: test (tN: network adb with no key prompt, x50_netadb.rc and rs30_prop.txt, never released) or pub (a release
 # version: rs30_prop_pub.txt, no network adb, adb asks for the computer's key; network debugging is the user's switch,
 # as on the X50), unsigned (--unsigned: the same tree without the stage, a host build check only).
-*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_nui.rc	xgimi_compat_public.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv
+*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_nui.rc	xgimi_compat_public.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	vendor_log_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv
 !unsigned	need	signed_stage/SHA256SUMS	signed_stage/apps/X50EyeGuard.apk	signed_stage/apps/X50Projector.apk	signed_stage/apps/X50PowerOverlay.apk	signed_stage/apps/X50TvInput.apk	signed_stage/apps/LumenKeyboard.apk	signed_stage/base_signed/base_signed.tsv
 !unsigned	need	signed_stage/apps/Z9xSetup.apk	signed_stage/apps/Z9xHome.apk	signed_stage/apps/LumenMiracast.apk	signed_stage/apps/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk	signed_stage/apps/Z9xAirPlay.apk
 !unsigned	need	signed_stage/apps/LumenFiles.apk
@@ -48,7 +48,7 @@
 !unsigned	keep_rules	debloat_launcher.txt	{sys}/framework/oat/arm/services.odex	product/priv-app/TvProvision
 !unsigned	remove	debloat_launcher.txt	{sys}
 !unsigned	rm	{sys}/product/priv-app/TvProvision
-*	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}
+*	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}	VENDOR={in}/vendor_log_prop.txt
 # the one first-start setting of every image (devices/_image/first_start_prop.txt): English over the vendor's Chinese,
 # no fixed time zone over its Asia/Shanghai
 *	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
@@ -74,6 +74,14 @@ test	place	x50_netadb.rc	{sys}/etc/init/x50_netadb.rc	0644	0	0	{LABEL}
 *	label	{sys}/etc/lumen	{LABEL}
 *	place	lumen_hdmirx.rc	{sys}/etc/init/lumen_hdmirx.rc	0644	0	0	{LABEL}
 *	place	lumen_hdmirx.sh	{sys}/etc/lumen/lumen_hdmirx.sh	0755	0	0	{LABEL}
+# the user's XGIMI picture settings in Lumen OS Live (vendors/xgimi/image/lumen_carry.sh, the copy Lumen OS Live's
+# app makes on the XGIMI system): loaded at post-fs-data before the vendor opens its picture store
+*	need	lumen_carry.rc	lumen_carry.sh
+*	sh_n	lumen_carry.sh
+*	line	lumen_carry.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_carry.sh load
+*	line	lumen_carry.sh	DB=xgimidisp.db
+*	place	lumen_carry.rc	{sys}/etc/init/lumen_carry.rc	0644	0	0	{LABEL}
+*	place	lumen_carry.sh	{sys}/etc/lumen/lumen_carry.sh	0755	0	0	{LABEL}
 # the problem report log helper of every image (apps/core/lumen-report/image, staged for every device by
 # tools/build/build.py COMMON_FILES): a root oneshot that hands the report app the scrubbed system log without a dialog
 *	need	lumen_report.rc	lumen_report.sh

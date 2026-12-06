@@ -215,6 +215,11 @@ def main(argv):
         d = build.descriptor(root, c)
         files = staged_paths(build, root, d)
         rels = release_versions(d)
+        live = recipe.layered.effective(os.path.join(root, "devices", c, "device.conf")).get("install_flow") == "live"
+        if not rels and live and d.raw.get("ota_channel") == "none":
+            if not a.quiet:
+                print("ok   %s: Lumen OS Live test images only (install_flow live, ota_channel none)" % c)
+            continue
         if not rels:
             conv = CONVERTERS.get(c)
             if conv and os.path.isfile(os.path.join(root, conv[0])) and conv[1] in open(os.path.join(root, conv[0]), encoding="utf-8").read():

@@ -2,6 +2,15 @@
 
 [English](README.md) | Русский
 
+<p align="center">
+  <a href="#поддержать-проект"><img src="docs/repo/support/banner-ru.svg" width="100%" alt="Поддержать Lumen OS: все донаты идут на быстрый компьютер для сборки"></a>
+</p>
+<p align="center">
+  <a href="https://send.leobank.az/moneybox/W8IoNRjea6"><img src="https://img.shields.io/badge/💳_Любая_карта-Поддержать-ff3d8b?style=for-the-badge" alt="Поддержать любой картой"></a>
+  <a href="https://pay.cloudtips.ru/p/723aaba1"><img src="https://img.shields.io/badge/🇷🇺_Карты_РФ_·_СБП-Поддержать-0f9d58?style=for-the-badge" alt="Поддержать картой РФ или через СБП"></a>
+  <a href="#поддержать-проект"><img src="https://img.shields.io/badge/🪙_USDT_·_TON-Крипта-6d4dff?style=for-the-badge" alt="Поддержать криптой"></a>
+</p>
+
 Lumen OS это бесплатная кастомная прошивка для проекторов XGIMI: Android TV 14 на основе LineageOS 21, на русском языке,
 со своим главным экраном, быстрым меню и настройками проектора. Работает на XGIMI Z9X, Z9X HB, X50 Ultra, Play 6, RS30,
 TITAN, MIRA и AURA, список ниже. Сайт и инструкция по установке: [lumen-os.net](https://lumen-os.net/).
@@ -82,8 +91,36 @@ Lumen OS обновляется сама. Программа обновлени�
 
 ## Поддержать проект
 
-Lumen OS бесплатна и никогда не продаётся. Если она дала проектору вторую жизнь,
-[поддержите проект картой или криптой](https://lumen-os.net/#donate).
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Smiling%20Face%20with%20Hearts.png" alt="Спасибо" width="80" />
+
+**❤️ Если Lumen OS подарила вашему проектору вторую жизнь, поддержите проект!**
+
+Lumen OS бесплатна и никогда не продаётся. Её делают в свободное время на медленном компьютере, где один образ собирается часами.<br>
+Все донаты идут на **быстрый компьютер для сборки** 🚀: обновления и новые проекторы выйдут быстрее.
+
+<br>
+
+### 💳 Картой
+
+[![Любой банковской картой](https://img.shields.io/badge/💳_Любая_карта-Копилка-ff69b4?style=for-the-badge)](https://send.leobank.az/moneybox/W8IoNRjea6)
+[![Карты РФ и СБП](https://img.shields.io/badge/🇷🇺_Карты_РФ_·_СБП-CloudTips-0f9d58?style=for-the-badge)](https://pay.cloudtips.ru/p/723aaba1)
+
+<br>
+
+### 🪙 Или криптой
+
+| Валюта | Сеть | Адрес | QR |
+|:------:|:----:|:------|:--:|
+| **USDT** | TRC20 (только TRON) | `TRjBAWuPa7WjdsATNkgwy955imhobH6sQV` | <img src="docs/repo/support/usdt-trc20.png" width="110" alt="QR USDT TRC20"> |
+| **TON**, **USDT** | TON | `UQA2yAApJyyZ_vOYwrM6E0K2hwmn_35Y7m68UbCN6Y_A1L6x` | <img src="docs/repo/support/ton.png" width="110" alt="QR TON"> |
+
+⚠️ Проверьте сеть перед отправкой. USDT в сетях ERC20 или BEP20 на адрес TRON потеряется.
+
+**🙏 Спасибо!**
+
+</div>
 
 ## Лицензия
 
@@ -93,7 +130,7 @@ Lumen OS создал Kamal Muradov. Собственный код проект�
 
 - Можно бесплатно пользоваться дома, для учёбы, как хобби и в некоммерческих организациях, например в школах
   и благотворительных фондах.
-- Можно менять под себя и изучать, как всё устроено.
+- Можно читать исходный код и изучать, как всё устроено.
 - Можно делиться официальными сборками без изменений, вместе с лицензией и файлом [NOTICE](NOTICE).
 - Нельзя использовать в коммерческих целях: продавать, брать деньги за установку, использовать в работе
   компании, делать на основе проекта платные дополнения или услуги.

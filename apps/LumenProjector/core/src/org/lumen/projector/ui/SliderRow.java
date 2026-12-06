@@ -67,6 +67,9 @@ public class SliderRow extends Row {
 
     public SliderRow setCommitDelay(long ms) { commitDelay = Math.max(0, ms); return this; }
 
+    /** The rest after the last step before {@link OnSlide#onCommit} runs. */
+    public long commitDelay() { return commitDelay; }
+
     /** Read-back value (no listener call). Pass null for unknown. */
     public SliderRow setValue(Integer v) {
         known = v != null;

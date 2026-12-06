@@ -132,7 +132,7 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/z9x-gapps-sys
 !members	sub_file	{t}/ota_props.txt	{t}/ota_props.txt	^ro\.z9x\.ota\.manifest_url=.*/update-stable\.json$	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json	1
 !members	line	{t}/ota_props.txt	ro.z9x.build_id={build_id}
 !members	line	{t}/ota_props.txt	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json
-!members	join	{t}/product_tail.txt	devices/g0082/image/product_prop_v1.txt	devices/g0082/image/z9x_uires/product_prop.txt	devices/g0082/image/self_ota_head.txt	{t}/ota_props.txt	devices/g0082/image/self_edition_props.txt	devices/_image/first_start_prop.txt
+!members	join	{t}/product_tail.txt	devices/g0082/image/product_prop_v1.txt	vendors/xgimi/image/vendor_log_prop.txt	devices/g0082/image/z9x_uires/product_prop.txt	devices/g0082/image/self_ota_head.txt	{t}/ota_props.txt	devices/g0082/image/self_edition_props.txt	devices/_image/first_start_prop.txt
 !members	tar_resub	system/build.prop	^# end of file$	@file(devices/g0082/image/build_prop_v1.txt)\n# end of file
 !members	tar_resub	system/product/etc/build.prop	^# end of file$	@file({t}/product_tail.txt)\n# end of file
 !members	tar_resub	system/product/etc/build.prop	^bluetooth\.device\.class_of_device=90,2,12$	bluetooth.device.class_of_device=44,4,60
@@ -178,6 +178,8 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/z9x-gapps-sys
 !members	spec	K	system/build.prop	^ro\.(product\.system\.|system\.build\.)|^ro\.build\.(id|tags|type|version\.(release|sdk|security_patch|release_or_codename|codename))$|^ro\.build\.(flavor|description|product|characteristics|fingerprint)$
 !members	spec	K	system/product/etc/build.prop	^ro\.product\.(product\.|build\.)|^ro\.build\.characteristics$
 !members	spec_file	T	system/product/etc/build.prop	devices/_image/first_start_prop.txt
+# the XGIMI vendor's debug log tags at INFO (the one list of every XGIMI image)
+!members	spec_file	T	system/product/etc/build.prop	vendors/xgimi/image/vendor_log_prop.txt
 !members	spec	X	system/product/etc/build.prop	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-stable.json
 !members	spec	X	system/product/etc/build.prop	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-public.json
 !members	spec	X	system/product/etc/build.prop	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-stable-nogms.json

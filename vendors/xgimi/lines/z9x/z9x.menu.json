@@ -93,7 +93,8 @@
     "settings.colour_vision": "the G0082 stock tree has no colour vision row (module row, kept off as before): open for the owner",
     "picture.dynamic_contrast": "Z9xFeatures has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
     "settings.screensaver_now": "Z9X keeps the system screensaver (module row, kept off as before): open for the owner",
-    "settings.screensaver_delay": "Z9X keeps the system screensaver (module row, kept off as before): open for the owner"
+    "settings.screensaver_delay": "Z9X keeps the system screensaver (module row, kept off as before): open for the owner",
+    "settings.screensaver_show": "Z9X has the Show choice in its own screensaver section (core dream/DreamPanelRows, the same lumen-system ScreensaverShow list), kept off here so it is not shown twice"
   },
   "hints": {
     "keystone.curtain": null

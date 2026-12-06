@@ -8,7 +8,7 @@
 *	sha	com.android.wifi.capex	{WIFI_APEX_SHA}
 *	sha	service-wifi.odex	{WIFI_ODEX_SHA}
 *	sha	service-wifi.vdex	{WIFI_VDEX_SHA}
-*	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	z9x_gapps.sh	first_start_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay_libs.py	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
+*	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	z9x_gapps.sh	first_start_prop.txt	vendor_log_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay_libs.py	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
 *	need	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl
 *	need	stage/Z9xProjector.apk	stage/Z9xHome.apk	stage/Z9xSetup.apk	stage/Z9xTvInput.apk	stage/Z9xAirPlay.apk	stage/Z9xFrameworkKeysOverlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenFiles.apk	stage/base_signed/base_signed.tsv
 *	sh_n	nui_fifo.sh
@@ -28,7 +28,7 @@
 !image	remove	remove.txt	{root}
 !image	base_signed	stage/base_signed	{mb}	{root}	keep	system/framework/framework-res.apk	system/etc/selinux/plat_mac_permissions.xml	system/apex/com.android.permission.apex
 !image	zip_empty	{sys}/etc/security/otacerts.zip
-!image	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}
+!image	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}	VENDOR={in}/vendor_log_prop.txt
 !image	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
 # the projector app (the model's HIDL table and menu), AirPlay and the HDMI input app at their Z9X paths; the base's
 # odex and vdex are for the 1.0.9 dex, so they go and ART compiles the new apps itself
@@ -95,6 +95,14 @@
 !image	label	{sys}/etc/lumen	{LABEL}
 !image	place	lumen_hdmirx.rc	{sys}/etc/init/lumen_hdmirx.rc	0644	0	0	{LABEL}
 !image	place	lumen_hdmirx.sh	{sys}/etc/lumen/lumen_hdmirx.sh	0755	0	0	{LABEL}
+# the user's XGIMI picture settings in Lumen OS Live (vendors/xgimi/image/lumen_carry.sh, the copy Lumen OS Live's
+# app makes on the XGIMI system): loaded at post-fs-data before the vendor opens its picture store
+*	need	lumen_carry.rc	lumen_carry.sh
+*	sh_n	lumen_carry.sh
+*	line	lumen_carry.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_carry.sh load
+*	line	lumen_carry.sh	DB=xgimidisp.db
+!image	place	lumen_carry.rc	{sys}/etc/init/lumen_carry.rc	0644	0	0	{LABEL}
+!image	place	lumen_carry.sh	{sys}/etc/lumen/lumen_carry.sh	0755	0	0	{LABEL}
 # the problem report log helper of every image (apps/core/lumen-report/image, staged for every device by
 # tools/build/build.py COMMON_FILES): a root oneshot that hands the report app the scrubbed system log without a dialog
 *	need	lumen_report.rc	lumen_report.sh

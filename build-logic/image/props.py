@@ -11,7 +11,9 @@ Edits of a base image's two build.prop files (the images composed on another mod
                   image)
   props.py apply|check ... KEY=VALUE ...    trailing words fill @KEY@ in EDITS (one prop file for a family of
                   models names the model so); MARK= is the comment line above the MODEL lines, else the staged
-                  descriptor's var.PROPMARK (build.conf next to this file)
+                  descriptor's var.PROPMARK (build.conf next to this file); VENDOR= names the vendor's prop rows
+                  (vendors/<vendor>/image/vendor_log_prop.txt): each KEY=VALUE row is one more product edit
+                  +KEY=VALUE, after the edits of EDITS (the same rows a props.tsv recipe takes with its rows op)
   props.py model  MODEL STOCK_MODEL_PROP    MODEL is exactly the rule's subset of the stock file (the dump)
 EDITS: KEY=VALUE edits under [system] / [product] (+KEY=VALUE adds a key the base lacks, -KEY drops one), with @V@,
 @BID@, @VC@ (the O1 version code of a release V), @UTC@ / @DATE@ (the build id's minute) and @KEY@ of the words.
@@ -150,6 +152,26 @@ def about_row(edits, path):
     if len(names) != 1:
         die("%s: %d %s edits, the About row needs exactly one" % (path, len(names), about_version.VERSION_KEY))
     edits["system"].append(("set", about_version.KEY, about_version.value(names[0])))
+
+
+def vendor_rows(subs):
+    """VENDOR=FILE (popped from the words): FILE's KEY=VALUE rows as product adds, the vendor-wide lines of every image
+    of that vendor (comment and empty lines skipped)"""
+    path = subs.pop("VENDOR", None)
+    if path is None:
+        return []
+    out = []
+    for n, raw in enumerate(open(path, encoding="utf-8"), 1):
+        line = raw.rstrip("\n")
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        k, eq, val = line.partition("=")
+        if not eq or not KEY.match(k):
+            die("%s:%d: not KEY=VALUE" % (path, n))
+        out.append(("add", k, val))
+    if not out:
+        die("%s: no KEY=VALUE row" % path)
+    return out
 
 
 def read_model(path):
@@ -448,7 +470,9 @@ def main(a):
     if len(a) == 7 and a[0] == "apply":
         _, ed, mo, sp, pp, v, bid = a
         mark = model_mark(subs)
+        ven = vendor_rows(subs)
         e = read_edits(ed, v, bid, subs)
+        e["product"] += ven
         m = read_model(mo)
         for path, sec, mod in ((sp, "system", None), (pp, "product", m)):
             base = load(path)
@@ -461,7 +485,9 @@ def main(a):
     if len(a) in (9, 10) and a[0] == "check":
         _, ed, mo, bs, bp, ns, np_, v, bid = a[:9]
         mark = model_mark(subs)
+        ven = vendor_rows(subs)
         e = read_edits(ed, v, bid, subs)
+        e["product"] += ven
         m = read_model(mo)
         bad = 0
         for b, n, sec, mod in ((bs, ns, "system", None), (bp, np_, "product", m)):

@@ -130,6 +130,7 @@ catalogue
     picture.reset_all action wide/small/round
     picture.dble_off_3d toggle small/wide/round
     picture.native_fps_off_3d toggle small/wide/round
+    picture.anti_rbe_off_3d toggle small/wide/round
     picture.style_filter choice wide/small/round
     picture.anti_rbe toggle small/wide/round
     picture.anti_rbe_mode choice wide/small/round

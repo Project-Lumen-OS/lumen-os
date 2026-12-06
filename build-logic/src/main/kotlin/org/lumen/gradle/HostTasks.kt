@@ -80,8 +80,8 @@ abstract class DoctorTask : DefaultTask() {
 
 /**
  * sdk: the Android SDK parts the APK step compiles and signs with (platform android-34, build-tools 36.0.0), installed
- * by the SDK's own sdkmanager when the host lacks them, and the framework header jar (apps/sdk; a tree that does not
- * carry it fetches it with apps/sdk/fetch.sh). Nothing happens when everything is there.
+ * by the SDK's own sdkmanager when the host lacks them, and the framework header jar (apps/sdk, an untracked input:
+ * a checkout without it stops here and names it). Nothing happens when everything is there.
  */
 abstract class SdkTask : DefaultTask() {
     @get:Internal
@@ -111,9 +111,8 @@ abstract class SdkTask : DefaultTask() {
         }
         val jar = File(gsi.get(), "apps/sdk/framework-full-headers.jar")
         if (!jar.isFile) {
-            val fetch = File(gsi.get(), "apps/sdk/fetch.sh")
-            if (!fetch.isFile) throw GradleException("sdk: no $jar and no apps/sdk/fetch.sh to fetch it")
-            if (Proc.run(listOf("sh", fetch.path), gsi.get()) != 0) throw GradleException("sdk: apps/sdk/fetch.sh failed")
+            throw GradleException("sdk: no $jar (an untracked input of the framework build: copy it from the main " +
+                "checkout or the runner's input store, it is never fetched)")
         }
         println("ok    apps/sdk/framework-full-headers.jar")
     }

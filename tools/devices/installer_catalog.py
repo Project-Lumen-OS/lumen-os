@@ -60,22 +60,34 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            own has no file. The address must name its version and build time (..._6.15.62_20260325-154151/), and a
            higher version must be built later, else the version number says nothing about what the stick takes.
 
-  files    two files from one build, one serial: catalog.json for Lumen Installer 1.0.3, which refuses that WHOLE file
-           for a model code other than a G and four digits, so it holds the G rows only; catalog-v2.json for 1.0.4 and
-           later, every row (a capital letter and four digits). Each file has its own serial: the app keeps and
-           compares a copy of the file it reads only, so --live checks each file against its own live copy
+  live     Lumen Installer 1.0.15 (catalog-v3.json) knows no model and no maker: every row says how to recognise its
+           projector and how to work with its stock system, from its vendor's vendors/<vendor>/live.conf (maker,
+           model_props, stock_prop, root, product_prop, config_file): "match" (one rule set per model property, the
+           property equal to the model code), "maker", "stock_prop", "root" (a stock init service that runs a command
+           property as root, or the stock adb), "product_prop", "config_file" (a row with config_check);
+           catalog.conf note.<lang> = TEXT gives the row a "note" the app shows with the model (a first test build:
+           what it cannot do yet). The catalog's "makers" (every live.conf) name a projector no row matches yet
 
-    installer_catalog.py build [--serial N] [--out-dir DIR] [--out FILE] [--out-v2 FILE] [--live DIR]
+  files    three files from one build, one serial: catalog.json for Lumen Installer 1.0.3, which refuses that WHOLE
+           file for a model code other than a G and four digits, so it holds the G rows only; catalog-v2.json for 1.0.4
+           to 1.0.14, which refuse it for a code other than a capital letter and four digits or a stock version without
+           its v; catalog-v3.json for 1.0.15 and later, every row with its live keys (a capital letter and 3 to 11
+           capitals or digits). The older apps have one stock system in code (LEGACY): a row goes into their files
+           (without the live keys) only when its live keys say exactly that (needs())
+           Each file has its own serial: the app keeps and compares a copy of the file it reads only, so --live checks
+           each file against its own live copy
+
+    installer_catalog.py build [--serial N] [--out-dir DIR] [--out FILE] [--out-v2 FILE] [--out-v3 FILE] [--live DIR]
                                [--from DIR] [--record DIR] [--cache FILE]
-        --out-dir DIR   DIR/catalog.json and DIR/catalog-v2.json; --out FILE = catalog.json only (also the default
-                        on stdout), --out-v2 FILE = catalog-v2.json only; --live DIR holds the live files (the index
-                        release): per file the serial may not go back, changed rows need a newer one, the changed
-                        models are printed
-    installer_catalog.py check FILE [--v2] [--from DIR]   FILE says the same as a fresh build (the serial aside)
+        --out-dir DIR   DIR/catalog.json, DIR/catalog-v2.json and DIR/catalog-v3.json; --out FILE = catalog.json only
+                        (also the default on stdout), --out-v2 FILE = catalog-v2.json only, --out-v3 FILE =
+                        catalog-v3.json only; --live DIR holds the live files (the index release): per file the serial
+                        may not go back, changed rows need a newer one, the changed models are printed
+    installer_catalog.py check FILE [--v2|--v3] [--from DIR]   FILE says the same as a fresh build (the serial aside)
     installer_catalog.py sign FILE --key PK8        FILE.sig (RSA PKCS#1 v1.5 SHA-256, the list key)
-    installer_catalog.py verify FILE SIG CERT [--v2]   the signature and the strict format
+    installer_catalog.py verify FILE SIG CERT [--v2|--v3]   the signature and the strict format
     installer_catalog.py show FILE                  one line per model and build
---v2 (or the file name catalog-v2.json) reads FILE with the rules of catalog-v2.json.
+--v2 / --v3 (or the file name catalog-v2.json / catalog-v3.json) reads FILE with the rules of that file.
 --from DIR reads a recorded snapshot (releases.json, files/<tag>/<name>, handover.json, readers.json, models.json) instead of
 the network, --record DIR writes one. GH_TOKEN, when set, is sent to the GitHub API only.
 """
@@ -131,6 +143,8 @@ API = "https://api.github.com/repos/%s/releases?per_page=100&page=%d"
 VERSION = r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(?:-(?:beta|rc)[0-9]{1,2})?"
 CONF_KEYS = {"tag", "image", "certs", "stable_manifest", "beta_manifest", "leftovers_cleared_from", "restore_file",
              "restore_files", "restore_stock", "app_update"}
+# catalog.conf note.<lang> = TEXT (Catalog.java LANG, a text of at most 400 characters, English needed)
+NOTE_KEY = r"note\.([a-z]{2}(?:-r[A-Z]{2})?)"
 RESTORE_KEYS = ("restore_file", "restore_files", "restore_stock")
 STICK = r"XGIMI_[A-Z0-9_]{1,48}\.bin"
 XGIMI_FIRMWARE = "https://product-library.static.xgimi.com/firmware/"
@@ -157,9 +171,25 @@ MAX_APK = 64 << 20
 PKG = r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,7}"
 BS = 4096
 # file version -> its name on the index release and the model codes it may carry (1.0.3 refuses all of catalog.json
-# for any other code, Catalog.java CODE)
-FILES = {1: "catalog.json", 2: "catalog-v2.json"}
-CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][0-9]{4}"}
+# for any other code, 1.0.4 to 1.0.14 all of catalog-v2.json: Catalog.java CODE)
+FILES = {1: "catalog.json", 2: "catalog-v2.json", 3: "catalog-v3.json"}
+CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}
+# the stock versions each file may carry: XGIMI's with their v before catalog-v3.json, any maker's (1.1.52.6) in it
+STOCKS = {1: r"[vV][0-9]{1,4}(\.[0-9]{1,4}){1,4}", 2: r"[vV][0-9]{1,4}(\.[0-9]{1,4}){1,4}",
+          3: r"[vV]?[0-9]{1,4}(\.[0-9]{1,4}){1,4}"}
+# what Lumen Installer 1.0.3 to 1.0.14 do in their code for every row (they read no live key): the facts of
+# vendors/xgimi/live.conf (installer_catalog_test.py proves they are equal). A row whose live keys say exactly this goes
+# into catalog.json and catalog-v2.json too, without the keys (needs())
+LEGACY = {"maker": "XGIMI", "model_props": "ro.boot.xgimi.modelname ro.xgimi.modelname",
+          "stock_prop": "ro.vendor.build.version.incremental", "root": "service", "root.cmd_prop": "vendor.xgimi.system.debug.cmd",
+          "root.service": "debugserver", "root.trigger_prop": "vendor.xgimi.system.debugserver",
+          "product_prop": "ro.vendor.xgimi.product.name", "config_file": "/mnt/vendor/xgimiconfig/{code}/system.ini"}
+LIVE_KEYS = ("match", "maker", "stock_prop", "root", "product_prop", "config_file", "note")
+ROUTES = ("service", "adb")
+STOCK_PROP = "ro.vendor.build.version.incremental"
+PROP = r"[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,8}"
+VALUE = r"[A-Za-z0-9._:/+-]{1,91}"
+SERVICE = r"[a-z0-9_.-]{1,40}"
 
 
 def die(msg):
@@ -586,7 +616,7 @@ def read_conf(path):
         if "=" not in line:
             die("%s:%d: no '='" % (path, n))
         k, v = (x.strip() for x in line.split("=", 1))
-        if k not in CONF_KEYS:
+        if k not in CONF_KEYS and not re.fullmatch(NOTE_KEY, k):
             die("%s:%d: unknown key %s" % (path, n, k))
         if k in out:
             die("%s:%d: %s twice" % (path, n, k))
@@ -596,6 +626,11 @@ def read_conf(path):
             die("%s: %s missing" % (path, k))
     if out["tag"].count("{version}") != 1 or out["image"].count("{version}") > 1:
         die("%s: tag needs {version} once, image at most once" % path)
+    for k, v in list(out.items()):
+        if re.fullmatch(NOTE_KEY, k) and not 0 < len(v) <= 400:
+            die("%s: %s needs a text of 1 to 400 characters" % (path, k))
+    if any(re.fullmatch(NOTE_KEY, k) for k in out) and "note.en" not in out:
+        die("%s: a note needs its English text (note.en)" % path)
     if "app_update" in out:
         w = out["app_update"].split()
         if (len(w) < 2 or w[0].count("{version}") != 1 or not re.fullmatch(r"[A-Za-z0-9._{}-]{1,120}\.apk", w[0])
@@ -706,9 +741,69 @@ def model_rows(devs):
     return rows
 
 
+def live_conf(vendor):
+    """vendors/<vendor>/live.conf: what the Lumen OS Live app needs to know about that stock system; {} without one"""
+    f = G / "vendors" / vendor / "live.conf"
+    if not f.is_file():
+        return {}
+    lc = registry.vendor_conf(str(f))
+    if not lc.get("maker") or not lc.get("model_props") or lc.get("root", "service") not in ROUTES:
+        die("%s: needs maker, model_props and a root of %s" % (f.relative_to(G), " ".join(ROUTES)))
+    if lc.get("root") == "service" and not (lc.get("root.cmd_prop") and lc.get("root.service")):
+        die("%s: root service needs root.cmd_prop and root.service" % f.relative_to(G))
+    return lc
+
+
+def route_of(lc):
+    """the root route of a live.conf, None without one"""
+    if "root" not in lc:
+        return None
+    if lc["root"] == "adb":
+        return {"route": "adb"}
+    r = {"route": "service", "cmd_prop": lc["root.cmd_prop"], "service": lc["root.service"]}
+    if lc.get("root.trigger_prop"):
+        r["trigger_prop"] = lc["root.trigger_prop"]
+    return r
+
+
+def live_keys(lc, code, config_check):
+    """the live keys of a row (catalog-v3.json): its projector recognised by any model property equal to its code, the
+    maker, the stock version property, the root route, the product property, the config file of a row that checks it"""
+    out = {"match": [{"all": [{"prop": p, "equals": code}]} for p in lc["model_props"].split()],
+           "maker": lc["maker"], "stock_prop": lc.get("stock_prop", STOCK_PROP)}
+    r = route_of(lc)
+    if r:
+        out["root"] = r
+    if lc.get("product_prop"):
+        out["product_prop"] = lc["product_prop"]
+    if config_check and lc.get("config_file"):
+        out["config_file"] = lc["config_file"].replace("{code}", code)
+    return out
+
+
+def makers():
+    """the catalog's makers (catalog-v3.json): every vendor's live.conf, so a projector no row matches is still named"""
+    out = []
+    for v in sorted(x.name for x in (G / "vendors").iterdir() if (x / "live.conf").is_file()):
+        lc = live_conf(v)
+        m = {"maker": lc["maker"], "model_props": lc["model_props"].split(), "stock_prop": lc.get("stock_prop", STOCK_PROP)}
+        r = route_of(lc)
+        if r:
+            m["root"] = r
+        out.append(m)
+    return out
+
+
+def notes_of(conf):
+    """catalog.conf note.<lang> = TEXT: the row's note, English first"""
+    note = {re.fullmatch(NOTE_KEY, k).group(1): v for k, v in sorted(conf.items()) if re.fullmatch(NOTE_KEY, k)}
+    return dict(sorted(note.items(), key=lambda x: x[0] != "en"))
+
+
 def entries_of(d, conf, rows, iconf):
     out = []
     ways = restore_of(d, conf)
+    lc, note = live_conf(d.get("vendor", "xgimi")), notes_of(conf)
     for m in d["models"]:
         name = registry.model_name(d, m)
         r = rows.get(m)
@@ -733,6 +828,10 @@ def entries_of(d, conf, rows, iconf):
             e["dlp_controller"] = d["dlp_controller"]
         if m in ways:
             e["restore"] = ways[m]
+        if lc:
+            e.update(live_keys(lc, m, e["config_check"]))
+        if note:
+            e["note"] = note
         out.append(e)
     return out
 
@@ -965,6 +1064,9 @@ def build(serial=None, net=None, trial_rules=True, published=None):
     reports = report_urls()
     if reports:
         out["reports"] = reports
+    mk = makers()
+    if mk:
+        out["makers"] = mk
     return out
 
 
@@ -972,19 +1074,38 @@ def dump(c):
     return (json.dumps(c, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
 
+def needs(e):
+    """the first file version whose app takes the row: its code and stock versions, and for the files of the apps before
+    1.0.15 a stock system they have in code (its live keys say exactly LEGACY, no note; a row without live keys is one
+    of those files already)"""
+    for v in sorted(FILES):
+        if not (re.fullmatch(CODES[v], e["model"]) and all(re.fullmatch(STOCKS[v], s["version"]) for s in e["stock"])):
+            continue
+        live = {k: e[k] for k in LIVE_KEYS if k in e}
+        if v >= 3 or not live or ("note" not in e and live == live_keys(LEGACY, e["model"], e.get("config_check"))):
+            return v
+    return max(FILES) + 1
+
+
 def for_file(c, v):
-    """the catalog of file version v: catalog.json (1) without the rows whose code Lumen Installer 1.0.3 refuses"""
-    if v == 2:
-        return c
-    keep = [e for e in c["models"] if re.fullmatch(CODES[1], e["model"])]
+    """the catalog of file version v: the rows whose app version takes them (catalog.json without the rows Lumen
+    Installer 1.0.3 refuses, catalog-v2.json without those 1.0.4 to 1.0.14 refuse or cannot work with), the live keys
+    and the makers only in catalog-v3.json"""
+    keep = [e for e in c["models"] if needs(e) <= v]
     for e in c["models"]:
-        if e not in keep:
-            note("%s: only in %s (Lumen Installer 1.0.3 refuses all of %s for this code)" % (e["model"], FILES[2], FILES[1]))
-    return dict(c, models=keep)
+        if e not in keep and needs(e) in FILES:
+            note("%s: only in %s (the app of %s cannot take it)" % (e["model"], FILES[needs(e)], FILES[v]))
+    if v >= 3:
+        return dict(c, models=keep)
+    return dict({k: x for k, x in c.items() if k != "makers"},
+                models=[{k: x for k, x in e.items() if k not in LIVE_KEYS} for e in keep])
 
 
 def version_of(path, args):
-    return 2 if "--v2" in args or Path(path).name == FILES[2] else 1
+    for v in sorted(FILES, reverse=True):
+        if v > 1 and ("--v%d" % v in args or Path(path).name == FILES[v]):
+            return v
+    return 1
 
 
 def live_check(c, v, live_dir):
@@ -1009,6 +1130,16 @@ def live_check(c, v, live_dir):
 
 
 # ------------------------------------------------------------------------------------------------ strict format
+def live_route_ok(r):
+    """a root route as Catalog.java 1.0.15 takes it"""
+    if not isinstance(r, dict) or r.get("route") not in ROUTES:
+        return False
+    if r["route"] == "adb":
+        return True
+    return (re.fullmatch(PROP, r.get("cmd_prop", "")) is not None and re.fullmatch(SERVICE, r.get("service", "")) is not None
+            and ("trigger_prop" not in r or re.fullmatch(PROP, r["trigger_prop"]) is not None))
+
+
 def strict(c, v=1):
     """the app's own rules (core/Catalog.java) for file version v, so a catalog the app would refuse is never signed"""
     def need(ok, what):
@@ -1026,14 +1157,52 @@ def strict(c, v=1):
     if "reports" in c:
         need(isinstance(c["reports"], list) and 0 < len(c["reports"]) <= 4 and len(set(c["reports"])) == len(c["reports"])
              and all(isinstance(u, str) and REPORT_RE.match(u) for u in c["reports"]), "reports")
+    for m in c.get("makers", []):
+        need(isinstance(m, dict) and re.fullmatch(r"[^\x00-\x1f\x7f<>]{1,80}", m.get("maker", ""))
+             and isinstance(m.get("model_props"), list) and 0 < len(m["model_props"]) <= 4
+             and all(isinstance(x, str) and re.fullmatch(PROP, x) for x in m["model_props"])
+             and re.fullmatch(PROP, m.get("stock_prop", STOCK_PROP)) and ("root" not in m or live_route_ok(m["root"])),
+             "maker %r" % m)
     seen = set()
     for e in c["models"]:
         code = e.get("model", "")
         need(re.fullmatch(CODES[v], code) and code not in seen, "model %r" % code)
         seen.add(code)
         need(re.fullmatch(r"[a-z0-9_]{1,32}", e.get("board", "")), code + " board")
-        need(e.get("stock") and all(re.fullmatch(r"[vV][0-9]{1,4}(\.[0-9]{1,4}){1,4}", s["version"])
+        need(e.get("stock") and all(re.fullmatch(STOCKS[v], s["version"])
                                     and isinstance(s["install"], bool) for s in e["stock"]), code + " stock")
+        # the live keys (Catalog.java 1.0.15): every row of catalog-v3.json has its match rules (the older apps ignore
+        # keys they do not know; for_file leaves them out of their files)
+        if v >= 3:
+            need(isinstance(e.get("match"), list) and e["match"], code + " match")
+            for rs in e["match"]:
+                rules = rs.get("all") if isinstance(rs, dict) else None
+                need(isinstance(rules, list) and 0 < len(rules) <= 8, code + " match all")
+                for r in rules:
+                    need(isinstance(r, dict) and re.fullmatch(PROP, r.get("prop", "")) and (("equals" in r) != ("matches" in r)),
+                         code + " rule %r" % r)
+                    need("equals" not in r or (isinstance(r["equals"], str) and re.fullmatch(VALUE, r["equals"])), code + " rule value")
+                    if "matches" in r:
+                        need(isinstance(r["matches"], str) and 0 < len(r["matches"]) <= 200, code + " rule pattern")
+                        try:
+                            re.compile(r["matches"])
+                        except re.error:
+                            need(False, code + " rule pattern")
+                need(any(r.get("equals") == code for r in rules), code + " match: no rule names the code")
+            need(isinstance(e.get("maker"), str) and re.fullmatch(r"[^\x00-\x1f\x7f<>]{1,80}", e["maker"]), code + " maker")
+            need(re.fullmatch(PROP, e.get("stock_prop", STOCK_PROP)), code + " stock_prop")
+            if "root" in e:
+                need(live_route_ok(e["root"]), code + " root")
+            if "product_prop" in e:
+                need(re.fullmatch(PROP, e["product_prop"]), code + " product_prop")
+            need(not e.get("config_check") or "config_file" in e, code + " config_check without its config_file")
+            if "config_file" in e:
+                need(isinstance(e["config_file"], str) and re.fullmatch(r"/[A-Za-z0-9._/-]{1,200}", e["config_file"])
+                     and ".." not in e["config_file"], code + " config_file")
+        if "note" in e:
+            need(isinstance(e["note"], dict) and "en" in e["note"] and all(
+                re.fullmatch(r"[a-z]{2}(-r[A-Z]{2})?", k) and isinstance(t, str) and 0 < len(t) <= 400
+                for k, t in e["note"].items()), code + " note")
         need(1 <= len(e.get("certs", [])) <= 4, code + " certs")
         need(e.get("builds"), code + " builds")
         for b in e["builds"]:
@@ -1092,7 +1261,7 @@ def main(argv):
             d = Path(arg(args, "--out-dir"))
             d.mkdir(parents=True, exist_ok=True)
             outs = {v: d / FILES[v] for v in FILES}
-        for v, k in ((1, "--out"), (2, "--out-v2")):
+        for v, k in ((1, "--out"), (2, "--out-v2"), (3, "--out-v3")):
             if k in args:
                 outs[v] = Path(arg(args, k))
         for v in FILES:

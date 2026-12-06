@@ -14,4 +14,11 @@
     <string name="lumen_m_dream_m30">30 min</string>
     <string name="lumen_m_dream_m60">1 h</string>
     <string name="lumen_m_elder_mode_lock">Not available in this picture mode</string>
+    <!-- the Show row of the screensaver (settings.screensaver_show): the row shows each dream's own name when it can
+         read it (ModuleScreens), these are its fallbacks -->
+    <string name="lumen_m_dream_show">@string/lumen_show</string>
+    <string name="lumen_m_dream_sky">@string/lumen_live_landscape</string>
+    <string name="lumen_m_dream_gallery">@string/lumen_gallery</string>
+    <string name="lumen_m_dream_photos">@string/lumen_photos</string>
+    <string name="lumen_m_dream_clock">@string/lumen_clock</string>
 </resources>

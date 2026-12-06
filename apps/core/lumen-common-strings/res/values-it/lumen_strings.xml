@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">Soffitto</string>
     <string name="lumen_close">Chiudi</string>
     <string name="lumen_gallery">Galleria</string>
+    <string name="lumen_show">Mostra</string>
+    <string name="lumen_live_landscape">Paesaggio vivo</string>
+    <string name="lumen_photos">Foto</string>
+    <string name="lumen_clock">Orologio</string>
     <string name="lumen_color">Colore</string>
     <string name="lumen_color_accuracy">Colori fedeli</string>
     <string name="lumen_color_accuracy_2">Colori fedeli</string>

@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">DBLE in 3D ausschalten</string>
     <string name="lumen_m_dble_off_3d_note">Für DLP-Link-3D-Brillen</string>
     <string name="lumen_m_native_fps_off_3d">Originale Bildrate in 3D ausschalten</string>
+    <string name="lumen_m_anti_rbe_off_3d">Regenbogenreduzierung in 3D ausschalten</string>
 </resources>

@@ -288,6 +288,18 @@ public final class Family {
 
     public static void powerRestart(Context c) { org.lumen.projector.power.Play6PowerKey.PowerActions.restart(c); }
 
+    /**
+     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
+     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): Play 6 v1.8.127 (sha256 86fd9824) strMaxCount =
+     * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :571, strSuspendCnt = 1 :572, ++ in goToSleepInternal
+     * :1292, getShutdownMode :4228 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :3628.
+     * Every sleep reaches goToSleep(100): XgimiWindowManager.xgimiGotoSleep :366. No Play 6 model sets the property
+     * (vendor/etc/xgimimodelname: only the factory boards AA222 / AA233 and G0059 set 0).
+     */
+    public static org.lumen.projector.power.SleepRule.Stock sleepRule() {
+        return new org.lumen.projector.power.SleepRule.Stock("persist.xgimi.max_str_cnt", 15);
+    }
+
     // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
     /** Keys are queued and sent as few steps as possible: IGmpf2 138 is slow on the Play 6. */
     public static final boolean ADJUST_COALESCE = true;

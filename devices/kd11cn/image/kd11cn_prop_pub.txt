@@ -1,0 +1,39 @@
+# Property edits of the PUBLIC KD11CN Lumen OS Live image (a release version x.y.z-betaN, build-logic/image/props.py apply).
+# Same as kd11cn_prop.txt without the test adb lines and without "test" in the name. Sections name the file:
+#   [system]   /system/build.prop          [product]  /system/product/etc/build.prop
+# KEY=VALUE replaces the one line of KEY in that file, +KEY=VALUE appends a new key, -KEY deletes the one line of KEY.
+# @V@ is the version (1.0.10-beta1), @BID@ the build id date part, @UTC@ / @DATE@ that minute as epoch seconds / as text.
+[system]
+ro.product.system.model=JMGO N5S Ultra Max
+ro.build.display.id=Lumen OS kd11cn-@V@ (AP2A.240905.003, @BID@)
+ro.z9x.version=kd11cn-@V@
+# every build has its own identity (a reused Live /data re-runs the default grants only on a new fingerprint)
+ro.build.version.incremental=eng.root.20261003.104216.lumen10.kd11cn.@V@.@BID@
+ro.build.date=@DATE@
+ro.build.date.utc=@UTC@
+ro.system.build.version.incremental=eng.root.20261003.104216.kd11cn.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261003.104216.kd11cn.@V@.@BID@:userdebug/test-keys
+ro.system.build.date=@DATE@
+ro.system.build.date.utc=@UTC@
+[product]
+ro.product.product.model=JMGO N5S Ultra Max
+bluetooth.device.default_name=JMGO N5S Ultra Max
+# the release name with the model prefix as every image without an updater (devices/g0111/image/verify.tsv: no version code)
+ro.lumen.version=kd11cn-@V@
+# no OTA: no partition list, no manifest, no Z9X build id or version code
+-ro.product.ab_ota_partitions
+-ro.z9x.ota.manifest_url
+ro.z9x.device=kd11cn
+ro.z9x.build_id=lumen-kd11cn-@V@-@BID@
+ro.z9x.version_code=0
+ro.z9x.ota.gate=0
+ro.z9x.rescue=0
+# public image: adb stays as the base (Lumen OS 1.0.9) has it; no network adb, no adb without confirmation
+# identity of the image (registry devices/kd11cn: vendor jmgo, model KD11CN)
++ro.lumen.device=kd11cn
++ro.lumen.model=KD11CN
++ro.lumen.models=KD11CN
++ro.lumen.family=kd11cn
++ro.lumen.vendor=jmgo
++ro.lumen.build_id=lumen-kd11cn-@V@-@BID@
++ro.lumen.base_build_id=lumen-1.0.9-20261106anp

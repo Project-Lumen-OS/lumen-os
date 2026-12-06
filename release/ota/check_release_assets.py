@@ -222,7 +222,7 @@ def image_edition(img, dump, errs):
         ok = False
     if not (by_name or by_prop):
         errs.append(f"{n}: the Google edition is never published (owner decision 2026-10-09): only "
-                    "lumen-os-<ver>-nogms-system.img (tools/lumen_v1.sh VARIANT=public GMS=0)")
+                    "lumen-os-<ver>-nogms-system.img (the public no-Google image of tools/build/build.py self g0082)")
         ok = False
     url = p.get("ro.z9x.ota.manifest_url", "")
     mf = os.path.basename(url)

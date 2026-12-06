@@ -132,9 +132,9 @@ check ota_pub_version_code eval 'grep -qxF "+ro.lumen.version_code=@VC@" "$XU" &
 check ota_test_image_none eval '! grep -q "ro.lumen.ota" "$XP"'
 # the TITAN have updates since titan-open-1129 (their own wire ids), from their family file; the shared X50 recipe file
 # (also the RS 20's) and the platform file never derive the ota flag
-check ota_titan eval 'for c in h0061 h0062 h0063; do grep -qx "+ro.lumen.ota.gate=1" "$G/devices/$c/image/${c}_prop_pub.txt" && python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qx "derive=ota:pub" || exit 1; done; ! cat "$G/vendors/xgimi/lines/x50/x50.build.conf" "$G/vendors/xgimi/platforms/mt9681/mt9681.build.conf" | grep -q "^derive=.*ota"'
+check ota_titan eval 'for c in h0061 h0062 h0063; do grep -qx "+ro.lumen.ota.gate=1" "$G/devices/$c/image/${c}_prop_pub.txt" && python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qE "^derive=ota:pub( |\$)" || exit 1; done; ! cat "$G/vendors/xgimi/lines/x50/x50.build.conf" "$G/vendors/xgimi/platforms/mt9681/mt9681.build.conf" | grep -q "^derive=.*ota"'
 check ota_gate_aidl grep -qx "hal=aidl" "$G/devices/g0111/image/ota_gate.conf"
-check ota_derive eval 'python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -qx "derive=ota:pub" && python3 "$G/tools/devices/layered.py" "$G/devices/g0100/build.conf" | grep -qx "derive=ota:pub"'
+check ota_derive eval 'python3 "$G/tools/devices/layered.py" "$G/devices/g0111/build.conf" | grep -qE "^derive=ota:pub( |\$)" && python3 "$G/tools/devices/layered.py" "$G/devices/g0100/build.conf" | grep -qE "^derive=ota:pub( |\$)"'
 check ota_z9x_manifest_device grep -q '"device": "z9x"' "$G/release/ota/make_manifest.py"
 check ota_z9x_updater_device grep -qx 'device z9x' "$G/devices/g0082/apps/updater/target.spec"
 check ota_check_wire eval 'py check-wire >/dev/null'

@@ -79,6 +79,7 @@ PY
 }
 P=apps/LumenProjector/host/activity/src/org/lumen/x50/projector
 PA=vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector
+G_CORE=apps/LumenProjector/core/src/org/lumen/projector/power
 PC=apps/LumenProjector/core/src/org/lumen/projector
 U=apps/core/lumen-ui/src/org/lumen/ui
 A=devices/g0111/research/allowed_x50projector.tsv
@@ -210,9 +211,14 @@ mut wake_no_wake_hook "$P/App.java" "                    X50Power.onScreenOn(c);
 mut wake_light_ignored "$PA/X50LampOff.java" "                on = l.hal.screenOn();" "                on = true;"
 mut wake_no_checks "$P/X50Power.java" "        sMain.postDelayed(check, PowerPress.WAKE_CHECK_MS);" ""
 mut wake_no_missed_screen_on "$P/X50Power.java" "if (p.isAsleep() && c.getSystemService(PowerManager.class).isInteractive()) onScreenOn(c);" ""
-mut sleep_not_counted "$P/App.java" "                    Standby.onScreenOff();" ""
-mut standby_no_rule "$P/Standby.java" "        String off = powerOffReason();" "        String off = null;"
-mut standby_off_in_trial "$P/Standby.java" "sApp == null || \"1\".equals(SystemProperties.get(\"ro.gsid.image_running\", \"\"))" "sApp == null"
+# the stock sleep or power off (getShutdownMode): the core's power.SleepRule, asked by X50Sleep for an STR sleep
+mut sleep_rule_not_before "$PA/X50Sleep.java" "                if (stockPowerOff(c, \"before the sleep\")) return;" ""
+mut sleep_rule_not_at_off "$PA/X50Sleep.java" "() -> stockPowerOff(c, \"screen off\")" "() -> false"
+mut sleep_rule_no_wake "$PA/X50Sleep.java" "            SleepRule.woke();" ""
+mut sleep_rule_choice_ignored "$PA/SleepSequences.java" "        else if (!powerOff.getAsBoolean()) prepare(h);" "        else prepare(h);"
+mut sleep_rule_light_asks "$PA/SleepSequences.java" "        if (light != null) h.lightSleep();" "        if (light != null && !powerOff.getAsBoolean()) h.lightSleep();"
+mut sleep_rule_off_sends_key "$P/Standby.java" "                if (X50Sleep.poweringOff()) Log.i(" "                if (false) Log.i("
+mut sleep_rule_live "$G_CORE/SleepRule.java" "if (s != null && !in.live()) {" "if (s != null) {"
 mut lampoff_wake_always "$PA/X50LampOff.java" "        if (!m.thisBoot()) return;
 " ""
 # review P3-5: the light off at sleep is remembered over an app restart, cleared only after the relight ran
@@ -256,7 +262,7 @@ mut power_again_restarts "$P/X50Power.java" "!sMenu.powerOffNow(\"remote power k
 mut menu_sleep_powers_off "$P/X50Power.java" "    @Override public void sleep() {
         Standby.press(\"power menu sleep\", null);" "    @Override public void sleep() {
         halt(false);"
-mut standby_off_is_key "$P/Standby.java" "                else Halt.powerOff(sApp, why + \", \" + off);" "                else new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER);"
+mut sleep_rule_off_is_key "$PA/X50Sleep.java" "                Halt.powerOff(c, why);" "                new android.app.Instrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_POWER);"
 mut lamp_off_not_offered "$PA/X50Features.java" "FeatureId.SETTINGS_SLEEP_TIMER,
             FeatureId.LAMP_OFF,
 " "FeatureId.SETTINGS_SLEEP_TIMER,
@@ -360,6 +366,14 @@ mut hdmi_code_40_41 "$PA/GmpfCall.java" "SET_EDID_VERSION(GmpfIface.TV, HalCodes
 mut hdmi_earc_disconnect_any "$PC/cec/EarcRules.java" "return ours ? EarcStep.DISCONNECT : EarcStep.NONE;" "return EarcStep.DISCONNECT;"
 mut hdmi_earc_connect_listed "$PC/cec/EarcRules.java" "if (status == EARC_LINKED) return arcPresent ? EarcStep.NONE : EarcStep.CONNECT;" "if (status == EARC_LINKED) return EarcStep.CONNECT;"
 mut hdmi_earc_not_installed "$P/App.java" "        EarcLink.install(this);" ""
+# the stored audio format again on an eARC link change (EarcFormatTest): the family seam, the adapter's entry, the
+# shared VendorAudio resend
+mut earc_format_family_empty vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/Family.java "        org.lumen.x50.projector.AudioPath.earcFormatAgain(why);
+" ""
+mut earc_format_path_empty "$PA/AudioPath.java" "        VENDOR.formatAgain(why);
+" ""
+mut earc_format_path_resend_gone "$PA/AudioPath.java" "        AudioOutput.resendFormat(why);
+" ""
 # t14 picture page and the stock angle dialog calls (AngleWatch)
 mut t14_pm_list_extra "$PA/Sequences.java" "PICTURE_MODES = {10, 9, 24, 2, 27, 38, 39, 29, 25};" "PICTURE_MODES = {10, 9, 24, 2, 27, 38, 39, 29, 25, 5};"
 mut t14_pm_unguarded "$PA/Gmpf.java" "if (!ModelMenu.of(App.bootModel()).offered(id)) {" "if (false) {"
@@ -375,7 +389,7 @@ mut titan_max_x50 "$P/ModelMenu.java" "GmpfModel.TITAN_NOIR_PRO, GmpfModel.TITAN
 mut titan_pm_order "$PA/Sequences.java" "TITAN_PICTURE_MODES = {35, 29, 9, 27, 2, 38, 39, PERFORMANCE_MODE};" "TITAN_PICTURE_MODES = {29, 35, 9, 27, 2, 38, 39, PERFORMANCE_MODE};"
 mut titan_pm_ai "$PA/Sequences.java" "TITAN_PICTURE_MODES = {35, 29, 9, 27, 2, 38, 39, PERFORMANCE_MODE};" "TITAN_PICTURE_MODES = {10, 29, 9, 27, 2, 38, 39, PERFORMANCE_MODE};"
 mut titan_pm_no_performance "$PA/Sequences.java" "TITAN_PICTURE_MODES = {35, 29, 9, 27, 2, 38, 39, PERFORMANCE_MODE};" "TITAN_PICTURE_MODES = {35, 29, 9, 27, 2, 38, 39, 40};"
-mut titan_eye_switch "$P/ModelMenu.java" "Sequences.TITAN_PICTURE_MODES, true, true, Family.with(" "Sequences.TITAN_PICTURE_MODES, false, true, Family.with("
+mut titan_eye_switch "$PA/X50MenuTokens.java" "return options != null && (options.contains(EYE_FOLLOW) || options.contains(EYE_REST));" "return false;"
 # x50-iris (2026-11-14): the light rows from each model's stock (StockLight), fail closed for any other model
 mut stock_any_model "$P/StockLight.java" "for (StockLight l : values()) for (GmpfModel g : l.models) if (g.model.equals(b)) return l;" "for (StockLight l : values()) for (GmpfModel g : l.models) if (g.model.equals(b) || !b.isEmpty()) return l;"
 mut stock_ignore_case "$P/StockLight.java" "for (StockLight l : values()) for (GmpfModel g : l.models) if (g.model.equals(b)) return l;" "for (StockLight l : values()) for (GmpfModel g : l.models) if (g.model.equalsIgnoreCase(b)) return l;"
@@ -910,7 +924,7 @@ mut rs30_spec_103 "$PA/GmpfCall.java" '"getDispColorSpace", "0..3,0..41")' '"get
 mut rs30_spec_102 "$PA/GmpfCall.java" '"switchDispColorSpace", "1..4;7")' '"switchDispColorSpace", "0..7")'
 mut rs30_row_122 "$A" "pantiltElectricMove	boolean(int, float)	args:3..8,f:0	" "pantiltElectricMove	boolean(int, float)	args:0..8,f:0	"
 mut rs30_unban_122_gone "$UB" "X50Projector	SystemManager	122	pantiltElectricMove	" "#X50Projector	SystemManager	122	pantiltElectricMove	"
-mut rs30_x50_extras "$P/ModelMenu.java" "Sequences.PICTURE_MODES, true, true, Family.with(FeatureId.ZOOM_MEMORY," "Sequences.PICTURE_MODES, true, true, Family.with(FeatureId.ZOOM_MEMORY, FeatureId.ZOOM_MOVE,"
+mut rs30_x50_extras "$P/ModelMenu.java" "Sequences.PICTURE_MODES, true, Family.with(FeatureId.SETTINGS_HIGH_ALTITUDE," "Sequences.PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE, FeatureId.SETTINGS_HIGH_ALTITUDE,"
 mut rs30_light_boost_read "$PA/Sequences.java" "        if (boost && h.lensDispMode() == Hal.LENS_DISP_BOOST) return Hal.LIGHT_BOOST;
         int v = h.lightLevel();" "        if (h.lensDispMode() == Hal.LENS_DISP_BOOST) return Hal.LIGHT_BOOST;
         int v = h.lightLevel();"
@@ -1216,8 +1230,8 @@ mut proj_lens_slots_seven "$P/LensMemory.java" "list.size() >= LensMemoryHal.SLO
 mut proj_lens_slots_value "$PA/LensMemoryHal.java" "    int SLOTS = 6;" "    int SLOTS = 7;"
 mut proj_lens_clean_quote "$P/LensMemory.java" " && c != '\"' && c != '\\\\'" ""
 mut proj_lens_clean_backslash "$P/LensMemory.java" " && c != '\\\\'" ""
-mut proj_lens_guard "$PA/Gmpf.java" "        extraGuard(FeatureId.ZOOM_MEMORY, what);" ""
-mut proj_lens_rs30 "$P/ModelMenu.java" "Sequences.RS30_PICTURE_MODES, false, true, Family.with(FeatureId.ZOOM_MOVE)," "Sequences.RS30_PICTURE_MODES, false, true, Family.with(FeatureId.ZOOM_MOVE, FeatureId.ZOOM_MEMORY),"
+mut proj_lens_guard "$PA/Gmpf.java" '        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensCreate");' ""
+mut proj_lens_rs30 "$PA/X50FirmwareRows.java" "                return GmpfFirmware.LENS_MEMORY;" "                return null;"
 mut proj_gmpf_type0_off "$PA/Gmpf.java" " && type != GeometryHal.PREPARE_KEYSTONE) {" ") {"
 mut proj_gmpf_angle "$PA/Gmpf.java" " || steps != Math.round(steps)) {" ") {"
 mut proj_gmpf_parcel "$PA/Gmpf.java" "if (size < 20) throw" "if (size < 4) throw"
@@ -1543,8 +1557,9 @@ mut keep_resend_out_of_range "$P/Keep.java" "        if (v < min || v > max) ret
 mut keep_resend_trusts_write "$P/Keep.java" "        write.set(v);
         return read.get() == v;" "        write.set(v);
         return true;"
-mut keep_rbe_alone "$PA/X50PictureRows.java" "if (keepsColorTemp()) Keep.across(env.pro::lightMode, env.pro::lightModeSet, rbe);" "if (false) Keep.across(env.pro::lightMode, env.pro::lightModeSet, rbe);"
-mut keep_rbe_office "$PA/X50PictureRows.java" "                && ProPictureSequences.colorTempAllowed(hal.pictureMode());" "                && true;"
+mut keep_rbe_alone "$PA/PictureHoldTable.java" "            Keep.across(pro::lightMode, pro::lightModeSet, rbe);            // the vendor resets it" "            rbe.run();"
+mut keep_rbe_office "$PA/PictureHoldTable.java" "                && ProPictureSequences.colorTempAllowed(h.pictureMode())) {" "                && true) {"
+mut keep_rbe_row_own_write "$PA/X50PictureRows.java" "                boolean on = PictureHoldTable.antiRbeWrite(hal, p, env.pro, want);   // the colour temperature kept" "                boolean on = PictureSequences.antiRbeSet(p, want);"
 # no mutant for the PICTURE_PQ guard of resendSharpness: every X50 family model has the picture sliders (featuresOf),
 # so the guard only matters for a future model without them
 mut keep_sharp_never "$PA/X50Features.java" "            if (proRows.pageRule(FeatureId.PICTURE_PQ) == null) picture.resendSharpness();" "            if (false) picture.resendSharpness();"
@@ -1617,7 +1632,7 @@ mut il_table_lost "$P/StockIrisLight.java" "    private static final String[] MO
 mut il_unit_no_done "$PA/UnitLaserTables.java" "            if (dir == null || !new File(dir, DONE).isFile()) return null;" "            if (dir == null) return null;"
 mut il_unit_ota_ignored "$PA/UnitLaserTables.java" "            if (ota.isFile() && text(ota).contains(LENS)) return null;" ""
 mut il_unit_one_segment "$PA/UnitLaserTables.java" "                for (Aperture.Segment s : ap.segments) {" "                for (Aperture.Segment s : ap.segments.subList(2, 3)) {"
-mut il_unit_gap_skipped "$PA/UnitLaserTables.java" "                    if (name == null || !new File(dir, name).isFile()) return null;" "                    if (name == null || !new File(dir, name).isFile()) continue;"
+mut il_unit_gap_skipped "$PA/UnitLaserTables.java" "                    if (!new File(dir, name).isFile()) return null;" "                    if (!new File(dir, name).isFile()) continue;"
 mut il_unit_modes_differ "$PA/UnitLaserTables.java" "                    else if (!modes.equals(found)) return null;" "                    else modes.addAll(found);"
 mut il_unit_any_size "$PA/UnitLaserTables.java" "        if (!(list instanceof List) || ((List<?>) list).size() != ENTRIES) return null;" "        if (!(list instanceof List) || ((List<?>) list).size() < ENTRIES) return null;"
 mut il_unit_zero_current "$PA/UnitLaserTables.java" "            if (r <= 0 || g <= 0 || b <= 0) return null;" "            if (r < 0 || g < 0 || b < 0) return null;"
@@ -1683,10 +1698,20 @@ mut il_hold_read_gate "$PA/IrisLight.java" "        keepOpen(h, false);
         return Sequences.lightSend(h, n, boost) == n"
 mut il_store_trusted "$PA/IrisLight.java" "            return s != null && s.put(key, v) && s.get(key, 0) == v;" "            return s != null;"
 mut il_iris_no_trigger "$PA/IrisLight.java" "        PictureChecks.irisSet(back);" ""
+# iris-flash-1206: the open level goes to the store before the iris opens (no flash above it), and the per mille names
+mut il_open_order_gone "$PA/IrisLight.java" "        if (open(level)) dimBeforeOpening(h, before, boost);
+" ""
+mut il_open_order_after "$PA/IrisLight.java" "        if (!level(open) || n == 0 || open >= n) return;" "        if (!level(open) || n == 0 || open > n || open < n) return;"
+mut il_open_order_over_top "$PA/IrisLight.java" "Sequences.lightSend(h, Math.min(open, top(before)), boost);" "Sequences.lightSend(h, n, boost);"
+mut il_per_mille_gone "$PA/UnitLaserTables.java" "name = s.perMilleName(stop[1]);" "name = name == null ? \"\" : name;"
 mut il_iris_trigger_open "$PA/PictureChecks.java" "IrisLight.holding() && IrisLight.narrow(iris)) schedule(l);" "IrisLight.holding()) schedule(l);"
 mut il_iris_trigger_unset "$PA/X50AiPq.java" "        PictureChecks.checks(X50AiPq::holdCheck);" ""
-mut il_hold_not_triggered "$PA/PictureChecks.java" "        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.frame3d().owes() || IrisLight.holding();" "        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.frame3d().owes();"
-mut d3_hold_not_triggered "$PA/PictureChecks.java" "        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.frame3d().owes() || IrisLight.holding();" "        return PictureHolds.on() || PictureHolds.frame3d().owes() || IrisLight.holding();"
+mut il_hold_not_triggered "$PA/PictureChecks.java" "        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.rbe3d().active()
+                || PictureHolds.frame3d().owes() || IrisLight.holding();" "        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.rbe3d().active()
+                || PictureHolds.frame3d().owes();"
+mut d3_hold_not_triggered "$PA/PictureChecks.java" "        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.rbe3d().active()
+                || PictureHolds.frame3d().owes() || IrisLight.holding();" "        return PictureHolds.on() || PictureHolds.rbe3d().active()
+                || PictureHolds.frame3d().owes() || IrisLight.holding();"
 mut il_hold_trigger_any_event "$PA/PictureChecks.java" "        if (holding() && PictureHold.trigger(type, msg)) schedule(later);" "        if (holding()) schedule(later);"
 mut il_wire_no_check "$PA/X50AiPq.java" "            logHold(\"iris light hold\", () -> IrisLight.check(g, StockLight.boost(App.bootModel())));" ""
 mut il_wire_no_contrast "$PA/X50AiPq.java" "            logHold(\"contrast hold\", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g, g, g, g)));" ""
@@ -1722,7 +1747,9 @@ mut d3_use_no_engine "$PH" "        s3d = new ThreeDBlack(h, s);
 " ""
 mut d3_no_look_on_read "$P3" "        look3d(m);
     }" "    }"
-mut d3_menu_not_reread "$P3" "        if (r == org.lumen.aipq.PictureHold.WRITTEN || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();" "        if (f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();"
+mut d3_menu_not_reread "$P3" "        if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN
+                || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();" "        if (a == org.lumen.aipq.PictureHold.WRITTEN
+                || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();"
 mut d3_option_row_read_off "$P3" "        if (dbleOff3dRow()) b.on(FeatureId.PICTURE_DBLE_OFF_3D, PictureHolds.threeD().on());" "        if (dbleOff3dRow()) b.on(FeatureId.PICTURE_DBLE_OFF_3D, false);"
 mut d3_option_not_now "$P3" "                if (done && want) look3d(X50ThreeD.read(env.threeD));     // 3D on already: DBLE off now" ""
 mut d3_chose_black_in_3d "$P3" "                if (done) PictureHolds.chose(PictureHoldTable.black(hal, env.pro, env.threeD));" "                if (done) PictureHolds.chose(PictureHoldTable.dble(hal, env.pro));"
@@ -1739,6 +1766,35 @@ mut d3_glasses_any_3d "$PT" "PictureHolds.threeD().look(m.glasses(), d)" "Pictur
 mut d3_key_no_input "$PT" "td::currentInputSource, h::pictureMode," "h::pictureMode,"
 mut d3_trigger_no_look "$PA/X50AiPq.java" "            if (PictureHolds.threeD().active()) PictureHoldTable.look(X50ThreeD.read(g), g, g, g);
 " ""
+
+# rbe3d-1206: the option Turn off rainbow reduction in 3D (PictureHoldTable.lookRbe over org.lumen.aipq.ThreeDBlack.antiRbe,
+# the engine of Turn off DBLE in 3D, off = stock); the engine's own mutants are in lumen-aipq/test/mutate.py. No mutant
+# drops its 3D read (PictureHoldTable.rbe3d's in3d): ThreeDBlack reads in3d only in held(), for the hold of Same contrast
+# and DBLE everywhere, and the rainbow engine has no hold (ThreeDBlack.antiRbe), so the mutant is equivalent.
+mut r3_row_never "$PH" "            s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);" ""
+mut r3_row_without_rbe "$PH" "        if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {" "        if (rows.contains(FeatureId.PICTURE_3D)) {"
+mut r3_use_no_engine "$PH" "        sRbe3d = ThreeDBlack.antiRbe(s);
+" ""
+mut r3_use_dble_engine "$PH" "    static ThreeDBlack rbe3d() { return sRbe3d; }" "    static ThreeDBlack rbe3d() { return s3d; }"
+mut r3_no_look_on_read "$P3" "        int a = PictureHoldTable.lookRbe(m, hal, env.picture, env.pro, env.threeD);" "        int a = org.lumen.aipq.PictureHold.SKIPPED;"
+mut r3_menu_not_reread "$P3" "        if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN
+                || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();" "        if (r == org.lumen.aipq.PictureHold.WRITTEN
+                || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();"
+mut r3_option_row_read_off "$P3" "        if (rbeOff3dRow()) b.on(FeatureId.PICTURE_ANTI_RBE_OFF_3D, PictureHolds.rbe3d().on());" "        if (rbeOff3dRow()) b.on(FeatureId.PICTURE_ANTI_RBE_OFF_3D, false);"
+mut r3_option_not_now "$P3" "                if (done && want) look3d(X50ThreeD.read(env.threeD));     // 3D on already: the rainbow reduction off now" ""
+mut r3_option_any_model "$P3" "                if (!rbeOff3dRow() || !threeD()) return Result.refused(R_UNAVAILABLE, readNow());
+                boolean want = onOff(value);
+                boolean done = PictureHolds.rbe3d()" "                boolean want = onOff(value);
+                boolean done = PictureHolds.rbe3d()"
+mut r3_hold_not_triggered "$PA/PictureChecks.java" "PictureHolds.threeD().active() || PictureHolds.rbe3d().active()" "PictureHolds.threeD().active()"
+mut r3_trigger_no_look "$PA/X50AiPq.java" "            if (PictureHolds.rbe3d().active()) logHold(\"rainbow reduction in 3d\", () -> PictureHoldTable.lookRbe(X50ThreeD.read(g), g, g, g, g));
+" ""
+mut r3_glasses_any_3d "$PT" "PictureHolds.rbe3d().look(m.glasses(), r)" "PictureHolds.rbe3d().look(m.on(), r)"
+mut r3_mode_not_kept "$PT" "                : new PictureHold.Field(RBE, () -> true, sw, new PictureHold.Part(p::antiRbeMode, p::antiRbeModeSet,
+                        PictureHal.RBE_STANDARD, PictureHal.RBE_ENHANCED));" "                : new PictureHold.Field(RBE, () -> true, sw);"
+mut r3_black_not_kept "$PT" "        Keep.across(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), rbe);" "        rbe.run();"
+mut r3_black_any_mode "$PT" "        if (dble(h, pro) == null || !PictureHolds.video(pro.hdrType()) || !Sequences.dynamicBlackAllowed(h.pictureMode())) {" "        if (dble(h, pro) == null) {"
+mut r3_temp_not_kept "$PT" "        Keep.Action rbe = () -> antiRbeWrite(h, p, pro, on);" "        Keep.Action rbe = () -> PictureSequences.antiRbeSet(p, on);"
 
 # of3d-1202: the option Turn off Original frame rate in 3D (org.lumen.aipq.ThreeDOriginalFrame over
 # PictureSequences.frame3d, off = stock); the engine's own mutants are in vendors/xgimi/modules/lumen-aipq/test/mutate.py
@@ -1757,7 +1813,8 @@ mut of_failed_off_sent "$P3" "                    return Result.failed(null);
 mut of_unsent_kept "$P3" "                if (!sent && frame) look3d(X50ThreeD.read(env.threeD));   // no 3D: the original frame back at once
 " ""
 mut of_no_look_on_read "$P3" "        int f = PictureHoldTable.lookFrame(m, env.picture);" "        int f = org.lumen.aipq.PictureHold.SKIPPED;"
-mut of_menu_not_reread "$P3" "        if (r == org.lumen.aipq.PictureHold.WRITTEN || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();" "        if (r == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();"
+mut of_menu_not_reread "$P3" "        if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN
+                || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();" "        if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();"
 mut of_option_row_read_off "$P3" "        if (frameOff3dRow()) b.on(FeatureId.PICTURE_NATIVE_FPS_OFF_3D, PictureHolds.frame3d().on());" "        if (frameOff3dRow()) b.on(FeatureId.PICTURE_NATIVE_FPS_OFF_3D, false);"
 mut of_option_not_stored "$P3" "                return check(PictureHolds.frame3d().option(onOff(value)));" "                return check(true);"
 mut of_trigger_no_look "$PA/X50AiPq.java" "            if (PictureHolds.frame3d().owes()) logHold(\"original frame in 3d\", () -> PictureHoldTable.lookFrame(X50ThreeD.read(g), g));
@@ -1902,7 +1959,7 @@ mut dv_mode_set_any_content "$PA/X50PictureRows.java" "        if (!dolbyPlays()
 mut dv_mode_set_not_sent "$PA/X50PictureRows.java" "                if (dv >= 0) return dolbyModeSet(dv);" ""
 mut dv_normal_mode_in_dolby "$PA/X50PictureRows.java" "                if (dolbyPlays()) return Result.refused(R_UNAVAILABLE, readNow());   // stock: closed with Dolby Vision" ""
 mut dv_no_model_data "$PA/X50PictureRows.java" "    private boolean dolbyModes() { return env.menu.dolbyModes && env.color != null; }" "    private boolean dolbyModes() { return false; }"
-mut dv_rs30_no_modes "$P/ModelMenu.java" "            Sequences.RS30_PICTURE_MODES, false, true, Family.with(FeatureId.ZOOM_MOVE)," "            Sequences.RS30_PICTURE_MODES, false, false, Family.with(FeatureId.ZOOM_MOVE),"
+mut dv_rs30_no_modes "$P/ModelMenu.java" "            Sequences.RS30_PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE)," "            Sequences.RS30_PICTURE_MODES, false, Family.with(FeatureId.ZOOM_MOVE),"
 mut dv_user_mode_claimed "$PA/X50CustomRows.java" "            if (!userMode(mode) || dolby) return;" "            if (!userMode(mode)) return;"
 mut dv_custom_entry_shown "$PA/X50CustomRows.java" "            x.hideIf(FeatureId.PICTURE_CUSTOM_NEW, dolby);" ""
 mut dv_custom_made "$PA/X50CustomRows.java" "            if (dolbyPlays()) return Result.refused(R_UNAVAILABLE, readNow());" ""

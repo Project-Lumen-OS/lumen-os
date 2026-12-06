@@ -6,7 +6,6 @@
     <string name="files_internal">Projektorspeicher</string>
     <string name="files_network_sub">Freigaben und Medienserver</string>
     <string name="cat_video">Videos</string>
-    <string name="cat_photo">Fotos</string>
     <string name="cat_archive">Archive</string>
     <string name="kind_folder">Ordner</string>
     <string name="kind_video">Video</string>

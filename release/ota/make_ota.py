@@ -44,7 +44,7 @@ Proprietary-blob gate (review 2026-10-07, fails closed): every --new / --old ima
 must be 0-byte placeholders, NEVER_PUBLIC paths absent). An image that carries a MediaTek / XGIMI file is the owner's
 PRIVATE image: refused unless --private is given; then every output is named lumen-os-<ver>-PRIVATE-... and ota.json
 carries "variant": "private", which make_manifest.py, verify_manifest.py, sign_payload.py (without --private) and
-check_release_assets.py refuse. Since 1.0.1, tools/lumen_v1.sh VARIANT=public builds the clean image.
+check_release_assets.py refuse. Since 1.0.1 the release builds the clean image (today tools/build/build.py self g0082).
 Editions (docs/NOGMS_PLAN.md section 7): a delta between images that differ in ro.z9x.variant, ro.z9x.gms or the file
 name of ro.z9x.ota.manifest_url is refused. ota.json records "edition" (gms | nogms: ro.z9x.gms=0) and
 "manifest_file"; 'finish' writes lumen-edition=gms|nogms into META-INF/com/android/metadata, and a package name
@@ -294,7 +294,7 @@ def cmd_unsigned(a):
             private = True
             if not a.private and not a.clean_delta:
                 die(f"{p} carries {len(found)} MediaTek / XGIMI file(s): the owner's PRIVATE image. A release "
-                    "payload needs a public image (tools/lumen_v1.sh VARIANT=public); for the owner's own device "
+                    "payload needs a public image (tools/build/build.py self g0082); for the owner's own device "
                     "only, pass --private (outputs are then named ...-PRIVATE-...)")
     if a.clean_delta and (a.private or not a.old):
         die("--clean-delta needs --old and excludes --private")

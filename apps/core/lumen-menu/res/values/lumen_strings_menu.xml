@@ -122,6 +122,8 @@
     <string name="lumen_m_toast_not_ready">@string/lumen_the_projector_is_not_ready</string>
     <string name="lumen_m_eye_follow">Follow mode</string>
     <string name="lumen_m_eye_rest">Peace of mind mode</string>
+    <!-- an option the projector's own system keeps as its factory value and offers no row for (MenuProfile.stockOption) -->
+    <string name="lumen_m_option_factory">%1$s (factory setting)</string>
     <string name="lumen_m_pm_soft">@string/lumen_soft</string>
     <string name="lumen_m_pm_filmmaker" translatable="false">Filmmaker Mode</string>
     <string name="lumen_m_pm_imax" translatable="false">IMAX Enhanced</string>

@@ -30,6 +30,8 @@
 # fs_config gives lost+found 0755 where mke2fs left 0700 (an empty folder of the image root, never used)
 *	mode-free	lost+found
 *	append	system/product/etc/build.prop
+# the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)
+in	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
 # mkfs.erofs with --mount-point applies the AOSP fs_config defaults: files under /system/etc get 0644 whatever the
 # source mode (the scripts are started as "/system/bin/sh FILE")
 *	add	system/etc/init/hb_compat.rc	0:0	644	u:object_r:system_file:s0	*
@@ -111,6 +113,8 @@ in	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lu
 in	add	system/etc/lumen/lumen_dsu_install.sh	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.sh
 in	add	system/etc/init/lumen_hdmirx.rc	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.rc
 in	add	system/etc/lumen/lumen_hdmirx.sh	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.sh
+in	add	system/etc/init/lumen_carry.rc	0:0	644	u:object_r:system_file:s0	lumen_carry.rc
+in	add	system/etc/lumen/lumen_carry.sh	0:0	644	u:object_r:system_file:s0	lumen_carry.sh
 in	add	system/etc/init/lumen_report.rc	0:0	644	u:object_r:system_file:s0	lumen_report.rc
 in	add	system/etc/lumen/lumen_report.sh	0:0	644	u:object_r:system_file:s0	lumen_report.sh
 in	add	system/etc/init/lumen_boot_sound.rc	0:0	644	u:object_r:system_file:s0	lumen_boot_sound.rc

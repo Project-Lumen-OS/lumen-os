@@ -4,8 +4,8 @@ package org.lumen.x50.projector;
 import org.lumen.aipq.PictureHold;
 
 /**
- * When the family's user picture options are checked again: Same contrast and DBLE everywhere and Turn off DBLE in 3D
- * ({@link PictureHolds}) and
+ * When the family's user picture options are checked again: Same contrast and DBLE everywhere, Turn off DBLE in 3D and
+ * Turn off rainbow reduction in 3D ({@link PictureHolds}) and
  * the light level of "Allow lowering brightness at F5.5 and F7" ({@link IrisLight}). GmTvManager event 5
  * "picturemode:N", event 0 "status:3", the screen on, the boot and an iris the user set to f/5.5 or f/7 (the vendor's
  * own threads apply the light again after the aperture moves) schedule the two checks ({@link PictureHold#CHECKS_MS})
@@ -20,11 +20,13 @@ final class PictureChecks {
     static void checks(PictureHold.Later later) { sLater = later; }
 
     /**
-     * Whether an option holds a value now: Same contrast on, Turn off DBLE in 3D with work (on, or DBLE owed back), the
-     * original frame owed back by Turn off Original frame rate in 3D, or a light level held at f/5.5 and f/7.
+     * Whether an option holds a value now: Same contrast on, Turn off DBLE in 3D or Turn off rainbow reduction in 3D with
+     * work (on, or the setting owed back), the original frame owed back by Turn off Original frame rate in 3D, or a light
+     * level held at f/5.5 and f/7.
      */
     static boolean holding() {
-        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.frame3d().owes() || IrisLight.holding();
+        return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.rbe3d().active()
+                || PictureHolds.frame3d().owes() || IrisLight.holding();
     }
 
     /** A GmTvManager event: the checks of a trigger while an option holds a value. */

@@ -4,6 +4,7 @@ package org.lumen.x50.projector;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
@@ -27,8 +28,10 @@ final class X50RowsEnv {
     final Executor halThread, main;
     final X50Features.Host host;
     final Set<FeatureId> features;
-    /** This model's stock menu: picture modes, eye switch or modes. */
+    /** This model's stock menu: picture modes, colour rows, its own stock rows. */
     final ModelMenu menu;
+    /** The eye row of this model's menu profile has the vendor modes (X50MenuTokens.eyeModes), else it is a switch. */
+    final boolean eyeModes;
     /** This model's stock light rows (light level, iris, dynamic black), null for a model without a row. */
     final StockLight light;
     /** The adapter's readNow (HAL thread): the read-back of every write. */
@@ -37,6 +40,13 @@ final class X50RowsEnv {
     X50RowsEnv(Hal hal, HdmiHal hdmi, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
                Sequences.Props props, String bootModel, Executor halThread, Executor main, X50Features.Host host,
                Set<FeatureId> features, Supplier<MenuState> now) {
+        this(hal, hdmi, picture, pro, color, threeD, sound, props, bootModel, halThread, main, host, features, now, null);
+    }
+
+    /** {@code eyeOptions}: the eye options of this model's menu profile (null: the switch). */
+    X50RowsEnv(Hal hal, HdmiHal hdmi, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
+               Sequences.Props props, String bootModel, Executor halThread, Executor main, X50Features.Host host,
+               Set<FeatureId> features, Supplier<MenuState> now, List<String> eyeOptions) {
         this.hal = hal;
         this.hdmi = hdmi;
         this.threeD = threeD;
@@ -52,6 +62,7 @@ final class X50RowsEnv {
         this.features = features;
         this.menu = ModelMenu.of(bootModel);
         this.light = StockLight.of(bootModel);
+        this.eyeModes = X50MenuTokens.eyeModes(eyeOptions);
         this.now = now;
     }
 }

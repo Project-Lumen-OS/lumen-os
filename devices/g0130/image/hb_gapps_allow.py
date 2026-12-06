@@ -25,7 +25,7 @@ import gapps_allow as g  # noqa: E402  (read only; its functions read g.ZIP_RE a
 OLD = g.ZIP_RE.pattern
 NEW = OLD.replace(r"MindTheGapps-[0-9.]+-arm64-ATV-", r"MindTheGapps-[0-9.]+-arm-ATV-", 1)
 if NEW == OLD or "-arm64-ATV-" in NEW:
-    sys.exit("hb_gapps_allow.py: tools/ota/gapps_allow.py changed its zip= pattern; adapt this wrapper")
+    sys.exit("hb_gapps_allow.py: release/ota/gapps_allow.py changed its zip= pattern; adapt this wrapper")
 g.ZIP_RE = re.compile(NEW)
 
 if __name__ == "__main__":

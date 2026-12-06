@@ -1802,8 +1802,9 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     }
 
     // ---------------------------------------------------------------- the lens memory (LensMemoryHal)
+    // only on a gmpf hash whose firmware has the calls (GmpfFirmware.LENS_MEMORY: the X50, TITAN and RS30 Flagship
+    // tables, not the RS30 Ultra v1.2.5, the RS30 old line or the MIRA ones); where the row shows is the menu layer's
     private static void lensId(String what, int id) {
-        extraGuard(FeatureId.ZOOM_MEMORY, what);
         if (id < LensMemoryHal.ID_MIN || id > LensMemoryHal.ID_MAX) throw new IllegalArgumentException(what + " id " + id);
     }
 
@@ -1812,12 +1813,12 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     }
 
     @Override public String lensList() throws RemoteException {
-        firmwareGuard(FeatureId.ZOOM_MEMORY, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensList");
+        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensList");
         return call(GmpfCall.GET_NIMBLE_OPTICAL_POS_LIST, null, Parcel::readString);
     }
 
     @Override public String lensStatus() throws RemoteException {
-        firmwareGuard(FeatureId.ZOOM_MEMORY, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensStatus");
+        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensStatus");
         return call(GmpfCall.GET_CUR_NIMBLE_OPTICAL_STATUS, null, Parcel::readString);
     }
 

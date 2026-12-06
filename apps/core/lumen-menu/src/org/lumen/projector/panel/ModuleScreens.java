@@ -22,6 +22,8 @@ import org.lumen.system.Hotspot;
 import org.lumen.system.KeyTone;
 import org.lumen.system.NetworkAdb;
 import org.lumen.system.ScreensaverDelay;
+import org.lumen.system.ScreensaverDreams;
+import org.lumen.system.ScreensaverShow;
 import org.lumen.system.ScreensaverStart;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemIntent;
@@ -94,6 +96,7 @@ final class ModuleScreens {
         if (f == FeatureId.SOUND_KEY_TONE || f == FeatureId.SETTINGS_COLOUR_VISION) return true;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return true;          // an Android property, every model's stock row
         if (f == FeatureId.SETTINGS_SCREENSAVER_NOW || f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return true;
+        if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return !ScreensaverDreams.options(c).isEmpty();   // a dream to show
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return true;
         if (f == FeatureId.SETTINGS_POWER_KEY) return true;            // PowerKeyPrefs: the app has the power key
         if (f == FeatureId.SETTINGS_GEAR_KEY) return true;             // GearKeyPrefs: every app has the gear
@@ -191,6 +194,7 @@ final class ModuleScreens {
         if (f == FeatureId.POWER_ON_MUSIC) return BootSound.on() ? ON : OFF;
         if (f == FeatureId.SETTINGS_COLOUR_VISION) return ColourVision.get(c);
         if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return ScreensaverDelay.get(c);
+        if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return ScreensaverDreams.get(c);
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLookPrefs.get(c, f);
         if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
         if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
@@ -221,6 +225,9 @@ final class ModuleScreens {
         }
         else if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) {      // Android's idle time, then the read
             return ScreensaverDelay.set(c, value);
+        }
+        else if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) {       // Android's active dream, then the read
+            return ScreensaverDreams.set(c, value);
         }
         else if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) {   // the menu's look, read back
             return MenuLookPrefs.set(c, f, value) && value.equals(MenuLookPrefs.get(c, f));
@@ -259,6 +266,16 @@ final class ModuleScreens {
         b.options(FeatureId.SETTINGS_SCREENSAVER_DELAY, opts);
         if (!java.util.Arrays.asList(ScreensaverDelay.TOKENS).contains(current)) {
             b.label(FeatureId.SETTINGS_SCREENSAVER_DELAY, current, delayLabel(c, current));
+        }
+    }
+
+    /** The Show list: the dreams installed on this unit, each under its own name as TvSettings lists it. */
+    private static void showOptions(Context c, MenuState.Builder b) {
+        java.util.List<String> opts = ScreensaverDreams.options(c);
+        b.options(FeatureId.SETTINGS_SCREENSAVER_SHOW, opts);
+        for (String t : opts) {
+            CharSequence l = ScreensaverDreams.label(c, ScreensaverShow.dream(t));
+            if (l != null) b.label(FeatureId.SETTINGS_SCREENSAVER_SHOW, t, l.toString());
         }
     }
 
@@ -305,6 +322,7 @@ final class ModuleScreens {
         }
         String delay = get(c, FeatureId.SETTINGS_SCREENSAVER_DELAY);
         if (delay != null) delayOptions(c, b, delay);
+        if (p.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(c, b);   // package lookups only where the row is
         if (!NetworkAdb.usable(c)) b.disable(FeatureId.DEV_NETWORK_ADB);   // grey without USB debugging, as Android
         facts(c, b);
         return st.with(b.build());

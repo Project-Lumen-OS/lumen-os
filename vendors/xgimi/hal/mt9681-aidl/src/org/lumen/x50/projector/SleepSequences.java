@@ -3,6 +3,8 @@ package org.lumen.x50.projector;
 
 import org.lumen.projector.power.StrPrepare;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * The stock sleep's vendor sequence on the X50 family ({@link SleepHal}). Plain Java, HAL thread, host-tested
  * (X50SleepTest).
@@ -28,13 +30,15 @@ final class SleepSequences {
     }
 
     /**
-     * One Android sleep: the stock light standby (gotoSleep(4, 2); returns why, as {@link #lightStandby} says) or the
-     * stock STR prepare (returns null).
+     * One Android sleep in the stock order (XgimiWindowManagerDomestic.xgimiGotoSleep, then PowerManagerService
+     * goToSleep(100)): the light standby (gotoSleep(4, 2)) when {@link #lightStandby} holds, which never asks
+     * getShutdownMode; else the stock choice {@code powerOff} (getShutdownMode, the core's power.SleepRule: true = this
+     * sleep is a power off, then nothing is sent) and the STR prepare. Returns the light standby's why, or null.
      */
-    static String sleep(SleepHal h, boolean temperatureErr, boolean otaOnBoot) throws Exception {
+    static String sleep(SleepHal h, boolean temperatureErr, boolean otaOnBoot, BooleanSupplier powerOff) throws Exception {
         String light = lightStandby(h, temperatureErr, otaOnBoot);
         if (light != null) h.lightSleep();
-        else prepare(h);
+        else if (!powerOff.getAsBoolean()) prepare(h);
         return light;
     }
 

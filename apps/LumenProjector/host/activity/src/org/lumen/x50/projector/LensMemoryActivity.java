@@ -35,8 +35,9 @@ import org.lumen.ui.theme.Ui;
  * The stock lens memory page of the X50 Ultra and Ultra Max (newsettings lens_memory, DataViewModel), from the menu's
  * zoom.memory row: the first row saves where the lens is now under a typed name, every stored position is one row. OK
  * on a position asks what to do (move the lens there, rename, save the current position there, delete), as the stock
- * item menu. Every vendor call runs on the page's HAL thread through {@link LensMemory}; Gmpf refuses them on a model
- * whose ModelMenu does not name zoom.memory, and the page finishes at once there.
+ * item menu (2026-12-04: the RS30 Flagships too, whose stock AgileWall app sends the same calls). Every vendor
+ * call runs on the page's HAL thread through {@link LensMemory}; Gmpf refuses them on a gmpf hash whose firmware has not
+ * the calls, and the page finishes at once on a model whose menu layer has no zoom.memory row or whose firmware has not.
  */
 public final class LensMemoryActivity extends android.app.Activity {
     /** The menu's row to go back to (X50Menu.AndroidSide.open), run once when the page closes with BACK. */
@@ -58,7 +59,10 @@ public final class LensMemoryActivity extends android.app.Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !ModelMenu.of(App.bootModel()).has(FeatureId.ZOOM_MEMORY)
+        // the model's menu layer names the row and its firmware has the calls (X50Features.featuresOf: LENS_MEMORY)
+        if (!App.isX50() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
+                || !X50Features.featuresOf(App.bootModel(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
+                        .contains(FeatureId.ZOOM_MEMORY)
                 || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
             finish();
             return;

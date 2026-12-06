@@ -106,12 +106,15 @@ final class QpdLayout {
 
     /**
      * The eye protection tile's OK (2026-11-13): on turns it off, off turns on the mode used last (a model
-     * with modes, X50 follow / rest) or the first one after off. Null while the value is unknown (nothing is sent).
+     * with modes, X50 follow / rest), else the factory mode where the profile names one (MenuProfile.stockOption: the
+     * RS30, whose stock keeps its mode without a row), else the first one after off. Null while the value is unknown
+     * (nothing is sent).
      */
-    static String eyeToggle(String now, List<String> options, String lastOn) {
+    static String eyeToggle(String now, List<String> options, String lastOn, String factory) {
         if (now == null || options.size() < 2 || !options.contains(now)) return null;
         if (!OFF.equals(now)) return OFF;
-        return lastOn != null && !OFF.equals(lastOn) && options.contains(lastOn) ? lastOn : options.get(1);
+        if (lastOn != null && !OFF.equals(lastOn) && options.contains(lastOn)) return lastOn;
+        return factory != null && !OFF.equals(factory) && options.contains(factory) ? factory : options.get(1);
     }
 
     /** The eye protection tile opens its popup (RIGHT, long OK) only where the page has more than the switch. */

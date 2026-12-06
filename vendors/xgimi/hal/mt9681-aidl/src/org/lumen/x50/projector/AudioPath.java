@@ -18,7 +18,7 @@ import org.lumen.audio.VendorOutput;
  * (HalThread), the stored digital output format again with every switch (AudioOutput.resendFormat). Stock X50
  * (system/lib64/libxgimiaudiopolicy.so) sends the same switch as the Z9X and the HB; Lumen's AOSP audio server none.
  */
-final class AudioPath implements VendorAudio {
+public final class AudioPath implements VendorAudio {
     private static final AudioPath VENDOR = new AudioPath();
 
     private AudioPath() {}
@@ -36,6 +36,17 @@ final class AudioPath implements VendorAudio {
     /** App SCREEN_ON: check again (the vendor resets the path at standby). */
     static void onScreenOn() {
         PathSwitch.onScreenOn();
+    }
+
+    /**
+     * cec.EarcLink through Family.earcFormatAgain: the eARC link came up or ended. The vendor resets its audio output on
+     * that change (stock X50 1.3.38 mik.ko: bIsEArcConnect, _MI_AOUT_RestoreArcDefaultOutputDeviceCapability) and the
+     * stock audio server sends the stored format with the path switch that follows (libxgimiaudiopolicy.so
+     * Egn_getDeviceForMedia -> setXgimiPathForDeviceDelay: digital_output_format from
+     * vendor.xgimi.system.audio.digital_output_format on HDMI ARC / SPDIF), so the same resend as a path switch.
+     */
+    public static void earcFormatAgain(String why) {
+        VENDOR.formatAgain(why);
     }
 
     @Override public boolean post(String what, VendorCall call, Runnable onSkipped) {

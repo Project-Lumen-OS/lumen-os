@@ -9,7 +9,8 @@ recipe (devices/<code>/image/verify.tsv, or its family's): no model is named her
 The recipe is one op per row, WHEN<TAB>OP<TAB>ARGS. WHEN is * or terms joined by ',' (all must hold, !term = not):
 the terms are set by the flag ops. {name} in an argument is a KEY of the command line or a let/descriptor value.
 Ops, by group:
-  setup     need KEY..., let NAME TEXT, flag NAME KEY REGEX (fullmatch), flag-line NAME FILE LINE (a line of the IN
+  setup     include FILE (the rows of that IN file run here: a model's own rows, e.g. devices/<c>/image/
+            model_verify.tsv), need KEY..., let NAME TEXT, flag NAME KEY REGEX (fullmatch), flag-line NAME FILE LINE (a line of the IN
             file), flag-prop NAME FILE KEY REGEX (the last value in the new tree), flag-all NAME TERM..., cut KEY SUFFIX,
             o1 NAME KEY (the O1 version code), labels raw|text (labels compared with or without their NUL)
   stops     die MSG, die-unless KEY REGEX MSG, die-lacks FILE LINE MSG, die-prefix / die-noprefix FILE P1|P2 MSG
@@ -21,7 +22,7 @@ Ops, by group:
             free PATH..., banned WORD...; diff [addressed] [nobase] [types] [differ] [signed-base] [signed-old]
             [gone-ok] [mode-free-suffix=S] [summary=TEXT]
   checks    over the new tree (FILE = a path below new=; IN files are named as staged): see the op_ functions below
-            (rc, props, apps, blobs, the HAL apps, the image file)
+            (rc, props, apps, blobs, the HAL apps, the image file; vendor-props LABEL FILE SRC: the vendor's prop rows)
 Prints notes (verify: TEXT) as it goes, then every finding (verify: ERROR TEXT) and verify: OK or verify: FAILED (N);
 exit 0 = OK, 1 = findings or a stop (verify: STOP TEXT).
 """
@@ -205,6 +206,23 @@ class Verify:
 
     def note(self, text):
         print("verify: " + text)
+
+    def op_include(self, name):
+        """The rows of the IN file NAME, run here as if they stood in the recipe (a model's own data rows)."""
+        path = self.inp(name)
+        for n, raw in enumerate(open(path, encoding="utf-8"), 1):
+            line = raw.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            f = line.split("\t")
+            if len(f) < 2 or f[1] == "include":
+                raise Stop("%s:%d: not WHEN<TAB>OP[<TAB>ARGS] (no nested include)" % (name, n))
+            if not self.when(f[0]):
+                continue
+            fn = getattr(self, "op_" + f[1].replace("-", "_"), None)
+            if fn is None:
+                raise Stop("%s:%d: unknown op %s" % (name, n, f[1]))
+            fn(*[self.x(a) for a in f[2:]])
 
     def die(self, msg):
         raise Stop(msg)
@@ -783,6 +801,16 @@ class Verify:
             if p else []
         if got != [key + "=" + value]:
             self.bad.append(msg.replace("@got@", str(got)))
+
+    def op_vendor_props(self, label, rel, src):
+        """every KEY=VALUE row of the vendor's prop rows SRC (vendors/<vendor>/image/vendor_log_prop.txt as staged; comment
+        lines skipped) is the value init keeps for KEY in REL, its last line (below sys= when the recipe sets it, else
+        the new tree): props.py VENDOR= and the rows op of a props.tsv recipe put them there; @0@ = the rows that miss"""
+        p = self.s(rel) if "sys" in self.v else self.nf(rel)
+        have = props_last(p) if p and os.path.isfile(p) else {}
+        rows = [ln.strip() for ln in open(src, encoding="utf-8") if ln.strip() and not ln.lstrip().startswith("#")]
+        miss = [r for r in rows if "=" not in r or have.get(r.split("=", 1)[0]) != r.split("=", 1)[1]]
+        self.chk(label.replace("@0@", " ".join(miss) or "none"), bool(rows) and not miss)
 
     def op_line_in(self, rel, msg, *lines):
         have = (self.lines_of(rel) or [])

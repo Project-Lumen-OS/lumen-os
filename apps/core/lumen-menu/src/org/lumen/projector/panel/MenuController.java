@@ -111,7 +111,7 @@ public final class MenuController {
     /** The eye protection mode used last (a model with modes): the tile's OK turns it back on. */
     static final String KEY_EYE_ON = "eye_on";
 
-    static final long CHOICE_COMMIT_MS = 500, PICTURE_MODE_COMMIT_MS = 700, SLIDER_GUARD_MS = 800;
+    static final long CHOICE_COMMIT_MS = 500, SLIDER_GUARD_MS = 800, ANSWER_MS = 300;
     static final long BOOST_PRESS_WINDOW_MS = 3_000, CONFIRM_RECHECK_MS = 300;
 
     /**
@@ -555,7 +555,7 @@ public final class MenuController {
     private void addModes(Page p, FeatureId f) {
         List<CheckRow> list = new ArrayList<>();
         for (String o : modeOptions(f)) {
-            CheckRow cr = p.add(new CheckRow(app, optionLabel(f, o), false, () -> safe("mode " + f, () -> choose(f, o))));
+            CheckRow cr = p.add(new CheckRow(app, listLabel(f, o), false, () -> safe("mode " + f, () -> choose(f, o))));
             cr.setVisibility(View.GONE);                      // until a read says the switch is on
             list.add(cr);
             featureOf.put(cr, f);
@@ -603,7 +603,7 @@ public final class MenuController {
                 if (INLINE_RADIOS.contains(f)) {
                     List<CheckRow> list = new ArrayList<>();
                     for (String o : opts) {
-                        CheckRow cr = p.add(new CheckRow(app, optionLabel(f, o), false, () -> safe("radio " + f, () -> choose(f, o))));
+                        CheckRow cr = p.add(new CheckRow(app, listLabel(f, o), false, () -> safe("radio " + f, () -> choose(f, o))));
                         list.add(cr);
                         featureOf.put(cr, f);
                     }
@@ -615,7 +615,7 @@ public final class MenuController {
                     if (shown != null && i >= 0 && i < shown.size()) choose(f, shown.get(i));
                     else refresh();
                 }));
-                cr.setCommitDelay(FeatureId.PICTURE_MODE == f ? PICTURE_MODE_COMMIT_MS : CHOICE_COMMIT_MS);
+                cr.setCommitDelay(ChoiceStep.commitMs(f, CHOICE_COMMIT_MS));   // the iris: one move per sweep
                 cr.setWraps(profile.wraps(f));                     // named modes go round, levels stop (menu.json "ordered")
                 if (FeatureId.PICTURE_MODE == f) cr.setOnOpen(() -> safe("picture mode list", this::openModeList));
                 row = p.add(cr);
@@ -723,10 +723,11 @@ public final class MenuController {
         if (f == FeatureId.LAMP && lamp != null) lamp.setTag(null);
     }
 
-    /** Do not move a slider under the user's finger (a read-back of an older commit). */
+    /** Do not move a slider under the user's finger (a read-back of an older commit), nor before its own commit went. */
     private static boolean sliderBusy(SliderRow r) {
         Object t = r.getTag();
-        return r.isFocused() && t instanceof Long && SystemClock.uptimeMillis() - (Long) t < SLIDER_GUARD_MS;
+        return r.isFocused() && t instanceof Long
+                && SystemClock.uptimeMillis() - (Long) t < Math.max(SLIDER_GUARD_MS, r.commitDelay() + ANSWER_MS);
     }
 
     /** The hint picture of a row: only where the profile names one and the module can draw it. */
@@ -765,6 +766,15 @@ public final class MenuController {
         if (r == 0 && MenuLabels.ownLabels(f.id)) return token.toUpperCase(java.util.Locale.ROOT);
         if (r == 0) Log.w(TAG, "no label for " + f + " option " + token);
         return r == 0 ? token : s(r);
+    }
+
+    /**
+     * The label of an option in a list the user picks from: the profile's factory option (MenuProfile.stockOption, a
+     * value the projector's own system keeps with no row of its own) says so, the way back to it.
+     */
+    private CharSequence listLabel(FeatureId f, String token) {
+        CharSequence l = optionLabel(f, token);
+        return token.equals(profile.stockOption(f)) ? app.getString(R.string.lumen_m_option_factory, l) : l;
     }
 
     private CharSequence[] labels(FeatureId f, List<String> opts) {
@@ -835,7 +845,7 @@ public final class MenuController {
         List<CheckRow> list = new ArrayList<>();
         String cur = state == null ? null : state.get(f);
         for (String o : opts) {
-            list.add(p.add(new CheckRow(app, optionLabel(f, o), o.equals(cur), () -> safe("radio " + f, () -> choose(f, o)))));
+            list.add(p.add(new CheckRow(app, listLabel(f, o), o.equals(cur), () -> safe("radio " + f, () -> choose(f, o)))));
         }
         if (FeatureId.PICTURE_MODE == f) customEntry(p, false);
         p.add(new NavRow(app, s(moreRes), () -> safe("more " + sec, () -> push(pages.get(sec)))));
@@ -1435,6 +1445,7 @@ public final class MenuController {
             String t = MenuSpec.sliderToken(opts, v);
             return t == null ? "" : optionLabel(f, t);
         });
+        r.setCommitDelay(ChoiceStep.commitMs(f, r.commitDelay()));   // the iris: one move per sweep, as the page row
         choiceSliders.put(f, r);
         featureOf.put(r, f);
         return r;
@@ -1872,7 +1883,7 @@ public final class MenuController {
     /** Eye protection tile: OK switches it, the mode used last comes back on a model with modes. */
     private void toggleEye() {
         String to = QpdLayout.eyeToggle(state == null ? null : state.get(FeatureId.EYE), profile.options(FeatureId.EYE),
-                prefs.getString(KEY_EYE_ON, null));
+                prefs.getString(KEY_EYE_ON, null), profile.stockOption(FeatureId.EYE));
         if (to == null) {                                     // not read yet: never a guessed value
             if (readyOrNote()) refresh();
             return;
@@ -2742,7 +2753,7 @@ public final class MenuController {
         List<String> want = new ArrayList<>(listed(f, st));
         want.removeAll(SignalRule.greyed(profile, f, st));
         Long at = steppedAt.get(f);
-        boolean stepping = at != null && SystemClock.uptimeMillis() - at < CHOICE_COMMIT_MS + 300;
+        boolean stepping = at != null && SystemClock.uptimeMillis() - at < ChoiceStep.commitMs(f, CHOICE_COMMIT_MS) + ANSWER_MS;
         if (!stepping && (!want.equals(shownOptions.get(f)) || st != null && hasRuntimeLabels(f, want, st))) {
             shownOptions.put(f, want);
             r.setOptions(labels(f, want));

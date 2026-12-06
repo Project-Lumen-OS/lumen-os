@@ -124,7 +124,8 @@ def check_public(otaimg, root):
     if any(re.search(r"lpdump|dmctl", l) and not ok_lp.search(l) for l in c):
         err("z9x_blobs.sh: lpdump / dmctl outside the bounded trial-run calls")
     if " ".join(nocomment(f["blobs.conf"]).split("\n")) + " " != \
-            "tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=zip ":
+            "tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=zip " \
+            "model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9] ":
         err("blobs.conf: not the Z9X reader settings")
     t = read(sh)
     if not re.search(r'(?m)^  timeout [1-5] dd if="\$dev" of=\$img bs=65536 count=\$BLOCKS ', t):

@@ -116,7 +116,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     SleepAlarm.cancelOnScreenOff(c);
                     X50LampOff.onScreenOff(c);
                     X50Power.onScreenOff(c);
-                    Standby.onScreenOff();
                     X50Sleep.onScreenOff(c);
                 }
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {

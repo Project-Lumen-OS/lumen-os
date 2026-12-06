@@ -11,8 +11,9 @@ import android.util.Log;
  * (TvSettings ShutdownConfirmFragment, pm.shutdown) and of the stock power menu's own real power off (待机 /
  * REQUEST_SHUTDOWN). The stock 关机 item injects the power key, which the XGIMI framework turns into STR (goToSleep
  * reason 100, getShutdownMode): the user wants Power off to really power off, so no family sends the power key for
- * it. Every family's power menu Power off and Restart and the X50 family's stock power off of a sleep (SleepRule) end
- * here. Blocks until the system goes down: call it on a worker thread. Needs REBOOT (platform signature).
+ * it. Every family's power menu Power off and Restart and the stock power off of a sleep on the X50 family and the
+ * Play 6 (the core's power.SleepRule; the gmpf families' StandbyController makes the same shutdown call) end here.
+ * Blocks until the system goes down: call it on a worker thread. Needs REBOOT (platform signature).
  */
 public final class Halt {
     static final String TAG = "LumenHalt";

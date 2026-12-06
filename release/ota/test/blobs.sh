@@ -209,14 +209,14 @@ cases() {
     # every key is required and checked: a missing or odd value is refused before anything is read
     for kv in 'tag=Z9X' 'tag=' 'allow=../x_allow.txt' 'allow=blobs.txt' 'allow=/system/etc/z9x/blobs_allow.txt' \
               'blocks=0' 'blocks=64x' 'blocks=1000' 'tmpfs=8' 'tmpfs=100m' 'maxf=4096' 'maxf=4194304 ' 'eye=2' \
-              'src_partition=yes' 'stock_apex=dir' 'stock_apex='; do
+              'src_partition=yes' 'stock_apex=dir' 'stock_apex=' 'model_prop=' 'model_prop=Ro.boot' 'model_prop=ro.boot/x' 'model_code=' 'model_code=*' 'model_code=G[0-9]*'; do
       k=${kv%%=*}
       begin "conf_odd_$(echo "$kv" | tr -c 'a-z0-9' _)"
       { grep -v "^$k=" "$IMG/blobs.conf"; echo "$kv"; } > "$R/system/etc/z9x/blobs.conf"; run
       expect_prop sys.z9x.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: $k"
       end
     done
-    for k in tag allow blocks tmpfs maxf eye src_partition stock_apex; do
+    for k in tag allow blocks tmpfs maxf eye src_partition stock_apex model_prop model_code; do
       begin "conf_without_$k"; grep -v "^$k=" "$IMG/blobs.conf" > "$R/system/etc/z9x/blobs.conf"; run
       expect_prop sys.z9x.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: $k"
       end
@@ -263,7 +263,7 @@ for line in open(sys.argv[1]):
 assert sets == 1 and n == {"place": 6, "bind": 3}, (sets, n)
 PY
   # the Z9X's reader settings: its 4 MiB partition (64 x 64 KiB), no eye-protection group, the zip VNDK APEX
-  want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=zip"
+  want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=zip model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
   [ "$(grep -v '^#' "$IMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "blobs.conf: $(grep -v '^#' "$IMG/blobs.conf")"
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   - allowlist"; else FAIL=$((FAIL + 1)); echo "FAIL - allowlist"; fi
 fi

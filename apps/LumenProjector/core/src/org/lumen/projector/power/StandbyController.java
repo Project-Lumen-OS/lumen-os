@@ -80,6 +80,11 @@ import java.util.List;
  * held until it clears ({@link #onSleepGate}). A SCREEN_OFF during our standby hands over (the lamp is
  * already off: nothing more is sent to the HAL before the suspend).
  *
+ * <b>Sleep or power off</b> ({@link SleepRule}, the stock getShutdownMode of the family's framework): the STR request
+ * of a standby, the vendor prepare of any sleep Lumen starts and the STR gate of a foreign sleep ask it once per sleep
+ * ({@link #powerOffInsteadOfSleep}); where stock powers off (setup not complete, the 15th sleep of a boot) the
+ * projector powers off instead of the STR, and no vendor prepare goes out.
+ *
  * <b>Updates</b>: an update being installed or a slot on probation blocks STR (see above);
  * the updater's "restart when turned off" ({@link OtaStateReceiver}) reboots with reason z9x-ota
  * instead of the next STR, and that next boot goes dark again by itself (marker {@value #K_DARK_NEXT}).
@@ -506,16 +511,37 @@ public final class StandbyController {
         noteBlocked(b);
     }
 
-    /**
-     * Display off (PowerPolicy at SCREEN_OFF, a process restart while asleep, the gate re-check): keep
-     * the CPU awake ("z9x:quickwake") while a blocker holds, else let it suspend. Main thread.
-     */
     /** What {@link #onSleepGate} would decide now: no STR blocker, no update reboot (SleepSource.beforeSleep). */
     static boolean strWouldBeAllowed() {
         if (sApp == null || sUpdateReboot) return false;
         return StrGate.blocker(sApp) == null && !OtaStateReceiver.rebootWhenOffPending(sApp);
     }
 
+    /**
+     * The stock choice between this sleep and a power off ({@link SleepRule}, asked once per sleep: the STR request of
+     * a standby, the vendor prepare of a sleep Lumen starts, the STR gate of a sleep it did not start). True when the
+     * answer is a power off, which is then under way (the CPU held until ShutdownThread has it); false = the sleep.
+     * Any thread.
+     */
+    static boolean powerOffInsteadOfSleep(String where) {
+        if (sApp == null || sUpdateReboot || OtaStateReceiver.rebootWhenOffPending(sApp)) return false;   // the update restart first
+        String off = SleepRule.decide(sApp);
+        if (off == null) return false;
+        acquire(sHoldLock);
+        powerOffNow("sleep (" + where + "): " + off + ", stock powers off instead of STR");
+        return true;
+    }
+
+    /** Our power-off has started (VendorSleep sends no STR prepare then, as stock only prepares a sleep). */
+    static boolean poweringOff() {
+        return sPoweringOff;
+    }
+
+    /**
+     * Display off (PowerPolicy at SCREEN_OFF, a process restart while asleep, the gate re-check): keep
+     * the CPU awake ("z9x:quickwake") while a blocker holds, else let it suspend, or power off where the
+     * stock would ({@link #powerOffInsteadOfSleep}). Main thread.
+     */
     static void onSleepGate(String why) {
         if (sApp == null || interactive()) return;
         String b = StrGate.blocker(sApp);
@@ -537,6 +563,7 @@ public final class StandbyController {
             rebootForUpdate();
             return;
         }
+        if (powerOffInsteadOfSleep(why)) return;           // a sleep Lumen did not start: asked here, once
         boolean held = sHoldLock != null && sHoldLock.isHeld();
         clearBlocked();
         VendorSleep.maybeSend(sApp, why, true);   // the stock prepare's vendor step, before the CPU is let go
@@ -599,6 +626,7 @@ public final class StandbyController {
         }
         if (sState == IDLE || sStrRequested || sPoweringOff) return;   // a power-off (boot-dark) wins
         if (!interactive()) return;                         // already asleep: SCREEN_OFF does the rest
+        if (powerOffInsteadOfSleep("standby")) return;      // the stock choice comes before the vendor's prepare
         sStrRequested = true;
         Log.i(TAG, "STR: lamp off, Android sleep now (" + sReason + "; " + why + ")");
         writeState(ST_SLEEP, -1, "str: " + sReason);
@@ -760,6 +788,7 @@ public final class StandbyController {
                     + (sVendorMotionEvents > 0 ? "; vendor AK/AF events during standby: " + sVendorMotionEvents : ""));
         }
         sState = IDLE;
+        SleepRule.woke();                                   // this standby ended awake: the next sleep asks again
         org.lumen.hdmi.SleepSource.standbyEnds();
         sRestorePending = false;
         sRestoreDeadlineWall = -1;
@@ -826,6 +855,7 @@ public final class StandbyController {
 
     /** SCREEN_ON (main thread): any deadline ends, the wakelocks go, a dropped USB gadget comes back. */
     static void onScreenOn() {
+        SleepRule.woke();                                   // the next sleep gets its own stock answer
         sShutdownTries = 0;
         sStrRequested = false;
         sUsbDropTried = false;

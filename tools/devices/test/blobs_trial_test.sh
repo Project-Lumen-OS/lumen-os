@@ -235,6 +235,12 @@ cases() {
     hb_begin hb_no_model; sed -i.b '/^ro.boot.xgimi.modelname=/d' "$T/props"; run
     expect_prop sys.z9x.blobs missing; expect_bound 0; expect_log "reports no model code (unset)"; expect_no_stock_mount; end
   fi
+  if want hb_model_prop; then
+    # the model code comes from the property blobs.conf model_prop names (the vendor's), never from a fixed one:
+    # another vendor's property that this unit does not set leaves the trial without the files
+    hb_begin hb_model_prop; sed -i.b 's/^model_prop=.*/model_prop=ro.boot.jmgo.device/' "$R/system/etc/z9x/blobs.conf"; run
+    expect_prop sys.z9x.blobs missing; expect_bound 0; expect_log "reports no model code (unset)"; expect_no_stock_mount; end
+  fi
   if want hb_no_model_list; then
     # an image that names no model codes: fail closed
     hb_begin hb_no_model_list; sed -i.b '/^ro.lumen.models=/d' "$T/props"; run
@@ -373,7 +379,7 @@ if want static; then
   dm=$(desc_text "$G/devices/g0130/device.conf" | sed -n 's/^models=//p')
   [ -n "$MODELS" ] && [ "$MODELS" = "$dm" ] || fail "hb_prop.txt ro.lumen.models '$MODELS' != device.conf models '$dm'"
   grep -q '^ro.lumen.models=' "$HBIMG/hb_lumen_prop.txt" && fail "ro.lumen.models belongs to hb_prop.txt (every image), not hb_lumen_prop.txt"
-  want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=flat"
+  want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=flat model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
   [ "$(grep -v '^#' "$HBIMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "HB blobs.conf: $(grep -v '^#' "$HBIMG/blobs.conf")"
   for l in 'lumen,pub	install	0644	z9x_blobs.rc	{sys}/etc/init/z9x_blobs.rc' \
            'lumen,pub	install	0755	z9x_blobs.sh	{sys}/etc/z9x/z9x_blobs.sh' \
@@ -421,7 +427,7 @@ if want static; then
   # every model's reader settings carry exactly the keys the reader takes
   for f in "$G/release/ota/image/blobs.conf" "$G/devices/g0111/image/blobs.conf" "$HBIMG/blobs.conf"; do
     k=$(grep -v -e '^#' -e '^$' "$f" | cut -d= -f1 | tr '\n' ' ')
-    [ "$k" = "tag allow blocks tmpfs maxf eye src_partition stock_apex " ] || fail "$f keys: $k"
+    [ "$k" = "tag allow blocks tmpfs maxf eye src_partition stock_apex model_prop model_code " ] || fail "$f keys: $k"
   done
   end
 fi

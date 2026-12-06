@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">Na poziomie 10 naciśnij → dwa razy, aby włączyć Boost.</string>
     <string name="lumen_m_eye_follow">Tryb śledzenia</string>
     <string name="lumen_m_eye_rest">Tryb wyłączenia ekranu</string>
+    <string name="lumen_m_option_factory">%1$s (ustawienie fabryczne)</string>
     <string name="lumen_m_pm_bright">Jasny</string>
     <string name="lumen_m_pm_cinema">Kino</string>
     <string name="lumen_m_pm_gorgeous">Żywy</string>

@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">10에서 →를 두 번 누르면 Boost가 켜집니다.</string>
     <string name="lumen_m_eye_follow">추적 모드</string>
     <string name="lumen_m_eye_rest">화면 꺼짐 모드</string>
+    <string name="lumen_m_option_factory">%1$s (공장 설정)</string>
     <string name="lumen_m_pm_bright">밝게</string>
     <string name="lumen_m_pm_cinema">시네마</string>
     <string name="lumen_m_pm_gorgeous">선명</string>

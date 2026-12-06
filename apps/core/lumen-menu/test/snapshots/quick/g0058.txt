@@ -17,6 +17,7 @@ catalogue
     lamp.eco toggle small/wide/round
     settings.screensaver_now action wide/small/round
     settings.screensaver_delay choice wide/small/round
+    settings.screensaver_show choice wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
     settings.remote action wide/small/round

@@ -6,7 +6,6 @@
     <string name="files_internal">프로젝터 저장공간</string>
     <string name="files_network_sub">공유 폴더 및 미디어 서버</string>
     <string name="cat_video">동영상</string>
-    <string name="cat_photo">사진</string>
     <string name="cat_archive">압축 파일</string>
     <string name="kind_folder">폴더</string>
     <string name="kind_video">동영상</string>

@@ -106,7 +106,9 @@ public final class PowerPolicy {
         sPm = sApp.getSystemService(PowerManager.class);
         loadPrefs(sApp);                                    // synchronous: the deadline needs it
         // the stock order of a sleep Lumen starts: the vendor's sleep step before goToSleep (the stock prepare)
-        org.lumen.hdmi.SleepSource.setVendorPrepare(c -> VendorSleep.beforeSleep(c, StandbyController.strWouldBeAllowed()));
+        org.lumen.hdmi.SleepSource.setVendorPrepare(c -> {
+            if (!StandbyController.powerOffInsteadOfSleep("before the sleep")) VendorSleep.beforeSleep(c, StandbyController.strWouldBeAllowed());
+        });
         sWorker.post(() -> Log.i(TAG, "installed: STR " + (StrGate.allowStr() ? "on" : "off (allow_str=0, standby window "
                 + sQuickWakeMin + " min)") + ", suspend success=" + readSuspendSuccess()));
         sWorker.postDelayed(() -> logDiagnostics(0), DIAG_POLL_MS);

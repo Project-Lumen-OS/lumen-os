@@ -70,6 +70,7 @@ public final class ProjectorTest {
             if (!lightTakes) return;
             light = level;
             applied = level;
+            traceLight();
         }
         // iris-laser-1130: what the light does (no call is logged for it), the vendor's aperture chain when irisChain is
         // on (live X50 G0111 V1.3.38: f/5.5, f/7 and dynamic force level 10 without storing it, an open iris puts the
@@ -84,6 +85,7 @@ public final class ProjectorTest {
         /** The vendor's own reload (picture mode callback): the stored level, then the aperture chain again. */
         void reload() {
             applied = light;
+            traceLight();
             chain();
         }
 
@@ -91,7 +93,16 @@ public final class ProjectorTest {
             if (!irisChain) return;
             if (iris == 55 || iris == 70 || iris == 0) applied = 10;
             else applied = light;
+            traceLight();
         }
+
+        /**
+         * iris-flash-1206: every light the lasers ran at, in order, as {iris, level} (the iris the vendor had when the
+         * level was applied), for checks that a change never steps the light above where it starts and ends.
+         */
+        final java.util.List<int[]> lightTrace = new java.util.ArrayList<>();
+
+        private void traceLight() { lightTrace.add(new int[]{iris, applied}); }
         @Override public int lensDispMode() { log.add("getLensDispMode()"); return lensDisp; }
         /** what the vendor does with a 151 set: true = takes it, false = keeps the old mode */
         boolean lensDispTakes = true;
@@ -235,7 +246,8 @@ public final class ProjectorTest {
             if (!Sequences.isIrisLevel(level)) throw new IllegalArgumentException("SetIrisLevel " + level);
             log.add("SetIrisLevel(" + level + ")");
             if (irisTakes) iris = level;
-            if (irisTakes) chain();
+            if (irisTakes && irisChain) chain();
+            else if (irisTakes) traceLight();
         }
         @Override public boolean get(HalToggle t) { log.add("get " + t); return sw.getOrDefault(t, false); }
         @Override public void set(HalToggle t, boolean on) { log.add("set " + t + " " + on); sw.put(t, on); }
@@ -913,7 +925,15 @@ public final class ProjectorTest {
                 && ModelMenu.of(" G0155 ") == ModelMenu.RS30 && ModelMenu.of("G0111") == ModelMenu.X50
                 && ModelMenu.of("G0100") == ModelMenu.X50 && ModelMenu.of("g0155") == ModelMenu.X50 && ModelMenu.of(null) == ModelMenu.X50
                 && ModelMenu.of("") == ModelMenu.X50);
-        ok("eye modes on the X50, a switch on the RS30", ModelMenu.X50.eyeModes && !ModelMenu.RS30.eyeModes);
+        // the eye switch or its modes is the model's menu layer (eye options), not the model table: the x50 line and
+        // the rs30 line (2026-12-04: the RS30 3.5 models) have the modes, the RS30 old line and MIRA the switch
+        ok("eye modes from the menu layers: the X50, TITAN and RS30 3.5 models, a switch on the RS30 old line",
+                X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0111")) && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0100"))
+                && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("H0063")) && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0155"))
+                && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0171")) && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0170"))
+                && !X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0115")) && !X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0125"))
+                && !X50MenuTokens.eyeModes(null) && !X50MenuTokens.eyeModes(java.util.List.of("off", "on"))
+                && X50MenuTokens.eyeModes(java.util.List.of("off", "rest")) && X50MenuTokens.eyeModes(java.util.List.of("off", "follow")));
         // TITAN Noir Pro H0062: its own tree (dianahypro), the X50 eye page
         ok("TITAN tree picture modes in stock order (standard_hw 35, movie_oversea_xw 29, sport, Filmmaker, IMAX Enhanced 2, ISF day / night, performance)",
                 java.util.Arrays.equals(Sequences.TITAN_PICTURE_MODES, new int[] {35, 29, 9, 27, 2, 38, 39, 5})
@@ -932,7 +952,8 @@ public final class ProjectorTest {
                 "movie".equals(ModelMenu.TITAN.pictureToken(29)) && "color_accuracy".equals(ModelMenu.X50.pictureToken(29))
                 && "standard".equals(ModelMenu.TITAN.pictureToken(35)) && ModelMenu.X50.pictureToken(35) == null
                 && ModelMenu.TITAN.pictureId("ai") == -1 && ModelMenu.TITAN.pictureId("office") == -1);
-        ok("TITAN eye protection has the X50 modes (more_eye_state)", ModelMenu.TITAN.eyeModes);
+        ok("TITAN eye protection has the X50 modes (more_eye_state)", X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("H0061"))
+                && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("H0062")));
         Fake f = new Fake();
         List<Long> pauses = new ArrayList<>();
         Sequences.Pause rec = pauses::add;
@@ -1284,18 +1305,25 @@ public final class ProjectorTest {
         ok("142 reads the stock parcelable: size, then min, max, cur, start", gmpf.contains(
                 "float[] v = {p.readFloat(), p.readFloat(), p.readFloat(), p.readFloat()};")
                 && gmpf.contains("if (size < 20) throw new IllegalStateException(\"ScreenRotationInfo_st of \""));
-        // g0170: the two reads guard the row and the firmware in one, the four writers the firmware after lensId's row
-        ok("lens memory: every call behind the zoom.memory guard", countCode(gmpf, "extraGuard(FeatureId.ZOOM_MEMORY, ") == 1
-                && countCode(gmpf, "firmwareGuard(FeatureId.ZOOM_MEMORY, GmpfFirmware.LENS_MEMORY, Iface.FOCUS, ") == 2
-                && countCode(gmpf, "firmwareGuard(null, GmpfFirmware.LENS_MEMORY, Iface.FOCUS, ") == 4
+        // g0170: every call behind the firmware guard (GmpfFirmware.LENS_MEMORY); where the row shows is the menu layer's
+        // (2026-12-04: the RS30 Flagships too), so no model table guard any more
+        ok("lens memory: every call behind the firmware guard", countCode(gmpf, "extraGuard(FeatureId.ZOOM_MEMORY, ") == 0
+                && countCode(gmpf, "firmwareGuard(FeatureId.ZOOM_MEMORY, ") == 0
+                && countCode(gmpf, "firmwareGuard(null, GmpfFirmware.LENS_MEMORY, Iface.FOCUS, ") == 6
                 && countCode(gmpf, "lensId(\"lens") == 4 && countCode(gmpf, "lensJson(\"lens") == 2
                 && gmpf.contains("if (id < LensMemoryHal.ID_MIN || id > LensMemoryHal.ID_MAX) throw")
                 && gmpf.contains("if (json == null || json.length() > LensMemoryHal.JSON_MAX) throw"));
-        ok("lens memory: only the X50 models name it", ModelMenu.X50.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                && !ModelMenu.RS30.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                && X50Features.featuresOf("G0111").contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                && X50Features.featuresOf("G0100").contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                && !X50Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.ZOOM_MEMORY));
+        ok("lens memory: where the firmware has its calls (the X50s, the TITANs on every firmware, the RS30 Flagships), not on"
+                + " the RS30 Ultra v1.2.5, the old line or the MIRA line; no model table names it", !ModelMenu.X50.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                && !ModelMenu.TITAN.has(org.lumen.menu.FeatureId.ZOOM_MEMORY) && !ModelMenu.RS30.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                && X50FirmwareRows.firmwareOf(org.lumen.menu.FeatureId.ZOOM_MEMORY) == org.lumen.hal.GmpfFirmware.LENS_MEMORY
+                && java.util.stream.Stream.of("G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0171").allMatch(m ->
+                        X50Features.featuresOf(m).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY))
+                && java.util.stream.Stream.of("v1.2.54", "v1.2.99", "v1.3.38").allMatch(fw ->
+                        X50Features.featuresOf("H0062", fw).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                        && X50Features.featuresOf("G0111", fw).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY))
+                && java.util.stream.Stream.of("G0170", "G0114", "G0115", "G0124", "G0125", "G0109", "G0110", "G0104").noneMatch(m ->
+                        X50Features.featuresOf(m).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)));
         ok("rotation on every model, the focus picture is the shared menu's own row",
                 X50Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
                 && X50Features.featuresOf("G0111").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
@@ -1889,7 +1917,7 @@ public final class ProjectorTest {
         ok("dynamic black: the mode read and refused modes checked before 172", db > 0
                 && menuAct.indexOf("int mode = hal.pictureMode();", db) < menuAct.indexOf("if (!Sequences.dynamicBlackAllowed(mode)) {", db)
                 && menuAct.indexOf("if (!Sequences.dynamicBlackAllowed(mode)) {", db) < menuAct.indexOf("Sequences.dynamicBlackSet(hal", db)
-                && countCode(rNoAd, "Sequences.dynamicBlackSet(") == 1 && countCode(adapterSrc, "Sequences.dynamicBlackSet(") == 3);
+                && countCode(rNoAd, "Sequences.dynamicBlackSet(") == 1 && countCode(adapterSrc, "Sequences.dynamicBlackSet(") == 4);
         // the third adapter site: the user's options Same contrast and DBLE everywhere and Turn off DBLE in 3D write the
         // dynamic black only behind the same refused modes (its gate, checked before any write) and only over a 174 value
         // the stock switch writes
@@ -1898,6 +1926,13 @@ public final class ProjectorTest {
                 && adapterSrc.indexOf("Sequences.dynamicBlackAllowed(h.pictureMode())", kb) > kb
                 && adapterSrc.indexOf("Sequences.dynamicBlackAllowed(h.pictureMode())", kb) < adapterSrc.indexOf("Sequences.dynamicBlackSet(h", kb)
                 && adapterSrc.contains("new PictureHold.Part(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), 0, 1)"));
+        // the fourth adapter site: Turn off rainbow reduction in 3D keeps the dynamic black through the vendor link
+        // (settings_t_chain rainbow_reduction_status -> dynamic_black_sw), behind the same refused modes and only over 0 / 1
+        int rb = adapterSrc.indexOf("private static void antiRbeBorrow(Hal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {");
+        ok("dynamic black kept through the rainbow reduction in 3D: the refused modes, 172 only back to 0 / 1", rb > 0
+                && adapterSrc.indexOf("!Sequences.dynamicBlackAllowed(h.pictureMode())", rb) < adapterSrc.indexOf("Sequences.dynamicBlackSet(h", rb)
+                && adapterSrc.indexOf("if (black != 0 && black != 1) {", rb) < adapterSrc.indexOf("Sequences.dynamicBlackSet(h", rb)
+                && adapterSrc.contains("Keep.across(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), rbe);"));
         // x50-1338-menu: 173 setDynamicBlackLevel (banned from this app while v1.2.64 forced the low level) only on
         // v1.3.38, behind the firmware guard (DynamicBlackTest.statics), the page switch is the picture settings row's
         // setting, the same rules before its one 172 site (the adapter's second dynamicBlackSet)
@@ -2055,8 +2090,9 @@ public final class ProjectorTest {
         // the wake (stock XgimiWindowManager mSystemActive / checkWakeUpStatus) and the stock sleep or power off
         // (getShutdownMode): App tells both, the light check reads getScreenOnOff on the HAL thread
         String x50Power = read(new File(src, "X50Power.java")), lampOffSrc = read(new File(src, "X50LampOff.java"));
-        ok("wake: SCREEN_OFF tells the power key rule and counts the sleep, SCREEN_ON starts the light checks",
-                appSrc.contains("                    X50Power.onScreenOff(c);\n                    Standby.onScreenOff();")
+        ok("wake: SCREEN_OFF tells the power key rule, then the vendor sleep (it asks the stock choice), SCREEN_ON starts the light checks",
+                appSrc.contains("                    X50Power.onScreenOff(c);\n                    X50Sleep.onScreenOff(c);")
+                && !appSrc.contains("Standby.onScreenOff")
                 && appSrc.contains("                    X50Power.onScreenOn(c);") && appSrc.contains("            Standby.install(this);"));
         ok("wake: the light checks read getScreenOnOff (DM 28) on the HAL thread, 1 s apart",
                 lampOffSrc.contains("l.halThread.execute(") && lampOffSrc.contains("                on = l.hal.screenOn();")
@@ -2066,12 +2102,30 @@ public final class ProjectorTest {
         ok("wake: a key before the queued SCREEN_ON starts the wake",
                 x50Power.contains("if (p.isAsleep() && c.getSystemService(PowerManager.class).isInteractive()) onScreenOn(c);")
                 && x50Power.indexOf("onScreenOn(c);   // SCREEN_ON still queued") < x50Power.indexOf("switch (sPress.on("));
-        ok("sleep or power off: the stock rule before the power key, never in Lumen OS Live",
-                standby.contains("        String off = powerOffReason();")
-                && standby.indexOf("String off = powerOffReason();") < standby.indexOf("sendKeyDownUpSync(")
-                && standby.contains("SleepRule.powerOffReason(sSleeps, SystemProperties.getInt(SleepRule.MAX_STR_PROP, SleepRule.STOCK_MAX_STR), setup)")
-                && standby.contains("sApp == null || \"1\".equals(SystemProperties.get(\"ro.gsid.image_running\", \"\"))")
-                && standby.contains("else Halt.powerOff(sApp, why + \", \" + off);"));
+        // the stock sleep or power off is the core's one rule (power.SleepRule, Live and the counter there), asked by
+        // X50Sleep where stock asks getShutdownMode: an STR sleep (no light standby), before its prepare
+        String x50Sleep = read(new File(src, "X50Sleep.java"));
+        String coreRule = read(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java"));
+        int bs = x50Sleep.indexOf("static void beforeSleep(Context c)");
+        int ask = x50Sleep.indexOf("if (stockPowerOff(c, \"before the sleep\")) return;", bs);
+        ok("sleep or power off: Standby has no rule of its own, the power key only when no stock power off runs",
+                !standby.contains("SleepRule.decide") && !standby.contains("powerOffReason") && !standby.contains("sSleeps")
+                && !standby.contains("SystemProperties")
+                && standby.indexOf("SleepSource.beforeSleep(sApp);") < standby.indexOf("if (X50Sleep.poweringOff())")
+                && standby.contains("else new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER);"));
+        ok("sleep or power off: X50Sleep asks the core SleepRule after the light standby check, before the prepare",
+                bs > 0 && ask > x50Sleep.indexOf("SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;", bs)
+                && ask < x50Sleep.indexOf("SleepSequences.prepare(g);", bs)
+                && x50Sleep.contains("SleepSequences.sleep(g, temperatureErr, otaOnBoot, () -> stockPowerOff(c, \"screen off\"))")
+                && x50Sleep.contains("String off = SleepRule.decide(c);") && x50Sleep.contains("                Halt.powerOff(c, why);")
+                && x50Sleep.indexOf("SleepRule.woke();") > x50Sleep.indexOf("static void onScreenOn("));
+        ok("sleep or power off: never in Lumen OS Live (the core rule reads ro.gsid.image_running)",
+                coreRule.contains("if (s != null && !in.live()) {")
+                && coreRule.contains("return \"1\".equals(SystemProperties.get(\"ro.gsid.image_running\", \"\"));"));
+        ok("sleep or power off: the recipe takes the core rule (X50Projector.core), the X50-only copy in lumen-menu is gone",
+                read(new File(gsi, "vendors/xgimi/platforms/mt9681/app/X50Projector.core"))
+                        .contains("src/org/lumen/projector/power/SleepRule.java\n")
+                && !new File(gsi, "apps/core/lumen-menu/src/org/lumen/menu/SleepRule.java").exists());
         ok("the persistent process listens for standby and cancels the timer",
                 appSrc.contains("new IntentFilter(Intent.ACTION_SCREEN_OFF)")
                 && appSrc.contains("                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {\n                    SleepAlarm.cancelOnScreenOff(c);")
@@ -2774,6 +2828,7 @@ public final class ProjectorTest {
                 && aiq.contains("            d.connected();\n            PictureChecks.screenOn(X50AiPq::holdCheck);")
                 && aiq.contains("        HalThread.postDelayed(\"picture holds\", g -> {\n"
                         + "            if (PictureHolds.threeD().active()) PictureHoldTable.look(X50ThreeD.read(g), g, g, g);\n"
+                        + "            if (PictureHolds.rbe3d().active()) logHold(\"rainbow reduction in 3d\", () -> PictureHoldTable.lookRbe(X50ThreeD.read(g), g, g, g, g));\n"
                         + "            if (PictureHolds.frame3d().owes()) logHold(\"original frame in 3d\", () -> PictureHoldTable.lookFrame(X50ThreeD.read(g), g));\n"
                         + "            logHold(\"contrast hold\", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g, g, g, g)));\n"
                         + "            logHold(\"iris light hold\", () -> IrisLight.check(g, StockLight.boost(App.bootModel())));\n"
@@ -3018,7 +3073,7 @@ public final class ProjectorTest {
         java.util.List<org.lumen.menu.FeatureId> rs30 = new java.util.ArrayList<>(family);
         rs30.add(org.lumen.menu.FeatureId.ZOOM_MOVE);
         java.util.List<org.lumen.menu.FeatureId> x50 = new java.util.ArrayList<>(family);
-        x50.add(org.lumen.menu.FeatureId.ZOOM_MEMORY);
+        // the lens memory is no model table row any more: the firmware row X50FirmwareRows, shown by the menu layer
         x50.add(org.lumen.menu.FeatureId.SETTINGS_HIGH_ALTITUDE);
         // rs232-parental: the stock serial port control page (serial_port_control_state_diana)
         x50.addAll(java.util.List.of(org.lumen.menu.FeatureId.SETTINGS_SERIAL, org.lumen.menu.FeatureId.SERIAL_SWITCH,
@@ -3031,7 +3086,7 @@ public final class ProjectorTest {
                 org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, org.lumen.menu.FeatureId.PICTURE_DB_RESET));
         // x50-1338-menu2: the keystone page's colour uniformity adjustment (on every firmware whose hash has its calls)
         x50.add(org.lumen.menu.FeatureId.KEYSTONE_COLOR_UNIFORMITY);
-        ok("model rows: the family's 46 on both, the X50 its lens memory and high altitude, the RS30 screen displacement more",
+        ok("model rows: the family's 46 on both, the X50 its high altitude, the RS30 screen displacement more",
                 java.util.Arrays.asList(ModelMenu.X50.extras()).equals(x50)
                 && java.util.Arrays.asList(ModelMenu.RS30.extras()).equals(rs30)
                 && !ModelMenu.of("G0111").has(org.lumen.menu.FeatureId.ZOOM_MOVE) && ModelMenu.of("G0100").has(org.lumen.menu.FeatureId.PICTURE_MEMC)

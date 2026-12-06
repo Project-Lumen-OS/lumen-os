@@ -100,6 +100,10 @@ EXEC = {
     "/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko": "exec: loads one kernel module, init waits",
     "/system/bin/sh /system/etc/z9x/z9x_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_carry.sh load": "exec at post-fs-data: puts the carried XGIMI picture store "
+        "in place once (well under 1 MiB) before the vendor opens it, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_carry.sh apply": "exec_background at boot completed: writes the carried "
+        "Android settings once (settings put), then ends",
     "/system/bin/sh /system/etc/lumen/lumen_wbtable.sh": "exec at post-fs-data: copies the unit's laser tables once, "
                                                          "init waits",
     "/system/bin/sh /system/etc/z9x/z9x_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",

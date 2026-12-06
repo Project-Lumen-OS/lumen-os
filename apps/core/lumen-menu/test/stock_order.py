@@ -62,6 +62,10 @@ NODES = {
 IN_SUBPAGE_SKIP = {"setting_common_back", "setting_common_line", "picture_adjustment_enhancement_title"}
 # Lumen rows no stock tree has: each stands right after the row it belongs with, where that row is on the page
 LUMEN_ONLY = [("keystone.fit_now", "keystone.ak_now")]
+# rows the owner added beyond the stock trees named, each right after its anchor (2026-12-04: the TITAN lens
+# memory list on the RS30 Flagships, whose stock AgileWall app stores walls with the same calls; their three trees are
+# one file content, the rs30-flagship line README)
+OWNER_ADDED = [(("athena35ultramax", "athena35profs", "athena35ultrafs"), "zoom.memory", "keystone.wall_color")]
 # stock rows Lumen shows in another group of the same page, each right after its anchor (TITAN testers 2026-11-19: the
 # level angles, stock "Horizontal Auxiliary Installation", belong with the size and position rows)
 MOVED = [("keystone.angle_h", "keystone.rotation"), ("keystone.angle_v", "keystone.angle_h")]
@@ -119,6 +123,12 @@ def derive(tree, nodes):
                 cur = start(None)
             cur[1].extend(what)
     for row, anchor in LUMEN_ONLY:
+        for g in groups:
+            if anchor in g[1]:
+                g[1].insert(g[1].index(anchor) + 1, row)
+    for trees, row, anchor in OWNER_ADDED:
+        if tree not in trees:
+            continue
         for g in groups:
             if anchor in g[1]:
                 g[1].insert(g[1].index(anchor) + 1, row)

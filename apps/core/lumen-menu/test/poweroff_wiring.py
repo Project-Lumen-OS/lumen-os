@@ -34,14 +34,18 @@ for fam, key in (("hidl-gmpf", "PowerKey"), ("aidl-gmpf", "PowerKey"), ("play6-h
     check(fam + ": Family.powerOff is " + key + ".PowerActions.powerOff",
           "public static void powerOff(Context c) { org.lumen.projector.power." + key + ".PowerActions.powerOff(c); }"
           in read(V + fam + "/src/org/lumen/projector/Family.java"))
-for key in ("PowerKey", "Play6PowerKey"):
+for key, arg in (("PowerKey", "\"power menu\""), ("Play6PowerKey", "why")):
     s = read(P + key + ".java")
     body = s[s.index("private static void halt("):]
     body = body[:body.index("\n    }\n")]
     check(key + ": halt() powers off through Halt.powerOff and restarts through Halt.restart",
-          "org.lumen.projector.panel.Halt.powerOff(app, \"power menu\");" in body
-          and "org.lumen.projector.panel.Halt.restart(app, \"power menu\");" in body)
+          "org.lumen.projector.panel.Halt.powerOff(app, " + arg + ");" in body
+          and "org.lumen.projector.panel.Halt.restart(app, " + arg + ");" in body)
     check(key + ": halt() has no own PowerManager call left", ".shutdown(" not in body and ".reboot(" not in body)
+p6 = read(P + "Play6PowerKey.java")
+check("Play6PowerKey: the power menu's Power off and Restart are halt() with the power menu's reason",
+      "public static void powerOff(Context ctx) {\n            halt(ctx, false, \"power menu\");" in p6
+      and "public static void restart(Context ctx) {\n            halt(ctx, true, \"power menu\");" in p6)
 menu = read("apps/core/lumen-menu/src/org/lumen/projector/panel/PowerMenu.java")
 check("shared round power menu: POWER_OFF is the device's Power.powerOff", "case POWER_OFF:\n                closeThen(power::powerOff);" in menu)
 x = read(X + "X50Power.java")
@@ -53,8 +57,12 @@ check("X50 family: only the power menu's Sleep sends the power key (Standby), Po
 check("X50 family: the remote power key's Sleep stays the power key sleep",
       "            case SLEEP:\n                Standby.press(\"remote power key\", null);" in x)
 st = read(X + "Standby.java")
-check("X50 Standby: the stock power off of a sleep (SleepRule) is Halt.powerOff, the sleep the power key",
-      "else Halt.powerOff(sApp, why + \", \" + off);" in st and "sendKeyDownUpSync(KeyEvent.KEYCODE_POWER)" in st)
+check("X50 Standby: the sleep is the power key, none when the stock choice powered off (X50Sleep, power.SleepRule)",
+      "if (X50Sleep.poweringOff()) Log.i(" in st and "else new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER);" in st
+      and "Halt." not in st)
+xs = read(V + "mt9681-aidl/src/org/lumen/x50/projector/X50Sleep.java")
+check("X50 family: the stock power off of a sleep (power.SleepRule) is the shared Halt.powerOff",
+      "                Halt.powerOff(c, why);" in xs and "KEYCODE_POWER" not in xs)
 # the stock menu (power-menu-1127): the items of PowerItem, the 15 s power off in the shared round panel, the power key
 # again powers off on every family
 rt = read("apps/LumenProjector/core/src/org/lumen/projector/ui/RoundTilePanel.java")

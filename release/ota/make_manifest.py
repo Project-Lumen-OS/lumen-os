@@ -169,6 +169,17 @@ def write_signed(out_dir, channel, m, pk8, pub):
     return out, data
 
 
+def throwaway_key(tmp):
+    """An RSA-4096 key and certificate made in tmp for --unsigned (never the OTA key, which stays on the Mac)."""
+    q = dict(check=True, capture_output=True)
+    subprocess.run(["openssl", "genrsa", "-out", tmp + "/k.pem", "4096"], **q)
+    subprocess.run(["openssl", "pkcs8", "-topk8", "-nocrypt", "-in", tmp + "/k.pem", "-outform", "DER",
+                    "-out", tmp + "/k.pk8"], **q)
+    subprocess.run(["openssl", "req", "-new", "-x509", "-key", tmp + "/k.pem", "-subj", "/CN=throwaway", "-days",
+                    "1", "-out", tmp + "/c.pem"], **q)
+    return {"pk8": tmp + "/k.pk8", "pem": tmp + "/c.pem"}
+
+
 def summary(pk):
     return ", ".join(f"{p['type']}{'<-' + p['from_build_id'] if 'from_build_id' in p else ''} {p['size']} B" for p in pk)
 
@@ -345,6 +356,9 @@ def z9x_main(argv):
     ap.add_argument("--repo", default="Project-Lumen-OS/lumen-os")
     ap.add_argument("--out", required=True)
     ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    ap.add_argument("--unsigned", action="store_true",
+                    help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
+                         ".sig; the Mac signs these exact bytes with the OTA key (tools/release/sign.sh)")
     a = ap.parse_args(argv)
 
     # version_code (recipe.z9x_code): major*10000 + minor*100 + patch + 1 since 1.0.0 (the 1.0 test builds carry
@@ -378,14 +392,23 @@ def z9x_main(argv):
                      "blobs_set": a.blobs_set},
         "changelog": ch, "packages": pk,
     }
-    sign_tar.check_keys_dir(a.keys)
-    key = sign_tar.release_cert(a.keys, "ota", "openssl", need_key=True)
+    if a.unsigned:
+        key = throwaway_key(tempfile.mkdtemp(prefix="lumen-mm-"))
+    else:
+        sign_tar.check_keys_dir(a.keys)
+        key = sign_tar.release_cert(a.keys, "ota", "openssl", need_key=True)
 
     def pub():
         p = os.path.join(tempfile.mkdtemp(), "pub.pem")
         subprocess.run(f'openssl x509 -in "{key["pem"]}" -pubkey -noout > "{p}"', shell=True, check=True)
         return p
     out, data = write_signed(a.out, a.channel, m, key["pk8"], pub)
+    if a.unsigned:
+        os.remove(out + ".sig")
+        shutil.rmtree(os.path.dirname(key["pk8"]), ignore_errors=True)
+        print(f"OK {out} ({len(data)} bytes), unsigned (the throwaway signature round trip passed); packages: "
+              + summary(pk))
+        return
     print(f"OK {out} ({len(data)} bytes) + .sig; packages: " + summary(pk))
 
 
@@ -452,6 +475,9 @@ def device_main(argv):
     ap.add_argument("--channel", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--keys", help="the OTA key folder (default: the registry's keys_dir/ota)")
+    ap.add_argument("--unsigned", action="store_true",
+                    help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
+                         ".sig; the Mac signs these exact bytes with the model's key (tools/release/sign.sh)")
     a = ap.parse_args(argv)
 
     try:
@@ -507,19 +533,34 @@ def device_main(argv):
                      "blobs_set": blobs_sets(a.image)},
         "changelog": ch, "packages": pk,
     }
-    try:
-        key = ota_conf.signing_key(dev, a.keys)
-    except ota_conf.OtaError as e:
-        die(str(e))
-    out, data = write_signed(a.out, a.channel, m, key["pk8"],
-                             lambda: ota_conf.pubkey(ota_conf.tree_cert(dev), ota_conf.temp_dir()))
+    if a.unsigned:
+        tmp = ota_conf.temp_dir()
+        q = dict(check=True, capture_output=True)
+        subprocess.run(["openssl", "genrsa", "-out", tmp + "/k.pem", "4096"], **q)
+        subprocess.run(["openssl", "pkcs8", "-topk8", "-nocrypt", "-in", tmp + "/k.pem", "-outform", "DER",
+                        "-out", tmp + "/k.pk8"], **q)
+        subprocess.run(["openssl", "req", "-new", "-x509", "-key", tmp + "/k.pem", "-subj", "/CN=throwaway", "-days",
+                        "1", "-out", tmp + "/c.pem"], **q)
+        key, cert = {"pk8": tmp + "/k.pk8"}, tmp + "/c.pem"
+    else:
+        try:
+            key = ota_conf.signing_key(dev, a.keys)
+        except ota_conf.OtaError as e:
+            die(str(e))
+        cert = ota_conf.tree_cert(dev)
+    out, data = write_signed(a.out, a.channel, m, key["pk8"], lambda: ota_conf.pubkey(cert, ota_conf.temp_dir()))
     zips = os.path.dirname(os.path.abspath(a.full))
-    errs, _ = vm.check(dev, out, out + ".sig", ota_conf.tree_cert(dev),
+    errs, _ = vm.check(dev, out, out + ".sig", cert,
                        zips if all(os.path.dirname(os.path.abspath(d.split("=", 1)[0])) == zips for d in a.delta) else None)
     if errs:
         for p in (out, out + ".sig"):
             os.remove(p)
         die("the written manifest does not pass verify_manifest: " + "; ".join(errs))
+    if a.unsigned:
+        os.remove(out + ".sig")
+        print(f"OK {out} ({len(data)} bytes), unsigned (the throwaway signature round trip passed); packages: "
+              + summary(pk))
+        return
     print(f"OK {out} ({len(data)} bytes) + .sig; packages: " + summary(pk))
     print(f"Publish (owner): gh release upload {c['manifest_tag']} {out} {out}.sig --clobber, then "
           f"python3 -B {os.path.relpath(os.path.join(HERE, 'check_release.py'), G)} --device {a.device}")

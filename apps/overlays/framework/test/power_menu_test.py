@@ -48,7 +48,8 @@ def models(root, a):
     d = os.path.join(root, "devices")
     return {m: a.layered.effective(os.path.join(d, m, "build.conf")).get("apps", "").split()
             for m in sorted(os.listdir(d))
-            if not m.startswith("_") and a.layered.exists(os.path.join(d, m, "build.conf"))}
+            if not m.startswith("_") and a.layered.exists(os.path.join(d, m, "build.conf"))
+            and not a.layered.flag_off(os.path.join(d, m, "build.conf"), "apps")}
 
 
 def check(root):

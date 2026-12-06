@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">10 のときに → を 2 回押すと Boost がオンになります。</string>
     <string name="lumen_m_eye_follow">フォローモード</string>
     <string name="lumen_m_eye_rest">画面オフモード</string>
+    <string name="lumen_m_option_factory">%1$s（工場出荷時の設定）</string>
     <string name="lumen_m_pm_bright">明るい</string>
     <string name="lumen_m_pm_cinema">シネマ</string>
     <string name="lumen_m_pm_gorgeous">鮮やか</string>

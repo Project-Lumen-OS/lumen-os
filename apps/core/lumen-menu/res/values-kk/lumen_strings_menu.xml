@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">10 деңгейінде Boost қосу үшін → түймесін екі рет басыңыз.</string>
     <string name="lumen_m_eye_follow">Бақылау режимі</string>
     <string name="lumen_m_eye_rest">Экранды өшіру режимі</string>
+    <string name="lumen_m_option_factory">%1$s (зауыттық баптау)</string>
     <string name="lumen_m_pm_bright">Жарқын</string>
     <string name="lumen_m_pm_cinema">Кинотеатр</string>
     <string name="lumen_m_pm_gorgeous">Жарқын</string>

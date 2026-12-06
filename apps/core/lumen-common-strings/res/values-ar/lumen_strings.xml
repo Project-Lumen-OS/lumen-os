@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">سقف</string>
     <string name="lumen_close">إغلاق</string>
     <string name="lumen_gallery">المعرض</string>
+    <string name="lumen_show">العرض</string>
+    <string name="lumen_live_landscape">منظر حي</string>
+    <string name="lumen_photos">الصور</string>
+    <string name="lumen_clock">الساعة</string>
     <string name="lumen_color">اللون</string>
     <string name="lumen_color_accuracy">دقة الألوان</string>
     <string name="lumen_color_accuracy_2">دقة الألوان</string>

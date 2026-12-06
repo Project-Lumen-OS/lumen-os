@@ -98,6 +98,12 @@ public enum FeatureId {
      * Original frame rate off first (stock refuses 3D while it is on) and it comes back when 3D ends; off = stock
      */
     PICTURE_NATIVE_FPS_OFF_3D("picture.native_fps_off_3d", FeatureKind.TOGGLE),
+    /**
+     * the user's option "Turn off rainbow reduction in 3D" (org.lumen.aipq.ThreeDBlack, the engine of Turn off DBLE in
+     * 3D), under the 3D row next to the other 3D options, where the model has 3D and rainbow reduction: on, rainbow
+     * reduction goes off while 3D for glasses is on and comes back exactly as it was after; off = stock
+     */
+    PICTURE_ANTI_RBE_OFF_3D("picture.anti_rbe_off_3d", FeatureKind.TOGGLE),
     /** aspect ratio; options */
     PICTURE_ASPECT("picture.aspect", FeatureKind.CHOICE),
     /** HDMI colour range; options */
@@ -428,6 +434,12 @@ public enum FeatureId {
      * idle time (lumen-system ScreensaverDelay), a module setting
      */
     SETTINGS_SCREENSAVER_DELAY("settings.screensaver_delay", FeatureKind.CHOICE),
+    /**
+     * which screensaver shows (Lumen OS 1.1: the living sky, Gallery, Photos, the clock, each while installed as a
+     * dream; Android's active dream, lumen-system ScreensaverShow / ScreensaverDreams), a module setting; the Z9X HB
+     * screensaver section has the same choice (core dream/DreamPanelRows)
+     */
+    SETTINGS_SCREENSAVER_SHOW("settings.screensaver_show", FeatureKind.CHOICE),
     /**
      * high altitude mode: the fans run faster for thin air (the stock General advanced page high_altitude_mode switch,
      * MoreRepository.setHighAltitudeMode: SystemManager setHighAltitudeMode / getHighAltitudeMode)

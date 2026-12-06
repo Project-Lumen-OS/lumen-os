@@ -6,7 +6,6 @@
     <string name="files_internal">ذاكرة جهاز العرض</string>
     <string name="files_network_sub">المجلدات المشتركة وخوادم الوسائط</string>
     <string name="cat_video">الفيديوهات</string>
-    <string name="cat_photo">الصور</string>
     <string name="cat_archive">الملفات المضغوطة</string>
     <string name="kind_folder">مجلد</string>
     <string name="kind_video">فيديو</string>

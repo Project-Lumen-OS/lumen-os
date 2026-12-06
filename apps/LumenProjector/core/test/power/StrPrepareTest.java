@@ -162,9 +162,9 @@ public final class StrPrepareTest {
         ok("SleepSource.goToSleep: <Active Source>, the vendor step, then goToSleep (stock order)",
                 before(gts, "beforeSleep(ctx);", ".goToSleep(SystemClock.uptimeMillis()")
                         && before(body(ss, "public static void beforeSleep(Context ctx)"), "tvTakesSource(ctx);", "p.beforeSleep(ctx);"));
-        ok("PowerPolicy.install: the vendor step of a Lumen sleep is VendorSleep.beforeSleep with the STR gate",
+        ok("PowerPolicy.install: the vendor step of a Lumen sleep is VendorSleep.beforeSleep with the STR gate, unless the stock choice powers off",
                 body(pp, "public static void install(Context ctx)").contains(
-                        "org.lumen.hdmi.SleepSource.setVendorPrepare(c -> VendorSleep.beforeSleep(c, StandbyController.strWouldBeAllowed()));"));
+                        "if (!StandbyController.powerOffInsteadOfSleep(\"before the sleep\")) VendorSleep.beforeSleep(c, StandbyController.strWouldBeAllowed());"));
         String would = body(read(gsi, P + "StandbyController.java"), "static boolean strWouldBeAllowed()");
         ok("strWouldBeAllowed: no update reboot, no blocker, no reboot when off (onSleepGate's own conditions)",
                 would.contains("sUpdateReboot") && would.contains("StrGate.blocker(sApp) == null")

@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">Төбе</string>
     <string name="lumen_close">Жабу</string>
     <string name="lumen_gallery">Галерея</string>
+    <string name="lumen_show">Көрсету</string>
+    <string name="lumen_live_landscape">Тірі пейзаж</string>
+    <string name="lumen_photos">Фото</string>
+    <string name="lumen_clock">Сағат</string>
     <string name="lumen_color">Түс</string>
     <string name="lumen_color_accuracy">Түс дәлдігі</string>
     <string name="lumen_color_accuracy_2">Түс дәлдігі</string>

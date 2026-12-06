@@ -54,6 +54,7 @@ section picture  (stock order: settings_tree_product_dianahy image (the H0062 V1
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d, frame_packing]
   toggle picture.dble_off_3d
   toggle picture.native_fps_off_3d
+  toggle picture.anti_rbe_off_3d
   choice picture.style_filter [original, custom]
   toggle picture.anti_rbe
   choice picture.anti_rbe_mode [standard, enhanced] ordered
@@ -252,6 +253,7 @@ popup picture (rows with a tile of their own left out)
   -- image_more
   picture.dble_off_3d
   picture.native_fps_off_3d
+  picture.anti_rbe_off_3d
   picture.style_filter
   picture.anti_rbe
   picture.anti_rbe_mode

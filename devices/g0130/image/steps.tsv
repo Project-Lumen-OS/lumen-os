@@ -8,7 +8,7 @@
 *	need	base.sha256	props.tsv	hb_prop.txt	hb_compat.rc	hb_netadb.rc	lumen_escape.rc	lumen_escape.sh	verify.py	verify.tsv	first_start_prop.txt	first_start.py	base_fixes.py	patches.tsv
 diag	need	earlylog.rc	earlylog.sh
 dsutest	need	hb_dsu_testadb.rc
-lumen	need	hb_model_props.rc	hb_model_props.tsv	hb_model_prop_dapengse.txt	hb_model_prop_dapenghm.txt	hb_model_prop_dapengfhm.txt	model_props.py	props.py
+lumen	need	hb_model_props.rc	hb_model_props.tsv	hb_model_prop_dapengse.txt	hb_model_prop_dapenghm.txt	hb_model_prop_dapengfhm.txt	model_props.py	props.py	vendor_log_prop.txt
 lumen	need	hb_lumen_prop.txt	privapp-permissions-hbprojector.xml	bootanimation.zip	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	airplay-default-permissions.xml	sysconfig-nogms.xml	hb_audio.rc	hb_audio_policy_engine_stream_volumes.xml	hb_audio_policy_configuration.xml	hb_audio_policy_check.py	hb_vendor_services.rc	nui_fifo.rc	nui_fifo.sh	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3841.idc	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	check_privapp.py	apkinfo.py	z9x_gapps.rc	z9x_gapps.sh	z9x-gapps-sysconfig.xml	gapps_allow.txt	hb_media.rc	privapp-permissions-lumeninfo.xml	hb_bt.rc	hb_bt_sbc.py	lumen_dsu_install.rc	lumen_dsu_install.sh	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml
 lumen	sums	signed_stage
 lumen	listed	signed_stage	pinned/Z9xHome.apk	apps/HbSetup.apk	pinned/Z9xTvInput.apk	pinned/Z9xLineagePlatformOverlay.apk	apps/Z9xAirPlay.apk	apps/HbProjector.apk	apps/HbFrameworkOverlay.apk	apps/LumenInfo.apk	apps/HbTvInput.apk	apps/LumenDsuInstall.apk	base_signed/base_signed.tsv	apps/LumenKeyboard.apk	apps/LumenPackageInstallerOverlay.apk	apps/LumenSystemUIOverlay.apk	apps/LumenMiracast.apk	apps/LumenWifiP2pOverlay.apk	apps/LumenFiles.apk
@@ -36,8 +36,8 @@ lumen	sh_n	lumen_dsu_install.sh
 # reads them from the stock slot (else the vendor HWC waits forever for IInterTunnel on the first HDMI frame)
 pub	need	z9x_blobs.rc	z9x_blobs.sh	blobs.conf	blobs_allow.txt
 pub	sha	z9x_blobs.rc	dac1ba5c1cec7df945d59891be1108ee7707b12475ca52e8499eb2b92d270b12
-pub	sha	z9x_blobs.sh	93635ce7ec690f1730dbb57a04857d87dd500e4b7599678e26e8c796b3e92e56
-pub	sha	blobs.conf	3438a4074580220c53a6cc0c8ea60fac5fd9bc3fbb22453b1b62c9ee2704b7fe
+pub	sha	z9x_blobs.sh	7000276a03e7283e10a50e89f78630b478aa0004e18c80177635dd09b77271de
+pub	sha	blobs.conf	87a661e803bee21c48b1d8c2a495e54e19db8c2664809977664ff3e463428d04
 pub	run	blobs_allow.py	{in}/blobs_allow.txt	{SF_SHA}	{in}/hb_audio_policy_configuration.xml	{V130}/vendor/etc/audio_policy_configuration.xml	{V148}/vendor/etc/audio_policy_configuration.xml
 # the OTA client: gate files, HB gate data and props, bootctl, otacerts, updater
 pub	need	lumen_ota.sh	lumen_ota.rc	lumen_update_verifier.rc	lumen_ota_escape.sh	ota_gate.conf	hb_ota_props.txt	otacerts.zip	bootctl	bootctl.sha256	z9x-updater-default-permissions.xml
@@ -235,6 +235,14 @@ lumen	line	lumen_hdmirx.rc	service lumen_hdmirx /system/bin/sh /system/etc/lumen
 lumen	line	lumen_hdmirx.sh	HELP=help
 lumen	install	0644	lumen_hdmirx.rc	{sys}/etc/init/lumen_hdmirx.rc
 lumen	install	0755	lumen_hdmirx.sh	{sys}/etc/lumen/lumen_hdmirx.sh
+# the user's XGIMI picture settings in Lumen OS Live (vendors/xgimi/image/lumen_carry.sh, the copy Lumen OS Live's
+# app makes on the XGIMI system): loaded at post-fs-data before the vendor opens its picture store
+lumen	need	lumen_carry.rc	lumen_carry.sh
+lumen	sh_n	lumen_carry.sh
+lumen	line	lumen_carry.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_carry.sh load
+lumen	line	lumen_carry.sh	DB=xgimidisp.db
+lumen	install	0644	lumen_carry.rc	{sys}/etc/init/lumen_carry.rc
+lumen	install	0755	lumen_carry.sh	{sys}/etc/lumen/lumen_carry.sh
 #   3h. the problem report log helper of every image (apps/core/lumen-report/image, staged for every device by
 # tools/build/build.py COMMON_FILES): a root oneshot that hands the report app the scrubbed system log without a dialog
 lumen	need	lumen_report.rc	lumen_report.sh

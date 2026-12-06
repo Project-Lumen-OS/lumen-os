@@ -5,7 +5,19 @@
     "picture.memc": {"options": ["off", "low", "medium", "high", "original"], "ordered": true},
     "picture.native_fps_off_3d": {"note": "Lumen option Turn off Original frame rate in 3D, off = stock (the original frame, motion compensation 4 = GmTvManager 160 toggleFDBoost, runs the REAL_CINEMA timing and the vendor's 3D start refuses any timing but the default one: libxgimi Msrv_Display_Control_V4::CheckSupport3D m_enSystemTimingState, so stock 3D does not start while it is on): on, a 3D pick sets motion compensation Off with the row's own calls once the stock refusal list passed and gives the original frame back when 3D ends, unless the user changed the row or Ultra 120 Hz is on (org.lumen.aipq.ThreeDOriginalFrame); only where the motion compensation offers the original frame (the G0155 feature.xml has real_cinema_mode 1, so toggleFDBoost(0, 1) alone, X50Projector RealCinema)"},
     "game.native_fps": {"note": "Lumen option Allow original frame rate in game mode, off = stock (FS Home Theater, a TITAN Noir Max owner, 2026-12-02): the original frame (motion compensation 4 = GmTvManager 160 toggleFDBoost, the stored motion level 5 of the picture key on screen, REAL_CINEMA timing with the display VRR) is kept per picture key by the vendor, the game picture 4 included (xgimipq.db settings_field_info memc / frame_multix), and game mode loads the game picture's own value; on, the user's original frame seen outside game mode on that input and HDR type is written into the game picture with the motion row's own setter and given back when not kept any more, the other motion levels never (org.lumen.aipq.GameOriginalFrame, X50GameFrame); wherever the motion row offers the original frame, as the original frame itself (the G0155 feature.xml has real_cinema_mode 1: toggleFDBoost(0, 1) alone, X50Projector RealCinema)"},
-    "picture.iris": {"options": ["f2", "f3", "f4", "f5_5", "f7", "dynamic"], "ordered": true}
+    "picture.iris": {"options": ["f2", "f3", "f4", "f5_5", "f7", "dynamic"], "ordered": true},
+    "zoom.memory": {"note": "owner 2026-12-04: the TITAN lens memory list on the Flagship models. Their stock tree has no lens_memory node, but the stock AgileWall app (feature support_nimblewall 1) stores its walls with the same ProjectorFocusManager 107..111 / 121 calls (libxgimi NimbleOpt_Process in v1.1.42, v1.1.66 and v1.2.11; one store, Env nimble_opt_cri_memory, so positions saved here show in AgileWall too)"}
+  },
+  "sections": {
+    "keystone": {
+      "groups": [
+        {"rows": ["keystone.ak_now", "keystone.fit_now", "keystone.manual", "focus.af_now", "focus.manual", {"page": "focus.settings", "groups": [{"rows": ["focus.smart", "focus.guide"]}]}]},
+        {"header": "auto_correction", "rows": ["keystone.realtime", "keystone.on_power", "keystone.obstacle", "keystone.curtain"]},
+        {"header": "size_position", "rows": ["zoom", "zoom.move", "keystone.rotation", "keystone.angle_h", "keystone.angle_v"]},
+        {"header": "smart", "rows": ["keystone.wall_color", "zoom.memory"]},
+        {"header": "more", "rows": ["keystone.restore", "projection.mode", "projection.rear"]}
+      ]
+    }
   },
   "off": {
     "picture.iris_light": "the stock forces level 10 at f/5.5 and f/7, but its units keep their laser tables named by the per mille value of a stop (Stefan's unit: wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json), a key no live log of the V1.1.42 vendor has shown, so the tables the vendor drives there are not proven and the stock lock stays (devices/_menu/stock_iris_light.tsv)"

@@ -109,7 +109,8 @@
     "settings.colour_vision": {"options": ["off", "gray", "red_green", "green_red", "blue_yellow"]},
     "picture.dynamic_contrast": {},
     "settings.screensaver_now": {},
-    "settings.screensaver_delay": {"options": ["never", "m1", "m5", "m10", "m30", "m60"], "ordered": true}
+    "settings.screensaver_delay": {"options": ["never", "m1", "m5", "m10", "m30", "m60"], "ordered": true},
+    "settings.screensaver_show": {"options": ["sky", "gallery", "photos", "clock"], "note": "Lumen OS 1.1, a Lumen row beyond the stock screen_saver_simple page: which screensaver shows, Lumen Home's living sky, Gallery and Photos and the projector app's clock, each offered only while installed as a dream (lumen-system ScreensaverShow, the same list as the Z9X HB screensaver section); a named list that goes round"}
   },
   "hints": {"picture.mode": "picture_mode", "projection.rear": "rear_projection", "focus.guide": "focus_guide_front", "keystone.curtain": "curtain_fit"},
   "keys": {"gear_short": "quick_menu", "gear_long": "game_menu", "eye_gear_short": "restore", "power_short": "power_menu"},

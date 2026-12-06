@@ -14,6 +14,7 @@ catalogue
     settings.sleep_timer action wide/small/round
     settings.screensaver_now action wide/small/round
     settings.screensaver_delay choice wide/small/round
+    settings.screensaver_show choice wide/small/round
     eye.elder_color choice wide/small/round
     settings.colour_vision choice wide/small/round
     settings.menu_side choice wide/small/round

@@ -1,0 +1,29 @@
+# The XGIMI vendor's debug log tags, logged below INFO only from now on: one list for every XGIMI image, appended to
+# /system/product/etc/build.prop (read last by init) by each family's props recipe (build-logic/image/props.py: the
+# rows op of a props.tsv recipe, or the VENDOR= word of props.py apply). liblog drops the D and V lines of a tag
+# whose log.tag.<TAG> is I where the line is written; I, W and E lines of the same tags stay.
+# Every tag here is written by the stock vendor of every XGIMI family: libxgimi.so of the Z9X, the X50 Ultra, the
+# TITAN, the HB, the RS30 lines and the MIRA carries the first nine as its log tags, the vendor TV and audio services
+# write GmTvManagerService and GmAudioManagerService, the Play 6 graphics HAL gralloc4. A tag a model never writes
+# costs nothing. Tags the problem report and the live checks read stay at their default: HDMI, CEC_HAL, PowerHAL,
+# hwcomposer3, MCU_BUS, IOT_CTRL, FACTORY_ENV, the other GM_DISP_* traces and XGIMI_ZOOM_CTL.
+# Lines per second they take, from captured logs (their D and V lines): an HB start 65 of 106 (TOF_DEBUG_DTS6004
+# alone 35), a TITAN Noir Max with a picture 163 of 439 (Motion_det_ctl 103, AE 50), an X50 Ultra after a boot 13 of
+# 118, a Z9X playing HDMI 35 of 93 (AE 28) next to the five sensing tags it already had at INFO (76 % of its main log
+# before). Turn one back on for a test with: setprop log.tag.<TAG> D
+# motion, distance and person sensing (libxgimi.so)
+log.tag.Motion_det_ctl=I
+log.tag.TOF_DEBUG_DTS6004=I
+log.tag.HumDetectDebug=I
+log.tag.XLAB_DISPATCH=I
+log.tag.XGIMI_PERCEPTION_DEBUG=I
+log.tag.XlabControl=I
+# display control and the audio effect engine, one trace per call or buffer (libxgimi.so)
+log.tag.GM_DISP_CTRL_V4=I
+log.tag.GM_DISP_CTRL=I
+log.tag.AE=I
+# the vendor TV and audio services trace every call at V/D (gmTvEvent, sendCecTxMsg, SetPEQ)
+log.tag.GmTvManagerService=I
+log.tag.GmAudioManagerService=I
+# the graphics HAL's per-buffer traces (Play 6)
+log.tag.gralloc4=I

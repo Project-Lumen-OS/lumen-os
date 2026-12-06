@@ -194,6 +194,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "devices"))
 import layered  # noqa: E402
 for bc in sorted(layered.glob(os.path.join(ROOT, "devices/*/build.conf"))):
     t = layered.text(bc)
+    if layered.flag_off(bc, "apps"):
+        continue
     m = re.search(r"^apps=(.*)$", t, re.M)
     ok(m and "LumenFiles" in m.group(1).split(), "%s apps= has LumenFiles" % os.path.relpath(bc, ROOT))
 for dc in sorted(layered.glob(os.path.join(ROOT, "devices/*/device.conf"))):

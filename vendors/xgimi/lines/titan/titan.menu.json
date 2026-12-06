@@ -7,6 +7,7 @@
   "off": {
     "settings.parental": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no parental_settings row (dianapro has it), so the TITAN family stays as stock",
     "settings.screensaver_now": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no screen_saver_simple row (dianapro has it), so the TITAN family stays as stock",
-    "settings.screensaver_delay": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no screen_saver_simple row (dianapro has it), so the TITAN family stays as stock"
+    "settings.screensaver_delay": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no screen_saver_simple row (dianapro has it), so the TITAN family stays as stock",
+    "settings.screensaver_show": "off with the other screensaver rows of the TITAN family (no screen_saver_simple page on its stock trees): a lone Show row without Start screensaver and Start after would not say what it shows; open for the owner"
   }
 }

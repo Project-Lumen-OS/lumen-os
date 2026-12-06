@@ -170,7 +170,8 @@ public final class MenuSpec {
                             FeatureId.PICTURE_CUSTOM_DELETE,
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
                             FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D,
-                            FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_NATIVE_FPS_OFF_3D},
+                            FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_NATIVE_FPS_OFF_3D,
+                            FeatureId.PICTURE_ANTI_RBE_OFF_3D},
                     {"hdmi", FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT}}},
             {SOUND, new Object[][]{
                     {null, FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
@@ -194,8 +195,8 @@ public final class MenuSpec {
                     {LANGUAGE_TIME, FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.VOICE_LANGUAGE},
                     {"power", FeatureId.SETTINGS_POWER_KEY, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO},
                     {DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
-                            FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION, FeatureId.SETTINGS_MENU_SIDE,
-                            FeatureId.SETTINGS_MENU_DENSITY},
+                            FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
+                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY},
                     {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
                             FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY},
                     {"apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
@@ -263,7 +264,8 @@ public final class MenuSpec {
      */
     public static final Set<FeatureId> MODULE_SETTINGS = Collections.unmodifiableSet(EnumSet.of(FeatureId.SIGNAL_PIN,
             FeatureId.SIGNAL_REFRESH, FeatureId.SOUND_KEY_TONE, FeatureId.SETTINGS_COLOUR_VISION,
-            FeatureId.SETTINGS_SCREENSAVER_DELAY, FeatureId.NETWORK_HOTSPOT, FeatureId.POWER_ON_MUSIC,
+            FeatureId.SETTINGS_SCREENSAVER_DELAY, FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.NETWORK_HOTSPOT,
+            FeatureId.POWER_ON_MUSIC,
             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
             FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
             FeatureId.PICTURE_INPUTS_SAME, FeatureId.GAME_PICTURE_FREE));

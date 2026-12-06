@@ -11,9 +11,21 @@ public final class Settings {
 
     public static final class Secure {
         public static final Map<String, Integer> VALUES = new HashMap<>();
+        public static final Map<String, String> STRINGS = new HashMap<>();
         public static boolean FAIL;
 
         private Secure() { }
+
+        public static String getString(ContentResolver cr, String key) {
+            if (FAIL) throw new SecurityException("refused");
+            return STRINGS.get(key);
+        }
+
+        public static boolean putString(ContentResolver cr, String key, String value) {
+            if (FAIL) throw new SecurityException("refused");
+            STRINGS.put(key, value);
+            return true;
+        }
 
         public static int getInt(ContentResolver cr, String key, int def) {
             if (FAIL) throw new SecurityException("refused");

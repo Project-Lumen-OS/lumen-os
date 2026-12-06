@@ -64,7 +64,8 @@ class PipelinePlugin : Plugin<Project> {
         guard(p, guards, "guardOneProjector", "tools/arch/one_projector.py", "check")
         guard(p, guards, "guardTheme", "tools/theme/check_theme.py")
         guard(p, guards, "guardRegistry", "tools/devices/devices.py", "validate")
-        guard(p, guards, "guardCiSelf", "tools/ci/test/pick_suites_test.py")
+        // no tracked script calls a repository file that a refactor moved or deleted (tools/arch/dead_paths.sh)
+        guard(p, guards, "guardDeadPaths", "tools/arch/dead_paths.sh")
         // the Target.java of every updater target spec, by the program the recipes run (apps/updater/README.md)
         val targets = p.tasks.register("updaterTargets", UpdaterTargets::class.java) {
             group = GROUP
@@ -82,10 +83,13 @@ class PipelinePlugin : Plugin<Project> {
         }
         val allGuards = p.tasks.register("guards") {
             group = GROUP
-            description = "the tree guards (one projector, theme, registry, the CI's suite picking, updater targets); " +
+            description = "the tree guards (one projector, theme, registry, the CI's suite picking, dead paths, updater " +
+                "targets); " +
                 "part of check"
             guards.forEach { dependsOn(it) }
             dependsOn(targets)
+            // the CI's suite picking against suites.sh and the tree: kt pick-suites --check (tools/kt/build.gradle.kts)
+            if (p.findProject(":kt") != null) dependsOn(":kt:guardCiSelf")
         }
         p.tasks.named("check").configure { dependsOn(allGuards) }
         // the host-test lane: every module's check, pitest and pitCheck join it (HostTestPlugin, PitestPlugin)
@@ -228,8 +232,8 @@ class PipelinePlugin : Plugin<Project> {
 
         private fun guard(p: Project, guards: MutableList<TaskProvider<LumenTask>>, name: String, script: String, vararg args: String) {
             if (!File(p.rootDir, script).isFile) return   // a tree without it (an export) skips the guard
-            val cmd = listOf("python3", "-B", script) + args
-            val t = task(p, name, "guard: " + cmd.drop(2).joinToString(" "), cmd)
+            val cmd = (if (script.endsWith(".sh")) listOf("bash", script) else listOf("python3", "-B", script)) + args
+            val t = task(p, name, "guard: " + (listOf(script) + args).joinToString(" "), cmd)
             t.configure { group = "verification" }
             guards += t
         }

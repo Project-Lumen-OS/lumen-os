@@ -3,6 +3,7 @@
 //   lumen.host-test, lumen.pitest, lumen.robolectric  the host tests of a module (test/build.gradle.kts)
 //   lumen.pipeline                                   the root build: every task of group lumen
 //   lumen.app                                        one project per app folder (:apps:<Folder>, :support:<Folder>)
+//   lumen.kotlin-cli                                 the Kotlin command line of our tools (tools/kt, docs/repo/KOTLIN.md)
 // and the APK step (ApkBuilder.kt) that apps/build_apk.sh launches for the scripts that still call it.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -16,6 +17,8 @@ layout.buildDirectory = file(providers.gradleProperty("lumen.out").map { "$it/bu
 
 dependencies {
     implementation(libs.pitest.gradle.plugin)
+    // lumen.kotlin-cli applies the Kotlin plugin of this Gradle's embedded Kotlin (the one kotlin-dsl builds with)
+    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$embeddedKotlinVersion")
 }
 
 // apkBuilder: the classpath of the APK step for its launcher apps/build_apk.sh (build-logic's jar and the Kotlin
@@ -66,6 +69,10 @@ gradlePlugin {
         create("app") {
             id = "lumen.app"
             implementationClass = "org.lumen.gradle.AppPlugin"
+        }
+        create("kotlinCli") {
+            id = "lumen.kotlin-cli"
+            implementationClass = "org.lumen.gradle.KotlinCliPlugin"
         }
     }
 }

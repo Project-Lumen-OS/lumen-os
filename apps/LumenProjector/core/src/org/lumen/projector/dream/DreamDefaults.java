@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.dream;
 
+import org.lumen.system.ScreensaverShow;
+
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
  * MODULE "screensaver", Lumen OS 1.0.1: which screensaver the one-shot default (DreamSettings
  * .applyDefaultsOnce, marker dream_defaults_v2) chooses. Plain Java (component names as "pkg/cls"
- * strings, no Android calls): host test test/dream/DreamDefaultsTest (sh test/dream/run.sh).
+ * strings, no Android calls): host test test/dream/DreamDefaultsTest (sh test/dream/run.sh). Which dream each choice is
+ * and which one is active is the one shared list of every projector, lumen-system ScreensaverShow (also the menu's
+ * settings.screensaver_show row); the one-shot default stays here.
  *
  * The default is Lumen Home's living sky. Projectors upgraded over the air keep what an
  * earlier image chose in Settings.Secure screensaver_components (1.0 / 1.0.0: our clock, set once
@@ -19,13 +24,13 @@ import java.util.Set;
 final class DreamDefaults {
     private DreamDefaults() {}
 
-    static final String SKY = "org.lumen.home/org.lumen.home.sky.SkyDreamService";
-    static final String CLOCK = "org.lumen.projector/org.lumen.projector.dream.ClockDream";
+    static final String SKY = ScreensaverShow.dream(ScreensaverShow.SKY);
+    static final String CLOCK = ScreensaverShow.dream(ScreensaverShow.CLOCK);
     static final String IDLE = "org.lumen.projector/org.lumen.projector.dream.StandbyIdleDream";
     /** Lumen Home's Gallery screensaver (1.1): only ever the user's choice, never a default. */
-    static final String GALLERY = "org.lumen.home/org.lumen.home.photos.GalleryDreamService";
+    static final String GALLERY = ScreensaverShow.dream(ScreensaverShow.GALLERY);
     /** Lumen Home's Photos screensaver (1.1): only ever the user's choice, never a default. */
-    static final String PHOTOS = "org.lumen.home/org.lumen.home.photos.PhotoDreamService";
+    static final String PHOTOS = ScreensaverShow.dream(ScreensaverShow.PHOTOS);
 
     /** Defaults of earlier images: the v1 clock, and the dreams Android / Android TV images name. */
     private static final Set<String> PREVIOUS = new HashSet<>(Arrays.asList(
@@ -54,22 +59,19 @@ final class DreamDefaults {
     }
 
     static DreamShown shown(String comps) {
-        String f = first(comps);
-        if (SKY.equals(f)) return DreamShown.SKY;
-        if (CLOCK.equals(f)) return DreamShown.CLOCK;
-        if (GALLERY.equals(f)) return DreamShown.GALLERY;
-        if (PHOTOS.equals(f)) return DreamShown.PHOTOS;
-        return DreamShown.OTHER;
+        String t = ScreensaverShow.token(comps);
+        return t == null ? DreamShown.OTHER : DreamShown.valueOf(t.toUpperCase(java.util.Locale.ROOT));
     }
 
-    /** The Show row's choices in order: the living sky, Gallery, Photos (each while installed), our clock. */
+    /**
+     * The Show row's choices in the shared order (ScreensaverShow.options): the living sky, Gallery, Photos (each while
+     * installed), our clock (always: it is this app's own dream).
+     */
     static DreamShown[] showChoices(boolean skyInstalled, boolean galleryInstalled, boolean photosInstalled) {
-        DreamShown[] all = new DreamShown[(skyInstalled ? 1 : 0) + (galleryInstalled ? 1 : 0) + (photosInstalled ? 1 : 0) + 1];
-        int n = 0;
-        if (skyInstalled) all[n++] = DreamShown.SKY;
-        if (galleryInstalled) all[n++] = DreamShown.GALLERY;
-        if (photosInstalled) all[n++] = DreamShown.PHOTOS;
-        all[n] = DreamShown.CLOCK;
+        List<String> t = ScreensaverShow.options(d -> d.equals(SKY) ? skyInstalled : d.equals(GALLERY) ? galleryInstalled
+                : d.equals(PHOTOS) ? photosInstalled : d.equals(CLOCK));
+        DreamShown[] all = new DreamShown[t.size()];
+        for (int i = 0; i < all.length; i++) all[i] = DreamShown.valueOf(t.get(i).toUpperCase(java.util.Locale.ROOT));
         return all;
     }
 
@@ -102,14 +104,8 @@ final class DreamDefaults {
         return isUnset(comps) ? null : normalize(comps.split(",")[0]);
     }
 
-    /** "pkg/cls" as ComponentName.unflattenFromString reads it ("pkg/.Cls" = "pkg/pkg.Cls"); null if none. */
+    /** "pkg/cls" as ComponentName.unflattenFromString reads it (ScreensaverShow.normalize). */
     static String normalize(String flat) {
-        if (flat == null) return null;
-        String s = flat.trim();
-        int i = s.indexOf('/');
-        if (i <= 0 || i == s.length() - 1) return null;
-        String pkg = s.substring(0, i), cls = s.substring(i + 1);
-        if (cls.startsWith(".")) cls = pkg + cls;
-        return pkg + "/" + cls;
+        return ScreensaverShow.normalize(flat);
     }
 }

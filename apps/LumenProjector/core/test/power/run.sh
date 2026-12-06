@@ -1,7 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # hb-t7 sleep decision host check (power/StrGate with stubs for the few Android classes it uses) against the image
-# props devices/g0130/image/hb_lumen_prop.txt, then the stock STR prepare (power/StrPrepare, StrPrepareTest):
+# props devices/g0130/image/hb_lumen_prop.txt, then the stock STR prepare (power/StrPrepare, StrPrepareTest) and the
+# stock sleep or power off (power/SleepRule, SleepRuleTest):
 # sh test/power/run.sh
 set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
@@ -34,3 +35,16 @@ SP=$HERE/src/org/lumen/projector/power/StrPrepare.java
 mkdir -p "$OUT/sp"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sp" "$SP" "$T/StrPrepareTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/sp" org.lumen.projector.power.StrPrepareTest "$GSI"
+# sleeprule-1206: the stock sleep or power off of every family (power/SleepRule, getShutdownMode), each family's facts
+# (Family.sleepRule) through the same boot, and the wiring of every host that asks it
+SR=$HERE/src/org/lumen/projector/power/SleepRule.java
+[ -f "$SR" ] || SR=$GSI/apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java
+mkdir -p "$OUT/sr"
+# its own Context (getContentResolver), Settings and Family stubs: sr_stubs/ (the shared stubs/ stay as the other
+# suites that compile them expect)
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sr" "$SR" \
+  "$T/sr_stubs/android/content/Context.java" "$T/sr_stubs/android/content/ContentResolver.java" \
+  "$T/stubs/android/content/BroadcastReceiver.java" "$T/stubs/android/content/Intent.java" \
+  "$T/stubs/android/content/IntentFilter.java" "$T/sr_stubs/android/provider/Settings.java" \
+  "$T/stubs/android/os/SystemProperties.java" "$T/sr_stubs/org/lumen/projector/Family.java" "$T/SleepRuleTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/sr" org.lumen.projector.power.SleepRuleTest "$GSI"

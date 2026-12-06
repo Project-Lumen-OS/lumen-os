@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">En 10, pulsa → dos veces para activar Boost.</string>
     <string name="lumen_m_eye_follow">Modo Seguimiento</string>
     <string name="lumen_m_eye_rest">Modo Pantalla apagada</string>
+    <string name="lumen_m_option_factory">%1$s (ajuste de fábrica)</string>
     <string name="lumen_m_pm_bright">Brillante</string>
     <string name="lumen_m_pm_cinema">Cine</string>
     <string name="lumen_m_pm_gorgeous">Vívido</string>

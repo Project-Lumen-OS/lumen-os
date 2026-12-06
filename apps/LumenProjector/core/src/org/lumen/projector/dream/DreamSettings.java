@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.dream;
 
-import android.Manifest;
 import android.app.DreamManager;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ServiceInfo;
 import android.content.res.Resources;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -18,6 +16,7 @@ import org.lumen.projector.Family;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.system.ScreensaverDreams;
 
 /**
  * MODULE "screensaver" (v6.2). Settings helpers for the quick panel's "Screensaver" section
@@ -292,11 +291,7 @@ public final class DreamSettings {
 
     /** Which of the sky / the clock is the active screensaver (screensaver_components). Cheap read. */
     static DreamShown shown(Context c) {
-        try {
-            return DreamDefaults.shown(Settings.Secure.getString(c.getContentResolver(), SCREENSAVER_COMPONENTS));
-        } catch (Throwable t) {
-            return DreamShown.OTHER;
-        }
+        return DreamDefaults.shown(ScreensaverDreams.active(c));                // unreadable: OTHER
     }
 
     /** Lumen Home's living sky is installed as a dream (it can be chosen). */
@@ -324,12 +319,8 @@ public final class DreamSettings {
 
     /** A dream's name as TvSettings lists it (its own label, in the current language), else {@code fallback}. */
     static CharSequence dreamLabel(Context c, ComponentName dream, CharSequence fallback) {
-        try {
-            CharSequence l = c.getPackageManager().getServiceInfo(dream, 0).loadLabel(c.getPackageManager());
-            if (!TextUtils.isEmpty(l)) return l;
-        } catch (Exception ignored) {     // not installed / disabled
-        }
-        return fallback;
+        CharSequence l = ScreensaverDreams.label(c, dream.flattenToString());     // not installed / disabled: none
+        return l != null ? l : fallback;
     }
 
     /** Opens the Photos screensaver's page (Choose photos) over the menu. Main thread. */
@@ -338,27 +329,9 @@ public final class DreamSettings {
         c.startActivity(i);
     }
 
-    /** z9x-lamp. */
+    /** z9x-lamp. The one write of the active dream (lumen-system ScreensaverDreams, also the menu's Show row). */
     private static boolean setActive(Context app, ComponentName dream) {
-        try {
-            DreamManager dm = app.getSystemService(DreamManager.class);
-            if (dm != null) {
-                dm.setActiveDream(dream);                       // WRITE_DREAM_STATE
-                Log.i(TAG, "active dream -> " + dream.flattenToShortString());
-                return true;
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "setActiveDream: " + t + " (falling back to Settings)");
-        }
-        try {
-            boolean ok = Settings.Secure.putString(app.getContentResolver(), SCREENSAVER_COMPONENTS,
-                    dream.flattenToString());                   // WRITE_SECURE_SETTINGS
-            Log.i(TAG, "screensaver_components -> " + dream.flattenToShortString() + ": " + ok);
-            return ok;
-        } catch (Throwable t) {
-            Log.w(TAG, "screensaver_components: " + t);
-            return false;
-        }
+        return ScreensaverDreams.activate(app, dream.flattenToString());
     }
 
     // =================================================================== start now
@@ -496,12 +469,6 @@ public final class DreamSettings {
 
     /** An enabled service the system may bind as a dream (DreamManagerService validates the same). */
     private static boolean isInstalledDream(Context app, ComponentName cn) {
-        if (cn == null) return false;
-        try {
-            ServiceInfo si = app.getPackageManager().getServiceInfo(cn, 0);
-            return si != null && Manifest.permission.BIND_DREAM_SERVICE.equals(si.permission);
-        } catch (Exception e) {     // NameNotFoundException: not installed, or disabled
-            return false;
-        }
+        return cn != null && ScreensaverDreams.installed(app, cn.flattenToString());
     }
 }

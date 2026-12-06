@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">Sufit</string>
     <string name="lumen_close">Zamknij</string>
     <string name="lumen_gallery">Galeria</string>
+    <string name="lumen_show">Pokazuj</string>
+    <string name="lumen_live_landscape">Żywy krajobraz</string>
+    <string name="lumen_photos">Zdjęcia</string>
+    <string name="lumen_clock">Zegar</string>
     <string name="lumen_color">Kolor</string>
     <string name="lumen_color_accuracy">Wierne kolory</string>
     <string name="lumen_color_accuracy_2">Wierne kolory</string>

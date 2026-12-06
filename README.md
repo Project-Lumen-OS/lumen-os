@@ -2,6 +2,15 @@
 
 English | [Русский](README.ru.md)
 
+<p align="center">
+  <a href="#support-the-project"><img src="docs/repo/support/banner-en.svg" width="100%" alt="Support Lumen OS: every donation goes to a faster build computer"></a>
+</p>
+<p align="center">
+  <a href="https://send.leobank.az/moneybox/W8IoNRjea6"><img src="https://img.shields.io/badge/💳_Any_card-Donate-ff3d8b?style=for-the-badge" alt="Donate by any card"></a>
+  <a href="https://pay.cloudtips.ru/p/723aaba1"><img src="https://img.shields.io/badge/🇷🇺_Russian_cards_·_SBP-Donate-0f9d58?style=for-the-badge" alt="Donate with a Russian card or SBP"></a>
+  <a href="#support-the-project"><img src="https://img.shields.io/badge/🪙_USDT_·_TON-Crypto-6d4dff?style=for-the-badge" alt="Donate in crypto"></a>
+</p>
+
 Lumen OS is free custom firmware for XGIMI projectors: Android TV 14 built on LineageOS 21, with its own home screen,
 quick menu and projector settings. It runs on the XGIMI Z9X, Z9X HB, X50 Ultra, Play 6, RS30, TITAN, MIRA and AURA,
 see the list below. Website and install guide: [lumen-os.net](https://lumen-os.net/en/).
@@ -82,8 +91,36 @@ and the page [Restore the XGIMI system](https://lumen-os.net/en/restore/) has th
 
 ## Support the project
 
-Lumen OS is free and never sold. If it gave your projector a second life, you can
-[support it by card or crypto](https://lumen-os.net/en/#donate).
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Smiling%20Face%20with%20Hearts.png" alt="Love" width="80" />
+
+**❤️ If Lumen OS gave your projector a second life, please consider supporting it!**
+
+Lumen OS is free and never sold. It is built in spare time on a slow computer, where one image takes hours.<br>
+Every donation goes to **a faster build computer** 🚀, so updates and new projectors come sooner.
+
+<br>
+
+### 💳 Donate by card
+
+[![Any bank card](https://img.shields.io/badge/💳_Any_card-Moneybox-ff69b4?style=for-the-badge)](https://send.leobank.az/moneybox/W8IoNRjea6)
+[![Russian cards and SBP](https://img.shields.io/badge/🇷🇺_Russian_cards_·_SBP-CloudTips-0f9d58?style=for-the-badge)](https://pay.cloudtips.ru/p/723aaba1)
+
+<br>
+
+### 🪙 Or send crypto
+
+| Currency | Network | Address | QR |
+|:--------:|:-------:|:--------|:--:|
+| **USDT** | TRC20 (TRON only) | `TRjBAWuPa7WjdsATNkgwy955imhobH6sQV` | <img src="docs/repo/support/usdt-trc20.png" width="110" alt="USDT TRC20 QR"> |
+| **TON**, **USDT** | TON | `UQA2yAApJyyZ_vOYwrM6E0K2hwmn_35Y7m68UbCN6Y_A1L6x` | <img src="docs/repo/support/ton.png" width="110" alt="TON QR"> |
+
+⚠️ Check the network before you send. USDT sent to the TRON address over ERC20 or BEP20 is lost.
+
+**🙏 Thank you!**
+
+</div>
 
 ## License
 
@@ -92,7 +129,7 @@ Lumen OS is the work of Kamal Muradov. Its own code is under the [PolyForm Nonco
 
 - You may use it for free at home, for study, as a hobby and in non-profit organisations such as schools and
   charities.
-- You may change it for yourself and learn from it.
+- You may read the source code and learn from it.
 - You may share the official builds unchanged, together with the licence and the [NOTICE](NOTICE).
 - You may not use it for anything commercial: no selling it, no paid installation, no use in a business, no paid
   add-ons or services built on it.

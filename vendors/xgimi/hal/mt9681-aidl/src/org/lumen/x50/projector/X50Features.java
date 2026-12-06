@@ -58,7 +58,9 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   TemperatureManager 6 (read only, the stock About page row) on every X50 family tree.
  * - Sleep timer and remote pairing send no vendor call: pages of the app (X50MenuPages: SleepAlarm, RemotePairing of apps/core/lumen-remote).
  * - Eye protection: only the stock user-row calls (DisplayManager 61 + persist.sys.humandetect.enable, 126; reads 62,
- *   127); 126 / 127 only on a model whose stock has eye modes (ModelMenu.eyeModes). The safety cover is X50EyeGuard's and is not part of this interface.
+ *   127); 126 / 127 only where the eye row of the model's menu profile offers the modes (X50MenuTokens.eyeModes: the
+ *   x50 and rs30 line layers; the RS30 old line keeps the switch). The safety cover is X50EyeGuard's and is not part
+ *   of this interface.
  * - HDMI rows send nothing off HDMI ({@link HdmiSequences#needHdmi}); ALLM only while the game mode reads Auto; the
  *   aspect ratio not in the game picture mode or while the game mode is on (stock checkImageRatioMutex).
  * - The rows of the stock picture settings page refuse every write while the game mode is on and in the AI or performance
@@ -153,7 +155,9 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
 
     /**
      * Every feature of the X50 family profiles except the light level, the iris and the dynamic black (those where the
-     * model's stock has them, {@link StockLight}) and screen mirroring (only where {@link ModelMenu#mirroring}). The
+     * model's stock has them, {@link StockLight}) and screen mirroring (only where {@link ModelMenu#mirroring}); the
+     * lens memory only where the firmware has its calls (X50FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
+     * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships: 2026-12-04). The
      * X50 has no Lumen projector settings screen besides this menu (the old X50 menu stays only as the menu over
      * X50EyeGuard's cover). settings.cec is the shared HDMI-CEC page with the stock rows of every X50
      * family tree (X50Cec).
@@ -168,14 +172,14 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
             FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
             FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_SLEEP_TIMER,
             FeatureId.LAMP_OFF,
-            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION,
+            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
             FeatureId.PICTURE_SETTINGS, FeatureId.POWER_ON_AC,
             FeatureId.PICTURE_CUSTOM_NEW, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE};
 
     /**
      * The features of this model: {@link #BASE}, plus the light rows its stock has ({@link StockLight}, none on a model
      * without a row), 3D where its stock tree has it ({@link X50ThreeD#options}), plus the family picture
-     * rows and the model's own stock rows (ModelMenu.extras: the X50's lens memory, the RS30's screen displacement), less
+     * rows and the model's own stock rows (ModelMenu.extras: the X50's high altitude, the RS30's screen displacement), less
      * the family rows its stock lacks (ModelMenu.absent: no zoom, no eye protection on MIRA and AURA 3).
      */
     static Set<FeatureId> featuresOf(String bootModel) { return featuresOf(bootModel, ""); }
@@ -335,6 +339,16 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
     X50Features(Hal hal, HdmiHal hdmi, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
                 SoundHal soundHal, Sequences.Props props, String bootModel, String firmware, Executor halThread,
                 Executor main, Host host) {
+        this(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware, halThread, main, host, null);
+    }
+
+    /**
+     * {@code eyeOptions}: the eye options of this model's menu profile (MenuProfile.options(EYE), null: the switch), which
+     * decide whether the eye row sends the vendor modes (X50MenuTokens.eyeModes).
+     */
+    X50Features(Hal hal, HdmiHal hdmi, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
+                SoundHal soundHal, Sequences.Props props, String bootModel, String firmware, Executor halThread,
+                Executor main, Host host, List<String> eyeOptions) {
         this.hal = hal;
         this.hdmi = hdmi;
         this.pro = pro;
@@ -345,7 +359,7 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
         PictureHolds.offer(this.features);                  // the settings Same contrast and DBLE everywhere holds
         this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(X50MenuTokens.PM_IMAX);
         X50RowsEnv env = new X50RowsEnv(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, halThread, main,
-                host, features, this::readNow);
+                host, features, this::readNow, eyeOptions);
         this.eye = new X50EyeRows(env);
         this.keystone = new X50KeystoneRows(env);
         this.picture = new X50PictureRows(env);

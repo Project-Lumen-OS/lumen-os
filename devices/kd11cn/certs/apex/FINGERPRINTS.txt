@@ -1,0 +1,6 @@
+# Lumen OS kd11cn APEX keys (public). Per module: SHA-256 of the container certificate (DER) and of the
+# payload public key (AVB format = the apex_pubkey entry). Private keys: ~/.lumen-keys/kd11cn/apex (Mac only).
+com.android.configinfrastructure         container e5bf75d2710ddcacb32493391f609e60d2697a8d274cd1a51d56cb1d366bc75a  payload e09b095e8f9719f186ddcb01c5bd3a22d3ec8495de554b4c1e881de82150a742
+com.android.devicelock                   container 27a57d5dfc7e00894f68b0119e8a9497f27ae0c366f2ed0b7ae36a7f0c9e67fa  payload cebdda285d199c2f4022333d3d3ee43a8ca42743a1d480582c44ff71e9d2189a
+com.android.ondevicepersonalization      container 9dad6607a8047a2aea97c82dc0065b072b8c10f15554129e97cb1fe10637afa0  payload 52ff658f34715f7978b56cf322cf7976421d0b8ec7ff43113c05686503c99c35
+com.android.permission                   container 5d3ca11023e2eb04ec0dfea1a038ff166df1db5cddbb0466b11d1d4c28ed2882  payload a58191aaa645a3007e92f01b761f80b38dacce52c9e6de4fff75fad447d018e2

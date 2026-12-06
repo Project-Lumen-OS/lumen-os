@@ -1,0 +1,4 @@
+# Lumen OS kd11cn certificates (public). SHA-256 of the DER certificate.
+platform      286a7be5cecbddedf9edd613add693d4755296bb58a726ddd179eb5cb2faa89e
+ota/ota       a9642990093ccfa29d0bf1299d8b827799020f5f895c7148f59f68ab35a161a1
+ota/ota_next  1a3dac158898006c2bbd8174e3d78e56211859ad3629971dac923b937b7d293d

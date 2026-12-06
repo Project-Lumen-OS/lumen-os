@@ -164,7 +164,7 @@ def menu_cases(c, mc, iid, prod, twin, *_):
           "%s: motion compensation as on %s, with the original frame" % (c, twin))
     # the stock TITAN trees (dianahypro, dianahymax) have no screensaver rows and no parental page, the X50 ones do
     # (stock-gaps-2, rs232-parental, X50FeaturesTest holds the same rule)
-    for k in ("settings.screensaver_now", "settings.screensaver_delay", "settings.parental"):
+    for k in ("settings.screensaver_now", "settings.screensaver_delay", "settings.screensaver_show", "settings.parental"):
         check(k in b and k not in a, "%s: no %s, as the stock TITAN tree (%s has it)" % (c, k, twin))
         b.pop(k, None)
     # Based on of a user picture mode lists the model's own stock modes (user-picture-modes, image_mode_custom_base_*)
@@ -182,12 +182,14 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     check(c in RBE_PAGE and twin in RBE_PAGE and ra == (rbe if RBE_PAGE[c] else None) and rb == (rbe if RBE_PAGE[twin] else None),
           "%s: the rainbow reduction mode row iff the stock tree has the mode page (stock_anti_rbe.tsv %s %s, %s %s): %s, %s"
           % (c, c, RBE_PAGE.get(c), twin, RBE_PAGE.get(twin), ra, rb))
-    # the short press of the settings button starts as each model's stock (661c4a8d1, GearPressTest): the TITAN
-    # build.prop files set persist.vendor.xgimi.keyaction.version 1 (the settings window = Picture), the X50 keeps the
-    # default 2 (the quick menu); the user picks it in General either way
+    # the short press of the settings button: 661c4a8d1 started it as each model's stock (the TITAN Picture), main
+    # since then opens the quick menu on every projector (the TITAN line of CHANGELOG-next); the user picks it in General
     ka, kb = dict(m.get("keys") or {}), dict(mx.get("keys") or {})
-    check(ka.pop("gear_short", None) == "picture" and kb.pop("gear_short", None) == "quick_menu",
-          "%s: the settings button opens Picture as the stock TITAN, %s the quick menu as its stock" % (c, twin))
+    # the settings button opens the quick menu on the TITAN too, as on every other projector (CHANGELOG-next: before it
+    # went straight into Picture; the user's own choice is Short press of the settings button)
+    ga, gb = ka.pop("gear_short", None), kb.pop("gear_short", None)
+    check(ga == gb and ga in (None, "quick_menu"),
+          "%s: the settings button opens the quick menu as on %s (%s, %s)" % (c, twin, ga, gb))
     check(a == b and m.get("hints") == mx.get("hints") and ka == kb,
           "%s: every other row, hint and key as on its X50 counterpart %s" % (c, twin))
     check(all(k in a for k in ("lamp", "picture.iris", "picture.dynamic_black")),

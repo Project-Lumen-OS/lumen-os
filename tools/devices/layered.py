@@ -420,6 +420,12 @@ def effective(path):
     return out
 
 
+def flag_off(path, flag):
+    """True when the build descriptor PATH turns the capability FLAG off (its flags_off= list): a model without the
+    capability apps (devices/kd11cn) carries no app of this tree, so none of the per-app rules reach it."""
+    return flag in effective(path).get("flags_off", "").split()
+
+
 def text(path):
     """The effective key=value lines of a descriptor as one text (for readers that search the file's text)."""
     return "".join("%s=%s\n" % kv for kv in effective(path).items())

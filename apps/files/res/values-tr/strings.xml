@@ -6,7 +6,6 @@
     <string name="files_internal">Projektör depolama alanı</string>
     <string name="files_network_sub">Paylaşımlar ve medya sunucuları</string>
     <string name="cat_video">Videolar</string>
-    <string name="cat_photo">Fotoğraflar</string>
     <string name="cat_archive">Arşivler</string>
     <string name="kind_folder">Klasör</string>
     <string name="kind_video">Video</string>

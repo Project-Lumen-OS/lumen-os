@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">Вимикати DBLE у 3D</string>
     <string name="lumen_m_dble_off_3d_note">Для 3D-окулярів DLP-Link</string>
     <string name="lumen_m_native_fps_off_3d">Вимикати вихідну частоту кадрів у 3D</string>
+    <string name="lumen_m_anti_rbe_off_3d">Вимикати придушення веселки у 3D</string>
 </resources>

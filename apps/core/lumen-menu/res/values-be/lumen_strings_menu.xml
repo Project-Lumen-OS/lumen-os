@@ -12,6 +12,7 @@
     <string name="lumen_m_panel_lamp_hint">На ўзроўні 10 націсніце → двойчы, каб уключыць Boost.</string>
     <string name="lumen_m_eye_follow">Рэжым адсочвання</string>
     <string name="lumen_m_eye_rest">Рэжым выключэння экрана</string>
+    <string name="lumen_m_option_factory">%1$s (заводская налада)</string>
     <string name="lumen_m_pm_bright">Яркі</string>
     <string name="lumen_m_pm_cinema">Кінатэатр</string>
     <string name="lumen_m_pm_gorgeous">Яркі</string>

@@ -681,7 +681,7 @@ PY
       [ "$(grep -v '^#' "$G/release/ota/image/z9x_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_blobs.sh')" ] \
         || fail "z9x_blobs.rc is not only the post-fs-data exec of z9x_blobs.sh"
       # the X50 family's reader settings: the 16 MiB partition (256 x 64 KiB), 8 MiB members, the eye group, the zip APEX
-      want="tag=x50_blobs allow=x50_blobs_allow.txt blocks=256 tmpfs=32m maxf=8388608 eye=1 src_partition=1 stock_apex=zip"
+      want="tag=x50_blobs allow=x50_blobs_allow.txt blocks=256 tmpfs=32m maxf=8388608 eye=1 src_partition=1 stock_apex=zip model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
       [ "$(grep -v '^#' "$IMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "blobs.conf: $(grep -v '^#' "$IMG/blobs.conf")"
       # nothing but rm and the reader names the fifo; no file of ours opens it
       grep -nE 'nuififo' "$READER" | grep -vE 'rm -f|for f in nuififo|^[0-9]+:#|say "removed' && fail "the reader uses the fifo other than to remove it"
@@ -691,7 +691,8 @@ PY
         && fail "another staged file names the fifo"
       # no model list in the reader: the image's own codes (ro.lumen.models) on that very model, an XGIMI code
       grep -nE 'G0[0-9]{3}|H0[0-9]{3}' "$READER" | grep -v ':[0-9]*: *#' && fail "the reader names a model code outside its comments"
-      grep -qF 'case $mdl in [A-Z][0-9][0-9][0-9][0-9]) ;;' "$READER" || fail "the unit's model is not checked for one capital letter and four digits"
+      grep -qF 'case $mdl in $MODELC) ;;' "$READER" || fail "the unit's model is not checked against blobs.conf model_code"
+      grep -qxF 'model_code=[A-Z][0-9][0-9][0-9][0-9]' "$IMG/blobs.conf" || fail "the X50 blobs.conf does not give the XGIMI code shape (one capital letter and four digits)"
       ;;
   esac
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   - $1"; else FAIL=$((FAIL + 1)); echo "FAIL - $1"; fi

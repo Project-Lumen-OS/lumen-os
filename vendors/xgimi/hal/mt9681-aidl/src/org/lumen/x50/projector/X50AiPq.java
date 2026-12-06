@@ -151,14 +151,16 @@ final class X50AiPq {
 
     /**
      * One check of every value the user's picture options hold (PictureHolds): Turn off DBLE in 3D looks at the 3D now
-     * (only while it has work: on, or DBLE owed back), Turn off Original frame rate in 3D too while it owes the original
-     * frame, then the contrast settings of Same contrast and DBLE everywhere
+     * (only while it has work: on, or DBLE owed back), then Turn off rainbow reduction in 3D (the same while it has
+     * work), Turn off Original frame rate in 3D too while it owes the original frame, then the contrast settings of Same
+     * contrast and DBLE everywhere
      * (PictureHoldTable) and the light level at f/5.5 and f/7 (IrisLight); an option that holds nothing makes no
      * call, a failing one does not stop the other.
      */
     private static void holdCheck(long ms) {
         HalThread.postDelayed("picture holds", g -> {
             if (PictureHolds.threeD().active()) PictureHoldTable.look(X50ThreeD.read(g), g, g, g);
+            if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(X50ThreeD.read(g), g, g, g, g));
             if (PictureHolds.frame3d().owes()) logHold("original frame in 3d", () -> PictureHoldTable.lookFrame(X50ThreeD.read(g), g));
             logHold("contrast hold", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g, g, g, g)));
             logHold("iris light hold", () -> IrisLight.check(g, StockLight.boost(App.bootModel())));

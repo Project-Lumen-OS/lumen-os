@@ -163,7 +163,7 @@ public final class ContrastHold {
      * 3D ({@link #lookFrame}).
      */
     public static void look(ThreeDMode m, GmpfBase<?> g, Gmpf2Base<?> g2) {
-        ThreeDBlack.Dble d = m == null ? null : ContrastFields.dble3d(g, g2, ContrastModes::writable);
+        ThreeDBlack.Setting d = m == null ? null : ContrastFields.dble3d(g, g2, ContrastModes::writable);
         if (d != null) {
             int r = s3d.look(m.glasses(), d);
             if (r >= PictureHold.WRITTEN) {

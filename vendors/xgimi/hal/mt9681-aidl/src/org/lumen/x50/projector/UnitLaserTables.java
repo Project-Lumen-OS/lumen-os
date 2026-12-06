@@ -91,7 +91,8 @@ final class UnitLaserTables {
                 List<int[][]> out = stop[0] == IrisLight.F5_5 ? f55 : f70;
                 for (Aperture.Segment s : ap.segments) {
                     String name = s.name(at);
-                    if (name == null || !new File(dir, name).isFile()) return null;
+                    if (name == null || !new File(dir, name).isFile()) name = s.perMilleName(stop[1]);
+                    if (!new File(dir, name).isFile()) return null;
                     Set<Integer> found = new TreeSet<>();
                     if (!tables(text(new File(dir, name)), out, found) || found.isEmpty()) return null;
                     if (modes == null) modes = found;
@@ -196,6 +197,19 @@ final class UnitLaserTables {
                 if (at >= iris1.size() || at >= iris2.size()) return null;
                 return "wbElecs" + LENS + "_iris0LvL" + zoom + "_iris1LvL" + iris1.get(at) + "_iris2LvL" + iris2.get(at)
                         + ".json";
+            }
+
+            /**
+             * iris-flash-1206: the name the RS30 Flagship line's units give the same table, keyed by the stop's per
+             * mille instead of its two iris steps (a G0155 unit, v1.1.42, and a G0171 unit's stock dump LR-3WT772,
+             * v1.2.11: wbElecsEN_LENS_THREE_SEG_iris0LvL&lt;0|1350&gt;_iris1LvL&lt;1000..200|66&gt;.json,
+             * zoom segments = aperture.ini apertureOnZoomRatio_1 / _2 = 0 / 1.35). Read only where the step name is
+             * absent. Whether the vendor of that line really drives these files is NOT proven yet (no live
+             * getWBInsKey line from it): the option stays off there by its model data (devices/_menu/stock_iris_light.tsv
+             * tables = none) until a live log shows the key.
+             */
+            String perMilleName(int perMille) {
+                return "wbElecs" + LENS + "_iris0LvL" + zoom + "_iris1LvL" + perMille + ".json";
             }
         }
 

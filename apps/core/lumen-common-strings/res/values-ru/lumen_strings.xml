@@ -54,6 +54,10 @@
     <string name="lumen_ceiling">Потолок</string>
     <string name="lumen_close">Закрыть</string>
     <string name="lumen_gallery">Галерея</string>
+    <string name="lumen_show">Показывать</string>
+    <string name="lumen_live_landscape">Живой пейзаж</string>
+    <string name="lumen_photos">Фото</string>
+    <string name="lumen_clock">Часы</string>
     <string name="lumen_color">Цвет</string>
     <string name="lumen_color_accuracy">Точная цветопередача</string>
     <string name="lumen_color_accuracy_2">Точные цвета</string>

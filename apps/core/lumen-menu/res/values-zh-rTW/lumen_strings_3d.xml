@@ -20,4 +20,5 @@
     <string name="lumen_m_dble_off_3d">3D 時關閉 DBLE</string>
     <string name="lumen_m_dble_off_3d_note">適用於 DLP-Link 3D 眼鏡</string>
     <string name="lumen_m_native_fps_off_3d">3D 時關閉原始影格率</string>
+    <string name="lumen_m_anti_rbe_off_3d">3D 時關閉彩虹效應抑制</string>
 </resources>

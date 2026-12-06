@@ -55,6 +55,12 @@
     <string name="lumen_close">Close</string>
     <!-- the Gallery screensaver: Lumen Home's name for it and the quick menu's Show row -->
     <string name="lumen_gallery">Gallery</string>
+    <!-- the screensaver's Show choice (lumen-system ScreensaverShow): the core's screensaver section and the menu's Show
+         row; Photos is also Lumen Home's name for its Photos screensaver and the Photos type of Files -->
+    <string name="lumen_show">Show</string>
+    <string name="lumen_live_landscape">Live landscape</string>
+    <string name="lumen_photos">Photos</string>
+    <string name="lumen_clock">Clock</string>
     <string name="lumen_color">Color</string>
     <string name="lumen_color_accuracy">Color accuracy</string>
     <string name="lumen_color_accuracy_2">Color accuracy</string>

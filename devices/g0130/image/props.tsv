@@ -17,6 +17,8 @@ rel	line	persist.sys.usb.config=none
 *	line	ro.lumen.build_id={build_id}
 lumen,pub	rows	hb_lumen_prop.txt	^ro\.lumen\.hb\.(c2foundation|audiopolicy)=1$
 lumen,!pub	rows	hb_lumen_prop.txt
+# the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, staged for every XGIMI model)
+lumen	rows	vendor_log_prop.txt
 lumen	line	ro.lumen.version_code={vcode}
 lumen,pub	ota	hb_ota_props.txt	{ota_channel}
 lumen	line	ro.build.display.id=Lumen OS {vname} ({build_id})

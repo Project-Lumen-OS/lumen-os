@@ -31,6 +31,19 @@ public final class Family {
     }
 
     /**
+     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
+     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): G0130 v6.16.24 (sha256 81bc5e76) strMaxCount =
+     * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :659, strSuspendCnt = 1 :660, ++ in xgimiPrepareSleep
+     * :4947, getShutdownMode :4961 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :4061;
+     * G0148 v6.17.12 (sha256 4c3255e8) the same at :658, :659, :4936, :4950, :4050. Every sleep reaches goToSleep(100):
+     * XgimiWindowManager.xgimiGotoSleep (:344, :375). No HB model sets the property (vendor/etc/xgimimodelname: only
+     * the factory boards AA222 / AA233 and G0154, not an HB, set 0).
+     */
+    public static org.lumen.projector.power.SleepRule.Stock sleepRule() {
+        return new org.lumen.projector.power.SleepRule.Stock("persist.xgimi.max_str_cnt", 15);
+    }
+
+    /**
      * power.StandbyActivity (hb-t5): after a wake by OK the window keeps the focus until the waking press is released
      * and this long has passed, so Lumen Home never acts on the OK UP of the wake (the lamp needs ~300 ms anyway).
      */
