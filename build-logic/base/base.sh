@@ -1,14 +1,18 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# base.sh: the LineageOS 21 base build of a model, one script for every model; the model is data, the [base] table
-# of devices/<code>/model.toml (keys and types: TYPES['base'] of tools/devices/layered.py).
+# base.sh: the LineageOS 21 base build, one script for every base; a base is data, a [base] table (keys and types:
+# TYPES['base'] of tools/devices/layered.py) in a folder TABLE: lineage/bases/<name>/<name>.toml (the shared bases,
+# docs/architecture/BASE_FROM_SOURCE.md) or devices/<code>/model.toml (a bare CODE means devices/CODE).
 #
-#   build-logic/base/base.sh sync                    repo init + sync of lineage/manifests/lumen-lineage-21.xml (the
-#                                                    pinned tree every base is built from) into LINEAGE
-#   build-logic/base/base.sh plan CODE [system|lib]  what the build would run (container command, environment, make
-#                                                    line, patches and the files they change, docker line); runs nothing
-#   build-logic/base/base.sh build CODE [system|lib] overlay.sh, then the build in the container (memory guard)
-#   build-logic/base/base.sh inside ...              the build in the container (base.sh build mounts this script)
+#   build-logic/base/base.sh sync                     repo init + sync of lineage/manifests/lumen-lineage-21.xml (the
+#                                                     pinned tree every base is built from) into LINEAGE
+#   build-logic/base/base.sh plan TABLE [system|lib]  what the build would run (container command, environment, make
+#                                                     line, patches and the files they change, docker line); runs nothing
+#   build-logic/base/base.sh build TABLE [system|lib] overlay.sh, then the build in the container (memory guard); a
+#                                                     system build writes BASE_INFO.txt into the out folder: the table,
+#                                                     its source key (tools/kt/kt base-origin key) and the image sha256,
+#                                                     the lines a model's base pin takes (kt base-origin check)
+#   build-logic/base/base.sh inside ...               the build in the container (base.sh build mounts this script)
 #
 # system = the base system image (targets=), lib = single modules the image swaps in (lib_targets=, e.g. a patched
 # libandroid_servers). out=separate builds a READ-ONLY tree into the out folder with the patch sets of patches= laid
@@ -17,12 +21,14 @@
 #
 # Build host settings (environment; nothing of a host is in this repository):
 #   LINEAGE        the synced tree (required for sync and build)
-#   BASE_OUT       the out folder (default ~/lumen-base/<code>-<mode>); result <BASE_OUT>/target/product/generic*/
+#   BASE_OUT       the out folder (default ~/lumen-base/<name>-<mode>, name = the TABLE folder's last part); result
+#                  <BASE_OUT>/target/product/generic*/
 #   BASE_IMAGE     the build container image (default lineage-builder, lineage/Dockerfile)
 #   JOBS           make jobs (default jobs= of the model)
 #   BASE_MEM       docker --memory and --memory-swap of the build and the sync (default: no limit)
+#   BASE_NICE      the niceness of the build inside the container (default: none; a shared build host: 19)
 #   BASE_FLOOR_MB  stop the container when host MemAvailable+SwapFree falls below this (default 6144, 0 = off)
-#   nohup bash build-logic/base/base.sh build g0155 > ~/lumen-base/g0155.log 2>&1 < /dev/null &
+#   nohup bash build-logic/base/base.sh build lineage/bases/arm64 > ~/lumen-base/arm64.log 2>&1 < /dev/null &
 set -euo pipefail
 die() { echo "base: $*" >&2; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -35,10 +41,12 @@ sha_check() { if command -v sha256sum >/dev/null; then sha256sum --quiet -c "$1"
 # conf CODE MODE: the model's build as P_* variables (product, targets, patch sets, dexpreopt, uffd GC, out, attempts,
 # jobs); a lib build takes the lib_ keys (their defaults: the system build's values)
 conf() {
-  local code=$1 mode=$2 kv p=""
+  local code=$1 mode=$2 kv p="" table
   case $mode in system) ;; lib) p=lib_ ;; *) die "mode $mode: system or lib" ;; esac
-  kv=$(python3 -B "$REPO/tools/devices/layered.py" --typed "$REPO/devices/$code/base.conf") \
-    || die "devices/$code: no valid [base] table in model.toml"
+  case $code in */*) table=${code%/} ;; *) table=devices/$code ;; esac
+  code=${table##*/}
+  kv=$(python3 -B "$REPO/tools/devices/layered.py" --typed "$REPO/$table/base.conf") \
+    || die "$table: no valid [base] table"
   get() { printf '%s\n' "$kv" | sed -n "s/^$1=//p"; }
   P_PRODUCT=$(get product)
   if [ "$mode" = lib ]; then P_TARGETS=$(get lib_targets); else P_TARGETS=$(get targets); fi
@@ -46,9 +54,9 @@ conf() {
   P_PATCHES=$(get "${p}patches") P_DEX=$(get "${p}dexpreopt") P_UFFD=$(get "${p}uffd_gc") P_OUT=$(get "${p}out")
   P_ATTEMPTS=$(get "${p}attempts") P_JOBS=${JOBS:-$(get "${p}jobs")}
   local s
-  for s in $P_PATCHES; do [ -d "$REPO/lineage/patches/$s" ] || die "devices/$code: no patch set lineage/patches/$s"; done
-  [ "$P_OUT" = separate ] || [ -z "$P_PATCHES" ] || die "devices/$code $mode: out=tree builds the tree as it is (no patches)"
-  P_CODE=$code P_MODE=$mode P_NAME=lumen-base-$code-$mode
+  for s in $P_PATCHES; do [ -d "$REPO/lineage/patches/$s" ] || die "$table: no patch set lineage/patches/$s"; done
+  [ "$P_OUT" = separate ] || [ -z "$P_PATCHES" ] || die "$table $mode: out=tree builds the tree as it is (no patches)"
+  P_CODE=$code P_TABLE=$table P_MODE=$mode P_NAME=lumen-base-$code-$mode
   P_W=${BASE_OUT:-$HOME/lumen-base/$code-$mode}
 }
 
@@ -80,13 +88,15 @@ docker_args() {
   else
     D+=(-v "$LINEAGE:/src")
   fi
+  D+=(-v "$HERE/base.sh:/base.sh:ro" "$IMAGE")
+  # the container's processes are no children of this script: its niceness reaches them only this way
+  [ -z "${BASE_NICE:-}" ] || D+=(nice -n "$BASE_NICE")
   # shellcheck disable=SC2206
-  D+=(-v "$HERE/base.sh:/base.sh:ro" "$IMAGE" bash /base.sh inside "$P_PRODUCT" "$P_OUT" "$P_DEX" "$P_UFFD" \
-    "$P_ATTEMPTS" $P_TARGETS)
+  D+=(bash /base.sh inside "$P_PRODUCT" "$P_OUT" "$P_DEX" "$P_UFFD" "$P_ATTEMPTS" $P_TARGETS)
 }
 
 plan() {
-  [ $# -ge 1 ] || die "usage: base.sh plan CODE [system|lib]"
+  [ $# -ge 1 ] || die "usage: base.sh plan TABLE [system|lib]"
   conf "$1" "${2:-system}"
   LINEAGE=${LINEAGE:-\$LINEAGE}
   local f o=""
@@ -113,11 +123,16 @@ guard() {   # stop container $1 when the host runs out of memory
 }
 
 build() {
-  [ $# -ge 1 ] || die "usage: base.sh build CODE [system|lib]"
+  [ $# -ge 1 ] || die "usage: base.sh build TABLE [system|lib]"
   conf "$1" "${2:-system}"
   : "${LINEAGE:?set LINEAGE to the synced LineageOS 21 tree (base.sh sync)}"
   [ -f "$LINEAGE/build/envsetup.sh" ] || die "$LINEAGE is not a synced tree (base.sh sync)"
-  local o="" rc
+  local o="" rc key=""
+  # the source key of what this build is made of, taken before it starts (kt base-origin key; a tree without the
+  # Kotlin tools pins its bases by sha256 alone)
+  if [ -x "$REPO/tools/kt/kt" ]; then
+    key=$("$REPO/tools/kt/kt" base-origin --root "$REPO" key "$P_TABLE") || die "no source key of $P_TABLE (tools/kt/kt)"
+  fi
   mkdir -p "$P_W"
   if [ "$P_OUT" = separate ]; then
     # shellcheck disable=SC2086
@@ -138,6 +153,9 @@ build() {
   for img in "$P_W"/target/product/*/system.img "$LINEAGE"/out/target/product/*/system.img; do
     [ ! -f "$img" ] || sha256sum "$img" | tee "$P_W/system.img.sha256"
   done
+  # what a model's base pin takes: the image sha256 line, then the source line (kt base-origin check)
+  { cut -d' ' -f1 "$P_W/system.img.sha256" | sed 's/$/  system.img/'; [ -z "$key" ] || echo "source $P_TABLE $key"; } \
+    | tee "$P_W/BASE_INFO.txt"
 }
 
 sync() {

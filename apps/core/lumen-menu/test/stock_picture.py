@@ -111,13 +111,24 @@ NODES = {
 #    options (the 3D row, Turn off DBLE in 3D, Turn off Original frame rate in 3D, whichever the profile has), on a
 #    profile that lists it (the models with the 3D row and the rainbow reduction row: PictureHolds.withOption,
 #    devices/_menu/stock_anti_rbe.tsv)
+#  - picture.black_frame: the Lumen option Full frame to black (beta) (off = stock), after the contrast and black
+#    settings and Same contrast and DBLE everywhere (the last of the anchors the group has), on the models with a stock
+#    frame capture service (mt9681.menu.json)
+#  - picture.dynamic_light: the Lumen option Dynamic laser (beta) (off = stock), right under Full frame to black (the
+#    same frame capture; the last of the contrast anchors the group has where a model lacks it), on the same models
 #  - picture.iris_light: the Lumen option Allow lowering brightness at F5.5 and F7 (off = stock), right under the iris
 LUMEN_AFTER = [("picture.dv_screen", "picture.mode"), ("picture.inputs", "picture.reset"),
                ("picture.keep_contrast", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
                                           "picture.db_page", "picture.dynamic_black", "picture.black_tuning")),
                ("picture.dble_off_3d", "picture.3d"), ("picture.native_fps_off_3d", ("picture.3d", "picture.dble_off_3d")),
                ("picture.anti_rbe_off_3d", ("picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d")),
-               ("picture.iris_light", "picture.iris")]
+               ("picture.iris_light", "picture.iris"),
+               ("picture.black_frame", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
+                                        "picture.db_page", "picture.dynamic_black", "picture.black_tuning",
+                                        "picture.keep_contrast")),
+               ("picture.dynamic_light", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
+                                          "picture.db_page", "picture.dynamic_black", "picture.black_tuning",
+                                          "picture.keep_contrast", "picture.black_frame"))]
 DBLE_ROWS = {"picture.db_page", "picture.dynamic_black"}
 # the Lumen rows placed only on a profile that lists them (derive_groups listed=)
 LISTED_ONLY = {"picture.native_fps_off_3d", "picture.anti_rbe_off_3d"}

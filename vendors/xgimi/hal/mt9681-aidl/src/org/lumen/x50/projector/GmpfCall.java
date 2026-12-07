@@ -128,6 +128,10 @@ enum GmpfCall implements AidlTransport.Method {
     // x50-picture-stock: 11 only as the Boost step of stock BrightnessCell (setLedLevel(11) after setLensDispMode(1))
     SET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_LEVEL, "setDlpLumensLevel", "1..11"),
     GET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_LEVEL, "getDlpLumensLevel", "-"),
+    // Dynamic laser (beta): the light at n/1000 (SysSettingLevel -1) or back at the user's
+    // level 0..10, always bSave 0 (runtime only: the vendor skips every database branch), white balance and low
+    // power kept, the current lumens mode (DM 5); UserLumensLvlCfg_st words (GmpfParcels.userLight)
+    SET_USER_LUMENS_MODE_AND_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_USER_LUMENS_MODE_AND_LEVEL, "setUserLumensModeAndLevel", "0..31,1,80,1,52,-1,0..1000,1,36,0,0,0,0,0,0,0,0,0,0,0,0,0;0..31,1,80,1,52,0..10,0,1,36,0,0,0,0,0,0,0,0,0,0,0,0,0"),
     GET_LENS_DISP_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_LENS_DISP_MODE, "getLensDispMode", "-"),
     // x50-picture-stock: the stock Boost (BrightnessCell.startBoostMode / exitBoostMode, support_brightness_boost 2:
     // GmDisplayManager.setLensDispMode 1 / 0) and its IMAX refusal (GmDisplayManager.isImaxVideoPlaying = GmTvManager
@@ -326,7 +330,13 @@ enum GmpfCall implements AidlTransport.Method {
     DELETE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_DELETE_NIMBLE_OPTICAL_POS, "deleteNimbleOpticalPos", "1..999"),
     EXECUTE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_EXECUTE_NIMBLE_OPTICAL_POS, "executeNimbleOpticalPos", "1..999"),
     // x50-feedback1: where the lens shift stands, the range picture of the shift page (stock DisplacementCell, ShiftRange)
-    GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1");
+    GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1"),
+    // fftb-1207: Full frame to black (beta), the frames of MediaTek's stock frame capture service in the order of its stock
+    // client (vssInit, prepare, captureOneSync per frame, clear; VssFrames), on its own guard (GmpfIface.MTK_VSS)
+    VSS_INIT(GmpfIface.MTK_VSS, HalCodes.VSS_VSS_INIT, "vssInit", "-"),
+    VSS_PREPARE(GmpfIface.MTK_VSS, HalCodes.VSS_PREPARE, "prepare", "-"),
+    VSS_CAPTURE_ONE_SYNC(GmpfIface.MTK_VSS, HalCodes.VSS_CAPTURE_ONE_SYNC, "captureOneSync"),
+    VSS_CLEAR(GmpfIface.MTK_VSS, HalCodes.VSS_CLEAR, "clear");
 
     final GmpfIface iface;
     final int code;

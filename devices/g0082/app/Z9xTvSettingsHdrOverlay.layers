@@ -1,7 +1,0 @@
-# Recipe of the Z9X TvSettings RRO (APK Z9xTvSettingsHdrOverlay, package org.lumen.overlay.tvsettings.hdr), read by
-# tools/devices/assemble_app.py: the shared TvSettings RRO (apps/overlays/tvsettings) with the Z9X data on top
-# (devices/g0082/overlays/tvsettings: its manifest and the HDR format list without Dolby Vision). The Z9X image ships
-# its pin (devices/g0082/pins, tools/play6/z9x_gate.sh rebuilds it from this recipe).
-app       Z9xTvSettingsHdrOverlay
-include   apps/overlays/tvsettings.layers
-top       devices/g0082/overlays/tvsettings

@@ -50,6 +50,8 @@ module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)
 module    lumen-stats
 module    lumen-control
+# the network control API: off by default, the menu's engine through lumen-menu
+module    lumen-netapi
 # the XGIMI vendor layer of the one projector app: the gmpf value types, the HIDL
 # transport and the HIDL gmpf family adapter (clients, code tables, the menu adapter Z9xFeatures and its rows)
 base      vendors/xgimi/hal/gmpf

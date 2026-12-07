@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Láser dinámico (beta)</string>
+    <string name="lumen_m_dl_subtle">Suave</string>
+    <string name="lumen_m_dl_aggressive">Intenso</string>
+    <string name="lumen_m_dl_deep">Negro profundo</string>
+    <string name="lumen_qpd_tip_dynamic_light">En escenas oscuras el láser da menos luz para un negro más profundo; en escenas claras vuelve todo tu brillo, nunca más. Suave atenúa lo mínimo, Negro profundo lo máximo. El negro dinámico propio del proyector se apaga mientras funciona; HDR, 3D y el modo juego mantienen la luz normal. Beta: puede que no vea las transmisiones protegidas, y entonces la luz se queda como está.</string>
+</resources>

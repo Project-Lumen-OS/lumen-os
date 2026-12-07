@@ -64,6 +64,8 @@ module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)
 module    lumen-stats
 module    lumen-control
+# the network control API: off by default, the menu's engine through lumen-menu
+module    lumen-netapi
 # the optional parts of the core this model's stock has (apps/LumenProjector/core.features): the AIDL gmpf line's own
 # pages and rules, none of the Z9X ones (no quick 3D, its own refusal rules, no audio port callbacks, no keystone restore)
 feature   curtain-align output-options boost-rules color-space-rule slide-coalescing zoom-tile sleep-timer-card

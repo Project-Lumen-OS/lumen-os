@@ -317,6 +317,18 @@ public final class ColorTest {
                 meta.length == 23 && hex(meta).equals("01000000 58000000 00000000 00000000 0c000000 64000000 00000000 00000000 36000000"
                         + zeros(14)));
         ok("185: the parcelable is 88 bytes after the marker, SIZE counts itself", (meta.length - 1) * 4 == GmpfParcels.SCREEN_META_SIZE);
+        // DisplayManager 116 (Dynamic laser): mode, then UserLumensLvlCfg_st as the stock AIDL
+        // proxy writes it: marker, SIZE 80, [marker, SIZE 52, sys, all, [marker, SIZE 36, 8 colour levels]], bIgnoreWB,
+        // bIgnoreLowPower, bSave, adjTime, reserved
+        int[] dim = GmpfParcels.userLight(16, -1, 250);
+        ok("116: 22 words, mode 16, sizes 80 / 52 / 36, sys -1, 250/1000, colour 0, every flag 0 (bSave 0)",
+                dim.length == 22 && hex(dim).equals("10000000 01000000 50000000 01000000 34000000 ffffffff fa000000 01000000"
+                        + " 24000000" + zeros(13)));
+        ok("116: the cfg parcelable is 80 bytes after its marker", (dim.length - 2) * 4 == GmpfParcels.USER_LUMENS_CFG_SIZE);
+        ok("116: the user level parcelable is 52 bytes after its marker", (dim.length - 4 - 5) * 4 == GmpfParcels.USER_LEVEL_SIZE);
+        ok("116: dimmed and back at level 7 are allowed words", allowed("SET_USER_LUMENS_MODE_AND_LEVEL", dim)
+                && allowed("SET_USER_LUMENS_MODE_AND_LEVEL", GmpfParcels.userLight(0, 7, 0))
+                && !allowed("SET_USER_LUMENS_MODE_AND_LEVEL", GmpfParcels.userLight(0, -1, 1001)));
         int[] key = GmpfParcels.string(GmpfParcels.AUTO_SWITCH_KEY);
         ok("163: String16 = 22 units, UTF-16LE, a 0 unit, padding (1 + 12 words)", key.length == 13 && key[0] == 22
                 && hex(key).startsWith("16000000 66007500 6e006300") && hex(key).endsWith("65007200 00000000"));

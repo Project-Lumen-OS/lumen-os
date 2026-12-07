@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">Nas configurações de proteção ocular está escolhido o modo Seguir, mas %1$s. A imagem foi desligada para proteger seus olhos.</string>
     <string name="eye_ok">OK</string>
     <string name="eye_foreign">Esta versão do Lumen OS foi feita para outro modelo de projetor. A proteção dos olhos não pode funcionar aqui, por isso a imagem fica desligada.</string>
+    <string name="eye_person">Há alguém perto da lente. O projetor desligou a imagem e vai mostrá-la de novo quando não houver ninguém na frente da lente.</string>
 </resources>

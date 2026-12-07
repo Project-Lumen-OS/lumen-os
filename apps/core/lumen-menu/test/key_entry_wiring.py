@@ -51,6 +51,14 @@ has(M + "MenuController.java", "the key's mark comes off, the key's page is name
     "    private void openSection(String key, View focusRow, Page above) {\n        opens++;\n",
     "    private void openAll(String category, View focusRow) {\n        popupUntouched = false;\n        opens++;\n",
     "                int before = opens;\n"])
+# the settings button set to Picture opens the stock settings window on a section: one BACK closes it (TITAN Noir Max
+# user, beta19: BACK went to the quick menu card), and the card never shows under a direct open (it flashed)
+has(M + "MenuController.java", "the settings button's Picture page is the key's page", [
+    "        int before = opens;\n        openAll(MenuSpec.PICTURE, rows.isEmpty() ? null : rows.get(0));\n"
+    "        keyOpened(before);                                    // the settings button's page: BACK on it closes\n"])
+has(M + "QpdPanel.java", "a direct open into All settings keeps the card hidden", [
+    "        boolean direct = isAllMode();\n        card.setVisibility(direct ? View.INVISIBLE : View.VISIBLE);\n"
+    "        card.setAlpha(direct ? 0f : 1f);\n"], never=["        card.setBar(bar);\n        card.setVisibility(View.VISIBLE);\n"])
 X = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
 has(X + "KeyReceiver.java", "the X50 family's remote keys open a key's place", [
     "            case KeyEvent.KEYCODE_TV_NETWORK:\n                if (up) keyMenu(c, MenuRow.AUTO_KEYSTONE);\n",

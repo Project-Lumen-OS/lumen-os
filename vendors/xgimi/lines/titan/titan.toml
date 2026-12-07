@@ -21,7 +21,7 @@ vendor_firmware = 'v1.2.99 v1.2.54 v1.3.38'
 ota_engine = 'update_engine'
 ota_conf = 'yes'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/h0062/research/aidl_codes_v1299.tsv devices/g0111/research/aidl_codes_v1338.tsv'
-apps = 'X50EyeGuard X50PowerOverlay LumenDsuInstall X50Projector Z9xHome X50TvInput Z9xSetup Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles'
+apps = 'X50EyeGuard X50PowerOverlay LumenDsuInstall X50Projector Z9xHome X50TvInput Z9xSetup Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles Z9xLineagePlatformOverlay Z9xTvSettingsHdrOverlay'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): TI DLPC8455. XGIMI's spec of all three TITAN Noir models
 # names a 0.47 inch DMD (SST), the overseas X50 Ultra line on TI's SST DMD DLP473TE (X50 Ultra launch 2026-04-29); TI's DLP473TE datasheet (DLPS282) and the DLPC84x5
 # datasheet (DLPS253): the DLP473TE works only with the DLPC8455 (or the dual DLPC8555), the DLPC8445 and DLPC8445V
@@ -35,7 +35,7 @@ dlp_controller = 'TI DLPC8455'
 # recipe, public images with the updater (titan-open-1129). Data only, read by tools/build/build.py through tools/devices/layered.py (devices/README.md). A
 # model file names its family file on its first key line (include=) and holds only its own keys; {codename} is the
 # including model's.
-apps = 'X50EyeGuard X50PowerOverlay LumenDsuInstall X50Projector Z9xHome Z9xSetup X50TvInput Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles'
+apps = 'X50EyeGuard X50PowerOverlay LumenDsuInstall X50Projector Z9xHome Z9xSetup X50TvInput Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles Z9xLineagePlatformOverlay Z9xTvSettingsHdrOverlay'
 props = 'devices/{codename}/image/{codename}_prop_pub.txt devices/{codename}/image/{codename}_model_prop.txt'
 overlays = 'devices/{codename}/certs/platform.x509.pem devices/{codename}/certs/apex/FINGERPRINTS.txt devices/g0111/image/remove.txt devices/g0111/image/x50_netadb.rc release/ota/image/z9x_blobs.sh release/ota/image/z9x_blobs.rc release/ota/image/z9x_gapps.sh devices/g0111/image/blobs.conf devices/g0111/image/x50_blobs_allow.txt devices/g0111/image/x50_nui.rc apps/live-installer/image/lumen_dsu_install.rc apps/live-installer/image/lumen_dsu_install.sh apps/LumenProjector/host/activity/image/x50-projector.xml vendors/xgimi/image/first_boot.rc release/ota/image/lumen_ota.sh release/ota/image/lumen_ota.rc release/ota/image/lumen_update_verifier.rc devices/g0111/image/ota_gate.conf devices/{codename}/image/otacerts.zip devices/g0111/image/remove_ota.txt release/ota/image/z9x-updater-default-permissions.xml apps/core/lumen-audio/image/lumen_boot_sound.rc apps/core/lumen-signal/image/lumen_hdmirx.rc apps/core/lumen-signal/image/lumen_hdmirx.sh vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.rc vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh platform/image/bootanimation.zip platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/lumen-cast-sysconfig.xml devices/_image/checks/airplay_libs.py vendors/xgimi/image/lumen_carry.rc vendors/xgimi/image/lumen_carry.sh'
 host = 'xgimi-ryzen'
@@ -46,7 +46,7 @@ epoch = '{bidepoch}'
 'var.PROPF' = '{codename}_prop_pub.txt'
 'var.MPROPF' = '{codename}_model_prop.txt'
 # flag ota (steps.tsv): the update client goes into every public image of this model (titan-open-1129, as the X50 Ultra)
-# the capabilities of the shared MT9681 recipe (devices/g0111/image/steps.tsv header): the XGIMI layer and this
-# tree's app set of the model, in every kind
-derive = 'ota:pub xgimi:test|pub apps:test|pub'
+# the capability of the shared MT9681 recipe (devices/g0111/image/steps.tsv header): the XGIMI layer, in every kind
+# (Lumen's own apps are no capability: every image of the recipe takes this tree's build)
+derive = 'ota:pub xgimi:test|pub'
 flags_off = 'test'

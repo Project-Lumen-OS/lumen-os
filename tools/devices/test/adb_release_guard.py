@@ -20,6 +20,10 @@ it, the planned steps (tools/build/build.py plan) must give an image that:
      else the descriptor's props= files), or from its base when the plan proves the base is a Lumen image (a base_line
      or base_prefix step naming a Lumen build: the Z9X 1.0.9 image, whose product file the Z9X self-build checks for
      ro.adb.secure=1, devices/g0082/image/selfbuild.tsv).
+The steps of a file the plan includes (include model_steps.tsv: a model's own rows) count as the plan's own.
+One release may carry open adb (1 and 3 fail) only by a row of adb_release_exceptions.tsv next to this file (the
+maintainer's OK for that one release): its model, version and descriptor kind, and that kind's pattern takes exactly that
+version and nothing else. A row that matches no planned release is red too (a stale or mistyped OK).
 Mutants: tools/devices/test/adb_release_mutate.py.
 """
 import argparse
@@ -29,12 +33,17 @@ import sys
 
 sys.dont_write_bytecode = True
 RELEASE_SAMPLES = ("1.0.10-beta1", "1.0.11-beta1", "1.0.10", "1.0.10-rc1")
-# the models whose release is a converted test image: codename -> (converter, a line it must hold)
-CONVERTERS = {"g0058": ("release/image/release_image.sh", "ro.adb.secure=1")}
+# the models whose release is a converted test image: codename -> (converter, a line it must hold). None since
+# 2026-12-07: the Play 6 release, which release/image/release_image.sh made of a test image, is its recipe's release
+# variant (devices/g0058/model.toml, props.tsv flag rel), checked like every other plan.
+CONVERTERS = {}
 PLACE_OPS = {"place": (0, 1), "install": (1, 2), "tar_add": (1, 0), "append": (0, 1), "copy_dir": (0, 1)}
 NETADB = re.compile(r"netadb", re.I)
 KEY = "ro.adb.secure"
 LUMEN_BASE = re.compile(r"(=lumen-|Lumen OS )")
+EXCEPTIONS = os.path.join("tools", "devices", "test", "adb_release_exceptions.tsv")
+# the problems a recorded exception excuses: open adb itself, nothing else
+OPEN_ADB = re.compile(r"^places a network adb file: |sets %s=0$" % re.escape(KEY))
 
 
 def load(root):
@@ -53,6 +62,39 @@ def release_versions(d):
         rel = [c for c in cands if re.fullmatch(r"\d+\.\d+\.\d+(-(beta|rc)\d+)?", c) and rx.match(c)]
         if rel:
             out.append((kind, rel[0]))
+    return out
+
+
+def exceptions(root):
+    """{(model, version): (kind, release, tag, owner_ok)} of adb_release_exceptions.tsv"""
+    out = {}
+    p = os.path.join(root, EXCEPTIONS)
+    if not os.path.isfile(p):
+        return out
+    for raw in open(p, encoding="utf-8"):
+        line = raw.rstrip("\n")
+        if not line.strip() or line.startswith("#"):
+            continue
+        c = line.split("\t")
+        out[(c[0], c[1] if len(c) > 1 else "")] = tuple((c + [""] * 7)[2:6])
+    return out
+
+
+def exact_pattern(rx, version):
+    """the kind's pattern is the version itself (its dots escaped), so it takes no other version"""
+    return rx.pattern == "^(?:%s)$" % version.replace(".", "\\.")
+
+
+def with_includes(recipe, files, steps, flags):
+    """the plan's steps with the rows of every file it includes (include model_steps.tsv) in their place"""
+    out = []
+    for n, op, a in steps:
+        if op == "include" and a:
+            p = files.get(os.path.basename(a[0]))
+            if p and os.path.isfile(p):
+                out += [(n, o, x) for _, when, o, x in recipe.read_steps(p) if recipe.holds(when, flags)]
+                continue
+        out.append((n, op, a))
     return out
 
 
@@ -211,6 +253,7 @@ def main(argv):
     models = sorted(c for c in os.listdir(os.path.join(root, "devices"))
                     if recipe.layered.exists(os.path.join(root, "devices", c, "build.conf")))
     red, plans = [], 0
+    exc, used = exceptions(root), set()
     for c in models:
         d = build.descriptor(root, c)
         files = staged_paths(build, root, d)
@@ -229,24 +272,41 @@ def main(argv):
             red.append("%s: no release version kind in %s (version=%s): its betas would be test images"
                        % (c, "devices/%s/build.conf" % c, d.raw["version"]))
             continue
+        kinds = dict(d.kinds())
         for kind, ver in rels:
+            ex = exc.get((c, ver))
+            excused = ex is not None and ex[0] == kind and exact_pattern(kinds[kind], ver)
+            if ex is not None and not excused:
+                red.append("%s %s (%s): the exception of %s names kind %s, or that kind takes more than %s"
+                           % (c, ver, kind, EXCEPTIONS, ex[0], ver))
             planned = []
             for name, args in build.variants(d):
                 try:
                     v, steps = build.plan_variant(d, ver, args, root)
                 except recipe.RecipeError:
                     continue   # refused: no such image of this version
-                planned.append((name, v, steps))
+                planned.append((name, v, with_includes(recipe, files, steps, v.flags)))
             if not planned:
                 red.append("%s %s (%s): no variant resolves" % (c, ver, kind))
             writes = any(prop_steps(s) for _, _, s in planned)
             for name, v, steps in planned:
                 plans += 1
                 bad, note = check_plan(mods, root, d, files, v, steps, writes)
+                opened = []
+                if excused:
+                    used.add((c, ver))
+                    opened = [b for b in bad if OPEN_ADB.search(b)]
+                    bad = [b for b in bad if not OPEN_ADB.search(b)]
+                    if opened and not a.quiet:
+                        print("ok   %s %s %s (%s): OPEN adb by the recorded exception (owner OK %s, %s): %s"
+                              % (c, ver, name, kind, ex[3], ex[2], "; ".join(opened)))
                 for b in bad:
                     red.append("%s %s %s: %s" % (c, ver, name, b))
-                if not bad and not a.quiet:
+                if not bad and not (excused and opened) and not a.quiet:
                     print("ok   %s %s %s (%s): no network adb file, %s" % (c, ver, name, kind, note))
+    for key in sorted(set(exc) - used):
+        red.append("%s %s: the row of %s matches no release plan of an exact kind (stale or mistyped)"
+                   % (key[0], key[1], EXCEPTIONS))
     for r in red:
         print("FAIL " + r)
     print("adb_release_guard: %d models, %d release plans, %d failed" % (len(models), plans, len(red)))

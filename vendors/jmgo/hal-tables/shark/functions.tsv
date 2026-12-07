@@ -1,0 +1,11 @@
+# vendors/jmgo/hal-tables/shark/functions.tsv: the function ids Lumen calls on JMGO's vendor HAL
+# vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default (the "shark" service, /vendor/bin/hw/...-service, root).
+# One row per call of the allow list org.lumen.jmgo.shark.SharkCall (SharkCallTest checks the enum against this file).
+# Source: stock 1.1.52.6 hippo (com.jmgo.hippo, system_ext): com/jmgo/shark/SharkClient.java with the ids of
+# JmGOHwConstDefinition.FunctionId; on a DLP unit (DisplayClient.displayDevice 0) every call goes to module 0 with a
+# null key (SharkClient.getBoolean / setBoolean: SharkClientNativeWrapper.getInt(0, id, null) / putInt(0, id, null, v)).
+# A row is added only with the stock caller named in the code that uses it.
+# client	method	id	wire
+Display	setEnable	205	putInt
+Display	isEnable	205	getInt
+Display	setActuatorEnable	470	putInt

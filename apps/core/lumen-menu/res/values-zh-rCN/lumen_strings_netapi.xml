@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">网络控制（测试版）</string>
+    <string name="lumen_m_netapi_info">配对后，家庭网络中的应用和 Home Assistant 可以控制投影仪</string>
+    <string name="lumen_m_netapi_code">配对码 %1$s。地址 %2$s</string>
+    <string name="lumen_m_netapi_code_toast">网络控制配对码：%1$s</string>
+    <string name="lumen_m_netapi_paired">网络控制：已配对 %1$s</string>
+</resources>

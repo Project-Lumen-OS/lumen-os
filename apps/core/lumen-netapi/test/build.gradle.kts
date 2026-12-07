@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+// lumen-netapi host tests (docs/repo/TESTING.md): ./gradlew :lumen-netapi:check
+//   test     JUnit 5 + Truth in Kotlin (test/kotlin): pairing, HTTP reading and writing, every endpoint of the router
+//            against a fake projector, the server end to end on loopback
+//   pitest   ./gradlew :lumen-netapi:pitest (mutation score of the plain classes)
+// The Android side (android/NetApi, lumen-menu MenuRemote) compiles in every projector APK build.
+plugins {
+    id("lumen.host-test")
+    id("lumen.pitest")
+    id("org.jetbrains.kotlin.jvm")
+}
+
+val src = lumen.moduleDir.resolve("src")
+val control = lumen.core("lumen-control").resolve("src")
+
+// the plain classes: the API (no android/) and the parts of the command core it uses
+sourceSets.main {
+    java {
+        srcDirs(src, control)
+        include("org/lumen/netapi/*.java")
+        include("org/lumen/control/KeyAction.java", "org/lumen/control/RemoteKey.java",
+            "org/lumen/control/vcontrol/Json.java", "org/lumen/control/utils/LanAddress.java")
+    }
+}
+
+kotlin {
+    sourceSets.named("test") { kotlin.srcDir("kotlin") }
+}
+
+pitest {
+    targetClasses = setOf("org.lumen.netapi.*")
+}

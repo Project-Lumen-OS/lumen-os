@@ -3,7 +3,8 @@
 # verify.sh CODENAME VERSION DIR [CHANNEL_DIR] (any host with openssl): the checks every release of one model passes,
 # on the files in DIR (the kit before upload, or the files downloaded back from GitHub after it):
 #   SHA256SUMS lists exactly the image (and trial.sh for a trial) and they match; SHA256SUMS.sig verifies with the
-#   model's certificate and NOT with a sibling's; a trial.sh names this image's size and sha256 and this model;
+#   model's certificate and NOT with a sibling's; a trial.sh names this image's size and sha256 and this model; a
+#   computer release's installer zip pairs with the image (release/ota/pack_installer.sh --check);
 #   for a model with updates: every channel file of model.py CHANNEL_LIST (CHANNEL_DIR, default DIR/channel) verifies
 #   the same way and points at this release's files (an installer file at the image, an updater file at the packages), and when delta_generator is on PATH the payload of the OTA zip is signed by the model.
 # Ends VERIFY_OK, or VERIFY_RED with every failed check.
@@ -24,7 +25,7 @@ sigok() {  # FILE
   fi
   ok "$(basename "$1").sig: $CODENAME key, the sibling refuses"
 }
-if [ "$KIND" = ota ]; then want="$IMAGE"; else want="system_dsu.img trial.sh"; fi
+if [ "$KIND" = trial ]; then want="system_dsu.img trial.sh"; else want="$IMAGE"; fi
 got=$(awk '{print $2}' "$DIR/SHA256SUMS" | sort | tr '\n' ' ')
 [ "$got" = "$(echo $want | tr ' ' '\n' | sort | tr '\n' ' ')" ] && ok "SHA256SUMS lists $want" || bad "SHA256SUMS lists '$got', want '$want'"
 while read -r h n; do
@@ -36,6 +37,13 @@ if [ "$KIND" = trial ] && [ -f "$DIR/trial.sh" ] && [ -f "$DIR/system_dsu.img" ]
   s=$(size "$DIR/system_dsu.img"); i=$(sha "$DIR/system_dsu.img")
   grep -q "$i" "$DIR/trial.sh" && grep -q "$s" "$DIR/trial.sh" && grep -q "$MODEL" "$DIR/trial.sh" \
     && ok "trial.sh checks this image ($s bytes) on $MODEL" || bad "trial.sh does not name this image or $MODEL"
+fi
+if [ "$KIND" = computer ]; then
+  # the computer installer zip belongs to this image (its release.conf, the image's own version, SHA256SUMS + .sig)
+  if [ -f "$DIR/$INSTALLER" ] && [ -f "$DIR/$IMAGE" ]; then
+    bash "$H/../../release/ota/pack_installer.sh" --check "$DIR/$INSTALLER" "$DIR/$IMAGE" > "$W/pair.log" 2>&1 \
+      && ok "$INSTALLER installs this image" || bad "$INSTALLER does not pair with $IMAGE: $(tail -1 "$W/pair.log")"
+  else bad "no $INSTALLER or $IMAGE"; fi
 fi
 if [ "$KIND" = ota ]; then
   zip=${IMAGE%-system.img}-full-ota.zip

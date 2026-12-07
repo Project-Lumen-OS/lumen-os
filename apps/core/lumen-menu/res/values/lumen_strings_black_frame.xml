@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen option Full frame to black (beta) (org.lumen.aipq.BlackFrame, FFTB): the row and the text of its hint card -->
+<resources>
+    <string name="lumen_m_black_frame">Full frame to black (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">When the whole picture is black for three frames in a row, the light turns off for true black. The first frame with a picture turns it back on at once. A menu on screen keeps the light on. Beta: protected streams may not be seen, then the light simply stays on.</string>
+</resources>

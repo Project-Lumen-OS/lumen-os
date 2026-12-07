@@ -104,6 +104,19 @@ public enum FeatureId {
      * reduction goes off while 3D for glasses is on and comes back exactly as it was after; off = stock
      */
     PICTURE_ANTI_RBE_OFF_3D("picture.anti_rbe_off_3d", FeatureKind.TOGGLE),
+    /**
+     * the user's option "Full frame to black (beta)" (org.lumen.aipq.BlackFrame, FFTB): on, the light goes off while the
+     * whole frame is black (3 black frames in a row) and comes back with the first frame that is not; where the model has
+     * a stock frame capture service (the profile's feature, mt9681.menu.json); off = stock
+     */
+    PICTURE_BLACK_FRAME("picture.black_frame", FeatureKind.TOGGLE),
+    /**
+     * the user's option "Dynamic laser (beta)" (org.lumen.aipq.DynamicLight, software EBL): a
+     * preset (its curve, data: lumen_aipq/dynamic_light.tsv) dims the light in dark scenes of the frame capture and gives
+     * the user's own light back in bright ones, never above it; where the model has the stock frame capture service and
+     * the runtime light call (the profile's feature, mt9681.menu.json); off = stock
+     */
+    PICTURE_DYNAMIC_LIGHT("picture.dynamic_light", FeatureKind.CHOICE),
     /** aspect ratio; options */
     PICTURE_ASPECT("picture.aspect", FeatureKind.CHOICE),
     /** HDMI colour range; options */
@@ -532,6 +545,8 @@ public enum FeatureId {
     DEV_SYSTEM_INFO("dev.system_info", FeatureKind.SCREEN),
     /** ADB over network (For developers, System): the switch of Android's developer options, port 5555 */
     DEV_NETWORK_ADB("dev.network_adb", FeatureKind.TOGGLE),
+    /** Lumen: the network control API (apps/core/lumen-netapi), off by default; its note shows the pairing code. */
+    SETTINGS_NETWORK_CONTROL("settings.network_control", FeatureKind.TOGGLE),
     /** Android's developer options page (For developers, System), every model */
     DEV_ANDROID("dev.android", FeatureKind.SCREEN),
     /**
@@ -539,6 +554,15 @@ public enum FeatureId {
      * picture value per input, picture mode and signal type ({@link InputCopy}). A page of the menu's own rows.
      */
     PICTURE_INPUTS("picture.inputs", FeatureKind.PAGE),
+    /**
+     * The fold pages of the simple menu (2026-12-07, MenuSpec.FOLDS): the 3D options (the 3D mode and the
+     * three picture rows that hold in 3D), HDMI (range, EDID, CEC, the HDMI input options, a page of Connections)
+     * and Menu appearance (menu side, density, colour vision, a page of System). No profile names them: each is
+     * there where the profile has one of its rows.
+     */
+    PICTURE_3D_PAGE("picture.3d_page", FeatureKind.PAGE),
+    CONNECTIONS_HDMI("connections.hdmi", FeatureKind.PAGE),
+    SETTINGS_APPEARANCE("settings.appearance", FeatureKind.PAGE),
     /** Same settings on all inputs: a change of a picture value goes to every input (off = stock, {@link InputCopy}). */
     PICTURE_INPUTS_SAME("picture.inputs.same", FeatureKind.TOGGLE),
     /** Copy the values of this picture mode and signal type to every other input, with a question and an undo. */

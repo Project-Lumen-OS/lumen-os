@@ -23,14 +23,24 @@
 #       in the shape of its live file (the image, requires from the registry and the image, trial_only and a blobs set
 #       the image does not list kept from the live file). Next: the Mac signs KIT's small files (sign.sh), then
 #       verify.sh and publish.sh here.
+# A model whose release is the computer installer (model.py KIND=computer, no updates) takes two steps only:
+#   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES
+#       KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and notes.md. Next: sign.sh on the Mac.
+#   ota.sh installer CODENAME VERSION IMAGE OUT KIT
+#       after the signature: release/ota/pack_installer.sh writes model.py INSTALLER into KIT from the public
+#       export's installer folder (INSTALLER_DIR, default $LUMEN_REPO/installer, LUMEN_REPO default ~/lumen-os) and
+#       checks the pair (its name, release.conf, the image's version, SHA256SUMS + .sig). Then verify.sh, publish.sh.
 set -uo pipefail
 H=$(cd "$(dirname "$0")" && pwd); G=$(cd "$H/../.." && pwd)
 CMD=${1:-}; C=${2:-}; V=${3:-}; IMG=${4:-}; OUT=${5:-}
 die() { echo "${STEP:-OTA}_RED: $*"; exit 1; }
-[ -n "$CMD" ] && [ -n "$C" ] && [ -n "$V" ] && [ -n "$IMG" ] && [ -n "$OUT" ] || { sed -n '3,25p' "$0"; exit 2; }
+[ -n "$CMD" ] && [ -n "$C" ] && [ -n "$V" ] && [ -n "$IMG" ] && [ -n "$OUT" ] || { sed -n '3,33p' "$0"; exit 2; }
 [ -f "$IMG" ] || die "no image $IMG"
 eval "$(python3 -B "$H/model.py" "$C" "$V")" || die "model.py $C $V"
-[ "$KIND" = ota ] || die "$C has no update_engine updates (KIND=$KIND)"
+case $CMD:$KIND in
+  *:ota|kit:computer|installer:computer) ;;
+  *) die "$C has no update_engine updates (KIND=$KIND)" ;;
+esac
 FULL=${IMAGE%-system.img}-full-ota.zip
 sha() { if command -v sha256sum > /dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
 cd "$G" || die "no tree $G"
@@ -151,6 +161,18 @@ finish)
   ;;
 kit)
   STEP=KIT; K=${6:-}; NOTES=${7:-}; CL=${8:-}
+  if [ "$KIND" = computer ]; then
+    [ -n "$K" ] && [ -f "$NOTES" ] || die "usage: kit CODENAME VERSION IMAGE OUT KIT NOTES"
+    [ "$(basename "$IMG")" = "$IMAGE" ] || [ ! -e "$K/$IMAGE" ] || die "$K/$IMAGE exists and is not $IMG"
+    rm -rf "$K"; mkdir -p "$K" "$OUT" || die "mkdir $K"
+    ln -f "$IMG" "$K/$IMAGE" || die "link into $K (one file system)"
+    echo "$(sha "$IMG")  $IMAGE" > "$OUT/SHA256SUMS"; cp "$OUT/SHA256SUMS" "$K/SHA256SUMS"; cp "$NOTES" "$K/notes.md"
+    python3 -B release/ota/check_publish.py --files "$K/notes.md" "$K/SHA256SUMS" > "$K.check_publish.log" 2>&1 \
+      || { tail -5 "$K.check_publish.log"; die "check_publish"; }
+    (cd "$K" && { command -v sha256sum > /dev/null && sha256sum -c --strict SHA256SUMS || shasum -a 256 -c SHA256SUMS; }) \
+      || die "SHA256SUMS of $K"
+    echo "KIT_OK $C $TAG $K"; exit 0
+  fi
   [ -n "$K" ] && [ -f "$NOTES" ] && [ -f "$CL" ] || die "usage: kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG"
   [ -s "$OUT/$FULL" ] && [ -s "$OUT/SHA256SUMS" ] || die "run unsigned + finish first"
   rm -rf "$K"; mkdir -p "$K/channel" || die "mkdir $K"
@@ -178,5 +200,18 @@ kit)
     || die "SHA256SUMS of $K"
   echo "KIT_OK $C $TAG $K"
   ;;
-*) sed -n '3,25p' "$0"; exit 2 ;;
+installer)
+  STEP=INSTALLER; K=${6:-}
+  [ "$KIND" = computer ] && [ -n "$K" ] || die "usage: installer CODENAME VERSION IMAGE OUT KIT (a computer release)"
+  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die "kit first, then sign.sh on the Mac"
+  [ "$(sha "$K/$IMAGE")" = "$(sha "$IMG")" ] || die "$K/$IMAGE is not $IMG"
+  ID=${INSTALLER_DIR:-${LUMEN_REPO:-$HOME/lumen-os}/installer}
+  [ -d "$ID" ] || die "no installer folder $ID (the public export)"
+  rm -f "$K/$INSTALLER"
+  bash release/ota/pack_installer.sh "$K/$IMAGE" "$K" --installer "$ID" > "$K.installer.log" 2>&1 \
+    || { tail -5 "$K.installer.log"; die "pack_installer"; }
+  [ -s "$K/$INSTALLER" ] || die "pack_installer wrote no $INSTALLER"
+  echo "INSTALLER_OK $C $TAG $INSTALLER $(sha "$K/$INSTALLER")"
+  ;;
+*) sed -n '3,33p' "$0"; exit 2 ;;
 esac

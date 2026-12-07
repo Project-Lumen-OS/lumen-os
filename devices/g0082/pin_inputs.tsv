@@ -66,6 +66,7 @@ file	apps/overlays/framework.layers
 file	apps/overlays/framework.features
 drop	(^|/)__pycache__/|\.pyc$|(^|/)\.DS_Store$|^vendors/[^/]+/image/diag/lumen_escape\.|^vendors/[^/]+/remotes/stock/
 drop	^vendors/[^/]+/image/(xgimi_compat\.rc|audio_policy_configuration\.xml|mtv_core_hardware\.xml)$
+drop	^devices/g0082/pins/pending\.tsv$
 rule	apps/i18n/*	shared
 rule	apps/sdk/*	shared
 rule	apps/build_apk.sh	shared

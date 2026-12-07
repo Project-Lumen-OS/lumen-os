@@ -29,6 +29,16 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 
 ## What it does
 
+- The Lumen eye card on every RS30 (owner 2026-12-07; G0155, G0170, G0171 and the old line G0114, G0115, G0124,
+  G0125: the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
+  stub (`vendors/xgimi/image/nui_fifo.rc` / `.sh`) in place of the stock drawer: the stub answers the vendor and reports
+  its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`).
+  `NuiState` reads `sys.z9x.nui=ready` as `NuiKind.CARD` (no drawer needed, no follow), and `PersonCard` puts this
+  app's cover up with the title and `eye_person` ("Someone is close to the lens...") in the system language while the
+  vendor holds the picture off, and takes it down on 0, on a switch-off or when the stub goes down. The vendor's
+  picture switch-off stays its own safety function; nothing is sent to the vendor. On the Z9X and HB the projector
+  app draws its mask on focusEvent 500 / 601; the X50 family app has no focus callback of its own (the one slot is the
+  wall colour's), hence the prop.
 - Sends the stock boot handshake that every vendor human-detection path waits for (`Handshake`, ported from
   `apps/HbBoot`; stock evidence `devices/g0111/research/HANDSHAKE.md`): SystemManager 32 `setBootAnimState(1)` while the
   boot animation runs, 36 `setSystemUIState(1)`, PowerManager 2 `goToBootCompleted(0)`, after the animation 32 `(2)`,

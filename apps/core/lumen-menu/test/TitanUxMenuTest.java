@@ -59,13 +59,17 @@ public final class TitanUxMenuTest {
     }
 
     static void rehost() {
-        String tv = "org.lumen.tvinput", own = "org.lumen.x50.projector";
-        ok("the input restarting its screen, screen on = kept", Rehost.keep(true, tv, tv, own));
-        ok("screen off (power off) = never kept", !Rehost.keep(false, tv, tv, own));
-        ok("HOME or another app in front = closed", !Rehost.keep(true, tv, "org.lumen.home", own));
-        ok("unknown front = closed", !Rehost.keep(true, null, null, own) && !Rehost.keep(true, tv, null, own)
-                && !Rehost.keep(true, "", "", own));
-        ok("the menu's own app in front at the show = closed", !Rehost.keep(true, own, own, own));
+        String tv = "org.lumen.tvinput", own = "org.lumen.x50.projector", home = "org.lumen.home";
+        ok("the input restarting its screen, screen on = kept", Rehost.keep(true, tv, tv, own, home));
+        ok("screen off (power off) = never kept", !Rehost.keep(false, tv, tv, own, home));
+        ok("HOME or another app in front = closed", !Rehost.keep(true, tv, home, own, home));
+        ok("unknown front = closed", !Rehost.keep(true, null, null, own, home) && !Rehost.keep(true, tv, null, own, home)
+                && !Rehost.keep(true, "", "", own, home));
+        ok("the menu's own app in front at the show = closed", !Rehost.keep(true, own, own, own, home));
+        // G0171 live LR-AM0H92: the quick menu opened over Lumen Home came back after every HOME press
+        ok("opened over the home screen: HOME there keeps the launcher in front = closed",
+                !Rehost.keep(true, home, home, own, home));
+        ok("an unknown home screen leaves the input rule as it was", Rehost.keep(true, tv, tv, own, null));
         ok("a lost focus waits only while kept", Rehost.waitFocus(true, 1000, 1000 + Rehost.FOCUS_GRACE_MS - 1)
                 && !Rehost.waitFocus(true, 1000, 1000 + Rehost.FOCUS_GRACE_MS) && !Rehost.waitFocus(false, 1000, 1001));
     }
@@ -117,8 +121,9 @@ public final class TitanUxMenuTest {
                 : manual < 0 && af >= 0);   // a HAL without the manual keystone (RS 20 v1.6.52): the row is off
         ok(dev + ": smart focus on the focus.settings sub page of that page (where its stock has it)", in(ks, FeatureId.FOCUS_SETTINGS)
                 && in(s.pages.get(FeatureId.FOCUS_SETTINGS), FeatureId.FOCUS_SMART) == p.has(FeatureId.FOCUS_SMART) && !in(ks, FeatureId.FOCUS_SMART));
-        ok(dev + ": All settings has no own Focus category any more", !s.allSettings.contains(MenuSpec.FOCUS)
-                && s.allSettings.contains(MenuSpec.KEYSTONE));
+        ok(dev + ": All settings has no own Focus page, the focus rows stand on Screen and focus (simple menu 2026-12-07)",
+                !s.allSettings.contains(MenuSpec.FOCUS) && s.allSettings.contains(MenuSpec.SCREEN)
+                        && s.areaRowsOf(MenuSpec.SCREEN).contains(FeatureId.FOCUS_AF_NOW));
         ok(dev + ": the keystone popup leaves the focus rows to the Focus tile (each row once on the card)",
                 !in(kp, FeatureId.FOCUS_AF_NOW) && !in(kp, FeatureId.FOCUS_MANUAL) && !in(kp, FeatureId.FOCUS_SETTINGS));
         List<MenuSpec.Group> fp = s.popups.get(MenuSpec.FOCUS);

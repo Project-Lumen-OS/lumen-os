@@ -84,6 +84,23 @@ final class X50LampOff implements LampOff.Light {
         });
     }
 
+    /**
+     * The light of Full frame to black (beta) (X50BlackFrame): DisplayManager 27 setScreenOnOff(false) / (true), the
+     * stock picture mute of TITAN 1.3.38 PJLinkServer (AVMT 11 / 10), one call each way on the session's own thread; the
+     * user's Turn off screen ({@link LampOff#isOff}) holds it off.
+     */
+    static org.lumen.aipq.BlackFrameRun.Light blackFrameLight(Context c) {
+        LampOff user = get(c);
+        LightHal hal = sLight.hal;
+        return new org.lumen.aipq.BlackFrameRun.Light() {
+            @Override public void off() throws Exception { hal.setScreen(false); }
+
+            @Override public void on() throws Exception { hal.setScreen(true); }
+
+            @Override public boolean userOff() { return user.isOff(); }
+        };
+    }
+
     @Override public void off(Consumer<Boolean> done) {
         halThread.execute(() -> {
             boolean off = false;

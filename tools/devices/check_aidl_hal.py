@@ -4,7 +4,7 @@
 transport. Run through tools/devices/check_hal.py for devices with hal_check=aidl-table.
 
   check_aidl_hal.py --app APP --codes CODES_TSV [--codes CODES_TSV ...] --banned BANNED_TSV --allowed ALLOWED_TSV
-                    [--module MODULE] [--unbanned UNBANNED_TSV] [--dex DEX]
+                    [--module MODULE] [--unbanned UNBANNED_TSV] [--codes-iface IFACE_TSV ...] [--dex DEX]
 
 --module MODULE: the transport is the shared source module MODULE (vendors/xgimi/modules/lumen-hal: org.lumen.hal.AidlTransport, as
 the app's recipe assembles it): its src/ is checked together with APP/src. Then the transport file (rule 1) holds the
@@ -42,6 +42,10 @@ same place.
    writer elsewhere).
 5. Every call of a transport method (a method of that file with a Call parameter) passes Call.X, a declared
    constant, or a Call parameter of its own method: no integer code anywhere.
+   --codes-iface IFACE_TSV (repeatable): the stock table of interfaces beside the vendor HAL (MediaTek's frame capture
+   service next to gmpf, one table for every firmware with its hash; the app guards that interface by its own hash).
+   None of its services may be in a --codes table; a Call of one of its services is a row of that table alone (same
+   service, code and method), the --codes tables and fw: columns are not asked for it.
 6. The Call list equals ALLOWED_TSV (service, code, method, signature, [args:SPEC,] reason; '-' as service for a meta
    call): every Call is a row, every row is a Call.
 8. Argument ranges (t20): a Call may carry a fourth enum argument, its argument spec (org.lumen.hal.ArgSpec grammar:
@@ -194,7 +198,35 @@ def tree_tables(codes_list):
             | {os.path.basename(p) for p in codes_list})
 
 
-def check(app, codes, banned, allowed, module=None, unbanned=None):
+def check_firmware_tables(errs, name, svc, code, method, allow_fw, codes_list, full, known_tables, codes):
+    """Rule 3 over the --codes tables for one Call (a fw: row: only the tables it names); returns its fw: set or None."""
+    # a fw: row (calls of only some firmwares): only the named tables of this model count, every one must have it
+    fwn = allow_fw.get((svc, code, method))
+
+    tabs = [(pth, t) for pth, t in zip(codes_list, full) if fwn is None or os.path.basename(pth) in fwn]
+    if fwn is not None and fwn - known_tables:
+        errs.append("rule 3: Call.%s: %s %d %s: fw: names %s, no code table of the tree has that name (the --codes "
+                    "tables are %s)" % (name, svc, code, method, ",".join(sorted(fwn - known_tables)),
+                                        ",".join(os.path.basename(pth) for pth in codes_list)))
+    first_path, first = tabs[0] if tabs else (codes, full[0])
+    sent_here = fwn is None or bool(tabs)    # a row of only other models' firmwares: the guard never sends it here
+    if sent_here and (first.get((svc, code)) or [None, None, None])[2] != method:
+        errs.append("rule 3: Call.%s: %s %d %s is not a row of %s (the table has %r)"
+                    % (name, svc, code, method, os.path.basename(first_path),
+                       (first.get((svc, code)) or [None, None, None])[2]))
+    for path, other in tabs[1:]:
+        mine, theirs = first.get((svc, code)), other.get((svc, code))
+        if theirs is None or theirs[2] != method:
+            errs.append("rule 3: Call.%s: %s %d %s is not a row of %s (the table has %r)"
+                        % (name, svc, code, method, os.path.basename(path), theirs and theirs[2]))
+        elif mine is not None and mine != theirs:
+            errs.append("rule 3: Call.%s: %s %d %s differs between %s and %s (%s / %s): never sent"
+                        % (name, svc, code, method, os.path.basename(first_path), os.path.basename(path),
+                           " | ".join(mine[3:]), " | ".join(theirs[3:])))
+    return fwn
+
+
+def check(app, codes, banned, allowed, module=None, unbanned=None, codes_iface=None):
     """codes: one code table path or a list of them (the first one names the rows in messages)."""
     codes_list = [codes] if isinstance(codes, str) else list(codes)
     codes = codes_list[0]
@@ -343,6 +375,16 @@ def check(app, codes, banned, allowed, module=None, unbanned=None):
     for path in codes_list:
         full.append({(r[0], int(r[1], 0)): r for r in tsv(path) if len(r) >= 3 and re.match(r"^(0x[0-9a-fA-F]+|\d+)$", r[1])})
     table = {k: r[2] for k, r in full[0].items()}
+    # --codes-iface: the own stock tables of interfaces beside the vendor HAL, {service: (path, {(service, code): row})}
+    own = {}
+    for path in codes_iface or []:
+        t = {(r[0], int(r[1], 0)): r for r in tsv(path) if len(r) >= 3 and re.match(r"^(0x[0-9a-fA-F]+|\d+)$", r[1])}
+        if not t:
+            errs.append("rule 3: %s: no rows" % os.path.basename(path))
+        for svc in sorted({k[0] for k in t}):
+            if svc in own or any(k[0] == svc for f in full for k in f):
+                errs.append("rule 3: %s: service %s is also in another code table" % (os.path.basename(path), svc))
+            own[svc] = (path, t)
     ban = [(r[0], int(r[1], 0), r[2], r[4]) for r in tsv(banned) if len(r) >= 5 and r[4] in ("BANNED", "REVIEW")]
     allow = set()
     allow_args = {}
@@ -401,28 +443,16 @@ def check(app, codes, banned, allowed, module=None, unbanned=None):
         if svc is None:
             errs.append("rule 2: Call.%s: Iface.%s is not declared" % (name, iface))
             continue
-        # a fw: row (calls of only some firmwares): only the named tables of this model count, every one must have it
-        fwn = allow_fw.get((svc, code, method))
-        tabs = [(pth, t) for pth, t in zip(codes_list, full) if fwn is None or os.path.basename(pth) in fwn]
-        if fwn is not None and fwn - known_tables:
-            errs.append("rule 3: Call.%s: %s %d %s: fw: names %s, no code table of the tree has that name (the --codes "
-                        "tables are %s)" % (name, svc, code, method, ",".join(sorted(fwn - known_tables)),
-                                            ",".join(os.path.basename(pth) for pth in codes_list)))
-        first_path, first = tabs[0] if tabs else (codes, full[0])
-        sent_here = fwn is None or bool(tabs)    # a row of only other models' firmwares: the guard never sends it here
-        if sent_here and (first.get((svc, code)) or [None, None, None])[2] != method:
-            errs.append("rule 3: Call.%s: %s %d %s is not a row of %s (the table has %r)"
-                        % (name, svc, code, method, os.path.basename(first_path),
-                           (first.get((svc, code)) or [None, None, None])[2]))
-        for path, other in tabs[1:]:
-            mine, theirs = first.get((svc, code)), other.get((svc, code))
-            if theirs is None or theirs[2] != method:
+        if svc in own:
+            opath, otab = own[svc]
+            if (otab.get((svc, code)) or [None, None, None])[2] != method:
                 errs.append("rule 3: Call.%s: %s %d %s is not a row of %s (the table has %r)"
-                            % (name, svc, code, method, os.path.basename(path), theirs and theirs[2]))
-            elif mine is not None and mine != theirs:
-                errs.append("rule 3: Call.%s: %s %d %s differs between %s and %s (%s / %s): never sent"
-                            % (name, svc, code, method, os.path.basename(first_path), os.path.basename(path),
-                               " | ".join(mine[3:]), " | ".join(theirs[3:])))
+                            % (name, svc, code, method, os.path.basename(opath), (otab.get((svc, code)) or [None, None, None])[2]))
+            if allow_fw.get((svc, code, method)) is not None:
+                errs.append("rule 3: Call.%s: %s %d %s: a fw: column on a call of an own table" % (name, svc, code, method))
+            fwn = None
+        else:
+            fwn = check_firmware_tables(errs, name, svc, code, method, allow_fw, codes_list, full, known_tables, codes)
 
         for s, c, mth, st in ban:
             # a fw: row's code is its own method on the tables it names (the RS30 Ultra v1.2.5 107 is
@@ -549,13 +579,13 @@ def main(argv):
     need = {"--app", "--codes", "--banned", "--allowed"}
     opts = dict(pairs or [])
     names = [k for k, _ in pairs or []]
-    if pairs is None or not need <= set(opts) or not set(opts) <= need | {"--dex", "--module", "--unbanned"} \
-            or any(names.count(k) > 1 for k in set(names) - {"--codes"}):
+    if pairs is None or not need <= set(opts) or not set(opts) <= need | {"--dex", "--module", "--unbanned", "--codes-iface"} \
+            or any(names.count(k) > 1 for k in set(names) - {"--codes", "--codes-iface"}):
         print(__doc__)
         return 2
     codes = [v for k, v in pairs if k == "--codes"]
     errs, n, m, transport = check(opts["--app"], codes, opts["--banned"], opts["--allowed"], opts.get("--module"),
-                                  opts.get("--unbanned"))
+                                  opts.get("--unbanned"), [v for k, v in pairs if k == "--codes-iface"])
     if "--dex" in opts:
         errs += check_dex(opts["--dex"], transport)
     for e in errs:

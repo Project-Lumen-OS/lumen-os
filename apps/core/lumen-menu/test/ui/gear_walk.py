@@ -11,7 +11,8 @@ FIRST = the profile's start, quick_menu (every model since the decision of 2026-
 the gear opens that screen; General lists the row once, right after Remote buttons, on FIRST; one key on it gives the
 other choice and stores it, the gear opens that one; the key back gives FIRST again. The card: the gear opens it and
 closes it again. Picture: the gear opens All settings on Picture with the focus on a row of the Picture page (not the
-rail), a second press closes it, BACK goes up one level (list, rail, the card, closed). SHOT_DIR=dir saves a screenshot of the row and of
+rail) and the card never showing first, a second press closes it, ONE BACK closes it (list or rail), a page opened
+from Picture goes back to it first. SHOT_DIR=dir saves a screenshot of the row and of
 Picture settings. One PASS/FAIL line per check, exit 1 on any failure.
 """
 import os
@@ -131,10 +132,26 @@ def step(k, want_index, want_token):
     check("the setting stores %s" % want_token, "choice=%s " % want_token in s["gear"] + " ", s["gear"])
 
 
+def card_hidden(s):
+    """The quick menu card is not on screen (hidden, or at alpha 0) in a walk.gear dump line."""
+    m = re.search(r" card=(\w+)@([0-9.]+)", s["gear"])
+    return m is not None and (m.group(1) == "hidden" or float(m.group(2)) == 0.0)
+
+
 def picture_cycle():
-    """The gear opens All settings on Picture (focus on a row of the page), closes it, opens it again, BACK goes up."""
+    """The gear opens All settings on Picture (focus on a row of the page) without the card showing first, closes it,
+    opens it again; ONE BACK closes it, from the list and from the rail, as the stock settings window a key opened; a page
+    opened from Picture goes back to Picture first."""
     start("--ez idle true")
-    gear()
+    # slow motion: the old open showed the card at full alpha and faded it out (220 ms) under All settings, the quick
+    # menu flashed (TITAN Noir Max user, beta19); at 10x it is still half visible 0.5 s after the press
+    sh("settings put global animator_duration_scale 10")
+    sh("am broadcast -a org.lumen.menu.walk.GEAR -p %s" % PKG)
+    time.sleep(0.5)
+    s = state()
+    check("the quick menu card never shows under Picture settings (no flash)", card_hidden(s), s["gear"])
+    sh("settings put global animator_duration_scale 1")
+    time.sleep(2.0)
     s = state()
     check("the gear opens All settings on Picture", showing(s) and " all=picture" in s["gear"], s["menu"] + " " + s["gear"])
     t = titles(s["rows"])
@@ -146,15 +163,59 @@ def picture_cycle():
     check("the gear again closes Picture settings", not showing(state()), state()["menu"])
     gear()
     check("and opens it again", " all=picture" in state()["gear"], state()["gear"])
-    key("back", 1.2)
-    s = state()
-    check("BACK in the list: the rail (All settings stays)", showing(s) and " all=picture" in s["gear"] and "RailItem" in s["focus"],
-          s["focus"] + " " + s["gear"])
     key("back", 1.5)
     s = state()
-    check("BACK on the rail: the card", showing(s) and " all=none" in s["gear"], s["menu"] + " " + s["gear"])
+    check("ONE BACK in the Picture list closes the menu (the stock settings window)", not showing(s),
+          s["menu"] + " " + s["focus"] + " " + s["gear"])
+    time.sleep(1.0)
+    check("the menu stays closed", not showing(state()), state()["menu"])
+    gear()
+    key("left", 1.2)
+    s = state()
+    check("LEFT in the list: the rail", showing(s) and "RailItem" in s["focus"], s["focus"])
     key("back", 1.5)
-    check("BACK on the card: closed", not showing(state()), state()["menu"])
+    check("ONE BACK on the rail closes the menu", not showing(state()), state()["menu"])
+    deeper_from_picture()
+
+
+def depth_of(s):
+    m = re.search(r"depth=(\d+)", s["menu"])
+    return int(m.group(1)) if m else None
+
+
+def deeper_from_picture():
+    """A page the user opens from the Picture list goes back to Picture first, the next BACK closes. The first row that
+    opens a menu page counts (a row that opens another app's screen, as Professional settings on Z9X, is passed over)."""
+    gear()
+    entry = depth_of(state()) or 0
+    found, tried, s = False, [], state()
+    for _ in range(40):
+        s = state()
+        f = s["focus"]
+        m = re.search(r" key=(\S+)", f)
+        k = m.group(1) if m else None
+        if "class=NavRow" in f and k not in tried:
+            tried.append(k)
+            key("ok", 1.8)
+            s = state()
+            if not showing(s) or depth_of(s) != entry:
+                found = True
+                break
+            if s["focus"] != f:                                       # a question or a sheet of the page: not a page
+                break
+        key("down", 0.6)
+        if state()["focus"] == f:                                     # the end of the page
+            break
+    if not check("deeper: a row of Picture opens its page above it", found and showing(s) and depth_of(s) == entry + 1,
+                 "%s %s %s" % (tried, s["menu"], s["focus"])):
+        close_all()
+        return
+    key("back", 1.5)
+    s = state()
+    check("deeper: BACK goes back to the Picture page", showing(s) and depth_of(s) == entry and " all=picture" in s["gear"],
+          s["menu"] + " " + s["gear"])
+    key("back", 1.5)
+    check("deeper: the next BACK closes the menu", not showing(state()), state()["menu"])
 
 
 def card_cycle(what):

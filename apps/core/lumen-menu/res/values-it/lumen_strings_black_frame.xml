@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">Spegni la luce con immagine nera (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">Quando tutta l\'immagine è nera per tre fotogrammi di fila, la luce si spegne e il nero diventa nero vero. Il primo fotogramma con un\'immagine la riaccende subito. Con un menu sullo schermo la luce resta accesa. Beta: i flussi protetti potrebbero non essere visti, allora la luce resta semplicemente accesa.</string>
+</resources>

@@ -62,8 +62,12 @@ def main():
     devs = cast_models.devices(G)
     # every registry model with a build recipe, by the registry's own reader (no hand count: G0170 made it ten)
     import devices as registry
-    ok("every shipping device", devs == sorted(c for c in registry.load(G)
-                                               if layered.exists(os.path.join(G, "devices", c, "build.conf"))) and len(devs) >= 10)
+    built = sorted(c for c in registry.load(G) if layered.exists(os.path.join(G, "devices", c, "build.conf")))
+    ok("every shipping device ships the receivers", cast_models.image_models(G) == built and len(built) >= 10)
+    # the table and the menu tile: every image model with casting data; one without it runs the receivers on the
+    # table's defaults
+    ok("the table's models are those with casting data", devs == [c for c in built if layered.exists(
+        cast_models.cast_conf(G, c))] and len(devs) == len(built) - 1)
     ok("Play 6 offers no 4K", "G0058\tdragon_healthy\tarm32\t0" in cast_models.table(G))
     vp = lambda rel: layered.vendor_path(G, rel)  # noqa: E731
     xu, tm = vp("lines/x50-ultra/x50-ultra.build.conf"), vp("lines/titan/titan.menu.json")

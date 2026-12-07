@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Controle pela rede (beta)</string>
+    <string name="lumen_m_netapi_info">Apps e o Home Assistant da sua rede doméstica podem controlar o projetor após o pareamento</string>
+    <string name="lumen_m_netapi_code">Código de pareamento %1$s. Endereço %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Código de pareamento do controle pela rede: %1$s</string>
+    <string name="lumen_m_netapi_paired">Controle pela rede: %1$s pareado</string>
+</resources>

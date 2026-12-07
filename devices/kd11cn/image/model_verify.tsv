@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The KD11CN's own rows of the shared verify recipe (devices/g0111/image/verify.tsv, '!xgimi include model_verify.tsv'):
-# every file model_steps.tsv places, the identity props of a JMGO image, no stock blob in the image.
+# every file model_steps.tsv places, the identity props of a JMGO image, no stock blob in the image; adb asks for the
+# computer's key, except in the one open adb release (kind openadb).
 *	add	system/etc/z9x/kd11cn_blobs_allow.txt	0:0	644	u:object_r:system_file:s0	kd11cn_blobs_allow.txt
+*	add	system/etc/init/vendor_display_size.rc	0:0	644	u:object_r:system_file:s0	vendor_display_size.rc
 *	replace	system/product/usr/keylayout/Vendor_000d_Product_3838.kl	jmgo_Vendor_000d_Product_3838.kl
 *	add	system/product/usr/keylayout/Vendor_0046_Product_3838.kl	0:0	644	u:object_r:system_file:s0	jmgo_Vendor_0046_Product_3838.kl
 *	add	system/product/usr/keylayout/Vendor_005d_Product_0001.kl	0:0	644	u:object_r:system_file:s0	jmgo_Vendor_005d_Product_0001.kl
@@ -26,6 +28,22 @@
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.family	kd11cn	product build.prop: ro.lumen.family=@got@, not 'kd11cn'
 *	prop-is	system/product/etc/build.prop	first	ro.z9x.device	kd11cn	product build.prop: ro.z9x.device=@got@, not 'kd11cn'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.vendor	jmgo	product build.prop: ro.lumen.vendor=@got@, not 'jmgo'
-*	prop-is	system/product/etc/build.prop	first	ro.adb.secure	1	product build.prop: ro.adb.secure=@got@, not '1' (adb only for an allowed computer)
+!openadb	prop-is	system/product/etc/build.prop	first	ro.adb.secure	1	product build.prop: ro.adb.secure=@got@, not '1' (adb only for an allowed computer)
+# kind openadb (1.0.10-beta3 only, tools/devices/test/adb_release_exceptions.tsv): adb open on USB and port 5555, its helper
+# with every trigger only while Lumen OS Live runs
+openadb	prop-is	system/product/etc/build.prop	first	ro.adb.secure	0	product build.prop: ro.adb.secure=@got@, not '0' (the open adb release)
+openadb	prop-is	system/product/etc/build.prop	first	persist.sys.usb.config	adb	product build.prop: persist.sys.usb.config=@got@, not 'adb'
+openadb	prop-is	system/product/etc/build.prop	first	service.adb.tcp.port	5555	product build.prop: service.adb.tcp.port=@got@, not '5555'
+openadb	prop-is	system/product/etc/build.prop	first	ro.lumen.netadb	1	product build.prop: ro.lumen.netadb=@got@, not '1'
+openadb	prop-is	system/product/etc/build.prop	first	service.adb.root	1	product build.prop: service.adb.root=@got@, not '1' (adbd as root in the open adb release)
+openadb	add	system/etc/init/live_netadb.rc	0:0	644	u:object_r:system_file:s0	live_netadb.rc
+openadb	add	system/etc/lumen/live_netadb.sh	0:0	755	u:object_r:system_file:s0	live_netadb.sh
+openadb	rc-on	system/etc/init/live_netadb.rc	all	property:ro.gsid.image_running=1	live_netadb.rc has a trigger without property:ro.gsid.image_running=1: 
+!openadb	absent	an image without open adb has @0@	system/etc/init/live_netadb.rc	system/etc/lumen/live_netadb.sh
 *	blob-list	9	kd11cn_blobs_allow.txt
 *	blob-scan
+# the base's Z9X TvSettings HDR RRO is gone (model_steps.tsv), with its re-signed copy (the framework RRO: remove.txt)
+*	gone-path	system/product/overlay/Z9xTvSettingsHdrOverlay.apk
+*	unsign	system/product/overlay/Z9xTvSettingsHdrOverlay.apk
+*	add	system/product/overlay/JmgoFrameworkOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/JmgoFrameworkOverlay.apk
+*	zip-nocode	system/product/overlay/JmgoFrameworkOverlay.apk	JmgoFrameworkOverlay.apk carries code

@@ -19,7 +19,7 @@
     "path": "system/priv-app/X50Projector/X50Projector.apk",
     "staged": "stage/X50Projector.apk",
     "cert": "3a741e26026295ba510b6135b98294198013e271b8916db50a80a45be6fd76d2",
-    "ifaces": ["xgimi.hardware.gmpf.IDisplayManager", "xgimi.hardware.gmpf.IGmAudioManager", "xgimi.hardware.gmpf.IGmFactoryManager", "xgimi.hardware.gmpf.IGmTvManager", "xgimi.hardware.gmpf.IMotionDetectionManager", "xgimi.hardware.gmpf.IPowerManager", "xgimi.hardware.gmpf.IProjectorFocusManager", "xgimi.hardware.gmpf.ISystemManager", "xgimi.hardware.gmpf.ITemperatureManager"],
+    "ifaces": ["vendor.mediatek.tv.mtkvsscapture.IMtkVssCapture", "xgimi.hardware.gmpf.IDisplayManager", "xgimi.hardware.gmpf.IGmAudioManager", "xgimi.hardware.gmpf.IGmFactoryManager", "xgimi.hardware.gmpf.IGmTvManager", "xgimi.hardware.gmpf.IMotionDetectionManager", "xgimi.hardware.gmpf.IPowerManager", "xgimi.hardware.gmpf.IProjectorFocusManager", "xgimi.hardware.gmpf.ISystemManager", "xgimi.hardware.gmpf.ITemperatureManager"],
     "callbacks": ["xgimi.hardware.gmpf.IAudioCallback", "xgimi.hardware.gmpf.IGmTvCallback", "xgimi.hardware.gmpf.IProjectorFocusCallback", "xgimi.hardware.gmpf.ISystemCallback"],
     "calls": [
       ["PowerManager", 6, "goToSleep", "0,0;4,2"],
@@ -120,6 +120,7 @@
       ["ProjectorFocusManager", 88, "setTiltShiftMove", "1..5,f:0;13,f:0"],
       ["DisplayManager", 6, "setDlpLumensLevel", "1..11"],
       ["DisplayManager", 7, "getDlpLumensLevel", "-"],
+      ["DisplayManager", 116, "setUserLumensModeAndLevel", "0..31,1,80,1,52,-1,0..1000,1,36,0,0,0,0,0,0,0,0,0,0,0,0,0;0..31,1,80,1,52,0..10,0,1,36,0,0,0,0,0,0,0,0,0,0,0,0,0"],
       ["DisplayManager", 152, "getLensDispMode", "-"],
       ["DisplayManager", 151, "setLensDispMode", "0..1"],
       ["GmTvManager", 127, "isImaxVideoPlaying", "-"],
@@ -281,7 +282,11 @@
       ["GmTvManager", 197, "SwitchCustomImageModeMapping"],
       ["GmTvManager", 198, "GetCustomImageModeMapping"],
       ["GmTvManager", 75, "getDolbyVisionPicMode", "-"],
-      ["TemperatureManager", 7, "getTemperatureFromSensor", "2|5"]
+      ["TemperatureManager", 7, "getTemperatureFromSensor", "2|5"],
+      ["MtkVssCapture", 1, "vssInit", "-"],
+      ["MtkVssCapture", 2, "prepare", "-"],
+      ["MtkVssCapture", 6, "captureOneSync"],
+      ["MtkVssCapture", 12, "clear"]
     ]
   }
 }

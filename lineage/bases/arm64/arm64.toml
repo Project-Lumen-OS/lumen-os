@@ -1,0 +1,20 @@
+# lineage/bases/arm64/arm64.toml: the one arm64 LineageOS 21 TV base of every arm64 model (Z9X, X50, TITAN, RS 20, JMGO
+# KD11CN), built by build-logic/base/base.sh from the pinned tree of lineage/manifests/lumen-lineage-21.xml with the patch
+# sets below laid over it (build-logic/base/overlay.sh). Keys and their types: TYPES['base'] of tools/devices/layered.py.
+# A model's base pin names this folder and the source key of its build (kt base-origin, docs/architecture/BASE_FROM_SOURCE.md).
+#   tvinput  the TV input JNI deadlock fix (the Z9X image swapped in a lib build of libandroid_servers with it)
+#   codec2   the Codec2 store's IGBA id on the MediaTek HIDL Codec2 HAL (the Z9X image swapped in a rebuilt
+#            libcodec2_vndk with it; the RS30 base builds it in)
+#   hdmi     the stock XGIMI eARC link and HDMI standby (the images swapped a patched services.jar into the old base)
+#   wifi     the Wi-Fi Direct supplicant v3 calls (the images placed a separately built Wi-Fi APEX over the old base)
+# uffd GC stays the GSI default: every arm64 model's kernel has CONFIG_USERFAULTFD=y (x50_kconfig.py checks the X50's).
+
+[base]
+product = 'gsi_tv_arm64'
+targets = 'systemimage'
+patches = 'tvinput codec2 hdmi wifi'
+dexpreopt = 'boot-and-system-server'
+uffd_gc = ''
+out = 'separate'
+attempts = '6'
+jobs = '12'

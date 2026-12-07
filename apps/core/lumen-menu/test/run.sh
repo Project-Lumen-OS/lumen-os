@@ -52,7 +52,7 @@ sed 's/{"rows": \["keystone.realtime", /{"rows": ["keystone.realtme", /' "$G/dev
 if cmp -s "$G/devices/g0082/menu.json" "$OUT/typo2.json" || python3 "$IDS" "$FID" "$OUT/typo2.json" 2>/dev/null; then
   echo "FAIL menu_ids: a typo in a stock order row passed"; red
 else echo "ok   menu_ids: a typo in a stock order row fails"; fi
-sed 's/"picture.black_tuning", "picture.keep_contrast"\]/"picture.black_tunng", "picture.keep_contrast"]/' "$G/devices/g0111/menu.json" > "$OUT/typo3.json"
+sed 's/"picture.black_tuning", "picture.keep_contrast", "picture.black_frame", "picture.dynamic_light"\]/"picture.black_tunng", "picture.keep_contrast", "picture.black_frame", "picture.dynamic_light"]/' "$G/devices/g0111/menu.json" > "$OUT/typo3.json"
 if cmp -s "$G/devices/g0111/menu.json" "$OUT/typo3.json" || python3 "$IDS" "$FID" "$OUT/typo3.json" 2>/dev/null; then
   echo "FAIL menu_ids: a typo in a row of a stock sub page passed"; red
 else echo "ok   menu_ids: a typo in a row of a stock sub page fails"; fi

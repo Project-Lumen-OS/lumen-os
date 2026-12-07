@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">全黑画面时关闭光源 (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">整个画面连续三帧全黑时，光源关闭，黑色成为真正的黑。第一帧有画面时立即重新点亮。屏幕上有菜单时光源保持开启。Beta：受保护的视频流可能无法识别，此时光源会保持开启。</string>
+</resources>

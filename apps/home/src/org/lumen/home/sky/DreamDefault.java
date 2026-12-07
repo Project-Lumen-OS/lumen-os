@@ -17,16 +17,18 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * The living sky as the screensaver default on projectors upgraded from Lumen OS 1.0 (Home 1.0.1, once
- * per data partition). The image's framework overlay names {@link SkyDreamService} in
+ * The Gallery (random photos: landscapes from the internet, the saved Photos and a plugged-in USB stick, nothing to
+ * choose; 2026-12-07) as the screensaver default, once per data partition (marker v2; v1 made the living sky the
+ * default of projectors upgraded from Lumen OS 1.0, so the sky is a previous default now and becomes the Gallery once).
+ * The image's framework overlay names {@link SkyDreamService} in
  * config_dreamsDefaultComponent, but SettingsProvider copies that into Settings.Secure only on a fresh
  * userdata, so an upgraded projector keeps what 1.0 left there: an old Android TV default whose package
  * is not in the image any more (BasicDreams Colors, Backdrop, ...) or nothing.
  * <ul>
  * <li>screensaver_default_component (DreamManager's fallback; no settings screen writes it): unset, a
- * known Android default or a dream that is not installed -> the living sky.</li>
- * <li>screensaver_components (the active screensaver): only when it names nothing but known Android
- * defaults or dreams that are not installed -> the living sky. An installed dream (Z9xProjector's
+ * previous default or a dream that is not installed -> the Gallery.</li>
+ * <li>screensaver_components (the active screensaver): only when it names nothing but previous
+ * defaults or dreams that are not installed -> the Gallery. An installed dream (Z9xProjector's
  * clock, the user's pick) is never replaced: Home cannot tell the projector's automatic choice from the
  * user's. Empty stays empty: DreamManager then uses the default above, and Z9xProjector's own one-shot
  * default still decides on a fresh projector.</li>
@@ -39,13 +41,20 @@ public final class DreamDefault {
     private DreamDefault() {}
 
     private static final String TAG = "Z9xSky";
-    private static final String K_DONE = "dream_default_v1";
+    private static final String K_DONE = "dream_default_v2";
     // Settings.Secure keys (@hide constants; literal names as in Settings.java, Android 14)
     private static final String SCREENSAVER_COMPONENTS = "screensaver_components";
     private static final String SCREENSAVER_DEFAULT_COMPONENT = "screensaver_default_component";
 
-    /** Dreams Android / Android TV images name by default (package/class); none of them ships in Lumen OS. */
+    /** The default: Lumen Home's Gallery screensaver. */
+    static final String GALLERY = "org.lumen.home/org.lumen.home.photos.GalleryDreamService";
+
+    /**
+     * Previous defaults (package/class): the dreams Android / Android TV images name (none of them ships in Lumen OS)
+     * and Lumen's own living sky, the default from Lumen OS 1.0.1 until the Gallery.
+     */
     private static final Set<String> ANDROID_DEFAULTS = new HashSet<>(Arrays.asList(
+            "org.lumen.home/org.lumen.home.sky.SkyDreamService",
             "com.android.dreams.basic/com.android.dreams.basic.Colors",
             "com.google.android.backdrop/com.google.android.backdrop.Backdrop",
             "com.google.android.deskclock/com.android.deskclock.Screensaver",
@@ -62,22 +71,21 @@ public final class DreamDefault {
                 sNoPermissionLogged = true;
                 return;
             }
-            ComponentName sky = new ComponentName(c, SkyDreamService.class);
-            String flat = sky.flattenToString();
+            String flat = GALLERY;
             ContentResolver cr = c.getContentResolver();
             Predicate<String> installed = n -> installedDream(c, n);
             boolean ok = true;
             String def = Settings.Secure.getString(cr, SCREENSAVER_DEFAULT_COMPONENT);
             if (newDefault(def, installed)) {
                 ok = Settings.Secure.putString(cr, SCREENSAVER_DEFAULT_COMPONENT, flat);
-                Log.i(TAG, "dream default: screensaver_default_component " + def + " -> sky: " + ok);
+                Log.i(TAG, "dream default: screensaver_default_component " + def + " -> gallery: " + ok);
             } else {
                 Log.i(TAG, "dream default: screensaver_default_component " + def + " kept");
             }
             String comps = Settings.Secure.getString(cr, SCREENSAVER_COMPONENTS);
             if (newActive(comps, installed)) {
                 boolean w = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, flat);
-                Log.i(TAG, "dream default: screensaver_components " + comps + " -> sky: " + w);
+                Log.i(TAG, "dream default: screensaver_components " + comps + " -> gallery: " + w);
                 ok &= w;
             } else {
                 Log.i(TAG, "dream default: screensaver_components " + comps + " kept");
@@ -88,12 +96,12 @@ public final class DreamDefault {
         }
     }
 
-    /** screensaver_default_component gets the sky: unset, or nothing in it is a usable dream of this image. */
+    /** screensaver_default_component gets the Gallery: unset, or nothing in it but previous defaults or gone dreams. */
     static boolean newDefault(String value, Predicate<String> installedDream) {
         return value == null || value.trim().isEmpty() || replaceable(value, installedDream);
     }
 
-    /** screensaver_components gets the sky: set, and nothing in it is a usable dream of this image. */
+    /** screensaver_components gets the Gallery: set, and nothing in it but previous defaults or gone dreams. */
     static boolean newActive(String value, Predicate<String> installedDream) {
         return value != null && !value.trim().isEmpty() && replaceable(value, installedDream);
     }

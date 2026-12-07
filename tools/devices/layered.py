@@ -421,8 +421,8 @@ def effective(path):
 
 
 def flag_off(path, flag):
-    """True when the build descriptor PATH turns the capability FLAG off (its flags_off= list): a model without the
-    capability apps (devices/kd11cn) carries no app of this tree, so none of the per-app rules reach it."""
+    """True when the build descriptor PATH turns the capability FLAG off (its flags_off= list): none of that
+    capability's rules reach the model."""
     return flag in effective(path).get("flags_off", "").split()
 
 

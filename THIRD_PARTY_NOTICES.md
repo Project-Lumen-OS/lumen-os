@@ -11,7 +11,7 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (503):
+- Files (507):
   - `apps/core/lumen-updater/` (6)
   - `apps/keyboard/` (2)
   - `apps/keyboard/res/` (263)
@@ -20,15 +20,16 @@ files and checks that none of them carries the Lumen licence.
   - `apps/sdk/testkeys/` (2)
   - `devices/g0058/image/` (1)
   - `devices/g0058/overlays/` (4)
-  - `devices/g0082/overlays/` (2)
   - `devices/g0111/test/` (16)
   - `devices/g0130/overlays/` (3)
   - `devices/kd11cn/image/` (21)
-  - `lineage/patches/bt/` (2)
+  - `devices/kd11cn/overlays/` (1)
+  - `lineage/patches/bt/` (4)
   - `lineage/patches/codec2/` (1)
   - `lineage/patches/hdmi/` (3)
   - `lineage/patches/input/` (1)
   - `lineage/patches/kernel-compat/` (1)
+  - `lineage/patches/settings/` (2)
   - `lineage/patches/sf/` (1)
   - `lineage/patches/tvinput/` (1)
   - `lineage/patches/wifi/` (1)
@@ -43,7 +44,7 @@ files and checks that none of them carries the Lumen licence.
   - `tools/sign/testcerts/` (9)
   - `tools/sign/third_party/` (2)
   - `vendors/xgimi/image/` (14)
-  - `vendors/xgimi/lines/` (3)
+  - `vendors/xgimi/lines/` (4)
   - `vendors/xgimi/platforms/` (4)
 
 ## Material Symbols (google/material-design-icons)
@@ -100,13 +101,13 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: android-airplay-server by jqssun; UxPlay; and the authors listed in apps/airplay/NOTICE
 - Source: https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay
 - What: the whole app adapts GPL code, so all of it stays under the GPL
-- Files (104):
+- Files (106):
   - `apps/airplay/` (6)
   - `apps/airplay/assets/` (12)
-  - `apps/airplay/jni/` (33)
+  - `apps/airplay/jni/` (34)
   - `apps/airplay/res/` (22)
   - `apps/airplay/src/` (20)
-  - `apps/airplay/test/` (10)
+  - `apps/airplay/test/` (11)
   - `apps/airplay/tools/` (1)
 
 ## Values read from XGIMI stock firmware

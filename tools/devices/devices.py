@@ -76,6 +76,9 @@ platform and hardware):
   hal_codes         the HAL code table, or none
   hal_codes_also    optional, aidl-table only: the code tables of the other supported stock firmware (list); every
                     call must be the same row in each of them and in hal_codes (check_aidl_hal.py, several --codes)
+  hal_codes_iface   optional, aidl-table only: the stock code tables of further interfaces beside the vendor HAL (list,
+                    MediaTek's frame capture next to gmpf); a call of their services is a row of that table alone
+                    (check_aidl_hal.py --codes-iface)
   hal_banned        the table of banned HAL calls, or none
   hal_allowed       optional, required with hal_check=aidl-table: the complete list of HAL calls the app may send
   hal_more          optional, aidl-table only: further HAL apps of the image, each APP:ALLOWED (its own allow list; the
@@ -121,10 +124,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
             "installer_id fastboot_product forks hal_check hal_app hal_codes hal_banned").split()
-OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_unbanned", "image", "dlp_controller", "model_names")
+OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "model_names")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
-LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also")
+LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also", "hal_codes_iface")
 ENUMS = {
     "abi": ("arm64", "arm32"),
     "hal_transport": ("hidl", "aidl"),
@@ -497,15 +500,16 @@ def validate(root):
                 errs.append("%s: keys_dir %s has a .. part" % (rel, kd))
         if "codename" in vals:
             validate_image(root, folder, vals.get("image_fs"), errs, notes)
-        for k in PATHS + ("hal_codes_also",):
-            for v in (vals.get(k) or "").split() if k == "hal_codes_also" else [vals.get(k)]:
+        for k in PATHS + ("hal_codes_also", "hal_codes_iface"):
+            for v in (vals.get(k) or "").split() if k in ("hal_codes_also", "hal_codes_iface") else [vals.get(k)]:
                 if v and v != "none" and not os.path.exists(os.path.join(root, v)):
                     if v.startswith(PRIVATE_PATHS):
                         notes.append("%s: %s=%s not in this tree (private)" % (rel, k, v))
                     else:
                         errs.append("%s: %s=%s does not exist" % (rel, k, v))
-        if vals.get("hal_codes_also") and vals.get("hal_check") != "aidl-table":
-            errs.append("%s: hal_codes_also is for hal_check=aidl-table only" % rel)
+        for k in ("hal_codes_also", "hal_codes_iface"):
+            if vals.get(k) and vals.get("hal_check") != "aidl-table":
+                errs.append("%s: %s is for hal_check=aidl-table only" % (rel, k))
     # the names users see: one entry name per entry, an own model name is no entry's name and belongs to one entry
     names = {}
     for p in _paths(root):

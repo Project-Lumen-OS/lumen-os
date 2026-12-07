@@ -22,6 +22,7 @@ final class HalCodes {
     static final int DM_GET_DLP_LUMENS_MODE = 5;                      // getDlpLumensMode  byte()
     static final int DM_SET_DLP_LUMENS_LEVEL = 6;                     // setDlpLumensLevel  void(byte)
     static final int DM_GET_DLP_LUMENS_LEVEL = 7;                     // getDlpLumensLevel  byte()
+    static final int DM_SET_USER_LUMENS_MODE_AND_LEVEL = 116;         // setUserLumensModeAndLevel  boolean(int, UserLumensLvlCfg_st)
     static final int DM_IS_VIDEO_PLAYING = 10;                        // isVideoPlaying  boolean()
     static final int DM_CORRECT_KEYSTONE = 11;                        // correctKeystone  int(byte)
     static final int DM_SET_CORRECT_KEYSTONE_FULL_PIONT = 15;         // setCorrectKeystoneFullPiont  boolean(byte, KstPoint)
@@ -292,4 +293,10 @@ final class HalCodes {
     // TemperatureManager
     static final int TM_GET_SYSTEM_TEMPERATURE = 6;                   // getSystemTemperature  byte()
     static final int TM_GET_TEMPERATURE_FROM_SENSOR = 7;              // getTemperatureFromSensor  byte(byte)
+
+    // MtkVssCapture
+    static final int VSS_VSS_INIT = 1;                                // vssInit  int()
+    static final int VSS_PREPARE = 2;                                 // prepare  PrepareRet()
+    static final int VSS_CAPTURE_ONE_SYNC = 6;                        // captureOneSync  CaptureRet(int, CaptureInfo)
+    static final int VSS_CLEAR = 12;                                  // clear  int(int)
 }

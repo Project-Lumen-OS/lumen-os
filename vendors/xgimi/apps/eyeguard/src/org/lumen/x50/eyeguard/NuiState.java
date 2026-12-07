@@ -27,10 +27,13 @@ final class NuiState {
         this.svc = svc;
     }
 
-    static NuiState of(String nui, String svc, boolean bootCompleted) {
+    static NuiState of(String nui, String svc, boolean bootCompleted) { return of(nui, svc, "", bootCompleted); }
+
+    /** {@code stub}: sys.z9x.nui, "ready" where the image's fifo stub answers the vendor (the Lumen eye card). */
+    static NuiState of(String nui, String svc, String stub, boolean bootCompleted) {
         String n = nui == null ? "" : nui;
         String s = svc == null ? "" : svc;
-        return new NuiState(classify(n, s, bootCompleted), n, s);
+        return new NuiState("ready".equals(stub) ? NuiKind.CARD : classify(n, s, bootCompleted), n, s);
     }
 
     private static NuiKind classify(String n, String s, boolean boot) {
@@ -47,7 +50,15 @@ final class NuiState {
 
     /** Eye follow must be refused and not kept. */
     boolean unsafe() {
-        return kind != NuiKind.OK && kind != NuiKind.PENDING;
+        return kind != NuiKind.OK && kind != NuiKind.PENDING && kind != NuiKind.CARD;
+    }
+
+    /**
+     * The vendor's eye card is answered: the stock drawer is verified and running, or the image's fifo stub answers it
+     * and this app draws the Lumen card (every RS30). A blank episode may end and restore on it.
+     */
+    boolean ready() {
+        return kind == NuiKind.OK || kind == NuiKind.CARD;
     }
 
     /** The only state in which eye follow (mode 0) may be offered: the drawer is verified and running. */

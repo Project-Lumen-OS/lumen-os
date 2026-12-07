@@ -15,11 +15,12 @@ import java.util.Set;
  * and which one is active is the one shared list of every projector, lumen-system ScreensaverShow (also the menu's
  * settings.screensaver_show row); the one-shot default stays here.
  *
- * The default is Lumen Home's living sky. Projectors upgraded over the air keep what an
- * earlier image chose in Settings.Secure screensaver_components (1.0 / 1.0.0: our clock, set once
- * by the v1 default; before that an Android TV default). Only those values, or none at all, are
- * replaced; anything else is the user's choice and stays. A pick of the clock before 1.0.1 looks
- * the same as the v1 default and is replaced once (later picks are never touched again).
+ * The default is Lumen Home's Gallery (2026-12-07: random photos by itself, nothing to choose: landscapes from
+ * the internet, the saved Photos and a plugged-in USB stick; before it the living sky, Lumen OS 1.0.1). Projectors
+ * upgraded over the air keep what an earlier image chose in Settings.Secure screensaver_components (the sky, the 1.0
+ * clock, an Android TV default). Only those values, or none at all, are replaced (once, marker dream_defaults_v3);
+ * anything else is the user's choice and stays. A pick of the sky or the clock looks the same as an earlier default and
+ * is replaced once (later picks are never touched again).
  */
 final class DreamDefaults {
     private DreamDefaults() {}
@@ -27,35 +28,36 @@ final class DreamDefaults {
     static final String SKY = ScreensaverShow.dream(ScreensaverShow.SKY);
     static final String CLOCK = ScreensaverShow.dream(ScreensaverShow.CLOCK);
     static final String IDLE = "org.lumen.projector/org.lumen.projector.dream.StandbyIdleDream";
-    /** Lumen Home's Gallery screensaver (1.1): only ever the user's choice, never a default. */
+    /** Lumen Home's Gallery screensaver: the default (2026-12-07). */
     static final String GALLERY = ScreensaverShow.dream(ScreensaverShow.GALLERY);
     /** Lumen Home's Photos screensaver (1.1): only ever the user's choice, never a default. */
     static final String PHOTOS = ScreensaverShow.dream(ScreensaverShow.PHOTOS);
 
-    /** Defaults of earlier images: the v1 clock, and the dreams Android / Android TV images name. */
+    /** Defaults of earlier images: the living sky (1.0.1), the v1 clock, and the dreams Android / Android TV images name. */
     private static final Set<String> PREVIOUS = new HashSet<>(Arrays.asList(
+            SKY,
             CLOCK,
             "com.android.dreams.basic/com.android.dreams.basic.Colors",          // TvFrameworkOverlay
             "com.google.android.backdrop/com.google.android.backdrop.Backdrop",  // Android TV (Ambient)
             "com.google.android.deskclock/com.android.deskclock.Screensaver",    // AOSP framework default
             "com.android.deskclock/com.android.deskclock.Screensaver"));
 
-    static DreamActive active(String comps, boolean skyInstalled) {
-        if (isUnset(comps)) return skyInstalled ? DreamActive.SKY : DreamActive.CLOCK;
-        if (SKY.equals(first(comps))) return DreamActive.ALREADY;
+    static DreamActive active(String comps, boolean galleryInstalled) {
+        if (isUnset(comps)) return galleryInstalled ? DreamActive.DEFAULT : DreamActive.CLOCK;
+        if (GALLERY.equals(first(comps))) return DreamActive.ALREADY;
         if (!onlyPrevious(comps)) return DreamActive.KEEP;
-        return skyInstalled ? DreamActive.SKY : DreamActive.KEEP;
+        return galleryInstalled ? DreamActive.DEFAULT : DreamActive.KEEP;
     }
 
     /**
      * Screensaver off (IdleOwner: the blank standby dream is active): the choice it returns to when it is
-     * turned on again (IdleOwner's saved components) becomes the sky when it is unset, the standby dream
+     * turned on again (IdleOwner's saved components) becomes the Gallery when it is unset, the standby dream
      * itself or a previous default. Screensaver_components is not written: IdleOwner would read that as a
      * screensaver chosen elsewhere and turn it on.
      */
-    static boolean savedToSky(String saved, boolean skyInstalled) {
-        if (!skyInstalled) return false;
-        return isUnset(saved) || IDLE.equals(first(saved)) || (!SKY.equals(first(saved)) && onlyPrevious(saved));
+    static boolean savedToDefault(String saved, boolean galleryInstalled) {
+        if (!galleryInstalled) return false;
+        return isUnset(saved) || IDLE.equals(first(saved)) || (!GALLERY.equals(first(saved)) && onlyPrevious(saved));
     }
 
     static DreamShown shown(String comps) {

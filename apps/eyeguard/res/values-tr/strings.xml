@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">Göz koruma ayarlarında Takip modu seçili, ancak %1$s. Gözlerinizi korumak için görüntü kapatıldı.</string>
     <string name="eye_ok">Tamam</string>
     <string name="eye_foreign">Bu Lumen OS sürümü başka bir projektör modeli için yapıldı. Göz koruması burada çalışamaz, bu yüzden görüntü kapalı kalır.</string>
+    <string name="eye_person">Merceğin önünde biri var. Projektör görüntüyü kapattı, merceğin önünde kimse kalmayınca geri getirecek.</string>
 </resources>

@@ -1,0 +1,35 @@
+Lumen OS: a controller Hardware Error restarts the Bluetooth process as Android 13 did, without an abort.
+
+Android 14 aborts on the HCI Hardware Error event (system/gd/hci/hci_layer.cc on_hardware_error, LOG_ALWAYS_FATAL).
+Android 13, the stock system of the XGIMI HB line (G0148 v6.17.12, libbluetooth_jni.so carries BTIF_dm_on_hw_error and
+"Received H/W Error."), logged the event and killed its own process (btif_dm.cc BTIF_dm_on_hw_error: wait 100 ms,
+SIGKILL; stack_manager.cc forwards hardware errors while the stack is up), so the process came back without a crash
+dump. The XGIMI AIC8800 Bluetooth HAL sends code 0xfa whenever its USB device goes away; on the HB G0148 that was every
+wake from sleep, and each one left a native crash report (30 problem reports from 19 units, 2026-11-19..12-06). Every
+model: the restart is the same, only the dump and its seconds are gone.
+
+--- a/packages/modules/Bluetooth/system/gd/hci/hci_layer.cc	2026-12-07 06:05:42
++++ b/packages/modules/Bluetooth/system/gd/hci/hci_layer.cc	2026-12-07 06:06:02
+@@ -18,6 +18,7 @@
+ 
+ #ifdef TARGET_FLOSS
+ #include <signal.h>
++#include <unistd.h>
+ #endif
+ 
+ #include "common/bind.h"
+@@ -453,7 +454,13 @@
+     // error state of the BT controller.
+     kill(getpid(), SIGINT);
+ #else
+-    LOG_ALWAYS_FATAL("Hardware Error Event with code 0x%02x", event_view.GetHardwareCode());
++    // Lumen OS: restart the Bluetooth process the way Android 13 did (btif_dm.cc BTIF_dm_on_hw_error: log, wait
++    // 100 ms, SIGKILL; stack_manager.cc forwards hardware errors while the stack is up), not by an abort. An abort
++    // made a crash dump of every controller reset: the XGIMI AIC8800 HAL sends code 0xfa when its USB device goes
++    // away, which happened at each wake from sleep. The process comes back as after an abort, without the dump.
++    LOG_ERROR("Hardware Error Event with code 0x%02x, restarting Bluetooth", event_view.GetHardwareCode());
++    usleep(100000);
++    kill(getpid(), SIGKILL);
+ #endif
+   }
+ 

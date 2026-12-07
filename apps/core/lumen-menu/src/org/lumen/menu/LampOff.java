@@ -84,6 +84,11 @@ public final class LampOff {
         return off && key == LampOffKey.FOCUS;
     }
 
+    /** The light back as the power key gives it back (the network API's picture mute off); nothing when it is on. */
+    public synchronized void turnOn() {
+        if (off) lightOn();
+    }
+
     /**
      * Android goes to sleep or the device's own standby starts: their path owns the light from here, and its wake
      * lights it (Z9X / HB PowerPolicy SCREEN_ON, Play 6 PowerKey SCREEN_ON), so the power key is the device's again.

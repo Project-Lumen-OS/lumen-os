@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Dinamik lazer (beta)</string>
+    <string name="lumen_m_dl_subtle">Hafif</string>
+    <string name="lumen_m_dl_aggressive">Güçlü</string>
+    <string name="lumen_m_dl_deep">Derin siyah</string>
+    <string name="lumen_qpd_tip_dynamic_light">Karanlık sahnelerde lazer daha derin siyah için daha az ışık verir, aydınlık sahnelerde parlaklığınızın tamamı geri gelir, asla fazlası değil. Hafif en az, Derin siyah en çok karartır. Bu sırada projektörün kendi dinamik siyahı kapalıdır; HDR, 3D ve oyun modu normal ışıkta kalır. Beta: korumalı yayınlar görülemeyebilir, o zaman ışık olduğu gibi kalır.</string>
+</resources>

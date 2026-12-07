@@ -35,12 +35,24 @@ def models(root):
         if len(f) != 5:
             raise ValueError("%s: 5 columns expected: %r" % (MODELS_TSV, f))
         code, _fw, link, tables, _where = f
-        if link not in ("yes", "no", "unread") or tables not in ("unit", "none"):
-            raise ValueError("%s: %s link %r / tables %r (yes / no / unread, unit / none)" % (MODELS_TSV, code, link, tables))
-        if tables == "unit" and link != "yes":
+        if link not in ("yes", "no", "unread") or tables not in ("unit", "pending", "none"):
+            raise ValueError("%s: %s link %r / tables %r (yes / no / unread, unit / pending / none)" % (MODELS_TSV, code, link, tables))
+        if tables in ("unit", "pending") and link != "yes":
             raise ValueError("%s: %s reads unit tables but has no link" % (MODELS_TSV, code))
         out.append((code, link, tables))
     return out
+
+
+FIXTURES = "apps/LumenProjector/host/activity/test/fixtures/iris_light"
+
+
+def recorded(root, code):
+    """True when a unit of the model has its laser tables recorded in the tree: a folder <code>_<unit> of FIXTURES
+    with the copy's done mark (the read-only adb steps of the maintainer's the design notes iris b). A
+    "pending" model offers the option from then on, never on a guess."""
+    d = os.path.join(root, FIXTURES)
+    names = sorted(os.listdir(d)) if os.path.isdir(d) else []
+    return any(n.startswith(code.lower() + "_") and os.path.isfile(os.path.join(d, n, "done")) for n in names)
 
 
 def lumens_modes(root):
@@ -62,6 +74,8 @@ def offered(root):
     lm = lumens_modes(root)
     out = []
     for code, _link, tables in models(root):
+        if tables == "pending" and recorded(root, code):
+            tables = "unit"
         if tables != "unit":
             continue
         if not lm.get(code):

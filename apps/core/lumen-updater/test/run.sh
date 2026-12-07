@@ -31,6 +31,10 @@ TS=$HERE/test/org/lumen/updater
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/jobs" "$S/ServiceJob.java" "$S/JobRunner.java" \
   "$TS/JobRunnerTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/jobs" org.lumen.updater.JobRunnerTest
+# Cancel during an install: update_engine's cancel off the main thread, the clean-up waits for it (CancelFlow)
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/cancel" "$S/CancelFlow.java" "$S/ServiceJob.java" \
+  "$S/JobRunner.java" "$TS/CancelFlowTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/cancel" org.lumen.updater.CancelFlowTest "$S/UpdateService.java"
 # Lumen OS Live: "Check for updates" checks, a newer version is news with its way through the XGIMI system
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/live" "$S/UpdateState.java" "$S/LiveScreen.java" \
   "$TS/LiveScreenTest.java"

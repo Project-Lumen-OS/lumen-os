@@ -120,6 +120,13 @@ public final class MiracastService extends Service implements P2pController.Call
         listeners.remove(l);
     }
 
+    /** Peer discovery off for ms, 0 = on again (StateProvider hold_discovery, any thread). */
+    void holdDiscovery(long ms) {
+        main.post(() -> {
+            if (p2p != null) p2p.holdDiscovery(ms);
+        });
+    }
+
     /** Starts or stops the service to match the setting (settings screen, boot, control broadcast). */
     static void sync(Context c) {
         Intent i = new Intent(c, MiracastService.class).setAction(ACTION_RELOAD);

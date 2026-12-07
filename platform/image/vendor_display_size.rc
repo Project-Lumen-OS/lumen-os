@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# vendor_display_size.rc: the display size of an image whose stock vendor build.prop sets its own vendor.display-size
+# to a value other than the base's 1920x1080 (any vendor). A model takes it through its own rows
+# (devices/<c>/image/model_steps.tsv: placed as /system/etc/init/vendor_display_size.rc, model_verify.tsv checks it);
+# host test platform/image/test/vendor_display_size_test.sh.
+#
+# Why (the first model that needed it and its logs: devices/kd11cn/README.md 'Display'):
+# - an MTK vendor composer builds its one display mode from vendor.display-size (HWComposerOSD::init), and the stock
+#   relation is display-size = the OSD region of the vendor's panel ini (devices/g0082/image/z9x_uires/z9x_uires.sh,
+#   header: the GOP destination is display-size x panel / region).
+# - the base's UI resolution rc (/system/product/etc/init/init.lineage.atv.scaling.rc, 'on fs') sets 1920x1080 over it
+#   on every image. That is the stock value of every model of the base's own vendor; a vendor whose build.prop says
+#   otherwise then runs its composer at a size its panel ini was not made for.
+# - 'on init' reads the vendor's own value before any rc changed it (init loads the build.prop files before the first
+#   action). 'post-fs' puts it back after every 'on fs' (init parses /product/etc/init last, so the base rc's 'fs'
+#   action runs last) and before the vendor starts its display services ('post-fs' midaemon, 'late-fs' the composer):
+#   /system/etc/init is parsed before /vendor/etc/init, so this 'post-fs' action runs first. No value of ours: the
+#   vendor's own, and nothing when the vendor sets none.
+on init
+    setprop ro.lumen.vendor.display_size ${vendor.display-size}
+
+on post-fs && property:ro.lumen.vendor.display_size=*
+    setprop vendor.display-size ${ro.lumen.vendor.display_size}

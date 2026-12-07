@@ -67,7 +67,7 @@ for p in sorted(glob.glob(os.path.join(G, "devices", "*", "menu.json"))):
     if code not in stock:
         continue
     link, table = stock[code]
-    want = link == "yes" and table == "unit"
+    want = link == "yes" and (table == "unit" or table == "pending" and gen_iris_light.recorded(G, code))
     ok("%s: %s %s (link %s, tables %s)" % (code, ROW, "offered" if want else "not offered", link, table),
        (ROW in feats) == want)
     ok("%s: offered by the adapter data exactly when the table says so" % code, (code in offered) == want)
@@ -93,6 +93,24 @@ with tempfile.TemporaryDirectory() as tmp:       # a model reading unit tables w
     except ValueError as e:
         refused = "names no lumens mode" in str(e)
     ok("a model with unit tables but no lumens modes of its picture modes is refused", refused)
+with tempfile.TemporaryDirectory() as tmp:       # a pending model (2026-12-07 iris b) is offered once recorded
+    for rel in (gen_iris_light.MODELS_TSV, gen_iris_light.MODES_TSV):
+        os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+        shutil.copy(os.path.join(G, rel), os.path.join(tmp, rel))
+    with open(os.path.join(tmp, gen_iris_light.MODELS_TSV), "a", encoding="utf-8") as f:
+        f.write("G9999\ttest\tyes\tpending\ta pending model of the test\n")
+    with open(os.path.join(tmp, gen_iris_light.MODES_TSV), "a", encoding="utf-8") as f:
+        f.write("G9999\t0\t1,4\ttest\n")
+    before = "G9999" in {c for c, _ in gen_iris_light.offered(tmp)}
+    unit = os.path.join(tmp, gen_iris_light.FIXTURES, "g9999_test")
+    os.makedirs(unit)
+    open(os.path.join(unit, "aperture.ini"), "w").close()
+    mid = "G9999" in {c for c, _ in gen_iris_light.offered(tmp)}
+    open(os.path.join(unit, "done"), "w").close()
+    after = "G9999" in {c for c, _ in gen_iris_light.offered(tmp)}
+    ok("a pending model is not offered before its unit tables are recorded, nor from a copy without done",
+       not before and not mid)
+    ok("a pending model is offered once a unit's tables are recorded (fixture <code>_<unit> with done)", after)
 gen = os.path.join(G, "tools", "devices", "gen_iris_light.py")
 ok("StockIrisLight.java is generated from the two files (gen_iris_light.py --check)",
    subprocess.run([sys.executable, "-B", gen, "--check", "--root", G], capture_output=True).returncode == 0)

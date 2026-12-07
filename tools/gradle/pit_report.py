@@ -10,7 +10,8 @@ and the total score; --survivors lists every mutant left (class, line, method, b
 the totals of an earlier run of the same module. --equivalents reads the module's test/pit-equivalents.tsv (mutants no
 test can kill, each with its proof: class, method, line, index, description, reason) and splits the mutants left into
 proven equivalent and open; with --check the exit code is 1 when a mutant is open or a row is stale (it names no mutant
-left: a code change moved it or a new test killed it).
+left: a code change moved it or a new test killed it; a mutant whose run TIMED_OUT keeps its row, a timeout is no
+test that kills it).
 """
 import argparse
 import collections
@@ -89,7 +90,12 @@ def main():
                                            "  (equivalent)" if key(m) in eq else ""))
     bad = 0
     if a.equivalents:
-        stale = sorted(set(eq) - {key(m) for m in left})
+        # a row whose mutant ended TIMED_OUT is no stale row: a timeout is no test that kills it (on a loaded host an
+        # equivalent mutant's run can pass PIT's time limit; CI runs 47701472277 and 47706222504 went red so)
+        timed = {key(m) for m in ms if m["status"] == "TIMED_OUT"}
+        for s in sorted(set(eq) & timed):
+            print("TIMED %s:%s %s #%s %s (equivalent row, the run timed out: kept)" % (s[0], s[2], s[1], s[3], s[4]))
+        stale = sorted(set(eq) - {key(m) for m in left} - timed)
         proven = len(left) - len(open_)
         print("left %d: proven equivalent %d, open %d; killed of the killable %d%%"
               % (len(left), proven, len(open_), round(100 * k / max(1, n - proven))))

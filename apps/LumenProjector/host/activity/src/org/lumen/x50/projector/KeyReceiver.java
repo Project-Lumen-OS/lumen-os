@@ -318,6 +318,18 @@ public final class KeyReceiver extends BroadcastReceiver {
     }
 
     /** The package of the activity in front (REAL_GET_TASKS; the app is android.uid.system), null when unknown. */
+    /** The package of the default home screen (Lumen Home), null when none resolves. */
+    static String homePackage(Context c) {
+        try {
+            android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            return r == null || r.activityInfo == null ? null : r.activityInfo.packageName;
+        } catch (RuntimeException e) {
+            Log.w(App.TAG, "home screen: " + e);
+            return null;
+        }
+    }
+
     static String topPackage(Context c) {
         ComponentName top = top(c);
         return top == null ? null : top.getPackageName();

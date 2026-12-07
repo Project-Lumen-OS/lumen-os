@@ -1,13 +1,11 @@
 {
   "include": "vendors/xgimi/lines/x50/x50.menu.json",
+  "note": "TITAN line (H0061 H0062 H0063, the X50 Ultra projectors for China): the X50 profile with the TITAN picture modes and without the parental page of its stock trees. The screensaver rows (Start screensaver, Start after, Show with Live landscape, Gallery, Photos and the clock) are on as on the X50 Ultra although the stock dianahy* trees have no screen_saver_simple page: owner 2026-12-07, Gallery and Photos on every model.",
   "features": {
     "picture.mode": {"options": ["standard", "movie", "sport", "filmmaker", "imax", "isf_day", "isf_night", "performance", "dv_bright", "dv_dark"], "support": {"imax": ["imax", "hdr10"], "dv_bright": ["dolby"], "dv_dark": ["dolby"], "filmmaker": ["sdr", "hdr", "hdr10", "filmmaker"]}},
     "picture.custom_base": {"options": ["standard", "movie", "sport", "filmmaker", "isf_day", "isf_night"]}
   },
   "off": {
-    "settings.parental": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no parental_settings row (dianapro has it), so the TITAN family stays as stock",
-    "settings.screensaver_now": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no screen_saver_simple row (dianapro has it), so the TITAN family stays as stock",
-    "settings.screensaver_delay": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no screen_saver_simple row (dianapro has it), so the TITAN family stays as stock",
-    "settings.screensaver_show": "off with the other screensaver rows of the TITAN family (no screen_saver_simple page on its stock trees): a lone Show row without Start screensaver and Start after would not say what it shows; open for the owner"
+    "settings.parental": "not on the TITAN stock trees: dianahy, dianahypro and dianahymax of 1.3.38 have no parental_settings row (dianapro has it), so the TITAN family stays as stock"
   }
 }

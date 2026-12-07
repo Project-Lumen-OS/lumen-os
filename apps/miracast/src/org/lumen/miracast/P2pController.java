@@ -20,6 +20,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.miracast.core.Diag;
+import org.lumen.miracast.core.DiscoveryHold;
 import org.lumen.miracast.core.P2pCapability;
 import org.lumen.miracast.core.P2pHealth;
 import org.lumen.miracast.core.P2pRules;
@@ -92,6 +93,8 @@ final class P2pController {
     private P2pVerdict reported = P2pVerdict.UNKNOWN;
     private boolean wifiOn;
     private WifiP2pWfdInfo wfd;
+    /** Discovery held off while another receiver plays (AirPlay): its scans take the radio off the AP's channel. */
+    private final DiscoveryHold hold = new DiscoveryHold();
 
     P2pController(Context ctx, Callback cb, Diag diag) {
         this.ctx = ctx;
@@ -120,7 +123,7 @@ final class P2pController {
     /** One line for dumpsys and the status page. */
     String summary() {
         return "state=" + state + " p2p=" + p2pEnabled + " group=" + groupFormed + " approver=" + approverAttached
-                + " visible=discovery fault=" + health.fault() + " lastError=" + lastError
+                + " visible=discovery held=" + hold.remaining(now()) + "ms fault=" + health.fault() + " lastError=" + lastError
                 + " wifi=" + wifiOn + " wifiDirect=" + cap.verdict() + " (" + cap.why() + ")";
     }
 
@@ -343,9 +346,36 @@ final class P2pController {
 
     /** Discovery alternates search and listen, so phones find the projector while it runs (the stock way). */
     private void becomeVisible() {
-        if (mgr == null || channel == null || groupFormed || !running) return;
+        if (mgr == null || channel == null || groupFormed || !running || hold.held(now())) return;
         mgr.discoverPeers(channel, stageListener("discoverPeers", Diag.Stage.VISIBLE, "discovery"));
     }
+
+    /**
+     * No discovery for ms (a lease the holder renews), 0 = discover again at once. The stock firmware stops its screen
+     * mirroring service while its AirPlay screen is in front for the same reason: the scans of discovery take the
+     * one radio off the access point's channel every second, and AirPlay's packets come in bursts.
+     */
+    void holdDiscovery(long ms) {
+        boolean changed = hold.set(now(), ms);
+        main.removeCallbacks(holdEnd);
+        if (hold.held(now())) {
+            main.postDelayed(holdEnd, hold.remaining(now()));
+            if (changed) {
+                Log.i(TAG, "discovery held for " + ms + " ms (another receiver plays)");
+                if (mgr != null && channel != null) mgr.stopPeerDiscovery(channel, null);
+            }
+        } else if (changed) {
+            Log.i(TAG, "discovery hold ended");
+            becomeVisible();
+        }
+    }
+
+    /** The lease ran out without a renewal (the holder ended or died): visible again. */
+    private final Runnable holdEnd = () -> {
+        hold.set(now(), 0);
+        Log.i(TAG, "discovery hold ran out");
+        becomeVisible();
+    };
 
     /**
      * The framework lost its link to the supplicant's P2P interface: close the channel (the last client gone, Android

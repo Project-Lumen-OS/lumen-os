@@ -314,7 +314,10 @@ public final class MenuController {
         this.spec = MenuSpec.of(profile);
         this.inputs = new InputPictures(app, dev, profile, inputsHost());
         for (FeatureId missing : missingInAdapter()) Log.e(TAG, "adapter lacks " + missing + ": its rows are not shown");
-        for (String sec : spec.sections.keySet()) pages.put(sec, buildSection(sec));
+        for (String sec : spec.sections.keySet()) {             // the tile popups' pages (an All settings page below)
+            if (!spec.hasArea(sec)) pages.put(sec, buildSection(sec, spec.sections.get(sec)));
+        }
+        for (String area : spec.areas.keySet()) pages.put(area, buildSection(area, spec.areas.get(area)));
         buildPopups();
         root = buildRoot();
         lastAllCat = null;                                     // All settings opens on its first category, General
@@ -323,6 +326,11 @@ public final class MenuController {
         if (last != null) card.remember(last);
         for (Map.Entry<String, Page> e : pages.entrySet()) {
             for (Extension x : extensions(e.getKey())) addRows(e.getKey(), e.getValue(), x);
+        }
+        for (String area : spec.areas.keySet()) {              // a section's module rows on its All settings page too
+            for (String part : MenuSpec.partsOf(area)) {
+                if (!part.equals(area) && spec.hasSection(part)) for (Extension x : extensions(part)) addRows(area, pages.get(area), x);
+            }
         }
         for (String sec : spec.popups.keySet()) tilePopup(sec);
         fullEditRow = fullEditRow();
@@ -346,7 +354,9 @@ public final class MenuController {
     }
 
     private boolean has(FeatureId f) {
+        if (MenuSpec.isFold(f)) return spec.pages.containsKey(f);
         if (MenuSpec.EVERY_MODEL.contains(f)) return ModuleScreens.available(app, f);
+        if (f == FeatureId.MIRRORING && !QpdMirror.installed(app)) return false;   // the receiver app, as its tile
         if (MenuSpec.module(f)) return profile.has(f) && ModuleScreens.available(app, profile, f);
         if (!profile.has(f) || !dev.implemented().contains(f)) return false;
         try {
@@ -368,7 +378,7 @@ public final class MenuController {
 
     // ================================================================== building
 
-    private Page buildSection(String sec) {
+    private Page buildSection(String sec, List<MenuSpec.Group> groups) {
         Page p = new Page(s(MenuLabels.page(sec)));
         TextRow top = new TextRow(app, "");                                   // the section's note line (state.note(sec))
         top.setVisibility(View.GONE);
@@ -378,7 +388,7 @@ public final class MenuController {
         rec.head(top);
         fullRows.put(sec, rec);
         List<FeatureId> above = new ArrayList<>();
-        for (MenuSpec.Group g : spec.sections.get(sec)) {
+        for (MenuSpec.Group g : groups) {
             List<FeatureId> present = new ArrayList<>();
             for (FeatureId f : g.rows) if (has(f)) present.add(f);
             if (present.isEmpty()) continue;
@@ -462,7 +472,7 @@ public final class MenuController {
         if (MenuSpec.BLUETOOTH.equals(sec) && pages.get(sec) != null) bt().fill(pages.get(sec));
         if (MenuSpec.PICTURE.equals(sec)) checkInputs();             // this input takes its copies (none: no read)
         refresh();
-        live(sec);
+        live(spec.hasArea(sec) ? MenuSpec.firstSection(sec) : sec);
         watchSignal();
         watchOutputs();
         for (Extension x : extensions(sec)) {
@@ -500,6 +510,7 @@ public final class MenuController {
     private String headerText(String id) {
         if (MenuSpec.LINE.equals(id)) return "";
         int h = MenuLabels.header(id);
+        if (h == 0) h = MenuLabels.category(id);                 // a section part of an All settings page
         return h != 0 ? s(h) : id.toUpperCase();
     }
 
@@ -527,6 +538,11 @@ public final class MenuController {
         }
         addRows(sec, p, x);
         arrange(sec);                                         // the user's order, the editor's row stays last
+        String area = MenuSpec.areaOf(sec);                   // and on the All settings page made of the section
+        if (!area.equals(sec) && pages.get(area) != null) {
+            addRows(area, pages.get(area), x);
+            arrange(area);
+        }
         Page shown = panel != null && panel.isShowing() ? panel.currentPage() : null;
         if (shown != null && (shown == p || shown == popups.get(sec))) panel.refreshPage();
     }
@@ -662,6 +678,11 @@ public final class MenuController {
             case INFO:
                 row = p.add(new NavRow(app, title).setChevron(false));
                 break;
+            case TILE: {                                       // Connections: Bluetooth, Wi-Fi, screen mirroring
+                CharSequence name = quickTitle(f.id);
+                row = p.add(new NavRow(app, name, () -> safe("entry " + f, () -> openTileEntry(f))));
+                break;
+            }
             default:
                 return;
         }
@@ -675,7 +696,8 @@ public final class MenuController {
         View tip = tip(f);
         if (tip != null) {
             tips.put(row, tip);
-            pageTips.put(p, tip);
+            HintPicture kind = HintPicture.of(profile.hint(f));
+            if (kind != null && kind.headsPage()) pageTips.put(p, tip);   // a row's own picture: beside its row only
         }
     }
 
@@ -1382,7 +1404,7 @@ public final class MenuController {
         if (MenuSpec.GENERAL.equals(id) || MenuSpec.THEME.equals(id) || QuickCatalog.EDIT.equals(id)) return true;
         if (FeatureId.MIRRORING.id.equals(id)) return mirror != null;
         FeatureId f = FeatureId.of(id);
-        return f != null ? has(f.row()) : spec.hasSection(id);          // a picture slider: the picture.pq row
+        return f != null ? has(f.row()) : spec.hasSection(id) || spec.hasArea(id);   // a picture slider: the picture.pq row
     }
 
     private QpdTile tile(String id, int kind) {
@@ -1758,7 +1780,9 @@ public final class MenuController {
     /**
      * All settings on Picture with the focus on its first row (the stock settings window opened on a section, TITAN
      * stock); closes the menu when it is open. A model without a Picture page, or a picture page the device refuses
-     * now (its note), gets the card / the note as {@link #show(String)}.
+     * now (its note), gets the card / the note as {@link #show(String)}. The page is the one the settings button
+     * opened: ONE BACK closes the menu, as the stock window (KeyEntry); a page opened from it goes back to it first.
+     * TITAN Noir Max user, beta19: BACK went to the quick menu instead of back to the picture of the input.
      */
     private void togglePicture() {
         if (ours() && !panel.isBar()) {
@@ -1772,7 +1796,9 @@ public final class MenuController {
         if (refusedPage(MenuSpec.PICTURE)) return;
         loadFull(false);                                      // the user's own order: its first row
         List<View> rows = pages.get(MenuSpec.PICTURE).rows();
+        int before = opens;
         openAll(MenuSpec.PICTURE, rows.isEmpty() ? null : rows.get(0));
+        keyOpened(before);                                    // the settings button's page: BACK on it closes
     }
 
     /** Gear key, long press (profile keys.gear_long): the game menu, the corner reset or nothing. */
@@ -1793,7 +1819,7 @@ public final class MenuController {
             if (p != null) cats.add(new QpdPanel.Cat(c, s(MenuLabels.category(c)), MenuLabels.icon(tileOf(c)), p));
         }
         if (cats.isEmpty()) return;
-        String want = category != null ? category : lastAllCat;
+        String want = category != null ? MenuSpec.areaOf(category) : lastAllCat;
         int idx = 0;
         for (int i = 0; i < cats.size(); i++) if (cats.get(i).key.equals(want)) idx = i;
         lastAllCat = cats.get(idx).key;
@@ -1878,6 +1904,23 @@ public final class MenuController {
         p.setInitialFocus(checkedIndex(p));                   // radio lists open on the current choice, others on row 1
         popupUntouched = true;
         panel.push(p);
+    }
+
+    /**
+     * A tile's row on an All settings page (Connections): the tile's page (Bluetooth with the paired devices, Wi-Fi with
+     * the hotspot, the mirroring receiver), else what the tile opens (Android's Bluetooth or Wi-Fi page).
+     */
+    private void openTileEntry(FeatureId f) {
+        if (!setupDone(f.id)) return;
+        Page p = popupPage(f.id);
+        if (p != null) {
+            if (f == FeatureId.NETWORK) watchHotspot();
+            p.setInitialFocus(-1);
+            push(p);
+            return;
+        }
+        if (f == FeatureId.BLUETOOTH) closeThen(() -> openSystemPage(SettingsPage.BLUETOOTH));
+        else if (f == FeatureId.NETWORK) closeThen(() -> openSystemPage(SettingsPage.NETWORK));
     }
 
     /** Eye protection tile: OK switches it, the mode used last comes back on a model with modes. */
@@ -2965,6 +3008,14 @@ public final class MenuController {
 
     /** The profile this menu shows (tests, device glue). */
     public MenuProfile profile() { return profile; }
+
+    private MenuRemote remote;
+
+    /** The menu's engine for the network API (apps/core/lumen-netapi): the same rows, values and rules, no windows. */
+    public synchronized org.lumen.netapi.Projector remote() {
+        if (remote == null) remote = new MenuRemote(app, dev, profile, this::refreshIfShowing);
+        return remote;
+    }
 
     /** The last state read (null before the first read). */
     public MenuState state() { return state; }

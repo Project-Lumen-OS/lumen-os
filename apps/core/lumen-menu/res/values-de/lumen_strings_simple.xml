@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The simple menu (2026-12-07): the All settings pages Screen and focus and Connections, the Menu appearance page. -->
+<resources>
+    <string name="lumen_m_area_screen">Bildschirm und Fokus</string>
+    <string name="lumen_m_area_connections">Verbindungen</string>
+    <string name="lumen_m_page_appearance">Menüdarstellung</string>
+</resources>

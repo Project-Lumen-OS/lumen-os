@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">目の保護の設定で追従モードが選ばれていますが、%1$s。目を守るため映像をオフにしました。</string>
     <string name="eye_ok">OK</string>
     <string name="eye_foreign">この Lumen OS ビルドは別のプロジェクター機種向けです。ここでは目の保護が働かないため、映像はオフのままです。</string>
+    <string name="eye_person">レンズの近くに人がいます。プロジェクターが映像を消しました。レンズの前に誰もいなくなると元に戻ります。</string>
 </resources>

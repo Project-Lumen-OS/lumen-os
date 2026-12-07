@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# adb_release_exceptions.tsv: the releases that may carry OPEN adb (a network adb init file, ro.adb.secure=0), each
+# with the maintainer's explicit OK. tools/devices/test/adb_release_guard.py fails every other release that does, an
+# exception whose descriptor kind does not take exactly its one version, and a row that matches no planned release.
+# Never add a row without the maintainer's word for that one release (rules: no keyless network shell in a release).
+# Columns (TAB): model (devices/<model>), version, kind (the descriptor's version kind, whose pattern must be exactly
+# this version), release (tools/release/model.py KIND), tag (the GitHub release), owner_ok (date), why
+kd11cn	1.0.10-beta3	openadb	trial	jmgo-kd11cn-1.0.10-beta3	2026-12-07	owner OK to publish beta 3 like beta 2 (2026-12-06, the first open adb release of this kind, row replaced): Lumen OS Live for a tester who reaches his JMGO only through a computer (adb, scrcpy, smart socket); adb open on USB and port 5555 while Lumen OS Live runs, adbd as root, the release notes say so

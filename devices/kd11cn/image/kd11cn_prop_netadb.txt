@@ -1,0 +1,55 @@
+# Property edits of the KD11CN Lumen OS Live release with OPEN adb (descriptor kind openadb: only 1.0.10-beta3, owner OK
+# 2026-12-06 for beta 2 and 2026-12-07 for beta 3, tools/devices/test/adb_release_exceptions.tsv; build-logic/image/props.py apply). kd11cn_prop_pub.txt plus
+# adb on USB and port 5555 without a key prompt for a tester who reaches the projector only through a computer.
+# Sections name the file:
+#   [system]   /system/build.prop          [product]  /system/product/etc/build.prop
+# KEY=VALUE replaces the one line of KEY in that file, +KEY=VALUE appends a new key, -KEY deletes the one line of KEY.
+# @V@ is the version (1.0.10-beta1), @BID@ the build id date part, @UTC@ / @DATE@ that minute as epoch seconds / as text.
+[system]
+ro.product.system.model=JMGO N5S Ultra Max
+ro.build.display.id=Lumen OS kd11cn-@V@ (AP2A.240905.003, @BID@, open adb)
+ro.z9x.version=kd11cn-@V@
+# every build has its own identity (a reused Live /data re-runs the default grants only on a new fingerprint)
+ro.build.version.incremental=eng.root.20261003.104216.lumen10.kd11cn.@V@.@BID@
+ro.build.date=@DATE@
+ro.build.date.utc=@UTC@
+ro.system.build.version.incremental=eng.root.20261003.104216.kd11cn.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261003.104216.kd11cn.@V@.@BID@:userdebug/test-keys
+ro.system.build.date=@DATE@
+ro.system.build.date.utc=@UTC@
+[product]
+# the vendor's SurfaceFlinger graphics cap (stock /vendor/build.prop:194-195 of 1.1.52.6: the composer mode is
+# 3840x2160, the UI renders at 1920x1080 and the composer scales it); the base product file raises it to 3840x2160
+ro.surface_flinger.max_graphics_width=1920
+ro.surface_flinger.max_graphics_height=1080
+ro.product.product.model=JMGO N5S Ultra Max
+bluetooth.device.default_name=JMGO N5S Ultra Max
+# the release name with the model prefix as every image without an updater (devices/g0111/image/verify.tsv: no version code)
+ro.lumen.version=kd11cn-@V@
+# no OTA: no partition list, no manifest, no Z9X build id or version code
+-ro.product.ab_ota_partitions
+-ro.z9x.ota.manifest_url
+ro.z9x.device=kd11cn
+ro.z9x.build_id=lumen-kd11cn-@V@-@BID@
+ro.z9x.version_code=0
+ro.z9x.ota.gate=0
+ro.z9x.rescue=0
+# OPEN adb (apps/core/lumen-netadb/image/live_netadb.rc starts adbd): no key prompt (ro.adb.secure=0 here, in the file init reads
+# last, over the base's 1), USB debugging on and adb on TCP port 5555 from the first second; a marker for the kit
+ro.adb.secure=0
+persist.sys.usb.config=adb
++service.adb.tcp.port=5555
++persist.adb.tcp.port=5555
++ro.lumen.netadb=1
+# adbd starts as root (beta 3): AOSP adbd keeps root when service.adb.root=1 on a debuggable build (ro.debuggable=1 of
+# the base), so the tester's log capture needs no 'adb root' (beta 2: his shell stayed uid 2000 and /data/misc/lumen_logs
+# was out of reach). Who can connect does not change: with open adb on a debuggable build anyone could 'adb root'.
++service.adb.root=1
+# identity of the image (registry devices/kd11cn: vendor jmgo, model KD11CN)
++ro.lumen.device=kd11cn
++ro.lumen.model=KD11CN
++ro.lumen.models=KD11CN
++ro.lumen.family=kd11cn
++ro.lumen.vendor=jmgo
++ro.lumen.build_id=lumen-kd11cn-@V@-@BID@
++ro.lumen.base_build_id=lumen-1.0.9-20261106anp

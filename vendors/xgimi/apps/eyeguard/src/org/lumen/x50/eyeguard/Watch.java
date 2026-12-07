@@ -45,6 +45,8 @@ final class Watch {
     });
     private final Gmpf gmpf = new Gmpf();
     private final Guard guard = new Guard();
+    /** the Lumen eye card of the fifo stub models (every RS30) */
+    private final PersonCard personCard = new PersonCard();
     private final Handshake.Status boot = new Handshake.Status();
     /** the model's detector service (GmpfModel.detector), none on the RS30 where detection runs inside xgimi_middle */
     private final Detector.Track detector = new Detector.Track(Detector.serviceOf(App.model()));
@@ -176,7 +178,7 @@ final class Watch {
         try {
             boolean booted = "1".equals(SystemProperties.get("sys.boot_completed", ""));
             NuiState s = NuiState.of(SystemProperties.get("sys.lumen.nui", ""),
-                    SystemProperties.get("init.svc.nativeui", ""), booted);
+                    SystemProperties.get("init.svc.nativeui", ""), SystemProperties.get("sys.z9x.nui", ""), booted);
             long now = SystemClock.elapsedRealtime();
             String vendorStart = SystemProperties.get("ro.boottime.xgimi_middle", "");
             if (!detector.inVendor()) {
@@ -208,9 +210,22 @@ final class Watch {
             }
             apply(guard.tick(s, d, booted, now));
             if (guard.coverWanted()) cover.ensure();
+            Boolean card = personCard.step(s, SystemProperties.get(PersonCard.PROP, ""), guard.blanked(), d != null && d.off());
+            if (card != null) showCard(card);
         } catch (Throwable t) {
             Log.e(TAG, "tick", t);
         }
+    }
+
+    /** The Lumen eye card over the picture the vendor turned off (PersonCard), on the HAL thread as every cover change. */
+    private void showCard(boolean on) {
+        Log.i(TAG, on ? "the vendor turned the picture off (someone close to the lens): the Lumen eye card"
+                : "the vendor gave the picture back: the eye card goes");
+        main.post(() -> CoverActivity.say(on ? app.getString(R.string.eye_person) : null));
+        hal.execute(() -> {
+            if (on) cover.show();
+            else cover.hide();
+        });
     }
 
     private void apply(Guard.Step st) {

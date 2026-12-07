@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Netzwerksteuerung (Beta)</string>
+    <string name="lumen_m_netapi_info">Apps und Home Assistant im Heimnetz können den Projektor nach dem Koppeln steuern</string>
+    <string name="lumen_m_netapi_code">Kopplungscode %1$s. Adresse %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Kopplungscode für die Netzwerksteuerung: %1$s</string>
+    <string name="lumen_m_netapi_paired">Netzwerksteuerung: %1$s ist gekoppelt</string>
+</resources>

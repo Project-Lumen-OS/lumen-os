@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">눈 보호 설정에서 따라가기 모드가 선택되어 있지만 %1$s. 눈을 보호하기 위해 화면을 껐습니다.</string>
     <string name="eye_ok">확인</string>
     <string name="eye_foreign">이 Lumen OS 빌드는 다른 프로젝터 모델용입니다. 여기서는 눈 보호가 작동할 수 없어 화면이 꺼진 상태로 유지됩니다.</string>
+    <string name="eye_person">렌즈 가까이에 사람이 있습니다. 프로젝터가 화면을 껐으며 렌즈 앞에 아무도 없으면 다시 켭니다.</string>
 </resources>

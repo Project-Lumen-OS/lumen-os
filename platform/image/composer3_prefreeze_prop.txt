@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# composer3_prefreeze_prop.txt: the SurfaceFlinger rows of an image whose stock vendor display HAL speaks the PRE-FREEZE
+# composer3 V3 (any vendor). A model takes them as its vendor prop rows ('var.VPROPF' of its [build] table:
+# props.py apply VENDOR=, verify.tsv vendor-props); the rows are product build.prop adds, the last value init keeps.
+#
+# Why (the first model that needed it and its logs: devices/kd11cn/README.md 'Display'):
+# - such a vendor's composer service links its own /vendor/lib64/android.hardware.graphics.composer3-V3-ndk.so with an
+#   interface hash other than AOSP's, e.g. 081ac8b32e4f11153636b968175977499a7d6308: the V3 of Android 14 QPR1
+#   ('current', 46 IComposerClient methods, no getDisplayConfigurations and no notifyExpectedPresent; the lib has no
+#   symbol of either).
+#   AOSP froze V3 later with hash d24fcd9648b8b2e7287f9238eee9180244612c10 (48 methods), the one our LineageOS 21
+#   (AP2A) system ships. The HAL still reports interface version 3.
+# - the AP2A SurfaceFlinger asks a version 3 composer for its modes with getDisplayConfigurations when its read-only
+#   flag vrr_config is on (frameworks/native AidlComposerHal.cpp isVrrSupported: version >= 3 && vrr_config;
+#   HWComposer.cpp getModes). The pre-freeze HAL has no such call: 'getDisplayConfigurations failed Status(-129,
+#   EX_TRANSACTION_FAILED): NOT_ENOUGH_DATA', the mode list stays empty ('hwcModes={}'), 'Missing HWC primary display',
+#   SurfaceFlinger aborts and restarts for ever (no picture).
+# - the stock SurfaceFlinger (UQ1A) has no getDisplayConfigurations path at all and reads the modes with
+#   getDisplayConfigs; a vendor on composer3-V2 (or older) never meets the flag.
+# debug.sf.enable_vrr_config is the flag's own override (FlagManager.cpp FLAG_MANAGER_READ_ONLY_FLAG(vrr_config,
+# "debug.sf.enable_vrr_config"), read once when SurfaceFlinger starts): off, SurfaceFlinger takes the legacy
+# getDisplayConfigs path of every composer before V3, the one the stock system uses. Nothing is faked: the modes are
+# the HAL's own.
+debug.sf.enable_vrr_config=false

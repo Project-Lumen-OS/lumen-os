@@ -283,7 +283,7 @@ public final class PictureSettingsRuleTest {
      * game off, SDR. Refused exactly when the row sits on that model's stock picture settings page (tree
      * image_mode_setting, Z9X image_mode_basic_setting / image_mode_prof_setting), with that page's text. The rows
      * outside it (light, Boost, iris, picture mode, reset all, 3D and Lumen's Turn off DBLE / Original frame rate / rainbow reduction in
-     * 3D under it, aspect, anti
+     * 3D under it, Full frame to black, Dynamic laser, aspect, anti
      * rainbow and its TITAN mode, Dolby curtain, colour filter) and every sound row stay free: no stock newsettings has an
      * AI sound rule. The Play 6 keeps its own dayao rule. The Lumen page Picture on all inputs is no stock row either: its
      * switch always answers, and a copy or an undo in a closed page gives the stock note itself (InputCopy.lockOf,
@@ -295,7 +295,8 @@ public final class PictureSettingsRuleTest {
                 "picture.anti_rbe", "picture.anti_rbe_mode", "picture.aspect", "picture.dv_screen", "picture.dv_screen.gain",
                 "picture.dv_screen.size",
                 "picture.iris", "picture.iris_light", "picture.reset_all", "picture.settings", "picture.style_filter",
-                "picture.custom_new", "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.anti_rbe_off_3d"));
+                "picture.custom_new", "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.anti_rbe_off_3d",
+                "picture.black_frame", "picture.dynamic_light"));
         java.util.Set<String> hbOff = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.aspect",
                 "picture.reset_all", "picture.anti_rbe", "picture.custom_new"));
         java.util.Set<String> z9xOff = new java.util.HashSet<>(java.util.Arrays.asList("picture.mode", "picture.3d",

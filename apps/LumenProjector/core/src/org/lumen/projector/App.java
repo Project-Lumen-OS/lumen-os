@@ -101,6 +101,7 @@ public final class App extends Application {
         }
         try { AkOverlay.install(this); } catch (Throwable t) { Log.e(TAG, "AkOverlay.install", t); }
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
+        org.lumen.netapi.android.NetApi.start(this, () -> org.lumen.projector.panel.ProjectorMenu.get(this).remote());   // Network control (beta), off by default (apps/core/lumen-netapi)
         try { PowerPolicy.install(this); } catch (Throwable t) { Log.e(TAG, "PowerPolicy.install", t); }
         // Z9X HB beta6: a computer on USB keeps the projector out of deep sleep: say so once per connection (StrNotice)
         if (Family.STR_NOTICE) try { org.lumen.projector.power.StrNotice.install(this); } catch (Throwable t) { Log.e(TAG, "StrNotice.install", t); }

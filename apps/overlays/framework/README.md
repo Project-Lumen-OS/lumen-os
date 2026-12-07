@@ -35,7 +35,9 @@ Each model's recipe is four lines (the APK name is the model's):
 
 `apps/overlays/framework.layers` holds the shared lines (this folder as the base, `test/` and notes skipped). The
 recipes: `vendors/<vendor>/lines/z9x/app/Z9xFrameworkKeysOverlay.layers` (G0082 and the RS 20 line),
-`vendors/<vendor>/platforms/mt9681/app/X50PowerOverlay.layers` (X50 Ultra, Ultra Max, TITAN, RS30 and their lines),
+`vendors/<vendor>/platforms/mt9681/app/X50PowerOverlay.layers` (RS30, MIRA and AURA lines),
+`vendors/<vendor>/lines/x50/app/X50PowerOverlay.layers` (X50 Ultra, Ultra Max, TITAN: the same with one more base,
+`lines/x50/overlays/framework-base`, the framework values these images had from their Z9X 1.0.9 image base),
 `devices/g0130/app/HbFrameworkOverlay.layers`, `devices/g0058/app/Play6FrameworkOverlay.layers`. A model's data folder
 never gives one of the shared files (`tools/devices/assemble_app.py` refuses a shadow without a fork row, and
 `test/power_menu_test.py` refuses a copy). `apps/app_dirs.tsv` maps the four APK names to this folder.

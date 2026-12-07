@@ -515,10 +515,18 @@ public final class X50FeaturesTest {
                 && X50MenuTokens.SOUND_TOKENS.length == Sequences.SOUND_MODES.length);
         ok("sound.format tokens = stock PCM / Passthrough / Auto", u.options(FeatureId.SOUND_FORMAT).equals(Arrays.asList(X50MenuTokens.FORMAT_TOKENS)));
         for (String o : u.options(FeatureId.SOUND_OUTPUT)) ok("sound.output " + o + " is an X50 kind", X50MenuTokens.outputKind(o) != null);
+        List<String> presets = new java.util.ArrayList<>(List.of(X50DynamicLight.OFF));
+        for (org.lumen.aipq.DynamicLight.Preset p : org.lumen.aipq.DynamicLight.Tuning.DEFAULT.presets) presets.add(p.name);
+        ok("picture.dynamic_light: off, then the presets of lumen-aipq in their order (dynamic_light.tsv = the defaults, "
+                + "DynamicLightTest), stepped as levels", u.options(FeatureId.PICTURE_DYNAMIC_LIGHT).equals(presets)
+                && m.options(FeatureId.PICTURE_DYNAMIC_LIGHT).equals(presets) && u.ordered(FeatureId.PICTURE_DYNAMIC_LIGHT));
         ok("game.speed basic / top_speed (stock game level basic / low latency)", u.options(FeatureId.GAME_SPEED).equals(List.of("basic", "top_speed")));
-        ok("hints only where the X50 tree has a tipsImg, and the focus tab's remote picture (remote_focus_img_guide, type 52)",
+        ok("hints only where the X50 tree has a tipsImg, and the focus tab's remote picture (remote_focus_img_guide, type 52), "
+                + "and the Lumen options Full frame to black (beta) and Dynamic laser (beta) with their own pictures (owner 2026-12-07)",
                 u.hints().keySet().equals(Set.of(FeatureId.EYE, FeatureId.PICTURE_MODE, FeatureId.KEYSTONE_CURTAIN,
-                FeatureId.PROJECTION_REAR, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.FOCUS_GUIDE))
+                FeatureId.PROJECTION_REAR, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.FOCUS_GUIDE, FeatureId.PICTURE_BLACK_FRAME,
+                FeatureId.PICTURE_DYNAMIC_LIGHT))
+                && "dynamic_light".equals(u.hints().get(FeatureId.PICTURE_DYNAMIC_LIGHT))
                 && "focus_guide_front".equals(u.hints().get(FeatureId.FOCUS_GUIDE)));
         ok("game aspect ratio as stock PICTURE_ASPECT_RATIO (TV 35 like the HDMI row; 21:9 / 32:9 = 5 / 6)", u.gameItems().contains("ar")
                 && m.gameItems().contains("ar") && u.gameArWide().equals(java.util.List.of(5, 6)) && m.gameArWide().equals(java.util.List.of(5, 6)));
@@ -534,19 +542,17 @@ public final class X50FeaturesTest {
         ok("h0062 profile valid " + t.problems(), t.ok());
         ok("h0062 profile is device h0062 / model H0062, adapter X50Features", "h0062".equals(t.device()) && "H0062".equals(t.model())
                 && u.adapter().equals(t.adapter()));
-        // stock dianahypro has no screen_saver_simple and (rs232-parental) no 通用-家长设置 (general_v2 parental_settings)
+        // stock dianahypro has no (rs232-parental) 通用-家长设置 (general_v2 parental_settings); it has no screen_saver_simple
+        // either, but the screensaver rows with Show (Gallery and Photos) are on as on its X50 Ultra twin (2026-12-07)
         java.util.Set<FeatureId> noSaver = new java.util.LinkedHashSet<>(u.features());
-        noSaver.remove(FeatureId.SETTINGS_SCREENSAVER_NOW);
-        noSaver.remove(FeatureId.SETTINGS_SCREENSAVER_DELAY);
-        noSaver.remove(FeatureId.SETTINGS_SCREENSAVER_SHOW);    // Lumen OS 1.1, kept with the other screensaver rows
         noSaver.remove(FeatureId.SETTINGS_PARENTAL);
         noSaver.add(FeatureId.PICTURE_ANTI_RBE_MODE);         // its picture_anti_rbe_entrance page has the mode (dianapro has not)
         // Turn off Original frame rate in 3D is in both profiles (the unit's real_cinema_mode decides, RealCinema)
         if (!StockIrisLight.has("H0062")) noSaver.remove(FeatureId.PICTURE_IRIS_LIGHT);   // no unit tables read there
-        ok("TITAN Noir Pro profile = the Ultra profile but the screensaver rows and the parent page (stock dianahypro has "
-                + "neither), plus the rainbow reduction mode",
-                new java.util.LinkedHashSet<>(t.features()).equals(noSaver) && u.features().contains(FeatureId.SETTINGS_SCREENSAVER_DELAY)
-                && u.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
+        ok("TITAN Noir Pro profile = the Ultra profile but the parent page (stock dianahypro has none), plus the rainbow "
+                + "reduction mode; the screensaver rows with Show as on the Ultra",
+                new java.util.LinkedHashSet<>(t.features()).equals(noSaver) && t.features().contains(FeatureId.SETTINGS_SCREENSAVER_DELAY)
+                && t.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
                 && u.features().contains(FeatureId.SETTINGS_PARENTAL)
                 && t.hints().equals(u.hints()) && t.pending().isEmpty());
         ok("TITAN picture.mode tokens = its tree list in its order", t.options(FeatureId.PICTURE_MODE).equals(ModelMenu.TITAN.listTokens()));
@@ -1194,11 +1200,14 @@ public final class X50FeaturesTest {
         ok("screen mirroring tile on every model (casting is shared, owner 2026-11-21)", p.has(FeatureId.MIRRORING)
                 && X50Features.featuresOf("G0111").contains(FeatureId.MIRRORING) && X50Features.featuresOf("G0100").contains(FeatureId.MIRRORING)
                 && X50Features.featuresOf("H0061").contains(FeatureId.MIRRORING) && X50Features.featuresOf("H0063").contains(FeatureId.MIRRORING));
-        ok("RS30 eye options off / follow / rest (owner 2026-12-04: the TITAN choice; stock more_eye shows only the switch)",
-                p.options(FeatureId.EYE).equals(List.of("off", "follow", "rest")) && p.ordered(FeatureId.EYE));
-        ok("RS30 eye: rest is the factory mode (every unit ships hd_cutout_mask_mod 1, stock has no row for it)",
-                "rest".equals(p.stockOption(FeatureId.EYE)) && "rest".equals(profile(gsi, "g0171").stockOption(FeatureId.EYE))
-                && "rest".equals(profile(gsi, "g0170").stockOption(FeatureId.EYE)));
+        // G0171 live LR-AM0H92 (beta3, 2026-12-07): 126(0) stored (127 read 0) and the vendor's detector, HumanDetect.ini
+        // SOURCE_MODE 4 (multi-point ToF), still turned the picture off with its own card (setHumanDetectScreenOnOffMultTof,
+        // nativeui generalGraphics HDNativeUI_MultTof.bmp): no follow mode runs on the RS30 3.5 line, so its eye row is the
+        // stock switch (more_eye) again, like the old line
+        ok("RS30 3.5 eye = the stock switch (no follow mode runs on its detector)", p.options(FeatureId.EYE).equals(List.of("off", "on"))
+                && profile(gsi, "g0171").options(FeatureId.EYE).equals(List.of("off", "on"))
+                && profile(gsi, "g0170").options(FeatureId.EYE).equals(List.of("off", "on")) && p.stockOption(FeatureId.EYE) == null
+                && profile(gsi, "g0171").stockOption(FeatureId.EYE) == null);
         ok("the X50 and TITAN eye has no factory mode (their stock menu has the mode row)", profile(gsi, "g0111").stockOption(FeatureId.EYE) == null
                 && profile(gsi, "h0063").stockOption(FeatureId.EYE) == null);
         ok("the RS30 old line keeps its stock switch", profile(gsi, "g0115").options(FeatureId.EYE).equals(List.of("off", "on"))
@@ -1213,37 +1222,22 @@ public final class X50FeaturesTest {
         for (String m : new String[]{"G0155", "G0171", "G0170"}) {
             Rig r = new Rig(m);
             r.hal.eye = true;
-            r.hal.eyeMode = Hal.EYE_MODE_FULL;
-            r.clear();
-            ok(m + " eye read on + the factory mode 1 = rest", "rest".equals(r.read().get(FeatureId.EYE)) && r.hal.log.contains("getHumanDetectMode()")
-                    && !any(r.hal.log, "setHumanDetect"));
             r.hal.eyeMode = Hal.EYE_MODE_FOLLOW;
-            ok(m + " eye read on + 0 = follow", "follow".equals(r.read().get(FeatureId.EYE)));
-            r.hal.eye = false;
             r.clear();
-            ok(m + " eye read off, the mode not read, nothing sent", "off".equals(r.read().get(FeatureId.EYE))
+            ok(m + " eye read on = on, the mode never read", "on".equals(r.read().get(FeatureId.EYE))
                     && !r.hal.log.contains("getHumanDetectMode()") && !any(r.hal.log, "setHumanDetect"));
             r.clear();
-            Result x = r.set(FeatureId.EYE, "follow");
-            ok(m + " eye follow from off asked first (stock dialog), nothing sent", x.kind == ResultKind.ASK
-                    && "eye_on_title".equals(x.confirm.title) && !any(r.hal.log, "setHumanDetect"));
-            x = r.setConfirmed(FeatureId.EYE, "follow");
-            ok(m + " eye follow after yes = 61(true) + prop, then 126(0), read back follow", x.kind == ResultKind.DONE
-                    && r.hal.log.contains("setHumanDetectOnOff(true)") && "true".equals(r.props.get(Sequences.EYE_PROP))
-                    && any(r.hal.log, "setHumanDetectMode(0") && "follow".equals(x.after.get(FeatureId.EYE)));
-            r.clear();
-            x = r.set(FeatureId.EYE, "rest");
-            ok(m + " back to the factory mode while on = 126(1) only: the stock value again, no question", x.kind == ResultKind.DONE
-                    && any(r.hal.log, "setHumanDetectMode(1") && !any(r.hal.log, "setHumanDetectOnOff") && "rest".equals(x.after.get(FeatureId.EYE))
-                    && r.hal.eyeMode == Hal.EYE_MODE_FULL);
-            r.clear();
-            ok(m + " eye on (the old switch value) sends nothing", r.set(FeatureId.EYE, "on").kind == ResultKind.FAILED
+            ok(m + " eye follow (no mode on this detector) sends nothing", r.set(FeatureId.EYE, "follow").kind == ResultKind.FAILED
                     && !any(r.hal.log, "setHumanDetect"));
             r.clear();
-            x = r.answered(FeatureId.EYE, "off", true);
-            ok(m + " eye off = 61(false) + prop false, the mode untouched", x.kind == ResultKind.DONE && r.hal.log.contains("setHumanDetectOnOff(false)")
-                    && "false".equals(r.props.get(Sequences.EYE_PROP)) && "off".equals(x.after.get(FeatureId.EYE))
-                    && !any(r.hal.log, "setHumanDetectMode"));
+            ok(m + " eye rest sends nothing either", r.set(FeatureId.EYE, "rest").kind == ResultKind.FAILED
+                    && !any(r.hal.log, "setHumanDetect"));
+            r.hal.eye = false;
+            r.clear();
+            Result x = r.set(FeatureId.EYE, "on");
+            x = x.kind == ResultKind.ASK ? r.setConfirmed(FeatureId.EYE, "on") : x;
+            ok(m + " eye on = 61(true) + prop, never the mode", x.kind == ResultKind.DONE && r.hal.log.contains("setHumanDetectOnOff(true)")
+                    && "true".equals(r.props.get(Sequences.EYE_PROP)) && !any(r.hal.log, "setHumanDetectMode"));
         }
         Rig r = new Rig("G0155");
         Result x;

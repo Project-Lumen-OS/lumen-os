@@ -42,6 +42,10 @@ public final class AndroidSink implements ControlSink {
         return new int[] {audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC), audio.getStreamVolume(AudioManager.STREAM_MUSIC)};
     }
 
+    @Override public Boolean muted() {
+        return audio == null ? null : audio.isStreamMute(AudioManager.STREAM_MUSIC);
+    }
+
     private boolean remoteKey(RemoteKey k, KeyAction a) {
         if (k.scancode != RemoteKey.NONE && RUNNING.equals(SysProp.get(UCONTROL_STATE)) && keypad.press(k.scancode, a)) {
             return true;

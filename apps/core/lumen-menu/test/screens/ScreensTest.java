@@ -55,6 +55,7 @@ public final class ScreensTest {
             strings(new File(res, loc));
             String tag = loc.equals("values") ? "en" : "ru";
             focus(tag);
+            dynamicLight(tag);
             corner(tag);
             shift(tag);
         }
@@ -78,6 +79,7 @@ public final class ScreensTest {
             String v = s.get(f.getName());
             check(v != null, dir.getName() + ": " + f.getName());
             if (v != null) CTX.STRINGS.put(f.getInt(null), v);
+            if (v != null && dir.getName().equals("values")) EN_OPTIONS.put(f.getInt(null), v);
         }
     }
 
@@ -88,6 +90,13 @@ public final class ScreensTest {
             if (!d.getName().startsWith("values")) continue;
             n++;
             strings(d);
+            if (d.getName().equals("values")) continue;
+            // Dynamic laser (beta): its row, its new preset names and its card text translated, none left in English
+            for (int id : new int[]{R.string.lumen_m_dynamic_light, R.string.lumen_m_dl_subtle, R.string.lumen_m_dl_aggressive,
+                    R.string.lumen_m_dl_deep, R.string.lumen_qpd_tip_dynamic_light}) {
+                check(!enOption(id).isEmpty() && !CTX.getString(id).equals(enOption(id)), d.getName() + ": dynamic light text "
+                        + id + " translated");
+            }
         }
         check(n == 18, "18 value folders, found " + n);
     }
@@ -96,7 +105,12 @@ public final class ScreensTest {
     static final int TIP_W = 660, TIP_IH = Math.round(TIP_W * 9f / 16f);
 
     static BufferedImage tip(HintPicture kind, String text) {
-        QpdTip t = new QpdTip(CTX, kind, text);
+        return tip(kind, text, null);
+    }
+
+    /** {@code title}: the All settings card's copy of the hint (the row's name over the text); null = the popup's. */
+    static BufferedImage tip(HintPicture kind, String text, String title) {
+        QpdTip t = new QpdTip(CTX, kind, text, title);
         t.measure(View.MeasureSpec.makeMeasureSpec(TIP_W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         t.layout(0, 0, t.getMeasuredWidth(), t.getMeasuredHeight());
         BufferedImage img = new BufferedImage(TIP_W, Math.max(1, t.getMeasuredHeight()), BufferedImage.TYPE_INT_ARGB);
@@ -115,6 +129,10 @@ public final class ScreensTest {
     static void focus(String tag) throws Exception {
         check(HintPicture.of("focus_guide_front") == HintPicture.FOCUS_FRONT && HintPicture.of("focus_guide_side") == HintPicture.FOCUS_SIDE
                 && HintPicture.of("focus_guide") == null, "focus hint tokens");
+        // Full frame to black: its picture shows beside its row only, every page picture still heads its popup
+        check(HintPicture.of("black_frame") == HintPicture.BLACK_FRAME && !HintPicture.BLACK_FRAME.headsPage()
+                && HintPicture.PICTURE_MODE.headsPage() && HintPicture.PROJECTION.headsPage()
+                && HintPicture.FOCUS_FRONT.headsPage() && HintPicture.FOCUS_SIDE.headsPage(), "black frame picture beside its row only");
         String front = CTX.getString(R.string.lumen_qpd_tip_focus_guide_front), side = CTX.getString(R.string.lumen_qpd_tip_focus_guide);
         check(!front.equals(side), tag + ": the front text differs from the side one");
         if (tag.equals("en")) check(!front.contains("side") && side.contains("side"), "en: only the side text names the side");
@@ -128,6 +146,54 @@ public final class ScreensTest {
         check(f.getHeight() > TIP_IH + 30, tag + ": the text under the picture");
         png(f, "focus_front_" + tag);
         if (tag.equals("en")) png(s, "focus_side_" + tag);
+    }
+
+    // ------------------------------------------------------------------ Dynamic laser (beta): its hint picture
+    /**
+     * The hint picture of Dynamic laser (QpdTip DYNAMIC_LIGHT): one dark scene twice, the right half (the option on)
+     * darker in the sky and the hills while its moon is as bright as the left one's (highlights keep their light), the
+     * light bar full on the left and low on the right; beside its row only; its text under it, its title on the All
+     * settings card. Pixels at the drawing's own proportions of the 660 x 371 picture.
+     */
+    static void dynamicLight(String tag) throws Exception {
+        check(HintPicture.of("dynamic_light") == HintPicture.DYNAMIC_LIGHT && !HintPicture.DYNAMIC_LIGHT.headsPage()
+                && !HintPicture.BLACK_FRAME.headsPage(), "dynamic light picture beside its row only");
+        String text = CTX.getString(R.string.lumen_qpd_tip_dynamic_light), title = CTX.getString(R.string.lumen_m_dynamic_light);
+        BufferedImage t = tip(HintPicture.DYNAMIC_LIGHT, text);
+        int half = TIP_W / 2, h = TIP_IH;
+        int skyL = t.getRGB(Math.round(half * 0.20f), Math.round(h * 0.15f));
+        int skyR = t.getRGB(half + Math.round(half * 0.20f), Math.round(h * 0.15f));
+        check(luma(skyR) > 0 && luma(skyL) > 2 * luma(skyR), tag + ": dynamic light: the dimmed sky is darker, " + hex(skyL) + " " + hex(skyR));
+        float sx0 = half * 0.14f, sw = half * 0.72f, sy0 = h * 0.10f, sh = h * 0.46f;
+        int hillL = t.getRGB(Math.round(sx0 + sw * 0.15f), Math.round(sy0 + sh * 0.92f));
+        int hillR = t.getRGB(half + Math.round(sx0 + sw * 0.15f), Math.round(sy0 + sh * 0.92f));
+        check(luma(hillR) > 0 && luma(hillL) > 2 * luma(hillR) && hillL != skyL, tag + ": dynamic light: the dimmed hills are darker, "
+                + hex(hillL) + " " + hex(hillR));
+        int mx = Math.round(sx0 + sw * 0.76f), my = Math.round(sy0 + sh * 0.26f);
+        check(bright(t.getRGB(mx, my)) && t.getRGB(mx, my) == t.getRGB(half + mx, my), tag + ": dynamic light: the moon keeps its light, "
+                + hex(t.getRGB(mx, my)) + " " + hex(t.getRGB(half + mx, my)));
+        float lx0 = half * 0.24f, lw = half * 0.52f;
+        int ly = Math.round(h * 0.90f), low = Math.round(lx0 + lw * 0.10f), high = Math.round(lx0 + lw * 0.60f);
+        check(isAccent(t.getRGB(low, ly)) && isAccent(t.getRGB(high, ly)), tag + ": dynamic light: the light bar full without the option");
+        check(isAccent(t.getRGB(half + low, ly)) && !isAccent(t.getRGB(half + high, ly)), tag + ": dynamic light: the light bar low with it");
+        check(t.getHeight() > TIP_IH + 30, tag + ": dynamic light: the text under the picture");
+        BufferedImage card = tip(HintPicture.DYNAMIC_LIGHT, text, title);
+        check(card.getHeight() > t.getHeight(), tag + ": dynamic light: the All settings card adds the row's title");
+        for (int id : new int[]{R.string.lumen_m_dl_subtle, R.string.lumen_m_dl_aggressive, R.string.lumen_m_dl_deep}) {
+            check(!CTX.getString(id).isEmpty() && (tag.equals("en") || !CTX.getString(id).equals(enOption(id))),
+                    tag + ": dynamic light: the preset name " + id + " in this language");
+        }
+        png(t, "dynamic_light_" + tag);
+        png(card, "dynamic_light_card_" + tag);
+    }
+
+    /** The English preset names, kept from the en pass (a language that left one in English fails). */
+    static final Map<Integer, String> EN_OPTIONS = new HashMap<>();
+
+    static String enOption(int id) { return EN_OPTIONS.getOrDefault(id, ""); }
+
+    static int luma(int c) {
+        return (((c >> 16) & 0xFF) * 299 + ((c >> 8) & 0xFF) * 587 + (c & 0xFF) * 114) / 1000;
     }
 
     // ------------------------------------------------------------------ the four-corner keystone page

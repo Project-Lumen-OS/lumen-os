@@ -19,6 +19,8 @@ G=$(cd "$(dirname "$0")/../../.." && pwd)
 R=$G/devices/g0111/research
 B=$G/devices/g0130/research/banned.tsv
 MOD=$G/vendors/xgimi/modules/lumen-hal
+# fftb-1207: MediaTek's frame capture beside gmpf has its own stock table (check_aidl_hal.py --codes-iface)
+VSS=$G/vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv
 W=$(mktemp -d "${TMPDIR:-/tmp}/unban_test.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
@@ -29,7 +31,7 @@ chk() {
   local extra=()
   [ -n "${3:-}" ] && extra=(--unbanned "$3")
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$1" --codes "$R/aidl_codes.tsv" --banned "$B" --allowed "$2" \
-    --module "$MOD" ${extra[@]+"${extra[@]}"} > "$W/out" 2>&1
+    --module "$MOD" --codes-iface "$VSS" ${extra[@]+"${extra[@]}"} > "$W/out" 2>&1
 }
 expect() { # name want_rc [text]
   local rc=$RC
@@ -50,7 +52,7 @@ menu() { rm -rf "$W/X50Projector"; mkdir -p "$W/X50Projector"; cp -R "$G/apps/Lu
 GM=src/org/lumen/x50/projector/GmpfCall.java
 UN=$W/unbanned_x50projector.tsv
 
-menu; chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 260 calls"
+menu; chk "$W/X50Projector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 265 calls"
 menu; chk "$W/X50Projector" "$W/allowed.tsv"; RC=$?; expect menu_without_list_11 1 "Call.CORRECT_KEYSTONE: DisplayManager 11 correctKeystone is banned"
 grep -qF "Call.SET_TILT_SHIFT_MOVE: ProjectorFocusManager 88 setTiltShiftMove is banned" "$W/out" && grep -qF "Call.AUTO_FOCUS: ProjectorFocusManager 3 autoFocus is banned" "$W/out" \
   && ok menu_without_list_88_3 || bad menu_without_list_88_3

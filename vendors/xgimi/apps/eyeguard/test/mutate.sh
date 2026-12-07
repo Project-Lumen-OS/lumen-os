@@ -64,6 +64,15 @@ if sh "$W/t/vendors/xgimi/apps/eyeguard/test/run.sh" > "$W/out" 2>&1; then PASS=
 else FAIL=$((FAIL + 1)); echo "FAIL unmutated copy is red"; tail -5 "$W/out"; fi
 
 # an X50 family image on another model: the cover, never idle (t2 review P2-2)
+mut card_no_stub $SV/NuiState.java 'return new NuiState("ready".equals(stub) ? NuiKind.CARD : classify(n, s, bootCompleted), n, s);' 'return new NuiState(classify(n, s, bootCompleted), n, s);'
+mut card_unsafe $SV/NuiState.java ' && kind != NuiKind.CARD;' ';'
+mut card_not_ready $SV/NuiState.java 'return kind == NuiKind.OK || kind == NuiKind.CARD;' 'return kind == NuiKind.OK;'
+mut card_guard_ok_only $SG/Guard.java 'd.armed() && s.ready() ?' 'd.armed() && s.kind == NuiKind.OK ?'
+mut card_any_model $SV/PersonCard.java 's != null && s.kind == NuiKind.CARD && ' 's != null && '
+mut card_stays_when_off $SV/PersonCard.java 'boolean want = !off && ' 'boolean want = '
+mut card_over_blank $SV/PersonCard.java '        if (blanked) {' '        if (false) {'
+mut card_never_down $SV/PersonCard.java '(shown != null && shown == want)' '(shown != null && (shown == want || !want))'
+mut card_unwired $SV/Watch.java '            if (card != null) showCard(card);' '            if (card == null) showCard(true);'
 mut foreign_idle $SV/Device.java 'return GmpfModel.isFamilyImage(lumenDevice) ? Fit.FOREIGN : Fit.NONE;' 'return Fit.NONE;'
 mut foreign_watch $SV/App.java '                ForeignBlank.start(c);' '                Watch.start(c);'
 mut foreign_no_ensure $SG/ForeignBlank.java '                cover.ensure();' '                cover.shown();'
@@ -103,8 +112,8 @@ mut hs_negative_is_real $SV/Handshake.java 'if (v >= 0) {' 'if (true) {'
 mut hs_retry_budget_20 $SV/Handshake.java 'READ_TRIES = 5;' 'READ_TRIES = 20;'
 mut guard_no_restore $SG/Guard.java '} else if (blank && armedStreak >= RESTORE_AFTER && now >= restoreNotBefore) {' '} else if (false) {'
 mut guard_restore_after_one $SG/Guard.java 'RESTORE_AFTER = 2;' 'RESTORE_AFTER = 1;'
-mut guard_restore_on_pending $SG/Guard.java 'off || d != null && d.armed() && s.kind' 'off || d != null && !d.notArmed() && s.kind'
-mut guard_restore_any_drawer $SG/Guard.java '&& s.kind == NuiKind.OK ? armedStreak + 1' '? armedStreak + 1'
+mut guard_restore_on_pending $SG/Guard.java 'off || d != null && d.armed() && s.ready()' 'off || d != null && !d.notArmed() && s.ready()'
+mut guard_restore_any_drawer $SG/Guard.java '&& s.ready() ? armedStreak + 1' '? armedStreak + 1'
 mut guard_blank_stays_after_restore $SG/Guard.java 'blank = false;' ''
 mut guard_reblank_not_told $SG/Guard.java 'blankTold = false;' ''
 mut guard_restore_ignores_lost $SG/Guard.java 'if (ok && blank && armedStreak >= RESTORE_AFTER) {' 'if (ok && blank) {'
@@ -218,7 +227,7 @@ mut guard_eye_follow_no_blank $SG/Guard.java 'startBlank(GuardNotice.BLANKED_MAS
 mut guard_off_blanks $SG/Guard.java 'boolean off = d != null && d.off();' 'boolean off = false;'
 mut guard_off_needs_drawer $SG/Guard.java 'if (!off && (s.unsafe() || needBlank) || blank) {' 'if (s.unsafe() || !off && needBlank || blank) {'
 mut guard_off_keeps_blank $SG/Guard.java 'armedStreak = off || d != null' 'armedStreak = d != null'
-mut guard_off_episode_kept $SG/Guard.java '} else if ((off || s.kind == NuiKind.OK) && episode) {' '} else if (s.kind == NuiKind.OK && episode) {'
+mut guard_off_episode_kept $SG/Guard.java '} else if ((off || s.ready()) && episode) {' '} else if (s.ready() && episode) {'
 mut guard_off_late_mask $SG/Guard.java '} else if (!offNow) {' '} else {'
 mut guard_off_not_kept $SG/Guard.java '        offNow = off;' ''
 mut armed_off_is_not_armed $SV/Armed.java 'if (sw == 0) return new Armed(ArmState.OFF,' 'if (sw == 0) return new Armed(ArmState.NOT_ARMED,'
@@ -267,7 +276,7 @@ mut manifest_not_direct_boot apps/eyeguard/AndroidManifest.xml 'android:directBo
 mut log_no_result vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'logCall(c, args, show(v));' 'String.valueOf(v);'
 mut log_no_error vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'logCall(c, args, "unimplemented");' 'String.valueOf(args);'
 # 2026-11-10 lumen-hal: the shared transport keeps the guard, checkService only and the plain result text of this app
-mut hal_guard_off vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (v != version || !rule.accepted(h, fw)) {' 'if (false) {'
+mut hal_guard_off vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {' 'if (false) {'
 mut hal_get_service vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'b = ServiceManager.checkService(instance);' 'b = ServiceManager.getService(instance);'
 mut hal_eye_own_show $SV/Gmpf.java '    boolean connect() {' '    @Override protected String show(Object v) { return "x"; }
 
@@ -287,7 +296,7 @@ mut rule_v1254_other_fw vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHa
 mut rule_none_accepts vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java '        base = null;' '        base = GmpfHash.X50;'
 mut rule_any_firmware vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java 'if (h.equals(hash[i]) && f.equals(firmware[i])) return true;' 'if (h.equals(hash[i])) return true;'
 mut rule_prefix vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java 'if (h.equals(hash[i]) && f.equals(firmware[i])) return true;' 'if (h.equals(hash[i]) && firmware[i].startsWith(f) && !f.isEmpty()) return true;'
-mut rule_fixed_fw vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (v != version || !rule.accepted(h, fw)) {' 'if (v != version || !rule.accepted(h, "v1.2.54")) {'
+mut rule_fixed_fw vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {' 'if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, "v1.2.54")) {'
 mut rule_pair_check_off vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java '|| !wellFormed(h) || h.equals(base))' ')'
 mut rule_codes54_dropped vendors/xgimi/apps/eyeguard/test/run.sh ' --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv"' ''
 mut rule_codes1338_dropped vendors/xgimi/apps/eyeguard/test/run.sh ' --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv"' ''

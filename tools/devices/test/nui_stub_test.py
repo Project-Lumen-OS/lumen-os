@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
 NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
 # the registry devices that ship the stub (their model codes, the HB's G0118 among them)
-STUB_DEVICES = ("g0082", "g0130", "g0058")
+STUB_DEVICES = ("g0082", "g0130", "g0058", "g0155", "g0170", "g0171", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07)
 
 
 def registry_models(codename):
@@ -39,15 +39,16 @@ def problems(text):
     want = set().union(*(registry_models(c) for c in STUB_DEVICES))
     if acked != want:
         bad.append("acked models %s, the stub devices are %s" % (sorted(acked), sorted(want)))
-    foreign = acked & family_models()
+    foreign = acked & (family_models() - want)                # the family models that draw with the stock nativeui
     if foreign:
         bad.append("an X50 family model gets the ack: %s" % sorted(foreign))
     body = text[m.end():]
     ok_reply = body.find('print -nr -- "$a;$g;ok;0" >&4')
     ready = body.find("setprop sys.z9x.nui ready")
-    if body.count("if [ $OWN = 1 ]; then") != 2:
-        bad.append("the ready prop and the ok reply are not each behind OWN=1")
-    for what, at in (("ok reply", ok_reply), ("ready prop", ready)):
+    card = body.find("setprop sys.lumen.eyecard 1")              # the app's own eye card (RS30 3.5, 2026-12-07)
+    if body.count("if [ $OWN = 1 ]; then") != 3:
+        bad.append("the ready prop, the ok reply and the eye card prop are not each behind OWN=1")
+    for what, at in (("ok reply", ok_reply), ("ready prop", ready), ("eye card prop", card)):
         gate = body.rfind("if [ $OWN = 1 ]; then", 0, at)
         if at < 0 or gate < 0 or "else" in body[gate:at] or "fi\n" in body[gate:at]:
             bad.append("the %s is not inside the OWN=1 branch" % what)
@@ -73,7 +74,8 @@ def main():
     mutants = {
         "ack everywhere": ("  *) OWN=0 ;;", "  *) OWN=1 ;;"),
         "x50 acked": ("G0082|G0130", "G0082|G0111|G0130"),
-        "play 6 dropped": ("|G0058)", ")"),
+        "play 6 dropped": ("|G0058|", "|"),
+        "eye card for everyone": ("  if [ $OWN = 1 ]; then                        # the vendor's eye card", "  if true; then  # the vendor's eye card"),
         "refusal says ok": ('"$a;none;refused;1"', '"$a;none;ok;0"'),
         "ready for everyone": ("  setprop sys.z9x.nui refused", "  setprop sys.z9x.nui ready"),
         "ok reply ungated": ('  if [ $OWN = 1 ]; then                        # reply first', '  if true; then  # reply first'),

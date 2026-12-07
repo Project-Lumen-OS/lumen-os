@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">動態雷射 (beta)</string>
+    <string name="lumen_m_dl_subtle">輕度</string>
+    <string name="lumen_m_dl_aggressive">強烈</string>
+    <string name="lumen_m_dl_deep">深邃黑</string>
+    <string name="lumen_qpd_tip_dynamic_light">暗場景時降低雷射亮度，讓黑色更深；亮場景時恢復您設定的亮度，絕不超過。輕度調暗最少，深邃黑最多。運作時投影機自帶的動態黑階會關閉；HDR、3D 和遊戲模式下保持正常亮度。Beta：受保護的串流可能無法辨識，此時亮度保持不變。</string>
+</resources>

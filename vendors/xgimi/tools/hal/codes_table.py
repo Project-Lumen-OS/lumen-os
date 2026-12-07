@@ -32,6 +32,8 @@ PREFIXES = {
     "GmFactoryManager": "FM", "GmTvManager": "TV", "MotionDetectionManager": "MD", "MusicPlayerManager": "MP",
     "PowerManager": "PM", "ProjectorFocusManager": "PF", "SystemManager": "SM", "TemperatureManager": "TM",
     "Gmpf": "AGMPF", "Gmpf2": "AGMPF2", "-": "META",
+    # stable AIDL vendor.mediatek.tv.mtkvsscapture V1, MediaTek's frame capture service beside gmpf (MT9681)
+    "MtkVssCapture": "VSS",
     # HIDL xgimi.hardware.gmpf@1.0 (Z9X, Play 6) and the HIDL base interface
     "IGmpf": "GMPF", "IGmpf2": "GMPF2", "IBase": "IBASE",
 }

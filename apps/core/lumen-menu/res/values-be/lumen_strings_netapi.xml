@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Кіраванне праз сетку (бэта)</string>
+    <string name="lumen_m_netapi_info">Праграмы і Home Assistant у хатняй сетцы змогуць кіраваць праектарам пасля спалучэння</string>
+    <string name="lumen_m_netapi_code">Код спалучэння %1$s. Адрас %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Код спалучэння для кіравання праз сетку: %1$s</string>
+    <string name="lumen_m_netapi_paired">Кіраванне праз сетку: %1$s падключана</string>
+</resources>

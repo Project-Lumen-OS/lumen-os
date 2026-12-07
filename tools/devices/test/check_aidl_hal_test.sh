@@ -269,11 +269,12 @@ fi
 # carry fw:aidl_codes_v1338.tsv), without the column those rows are no row of the v1.2.64 table, a fw: column naming
 # a table that is not a --codes one is refused too
 X=$W/X50Projector XR=$G/devices/g0111/research   # the app as its recipe layers it: the activity host and its HAL adapter
+VSS=$G/vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv   # MediaTek's frame capture beside gmpf (--codes-iface)
 mkdir -p "$X" && cp -R "$G/apps/LumenProjector/host/activity/src" "$X/" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/src/." "$X/src/"
 x50() { # allowed-file
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
     --codes "$XR/aidl_codes_v1338.tsv" --banned "$R/banned.tsv" --allowed "$1" --module "$G/vendors/xgimi/modules/lumen-hal" \
-    --unbanned "$XR/unbanned_x50projector.tsv" > "$W/out" 2>&1
+    --unbanned "$XR/unbanned_x50projector.tsv" --codes-iface "${2:-$VSS}" > "$W/out" 2>&1
 }
 echo "part 4: X50Projector fw: rows"
 x50 "$XR/allowed_x50projector.tsv"; result p4_clean 0 $?
@@ -288,12 +289,27 @@ reported p4_fw_unknown_table "fw: names aidl_codes_v1339.tsv"
 x50t() { # allowed-file
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
     --codes "$G/devices/h0062/research/aidl_codes_v1299.tsv" --banned "$R/banned.tsv" --allowed "$1" \
-    --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_x50projector.tsv" > "$W/out" 2>&1
+    --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_x50projector.tsv" --codes-iface "$VSS" > "$W/out" 2>&1
 }
 x50t "$XR/allowed_x50projector.tsv"; result p4_titan_tables 0 $?
 sed 's/^\(DisplayManager\t233\t.*\)\tfw:aidl_codes_v1338\.tsv\t/\1\tfw:aidl_codes_v1254.tsv,aidl_codes_v1338.tsv\t/' "$XR/allowed_x50projector.tsv" > "$W/x50_fw1254.tsv"
 x50 "$W/x50_fw1254.tsv"; result p4_named_table_without_row 1 $?
 reported p4_named_table_without_row "setDynamicBlackSubtitleRegion is not a row of aidl_codes_v1254.tsv"
+
+# fftb-1207: the menu's frame capture calls (MtkVssCapture) are rows of their own stock table (--codes-iface) alone: without
+# it they are no row of the gmpf table, a wrong method there is refused, and an own table may not name a gmpf service
+echo "part 5: X50Projector calls of an interface beside gmpf"
+python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
+  --codes "$XR/aidl_codes_v1338.tsv" --banned "$R/banned.tsv" --allowed "$XR/allowed_x50projector.tsv" \
+  --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_x50projector.tsv" > "$W/out" 2>&1
+result p5_no_iface_table 1 $?
+reported p5_no_iface_table "MtkVssCapture 6 captureOneSync is not a row of aidl_codes.tsv"
+sed 's/^MtkVssCapture\t6\tcaptureOneSync\t/MtkVssCapture\t6\tcaptureOne\t/' "$VSS" > "$W/vss_moved.tsv"
+x50 "$XR/allowed_x50projector.tsv" "$W/vss_moved.tsv"; result p5_iface_method_differs 1 $?
+reported p5_iface_method_differs "captureOneSync is not a row of vss_moved.tsv (the table has 'captureOne')"
+{ cat "$VSS"; printf 'DisplayManager\t27\tsetScreenOnOff\tvoid(boolean)\t-\tmethod\tjava\n'; } > "$W/vss_gmpf.tsv"
+x50 "$XR/allowed_x50projector.tsv" "$W/vss_gmpf.tsv"; result p5_iface_names_gmpf 1 $?
+reported p5_iface_names_gmpf "service DisplayManager is also in another code table"
 
 echo "check_aidl_hal_test: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]

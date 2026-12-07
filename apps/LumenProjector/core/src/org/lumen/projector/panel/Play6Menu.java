@@ -40,7 +40,7 @@ public final class Play6Menu {
     private Play6Menu() {}
 
     /** The menu, built on first use (texts follow the locale it was built in). */
-    static MenuController get(Context c) {
+    public static MenuController get(Context c) {
         Context app = c.getApplicationContext();
         Locale now = app.getResources().getConfiguration().getLocales().get(0);
         boolean eye = Device.hasEyeProtection();

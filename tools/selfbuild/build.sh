@@ -208,7 +208,7 @@ cmd_apps() {
         || die "the $a recipe does not assemble"
     elif [ ! -f "$src/AndroidManifest.xml" ]; then
       # a folder of shared sources with the Z9X data in a recipe (the TvSettings RRO: apps/overlays/tvsettings plus
-      # devices/g0082/app/Z9xTvSettingsHdrOverlay.layers; the framework RRO: apps/overlays/framework plus
+      # vendors/<vendor>/app/Z9xTvSettingsHdrOverlay.layers; the framework RRO: apps/overlays/framework plus
       # vendors/<vendor>/lines/z9x/overlays/framework, vendors/<vendor>/lines/z9x/app/Z9xFrameworkKeysOverlay.layers)
       src=$WORK/apptree/$a; rm -rf "$src"
       ( cd "$TREE" && python3 -B tools/devices/assemble_app.py --device g0082 --app "$a" --out "$src" --quiet ) \

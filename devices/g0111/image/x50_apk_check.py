@@ -362,7 +362,8 @@ def problems(rep, expect):
     for s, certs in sorted(sig.items()):
         if not certs or set(certs) != {expect["cert"]}:
             bad.append("%s signer certificate %s, not %s" % (s, ",".join(certs) or "none", expect["cert"]))
-    named = set(expect["ifaces"]) | set(expect.get("callbacks", []))
+    # the gmpf names only: an interface beside gmpf (MediaTek's frame capture) is in expect["ifaces"], never in rep["gmpf"]
+    named = {i for i in expect["ifaces"] if GMPF[0].match(i)} | set(expect.get("callbacks", []))
     if rep["gmpf"] != named:
         bad.append("names the gmpf interfaces %s, not exactly %s" % (sorted(rep["gmpf"]), sorted(named)))
     if rep["hidl"]:

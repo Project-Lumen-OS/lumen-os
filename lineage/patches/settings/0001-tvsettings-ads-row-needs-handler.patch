@@ -1,0 +1,26 @@
+Lumen OS: Settings > Privacy shows the Ads row only when a screen handles it.
+
+The Ads row opens com.google.android.gms.settings.ADS_PRIVACY, a screen of Google Play services. On an image without
+them the click crashed Settings (ActivityNotFoundException in PrivacyFragment, 7 units: Z9X, HB, X50 Ultra Max, TITAN,
+RS30). The row is hidden when nothing resolves the intent, as Settings already hides it in basic mode. Every model.
+
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/privacy/PrivacyFragment.java	2026-12-07 06:05:42
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/privacy/PrivacyFragment.java	2026-12-07 06:05:42
+@@ -103,10 +103,13 @@
+         }
+         accountPrefCategory.setVisible(
+                 assistantSlicePreference.isVisible() || purchasesSlicePreference.isVisible());
+-        findPreference(KEY_ADS).setOnPreferenceClickListener(preference -> {
+-            Intent intent = new Intent();
+-            intent.setAction("com.google.android.gms.settings.ADS_PRIVACY");
+-            startActivity(intent);
++        // Lumen OS: the Ads screen belongs to Google Play services. Without them nothing handles the intent and the
++        // click crashed Settings (ActivityNotFoundException), so the row shows only when a screen answers it.
++        final Intent adsIntent = new Intent("com.google.android.gms.settings.ADS_PRIVACY");
++        adsPreference.setVisible(
++                adsIntent.resolveActivity(getContext().getPackageManager()) != null);
++        adsPreference.setOnPreferenceClickListener(preference -> {
++            startActivity(adsIntent);
+             return true;
+         });
+         if (adsPreference instanceof CustomContentDescriptionPreference) {

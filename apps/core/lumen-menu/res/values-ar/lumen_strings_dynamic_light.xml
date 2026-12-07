@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">الليزر الديناميكي (beta)</string>
+    <string name="lumen_m_dl_subtle">خفيف</string>
+    <string name="lumen_m_dl_aggressive">قوي</string>
+    <string name="lumen_m_dl_deep">أسود عميق</string>
+    <string name="lumen_qpd_tip_dynamic_light">في المشاهد المظلمة يخفض الليزر ضوءه ليصبح الأسود أعمق، وفي المشاهد الساطعة يعود سطوعك كاملا ولا يتجاوزه أبدا. خفيف يعتم أقل ما يمكن، وأسود عميق أكثر ما يمكن. يتوقف الأسود الديناميكي الخاص بجهاز العرض أثناء عمله، وتبقى الإضاءة عادية في HDR و3D ووضع الألعاب. Beta: قد لا تُرى البثوث المحمية، وعندها يبقى الضوء كما هو مضبوط.</string>
+</resources>

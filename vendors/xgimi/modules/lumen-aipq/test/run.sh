@@ -33,6 +33,18 @@ S=$HERE/src/org/lumen/aipq
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/ThreeDOriginalFrame.java" \
   "$S/GameOriginalFrame.java" "$HERE/test/GameOriginalFrameTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.GameOriginalFrameTest || bad=1
+# 1f. BlackFrameTest: the option Full frame to black (beta): the rule, the session on a recording light and frame
+#     source, the stock frame capture wire (VssWire) and the tuning data file the app reads
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/BlackFrame.java" \
+  "$S/BlackFrameRun.java" "$S/VssWire.java" "$HERE/test/BlackFrameTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.BlackFrameTest "$HERE/assets/lumen_aipq/black_frame.tsv" || bad=1
+# 1g. DynamicLightTest: the option Dynamic laser (beta): the frame stats, the preset curves, the scene lock, the log
+#     transitions, the session on a recording light (runtime-only writes, the journal, every way the light comes back)
+#     and the tuning data file the app reads
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/BlackFrame.java" \
+  "$S/BlackFrameRun.java" "$S/FrameStats.java" "$S/DynamicLight.java" "$S/DynamicLightRun.java" \
+  "$HERE/test/DynamicLightTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.DynamicLightTest "$HERE/assets/lumen_aipq/dynamic_light.tsv" || bad=1
 cat > "$OUT/locked.exp" <<'EXP'
     private void locked(String what, AiPqVendor v, AiPqTask t) {
         synchronized (aipq) {

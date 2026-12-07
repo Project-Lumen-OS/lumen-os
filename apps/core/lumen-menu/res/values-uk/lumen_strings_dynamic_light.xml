@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Динамічний лазер (beta)</string>
+    <string name="lumen_m_dl_subtle">М\'який</string>
+    <string name="lumen_m_dl_aggressive">Агресивний</string>
+    <string name="lumen_m_dl_deep">Глибокий чорний</string>
+    <string name="lumen_qpd_tip_dynamic_light">У темних сценах лазер світить слабше, і чорний глибший; у світлих повертається ваша яскравість, але не вище. М\'який приглушує найменше, Глибокий чорний найсильніше. Поки він працює, власний динамічний чорний проєктора вимкнено; у HDR, 3D та ігровому режимі світло звичайне. Beta: захищені потоки можуть бути невидимі, тоді світло просто лишається як задано.</string>
+</resources>

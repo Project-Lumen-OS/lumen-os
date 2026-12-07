@@ -49,7 +49,7 @@ if sorted(((r + [None])[:4] for r in map(list, h["calls"])), key=str) != sorted(
     bad.append("MENU_APP calls %s != allowed_x50projector.tsv %s" % (h["calls"], rows))
 src = "".join(open(os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector", f), encoding="utf-8").read()
               for f in ("Gmpf.java", "GmpfIface.java") if os.path.isfile(os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector", f)))
-ifs = re.findall(r'^\s+[A-Z_]+\("(xgimi\.hardware\.gmpf\.I\w+)"\)', src, re.M)
+ifs = re.findall(r'^\s+[A-Z_]+\("((?:xgimi\.hardware\.gmpf|vendor\.mediatek\.tv\.mtkvsscapture)\.I\w+)"\)', src, re.M)
 if sorted(ifs) != sorted(h["ifaces"]):
     bad.append("MENU_APP ifaces %s != GmpfIface %s" % (h["ifaces"], ifs))
 # ai-mode-stock: the vendor callback interfaces the app implements (AidlTransport.registerCallback descriptors in Gmpf)

@@ -15,6 +15,10 @@ PhotoSize	cover	36	128	changed conditional boundary	longSide == MAX_SIDE: k = 1,
 PhotoStore	save	106	128	changed conditional boundary	InputStream.read into a 64 KB buffer returns -1 at the end, never 0
 Unsplash	parse	69	18	replaced return value with Collections.emptyList for org/lumen/home/photos/Unsplash::parse	the list returned there is the empty one made above; GalleryRefresh only reads it
 Unsplash	parse	78	118	changed conditional boundary	w <= 0 vs w < 0: a photo of width 0 is left out by w < h * MIN_RATIO (h > 0) or by h <= 0
-UsbPick	choose	48	10	changed conditional boundary	room == 0: the photos are listed and then cut to subList(0, 0), the same empty list
-UsbPick	choose	48	12	replaced return value with Collections.emptyList for org/lumen/home/photos/UsbPick::choose	the list returned there is the empty one made above; PhotoJob only reads it
-UsbPick	choose	51	65	changed conditional boundary	out.size() == room: a copy of the whole list instead of the list, the same photos in the same order
+UsbPick	choose	54	10	changed conditional boundary	room <= 0 vs room < 0: with room 0 the mutant goes on, and out.size() > 0 then keeps subList(0, 0), the same empty list
+UsbPick	choose	54	12	replaced return value with Collections.emptyList for org/lumen/home/photos/UsbPick::choose	the list returned there is the empty one made above; its callers only read it (PhotoMix.drives copies it)
+UsbPick	choose	57	65	changed conditional boundary	out.size() == room: subList(0, room) copies the whole list, the same photos in the same order
+UsbPick	walk	65	9	changed conditional boundary	out.size() == FILES on entry: the loop's own out.size() >= FILES returns before any add, so nothing more is found
+PhotoMix	of	35	12	replaced return value with Collections.emptyList for org/lumen/home/photos/PhotoMix::of	the list returned there is the empty one made above; mix() only reads it into its own list
+UsbPick	sample	85	10	changed conditional boundary	max <= 0 vs max < 0: with max 0 the mutant goes on, and an empty list returns at out.size() <= 0 while any other is cut to subList(0, 0), the same empty list
+UsbPick	sample	85	12	replaced return value with Collections.emptyList for org/lumen/home/photos/UsbPick::sample	the list returned there is the empty one made above; its caller only reads it (PhotoMix.drives copies it)

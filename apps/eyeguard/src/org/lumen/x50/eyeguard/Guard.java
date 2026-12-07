@@ -124,7 +124,7 @@ final class Guard {
             pending = GuardNotice.BLANKED;
             pendingReason = s;
         }
-        if (blank) armedStreak = off || d != null && d.armed() && s.kind == NuiKind.OK ? armedStreak + 1 : 0;
+        if (blank) armedStreak = off || d != null && d.armed() && s.ready() ? armedStreak + 1 : 0;
         if (!off && (s.unsafe() || needBlank) || blank) {
             if (!episode) {
                 episode = true;
@@ -149,7 +149,7 @@ final class Guard {
                 inFlightRestore = false;
                 check = true;
             }
-        } else if ((off || s.kind == NuiKind.OK) && episode) {
+        } else if ((off || s.ready()) && episode) {
             episode = false;
             if (pending == GuardNotice.FAILED) pending = null;
         }

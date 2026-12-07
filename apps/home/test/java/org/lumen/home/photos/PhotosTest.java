@@ -16,12 +16,103 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Host checks of the Photos screensaver (org.lumen.home.photos, plain Java): the saved photos and their index, the
  * slow drift of a photo (Ken Burns, never an edge on screen), the USB pick and the setup screen model.
  */
 public final class PhotosTest {
+    // ------------------------------------------------------------------ the Gallery's mix (2026-12-07)
+    @Test
+    void walkFindsStickPhotosOnly(@TempDir File stick) throws IOException {
+        File dcim = new File(stick, "DCIM/Camera"), thumbs = new File(stick, "DCIM/.thumbnails"), android = new File(stick, "Android");
+        assertWithMessage("folders").that(dcim.mkdirs() && thumbs.mkdirs() && android.mkdirs()).isTrue();
+        Files.write(new File(dcim, "IMG_1.JPG").toPath(), new byte[] {1});
+        Files.write(new File(stick, "b.png").toPath(), new byte[] {1});
+        Files.write(new File(stick, "notes.txt").toPath(), new byte[] {1});
+        Files.write(new File(thumbs, "t.jpg").toPath(), new byte[] {1});
+        Files.write(new File(android, "a.jpg").toPath(), new byte[] {1});
+        List<UsbPick.Found> found = new ArrayList<>();
+        UsbPick.walk(stick, 0, found, () -> false);
+        Set<String> names = new HashSet<>();
+        for (UsbPick.Found f : found) names.add(new File(f.path).getName());
+        assertWithMessage("walk: the photos, not text, thumbnails or Android's folder").that(names)
+                .isEqualTo(new HashSet<>(Arrays.asList("IMG_1.JPG", "b.png")));
+        List<UsbPick.Found> none = new ArrayList<>();
+        UsbPick.walk(stick, 0, none, () -> true);
+        assertWithMessage("walk: a cancel stops it at once").that(none).isEmpty();
+        List<UsbPick.Found> deep = new ArrayList<>();
+        UsbPick.walk(stick, UsbPick.DEPTH + 1, deep, () -> false);
+        assertWithMessage("walk: never deeper than DEPTH").that(deep).isEmpty();
+        List<UsbPick.Found> last = new ArrayList<>();
+        UsbPick.walk(stick, UsbPick.DEPTH, last, () -> false);
+        assertWithMessage("walk: a folder at DEPTH itself is still read").that(last.size()).isEqualTo(1);
+    }
+
+    @Test
+    void walkReadsInNameOrderUpToFiles(@TempDir File stick) throws IOException {
+        List<String> want = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            String n = String.format("p%02d.jpg", i);
+            Files.write(new File(stick, n).toPath(), new byte[] {1});
+            want.add(n);
+        }
+        List<UsbPick.Found> found = new ArrayList<>();
+        UsbPick.walk(stick, 0, found, () -> false);
+        List<String> names = new ArrayList<>();
+        for (UsbPick.Found f : found) names.add(new File(f.path).getName());
+        assertWithMessage("walk: the files of a folder in name order (listFiles has none)").that(names).isEqualTo(want);
+        List<UsbPick.Found> full = new ArrayList<>();
+        for (int i = 0; i < UsbPick.FILES - 1; i++) full.add(new UsbPick.Found("/s/f" + i + ".jpg", 1, i));
+        UsbPick.walk(stick, 0, full, () -> false);
+        assertWithMessage("walk: never more than FILES photos").that(full.size()).isEqualTo(UsbPick.FILES);
+    }
+
+    @Test
+    void sampleTakesAtMostMaxAtRandom() {
+        List<UsbPick.Found> all = new ArrayList<>();
+        for (int i = 0; i < 50; i++) all.add(new UsbPick.Found("/s/p" + i + ".jpg", 10, i));
+        all.add(new UsbPick.Found("/s/empty.jpg", 0, 99));
+        all.add(new UsbPick.Found("/s/clip.mp4", 10, 99));
+        all.add(new UsbPick.Found("/s/x/.jpg", 10, 99));
+        assertWithMessage("sample: every photo when they fit, no empty file, no video").that(UsbPick.sample(all, 100, 1).size()).isEqualTo(50);
+        List<UsbPick.Found> a = UsbPick.sample(all, 10, 1), b = UsbPick.sample(all, 10, 2);
+        assertWithMessage("sample: at most max").that(a.size()).isEqualTo(10);
+        assertWithMessage("sample: another round, another pick").that(paths(a)).isNotEqualTo(paths(b));
+        assertWithMessage("sample: the same seed, the same pick").that(paths(UsbPick.sample(all, 10, 1))).isEqualTo(paths(a));
+        assertWithMessage("sample: none wanted, none").that(UsbPick.sample(all, 0, 1)).isEmpty();
+        assertWithMessage("sample: exactly max, every photo in its order").that(paths(UsbPick.sample(all, 50, 1)))
+                .isEqualTo(paths(UsbPick.sample(all, 100, 1)));
+    }
+
+    private static List<String> paths(List<UsbPick.Found> l) {
+        List<String> out = new ArrayList<>();
+        for (UsbPick.Found f : l) out.add(f.path);
+        return out;
+    }
+
+    @Test
+    void galleryMixesItsPhotosTheSavedOnesAndTheStick(@TempDir File dir) throws IOException {
+        PhotoStore gallery = new PhotoStore(new File(dir, "gallery")), saved = new PhotoStore(new File(dir, "photos"));
+        gallery.save("unsplash", "u1", 1, "Alps", "Ann", "", new ByteArrayInputStream(new byte[] {1}));
+        UsbPick.Found again = new UsbPick.Found("/s/me.jpg", 10, 5), fresh = new UsbPick.Found("/s/new.jpg", 20, 7);
+        saved.save(UsbPick.SOURCE, UsbPick.id(again), 5, new ByteArrayInputStream(new byte[] {2}));
+        List<PhotoMix.Item> mix = PhotoMix.mix(PhotoMix.of(gallery), PhotoMix.of(saved), PhotoMix.drives(Arrays.asList(again, fresh)));
+        assertWithMessage("mix: a landscape, the saved photo once, the new photo of the stick").that(mix.size()).isEqualTo(3);
+        assertWithMessage("mix: the saved copy wins over the same photo on the stick")
+                .that(mix.get(1).file).isEqualTo(saved.file(saved.list().get(0)));
+        PhotoMix.Item stick = mix.get(2);
+        assertWithMessage("mix: the stick's photo is read in place").that(stick.file).isEqualTo(new File("/s/new.jpg"));
+        assertWithMessage("mix: as a USB photo with its time (the Photos caption)")
+                .that(stick.entry.source.equals(UsbPick.SOURCE) && stick.entry.taken == 7).isTrue();
+        assertWithMessage("mix: no stick, no saved photos: the landscapes").that(PhotoMix.mix(PhotoMix.of(gallery),
+                PhotoMix.of(new PhotoStore(new File(dir, "none"))), PhotoMix.drives(new ArrayList<>())).size()).isEqualTo(1);
+        assertWithMessage("mix: no store, nothing").that(PhotoMix.of(null)).isEmpty();
+        List<PhotoMix.Item> order = PhotoIndex.order(mix, 3);
+        assertWithMessage("order: every photo once").that(new HashSet<>(order)).isEqualTo(new HashSet<>(mix));
+    }
+
     // ------------------------------------------------------------------ index
     @Test
     void index() {

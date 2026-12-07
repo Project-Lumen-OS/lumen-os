@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">네트워크 제어(베타)</string>
+    <string name="lumen_m_netapi_info">페어링 후 홈 네트워크의 앱과 Home Assistant로 프로젝터를 제어할 수 있습니다</string>
+    <string name="lumen_m_netapi_code">페어링 코드 %1$s. 주소 %2$s</string>
+    <string name="lumen_m_netapi_code_toast">네트워크 제어 페어링 코드: %1$s</string>
+    <string name="lumen_m_netapi_paired">네트워크 제어: %1$s 페어링됨</string>
+</resources>

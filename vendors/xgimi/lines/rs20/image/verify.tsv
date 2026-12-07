@@ -27,3 +27,6 @@
 *	run	quiet	props.py check: 	props.py	check	{in}/rs20_prop.txt	{in}/{codename}_model_prop.txt	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	VENDOR={in}/vendor_log_prop.txt
 # the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)
 *	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
+# every APK of Lumen's own packages is this tree's build: byte for byte an APK of IN/stage or a prebuilt pin; a base
+# copy only by a row of devices/_image/kept_apks.tsv
+*	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv	stage

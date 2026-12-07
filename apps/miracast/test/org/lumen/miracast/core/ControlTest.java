@@ -51,6 +51,31 @@ public final class ControlTest {
         eq("connected without a session yet", ReceiverStatus.STARTING, Control.status(true, true, false, "CONNECTED"));
         eq("stopped", ReceiverStatus.STARTING, Control.status(true, true, false, "STOPPED"));
         eq("unknown state", ReceiverStatus.STARTING, Control.status(true, true, false, null));
+        // discovery hold (AirPlay sessions): a lease in ms, 0 = release, at most 2 min, anything else changes nothing
+        eq("hold_discovery changes no setting", null, Control.settingOf(Control.HOLD_DISCOVERY));
+        eq("hold 90000", 90_000L, DiscoveryHold.parse("90000"));
+        eq("release", 0L, DiscoveryHold.parse("0"));
+        eq("a lease is capped", DiscoveryHold.MAX_MS, DiscoveryHold.parse("999999"));
+        eq("no sign", null, DiscoveryHold.parse("-5"));
+        eq("no text", null, DiscoveryHold.parse("1s"));
+        eq("no empty", null, DiscoveryHold.parse(""));
+        eq("no null", null, DiscoveryHold.parse(null));
+        eq("no huge", null, DiscoveryHold.parse("12345678901"));
+        DiscoveryHold h = new DiscoveryHold();
+        eq("not held at first", false, h.held(1000));
+        eq("a hold starts", true, h.set(1000, 90_000));
+        eq("held within the lease", true, h.held(90_999));
+        eq("remaining", 1L, h.remaining(90_999));
+        eq("ends by itself", false, h.held(91_000));
+        eq("nothing remains after it", 0L, h.remaining(91_000));
+        eq("a renewal changes nothing visible", false, h.set(60_000, 90_000));
+        eq("a renewal moves the end", true, h.held(149_999));
+        eq("release ends it", true, h.set(70_000, 0));
+        eq("released", false, h.held(70_001));
+        eq("a second release changes nothing", false, h.set(70_002, 0));
+        eq("a huge lease is capped", true, h.set(0, Long.MAX_VALUE / 2));
+        eq("capped at MAX_MS", false, h.held(DiscoveryHold.MAX_MS));
+        eq("held just before MAX_MS", true, h.held(DiscoveryHold.MAX_MS - 1));
         System.out.println("control: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

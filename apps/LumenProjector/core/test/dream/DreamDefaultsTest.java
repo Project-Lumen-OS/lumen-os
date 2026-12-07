@@ -2,15 +2,15 @@
 package org.lumen.projector.dream;
 
 /**
- * Host check of the Lumen OS 1.0.1 screensaver one-shot (DreamSettings.applyDefaultsOnce, marker
- * dream_defaults_v2; decisions in {@link DreamDefaults}): which screensaver_components values become the
- * living sky and which stay the user's choice. sh test/dream/run.sh
+ * Host check of the screensaver one-shot (DreamSettings.applyDefaultsOnce, marker dream_defaults_v3; decisions in
+ * {@link DreamDefaults}): which screensaver_components values become the Gallery (the default since 2026-12-07;
+ * the living sky of 1.0.1 is an earlier default now) and which stay the user's choice. sh test/dream/run.sh
  */
 public final class DreamDefaultsTest {
     private static int failed, passed;
 
     private static final String SKY = DreamDefaults.SKY, CLOCK = DreamDefaults.CLOCK, IDLE = DreamDefaults.IDLE;
-    private static final String PHOTOS = DreamDefaults.PHOTOS;
+    private static final String PHOTOS = DreamDefaults.PHOTOS, GALLERY = DreamDefaults.GALLERY;
     private static final String COLORS = "com.android.dreams.basic/com.android.dreams.basic.Colors";
     private static final String BACKDROP = "com.google.android.backdrop/com.google.android.backdrop.Backdrop";
     private static final String DESKCLOCK = "com.google.android.deskclock/com.android.deskclock.Screensaver";
@@ -27,21 +27,24 @@ public final class DreamDefaultsTest {
 
     public static void main(String[] a) {
         // ---- screensaver on: unset or an earlier default -> the sky
-        eq("unset", DreamActive.SKY, DreamDefaults.active(null, true));
-        eq("blank", DreamActive.SKY, DreamDefaults.active("  ", true));
-        eq("v1 clock", DreamActive.SKY, DreamDefaults.active(CLOCK, true));
-        eq("v1 clock, short form", DreamActive.SKY,
+        eq("unset", DreamActive.DEFAULT, DreamDefaults.active(null, true));
+        eq("blank", DreamActive.DEFAULT, DreamDefaults.active("  ", true));
+        eq("v1 clock", DreamActive.DEFAULT, DreamDefaults.active(CLOCK, true));
+        eq("v1 clock, short form", DreamActive.DEFAULT,
                 DreamDefaults.active("org.lumen.projector/.dream.ClockDream", true));
-        eq("BasicDreams Colors", DreamActive.SKY, DreamDefaults.active(COLORS, true));
-        eq("Colors, short form", DreamActive.SKY, DreamDefaults.active("com.android.dreams.basic/.Colors", true));
-        eq("Backdrop", DreamActive.SKY, DreamDefaults.active(BACKDROP, true));
-        eq("DeskClock", DreamActive.SKY, DreamDefaults.active(DESKCLOCK, true));
-        eq("list of earlier defaults", DreamActive.SKY, DreamDefaults.active(COLORS + "," + CLOCK, true));
-        eq("unreadable", DreamActive.SKY, DreamDefaults.active("garbage", true));
+        eq("BasicDreams Colors", DreamActive.DEFAULT, DreamDefaults.active(COLORS, true));
+        eq("Colors, short form", DreamActive.DEFAULT, DreamDefaults.active("com.android.dreams.basic/.Colors", true));
+        eq("Backdrop", DreamActive.DEFAULT, DreamDefaults.active(BACKDROP, true));
+        eq("DeskClock", DreamActive.DEFAULT, DreamDefaults.active(DESKCLOCK, true));
+        eq("list of earlier defaults", DreamActive.DEFAULT, DreamDefaults.active(COLORS + "," + CLOCK, true));
+        eq("unreadable", DreamActive.DEFAULT, DreamDefaults.active("garbage", true));
         // ---- already the sky
-        eq("sky", DreamActive.ALREADY, DreamDefaults.active(SKY, true));
-        eq("sky, short form", DreamActive.ALREADY, DreamDefaults.active("org.lumen.home/.sky.SkyDreamService", true));
-        eq("sky first in a list", DreamActive.ALREADY, DreamDefaults.active(SKY + "," + CLOCK, true));
+        eq("sky (the 1.0.1 default) -> gallery", DreamActive.DEFAULT, DreamDefaults.active(SKY, true));
+        eq("sky, short form -> gallery", DreamActive.DEFAULT, DreamDefaults.active("org.lumen.home/.sky.SkyDreamService", true));
+        eq("sky first in a list of earlier defaults -> gallery", DreamActive.DEFAULT, DreamDefaults.active(SKY + "," + CLOCK, true));
+        eq("gallery", DreamActive.ALREADY, DreamDefaults.active(GALLERY, true));
+        eq("gallery, short form", DreamActive.ALREADY, DreamDefaults.active("org.lumen.home/.photos.GalleryDreamService", true));
+        eq("sky with the user's dream: kept", DreamActive.KEEP, DreamDefaults.active(SKY + "," + USERS, true));
         // ---- the user's own choice is never replaced
         eq("user's dream", DreamActive.KEEP, DreamDefaults.active(USERS, true));
         eq("user's dream in a list", DreamActive.KEEP, DreamDefaults.active(COLORS + "," + USERS, true));
@@ -53,14 +56,15 @@ public final class DreamDefaultsTest {
         eq("user's dream, no sky", DreamActive.KEEP, DreamDefaults.active(USERS, false));
 
         // ---- screensaver off (blank standby dream active): what "on" brings back
-        eq("off, nothing saved", true, DreamDefaults.savedToSky("", true));
-        eq("off, saved null", true, DreamDefaults.savedToSky(null, true));
-        eq("off, saved v1 clock", true, DreamDefaults.savedToSky(CLOCK, true));
-        eq("off, saved Colors", true, DreamDefaults.savedToSky(COLORS, true));
-        eq("off, saved standby dream", true, DreamDefaults.savedToSky(IDLE, true));
-        eq("off, saved sky", false, DreamDefaults.savedToSky(SKY, true));
-        eq("off, saved user's dream", false, DreamDefaults.savedToSky(USERS, true));
-        eq("off, no sky", false, DreamDefaults.savedToSky("", false));
+        eq("off, nothing saved", true, DreamDefaults.savedToDefault("", true));
+        eq("off, saved null", true, DreamDefaults.savedToDefault(null, true));
+        eq("off, saved v1 clock", true, DreamDefaults.savedToDefault(CLOCK, true));
+        eq("off, saved Colors", true, DreamDefaults.savedToDefault(COLORS, true));
+        eq("off, saved standby dream", true, DreamDefaults.savedToDefault(IDLE, true));
+        eq("off, saved sky (an earlier default)", true, DreamDefaults.savedToDefault(SKY, true));
+        eq("off, saved gallery", false, DreamDefaults.savedToDefault(GALLERY, true));
+        eq("off, saved user's dream", false, DreamDefaults.savedToDefault(USERS, true));
+        eq("off, no sky", false, DreamDefaults.savedToDefault("", false));
         eq("standby dream active", true, DreamDefaults.isIdle(IDLE));
         eq("standby dream, short form", true, DreamDefaults.isIdle("org.lumen.projector/.dream.StandbyIdleDream"));
         eq("sky is not the standby dream", false, DreamDefaults.isIdle(SKY));
@@ -80,12 +84,12 @@ public final class DreamDefaultsTest {
         eq("show photos", DreamShown.PHOTOS, DreamDefaults.shown(PHOTOS));
         eq("show photos, short form", DreamShown.PHOTOS, DreamDefaults.shown("org.lumen.home/.photos.PhotoDreamService"));
         eq("photos chosen stays", DreamActive.KEEP, DreamDefaults.active(PHOTOS, true));
-        eq("photos chosen, off: returns as photos", false, DreamDefaults.savedToSky(PHOTOS, true));
+        eq("photos chosen, off: returns as photos", false, DreamDefaults.savedToDefault(PHOTOS, true));
         eq("gallery is Lumen Home's", "org.lumen.home/org.lumen.home.photos.GalleryDreamService", DreamDefaults.GALLERY);
         eq("show gallery", DreamShown.GALLERY, DreamDefaults.shown(DreamDefaults.GALLERY));
         eq("show gallery, short form", DreamShown.GALLERY, DreamDefaults.shown("org.lumen.home/.photos.GalleryDreamService"));
-        eq("gallery chosen stays", DreamActive.KEEP, DreamDefaults.active(DreamDefaults.GALLERY, true));
-        eq("gallery chosen, off: returns as gallery", false, DreamDefaults.savedToSky(DreamDefaults.GALLERY, true));
+        eq("gallery chosen stays", DreamActive.ALREADY, DreamDefaults.active(DreamDefaults.GALLERY, true));
+        eq("gallery chosen, off: returns as gallery", false, DreamDefaults.savedToDefault(DreamDefaults.GALLERY, true));
         eq("show choices: sky, gallery, photos, clock", "[SKY, GALLERY, PHOTOS, CLOCK]",
                 java.util.Arrays.toString(DreamDefaults.showChoices(true, true, true)));
         eq("show choices: no gallery", "[SKY, PHOTOS, CLOCK]", java.util.Arrays.toString(DreamDefaults.showChoices(true, false, true)));

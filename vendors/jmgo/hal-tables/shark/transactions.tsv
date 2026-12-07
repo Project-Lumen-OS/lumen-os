@@ -1,0 +1,12 @@
+# vendors/jmgo/hal-tables/shark/transactions.tsv: the HIDL transaction codes of
+# vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager (org.lumen.jmgo.shark.SharkWire, checked by SharkCallTest).
+# Source: the stock proxy library /system/lib64/vendor.hardware.jmgohwmanager@1.0.so of 1.1.52.6: each
+# BpHwJmgohwmanager::_hidl_<method> loads its code into w1 right after IInterface::asBinder (llvm-objdump -d).
+# Every code of the interface: 1 writeSysfs, 2 readSysfs, 3 putString, 4 getString, 5 putInt, 6 getInt,
+# 7 putIntArray, 8 getIntArray, 9 putByteArray, 10 getByteArray, 11 putFloatArray, 12 getFloatArray,
+# 13 doGenericCall, 14 getFmqSyncReadWrite, 15 getFmqUnsyncWrite. Only the ones Lumen sends are rows.
+# Request of putInt: interface token, uint32 module, uint32 id, hidl_string key, int32 value; reply: status, int32.
+# Request of getInt: interface token, uint32 module, uint32 id, hidl_string key; reply: status, int32.
+# method	code
+putInt	5
+getInt	6

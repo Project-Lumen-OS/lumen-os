@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Желі арқылы басқару (бета)</string>
+    <string name="lumen_m_netapi_info">Жұптастырудан кейін үй желісіндегі қолданбалар мен Home Assistant проекторды басқара алады</string>
+    <string name="lumen_m_netapi_code">Жұптастыру коды %1$s. Мекенжай %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Желі арқылы басқару үшін жұптастыру коды: %1$s</string>
+    <string name="lumen_m_netapi_paired">Желі арқылы басқару: %1$s қосылды</string>
+</resources>

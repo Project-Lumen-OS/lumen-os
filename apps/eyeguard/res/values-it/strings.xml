@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">Nelle impostazioni di protezione degli occhi è scelta la modalità Segui, ma %1$s. L\'immagine è stata spenta per proteggere i tuoi occhi.</string>
     <string name="eye_ok">OK</string>
     <string name="eye_foreign">Questa versione di Lumen OS è fatta per un altro modello di proiettore. La protezione degli occhi qui non può funzionare, quindi l\'immagine resta spenta.</string>
+    <string name="eye_person">C’è qualcuno vicino all’obiettivo. Il proiettore ha spento l’immagine e la riaccenderà quando non ci sarà nessuno davanti all’obiettivo.</string>
 </resources>

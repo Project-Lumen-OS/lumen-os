@@ -1,0 +1,14 @@
+# vendors/xgimi/image/test/fast_connect_stock.tsv: stock facts behind vendors/xgimi/image/vendor_fast_connect.rc
+# (read from the stock G0148 v6.17.12 and G0130 v6.16.24 file systems on xgimi-ryzen ~/devices/g0148_mt9660 and
+# g0130_mt9660, and from Lumen OS HB problem reports; facts only, no vendor file). Columns: key<TAB>value<TAB>source.
+service	fast_connect	G0148 vendor/etc/init/hw/init.common.rc:159 "service fast_connect /vendor/bin/fast_connect", class main, oneshot, user wifi
+driver_loader	wlan_dongle_detect	G0148 vendor/etc/init/init.insmod.rc:276, class main, oneshot: insmods the dongle modules listed in /vendor/lib/firmware/dongle.cfg
+fast_connect_cfg	/vendor/etc/wifi/wifi.cfg	read by fast_connect (string table of /vendor/bin/fast_connect)
+fast_connect_write	power/persist	fast_connect writes one byte to /sys/bus/usb/devices/<port>/power/persist when the dongle block has wlan_fast_connect=1 (code at 0x25fa-0x280e), then sets mstar.wlan.driver
+fast_connect_exit	device present at start	main: a dongle already present -> "System boot up Wifi device added, driver load done!!!" and exit; none -> inotify on /dev/bus/usb until one is added
+g0148_aic	368b:8d91 368b:8d90 wlan_fast_connect=1	G0148 wifi.cfg block AIC8800X2, order 12
+g0130_aic	none	G0130 wifi.cfg has no AIC8800X2 block
+kernel_persist	hub 1, other 0	Lumen HB kernel logs: "usb 1-2: class 9 -> persist_enabled [1]", "usb 3-1: class 239 -> persist_enabled [0]"
+order	fast_connect 22.6 s, firmware load 23.05 s, 8d90 gone 24.09 s, 8d91 25.05 s persist 0	LR-3JQVC0 start-0 (G0148 beta31) log.txt + kernel.txt
+resume	usb 3-1 disconnect after every STR resume, Hardware Error 0xfa	LR-82QW1S (G0148 beta35) kernel.txt:1669, log.txt:2173
+reset_resume	aic_btusb "reset resume supported", aic8800_fdrv aicwf_usb_reset_resume	strings of the stock G0148 vendor modules

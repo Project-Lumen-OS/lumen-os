@@ -25,7 +25,7 @@ ln -s "$G/apps/core" "$OUT/view/apps/core"; ln -s "$G/vendors" "$OUT/view/vendor
 HERE=$OUT/view/apps/eyeguard
 S=$HERE/src/org/lumen/x50/eyeguard
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/classes" \
-  "$S/Device.java" "$S/Fit.java" "$S/NuiState.java" "$S/Enforce.java" "$S/Guard.java" "$S/Armed.java" "$S/Detector.java" "$S/Handshake.java" "$S/StockSwitch.java" "$S/LogPace.java" "$S/CoverCard.java" \
+  "$S/Device.java" "$S/Fit.java" "$S/NuiState.java" "$S/PersonCard.java" "$S/Enforce.java" "$S/Guard.java" "$S/Armed.java" "$S/Detector.java" "$S/Handshake.java" "$S/StockSwitch.java" "$S/LogPace.java" "$S/CoverCard.java" \
   "$S/ArmState.java" "$S/BlankCause.java" "$S/EnforceResult.java" "$S/GuardNotice.java" "$S/NuiKind.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$HERE/test/org/lumen/x50/eyeguard/EyeGuardTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/classes" org.lumen.x50.eyeguard.EyeGuardTest "$HERE" "$G/devices"

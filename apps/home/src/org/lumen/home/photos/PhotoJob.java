@@ -138,7 +138,7 @@ public final class PhotoJob {
             } else {
                 set(PhotoView.State.SAVING);
                 List<UsbPick.Found> all = new ArrayList<>();
-                for (File root : drives()) walk(root, 0, all);
+                for (File root : drives(app, false)) UsbPick.walk(root, 0, all, cancel::get);
                 List<UsbPick.Found> fresh = new ArrayList<>();
                 for (UsbPick.Found x : all) if (!store.has(UsbPick.SOURCE, UsbPick.id(x))) fresh.add(x);
                 List<UsbPick.Found> pick = UsbPick.choose(fresh, store.roomLeft());
@@ -167,30 +167,21 @@ public final class PhotoJob {
         finish(cancel.get(), f);
     }
 
-    /** Every mounted drive: USB sticks and cards, and the projector's own storage. */
-    private List<File> drives() {
+    /**
+     * Every mounted drive: USB sticks and cards and, unless {@code removableOnly}, the projector's own storage (the
+     * Gallery screensaver takes only what is plugged in).
+     */
+    static List<File> drives(Context app, boolean removableOnly) {
         List<File> out = new ArrayList<>();
         StorageManager sm = app.getSystemService(StorageManager.class);
         if (sm == null) return out;
         for (StorageVolume v : sm.getStorageVolumes()) {
             File d = v.getDirectory();
-            if (d != null && Environment.MEDIA_MOUNTED.equals(v.getState()) && d.canRead()) out.add(d);
-        }
-        return out;
-    }
-
-    private void walk(File dir, int depth, List<UsbPick.Found> out) {
-        if (depth > UsbPick.DEPTH || out.size() >= UsbPick.FILES || cancel.get()) return;
-        File[] l = dir.listFiles();
-        if (l == null) return;
-        for (File f : l) {
-            if (out.size() >= UsbPick.FILES) return;
-            if (f.isDirectory()) {
-                if (!UsbPick.skipDir(f.getName())) walk(f, depth + 1, out);
-            } else if (UsbPick.image(f.getName())) {
-                out.add(new UsbPick.Found(f.getAbsolutePath(), f.length(), f.lastModified()));
+            if (d != null && Environment.MEDIA_MOUNTED.equals(v.getState()) && d.canRead() && (!removableOnly || v.isRemovable())) {
+                out.add(d);
             }
         }
+        return out;
     }
 
     /** A USB photo as a JPEG just big enough for the screensaver, turned upright (ImageDecoder reads the EXIF turn). */

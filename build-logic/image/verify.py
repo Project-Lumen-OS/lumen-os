@@ -23,6 +23,7 @@ Ops, by group:
             [gone-ok] [mode-free-suffix=S] [summary=TEXT]
   checks    over the new tree (FILE = a path below new=; IN files are named as staged): see the op_ functions below
             (rc, props, apps, blobs, the HAL apps, the image file; vendor-props LABEL FILE SRC: the vendor's prop rows)
+            own-apks REGEX TABLE DIR...: every APK of Lumen's own packages is this tree's build (op_own_apks)
 Prints notes (verify: TEXT) as it goes, then every finding (verify: ERROR TEXT) and verify: OK or verify: FAILED (N);
 exit 0 = OK, 1 = findings or a stop (verify: STOP TEXT).
 """
@@ -974,6 +975,64 @@ class Verify:
         for k in paths:
             if k not in self.signed:
                 self.bad.append("base_signed.tsv lacks %s: not the %s platform set" % (k, self.v.get("codename")))
+
+    def op_own_apks(self, pkgre, table, *dirs):
+        """Every APK of the new tree (APEX contents aside) whose manifest package fully matches PKGRE is this tree's
+        build: byte for byte an APK directly in one of the IN folders DIRS (the staged Gradle apps, signed on the Mac) or
+        a prebuilt pin (prebuilt.tsv, the add-prebuilt files). Anything else is a copy the image took from its base (an
+        old Lumen app re-signed with the platform set): allowed only by a row of the IN file TABLE (PATH<TAB>CODENAME
+        REGEX<TAB>why) for this path and model; a row of this model that matches no such copy fails too, so the table
+        only shrinks."""
+        built = {}
+        for d in dirs:
+            top = self.inp(d)
+            for n in sorted(os.listdir(top)) if os.path.isdir(top) else []:
+                f = os.path.join(top, n)
+                if n.endswith(".apk") and os.path.isfile(f):
+                    built.setdefault(sha(f), d + "/" + n)
+        if not built:
+            self.die("own-apks: no APK in IN/%s" % ", IN/".join(dirs))
+        pins = {want for k, (kind, mode, want) in self.module("prebuilt").expected(self.v["in"]).items()
+                if kind != "dir" and k.endswith(".apk")}
+        kept = {}
+        for n, raw in enumerate(open(self.inp(table), encoding="utf-8"), 1):
+            if not raw.strip() or raw.startswith("#"):
+                continue
+            f = raw.rstrip("\n").split("\t")
+            if len(f) != 3 or not f[2].strip():
+                raise Stop("%s:%d: not PATH<TAB>CODENAME REGEX<TAB>why" % (table, n))
+            if re.fullmatch(f[1], self.v.get("codename", "")):
+                kept[f[0]] = f[2]
+        facts, counts, used = self.module("apkinfo"), {"built": 0, "pin": 0}, set()
+        for rel in sorted(self.N):
+            p = self.N[rel]
+            if not rel.endswith(".apk") or "/apex/" in "/" + rel or os.path.islink(p) or not os.path.isfile(p):
+                continue
+            try:
+                with zipfile.ZipFile(p) as z:
+                    m = facts.manifest_facts(z.read("AndroidManifest.xml"))
+            except (zipfile.BadZipFile, KeyError, ValueError, IndexError) as e:
+                self.bad.append("%s: no readable manifest (%s)" % (rel, e))
+                continue
+            pkg = m.get("package") or ""
+            if not re.fullmatch(pkgre, pkg):
+                continue
+            h = sha(p)
+            if h in built:
+                counts["built"] += 1
+            elif h in pins:
+                counts["pin"] += 1
+            elif rel in kept:
+                used.add(rel)
+            else:
+                self.bad.append("%s (%s, version %s) is not this tree's build: no APK of IN/%s and no prebuilt pin has "
+                                "its bytes (a base copy?)" % (rel, pkg, m.get("versionCode"), ", IN/".join(dirs)))
+        for rel in sorted(set(kept) - used):
+            self.bad.append("%s: the row %s of %s matches no base copy in the image: delete it" % (
+                table, rel, self.v.get("codename")))
+        self.note("own apks: %d this tree's build, %d prebuilt, %d kept base copies (%s)" % (
+            counts["built"], counts["pin"], len(used), table) + "".join(
+            "\nverify:   kept %s: %s" % (r, kept[r]) for r in sorted(used)))
 
     def op_apk(self, rel, staged, why):
         """an APK block: REL is byte for byte IN/STAGED; the apk-* rows below check it in order, the first failure ends

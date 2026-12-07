@@ -151,7 +151,9 @@
                     "picture.ai_contrast",
                     "picture.dynamic_black",
                     "picture.black_tuning",
-                    "picture.keep_contrast"
+                    "picture.keep_contrast",
+                    "picture.black_frame",
+                    "picture.dynamic_light"
                   ]
                 },
                 {

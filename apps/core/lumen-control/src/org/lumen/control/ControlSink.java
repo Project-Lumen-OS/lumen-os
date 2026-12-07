@@ -8,4 +8,7 @@ public interface ControlSink {
 
     /** Media volume as {max, current}; {0, 0} when unknown. */
     int[] volume();
+
+    /** True when the media sound is muted, null when unknown. */
+    default Boolean muted() { return null; }
 }

@@ -46,6 +46,11 @@ public final class MenuSpec {
     public static final String BLUETOOTH = "bluetooth";
     /** The theme button of the top row (2026-11-18, in place of voice search): Светлая, Тёмная, Авто. */
     public static final String THEME = "theme";
+    /**
+     * All settings pages of the simple menu (2026-12-07) that are no section of their own: Screen and focus
+     * (keystone, focus, projection, eye protection) and Connections (Wi-Fi, Bluetooth, inputs, HDMI, casting).
+     */
+    public static final String SCREEN = "screen", CONNECTIONS = "connections";
 
     /** Tile sizes of layout D; a slider tile spans the card under the tile rows. */
     public static final String ROUND = "round", WIDE = "wide", SMALL = "small", SLIDER = "slider";
@@ -165,7 +170,8 @@ public final class MenuSpec {
                             FeatureId.PICTURE_CC, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR,
                             FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST,
                             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING,
-                            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
+                            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_BLACK_FRAME, FeatureId.PICTURE_DYNAMIC_LIGHT,
+                            FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
                             FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_INPUTS,
                             FeatureId.PICTURE_CUSTOM_DELETE,
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
@@ -200,7 +206,8 @@ public final class MenuSpec {
                     {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
                             FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY},
                     {"apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
-                            FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL},
+                            FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL,
+                            FeatureId.SETTINGS_NETWORK_CONTROL},
                     // stock small_title_more: Advanced settings (more_setting), its power on and off page behind it
                     {"more", FeatureId.SETTINGS_ADVANCED},
                     {"storage_updates", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT},
@@ -268,7 +275,7 @@ public final class MenuSpec {
             FeatureId.POWER_ON_MUSIC,
             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
             FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
-            FeatureId.PICTURE_INPUTS_SAME, FeatureId.GAME_PICTURE_FREE));
+            FeatureId.PICTURE_INPUTS_SAME, FeatureId.GAME_PICTURE_FREE, FeatureId.SETTINGS_NETWORK_CONTROL));
 
     /**
      * Rows with no place in All settings that the quick menu editor still offers: picture off (option B 2026-11-26: it
@@ -299,7 +306,8 @@ public final class MenuSpec {
      * open behind them, so no device adapter has a part in the page row itself.
      */
     public static final Set<FeatureId> MODULE_PAGES = Collections.unmodifiableSet(EnumSet.of(FeatureId.FOCUS_SETTINGS,
-            FeatureId.SETTINGS_ADVANCED, FeatureId.SETTINGS_POWER_ON_OFF, FeatureId.PICTURE_INPUTS));
+            FeatureId.SETTINGS_ADVANCED, FeatureId.SETTINGS_POWER_ON_OFF, FeatureId.PICTURE_INPUTS,
+            FeatureId.PICTURE_3D_PAGE, FeatureId.CONNECTIONS_HDMI, FeatureId.SETTINGS_APPEARANCE));
 
     /**
      * Module settings every projector has, so no profile names them: the quick menu editor offers them (the volume,
@@ -315,14 +323,58 @@ public final class MenuSpec {
     }
 
     /**
-     * All settings, the category rail in this order: General first (owner option B 2026-11-26), then the stock 1.3.38
-     * rail (X50 live audit 2026-11-24): Picture correction (Keystone with focus and the projection rows where the
-     * profile's stock order has them), Brightness and display (Picture), Network, Input source, Bluetooth and
-     * accessories, Sound, then For developers last. A {@link #MOVABLE} section whose rows all stand on another page has
-     * no category of its own.
+     * All settings of the simple menu (2026-12-07, every model): six pages in this order, each made of the
+     * sections (and single rows) named here, a row standing once in the whole tree (the first page that names it
+     * keeps it, so Focus, Projection, Brightness and Eye protection are each on one page only). Picture (with the
+     * game rows), Screen and focus, Sound, Connections, System (the General section) and For developers last. A
+     * section part after the first of its page brings its title as the header of its first group; a section part
+     * with no rows stands for its tile (Wi-Fi alone opens Android's page). {@link #FOLDS} take rare rows to pages.
      */
-    private static final String[] ALL_SETTINGS = {GENERAL, KEYSTONE, FOCUS, PICTURE, PROJECTION, NETWORK, SOURCE, BLUETOOTH,
-            SOUND, EYE, DEVELOPER};
+    private static final Object[][] AREAS = {
+            {PICTURE, PICTURE, GAME},
+            {SCREEN, KEYSTONE, FOCUS, PROJECTION, EYE},
+            {SOUND, SOUND},
+            {CONNECTIONS, NETWORK, FeatureId.BLUETOOTH, SOURCE, FeatureId.CONNECTIONS_HDMI, FeatureId.SETTINGS_CASTING,
+                    FeatureId.MIRRORING},
+            {GENERAL, GENERAL},
+            {DEVELOPER, DEVELOPER}};
+
+    /**
+     * Pages that take rare rows off the All settings pages (2026-12-07): the 3D options, HDMI (range, EDID, CEC,
+     * the HDMI input options) and Menu appearance (menu side, density, colour vision). A fold page exists where the
+     * profile has one of its rows, no profile names it; its row stands where a page of {@link #AREAS} names it, else
+     * where its first row stood. Its rows are on it only.
+     */
+    private static final Object[][] FOLDS = {
+            {FeatureId.PICTURE_3D_PAGE, FeatureId.PICTURE_3D, FeatureId.PICTURE_DBLE_OFF_3D,
+                    FeatureId.PICTURE_NATIVE_FPS_OFF_3D, FeatureId.PICTURE_ANTI_RBE_OFF_3D},
+            {FeatureId.CONNECTIONS_HDMI, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.SETTINGS_CEC,
+                    FeatureId.SETTINGS_HDMI},
+            {FeatureId.SETTINGS_APPEARANCE, FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY,
+                    FeatureId.SETTINGS_COLOUR_VISION}};
+
+    /** True for a page of {@link #FOLDS}: the menu builds it from the rows the profile has, no profile names it. */
+    public static boolean isFold(FeatureId f) {
+        for (Object[] fd : FOLDS) if (fd[0] == f) return true;
+        return false;
+    }
+
+    /** The fold page that holds {@code f}, or null. */
+    public static FeatureId foldOf(FeatureId f) {
+        for (Object[] fd : FOLDS) for (int i = 1; i < fd.length; i++) if (fd[i] == f) return (FeatureId) fd[0];
+        return null;
+    }
+
+    /**
+     * The quick menu a user who never edits sees (2026-12-07, every model): two rows, Picture mode, Brightness,
+     * Screen and focus, then Source, Sound, All settings; the theme button and the pencil on top. Every other tile of
+     * {@link #TILE_ROWS} stays in the pencil editor's catalogue.
+     */
+    private static final Object[][][] QUICK_ROWS = {
+            {{WIDE, PICTURE}, {SMALL, FeatureId.LAMP}, {SMALL, SCREEN}},
+            {{WIDE, FeatureId.INPUT}, {SMALL, SOUND}, {SMALL, GENERAL}}};
+    /** The round buttons of the quick menu above its rows (the pencil follows them). */
+    private static final Object[] QUICK_ROUND = {THEME};
 
     /** True for a section that is only a page of All settings (General, Input source, For developers): no popup. */
     public static boolean allSettingsOnly(String section) {
@@ -409,6 +461,11 @@ public final class MenuSpec {
      */
     public final Map<String, List<Group>> popups;
     public final List<String> allSettings;
+    /** The All settings pages ({@link #AREAS}) with their groups, in the rail's order: what All settings shows. */
+    public final Map<String, List<Group>> areas;
+    /** The quick menu's round buttons and tile rows a user who never edits sees ({@link #QUICK_ROWS}). */
+    public final List<Tile> quickRound;
+    public final List<List<Tile>> quickRows;
     /** The pages of the menu's own rows the profile has ({@link FeatureKind#PAGE} rows), in table order. */
     public final Map<FeatureId, List<Group>> pages;
     /**
@@ -448,11 +505,93 @@ public final class MenuSpec {
         List<Tile> sl = new ArrayList<>();
         for (FeatureId f : SLIDER_TILES) if (present(f) && sliderRange(f) != null) sl.add(new Tile(SLIDER, f, null, false));
         sliders = Collections.unmodifiableList(sl);
-        List<String> all = new ArrayList<>();
-        for (String c : ALL_SETTINGS) {
-            if ((sections.containsKey(c) || GENERAL.equals(c)) && !allMoved(c, sections, pages)) all.add(c);
+        areas = areas(p, sections, pages);
+        allSettings = Collections.unmodifiableList(new ArrayList<>(areas.keySet()));
+        List<Tile> qr = new ArrayList<>();
+        for (Object t : QUICK_ROUND) qr.add(new Tile(ROUND, t, null, false));
+        quickRound = Collections.unmodifiableList(qr);
+        List<List<Tile>> qrs = new ArrayList<>();
+        for (Object[][] row : QUICK_ROWS) {
+            List<Tile> r = new ArrayList<>();
+            for (Object[] t : row) if (quickPresent(t[1])) r.add(new Tile((String) t[0], t[1], null, false));
+            if (!r.isEmpty()) qrs.add(Collections.unmodifiableList(r));
         }
-        allSettings = Collections.unmodifiableList(all);
+        quickRows = Collections.unmodifiableList(qrs);
+    }
+
+    /** A tile of the simple quick menu: a feature the profile has, a section or page with rows, All settings. */
+    private boolean quickPresent(Object id) {
+        if (GENERAL.equals(id)) return true;
+        if (id instanceof FeatureId) return profile.has((FeatureId) id);
+        return areas.containsKey(id) || popups.containsKey(id);
+    }
+
+    /**
+     * The All settings pages of {@link #AREAS}: each part's groups in order, a row only where it stands first (a page
+     * row counts for every row of its page), a fold row replaced by its fold page (or left out where a page names
+     * that fold page itself). General is always there (All settings is never empty).
+     */
+    private static Map<String, List<Group>> areas(MenuProfile p, Map<String, List<Group>> sections,
+                                                  Map<FeatureId, List<Group>> pages) {
+        Set<FeatureId> named = new HashSet<>();                  // fold pages a page names itself
+        for (Object[] a : AREAS) for (int i = 1; i < a.length; i++) if (a[i] instanceof FeatureId && isFold((FeatureId) a[i])) named.add((FeatureId) a[i]);
+        Set<FeatureId> placed = new HashSet<>();
+        LinkedHashMap<String, List<Group>> out = new LinkedHashMap<>();
+        for (Object[] a : AREAS) {
+            List<Group> gs = new ArrayList<>();
+            for (int i = 1; i < a.length; i++) {
+                List<Group> src;
+                String partHeader = null;
+                if (a[i] instanceof String) {
+                    src = sections.get(a[i]);
+                    FeatureId tile = FeatureId.known((String) a[i]);
+                    if (src == null && tile != null && tile.kind == FeatureKind.TILE && p.has(tile)) {
+                        src = Collections.singletonList(new Group(null, Collections.singletonList(tile)));
+                    }
+                    if (src == null) continue;
+                    if (i > 1) partHeader = (String) a[i];
+                } else {
+                    FeatureId f = (FeatureId) a[i];
+                    if (isFold(f) ? !pages.containsKey(f) : !p.has(f)) continue;
+                    src = Collections.singletonList(new Group(null, Collections.singletonList(f)));
+                    if (i > 1 && f.kind == FeatureKind.TILE && sections.containsKey(f.id)) partHeader = LINE;   // Bluetooth: a line above
+                }
+                boolean first = true;
+                for (Group g : src) {
+                    List<FeatureId> rs = new ArrayList<>();
+                    for (FeatureId f : g.rows) {
+                        FeatureId fold = foldOf(f);
+                        if (fold != null && pages.containsKey(fold)) {
+                            if (named.contains(fold)) continue;
+                            f = fold;
+                        }
+                        if (place(f, pages, placed)) rs.add(f);
+                    }
+                    String h = first && g.header == null ? partHeader : g.header;
+                    first = false;
+                    if (rs.isEmpty()) continue;
+                    if (gs.isEmpty() && LINE.equals(h)) h = null;
+                    if (h == null && !gs.isEmpty()) {                 // a part without a title goes on with the group above
+                        Group last = gs.remove(gs.size() - 1);
+                        List<FeatureId> joined = new ArrayList<>(last.rows);
+                        joined.addAll(rs);
+                        gs.add(new Group(last.header, joined));
+                    } else {
+                        gs.add(new Group(h, rs));
+                    }
+                }
+            }
+            if (!gs.isEmpty() || GENERAL.equals(a[0])) out.put((String) a[0], Collections.unmodifiableList(gs));
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /** Places {@code f} (and every row of its page) once: false when it already stands on an earlier page. */
+    private static boolean place(FeatureId f, Map<FeatureId, List<Group>> pages, Set<FeatureId> placed) {
+        if (!placed.add(f)) return false;
+        List<Group> sub = pages.get(f);
+        if (sub != null) for (Group g : sub) for (FeatureId r : g.rows) place(r, pages, placed);
+        return true;
     }
 
     /**
@@ -498,24 +637,6 @@ public final class MenuSpec {
         return false;
     }
 
-    /** True when every row of {@link #MOVABLE} section {@code c} stands on another section's page (no own category). */
-    private static boolean allMoved(String c, Map<String, List<Group>> sections, Map<FeatureId, List<Group>> pages) {
-        if (!movable(c) || !sections.containsKey(c)) return false;
-        Set<FeatureId> elsewhere = new HashSet<>();
-        for (Map.Entry<String, List<Group>> e : sections.entrySet()) {
-            if (e.getKey().equals(c)) continue;
-            for (Group g : e.getValue()) {
-                for (FeatureId f : g.rows) {
-                    elsewhere.add(f);
-                    List<Group> sub = pages.get(f);
-                    if (sub != null) for (Group sg : sub) elsewhere.addAll(sg.rows);
-                }
-            }
-        }
-        for (Group g : sections.get(c)) for (FeatureId f : g.rows) if (!elsewhere.contains(f)) return false;
-        return true;
-    }
-
     private static Map<String, List<Group>> sections(MenuProfile p, java.util.function.Function<String, Set<FeatureId>> leaveOut,
                                                      Map<FeatureId, List<Group>> pages) {
         LinkedHashMap<String, List<Group>> secs = new LinkedHashMap<>();
@@ -541,6 +662,13 @@ public final class MenuSpec {
         for (FeatureId f : p.pageOrders().keySet()) {            // the profile's own pages (picture.settings) hold table pages
             List<Group> groups = groups(p.pageOrders().get(f), p, Collections.emptySet(), out);
             if (!groups.isEmpty()) out.put(f, Collections.unmodifiableList(groups));
+        }
+        for (Object[] fd : FOLDS) {                              // the fold pages: any row of them the profile has
+            Object[] g = fd.clone();
+            g[0] = null;                                         // one group without a header
+            List<Group> groups = groups(new Object[][]{g}, p, Collections.emptySet(), out);
+            List<FeatureId> rs = groups.isEmpty() ? Collections.emptyList() : groups.get(0).rows;
+            if (!rs.isEmpty()) out.put((FeatureId) fd[0], Collections.singletonList(new Group(null, rs)));
         }
         return Collections.unmodifiableMap(out);
     }
@@ -655,6 +783,42 @@ public final class MenuSpec {
 
     /** Rows of a section in order (headers left out), empty when absent. */
     public List<FeatureId> rowsOf(String section) { return flat(sections.get(section)); }
+
+    /** Rows of an All settings page ({@link #areas}) in order (headers left out), empty when absent. */
+    public List<FeatureId> areaRowsOf(String area) { return flat(areas.get(area)); }
+
+    /** True for a page of All settings ({@link #AREAS}) this profile has. */
+    public boolean hasArea(String id) { return areas.containsKey(id); }
+
+    /** The sections an All settings page is made of, in its order (no single rows). */
+    public static List<String> partsOf(String area) {
+        List<String> out = new ArrayList<>();
+        for (Object[] a : AREAS) {
+            if (!a[0].equals(area)) continue;
+            for (int i = 1; i < a.length; i++) if (a[i] instanceof String) out.add((String) a[i]);
+        }
+        return out;
+    }
+
+    /**
+     * The All settings page that shows {@code section} (a page itself, or the first page made of it): Input source,
+     * Bluetooth and Wi-Fi open Connections, eye protection Screen and focus. Anything else stays as it is.
+     */
+    public static String areaOf(String section) {
+        for (Object[] a : AREAS) if (a[0].equals(section)) return section;
+        for (Object[] a : AREAS) {
+            for (int i = 1; i < a.length; i++) {
+                if (section.equals(a[i]) || a[i] instanceof FeatureId && section.equals(((FeatureId) a[i]).id)) return (String) a[0];
+            }
+        }
+        return section;
+    }
+
+    /** The section a page of All settings shows first (its live values: the keystone angles on Screen and focus). */
+    public static String firstSection(String area) {
+        for (Object[] a : AREAS) if (a[0].equals(area)) return a[1] instanceof String ? (String) a[1] : area;
+        return area;
+    }
 
     /** Rows of a section's popup in order (headers left out), empty when absent. */
     public List<FeatureId> popupRowsOf(String section) { return flat(popups.get(section)); }

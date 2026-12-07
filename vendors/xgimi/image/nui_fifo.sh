@@ -25,7 +25,10 @@
 #                     restart of z9x_nui never leaves gmpf_main (which does NOT ignore SIGPIPE) with
 #                     a reader-less fifo. It never reads; z9x_nui drains what queued meanwhile.
 # Nothing is drawn: the Projector app shows its own mask on focusEvent 500 and hides it on 601.
-# That holds only on the models listed below (Z9X G0082, Z9X HB G0130 / G0118 / G0148, Play 6 G0058). On any other
+# That holds only on the models listed below (Z9X G0082, Z9X HB G0130 / G0118 / G0148, Play 6 G0058, and since
+# 2026-12-07 every RS30 (G0155 / G0170 / G0171, the old line G0114 / G0115 / G0124 / G0125: the vendor's multi-point
+# ToF, HumanDetect SOURCE_MODE 4), whose card X50EyeGuard draws in the system language: this script sets
+# sys.lumen.eyecard 1 on the vendor's multi-ToF card command and 0 when the vendor takes it down). On any other
 # model (the X50 family draws its mask with the stock nativeui) the fifos are still held and drained, so the vendor
 # never blocks, but every command is refused and sys.z9x.nui never reads ready: the vendor is never told that a
 # mask nobody draws is up.
@@ -38,7 +41,7 @@ F=$D/nuififo
 R=$D/retnuififo
 umask 077
 case $(getprop ro.boot.xgimi.modelname) in
-  G0082|G0130|G0118|G0148|G0058) OWN=1 ;;
+  G0082|G0130|G0118|G0148|G0058|G0155|G0170|G0171|G0114|G0115|G0124|G0125) OWN=1 ;;
   *) OWN=0 ;;
 esac
 
@@ -86,6 +89,12 @@ while :; do
     print -nr -- "$a;$g;ok;0" >&4
   else
     print -nr -- "$a;none;refused;1" >&4
+  fi
+  if [ $OWN = 1 ]; then                        # the vendor's eye card: the app draws its own (sys.lumen.eyecard)
+    case $a:$g:$rest in
+      1:generalGraphics:*HDNativeUI_MultTof*) setprop sys.lumen.eyecard 1 ;;
+      3:generalGraphics:*) setprop sys.lumen.eyecard 0 ;;
+    esac
   fi
   log -t Z9xNui "a=$a g=$g cfg=${rest#*;}"
 done

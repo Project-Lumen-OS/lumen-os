@@ -28,3 +28,54 @@ The shared MT9681 recipe (`devices/g0111/image/steps.tsv`) without the capabilit
 and this model's rows (`image/model_steps.tsv`, `image/model_verify.tsv`): the codec and audio files read
 read-only from the stock slot (`image/kd11cn_blobs_allow.txt`) and the stock key layouts without JMGO's own key
 labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts`).
+
+## Display (Lumen OS Live beta 2 boot loop, fixed in beta 3)
+
+- The stock `/vendor/bin/hw/mtkhwcomposer` (composer3, user system, as on the XGIMI MT9681) links its own
+  `/vendor/lib64/android.hardware.graphics.composer3-V3-ndk.so`, interface hash 081ac8b3...: the V3 of Android 14 QPR1,
+  without getDisplayConfigurations. The XGIMI MT9681 firmware on the same UQ1A base links composer3-V2. The Lumen
+  SurfaceFlinger (AP2A) asks a version 3 HAL for its modes with getDisplayConfigurations while vrr_config is on:
+  NOT_ENOUGH_DATA, an empty mode list, 'Missing HWC primary display', a restart loop with the vendor's purple GOP
+  fill on screen. The model takes `platform/image/composer3_prefreeze_prop.txt` (`var.VPROPF`):
+  `debug.sf.enable_vrr_config=false`, the legacy getDisplayConfigs path of the stock SurfaceFlinger.
+- Not the cause (the stock boot logs them too): the EACCES of `/vendor/project_id/project_id.ini` (0640 root, read by
+  HALs running as system) and the `_bDispInited` loop; the vendor services that start on `sys.boot_completed`
+  (mtkimgdisp, mtkimghwdec, jmgo_cgroup, skylark) were missing only because the boot never completed.
+- Laser dark in beta 3 (Home drawn, SurfaceFlinger 1920x1080@60): the stock vendor build.prop sets
+  `vendor.display-size=3840x2160` (:196, the HWC builds its one mode from it, HWComposerOSD::init; stock relation:
+  display-size = the OSD region of the panel ini) and `ro.surface_flinger.max_graphics_*` 1920x1080 (:194-195); the
+  base's UI resolution rc (`/system/product/etc/init/init.lineage.atv.scaling.rc`, 'on fs') set 1920x1080 and the base
+  product build.prop 3840x2160. Confirmed on the tester's unit (2026-12-07): in beta 3 `setprop vendor.display-size
+  3840x2160` and a restart of vendor.hwcomposer-3 and the framework turned the light on with a picture. Since then the
+  model takes `platform/image/vendor_display_size.rc` (the vendor's own
+  display-size back at 'post-fs', before the vendor starts its display services) and the stock graphics cap in its
+  prop files. The tester's node reads (2026-12-07): every `/sys/class/jmgo_dlp` value equal on stock (light on) and
+  Lumen beta 3 except enable and lsr_enable (stock 0, Lumen 1) and vendor.display-size. The stock middleware app
+  (com.jmgo.hippo, absent in Lumen) writes neither at boot: its display policy starts with the DLP counted as on
+  (BaseDisplayPolicy enableRefCount = 1) and writes enable (HAL id 205) and lsr_enable (215) only on sleep, wake,
+  picture off and mode changes; the HAL module writes the value as given (libjmgohw_m_generic write_node). So
+  the fix writes no DLP node either.
+
+## Features of stock (1.1.52.6) and the JMGO layer
+
+Read from the stock dump (hippo, services.jar and the system_ext apps decompiled). The Lumen side is
+`vendors/jmgo/modules/jmgo-shark` (the HAL bridge and the stock sequences) with the data of
+`vendors/jmgo/hal-tables/shark`; no XGIMI code and no XGIMI feature (XGIMI menu rows and the like) is used for JMGO.
+
+- The brain of every projector feature is the system app hippo (`com.jmgo.hippo`, system_ext, uid system, 32 bit):
+  its policies (light, focus, keystone, fan, 3D, ToF, eye protection, sleep) call the vendor HAL
+  `vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default` with `putInt(0, id, "", value)` and friends (ids from
+  hippo's `SharkClient`: 205 DLP light, 214 DLP sleep, 215 laser, 470 actuator, 220 focus motor, 210 keystone,
+  217-219 and 427 warp, 209 3D, 230/231 fan). JMGO's framework (`services.jar` `JmgoPowerManager`, `JmgoKeyManager`,
+  `com.jmgo.middleware.jar` on the boot class path) calls hippo for sleep and wake (`set(673, 1/0)`) and special keys;
+  the camera apps (autofocus `com.jmgo.tofautofocus`, keystone and screen fit `com.jmgo.autokeystone`, alignment,
+  eye protection, gimbal `com.jmgo.ptz`) call hippo too. None of them can run on a Lumen system: they are
+  `android.uid.system` apps on JMGO's platform key and need JMGO's framework.
+- The model's stock settings: hippo `assets/KD11CN/hippo_configs.xml` (TYPE_DLP84XX, KEYSTONE_COMPATIBLE_ID 520,
+  FOCUS_MANUAL_STEP 16, PROTECT_EYE_SWITCH_PROJECTOR false) and the menu lists of `image/kd11cn_model_prop.txt`
+  (`jmgo.option.dashboard`, `jmgo.option.projection`, `jmgo.option.projectionS`, `jmgo.range.keystone`,
+  `vendor.jmgo.motor_ptz=1`, `vendor.jmgo.optical_zoom=true`).
+- Sleep and wake: the DLP light goes off BEFORE Android sleeps (light 205 = 0 checked, actuator 470 = 0) and comes back
+  1000 ms after the wake (470 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`).
+- Remote: the power key of JMGO's remotes is `JMGO_STATUS` and the focus keys `FOUCS_POSITIVE` / `FOUCS_REVERSE`
+  (labels of JMGO's framework, dropped from `image/keylayout`), so they do nothing on Lumen yet.

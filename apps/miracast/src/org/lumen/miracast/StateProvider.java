@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.util.Log;
 
 import org.lumen.miracast.core.Control;
+import org.lumen.miracast.core.DiscoveryHold;
 import org.lumen.miracast.core.ReceiverStatus;
 
 /**
@@ -22,6 +23,8 @@ import org.lumen.miracast.core.ReceiverStatus;
  *   call("set_ask", "1"|"0")      -> ask before connecting or not, then the state
  *   call("set_quality", "1"|"-1") -> the next (or the one before) picture quality, then the state
  *   call("follow_name")           -> the name follows the system device name again, then the state
+ *   call("hold_discovery", ms)    -> no peer discovery for ms (at most 2 min, renewed by the caller), "0" ends
+ *                                    it, then the state: the AirPlay app holds it during its sessions
  * State keys: enabled, ask (boolean), name (what phones and computers list), status (the status line in the
  * user's language), quality (the picture quality in the user's language), code (ReceiverStatus name), detail (the cause behind STARTING or FAULT in the user's language,
  * empty when there is none), mirroring (boolean). A bad method or value changes nothing and
@@ -56,6 +59,12 @@ public final class StateProvider extends ContentProvider {
             e.commit();
             Log.i(MiracastService.TAG, method + " by uid " + Binder.getCallingUid());
             sync(c, method);
+        } else if (Control.HOLD_DISCOVERY.equals(method)) {
+            Long ms = DiscoveryHold.parse(arg);
+            if (ms == null) return null;
+            Log.i(MiracastService.TAG, "hold discovery " + ms + " ms by uid " + Binder.getCallingUid());
+            MiracastService s = MiracastService.instance();
+            if (s != null) s.holdDiscovery(ms);
         } else if (DIAG.equals(method)) {
             // the stage report (hidden status page, support): no switch changes
             Bundle d = new Bundle();

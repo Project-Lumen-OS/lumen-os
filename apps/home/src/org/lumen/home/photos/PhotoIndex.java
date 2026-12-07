@@ -104,8 +104,8 @@ final class PhotoIndex {
     }
 
     /** The screensaver's order for one start: every photo once, shuffled by {@code seed}. */
-    static List<Entry> order(List<Entry> all, long seed) {
-        List<Entry> l = new ArrayList<>(all);
+    static <T> List<T> order(List<T> all, long seed) {
+        List<T> l = new ArrayList<>(all);
         Collections.shuffle(l, new Random(seed));
         return l;
     }

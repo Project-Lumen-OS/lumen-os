@@ -64,6 +64,8 @@ module    lumen-stats
 module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)
 module    lumen-control
+# the network control API: off by default, the menu's engine through lumen-menu
+module    lumen-netapi
 menu      devices/g0058/menu.json assets/lumen_menu/menu.json
 file      devices/g0058/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 # the Play 6 manifest (its components: the stock boot handshake receivers, the Play 6 providers and pages)

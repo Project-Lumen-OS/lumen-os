@@ -33,7 +33,8 @@ import java.util.Set;
  *
  * Guard: before the first call on an interface getInterfaceVersion must be the app's version and getInterfaceHash a
  * hash its {@link HashRule} accepts on the running stock firmware (the base hash anywhere, an extra hash only on its
- * own firmware); a mismatch closes that interface for the process (a model whose hash differs, or a later firmware,
+ * own firmware), or the interface's own {@link Guard} for a service of another vendor (MediaTek's frame capture beside
+ * gmpf); a mismatch closes that interface for the process (a model whose hash differs, or a later firmware,
  * gets nothing). checkService only (never the blocking getService); calls on the main thread are refused. Every call gets a
  * paced INFO line under the app's tag (HalLog).
  *
@@ -53,6 +54,24 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     /** A vendor interface: the app's enum Iface implements it. */
     public interface Service {
         String descriptor();
+
+        /**
+         * The guard of this one interface when it is no interface of the app's vendor HAL (MediaTek's frame capture
+         * service beside the gmpf ones): its own version and hash rule. Null (the default) = the transport's.
+         */
+        default Guard guard() { return null; }
+    }
+
+    /** The version and the hash rule an interface must answer before its first call. */
+    public static final class Guard {
+        final int version;
+        final HashRule rule;
+
+        public Guard(int version, HashRule rule) {
+            if (rule == null) throw new IllegalArgumentException("the guard needs a hash rule");
+            this.version = version;
+            this.rule = rule;
+        }
     }
 
     /**
@@ -398,7 +417,8 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
                     throw e;
                 }
                 String fw = SystemProperties.get(HashRule.FIRMWARE_PROP, "");
-                if (v != version || !rule.accepted(h, fw)) {
+                Guard own = i.guard();
+                if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {
                     st.refused = true;
                     st.binder = null;
                     Log.e(tag, "guard: " + i.descriptor() + " version " + v + " hash " + h + " on firmware " + fw

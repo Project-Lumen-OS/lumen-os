@@ -180,10 +180,8 @@ MUTANTS = [
      "X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_ULTRA_MAX, GmpfModel.RS30_PRO_FLAGSHIP),", "X50ThreeD.FIVE, Family.NONE),"),
     # rs30-hidden-1204 (2026-12-04), ports-m1m5-1206: the eye switch or its modes and the lens memory row are
     # the menu layers' (eye options, zoom.memory), not the model table
-    ('eye/lens layer: the RS30 3.5 line eye back to a switch', 'vendors/xgimi/lines/rs30/rs30.menu.json',
-     '"eye": {"options": ["off", "follow", "rest"], "ordered": true, "stock": "rest",', '"eye": {"options": ["off", "on"], "ordered": true,'),
-    ('eye/lens layer: the RS30 old line takes the eye modes', 'vendors/xgimi/lines/rs30-v1/rs30-v1.menu.json',
-     '"eye": {"options": ["off", "on"], "ordered": true,', '"eye": {"options": ["off", "follow", "rest"], "ordered": true,'),
+    # (no RS30 eye layer mutants: both RS30 lines take the base profile's stock on/off switch since rs30-live-1207, no
+    # line layer names the eye row any more; the snapshots hold choice eye [off, on] on every RS30)
     ('eye/lens layer: the RS30 Flagships without the lens memory', 'vendors/xgimi/lines/rs30-flagship/rs30-flagship.menu.json',
      '{"header": "smart", "rows": ["keystone.wall_color", "zoom.memory"]}', '{"header": "smart", "rows": ["keystone.wall_color"]}'),
     ('eye/lens layer: the eye modes on any options', TOKENS,
@@ -557,7 +555,8 @@ def suite(baseline=False):
         if run([sys.executable, "-B", "tools/devices/check_aidl_hal.py", "--app", v, "--codes",
                 "devices/g0111/research/aidl_codes.tsv", "--banned", "devices/g0130/research/banned.tsv", "--allowed",
                 "devices/g0111/research/allowed_x50projector.tsv", "--module", "vendors/xgimi/modules/lumen-hal",
-                "--unbanned", "devices/g0111/research/unbanned_x50projector.tsv"], view, os.path.join(o, "a.log")) != 0:
+                "--unbanned", "devices/g0111/research/unbanned_x50projector.tsv",
+                "--codes-iface", "vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv"], view, os.path.join(o, "a.log")) != 0:
             rc = 3
             if not baseline:
                 return rc

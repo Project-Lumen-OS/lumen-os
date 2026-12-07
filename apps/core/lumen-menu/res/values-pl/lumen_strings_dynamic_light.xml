@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Dynamiczny laser (beta)</string>
+    <string name="lumen_m_dl_subtle">Delikatny</string>
+    <string name="lumen_m_dl_aggressive">Mocny</string>
+    <string name="lumen_m_dl_deep">Głęboka czerń</string>
+    <string name="lumen_qpd_tip_dynamic_light">W ciemnych scenach laser świeci słabiej dla głębszej czerni, w jasnych wraca pełna jasność, nigdy wyższa. Delikatny przyciemnia najmniej, Głęboka czerń najbardziej. Własna dynamiczna czerń projektora jest wtedy wyłączona; HDR, 3D i tryb gry zachowują zwykłe światło. Beta: chronione strumienie mogą być niewidoczne, wtedy światło po prostu zostaje bez zmian.</string>
+</resources>

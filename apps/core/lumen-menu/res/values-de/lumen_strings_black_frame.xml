@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">Licht aus bei schwarzem Bild (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">Ist das ganze Bild drei Frames lang schwarz, geht das Licht aus und Schwarz wird echtes Schwarz. Der erste Frame mit Bild schaltet es sofort wieder ein. Solange ein Menü zu sehen ist, bleibt das Licht an. Beta: Geschützte Streams sind eventuell nicht sichtbar, dann bleibt das Licht einfach an.</string>
+</resources>

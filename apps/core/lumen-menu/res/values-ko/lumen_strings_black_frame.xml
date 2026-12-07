@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">검은 화면에서 광원 끄기 (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">화면 전체가 세 프레임 연속으로 검으면 광원이 꺼져 진짜 검은색이 됩니다. 영상이 있는 첫 프레임에서 바로 다시 켜집니다. 화면에 메뉴가 있으면 광원은 켜져 있습니다. Beta: 보호된 스트림은 보이지 않을 수 있으며, 그때는 광원이 그대로 켜져 있습니다.</string>
+</resources>

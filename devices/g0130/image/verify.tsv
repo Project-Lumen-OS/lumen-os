@@ -60,7 +60,7 @@ in	add	system/product/usr/keylayout/Vendor_26e3_Product_af02.kl	0:0	644	u:object
 in	add	system/product/usr/keylayout/Vendor_9999_Product_0666.kl	0:0	644	u:object_r:system_file:s0	Vendor_9999_Product_0666.kl
 in	add	system/product/usr/keylayout/Vendor_9999_Product_0777.kl	0:0	644	u:object_r:system_file:s0	Vendor_9999_Product_0777.kl
 in	add	system/product/usr/idc/Vendor_000d_Product_3841.idc	0:0	644	u:object_r:system_file:s0	Vendor_000d_Product_3841.idc
-in	add	system/priv-app/Z9xHome/Z9xHome.apk	0:0	644	u:object_r:system_file:s0	signed_stage/pinned/Z9xHome.apk
+in	add	system/priv-app/Z9xHome/Z9xHome.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/Z9xHome.apk
 in	add	system/etc/permissions/privapp-permissions-z9xhome.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-home.xml
 in	add	system/etc/default-permissions/z9x-home-default-permissions.xml	0:0	644	u:object_r:system_file:s0	home-default-permissions.xml
 # lumen-remote: BLUETOOTH_SCAN / CONNECT of org.lumen.projector at the first boot of a user (a DSU trial too)
@@ -76,7 +76,7 @@ in	add	system/priv-app/LumenMiracast/LumenMiracast.apk	0:0	644	u:object_r:system
 in	add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumen-miracast.xml
 in	add	system/etc/default-permissions/lumen-miracast-default-permissions.xml	0:0	644	u:object_r:system_file:s0	lumen-miracast-default-permissions.xml
 in	add	system/product/overlay/LumenWifiP2pOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenWifiP2pOverlay.apk
-in	add	system/product/overlay/Z9xLineagePlatformOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/pinned/Z9xLineagePlatformOverlay.apk
+in	add	system/product/overlay/Z9xLineagePlatformOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/Z9xLineagePlatformOverlay.apk
 in	add	system/etc/sysconfig/z9x.xml	0:0	644	u:object_r:system_file:s0	sysconfig-nogms.xml
 # HbSetup (apps/setup) since 1.0.10-beta1
 in	add	system/priv-app/Z9xSetup/Z9xSetup.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/HbSetup.apk
@@ -89,6 +89,8 @@ in	add	system/etc/xgimi/hb_audio_policy_engine_stream_volumes.xml	0:0	644	u:obje
 in,!public	add	system/etc/xgimi/hb_audio_policy_configuration.xml	0:0	644	u:object_r:system_file:s0	hb_audio_policy_configuration.xml
 # t8c: smart_ak_server / infoDisp_server stopped when init marks them restarting
 in	add	system/etc/init/hb_vendor_services.rc	0:0	644	u:object_r:system_file:s0	hb_vendor_services.rc
+# hb-bt-1207: the vendor fast_connect once more after boot (USB persist of the G0148 AIC8800 combo)
+in	add	system/etc/init/vendor_fast_connect.rc	0:0	644	u:object_r:system_file:s0	vendor_fast_connect.rc
 # the stock model properties, one block per model and firmware (tools/devices/model_props.py)
 in	add	system/etc/init/hb_model_props.rc	0:0	644	u:object_r:system_file:s0	hb_model_props.rc
 # t5: the framework key RRO; the package installer and SystemUI overlays (resources only)
@@ -169,6 +171,9 @@ in	add-gmsprops
 in	replace-framework
 in	signed	signed_stage/base_signed/base_signed.tsv	plain
 *	diff	gone-ok	summary=base entries %(base)d, new entries %(new)d; removed %(removed)d (%(capex)d .capex), added %(added)d; common %(common)d, %(identical)d identical
+# every APK of Lumen's own packages is this tree's build: byte for byte an APK of IN/signed_stage/apps or a prebuilt pin
+# (never a Z9X pin or a base copy; devices/_image/kept_apks.tsv has no HB row)
+in	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv	signed_stage/apps
 # t10: hb_media.rc binds the pinned VNDK library over /apex/com.android.vndk.v33/lib, behind its gate prop
 *	flag-file	mediarc	system/etc/init/hb_media.rc
 *	flag-file	prodprop	system/product/etc/build.prop

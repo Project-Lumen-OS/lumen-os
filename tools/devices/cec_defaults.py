@@ -283,8 +283,8 @@ def framework_rro(root, codename, app):
 
 def device_apps(root, codename):
     p = os.path.join(root, "devices", codename, "build.conf")
-    if not devices.layered.exists(p) or devices.layered.flag_off(p, "apps"):
-        return None   # no framework RRO without the capability apps, so no CEC defaults of ours
+    if not devices.layered.exists(p) or devices.layered.flag_off(p, "xgimi"):
+        return None   # the stock XGIMI CEC defaults reach the models with the XGIMI layer (their framework RRO)
     vals, errs = devices.parse(p, ("apps",), others=True)
     if errs:
         raise devices.RegistryError(errs[0])
@@ -334,7 +334,7 @@ def check(root, write=False):
     errs += table.errs + stock_.errs
     # the table (an asset of every projector app) names a device as the apps shipped it: the old registry name
     known = {devices.layered.old_name(root, c): d for c, d in devices.load(root).items()
-             if not devices.layered.flag_off(os.path.join(root, "devices", c, "build.conf"), "apps")}
+             if not devices.layered.flag_off(os.path.join(root, "devices", c, "build.conf"), "xgimi")}
     for dev, _s in table.resets:
         if dev not in known:
             errs.append("%s: reset on %s: no such supported device" % (TABLE, dev))

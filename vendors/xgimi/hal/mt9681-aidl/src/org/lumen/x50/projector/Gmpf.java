@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import android.hardware.HardwareBuffer;
 import android.os.Parcel;
+import android.os.ParcelFileDescriptor;
 import android.os.RemoteException;
 
+import org.lumen.aipq.VssWire;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.AidlTransport.EventSink;
 import org.lumen.hal.GmpfFirmware;
@@ -75,7 +78,7 @@ import org.lumen.menu.FeatureId;
  */
 final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,
         ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,
-        CustomPictureHal, UniformityHal {
+        CustomPictureHal, UniformityHal, CaptureHal, DimHal {
     private static final String TAG = "X50Proj";
 
     Gmpf() {
@@ -183,6 +186,74 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     @Override public int lensDispMode() throws RemoteException {
         boostGuard("lensDispMode");
         return call(GmpfCall.GET_LENS_DISP_MODE, null, Parcel::readInt);
+    }
+
+    // ---------------------------------------------------------------- fftb-1207 the stock frame capture (CaptureHal)
+    @Override public int vssInit() throws RemoteException {
+        return call(GmpfCall.VSS_INIT, null, Parcel::readInt);
+    }
+
+    @Override public int[] vssPrepare() throws RemoteException {
+        return call(GmpfCall.VSS_PREPARE, null, p -> VssWire.prepared(vssIn(p)));
+    }
+
+    @Override public int[] vssCapture(int handle, int point, int width, int height, ParcelFileDescriptor buffer, int size)
+            throws RemoteException {
+        if (buffer == null || width <= 0 || height <= 0 || size < width * height * 4) {
+            throw new IllegalArgumentException("capture " + width + "x" + height + " into " + size + " bytes");
+        }
+        return call(GmpfCall.VSS_CAPTURE_ONE_SYNC, p -> VssWire.capture(vssOut(p, buffer), handle, point, width, height, size),
+                p -> VssWire.captured(vssIn(p)));
+    }
+
+    @Override public int vssClear(int handle) throws RemoteException {
+        return call(GmpfCall.VSS_CLEAR, p -> p.writeInt(handle), Parcel::readInt);
+    }
+
+    /** HardwareBuffer.writeToParcel = the flattened GraphicBuffer (VssWire.graphicBuffer), then its descriptors. */
+    @Override public ParcelFileDescriptor[] dmabufs(HardwareBuffer b) {
+        Parcel p = Parcel.obtain();
+        try {
+            b.writeToParcel(p, 0);
+            p.setDataPosition(0);
+            int[] gb = VssWire.graphicBuffer(vssIn(p));
+            if (gb == null) return null;
+            ParcelFileDescriptor[] fds = new ParcelFileDescriptor[gb[0]];
+            for (int i = 0; i < fds.length; i++) fds[i] = p.readFileDescriptor();
+            return fds;
+        } finally {
+            p.recycle();
+        }
+    }
+
+    /** VssWire's request on a parcel; the one descriptor element is our buffer (writeTypedArray: 1, the descriptor). */
+    private static VssWire.Out vssOut(Parcel p, ParcelFileDescriptor buffer) {
+        return new VssWire.Out() {
+            @Override public void i32(int v) { p.writeInt(v); }
+
+            @Override public void i64(long v) { p.writeLong(v); }
+
+            @Override public void fd() {
+                p.writeInt(1);
+                buffer.writeToParcel(p, 0);
+            }
+
+            @Override public int pos() { return p.dataPosition(); }
+
+            @Override public void seek(int pos) { p.setDataPosition(pos); }
+        };
+    }
+
+    private static VssWire.In vssIn(Parcel p) {
+        return new VssWire.In() {
+            @Override public int i32() { return p.readInt(); }
+
+            @Override public long i64() { return p.readLong(); }
+
+            @Override public int pos() { return p.dataPosition(); }
+
+            @Override public void seek(int pos) { p.setDataPosition(pos); }
+        };
     }
 
     // ---------------------------------------------------------------- t20 zoom and lens shift (Zoom, LensHold)
@@ -1169,6 +1240,14 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     private static final byte RED_LASER_SENSOR = 5;
     /** TemperatureManager sensor 2: the DMD (entry 2 "DMD" of tempctrl_pid.json on every MT9681 model, 36 C on G0111). */
     private static final byte DMD_SENSOR = 2;
+
+    @Override public boolean userLight(int mode, int sys, int all) throws RemoteException {
+        stockGuard(FeatureId.LAMP, "userLight");
+        boolean level = sys >= 0 && sys <= 10 && all == 0, thousand = sys == -1 && all >= 0 && all <= 1000;
+        if (mode < 0 || mode > 31 || !(level || thousand)) throw new IllegalArgumentException("userLight " + mode + " " + sys + " " + all);
+        int[] w = GmpfParcels.userLight(mode, sys, all);
+        return call(GmpfCall.SET_USER_LUMENS_MODE_AND_LEVEL, p -> write(p, w), Parcel::readBoolean);
+    }
 
     @Override public int lightMode() throws RemoteException {
         extraGuard(FeatureId.PICTURE_COLOR_TEMP, "lightMode");

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">动态激光 (beta)</string>
+    <string name="lumen_m_dl_subtle">轻度</string>
+    <string name="lumen_m_dl_aggressive">强烈</string>
+    <string name="lumen_m_dl_deep">深邃黑</string>
+    <string name="lumen_qpd_tip_dynamic_light">暗场景时降低激光亮度，让黑色更深；亮场景时恢复您设定的亮度，绝不超过。轻度调暗最少，深邃黑最多。运行时投影仪自带的动态黑位会关闭；HDR、3D 和游戏模式下保持正常亮度。Beta：受保护的视频流可能无法识别，此时亮度保持不变。</string>
+</resources>

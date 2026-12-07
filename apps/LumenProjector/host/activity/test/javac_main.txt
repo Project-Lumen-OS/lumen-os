@@ -57,6 +57,14 @@ G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java
+S/X50BlackFrame.java
+G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/BlackFrame.java
+G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/BlackFrameRun.java
+S/DimHal.java
+S/X50DynamicLight.java
+G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/FrameStats.java
+G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/DynamicLight.java
+G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/DynamicLightRun.java
 S/IrisLight.java
 S/UnitLaserTables.java
 G/apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java

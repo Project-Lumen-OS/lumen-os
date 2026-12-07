@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Управление по сети (бета)</string>
+    <string name="lumen_m_netapi_info">Приложения и Home Assistant в домашней сети смогут управлять проектором после сопряжения</string>
+    <string name="lumen_m_netapi_code">Код сопряжения %1$s. Адрес %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Код сопряжения для управления по сети: %1$s</string>
+    <string name="lumen_m_netapi_paired">Управление по сети: %1$s подключено</string>
+</resources>

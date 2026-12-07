@@ -68,6 +68,12 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
          * stops simply closes (lumen-menu Rehost).
          */
         default String front() { return null; }
+
+        /**
+         * The package of the home screen (main thread, cheap), null when the device does not know it: a menu opened
+         * over it never comes back after its window stopped (HOME pressed there keeps the launcher in front, Rehost).
+         */
+        default String home() { return null; }
     }
 
     /**
@@ -335,6 +341,16 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
         }
     }
 
+    /** The device's home screen package (Gate.home), null when unknown or failing. */
+    private String home() {
+        if (gate == null) return null;
+        try {
+            return gate.home();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** Rehost.keep on what is read now: the screen on and the app that was in front at the show still there. */
     private boolean keepOnScreen() {
         boolean on;
@@ -344,7 +360,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
         } catch (Throwable t) {
             on = false;
         }
-        return Rehost.keep(on, frontAtShow, front(), app.getPackageName());
+        return Rehost.keep(on, frontAtShow, front(), app.getPackageName(), home());
     }
 
     private boolean usable() {

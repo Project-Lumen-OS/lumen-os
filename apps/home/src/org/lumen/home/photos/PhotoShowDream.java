@@ -36,7 +36,8 @@ import java.util.List;
  * of a {@link PhotoStore} full screen in a shuffled order, each drifting slowly for {@code PHOTO_SLOT} and changing
  * with one plain cross fade ({@link PhotoShowView}), the screensavers' clock with date and temperature ({@link
  * DreamClock}) in one bottom corner and the photo's caption (a title line and a small line) in the other. The photos
- * are read from Home's own folder only: no network here; the list is read again after every round and, while empty,
+ * are read from Home's own folder (and, for the Gallery, from a plugged-in stick: {@link #photos}); no network here; the
+ * list is read again after every round and, while empty,
  * every minute. Without photos it shows the clock and a line of the screensaver's own. After 5 minutes it dims like
  * the living sky. Not interactive: any key wakes the projector (DreamService default).
  */
@@ -61,6 +62,26 @@ public abstract class PhotoShowDream extends DreamService {
     /** The screensaver starts (a subclass may look after its photos). */
     protected void started() {}
 
+    /**
+     * The photos of one round, each with its file (loader thread): the saved photos of {@link #store()}; the Gallery
+     * mixes more in ({@link PhotoMix}).
+     */
+    protected List<PhotoMix.Item> photos() {
+        return PhotoMix.of(store());
+    }
+
+    /** Month and year a photo was taken, in the locale's words; nothing when unknown (the Photos caption). */
+    protected static String taken(PhotoIndex.Entry e) {
+        String s = "";
+        if (e.taken > 0) {
+            java.util.Locale loc = java.util.Locale.getDefault();
+            s = new java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(loc, "MMMMy"), loc)
+                    .format(new java.util.Date(e.taken));
+            if (!s.isEmpty()) s = s.substring(0, 1).toUpperCase(loc) + s.substring(1);
+        }
+        return s;
+    }
+
     private final Handler mH = new Handler(Looper.getMainLooper());
     private HandlerThread mLoaderThread;
     private Handler mLoader;
@@ -69,7 +90,7 @@ public abstract class PhotoShowDream extends DreamService {
     private TextView mTitle, mCaption, mEmpty;
     private View mDim;
     private int mW, mH2;
-    private List<PhotoIndex.Entry> mOrder;
+    private List<PhotoMix.Item> mOrder;
     private volatile int mNext, mShown;
 
     @Override
@@ -183,7 +204,7 @@ public abstract class PhotoShowDream extends DreamService {
         final Handler loader = mLoader;
         if (loader == null) return;
         loader.post(() -> {
-            List<PhotoIndex.Entry> order = PhotoIndex.order(store().list(), System.currentTimeMillis());
+            List<PhotoMix.Item> order = PhotoIndex.order(photos(), System.currentTimeMillis());
             mH.post(() -> {
                 if (mLoader == null) return;
                 boolean was = mOrder != null && !mOrder.isEmpty();
@@ -199,26 +220,25 @@ public abstract class PhotoShowDream extends DreamService {
     /** Decodes the next photo on the loader thread, shows it, and asks for the one after in PHOTO_SLOT. */
     private void nextPhoto() {
         final Handler loader = mLoader;
-        final List<PhotoIndex.Entry> order = mOrder;
+        final List<PhotoMix.Item> order = mOrder;
         if (loader == null || order == null || order.isEmpty()) return;
         if (mNext >= order.size()) {                          // a round is over: the next one with the list as it is now
             load(false);
             return;
         }
         final int tries = order.size();
-        final PhotoStore store = store();
         loader.post(() -> {
             for (int i = 0; i < tries; i++) {
-                final PhotoIndex.Entry e = order.get(mNext % order.size());
+                final PhotoMix.Item e = order.get(mNext % order.size());
                 final int slot = mShown + i;
                 mNext++;
-                Bitmap b = decode(store, e);
+                Bitmap b = decode(e);
                 if (b == null) continue;                      // a broken copy is skipped
                 mH.post(() -> {
                     if (mShow == null) return;
                     mShow.show(b, slot);
                     mShown++;
-                    showCaption(caption(e));
+                    showCaption(caption(e.entry));
                     mH.postDelayed(this::nextPhoto, KenBurns.SLOT_MS);
                 });
                 return;
@@ -226,14 +246,14 @@ public abstract class PhotoShowDream extends DreamService {
         });
     }
 
-    private Bitmap decode(PhotoStore store, PhotoIndex.Entry e) {
+    private Bitmap decode(PhotoMix.Item e) {
         try {
-            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(store.file(e)), (dec, info, src) -> {
+            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(e.file), (dec, info, src) -> {
                 int[] sz = PhotoSize.cover(info.getSize().getWidth(), info.getSize().getHeight(), mW, mH2, KenBurns.ZOOM);
                 dec.setTargetSize(sz[0], sz[1]);
             });
         } catch (Throwable t) {
-            Log.w(PhotoJob.TAG, "screensaver: " + e.file + ": " + t);
+            Log.w(PhotoJob.TAG, "screensaver: " + e.entry.file + ": " + t);
             return null;
         }
     }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">Siyah karede ışığı kapat (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">Görüntünün tamamı art arda üç kare boyunca siyah olursa ışık kapanır ve siyah gerçek siyah olur. Görüntü olan ilk kare ışığı hemen yeniden açar. Ekranda bir menü varken ışık açık kalır. Beta: korumalı yayınlar görülmeyebilir, o zaman ışık sadece açık kalır.</string>
+</resources>

@@ -1,0 +1,26 @@
+Lumen OS: pairing a device without a name or class no longer stops Bluetooth.
+
+BondStateMachine.isSkipConfirmationAccessory called device.getName().equals(...) and getBluetoothClass().getDeviceClass()
+before either is known for many remotes and keyboards, and the NullPointerException stopped the Bluetooth process during
+pairing (5 HB units, beta21..beta35). A device without a name or class is no listed accessory. Every model.
+
+--- a/packages/modules/Bluetooth/android/app/src/com/android/bluetooth/btservice/BondStateMachine.java	2026-12-07 06:05:42
++++ b/packages/modules/Bluetooth/android/app/src/com/android/bluetooth/btservice/BondStateMachine.java	2026-12-07 06:05:42
+@@ -467,9 +467,15 @@
+     };
+ 
+     private boolean isSkipConfirmationAccessory(BluetoothDevice device) {
++        // Lumen OS: a device without a name or class (not known yet while it bonds) is no listed accessory; the
++        // old order threw a NullPointerException and stopped the Bluetooth process during pairing.
++        BluetoothClass deviceClass = device.getBluetoothClass();
++        if (deviceClass == null) {
++            return false;
++        }
+         for (Pair<String, Integer> entry : accConfirmSkip) {
+-            if (device.getName().equals(entry.first)
+-                    && device.getBluetoothClass().getDeviceClass() == entry.second) {
++            if (entry.first.equals(device.getName())
++                    && deviceClass.getDeviceClass() == entry.second) {
+                 return true;
+             }
+         }

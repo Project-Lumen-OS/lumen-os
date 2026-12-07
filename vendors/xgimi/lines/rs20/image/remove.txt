@@ -13,3 +13,8 @@ system/etc/xgimi/z9x_poweroff.sh	its script
 system/etc/init/z9x_audio.rc	the 1.0.9 click curve copy (lumen-audio StockVolume, as the Z9X 1.1.0 recipe)
 system/etc/xgimi/audio_policy_engine_stream_volumes.xml	its curve file
 system/product/overlay/EmulatorTetheringConfigOverlay.apk	the emulator's tether list outranks the vendor TetheringRROOverlay (ap0)
+system/app/LumenBridgeHome	the org.z9x.home data bridge of the 1.0.8 rename: Lumen OS 1.1.0 imports nothing from it (as the X50 and the Z9X 1.1.0 images)
+system/app/LumenBridgeSetup	the org.z9x.setup data bridge of the 1.0.8 rename (as LumenBridgeHome)
+system/app/LumenBridgeTvInput	the org.z9x.tvinput data bridge of the 1.0.8 rename (as LumenBridgeHome)
+system/app/LumenBridgeAirPlay	the org.z9x.airplay data bridge of the 1.0.8 rename (as LumenBridgeHome)
+system/product/overlay/Z9xDeviceConfigOverlay.apk	the Z9X 1.0.8 DeviceConfig RRO: its two items equal what the framework already gives (as the X50 and the Z9X 1.1.0 images)

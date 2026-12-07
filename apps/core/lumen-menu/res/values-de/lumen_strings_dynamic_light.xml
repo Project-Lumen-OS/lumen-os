@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Dynamischer Laser (beta)</string>
+    <string name="lumen_m_dl_subtle">Dezent</string>
+    <string name="lumen_m_dl_aggressive">Stark</string>
+    <string name="lumen_m_dl_deep">Tiefschwarz</string>
+    <string name="lumen_qpd_tip_dynamic_light">In dunklen Szenen gibt der Laser weniger Licht für tieferes Schwarz, in hellen Szenen kommt Ihre volle Helligkeit zurück, nie mehr. Dezent dimmt am wenigsten, Tiefschwarz am stärksten. Das eigene dynamische Schwarz des Projektors ist dabei aus; HDR, 3D und Spielmodus behalten das normale Licht. Beta: Geschützte Streams sind eventuell nicht sichtbar, dann bleibt das Licht einfach wie eingestellt.</string>
+</resources>

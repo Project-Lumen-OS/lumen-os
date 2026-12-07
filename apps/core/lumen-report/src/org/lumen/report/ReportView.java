@@ -83,6 +83,16 @@ final class ReportView {
         return 0f;
     }
 
+    /**
+     * The collecting steps of a report (ReportCollector) in their order. The image's log helper, the system log it
+     * gave and the kept starts (the persistent log of the last starts, ~200 000 lines a start, each line scrubbed) are
+     * three steps: as one step 3 of 9 the bar stood still for about a minute (G0171 LR-AM0H92: "stuck at step 3",
+     * the report still went out).
+     */
+    static final int STEP_PERSONAL = 1, STEP_PROPS = 2, STEP_HELPER = 3, STEP_SYSTEM_LOG = 4, STEP_KEPT_STARTS = 5,
+            STEP_KERNEL = 6, STEP_PREVIOUS_BOOT = 7, STEP_SECTIONS = 8, STEP_DROPBOX = 9, STEP_EXITS = 10, STEP_ZIP = 11,
+            STEPS = 11;
+
     /** The shown step of COLLECTING, 1..steps. */
     static int step(int step, int steps) {
         int n = Math.max(1, steps);

@@ -27,6 +27,13 @@ for m in $(cd "$G/devices" && ls); do
     check "$m: lineage/patches/$s has patches" "ls '$G/lineage/patches/$s/'*.patch"
   done
 done
+for d in "$G"/lineage/bases/*/; do
+  m=lineage/bases/$(basename "$d")
+  check "typed [base] of $m" "python3 -B '$G/tools/devices/layered.py' --typed '$G/$m/base.conf'"
+  for s in $(python3 -B "$G/tools/devices/layered.py" --typed "$G/$m/base.conf" | sed -n 's/^\(lib_\)\{0,1\}patches=//p' | tr ' ' '\n' | sort -u); do
+    check "$m: lineage/patches/$s has patches" "ls '$G/lineage/patches/$s/'*.patch"
+  done
+done
 for p in "$G"/lineage/patches/*/*.patch; do
   case $p in */dsu/*|*/wifi/*|*/hdmi/*) ;; *)
     check "root-relative ${p#"$G"/lineage/patches/}" \
@@ -60,7 +67,7 @@ refuse "a kind without types refused" "python3 -B '$G/tools/devices/layered.py' 
 
 # ---- 2. plans (HOME and LINEAGE fixed; the repository path printed as <repo>)
 plan() { HOME=/h LINEAGE=/L JOBS= BASE_OUT= BASE_MEM= bash "$B" plan "$@" | sed "s#$G#<repo>#g" | grep -v -E '^(patch|file|docker) '; }
-P6="kernel-compat sf tvinput input bt"
+P6="kernel-compat sf tvinput input bt settings"
 want() { printf '%s\n' "$@" > "$T/want"; }
 want "base g0082 system" "product gsi_tv_arm64" \
   "env WITH_DEXPREOPT=true WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true SKIP_ABI_CHECKS=true ALLOW_MISSING_DEPENDENCIES=true" \
@@ -77,6 +84,12 @@ check "plan g0058 lib" "plan g0058 lib | diff '$T/want' -"
 want "base g0155 system" "product gsi_tv_arm" "$E6 OVERRIDE_ENABLE_UFFD_GC=true" "make m -j18 systemimage apksigner" "attempts 6"
 check "plan g0155 system" "plan g0155 system | diff '$T/want' -"
 refuse "no lib build of g0155" "bash '$B' plan g0155 lib" "has no lib build"
+# the shared bases of lineage/bases (a TABLE folder): the arm64 base of every arm64 model, its patch sets in order
+check "plan lineage/bases/arm64" "HOME=/h bash '$B' plan lineage/bases/arm64 | grep -qx 'product gsi_tv_arm64'"
+check "patch sets in order (arm64)" "[ \"\$(HOME=/h bash '$B' plan lineage/bases/arm64 | sed -n 's#^patch \\([^/]*\\)/.*#\\1#p' | uniq | tr '\\n' ' ')\" = 'tvinput codec2 hdmi wifi ' ]"
+check "a TABLE folder names the container and the out folder" "HOME=/h LINEAGE=/L bash '$B' plan lineage/bases/arm64 | grep '^docker ' | grep -q -- '--name lumen-base-arm64-system .*-v /h/lumen-base/arm64-system:/out'"
+check "BASE_NICE runs the build niced in the container" "HOME=/h LINEAGE=/L BASE_NICE=19 bash '$B' plan lineage/bases/arm64 | grep '^docker ' | grep -q -- ' lineage-builder nice -n 19 bash /base.sh inside '"
+refuse "a folder without a base table" "bash '$B' plan devices/g0111" "devices/g0111: no valid"
 check "patch sets in order (g0155)" "[ \"\$(HOME=/h bash '$B' plan g0155 | sed -n 's#^patch \([^/]*\)/.*#\1#p' | uniq | tr '\n' ' ')\" = '$P6 codec2 ' ]"
 check "tree build mounts the tree read-write, no out" \
   "HOME=/h LINEAGE=/L bash '$B' plan g0082 | grep '^docker ' | grep -q -- '-v /L:/src -v ' && ! HOME=/h LINEAGE=/L bash '$B' plan g0082 | grep -q ':/out'"
@@ -131,6 +144,36 @@ check "overlay: a refused run prints nothing, leaves no sha256 list" \
   "[ -z \"\$(bash '$OV' '$O/src' '$O/out' two 2>/dev/null)\" ] && [ ! -e '$O/out/overrides.sha256' ]"
 rm "$O/src/a/g.txt"
 refuse "overlay: file missing in SRC" "bash '$OV' '$O/src' '$O/out' three" "a/g.txt is not in"
+mkdir -p "$O/lineage/patches/four" "$O/lineage/patches/five" "$O/src/c/d"; printf 'k\n' > "$O/src/c/keep.txt"
+printf 'old\n' > "$O/src/c/d/deep.txt"
+cat > "$O/lineage/patches/four/0001-new.patch" <<'EOF'
+--- a/a/b/f.txt
++++ b/a/b/f.txt
+@@ -1,3 +1,3 @@
+ l1
+-l2
++M2
+ l3
+diff -ruN a/a/b/n.txt b/a/b/n.txt
+--- a/a/b/n.txt
++++ b/a/b/n.txt
+@@ -0,0 +1 @@
++new
+--- a/c/n2.txt
++++ b/c/n2.txt
+@@ -0,0 +1 @@
++new2
+EOF
+cat > "$O/lineage/patches/five/0001-newdir.patch" <<'EOF'
+--- a/z/n.txt
++++ b/z/n.txt
+@@ -0,0 +1 @@
++n
+EOF
+check "overlay: a created file mounts its folder whole (patched copies kept, subfolders too)" \
+  "out=\$(bash '$OV' '$O/src' '$O/out' four) && [ \"\$out\" = '-v $O/out/overrides/a/b:/src/a/b:ro -v $O/out/overrides/c:/src/c:ro ' ] && [ \"\$(cat '$O/out/overrides/a/b/f.txt' | tr '\\n' ' ')\" = 'l1 M2 l3 ' ] && [ \"\$(cat '$O/out/overrides/a/b/n.txt')\" = new ] && [ \"\$(cat '$O/out/overrides/c/d/deep.txt')\" = old ] && [ \"\$(cat '$O/out/overrides/c/keep.txt')\" = k ] && [ ! -e '$O/src/a/b/n.txt' ]"
+check "overlay: the folders' files are in the sha256 list" "grep -q '  c/d/deep.txt\$' '$O/out/overrides.sha256' && grep -q '  a/b/n.txt\$' '$O/out/overrides.sha256'"
+refuse "overlay: a new file in a folder SRC lacks" "bash '$OV' '$O/src' '$O/out' five" "z/n.txt is new and its folder z is not in"
 
 # ---- 4. inside, with a fake build/envsetup.sh (breakfast and m record what they got)
 F=$T/fake; mkdir -p "$F/src/build" "$F/out"

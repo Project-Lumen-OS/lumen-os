@@ -1771,6 +1771,20 @@ mut d3_trigger_no_look "$PA/X50AiPq.java" "            if (PictureHolds.threeD()
 # the engine of Turn off DBLE in 3D, off = stock); the engine's own mutants are in lumen-aipq/test/mutate.py. No mutant
 # drops its 3D read (PictureHoldTable.rbe3d's in3d): ThreeDBlack reads in3d only in held(), for the hold of Same contrast
 # and DBLE everywhere, and the rainbow engine has no hold (ThreeDBlack.antiRbe), so the mutant is equivalent.
+# Full frame to black (beta): the row of every MT9681 model (X50Features.BASE), its read and its write (X50BlackFrame)
+mut bf_row_never "$PA/X50Features.java" "            FeatureId.PICTURE_BLACK_FRAME,
+" ""
+mut bf_read_always_off "$PA/X50PictureRows.java" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, X50BlackFrame.on());" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, false);"
+mut bf_write_refused "$PA/X50PictureRows.java" "                return check(X50BlackFrame.option(onOff(value)));" "                return Result.refused(R_UNAVAILABLE, readNow());"
+mut bf_write_ignores_store "$PA/X50BlackFrame.java" "        boolean done = sOption.set(on);" "        boolean done = true; sOption.set(on);"
+# Dynamic laser (beta): the row of every MT9681 model (X50Features.BASE), its read and its write (X50DynamicLight)
+mut dl_row_never "$PA/X50Features.java" "            FeatureId.PICTURE_DYNAMIC_LIGHT};" "            };"
+mut dl_read_always_off "$PA/X50PictureRows.java" "        if (dynamicLightRow()) b.put(FeatureId.PICTURE_DYNAMIC_LIGHT, X50DynamicLight.token());" "        if (dynamicLightRow()) b.put(FeatureId.PICTURE_DYNAMIC_LIGHT, X50DynamicLight.OFF);"
+mut dl_write_refused "$PA/X50PictureRows.java" "                return check(X50DynamicLight.option(v));" "                return Result.refused(R_UNAVAILABLE, readNow());"
+mut dl_unknown_is_off "$PA/X50PictureRows.java" "                if (v < 0) throw new IllegalArgumentException(\"dynamic laser \" + value);" "                if (v < 0) v = 0;"
+mut dl_token_shifted "$PA/X50DynamicLight.java" "        for (int i = 0; i < sTuning.presets.size(); i++) if (sTuning.presets.get(i).name.equals(token)) return i + 1;" "        for (int i = 0; i < sTuning.presets.size(); i++) if (sTuning.presets.get(i).name.equals(token)) return i;"
+mut dl_read_first_preset "$PA/X50DynamicLight.java" "        DynamicLight.Preset p = sTuning.preset(value());" "        DynamicLight.Preset p = sTuning.preset(value() == 0 ? 0 : 1);"
+mut dl_write_ignores_store "$PA/X50DynamicLight.java" "        boolean done = sOption.set(v);" "        boolean done = true; sOption.set(v);"
 mut r3_row_never "$PH" "            s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);" ""
 mut r3_row_without_rbe "$PH" "        if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {" "        if (rows.contains(FeatureId.PICTURE_3D)) {"
 mut r3_use_no_engine "$PH" "        sRbe3d = ThreeDBlack.antiRbe(s);

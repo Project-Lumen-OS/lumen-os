@@ -198,14 +198,16 @@ want 'if (MenuSpec.LAMP.equals(key) || MenuSpec.allSettingsOnly(key)) return nul
 want 'quickDefaults = QuickDefaults.of(spec, this::tilePresent);' "the default card from the spec's runtime rule (QuickDefaults)"
 want 'quickShown = QuickLayoutJson.reconcile(quickStored, quickCatalog, quickDefaults);' "the stored menu repaired on every read"
 QD="$HERE/src/org/lumen/menu/quick/QuickDefaults.java"
-grep -qF 'for (MenuSpec.Tile t : spec.roundRow(usable)) {' "$QD" || { echo "FAIL controller: round row from the spec's runtime rule"; bad=1; }
+grep -qF 'for (MenuSpec.Tile t : spec.quickRound) if (usable.test(t.id)) out.add(new Placement(t.id, Presentation.ROUND));' "$QD" || { echo "FAIL controller: round row from the simple menu's buttons (owner 2026-12-07)"; bad=1; }
 want 'if (has(FeatureId.PICTURE_3D)) threeDPopup();' "the 3D popup only with the feature"
 order=$(sed -n '/TILE_ROWS = {/,/^    };/p' "$SP" | grep -o '{SMALL, [A-Za-z0-9_.]*\(, [A-Za-z0-9_.]*\)*}\|{WIDE, [A-Za-z0-9_.]*}' | tr '\n' ' ')
 exp='{WIDE, FeatureId.KEYSTONE_AK_NOW} {SMALL, KEYSTONE} {SMALL, FeatureId.ZOOM, FeatureId.ZOOM_DIGITAL} {WIDE, PICTURE} {SMALL, SOUND} {SMALL, FOCUS} {WIDE, FeatureId.INPUT} {SMALL, FeatureId.BLUETOOTH} {SMALL, FeatureId.PICTURE_3D, FeatureId.NETWORK} {WIDE, GAME} {SMALL, PROJECTION, null, YIELDS} {SMALL, FeatureId.MIRRORING} {SMALL, FeatureId.EYE} '
 [ "$order" = "$exp" ] || { echo "FAIL controller: tile order"; echo "$order"; bad=1; }
 grep -q 'USB_FILES\|usb_files' "$SP" && { echo "FAIL MenuSpec: a USB tile"; bad=1; }
-# the card is MenuSpec.cardRows over what is usable now: mirroring only with its receiver; the theme button always
-grep -qF 'for (List<MenuSpec.Tile> row : spec.cardRows(usable)) {' "$QD" || { echo "FAIL controller: card rows from MenuSpec.cardRows"; bad=1; }
+# the card a new user sees is the simple menu's two rows over what is usable now (2026-12-07); layout D's
+# tiles (mirroring only with its receiver) stay in the editor's catalogue; the theme button always
+grep -qF 'for (List<MenuSpec.Tile> row : spec.quickRows) {' "$QD" && grep -qF 'if (!MenuSpec.GENERAL.equals(t.id) && !usable.test(t.id)) continue;' "$QD" \
+  || { echo "FAIL controller: card rows from MenuSpec.quickRows"; bad=1; }
 want 'if (has(FeatureId.MIRRORING) && QpdMirror.installed(app)) {' "mirroring popup gated on the receiver"
 want 'if (FeatureId.MIRRORING.id.equals(id)) return mirror != null;' "mirroring tile only with the receiver"
 want 'if (MenuSpec.GENERAL.equals(id) || MenuSpec.THEME.equals(id) || QuickCatalog.EDIT.equals(id)) return true;' \

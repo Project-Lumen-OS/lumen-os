@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Динамикалық лазер (beta)</string>
+    <string name="lumen_m_dl_subtle">Жұмсақ</string>
+    <string name="lumen_m_dl_aggressive">Күшті</string>
+    <string name="lumen_m_dl_deep">Терең қара</string>
+    <string name="lumen_qpd_tip_dynamic_light">Қараңғы сахналарда лазер әлсізірек жарықтайды, қара тереңірек болады; жарық сахналарда жарықтығыңыз толық қайтады, одан артық емес. Жұмсақ ең аз, Терең қара ең көп күңгірттейді. Ол жұмыс істеп тұрғанда проектордың өз динамикалық қарасы өшірулі; HDR, 3D және ойын режимінде жарық қалыпты. Beta: қорғалған ағындар көрінбеуі мүмкін, онда жарық орнатылғандай қалады.</string>
+</resources>

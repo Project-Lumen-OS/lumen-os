@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Laser dinâmico (beta)</string>
+    <string name="lumen_m_dl_subtle">Suave</string>
+    <string name="lumen_m_dl_aggressive">Intenso</string>
+    <string name="lumen_m_dl_deep">Preto profundo</string>
+    <string name="lumen_qpd_tip_dynamic_light">Em cenas escuras o laser dá menos luz para um preto mais profundo; em cenas claras volta todo o seu brilho, nunca mais. Suave escurece o mínimo, Preto profundo o máximo. O preto dinâmico do próprio projetor fica desligado enquanto funciona; HDR, 3D e modo de jogo mantêm a luz normal. Beta: streams protegidos podem não ser vistos, e a luz simplesmente fica como está.</string>
+</resources>

@@ -11,7 +11,7 @@ dsutest	need	hb_dsu_testadb.rc
 lumen	need	hb_model_props.rc	hb_model_props.tsv	hb_model_prop_dapengse.txt	hb_model_prop_dapenghm.txt	hb_model_prop_dapengfhm.txt	model_props.py	props.py	vendor_log_prop.txt
 lumen	need	hb_lumen_prop.txt	privapp-permissions-hbprojector.xml	bootanimation.zip	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	airplay-default-permissions.xml	sysconfig-nogms.xml	hb_audio.rc	hb_audio_policy_engine_stream_volumes.xml	hb_audio_policy_configuration.xml	hb_audio_policy_check.py	hb_vendor_services.rc	nui_fifo.rc	nui_fifo.sh	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3841.idc	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	check_privapp.py	apkinfo.py	z9x_gapps.rc	z9x_gapps.sh	z9x-gapps-sysconfig.xml	gapps_allow.txt	hb_media.rc	privapp-permissions-lumeninfo.xml	hb_bt.rc	hb_bt_sbc.py	lumen_dsu_install.rc	lumen_dsu_install.sh	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml
 lumen	sums	signed_stage
-lumen	listed	signed_stage	pinned/Z9xHome.apk	apps/HbSetup.apk	pinned/Z9xTvInput.apk	pinned/Z9xLineagePlatformOverlay.apk	apps/Z9xAirPlay.apk	apps/HbProjector.apk	apps/HbFrameworkOverlay.apk	apps/LumenInfo.apk	apps/HbTvInput.apk	apps/LumenDsuInstall.apk	base_signed/base_signed.tsv	apps/LumenKeyboard.apk	apps/LumenPackageInstallerOverlay.apk	apps/LumenSystemUIOverlay.apk	apps/LumenMiracast.apk	apps/LumenWifiP2pOverlay.apk	apps/LumenFiles.apk
+lumen	listed	signed_stage	apps/Z9xHome.apk	apps/HbSetup.apk	apps/Z9xLineagePlatformOverlay.apk	apps/Z9xAirPlay.apk	apps/HbProjector.apk	apps/HbFrameworkOverlay.apk	apps/LumenInfo.apk	apps/HbTvInput.apk	apps/LumenDsuInstall.apk	base_signed/base_signed.tsv	apps/LumenKeyboard.apk	apps/LumenPackageInstallerOverlay.apk	apps/LumenSystemUIOverlay.apk	apps/LumenMiracast.apk	apps/LumenWifiP2pOverlay.apk	apps/LumenFiles.apk
 # the click volume file and the audio policy file, each against the pinned HB vendor file of the stock dump here
 lumen	run	audio_click.py	{V130}/vendor/etc/audio_policy_engine_stream_volumes.xml	{in}/hb_audio_policy_engine_stream_volumes.xml
 lumen	run	hb_audio_policy_check.py	{V130}/vendor/etc	{in}/hb_audio_policy_configuration.xml
@@ -105,7 +105,7 @@ lumen	install	0644	Vendor_9999_Product_0777.kl	{sys}/product/usr/keylayout/Vendo
 lumen	install	0644	Vendor_000d_Product_3841.idc	{sys}/product/usr/idc/Vendor_000d_Product_3841.idc
 lumen	link_is	{sys}/product/media/bootanimation-dark.zip	bootanimation.zip
 lumen	install	0644	bootanimation.zip	{sys}/product/media/bootanimation.zip
-lumen	install	0644	signed_stage/pinned/Z9xHome.apk	{sys}/priv-app/Z9xHome/Z9xHome.apk
+lumen	install	0644	signed_stage/apps/Z9xHome.apk	{sys}/priv-app/Z9xHome/Z9xHome.apk
 # Files (apps/files, org.lumen.files): the file manager of every model in place of the stock one; a priv-app, so the
 # package installer takes its APKs as a trusted source (one confirm window), no privileged permission, no permissions file
 lumen	install	0644	signed_stage/apps/LumenFiles.apk	{sys}/priv-app/LumenFiles/LumenFiles.apk
@@ -123,7 +123,7 @@ lumen	install	0644	signed_stage/apps/LumenMiracast.apk	{sys}/priv-app/LumenMirac
 lumen	install	0644	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml
 lumen	install	0644	lumen-miracast-default-permissions.xml	{sys}/etc/default-permissions/lumen-miracast-default-permissions.xml
 lumen	install	0644	signed_stage/apps/LumenWifiP2pOverlay.apk	{sys}/product/overlay/LumenWifiP2pOverlay.apk
-lumen	install	0644	signed_stage/pinned/Z9xLineagePlatformOverlay.apk	{sys}/product/overlay/Z9xLineagePlatformOverlay.apk
+lumen	install	0644	signed_stage/apps/Z9xLineagePlatformOverlay.apk	{sys}/product/overlay/Z9xLineagePlatformOverlay.apk
 lumen	install	0644	signed_stage/apps/HbFrameworkOverlay.apk	{sys}/product/overlay/HbFrameworkOverlay.apk
 # the system package installer in the Lumen look (apps/overlays/packageinstaller, static RRO, no dex): the GSI's TV
 # theme puts the uninstall guided step into a floating dialog (one letter per line), this overlay fixes it for every model
@@ -155,6 +155,12 @@ lumen	install	0644	hb_audio.rc	{sys}/etc/init/hb_audio.rc
 lumen	install	0644	hb_audio_policy_engine_stream_volumes.xml	{sys}/etc/xgimi/hb_audio_policy_engine_stream_volumes.xml
 lumen,!pub	install	0644	hb_audio_policy_configuration.xml	{sys}/etc/xgimi/hb_audio_policy_configuration.xml
 lumen	install	0644	hb_vendor_services.rc	{sys}/etc/init/hb_vendor_services.rc
+# the vendor's USB fast connect once more after the boot (vendors/xgimi/image/vendor_fast_connect.rc): stock
+# fast_connect sets USB persist on the G0148 AIC8800 combo before its firmware load plugs it in again, so the final
+# device had persist 0 and was dropped and found again at every wake (Bluetooth Hardware Error 0xfa, aic_btusb panic)
+lumen	need	vendor_fast_connect.rc
+lumen	line	vendor_fast_connect.rc	    start fast_connect
+lumen	install	0644	vendor_fast_connect.rc	{sys}/etc/init/vendor_fast_connect.rc
 # the stock model properties (hb_model_props.rc: the XGIMI init loads vendor/etc/xgimimodelname/<model>/build.prop,
 # LineageOS init does not), one block per model and firmware, each file proven against its stock dump file
 lumen	run	model_props.py	check	{in}	hb_model_props.tsv	V130={V130}	V148={V148}

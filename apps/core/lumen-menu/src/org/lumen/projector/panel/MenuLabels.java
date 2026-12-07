@@ -47,6 +47,7 @@ final class MenuLabels {
             case "settings.about": return R.string.lumen_m_about;
             case "dev.system_info": return R.string.lumen_m_system_info;
             case "dev.network_adb": return R.string.lumen_m_network_adb;
+            case "settings.network_control": return R.string.lumen_m_netapi;
             case "dev.android": return R.string.lumen_m_android_dev;
             case "signal.panel": return R.string.lumen_m_signal;
             case "sensors.panel": return R.string.lumen_m_sensors;
@@ -88,6 +89,8 @@ final class MenuLabels {
             case "picture.color_opt": return R.string.lumen_m_color_opt;
             case "picture.hdr_mapping": return R.string.lumen_m_hdr_mapping;
             case "picture.keep_contrast": return R.string.lumen_m_keep_contrast;
+            case "picture.black_frame": return R.string.lumen_m_black_frame;
+            case "picture.dynamic_light": return R.string.lumen_m_dynamic_light;
             case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d;
             case "picture.native_fps_off_3d": return R.string.lumen_m_native_fps_off_3d;
             case "picture.anti_rbe_off_3d": return R.string.lumen_m_anti_rbe_off_3d;
@@ -169,6 +172,9 @@ final class MenuLabels {
             case "keystone.wall_color": return R.string.lumen_wallcolor_title;
             case "keystone.color_uniformity": return R.string.lumen_m_color_uniformity;
             case "lamp": return R.string.lumen_m_panel_lamp;
+            case "picture.3d_page": return R.string.lumen_m_page_3d;
+            case "connections.hdmi": return R.string.lumen_m_page_hdmi;
+            case "settings.appearance": return R.string.lumen_m_page_appearance;
             case "picture.3d": return R.string.lumen_m_3d_title;
             case "picture.ai_contrast": return R.string.lumen_m_panel_ai_contrast;
             case "picture.aspect": return R.string.lumen_m_panel_aspect;
@@ -278,6 +284,8 @@ final class MenuLabels {
             case "picture": return R.string.lumen_m_panel_sec_picture;
             case "projection": return R.string.lumen_m_panel_projection_mode;
             case "sound": return R.string.lumen_m_panel_sec_sound;
+            case "screen": return R.string.lumen_m_area_screen;
+            case "connections": return R.string.lumen_m_area_connections;
             default: return 0;
         }
     }
@@ -294,6 +302,7 @@ final class MenuLabels {
     static int category(String id) {
         switch (id) {
             case "projection": return R.string.lumen_m_panel_tile_projection;
+            case "general": return R.string.lumen_m_hdr_system;           // the simple menu's System page (2026-12-07)
             default: return section(id);
         }
     }
@@ -307,7 +316,7 @@ final class MenuLabels {
             case "general": return R.string.lumen_m_panel_all_settings;
             case "input": return R.string.lumen_m_panel_tile_input;
             case "keystone": return R.string.lumen_m_panel_tile_keystone;
-            case "picture": return R.string.lumen_m_panel_sec_picture;
+            case "picture": return R.string.lumen_m_tile_picture_mode;    // the simple menu's Picture mode tile
             case "projection": return R.string.lumen_m_panel_tile_projection;
             case "sound": return R.string.lumen_m_panel_sec_sound;
             case "bluetooth": return R.string.lumen_qpd_bluetooth;
@@ -349,6 +358,10 @@ final class MenuLabels {
             case "mirroring": return R.drawable.lumen_qpd_ic_mirror;
             case "network": return R.drawable.lumen_qpd_ic_wifi;
             case "picture": return R.drawable.lumen_qpd_ic_pic;
+            case "picture.3d_page": return R.drawable.lumen_qpd_ic_3d;
+            case "connections.hdmi": return R.drawable.lumen_qpd_ic_src;
+            case "screen": return R.drawable.lumen_qpd_ic_kst;
+            case "connections": return R.drawable.lumen_qpd_ic_wifi;
             case "picture.3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.dble_off_3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.native_fps_off_3d": return R.drawable.lumen_qpd_ic_3d;
@@ -383,6 +396,8 @@ final class MenuLabels {
             case "picture.dynamic_contrast":
             case "picture.local_contrast":
             case "picture.keep_contrast": return R.drawable.lumen_qpd_ic_dcontrast;
+            case "picture.black_frame": return R.drawable.lumen_qpd_ic_dcontrast;
+            case "picture.dynamic_light": return R.drawable.lumen_qpd_ic_sun;
             case "picture.color_temp": return R.drawable.lumen_qpd_ic_ctemp;
             case "picture.gamma":
             case "picture.gamma_index": return R.drawable.lumen_qpd_ic_gamma;
@@ -589,6 +604,11 @@ final class MenuLabels {
             case "eye.elder_color|medium": return R.string.lumen_m_level_medium;
             case "eye.elder_color|high": return R.string.lumen_m_level_high;
             case "picture.noise|auto": return R.string.lumen_m_panel_auto;
+            case "picture.dynamic_light|off": return R.string.lumen_m_panel_off;
+            case "picture.dynamic_light|subtle": return R.string.lumen_m_dl_subtle;
+            case "picture.dynamic_light|balanced": return R.string.lumen_gm_snd_4;
+            case "picture.dynamic_light|aggressive": return R.string.lumen_m_dl_aggressive;
+            case "picture.dynamic_light|deep": return R.string.lumen_m_dl_deep;
             case "picture.color_temp|balanced": return R.string.lumen_m_ct_balanced;
             case "picture.gamma|bt1886": return R.string.lumen_m_gamma_bt1886;
             case "picture.gamma|st2084": return R.string.lumen_m_gamma_st2084;
@@ -687,6 +707,8 @@ final class MenuLabels {
         switch (hint) {
             case "focus_guide_front": return R.string.lumen_qpd_tip_focus_guide_front;
             case "focus_guide_side": return R.string.lumen_qpd_tip_focus_guide;
+            case "black_frame": return R.string.lumen_qpd_tip_black_frame;
+            case "dynamic_light": return R.string.lumen_qpd_tip_dynamic_light;
             default: return 0;
         }
     }

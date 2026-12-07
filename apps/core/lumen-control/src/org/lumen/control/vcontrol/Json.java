@@ -174,7 +174,10 @@ public final class Json {
         return w.matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?");
     }
 
-    /** An object written in the order its fields are put; a null field is left out, as Gson leaves it out. */
+    /**
+     * An object written in the order its fields are put; a null field is left out, as Gson leaves it out. A List value
+     * is written as an array (the network API's lists; the stock protocol never puts one).
+     */
     public static final class Obj {
         private final StringBuilder b = new StringBuilder("{");
         private boolean first = true;
@@ -185,13 +188,31 @@ public final class Json {
             first = false;
             quote(b, name);
             b.append(':');
-            if (value instanceof String) quote(b, (String) value);
-            else b.append(value instanceof Obj ? value.toString() : String.valueOf(value));
+            value(b, value);
             return this;
         }
 
         @Override public String toString() {
             return b + "}";
+        }
+    }
+
+    /** A value: a String quoted, a List as an array of such values, an Obj, a number or a boolean as written. */
+    static void value(StringBuilder b, Object v) {
+        if (v instanceof String) {
+            quote(b, (String) v);
+        } else if (v instanceof List) {
+            b.append('[');
+            boolean first = true;
+            for (Object e : (List<?>) v) {
+                b.append(first ? "" : ",");
+                first = false;
+                if (e == null) b.append("null");
+                else value(b, e);
+            }
+            b.append(']');
+        } else {
+            b.append(String.valueOf(v));
         }
     }
 

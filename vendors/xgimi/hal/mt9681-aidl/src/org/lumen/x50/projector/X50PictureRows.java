@@ -103,6 +103,12 @@ final class X50PictureRows extends X50Rows {
     /** The option Turn off Original frame rate in 3D: this model's row (X50Features.featuresOf), the motion row's calls. */
     private boolean frameOff3dRow() { return features.contains(FeatureId.PICTURE_NATIVE_FPS_OFF_3D) && env.picture != null; }
 
+    /** The option Full frame to black (beta): this model's row (a stock frame capture service, mt9681.menu.json). */
+    private boolean blackFrameRow() { return features.contains(FeatureId.PICTURE_BLACK_FRAME); }
+
+    /** The option Dynamic laser (beta): this model's row (the frame capture and the runtime light, mt9681.menu.json). */
+    private boolean dynamicLightRow() { return features.contains(FeatureId.PICTURE_DYNAMIC_LIGHT); }
+
     /** The option Turn off DBLE in 3D: this model's row (the 3D row and a dynamic black switch, X50Features.featuresOf). */
     private boolean dbleOff3dRow() { return features.contains(FeatureId.PICTURE_DBLE_OFF_3D) && env.pro != null; }
 
@@ -248,6 +254,8 @@ final class X50PictureRows extends X50Rows {
             if (extra(FeatureId.PICTURE_ANTI_RBE_MODE)) readRbeMode(x, on);
         });
         if (keepRow()) b.on(FeatureId.PICTURE_KEEP_CONTRAST, PictureHolds.on());
+        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, X50BlackFrame.on());
+        if (dynamicLightRow()) b.put(FeatureId.PICTURE_DYNAMIC_LIGHT, X50DynamicLight.token());
     }
 
     /**
@@ -335,6 +343,16 @@ final class X50PictureRows extends X50Rows {
                 // the vendor link rainbow_reduction_status -> dynamic_black_sw: the user's option puts the held one back
                 PictureHolds.after(PictureHoldTable.black(hal, env.pro, env.threeD));
                 return check(on == want);
+            }
+            case PICTURE_BLACK_FRAME: {                                    // Lumen option, off = stock (BlackFrame)
+                if (!blackFrameRow()) return Result.refused(R_UNAVAILABLE, readNow());
+                return check(X50BlackFrame.option(onOff(value)));
+            }
+            case PICTURE_DYNAMIC_LIGHT: {                                  // Lumen option, off = stock (DynamicLight)
+                if (!dynamicLightRow()) return Result.refused(R_UNAVAILABLE, readNow());
+                int v = X50DynamicLight.choice(value);
+                if (v < 0) throw new IllegalArgumentException("dynamic laser " + value);
+                return check(X50DynamicLight.option(v));
             }
             case PICTURE_KEEP_CONTRAST: {
                 if (!keepRow()) return Result.refused(R_UNAVAILABLE, readNow());

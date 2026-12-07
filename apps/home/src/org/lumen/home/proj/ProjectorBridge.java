@@ -183,6 +183,7 @@ public final class ProjectorBridge {
     /** Notified by the projector app whenever one of the battery values changes. */
     public static final Uri DEVICE_BATTERY_URI = Uri.parse("content://" + DEVICE_AUTHORITY + "/battery");
     private static volatile int sDevice;   // 0 = not looked up yet, 1 = there, -1 = none (looked up once)
+    private static volatile int sApp;      // the projector app: 0 = not looked up yet, 1 = there, -1 = none
 
     /** The internal battery as the projector app reports it. Immutable. */
     public static final class Battery {
@@ -194,6 +195,27 @@ public final class ProjectorBridge {
             this.level = level;
             this.adapter = adapter;
             this.charging = charging;
+        }
+    }
+
+    /**
+     * True when this image has its projector app ({@link #projector()}) as a system app. A PackageManager lookup only,
+     * once per process (the app comes with the image); a failed lookup is not remembered. False on an image whose
+     * vendor layer brings no projector app yet: Home then offers no tile that would talk to it.
+     */
+    public static boolean hasProjectorApp(Context c) {
+        int d = sApp;
+        if (d != 0) return d > 0;
+        try {
+            ApplicationInfo ai = c.getPackageManager().getApplicationInfo(projector(), 0);
+            boolean ok = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+            sApp = ok ? 1 : -1;
+            return ok;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            sApp = -1;
+            return false;
+        } catch (Throwable t) {
+            return false;
         }
     }
 

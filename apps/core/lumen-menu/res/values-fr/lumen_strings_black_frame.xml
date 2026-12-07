@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">Éteindre la lumière sur image noire (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">Quand toute l\'image est noire pendant trois images de suite, la lumière s\'éteint et le noir devient un vrai noir. La première image avec du contenu la rallume aussitôt. Tant qu\'un menu est affiché, la lumière reste allumée. Beta : les flux protégés peuvent ne pas être vus, la lumière reste alors simplement allumée.</string>
+</resources>

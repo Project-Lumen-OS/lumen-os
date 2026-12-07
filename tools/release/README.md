@@ -9,7 +9,11 @@ script here calls a path that is not in the tree: `tools/arch/dead_paths.sh` (a 
 caller.
 
 The build host is the `host` of the model's build table (`devices/<code>/model.toml` or its family file: builder-ryzen,
-`xgimi-ryzen`, for every model but the Z9X since 2026-12-06; `IMAGE_HOST` overrides it for one run).
+`xgimi-ryzen`, for every model but the Z9X since 2026-12-06; `IMAGE_HOST` overrides it for one run). builder-ryzen has
+no sudo: the compose runs rootless there (tools/build/README.md "Rootless"), with the sudo path's bytes on the same
+host. Across hosts an erofs image can still differ in the numbers of its shared xattrs (mkfs.erofs 1.7.1 numbers them
+in the order the host's file system lists a folder; owners, modes, labels and contents are the same), so a byte
+compare of two builds runs both on one host.
 
 | step | host | command |
 |---|---|---|
@@ -31,6 +35,16 @@ The build host is the `host` of the model's build table (`devices/<code>/model.t
 
 `KIT` layout: the assets of `model.py ASSETS` (images as hard links into the build output), `notes.md`, and for a model
 with updates `channel/update-<channel>.json` for every channel of `CHANNEL_LIST` (each signed by `sign.sh`).
+
+Three kinds of release (`model.py KIND`, from the registry's `ota_engine`): `ota` (update_engine updates: image, full
+package, deltas, channel files), `trial` (Lumen OS Live only: `system_dsu.img` + `trial.sh`) and `computer` (updates
+over the USB cable, `recovery-block`, the Play 6: the image, its SHA256SUMS signed with the model's key and the computer
+installer zip of that image, no channel file). A computer release on the build host: `ota.sh kit CODENAME VERSION IMAGE
+OUT KIT NOTES` (image link, SHA256SUMS, notes), `sign.sh` on the Mac, then `ota.sh installer CODENAME VERSION IMAGE OUT
+KIT` (`release/ota/pack_installer.sh` from the public export's `installer/`, `INSTALLER_DIR`), `verify.sh` (the zip
+must pair with the image) and `publish.sh`. The Play 6 image of a version is its recipe's release variant
+(`build.py plan g0058 1.0.10-beta5 --release`: adb needs authorisation, USB debugging off, what
+`release/image/release_image.sh` made of the tested tN images of play6-1.0.10-beta1 .. 1.0.10).
 
 The channels are model data (`model.py`): the Lumen Installer's beta channel (catalog `beta_manifest`) and the
 updater's staging channel (ota `stage_channel`). The X50 line has two files (`<wire>-beta` in the Installer shape,

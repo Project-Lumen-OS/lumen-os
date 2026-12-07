@@ -1,7 +1,10 @@
 # The JMGO feature properties the stock KD11CN system loads at every boot (its /system/build.prop, 1.1.52.6, sha256
-# 4c40f52d6875c8d6bfffd8ed297fd2c1e01d113d2009c93b66f20bbfc586c5f3): every jmgo.* line of that file, nothing else (the identity keys stay Lumen's, persist.jmgo.* and the
-# shark root channel are left out). Lumen's image appends them to its product build.prop, as the X50 line does with
-# XGIMI's model file, so a vendor service that reads one finds the stock value.
+# 4c40f52d6875c8d6bfffd8ed297fd2c1e01d113d2009c93b66f20bbfc586c5f3): every jmgo.*, vendor.jmgo.* and persist.vendor.jmgo.*
+# line of that file in its order, nothing else (the identity keys and persist.sys.* stay Lumen's; the file has no
+# persist.jmgo.* line: those, the shark root channel among them, live in the stock /data). Lumen's image appends them to
+# its product build.prop, as the X50 line does with XGIMI's model file, so a vendor service that reads one finds the
+# stock value: the vendor display HAL reads vendor.jmgo.* (mtkhwcomposer: vendor.jmgo.JMGOGIPM.animation, stock 1; its
+# property reads of vendor_jmgo_system_prop in the beta 2 log), the beta 2 image had only the jmgo.* lines.
 jmgo.ai.audio_source=voice_recognition
 jmgo.ai.custom=iflytek
 jmgo.arwen.more.zone=false
@@ -122,3 +125,38 @@ jmgo.value.4kSupport=2
 jmgo.value.battery=0
 jmgo.value.btRemoteName=RemoteControl,JMGO Controller
 jmgo.value.minDigitalZoom=50
+persist.vendor.jmgo.auto_projection_fusion=1
+vendor.jmgo.GIPM.dewarping.code=-2
+vendor.jmgo.JMGOGIPM.animation=1
+vendor.jmgo.aperture_count=2
+vendor.jmgo.arc.port=1
+vendor.jmgo.cert.type=V21507
+vendor.jmgo.delay_time_vrr_2_3d=2000
+vendor.jmgo.dlp.model=dlpc8445
+vendor.jmgo.dlp.support_upgrade_on_shutdown=true
+vendor.jmgo.gaussblue=false
+vendor.jmgo.gipm.framebuffer.format=1
+vendor.jmgo.hal.hdcp.deploy=1
+vendor.jmgo.hdr_vivid=true
+vendor.jmgo.motor_ptz=1
+vendor.jmgo.optical.cal=true
+vendor.jmgo.optical_zoom=true
+vendor.jmgo.os.version=7
+vendor.jmgo.overview.package=com.jmgo.jmgocommonui
+vendor.jmgo.overview.service.intent=com.jmgo.intent.overviewproxyservice
+vendor.jmgo.pictureadvanced=true
+vendor.jmgo.projection_sync.enabled=true
+vendor.jmgo.screen_size=3840x2160
+vendor.jmgo.smart_alignment=1
+vendor.jmgo.smart_display_memory=1
+vendor.jmgo.super.lowlatency=1
+vendor.jmgo.support.ai.sleep=false
+vendor.jmgo.support.als=1
+vendor.jmgo.support.dynamic.tmo=true
+vendor.jmgo.support.image.overlay=true
+vendor.jmgo.support.iot_ir_control=true
+vendor.jmgo.support.op_zoom_by_step=true
+vendor.jmgo.support_allm_menu=true
+vendor.jmgo.support_auto_location_fusion=true
+vendor.jmgo.support_contrast_auto=true
+vendor.jmgo.support_dynamic_aperture=false

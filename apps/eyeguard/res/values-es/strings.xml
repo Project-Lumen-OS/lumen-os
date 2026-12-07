@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">En los ajustes de protección ocular está elegido el modo Seguimiento, pero %1$s. La imagen se apagó para proteger sus ojos.</string>
     <string name="eye_ok">Aceptar</string>
     <string name="eye_foreign">Esta versión de Lumen OS está hecha para otro modelo de proyector. La protección ocular no puede funcionar aquí, por eso la imagen sigue apagada.</string>
+    <string name="eye_person">Hay alguien cerca del objetivo. El proyector apagó la imagen y la devolverá cuando no haya nadie delante del objetivo.</string>
 </resources>

@@ -101,6 +101,9 @@ public final class X50Menu {
 
             /** The app in front, so a menu over the HDMI input survives the input's own restart (lumen-menu Rehost). */
             @Override public String front() { return KeyReceiver.topPackage(app); }
+
+            /** The home screen: a menu over it closes on HOME instead of coming back (lumen-menu Rehost). */
+            @Override public String home() { return KeyReceiver.homePackage(app); }
         });
         if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> eyeCoverUp(KeyReceiver.topPackage(app))));
         return h;

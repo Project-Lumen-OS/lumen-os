@@ -8,6 +8,8 @@ each model of the registry: what its image is built from is recorded, and any ch
   gate.py [--root GSI] show   --model C                 the record lines the tree gives now
   gate.py [--root GSI] pins   [--model C ...] [--full] [--record]
                                                         the pin rebuild check of each model in pins.tsv (Mac)
+  gate.py [--root GSI] pending [--model C ...]          the release guard: exit 1 while a model's pin folder has
+                                                        pending rows (pin inputs landed after its pin record)
 
 What a record holds (one file per model, the same lines for every model):
   tools   sha256 of the shared build inputs (the APK step: apps/build_apk.sh and build-logic ApkBuilder.kt, apps/sdk,
@@ -380,6 +382,54 @@ def pin_rows_text(rows):
     return "".join("%s  %s\n" % (rows[f], f) for f in sorted(rows, key=lambda f: f.encode()))
 
 
+def as_apk(root, p):   # a path of a renamed folder (apps/app_dirs.tsv) as the same path under apps/<APK name>
+    t = os.path.join(root, "apps/app_dirs.tsv")
+    rows = [ln.rstrip("\n").split("\t") for ln in (open(t, encoding="utf-8") if os.path.isfile(t) else [])
+            if not ln.startswith("#")]
+    for pre in ("apps/overlays/", "apps/"):
+        if p.startswith(pre) and "/" in p[len(pre):]:
+            d, rest = p[len(pre):].split("/", 1)
+            n = next((w[0] for w in rows if len(w) > 1 and w[1] == pre + d), None)
+            if n:
+                return "apps/%s/%s" % (n, rest)
+            if pre == "apps/overlays/":
+                continue
+            break
+    return p
+
+
+def judge_path(root, spec, p):
+    """(what, app) of a changed pin input P: the WHAT of the first rule row of the input spec whose GLOB matches P (a
+    renamed app folder read as apps/<APK name>; no row: image) and the folder under apps/ P is in ('' outside apps/)"""
+    import fnmatch
+    q = as_apk(root, p)
+    what = next((r[1] for r in spec["rule"] if fnmatch.fnmatchcase(q, r[0])), "image")
+    return what, q[len("apps/"):].split("/", 1)[0] if q.startswith("apps/") else ""
+
+
+# The pin folder's pending.tsv: pin inputs that landed on main after the recorded green run, one row per landing and
+# app (APP or * for every pinned app, the branch, main's commit before the landing, what changed). The land job writes
+# the rows (tools/kt/kt pins-pending mark, tools/ci/land.sh), so a branch no longer carries a Mac-made pin record;
+# the next 'gate.py record' on the Mac records them all (each moved next.tsv row proven against the build of the oldest
+# row's commit) and empties the file; until then 'pins' is red and 'pending' refuses a release.
+PENDING = "pending.tsv"
+
+
+def pending_rows(root, folder):
+    p = os.path.join(root, folder, PENDING)
+    return [w for w in (ln.rstrip("\n").split("\t") for ln in (open(p, encoding="utf-8") if os.path.isfile(p) else []))
+            if w[0].strip() and not w[0].startswith("#")]
+
+
+def zip_diff(a, b):
+    """the zip entries whose bytes differ between the APKs A and B, or that only one of them has (B's order first)"""
+    import zipfile
+    with zipfile.ZipFile(a) as za, zipfile.ZipFile(b) as zb:
+        x = {i.filename: (i.CRC, i.file_size) for i in za.infolist()}
+        y = {i.filename: (i.CRC, i.file_size) for i in zb.infolist()}
+    return [n for n in y if x.get(n) != y[n]] + [n for n in x if n not in y]
+
+
 class PinRun:
     def __init__(self, root, c, folder, record, spec_path, full, do_record, rerecord=False):
         self.root, self.c, self.folder, self.record, self.rerecord = root, c, folder, record, rerecord
@@ -423,28 +473,10 @@ class PinRun:
                 got = w[col - 1]
         return got
 
-    def as_apk(self, p):   # a path of a renamed folder (apps/app_dirs.tsv) as the same path under apps/<APK name>
-        t = os.path.join(self.root, "apps/app_dirs.tsv")
-        rows = [ln.rstrip("\n").split("\t") for ln in (open(t, encoding="utf-8") if os.path.isfile(t) else [])
-                if not ln.startswith("#")]
-        for pre in ("apps/overlays/", "apps/"):
-            if p.startswith(pre) and "/" in p[len(pre):]:
-                d, rest = p[len(pre):].split("/", 1)
-                n = next((w[0] for w in rows if len(w) > 1 and w[1] == pre + d), None)
-                if n:
-                    return "apps/%s/%s" % (n, rest)
-                if pre == "apps/overlays/":
-                    continue
-                break
-        return p
-
     def judge(self, changed, apks):
-        import fnmatch
         rebuild, every = [], False
         for st, p in changed:
-            q = self.as_apk(p)
-            what = next((r[1] for r in self.spec["rule"] if fnmatch.fnmatchcase(q, r[0])), "image")
-            first = q[len("apps/"):].split("/", 1)[0] if q.startswith("apps/") else ""
+            what, first = judge_path(self.root, self.spec, p)
             if what == "shared":
                 self.say("  %s %s  (shared build input: every pinned APK is rebuilt)" % (st, p))
                 every = True
@@ -547,6 +579,93 @@ class PinRun:
             return ""
         return sha_file(out)
 
+    def oldest(self, cms):
+        """the full sha of the commit of CMS that every other one descends from (main moves by fast-forward), or ''"""
+        for c in dict.fromkeys(cms):
+            if all(self.sh(["git", "merge-base", "--is-ancestor", c, d]).returncode == 0 for d in cms):
+                return self.sh(["git", "rev-parse", "--verify", "-q", c + "^{commit}"]).stdout.strip()
+        return ""
+
+    def move(self, n, vc, vn, key, pinkey, out, base):
+        """a pending app whose HEAD build moved: its next.tsv row takes the new build when main's commit BASE (before
+        the oldest pending landing, where the record was green) builds exactly the accepted one (the row's, else the
+        pin) and the pin still rebuilds from the row's pin commit (a new row: BASE); the reason names the landed
+        branches and the zip entries that differ from the BASE build"""
+        got, have, want = sha_file(out), sha_file(os.path.join(self.root, self.folder, n + ".apk")), self.pin_of(n)
+        nxt, ncm = self.next_of(n, 3), self.next_of(n, 2)
+        at = self.at_commit(n, base, vc, vn, key)
+        old = os.path.join(self.w, n + ".base.apk")
+        if at:
+            os.replace(os.path.join(self.w, n + ".at.apk"), old)
+        if at != (nxt or have):
+            self.bad("%s %s/%s: rebuilt %s; main %s (before the pending landings) builds %s, not the accepted %s: the "
+                     "build moved before the pending rows (re-record by hand with a per-APK proof)" % (
+                         n, vn, vc, got, base[:9], at or "nothing (%s/%s.at.apk.log)" % (self.w, n), nxt or have))
+            return
+        pc = ncm or base
+        pin = at if pc == base and key == pinkey else self.at_commit(n, pc, vc, vn, pinkey)
+        if not pin or pin != have or (want and pin != want):
+            self.bad("%s %s/%s: the pin does not rebuild from %s (%s, pinned %s)" % (n, vn, vc, pc[:9], pin or "nothing",
+                                                                                    have))
+            return
+        ents = zip_diff(old, out)
+        branches = sorted({w[1] for w in self.pend if len(w) > 1 and w[0] in (n, "*")})
+        why = "%s (pending rows, landed on main after %s), recorded by gate.py record on main %s %s: the build moves " \
+              "from %s to %s, zip entries that differ from the %s build: %s" % (
+                  ", ".join(branches), base[:9], head(self.root), datetime.date.today().isoformat(), (nxt or have)[:8],
+                  got[:8], base[:9], ", ".join(ents[:12]) + (" and %d more" % (len(ents) - 12) if len(ents) > 12 else ""))
+        self.moves[n] = (pc, got, why)
+        self.say("  %s %s/%s: HEAD builds %s, main %s builds the accepted %s: the next.tsv row moves (%s)" % (
+            n, vn, vc, got, base[:9], (nxt or have)[:12], ", ".join(ents[:6])))
+
+    def take_pending(self, pend):
+        """the rows of pending.tsv at the start of a pin run: a check is red while any row waits (the record does not
+        hold the bytes that landed); the re-record takes them: (main's commit before the oldest row's landing, where
+        the record was green, and the apps they reach, '*' = every app). Resets the moved next.tsv rows."""
+        self.moves = {}
+        if not pend:
+            return "", set()
+        if not self.rerecord:
+            self.bad("%d pending row(s) in %s/%s (%s): pin inputs landed after the recorded green run; the Mac "
+                     "records them: tools/kt/kt pins-pending drain" % (len(pend), self.folder, PENDING, ", ".join(
+                         sorted({w[1] for w in pend if len(w) > 1}))))
+            return "", set()
+        scope = {w[0] for w in pend}
+        base = self.oldest([w[2] for w in pend if len(w) > 2])
+        self.pend = pend
+        self.say("pending: %d rows since main %s (%s); an app whose build moved gets its next.tsv row when the %s "
+                 "build is the accepted one" % (len(pend), base[:9] or "?", ", ".join(sorted(scope)), base[:9]))
+        if not base:
+            self.bad("%s/%s: no row commit that every other row's commit descends from" % (self.folder, PENDING))
+        return base, scope
+
+    def record_pending(self, pend, now):
+        """a green re-record with pending rows: the moved next.tsv rows are written and go into the record NOW
+        ({path: sha256}), pending.tsv keeps only its comment lines"""
+        nx = os.path.join(self.folder, "next.tsv")
+        self.write_next(os.path.join(self.root, nx))
+        now[nx] = sha_file(os.path.join(self.root, nx))
+        pp = os.path.join(self.root, self.folder, PENDING)
+        keep = [ln for ln in open(pp, encoding="utf-8") if ln.startswith("#")]
+        open(pp, "w", encoding="utf-8").write("".join(keep))
+        self.say("recorded the %d pending rows (%s emptied), next.tsv rows moved: %s" % (
+            len(pend), PENDING, ", ".join(sorted(self.moves)) or "none"))
+
+    def write_next(self, path):
+        """next.tsv with the moved rows: an existing row keeps its pin commit and gains the new reason, a new row goes
+        last"""
+        lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
+        done = set()
+        for i, ln in enumerate(lines):
+            w = ln.split("\t")
+            if not ln.startswith("#") and w[0] in self.moves:
+                pc, got, why = self.moves[w[0]]
+                lines[i] = "\t".join([w[0], pc, got, (w[3] + "; " if len(w) > 3 and w[3] else "") + why])
+                done.add(w[0])
+        for n in sorted(set(self.moves) - done, key=lambda s: s.encode()):
+            lines.append("\t".join((n,) + self.moves[n]))
+        open(path, "w", encoding="utf-8").write("".join(ln + "\n" for ln in lines))
+
     def run(self):
         import datetime as dt
         import fnmatch
@@ -578,6 +697,9 @@ class PinRun:
                 self.bad("input missing: %s" % f)
         apks = self.pinned()
         rebuild = []
+        # pin input changes that landed after the record (pending.tsv): red for the check, recorded by the re-record
+        pend = pending_rows(root, self.folder)
+        base, scope = self.take_pending(pend)
         rec = os.path.join(root, self.record)
         if os.path.isfile(rec) and not self.rerecord:
             lines = open(rec, encoding="utf-8").read().splitlines()
@@ -667,6 +789,8 @@ class PinRun:
                 else:
                     self.bad("%s %s/%s: HEAD builds the accepted next-release APK, but %s builds %s, pinned %s" % (
                         n, vn, vc, ncm, at or "nothing (%s/%s.at.apk.log)" % (self.w, n), have))
+            elif base and (n in scope or "*" in scope):
+                self.move(n, vc, vn, key, pinkey, out, base)
             else:
                 ent = lambda a: self.sh("unzip -p '%s' classes.dex 2>/dev/null | shasum -a 256" % a).stdout
                 has = lambda a: self.sh(["unzip", "-l", a, "classes.dex"]).returncode == 0
@@ -693,6 +817,8 @@ class PinRun:
         if self.red:
             self.say("gate pins %s: RED (nothing edited, reverted or recorded; scratch kept: %s)" % (self.c, self.w))
             return 1
+        if self.do_record and pend:
+            self.record_pending(pend, now)
         if self.do_record:
             os.makedirs(os.path.dirname(rec), exist_ok=True)
             with open(rec + ".tmp", "w") as f:
@@ -722,7 +848,7 @@ def run_pins(root, ms, full, do_record, rerecord=False):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(HERE)))
-    ap.add_argument("cmd", choices=("check", "record", "show", "pins"))
+    ap.add_argument("cmd", choices=("check", "record", "show", "pins", "pending"))
     ap.add_argument("--model", action="append")
     ap.add_argument("--apk", action="store_true")
     ap.add_argument("--full", action="store_true", help="pins: rebuild every pin, not only those whose inputs changed")
@@ -734,6 +860,15 @@ def main(argv):
     import layered   # an old registry name (devices/ALIASES.tsv: goat_elegant) means its model code (g0130)
     ms = [layered.resolve(root, c) for c in a.model] if a.model else models(root)
     red = 0
+    if a.cmd == "pending":   # the release guard: no build of a model ships while pin inputs wait for their record
+        for c in ms:
+            for row in read_pins(root, c):
+                for w in pending_rows(root, row[1]):
+                    print("gate: PENDING %s %s" % (c, " ".join(w[:3])))
+                    red = 1
+        print("gate: %s" % ("RED: pin inputs landed after the pin record; the Mac records them first: tools/kt/kt "
+                            "pins-pending drain (docs/repo/CI.md)" if red else "no pending pin rows"))
+        return red
     if a.cmd == "pins":   # the pin rebuild check of every model whose image ships prebuilt APKs (pins.tsv)
         red = run_pins(root, ms, a.full, a.record)
         print("gate: pins %s" % ("RED" if red else "GREEN"))

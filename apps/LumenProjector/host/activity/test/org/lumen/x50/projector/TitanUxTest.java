@@ -66,6 +66,16 @@ public final class TitanUxTest {
                 && !PictureHolds.moved(false, false, false) && !PictureHolds.moved(true, true, true));
         for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170"}) antiRbeMode(m);
         gameOpen();
+        // last: its rigs leave no picture client behind for the scenarios above (their wire stays as recorded)
+        for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170", "G0171", "G0114", "G0115",
+                "G0124", "G0125", "G0109", "G0110", "G0104"}) {
+            blackFrame(m);
+        }
+        // after Full frame to black: its reads stay where the golden has them, these come after
+        for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170", "G0171", "G0114", "G0115",
+                "G0124", "G0125", "G0109", "G0110", "G0104"}) {
+            dynamicLight(m);
+        }
         CHECK.done();
     }
 
@@ -749,6 +759,89 @@ public final class TitanUxTest {
      * takes null where there is none): the row reads nothing and the option is refused, nothing stored
      * (X50PictureRows.rbeOff3dRow guards the write as it guards the read).
      */
+    /**
+     * Full frame to black (beta) (org.lumen.aipq.BlackFrame, X50BlackFrame): the row on every MT9681 model, whose profile
+     * lists it (mt9681.menu.json: the stock frame capture service of every line), off by default = stock; on and off are
+     * stored in the picture store and read back; the light calls of its session are BlackFrameTest's (lumen-aipq). A store
+     * that does not take it fails the row and leaves the option off.
+     */
+    static void blackFrame(String m) throws Exception {
+        java.util.Map<String, Integer> store = new java.util.HashMap<>();
+        boolean[] refuse = {false};
+        X50BlackFrame.use(new org.lumen.aipq.PictureHold.Store() {
+            @Override public int get(String key, int none) { return store.getOrDefault(key, none); }
+
+            @Override public boolean put(String key, int value) {
+                if (refuse[0]) return false;
+                store.put(key, value);
+                return true;
+            }
+        });
+        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m);
+        FeatureId row = FeatureId.PICTURE_BLACK_FRAME;
+        String at = m + ", full frame to black: ";
+        ok(at + "the model offers the row", r.f.implemented().contains(row));
+        ok(at + "the option reads off by default (stock)", "off".equals(r.read().get(row)));
+        ok(at + "option on: stored and read back", r.set(row, "on").kind == ResultKind.DONE
+                && Integer.valueOf(1).equals(store.get(org.lumen.aipq.BlackFrame.OPTION)) && "on".equals(r.read().get(row)));
+        ok(at + "option off: stored and read back", r.set(row, "off").kind == ResultKind.DONE
+                && Integer.valueOf(0).equals(store.get(org.lumen.aipq.BlackFrame.OPTION)) && "off".equals(r.read().get(row)));
+        refuse[0] = true;
+        ok(at + "a store that refuses: the row fails, the option stays off", r.set(row, "on").kind == ResultKind.FAILED
+                && "off".equals(r.read().get(row)));
+        X50BlackFrame.use(null);
+    }
+
+    /**
+     * Dynamic laser (beta) (org.lumen.aipq.DynamicLight, X50DynamicLight): the row on every MT9681 model, whose profile
+     * lists it (mt9681.menu.json), off by default = stock; each preset token is stored as its number (1.. in the tuning's
+     * order) in the picture store and read back as its token, off stores 0; an unknown token is refused with nothing
+     * stored; a store that does not take it fails the row and leaves the option as it was. Only the store here: the
+     * session's light calls are DynamicLightTest's (lumen-aipq), its start and stop X50DynamicLight's with the app.
+     */
+    static void dynamicLight(String m) throws Exception {
+        java.util.Map<String, Integer> store = new java.util.HashMap<>();
+        boolean[] refuse = {false};
+        X50DynamicLight.use(new org.lumen.aipq.PictureHold.Store() {
+            @Override public int get(String key, int none) { return store.getOrDefault(key, none); }
+
+            @Override public boolean put(String key, int value) {
+                if (refuse[0]) return false;
+                store.put(key, value);
+                return true;
+            }
+        });
+        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m);
+        FeatureId row = FeatureId.PICTURE_DYNAMIC_LIGHT;
+        String at = m + ", dynamic laser: ";
+        String key = org.lumen.aipq.DynamicLight.OPTION;
+        ok(at + "the model offers the row", r.f.implemented().contains(row));
+        ok(at + "the option reads off by default (stock)", "off".equals(r.read().get(row)) && !store.containsKey(key));
+        java.util.List<org.lumen.aipq.DynamicLight.Preset> ps = org.lumen.aipq.DynamicLight.Tuning.DEFAULT.presets;
+        for (int i = 0; i < ps.size(); i++) {
+            String name = ps.get(i).name;
+            ok(at + name + ": stored as " + (i + 1) + " and read back", r.set(row, name).kind == ResultKind.DONE
+                    && Integer.valueOf(i + 1).equals(store.get(key)) && name.equals(r.read().get(row)));
+        }
+        ok(at + "off: stored as 0 and read back", r.set(row, "off").kind == ResultKind.DONE
+                && Integer.valueOf(0).equals(store.get(key)) && "off".equals(r.read().get(row)));
+        r.set(row, "balanced");
+        ResultKind unknown;
+        try {
+            var x = r.set(row, "brightest");
+            unknown = x == null ? null : x.kind;
+        } catch (RuntimeException e) {
+            unknown = null;
+        }
+        ok(at + "an unknown token: refused, nothing stored", unknown != ResultKind.DONE
+                && Integer.valueOf(2).equals(store.get(key)) && "balanced".equals(r.read().get(row)));
+        r.set(row, "off");
+        refuse[0] = true;
+        ok(at + "a store that refuses: the row fails, the option stays off", r.set(row, "deep").kind == ResultKind.FAILED
+                && "off".equals(r.read().get(row)));
+        X50DynamicLight.use(null);
+    }
+
     static void rbeOff3dNoPicture(String m) throws Exception {
         java.util.Map<String, Integer> store = keepStore();
         X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, null, new ProPictureTest.FakePro());

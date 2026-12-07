@@ -97,8 +97,11 @@ for _, code, model, rule in models:
 
 halcodes = {k: int(v) for k, v in re.findall(r"static final int (\w+) = (-?\d+);", read(os.path.join(X50, "HalCodes.java")))}
 ifaces = dict(re.findall(r'\n    (\w+)\("xgimi\.hardware\.gmpf\.I(\w+)"\)', read(os.path.join(X50, "GmpfIface.java"))))
-calls = {}
+calls, beside = {}, set()
 for name, iface, code, method in re.findall(r"\n    (\w+)\(GmpfIface\.(\w+),\s*HalCodes\.(\w+),\s*\"(\w+)\"", read(os.path.join(X50, "GmpfCall.java"))):
+    if iface not in ifaces:
+        beside.add(name)
+        continue   # no gmpf interface (MTK_VSS, MediaTek's frame capture on its own guard and table: check_aidl_hal --codes-iface)
     calls[name] = (ifaces[iface], halcodes[code], method)
 
 src = read(os.path.join(X50, "Gmpf.java"))
@@ -124,7 +127,7 @@ for i, hm in enumerate(heads):
         elif e.group("call"):
             c = e.group("call")
             if c not in calls:
-                if c not in ("GET_INTERFACE_VERSION", "GET_INTERFACE_HASH"):
+                if c not in ("GET_INTERFACE_VERSION", "GET_INTERFACE_HASH") and c not in beside:
                     bad.append("Gmpf.%s: GmpfCall.%s is not a constant with an interface" % (name, c))
                 continue
             guard = branch or fw

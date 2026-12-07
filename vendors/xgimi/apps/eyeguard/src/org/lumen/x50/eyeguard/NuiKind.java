@@ -4,6 +4,11 @@ package org.lumen.x50.eyeguard;
 enum NuiKind {
     /** sys.lumen.nui=ok and nativeui running: eye follow is drawn */
     OK,
+    /**
+     * sys.z9x.nui=ready: the image answers the vendor with the native-UI fifo stub and this app draws the eye card itself
+     * (every RS30, 2026-12-07, as the Z9X and HB): no stock drawer is needed, the vendor's detector has no follow
+     */
+    CARD,
     /** before sys.boot_completed: not decided yet (nothing is done) */
     PENDING,
     /** the user's drawer files are not there */

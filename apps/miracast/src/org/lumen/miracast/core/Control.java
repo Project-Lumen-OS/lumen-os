@@ -19,6 +19,8 @@ public final class Control {
     public static final String SET_QUALITY = "set_quality";
     /** call("follow_name"): drop the receiver's own name, it lists the system device name again, then the state. */
     public static final String FOLLOW_NAME = "follow_name";
+    /** call("hold_discovery", ms): no peer discovery for ms (a lease, DiscoveryHold), "0" ends it, then the state. */
+    public static final String HOLD_DISCOVERY = "hold_discovery";
 
     /** Settings a set call may change (the names are the Prefs keys). */
     public static final String ENABLED = "enabled";

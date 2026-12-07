@@ -100,7 +100,7 @@ final class ReportCollector {
         void setProcess(Process p);
     }
 
-    static final int STEPS = 9;
+    static final int STEPS = ReportView.STEPS;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** DropBox tags worth a report; binary entries (tombstone protos) are skipped by the IS_TEXT check. */
@@ -151,27 +151,27 @@ final class ReportCollector {
         final int minutes = manual ? ReportConfig.LOG_MINUTES : ReportConfig.AUTO_LOG_MINUTES;
         final String since = String.format(Locale.US, "%d.000", (now - minutes * 60_000L) / 1000);
 
-        step(1);
+        step(ReportView.STEP_PERSONAL);
         knownPersonalValues();
         imageAppIds = imageAppIds();
 
-        step(2);
+        step(ReportView.STEP_PROPS);
         props();
 
-        step(3);
+        step(ReportView.STEP_HELPER);
         boolean root = rootLogs(since);
 
         if (manual) {
-            step(4);
+            step(ReportView.STEP_KERNEL);
             if (!root) {
                 logcat("logcat_kernel.txt", ReportConfig.CAP_KERNEL, ReportConfig.SHORT_EXEC_TIMEOUT_MS, false,
                         "-d", "-b", "kernel", "-v", "threadtime", "-v", "uid", "-t", since);
             }
 
-            step(5);
+            step(ReportView.STEP_PREVIOUS_BOOT);
             previousBoot();
 
-            step(6);
+            step(ReportView.STEP_SECTIONS);
             logcat("ota_log.txt", ReportConfig.CAP_OTA, ReportConfig.SHORT_EXEC_TIMEOUT_MS, false,
                     "-d", "-b", "main,system", "-v", "threadtime", "-v", "uid",
                     "-s", "z9x_ota:V", "LumenUpdater:V", "update_engine:V", "update_verifier:V");
@@ -185,15 +185,15 @@ final class ReportCollector {
             previousBoot();
         }
 
-        step(7);
+        step(ReportView.STEP_DROPBOX);
         dropbox(now);
 
         if (manual) {
-            step(8);
+            step(ReportView.STEP_EXITS);
             exitReasons(now);
         }
 
-        step(9);
+        step(ReportView.STEP_ZIP);
         parts.add(0, ReportZip.Part.text("summary.txt", summary(now)));
         File zip = new File(dir, "lumen-report.zip");
         long max = manual ? ReportConfig.MAX_ZIP_BYTES : ReportConfig.AUTO_MAX_ZIP_BYTES;
@@ -393,12 +393,14 @@ final class ReportCollector {
     /** The helper's files of {@code token} into the report, then its acknowledgement (it removes them). */
     private void helperFiles(File root, String token) throws IOException {
         try {
+            step(ReportView.STEP_SYSTEM_LOG);
             filtered("logcat.txt", ReportConfig.CAP_LOGCAT, new File(root, RootLogs.LOGCAT), true);
             filtered("logcat_crash.txt", ReportConfig.CAP_CRASH, new File(root, RootLogs.CRASH), false);
             if (manual) {
                 textFile("logcat_kernel.txt", new File(root, RootLogs.KERNEL).getPath(), ReportConfig.CAP_KERNEL);
                 for (String s : RootLogs.DUMPSYS) dumps.put(s, readText(new File(root, s + ".txt"), HdmiDump.CAP * 4));
             }
+            step(ReportView.STEP_KEPT_STARTS);
             keptStarts(root);
         } finally {
             RootLogs.ack(PROPS, token);

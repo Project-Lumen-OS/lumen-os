@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">Laser dynamique (beta)</string>
+    <string name="lumen_m_dl_subtle">Léger</string>
+    <string name="lumen_m_dl_aggressive">Intense</string>
+    <string name="lumen_m_dl_deep">Noir profond</string>
+    <string name="lumen_qpd_tip_dynamic_light">Dans les scènes sombres, le laser éclaire moins pour un noir plus profond ; dans les scènes claires, votre luminosité revient en entier, jamais plus. Léger atténue le moins, Noir profond le plus. Le noir dynamique du projecteur est désactivé pendant ce temps ; en HDR, en 3D et en mode jeu, la lumière reste normale. Beta : les flux protégés peuvent ne pas être vus, la lumière reste alors telle que réglée.</string>
+</resources>

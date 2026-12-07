@@ -49,6 +49,20 @@ grep -q 'time.setTextDirection(View.TEXT_DIRECTION_LTR);' "$MA" || { echo "FAIL 
 # the gap between the cover and the now playing lines is on the cover's side (in Arabic a left padding put the
 # lines and the progress bar against the cover)
 grep -q 'col.setPaddingRelative(px(Theme.Space.PAGE_PAD_H), 0, 0, 0);' "$MA" || { echo "FAIL receiver screen: the now playing column's gap is not on the cover's side"; bad=1; }
+# screen mirroring's peer discovery is held off while a session plays (1.0.14, RS30 report 2026-12-07: its scans
+# take the radio off the access point's channel every second): the method the receiver knows, held at the session
+# start and renewed well within the lease, ended with the session
+AS="$HERE/src/org/lumen/airplay/AirPlayService.java"
+grep -q 'static final String HOLD_DISCOVERY = "hold_discovery";' "$AS" \
+  && grep -q 'HOLD_DISCOVERY = "hold_discovery";' "$G/apps/miracast/src/org/lumen/miracast/core/Control.java" \
+  || { echo "FAIL discovery hold: AirPlay and the receiver name the call differently"; bad=1; }
+grep -A5 '            if (active) {' "$AS" | grep -q 'discoveryHold.run();' || { echo "FAIL discovery hold: not held when a session starts"; bad=1; }
+grep -A10 '            if (active) {' "$AS" | grep -q 'holdMiracastDiscovery(0);' || { echo "FAIL discovery hold: not ended with the session"; bad=1; }
+grep -A3 'public void run() {' "$AS" | grep -q 'main.postDelayed(this, DISCOVERY_RENEW_MS);' || { echo "FAIL discovery hold: never renewed"; bad=1; }
+hold=$(sed -n 's/.*static final long DISCOVERY_HOLD_MS = \([0-9_]*\);.*/\1/p' "$AS" | tr -d _)
+renew=$(sed -n 's/.*static final long DISCOVERY_RENEW_MS = \([0-9_]*\);.*/\1/p' "$AS" | tr -d _)
+[ -n "$hold" ] && [ -n "$renew" ] && [ $((renew * 2)) -le "$hold" ] && [ "$hold" -le 120000 ] \
+  || { echo "FAIL discovery hold: lease $hold ms, renewal every $renew ms (renew at most half the lease, lease <= 120 s)"; bad=1; }
 [ "$bad" = 0 ] || exit 1
 # the native audio timeline (C++ host simulation of jni/glue/pcm_timeline.h)
 sh "$HERE/test/native/run.sh"

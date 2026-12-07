@@ -153,6 +153,8 @@ final class HdmiSource {
     private static void send(Gmpf g, int source, String why) {
         String head = "TV 3 switchInputSource(" + source + ")";
         X50SwitchScreen.onSwitch(g, source);    // the stock player's screen blank around the switch (its model's feature)
+        X50BlackFrame.onSourceChange();         // Full frame to black (beta): the light back, a picture again first
+        X50DynamicLight.onSourceChange();       // Dynamic laser (beta): the user's light back, the rule anew
         try {
             boolean r = g.switchInputSource(source);
             sLastSent = source;

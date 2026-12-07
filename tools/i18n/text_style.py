@@ -159,6 +159,10 @@ SUBTITLES = {
 TIP_TEXTS = {
     "focus_guide_front": "how to hold the remote for the focus (a key hint)",
     "focus_guide_side": "how to hold the remote for the focus (a key hint)",
+    "black_frame": "the info panel of Full frame to black (beta) the owner asked for (2026-12-07: own option, info panel"
+                   " with an illustration)",
+    "dynamic_light": "the hint card of Dynamic laser (beta), the picture option next to Full frame to black with the same"
+                     " kind of info panel (2026-12-07: software dynamic laser, presets)",
 }
 LABELS = "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuLabels.java"
 

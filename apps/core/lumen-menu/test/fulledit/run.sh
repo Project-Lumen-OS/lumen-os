@@ -23,7 +23,7 @@ def ok(good, what):
 def body(src, head):
     i = src.index(head)
     return src[i:src.index("\n    }\n", i)]
-build = body(ctl, "    private Page buildSection(String sec) {")
+build = body(ctl, "    private Page buildSection(String sec, List<MenuSpec.Group> groups) {")
 ok("rec.rows(block, f, new ArrayList<>(p.rows().subList(before, p.rows().size())));" in build, "every row of a section page is recorded with its views")
 ok("FullPageRows.Block block = rec.block(hr, MenuSpec.DISPLAY_MENU.equals(g.header));" in build and "rec.head(top);" in build, "groups and the note line are recorded")
 ok("        fullEditRow = fullEditRow();\n        loadFull(true);\n    }" in ctl, "the constructor lays the pages out for the stored layout")

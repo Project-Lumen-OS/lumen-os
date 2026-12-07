@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">黒い画面で光をオフ (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">画面全体が3フレーム続けて黒くなると光が消え、本当の黒になります。映像のある最初のフレームですぐに光が戻ります。メニューが表示されている間は光はついたままです。Beta: 保護された映像は見えないことがあり、その場合は光がついたままになります。</string>
+</resources>

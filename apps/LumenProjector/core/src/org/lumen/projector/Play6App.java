@@ -119,6 +119,8 @@ public final class Play6App {
             // the stock phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN):
             // its own thread, no HAL, here and not in App.java, which keeps the one Play6App line (check K)
             org.lumen.control.android.PhoneRemote.start(app);
+            // Network control (beta), off by default (apps/core/lumen-netapi): the menu's engine without its windows
+            org.lumen.netapi.android.NetApi.start(app, () -> org.lumen.projector.panel.Play6Menu.get(app).remote());
         } catch (Throwable t) {
             Log.e(TAG, "onProcessStart", t);
         }

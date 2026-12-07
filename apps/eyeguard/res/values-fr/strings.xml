@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">Le mode Suivi est choisi dans les réglages de protection des yeux, mais %1$s. L\'image a été éteinte pour protéger vos yeux.</string>
     <string name="eye_ok">OK</string>
     <string name="eye_foreign">Cette version de Lumen OS est faite pour un autre modèle de projecteur. La protection des yeux ne peut pas fonctionner ici, l\'image reste donc éteinte.</string>
+    <string name="eye_person">Quelqu’un est près de l’objectif. Le projecteur a éteint l’image et la rétablira quand plus personne ne sera devant l’objectif.</string>
 </resources>

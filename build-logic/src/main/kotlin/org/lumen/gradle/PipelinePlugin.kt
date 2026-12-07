@@ -90,6 +90,8 @@ class PipelinePlugin : Plugin<Project> {
             dependsOn(targets)
             // the CI's suite picking against suites.sh and the tree: kt pick-suites --check (tools/kt/build.gradle.kts)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardCiSelf")
+            // every model's base a build of this tree (kt base-origin check, docs/architecture/BASE_FROM_SOURCE.md)
+            if (p.findProject(":kt") != null) dependsOn(":kt:guardBaseOrigin")
         }
         p.tasks.named("check").configure { dependsOn(allGuards) }
         // the host-test lane: every module's check, pitest and pitCheck join it (HostTestPlugin, PitestPlugin)

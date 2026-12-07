@@ -56,5 +56,17 @@ tools/release/ota.sh	    CH=${cs%%:*}; [ "${cs#*:}" = updater ] || continue	    
 tools/release/ota.sh	      --super-group "$SUPER_GROUP" --out	      --out
 tools/release/ota.sh	--cert "$CERT" --name "$FULL"	--cert "$CERT"
 tools/release/ota.sh	    python3 -B release/ota/check_release_assets.py "$IMG" "$OUT/$FULL"	    true "$IMG" "$OUT/$FULL"
+tools/release/model.py	"recovery-block": "computer"}	"recovery-block": "trial"}
+tools/release/model.py	+ "-installer.zip"	+ "-nogms-installer.zip"
+tools/release/model.py	("SHA256SUMS", "SHA256SUMS.sig", out["INSTALLER"], out["IMAGE"])	("SHA256SUMS", "SHA256SUMS.sig", out["IMAGE"])
+tools/release/model.py	            out["CERT"] = out.pop("CATALOG_CERT")	            pass
+tools/release/model.py	"OTA_KEY": os.path.join(os.path.expanduser(d["keys_dir"]), "ota", "ota.pk8")}	"OTA_KEY": os.path.join(os.path.expanduser(d["keys_dir"]), "ota.pk8")}
+tools/release/model.py	        prefix = layered.effective	        prefix = prefix or layered.effective
+tools/release/ota.sh	  *:ota|kit:computer|installer:computer) ;;	  *:ota|*:computer) ;;
+tools/release/ota.sh	    ln -f "$IMG" "$K/$IMAGE" || die "link into $K (one file system)"	    cp "$IMG" "$K/$IMAGE" || die "link into $K (one file system)"
+tools/release/ota.sh	    echo "$(sha "$IMG")  $IMAGE" > "$OUT/SHA256SUMS"	    echo "$(sha "$IMG")  $(basename "$IMG")" > "$OUT/SHA256SUMS"
+tools/release/ota.sh	  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die	  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] || die
+tools/release/verify.sh	if [ "$KIND" = trial ]; then want="system_dsu.img trial.sh"; else want="$IMAGE"; fi	if [ "$KIND" = ota ]; then want="$IMAGE"; else want="system_dsu.img trial.sh"; fi
+tools/release/verify.sh	pack_installer.sh" --check "$DIR/$INSTALLER" "$DIR/$IMAGE"	pack_installer.sh" --check "$DIR/$IMAGE" "$DIR/$IMAGE"
 M
 [ $n -gt 0 ] && [ $k = $n ] && echo "MUTANTS_OK $k/$n" || { echo "MUTANTS_RED $k/$n"; exit 1; }

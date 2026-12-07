@@ -33,3 +33,5 @@ module    lumen-menu
 module    lumen-stats
 module    lumen-audio
 module    lumen-control
+# the network control API: off by default, the menu's engine through lumen-menu
+module    lumen-netapi

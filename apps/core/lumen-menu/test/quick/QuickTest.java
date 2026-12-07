@@ -63,40 +63,37 @@ public final class QuickTest {
         System.exit(fails == 0 ? 0 : 1);
     }
 
-    /** The default menu packed is today's card: the same rows, the pencil before the gear, the same height. */
+    /**
+     * The default menu packed is the simple menu (2026-12-07, every model): the theme button and the pencil on
+     * top, then Picture mode, Brightness, Screen and focus and Source, Sound, All settings, each where the model has it,
+     * two tile rows and no slider.
+     */
     static void parity(String dev, MenuSpec spec, Predicate<String> usable) {
         QuickLayout d = QuickDefaults.of(spec, usable);
         QuickPacker.Card c = QuickPacker.pack(d);
-        List<String> top = new ArrayList<>();
-        for (MenuSpec.Tile t : spec.roundRow(usable)) {
-            if (MenuSpec.GENERAL.equals(t.id)) top.add(QuickCatalog.EDIT);
-            top.add(t.id);
-        }
         List<List<String>> want = new ArrayList<>();
+        List<String> top = new ArrayList<>();
+        for (MenuSpec.Tile t : spec.quickRound) if (usable.test(t.id)) top.add(t.id);
+        top.add(QuickCatalog.EDIT);
         want.add(top);
-        List<String> wides = new ArrayList<>(), smalls = new ArrayList<>();
-        for (List<MenuSpec.Tile> row : spec.cardRows(usable)) for (MenuSpec.Tile t : row) (MenuSpec.WIDE.equals(t.size) ? wides : smalls).add(t.id);
-        int s = 0;
-        for (String w : wides) {                         // QpdLayout.rows: per wide tile the next two small ones
-            List<String> r = new ArrayList<>(Collections.singletonList(w));
-            for (int k = 0; k < 2 && s < smalls.size(); k++) r.add(smalls.get(s++));
-            want.add(r);
+        for (List<MenuSpec.Tile> row : spec.quickRows) {
+            List<String> r = new ArrayList<>();
+            for (MenuSpec.Tile t : row) if (MenuSpec.GENERAL.equals(t.id) || usable.test(t.id)) r.add(t.id);
+            if (!r.isEmpty()) want.add(r);
         }
-        int sliders = 0;
-        for (MenuSpec.Tile t : spec.sliders) if (usable.test(t.id)) { want.add(Collections.singletonList(t.id)); sliders++; }
-        ok(dev + ": the default menu packs to today's card " + c.keyRows() + " vs " + want, c.keyRows().equals(want));
-        int rows = wides.size();
-        int h = 24 + 124 + rows * 120 + (rows - 1) * 16 + (sliders > 0 ? 16 + 120 + (sliders - 1) * 112 : 0) + 24;
-        ok(dev + ": the default card is today's height " + h + " (" + c.height + ")", c.height == h);
+        ok(dev + ": the default menu packs to the simple menu " + c.keyRows() + " vs " + want, c.keyRows().equals(want));
+        int rows = want.size() - 1;
+        ok(dev + ": two tile rows", rows == 2);
+        int h = 24 + 124 + rows * 120 + (rows - 1) * 16 + 24;
+        ok(dev + ": the default card is two rows high " + h + " (" + c.height + ")", c.height == h);
         ok(dev + ": the default card fits", c.fits());
         int y = 24 + 124;
         for (QuickPacker.Line l : c.lines) {
             if (l.kind == LineKind.TILES) {
-                ok(dev + ": tile row at today's place " + l.top, l.top == y && l.height == 120);
+                ok(dev + ": tile row at its place " + l.top, l.top == y && l.height == 120);
                 y += 136;
             }
         }
-        if (sliders > 0) ok(dev + ": the first slider at today's place", c.lines.get(rows).top == y + 6);
         ok(dev + ": nothing stored, the default shows", QuickLayoutJson.reconcile(null, QuickCatalog.of(spec, usable), d) == d);
     }
 
@@ -107,7 +104,7 @@ public final class QuickTest {
             b.append("  ").append(g).append('\n');
             for (QuickItem i : cat.group(g)) b.append("    ").append(i.id).append(' ').append(i.kind.name().toLowerCase()).append(' ').append(lookTokens(i)).append('\n');
         }
-        QuickLayout d = QuickDefaults.of(spec, ALL);
+        QuickLayout d = layoutD(spec, ALL);
         b.append("default ").append(d).append('\n').append(QuickPacker.pack(d)).append('\n');
         File f = new File(gsi, "apps/core/lumen-menu/test/snapshots/quick/" + dev + ".txt");
         if (update) {
@@ -152,7 +149,7 @@ public final class QuickTest {
         // the presentation table: a choice is never a slider, a pinned item only a circle or a footer button
         ok("table: sliders slide, sections never", Presentations.of(ItemKind.SLIDER).get(0) == Presentation.SLIDER
                 && !Presentations.of(ItemKind.SECTION).contains(Presentation.SLIDER)
-                && Presentations.of(ItemKind.PINNED).equals(Arrays.asList(Presentation.ROUND, Presentation.FOOTER))
+                && Presentations.of(ItemKind.PINNED).equals(Arrays.asList(Presentation.ROUND, Presentation.FOOTER, Presentation.SMALL))
                 && !Presentations.of(ItemKind.CHOICE).contains(Presentation.FOOTER));
     }
 
@@ -165,7 +162,7 @@ public final class QuickTest {
 
     static void json(MenuSpec spec) {
         QuickCatalog cat = QuickCatalog.of(spec, ALL);
-        QuickLayout d = QuickDefaults.of(spec, ALL);
+        QuickLayout d = layoutD(spec, ALL);
         QuickLayout l = new QuickLayout(1, Density.LIST, d.items, Arrays.asList("lamp", "eye"));
         QuickLayout back = QuickLayoutJson.parse(QuickLayoutJson.write(l));
         ok("json: round trip", back != null && back.sameMenu(l) && back.seen.equals(l.seen) && back.version == 1);
@@ -186,7 +183,7 @@ public final class QuickTest {
 
     static void repair(MenuSpec spec) {
         QuickCatalog cat = QuickCatalog.of(spec, ALL), noMirror = QuickCatalog.of(spec, id -> !"mirroring".equals(id));
-        QuickLayout d = QuickDefaults.of(spec, ALL);
+        QuickLayout d = layoutD(spec, ALL);
         List<Placement> items = new ArrayList<>(Arrays.asList(new Placement("lens.warp", Presentation.WIDE),
                 new Placement("eye", Presentation.SLIDER), new Placement("mirroring", Presentation.SMALL),
                 new Placement("eye", Presentation.WIDE), new Placement("input", Presentation.WIDE)));
@@ -218,7 +215,7 @@ public final class QuickTest {
 
     static void capacity(MenuSpec z9x, MenuSpec x50) {
         QuickCatalog cat = QuickCatalog.of(z9x, ALL);
-        QuickLayout d = QuickDefaults.of(z9x, ALL);
+        QuickLayout d = layoutD(z9x, ALL);
         QuickEditor e = new QuickEditor(cat, d, d);
         ok("capacity: the volume slider fits the Z9X card", e.add("sound.volume") == EditResult.DONE
                 && e.look("sound.volume") == Presentation.SLIDER && QuickPacker.pack(e.layout()).height == 948);
@@ -238,7 +235,7 @@ public final class QuickTest {
                 e.remove("sound.volume") == EditResult.DONE && e.remove("picture.pq.sharpness") == EditResult.DONE
                         && e.remove("picture.pq.contrast") == EditResult.DONE && e.add("picture.pq.contrast") == EditResult.DONE
                         && e.look("picture.pq.contrast") == Presentation.SLIDER);
-        QuickEditor x = new QuickEditor(QuickCatalog.of(x50, ALL), QuickDefaults.of(x50, ALL), QuickDefaults.of(x50, ALL));
+        QuickEditor x = new QuickEditor(QuickCatalog.of(x50, ALL), layoutD(x50, ALL), layoutD(x50, ALL));
         ok("capacity: X50 (light and iris sliders) has no room for the volume slider, the volume takes the free circle",
                 x.add("sound.volume") == EditResult.DONE && x.look("sound.volume") == Presentation.ROUND);
         QuickEditor s = new QuickEditor(cat, d, d);
@@ -248,7 +245,7 @@ public final class QuickTest {
         ok("capacity: a short menu becomes a list", s.setDensity(Density.LIST) == EditResult.DONE);
         ok("list: one item per row", QuickPacker.pack(s.layout()).lines.size() == 5);
         ok("pinned: All settings stays", s.remove("general") == EditResult.PINNED && s.remove("edit") == EditResult.PINNED);
-        ok("pinned: All settings may be a footer button, never a tile", s.setLook("general", Presentation.FOOTER) == EditResult.DONE
+        ok("pinned: All settings may be a footer button or a small tile (simple menu), never a wide tile", s.setLook("general", Presentation.FOOTER) == EditResult.DONE
                 && s.setLook("general", Presentation.WIDE) == EditResult.UNKNOWN && QuickPacker.pack(s.layout()).footer.size() == 1);
         QuickEditor circles = new QuickEditor(cat, d, d);
         EditResult five = circles.setLook("eye", Presentation.ROUND), six = circles.setLook("bluetooth", Presentation.ROUND);
@@ -320,7 +317,7 @@ public final class QuickTest {
         ok("under: an empty line", QuickPacker.under(0, 120, Collections.<int[]>emptyList()) == -1);
         // the editor
         QuickCatalog cat = QuickCatalog.of(x50, ALL);
-        QuickLayout d = QuickDefaults.of(x50, ALL);
+        QuickLayout d = layoutD(x50, ALL);
         QuickEditor e = new QuickEditor(cat, d, topOnly(d));
         ok("editor: picture added and wide", e.add("picture") == EditResult.DONE
                 && (e.look("picture") == Presentation.WIDE || e.setLook("picture", Presentation.WIDE) == EditResult.DONE));
@@ -479,7 +476,7 @@ public final class QuickTest {
      */
     static void gaps(MenuSpec x50) {
         QuickCatalog cat = QuickCatalog.of(x50, ALL);
-        QuickLayout d = QuickDefaults.of(x50, ALL);
+        QuickLayout d = layoutD(x50, ALL);
         int h = QuickPacker.pack(d).height;
         QuickEditor g = new QuickEditor(cat, d, d);
         ok("gap: X50 default card, every tile line full (" + h + " px)", g.remove("zoom") == EditResult.DONE
@@ -520,7 +517,7 @@ public final class QuickTest {
 
     static void moves(MenuSpec spec) {
         QuickCatalog cat = QuickCatalog.of(spec, ALL);
-        QuickLayout d = QuickDefaults.of(spec, ALL);
+        QuickLayout d = layoutD(spec, ALL);
         QuickEditor e = new QuickEditor(cat, d, d);
         int at = e.layout().indexOf("sound");
         ok("move: right after the next tile", e.move("sound", QuickEditor.RIGHT) == EditResult.DONE
@@ -565,12 +562,13 @@ public final class QuickTest {
         QuickCatalog z = QuickCatalog.of(z9x, ALL), x = QuickCatalog.of(x50, ALL);
         ok("catalogue: the iris only where the profile has it", x.has("picture.iris") && !z.has("picture.iris"));
         ok("catalogue: the volume on every model, never in the default", z.has("sound.volume") && x.has("sound.volume")
-                && !QuickDefaults.of(z9x, ALL).has("sound.volume") && z.get("sound.volume").group.equals("sound"));
+                && !layoutD(z9x, ALL).has("sound.volume") && z.get("sound.volume").group.equals("sound"));
         ok("catalogue: mirroring only with its receiver", !QuickCatalog.of(z9x, id -> !"mirroring".equals(id)).has("mirroring"));
         ok("catalogue: the picture sliders of the profile", z.has("picture.pq.contrast") && z.get("picture.pq.contrast").kind == ItemKind.SLIDER);
         ok("catalogue: the pencil and All settings are pinned", z.get("edit").pinned() && z.get("general").pinned());
         ok("catalogue: the light level is a slider under Picture", z.get("lamp").kind == ItemKind.SLIDER && z.get("lamp").group.equals("picture"));
-        ok("catalogue: eye protection is a choice under General", z.get("eye").kind == ItemKind.CHOICE && z.get("eye").group.equals("general"));
+        ok("catalogue: eye protection is a choice under Screen and focus (simple menu)", z.get("eye").kind == ItemKind.CHOICE
+                && z.get("eye").group.equals(MenuSpec.SCREEN));
     }
 
     /**
@@ -585,10 +583,11 @@ public final class QuickTest {
         List<String> want = fullMenuOf(new File(gsi, "apps/core/lumen-menu/test/snapshots/" + dev + ".txt"));
         List<String> missing = new ArrayList<>(), extra = new ArrayList<>(), card = new ArrayList<>(), unlisted = new ArrayList<>();
         for (String id : want) if (!cat.has(id) || cat.get(id).section == null) missing.add(id);
-        QuickLayout d = QuickDefaults.of(spec, ALL);
+        QuickLayout d = layoutD(spec, ALL);
         for (MenuSpec.Tile t : spec.round) card.add(t.id);
         for (List<MenuSpec.Tile> row : spec.rows) for (MenuSpec.Tile t : row) { card.add(t.id); card.add(t.orElse); }
         for (MenuSpec.Tile t : spec.sliders) card.add(t.id);
+        for (List<MenuSpec.Tile> row : spec.quickRows) for (MenuSpec.Tile t : row) card.add(t.id);   // the simple menu's tiles
         for (QuickItem i : cat.items()) {
             boolean own = card.contains(i.id) || d.has(i.id) || MenuSpec.EVERY_MODEL.contains(FeatureId.of(i.id))
                     || MenuSpec.QUICK_ONLY.contains(FeatureId.of(i.id)) && spec.profile.has(FeatureId.of(i.id));
@@ -604,7 +603,7 @@ public final class QuickTest {
             FeatureId f = FeatureId.of(i.id);
             if (MenuSpec.DEVELOPER.equals(i.section) && i.allows(Presentation.ROUND)) devRound = true;
             if (f != null && f.kind == org.lumen.menu.FeatureKind.INFO) info = true;
-            if (f != null && i.section != null && !spec.profile.has(f.parent != null ? f.parent : f)) absent = true;
+            if (f != null && i.section != null && !spec.profile.has(f.parent != null ? f.parent : f) && !MenuSpec.isFold(f)) absent = true;
         }
         ok(dev + ": a developer tool is never a circle of the top row", !devRound);
         ok(dev + ": a readout is no tile", !info);
@@ -620,6 +619,30 @@ public final class QuickTest {
             if (tile && !(i.preferred() == Presentation.SMALL || i.preferred() == Presentation.WIDE)
                     || slider && i.preferred() != Presentation.SLIDER) ok(dev + ": " + i.id + " a tile, a range a slider row", false);
         }
+    }
+
+    /**
+     * Layout D, the full card before the simple menu (2026-12-07): the editor's moves, gaps, repairs and full-card
+     * notes are tested on a card that full, as a user's own menu can be.
+     */
+    static QuickLayout layoutD(MenuSpec spec, Predicate<String> usable) {
+        List<Placement> out = new ArrayList<>();
+        for (MenuSpec.Tile t : spec.roundRow(usable)) {
+            if (MenuSpec.GENERAL.equals(t.id)) out.add(new Placement(QuickCatalog.EDIT, Presentation.ROUND));
+            out.add(new Placement(t.id, Presentation.ROUND));
+        }
+        List<String> wides = new ArrayList<>(), smalls = new ArrayList<>();
+        for (List<MenuSpec.Tile> row : spec.cardRows(usable)) {
+            for (MenuSpec.Tile t : row) (MenuSpec.WIDE.equals(t.size) ? wides : smalls).add(t.id);
+        }
+        int s = 0;
+        for (String w : wides) {
+            out.add(new Placement(w, Presentation.WIDE));
+            for (int k = 0; k < 2 && s < smalls.size(); k++) out.add(new Placement(smalls.get(s++), Presentation.SMALL));
+        }
+        while (s < smalls.size()) out.add(new Placement(smalls.get(s++), Presentation.SMALL));
+        for (MenuSpec.Tile t : spec.sliders) if (usable.test(t.id)) out.add(new Placement(t.id, Presentation.SLIDER));
+        return new QuickLayout(QuickLayout.VERSION, Density.TILES, out, Collections.emptyList());
     }
 
     /** The default with only its top row (room for any item on every model; the full card refuses with a note). */
@@ -640,6 +663,11 @@ public final class QuickTest {
         List<String[]> cur = null;
         for (String line : Files.readAllLines(snap.toPath(), StandardCharsets.UTF_8)) {
             if (line.startsWith("all settings: ")) cats.addAll(Arrays.asList(line.substring(14).trim().split(" ")));
+            if (line.startsWith("all settings page ")) {          // an All settings page of the simple menu
+                cur = new ArrayList<>();
+                blocks.put("area " + line.substring(18).trim(), cur);
+                continue;
+            }
             if (!line.startsWith(" ")) {
                 String[] w = line.split(" +");
                 cur = (w[0].equals("section") || w[0].equals("page")) && w.length > 1 ? new ArrayList<>() : null;
@@ -652,7 +680,7 @@ public final class QuickTest {
             if (w.length > 1) cur.add(w.length > 3 && "items".equals(w[2]) ? new String[]{w[0], w[1], t} : new String[]{w[0], w[1]});
         }
         List<String> out = new ArrayList<>();
-        for (String c : cats) fullRows(blocks, blocks.get("section " + c), out);
+        for (String c : cats) fullRows(blocks, blocks.get("area " + c), out);
         return out;
     }
 
@@ -667,6 +695,7 @@ public final class QuickTest {
             }
             if (!out.contains(r[1])) out.add(r[1]);
             if ("page".equals(r[0])) fullRows(blocks, blocks.get("page " + r[1]), out);
+            if ("tile".equals(r[0])) fullRows(blocks, blocks.get("section " + r[1]), out);   // a tile's row opens its page
         }
     }
 
@@ -690,7 +719,7 @@ public final class QuickTest {
         ok("any setting: a model without MEMC does not offer it", !n.has("picture.memc") && n.has("picture.dynamic_black"));
         ok("any setting: MEMC only while the menu has its row now",
                 !QuickCatalog.of(x50, ALL, id -> !"picture.memc".equals(id)).has("picture.memc"));
-        QuickLayout d = QuickDefaults.of(x50, ALL);
+        QuickLayout d = layoutD(x50, ALL);
         QuickEditor full = new QuickEditor(x, d, d);
         EditResult fr = full.add("picture.memc");
         ok("any setting: a card with no room refuses MEMC with the note (CONTRACT 22), no tile goes (" + fr + ")",
@@ -704,7 +733,7 @@ public final class QuickTest {
                 back.has("picture.memc") && back.has("picture.dynamic_black")
                         && back.indexOf("picture.memc") < back.indexOf("picture.dynamic_black") && back.sameMenu(stored));
         QuickLayout onZ = QuickLayoutJson.reconcile(QuickLayoutJson.parse(QuickLayoutJson.write(stored)), z,
-                QuickDefaults.of(z9x, ALL));
+                layoutD(z9x, ALL));
         ok("any setting: an X50 menu restored on Z9X keeps MEMC, drops dynamic black", onZ.has("picture.memc")
                 && !onZ.has("picture.dynamic_black"));
         QuickLayout onN = QuickLayoutJson.reconcile(QuickLayoutJson.parse(QuickLayoutJson.write(stored)), n, d);
@@ -728,8 +757,8 @@ public final class QuickTest {
         ok("add: a new tile goes right after the last tile, still above the sliders",
                 after.layout().indexOf("picture.memc") == after.layout().indexOf("picture.dynamic_black") + 1
                         && after.layout().indexOf("picture.memc") < after.layout().indexOf("picture.pq.contrast"));
-        ok("editor: the groups in the rail order (General first, option B)", x.groups().indexOf("general") == 0
-                && x.groups().indexOf("keystone") < x.groups().indexOf("picture"));
+        ok("editor: the groups in the rail order (Picture first, the simple menu)", x.groups().indexOf("picture") == 0
+                && x.groups().indexOf(MenuSpec.SCREEN) < x.groups().indexOf("general"));
         List<QuickItem> pic = x.group("picture");
         ok("editor: MEMC, AI contrast and dynamic black in the list itself, no detour " + pic, pic.contains(x.get("picture.memc"))
                 && pic.contains(x.get("picture.ai_contrast")) && pic.contains(x.get("picture.dynamic_black")));

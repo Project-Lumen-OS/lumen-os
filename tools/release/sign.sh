@@ -14,6 +14,8 @@ C=${1:?CODENAME}; V=${2:?VERSION}; DIR=${3:?DIR}; MODE=${4:-}
 H=$(cd "$(dirname "$0")" && pwd)
 OSSL=${OPENSSL:-$(command -v /opt/homebrew/bin/openssl || command -v openssl)}
 eval "$(python3 -B "$H/model.py" "$C" "$V")"
+# no release of a model with pins while pin inputs that landed wait for the Mac's pin record (gate.py pending)
+python3 -B "$H/gate.py" pending --model "$C" >&2 || exit 1
 KEY=${OTA_KEY:-$KEYS/ota/ota.pk8}
 [ -f "$KEY" ] || { echo "sign: no key $KEY (sign on the Mac only)" >&2; exit 1; }
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_sign.XXXXXX"); trap 'rm -rf "$W"' EXIT

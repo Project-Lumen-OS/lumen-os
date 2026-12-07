@@ -85,7 +85,7 @@ hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibr
 # so a concurrent copying boot image would make odrefresh compile before zygote).
 product = 'gsi_tv_arm'
 targets = 'systemimage apksigner'
-patches = 'kernel-compat sf tvinput input bt codec2'
+patches = 'kernel-compat sf tvinput input bt settings codec2'
 dexpreopt = 'boot-and-system-server'
 uffd_gc = 'true'
 out = 'separate'

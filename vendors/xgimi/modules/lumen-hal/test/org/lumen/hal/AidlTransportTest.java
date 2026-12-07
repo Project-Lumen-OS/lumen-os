@@ -19,16 +19,37 @@ public final class AidlTransportTest {
     private static final String HASH = "908de964b7da427ad21df846e629b80ffdc183ab";   // the stubs' getInterfaceHash
     private static final String CB = "xgimi.hardware.gmpf.IGmTvCallback";
 
+    private static final String OWN_HASH = "54aac0d19bbd5023d286347396c1febb6b404864";   // an interface's own guard
+
     enum Iface implements AidlTransport.Service {
-        TV;
-        @Override public String descriptor() { return "xgimi.hardware.gmpf.IGmTvManager"; }
+        TV("xgimi.hardware.gmpf.IGmTvManager"),
+        /** another vendor's service with its own guard (version 1, its own hash) */
+        CAPTURE("vendor.mediatek.tv.mtkvsscapture.IMtkVssCapture"),
+        /** another vendor's service whose own guard wants version 2 (the stubs answer 1) */
+        CAPTURE_V2("vendor.mediatek.tv.mtkvsscapture.IMtkVssCaptureNext"),
+        /** a second interface of the app's own HAL (the transport's guard) */
+        DISPLAY("xgimi.hardware.gmpf.IDisplayManager");
+
+        private final String descriptor;
+
+        Iface(String d) { descriptor = d; }
+
+        @Override public String descriptor() { return descriptor; }
+
+        @Override public AidlTransport.Guard guard() {
+            if (this == CAPTURE) return new AidlTransport.Guard(1, new HashRule(OWN_HASH));
+            return this == CAPTURE_V2 ? new AidlTransport.Guard(2, new HashRule(OWN_HASH)) : null;
+        }
     }
 
     enum Call implements AidlTransport.Method {
         VERSION(null, AidlTransport.META_VERSION, "getInterfaceVersion"),
         HASH(null, AidlTransport.META_HASH, "getInterfaceHash"),
         GET(Iface.TV, 7, "getValue"),
-        SET_CALLBACK(Iface.TV, 8, "setCallback");
+        SET_CALLBACK(Iface.TV, 8, "setCallback"),
+        CAPTURE_INIT(Iface.CAPTURE, 1, "vssInit"),
+        CAPTURE_V2_INIT(Iface.CAPTURE_V2, 1, "vssInit"),
+        DISPLAY_GET(Iface.DISPLAY, 9, "getMode");
 
         private final Iface iface;
         private final int code;
@@ -50,6 +71,9 @@ public final class AidlTransportTest {
         int get() throws RemoteException { return call(Call.GET, null, Parcel::readInt); }
         boolean register() throws RemoteException { return registerCallback(Call.SET_CALLBACK, CB, (t, m) -> { }); }
         void send() throws RemoteException { sendCallback(Call.SET_CALLBACK, CB, (t, m) -> { }); }
+        int captureInit() throws RemoteException { return call(Call.CAPTURE_INIT, null, Parcel::readInt); }
+        int displayGet() throws RemoteException { return call(Call.DISPLAY_GET, null, Parcel::readInt); }
+        int captureV2Init() throws RemoteException { return call(Call.CAPTURE_V2_INIT, null, Parcel::readInt); }
     }
 
     interface Entry { void run() throws Exception; }
@@ -90,9 +114,51 @@ public final class AidlTransportTest {
                 Wire.LOG.stream().anyMatch(l -> l.startsWith("TX " + Iface.TV.descriptor() + " " + code + " ")));
     }
 
+    /** The per-interface guard: an interface with its own Guard answers to its rule only, the others to the transport's. */
+    private static void ownGuard(Hal hal) {
+        Wire.PROPS.put("hash", OWN_HASH);   // the hash of the interface with its own guard, no hash of the transport's rule
+        Looper.main = new Thread(() -> { });
+        try {
+            Wire.LOG.clear();
+            Throwable got = null;
+            try {
+                hal.captureInit();
+            } catch (Throwable t) {
+                got = t;
+            }
+            T.ok("own guard: the interface's own hash passes its guard (" + got + ")", got == null);
+            T.ok("own guard: the call went out after the guard " + Wire.LOG, Wire.LOG.stream().anyMatch(
+                    l -> l.startsWith("TX " + Iface.CAPTURE.descriptor() + " " + Call.CAPTURE_INIT.code() + " ")));
+            Wire.LOG.clear();
+            got = null;
+            try {
+                hal.displayGet();
+            } catch (Throwable t) {
+                got = t;
+            }
+            T.ok("own guard: that hash closes an interface of the transport's guard (" + got + ")",
+                    got instanceof RemoteException && String.valueOf(got.getMessage()).contains("version/hash mismatch"));
+            T.ok("own guard: nothing but the guard reached the closed interface " + Wire.LOG,
+                    Wire.LOG.stream().noneMatch(l -> l.startsWith("TX " + Iface.DISPLAY.descriptor() + " 9 ")));
+            Wire.LOG.clear();
+            got = null;
+            try {
+                hal.captureV2Init();
+            } catch (Throwable t) {
+                got = t;
+            }
+            T.ok("own guard: its own version counts, not the transport's (" + got + ")",
+                    got instanceof RemoteException && String.valueOf(got.getMessage()).contains("version/hash mismatch"));
+        } finally {
+            Looper.main = null;
+            Wire.PROPS.remove("hash");
+        }
+    }
+
     public static void main(String[] args) {
         Wire.reset(0);
         Hal hal = new Hal();
+        ownGuard(hal);
         // before the interface is known: the refusal comes first, not after the lookup and the guard
         refused("call", hal::get);
         refused("registerCallback", hal::register);

@@ -16,7 +16,7 @@ val ui = lumen.core("lumen-ui").resolve("src")
 sourceSets.main {
     java {
         srcDirs(src, ui)
-        include(listOf("PhotoIndex", "PhotoStore", "KenBurns", "PhotoSize", "UsbPick", "PhotoView", "Http", "GalleryArt",
+        include(listOf("PhotoIndex", "PhotoMix", "PhotoStore", "KenBurns", "PhotoSize", "UsbPick", "PhotoView", "Http", "GalleryArt",
             "Unsplash", "Commons", "GalleryConfig", "GalleryRefresh").map { "org/lumen/home/photos/$it.java" })
         include("org/lumen/home/model/Json.java")
         include("org/lumen/ui/Grid.java", "org/lumen/ui/theme/Theme*.java", "org/lumen/ui/theme/TextStyle.java")

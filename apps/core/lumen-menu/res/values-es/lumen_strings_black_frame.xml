@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">Apagar la luz con imagen negra (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">Si toda la imagen está negra durante tres fotogramas seguidos, la luz se apaga y el negro es negro de verdad. El primer fotograma con imagen la vuelve a encender al instante. Con un menú en pantalla la luz sigue encendida. Beta: puede que no vea las emisiones protegidas, entonces la luz simplemente sigue encendida.</string>
+</resources>

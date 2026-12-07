@@ -89,7 +89,141 @@ def framework_of(root, models):
     return {c: layered.effective(os.path.join(root, "devices", c, "build.conf")).get("framework") for c in models}
 
 
+def pending_cases():
+    """the pending pin rows (gate.py pending, the records round's drain): the guard, a moved next.tsv row with its
+    proof, a new row, the red cases, and the order of the rows' commits; in process, builds stubbed (no SDK, fast)"""
+    import zipfile
+    sys.path.insert(0, os.path.join(G, "tools", "release"))
+    import gate as g
+    with tempfile.TemporaryDirectory(prefix="gate_pending_") as t:
+        # the guard: a scratch registry with the pins.tsv row of a made-up model
+        os.makedirs(os.path.join(t, "devices/_baseline/gate"))
+        os.makedirs(os.path.join(t, "devices/m1/pins"))
+        os.makedirs(os.path.join(t, "tools/devices"))
+        shutil.copy(os.path.join(G, "tools/devices/layered.py"), os.path.join(t, "tools/devices/layered.py"))
+        open(os.path.join(t, "devices/_baseline/gate/pins.tsv"), "w").write(
+            "# pins\nm1\tdevices/m1/pins\tdevices/_baseline/arch/m1.ok\tdevices/m1/pin_inputs.tsv\n")
+        pend = os.path.join(t, "devices/m1/pins/pending.tsv")
+        open(pend, "w").write("# app, branch, base, what\n\n")
+        guard = lambda m: subprocess.run([sys.executable, "-B", os.path.join(G, "tools/release/gate.py"), "--root", t,
+                                          "pending", "--model", m], capture_output=True, text=True)
+        r = guard("m1")
+        ok(r.returncode == 0 and "no pending pin rows" in r.stdout, "pending: comment rows only = no pending row", r.stdout)
+        open(pend, "a").write("Z9xHome\tone\tabc\tapp: apps/home/src/A.java\n")
+        r = guard("m1")
+        ok(r.returncode == 1 and "PENDING m1 Z9xHome one abc" in r.stdout, "pending: a row refuses the release", r.stdout)
+        r = guard("m2")
+        ok(r.returncode == 0, "pending: a model without pins is never refused", r.stdout + r.stderr)
+        ok(g.pending_rows(t, "devices/m1/pins") == [["Z9xHome", "one", "abc", "app: apps/home/src/A.java"]],
+           "pending_rows: the rows without comments and blank lines")
+
+        # the drain: a stubbed records round of two pinned apps
+        def apk(name, **entries):
+            p = os.path.join(t, name)
+            with zipfile.ZipFile(p, "w") as z:
+                for k, v in entries.items():
+                    z.writestr(k.replace("_", "."), v)
+            return p
+        folder = "devices/m1/pins"
+        pin_home = apk(folder + "/Z9xHome.apk", classes_dex="pin", resources_arsc="r")
+        pin_setup = apk(folder + "/Z9xSetup.apk", classes_dex="setup", resources_arsc="s")
+        base_home = apk("base_home.apk", classes_dex="base", resources_arsc="r")
+        head_home = apk("head_home.apk", classes_dex="head", resources_arsc="r")
+        head_setup = apk("head_setup.apk", classes_dex="setup2", resources_arsc="s2", new_xml="n")
+        sha = g.sha_file
+        open(os.path.join(t, folder, "PINS.sha256"), "w").write("%s  Z9xHome.apk\n%s  Z9xSetup.apk\n" % (
+            sha(pin_home), sha(pin_setup)))
+        nx = os.path.join(t, folder, "next.tsv")
+        open(nx, "w").write("# next\nZ9xHome\tPINC\t%s\tolder reasons\n" % sha(base_home))
+        w = os.path.join(t, "w")
+        os.makedirs(w)
+        calls = []   # (app, commit, key) of every stubbed build at a commit
+
+        def run(builds):
+            p = g.PinRun.__new__(g.PinRun)
+            p.root, p.c, p.folder, p.w, p.red, p.moves = t, "m1", folder, w, 0, {}
+            p.pend = [["Z9xHome", "one", "B0"], ["*", "two", "B1"]]
+            p.log = open(os.path.join(w, "log"), "w")
+            del calls[:]
+
+            def at_commit(n, cm, vc, vn, key):
+                calls.append((n, cm, key))
+                src = builds.get((n, cm))
+                if not src:
+                    return ""
+                shutil.copy(src, os.path.join(w, n + ".at.apk"))
+                return sha(src)
+            p.at_commit = at_commit
+            return p
+        p = run({("Z9xHome", "B0"): base_home, ("Z9xHome", "PINC"): pin_home, ("Z9xSetup", "B0"): pin_setup})
+        p.move("Z9xHome", "9", "1.0", "", "", head_home, "B0")
+        p.move("Z9xSetup", "9", "1.0", "", "", head_setup, "B0")
+        ok(p.red == 0 and set(p.moves) == {"Z9xHome", "Z9xSetup"}, "drain: both moved builds proven", open(
+            os.path.join(w, "log")).read())
+        ok(p.moves["Z9xHome"][:2] == ("PINC", sha(head_home)) and "one, two (pending rows, landed on main after B0)"
+           in p.moves["Z9xHome"][2] and "differ from the B0 build: classes.dex" in p.moves["Z9xHome"][2],
+           "drain: an existing row keeps its pin commit, names the branches and the zip entries", str(p.moves))
+        ok(p.moves["Z9xSetup"][:2] == ("B0", sha(head_setup)) and p.moves["Z9xSetup"][2].startswith("two (") and
+           "classes.dex, resources.arsc, new.xml" in p.moves["Z9xSetup"][2], "drain: a new row's pin commit is the base, "
+           "only the * row's branch", str(p.moves))
+        ok(("Z9xSetup", "B0", "") in calls and len([c for c in calls if c[0] == "Z9xSetup"]) == 1,
+           "drain: the base build of a new row with the same key proves the pin once", str(calls))
+        p.write_next(nx)
+        rows = [ln.split("\t") for ln in open(nx).read().splitlines()]
+        ok(rows[0] == ["# next"] and rows[1][:3] == ["Z9xHome", "PINC", sha(head_home)] and
+           rows[1][3].startswith("older reasons; one, two") and rows[2][:3] == ["Z9xSetup", "B0", sha(head_setup)],
+           "write_next: the row moved in place, the new row last", open(nx).read())
+        open(nx, "w").write("# next\nZ9xHome\tPINC\t%s\tolder reasons\n" % sha(base_home))
+        # red: the base does not build the accepted next-release APK; the pin does not rebuild from its commit
+        p = run({("Z9xHome", "B0"): head_setup, ("Z9xHome", "PINC"): pin_home})
+        p.move("Z9xHome", "9", "1.0", "", "", head_home, "B0")
+        ok(p.red == 1 and not p.moves, "drain: red when main's base builds another APK than the accepted one")
+        p = run({("Z9xHome", "B0"): base_home, ("Z9xHome", "PINC"): head_setup})
+        p.move("Z9xHome", "9", "1.0", "", "", head_home, "B0")
+        ok(p.red == 1 and not p.moves and ("Z9xHome", "PINC", "") in calls,
+           "drain: red when the pin does not rebuild from its pin commit")
+        p = run({("Z9xSetup", "B0"): base_home})
+        p.move("Z9xSetup", "9", "1.0", "", "", head_setup, "B0")
+        ok(p.red == 1 and not p.moves, "drain: red for a new row when the base does not rebuild the pin")
+        # the oldest commit of the rows: the one every other one descends from
+        repo = os.path.join(t, "repo")
+        subprocess.run(["git", "init", "-q", repo])
+        cm = []
+        for i in range(3):
+            subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q",
+                            "--allow-empty", "-m", str(i)])
+            cm.append(subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True,
+                                     text=True).stdout.strip())
+        p.root = repo
+        ok(p.oldest([cm[2], cm[0][:9], cm[1]]) == cm[0] and p.oldest([cm[1]]) == cm[1] and p.oldest(["nosuch"]) == "",
+           "oldest: the full sha of the first commit of main among the rows")
+        # the start of a pin run: a check is red while rows wait, the re-record takes them from the oldest row's commit
+        p.red, p.rerecord = 0, False
+        ok(p.take_pending([]) == ("", set()) and p.red == 0, "take_pending: no rows, nothing to do")
+        ok(p.take_pending([["Z9xHome", "one", cm[1]]]) == ("", set()) and p.red == 1,
+           "take_pending: a check is red while pin inputs wait for their record")
+        p.red, p.rerecord, p.moves = 0, True, {"old": ()}
+        got = p.take_pending([["Z9xHome", "one", cm[2], "app: x"], ["*", "two", cm[1], "build: y"]])
+        ok(got == (cm[1], {"Z9xHome", "*"}) and p.red == 0 and p.moves == {} and [w[1] for w in p.pend] == [
+            "one", "two"], "take_pending: the re-record takes every row from the oldest row's commit", str(got))
+        # a green re-record: next.tsv rows written into the record, pending.tsv keeps its comments only
+        p.root, p.moves = t, {"Z9xHome": ("PINC", sha(head_home), "one (pending rows)")}
+        now = {}
+        p.record_pending([["Z9xHome", "one", "B0"]], now)
+        ok(open(pend).read() == "# app, branch, base, what\n", "record_pending: pending.tsv emptied, its comment kept",
+           open(pend).read())
+        ok(now == {folder + "/next.tsv": sha(nx)} and open(nx).read().splitlines()[1].split("\t")[:3] == [
+            "Z9xHome", "PINC", sha(head_home)], "record_pending: the moved row written and in the record", str(now))
+        ok(g.zip_diff(base_home, base_home) == [] and g.zip_diff(head_setup, pin_setup) == ["classes.dex",
+                                                                                              "resources.arsc", "new.xml"],
+           "zip_diff: equal APKs differ in nothing, a removed entry is named")
+
+
 def main():
+    if "--pending" in sys.argv[1:]:   # the pending pin rows only (the CI suite release_gate): fast, no records round
+        pending_cases()
+        print("gate_test: %s" % ("RED (%d)" % len(bad) if bad else "GREEN"))
+        return 1 if bad else 0
     # the records of this host (ignored inputs such as pins and the boot animation differ between checkouts): every
     # case records its scratch tree first, then changes one file
     with tempfile.TemporaryDirectory(prefix="gate_test_") as t:

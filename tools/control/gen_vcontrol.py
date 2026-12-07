@@ -50,6 +50,10 @@ def rows(root=GSI):
     return out
 
 
+# the vendor whose stock phone remote this table describes: the models of another vendor (JMGO KD11CN) have no row
+PHONE_VENDOR = "xgimi"
+
+
 def autofocus(root, codename):
     path = os.path.join(root, "devices", codename, "menu.json")
     if not os.path.isfile(path):
@@ -58,9 +62,12 @@ def autofocus(root, codename):
 
 
 def table(root=GSI):
-    """[(model, device, code, name, autofocus)]: one per registry model, refused when a model has no row."""
+    """[(model, device, code, name, autofocus)]: one per registry model of the phone remote's vendor, refused when a model
+    has no row."""
     reg = {}
     for code, d in sorted(devices.load(root).items()):
+        if d.get("vendor") != PHONE_VENDOR:
+            continue                        # another brand's projector: its stock has no such phone remote
         for m in d["models"]:
             reg[m] = (devices.family(d), autofocus(root, code))
     have = rows(root)

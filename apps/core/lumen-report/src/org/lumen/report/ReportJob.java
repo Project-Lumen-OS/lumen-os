@@ -217,7 +217,7 @@ final class ReportJob {
                 AutoReports.deleteDir(r.dir);
             } else {
                 File[] fs = r.dir.listFiles();                 // section files are no longer needed
-                if (fs != null) for (File x : fs) if (!x.equals(keep)) x.delete();
+                if (fs != null) for (File x : fs) if (!x.equals(keep)) AutoReports.deleteDir(x);   // boots/ too
             }
             post(r, () -> {
                 zip = keep;

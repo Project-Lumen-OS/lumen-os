@@ -8,11 +8,12 @@ tree and writes the model table the casting screen reads.
   cast_models.py [--root DIR] table     print the table
 
 The rule, for every device with an image recipe (devices/<c>/build.conf):
-  - devices/<c>/cast.conf exists, says airplay=1 and miracast=1 and mirror_4k=0|1 (no other key);
   - the recipe's apps= ship the AirPlay receiver with the casting screen (Z9xAirPlay), the Miracast sink
     (LumenMiracast) and its Wi-Fi Direct TV device type (LumenWifiP2pOverlay);
   - the recipe's overlays= carry the sink's privileged and default permission files;
   - the recipe's prebuilt= carries Lumen Play, the DLNA renderer the casting screen explains;
+and for every device with casting data (the table is keyed on the vendor's model code prop, the tile is in its menu):
+  - devices/<c>/cast.conf says airplay=1 and miracast=1 and mirror_4k=0|1 (no other key);
   - the menu profile (devices/<c>/menu.json) names the quick menu tile "mirroring" and the All settings row
     "settings.casting".
 The table: model code, codename, ABI and mirror_4k per model code of device.conf models= (sorted by code).
@@ -59,33 +60,30 @@ def conf(path):
     return out
 
 
-def devices(root):
-    """The models with screen casting: every model with the capability apps (layered.flag_off)."""
+def image_models(root):
+    """Every model with an image recipe: each ships the receivers (Lumen's own apps are no capability)."""
     top, lay = os.path.join(root, "devices"), _layered()
-    return sorted(c for c in os.listdir(top) if not c.startswith(("_", ".")) and lay.exists(os.path.join(top, c, "build.conf"))
-                  and not lay.flag_off(os.path.join(top, c, "build.conf"), "apps"))
+    return sorted(c for c in os.listdir(top) if not c.startswith(("_", ".")) and lay.exists(os.path.join(top, c, "build.conf")))
+
+
+def cast_conf(root, c):
+    """The model's casting data: its own cast.conf, else its family's (tools/devices/layered.py)."""
+    lay, d = _layered(), os.path.join(root, "devices", c)
+    return lay.find(os.path.join(d, "build.conf"), "cast.conf") or os.path.join(d, "cast.conf")
+
+
+def devices(root):
+    """The models of the casting model table and its quick menu tile: every image model with casting data (cast.conf).
+    The table is keyed on the vendor's model code prop; a model without casting data runs the receivers on the
+    table's defaults (CastModels.UNKNOWN)."""
+    lay = _layered()
+    return [c for c in image_models(root) if lay.exists(cast_conf(root, c))]
 
 
 def problems(root):
-    bad = []
-    for c in devices(root):
+    bad, table_models = [], set(devices(root))
+    for c in image_models(root):
         d = os.path.join(root, "devices", c)
-        # the model's own cast.conf, else its family's (tools/devices/layered.py: one file for a family that has the same)
-        sys.path.insert(0, os.path.join(root, "tools", "devices"))
-        import layered
-        cp = layered.find(os.path.join(d, "build.conf"), "cast.conf") or os.path.join(d, "cast.conf")
-        if not layered.exists(cp):
-            bad.append("%s: no cast.conf (screen casting is on every model)" % c)
-            continue
-        cc = conf(cp)
-        extra = sorted(set(cc) - set(KEYS))
-        if extra:
-            bad.append("%s: cast.conf has unknown keys %s" % (c, ", ".join(extra)))
-        for k in ("airplay", "miracast"):
-            if cc.get(k) != "1":
-                bad.append("%s: cast.conf %s=%s, every model has every receiver" % (c, k, cc.get(k)))
-        if cc.get("mirror_4k") not in ("0", "1"):
-            bad.append("%s: cast.conf mirror_4k must be 0 or 1" % c)
         bc = conf(os.path.join(d, "build.conf"))
         apps = bc.get("apps", "").split()
         for a in APPS:
@@ -99,6 +97,18 @@ def problems(root):
         for o in OVERLAYS:
             if o not in ov:
                 bad.append("%s: build.conf overlays= lacks %s" % (c, o))
+        if c not in table_models:
+            continue
+        cp = cast_conf(root, c)
+        cc = conf(cp)
+        extra = sorted(set(cc) - set(KEYS))
+        if extra:
+            bad.append("%s: cast.conf has unknown keys %s" % (c, ", ".join(extra)))
+        for k in ("airplay", "miracast"):
+            if cc.get(k) != "1":
+                bad.append("%s: cast.conf %s=%s, every model has every receiver" % (c, k, cc.get(k)))
+        if cc.get("mirror_4k") not in ("0", "1"):
+            bad.append("%s: cast.conf mirror_4k must be 0 or 1" % c)
         mp = os.path.join(d, "menu.json")
         feats = menu_layers.effective(mp).get("features", {}) if os.path.isfile(mp) else {}
         for f in FEATURES:
@@ -112,7 +122,7 @@ def table(root):
     for c in devices(root):
         d = os.path.join(root, "devices", c)
         import layered
-        dc, cc = conf(os.path.join(d, "device.conf")), conf(layered.find(os.path.join(d, "build.conf"), "cast.conf") or os.path.join(d, "cast.conf"))
+        dc, cc = conf(os.path.join(d, "device.conf")), conf(cast_conf(root, c))
         name = layered.old_name(root, c)   # the AirPlay app's table keeps the names it shipped with (goat_elegant)
         for m in dc.get("models", "").split():
             rows.append((m, name, dc.get("abi", ""), cc.get("mirror_4k", "0")))

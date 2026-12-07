@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">Wyłączaj światło przy czarnym obrazie (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">Gdy cały obraz jest czarny przez trzy klatki z rzędu, światło gaśnie i czerń staje się prawdziwą czernią. Pierwsza klatka z obrazem od razu je włącza. Gdy na ekranie jest menu, światło jest włączone. Beta: chronione strumienie mogą być niewidoczne, wtedy światło po prostu zostaje włączone.</string>
+</resources>

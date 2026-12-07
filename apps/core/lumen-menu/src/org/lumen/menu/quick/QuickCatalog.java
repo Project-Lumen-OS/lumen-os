@@ -64,11 +64,15 @@ public final class QuickCatalog {
         return new QuickCatalog(Collections.unmodifiableMap(out), Collections.unmodifiableList(order));
     }
 
-    /** The card MenuSpec draws: its circles and then the pencil, its tiles (with a tile's stand-in), its sliders. */
+    /**
+     * The card MenuSpec draws: its circles and then the pencil, the simple menu's tiles, layout D's tiles (with a tile's
+     * stand-in), its sliders.
+     */
     private static List<String> cardIds(MenuSpec spec) {
         List<String> out = new ArrayList<>();
         for (MenuSpec.Tile t : spec.round) out.add(t.id);
         out.add(EDIT);
+        for (List<MenuSpec.Tile> row : spec.quickRows) for (MenuSpec.Tile t : row) out.add(t.id);   // the simple menu's tiles
         for (List<MenuSpec.Tile> row : spec.rows) {
             for (MenuSpec.Tile t : row) {
                 out.add(t.id);
@@ -86,7 +90,7 @@ public final class QuickCatalog {
      */
     public static Map<FeatureId, String> fullMenu(MenuSpec spec) {
         LinkedHashMap<FeatureId, String> out = new LinkedHashMap<>();
-        for (String sec : spec.allSettings) for (FeatureId f : spec.rowsOf(sec)) walk(spec, sec, f, out);
+        for (String sec : spec.allSettings) for (FeatureId f : spec.areaRowsOf(sec)) walk(spec, sec, f, out);
         return out;
     }
 
@@ -97,6 +101,7 @@ public final class QuickCatalog {
         }
         if (quick(f)) out.putIfAbsent(f, sec);
         if (spec.pages.containsKey(f)) for (FeatureId r : spec.pageRowsOf(f)) walk(spec, sec, r, out);
+        if (f.kind == FeatureKind.TILE && spec.hasSection(f.id)) for (FeatureId r : spec.rowsOf(f.id)) walk(spec, sec, r, out);
     }
 
     /**

@@ -66,8 +66,44 @@ public final class ReportTest {
         rootLogs();
         powerDump();
         screen();
+        workDirs();
         System.out.println("report host tests passed=" + passed + " failed=" + failed);
         System.exit(failed == 0 ? 0 : 1);
+    }
+
+    // ------------------------------------------------------------------ ReportDirs (the work folders in the cache)
+    private static void workDirs() throws Exception {
+        // a report screen's run folder after a report with the kept starts (BootLogs writes boots/start-N/...)
+        File cache = Files.createTempDirectory("lumen_report_dirs").toFile();
+        File run = new File(cache, "report/run1");
+        File start0 = new File(run, "boots/start-0"), pstore = new File(run, "boots/start-1/pstore");
+        check(start0.mkdirs() && pstore.mkdirs(), "work dirs: the fixture folders");
+        Files.write(new File(run, "lumen-report.zip").toPath(), new byte[] {1});
+        Files.write(new File(run, "summary.txt").toPath(), new byte[] {2});
+        Files.write(new File(start0, "log.txt.gz").toPath(), new byte[] {3});
+        Files.write(new File(pstore, "console-ramoops-0.txt").toPath(), new byte[] {4});
+        // a link inside must go, what it points at must stay
+        File outside = new File(cache, "outside.txt");
+        Files.write(outside.toPath(), new byte[] {5});
+        Files.createSymbolicLink(new File(run, "boots/link").toPath(), outside.toPath());
+        File outDir = new File(cache, "outside_dir");
+        check(outDir.mkdirs(), "work dirs: the folder outside");
+        Files.write(new File(outDir, "keep.txt").toPath(), new byte[] {6});
+        Files.createSymbolicLink(new File(start0, "dirlink").toPath(), outDir.toPath());
+        List<File> left = ReportDirs.deleteTree(run);
+        check(left.isEmpty() && !run.exists(), "work dirs: the run folder goes with boots/start-N/ inside (left " + left + ")");
+        // the exact step that failed: the next report of the app makes the same folder again
+        check(run.mkdirs(), "work dirs: the same run folder can be made again (was: report failed (COLLECT): no dir)");
+        check(outside.isFile() && new File(outDir, "keep.txt").isFile(), "work dirs: a link is deleted, never followed");
+        // report_auto: the automatic report's folder, emptied and made again at each report
+        File auto = new File(cache, "report_auto");
+        File autoBoots = new File(auto, "boots/start-0");
+        check(autoBoots.mkdirs(), "work dirs: report_auto fixture");
+        Files.write(new File(autoBoots, "imp.txt.gz").toPath(), new byte[] {7});
+        check(ReportDirs.deleteTree(auto).isEmpty() && auto.mkdirs(), "work dirs: report_auto comes back for the next automatic report");
+        check(ReportDirs.deleteTree(null).isEmpty() && ReportDirs.deleteTree(new File(cache, "none")).isEmpty(),
+                "work dirs: nothing to delete is no failure");
+        check(ReportDirs.deleteTree(cache).isEmpty() && !cache.exists(), "work dirs: the fixture is gone");
     }
 
     // ------------------------------------------------------------------ PowerDump (power.txt from the log helper)
@@ -1609,6 +1645,16 @@ public final class ReportTest {
         check(ReportView.progress(ReportState.UPLOADING, 0, 0, 500, 100) == 1f, "sent never beyond full");
         check(ReportView.progress(ReportState.DONE, 3, 9, 1, 1) == 0f, "no bar outside a running report");
         check(ReportView.step(0, 9) == 1 && ReportView.step(12, 9) == 9 && ReportView.step(3, 0) == 1, "shown step 1..n");
+        // G0171 LR-AM0H92 "stuck at step 3": the helper's wait, its system log and the kept starts are own steps
+        check(ReportView.STEP_HELPER < ReportView.STEP_SYSTEM_LOG && ReportView.STEP_SYSTEM_LOG < ReportView.STEP_KEPT_STARTS
+                && ReportView.STEP_KEPT_STARTS < ReportView.STEP_KERNEL && ReportView.STEP_ZIP == ReportView.STEPS,
+                "the log helper, the system log and the kept starts are three steps, in order, the zip the last");
+        int[] order = {ReportView.STEP_PERSONAL, ReportView.STEP_PROPS, ReportView.STEP_HELPER, ReportView.STEP_SYSTEM_LOG,
+                ReportView.STEP_KEPT_STARTS, ReportView.STEP_KERNEL, ReportView.STEP_PREVIOUS_BOOT, ReportView.STEP_SECTIONS,
+                ReportView.STEP_DROPBOX, ReportView.STEP_EXITS, ReportView.STEP_ZIP};
+        boolean ascending = true;
+        for (int i = 0; i < order.length; i++) ascending &= order[i] == i + 1;
+        check(ascending && order.length == ReportView.STEPS, "every step once, 1..STEPS");
         check(!ReportView.newerIsAuto("LR-AAAA", 5, "LR-BBBB", 4), "the newer manual report is named");
         check(ReportView.newerIsAuto("LR-AAAA", 5, "LR-BBBB", 6), "the newer automatic report is named");
         check(ReportView.newerIsAuto(null, 0, "LR-BBBB", 6), "only an automatic one");

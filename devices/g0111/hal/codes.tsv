@@ -22,6 +22,8 @@ stock	*	devices/g0155/research/aidl_codes.tsv
 # the RS30 Ultra v1.2.5 table (G0170 before the lens memory) puts getUitiltShiftSwithStatus at ProjectorFocusManager 107,
 # where every other table has executeNimbleOpticalPos: its row is named _V125 and proven against that table only
 variant	V125	devices/g0170/research/aidl_codes_v125.tsv
+# MediaTek's frame capture service beside gmpf (Full frame to black, beta): its own stock table, one for every MT9681 firmware
+stock	MtkVssCapture	vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv
 # interface	NAME	code	method	args	kind	apps	source
 -	META_GET_INTERFACE_HASH	0x00FFFFFE	getInterfaceHash	String()	meta	X50Projector,X50EyeGuard	AIDL meta transaction (android.os.IBinder); client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50eyeguard.tsv, allowed_x50projector.tsv
 -	META_GET_INTERFACE_VERSION	0x00FFFFFF	getInterfaceVersion	int()	meta	X50Projector,X50EyeGuard	AIDL meta transaction (android.os.IBinder); client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50eyeguard.tsv, allowed_x50projector.tsv
@@ -31,6 +33,7 @@ DisplayManager	DM_SET_DLP_LUMENS_MODE	4	setDlpLumensMode	void(byte)	set	X50Proje
 DisplayManager	DM_GET_DLP_LUMENS_MODE	5	getDlpLumensMode	byte()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client X50Gmpf, Gmpf; allow allowed_lumensensors.tsv, allowed_x50projector.tsv
 DisplayManager	DM_SET_DLP_LUMENS_LEVEL	6	setDlpLumensLevel	void(byte)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_GET_DLP_LUMENS_LEVEL	7	getDlpLumensLevel	byte()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50projector.tsv
+DisplayManager	DM_SET_USER_LUMENS_MODE_AND_LEVEL	116	setUserLumensModeAndLevel	boolean(int, UserLumensLvlCfg_st)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf (Dynamic laser, beta: RAM only, bSave 0); allow allowed_x50projector.tsv
 DisplayManager	DM_IS_VIDEO_PLAYING	10	isVideoPlaying	boolean()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_CORRECT_KEYSTONE	11	correctKeystone	int(byte)	call	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 DisplayManager	DM_SET_CORRECT_KEYSTONE_FULL_PIONT	15	setCorrectKeystoneFullPiont	boolean(byte, KstPoint)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
@@ -287,3 +290,7 @@ SystemManager	SM_SET_CONSOLE_CMD	230	setConsoleCmd	boolean(int, int)	set	X50Proj
 SystemManager	SM_SET_PUSH_PULL_SCREEN_STATE	147	setPushPullScreenState	boolean(int)	set	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_x50projector.tsv
 TemperatureManager	TM_GET_SYSTEM_TEMPERATURE	6	getSystemTemperature	byte()	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_lumensensors.tsv, allowed_x50projector.tsv
 TemperatureManager	TM_GET_TEMPERATURE_FROM_SENSOR	7	getTemperatureFromSensor	byte(byte)	get	X50Projector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf, X50Gmpf; allow allowed_x50projector.tsv, allowed_lumensensors.tsv
+MtkVssCapture	VSS_VSS_INIT	1	vssInit	int()	call	X50Projector	stock vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv; client Gmpf (CaptureHal, VssFrames); allow allowed_x50projector.tsv
+MtkVssCapture	VSS_PREPARE	2	prepare	PrepareRet()	call	X50Projector	stock vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv; client Gmpf (CaptureHal, VssFrames); allow allowed_x50projector.tsv
+MtkVssCapture	VSS_CAPTURE_ONE_SYNC	6	captureOneSync	CaptureRet(int, CaptureInfo)	call	X50Projector	stock vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv; client Gmpf (CaptureHal, VssFrames); allow allowed_x50projector.tsv
+MtkVssCapture	VSS_CLEAR	12	clear	int(int)	call	X50Projector	stock vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv; client Gmpf (CaptureHal, VssFrames); allow allowed_x50projector.tsv

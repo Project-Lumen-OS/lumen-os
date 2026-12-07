@@ -55,6 +55,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         PictureHoldStore picture = new PictureHoldStore(this);
         PictureHolds.use(picture);                      // the user's option Same contrast and DBLE everywhere
         IrisLight.use(picture);                         // the user's option Allow lowering brightness at F5.5 and F7
+        installBlackFrame(picture);                     // the user's option Full frame to black (beta)
+        installDynamicLight(picture);                   // the user's option Dynamic laser (beta), after it
         int owes = GeometryOwed.owes();
         X50Menu.halThread().execute(() -> settleGeometry(owes, 3));
         RemotePairing.install(this, new X50RemoteHost());
@@ -81,6 +83,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         org.lumen.audio.VendorAudioRelay.install(this);   // the vendor's audio events to the audio HAL (as the stock system service)
         X50Serial.install(this);   // the stock serial port control's events (USB to RS-232 adapter)
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
+        org.lumen.netapi.android.NetApi.start(this, () -> X50Menu.get(this).remote());   // Network control (beta), off by default (apps/core/lumen-netapi)
         EarcLink.install(this);
         // the stock order of a sleep Lumen starts: the vendor's sleep step before the power key (the stock prepare)
         org.lumen.hdmi.SleepSource.setVendorPrepare(X50Sleep::beforeSleep);
@@ -117,6 +120,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     X50LampOff.onScreenOff(c);
                     X50Power.onScreenOff(c);
                     X50Sleep.onScreenOff(c);
+                    X50BlackFrame.onScreenOff();
+                    X50DynamicLight.onScreenOff();
                 }
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
                     AudioPath.onScreenOn();
@@ -126,9 +131,117 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     X50Serial.onScreenOn();
                     X50Sleep.onScreenOn(c);
                     X50Power.onScreenOn(c);
+                    X50BlackFrame.onScreenOn();
+                    X50DynamicLight.onScreenOn();
                 }
             }
         }, screen, Context.RECEIVER_NOT_EXPORTED);
+    }
+
+    /**
+     * Full frame to black (beta): the tuning data of lumen-aipq (assets/lumen_aipq/black_frame.tsv), the stock frame
+     * capture service as the frame source, the light by setScreenOnOff, the user's Turn off screen, and the mark of a
+     * light it left off in a RAM property (no flash write per scene). The light always comes back: the next App start
+     * gives a marked light back, the first App start of a boot lights it once with the option on (a mark does not
+     * survive the reboot), and a crash of this process gives it back before the system's crash handler.
+     */
+    private void installBlackFrame(PictureHoldStore picture) {
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                getAssets().open("lumen_aipq/black_frame.tsv"), java.nio.charset.StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) rows.add(l);
+        } catch (java.io.IOException e) {
+            Log.w(TAG, "black frame tuning: " + e + ", the defaults");
+        }
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        org.lumen.aipq.BlackFrame rule = new org.lumen.aipq.BlackFrame(org.lumen.aipq.BlackFrame.Tuning.parse(rows, bad));
+        for (String b : bad) Log.w(TAG, b);
+        Context app = this;
+        org.lumen.aipq.BlackFrameRun run = new org.lumen.aipq.BlackFrameRun(rule, new VssFrames(rule.tuning()),
+                X50LampOff.blackFrameLight(app),
+                new org.lumen.aipq.BlackFrameRun.Owed() {
+                    @Override public boolean owed() { return "1".equals(SystemProperties.get(BLACK_FRAME_OFF, "")); }
+
+                    @Override public void owe(boolean off) { SystemProperties.set(BLACK_FRAME_OFF, off ? "1" : "0"); }
+                },
+                new org.lumen.aipq.BlackFrameRun.Clock() {
+                    @Override public long now() { return android.os.SystemClock.uptimeMillis(); }
+
+                    @Override public void sleep(long ms) {                 // returns early when stop() interrupts
+                        java.util.concurrent.locks.LockSupport.parkNanos(ms * 1_000_000L);
+                    }
+                },
+                line -> Log.i(TAG, line));
+        X50BlackFrame.install(picture, run, X50Menu.halThread(), firstStartOfBoot());
+        blackFrameRun = run;
+        blackFrameTuning = rule.tuning();
+    }
+
+    private org.lumen.aipq.BlackFrameRun blackFrameRun;
+    private org.lumen.aipq.BlackFrame.Tuning blackFrameTuning = org.lumen.aipq.BlackFrame.Tuning.DEFAULT;
+
+    /**
+     * Dynamic laser (beta): the tuning data of lumen-aipq (assets/lumen_aipq/dynamic_light.tsv),
+     * the frame source shared with Full frame to black (one capture), the light through DisplayManager 116 runtime only,
+     * the journal and the DBLE mark as RAM properties (a reboot brings the stored light back by itself).
+     */
+    private void installDynamicLight(PictureHoldStore picture) {
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                getAssets().open("lumen_aipq/dynamic_light.tsv"), java.nio.charset.StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) rows.add(l);
+        } catch (java.io.IOException e) {
+            Log.w(TAG, "dynamic light tuning: " + e + ", the defaults");
+        }
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        org.lumen.aipq.DynamicLight.Tuning t = org.lumen.aipq.DynamicLight.Tuning.parse(rows, bad);
+        for (String b : bad) Log.w(TAG, b);
+        org.lumen.aipq.DynamicLight rule = new org.lumen.aipq.DynamicLight(t, null);
+        org.lumen.aipq.BlackFrameRun fftb = blackFrameRun;
+        DimHal hal = VssLightFrames.dimHal();
+        org.lumen.aipq.DynamicLightRun run = new org.lumen.aipq.DynamicLightRun(rule,
+                new VssLightFrames(blackFrameTuning, t, () -> fftb != null && fftb.running(),
+                        android.os.SystemClock::uptimeMillis),
+                new X50DynamicLight.Light(hal, () -> "1".equals(SystemProperties.get(BLACK_FRAME_OFF, ""))),
+                new org.lumen.aipq.DynamicLightRun.Journal() {
+                    @Override public boolean owed() { return "1".equals(SystemProperties.get(DYNAMIC_LIGHT_DIM, "")); }
+
+                    @Override public void owe(boolean dim) { SystemProperties.set(DYNAMIC_LIGHT_DIM, dim ? "1" : "0"); }
+                },
+                new org.lumen.aipq.BlackFrameRun.Clock() {
+                    @Override public long now() { return android.os.SystemClock.uptimeMillis(); }
+
+                    @Override public void sleep(long ms) {
+                        java.util.concurrent.locks.LockSupport.parkNanos(ms * 1_000_000L);
+                    }
+                },
+                line -> Log.i(TAG, line));
+        X50DynamicLight.install(picture, run, hal, new X50DynamicLight.Mark() {
+            @Override public String get() { return SystemProperties.get(DYNAMIC_LIGHT_DBLE, ""); }
+
+            @Override public void set(String v) { SystemProperties.set(DYNAMIC_LIGHT_DBLE, v); }
+        }, X50Menu.halThread());
+    }
+
+    /** "1" while Dynamic laser left the light dimmed in this boot (RAM). */
+    private static final String DYNAMIC_LIGHT_DIM = "sys.lumen.dynamic_light.dim";
+    /** The vendor's DBLE before Dynamic laser took it off: "1" / "0", "" none (RAM; the vendor keeps DBLE itself). */
+    private static final String DYNAMIC_LIGHT_DBLE = "sys.lumen.dynamic_light.dble";
+
+    /** "1" while Full frame to black left the light off in this boot. */
+    private static final String BLACK_FRAME_OFF = "sys.lumen.black_frame.off";
+    /** "1" once this boot's first App start ran (a RAM property: a restart of the app in the same boot keeps it). */
+    private static final String BLACK_FRAME_BOOT = "sys.lumen.black_frame.boot";
+
+    /** True on this boot's first App start (the boot-time light restore of Full frame to black), then never again. */
+    private static boolean firstStartOfBoot() {
+        if ("1".equals(SystemProperties.get(BLACK_FRAME_BOOT, ""))) return false;
+        try {
+            SystemProperties.set(BLACK_FRAME_BOOT, "1");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "black frame boot mark: " + e);
+        }
+        return true;
     }
 
     /** ro.boot.xgimi.modelname (G0111 X50 Ultra, G0100 X50 Ultra Max, ...): ModelMenu and StockLight key on it. */

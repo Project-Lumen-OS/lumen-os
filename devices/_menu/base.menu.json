@@ -80,6 +80,7 @@
     "settings.about": {},
     "dev.system_info": {},
     "dev.network_adb": {},
+    "settings.network_control": {"note": "Lumen, owner 2026-12-07 (api instead of PJLink): the network control API of docs/architecture/NETWORK_API.md, off by default, the row's note shows the pairing code while on (apps/core/lumen-netapi)"},
     "dev.android": {},
     "settings.remote": {},
     "settings.remote_keys": {},

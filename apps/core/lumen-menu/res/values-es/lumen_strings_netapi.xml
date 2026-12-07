@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Control por red (beta)</string>
+    <string name="lumen_m_netapi_info">Las apps y Home Assistant de tu red doméstica podrán controlar el proyector tras vincularlos</string>
+    <string name="lumen_m_netapi_code">Código de vinculación %1$s. Dirección %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Código de vinculación del control por red: %1$s</string>
+    <string name="lumen_m_netapi_paired">Control por red: %1$s vinculado</string>
+</resources>

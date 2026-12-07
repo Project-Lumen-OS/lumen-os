@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_black_frame">Desligar a luz com imagem preta (beta)</string>
+    <string name="lumen_qpd_tip_black_frame">Quando toda a imagem fica preta durante três fotogramas seguidos, a luz desliga-se e o preto passa a ser preto verdadeiro. O primeiro fotograma com imagem volta a ligá-la de imediato. Com um menu no ecrã a luz fica ligada. Beta: as transmissões protegidas podem não ser vistas, e então a luz simplesmente fica ligada.</string>
+</resources>

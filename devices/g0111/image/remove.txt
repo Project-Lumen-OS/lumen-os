@@ -18,3 +18,9 @@ system/etc/xgimi/z9x_nui.sh	its script
 # the X50 family's blobs.conf)
 system/etc/z9x/blobs_allow.txt	the Z9X allow-list (set z9x-v61558-b): x50_blobs_allow.txt holds the same nine lines plus the two need=eye lines
 system/product/overlay/EmulatorTetheringConfigOverlay.apk	the emulator's tether list (wlan only) outranks the vendor TetheringRROOverlay (ap0): the hotspot would hand phones no address
+system/app/LumenBridgeHome	the org.z9x.home data bridge of the 1.0.8 rename: Lumen OS 1.1.0 imports nothing from 1.0.7 or older and no app reads it (the Z9X image dropped the six bridges in 1.1.0)
+system/app/LumenBridgeSetup	the org.z9x.setup data bridge of the 1.0.8 rename (as LumenBridgeHome)
+system/app/LumenBridgeTvInput	the org.z9x.tvinput data bridge of the 1.0.8 rename (as LumenBridgeHome)
+system/app/LumenBridgeAirPlay	the org.z9x.airplay data bridge of the 1.0.8 rename (as LumenBridgeHome)
+system/product/overlay/Z9xDeviceConfigOverlay.apk	the Z9X 1.0.8 DeviceConfig RRO: its two items (max_cached_processes 10, use_freezer true) equal what the framework already gives (config_customizedMaxCachedProcesses 10, the AOSP freezer default), as the Z9X image found in 1.1.0
+system/product/overlay/Z9xFrameworkKeysOverlay.apk	the Z9X 1.0.8 framework RRO (priority 2000): the values it set that X50PowerOverlay (2100) did not (config_customizedMaxCachedProcesses 10, config_maxUiWidth 3840, config_defaultAssistant, config_dreamsDefaultComponent) are now in X50PowerOverlay of the X50 line (vendors/xgimi/lines/x50/overlays/framework-base), its two HDMI-CEC userConfigurable switches (true) equal framework-res's own value; the rest (Z9X power key, key routing to org.lumen.projector) was X50PowerOverlay's already, and JMGO KD11CN has its own framework RRO

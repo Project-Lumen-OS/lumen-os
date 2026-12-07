@@ -106,10 +106,8 @@ final class AutoReports {
         }
     }
 
+    /** A report's work folder with everything under it, the kept starts' folders too (ReportDirs). */
     static void deleteDir(File d) {
-        if (d == null) return;
-        File[] fs = d.listFiles();
-        if (fs != null) for (File f : fs) if (!f.delete()) Log.w(TAG, "cannot delete " + f);
-        d.delete();
+        for (File f : ReportDirs.deleteTree(d)) Log.w(TAG, "cannot delete " + f);
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Controllo di rete (beta)</string>
+    <string name="lumen_m_netapi_info">Le app e Home Assistant della rete di casa possono controllare il proiettore dopo l’associazione</string>
+    <string name="lumen_m_netapi_code">Codice di associazione %1$s. Indirizzo %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Codice di associazione per il controllo di rete: %1$s</string>
+    <string name="lumen_m_netapi_paired">Controllo di rete: %1$s associato</string>
+</resources>

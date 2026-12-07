@@ -15,6 +15,10 @@ ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.2
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
+# the vendor's SurfaceFlinger graphics cap (stock /vendor/build.prop:194-195 of 1.1.52.6: the composer mode is
+# 3840x2160, the UI renders at 1920x1080 and the composer scales it); the base product file raises it to 3840x2160
+ro.surface_flinger.max_graphics_width=1920
+ro.surface_flinger.max_graphics_height=1080
 ro.product.product.model=JMGO N5S Ultra Max
 bluetooth.device.default_name=JMGO N5S Ultra Max
 ro.lumen.version=kd11cn-@V@

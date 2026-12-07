@@ -399,8 +399,12 @@ final class QpdPanel extends PagedPanel {
         }
         if (card.getParent() instanceof ViewGroup) ((ViewGroup) card.getParent()).removeView(card);
         card.setBar(bar);
-        card.setVisibility(View.VISIBLE);
-        card.setAlpha(1f);
+        // a direct open into All settings (the settings button set to Picture, an outside address) never shows the
+        // card: it stood at full alpha and faded out under All settings, so the quick menu flashed first (TITAN Noir
+        // Max user, beta19: "the quick settings menu still flashes on screen for a second")
+        boolean direct = isAllMode();
+        card.setVisibility(direct ? View.INVISIBLE : View.VISIBLE);
+        card.setAlpha(direct ? 0f : 1f);
         card.setTranslationX(0f);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);

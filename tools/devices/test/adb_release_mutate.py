@@ -24,6 +24,8 @@ RS30 = layered.vendor_path(ROOT, "lines/rs30/rs30.toml")
 PUB = layered.vendor_path(ROOT, "lines/rs30/image/rs30_prop_pub.txt")
 MIRA = layered.vendor_path(ROOT, "lines/mira/mira.toml")
 STEPS = "devices/g0155/image/steps.tsv"
+KD = "devices/kd11cn/model.toml"
+EXC = "tools/devices/test/adb_release_exceptions.tsv"
 # name, file, anchor (exactly once), replacement
 MUTANTS = [
     ("rs30 netadb in every variant (the shipped bug)", STEPS, "test\tplace\tx50_netadb.rc\t", "*\tplace\tx50_netadb.rc\t"),
@@ -42,7 +44,24 @@ MUTANTS = [
     ("HB release keeps the test line ro.adb.secure=0", "devices/g0130/image/props.tsv",
      "rel\trows\thb_prop.txt\t^(ro\\.adb\\.secure=0|", "rel\trows\thb_prop.txt\t^("),
     ("Z9X product prop ro.adb.secure=0", "devices/g0082/image/product_prop_v1.txt", "\nro.adb.secure=1\n", "\nro.adb.secure=0\n"),
-    ("Play 6 converter no longer secures adb", "release/image/release_image.sh", "ro.adb.secure=1", "ro.adb.secure=X", "*"),
+    ("Play 6 release keeps the test line ro.adb.secure=0", "devices/g0058/image/props.tsv",
+     "rel\trows\tproduct_prop.txt\t^ro\\.adb\\.secure=0$", "rel\trows\tproduct_prop.txt\t^none$"),
+    ("Play 6 release block without ro.adb.secure=1", "devices/g0058/image/props.tsv", "rel\tline\tro.adb.secure=1\n", ""),
+    ("Play 6 recipe back to test images only", "devices/g0058/model.toml",
+     " pub:[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'\n", "'\n"),
+    # the one open adb release (kd11cn 1.0.10-beta3, owner OK 2026-12-07): red without its exact recorded exception
+    ("kd11cn open adb release without its recorded exception", EXC, "\nkd11cn\t1.0.10-beta3\topenadb\t", "\n#kd11cn\t"),
+    ("kd11cn open adb kind takes every 1.0.10 beta", KD, "openadb:1\\.0\\.10-beta3 ", "openadb:1\\.0\\.10-beta[0-9]+ "),
+    ("kd11cn open adb exception recorded for another version", EXC, "\nkd11cn\t1.0.10-beta3\t", "\nkd11cn\t1.0.10-beta4\t"),
+    ("kd11cn open adb exception recorded for another model", EXC, "\nkd11cn\t1.0.10-beta3\t", "\ng0155\t1.0.10-beta3\t"),
+    ("kd11cn open adb exception names another kind", EXC, "\topenadb\ttrial\t", "\tpub\ttrial\t"),
+    ("kd11cn pub takes the open adb prop file", KD, "'var.PROPF.pub' = 'kd11cn_prop_pub.txt'\n",
+     "'var.PROPF.pub' = 'kd11cn_prop_netadb.txt'\n"),
+    ("kd11cn model rows place the open adb helper in every image", "devices/kd11cn/image/model_steps.tsv",
+     "openadb,!image\tplace\tlive_netadb.rc\t", "!image\tplace\tlive_netadb.rc\t"),
+    ("kd11cn open adb kind after pub (1.0.10-beta3 becomes pub with the open adb prop file)", KD,
+     "version = 'openadb:1\\.0\\.10-beta3 test:t[0-9]|t[0-9][0-9] pub:", "version = 'test:t[0-9]|t[0-9][0-9] pub:",
+     "'var.PROPF.pub' = 'kd11cn_prop_pub.txt'\n", "'var.PROPF.pub' = 'kd11cn_prop_netadb.txt'\n"),
 ]
 
 

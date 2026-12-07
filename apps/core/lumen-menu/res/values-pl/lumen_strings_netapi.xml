@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">Sterowanie przez sieć (beta)</string>
+    <string name="lumen_m_netapi_info">Aplikacje i Home Assistant w sieci domowej mogą sterować projektorem po sparowaniu</string>
+    <string name="lumen_m_netapi_code">Kod parowania %1$s. Adres %2$s</string>
+    <string name="lumen_m_netapi_code_toast">Kod parowania sterowania przez sieć: %1$s</string>
+    <string name="lumen_m_netapi_paired">Sterowanie przez sieć: sparowano %1$s</string>
+</resources>

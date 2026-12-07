@@ -26,12 +26,12 @@ class Facts(unittest.TestCase):
     def test_every_model_resolves(self):
         n = 0
         for c, d in sorted(devices.load(G).items()):
-            if d.get("ota_engine", "none") not in ("update_engine", "none"):
+            if d.get("ota_engine", "none") not in model.KINDS:
                 continue
             if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
                 continue   # no catalog, no release (naming.py): Lumen OS Live test images only (devices/kd11cn)
             f = model.facts(c, "1.0.10-beta3")
-            self.assertEqual(f["KIND"], "ota" if d["ota_engine"] == "update_engine" else "trial", c)
+            self.assertEqual(f["KIND"], {"update_engine": "ota", "none": "trial", "recovery-block": "computer"}[d["ota_engine"]], c)
             self.assertTrue(os.path.isfile(f["CERT"]), c)
             self.assertTrue(f["ASSETS"].split()[-1] == f["IMAGE"], c)
             if f["KIND"] == "ota":
@@ -42,6 +42,60 @@ class Facts(unittest.TestCase):
                 self.assertEqual(sum(x.endswith(":updater") for x in f["CHANNEL_LIST"].split()), 1, c)
                 self.assertTrue(f["IMAGE"].endswith("-1.0.10-beta3-nogms-system.img"), c)
         self.assertGreaterEqual(n, 7)
+
+    def test_computer_release(self):
+        """The Play 6 (ota_engine recovery-block): the image, SHA256SUMS signed with its Play 6 key and the computer
+        installer zip, named as play6-1.0.10 (from beta4) was published; no channel file, no version code."""
+        f = model.facts("g0058", "1.0.10-beta5")
+        img = "lumen-os-play6-1.0.10-beta5-nogms-system.img"
+        want = {"KIND": "computer", "TAG": "play6-1.0.10-beta5", "PREFIX": "play6", "IMAGE": img,
+                "INSTALLER": "lumen-os-play6-1.0.10-beta5-installer.zip",
+                "ASSETS": "SHA256SUMS SHA256SUMS.sig lumen-os-play6-1.0.10-beta5-installer.zip " + img}
+        self.assertEqual({k: f.get(k) for k in want}, want)
+        for k in ("CHANNELS", "CHANNEL_LIST", "VCODE", "MANIFEST_TAG"):
+            self.assertNotIn(k, f)
+        self.assertTrue(f["OTA_KEY"].endswith("/.lumen-keys/play6/ota/ota.pk8"), f["OTA_KEY"])
+        self.assertEqual(open(f["CERT"], "rb").read(),
+                         open(os.path.join(G, "installer", "certs", "play6", "ota.x509.pem"), "rb").read())
+        self.assertTrue(f["SIBLING_CERT"] and open(f["SIBLING_CERT"], "rb").read() != open(f["CERT"], "rb").read())
+        self.assertEqual(model.facts("g0058", "1.0.10")["ASSETS"].split(), [
+            "SHA256SUMS", "SHA256SUMS.sig", "lumen-os-play6-1.0.10-installer.zip", "lumen-os-play6-1.0.10-nogms-system.img"])
+
+    def test_ota_sh_computer(self):
+        """ota.sh kit of a computer release: the image link, SHA256SUMS of the image, notes; the OTA steps refuse it,
+        the installer step waits for the signature."""
+        import subprocess
+        import tempfile
+        ota = os.path.join(R, "ota.sh")
+        with tempfile.TemporaryDirectory() as t:
+            img = os.path.join(t, "system_play6_1.0.10-beta5.img")   # the compose output (build table var.img)
+            name = "lumen-os-play6-1.0.10-beta5-nogms-system.img"
+            open(img, "wb").write(b"x" * 4096)
+            notes = os.path.join(t, "notes.md")
+            open(notes, "w").write("Lumen OS 1.0.10-beta5 for the Play 6\n")
+            r = subprocess.run(["bash", ota, "kit", "g0058", "1.0.10-beta5", img, t + "/out", t + "/kit", notes],
+                               capture_output=True, text=True)
+            self.assertIn("KIT_OK g0058 play6-1.0.10-beta5", r.stdout, r.stdout + r.stderr)
+            self.assertEqual(sorted(os.listdir(t + "/kit")), ["SHA256SUMS", name, "notes.md"])
+            self.assertEqual(open(t + "/kit/SHA256SUMS").read().split()[1], name)
+            self.assertEqual(os.stat(t + "/kit/" + name).st_ino, os.stat(img).st_ino)
+            for cmd in ("unsigned", "finish"):
+                r = subprocess.run(["bash", ota, cmd, "g0058", "1.0.10-beta5", img, t + "/out"], capture_output=True, text=True)
+                self.assertNotEqual(r.returncode, 0, cmd)
+                self.assertIn("no update_engine updates", r.stdout, cmd)
+            r = subprocess.run(["bash", ota, "installer", "g0058", "1.0.10-beta5", img, t + "/out", t + "/kit"],
+                               capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("kit first, then sign.sh on the Mac", r.stdout)
+            r = subprocess.run(["bash", ota, "kit", "g0111", "1.0.10-beta5", img, t + "/out", t + "/kit2", notes],
+                               capture_output=True, text=True)
+            self.assertNotIn("KIT_OK", r.stdout)
+
+    def test_verify_sh_computer(self):
+        """verify.sh: a computer release's SHA256SUMS lists the image only, and its installer zip must pair."""
+        v = text("verify.sh")
+        self.assertIn('if [ "$KIND" = trial ]; then want="system_dsu.img trial.sh"; else want="$IMAGE"; fi', v)
+        self.assertIn('pack_installer.sh" --check "$DIR/$INSTALLER" "$DIR/$IMAGE"', v)
 
     def test_no_ota_table(self):
         f = model.facts("g0082", "1.1.0-beta17")

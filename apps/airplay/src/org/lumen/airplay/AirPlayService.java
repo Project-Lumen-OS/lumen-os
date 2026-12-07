@@ -264,6 +264,8 @@ public final class AirPlayService extends Service {
     @Override
     public void onDestroy() {
         main.removeCallbacks(nameChanged);
+        main.removeCallbacks(discoveryHold);
+        if (sessionLocks) holdMiracastDiscovery(0);   // before the control thread quits
         if (nameObserver != null) {
             try { getContentResolver().unregisterContentObserver(nameObserver); } catch (Throwable ignored) { }
             nameObserver = null;
@@ -834,12 +836,15 @@ public final class AirPlayService extends Service {
         boolean active = sessionActive();
         if (active != sessionLocks) {
             sessionLocks = active;
+            main.removeCallbacks(discoveryHold);
             if (active) {
                 acquireSessionLocks();
                 requestFocus();
+                discoveryHold.run();
             } else {
                 releaseSessionLocks();
                 abandonFocus();
+                holdMiracastDiscovery(0);
             }
         }
         updateMediaSession();
@@ -1006,6 +1011,41 @@ public final class AirPlayService extends Service {
         } catch (Throwable t) {
             Log.w(TAG, "release locks: " + t);
         }
+    }
+
+    // ------------------------------------------------------------------ screen mirroring discovery
+
+    /**
+     * The screen mirroring receiver (org.lumen.miracast) stays visible to phones with Wi-Fi Direct peer discovery,
+     * whose scans take the one Wi-Fi radio off the access point's channel every second or so: AirPlay packets then
+     * come in bursts with gaps of several hundred ms (owner's RS30 Pro Flagship, 2026-12-07: 66 scans in 81 s of
+     * AirPlay audio). So discovery is held off while a session plays, as the stock firmware stops its mirroring service
+     * while its AirPlay screen is in front. The hold is a lease (renewed every 30 s): a crash of this app leaves
+     * the receiver visible again within 90 s. Without the receiver (no Wi-Fi Direct, other image) the call fails
+     * quietly.
+     */
+    static final String MIRACAST_AUTHORITY = "org.lumen.miracast";
+    static final String HOLD_DISCOVERY = "hold_discovery";
+    static final long DISCOVERY_HOLD_MS = 90_000;
+    static final long DISCOVERY_RENEW_MS = 30_000;
+
+    private final Runnable discoveryHold = new Runnable() {
+        @Override public void run() {
+            holdMiracastDiscovery(DISCOVERY_HOLD_MS);
+            main.postDelayed(this, DISCOVERY_RENEW_MS);
+        }
+    };
+
+    /** Off the main thread (a provider call is IPC); 0 ends the hold. */
+    private void holdMiracastDiscovery(long ms) {
+        final String arg = Long.toString(ms);
+        ctl.post(() -> {
+            try {
+                getContentResolver().call(MIRACAST_AUTHORITY, HOLD_DISCOVERY, arg, null);
+            } catch (Throwable t) {
+                Log.i(TAG, "screen mirroring discovery hold " + arg + " ms: " + t);
+            }
+        });
     }
 
     // ------------------------------------------------------------------ network changes

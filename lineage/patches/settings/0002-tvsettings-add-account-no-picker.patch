@@ -1,0 +1,29 @@
+Lumen OS: "Add account" without Google Play services shows a message instead of crashing Settings.
+
+AddAccountWithTypeActivity starts com.google.android.gms.accounts.CHOOSE_ACCOUNT_TYPE when no account type is given;
+without Google Play services nothing handles it and Settings crashed (ActivityNotFoundException, 3 units). It now shows
+the activity's own existing message add_account_intent_not_available_dialog_message (translated already) and finishes
+with RESULT_CANCELED, as when an authenticator gives no intent. Every model.
+
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accounts/AddAccountWithTypeActivity.java	2026-12-07 06:05:42
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accounts/AddAccountWithTypeActivity.java	2026-12-07 06:05:42
+@@ -132,6 +132,19 @@
+     private void startAccountTypePicker(String[] allowedTypes) {
+         Intent i = new Intent(CHOOSE_ACCOUNT_TYPE_ACTION);
+         i.putExtra(EXTRA_ALLOWABLE_ACCOUNT_TYPES_STRING_ARRAY, allowedTypes);
++        // Lumen OS: the account type picker belongs to Google Play services. Without them nothing handles the
++        // intent and Settings crashed (ActivityNotFoundException); say so with the existing message instead.
++        if (i.resolveActivity(getPackageManager()) == null) {
++            Log.w(TAG, "No account type picker: " + CHOOSE_ACCOUNT_TYPE_ACTION);
++            new AlertDialog.Builder(this)
++                    .setMessage(R.string.add_account_intent_not_available_dialog_message)
++                    .setNegativeButton(android.R.string.ok,
++                            (dialog, which) -> setResultAndFinish(Activity.RESULT_CANCELED))
++                    .setOnCancelListener(dialog -> setResultAndFinish(Activity.RESULT_CANCELED))
++                    .create()
++                    .show();
++            return;
++        }
+         startActivityForResult(i, REQUEST_CHOOSE_ACCOUNT_TYPE);
+     }
+ 

@@ -1,0 +1,42 @@
+# The tuning of the option Dynamic laser (beta) (org.lumen.aipq.DynamicLight.Tuning): "key value" rows and the presets.
+# The projector app reads it at runtime (assets/lumen_aipq/dynamic_light.tsv); a missing or out of range value keeps
+# the default named in DynamicLight.Tuning.DEFAULT. Design and the safety evidence: the design notes.
+#
+# Presets, in the menu's order (option value 1, 2, ...): preset <name> <floor> <knee> <gamma> <guard>
+#   floor  the lowest level a scene gets, per mille of the user's own light
+#   knee   the mean luma (per mille of 255) at and above which a scene gets the full light
+#   gamma  the curve's exponent x100 (above 100: darker scenes go down faster)
+#   guard  how much the bright end counts (per mille): a small white highlight keeps this share of the light
+preset	subtle	550	450	60	950
+preset	balanced	300	400	80	850
+preset	aggressive	120	350	100	750
+# deep: down to the unit's calibrated lowest step (the stock dynamic black itself goes to 5 % of the light)
+preset	deep	0	300	120	650
+# The safety floor of the family's light scale, per mille (0 = the calibrated level 0 of the unit, proven harmless).
+floor	0
+# Capture: one frame every frame_ms at capture point 9, scaled to width x height (shared with Full frame to black).
+frame_ms	100
+point	9
+width	320
+height	180
+# Scene: black bar rows have no luma above bar_luma; the bottom subtitle per mille of the picture is left out.
+bar_luma	24
+subtitle	120
+# Scene lock (anti-pump): a histogram distance of cut_delta (0..1000) is a cut; dissolve_frames steps in a row of at
+# least dissolve_delta are a dissolve; within a shot the median of median frames moves the lock only outside lock_band.
+cut_delta	350
+dissolve_delta	60
+dissolve_frames	4
+median	5
+lock_band	200
+# Transitions on a log scale (as the eye sees light): time constants in ms, brighter / darker / at a cut.
+up_ms	450
+down_ms	850
+cut_ms	150
+# Writes: only a change of min_step per mille, at most one per write_ms (the light is written over I2C each time).
+min_step	4
+write_ms	100
+# Safety: no frame for stale_ms while dimmed = the light back; errors failed captures end a session for retry_ms.
+stale_ms	1500
+errors	5
+retry_ms	2000

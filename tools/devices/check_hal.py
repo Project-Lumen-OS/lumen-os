@@ -10,7 +10,7 @@
   aidl-table    tools/devices/check_aidl_hal.py --app <hal_app> --codes <hal_codes> [--codes <each of hal_codes_also>]
                 --banned <hal_banned> --allowed <hal_allowed> [--dex DEX]   (no hal_allowed: the checker stops, the
                 device is red; hal_codes_also: the tables of the other supported stock firmware, every call the same
-                row in each)
+                row in each; hal_codes_iface: --codes-iface, the own tables of interfaces beside the vendor HAL)
   none          no app of ours in the image calls the projector HAL (hal_app none): nothing to check, exit 0
 --dex (aidl-table only) also checks the compiled app, classes.dex or its APK, right after a build.
 One front door for every HAL app of every device: hal_app and, for aidl-table, each APP:ALLOWED of hal_more (the X50
@@ -92,6 +92,8 @@ def command(root, d, dex=None, app=None, allowed=None, app_rel=None):
            "--codes", os.path.join(root, d["hal_codes"]), "--banned", os.path.join(root, d["hal_banned"])]
     for c in d.get("hal_codes_also", []):   # the other supported stock firmware: the same rows in every table
         cmd += ["--codes", os.path.join(root, c)]
+    for c in d.get("hal_codes_iface", []):  # interfaces beside the vendor HAL (MediaTek's frame capture): own tables
+        cmd += ["--codes-iface", os.path.join(root, c)]
     if allowed != "none":
         cmd += ["--allowed", os.path.join(root, allowed)]
     ub = unbanned_for(d, app_rel)

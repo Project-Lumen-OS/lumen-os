@@ -72,6 +72,24 @@ final class GmpfParcels {
         return new int[] {w[5], w[6]};
     }
 
+    /** UserLumensLvlCfg_st: SIZE, the UserLevel_st (1, its 52 bytes), 3 booleans, adjTime, reserved = 80 bytes. */
+    static final int USER_LUMENS_CFG_SIZE = 80;
+    /** UserLevel_st: SIZE, s16SysSettingLevel, s16AllLevelBy1000, the XGIMI_RGB_LED (1, its 36 bytes) = 52. */
+    static final int USER_LEVEL_SIZE = 52;
+    /** XGIMI_RGB_LED: SIZE, s16R, s16G, s16B, s16C, s16R_2nd, s16G_2nd, s16B_2nd, s16C_2nd = 36 bytes. */
+    static final int RGB_LED_SIZE = 36;
+
+    /**
+     * DisplayManager 116 setUserLumensModeAndLevel(mode, cfg) as the stock AIDL proxy writes it (IDisplayManager
+     * transact 116, UserLumensLvlCfg_st / UserLevel_st / XGIMI_RGB_LED writeToParcel): {@code sys} -1 with {@code all}
+     * 0..1000 = the light at all/1000, or {@code sys} 0..10 = the user's level; the colour levels 0 (unused on these
+     * paths), bIgnoreWhiteBalance 0, bIgnoreLowPowerCfg 0, bSave 0 (runtime only), adjTime 0, reserved 0.
+     */
+    static int[] userLight(int mode, int sys, int all) {
+        return new int[] {mode, NON_NULL, USER_LUMENS_CFG_SIZE, NON_NULL, USER_LEVEL_SIZE, sys, all, NON_NULL,
+                RGB_LED_SIZE, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    }
+
     /** A String argument (writeString: String16). */
     static int[] string(String s) {
         return ParcelWords.string16(s);

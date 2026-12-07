@@ -266,8 +266,11 @@ public class MenuWalkActivity extends Activity {
             Object cats = field(cur, "cats"), cat = field(cur, "cat");     // All settings: its category on screen
             String allCat = cats instanceof List && cat instanceof Integer && (Integer) cat < ((List<?>) cats).size()
                     ? String.valueOf(field(((List<?>) cats).get((Integer) cat), "key")) : "none";
+            Object card = field(cur, "card");                          // the quick menu card, under All settings hidden
+            String cardLook = card instanceof View ? (((View) card).getVisibility() == View.VISIBLE ? "shown" : "hidden")
+                    + "@" + ((View) card).getAlpha() : "none";
             w.println("walk.gear choice=" + org.lumen.projector.panel.GearKeyPrefs.choice(getApplicationContext()).token
-                    + " all=" + allCat);
+                    + " all=" + allCat + " card=" + cardLook);
             w.println("walk.set " + String.join(";", sets));
             for (String n : notes) w.println("walk.note " + n.replace('\n', ' '));
             if (page != null) {

@@ -1,0 +1,29 @@
+# The tuning of the option Full frame to black (beta) (org.lumen.aipq.BlackFrame.Tuning): one "key value" row each.
+# The projector app reads it at runtime (assets/lumen_aipq/black_frame.tsv); a missing or out of range value keeps
+# the default named in BlackFrame.Tuning.DEFAULT. The menu has one switch; the sensitivity is this file's preset.
+#
+# Sensitivity presets: level <name> <black> <noise_max> <noise_px>. A pixel is lit when max(R, G, B) is above black
+# (8-bit codes); a frame is black when at most noise_px pixels are lit (counted at 1920x1080, scaled to the capture
+# size) and none of them is above noise_max. So subtitles, menus and logos (brighter than noise_max) always count as a
+# picture, and the first frame with one gives the light back.
+# video_black: a video's black (codes up to 16) with its dither and compression noise, about 2000 pixels at 1080p.
+level	video_black	16	64	2000
+# balanced: darker black, less noise.
+level	balanced	8	32	500
+# strict: only a fully black frame (every pixel below 4), no noise at all.
+level	strict	3	3	0
+preset	video_black
+# Black frames in a row: the light goes off at this one (two black frames, then the third black too).
+frames	3
+# Shortest time between two captures in ms (the capture itself may take longer: every frame the service gives).
+frame_ms	16
+# Failed captures in a row that give the light back and end the session, then retry_ms before the next session.
+errors	5
+retry_ms	2000
+# Watchdog: no frame for this many ms while the light is off (a capture that hangs) gives the light back at once.
+stale_ms	1500
+# The stock capture service's capture point (CapturePoint.VIDEO_WITH_UI 9: the video and the menus and subtitles over
+# it, so an open menu counts as a picture) and the size it scales the frame to (RGBA8888).
+point	9
+width	640
+height	360

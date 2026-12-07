@@ -50,6 +50,11 @@ LONG = {
     "z9x_nui": (-1000, "the NUI fifo reader: without it the vendor's gmpf_main blocks in open() (eye protection, "
                        "native UI steps); a tiny shell"),
     "z9x_nuihold": (-1000, "the second fifo holder while z9x_nui restarts (gmpf_main does not ignore SIGPIPE)"),
+    "live_netadb_boot": (800, "Lumen OS Live with open adb (apps/core/lumen-netadb, KD11CN beta 2): after its boot step "
+                              "it writes the status logs every few minutes for the whole uptime; a log helper, the first "
+                              "to go under memory pressure like the log keeper (oneshot: a kill ends the status logs only)"),
+    "live_netadb_logcat": (800, "Lumen OS Live with open adb: logcat of every buffer into 4 rotating files of 8 MiB for the "
+                                "whole uptime; a log helper like the log keeper, init restarts it"),
     "nativeui": (-1000, STOCK + ": the X50 eye-protection drawer, the stock nativeui.rc service as it is (no line, "
                         "init's default); oneshot, so a kill would lose the eye-follow mask for the whole boot"),
 }
@@ -104,6 +109,8 @@ EXEC = {
         "in place once (well under 1 MiB) before the vendor opens it, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh apply": "exec_background at boot completed: writes the carried "
         "Android settings once (settings put), then ends",
+    "/system/bin/sh /system/etc/lumen/live_netadb.sh load": "exec at post-fs-data of Lumen OS Live with open adb: moves "
+        "the last boot's logs aside and puts the carried Wi-Fi networks in place once, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_wbtable.sh": "exec at post-fs-data: copies the unit's laser tables once, "
                                                          "init waits",
     "/system/bin/sh /system/etc/z9x/z9x_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",

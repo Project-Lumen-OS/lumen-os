@@ -925,12 +925,12 @@ public final class ProjectorTest {
                 && ModelMenu.of(" G0155 ") == ModelMenu.RS30 && ModelMenu.of("G0111") == ModelMenu.X50
                 && ModelMenu.of("G0100") == ModelMenu.X50 && ModelMenu.of("g0155") == ModelMenu.X50 && ModelMenu.of(null) == ModelMenu.X50
                 && ModelMenu.of("") == ModelMenu.X50);
-        // the eye switch or its modes is the model's menu layer (eye options), not the model table: the x50 line and
-        // the rs30 line (2026-12-04: the RS30 3.5 models) have the modes, the RS30 old line and MIRA the switch
-        ok("eye modes from the menu layers: the X50, TITAN and RS30 3.5 models, a switch on the RS30 old line",
+        // the eye switch or its modes is the model's menu layer (eye options), not the model table: the x50 line has the
+        // modes, every RS30 and MIRA the switch (G0171 live LR-AM0H92: the RS30 3.5 detector runs no follow mode)
+        ok("eye modes from the menu layers: the X50 and TITAN models, a switch on every RS30 (no follow on its detector)",
                 X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0111")) && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0100"))
-                && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("H0063")) && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0155"))
-                && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0171")) && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0170"))
+                && X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("H0063")) && !X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0155"))
+                && !X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0171")) && !X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0170"))
                 && !X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0115")) && !X50MenuTokens.eyeModes(X50FeaturesTest.eyeOptions("G0125"))
                 && !X50MenuTokens.eyeModes(null) && !X50MenuTokens.eyeModes(java.util.List.of("off", "on"))
                 && X50MenuTokens.eyeModes(java.util.List.of("off", "rest")) && X50MenuTokens.eyeModes(java.util.List.of("off", "follow")));
@@ -1544,7 +1544,7 @@ public final class ProjectorTest {
         ok("main thread refused", tport.contains("if (Looper.getMainLooper().isCurrentThread()) throw"));
         ok("checkService only, never the blocking getService", tport.contains("b = ServiceManager.checkService(instance);")
                 && !tport.contains("getService("));
-        ok("Gmpf on the shared transport with the X50 guard", gmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,\n        ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,\n        CustomPictureHal, UniformityHal {")
+        ok("Gmpf on the shared transport with the X50 guard", gmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,\n        ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,\n        CustomPictureHal, UniformityHal, CaptureHal, DimHal {")
                 && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,")
                 && !gmpf.contains("transact(") && !gmpf.contains("ServiceManager") && !gmpf.contains("IBinder"));
         // stock v1.2.54 (gsi-stock analysis): its hash is accepted only on that firmware (HashRule)
@@ -1576,7 +1576,8 @@ public final class ProjectorTest {
         ok("HashRule reads the vendor firmware property", hrule.contains("FIRMWARE_PROP = \"ro.vendor.build.version.incremental\";"));
         ok("transport: the guard asks the rule with the running firmware",
                 tport.contains("String fw = SystemProperties.get(HashRule.FIRMWARE_PROP, \"\");")
-                && tport.contains("if (v != version || !rule.accepted(h, fw)) {") && !tport.contains("hash.equals(h)"));
+                && tport.contains("if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {")
+                && !tport.contains("hash.equals(h)"));
         org.lumen.hal.HashRule rule = new org.lumen.hal.HashRule("715affd032170b4d256c28c9bbc3c6cbaf5de492", "v1.2.54", "ecadd76e79d0cdf0ad9fd7237cba71c772d83729");
         String h64 = "715affd032170b4d256c28c9bbc3c6cbaf5de492", h54 = "ecadd76e79d0cdf0ad9fd7237cba71c772d83729";
         ok("HashRule: the v1.2.64 hash on every firmware", rule.accepted(h64, "v1.2.64") && rule.accepted(h64, "v1.2.54")
@@ -2137,13 +2138,16 @@ public final class ProjectorTest {
         List<String[]> codes1338 = tsv(new File(gsi, "devices/g0111/research/aidl_codes_v1338.tsv"));
         // g0170: a row of only the RS30 Ultra v1.2.5 table (its 107 is the shift page flag) is checked against that table
         List<String[]> codes125 = tsv(new File(gsi, "devices/g0170/research/aidl_codes_v125.tsv"));
+        // fftb-1207: MediaTek's frame capture service is not gmpf, its rows are checked against its own V1 table
+        List<String[]> codesVss = tsv(new File(gsi, "vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv"));
         for (String[] row : allowed) {
             if (row[0].equals("-")) continue;
             int hits = 0;
             boolean same = false;
             boolean fw = java.util.Arrays.stream(row).anyMatch(x -> x.equals("fw:aidl_codes_v1338.tsv"));
             boolean fw125 = java.util.Arrays.stream(row).anyMatch(x -> x.equals("fw:aidl_codes_v125.tsv"));
-            for (String[] c : fw125 ? codes125 : fw ? codes1338 : codes) {
+            boolean vss = row[0].equals("MtkVssCapture");
+            for (String[] c : vss ? codesVss : fw125 ? codes125 : fw ? codes1338 : codes) {
                 if (c[0].equals(row[0]) && c[2].equals(row[2])) {
                     hits++;
                     same = c[1].equals(row[1]) && c[3].equals(row[3]);
@@ -2171,7 +2175,7 @@ public final class ProjectorTest {
             if (row[1].equals("6")) ok("DisplayManager 6 with 1..11 only", row[4].equals("args:1..11"));
         }
         ok("one 151 row", boostRows == 1);
-        ok("260 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
+        ok("265 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
                 + "and MotionDetectionManager 5 + t18 getAutoReverse 9 + t20 reset 11 / 63 / 88, light 6 / 7 / 152, zoom and "
                 + "shift 15 + core-menu-x50game game menu 12 + rs30-power light 168 / 27 / 28 / 67 / 66 + rs30-menu the RS30 "
                 + "picture rows, screen displacement and head 12 + x50-iris 199 / 200 + quick-3d-x50 3D 22 / 23 / 24 / 25 / 10 / "
@@ -2192,8 +2196,9 @@ public final class ProjectorTest {
                 + "the light standby's wakeUp 12 and its reads SystemManager 48 / 225 / 248 + x50-game-1128 the game menu's "
                 + "HDR item GmTvManager 191 setHGiGMode + x50-game2-1128 the game menu's FreeSync item GmTvManager 172 + x50-game3-1128 the game menu's screen shift GmTvManager 151, 41, 171 + stamp-hdmi-1129 the vendor audio events GmAudioManager 1 setAudioCallback + x50fam-parity "
                 + "the TITAN rainbow reduction mode DisplayManager 206 / 204 + of1299-1203 the original frame's timing step "
-                + "of the TITAN v1.2.99 DisplayManager 49 and its toast read GmTvManager 132",
-                allowed.size() == 260);
+                + "of the TITAN v1.2.99 DisplayManager 49 and its toast read GmTvManager 132 + fftb-1207 the frame capture "
+                + "MtkVssCapture 1 / 2 / 6 / 12 + ebl-1207 Dynamic laser DisplayManager 116",
+                allowed.size() == 265);
         boolean md8 = false, md9 = false;
         for (String[] row : allowed) {
             if (row[0].equals("MotionDetectionManager") && row[1].equals("8")) {

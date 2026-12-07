@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The vendor's own USB "fast connect" once more after boot, when the Wi-Fi and Bluetooth dongle has its final USB
+# instance (XGIMI vendor layer; staged by the recipes whose stock dongle needs it, today the HB line:
+# devices/g0130/image/steps.tsv). Facts: vendors/xgimi/image/test/fast_connect_stock.tsv.
+#
+# Stock (G0148 v6.17.12, the same vendor runs under Lumen OS): /vendor/etc/wifi/wifi.cfg marks the AIC8800X2 combo
+# (368b:8d91 and 368b:8d90) wlan_fast_connect=1. The vendor service fast_connect (/vendor/etc/init/hw/init.common.rc,
+# class main, oneshot, user wifi) writes 1 to /sys/bus/usb/devices/<port>/power/persist of such a dongle, sets
+# mstar.wlan.driver and exits. The kernel gives every new USB device that is not a hub persist 0 ("class 239 ->
+# persist_enabled [0]"). fast_connect runs before wlan_dongle_detect loads aic_load_fw, and the firmware download
+# plugs the chip in again as a new USB device (8d90 -> 8d91, about 2 s later), so the write lands on the device that
+# goes away and the 8d91 device keeps persist 0. Without persist the kernel drops the device at every STR resume and
+# finds it again: the Bluetooth HAL sees a poll error and sends Hardware Error 0xfa (the stack restarts), Wi-Fi comes up
+# again, and the vendor aic_btusb runs btusb_disconnect, whose use after free is the HB kernel panic at wake.
+# With persist 1 the kernel resets the device and keeps it at resume, which the vendor drivers are made for
+# (aic_btusb: "reset resume supported", aic8800_fdrv: aicwf_usb_reset_resume).
+#
+# Starting the stock service again after the boot applies the stock rule, with the stock code, to the device that
+# exists then. A dongle that keeps persist already, or that wifi.cfg does not mark, is left as it is; a unit without a
+# dongle gets the stock wait for one. No vendor file is changed.
+on property:sys.boot_completed=1
+    start fast_connect

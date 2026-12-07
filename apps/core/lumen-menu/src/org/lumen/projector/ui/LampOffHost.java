@@ -20,4 +20,7 @@ public final class LampOffHost {
         }
         return sLampOff;
     }
+
+    /** The app's LampOff once the app start made it, else null. */
+    public static synchronized LampOff current() { return sLampOff; }
 }

@@ -6,17 +6,22 @@
 # else.
 # Flags: test (tN) or pub (a release version), stage (--stage-only), image (--image-only); the capabilities of the
 # model's descriptor (derive= / flags_off=): xgimi = the XGIMI layer (projector, eye guard, vendor HAL helpers, the
-# in-Live install engine, XGIMI's own files of the base), apps = this tree's app set of the model (Gradle apks). A
-# model without them (JMGO KD11CN) keeps the base's apps re-signed on its key and adds its own data rows through
-# model_steps.tsv / model_verify.tsv.
+# in-Live install engine, XGIMI's own files of the base). Lumen's own apps that are no hardware control (Home, Setup,
+# TV input, AirPlay, screen mirroring, keyboard, Files, the overlays) are no capability: every model of the recipe
+# takes this tree's build of them (Gradle apks, signed with its platform key), never the base's copy, and the base's
+# 1.0.8 org.z9x bridges, its DeviceConfig RRO and its framework RRO go (remove.txt). The XGIMI models of the recipe
+# keep the values of the base's two Z9X RROs from this tree's build: the framework values in X50PowerOverlay, the
+# TvSettings RRO as Z9xTvSettingsHdrOverlay. A model without the XGIMI layer (JMGO KD11CN) adds its own data rows
+# through model_steps.tsv / model_verify.tsv.
 *	need	com.android.wifi.capex	service-wifi.odex	service-wifi.vdex
 *	sha	com.android.wifi.capex	{WIFI_APEX_SHA}
 *	sha	service-wifi.odex	{WIFI_ODEX_SHA}
 *	sha	service-wifi.vdex	{WIFI_VDEX_SHA}
-xgimi	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	x50_netadb.rc	verify.py	verify.tsv	hal_apps.json	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_blobs_allow.txt	z9x_gapps.sh	x50_nui.rc	x50_apk_check.py	x50_kconfig.py	x50_power_keys.py	x50_perm_pkgs.py	apkinfo.py	x50_diag.py	lumen_dsu_install.rc	lumen_dsu_install.sh	x50-projector.xml	first_start_prop.txt	vendor_log_prop.txt	first_start.py	first_boot.rc	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py	base_fixes.py	patches.tsv
-!xgimi	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	z9x_gapps.sh	apkinfo.py	model_steps.tsv	model_verify.tsv	first_boot.rc
-xgimi	need	stage/X50EyeGuard.apk	stage/X50PowerOverlay.apk	stage/LumenDsuInstall.apk	stage/X50Projector.apk	stage/Z9xHome.apk	stage/Z9xSetup.apk	stage/X50TvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/Z9xAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/base_signed/base_signed.tsv	stage/LumenFiles.apk
-!xgimi	need	stage/base_signed/base_signed.tsv
+xgimi	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	x50_netadb.rc	verify.py	verify.tsv	hal_apps.json	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	x50_blobs_allow.txt	z9x_gapps.sh	x50_nui.rc	x50_apk_check.py	x50_kconfig.py	x50_power_keys.py	x50_perm_pkgs.py	apkinfo.py	x50_diag.py	lumen_dsu_install.rc	lumen_dsu_install.sh	x50-projector.xml	first_start_prop.txt	vendor_log_prop.txt	first_start.py	first_boot.rc	bootanimation.zip	bootanim_check.py	base_fixes.py	patches.tsv
+!xgimi	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	{VPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	z9x_gapps.sh	apkinfo.py	model_steps.tsv	model_verify.tsv	first_boot.rc
+xgimi	need	stage/X50EyeGuard.apk	stage/X50PowerOverlay.apk	stage/LumenDsuInstall.apk	stage/X50Projector.apk	stage/Z9xTvSettingsHdrOverlay.apk
+# Lumen's own apps of every model (no capability): this tree's build, and the files they bring
+*	need	stage/Z9xHome.apk	stage/Z9xSetup.apk	stage/X50TvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/Z9xAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/Z9xLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py
 ota	need	lumen_ota.sh	lumen_ota.rc	lumen_update_verifier.rc	ota_gate.conf	otacerts.zip	z9x-updater-default-permissions.xml	remove_ota.txt	stage/LumenUpdater.apk
 # the update client of a model with updates (build.conf derive=ota:pub): the neutral gate, its X50 data, the model's
 # OTA certificates (tools/devices/ota/make_otacerts.py), the base's default permission file of org.lumen.updater
@@ -48,7 +53,9 @@ xgimi	run	x50_kconfig.py	{BOOT}/boot_a.img	{BOOT}/boot_b.img	--need	CONFIG_USERF
 !image	base_signed	stage/base_signed	{mb}	{root}	keep	system/framework/framework-res.apk	system/etc/selinux/plat_mac_permissions.xml	system/apex/com.android.permission.apex
 !image,!ota	zip_empty	{sys}/etc/security/otacerts.zip
 xgimi,!image	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	VENDOR={in}/vendor_log_prop.txt
-!xgimi,!image	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}
+# a model outside the XGIMI layer names its vendor prop rows in var.VPROPF (e.g. platform/image/
+# composer3_prefreeze_prop.txt: the SurfaceFlinger rows of a pre-freeze composer3 vendor HAL)
+!xgimi,!image	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	VENDOR={in}/{VPROPF}
 # the one first-start setting of every image (devices/_image/first_start_prop.txt: English, the time zone from the
 # network) at the end of the product build.prop, and the base's stock-data block without the Z9X's own language and zone
 !image	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
@@ -80,23 +87,29 @@ xgimi,!image	label	{sys}/app/X50EyeGuard	{LABEL}
 xgimi,!image	place	stage/X50EyeGuard.apk	{sys}/app/X50EyeGuard/X50EyeGuard.apk	0644	0	0	{LABEL}
 xgimi,!image	run_root	x50_power_keys.py	apply	{sys}/product/usr/keylayout
 xgimi,!image	place	stage/X50PowerOverlay.apk	{sys}/product/overlay/X50PowerOverlay.apk	0644	0	0	{LABEL}
+# the TvSettings RRO of this tree (vendors/xgimi/app/Z9xTvSettingsHdrOverlay.layers: the HDR format list and the switch
+# fix, the values of the base's 6.2 copy) over the base's copy; the base's framework RRO goes (remove.txt), its values
+# are X50PowerOverlay's (vendors/xgimi/lines/x50/app/X50PowerOverlay.layers)
+xgimi,!image	place	stage/Z9xTvSettingsHdrOverlay.apk	{sys}/product/overlay/Z9xTvSettingsHdrOverlay.apk	0644	0	0	{LABEL}
 # the system package installer in the Lumen look (apps/overlays/packageinstaller, static RRO, no dex): the GSI's TV
 # theme puts the uninstall guided step into a floating dialog (one letter per line), this overlay fixes it for every model
-apps,!image	place	stage/LumenPackageInstallerOverlay.apk	{sys}/product/overlay/LumenPackageInstallerOverlay.apk	0644	0	0	{LABEL}
+!image	place	stage/LumenPackageInstallerOverlay.apk	{sys}/product/overlay/LumenPackageInstallerOverlay.apk	0644	0	0	{LABEL}
 # SystemUI with a right-to-left language (apps/overlays/systemui, static RRO, no dex): TvSystemUI's volume panel
 # gravity "end" became LEFT and its TV layout lacks the arrow it then rotates, so SystemUI died on every start
-apps,!image	place	stage/LumenSystemUIOverlay.apk	{sys}/product/overlay/LumenSystemUIOverlay.apk	0644	0	0	{LABEL}
+!image	place	stage/LumenSystemUIOverlay.apk	{sys}/product/overlay/LumenSystemUIOverlay.apk	0644	0	0	{LABEL}
+# the LineageOS platform values (apps/overlays/lineage-platform) of this tree over the base's 1.0.8 copy
+!image	place	stage/Z9xLineagePlatformOverlay.apk	{sys}/product/overlay/Z9xLineagePlatformOverlay.apk	0644	0	0	{LABEL}
 # Lumen Home and the HDMI input of this tree over the base's (their oat files were compiled for the base APKs)
-apps,!image	place	stage/Z9xHome.apk	{sys}/priv-app/Z9xHome/Z9xHome.apk	0644	0	0	{LABEL}
-apps,!image	cleanup	{sys}/priv-app/Z9xHome/oat
+!image	place	stage/Z9xHome.apk	{sys}/priv-app/Z9xHome/Z9xHome.apk	0644	0	0	{LABEL}
+!image	cleanup	{sys}/priv-app/Z9xHome/oat
 # Lumen Setup of this tree (apps/setup through its shared recipe apps/setup/app.layers, signed with the
 # model's platform key on the Mac) over the base's re-signed 1.0.9 copy, as the Z9X recipe; its base oat files go
-apps,!image	place	stage/Z9xSetup.apk	{sys}/priv-app/Z9xSetup/Z9xSetup.apk	0644	0	0	{LABEL}
-apps,!image	cleanup	{sys}/priv-app/Z9xSetup/oat
-apps,!image	place	stage/X50TvInput.apk	{sys}/app/Z9xTvInput/Z9xTvInput.apk	0644	0	0	{LABEL}
+!image	place	stage/Z9xSetup.apk	{sys}/priv-app/Z9xSetup/Z9xSetup.apk	0644	0	0	{LABEL}
+!image	cleanup	{sys}/priv-app/Z9xSetup/oat
+!image	place	stage/X50TvInput.apk	{sys}/app/Z9xTvInput/Z9xTvInput.apk	0644	0	0	{LABEL}
 # the on-screen keyboard of every model: Lumen Keyboard (apps/keyboard, the LeanbackIME package with keyboard
 # languages and a language key) in LeanbackIME's place; the base's odex of the old APK goes
-apps,!image	rm	{sys}/product/app/LeanbackIME/oat
+!image	rm	{sys}/product/app/LeanbackIME/oat
 # Wi-Fi Direct (screen mirroring) on the MediaTek pre-freeze supplicant: the base's Wi-Fi APEX with service-wifi.jar
 # rebuilt from lineage/patches/wifi/0001, re-signed with the base's Lumen APEX keys,
 # owner, mode and label as the base's; the jar's odex and vdex over the base's, made by the base build's own dexpreopt
@@ -105,30 +118,30 @@ apps,!image	rm	{sys}/product/app/LeanbackIME/oat
 !image	place	com.android.wifi.capex	{sys}/apex/com.android.wifi.capex	0644	0	0	{LABEL}
 !image	place	service-wifi.odex	{sys}/framework/oat/arm64/apex{AT}com.android.wifi{AT}javalib{AT}service-wifi.jar{AT}classes.odex	0644	0	0	{LABEL}
 !image	place	service-wifi.vdex	{sys}/framework/oat/arm64/apex{AT}com.android.wifi{AT}javalib{AT}service-wifi.jar{AT}classes.vdex	0644	0	0	{LABEL}
-apps,!image	place	stage/LumenKeyboard.apk	{sys}/product/app/LeanbackIME/LeanbackIME.apk	0644	0	0	{LABEL}
+!image	place	stage/LumenKeyboard.apk	{sys}/product/app/LeanbackIME/LeanbackIME.apk	0644	0	0	{LABEL}
 # the video player of every model: Lumen Play (com.xgimiru.player) as its published APK with its own key, so its own
 # updates install over it, a plain system app with its libraries unpacked and its licence notice (DLNA renderer and
 # browser send from the first boot: tools/build/prebuilt.py, devices/_image/prebuilt.tsv, build.conf prebuilt=)
 !image	prebuilt	LumenPlay	arm64	{sys}/app/LumenPlay
 # the base's services.jar fix (stock XGIMI eARC link, tools/base_patch/services.py; build.conf framework=, tools/build/framework.py)
 !image	framework	z9x	{sys}
-apps,!image	cleanup	{sys}/app/Z9xTvInput/oat
+!image	cleanup	{sys}/app/Z9xTvInput/oat
 # screen casting on every model (2026-11-21, owner: one shared feature set): the AirPlay receiver with the casting
 # screen of this tree (apps/airplay, signed with the model's platform key, its native library from the released
 # pin) over the base's 1.0.9 copy (its oat goes), the Miracast sink (priv-app with its privileged and default
 # permissions), the Wi-Fi Direct device type TV (static RRO) and a sysconfig that starts the sink from the first boot
 # (the base's 1.0.9 z9x.xml predates it and stays). The stock vendor of every model of the
 # family runs wpa_supplicant with p2p0 and declares android.hardware.wifi.direct (devices/<c>/cast.conf).
-apps,!image	place	stage/Z9xAirPlay.apk	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk	0644	0	0	{LABEL}
-apps,!image	cleanup	{sys}/app/Z9xAirPlay/oat
-apps,!image	run	airplay_libs.py	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk
-apps,!image	mkdir	0755	{sys}/priv-app/LumenMiracast
-apps,!image	label	{sys}/priv-app/LumenMiracast	{LABEL}
-apps,!image	place	stage/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	0644	0	0	{LABEL}
-apps,!image	place	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml	0644	0	0	{LABEL}
-apps,!image	place	lumen-miracast-default-permissions.xml	{sys}/product/etc/default-permissions/lumen-miracast.xml	0644	0	0	{LABEL}
-apps,!image	place	stage/LumenWifiP2pOverlay.apk	{sys}/product/overlay/LumenWifiP2pOverlay.apk	0644	0	0	{LABEL}
-apps,!image	place	lumen-cast-sysconfig.xml	{sys}/etc/sysconfig/lumen-cast.xml	0644	0	0	{LABEL}
+!image	place	stage/Z9xAirPlay.apk	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk	0644	0	0	{LABEL}
+!image	cleanup	{sys}/app/Z9xAirPlay/oat
+!image	run	airplay_libs.py	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk
+!image	mkdir	0755	{sys}/priv-app/LumenMiracast
+!image	label	{sys}/priv-app/LumenMiracast	{LABEL}
+!image	place	stage/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	0644	0	0	{LABEL}
+!image	place	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml	0644	0	0	{LABEL}
+!image	place	lumen-miracast-default-permissions.xml	{sys}/product/etc/default-permissions/lumen-miracast.xml	0644	0	0	{LABEL}
+!image	place	stage/LumenWifiP2pOverlay.apk	{sys}/product/overlay/LumenWifiP2pOverlay.apk	0644	0	0	{LABEL}
+!image	place	lumen-cast-sysconfig.xml	{sys}/etc/sysconfig/lumen-cast.xml	0644	0	0	{LABEL}
 xgimi,!image	run_root	x50_diag.py	apply	{sys}/etc/xgimi/z9x_diag.sh
 # install from a DSU try: the app, its init rc and its root script
 xgimi,!image	mkdir	0755	{sys}/priv-app/LumenDsuInstall
@@ -138,9 +151,9 @@ xgimi,!image	label	{sys}/priv-app/LumenDsuInstall	{LABEL}
 xgimi,!image	place	stage/LumenDsuInstall.apk	{sys}/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0644	0	0	{LABEL}
 # Files (apps/files, org.lumen.files): the file manager of every model in place of the stock one; a priv-app, so the
 # package installer takes its APKs as a trusted source (one confirm window), no privileged permission, no permissions file
-apps,!image	mkdir	0755	{sys}/priv-app/LumenFiles
-apps,!image	label	{sys}/priv-app/LumenFiles	{LABEL}
-apps,!image	place	stage/LumenFiles.apk	{sys}/priv-app/LumenFiles/LumenFiles.apk	0644	0	0	{LABEL}
+!image	mkdir	0755	{sys}/priv-app/LumenFiles
+!image	label	{sys}/priv-app/LumenFiles	{LABEL}
+!image	place	stage/LumenFiles.apk	{sys}/priv-app/LumenFiles/LumenFiles.apk	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.rc	{sys}/etc/init/lumen_dsu_install.rc	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.sh	{sys}/etc/lumen/lumen_dsu_install.sh	0755	0	0	{LABEL}
 # the signal panel's HDMI receiver bridge (apps/core/lumen-signal/image, signal.tsv hdmi_format): a root oneshot that
@@ -210,7 +223,8 @@ xgimi,!image	place	x50-projector.xml	{sys}/product/etc/default-permissions/x50-p
 !image	run_root	base_fixes.py	check	{in}/patches.tsv	{sys}	>base_fixes_stage.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 !image	run_root	gmsprops.py	check	{in}	arm64	{sys}	>gmsprops_stage.log
-!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
+xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
+!xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	vpropf={VPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
 xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,remove.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,x50_netadb.rc,verify.py,verify.tsv,hal_apps.json,z9x_blobs.sh,z9x_blobs.rc,blobs.conf,x50_blobs_allow.txt,z9x_gapps.sh,x50_nui.rc,x50_apk_check.py,x50_kconfig.py,x50_power_keys.py,x50_perm_pkgs.py,apkinfo.py,x50_diag.py,lumen_dsu_install.rc,lumen_dsu_install.sh,lumen_hdmirx.rc,lumen_hdmirx.sh,x50-projector.xml,first_start_prop.txt,vendor_log_prop.txt,first_start.py,first_boot.rc,stage/X50EyeGuard.apk,stage/X50PowerOverlay.apk,stage/LumenDsuInstall.apk,stage/X50Projector.apk,stage/Z9xHome.apk,stage/Z9xSetup.apk,stage/X50TvInput.apk,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	kernel=boot_a,boot_b {BOOT_SHA} CONFIG_USERFAULTFD=y	art_gc=@first({t}/verify_stage.log,verify: ART )	blobs_set=@first(x50_blobs_allow.txt,set=)	app=system/app/X50EyeGuard/X50EyeGuard.apk @sha(stage/X50EyeGuard.apk)	overlay=system/product/overlay/X50PowerOverlay.apk @sha(stage/X50PowerOverlay.apk)	dsu_install=system/priv-app/LumenDsuInstall/LumenDsuInstall.apk @sha(stage/LumenDsuInstall.apk)	menu=system/priv-app/X50Projector/X50Projector.apk @sha(stage/X50Projector.apk)	home=system/priv-app/Z9xHome/Z9xHome.apk @sha(stage/Z9xHome.apk)	setup=system/priv-app/Z9xSetup/Z9xSetup.apk @sha(stage/Z9xSetup.apk)	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	tvinput=system/app/Z9xTvInput/Z9xTvInput.apk @sha(stage/X50TvInput.apk)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
 !xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,remove.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,verify.py,verify.tsv,z9x_blobs.sh,z9x_blobs.rc,blobs.conf,z9x_gapps.sh,apkinfo.py,model_steps.tsv,model_verify.tsv,first_start_prop.txt,first_boot.rc,first_start.py,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	art_gc=@first({t}/verify_stage.log,verify: ART )	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
 !image	echo	stage: OK {t}/STAGE_INFO.txt
@@ -228,7 +242,8 @@ stage	stop
 *	run_root	gmsprops.py	check	{in}	arm64	{mn}/system	>gmsprops.log
 # the Lumen OS version row of Settings > About shows this release (devices/_image/checks/about_version.py)
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
-*	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify.log
+xgimi	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify.log
+!xgimi	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	vpropf={VPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify.log
 # group_oem_a holds 4613734400 bytes; the system stays under 2.5 GB with room for z9x_blobs and z9x_gapps
 *	budget	2500000000
 *	sha256

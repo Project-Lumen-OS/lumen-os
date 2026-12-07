@@ -23,7 +23,8 @@ import org.lumen.ui.theme.Ui;
 /**
  * Hint block at the top of a popup: a picture and a short text. Only for the items the stock settings show a hint
  * picture for (picture mode image_mode_3_state, rear projection projection_settings.rearProject, the X50 family focus_tab
- * remote_focus_img_guide: the remote's side focus key); every other popup is text rows only. The pictures are our own
+ * remote_focus_img_guide: the remote's side focus key), and the Lumen options Full frame to black (beta) and Dynamic
+ * laser (beta) (2026-12-07: their rows explain themselves with a picture); every other popup is text rows only. The pictures are our own
  * drawings (XGIMI drawables are not shipped): simple shapes in Lumen colours. The projection picture is the setup read
  * back now, redrawn by {@link #show} on every change.
  */
@@ -139,6 +140,8 @@ final class QpdTip extends View {
         if (kind == HintPicture.PICTURE_MODE) drawPictureModes(c, w, ih);
         else if (kind == HintPicture.FOCUS_FRONT) drawRemoteFocus(c, w, ih, R.drawable.lumen_focus_guide_remote_front);
         else if (kind == HintPicture.FOCUS_SIDE) drawRemoteFocus(c, w, ih, R.drawable.lumen_focus_guide_remote_side);
+        else if (kind == HintPicture.BLACK_FRAME) drawBlackFrame(c, w, ih);
+        else if (kind == HintPicture.DYNAMIC_LIGHT) drawDynamicLight(c, w, ih);
         else drawProjection(c, w, ih);
         c.restoreToCount(save);
         StaticLayout l = layoutFor(w);
@@ -156,6 +159,148 @@ final class QpdTip extends View {
         c.translate(inset(), y);
         l.draw(c);
         c.restore();
+    }
+
+    /**
+     * Full frame to black: the projector lights a film frame (left); the frame is all black and the light is off, the
+     * lens dark, no beam (right).
+     */
+    private void drawBlackFrame(Canvas c, int w, int h) {
+        final int sky0 = 0xFF2C5DA8, sky1 = 0xFF7FB2E8, sun = 0xFFFFE9A8, hill = 0xFF3F8A5A;  // theme: hint illustration art
+        final int black = 0xFF050608, beam = 0x40FFF4D6;                                    // theme: hint illustration art
+        p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(ROOM);
+        c.drawRect(0, 0, w, h, p);
+        float half = w / 2f;
+        for (int i = 0; i < 2; i++) {
+            boolean lit = i == 0;
+            float x0 = i * half;
+            float sx0 = x0 + half * 0.14f, sx1 = x0 + half * 0.86f, sy0 = h * 0.10f, sy1 = h * 0.56f;
+            float sw = sx1 - sx0, sh = sy1 - sy0;
+            float bx = x0 + half * 0.5f, by = h * 0.80f, bw = half * 0.30f, bh = h * 0.13f;
+            if (lit) {
+                path.reset();
+                path.moveTo(bx - bh * 0.2f, by - bh * 0.1f);
+                path.lineTo(sx0, sy1);
+                path.lineTo(sx1, sy1);
+                path.lineTo(bx + bh * 0.2f, by - bh * 0.1f);
+                path.close();
+                p.setColor(beam);
+                c.drawPath(path, p);
+            }
+            r.set(sx0, sy0, sx1, sy1);
+            if (lit) {
+                p.setShader(new LinearGradient(0, sy0, 0, sy1, sky0, sky1, Shader.TileMode.CLAMP));
+                c.drawRect(r, p);
+                p.setShader(null);
+                p.setColor(sun);
+                c.drawCircle(sx0 + sw * 0.72f, sy0 + sh * 0.32f, sh * 0.13f, p);
+                path.reset();
+                path.moveTo(sx0, sy1);
+                path.lineTo(sx0, sy0 + sh * 0.78f);
+                path.lineTo(sx0 + sw * 0.34f, sy0 + sh * 0.56f);
+                path.lineTo(sx0 + sw * 0.62f, sy0 + sh * 0.80f);
+                path.lineTo(sx1, sy0 + sh * 0.66f);
+                path.lineTo(sx1, sy1);
+                path.close();
+                p.setColor(hill);
+                c.drawPath(path, p);
+            } else {
+                p.setColor(black);
+                c.drawRect(r, p);
+            }
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(px(Theme.Stroke.W2));
+            p.setColor(ROOM_LINE);
+            c.drawRect(r, p);
+            p.setStyle(Paint.Style.FILL);
+            r.set(bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2);
+            p.setColor(BODY);
+            c.drawRoundRect(r, px(Theme.Radius.ART_LIVE), px(Theme.Radius.ART_LIVE), p);
+            p.setColor(lit ? LENS : STAND);
+            c.drawCircle(bx, by - bh * 0.05f, bh * 0.28f, p);
+        }
+        p.setColor(ROOM_LINE);
+        c.drawRect(half - px(1), h * 0.08f, half + px(1), h * 0.92f, p);
+    }
+
+    /**
+     * Dynamic laser: one dark night scene twice. Left, the option off: the full beam lifts the night sky and the dark
+     * hills to grey, the light bar under the projector full. Right, the option on: the beam dimmed, the sky and the hills
+     * deep, the moon and the lit window still bright, the light bar low. The colours are the scene's own at two light
+     * levels (the right ones are the left ones times {@link #DIM}).
+     */
+    private void drawDynamicLight(Canvas c, int w, int h) {
+        final int sky = 0xFF3A4556, hills = 0xFF2A323E, moon = 0xFFF2F0E6, window = 0xFFFFD27A;  // theme: hint illustration art
+        final int beamFull = 0x40FFF4D6, beamDim = 0x18FFF4D6, bar = 0xFF3A3F4A;                 // theme: hint illustration art
+        p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(ROOM);
+        c.drawRect(0, 0, w, h, p);
+        float half = w / 2f;
+        for (int i = 0; i < 2; i++) {
+            boolean full = i == 0;
+            float x0 = i * half;
+            float sx0 = x0 + half * 0.14f, sx1 = x0 + half * 0.86f, sy0 = h * 0.10f, sy1 = h * 0.56f;
+            float sw = sx1 - sx0, sh = sy1 - sy0;
+            float bx = x0 + half * 0.5f, by = h * 0.76f, bw = half * 0.30f, bh = h * 0.13f;
+            path.reset();
+            path.moveTo(bx - bh * 0.2f, by - bh * 0.1f);
+            path.lineTo(sx0, sy1);
+            path.lineTo(sx1, sy1);
+            path.lineTo(bx + bh * 0.2f, by - bh * 0.1f);
+            path.close();
+            p.setColor(full ? beamFull : beamDim);
+            c.drawPath(path, p);
+            r.set(sx0, sy0, sx1, sy1);
+            p.setColor(full ? sky : dim(sky));
+            c.drawRect(r, p);
+            p.setColor(moon);
+            c.drawCircle(sx0 + sw * 0.76f, sy0 + sh * 0.26f, sh * 0.10f, p);
+            path.reset();
+            path.moveTo(sx0, sy1);
+            path.lineTo(sx0, sy0 + sh * 0.70f);
+            path.lineTo(sx0 + sw * 0.30f, sy0 + sh * 0.52f);
+            path.lineTo(sx0 + sw * 0.58f, sy0 + sh * 0.74f);
+            path.lineTo(sx1, sy0 + sh * 0.60f);
+            path.lineTo(sx1, sy1);
+            path.close();
+            p.setColor(full ? hills : dim(hills));
+            c.drawPath(path, p);
+            p.setColor(window);
+            c.drawRect(sx0 + sw * 0.40f, sy0 + sh * 0.80f, sx0 + sw * 0.46f, sy0 + sh * 0.88f, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(px(Theme.Stroke.W2));
+            p.setColor(ROOM_LINE);
+            c.drawRect(r, p);
+            p.setStyle(Paint.Style.FILL);
+            r.set(bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2);
+            p.setColor(BODY);
+            c.drawRoundRect(r, px(Theme.Radius.ART_LIVE), px(Theme.Radius.ART_LIVE), p);
+            p.setColor(LENS);
+            c.drawCircle(bx, by - bh * 0.05f, bh * 0.28f, p);
+            // the light bar: the laser's level, full on the left, low on the right
+            float lx0 = x0 + half * 0.24f, lx1 = x0 + half * 0.76f, ly0 = h * 0.88f, ly1 = h * 0.92f;
+            r.set(lx0, ly0, lx1, ly1);
+            p.setColor(bar);
+            c.drawRoundRect(r, (ly1 - ly0) / 2, (ly1 - ly0) / 2, p);
+            r.set(lx0, ly0, lx0 + (lx1 - lx0) * (full ? 1f : DIM_BAR), ly1);
+            p.setColor(LENS);
+            c.drawRoundRect(r, (ly1 - ly0) / 2, (ly1 - ly0) / 2, p);
+        }
+        p.setColor(ROOM_LINE);
+        c.drawRect(half - px(1), h * 0.08f, half + px(1), h * 0.92f, p);
+    }
+
+    /** Dynamic laser picture: the share of the light in the dimmed half (scene colours, light bar). */
+    static final float DIM = 0.35f, DIM_BAR = 0.30f;
+
+    /** A colour of the dark scene at the dimmed light: each channel times {@link #DIM}, alpha kept. */
+    static int dim(int argb) {
+        int r = Math.round(((argb >> 16) & 0xFF) * DIM), g = Math.round(((argb >> 8) & 0xFF) * DIM);
+        int b = Math.round((argb & 0xFF) * DIM);
+        return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
     }
 
     /** Three takes of one landscape: cool and soft, natural, warm and vivid. */

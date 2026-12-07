@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.netapi;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.function.LongSupplier;
+
+/**
+ * Who may control the projector: a client pairs with the 6-digit code shown on the projector and gets a token; only
+ * the SHA-256 of each token is kept. The code changes after every pairing and after {@link #MAX_TRIES} wrong tries
+ * (then pairing waits {@link #LOCK_MS}). Turning the API off forgets every client ({@link #reset}). Thread safe.
+ */
+public final class Pairing {
+    public static final int MAX_TRIES = 5;
+    public static final long LOCK_MS = 60_000L;
+    public static final int MAX_CLIENTS = 8;
+    static final int PIN_DIGITS = 6, TOKEN_BYTES = 32, MAX_NAME = 40;
+    static final String KEY_PIN = "pin", KEY_CLIENTS = "clients";
+
+    /** Where pairing lives between restarts of the app (its preferences on Android). */
+    public interface Store {
+        String get(String key);
+
+        void put(String key, String value);
+    }
+
+    /** What a pairing try gave. */
+    public static final class Paired {
+        public enum Kind { TOKEN, WRONG, LOCKED }
+
+        public final Kind kind;
+        /** TOKEN: the new token (shown to the client once); else null. */
+        public final String token;
+
+        Paired(Kind kind, String token) {
+            this.kind = kind;
+            this.token = token;
+        }
+    }
+
+    private final Store store;
+    private final SecureRandom random;
+    private final LongSupplier clock;
+    private int wrong;
+    private long lockedUntil;
+
+    public Pairing(Store store, SecureRandom random, LongSupplier clock) {
+        this.store = store;
+        this.random = random;
+        this.clock = clock;
+    }
+
+    /** The code the projector shows now (made on first use). */
+    public synchronized String pin() {
+        String p = store.get(KEY_PIN);
+        if (p == null || p.length() != PIN_DIGITS) p = newPin();
+        return p;
+    }
+
+    /** API off: a new code, no client, no lock. */
+    public synchronized void reset() {
+        store.put(KEY_CLIENTS, "");
+        newPin();
+        wrong = 0;
+        lockedUntil = 0;
+    }
+
+    /** A pairing try with {@code pin} by a client that calls itself {@code client}. */
+    public synchronized Paired pair(String pin, String client) {
+        long now = clock.getAsLong();
+        if (now < lockedUntil) return new Paired(Paired.Kind.LOCKED, null);
+        if (pin == null || !same(pin.trim(), pin())) {
+            if (++wrong >= MAX_TRIES) {
+                wrong = 0;
+                lockedUntil = now + LOCK_MS;
+                newPin();
+            }
+            return new Paired(Paired.Kind.WRONG, null);
+        }
+        wrong = 0;
+        byte[] raw = new byte[TOKEN_BYTES];
+        random.nextBytes(raw);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+        List<String[]> all = clients();
+        while (all.size() >= MAX_CLIENTS) all.remove(0);                 // the oldest goes
+        all.add(new String[] {hash(token), name(client), Long.toString(now)});
+        save(all);
+        newPin();
+        return new Paired(Paired.Kind.TOKEN, token);
+    }
+
+    /** The name of the client that holds {@code token}, null when no client does. */
+    public synchronized String client(String token) {
+        if (token == null || token.isEmpty()) return null;
+        String h = hash(token);
+        for (String[] c : clients()) if (same(c[0], h)) return c[1];
+        return null;
+    }
+
+    /** Forgets the client that holds {@code token}; false when none does. */
+    public synchronized boolean forget(String token) {
+        if (client(token) == null) return false;
+        String h = hash(token);
+        List<String[]> all = clients();
+        all.removeIf(c -> same(c[0], h));
+        save(all);
+        return true;
+    }
+
+    public synchronized int count() { return clients().size(); }
+
+    private String newPin() {
+        int n = random.nextInt(1_000_000);
+        String p = String.format(java.util.Locale.ROOT, "%06d", n);
+        store.put(KEY_PIN, p);
+        return p;
+    }
+
+    /** The stored clients, oldest first: {hash, name, paired at}. */
+    private List<String[]> clients() {
+        List<String[]> out = new ArrayList<>();
+        String s = store.get(KEY_CLIENTS);
+        if (s == null) return out;
+        for (String line : s.split("\n")) {
+            String[] f = line.split("\t", -1);
+            if (f.length == 3 && !f[0].isEmpty()) out.add(f);
+        }
+        return out;
+    }
+
+    private void save(List<String[]> all) {
+        StringBuilder b = new StringBuilder();
+        for (String[] c : all) b.append(b.length() == 0 ? "" : "\n").append(String.join("\t", c));
+        store.put(KEY_CLIENTS, b.toString());
+    }
+
+    /** A client name safe to keep and show: no tabs or line breaks, at most {@link #MAX_NAME} characters. */
+    static String name(String client) {
+        String n = client == null ? "" : client.replaceAll("[\\t\\r\\n\\p{Cntrl}]", " ").trim();
+        if (n.isEmpty()) n = "client";
+        return n.length() > MAX_NAME ? n.substring(0, MAX_NAME) : n;
+    }
+
+    static String hash(String token) {
+        try {
+            byte[] d = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder();
+            for (byte x : d) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
+            return b.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Equal texts, compared in a time that does not depend on where they differ. */
+    static boolean same(String a, String b) {
+        return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+    }
+}

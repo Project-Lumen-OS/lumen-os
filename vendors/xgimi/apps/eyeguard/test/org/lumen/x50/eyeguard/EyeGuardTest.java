@@ -32,6 +32,7 @@ public final class EyeGuardTest {
     public static void main(String[] a) throws Exception {
         device();
         nuiState();
+        personCard();
         enforce();
         guard();
         armed();
@@ -151,6 +152,33 @@ public final class EyeGuardTest {
         boolean safe = want == NuiKind.OK || want == NuiKind.PENDING;
         ok("unsafe(" + nui + ", " + svc + ", " + boot + ")", s.unsafe() == !safe);
         ok("eyeFollowAllowed(" + nui + ", " + svc + ", " + boot + ")", s.eyeFollowAllowed() == (want == NuiKind.OK));
+    }
+
+    /**
+     * The Lumen eye card (2026-12-07, every RS30): the fifo stub's ready state is the card model (no drawer needed,
+     * never unsafe, no follow), the card goes up on the stub's 1 and down on its 0, once each, never during a blank, and
+     * never on a model with the stock drawer.
+     */
+    static void personCard() {
+        NuiState card = NuiState.of("ok", "", "ready", true), drawer = NuiState.of("ok", "running", "", true);
+        ok("card: the stub's ready state is the card model", card.kind == NuiKind.CARD);
+        ok("card: no drawer needed (never unsafe)", !card.unsafe() && !NuiState.of("", "", "ready", true).unsafe());
+        ok("card: no follow on the card model", !card.eyeFollowAllowed());
+        ok("card: the card model is ready as the drawer (a blank may restore on it)", card.ready() && drawer.ready()
+                && !NuiState.of("", "", "", true).ready());
+        ok("card: a refusing stub is no card model", NuiState.of("ok", "", "refused", true).kind == NuiKind.NOT_RUNNING);
+        PersonCard p = new PersonCard();
+        ok("card: nothing at start", p.step(card, "", false, false) == null && p.step(card, "0", false, false) == null);
+        ok("card: up on 1", Boolean.TRUE.equals(p.step(card, "1", false, false)));
+        ok("card: up once", p.step(card, "1", false, false) == null);
+        ok("card: down on 0", Boolean.FALSE.equals(p.step(card, "0", false, false)));
+        ok("card: down once", p.step(card, "0", false, false) == null);
+        ok("card: a blank keeps its own cover", p.step(card, "1", true, false) == null);
+        ok("card: after the blank the card comes back", Boolean.TRUE.equals(p.step(card, "1", false, false)));
+        ok("card: switched off, the card goes", Boolean.FALSE.equals(p.step(card, "1", false, true))
+                && p.step(card, "1", false, true) == null);
+        PersonCard x = new PersonCard();
+        ok("card: never with the stock drawer", x.step(drawer, "1", false, false) == null && x.step(drawer, "1", false, false) == null);
     }
 
     private static void nuiState() {
@@ -1486,6 +1514,19 @@ public final class EyeGuardTest {
         ok("off and on again, drawer missing: checked again at once, not after RECHECK_MS", a1.check && a2.check
                 && !a2.blank);
 
+        // the Lumen card model (RS30 fifo stub): no drawer episode, and a blank restores once detection is armed
+        g = new Guard();
+        NuiState cardModel = NuiState.of("", "", "ready", true);
+        ok("card model: no drawer episode", !g.tick(cardModel, armedOk, true, 0).check);
+        g.tick(cardModel, notArmed, true, 1_000);
+        g.done(out(EnforceResult.SWITCHED), 1_100);
+        boolean back = false;
+        for (long u = 2_000; u < 40_000 && !back; u += 1000) {
+            Guard.Step x = g.tick(cardModel, armedOk, true, u);
+            if (x.check && x.restore) back = true;
+        }
+        ok("card model: a blank restores once detection is armed again", back);
+
         // a blank for another reason, then the user turns protection off: the cover goes after RESTORE_AFTER ticks
         g = new Guard();
         g.tick(OKS, notArmed, true, 0);
@@ -1728,7 +1769,7 @@ public final class EyeGuardTest {
                 && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,")
                 && hashes.contains("X50 = \"715affd032170b4d256c28c9bbc3c6cbaf5de492\"") && models.contains("VERSION = 1;")
                 && tport.contains("if (Looper.getMainLooper().isCurrentThread()) throw") && tport.contains("ServiceManager.checkService(instance)")
-                && !tport.contains("getService(") && tport.contains("if (v != version || !rule.accepted(h, fw)) {")
+                && !tport.contains("getService(") && tport.contains("if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {")
                 && tport.contains("st.refused = true;"));
         // stock v1.2.54 (gsi-stock analysis): its hash is accepted only on that firmware (HashRule)
         ok("GmpfHash: the v1.2.54 hash only through the firmware-bound X50 rule",
@@ -1759,7 +1800,7 @@ public final class EyeGuardTest {
         ok("HashRule reads the vendor firmware property", hrule.contains("FIRMWARE_PROP = \"ro.vendor.build.version.incremental\";"));
         ok("transport: the guard asks the rule with the running firmware",
                 tport.contains("String fw = SystemProperties.get(HashRule.FIRMWARE_PROP, \"\");")
-                && tport.contains("if (v != version || !rule.accepted(h, fw)) {") && !tport.contains("hash.equals(h)"));
+                && tport.contains("if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {") && !tport.contains("hash.equals(h)"));
         org.lumen.hal.HashRule rule = new org.lumen.hal.HashRule("715affd032170b4d256c28c9bbc3c6cbaf5de492", "v1.2.54", "ecadd76e79d0cdf0ad9fd7237cba71c772d83729");
         String h64 = "715affd032170b4d256c28c9bbc3c6cbaf5de492", h54 = "ecadd76e79d0cdf0ad9fd7237cba71c772d83729";
         ok("HashRule: the v1.2.64 hash on every firmware", rule.accepted(h64, "v1.2.64") && rule.accepted(h64, "v1.2.54")
@@ -1803,6 +1844,11 @@ public final class EyeGuardTest {
                 watch.contains("\n            if (logPace.should(LogPace.key(d.kind, d.why), now)) {\n")
                         && !watch.contains("!d.equals(lastArmed)"));
         ok("Watch: blank flag passed to Enforce", watch.contains("Enforce.run(screen, st.blank)"));
+        ok("Watch: the stub's state and the eye card wired (RS30 Lumen card)",
+                watch.contains("SystemProperties.get(\"sys.z9x.nui\", \"\"), booted)")
+                        && watch.contains("personCard.step(s, SystemProperties.get(PersonCard.PROP, \"\"), guard.blanked(), d != null && d.off())")
+                        && watch.contains("if (card != null) showCard(card);")
+                        && watch.contains("CoverActivity.say(on ? app.getString(R.string.eye_person) : null)"));
         ok("Watch: restore removes the cover", watch.contains("Enforce.restore(screen)")
                 && watch.contains("if (st.check && st.restore)"));
         ok("Watch: Enforce gets the mode getter and the cover, nothing else",
@@ -1894,8 +1940,8 @@ public final class EyeGuardTest {
         // strings: every folder has every key, one %1$s in the two texts, no dash
         File res = new File(app, "res");
         TreeSet<String> base = keys(read(new File(res, "values/strings.xml")));
-        ok("strings: 19 keys", base.size() == 19 && base.contains("eye_blanked_mask") && base.contains("eye_foreign")
-                && base.contains("eye_blanked_restart"));
+        ok("strings: 20 keys", base.size() == 20 && base.contains("eye_blanked_mask") && base.contains("eye_foreign")
+                && base.contains("eye_blanked_restart") && base.contains("eye_person"));
         ok("strings: no switch-off card and no turn-on button (stock keeps the picture on when off)",
                 !base.contains("eye_switch_off") && !base.contains("eye_enable") && !base.contains("eye_enabling"));
         File[] folders = res.listFiles((d, n) -> n.startsWith("values"));

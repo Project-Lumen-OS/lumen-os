@@ -8,7 +8,9 @@
 #   changed   the two build.prop files (exactly the edits: props.py check), z9x_setup.rc (IN/first_boot.rc), the blobs
 #             reader and the Google services add-on reader (byte for byte their IN files), otacerts.zip, the boot
 #             logger (x50_diag.py), the power key layouts (x50_power_keys.py), the platform set (base_signed.tsv), the
-#             tree's Home, TV input, keyboard, Setup and AirPlay, the Wi-Fi APEX and its odex / vdex, the boot animation
+#             tree's Home, TV input, keyboard, Setup, AirPlay, LineageOS platform RRO and (XGIMI models) TvSettings RRO,
+#             the Wi-Fi APEX and its odex /
+#             vdex, the boot animation
 #   added     the rows below (uid:gid, mode, label, the IN file each copies), the prebuilt apps, the Google sign-in helper
 # Then: the DSU install rc, the test log buffers (logcat -G at boot completed, Android 14 logd), the props of the image
 # and of an image with updates (O1 version code, the manifest on the tag x50), ART properties and the boot image GC,
@@ -16,9 +18,11 @@
 # platform key, the two HAL apps (hal_apps.json: their exact calls, x50_apk_check.py) and no other gmpf name, no
 # native-UI fifo reader. A release-shaped variant (1.0.10-beta1) is the public image: no network adb, no adb keys.
 *	need	base	new	in	v	bid	codename	propf	mpropf	model	prefix	pcert	flags
-# the capabilities of the model's descriptor (steps.tsv header): xgimi = the XGIMI layer, apps = this tree's app set
+# the capability of the model's descriptor (steps.tsv header): xgimi = the XGIMI layer; Lumen's own apps are in every
+# image of the recipe (this tree's build, never the base's copy: own-apks below)
 *	flag	xgimi	flags	(.*,)?xgimi(,.*)?
-*	flag	apps	flags	(.*,)?apps(,.*)?
+# openadb = the one release with open adb a model's descriptor may name (tools/devices/test/adb_release_exceptions.tsv)
+*	flag	openadb	flags	(.*,)?openadb(,.*)?
 *	die-unless	codename	[a-z][a-z0-9_]+	bad identity {codename} {model} {prefix} {pcert}
 xgimi	die-unless	model	[A-Z][0-9]{4}	bad identity {codename} {model} {prefix} {pcert}
 !xgimi	die-unless	model	[A-Z][A-Z0-9]{3,7}	bad identity {codename} {model} {prefix} {pcert}
@@ -39,7 +43,8 @@ public	let	kind	public
 ota	die-lacks	{propf}	ro.lumen.version=@V@	{codename} {kind}: {propf} lacks 'ro.lumen.version=@V@'
 !ota	die-lacks	{propf}	ro.lumen.version={prefix}-@V@	{codename} {kind}: {propf} lacks 'ro.lumen.version={prefix}-@V@'
 xgimi	die-lacks	{propf}	ro.z9x.device=x50	{codename} {kind}: {propf} lacks 'ro.z9x.device=x50'
-public	die-prefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0	{propf} is not a public prop file
+public,!openadb	die-prefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0	{propf} is not a public prop file
+openadb	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0	{propf} is not an open adb prop file
 !public	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0	{propf} is not a test prop file
 xgimi	die-noprefix	{mpropf}	ro.xgimi.product.name=Product_	{mpropf} is no stock model file (no ro.xgimi.product.name)
 *	labels	raw
@@ -67,13 +72,18 @@ ota	change	system/etc/init/update_verifier.rc	system/product/etc/default-permiss
 *	must-sign	system/framework/framework-res.apk	system/etc/selinux/plat_mac_permissions.xml	system/apex/com.android.permission.apex
 # this tree's Home, TV input, keyboard, Setup and AirPlay, built and signed with the model's platform key on the Mac,
 # in place of the base's (their base oat files go; the apk rows below check them)
-apps	change	system/priv-app/Z9xHome/Z9xHome.apk	system/app/Z9xTvInput/Z9xTvInput.apk	system/product/app/LeanbackIME/LeanbackIME.apk	system/priv-app/Z9xSetup/Z9xSetup.apk	system/app/Z9xAirPlay/Z9xAirPlay.apk
-apps	unsign	system/priv-app/Z9xHome/Z9xHome.apk	system/app/Z9xTvInput/Z9xTvInput.apk	system/product/app/LeanbackIME/LeanbackIME.apk	system/priv-app/Z9xSetup/Z9xSetup.apk	system/app/Z9xAirPlay/Z9xAirPlay.apk
-apps	gone-path	system/priv-app/Z9xHome/oat
-apps	gone-path	system/app/Z9xTvInput/oat
-apps	gone-path	system/product/app/LeanbackIME/oat
-apps	gone-path	system/priv-app/Z9xSetup/oat
-apps	gone-path	system/app/Z9xAirPlay/oat
+*	change	system/priv-app/Z9xHome/Z9xHome.apk	system/app/Z9xTvInput/Z9xTvInput.apk	system/product/app/LeanbackIME/LeanbackIME.apk	system/priv-app/Z9xSetup/Z9xSetup.apk	system/app/Z9xAirPlay/Z9xAirPlay.apk	system/product/overlay/Z9xLineagePlatformOverlay.apk
+*	unsign	system/priv-app/Z9xHome/Z9xHome.apk	system/app/Z9xTvInput/Z9xTvInput.apk	system/product/app/LeanbackIME/LeanbackIME.apk	system/priv-app/Z9xSetup/Z9xSetup.apk	system/app/Z9xAirPlay/Z9xAirPlay.apk	system/product/overlay/Z9xLineagePlatformOverlay.apk
+*	gone-path	system/priv-app/Z9xHome/oat
+*	gone-path	system/app/Z9xTvInput/oat
+*	gone-path	system/product/app/LeanbackIME/oat
+*	gone-path	system/priv-app/Z9xSetup/oat
+*	gone-path	system/app/Z9xAirPlay/oat
+# the TvSettings RRO of this tree (vendors/xgimi/app/Z9xTvSettingsHdrOverlay.layers, the values of the base's 6.2 copy) in
+# place of the base's on the XGIMI models (steps.tsv; the apk rows below check it); the base's framework RRO is gone
+# (remove.txt), its values are X50PowerOverlay's
+xgimi	change	system/product/overlay/Z9xTvSettingsHdrOverlay.apk
+xgimi	unsign	system/product/overlay/Z9xTvSettingsHdrOverlay.apk
 # the Wi-Fi APEX with lineage/patches/wifi/0001 and its service-wifi.jar odex / vdex, the shared boot animation with
 # the power-on sound: byte for byte the staged files, owner, mode and label as the base's
 *	replace	system/apex/com.android.wifi.capex	com.android.wifi.capex
@@ -96,12 +106,12 @@ xgimi	add	system/lib64/xgimi.hardware.gmpf-V1-ndk.so	0:0	644	u:object_r:system_l
 xgimi	add	system/app/X50EyeGuard	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/app/X50EyeGuard/X50EyeGuard.apk	0:0	644	u:object_r:system_file:s0	stage/X50EyeGuard.apk
 xgimi	add	system/product/overlay/X50PowerOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/X50PowerOverlay.apk
-apps	add	system/product/overlay/LumenPackageInstallerOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenPackageInstallerOverlay.apk
-apps	add	system/product/overlay/LumenSystemUIOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenSystemUIOverlay.apk
+*	add	system/product/overlay/LumenPackageInstallerOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenPackageInstallerOverlay.apk
+*	add	system/product/overlay/LumenSystemUIOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenSystemUIOverlay.apk
 xgimi	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	stage/LumenDsuInstall.apk
-apps	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
-apps	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFiles.apk
+*	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
+*	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFiles.apk
 xgimi	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
 *	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/etc/lumen/lumen_dsu_install.sh	0:0	755	u:object_r:system_file:s0	lumen_dsu_install.sh
@@ -116,12 +126,12 @@ xgimi	add	system/etc/lumen/lumen_wbtable.sh	0:0	755	u:object_r:system_file:s0	lu
 xgimi	add	system/priv-app/X50Projector	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/priv-app/X50Projector/X50Projector.apk	0:0	644	u:object_r:system_file:s0	stage/X50Projector.apk
 xgimi	add	system/product/etc/default-permissions/x50-projector.xml	0:0	644	u:object_r:system_file:s0	x50-projector.xml
-apps	add	system/priv-app/LumenMiracast	0:0	755	u:object_r:system_file:s0	/
-apps	add	system/priv-app/LumenMiracast/LumenMiracast.apk	0:0	644	u:object_r:system_file:s0	stage/LumenMiracast.apk
-apps	add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumen-miracast.xml
-apps	add	system/product/etc/default-permissions/lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	lumen-miracast-default-permissions.xml
-apps	add	system/product/overlay/LumenWifiP2pOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenWifiP2pOverlay.apk
-apps	add	system/etc/sysconfig/lumen-cast.xml	0:0	644	u:object_r:system_file:s0	lumen-cast-sysconfig.xml
+*	add	system/priv-app/LumenMiracast	0:0	755	u:object_r:system_file:s0	/
+*	add	system/priv-app/LumenMiracast/LumenMiracast.apk	0:0	644	u:object_r:system_file:s0	stage/LumenMiracast.apk
+*	add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumen-miracast.xml
+*	add	system/product/etc/default-permissions/lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	lumen-miracast-default-permissions.xml
+*	add	system/product/overlay/LumenWifiP2pOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenWifiP2pOverlay.apk
+*	add	system/etc/sysconfig/lumen-cast.xml	0:0	644	u:object_r:system_file:s0	lumen-cast-sysconfig.xml
 # the update client of a model with updates: the neutral gate (release/ota/image), its X50 data, the shared updater
 ota	add	system/etc/init/lumen_ota.rc	0:0	644	u:object_r:system_file:s0	lumen_ota.rc
 ota	add	system/etc/lumen/lumen_ota.sh	0:0	755	u:object_r:system_file:s0	lumen_ota.sh
@@ -165,7 +175,9 @@ xgimi	findall	system/product/etc/default-permissions/x50-projector.xml	<permissi
 *	bytes-re-absent	system/product/etc/build.prop	^ro\.lumen\.dsu_install\.x50_write=	system/product/etc/build.prop sets the owner switch ro.lumen.dsu_install.x50_write (only the owner sets it, on the unit)
 # the two build.prop files: exactly the edits
 xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/vendor_log_prop.txt
-!xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt
+!xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/{vpropf}
+# the vendor prop rows of a model outside the XGIMI layer (var.VPROPF, e.g. platform/image/composer3_prefreeze_prop.txt)
+!xgimi	vendor-props	product build.prop: vendor prop rows not in force: @0@	system/product/etc/build.prop	{in}/{vpropf}
 # the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)
 xgimi	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
 *	file-is	system/etc/init/z9x_setup.rc	first_boot.rc	system/etc/init/z9x_setup.rc is not the staged first_boot.rc
@@ -199,9 +211,11 @@ ota	note	updates on: wire id {prefix}, version code {vc}
 ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{v}	ro.lumen.version @got@ is not {v}
 !ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{prefix}-{v}	ro.lumen.version @got@ is not {prefix}-{v}
 # the public variant: adb only as the base (Lumen OS 1.0.9) has it, never open on the network
-public	adb-public	system/product/etc/build.prop	system/build.prop
-public	names	end	adb_keys|/x50_netadb.rc	public image carries adb keys or x50_netadb.rc
-public	note	public variant {prefix}-{v} ({model}): no network adb, no adb keys
+public,!openadb	adb-public	system/product/etc/build.prop	system/build.prop
+public,!openadb	names	end	adb_keys|/x50_netadb.rc	public image carries adb keys or x50_netadb.rc
+public,!openadb	note	public variant {prefix}-{v} ({model}): no network adb, no adb keys
+openadb	names	end	adb_keys	the open adb release carries adb keys
+openadb	note	open adb release {prefix}-{v} ({model}): adb without a key prompt on USB and port 5555 (recorded exception)
 # ART (t4): the base's boot image and system_server odex, compiled for the userfaultfd GC, stay; so no ART, dexopt or
 # zygote property may differ from the base, and ro.dalvik.vm.enable_uffd_gc must match the GC of every boot image file
 # (odrefresh takes the boot image on /system only then; the X50 kernel has CONFIG_USERFAULTFD=y)
@@ -221,27 +235,38 @@ xgimi	blob-rule	x50_blobs_allow.txt	set=x50-	 need=eye	2
 xgimi	blob-scan
 # t12: each re-signed APEX container on its APEX certificate of the model (devices/<C>/certs/apex/FINGERPRINTS.txt)
 *	apex-certs	FINGERPRINTS.txt	4
-apps	apk	system/priv-app/Z9xHome/Z9xHome.apk	stage/Z9xHome.apk	devices/g0111/image/build_home_x50.sh
-apps	apk-signer	pcert
-apps	apk-dex	classes.dex	@0@ does not name org.lumen.x50.projector (not the device-aware Home)	org.lumen.x50.projector
-apps	apk-note	Home system/priv-app/Z9xHome/Z9xHome.apk sha256 @sha@ on the {codename} key, oat removed
-apps	apk	system/app/Z9xAirPlay/Z9xAirPlay.apk	stage/Z9xAirPlay.apk	tools/devices/build_apps.sh, apps/airplay/app.layers
-apps	apk-signer	pcert
-apps	apk-dex	all	@0@ has no casting screen (CastActivity): not the AirPlay receiver of this tree	Lorg/lumen/airplay/CastActivity;
-apps	apk-libs	/libz9xairplay.so	@0@ carries no libz9xairplay.so (apps/airplay/tools/libs_from_pin.sh before the build)
-apps	apk-note	AirPlay system/app/Z9xAirPlay/Z9xAirPlay.apk sha256 @sha@ on the {codename} key, @libs@ native libraries, oat removed
-apps	apk	system/product/app/LeanbackIME/LeanbackIME.apk	stage/LumenKeyboard.apk	tools/devices/build_apps.sh
-apps	apk	system/priv-app/Z9xSetup/Z9xSetup.apk	stage/Z9xSetup.apk	tools/devices/build_apps.sh, apps/setup/app.layers
-apps	apk-signer	pcert
-apps	apk-package	org.lumen.setup	@0@ is package @got@, not org.lumen.setup (the base app's package)
-apps	apk-dex	all	@0@ has no theme step and no org.lumen.ui module: not the Lumen Setup of this tree	Lorg/lumen/setup/steps/ThemeStep;	Lorg/lumen/ui/
-apps	apk-note	Setup system/priv-app/Z9xSetup/Z9xSetup.apk sha256 @sha@ on the {codename} key, theme step, oat removed
+*	apk	system/priv-app/Z9xHome/Z9xHome.apk	stage/Z9xHome.apk	devices/g0111/image/build_home_x50.sh
+*	apk-signer	pcert
+*	apk-dex	classes.dex	@0@ does not name org.lumen.x50.projector (not the device-aware Home)	org.lumen.x50.projector
+*	apk-note	Home system/priv-app/Z9xHome/Z9xHome.apk sha256 @sha@ on the {codename} key, oat removed
+*	apk	system/app/Z9xAirPlay/Z9xAirPlay.apk	stage/Z9xAirPlay.apk	tools/devices/build_apps.sh, apps/airplay/app.layers
+*	apk-signer	pcert
+*	apk-dex	all	@0@ has no casting screen (CastActivity): not the AirPlay receiver of this tree	Lorg/lumen/airplay/CastActivity;
+*	apk-libs	/libz9xairplay.so	@0@ carries no libz9xairplay.so (apps/airplay/tools/libs_from_pin.sh before the build)
+*	apk-note	AirPlay system/app/Z9xAirPlay/Z9xAirPlay.apk sha256 @sha@ on the {codename} key, @libs@ native libraries, oat removed
+*	apk	system/product/app/LeanbackIME/LeanbackIME.apk	stage/LumenKeyboard.apk	tools/devices/build_apps.sh
+*	apk	system/priv-app/Z9xSetup/Z9xSetup.apk	stage/Z9xSetup.apk	tools/devices/build_apps.sh, apps/setup/app.layers
+*	apk-signer	pcert
+*	apk-package	org.lumen.setup	@0@ is package @got@, not org.lumen.setup (the base app's package)
+*	apk-dex	all	@0@ has no theme step and no org.lumen.ui module: not the Lumen Setup of this tree	Lorg/lumen/setup/steps/ThemeStep;	Lorg/lumen/ui/
+*	apk-note	Setup system/priv-app/Z9xSetup/Z9xSetup.apk sha256 @sha@ on the {codename} key, theme step, oat removed
+*	apk	system/product/overlay/Z9xLineagePlatformOverlay.apk	stage/Z9xLineagePlatformOverlay.apk	apps/overlays/lineage-platform
+*	apk-signer	pcert
+*	apk-package	org.lumen.overlay.lineageplatform	@0@ is package @got@, not org.lumen.overlay.lineageplatform (the base RRO's package)
+*	apk-note	LineageOS platform RRO system/product/overlay/Z9xLineagePlatformOverlay.apk sha256 @sha@ on the {codename} key
+xgimi	apk	system/product/overlay/Z9xTvSettingsHdrOverlay.apk	stage/Z9xTvSettingsHdrOverlay.apk	vendors/xgimi/app/Z9xTvSettingsHdrOverlay.layers
+xgimi	apk-signer	pcert
+xgimi	apk-package	org.lumen.overlay.tvsettings.hdr	@0@ is package @got@, not org.lumen.overlay.tvsettings.hdr (the base RRO's package)
+xgimi	apk-note	TvSettings RRO system/product/overlay/Z9xTvSettingsHdrOverlay.apk sha256 @sha@ on the {codename} key
 *	check-pair	bootanim_check	problems	system/product/media/bootanimation.zip	boot animation system/product/media/bootanimation.zip sha256 @sha@: 
-apps	apk	system/app/Z9xTvInput/Z9xTvInput.apk	stage/X50TvInput.apk	tools/devices/build_apps.sh g0111
-apps	apk-signer	pcert
-apps	apk-package	org.lumen.tvinput	@0@ is package @got@, not org.lumen.tvinput (the base app's package)
-apps	apk-dex	classes.dex	@0@ is not the base TV input of X50TvInput.layers (a source picker, or no PortState)	!Lorg/lumen/tvinput/InputPickerActivity;	Lorg/lumen/tvinput/PortState;
-apps	apk-note	TV input system/app/Z9xTvInput/Z9xTvInput.apk sha256 @sha@ on the {codename} key, oat removed
+*	apk	system/app/Z9xTvInput/Z9xTvInput.apk	stage/X50TvInput.apk	tools/devices/build_apps.sh g0111
+*	apk-signer	pcert
+*	apk-package	org.lumen.tvinput	@0@ is package @got@, not org.lumen.tvinput (the base app's package)
+*	apk-dex	classes.dex	@0@ is not the base TV input of X50TvInput.layers (a source picker, or no PortState)	!Lorg/lumen/tvinput/InputPickerActivity;	Lorg/lumen/tvinput/PortState;
+*	apk-note	TV input system/app/Z9xTvInput/Z9xTvInput.apk sha256 @sha@ on the {codename} key, oat removed
+# every APK of Lumen's own packages is this tree's build: byte for byte an APK staged in IN/stage (Gradle apks, signed
+# on the Mac) or a prebuilt pin (devices/_image/prebuilt.tsv); a base copy only by a row of devices/_image/kept_apks.tsv
+*	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv	stage
 *	signed-by	pcert	@0@ is not signed by the {codename} platform certificate alone: @got@	system/framework/framework-res.apk
 *	not-signed-by	43690bdf8027f77c41b365c1b83da1cf340d030db98a4524575dbc6417ecb320	platform set {codename} (@signed@ signed files of base_signed.tsv), framework-res {pcert}, @n@ APK/APEX signers read, @z@ on the Z9X platform key
 # t12: the boot logger is exactly the X50 edit of the base's (service xgimi_middle, FaceCutoutBin silenced)

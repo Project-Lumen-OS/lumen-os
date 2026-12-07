@@ -11,6 +11,9 @@ PROV = 'src/org/lumen/miracast/StateProvider.java'
 MAN = 'AndroidManifest.xml'
 SET = 'src/org/lumen/miracast/SettingsActivity.java'
 Q = 'src/org/lumen/miracast/core/WfdQuality.java'
+HOLD = 'src/org/lumen/miracast/core/DiscoveryHold.java'
+P2P = 'src/org/lumen/miracast/P2pController.java'
+SVC = 'src/org/lumen/miracast/MiracastService.java'
 
 MUTANTS = [
     ('set_ask changes enabled', CTRL, 'if (SET_ASK.equals(method)) return ASK;', 'if (SET_ASK.equals(method)) return ENABLED;'),
@@ -38,6 +41,23 @@ MUTANTS = [
     ('quality step stays', Q, 'return all[Math.floorMod(ordinal() + d, all.length)];', 'return this;'),
     ('quality step skips 720p', Q, 'return all[Math.floorMod(ordinal() + d, all.length)];', 'return all[Math.floorMod(ordinal() + d, 2)];'),
     ('quality back goes forward', Q, 'return all[Math.floorMod(ordinal() + d, all.length)];', 'return all[Math.floorMod(ordinal() + 1, all.length)];'),
+    ('hold lease not capped', HOLD, 'return Math.min(Long.parseLong(arg), MAX_MS);', 'return Long.parseLong(arg);'),
+    ('hold value with a sign', HOLD, "if (ch < '0' || ch > '9') return null;", "if (ch > '9') return null;"),
+    ('hold never ends', HOLD, 'return until != 0 && now < until;', 'return until != 0;'),
+    ('release keeps the hold', HOLD, 'until = leaseMs > 0 ? now + Math.min(leaseMs, MAX_MS) : 0;',
+     'until = leaseMs > 0 ? now + Math.min(leaseMs, MAX_MS) : until;'),
+    ('renewal keeps the old end', HOLD, 'until = leaseMs > 0 ? now + Math.min(leaseMs, MAX_MS) : 0;',
+     'until = leaseMs > 0 ? (until != 0 ? until : now + Math.min(leaseMs, MAX_MS)) : 0;'),
+    ('a long lease is not capped', HOLD, 'until = leaseMs > 0 ? now + Math.min(leaseMs, MAX_MS) : 0;',
+     'until = leaseMs > 0 ? now + leaseMs : 0;'),
+    ('bad hold value taken', PROV, 'if (ms == null) return null;', 'if (ms == null) ms = 0L;'),
+    ('hold not passed on', PROV, '            if (s != null) s.holdDiscovery(ms);\n', ''),
+    ('discovery during a hold', P2P, '|| !running || hold.held(now())) return;', '|| !running) return;'),
+    ('hold leaves discovery running', P2P, '                if (mgr != null && channel != null) mgr.stopPeerDiscovery(channel, null);\n', ''),
+    ('hold never ends by itself', P2P, '            main.postDelayed(holdEnd, hold.remaining(now()));\n', ''),
+    ('hidden after the hold ran out', P2P, '        Log.i(TAG, "discovery hold ran out");\n        becomeVisible();\n',
+     '        Log.i(TAG, "discovery hold ran out");\n'),
+    ('service drops the hold', SVC, '            if (p2p != null) p2p.holdDiscovery(ms);\n', ''),
 ]
 
 

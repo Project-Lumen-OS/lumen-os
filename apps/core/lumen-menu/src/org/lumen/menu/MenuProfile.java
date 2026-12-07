@@ -25,7 +25,8 @@ public final class MenuProfile {
      * focus guide has one per remote kind: the model's own remote decides it (vendors/<vendor>/remotes/focus_guide.tsv).
      */
     public static final Set<String> HINT_PICTURES = set("picture_mode", "rear_projection", "eye_follow", "eye_rest",
-            "game_mode", "curtain_fit", "dynamic_black", "focus_guide_front", "focus_guide_side");
+            "game_mode", "curtain_fit", "dynamic_black", "focus_guide_front", "focus_guide_side", "black_frame",
+            "dynamic_light");
     /** What a short / long gear press may do (the short one: GearKeyChoice, the user's setting starts on it). */
     public static final Set<String> GEAR_SHORT = set(GearKeyChoice.QUICK_MENU.token, GearKeyChoice.PICTURE.token);
     public static final Set<String> GEAR_LONG = set("game_menu", "keystone_reset", "none");

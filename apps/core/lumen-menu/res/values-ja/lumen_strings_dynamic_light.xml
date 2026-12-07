@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_dynamic_light">ダイナミックレーザー (beta)</string>
+    <string name="lumen_m_dl_subtle">控えめ</string>
+    <string name="lumen_m_dl_aggressive">強め</string>
+    <string name="lumen_m_dl_deep">ディープブラック</string>
+    <string name="lumen_qpd_tip_dynamic_light">暗いシーンではレーザーの光を弱めて黒をより深くし、明るいシーンでは設定した明るさに戻します。それ以上にはなりません。控えめは最も弱く、ディープブラックは最も強く暗くします。動作中はプロジェクター本体のダイナミックブラックはオフになり、HDR、3D、ゲームモードでは通常の明るさのままです。Beta: 保護された映像は検出できないことがあり、その場合は光は設定のままです。</string>
+</resources>

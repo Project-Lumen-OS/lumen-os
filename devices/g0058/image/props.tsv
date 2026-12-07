@@ -7,7 +7,18 @@
 *	let	expnote
 exps	let	expnote	, experiments EXP-{exps}
 *	line
-*	text	product_prop.txt
+!rel	text	product_prop.txt
+# the release (flag rel; what release/image/release_image.sh made of a tested tN image for play6-1.0.10-beta1 .. beta4 and
+# 1.0.10): the lines of product_prop.txt without the test-build adb line, adb needs authorisation and USB debugging is
+# off, in both build.prop files; service.adb.tcp.port=5555 stays (owner decision D1: Wi-Fi is the Play 6's only adb,
+# adbd runs only while debugging is on, every new computer is allowed on screen)
+rel	rows	product_prop.txt	^ro\.adb\.secure=0$
+rel	line	ro.adb.secure=1
+rel	line	persist.sys.usb.config=none
+rel	setline	{sys}/system_ext/etc/build.prop	^ro\.adb\.secure=0$	ro.adb.secure=1	1
+rel	setline	{sys}/system_ext/etc/build.prop	^persist\.sys\.usb\.config=adb$	persist.sys.usb.config=none	1
+rel	setline	{sys}/system_ext/etc/build.prop	^# GSI always disables adb authentication$	# Lumen OS release: adb needs authorisation, USB debugging off	1
+rel	forbid	^ro\.adb\.secure=0	the release block sets ro.adb.secure=0
 # the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI
 # image; it took over the six lines of product_prop.txt), each key once in the block
 *	rows	vendor_log_prop.txt

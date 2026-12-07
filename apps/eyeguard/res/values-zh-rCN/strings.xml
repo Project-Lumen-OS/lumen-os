@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">护眼设置中选择了跟随模式，但%1$s。为保护您的眼睛，画面已关闭。</string>
     <string name="eye_ok">确定</string>
     <string name="eye_foreign">此 Lumen OS 版本适用于其他型号的投影仪。护眼功能在这里无法工作，因此画面保持关闭。</string>
+    <string name="eye_person">镜头前有人。投影仪已关闭画面，镜头前没有人时会恢复。</string>
 </resources>

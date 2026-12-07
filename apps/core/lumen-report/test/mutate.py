@@ -263,6 +263,9 @@ MUTANTS = [
     (S + "ReportCollector.java", "collector acks", "        } finally {\n            RootLogs.ack(PROPS, token);\n        }", "        } finally {\n        }"),
     (S + "PowerDump.java", "power app lists out", "                if (!line.trim().isEmpty() && indent > skipIndent) {", "                if (false) {"),
     (S + "PowerDump.java", "power cap", "return HdmiDump.cap(sb.toString().replaceAll(\"\\n+$\", \"\\n\"), CAP);", "return sb.toString();"),
+    # the work folders hold boots/start-N/ since the kept starts: a flat delete left the run folder, mkdirs failed
+    (S + "ReportDirs.java", "dirs go down", "            if (in != null) for (File x : in) delete(x, left);\n", ""),
+    (S + "ReportDirs.java", "dirs links not followed", "        if (!Files.isSymbolicLink(f.toPath())) {", "        if (true) {"),
 ]
 
 

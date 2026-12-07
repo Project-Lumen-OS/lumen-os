@@ -70,9 +70,33 @@ class HostTestPlugin : Plugin<Project> {
         }
         // the host-test lane of the root build (./gradlew hostTests, PipelinePlugin)
         p.rootProject.tasks.matching { it.name == "hostTests" }.configureEach { dependsOn(p.tasks.named("check")) }
+        testInputs(p)
     }
 
     companion object {
+        /**
+         * ./gradlew -q testInputs: every input file and folder of the project's tasks that declare outputs (the test
+         * and PIT tasks, a script check with an output folder), one line each (project folder, path). The build cache
+         * and the up-to-date check serve such a task by these inputs only, so a process working in the project folder
+         * (a test JVM, a script check) must open no other file of the tree: kt suite-cache trace-check --gradle holds
+         * a trace of them against this list (docs/repo/CI.md "Result cache").
+         */
+        fun testInputs(p: Project) {
+            p.tasks.register("testInputs") {
+                group = "help"
+                description = "prints the input files of the project's test and PIT tasks (kt suite-cache trace-check --gradle)"
+                notCompatibleWithConfigurationCache("reads the inputs of the other tasks of the project")
+                // PIT's inputs map the compiled classes: they exist only after the compile tasks
+                dependsOn(p.tasks.matching { it.name == "classes" || it.name.endsWith("Classes") })
+                doLast {
+                    val seen = sortedSetOf<String>()
+                    val tasks = p.tasks.toList().filter { it.name != "testInputs" && it.outputs.hasOutput }
+                    for (t in tasks) t.inputs.files.files.forEach { seen.add(it.path) }
+                    for (f in seen) println(p.projectDir.path + "\t" + f)
+                }
+            }
+        }
+
         /** JUnit Platform, one FAIL line per failed test, a summary line per test task. */
         fun junit(t: Test) {
             t.useJUnitPlatform()

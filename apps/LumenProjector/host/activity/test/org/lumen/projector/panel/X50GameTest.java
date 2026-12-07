@@ -1023,7 +1023,7 @@ public final class X50GameTest {
             ok("Gmpf game Call " + e.getKey(), gmpf.contains(e.getKey()));
             ok("one call site of " + e.getValue(), Check.countCode(gmpf, e.getValue()) == 1);
         }
-        ok("Gmpf implements GameHal", gmpf.contains("implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,\n        ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,\n        CustomPictureHal, UniformityHal {"));
+        ok("Gmpf implements GameHal", gmpf.contains("implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,\n        ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,\n        CustomPictureHal, UniformityHal, CaptureHal, DimHal {"));
         // value guards before the transact (the transport's ArgSpec checks again)
         ok("sound guard before 75", gmpf.indexOf("is not a value Lumen sends (190..194)") > 0
                 && gmpf.indexOf("is not a value Lumen sends (190..194)") < gmpf.indexOf("call(Call.SET_GAMING_SOUND_EFFECT_MODE"));

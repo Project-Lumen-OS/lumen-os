@@ -174,7 +174,11 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
             FeatureId.LAMP_OFF,
             FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
             FeatureId.PICTURE_SETTINGS, FeatureId.POWER_ON_AC,
-            FeatureId.PICTURE_CUSTOM_NEW, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE};
+            FeatureId.PICTURE_CUSTOM_NEW, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE,
+            // Full frame to black (beta): every MT9681 line has the stock frame capture service (X50BlackFrame)
+            FeatureId.PICTURE_BLACK_FRAME,
+            // Dynamic laser (beta): the same frame capture and DisplayManager 116 of every MT9681 line (X50DynamicLight)
+            FeatureId.PICTURE_DYNAMIC_LIGHT};
 
     /**
      * The features of this model: {@link #BASE}, plus the light rows its stock has ({@link StockLight}, none on a model

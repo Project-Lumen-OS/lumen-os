@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen option Dynamic laser (beta) (org.lumen.aipq.DynamicLight, software EBL): the row, its presets and the text of its hint card -->
+<resources>
+    <string name="lumen_m_dynamic_light">Dynamic laser (beta)</string>
+    <string name="lumen_m_dl_subtle">Subtle</string>
+    <string name="lumen_m_dl_aggressive">Aggressive</string>
+    <string name="lumen_m_dl_deep">Deep black</string>
+    <string name="lumen_qpd_tip_dynamic_light">Dark scenes get less laser light for deeper black, bright scenes get your full brightness back, never more. Subtle dims the least, Deep black the most. The projector\'s own dynamic black is off while it runs; HDR, 3D and game mode keep the normal light. Beta: protected streams may not be seen, then the light simply stays as set.</string>
+</resources>

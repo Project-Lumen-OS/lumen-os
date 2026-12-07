@@ -50,10 +50,10 @@ public final class DreamSettings {
     /** Our dream. */
     public static final ComponentName CLOCK =
             new ComponentName("org.lumen.projector", "org.lumen.projector.dream.ClockDream");
-    /** Lumen Home's living sky: the screensaver default since Lumen OS 1.0.1 (DreamDefaults). */
+    /** Lumen Home's living sky: the screensaver default of Lumen OS 1.0.1 until the Gallery (DreamDefaults). */
     public static final ComponentName SKY =
             ComponentName.unflattenFromString(DreamDefaults.SKY);
-    /** Lumen Home's Gallery screensaver (1.1): a choice of the Show row, never a default. */
+    /** Lumen Home's Gallery screensaver: the default (2026-12-07, DreamDefaults). */
     public static final ComponentName GALLERY =
             ComponentName.unflattenFromString(DreamDefaults.GALLERY);
     /** Lumen Home's Photos screensaver (1.1): a choice of the Show row, never a default. */
@@ -101,6 +101,8 @@ public final class DreamSettings {
     private static final String K_DEFAULTS = "dream_defaults_v1";
     /** Lumen OS 1.0.1: the living sky as the screensaver default, once (also on upgraded projectors). */
     private static final String K_DEFAULTS_V2 = "dream_defaults_v2";
+    /** The Gallery as the screensaver default, once (2026-12-07; the sky is an earlier default now). */
+    private static final String K_DEFAULTS_V3 = "dream_defaults_v3";
     /** IdleOwner's saved choice (its private K_SAVED, same prefs file): what "screensaver on" brings back. */
     private static final String K_IDLE_SAVED = "dream_saved_components";
 
@@ -377,13 +379,13 @@ public final class DreamSettings {
         DreamLamp.worker().post(() -> {
             try {
                 SharedPreferences p = DreamLamp.prefs(app);
-                boolean v1 = p.getBoolean(K_DEFAULTS, false), v2 = p.getBoolean(K_DEFAULTS_V2, false);
-                if (v1 && v2) {
+                boolean v1 = p.getBoolean(K_DEFAULTS, false), v3 = p.getBoolean(K_DEFAULTS_V3, false);
+                if (v1 && v3) {
                     if (Family.DREAM_DEFAULT_NEVER) applyStockDelayOnce(app.getContentResolver(), p);   // step 3
                     return;
                 }
                 ContentResolver cr = app.getContentResolver();
-                boolean ok = v2 || applySkyDefault(app, p);
+                boolean ok = v3 || applyDreamDefault(app, p);
                 if (!v1 && LIMIT_FORGOTTEN_DREAM) {
                     long st = Settings.Secure.getLong(cr, SLEEP_TIMEOUT, Long.MIN_VALUE);
                     if (st == ATV_DEFAULT_SLEEP_MS) {
@@ -393,7 +395,7 @@ public final class DreamSettings {
                         Log.i(TAG, "defaults: sleep_timeout " + st + " kept");
                     }
                 }
-                if (ok) p.edit().putBoolean(K_DEFAULTS, true).putBoolean(K_DEFAULTS_V2, true).commit();
+                if (ok) p.edit().putBoolean(K_DEFAULTS, true).putBoolean(K_DEFAULTS_V2, true).putBoolean(K_DEFAULTS_V3, true).commit();
                 if (Family.DREAM_DEFAULT_NEVER) applyStockDelayOnce(cr, p);
             } catch (Throwable t) {
                 Log.w(TAG, "defaults: " + t + " (retried on the next boot)");
@@ -430,39 +432,39 @@ public final class DreamSettings {
     }
 
     /** z9x-lamp. Step 1 of {@link #applyDefaultsOnce}; false = a write failed, tried again next boot. */
-    private static boolean applySkyDefault(Context app, SharedPreferences p) {
+    private static boolean applyDreamDefault(Context app, SharedPreferences p) {
         ContentResolver cr = app.getContentResolver();
         String comps = Settings.Secure.getString(cr, SCREENSAVER_COMPONENTS);
-        boolean sky = isInstalledDream(app, SKY);
+        boolean gallery = isInstalledDream(app, GALLERY);
         // IdleOwner.install (App.onCreate) ran its enforce on this thread before BOOT_COMPLETED
         boolean off = IdleOwner.isUserOff() || p.getBoolean(IdleOwner.K_USER_OFF, false) || DreamDefaults.isIdle(comps);
         if (off) {
             String saved = p.getString(K_IDLE_SAVED, "");
-            if (DreamDefaults.savedToSky(saved, sky)) {
-                boolean ok = p.edit().putString(K_IDLE_SAVED, SKY.flattenToString()).commit();
-                Log.i(TAG, "defaults: screensaver off, kept off; it returns as the sky (saved " + saved + "): " + ok);
+            if (DreamDefaults.savedToDefault(saved, gallery)) {
+                boolean ok = p.edit().putString(K_IDLE_SAVED, GALLERY.flattenToString()).commit();
+                Log.i(TAG, "defaults: screensaver off, kept off; it returns as the gallery (saved " + saved + "): " + ok);
                 return ok;
             }
-            Log.i(TAG, "defaults: screensaver off, kept off; saved choice " + saved + " kept (sky installed: " + sky + ")");
+            Log.i(TAG, "defaults: screensaver off, kept off; saved choice " + saved + " kept (gallery installed: " + gallery + ")");
             return true;
         }
-        switch (DreamDefaults.active(comps, sky)) {
-            case SKY: {
-                boolean ok = setActive(app, SKY);
-                Log.i(TAG, "defaults: screensaver on, stays on; " + comps + " (unset or an earlier default) -> sky: " + ok);
+        switch (DreamDefaults.active(comps, gallery)) {
+            case DEFAULT: {
+                boolean ok = setActive(app, GALLERY);
+                Log.i(TAG, "defaults: screensaver on, stays on; " + comps + " (unset or an earlier default) -> gallery: " + ok);
                 return ok;
             }
             case CLOCK: {
                 boolean ok = setActive(app, CLOCK);
-                Log.i(TAG, "defaults: screensaver unset and the sky is not installed -> clock: " + ok);
+                Log.i(TAG, "defaults: screensaver unset and the gallery is not installed -> clock: " + ok);
                 return ok;
             }
             case ALREADY:
-                Log.i(TAG, "defaults: the sky is already the screensaver (" + comps + ")");
+                Log.i(TAG, "defaults: the gallery is already the screensaver (" + comps + ")");
                 return true;
             default:
                 Log.i(TAG, "defaults: screensaver " + comps + " kept (the user's choice"
-                        + (sky ? "" : ", or the sky is not installed") + ")");
+                        + (gallery ? "" : ", or the gallery is not installed") + ")");
                 return true;
         }
     }

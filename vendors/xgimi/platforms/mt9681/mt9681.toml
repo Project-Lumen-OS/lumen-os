@@ -41,6 +41,9 @@ hal_app = 'apps/eyeguard'
 # banned and review calls holds here too; none of the eight allowed calls is in it
 hal_banned = 'devices/g0130/research/banned.tsv'
 hal_allowed = 'devices/g0111/research/allowed_x50eyeguard.tsv'
+# the stock table of MediaTek's frame capture service beside gmpf (one V1 hash on every MT9681 firmware): the menu's
+# VSS calls are rows of it, not of the gmpf tables (check_aidl_hal.py --codes-iface)
+hal_codes_iface = 'vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv'
 # the second HAL app of the image, the projector menu, with its own allow list (tools/devices/check_hal.py checks both)
 hal_more = 'apps/LumenProjector/host/activity:devices/g0111/research/allowed_x50projector.tsv'
 # t20 (decision 2026-11-10): the menu's three exceptions to hal_banned (correctKeystone 11, setTiltShiftMove 88,

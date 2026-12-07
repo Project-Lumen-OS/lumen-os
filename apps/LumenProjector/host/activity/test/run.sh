@@ -103,7 +103,8 @@ set -- python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$HERE" \
   --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" \
   --banned "$G/devices/g0130/research/banned.tsv" \
   --allowed "$G/devices/g0111/research/allowed_x50projector.tsv" --module "$G/vendors/xgimi/modules/lumen-hal" \
-  --unbanned "$G/devices/g0111/research/unbanned_x50projector.tsv"
+  --unbanned "$G/devices/g0111/research/unbanned_x50projector.tsv" \
+  --codes-iface "$G/vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv"
 if [ -n "$APK" ]; then "$@" --dex "$APK"; else "$@"; echo "run.sh: no APK given, dex not checked"; fi
 # the X50 wire golden: every call of the fake HALs of the tests above, in order (lumen-testkit HalTrace). Recorded only
 # by a green run: RECORD=1 sh apps/LumenProjector/host/activity/test/run.sh APK

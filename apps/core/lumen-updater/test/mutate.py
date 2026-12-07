@@ -40,9 +40,33 @@ T_PARITY_GONE = ("cp " + RES + "values-de/strings.xml ${TMPDIR:-/tmp}/lumen_mut_
 T_FIN = ('d=$(mktemp -d) && "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -nowarn -d "$d" ' + CORE + 'Finish.java '
          'apps/core/lumen-updater/test/org/lumen/updater/FinishTest.java && "${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "$d" '
          'org.lumen.updater.FinishTest')
+# Cancel during an install (CancelFlow and its wiring in UpdateService; seconds)
+T_CANCEL = ('d=$(mktemp -d) && \"${JAVA_HOME:+$JAVA_HOME/bin/}javac\" -nowarn -d \"$d\" ' + CORE + 'CancelFlow.java '
+            + CORE + 'ServiceJob.java ' + CORE + 'JobRunner.java '
+            'apps/core/lumen-updater/test/org/lumen/updater/CancelFlowTest.java && '
+            '\"${JAVA_HOME:+$JAVA_HOME/bin/}java\" -cp \"$d\" org.lumen.updater.CancelFlowTest ' + CORE + 'UpdateService.java')
 
 # name, file, old, new, tests (any failing test kills it)
 MUTANTS = [
+    # reports-1207 (LR-A0NCGJ, LR-X7CYGC, LR-CQFCTV): Cancel during an install never waits for update_engine on the
+    # main thread, and the clean-up still reads the engine state only after the cancel returned
+    ("cancel_inline", CORE + "CancelFlow.java", "        t.start();\n        return t;", "        t.run();\n        return t;",
+     [T_CANCEL]),
+    ("cancel_always", CORE + "CancelFlow.java", "        if (!installing) return null;\n", "", [T_CANCEL]),
+    ("cancel_never", CORE + "CancelFlow.java", "        if (!installing) return null;\n",
+     "        if (true) return null;\n", [T_CANCEL]),
+    ("cancel_no_wait", CORE + "CancelFlow.java", "            cancel.join(ms);", "            cancel.join(1);", [T_CANCEL]),
+    ("cancel_wait_forever", CORE + "CancelFlow.java", "            cancel.join(ms);", "            cancel.join();",
+     [T_CANCEL]),
+    ("cancel_failure_thrown", CORE + "CancelFlow.java", "                failed.accept(e);",
+     "                throw new RuntimeException(e);", [T_CANCEL]),
+    ("svc_cancel_on_main", CORE + "UpdateService.java",
+     "                final Thread engineCancel = CancelFlow.start(st.state() == UpdateState.INSTALLING,\n"
+     "                        () -> InstallWay.current().cancel(), e -> Log.w(Ota.TAG, \"cancel\", e));",
+     "                if (st.state() == UpdateState.INSTALLING) InstallWay.current().cancel();\n"
+     "                final Thread engineCancel = null;", [T_CANCEL]),
+    ("svc_cleanup_no_wait", CORE + "UpdateService.java", "                    CancelFlow.await(engineCancel);\n", "",
+     [T_CANCEL]),
     # xgcfg-1202 (2026-12-02): the vendor's read-write xgimiconfig is copied by the updater as the last step,
     # checked, under a full-screen notice and a hold of the remote for those seconds only, then the slot switch
     ("fin_no_hold", CORE + "Finish.java", "if (!p.set(HOLD, String.valueOf(start + WAIT_MS + HOLD_EXTRA_MS))) return Result.REFUSED;",

@@ -19,4 +19,5 @@
     <string name="eye_blanked_mask">In den Augenschutz-Einstellungen ist „Folgen“ gewählt, aber %1$s. Das Bild wurde zum Schutz Ihrer Augen ausgeschaltet.</string>
     <string name="eye_ok">OK</string>
     <string name="eye_foreign">Dieser Lumen OS Build ist für ein anderes Projektormodell gemacht. Der Augenschutz kann hier nicht arbeiten, deshalb bleibt das Bild aus.</string>
+    <string name="eye_person">Jemand ist nah am Objektiv. Der Projektor hat das Bild ausgeschaltet und zeigt es wieder, sobald niemand mehr davor ist.</string>
 </resources>

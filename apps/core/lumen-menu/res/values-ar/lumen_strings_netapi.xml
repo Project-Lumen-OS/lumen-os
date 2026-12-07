@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network control (beta): the menu row of the network API, its note and
+     the notices of a pairing. Lumen texts. -->
+<resources>
+    <string name="lumen_m_netapi">التحكم عبر الشبكة (تجريبي)</string>
+    <string name="lumen_m_netapi_info">بعد الإقران يمكن للتطبيقات وHome Assistant على شبكتك المنزلية التحكم في جهاز العرض</string>
+    <string name="lumen_m_netapi_code">رمز الإقران %1$s. العنوان %2$s</string>
+    <string name="lumen_m_netapi_code_toast">رمز الإقران للتحكم عبر الشبكة: %1$s</string>
+    <string name="lumen_m_netapi_paired">التحكم عبر الشبكة: تم إقران %1$s</string>
+</resources>

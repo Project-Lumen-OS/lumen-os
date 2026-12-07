@@ -162,11 +162,14 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     want = b.pop("picture.memc", None)
     check(want is not None and "original" in want.get("options", []) and a.pop("picture.memc", None) == want,
           "%s: motion compensation as on %s, with the original frame" % (c, twin))
-    # the stock TITAN trees (dianahypro, dianahymax) have no screensaver rows and no parental page, the X50 ones do
-    # (stock-gaps-2, rs232-parental, X50FeaturesTest holds the same rule)
-    for k in ("settings.screensaver_now", "settings.screensaver_delay", "settings.screensaver_show", "settings.parental"):
+    # the stock TITAN trees (dianahypro, dianahymax) have no parental page, the X50 ones do (rs232-parental,
+    # X50FeaturesTest holds the same rule); they have no screensaver rows either, but TITAN gets them with Show (Gallery
+    # and Photos) as on its X50 twin (2026-12-07: Gallery and Photos on every model)
+    for k in ("settings.parental",):
         check(k in b and k not in a, "%s: no %s, as the stock TITAN tree (%s has it)" % (c, k, twin))
         b.pop(k, None)
+    for k in ("settings.screensaver_now", "settings.screensaver_delay", "settings.screensaver_show"):
+        check(k in a and a.get(k) == b.get(k), "%s: %s as on %s" % (c, k, twin))
     # Based on of a user picture mode lists the model's own stock modes (user-picture-modes, image_mode_custom_base_*)
     base = a.pop("picture.custom_base", {}).get("options", [])
     check(b.pop("picture.custom_base", None) is not None and base and set(base) <= set(TITAN_MODES),

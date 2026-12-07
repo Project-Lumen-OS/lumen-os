@@ -48,5 +48,9 @@ mut call_refused_after_lookup $T '        if (Looper.getMainLooper().isCurrentTh
         IBinder b = need(c.iface());' '        if (c.iface() == null) throw new IllegalStateException(c.method() + " is a meta call of the guard");
         IBinder b = need(c.iface());
         if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("vendor call on the main thread refused");'
+# the per-interface guard (Service.guard): an interface's own version and hash rule, never the transport's
+mut own_version_ignored $T 'if (v != (own == null ? version : own.version) ||' 'if (v != version ||'
+mut own_rule_ignored $T '!(own == null ? rule : own.rule).accepted(h, fw)' '!rule.accepted(h, fw)'
+mut own_guard_for_all $T 'Guard own = i.guard();' 'Guard own = null;'
 echo "mutate: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

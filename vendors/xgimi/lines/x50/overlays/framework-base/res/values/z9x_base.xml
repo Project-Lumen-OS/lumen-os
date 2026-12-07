@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The framework values the X50 Ultra, Ultra Max and TITAN images had from their Z9X 1.0.9 image base: its framework
+     RRO org.lumen.overlay.framework 1.0.8 (priority 2000, under X50PowerOverlay's 2100) set them and
+     X50PowerOverlay did not. Since rro-src-1207 that base copy leaves these images and X50PowerOverlay carries the
+     same values (the line's recipe vendors/xgimi/lines/x50/app/X50PowerOverlay.layers takes this folder as a base), so
+     the values in force on a unit stay what they were. In /system/product/overlay no other RRO on "android" sits
+     between the two priorities (TvFrameworkOverlay 0, the Lineage product RRO 1), so the move changes no lookup.
+     Every other value of that copy (power key, power menu, the HDMI-CEC defaults, the power off screen, the remote
+     key routing) was already X50PowerOverlay's own. Its two HDMI-CEC switches config_cecTvSendStandbyOnSleep and
+     config_cecTvWakeOnOneTouchPlay _userConfigurable (true) are not repeated here: framework-res of the image has
+     true for both, no product RRO sets them and the stock vendor of every firmware of these models (X50 v1.2.64,
+     v1.3.38; TITAN v1.2.54, v1.2.99, v1.3.38) has no RRO on "android", so they stay true; the HDMI-CEC values of an
+     image come only from devices/_image/cec_defaults.tsv. Changing one of these values is a decision of its own; the
+     RS30, MIRA and AURA images never had them and do not get them. -->
+<resources>
+    <!-- 10 cached processes (ActivityManagerConstants CUR_MAX_CACHED_PROCESSES; the Z9X 1.0.1 value) -->
+    <integer name="config_customizedMaxCachedProcesses">10</integer>
+    <!-- the UI width cap of WindowManager at 3840 over TvFrameworkOverlay's 1920 -->
+    <integer name="config_maxUiWidth">3840</integer>
+    <!-- the ASSISTANT role's default holder of the Z9X base (no such app on these images: the role stays empty) -->
+    <string name="config_defaultAssistant" translatable="false">org.lumen.projector</string>
+    <!-- the default screensaver: the living sky of Lumen Home -->
+    <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.sky.SkyDreamService</string>
+</resources>

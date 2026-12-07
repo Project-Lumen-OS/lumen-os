@@ -78,6 +78,21 @@ grep -q 'main.postDelayed(acceptProbe, ACCEPT_PROBE_MS);' "$S/P2pController.java
 grep -q 'act(health.lostAfterAccept(), "after an accepted connection");' "$S/P2pController.java" \
   || { echo "FAIL p2p: a link lost after accepting does not restart"; fixbad=1; }
 grep -q 'b.putString("detail", detail != null ? detail : "");' "$S/StateProvider.java" || { echo "FAIL provider: no detail"; fixbad=1; }
+# the discovery hold (AirPlay sessions, 1.0.12): a valid lease only, passed to the receiver; while held no
+# discovery starts and a running one stops; when the lease runs out the receiver is visible again
+grep -A1 'Long ms = DiscoveryHold.parse(arg);' "$S/StateProvider.java" | grep -q 'if (ms == null) return null;' \
+  || { echo "FAIL provider: a bad hold value is taken"; fixbad=1; }
+grep -q 'if (s != null) s.holdDiscovery(ms);' "$S/StateProvider.java" || { echo "FAIL provider: the hold is not passed on"; fixbad=1; }
+grep -q 'if (mgr == null || channel == null || groupFormed || !running || hold.held(now())) return;' "$S/P2pController.java" \
+  || { echo "FAIL p2p: discovery starts during a hold"; fixbad=1; }
+grep -A12 '    void holdDiscovery(long ms) {' "$S/P2pController.java" | grep -q 'if (mgr != null && channel != null) mgr.stopPeerDiscovery(channel, null);' \
+  || { echo "FAIL p2p: a hold does not stop the running discovery"; fixbad=1; }
+grep -A12 '    void holdDiscovery(long ms) {' "$S/P2pController.java" | grep -q 'main.postDelayed(holdEnd, hold.remaining(now()));' \
+  || { echo "FAIL p2p: a hold never ends by itself"; fixbad=1; }
+grep -A4 'private final Runnable holdEnd = () -> {' "$S/P2pController.java" | grep -q 'becomeVisible();' \
+  || { echo "FAIL p2p: not visible again when the hold runs out"; fixbad=1; }
+grep -A8 '    void holdDiscovery(long ms) {' "$S/MiracastService.java" | grep -q 'if (p2p != null) p2p.holdDiscovery(ms);' \
+  || { echo "FAIL service: the hold does not reach Wi-Fi Direct"; fixbad=1; }
 grep -q 's == null ? null : s.fault().name());' "$S/StatusText.java" || { echo "FAIL status: the fault does not reach the status"; fixbad=1; }
 for f in "$HERE"/res/values*/strings.xml; do
   for k in status_waiting_wifi status_restarting status_no_answer status_connect_broken; do

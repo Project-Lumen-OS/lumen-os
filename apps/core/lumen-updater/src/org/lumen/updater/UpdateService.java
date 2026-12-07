@@ -87,10 +87,13 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                 if (st.state() == UpdateState.DOWNLOADING) st.setState(UpdateState.PAUSED);
                 stopIfIdle();
                 break;
-            case ACTION_CANCEL:
+            case ACTION_CANCEL: {
                 jobs.requestStop();
-                if (st.state() == UpdateState.INSTALLING) InstallWay.current().cancel();
+                // update_engine's cancel blocks while it writes: never on this (main) thread (CancelFlow)
+                final Thread engineCancel = CancelFlow.start(st.state() == UpdateState.INSTALLING,
+                        () -> InstallWay.current().cancel(), e -> Log.w(Ota.TAG, "cancel", e));
                 runWorker(ServiceJob.OTHER, () -> {
+                    CancelFlow.await(engineCancel);
                     // 2026-11-04 (M2): Cancel just as update_engine reached NEED_REBOOT: the cancel above failed
                     // quietly and the slot switch is staged; undo it, or the next restart installs it unasked
                     try {
@@ -108,6 +111,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                     stopIfIdle();
                 });
                 break;
+            }
             case ACTION_REVERT:
                 runWorker(ServiceJob.OTHER, () -> {
                     InstallWay.current().revertReady();

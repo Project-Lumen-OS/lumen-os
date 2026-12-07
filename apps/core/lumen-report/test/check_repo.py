@@ -150,6 +150,8 @@ wiring = [
     ("ReportSender.java", ": ReportUploader.uploadAny(urls, u -> new ReportUploader().upload(u, e.zip, id, version, model(),"),
     ("ReportSender.java", "? new ReportUploader().parts(urls, e.zip, id, version, model(), e.kind, (s, t) -> true)"),
     ("ReportJob.java", "c = ReportUploader.uploadAny(urls, u -> {"),
+    ("AutoReports.java", "for (File f : ReportDirs.deleteTree(d)) Log.w(TAG, \"cannot delete \" + f);"),
+    ("ReportJob.java", "if (fs != null) for (File x : fs) if (!x.equals(keep)) AutoReports.deleteDir(x);   // boots/ too"),
     ("ReportJob.java", "c = one.parts(urls, up, ReportPrefs.installId(app), ReportConfig.prop(\"ro.lumen.version\"),"),
     ("ReportCollector.java", "keptStarts(root);"),
     ("ReportActivity.java", "item(R.drawable.lumen_report_ic_refresh, R.string.lumen_report_inc_starts, false);"),

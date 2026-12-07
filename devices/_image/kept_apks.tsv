@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen APKs an image still takes from its base instead of this tree's build (build-logic/image/verify.py own-apks):
+# PATH<TAB>CODENAME REGEX<TAB>why. Every other APK of Lumen's own packages (org.lumen.*, org.z9x.*, com.xgimiru.*) in
+# an image is byte for byte an APK of its staged Gradle app set or a prebuilt pin. This table only shrinks: a row that
+# matches no base copy of a model fails that model's image check. Empty since rro-src-1207: the last two rows, the
+# Z9X 1.0.9 image base's framework RRO and TvSettings RRO of the X50 Ultra, Ultra Max, TITAN and RS 20 images, are
+# this tree's build with the same values (X50PowerOverlay of the X50 line, Z9xTvSettingsHdrOverlay).

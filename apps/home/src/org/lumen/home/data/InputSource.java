@@ -243,7 +243,8 @@ public final class InputSource {
     /**
      * Projector shortcuts: intent = "section:x", "action:x" or "settings". A projector app with the
      * device-state provider may list tiles its projector does not support (ProjectorBridge.unsupportedTiles,
-     * by intent or Card id): those are left out. Without the provider (the Z9X) every tile, as before.
+     * by intent or Card id): those are left out. Without the provider (the Z9X) every tile, as before; without a
+     * projector app on the image only the tiles that need none (TileRule).
      */
     public static List<Card> tiles(Context c) {
         ArrayList<Card> out = new ArrayList<>();
@@ -258,8 +259,7 @@ public final class InputSource {
         tile(out, c, "section:general", R.string.tile_projector_settings, R.drawable.ic_tune);
         tile(out, c, "settings", R.string.tile_android_settings, R.drawable.ic_settings);
         if (MirrorReceiver.offered(c)) tile(out, c, "miracast", R.string.tile_miracast, R.drawable.ic_cast);
-        Set<String> off = ProjectorBridge.unsupportedTiles(c);
-        if (!off.isEmpty()) out.removeIf(k -> off.contains(k.intent) || off.contains(k.id));
+        TileRule.keep(out, ProjectorBridge.hasProjectorApp(c), ProjectorBridge.unsupportedTiles(c));
         return out;
     }
 
