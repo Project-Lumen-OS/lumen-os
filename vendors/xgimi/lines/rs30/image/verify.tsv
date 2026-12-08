@@ -91,7 +91,7 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	aapt	LumenMiracast is org.lumen.miracast	LumenMiracast	packagename	\Aorg\.lumen\.miracast\s*\Z
 *	aapt	Z9xAirPlay is org.lumen.airplay	Z9xAirPlay	packagename	\Aorg\.lumen\.airplay\s*\Z
 *	aapt	LumenWifiP2pOverlay is org.lumen.overlay.wifip2p	LumenWifiP2pOverlay	packagename	\Aorg\.lumen\.overlay\.wifip2p\s*\Z
-*	aapt	LumenMiracast version 111 1.0.11	LumenMiracast	badging	versionCode=.111. versionName=.1.0.11.
+*	aapt	LumenMiracast version 112 1.0.12	LumenMiracast	badging	versionCode=.112. versionName=.1.0.12.
 *	aapt	Lumen Home has a HOME filter	Z9xHome	xmltree:AndroidManifest.xml	android\.intent\.category\.HOME
 *	aapt	Wi-Fi Direct overlay: static, on com.android.wifi.resources	LumenWifiP2pOverlay	xmltree:AndroidManifest.xml	com\.android\.wifi\.resources	isStatic\(0x[0-9a-f]+\)=(true|\(type 0x12\)0xffffffff)
 *	aapt	Wi-Fi Direct device type television (7-0050F204-1)	LumenWifiP2pOverlay	resources	config_wifi_p2p_device_type[^\n]*\n?[^\n]*7-0050F204-1

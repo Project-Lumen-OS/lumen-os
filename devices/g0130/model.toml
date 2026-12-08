@@ -62,7 +62,7 @@ hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_hbpr
 #   (2026-11-18: the offer is shared by every model, HbSetup is the plain shared app under its HB APK name);
 #   LumenDsuInstall (org.lumen.dsuinstall, apps/live-installer: the install from a DSU try into the inactive slot),
 #   /system/priv-app/LumenDsuInstall, the HB platform key
-apps = 'HbProjector HbFrameworkOverlay LumenInfo LumenUpdater HbTvInput HbSetup LumenDsuInstall Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles'
+apps = 'HbProjector HbFrameworkOverlay LumenInfo LumenUpdater HbTvInput HbSetup LumenDsuInstall Z9xHome Z9xTvInput Z9xLineagePlatformOverlay Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles'
 
 [build]
 # Lumen OS build descriptor: XGIMI Z9X HB (goat_elegant, G0130, G0148 and G0118: one image). Data only, read by
