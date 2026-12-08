@@ -83,6 +83,14 @@ SIGN_KEYS = ("base_image_remote", "base_sha256", "base_dir", "pinned", "host_bin
 FIND_SEL = ("-name '*.apk' -o -name '*.apex' -o -name '*.capex' -o -name '*.xml' -o -name '*.prop' -o -name '*.rc' "
             "-o -name '*.json' -o -name '*.txt' -o -name '*.conf' -o -name '*.cfg' -o -name '*.csv' -o -name '*.pem' "
             "-o -name '*.sh'")
+# the image $I read-only on $M of the build host, $S the prefix that reads it: a loop mount with sudo, or on a rootless
+# build host (no sudo, owner rule: xgimi-ryzen) a FUSE mount as the user (fuse2fs for ext4, erofsfuse for erofs, the
+# packages unpacked into ~/lumen-tools/sysroot as for tools/build/engine.py's rootless compose)
+MOUNT_RO = ("M=$(mktemp -d); if sudo -n true 2>/dev/null; then S=sudo; sudo mount -o loop,ro $I $M; "
+            "trap 'cd /; sudo umount $M; rmdir $M' EXIT; else S=; R=${LUMEN_TOOLS:-$HOME/lumen-tools}/sysroot; "
+            "T=fuse2fs; O='-o ro,fakeroot'; [ \"$(od -An -tx1 -j1024 -N4 $I | tr -d ' ')\" != e2e1f5e0 ] || { T=erofsfuse; O=; }; "
+            "LD_LIBRARY_PATH=$R/usr/lib/x86_64-linux-gnu $R/usr/bin/$T $I $M $O > /dev/null; "
+            "trap 'cd /; fusermount3 -u $M; rmdir $M' EXIT; fi; ")
 
 
 def die(msg):
@@ -222,9 +230,8 @@ def stage_base_import(x, src):
     remote = x.conf["base_image_remote"]
     log(f"listing the pinned base {remote} on {x.host}")
     cmd = ("set -e; I=~/%s; [ \"$(sha256sum $I | cut -d' ' -f1)\" = %s ] || { echo 'base sha256 mismatch' >&2; exit 3; }; "
-           "M=$(mktemp -d); sudo mount -o loop,ro $I $M; trap 'cd /; sudo umount $M; rmdir $M' EXIT; cd $M; "
-           "sudo find system -type f \\( %s \\) -print0 | LC_ALL=C sort -z | sudo xargs -0 sha256sum"
-           % (remote, want, FIND_SEL))
+           % (remote, want) + MOUNT_RO + "cd $M; "
+           + "$S find system -type f \\( %s \\) -print0 | LC_ALL=C sort -z | $S xargs -0 sha256sum" % FIND_SEL)
     listing = x.ssh(cmd).stdout
     rows = {}
     for line in listing.splitlines():

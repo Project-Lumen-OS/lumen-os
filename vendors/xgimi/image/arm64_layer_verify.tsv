@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The image check rows of vendors/xgimi/image/arm64_layer.tsv (build-logic/image/verify.py): what the layer adds to the
+# arm64 base this tree builds that is no byte copy of a staged input. A family's verify.tsv includes it
+# (`* include arm64_layer_verify.tsv`) and names it in its build descriptor's overlays=.
+#
+# the Codec2 store plugin as 0-byte placeholders (z9x_blobs.sh binds the projector's own files over them at boot) and
+# the 32-bit system_ext library folder the LineageOS arm64 build lacks
+*	add	system/system_ext/lib	0:0	755	u:object_r:system_lib_file:s0	/
+*	add	system/system_ext/lib/libc2plugin_store.so	0:0	644	u:object_r:system_lib_file:s0	-
+*	add	system/system_ext/lib64/libc2plugin_store.so	0:0	644	u:object_r:system_lib_file:s0	-
+*	add	system/system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so	0:0	644	u:object_r:system_lib_file:s0	-
+*	add	system/system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so	0:0	644	u:object_r:system_lib_file:s0	-
+*	add	system/lib/libcodec2_soft_common.so	0:0	644	u:object_r:system_lib_file:s0	-
+*	add	system/lib64/libcodec2_soft_common.so	0:0	644	u:object_r:system_lib_file:s0	-

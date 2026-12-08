@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tools/devices/test/privapp_test.sh: a framework-res manifest with one permission of each protection level the
+     allow-list rule tells apart (framework.bin = this file linked by aapt2) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.framework">
+    <permission android:name="test.PRIV" android:protectionLevel="signature|privileged" />
+    <permission android:name="test.PRIV_DEV" android:protectionLevel="signature|privileged|development" />
+    <permission android:name="test.SOS" android:protectionLevel="signatureOrSystem" />
+    <permission android:name="test.SIG" android:protectionLevel="signature" />
+    <permission android:name="test.NORMAL" android:protectionLevel="normal" />
+</manifest>

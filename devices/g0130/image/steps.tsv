@@ -281,6 +281,8 @@ lumen	apk_apex_list	{t}/apk_apex.sha256
 *	run_root	first_start.py	check	{in}/first_start_prop.txt	{mn}/system	>first_start.log
 # the settings app (and every base APK of tools/base_patch) carries every fix of patches.tsv (devices/_image/checks/base_fixes.py)
 *	run_root	base_fixes.py	check	{in}/patches.tsv	{mn}/system	>base_fixes.log
+# every priv-app has an allow-list entry for every privileged permission it requests (tools/build/check_privapp.py)
+*	run_root	check_privapp.py	{mn}/system	>privapp.log
 lumen	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	tag={tag}	in={in}	>verify.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 lumen	run_root	gmsprops.py	check	{in}	arm32	{mn}/system	>gmsprops.log

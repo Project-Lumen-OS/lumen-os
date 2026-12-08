@@ -4,7 +4,7 @@
 # (vendors/jmgo/tools/dump_reader.py keylayouts) in the product folder, which Android searches before /vendor: the
 # stock files carry JMGO's own key labels, so Android would refuse them, and four of them share their names with
 # the base's XGIMI layouts. Every file is declared in model_verify.tsv.
-# Kind openadb (1.0.10-beta4 only, tools/devices/test/adb_release_exceptions.tsv): the open adb helper of every Lumen OS
+# Kind openadb (1.0.10-beta5 only, tools/devices/test/adb_release_exceptions.tsv): the open adb helper of every Lumen OS
 # Live image with open adb (apps/core/lumen-netadb/image/live_netadb.rc and .sh).
 *	need	kd11cn_blobs_allow.txt	jmgo_Vendor_000d_Product_3838.kl	jmgo_Vendor_0046_Product_3838.kl	jmgo_Vendor_005d_Product_0001.kl	jmgo_Vendor_006c_Product_2710.kl	jmgo_Vendor_0094_Product_0001.kl	jmgo_Vendor_0094_Product_0002.kl	jmgo_Vendor_045e_Product_077c.kl	jmgo_Vendor_04b4_Product_2411.kl	jmgo_Vendor_04b4_Product_2412.kl	jmgo_Vendor_0508_Product_0111.kl	jmgo_Vendor_0525_Product_0001.kl	jmgo_Vendor_1915_Product_0040.kl	jmgo_Vendor_1d5a_Product_c080.kl	jmgo_Vendor_1d5a_Product_c081.kl	jmgo_Vendor_2b54_Product_1600.kl	jmgo_Vendor_3000_Product_0001.kl	jmgo_Vendor_30ae_Product_c081.kl	jmgo_Vendor_3697_Product_0001.kl	jmgo_Vendor_3697_Product_0002.kl	jmgo_Vendor_3697_Product_0003.kl	jmgo_Vendor_5131_Product_2019.kl
 # the vendor keeps its own vendor.display-size (stock /vendor/build.prop:196 3840x2160; platform/image/vendor_display_size.rc)

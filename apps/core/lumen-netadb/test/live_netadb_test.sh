@@ -38,7 +38,8 @@ cat >"$B/setprop" <<'EOF'
 #!/bin/sh
 echo "$1=$2" >>"$LNT_SETPROP"
 EOF
-for s in chown restorecon dmesg dumpsys; do printf '#!/bin/sh\nexit 0\n' >"$B/$s"; done
+# sync too: never the host's, which flushes every disk of the host and waits minutes for writeback on a busy CI host
+for s in chown restorecon dmesg dumpsys sync; do printf '#!/bin/sh\nexit 0\n' >"$B/$s"; done
 chmod +x "$B"/*
 export PATH="$B:$PATH" LNT_SETPROP=$T/setprop.log
 

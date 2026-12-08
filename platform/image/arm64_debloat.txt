@@ -1,0 +1,48 @@
+# What every image on the arm64 LineageOS base of this tree (lineage/bases/arm64) leaves out of it: one path below the
+# image root per line (tools/build/tree.py remove: every path must be in the base, * allowed). The same parts the Z9X
+# 1.0.9 image dropped from its LineageOS build (devices/g0082/image/self_remove.txt, the make_base v4 step), the RS30
+# base debloat (devices/g0155/image/debloat.txt) with the arm64 product names; checked against the file list of the
+# first base build (355de161, 2026-12-07): every line is in it, and the only Google files it has are the launcher pair.
+# Read by the RS 20 recipe now; the other arm64 families take it at their switch (docs/architecture/BASE_FROM_SOURCE.md).
+#
+# the LineageOS setup wizard (with TvProvision it took HOME and kept opening the Bluetooth accessory screen), the sample
+# launcher (one HOME: Lumen Home), the LineageOS updater (Lumen updates its images itself) and their allow-lists
+system/system_ext/priv-app/LineageSetupWizard
+system/system_ext/etc/permissions/privapp_whitelist_org.lineageos.setupwizard.xml
+system/product/overlay/LineageSetupWizard__lineage_gsi_tv_arm64__auto_generated_rro_product.apk
+system/product/overlay/LineageGoogleSetupWraithOverlay
+system/product/overlay/LineageGoogleSetupWraithPairingOverlay
+system/product/priv-app/TvSampleLeanbackLauncher
+system/product/etc/permissions/com.example.sampleleanbacklauncher.xml
+system/system_ext/priv-app/Updater
+system/product/overlay/Updater__lineage_gsi_tv_arm64__auto_generated_rro_product.apk
+system/system_ext/etc/permissions/privapp_whitelist_org.lineageos.updater.xml
+# TV provisioning (the Z9X 1.0.9 image dropped it: Lumen Setup provisions the device) and the feedback consent screen
+system/product/priv-app/TvProvision
+system/system_ext/priv-app/TvFeedbackConsent
+# the Google TV launcher pair the GSI ships without GMS and its partner config (Google binaries; the 1.0.9 image and the
+# RS30 base drop them too, tools/lumen/nogms_remove.txt): one HOME, Lumen Home
+system/product/priv-app/TVLauncherNoGMS
+system/product/priv-app/TVRecommendationsNoGMS
+system/product/priv-app/LineageCustomizer
+# the emulator's radio config, tether list (it outranks the vendor TetheringRROOverlay: ap0) and its overlays
+system/system_ext/priv-app/EmulatorRadioConfig
+system/product/overlay/EmulatorTetheringConfigOverlay.apk
+system/product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk
+system/product/overlay/framework-res__emulator__auto_generated_characteristics_rro.apk
+system/product/overlay/EmulationPixel*
+system/product/overlay/SystemUIEmulationPixel*
+system/product/overlay/NavigationBarMode2Button
+# what a projector has no use for: DSU installer service, NFC, secure element, printing, work profiles, backup transport,
+# camera extensions, the sample dreams, wallpaper backup
+system/priv-app/DynamicSystemInstallationService
+system/priv-app/NfcNci
+system/etc/permissions/NfcNci.xml
+system/app/SecureElement
+system/app/PrintSpooler
+system/priv-app/ManagedProvisioning
+system/product/overlay/ManagedProvisioning__lineage_gsi_tv_arm64__auto_generated_rro_product.apk
+system/priv-app/LocalTransport
+system/app/CameraExtensionsProxy
+system/app/BasicDreams
+system/app/WallpaperBackup

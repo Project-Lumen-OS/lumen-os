@@ -162,6 +162,10 @@
 *	need	bootanimation.zip
 *	tar_add	system/product/media/bootanimation.zip	bootanimation.zip	644
 *	tar_add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	privapp-permissions-lumen-miracast.xml	644
+# Lumen Home's allow-list of this tree (the file of every other image) over the base's 1.0.9 copy, which lacks the
+# privileged permissions Home asked for later (check_privapp.py below: 4 rows of the 1.1.0-beta19 tar)
+*	need	privapp-permissions-home.xml	check_privapp.py	apkinfo.py
+*	tar_replace	system/etc/permissions/privapp-permissions-z9xhome.xml	privapp-permissions-home.xml	644
 *	tar_add	system/product/etc/default-permissions/lumen-miracast.xml	lumen-miracast-default-permissions.xml	644
 *	tar_add	system/etc/sysconfig/z9x.xml	sysconfig-nogms.xml	644
 *	tar_add	system/etc/z9x/z9x_gapps.sh	z9x_gapps.sh	755
@@ -248,6 +252,9 @@
 *	tar_line	{tar}	system/build.prop	ro.build.version.incremental={INCREMENTAL}
 # the one first-start setting of every image decides the language and time zone with any vendor
 *	run	first_start.py	check	{in}/first_start_prop.txt	--tar	{tar}	>first_start.log
+# every priv-app has an allow-list entry for every privileged permission it requests (tools/build/check_privapp.py)
+*	tar_same	{tar}	system/etc/permissions/privapp-permissions-z9xhome.xml	privapp-permissions-home.xml
+*	run	check_privapp.py	--tar	{tar}	>privapp.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 *	run	gmsprops.py	check	{in}	arm64	--tar	{tar}	>gmsprops.log
 # the settings app (and every base APK of tools/base_patch) carries every fix of patches.tsv (devices/_image/checks/base_fixes.py)

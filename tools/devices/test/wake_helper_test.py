@@ -59,6 +59,19 @@ def script_of(rc_text):
     return None
 
 
+def included(root, staged, steps):
+    """STEPS with the rows of each `include` of a staged step file in its place (vendors/xgimi/image/arm64_layer.tsv),
+    {sys} read as system so rel() sees their image paths."""
+    import recipe
+    for n, op, a in steps:
+        f = staged.get(a[0]) if op == "include" and a else None
+        if not f:
+            yield n, op, a
+            continue
+        for m, _when, iop, iargs in recipe.read_steps(os.path.join(root, f)):
+            yield m, iop, [x.replace("{sys}", "system") for x in iargs]
+
+
 def check(root):
     """[(device, problem)] and {device: how it ships the helper} for the tree at ROOT."""
     sys.path.insert(0, os.path.join(root, "tools", "build"))
@@ -97,7 +110,7 @@ def check(root):
         for name, s, steps in plans:
             have = set(Z9X_BASE_FILES) if from_base else set()
             placed, pinned = set(), False
-            for _, op, a in steps:
+            for _, op, a in included(root, staged, steps):
                 if op in ("install", "place", "tar_add"):
                     src, dst = {"install": (1, 2), "place": (0, 1), "tar_add": (1, 0)}[op]
                     if len(a) > max(src, dst) and a[src] in (RC, SH):
@@ -197,9 +210,10 @@ MUTANTS = [
     ("HB script only in the release variants", "devices/g0130/image/steps.tsv",
      "lumen\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n",
      "pub\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n"),
-    ("RS 20 base copy loses both files", "vendors/xgimi/lines/rs20/image/remove.txt",
-     "system/etc/xgimi/z9x_poweroff.sh\t", "system/etc/init/z9x_power_cec.rc\tmutant\nsystem/etc/xgimi/z9x_power_wake.sh\t"
-     "mutant\nsystem/etc/xgimi/z9x_poweroff.sh\t"),
+    ("the arm64 layer (RS 20) without the rc", "vendors/xgimi/image/arm64_layer.tsv",
+     "!image\tplace\tz9x_power_cec.rc\t{sys}/etc/init/z9x_power_cec.rc\t0644\t0\t0\t{LABEL}\n", ""),
+    ("the arm64 layer (RS 20) without its service line pinned", "vendors/xgimi/image/arm64_layer.tsv",
+     "*\tline\tz9x_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh\n", ""),
     ("X50 base copy loses the script", "devices/g0111/image/remove.txt",
      "system/etc/xgimi/z9x_poweroff.sh\t", "system/etc/xgimi/z9x_power_wake.sh\tmutant\nsystem/etc/xgimi/z9x_poweroff.sh\t"),
     ("the rc runs the script from another path", "devices/g0130/image/z9x_power_cec.rc",

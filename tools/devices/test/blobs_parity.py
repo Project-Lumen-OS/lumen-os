@@ -155,8 +155,11 @@ class Case:
         h = self.h
         env = dict(os.environ, Z9X_ROOT=self.R, Z9X_T=self.T, PATH=h.bin + ":" + os.environ["PATH"], LC_ALL="C")
         try:
+            # 180 s: a guard against a hung reader only (no golden case expects a timeout). One run takes about a
+            # second; on the CI host under load (a LineageOS base build next to the lane, load 30-60) a run took over
+            # the old 20 s, the case went on with a half-done first run and the golden differed (land run 47996076843)
             p = subprocess.run([h.shell, os.path.join(G, h.reader)], env=env, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, timeout=20)
+                               stderr=subprocess.STDOUT, timeout=180)
             self.outs.append("rc=%d %s" % (p.returncode, p.stdout.decode("utf-8", "replace")))
         except subprocess.TimeoutExpired:
             self.outs.append("TIMEOUT")

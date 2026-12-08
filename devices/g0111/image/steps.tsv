@@ -21,6 +21,7 @@ xgimi	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINT
 !xgimi	need	base.sha256	remove.txt	{PROPF}	{MPROPF}	{VPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	z9x_blobs.sh	z9x_blobs.rc	blobs.conf	z9x_gapps.sh	apkinfo.py	model_steps.tsv	model_verify.tsv	first_boot.rc
 xgimi	need	stage/X50EyeGuard.apk	stage/X50PowerOverlay.apk	stage/LumenDsuInstall.apk	stage/X50Projector.apk	stage/Z9xTvSettingsHdrOverlay.apk
 # Lumen's own apps of every model (no capability): this tree's build, and the files they bring
+*	need	check_privapp.py	apkinfo.py
 *	need	stage/Z9xHome.apk	stage/Z9xSetup.apk	stage/X50TvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/Z9xAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/Z9xLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py
 ota	need	lumen_ota.sh	lumen_ota.rc	lumen_update_verifier.rc	ota_gate.conf	otacerts.zip	z9x-updater-default-permissions.xml	remove_ota.txt	stage/LumenUpdater.apk
 # the update client of a model with updates (build.conf derive=ota:pub): the neutral gate, its X50 data, the model's
@@ -217,12 +218,20 @@ xgimi,!image	place	x50-projector.xml	{sys}/product/etc/default-permissions/x50-p
 # the model's own rows (devices/<c>/image/model_steps.tsv): a model without the XGIMI layer (flag xgimi off) places
 # its own data there (key layouts, its blobs allow-list); every file it adds is declared in its model_verify.tsv
 !xgimi,!image	include	model_steps.tsv
+# the allow-list of this tree's own priv-apps, made from their manifests and the privileged permissions of the image's
+# framework-res (tools/build/check_privapp.py gen): a vendor that enforces privapp allow-lists
+# (ro.control_privapp_permissions=enforce, the JMGO KD11CN) stops the boot on any missing row, and the base's lists
+# are those of its own older apps (KD11CN 1.0.10-beta4: JmgoProjector without a list, Lumen Home with the 1.0.9 one)
+!image	run	check_privapp.py	gen	{sys}	{in}/stage	{t}/privapp-permissions-lumen.xml	>privapp_gen.log
+!image	place	{t}/privapp-permissions-lumen.xml	{sys}/etc/permissions/privapp-permissions-lumen.xml	0644	0	0	{LABEL}
 # the staged tree against the base
 !image	run_root	first_start.py	check	{in}/first_start_prop.txt	{sys}	>first_start_stage.log
 # the settings app (and every base APK of tools/base_patch) carries every fix of patches.tsv (devices/_image/checks/base_fixes.py)
 !image	run_root	base_fixes.py	check	{in}/patches.tsv	{sys}	>base_fixes_stage.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 !image	run_root	gmsprops.py	check	{in}	arm64	{sys}	>gmsprops_stage.log
+# every priv-app has an allow-list entry for every privileged permission it requests (tools/build/check_privapp.py)
+!image	run_root	check_privapp.py	{sys}	>privapp_stage.log
 xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
 !xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	vpropf={VPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
 xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,remove.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,x50_netadb.rc,verify.py,verify.tsv,hal_apps.json,z9x_blobs.sh,z9x_blobs.rc,blobs.conf,x50_blobs_allow.txt,z9x_gapps.sh,x50_nui.rc,x50_apk_check.py,x50_kconfig.py,x50_power_keys.py,x50_perm_pkgs.py,apkinfo.py,x50_diag.py,lumen_dsu_install.rc,lumen_dsu_install.sh,lumen_hdmirx.rc,lumen_hdmirx.sh,x50-projector.xml,first_start_prop.txt,vendor_log_prop.txt,first_start.py,first_boot.rc,stage/X50EyeGuard.apk,stage/X50PowerOverlay.apk,stage/LumenDsuInstall.apk,stage/X50Projector.apk,stage/Z9xHome.apk,stage/Z9xSetup.apk,stage/X50TvInput.apk,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	kernel=boot_a,boot_b {BOOT_SHA} CONFIG_USERFAULTFD=y	art_gc=@first({t}/verify_stage.log,verify: ART )	blobs_set=@first(x50_blobs_allow.txt,set=)	app=system/app/X50EyeGuard/X50EyeGuard.apk @sha(stage/X50EyeGuard.apk)	overlay=system/product/overlay/X50PowerOverlay.apk @sha(stage/X50PowerOverlay.apk)	dsu_install=system/priv-app/LumenDsuInstall/LumenDsuInstall.apk @sha(stage/LumenDsuInstall.apk)	menu=system/priv-app/X50Projector/X50Projector.apk @sha(stage/X50Projector.apk)	home=system/priv-app/Z9xHome/Z9xHome.apk @sha(stage/Z9xHome.apk)	setup=system/priv-app/Z9xSetup/Z9xSetup.apk @sha(stage/Z9xSetup.apk)	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	tvinput=system/app/Z9xTvInput/Z9xTvInput.apk @sha(stage/X50TvInput.apk)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
@@ -240,6 +249,8 @@ stage	stop
 *	run_root	base_fixes.py	check	{in}/patches.tsv	{mn}/system	>base_fixes.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 *	run_root	gmsprops.py	check	{in}	arm64	{mn}/system	>gmsprops.log
+# every priv-app has an allow-list entry for every privileged permission it requests (tools/build/check_privapp.py)
+*	run_root	check_privapp.py	{mn}/system	>privapp.log
 # the Lumen OS version row of Settings > About shows this release (devices/_image/checks/about_version.py)
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
 xgimi	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify.log

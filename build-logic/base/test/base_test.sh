@@ -96,6 +96,9 @@ check "tree build mounts the tree read-write, no out" \
 check "separate build: read-only tree, out, trace file, one overlay mount per file" \
   "HOME=/h LINEAGE=/L bash '$B' plan g0058 > '$T/p' && grep -q -- '-v /L:/src:ro -v /h/lumen-base/g0058-system:/out -v /h/lumen-base/g0058-system/repo_TRACE_FILE:/src/.repo/TRACE_FILE' '$T/p' && [ \$(grep -c '^file ' '$T/p') = \$(grep '^docker ' '$T/p' | tr ' ' '\n' | grep -c '/overrides/') ]"
 check "BASE_MEM and JOBS" "HOME=/h LINEAGE=/L BASE_MEM=40g JOBS=7 bash '$B' plan g0155 | grep '^docker ' | grep -q -- '--memory=40g --memory-swap=40g -e JOBS=7'"
+check "BASE_CCACHE_DIR: the build compiles through ccache (cache and binary mounted)" "HOME=/h LINEAGE=/L BASE_CCACHE_DIR=/c BASE_CCACHE_EXEC=/bin/sh bash '$B' plan lineage/bases/arm64 | grep '^docker ' | grep -q -- '-v /c:/ccache -v /bin/sh:/usr/local/bin/ccache:ro -e USE_CCACHE=1 -e CCACHE_EXEC=/usr/local/bin/ccache -e CCACHE_DIR=/ccache -e CCACHE_MAXSIZE=50G '"
+refuse "BASE_CCACHE_DIR without a ccache binary" "HOME=/h LINEAGE=/L BASE_CCACHE_DIR=/c BASE_CCACHE_EXEC=/nope bash '$B' plan lineage/bases/arm64" "needs BASE_CCACHE_EXEC"
+check "no BASE_CCACHE_DIR: no ccache" "! HOME=/h LINEAGE=/L bash '$B' plan lineage/bases/arm64 | grep -q ccache"
 
 # ---- 3. overlay.sh on a scratch tree with its own patch sets
 O=$T/ov; mkdir -p "$O/build-logic/base" "$O/lineage/patches/one" "$O/lineage/patches/two" "$O/lineage/patches/three" "$O/lineage/patches/empty" "$O/src/a/b"
@@ -173,6 +176,11 @@ EOF
 check "overlay: a created file mounts its folder whole (patched copies kept, subfolders too)" \
   "out=\$(bash '$OV' '$O/src' '$O/out' four) && [ \"\$out\" = '-v $O/out/overrides/a/b:/src/a/b:ro -v $O/out/overrides/c:/src/c:ro ' ] && [ \"\$(cat '$O/out/overrides/a/b/f.txt' | tr '\\n' ' ')\" = 'l1 M2 l3 ' ] && [ \"\$(cat '$O/out/overrides/a/b/n.txt')\" = new ] && [ \"\$(cat '$O/out/overrides/c/d/deep.txt')\" = old ] && [ \"\$(cat '$O/out/overrides/c/keep.txt')\" = k ] && [ ! -e '$O/src/a/b/n.txt' ]"
 check "overlay: the folders' files are in the sha256 list" "grep -q '  c/d/deep.txt\$' '$O/out/overrides.sha256' && grep -q '  a/b/n.txt\$' '$O/out/overrides.sha256'"
+touch -t 202001010000 "$O/out/overrides/c/keep.txt" "$O/out/overrides/a/b/f.txt"; touch -t 202101010000 "$T/ref"
+check "overlay: a rebuild of the same sets keeps each copy's time (ninja then rebuilds nothing)" \
+  "bash '$OV' '$O/src' '$O/out' four > /dev/null && [ ! '$O/out/overrides/c/keep.txt' -nt '$T/ref' ] && [ ! '$O/out/overrides/a/b/f.txt' -nt '$T/ref' ]"
+check "overlay: a copy whose bytes changed gets a new time, a folder no set needs goes" \
+  "bash '$OV' '$O/src' '$O/out' one > /dev/null && [ '$O/out/overrides/a/b/f.txt' -nt '$T/ref' ] && [ ! -e '$O/out/overrides/c' ] && [ ! -e '$O/out/overrides.new' ]"
 refuse "overlay: a new file in a folder SRC lacks" "bash '$OV' '$O/src' '$O/out' five" "z/n.txt is new and its folder z is not in"
 
 # ---- 4. inside, with a fake build/envsetup.sh (breakfast and m record what they got)

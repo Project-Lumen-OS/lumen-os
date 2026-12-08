@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tools/devices/test/privapp_test.sh: an app of the tree's stage in system/priv-app (app.bin = this file linked by
+     aapt2): two privileged permissions (one through uses-permission-sdk-23), and three that need no allow-list -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.test.app">
+    <uses-permission android:name="test.PRIV" />
+    <uses-permission android:name="test.SIG" />
+    <uses-permission android:name="test.NORMAL" />
+    <uses-permission android:name="test.UNDEFINED" />
+    <uses-permission-sdk-23 android:name="test.SOS" />
+</manifest>

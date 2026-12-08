@@ -14,7 +14,7 @@ Ops, by group:
             file), flag-prop NAME FILE KEY REGEX (the last value in the new tree), flag-all NAME TERM..., cut KEY SUFFIX,
             o1 NAME KEY (the O1 version code), labels raw|text (labels compared with or without their NUL)
   stops     die MSG, die-unless KEY REGEX MSG, die-lacks FILE LINE MSG, die-prefix / die-noprefix FILE P1|P2 MSG
-  tree      scan SUB (base= and new= below SUB); then what may differ: gone-list FILE below|top, gone-path PATH,
+  tree      scan SUB (base= and new= below SUB); then what may differ: gone-list FILE below|top (top: a * line, every base path of its depth it matches), gone-path PATH,
             gone-area PREFIX -EXCL..., gone-oat, keep PATH, swap-capex, add PATH UID:GID MODE LABEL SRC (SRC: an IN
             file, '-' a 0-byte placeholder, '/' a folder, '=SHA' pinned, '=@FILE' pinned by the first word of an IN
             file, '*' any content), add-prebuilt, add-gmsprops, replace PATH SRC, replace-framework, change PATH...,
@@ -28,6 +28,7 @@ Prints notes (verify: TEXT) as it goes, then every finding (verify: ERROR TEXT) 
 exit 0 = OK, 1 = findings or a stop (verify: STOP TEXT).
 """
 import base64
+import fnmatch
 import hashlib
 import json
 import os
@@ -340,8 +341,13 @@ class Verify:
     def op_gone_list(self, path, mode):
         for r in list_lines(self.inp(path)):
             if mode == "top":
-                self.tops.append(r)
-                self.must.add(r)
+                # a * line names every base path of that depth it matches (tools/build/tree.py remove, the same list)
+                rs = [r] if "*" not in r else \
+                    sorted(k for k in self.B if k.count("/") == r.count("/") and fnmatch.fnmatchcase(k, r))
+                if not rs:
+                    self.bad.append("%s names %s, which matches nothing in the base" % (path, r))
+                self.tops.extend(rs)
+                self.must.update(rs)
                 continue
             if r not in self.B:
                 self.bad.append("%s names %s, which is not in the base" % (path, r))
@@ -592,7 +598,10 @@ class Verify:
                     self.bad.append("label differs from the base: " + p)
             if under(p, self.free):
                 continue
-            if sha(N[p]) not in ins:
+            if p in self.added and self.added[p][4] == "-":
+                if st.st_size:
+                    self.bad.append("0-byte placeholder is not empty: " + p)
+            elif sha(N[p]) not in ins:
                 self.bad.append("file not from the inputs: " + p)
             if (st.st_uid, st.st_gid) != (self.added[p][:2] if p in self.added else (0, 0)) or not self.label(N[p]):
                 self.bad.append("owner or label: " + p)

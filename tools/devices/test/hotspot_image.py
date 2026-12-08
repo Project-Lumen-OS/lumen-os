@@ -45,10 +45,10 @@ for rs30 in on_recipe("devices/g0155/image/steps.tsv"):
         RECIPES[rs30] = ("devices/g0155/image/debloat.txt", "product/overlay/" + OVERLAY,
                          ("devices/%s/build.conf" % rs30, " devices/g0155/image/debloat.txt "))
 
-# every model on the RS 20 recipe: its remove list, applied to the image root by its steps
+# every model on the RS 20 recipe: the arm64 base's debloat list, applied to the image root by its steps
 for rs20 in on_recipe("vendors/xgimi/lines/rs20/image/steps.tsv"):
-    RECIPES[rs20] = ("vendors/xgimi/lines/rs20/image/remove.txt", "system/product/overlay/" + OVERLAY,
-                     ("vendors/xgimi/lines/rs20/image/steps.tsv", "\tremove\tremove.txt\t{root}\n"))
+    RECIPES[rs20] = ("platform/image/arm64_debloat.txt", "system/product/overlay/" + OVERLAY,
+                     ("vendors/xgimi/lines/rs20/image/steps.tsv", "\tremove\tarm64_debloat.txt\t{root}\n"))
 
 bad = []
 

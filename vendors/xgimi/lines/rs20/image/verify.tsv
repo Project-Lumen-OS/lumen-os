@@ -1,21 +1,25 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The RS 20 image check (build-logic/image/verify.py; steps.tsv runs it as root on the staged tree and on the mounted
-# image): an RS 20 trial against the Z9X 1.0.9 base image, content-addressed. IN is the composer's input folder (the
+# image): an RS 20 trial against the arm64 base this tree builds (lineage/bases/arm64), content-addressed. IN is the composer's input folder (the
 # recipe's files flat, stage/ with the APKs built and signed on the Mac, stage/base_signed with the base's platform set
 # on the model's keys). Every file that is new or differs from the base must be byte-identical to a file of IN (so it
 # came from the recipe), with these exceptions only: the two build.prop files (exactly the base files with the edits of
 # the prop file and the model prop lines, then the one first-start setting: props.py check), system/app/<prebuilt> and
-# the emptied otacerts.zip. Removed: the paths of remove.txt, the oat folders of the replaced apps, the base files
+# the emptied otacerts.zip. Removed: the paths of arm64_debloat.txt, the oat folders of the replaced apps, the base files
 # base_signed.tsv replaces. Signatures (rule S1): no file of base_signed.tsv keeps its base bytes (the Z9X platform
 # certificate). Never: an updater, the install-from-trial app, a test adb key or an OTA prop; the identity props name
 # this model. Owner, mode and label of a changed file at its base path stay the base's.
 *	need	base	new	in	v	bid	codename	model	name	tagp
 *	labels	text
 *	scan	system
-*	gone-list	remove.txt	top
+*	gone-list	arm64_debloat.txt	top
+*	include	arm64_layer_verify.tsv
 *	signed	stage/base_signed/base_signed.tsv	reps
 *	gone-oat
 *	free	system/build.prop	system/product/etc/build.prop	system/app/LumenPlay	system/etc/security/otacerts.zip
+# the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
+# the recipe's check_privapp.py runs prove its rows)
+*	free	system/etc/permissions/privapp-permissions-lumen.xml
 *	banned	Z9xUpdater	LumenUpdater	LumenDsuInstall	dsu_test	testadb	adb_keys	lumen_dsu_install	lumen_ota
 # the Google sign-in helper of every image (tools/build/gmsprops.py): each file of this userspace's layout is there,
 # from the inputs, with the owner of the Android build (the recipe's gmsprops.py check proves bytes, modes and labels)

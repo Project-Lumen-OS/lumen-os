@@ -47,6 +47,8 @@ EOF
 if ! command -v sha256sum >/dev/null 2>&1; then
   printf '#!/bin/sh\nexec shasum -a 256 "$@"\n' >"$B/sha256sum"
 fi
+# never the host's sync: it flushes every disk of the host and waits minutes for writeback on a busy CI host
+printf '#!/bin/sh\nexit 0\n' >"$B/sync"
 chmod 755 "$B"/*
 export PATH="$B:$PATH"
 

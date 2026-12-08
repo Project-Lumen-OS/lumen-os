@@ -1,5 +1,5 @@
-# Property edits of the KD11CN Lumen OS Live release with OPEN adb (descriptor kind openadb: only 1.0.10-beta4, owner OK
-# 2026-12-06 for beta 2 and 2026-12-07 for beta 3 and beta 4, tools/devices/test/adb_release_exceptions.tsv; build-logic/image/props.py apply). kd11cn_prop_pub.txt plus
+# Property edits of the KD11CN Lumen OS Live release with OPEN adb (descriptor kind openadb: only 1.0.10-beta5, owner OK
+# 2026-12-06 for beta 2, 2026-12-07 for beta 3 and beta 4, 2026-12-08 for beta 5, tools/devices/test/adb_release_exceptions.tsv; build-logic/image/props.py apply). kd11cn_prop_pub.txt plus
 # adb on USB and port 5555 without a key prompt for a tester who reaches the projector only through a computer.
 # Sections name the file:
 #   [system]   /system/build.prop          [product]  /system/product/etc/build.prop

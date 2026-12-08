@@ -19,7 +19,7 @@ hal_codes = 'devices/g0111/research/aidl_codes.tsv'
 # keys; {codename} is the including model's.
 base = 'erofs {out}/base/z9x-1.0.9-anp-system.img'
 base_pin = 'devices/g0111/image/base.sha256'
-tools = 'devices/g0111/image/verify.tsv devices/g0111/image/hal_apps.json devices/_image/checks/about_version.py devices/g0111/image/x50_apk_check.py devices/g0111/image/x50_kconfig.py devices/g0111/image/x50_power_keys.py devices/g0111/image/x50_perm_pkgs.py devices/g0111/image/x50_diag.py tools/lumen/apkinfo.py tools/erofs_kcheck.py tools/brand/bootanim_check.py'
+tools = 'devices/g0111/image/verify.tsv devices/g0111/image/hal_apps.json devices/_image/checks/about_version.py devices/g0111/image/x50_apk_check.py devices/g0111/image/x50_kconfig.py devices/g0111/image/x50_power_keys.py devices/g0111/image/x50_perm_pkgs.py devices/g0111/image/x50_diag.py tools/lumen/apkinfo.py tools/erofs_kcheck.py tools/brand/bootanim_check.py tools/build/check_privapp.py'
 steps = 'devices/g0111/image/steps.tsv'
 stage_dir = 'build/{codename}/stage'
 variants = 'stage:--stage-only image:--image-only'

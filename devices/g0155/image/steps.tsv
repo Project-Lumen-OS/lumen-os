@@ -62,6 +62,7 @@ test	place	x50_netadb.rc	{sys}/etc/init/x50_netadb.rc	0644	0	0	{LABEL}
 *	place	z9x_blobs.rc	{sys}/etc/init/z9x_blobs.rc	0644	0	0	{LABEL}
 # Lumen's power-on sound: init copies the projector app's gate to persist.sys.bootanim.play_sound (lumen-audio BootSound)
 *	need	lumen_boot_sound.rc
+*	need	check_privapp.py	apkinfo.py
 *	place	lumen_boot_sound.rc	{sys}/etc/init/lumen_boot_sound.rc	0644	0	0	{LABEL}
 # eye protection: the Lumen card (2026-12-07) on every RS30 of this recipe, as on the Z9X and HB: the native-UI
 # fifo stub answers the vendor's multi-point ToF card command and tells X50EyeGuard (sys.lumen.eyecard), which draws
@@ -222,6 +223,12 @@ test	place	x50_netadb.rc	{sys}/etc/init/x50_netadb.rc	0644	0	0	{LABEL}
 !unsigned	place	airplay-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-airplay.xml	0644	0	0	{LABEL}
 !unsigned	run	airplay_libs.py	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk
 !unsigned	apk_roles	{sys}	priv-app/Z9xSetup/Z9xSetup.apk:org.lumen.setup:setup	priv-app/Z9xHome/Z9xHome.apk:org.lumen.home:home	priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome	priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome	app/Z9xAirPlay/Z9xAirPlay.apk:org.lumen.airplay:nohome	priv-app/X50Projector/X50Projector.apk:org.lumen.x50.projector:nohome
+# the allow-list of this tree's own priv-apps, made from their manifests and the privileged permissions of the image's
+# framework-res (tools/build/check_privapp.py gen): a vendor that enforces privapp allow-lists
+# (ro.control_privapp_permissions=enforce, the JMGO KD11CN) stops the boot on any missing row, and the base's lists
+# are those of its own older apps (KD11CN 1.0.10-beta4: JmgoProjector without a list, Lumen Home with the 1.0.9 one)
+!unsigned	run	check_privapp.py	gen	{sys}	{in}/signed_stage/apps	{t}/privapp-permissions-lumen.xml	>privapp_gen.log
+!unsigned	place	{t}/privapp-permissions-lumen.xml	{sys}/etc/permissions/privapp-permissions-lumen.xml	0644	0	0	{LABEL}
 # every Lumen package runs from the first boot (the base stops a new system package with a launcher activity until it
 # is opened: z9x.xml for the shared apps and LineageOS statistics off, rs30.xml for the X50 family's apps), and the
 # Lumen boot animation (the base's -dark link points at it)
@@ -243,6 +250,9 @@ test	place	x50_netadb.rc	{sys}/etc/init/x50_netadb.rc	0644	0	0	{LABEL}
 *	run_root	base_fixes.py	check	{in}/patches.tsv	{mn}/system	>base_fixes.log
 # the Google sign-in helper: every file with the staged bytes, its owner, mode and label (tools/build/gmsprops.py)
 *	run_root	gmsprops.py	check	{in}	arm32	{mn}/system	>gmsprops.log
+# every priv-app has an allow-list entry for every privileged permission it requests (tools/build/check_privapp.py)
+*	run_root	check_privapp.py	{mn}/system	>privapp.log
+!unsigned	same	{mn}/system/etc/permissions/privapp-permissions-lumen.xml	{t}/privapp-permissions-lumen.xml
 # the Lumen OS version row of Settings > About shows this release (devices/_image/checks/about_version.py)
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
 *	nofind	{mn}/system	*.capex

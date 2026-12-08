@@ -28,6 +28,12 @@
 #   BASE_MEM       docker --memory and --memory-swap of the build and the sync (default: no limit)
 #   BASE_NICE      the niceness of the build inside the container (default: none; a shared build host: 19)
 #   BASE_FLOOR_MB  stop the container when host MemAvailable+SwapFree falls below this (default 6144, 0 = off)
+#   BASE_CCACHE_DIR   the compiler cache folder on the host (default: no ccache); with BASE_CCACHE_EXEC, the host path of
+#                  a static ccache binary (mounted read-only, the container image has none), the build runs with
+#                  USE_CCACHE=1 and CCACHE_MAXSIZE=BASE_CCACHE_SIZE (default 50G). Host settings, not part of the source
+#                  key: the cache changes how fast objects are made, not what they are.
+# Keep the out folder (BASE_OUT) between builds: with it and the overrides overlay.sh keeps, a rebuild after a patch
+# change runs the soong analysis and only the steps the change touches.
 #   nohup bash build-logic/base/base.sh build lineage/bases/arm64 > ~/lumen-base/arm64.log 2>&1 < /dev/null &
 set -euo pipefail
 die() { echo "base: $*" >&2; exit 1; }
@@ -81,6 +87,11 @@ docker_args() {
   D=(run --name "$P_NAME")
   [ -z "${BASE_MEM:-}" ] || D+=(--memory="$BASE_MEM" --memory-swap="$BASE_MEM")
   D+=(-e "JOBS=$P_JOBS")
+  if [ -n "${BASE_CCACHE_DIR:-}" ]; then
+    [ -x "${BASE_CCACHE_EXEC:-}" ] || die "BASE_CCACHE_DIR needs BASE_CCACHE_EXEC, the host path of a static ccache binary"
+    D+=(-v "$BASE_CCACHE_DIR:/ccache" -v "$BASE_CCACHE_EXEC:/usr/local/bin/ccache:ro" -e USE_CCACHE=1
+        -e CCACHE_EXEC=/usr/local/bin/ccache -e CCACHE_DIR=/ccache -e "CCACHE_MAXSIZE=${BASE_CCACHE_SIZE:-50G}")
+  fi
   if [ "$P_OUT" = separate ]; then
     D+=(-v "$LINEAGE:/src:ro" -v "$P_W:/out" -v "$P_W/repo_TRACE_FILE:/src/.repo/TRACE_FILE")
     # shellcheck disable=SC2206   # the -v options of overlay.sh, one word each (no spaces in the paths)

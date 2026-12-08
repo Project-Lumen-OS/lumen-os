@@ -4,7 +4,7 @@
 # base-origin check, part of ./gradlew guards): a family that moves to a base of lineage/bases removes its row in the
 # same commit; a new row is a design error. A new model of a family still listed here needs no row.
 devices/g0082/image/base.sha256	the published Z9X 1.0.9 signed tar: Z9X (g0082)
-devices/g0111/image/base.sha256	the published Z9X 1.0.9 image: X50 (g0111 g0100), TITAN (h0061 h0062 h0063), RS 20 (g0063 g0067 g0077 g0078 g0079 g0086 g0087 g0088 g0089), JMGO KD11CN
+devices/g0111/image/base.sha256	the published Z9X 1.0.9 image: X50 (g0111 g0100), TITAN (h0061 h0062 h0063), JMGO KD11CN
 devices/g0130/image/base.sha256	the Play 6 base build of 2026-10-24 kept as a file, no source key: HB (g0130, the image of g0118 and g0148)
 devices/g0155/image/base.sha256	the RS30 base build kept as a file, no source key: RS30 (g0155 g0170 g0171), RS30 v1 (g0114 g0115 g0124 g0125), MIRA (g0104 g0109 g0110)
 none:g0058	the Play 6 base build of 2026-10-24 kept as a folder, no pin: Play 6
