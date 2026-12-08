@@ -229,7 +229,7 @@ ok("every action but the HDMI ones has its own icon, the HDMI ones share the por
 HOOK = re.compile(r"org\.lumen\.remote\.keys\.KeyBind\.onGlobalKey\((ctx|c), (ev|e), (isSetupComplete\(ctx\)|true)\)\) return;")
 for app, guards, first_action in (
         ("apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java",
-         ("Family.installing()", "Family.powerKey(", "EyeGuard.onGlobalKey(ev)) return;", "AkOverlay.isActive()"), "handleMic("),
+         ("Family.installing()", "Family.powerKey(", "Family.eyeKey(ev)) return;", "AkOverlay.isActive()"), "handleMic("),
         ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java",
          ("EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);", "X50Power.key(c, e, beganAsleep);", "        if (beganAsleep) return;"),
          "switch (e.getKeyCode())")):

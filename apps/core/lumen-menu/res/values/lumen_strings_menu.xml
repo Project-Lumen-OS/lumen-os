@@ -174,5 +174,7 @@
     <string name="lumen_m_fmt_hlg" translatable="false">HLG</string>
     <string name="lumen_m_fmt_dolby" translatable="false">Dolby Vision</string>
     <string name="lumen_m_fmt_vivid" translatable="false">HDR Vivid</string>
+    <!-- the quick menu picture tile: the picture mode, then the HDR format of the signal on screen -->
+    <string name="lumen_m_mode_with_format" translatable="false">%1$s (%2$s)</string>
     <string name="lumen_m_mirror_diag">Miracast diagnostics</string>
 </resources>

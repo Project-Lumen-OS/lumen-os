@@ -23,8 +23,8 @@ class HttpServerTest {
 
     @AfterEach fun stop() { server?.stop() }
 
-    private fun start(lan: (InetAddress) -> Boolean = { true }): Int {
-        val s = HttpServer(router, 0, { what, _ -> synchronized(warnings) { warnings += what } }, lan, 400)
+    private fun start(readTimeoutMs: Int = 400, lan: (InetAddress) -> Boolean = { true }): Int {
+        val s = HttpServer(router, 0, { what, _ -> synchronized(warnings) { warnings += what } }, lan, readTimeoutMs)
         server = s
         assertThat(s.start()).isTrue()
         assertThat(s.start()).isTrue()                                  // a second start keeps the one socket
@@ -38,6 +38,17 @@ class HttpServerTest {
             c.shutdownOutput()
             c.getInputStream().readBytes().toString(Charsets.UTF_8)
         }
+
+    /** The first answer to TEXT that is not empty, asked again until one comes or MS pass (slots come back on the
+     *  server's connection threads, after the peer's close). */
+    private fun answered(port: Int, text: String, ms: Long): String {
+        val end = System.nanoTime() + ms * 1_000_000
+        while (true) {
+            val r = send(port, text)
+            if (r.isNotEmpty() || System.nanoTime() > end) return r
+            Thread.sleep(20)
+        }
+    }
 
     @Test fun answersOverTheSocket() {
         val port = start()
@@ -100,21 +111,22 @@ class HttpServerTest {
     }
 
     @Test fun moreThanTheLimitAtOnceAreClosed() {
-        val port = start()
+        // The idle peers hold their slots until they close: a read timeout far longer than the case (with the 400 ms of
+        // the other cases a loaded host dropped them while the case still sent, and a refused peer got its answer).
+        // The server accepts in connect order, so each of them holds its slot before the next peer is accepted.
+        val port = start(readTimeoutMs = 60_000)
+        val get = "GET /v1/info HTTP/1.1\r\n\r\n"
         val idle = (1 until HttpServer.MAX_CONNECTIONS).map { Socket(InetAddress.getLoopbackAddress(), port) }
         val last: Socket
         try {
-            Thread.sleep(150)                                          // every idle one holds a slot
-            assertThat(send(port, "GET /v1/info HTTP/1.1\r\n\r\n")).startsWith("HTTP/1.1 200")   // the last free one
+            assertThat(send(port, get)).startsWith("HTTP/1.1 200")      // the last free one
             last = Socket(InetAddress.getLoopbackAddress(), port)
-            Thread.sleep(150)
-            repeat(HttpServer.MAX_CONNECTIONS) { assertThat(send(port, "GET /v1/info HTTP/1.1\r\n\r\n")).isEmpty() }
+            repeat(HttpServer.MAX_CONNECTIONS) { assertThat(send(port, get)).isEmpty() }
             last.close()
         } finally {
             idle.forEach { it.close() }
         }
-        Thread.sleep(200)
-        assertThat(send(port, "GET /v1/info HTTP/1.1\r\n\r\n")).startsWith("HTTP/1.1 200")   // the refused gave theirs back
+        assertThat(answered(port, get, 10_000)).startsWith("HTTP/1.1 200")   // the refused gave theirs back
     }
 
     @Test fun aSilentPeerIsDroppedAfterTheReadTimeout() {

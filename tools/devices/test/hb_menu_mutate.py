@@ -18,7 +18,8 @@ GT, MF, GI, HM, QP = P + "HbMenuGates.java", P + "HbMenuFeatures.java", P + "HbG
 MF_HbGeneralRows = 'src/org/lumen/projector/panel/HbGeneralRows.java'
 MF_HbHdmiRows = 'src/org/lumen/projector/panel/HbHdmiRows.java'
 MF_HbPictureRows = 'src/org/lumen/projector/panel/HbPictureRows.java'
-KR, APP = "src/org/lumen/projector/KeyReceiver.java", "src/org/lumen/projector/App.java"
+# APP: the gmpf families' module list (ONE_PROJECTOR step 5: App asks Family.startModules, they run GmpfModules)
+KR, APP = "src/org/lumen/projector/KeyReceiver.java", "src/org/lumen/projector/GmpfModules.java"
 FAM = "src/org/lumen/projector/Family.java"
 PROF = "@G/devices/g0130/menu.json"
 MUT = [
@@ -72,7 +73,7 @@ MUT = [
     # the gear long press of the HB is its family's (KeyReceiver calls Family.gearLong since step 3b part 4)
     ("kr_game_bar", "src/org/lumen/projector/Family.java",
      "org.lumen.projector.panel.ProjectorMenu.gearLong(ctx, fallback);", "org.lumen.projector.game.GameBar.gearLong(ctx, fallback);"),
-    ("app_no_install", APP, "try { org.lumen.projector.panel.ProjectorMenu.installGameMenu(this); }", "try { }"),
+    ("app_no_install", APP, "try { org.lumen.projector.panel.ProjectorMenu.installGameMenu(app); }", "try { }"),
     ("qp_hal_call", QP, "void toggle() { ProjectorMenu.get(app).toggle(); }", "void toggle() { org.lumen.projector.Hal.isReady(); ProjectorMenu.get(app).toggle(); }"),
     ("prof_sr_item", PROF, '"items": ["lat", "vrr", "hfr", "pic", "dark", "ar"', '"items": ["lat", "vrr", "hfr", "pic", "dark", "sr", "ar"'),
     ("prof_eye_hint", PROF, '"hints": {"picture.mode": "picture_mode",', '"hints": {"eye": "eye_follow", "picture.mode": "picture_mode",'),
@@ -124,11 +125,11 @@ def tree(dst):
     shutil.copytree(os.path.join(G, "apps/core/lumen-common-strings/res"), os.path.join(dst, "apps/core/lumen-common-strings/res"))
 
 
-SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/core")
+SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf", "apps/LumenProjector/core")
 
 
 def path(root, rel):
-    """A source of the HB app as its recipe layers it: the aidl-gmpf adapter, the core."""
+    """A source of the HB app as its recipe layers it: the aidl-gmpf adapter, the gmpf families' shared part, the core."""
     if rel.startswith("@G/"): return os.path.join(root, rel[3:])
     for base in SRC_BASES:
         f = os.path.join(root, base, rel)

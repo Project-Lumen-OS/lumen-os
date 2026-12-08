@@ -48,12 +48,11 @@ enum StockLight {
             GmpfModel.TITAN_NOIR, GmpfModel.TITAN_NOIR_PRO, GmpfModel.TITAN_NOIR_MAX),
     /**
      * The RS30 iris of picture_iris_ring_adjustment_athena3ultramax (RS30 Ultra Max G0155, the old line's Ultra Max
-     * G0115, the RS30 Pro Flagship G0171 with the same tree): its pq database refuses any iris but f/2.0 in picture modes
-     * 5, 25 and 40, no Boost step in Lumen.
+     * G0115, the RS30 Pro Flagship G0171 and the RS30 Ultra Flagship G0169 with the same tree): its pq database refuses
+     * any iris but f/2.0 in picture modes 5, 25 and 40, no Boost step in Lumen.
      */
     RS30_IRIS(IRIS_ATHENA3_ULTRA_MAX, new int[]{5, 25, 40}, new FeatureId[]{FeatureId.LAMP, FeatureId.PICTURE_IRIS,
-            FeatureId.PICTURE_DYNAMIC_BLACK}, GmpfModel.RS30_ULTRA_MAX, GmpfModel.RS30_ULTRA_MAX_G0115,
-            GmpfModel.RS30_PRO_FLAGSHIP),
+            FeatureId.PICTURE_DYNAMIC_BLACK}, GmpfModel.rs30Flagship(GmpfModel.RS30_ULTRA_MAX_G0115)),
     /**
      * The single iris of picture_iris_ring_adjustment_athena3 (RS30 Ultra G0170 athena35ultrahl, the old line's Pro,
      * Pro Max and Ultra athena3pro / athena3promax / athena3ultra): the same refusal in modes 5, 25 and 40 (xgimiconfig

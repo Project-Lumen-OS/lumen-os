@@ -79,7 +79,8 @@ public final class KeyReceiver extends BroadcastReceiver {
 
     @Override public void onReceive(Context c, Intent i) {
         if (!Intent.ACTION_GLOBAL_BUTTON.equals(i.getAction()) || !App.isX50()) return;
-        KeyEvent e = i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class);
+        // the stock gear (MOVE_HOME) of any input device is the gear (lumen-menu GearPress.STOCK_GEAR)
+        KeyEvent e = org.lumen.projector.panel.GearEvent.of(i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));
         if (e == null) return;
         boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);
         if (e.getKeyCode() == KeyEvent.KEYCODE_STB_POWER) {

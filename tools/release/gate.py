@@ -555,29 +555,77 @@ class PinRun:
         open(out + ".log", "w").write(r.stdout + r.stderr)
         return r.returncode == 0 and os.path.isfile(out)
 
-    def at_commit(self, n, cm, vc, vn, key):
+    def at_commit(self, n, cm, vc, vn, key, main=False):
+        """the sha256 of app N built at commit CM, '' when it does not build. A native app (input spec 'native') takes
+        the pin's own lib/ (rebuilding the pin), or with MAIN the libs main's build at CM took (put_libs)"""
         d = os.path.join(self.w, "at_" + cm)
         if not os.path.isdir(d):
-            dv = ["devices/" + self.c]
-            if self.sh(["git", "cat-file", "-e", "%s:devices/%s" % (cm, self.c)]).returncode:
-                dv = ["devices/" + self.old_dir()]
-            dv += [f for f in ("devices/_family", "devices/_vendor", "devices/ALIASES.tsv", "vendors")
-                   if self.sh(["git", "cat-file", "-e", "%s:%s" % (cm, f)]).returncode == 0]
+            # a commit's app recipe reads more of its tree than the model's folder (devices/_image, devices/_menu,
+            # platform, tools), and its APK step lives in its build-logic since the Kotlin port (apps/build_apk.sh runs
+            # ./gradlew :build-logic:apkBuilder of that tree): every model folder, the shared data and the Gradle build
+            dv = [f for f in ("devices", "vendors", "platform", "support", "tools", "build-logic", "gradle", "gradlew",
+                              "settings.gradle.kts", "build.gradle.kts", "gradle.properties")
+                  if self.sh(["git", "cat-file", "-e", "%s:%s" % (cm, f)]).returncode == 0]
             os.makedirs(d)
-            if self.sh("git archive %s apps tools/devices %s | tar -x -C '%s'" % (cm, " ".join(dv), d)).returncode:
+            if self.sh("git archive %s apps %s | tar -x -C '%s'" % (cm, " ".join(dv), d)).returncode:
                 return ""
-            for a in self.spec["native"]:
-                pin = os.path.join(self.root, self.folder, a + ".apk")
-                ad = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py", "--root", d, "--app-dir", a]
-                             ).stdout.strip()
-                if os.path.isdir(os.path.join(d, ad)) and os.path.isfile(pin):
-                    if self.sh(["unzip", "-q", "-o", pin, "lib/*"], cwd=os.path.join(d, ad)).returncode:
-                        return ""
+        if n in self.spec["native"]:
+            ad = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py", "--root", d, "--app-dir", n]
+                         ).stdout.strip()
+            if os.path.isdir(os.path.join(d, ad)) and not self.put_libs(d, ad, n, cm, main):
+                return ""
         src = self.src_of(d, n, os.path.join(self.w, "at_tree_" + n))
         out = os.path.join(self.w, n + ".at.apk")
         if not src or not self.build(d, src, out, vc, vn, key, os.path.join(self.w, "at_" + n)):
             return ""
         return sha_file(out)
+
+    def put_libs(self, d, ad, n, cm, main):
+        """the native libs of app N into its folder AD of the tree D of commit CM: the pin's own lib/ (rebuilding the
+        pin), or with MAIN the libs the pin record of CM names (main's build at CM took them: the library moves on main
+        between releases, so the pin's lib/ is not main's), each by its sha256 from the pin, the checkout or a sibling
+        worktree. False when they cannot be put there (red with MAIN)"""
+        import shutil
+        import zipfile
+        shutil.rmtree(os.path.join(d, ad, "lib"), ignore_errors=True)
+        pin = os.path.join(self.root, self.folder, n + ".apk")
+        if not main:
+            return not os.path.isfile(pin) or \
+                self.sh(["unzip", "-q", "-o", pin, "lib/*"], cwd=os.path.join(d, ad)).returncode == 0
+        rows = {}
+        for ln in self.sh(["git", "show", "%s:%s" % (cm, self.record)]).stdout.splitlines():
+            if "  " in ln and not ln.startswith("#") and ln.split("  ", 1)[1].startswith(ad + "/lib/"):
+                rows[ln.split("  ", 1)[1]] = ln.split("  ", 1)[0]
+        if not rows:
+            self.bad("%s: the pin record of %s (%s) names no native library under %s/lib/: main's build there is not "
+                     "known" % (n, cm[:9], self.record, ad))
+            return False
+        have = {}
+        if os.path.isfile(pin):
+            with zipfile.ZipFile(pin) as z:
+                for e in z.infolist():
+                    if e.filename.startswith("lib/"):
+                        b = z.read(e)
+                        have[hashlib.sha256(b).hexdigest()] = (b, (e.external_attr >> 16) & 0o777 or 0o644)
+        trees = [self.root] + [ln[len("worktree "):] for ln in self.sh(["git", "worktree", "list", "--porcelain"]
+                                                                         ).stdout.splitlines()
+                               if ln.startswith("worktree ")]
+        for p, s in sorted(rows.items()):
+            b = have.get(s)
+            for t in trees if b is None else []:
+                f = os.path.join(t, p)
+                if os.path.isfile(f) and sha_file(f) == s:
+                    b = (open(f, "rb").read(), os.stat(f).st_mode & 0o777)
+                    break
+            if b is None:
+                self.bad("%s: %s %s (the native library main %s built with) is neither in the pin nor at its path in "
+                         "the checkout or a sibling worktree: put it there" % (n, p, s, cm[:9]))
+                return False
+            # the file mode too: the APK step stores it in the zip entry (a checkout's library is 0755)
+            os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True)
+            open(os.path.join(d, p), "wb").write(b[0])
+            os.chmod(os.path.join(d, p), b[1])
+        return True
 
     def oldest(self, cms):
         """the full sha of the commit of CMS that every other one descends from (main moves by fast-forward), or ''"""
@@ -590,10 +638,11 @@ class PinRun:
         """a pending app whose HEAD build moved: its next.tsv row takes the new build when main's commit BASE (before
         the oldest pending landing, where the record was green) builds exactly the accepted one (the row's, else the
         pin) and the pin still rebuilds from the row's pin commit (a new row: BASE); the reason names the landed
-        branches and the zip entries that differ from the BASE build"""
+        branches and the zip entries that differ from the BASE build. BASE builds with main's libs there (a native app),
+        the pin with its own"""
         got, have, want = sha_file(out), sha_file(os.path.join(self.root, self.folder, n + ".apk")), self.pin_of(n)
         nxt, ncm = self.next_of(n, 3), self.next_of(n, 2)
-        at = self.at_commit(n, base, vc, vn, key)
+        at = self.at_commit(n, base, vc, vn, key, main=True)
         old = os.path.join(self.w, n + ".base.apk")
         if at:
             os.replace(os.path.join(self.w, n + ".at.apk"), old)
@@ -603,7 +652,8 @@ class PinRun:
                          n, vn, vc, got, base[:9], at or "nothing (%s/%s.at.apk.log)" % (self.w, n), nxt or have))
             return
         pc = ncm or base
-        pin = at if pc == base and key == pinkey else self.at_commit(n, pc, vc, vn, pinkey)
+        pin = at if pc == base and key == pinkey and n not in self.spec["native"] else \
+            self.at_commit(n, pc, vc, vn, pinkey)
         if not pin or pin != have or (want and pin != want):
             self.bad("%s %s/%s: the pin does not rebuild from %s (%s, pinned %s)" % (n, vn, vc, pc[:9], pin or "nothing",
                                                                                     have))

@@ -19,6 +19,7 @@ PORT_RULES = PJ + 'audio/AudioPortRules.java'
 AP = PJ + 'audio/AudioPorts.java'
 APR = PJ + 'audio/AudioPathReporter.java'
 APPJ = PJ + 'App.java'
+GMOD = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java'   # the gmpf families' module list
 DE = Z9X + 'res/values-de/strings_trial.xml'
 HB = 'devices/g0130/app/HbProjector.layers'
 MC = 'apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java'
@@ -61,6 +62,9 @@ MUTANTS = [
      'app.getSystemService(android.media.AudioManager.class).registerAudioDeviceCallback(cb, h);'),
     ('EarcLink installed directly', 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java', 'AudioPorts.whenUp(app, new Handler(android.os.Looper.getMainLooper()), tag, r);',
      'org.lumen.projector.cec.EarcLink.install(this); org.lumen.projector.audio.AudioPorts.whenUp(this, new android.os.Handler(android.os.Looper.getMainLooper()),'),
+    ('EarcLink installed before the audio policy answers', GMOD,
+     'Family.whenAudioUp(app, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(app));', 'org.lumen.projector.cec.EarcLink.install(app);'),
+    ('App never runs its family modules', APPJ, '        Family.startModules(this);\n', ''),
     ('no back-off between probes', AP, 'sProbe.postDelayed(AudioPorts::probe, next);', 'sProbe.postDelayed(AudioPorts::probe, 100);'),
     ('trial notice every boot', AP, '            if (p.getBoolean(key, false)) return;\n', ''),
     ('trial notice over the setup wizard', AP, '                if (!setupDone()) {', '                if (false) {'),

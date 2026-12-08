@@ -26,7 +26,8 @@ X5F = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x
 X5H = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50HdmiRows.java')
 HBP = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java')
 Z9P = os.path.join(CORE, '../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java')
-APP = os.path.join(CORE, 'src/org/lumen/projector/App.java')
+# the gmpf families' module list (ONE_PROJECTOR step 5: App asks Family.startModules, the gmpf families run GmpfModules)
+APP = os.path.join(CORE, '../../../vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java')
 PRO = os.path.join(CORE, 'src/org/lumen/projector/panel/ProPicture.java')
 X5G = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/panel/X50GameIo.java')
 X5P = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50ProPictureRows.java')
@@ -108,7 +109,7 @@ MUTANTS = [
     ('HDR pick: the range ends at tone mapping', GH, 'return mode >= OFF && mode <= HGIG;', 'return mode >= OFF && mode <= MAPPING;'),
     ('HDR pick: installed store ignored', GH, '        return s != null && chose(s, running, hdrType, mode);', '        return false;'),
     ('HDR pick: picked() ignores the store', GH, '        return s != null && valid(s.load());', '        return s != null;'),
-    ('gmpf HDR pick: the app never installs it', APP, 'try { Family.installGameKeeps(this); }', 'try { }'),
+    ('gmpf HDR pick: the app never installs it', APP, 'try { Family.installGameKeeps(app); }', 'try { }'),
     ('gmpf HDR pick: no store (Z9X / RS 20)', HFA, 'org.lumen.projector.game.GmpfGameKeep.install(c);', ''),
     ('gmpf HDR pick: no store (HB)', AFA, 'org.lumen.projector.game.GmpfGameKeep.install(c);', ''),
     ('gmpf HDR pick: the events do not reach it (Z9X / RS 20)', HFA,
@@ -194,7 +195,7 @@ MUTANTS = [
     ('MT9681 picture in game: the option never reaches the rule', X5A, 'org.lumen.projector.panel.GamePictureFreePrefs.install(ctx);', ''),
     ('MT9681 picture in game: the recipe lacks it', X5C, 'src/org/lumen/projector/game/GamePicture.java\n', ''),
     ('gmpf picture in game: the app never hands the option', APP,
-     'try { org.lumen.projector.panel.GamePictureFreePrefs.install(this); } catch (Throwable t) { Log.e(TAG, "game picture option", t); }', ''),
+     'try { org.lumen.projector.panel.GamePictureFreePrefs.install(app); } catch (Throwable t) { Log.e(TAG, "game picture option", t); }', ''),
     ('gmpf picture in game: reads with the option off', GGP, 'if (!GamePictureOption.on() || !GamePicture.installed()) return;',
      'if (!GamePicture.installed()) return;'),
     ('gmpf picture in game: no latency off at the pick', GGP, 'if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);', ''),
@@ -219,13 +220,13 @@ MUTANTS = [
     ('type move: a throwing write escapes', GT, '            r = v.auto();\n        } catch (Exception e) {\n            r = false;',
      '            r = v.auto();\n        } catch (Exception e) {\n            throw e;'),
     ('type move: pending without an input', GT, 'return s != null && port > 0 && !s.done(port);', 'return s != null && !s.done(port);'),
-    ('type move: the app never installs it', APP, 'try { Family.installGameTypeOnce(this); }', 'try { }'),
+    ('type move: the app never installs it', APP, 'try { Family.installGameTypeOnce(app); }', 'try { }'),
     ('type move: no store (Z9X / RS 20)', HFA, 'org.lumen.projector.game.GmpfGameType.install(c);', ''),
     ('type move: no store (HB)', AFA, 'org.lumen.projector.game.GmpfGameType.install(c);', ''),
     ('type move: the capability ignored', APP, 'if (Family.GAME_TYPE_AUTO_ONCE) {', 'if (true) {'),
     ('type move: installed after the profile starts', APP,
-     '            if (Family.GAME_TYPE_AUTO_ONCE) {\n                try { Family.installGameTypeOnce(this); } catch (Throwable t) { Log.e(TAG, "game type once", t); }\n            }\n            try { org.lumen.projector.game.GameProfile.install(this); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }',
-     '            try { org.lumen.projector.game.GameProfile.install(this); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }\n            if (Family.GAME_TYPE_AUTO_ONCE) {\n                try { Family.installGameTypeOnce(this); } catch (Throwable t) { Log.e(TAG, "game type once", t); }\n            }'),
+     '            if (Family.GAME_TYPE_AUTO_ONCE) {\n                try { Family.installGameTypeOnce(app); } catch (Throwable t) { Log.e(TAG, "game type once", t); }\n            }\n            try { org.lumen.projector.game.GameProfile.install(app); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }',
+     '            try { org.lumen.projector.game.GameProfile.install(app); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }\n            if (Family.GAME_TYPE_AUTO_ONCE) {\n                try { Family.installGameTypeOnce(app); } catch (Throwable t) { Log.e(TAG, "game type once", t); }\n            }'),
     ('type move: not in the apply', GP, "        // an old build's Manual to Auto once, before the snapshot reads it\n        typeMoved(port, Family.gameTypeOnce(gm, g2, port));\n", ''),
     ('type move: the apply moves it after its snapshot', GP,
      "        // an old build's Manual to Auto once, before the snapshot reads it\n        typeMoved(port, Family.gameTypeOnce(gm, g2, port));\n        Snap sn = new Snap();\n        sn.prevOpt = gm.getGameModeOption();                        // 647\n        if (sn.prevOpt == null) {\n            o.refuse(\"647\", \"647 unreadable\");\n            return null;\n        }\n        sn.prevState = readGameState(g2, sn.prevOpt.wire);\n",

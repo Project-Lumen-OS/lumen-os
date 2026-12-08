@@ -4,7 +4,6 @@
 #. Columns: file, hits.
 apps/LumenProjector/core/src/org/lumen/projector/AfCardOverlay.java	1
 apps/LumenProjector/core/src/org/lumen/projector/AiScenePolicy.java	17
-apps/LumenProjector/core/src/org/lumen/projector/App.java	5
 apps/LumenProjector/core/src/org/lumen/projector/GmpfWallColor.java	4
 apps/LumenProjector/core/src/org/lumen/projector/Hal.java	11
 apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java	4
@@ -76,14 +75,14 @@ apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensMemoryActivity
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensOpen.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Menu.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MenuActivity.java	2
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	21
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	20
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MoveActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/PictureItem.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/RotateActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50SetupBridge.java	3
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SleepNotice.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Standby.java	1
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/StockLight.java	27
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/StockLight.java	26
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SubtitleMask.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SubtitleMaskActivity.java	4
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java	4

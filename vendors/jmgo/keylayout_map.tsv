@@ -1,0 +1,11 @@
+# vendors/jmgo/keylayout_map.tsv: the JMGO remote keys whose stock action Lumen gives under a label its system knows
+# (vendors/jmgo/tools/dump_reader.py keylayouts --map; the stock lines keep their scan codes). Evidence: JMGO's stock
+# services.jar (KD11CN 1.1.52.6, sha256 044a00e334804db67b7c994d84cc4bdec7c6ff5fca2249760c22a8d4d4484712, jadx
+# com/android/server/policy/JmgoKeyManager.java). A JMGO label not named here stays dropped: the focus keys
+# FOUCS_POSITIVE / FOUCS_REVERSE (stock: hippo set(130 / 131), a focus motor step; Lumen has no manual focus on JMGO
+# yet: the end stops and the unit's calibration come first), CUSTOM_KEY, MIC_KEY, LUNA_SLEEP, NEW_LUNA, ONEKEY_THREED
+# (JMGO's own apps).
+# JMGO label<TAB>Lumen label<TAB>stock action
+JMGO_STATUS	POWER	keycode 707, interceptKeyBeforeDispatching :850 -> interceptNewStatusKey :902: in standby it wakes (set(255, 0)), awake the power off menu (an IR remote: power off)
+JMGO_POWER	POWER	keycode 704 on scan code 116 (Linux KEY_POWER), a power key with POWER (26) and JMGO_STATUS: interceptKeyBeforeQueueing :702 and :710
+FAST_MENU	SETTINGS	keycode 605, interceptKeyBeforeDispatching :769: a short press the quick settings (showDashboard), held the settings (showSetting)

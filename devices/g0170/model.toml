@@ -5,6 +5,8 @@ extends = 'vendors/xgimi/lines/rs30'
 [facts]   # given by more than one kind of this folder
 codename = 'g0170'
 model = 'G0170'
+name = 'XGIMI RS30 Ultra Highlight'
+slug = 'rs30ultrahighlight'
 
 [device]
 # Lumen OS device registry: XGIMI RS30 Ultra 高亮版 (high brightness edition, G0170, Lumen codename g0170;
@@ -21,7 +23,7 @@ model = 'G0170'
 # motion compensation without the original frame and the warm colour temperature).
 # TRIAL ONLY, as the G0155: no computer installer profile, no install for good, no OTA, no release channel.
 codename = { fact = 'codename' }
-name = 'XGIMI RS30 Ultra Highlight'
+name = { fact = 'name' }
 models = 'G0170'
 vendor_firmware = 'v1.2.5'
 # the X50 family's apps under its own recipes (devices/g0170/app), the same apps as the G0155
@@ -32,7 +34,7 @@ hal_codes = 'devices/g0170/research/aidl_codes_v125.tsv'
 [build]
 # Lumen OS build descriptor: XGIMI RS30 Ultra (g0170, G0170). Data only, read by tools/build/build.py
 # (tools/build/README.md); steps devices/g0155/image/steps.tsv, the RS30 recipe of the G0155 with this model's files and
-# identity (the vars below). Trial images only (rs30ultra-tN-net).
+# identity (the vars below). Trial images only (rs30ultrahighlight-tN-net).
 # Base: the RS30 base of the G0155 (its own arm32 LineageOS 21 lineage_gsi_tv_arm built with uffd GC on builder-llm,
 # the design notes), pinned in devices/g0155/image/base.sha256, AOSP test keys. stage_dir: the Mac's sign
 # output (tools/devices/sign_device.py g0170 all: the base's platform set on the g0170 platform key and the registry
@@ -50,8 +52,8 @@ budget = '3037900800'
 # active slot equals the official v1.2.5 FULL OTA byte for byte (devices/g0170/research/stock_v125.tsv)
 'var.DUMP' = '{env:G0170_DUMP|{home}/devices/g0170_mt9681/dump}'
 # the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
-'var.TAGP' = 'rs30ultra'
-'var.NAME' = 'XGIMI RS30 Ultra Highlight'
+'var.TAGP' = { fact = 'slug' }
+'var.NAME' = { fact = 'name' }
 'var.MODEL' = 'G0170'
 'var.PRODUCT' = 'Product_athena35ultrahl'
 'var.ALLOWF' = 'g0170_blobs_allow.txt'
@@ -63,7 +65,9 @@ budget = '3037900800'
 # published. The builds themselves come from the releases (newest stable, newest beta). Data only.
 # Trial only, as the RS30 Ultra Max G0155: no update channel, no install for good; the release ships the trial image as
 # system_dsu.img (what trial.sh checks), SHA256SUMS signed with this model's OTA key.
-tag = 'rs30ultra-{version}'
+tag = { fact = 'slug', suffix = '-{version}' }
+# the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
+tags_before = 'rs30ultra-{version}'
 image = 'system_dsu.img'
 certs = 'devices/g0170/certs/ota.x509.pem devices/g0170/certs/ota_next.x509.pem'
 # The way back (Settings > About > Back to the XGIMI system): the official XGIMI file of its own stock v1.2.5, the

@@ -176,16 +176,16 @@ footer { color: var(--text-3); font-size: 11.5px; margin-top: 22px; display: fle
 <script>
 (() => {
   "use strict";
-  // short names; the server sends the registry names of every model (stats.names), shown without "XGIMI"
-  const MODELS = { horse_popular: "Z9X", goat_elegant: "Z9X HB", dragon_healthy: "Play 6", g0111: "X50 Ultra", g0100: "X50 Ultra Max",
-    g0155: "RS30 Ultra Max Flagship", installer: "Lumen Installer" };
+  // every model as the registry labels it (stats.labels, tools/stats/gen_models.py: "XGIMI RS30 Pro Flagship (G0171)");
+  // an older server sends only stats.names; the Installer is no model
+  const MODELS = { installer: "Lumen Installer" };
   const METHODS = { ota_delta: "Дельта по сети", ota_full: "Полное по сети", ota: "По сети", usb: "Флешка", installer: "Установщик", unknown: "Неизвестно", first: "Первый запуск", delta: "Дельта по сети", full: "Полное по сети" };
   const SERIES = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6"];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const fmt = n => (n == null ? "–" : Number(n).toLocaleString("ru-RU"));
   const pct = (a, b) => (b ? Math.round(a * 100 / b) + "%" : "–");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const modelName = m => MODELS[m] || ((stats && stats.names && stats.names[m]) || m || "?").replace(/^XGIMI /, "");
+  const modelName = m => MODELS[m] || (stats && stats.labels && stats.labels[m]) || (stats && stats.names && stats.names[m]) || m || "?";
   let countryName = c => c;
   try { const dn = new Intl.DisplayNames(["ru"], { type: "region" }); countryName = c => (c && c.length === 2 ? dn.of(c.toUpperCase()) : (c || "Неизвестно")); } catch (e) {}
   const dayLabel = d => { const [y, m, dd] = d.split("-"); return dd + "." + m; };

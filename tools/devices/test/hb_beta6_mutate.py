@@ -51,7 +51,7 @@ MUT = [
     ("sn_wrong_text", "src/org/lumen/projector/power/StrNotice.java", "case UPDATE: return R.string.hb_str_blocked_update;", "case UPDATE: return R.string.hb_str_blocked_usb;"),
     ("sn_no_hook", "src/org/lumen/projector/KeyReceiver.java", "        Family.strNoticeKey(ctx, ev);\n", ""),
     ("sn_hook_off", "src/org/lumen/projector/Family.java", "        if (STR_NOTICE) org.lumen.projector.power.StrNotice.onGlobalKey(ctx, ev);\n", ""),
-    ("sn_no_install", "src/org/lumen/projector/App.java", "org.lumen.projector.power.StrNotice.install(this);", "Log.i(TAG, \"x\");"),
+    ("sn_no_install", "src/org/lumen/projector/GmpfModules.java", "org.lumen.projector.power.StrNotice.install(app);", "Log.i(TAG, \"x\");"),
     ("sn_kk_missing", "res/values-kk/strings_str.xml", "<string name=\"hb_str_blocked_usb\">", "<string name=\"hb_str_blocked_usbX\">"),
     ("str_ja_missing", "res/values-ja/strings_hb.xml", "<string name=\"hb_boost_locked\">", "<string name=\"hb_boost_lockedX\">"),
 ]
@@ -61,7 +61,7 @@ def tree(dst):
     # StrNotice and its texts) and the HB HAL code live there
     for rel in ("apps/LumenProjector/core/src", "apps/LumenProjector/core/res", "apps/LumenProjector/core/test/beta6",
                 "apps/LumenProjector/core/test/power",
-                "vendors/xgimi/hal/aidl-gmpf"):
+                "vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf"):
         shutil.copytree(os.path.join(G, rel), os.path.join(dst, rel), ignore=shutil.ignore_patterns("build"))
     # the strings files as the APK resolves them (tools/i18n/res_strings.py over the shared texts)
     shutil.copytree(os.path.join(G, "apps/core/lumen-common-strings/res"), os.path.join(dst, "apps/core/lumen-common-strings/res"))
@@ -72,7 +72,7 @@ def tree(dst):
     for f in ("menu_layers.py", "layered.py"):
         shutil.copy2(os.path.join(G, "tools/devices", f), os.path.join(dst, "tools/devices", f))
 
-SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/core")
+SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf", "apps/LumenProjector/core")
 
 
 def path(root, rel):

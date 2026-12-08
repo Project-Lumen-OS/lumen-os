@@ -32,7 +32,8 @@ import java.util.List;
  * the port reporting power on for as long (read every tick while there is no picture, so a console that just woke
  * gets its own 10 s and a source that is off or not there gets nothing), the screen on and out of the lamp-only
  * standby, tvinput still showing the port. The user's version is saved before the flip (commit) and written back
- * after every HAL connect, so a crash or a HAL restart in between leaves no foreign EDID. Sessions come from tvinput's
+ * after every HAL connect and at the start of every HDMI session, so a crash or a HAL restart in between leaves no
+ * foreign EDID; a relink while it is still owed writes it back first and never saves the flipped one (EdidFlip). Sessions come from tvinput's
  * HDMI_EVENT broadcast ({@link #onSessionEvent}, Z9X and HB) or from its polled port provider ({@link #onShownPort},
  * X50 family). Log tag: the host's.
  */
@@ -125,6 +126,7 @@ public final class HdmiRelink {
     }
 
     private static void begin(int port) {
+        if (STORE.pending()) sHost.run(v -> restorePending(v, "HDMI " + port + " session"));   // owed since a failed write back
         sGen++;
         sPort = port;
         sNoPictureSince = 0;
@@ -230,66 +232,49 @@ public final class HdmiRelink {
         }
     }
 
-    /** HAL thread: save the user's version, write the other one, the user's back {@value HdmiLink#FLIP_HOLD_MS} ms later. */
+    /** HAL thread: an owed write back first, then the user's version saved and the other one written (EdidFlip). */
     private static void flip(RelinkHost.Vendor g, int port) {
-        final int user;
-        final int to;
-        try {
-            user = g.edidVersion();
-            to = HdmiLink.flipTo(user, g.edidVersions(), sHost.edidFirst(), sHost.edidSecond());
-        } catch (Throwable t) {
-            Log.w(tag(), "HDMI " + port + " relink: EDID version unreadable, nothing written: " + t);
-            return;
-        }
-        if (to < 0) {
-            Log.w(tag(), "HDMI " + port + " relink: EDID version " + user + " is not one to write back, nothing written");
-            return;
-        }
-        if (!prefs().edit().putBoolean(K_PENDING, true).putInt(K_USER, user).commit()) {
-            Log.w(tag(), "HDMI " + port + " relink: the user's EDID version not saved, nothing written");
-            return;
-        }
-        try {
-            boolean r = g.setEdidVersion(to);
-            Log.i(tag(), "HDMI " + port + " relink: EDID " + user + " -> " + to + " (" + r + "), back in "
-                    + HdmiLink.FLIP_HOLD_MS + " ms");
-        } catch (Throwable t) {
-            Log.w(tag(), "HDMI " + port + " relink: EDID " + to + " not written: " + t);
-        }
+        if (EdidFlip.flip(g, STORE, LOG, SystemClock::sleep, sHost.edidFirst(), sHost.edidSecond(), port) < 0) return;
         // always write the user's version back (also after a failed write: it may have reached the vendor)
         boolean queued = sHost.runDelayed(v -> restorePending(v, "relink"), HdmiLink.FLIP_HOLD_MS,
-                () -> Log.w(tag(), "HAL not connected: the user's EDID goes back at the next connect"));
-        if (!queued) Log.w(tag(), "restore not queued: the user's EDID goes back at the next connect");
+                () -> Log.w(tag(), "HAL not connected: the user's EDID goes back at the next HDMI session or connect"));
+        if (!queued) Log.w(tag(), "restore not queued: the user's EDID goes back at the next HDMI session or connect");
     }
 
-    /** HAL thread: the saved user version back (read back), then the mark is cleared. */
+    /** HAL thread: the saved user version back (read back), then the mark is cleared (EdidFlip.restore). */
     private static void restorePending(RelinkHost.Vendor g, String why) {
-        SharedPreferences p = prefs();
-        if (p == null || !p.getBoolean(K_PENDING, false)) return;
-        int user = p.getInt(K_USER, -1);
-        if (!HdmiLink.restorable(user, g.edidVersions())) {
-            p.edit().putBoolean(K_PENDING, false).commit();
-            Log.w(tag(), "EDID " + user + " saved by an older build is no stock value here: not written back (" + why + ")");
-            return;
-        }
-        for (int attempt = 1; attempt <= 2; attempt++) {
-            try {
-                int now = g.edidVersion();
-                if (now != user) g.setEdidVersion(user);
-                int back = g.edidVersion();
-                if (back == user) {
-                    p.edit().putBoolean(K_PENDING, false).commit();
-                    Log.i(tag(), "EDID " + user + " back (" + why + (now != user ? ", was " + now : "") + ")");
-                    return;
-                }
-                Log.w(tag(), "EDID reads " + back + " after writing " + user + " (" + why + ", attempt " + attempt + ")");
-            } catch (Throwable t) {
-                Log.w(tag(), "EDID " + user + " not written back (" + why + ", attempt " + attempt + "): " + t);
-            }
-            SystemClock.sleep(500);
-        }
-        Log.w(tag(), "EDID " + user + " still pending: written back at the next HAL connect");
+        if (prefs() == null) return;
+        EdidFlip.restore(g, STORE, LOG, SystemClock::sleep, why);
     }
+
+    /** The saved user version in the app's preferences (commit: it must outlive a crash in the hold). */
+    private static final EdidFlip.Store STORE = new EdidFlip.Store() {
+        @Override public boolean pending() {
+            SharedPreferences p = prefs();
+            return p != null && p.getBoolean(K_PENDING, false);
+        }
+
+        @Override public int user() {
+            SharedPreferences p = prefs();
+            return p == null ? -1 : p.getInt(K_USER, -1);
+        }
+
+        @Override public boolean save(int user) {
+            SharedPreferences p = prefs();
+            return p != null && p.edit().putBoolean(K_PENDING, true).putInt(K_USER, user).commit();
+        }
+
+        @Override public void clear() {
+            SharedPreferences p = prefs();
+            if (p != null) p.edit().putBoolean(K_PENDING, false).commit();
+        }
+    };
+
+    private static final EdidFlip.Log LOG = new EdidFlip.Log() {
+        @Override public void info(String line) { Log.i(tag(), line); }
+
+        @Override public void warn(String line) { Log.w(tag(), line); }
+    };
 
     // ================================================================== helpers
 

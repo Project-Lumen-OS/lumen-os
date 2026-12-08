@@ -5,12 +5,14 @@ extends = 'vendors/xgimi/lines/mira'
 [facts]   # given by more than one kind of this folder
 codename = 'g0104'
 model = 'G0104'
+name = 'XGIMI AURA 3 Max'
+slug = 'aura3max'
 
 [device]
 # Lumen OS device registry: XGIMI AURA 3 Max (G0104, Lumen codename g0104, vendors/xgimi/lines/mira/README.md). Data only, never
 # sourced: tools/devices/devices.py reads it. Its line file holds the firmware; this file only the model's identity.
 codename = { fact = 'codename' }
-name = 'XGIMI AURA 3 Max'
+name = { fact = 'name' }
 models = 'G0104'
 app_prefix = 'G0104'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): XGIMI's AURA 3 product sheet names "0.47 inch SST DMD, Dual
@@ -23,7 +25,8 @@ dlp_controller = '2 x TI DLPC8555'
 # (devices/g0155/image/steps.tsv) with this model's identity. Trial images only.
 codename = { fact = 'codename' }
 model = { fact = 'model' }
-'var.NAME' = 'XGIMI AURA 3 Max'
+'var.NAME' = { fact = 'name' }
+'var.TAGP' = { fact = 'slug' }
 'var.MODEL' = 'G0104'
 'var.PRODUCT' = 'Product_oscar'
 
@@ -31,7 +34,9 @@ model = { fact = 'model' }
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of the XGIMI AURA 3 Max are
 # published. Trial only, as every RS30: no update channel, no install for good; the release ships the trial image as
 # system_dsu.img, SHA256SUMS signed with this model's OTA key.
-tag = 'g0104-{version}'
+tag = { fact = 'slug', suffix = '-{version}' }
+# the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
+tags_before = 'g0104-{version}'
 image = 'system_dsu.img'
 certs = 'devices/g0104/certs/ota.x509.pem devices/g0104/certs/ota_next.x509.pem'
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0104

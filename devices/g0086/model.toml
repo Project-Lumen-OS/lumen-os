@@ -4,11 +4,13 @@ extends = 'vendors/xgimi/firmware/rs20-1.6.50'
 
 [facts]   # given by more than one kind of this folder
 codename = 'g0086'
+name = 'XGIMI RS 20 Plus New'
+slug = 'rs20plusnew'
 
 [device]
 # XGIMI RS 20 Plus New (G0086, stock Product_athenamaster, USB file XGIMI_HORSEPOPULAR_XR03A2.bin): the model keys only (devices/g0086/stock.tsv).
 codename = { fact = 'codename' }
-name = 'XGIMI RS 20 Plus New'
+name = { fact = 'name' }
 models = 'G0086'
 app_prefix = 'Rs20PlusNew'
 installer_id = 'rs20plusnew'
@@ -18,9 +20,9 @@ installer_id = 'rs20plusnew'
 # (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
 codename = { fact = 'codename' }
 model = 'G0086'
-'var.NAME' = 'XGIMI RS 20 Plus New'
+'var.NAME' = { fact = 'name' }
 'var.MODEL' = 'G0086'
-'var.TAGP' = 'rs20plusnew'
+'var.TAGP' = { fact = 'slug' }
 'var.PREFIX' = 'rs20plusnew'
 # the stock firmware of this model (devices/g0086/stock.tsv) and its model prop file
 'var.FW' = 'v1650'
@@ -31,7 +33,7 @@ model = 'G0086'
 # Lumen Installer catalog data of the RS 20 Plus New (G0086), tools/devices/installer_catalog.py: trial only
 # (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
 # (devices/g0086/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.50/stock.tsv folder).
-tag = 'rs20plusnew-{version}'
+tag = { fact = 'slug', suffix = '-{version}' }
 image = 'system_dsu.img'
 certs = 'devices/g0086/certs/ota.x509.pem devices/g0086/certs/ota_next.x509.pem'
 restore_file = 'XGIMI_HORSEPOPULAR_XR03A2.bin'

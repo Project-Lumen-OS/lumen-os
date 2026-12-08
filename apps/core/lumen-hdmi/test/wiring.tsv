@@ -3,15 +3,17 @@ vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java	publi
 vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java	.put(GET_SIGNAL_STATUS, HalCodes.GMPF_GET_SIGNAL_STATUS)
 vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java	.put(GET_SIGNAL_STATUS, GmpfCall.GET_SIGNAL_STATUS)
 apps/LumenProjector/core/src/org/lumen/projector/game/HdmiEvents.java	org.lumen.hdmi.HdmiRelink.onSessionEvent(intent.getIntExtra("port", -1),
-apps/LumenProjector/core/src/org/lumen/projector/App.java	org.lumen.hdmi.HdmiRelink.install(this, new org.lumen.projector.source.GmpfRelinkHost());
+vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java	org.lumen.hdmi.HdmiRelink.install(app, new org.lumen.projector.source.GmpfRelinkHost());
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java	org.lumen.hdmi.HdmiRelink.install(this, new X50RelinkHost());
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiSource.java	MAIN.post(() -> org.lumen.hdmi.HdmiRelink.onShownPort(port));
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (!HdmiLink.relinkNow(noPictureMs, onMs, awake(), streaming, sSessionRelinks, sBootRelinks)) {
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	sSourceOnSince = HdmiLink.since(sSourceOnSince, on, now);
-apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (!prefs().edit().putBoolean(K_PENDING, true).putInt(K_USER, user).commit()) {
+apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	return p != null && p.edit().putBoolean(K_PENDING, true).putInt(K_USER, user).commit();
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	boolean queued = sHost.runDelayed(v -> restorePending(v, "relink"), HdmiLink.FLIP_HOLD_MS,
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	host.onConnect(v -> restorePending(v, "HAL connect"));
-apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	to = HdmiLink.flipTo(user, g.edidVersions(), sHost.edidFirst(), sHost.edidSecond());
+apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (EdidFlip.flip(g, STORE, LOG, SystemClock::sleep, sHost.edidFirst(), sHost.edidSecond(), port) < 0) return;
+apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (STORE.pending()) sHost.run(v -> restorePending(v, "HDMI " + port + " session"));
+apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	EdidFlip.restore(g, STORE, LOG, SystemClock::sleep, why);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	return !sHost.standby();
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (port > 0) onSessionEvent(port, true);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	else if (sPort != 0) onSessionEvent(sPort, false);
@@ -45,21 +47,21 @@ vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50HdmiRows.java	HdmiH
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiSequences.java	if (HdmiHal.EDID.needsWrite(h.edidVersion(), row)) h.edidVersionSet(HdmiHal.EDID.wire(row));
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Menu.java	return HdmiHal.EDID.row(read) == EdidModes.ENHANCED ? "edid_20" : "edid_14";
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/AudioRules.java	!edidShown
-apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (!HdmiLink.restorable(user, g.edidVersions())) {
-apps/LumenProjector/core/src/org/lumen/projector/App.java	org.lumen.hdmi.HdmiAudio.install(this, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
-apps/LumenProjector/core/src/org/lumen/projector/App.java	!Family.HDMI_AUDIO
+apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidFlip.java	if (!HdmiLink.restorable(user, g.edidVersions())) {
+vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java	org.lumen.hdmi.HdmiAudio.install(app, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
+vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java	!Family.HDMI_AUDIO
 apps/LumenProjector/core/src/org/lumen/projector/Hal.java	return q.run(c.client(), c.client2());
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java	org.lumen.hdmi.HdmiAudio.install(this, X50RelinkHost.audioSource());
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50RelinkHost.java	return new Gmpf()::currentInputSource;
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java	org.lumen.hdmi.HdmiAudio.onTvEvent(type, msg);
-apps/LumenProjector/core/src/org/lumen/projector/App.java	AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiAudio::onTvEvent);
+vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java	AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiAudio::onTvEvent);
 apps/LumenProjector/core/src/org/lumen/projector/AiScenePolicy.java	for (TvEventSink s : EXTRA) s.onTvEvent(type, msg);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiAudio.java	lane.post(() -> HdmiAudioKeys.onTvEvent(type, msg, sSource, OUT));
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	static final long TICK_MS = 2_000;
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (!HdmiLink.readDue(sKnown)) return;
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	sKnown = status;
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	final int s = HdmiLink.afterEvent(HdmiLink.UNKNOWN, type, msg);
-apps/LumenProjector/core/src/org/lumen/projector/App.java	AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiRelink::onTvEvent);
+vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java	AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiRelink::onTvEvent);
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java	org.lumen.hdmi.HdmiRelink.onTvEvent(type, msg);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	SourceFollow.onSession(sApp, port, active);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/SourceFollow.java	SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);

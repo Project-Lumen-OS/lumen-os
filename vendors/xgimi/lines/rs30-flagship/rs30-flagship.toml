@@ -4,7 +4,7 @@ extends = 'vendors/xgimi/lines/rs30'
 
 [device]
 # Lumen OS device registry, line file: the Flagship models of the RS30 3.5 line (RS30 Ultra Max Flagship G0155, RS30 Pro
-# Flagship G0171; vendors/xgimi/lines/rs30-flagship/README.md). Data only, read by tools/devices/devices.py through
+# Flagship G0171, RS30 Ultra Flagship G0169; vendors/xgimi/lines/rs30-flagship/README.md). Data only, read by tools/devices/devices.py through
 # tools/devices/layered.py. One XGIMI build serves them (the athenathirtyfiveultramax project: v1.2.11 is one object for
 # XR05C, XR06C and XR08C, the model chosen at boot), their stock settings trees are the athena35ultramax tree node for
 # node (settings_tree_product_athena35profs = athena35ultramax) and their gmpf table is one: the v1.1.42 table of the

@@ -6,6 +6,7 @@ its model table or a projector app's wiring must turn test/run.sh red.
 The Android driver (org.lumen.control.android: AndroidSink, AndroidFacts, PhoneRemote, SysProp) only compiles on the
 host: its behaviour needs a projector, so it has no mutants here.
 """
+import glob
 import os
 import shutil
 import subprocess
@@ -21,6 +22,19 @@ MODULE = "apps/core/lumen-control"
 C = MODULE + "/src/org/lumen/control/"
 V = C + "vcontrol/"
 GEN = "tools/control/gen_vcontrol.py"
+
+def module_list():
+    """the vendor family's module list that starts the phone remote of the Z9X family (App asks Family.startModules,
+    ONE_PROJECTOR step 5), found by its call: the one projector source of a vendor HAL family that has it"""
+    hits = sorted(os.path.relpath(f, G) for f in glob.glob(os.path.join(G, "vendors/*/hal/*/src/org/lumen/projector/*.java"))
+                  if "        org.lumen.control.android.PhoneRemote.start(app);" in open(f, encoding="utf-8").read())
+    if len(hits) != 1:
+        sys.exit("lumen-control mutants: %d module lists start the phone remote, want 1: %s" % (len(hits), hits))
+    return hits[0]
+
+
+MODULE_LIST = module_list()
+
 
 # name: (file, old text (once in the file), new text[, regenerate VcontrolModels.java after the change])
 MUTANTS = {
@@ -103,7 +117,7 @@ MUTANTS = {
     "wiring_g0155_recipe": (layered.vendor_path(G, "platforms/mt9681/app/X50Projector.layers"), "module    lumen-control\n", ""),
     "wiring_play6_start": ("apps/LumenProjector/core/src/org/lumen/projector/Play6App.java", "            org.lumen.control.android.PhoneRemote.start(app);", "            // no phone remote"),
     "registry_other_vendor": ("tools/control/gen_vcontrol.py", "        if d.get(\"vendor\") != PHONE_VENDOR:\n            continue", "        pass"),
-    "wiring_z9x_twice": ("apps/LumenProjector/core/src/org/lumen/projector/App.java", "        org.lumen.control.android.PhoneRemote.start(this);", "        org.lumen.control.android.PhoneRemote.start(this);\n        org.lumen.control.android.PhoneRemote.start(this);"),
+    "wiring_z9x_twice": (MODULE_LIST, "        org.lumen.control.android.PhoneRemote.start(app);", "        org.lumen.control.android.PhoneRemote.start(app);\n        org.lumen.control.android.PhoneRemote.start(app);"),
 }
 
 # copied for real into every scratch tree (the rest is symlinked: the test only reads it)

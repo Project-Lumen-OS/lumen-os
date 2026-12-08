@@ -100,6 +100,33 @@ class DlpPowerTest {
     }
 
     @Test
+    void aSleepBeforeTheDelayedLightSendsNothingAndTheNextWakeLights() {
+        power.sleep();
+        hal.flagValue = "1";
+        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
+        hal.calls.clear();
+        hal.log.clear();
+        power.wakeAborted();
+        assertThat(hal.log).containsExactly("sleep before the light came back: nothing sent");
+        assertThat(power.sleep()).isFalse();
+        assertThat(hal.calls).isEmpty();
+        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
+        power.lightOn();
+        assertThat(hal.calls).containsExactly("put 470 1", "put 205 1").inOrder();
+    }
+
+    @Test
+    void withoutTheRealWakeCheckEveryWakeLightsAgain() {
+        DlpPower lumen = new DlpPower(hal, hal, log -> { }, false);
+        lumen.sleep();
+        assertThat(hal.flagValue).isEqualTo("0");
+        hal.calls.clear();
+        assertThat(lumen.wake()).isEqualTo(DlpWake.LIGHT);
+        lumen.lightOn();
+        assertThat(hal.calls).containsExactly("put 470 1", "put 205 1").inOrder();
+    }
+
+    @Test
     void aWakeWithTheKernelFlagStillZeroIsNoRealWake() {
         power.sleep();
         hal.calls.clear();

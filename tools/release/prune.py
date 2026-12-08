@@ -16,7 +16,9 @@ KEEP (everything else is deleted, drafts included):
     (STABLES of the repository), the current beta (the newest pre-release newer than that stable) and the one before
     it (the build the current delta starts from, the fallback for units one step behind); a hollow release (no files
     left) never counts as one.
-Nothing in here names a model: a line is the tag's prefix, a channel is a non-version tag with update-*.json files.
+Nothing in here names a model: a line is the tag's prefix, a channel is a non-version tag with update-*.json files. A
+lumen-os tag of a registry model is that model's line under every slug it had (naming.of_tag: a model whose slug
+changed keeps its old tags as one line with the new ones).
 
 apply deletes only what is proven archived: INDEX.tsv (columns repo, tag, asset, size, sha256) must hold the saved
 release.json of every release and every one of its files with GitHub's size and sha256 digest. The plan is computed
@@ -76,9 +78,23 @@ def resolve_templates(doc, manifests, where, out):
             resolve_templates(v, manifests, where, out)
 
 
-def decide(releases, latest, refs):
-    """releases: repo -> [API release], latest: repo -> Latest tag, refs: (repo, tag) -> {where}.
-    Returns [(repo, tag, keep, why, release)] for every release."""
+def registry_line(repo, tag, prefix):
+    """the line of a version tag: in lumen-os the model it belongs to (tools/release/naming.py, old slugs included),
+    else its prefix"""
+    if repo == "lumen-os":
+        if not hasattr(registry_line, "naming"):
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import naming
+            registry_line.naming = naming
+        o = registry_line.naming.of_tag(tag)
+        if o:
+            return "model " + o[0]
+    return prefix
+
+
+def decide(releases, latest, refs, line_of=registry_line):
+    """releases: repo -> [API release], latest: repo -> Latest tag, refs: (repo, tag) -> {where}, line_of(repo, tag,
+    prefix) the line of a version tag. Returns [(repo, tag, keep, why, release)] for every release."""
     out = []
     for repo, rels in sorted(releases.items()):
         conf = REPOS.get(repo, {"stables": 1, "betas": 2})
@@ -93,7 +109,7 @@ def decide(releases, latest, refs):
                 if not r["draft"]:
                     keep.setdefault(t, []).append("update channel" if channel(r) else "not a version tag")
                 continue
-            lines.setdefault(p[0], []).append((p[1], r))
+            lines.setdefault(line_of(repo, t, p[0]), []).append((p[1], r))
         for line, vs in sorted(lines.items()):
             vs.sort(key=lambda x: x[0])
             stable = [(k, r) for k, r in vs if not r["draft"] and not r["prerelease"]]

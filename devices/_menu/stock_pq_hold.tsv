@@ -24,6 +24,7 @@ H0062	TITAN V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig
 H0063	TITAN V1.3.38	yes	yes	yes	~/h0063fw1338/new/fs/xgimiconfig
 G0155	RS30 Ultra Max V1.1.42	yes	yes	yes	~/devices/g0170_mt9681/ref/g0155_v1142_xgimiconfig (rbe rows 47 / 48)
 G0170	RS30 Ultra V1.2.5	yes	no	yes	~/devices/g0170_mt9681/work/fs/xgimiconfig
+G0169	RS30 Ultra Flagship V1.1.66	yes	yes	yes	the Mac, ~/lumen-build-tmp/release-fu-1207/g169fw (xgimiconfig of the official v1.1.66 FULL OTA XGIMI_HORSEPOPULAR_XR06C_FULL_V1.1.66.zip (xgimiconfig partition, sha256 = its payload hash 01a78529); G0169/pq/xgimipq.db -> ../../G0155/pq/xgimipq.db, rbe rows 47 / 48)
 G0171	RS30 Pro Flagship V1.2.11	yes	yes	yes	~/devices/g0171_fw/v1211/fs/xgimiconfig (official FULL OTA, rbe rows 47 / 48)
 G0114	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig (XR08C_FULL_V1.2.27)
 G0115	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig

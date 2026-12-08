@@ -89,6 +89,89 @@ def framework_of(root, models):
     return {c: layered.effective(os.path.join(root, "devices", c, "build.conf")).get("framework") for c in models}
 
 
+def libs_cases():
+    """put_libs: the native libs of a pinned app put into the tree of a commit, main's (the commit's pin record names
+    them, taken by sha256 from the pin, the checkout or a sibling worktree) or the pin's own; a real git repo, no build"""
+    import hashlib
+    import zipfile
+    sys.path.insert(0, os.path.join(G, "tools", "release"))
+    import gate as g
+    with tempfile.TemporaryDirectory(prefix="gate_libs_") as t:
+        repo, d = os.path.join(t, "repo"), os.path.join(t, "at")
+        lib = "apps/air/lib/arm64-v8a/liba.so"
+        h = lambda b: hashlib.sha256(b).hexdigest()
+        subprocess.run(["git", "init", "-q", repo], check=True)
+        os.makedirs(os.path.join(repo, "devices/_baseline/arch"))
+        os.makedirs(os.path.join(repo, "devices/m1/pins"))
+        with zipfile.ZipFile(os.path.join(repo, "devices/m1/pins/Air.apk"), "w") as z:
+            z.writestr("classes.dex", b"dex")
+            z.writestr("lib/arm64-v8a/liba.so", b"pinlib")
+
+        def commit(rows):
+            open(os.path.join(repo, "devices/_baseline/arch/m1.ok"), "w").write(
+                "# gate.py pins --record\n" + "".join("%s  %s\n" % r for r in rows))
+            os.makedirs(os.path.join(repo, "apps/air/src"), exist_ok=True)
+            open(os.path.join(repo, "apps/air/src/A.java"), "w").write("class A {}\n")
+            subprocess.run(["git", "-C", repo, "add", "devices", "apps/air/src"], check=True)
+            subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "r"],
+                           check=True)
+            return subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        c_main = commit([(h(b"mainlib"), lib), (h(b"src"), "apps/air/src/A.java")])
+        c_pin = commit([(h(b"pinlib"), lib)])
+        c_none = commit([(h(b"src"), "apps/air/src/A.java")])
+        p = g.PinRun.__new__(g.PinRun)
+        p.root, p.folder, p.record, p.red = repo, "devices/m1/pins", "devices/_baseline/arch/m1.ok", 0
+        p.log = open(os.path.join(t, "log"), "w")
+        top = os.path.join(d, "apps/air/lib")
+        os.makedirs(os.path.join(top, "x86"))
+        open(os.path.join(top, "x86/stale.so"), "w").write("stale")
+        got = lambda: {os.path.relpath(os.path.join(r, f), top): open(os.path.join(r, f), "rb").read()
+                       for r, _, fs in os.walk(top) for f in fs}
+        ok(not p.put_libs(d, "apps/air", "Air", c_main, True) and p.red == 1,
+           "put_libs: red when main's library is neither in the pin nor in a checkout")
+        os.makedirs(os.path.dirname(os.path.join(repo, lib)))
+        open(os.path.join(repo, lib), "wb").write(b"oldlib")   # another build of the library at that path
+        p.red = 0
+        ok(not p.put_libs(d, "apps/air", "Air", c_main, True) and p.red == 1,
+           "put_libs: red when the file at that path is another library (sha256 differs)")
+        open(os.path.join(repo, lib), "wb").write(b"mainlib")   # untracked, as kt inputs fill leaves it
+        os.chmod(os.path.join(repo, lib), 0o755)
+        mode = lambda: os.stat(os.path.join(d, lib)).st_mode & 0o777
+        p.red = 0
+        ok(p.put_libs(d, "apps/air", "Air", c_main, True) and p.red == 0 and got() == {"arm64-v8a/liba.so": b"mainlib"}
+           and mode() == 0o755, "put_libs: main's library by its sha256 from the checkout with its mode, the tree's old "
+           "lib/ gone", str(got()))
+        ok(p.put_libs(d, "apps/air", "Air", c_main, False) and got() == {"arm64-v8a/liba.so": b"pinlib"},
+           "put_libs: the pin's own lib/ when the pin is rebuilt", str(got()))
+        ok(p.put_libs(d, "apps/air", "Air", c_pin, True) and got() == {"arm64-v8a/liba.so": b"pinlib"} and
+           mode() == 0o600, "put_libs: main's library from the pin when the sha256 matches, with the entry's mode",
+           str(got()))
+        os.remove(os.path.join(repo, lib))
+        sib = os.path.join(t, "sib")
+        subprocess.run(["git", "-C", repo, "worktree", "add", "-q", "--detach", sib, c_main], check=True)
+        os.makedirs(os.path.dirname(os.path.join(sib, lib)))
+        open(os.path.join(sib, lib), "wb").write(b"mainlib")
+        ok(p.put_libs(d, "apps/air", "Air", c_main, True) and p.red == 0 and got() == {"arm64-v8a/liba.so": b"mainlib"},
+           "put_libs: main's library from a sibling worktree", str(got()))
+        ok(not p.put_libs(d, "apps/air", "Air", c_none, True) and p.red == 1,
+           "put_libs: red when the commit's pin record names no library of the app")
+        # at_commit wires it: before the build the commit's tree takes main's libs (MAIN) or the pin's
+        os.makedirs(os.path.join(repo, "tools/devices"))
+        open(os.path.join(repo, "tools/devices/assemble_app.py"), "w").write('print("apps/air")\n')
+        p.w, p.spec, p.red, seen = os.path.join(t, "w"), {"native": ["Air"]}, 0, []
+        os.makedirs(p.w)
+        p.src_of = lambda tree, n, out: os.path.join(tree, "apps/air")
+
+        def build(tree, src, out, vc, vn, key, bdir):
+            seen.append(open(os.path.join(tree, lib), "rb").read())
+            open(out, "wb").write(seen[-1])
+            return True
+        p.build = build
+        a, b = p.at_commit("Air", c_main, "1", "1.0", "", main=True), p.at_commit("Air", c_main, "1", "1.0", "")
+        ok(seen == [b"mainlib", b"pinlib"] and (a, b) == (h(b"mainlib"), h(b"pinlib")) and p.red == 0,
+           "at_commit: the tree of a commit builds with main's libs or the pin's", str(seen))
+
+
 def pending_cases():
     """the pending pin rows (gate.py pending, the records round's drain): the guard, a moved next.tsv row with its
     proof, a new row, the red cases, and the order of the rows' commits; in process, builds stubbed (no SDK, fast)"""
@@ -138,17 +221,21 @@ def pending_cases():
         w = os.path.join(t, "w")
         os.makedirs(w)
         calls = []   # (app, commit, key) of every stubbed build at a commit
+        libs = []    # (app, commit, main): whose native libs each stubbed build took (main's at that commit, the pin's)
 
         def run(builds):
             p = g.PinRun.__new__(g.PinRun)
             p.root, p.c, p.folder, p.w, p.red, p.moves = t, "m1", folder, w, 0, {}
+            p.spec = {"native": ["Z9xAirPlay"]}
             p.pend = [["Z9xHome", "one", "B0"], ["*", "two", "B1"]]
             p.log = open(os.path.join(w, "log"), "w")
             del calls[:]
+            del libs[:]
 
-            def at_commit(n, cm, vc, vn, key):
+            def at_commit(n, cm, vc, vn, key, main=False):
                 calls.append((n, cm, key))
-                src = builds.get((n, cm))
+                libs.append((n, cm, main))
+                src = builds.get((n, cm, main), builds.get((n, cm)))
                 if not src:
                     return ""
                 shutil.copy(src, os.path.join(w, n + ".at.apk"))
@@ -185,6 +272,36 @@ def pending_cases():
         p = run({("Z9xSetup", "B0"): base_home})
         p.move("Z9xSetup", "9", "1.0", "", "", head_setup, "B0")
         ok(p.red == 1 and not p.moves, "drain: red for a new row when the base does not rebuild the pin")
+        # a native app (input spec 'native'): main's base builds with the libs main recorded there, the pin with its
+        # own lib/ (the library moved on main after the release: the pin's lib/ is not main's)
+        pin_air = apk(folder + "/Z9xAirPlay.apk", classes_dex="air", lib_so="pinlib")
+        base_air = apk("base_air.apk", classes_dex="air2", lib_so="mainlib")
+        wrong_air = apk("wrong_air.apk", classes_dex="air2", lib_so="pinlib")
+        head_air = apk("head_air.apk", classes_dex="air3", lib_so="newlib")
+        open(os.path.join(t, folder, "PINS.sha256"), "a").write("%s  Z9xAirPlay.apk\n" % sha(pin_air))
+        open(nx, "a").write("Z9xAirPlay\tPINA\t%s\tolder reasons\n" % sha(base_air))
+        built = {("Z9xAirPlay", "B0", True): base_air, ("Z9xAirPlay", "B0", False): wrong_air,
+                 ("Z9xAirPlay", "PINA", False): pin_air, ("Z9xAirPlay", "PINA", True): wrong_air}
+        p = run(built)
+        p.move("Z9xAirPlay", "8", "1.0", "", "", head_air, "B0")
+        ok(p.red == 0 and p.moves.get("Z9xAirPlay", ())[:2] == ("PINA", sha(head_air)) and
+           "differ from the B0 build: classes.dex, lib.so" in p.moves["Z9xAirPlay"][2] and
+           libs == [("Z9xAirPlay", "B0", True), ("Z9xAirPlay", "PINA", False)],
+           "drain: a native app's base builds with main's libs, its pin with the pin's", open(
+               os.path.join(w, "log")).read() + str(libs))
+        open(nx, "w").write("# next\nZ9xHome\tPINC\t%s\tolder reasons\n" % sha(base_home))
+        p = run({("Z9xAirPlay", "B0", True): pin_air, ("Z9xAirPlay", "B0", False): pin_air})
+        p.move("Z9xAirPlay", "8", "1.0", "", "", head_air, "B0")
+        ok(p.red == 0 and p.moves.get("Z9xAirPlay", ())[:2] == ("B0", sha(head_air)) and
+           libs == [("Z9xAirPlay", "B0", True), ("Z9xAirPlay", "B0", False)],
+           "drain: a new row of a native app rebuilds its pin at the base with the pin's libs", str(libs))
+        p = run({("Z9xAirPlay", "B0", True): pin_air, ("Z9xAirPlay", "B0", False): wrong_air})
+        p.move("Z9xAirPlay", "8", "1.0", "", "", head_air, "B0")
+        ok(p.red == 1 and not p.moves, "drain: red for a native app's new row when the pin does not rebuild there")
+        os.remove(os.path.join(t, folder, "Z9xAirPlay.apk"))
+        open(os.path.join(t, folder, "PINS.sha256"), "w").write("%s  Z9xHome.apk\n%s  Z9xSetup.apk\n" % (
+            sha(pin_home), sha(pin_setup)))
+        libs_cases()
         # the oldest commit of the rows: the one every other one descends from
         repo = os.path.join(t, "repo")
         subprocess.run(["git", "init", "-q", repo])

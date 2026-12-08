@@ -32,6 +32,8 @@
     <key keyCode="KEYCODE_TV_INPUT" component="org.lumen.x50.projector/.KeyReceiver" />
     <!-- t11: the gear key opens the X50 projector menu (apps/X50Projector KeyReceiver) -->
     <key keyCode="KEYCODE_SETTINGS" component="org.lumen.x50.projector/.KeyReceiver" />
+    <!-- the stock gear MOVE_HOME of any input device (stock xgimi_action_config.xml keycode 122): the gear -->
+    <key keyCode="KEYCODE_MOVE_HOME" component="org.lumen.x50.projector/.KeyReceiver" />
     <key keyCode="KEYCODE_PAIRING" component="com.android.tv.settings/.GlobalKeyReceiver" dispatchWhenNonInteractive="true" />
 
     <!-- org.lumen.tvinput: the direct HDMI keys -->

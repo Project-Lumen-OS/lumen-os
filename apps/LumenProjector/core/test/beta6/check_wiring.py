@@ -13,7 +13,7 @@ HB = os.path.abspath(os.path.join(HERE, "..", ".."))
 # the one projector app: an HB source is in this folder (or the assembled tree of
 # build.sh), in the HB family adapter or in the core
 GSI_ROOT = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
-SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"),
+SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"), os.path.join(GSI_ROOT, "vendors/xgimi/hal/gmpf"),
              os.path.join(GSI_ROOT, "apps/LumenProjector/core"))
 
 
@@ -148,8 +148,9 @@ fam = open(src_of("org/lumen/projector/Family.java"), encoding="utf-8").read()
 ok("str notice: KeyReceiver before PowerUi (the family's strNoticeKey, then its powerKey)", 0 <= i1 < i2
    and "if (STR_NOTICE) org.lumen.projector.power.StrNotice.onGlobalKey(ctx, ev);" in fam
    and "return org.lumen.projector.power.PowerUi.onGlobalKey(ctx, intent, ev);" in fam)
-apsrc = open(src_of("org/lumen/projector/App.java"), encoding="utf-8").read()
-ok("str notice: installed after PowerPolicy", 0 <= apsrc.find("PowerPolicy.install(this)") < apsrc.find("StrNotice.install(this)"))
+# the gmpf families' module list (ONE_PROJECTOR step 5: App asks Family.startModules, the HB family runs GmpfModules)
+apsrc = open(src_of("org/lumen/projector/GmpfModules.java"), encoding="utf-8").read()
+ok("str notice: installed after PowerPolicy", 0 <= apsrc.find("PowerPolicy.install(app)") < apsrc.find("StrNotice.install(app)"))
 for loc in LOCALES:
     # the notice and its texts are core classes since the one projector app (res strings_str.xml)
     f = next((p for p in (os.path.join(HB, "..", "LumenProjector", "core", "res", loc, "strings_str.xml"),

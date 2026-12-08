@@ -1,5 +1,6 @@
 # Vendor_0508_Product_0111.kl of the stock JMGO vendor (dump_reader.py keylayouts): the lines whose key label the Lumen
-# system knows; dropped: CUSTOM_KEY FAST_MENU FOUCS_POSITIVE FOUCS_REVERSE JMGO_POWER JMGO_STATUS LUNA_SLEEP MIC_KEY NEW_LUNA
+# system knows; dropped: CUSTOM_KEY FOUCS_POSITIVE FOUCS_REVERSE LUNA_SLEEP MIC_KEY NEW_LUNA
+# JMGO keys under the Lumen label of their stock action (vendors/jmgo/keylayout_map.tsv): FAST_MENU=SETTINGS JMGO_POWER=POWER JMGO_STATUS=POWER
 # Copyright (C) 2010 The Android Open Source Project
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -137,6 +138,7 @@ key 111   FORWARD_DEL
 key 113   VOLUME_MUTE
 key 114   VOLUME_DOWN
 key 115   VOLUME_UP
+key 116   POWER
 key 117   NUMPAD_EQUALS
 # key 118 "KEY_KPPLUSMINUS"
 key 119   BREAK
@@ -247,9 +249,11 @@ key 217   ASSIST
 key 224   BRIGHTNESS_DOWN
 key 225   BRIGHTNESS_UP
 key 226   HEADSETHOOK
+key 259   SETTINGS
 key 260   BUTTON_5
 key 261   BUTTON_6
 key 263   BUTTON_8
+key 265   POWER
 key 266   BUTTON_11
 key 267   BUTTON_12
 key 268   BUTTON_13

@@ -17,6 +17,22 @@ package org.lumen.menu;
  * and does not go through this class. Plain Java, no Android types: one instance per receiver, main thread only.
  */
 public final class GearPress {
+    /** KeyEvent.KEYCODE_SETTINGS: Lumen's gear (the projector remotes' gear in the Lumen key layouts). */
+    public static final int SETTINGS = 176;
+    /**
+     * KeyEvent.KEYCODE_MOVE_HOME: the stock gear. The stock key layouts give the projector remotes' gear this code, and
+     * the stock firmware's vendor key table (keycode 122, short press: the settings menu) acts on it from ANY input
+     * device, so a third-party Bluetooth remote whose menu key sends the HID keyboard Home (0x4A, Linux KEY_HOME 102,
+     * Generic.kl MOVE_HOME) opens the settings menu on stock (AVS 2026-12-07, Sofabaton U3). Lumen routes it as a
+     * global key and takes it as the gear.
+     */
+    public static final int STOCK_GEAR = 122;
+
+    /** The gear's code for a global key: the stock gear from any device becomes Lumen's gear, every other code stays. */
+    public static int code(int keyCode) {
+        return keyCode == STOCK_GEAR ? SETTINGS : keyCode;
+    }
+
     /** downTime of the armed press, -1 when none. */
     private long downTime = -1;
     /** The armed press already fired its long press. */

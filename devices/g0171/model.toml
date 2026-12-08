@@ -5,6 +5,8 @@ extends = 'vendors/xgimi/lines/rs30-flagship'
 [facts]   # given by more than one kind of this folder
 model = 'G0171'
 codename = 'g0171'
+name = 'XGIMI RS30 Pro Flagship'
+slug = 'rs30proflagship'
 
 [device]
 # Lumen OS device registry: XGIMI RS30 Pro 旗舰版 (Flagship edition, G0171, Lumen codename g0171; devices/g0171/README.md).
@@ -22,7 +24,7 @@ codename = 'g0171'
 # input of the image is the same on both, its gmpf table, blobs, vendor policy, kernel config, model files and tree).
 # TRIAL ONLY, as the G0155: no computer installer profile, no install for good, no OTA, no release channel.
 codename = { fact = 'codename' }
-name = 'XGIMI RS30 Pro Flagship'
+name = { fact = 'name' }
 models = 'G0171'
 vendor_firmware = 'v1.2.11 v1.1.66'
 app_prefix = 'G0171'
@@ -49,8 +51,8 @@ budget = '3036237824'
 # the stock kernel: the official boot.img of XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip (sha256 b71d4bb4...6497)
 'var.KBOOT' = '{DUMP}/img/boot.img'
 # the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
-'var.TAGP' = 'rs30proflagship'
-'var.NAME' = 'XGIMI RS30 Pro Flagship'
+'var.TAGP' = { fact = 'slug' }
+'var.NAME' = { fact = 'name' }
 'var.MODEL' = 'G0171'
 'var.PRODUCT' = 'Product_athena35profs'
 'var.ALLOWF' = 'g0171_blobs_allow.txt'
@@ -61,7 +63,7 @@ budget = '3036237824'
 # Trial only, as the RS30 Ultra Max G0155: no update channel, no install for good; the release ships the trial image as
 # system_dsu.img (what trial.sh checks), SHA256SUMS signed with this model's OTA key. The slug is the name's
 # (tools/release/naming.py --slug "XGIMI RS30 Pro Flagship" G0171).
-tag = 'rs30proflagship-{version}'
+tag = { fact = 'slug', suffix = '-{version}' }
 image = 'system_dsu.img'
 certs = 'devices/g0171/certs/ota.x509.pem devices/g0171/certs/ota_next.x509.pem'
 # The way back (Settings > About > Back to the XGIMI system): each stock version goes back with its own official XGIMI

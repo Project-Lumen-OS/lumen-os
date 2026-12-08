@@ -39,10 +39,11 @@ has "$QPC" 'int hk = ok ? SoundState.hint(in.soundProcess, in.dtsOn, in.soundPat
 has "$ZF" 'SoundResult r = SoundProfiles.apply(app, g, prof);' "the choice no longer goes through SoundProfiles.apply (44 + 27)"
 # ---- audio device callbacks only through AudioPorts (no 100 ms listAudioPorts loop while the policy is down)
 users=$(grep -rlF 'registerAudioDeviceCallback(' "$SRC" --include=*.java | sed "s|$SRC/||" | sort | tr '\n' ' ')
-# (cec/EarcLink registers its own, but EarcLink.install runs only from App through AudioPorts.whenUp, checked below)
+# (cec/EarcLink registers its own, but EarcLink.install runs only from the gmpf families' module list GmpfModules, which
+# App runs through Family.startModules, behind AudioPorts.whenUp, checked below)
 [ "$users" = "audio/AudioPorts.java cec/EarcLink.java " ] || fail "registerAudioDeviceCallback outside AudioPorts: $users"
 callers=$(grep -rlF 'EarcLink.install(' "$SRC" --include=*.java | sed "s|$SRC/||" | sort | tr '\n' ' ')
-[ "$callers" = "App.java " ] || fail "EarcLink.install called from: $callers(want App.java, through AudioPorts.whenUp)"
+[ "$callers" = "GmpfModules.java " ] || fail "EarcLink.install called from: $callers(want GmpfModules.java, through AudioPorts.whenUp)"
 grep -rlF 'registerAudioPortUpdateListener(' "$SRC" --include=*.java && fail "an audio port listener outside AudioPorts"
 n=$(grep -c 'Family.registerAudioDevices(sApp, new AudioDeviceCallback() {' "$SRC/audio/AudioOutputChoice.java")
 [ "$n" = 1 ] || fail "AudioOutputChoice: $n callbacks through the family (want 1)"
@@ -53,12 +54,13 @@ n=$(grep -c 'Family.registerAudioDevices(app, cb, h, "AudioPathReporter");' "$SR
 n=$(grep -c 'AudioPorts.registerDeviceCallback(app, cb, h, tag);' "$G/vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java")
 [ "$n" = 1 ] || fail "Z9X Family: $n device callbacks through AudioPorts (want 1)"
 ZFAM="$G/vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java"
-grep -qF 'Family.whenAudioUp(this, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(this));' "$SRC/App.java" \
+grep -qF 'Family.whenAudioUp(app, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(app));' "$SRC/GmpfModules.java" \
   && grep -qF 'AudioPorts.whenUp(app, new Handler(android.os.Looper.getMainLooper()), tag, r);' "$ZFAM" \
   || fail "EarcLink installed before the audio policy answers"
-n=$(grep -c 'EarcLink.install(' "$SRC/App.java" || true)
-[ "$n" = 1 ] && grep 'EarcLink.install(' "$SRC/App.java" | grep -qF 'Family.whenAudioUp(this, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(this));' \
-  || fail "EarcLink installed outside the family's whenAudioUp ($n calls in App)"
+n=$(grep -c 'EarcLink.install(' "$SRC/GmpfModules.java" || true)
+[ "$n" = 1 ] && grep 'EarcLink.install(' "$SRC/GmpfModules.java" | grep -qF 'Family.whenAudioUp(app, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(app));' \
+  || fail "EarcLink installed outside the family's whenAudioUp ($n calls in GmpfModules)"
+grep -qF 'Family.startModules(this);' "$SRC/App.java" || fail "App does not run its family's modules (Family.startModules)"
 has "$AP" 'next = AudioPortRules.backoffMs(sFailures);' "probe delay not from AudioPortRules.backoffMs"
 has "$AP" 'boolean up = AudioPortRules.policyUp(outputs);' "policy check not from AudioPortRules.policyUp"
 has "$AP" 'sProbe.postDelayed(AudioPorts::probe, next);' "no back-off between probes"

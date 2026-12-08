@@ -4,11 +4,13 @@ extends = 'vendors/xgimi/firmware/rs20-1.6.52'
 
 [facts]   # given by more than one kind of this folder
 codename = 'g0079'
+name = 'XGIMI RS 20 Plus Highlight'
+slug = 'rs20plushighbrightness'
 
 [device]
 # XGIMI RS 20 Plus Highlight (G0079, stock Product_athenasupreme, USB file XGIMI_HORSEPOPULAR_XR03A3.bin): the model keys only (devices/g0079/stock.tsv).
 codename = { fact = 'codename' }
-name = 'XGIMI RS 20 Plus Highlight'
+name = { fact = 'name' }
 models = 'G0079'
 app_prefix = 'Rs20PlusHb'
 installer_id = 'rs20plushb'
@@ -18,9 +20,9 @@ installer_id = 'rs20plushb'
 # (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
 codename = { fact = 'codename' }
 model = 'G0079'
-'var.NAME' = 'XGIMI RS 20 Plus Highlight'
+'var.NAME' = { fact = 'name' }
 'var.MODEL' = 'G0079'
-'var.TAGP' = 'rs20plushighbrightness'
+'var.TAGP' = { fact = 'slug' }
 'var.PREFIX' = 'rs20plushighbrightness'
 # the stock firmware of this model (devices/g0079/stock.tsv) and its model prop file
 'var.FW' = 'v1652'
@@ -31,7 +33,7 @@ model = 'G0079'
 # Lumen Installer catalog data of the RS 20 Plus Highlight (G0079), tools/devices/installer_catalog.py: trial only
 # (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
 # (devices/g0079/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.52/stock.tsv folder).
-tag = 'rs20plushighbrightness-{version}'
+tag = { fact = 'slug', suffix = '-{version}' }
 image = 'system_dsu.img'
 certs = 'devices/g0079/certs/ota.x509.pem devices/g0079/certs/ota_next.x509.pem'
 restore_file = 'XGIMI_HORSEPOPULAR_XR03A3.bin'

@@ -1,0 +1,15 @@
+# Recipe of the one projector app on the JMGO KD11CN (assemble_app.py): the shared modules of every projector app,
+# the core by the list of its vendor-neutral files (JmgoProjector.core),
+# the JMGO HIDL family adapter (Family, HalController, the module list, the menu adapter) and JMGO's HAL bridge
+# jmgo-shark, the manifest as the core one plus this model's patch.
+app       JmgoProjector
+# the shared colour tokens of the core theme
+file      apps/core/lumen-ui/share/tokens.xml res/values/z9x_tokens.xml
+include   apps/LumenProjector/app.modules
+module    jmgo-shark
+base      vendors/jmgo/hal/jmgo-hidl
+base      apps/LumenProjector/core devices/kd11cn/app/JmgoProjector.core
+feature   no-family-pages
+# sharedUserId system as stock's hippo, no component of a class this app lacks (assemble_app.py rule 10)
+patch     devices/kd11cn/app/JmgoProjector.manifest.diff
+skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store

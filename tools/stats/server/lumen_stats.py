@@ -108,11 +108,15 @@ FAMILIES = {
         "G0124": "g0124",
         "G0125": "g0125",
         "G0155": "g0155",
+        "G0169": "g0169",
         "G0170": "g0170",
         "G0171": "g0171",
         "H0061": "h0061",
         "H0062": "h0062",
         "H0063": "h0063"
+    },
+    "kd11cn": {
+        "KD11CN": "kd11cn"
     }
 }
 NAMES = {
@@ -136,13 +140,51 @@ NAMES = {
     "g0124": "XGIMI RS30 Pro Max",
     "g0125": "XGIMI RS30 Pro",
     "g0155": "XGIMI RS30 Ultra Max Flagship",
+    "g0169": "XGIMI RS30 Ultra Flagship",
     "g0170": "XGIMI RS30 Ultra Highlight",
     "g0171": "XGIMI RS30 Pro Flagship",
     "goat_elegant": "XGIMI Z9X HB",
     "h0061": "XGIMI TITAN Noir",
     "h0062": "XGIMI TITAN Noir Pro",
     "h0063": "XGIMI TITAN Noir Max",
-    "horse_popular": "XGIMI Z9X"
+    "horse_popular": "XGIMI Z9X",
+    "kd11cn": "JMGO N5S Ultra Max"
+}
+LABELS = {
+    "dragon_healthy": "XGIMI Play 6 (G0058)",
+    "g0058": "XGIMI Play 6 (G0058)",
+    "g0063": "XGIMI RS 20 Plus (G0063)",
+    "g0067": "XGIMI RS 20 Ultra (G0067)",
+    "g0077": "XGIMI RS 20 Pro Master (G0077)",
+    "g0078": "XGIMI RS 20 Ultra Master (G0078)",
+    "g0079": "XGIMI RS 20 Plus Highlight (G0079)",
+    "g0082": "XGIMI Z9X (G0082)",
+    "g0086": "XGIMI RS 20 Plus New (G0086)",
+    "g0087": "XGIMI RS 20 (G0087)",
+    "g0088": "XGIMI RS 20 Pro (G0088)",
+    "g0089": "XGIMI RS 20 Pro Max Highlight (G0089)",
+    "g0100": "XGIMI X50 Ultra Max (G0100)",
+    "g0104": "XGIMI AURA 3 Max (G0104)",
+    "g0109": "XGIMI MIRA 4K (G0109)",
+    "g0110": "XGIMI MIRA 4K Pro (G0110)",
+    "g0111": "XGIMI X50 Ultra (G0111)",
+    "g0114": "XGIMI RS30 Ultra (G0114)",
+    "g0115": "XGIMI RS30 Ultra Max (G0115)",
+    "g0118": "XGIMI Z9X Flagship (G0118)",
+    "g0124": "XGIMI RS30 Pro Max (G0124)",
+    "g0125": "XGIMI RS30 Pro (G0125)",
+    "g0130": "XGIMI Z9X HB (G0130)",
+    "g0148": "XGIMI Z9X HB (G0148)",
+    "g0155": "XGIMI RS30 Ultra Max Flagship (G0155)",
+    "g0169": "XGIMI RS30 Ultra Flagship (G0169)",
+    "g0170": "XGIMI RS30 Ultra Highlight (G0170)",
+    "g0171": "XGIMI RS30 Pro Flagship (G0171)",
+    "goat_elegant": "XGIMI Z9X HB (G0130, G0148), XGIMI Z9X Flagship (G0118)",
+    "h0061": "XGIMI TITAN Noir (H0061)",
+    "h0062": "XGIMI TITAN Noir Pro (H0062)",
+    "h0063": "XGIMI TITAN Noir Max (H0063)",
+    "horse_popular": "XGIMI Z9X (G0082)",
+    "kd11cn": "JMGO N5S Ultra Max (KD11CN)"
 }
 # END GENERATED
 CODENAMES = {c for m in FAMILIES.values() for c in m.values()}
@@ -395,7 +437,7 @@ class Store:
             d = today(t)
             out = {"generated": datetime.datetime.fromtimestamp(t, datetime.timezone.utc).isoformat(
                 timespec="seconds"), "day": d.isoformat(), "schema": SCHEMA_VERSION,
-                "geo": "IP Geolocation by DB-IP (db-ip.com)", "names": NAMES, "active": {}}
+                "geo": "IP Geolocation by DB-IP (db-ip.com)", "names": NAMES, "labels": LABELS, "active": {}}
             for n in (7, 30):
                 since = (d - datetime.timedelta(days=n - 1)).isoformat()
                 # each projector once, at its latest row in the window (on that day the installed system before a

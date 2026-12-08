@@ -93,9 +93,32 @@ public final class Family {
         MotorController.stopIfAny();
     }
 
-    /** KeyReceiver: the focus motor of the focus step keys (p6-motor; nothing moves before the start gate). */
-    static MotorController motor(Context ctx) {
-        return MotorController.get(ctx);
+    /** KeyReceiver: a focus step key down (dir: stock LEFT 1, RIGHT 0) on the focus motor (p6-motor; nothing moves
+     *  before the start gate): the first press starts it, a repeat feeds its 700 ms watchdog. */
+    static void focusStep(Context ctx, int dir, boolean firstDown) {
+        MotorController motor = MotorController.get(ctx);
+        if (firstDown) motor.start(dir);
+        else motor.feed();
+    }
+
+    /** mem.MemoryGuard: this boot's id (its once-per-boot work is stored with it). */
+    public static String bootId() {
+        return Hal.bootId();
+    }
+
+    /** KeyReceiver: the eye mask's key rule (eye.EyeGuard): true = the key is the mask's. */
+    static boolean eyeKey(android.view.KeyEvent ev) {
+        return org.lumen.projector.eye.EyeGuard.onGlobalKey(ev);
+    }
+
+    /** KeyReceiver: the stock Turn off screen of this family (the menu's LampOff over power/LampOffHal). */
+    static org.lumen.menu.LampOff lampOff(Context ctx) {
+        return org.lumen.projector.power.LampOffHal.get(ctx);
+    }
+
+    /** KeyReceiver: the Focus key's manual focus screen. */
+    static void openManualFocus(Context ctx) {
+        ManualFocusActivity.open(ctx);
     }
 
     /** KeyReceiver: a focus step key while the start gate is closed or the HAL is not connected: "not ready", true. */

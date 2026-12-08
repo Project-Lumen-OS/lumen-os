@@ -39,15 +39,27 @@ public final class DlpPower {
     private final Shark shark;
     private final Flag flag;
     private final Consumer<String> log;
+    /** stock's "no real wake" check of the kernel flag in {@link #wake} */
+    private final boolean realWakeCheck;
     /** JmgoPowerManager.mSleep */
     private boolean asleep;
     /** BaseDisplayPolicy.enableRefCount: 1 while the light is on after boot */
     private int enableRef = 1;
 
     public DlpPower(Shark shark, Flag flag, Consumer<String> log) {
+        this(shark, flag, log, true);
+    }
+
+    /**
+     * realWakeCheck: whether {@link #wake} asks the kernel flag (stock JmgoPowerManager.wakeUp, which then sends
+     * Android back to sleep). A host whose framework has no such step (Lumen: every Android wake is a wake, the screen
+     * is on) passes false, so the light always follows Android's wake.
+     */
+    public DlpPower(Shark shark, Flag flag, Consumer<String> log, boolean realWakeCheck) {
         this.shark = shark;
         this.flag = flag;
         this.log = log;
+        this.realWakeCheck = realWakeCheck;
     }
 
     /**
@@ -67,13 +79,23 @@ public final class DlpPower {
 
     /** After Android wakes (stock JmgoPowerManager.wakeUp). */
     public synchronized DlpWake wake() {
-        if ("0".equals(flag.read())) {
+        if (realWakeCheck && "0".equals(flag.read())) {
             log.accept("wake: wake flag 0, no real wake: sleep again");
             return DlpWake.SLEEP_AGAIN;
         }
         if (!asleep) return DlpWake.NONE;
         asleep = false;
         return DlpWake.LIGHT;
+    }
+
+    /**
+     * Android sleeps again before the delayed {@link #lightOn} of a {@link DlpWake#LIGHT} wake ran (the host dropped
+     * it): nothing came back on, so the unit is asleep again and nothing is sent (the light and the actuator are still
+     * off from the last {@link #sleep}).
+     */
+    public synchronized void wakeAborted() {
+        asleep = true;
+        log.accept("sleep before the light came back: nothing sent");
     }
 
     /** {@link #WAKE_DELAY_MS} after a {@link DlpWake#LIGHT} wake (stock PowerPolicy.onWakeUp, light part). */

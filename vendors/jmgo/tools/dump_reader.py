@@ -7,11 +7,14 @@ vendors/xgimi/tools/extract.py (the kinds' formats are Lumen's, the reader is th
 
   dump_reader.py stock-facts DUMP [--vendor DIR]   KIND KEY VALUE EVIDENCE rows: props, the fstab, the HALs
   dump_reader.py remotes DUMP --vendor DIR         NAME VENDOR_ID PRODUCT_ID KEYMAP rows of the stock key layouts
-  dump_reader.py keylayouts --vendor DIR --labels LABELS OUT
+  dump_reader.py keylayouts --vendor DIR --labels LABELS [--map MAP] OUT
                                                    every stock key layout with the lines whose key label the
                                                    Lumen system knows (LABELS: one KEYCODE name a line, from the
                                                    base's framework); a JMGO label (JMGO_STATUS, FOUCS_POSITIVE...)
-                                                   would make Android refuse the whole file
+                                                   would make Android refuse the whole file. MAP (vendors/jmgo/
+                                                   keylayout_map.tsv): JMGO LABEL<TAB>Lumen LABEL rows, the JMGO
+                                                   keys whose stock action Lumen gives under a known label; their
+                                                   lines are kept with that label, every other JMGO label dropped
 Exit 0 green, 1 red, 2 usage.
 """
 import argparse
@@ -76,22 +79,43 @@ def remotes(vendor):
     return rows
 
 
-def keylayouts(vendor, labels, out):
+def label_map(path, known):
+    """JMGO label -> Lumen label rows of MAP (comments and blank lines skipped); a target Lumen does not know is red."""
+    m = {}
+    for ln in open(path, encoding="utf-8") if path else ():
+        p = ln.split("\t")
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        if len(p) < 2 or p[1].strip() not in known or p[0] in m:
+            raise ValueError("%s: bad row %r (JMGO label, a label the Lumen system knows, once each)" % (path, ln))
+        m[p[0].strip()] = p[1].strip()
+    return m
+
+
+def keylayouts(vendor, labels, out, mapping=None):
     known = {ln.strip() for ln in open(labels, encoding="utf-8") if ln.strip()}
+    lumen = label_map(mapping, known)
     os.makedirs(out, exist_ok=True)
     n = 0
     for f in sorted(glob.glob(os.path.join(vendor, "usr", "keylayout", "*.kl"))):
-        keep, dropped = [], []
+        keep, dropped, mapped = [], [], []
         for ln in open(f, encoding="utf-8", errors="replace"):
             p = ln.split()
             if p and p[0] == "key":
-                label = p[3] if len(p) > 3 and p[1] == "usage" else (p[2] if len(p) > 2 else "")
-                if label not in known:
+                at = 3 if len(p) > 3 and p[1] == "usage" else 2
+                label = p[at] if len(p) > at else ""
+                if label not in known and label in lumen:
+                    mapped.append("%s=%s" % (label, lumen[label]))
+                    ln = re.sub(r"(?<=\s)%s(?=\s|$)" % re.escape(label), lumen[label], ln, count=1)
+                elif label not in known:
                     dropped.append(label)
                     continue
             keep.append(ln.rstrip("\r\n"))
         head = ["# %s of the stock JMGO vendor (dump_reader.py keylayouts): the lines whose key label the Lumen"
                 % os.path.basename(f), "# system knows; dropped: %s" % (" ".join(sorted(set(dropped))) or "none")]
+        if mapped:
+            head.append("# JMGO keys under the Lumen label of their stock action (vendors/jmgo/keylayout_map.tsv): %s"
+                        % " ".join(sorted(set(mapped))))
         with open(os.path.join(out, "jmgo_" + os.path.basename(f)), "w", encoding="utf-8") as o:
             o.write("\n".join(head + keep) + "\n")
         n += 1
@@ -105,12 +129,13 @@ def main(argv):
     ap.add_argument("out", nargs="?")
     ap.add_argument("--vendor")
     ap.add_argument("--labels")
+    ap.add_argument("--map")
     a = ap.parse_args(argv)
     vendor = a.vendor or (a.arg and os.path.isdir(os.path.join(a.arg, "fs", "vendor")) and os.path.join(a.arg, "fs", "vendor"))
     if a.kind == "keylayouts":
         if not (vendor and a.labels and a.arg):
-            ap.error("keylayouts needs --vendor DIR --labels FILE OUT")
-        print("keylayouts: %d files" % keylayouts(vendor, a.labels, a.arg))
+            ap.error("keylayouts needs --vendor DIR --labels FILE [--map MAP] OUT")
+        print("keylayouts: %d files" % keylayouts(vendor, a.labels, a.arg, a.map))
         return 0
     if not a.arg:
         ap.error("DUMP missing")

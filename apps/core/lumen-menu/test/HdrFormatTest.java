@@ -40,6 +40,15 @@ public final class HdrFormatTest {
             eq(true, res.contains("<string name=\"" + f.label + "\" translatable=\"false\">" + shown[f.ordinal()] + "</string>"),
                     "label " + f.label + " = " + shown[f.ordinal()]);
         }
+        // the quick menu picture tile names every HDR kind after the mode (2026-12-07), SDR stays bare
+        for (HdrFormat f : HdrFormat.values()) eq(f != HdrFormat.SDR, f.namedOnTile(), "tile names " + f);
+        eq(true, res.contains("<string name=\"lumen_m_mode_with_format\" translatable=\"false\">%1$s (%2$s)</string>"),
+                "tile pattern: mode (format)");
+        String mc = new String(Files.readAllBytes(root.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java")),
+                StandardCharsets.UTF_8);
+        eq(true, mc.contains("if (name != null && f != null && f.namedOnTile()) {")
+                && mc.contains("name = app.getString(R.string.lumen_m_mode_with_format, name, named(f.label));")
+                && mc.contains("pic.setValue(name);"), "the picture tile takes the format");
         // the state carries the format; a live update without one keeps the shown one
         MenuState st = MenuState.builder().format(HdrFormat.DOLBY_VISION).build();
         eq(HdrFormat.DOLBY_VISION, st.format(), "format carried");

@@ -127,7 +127,8 @@ has "$GM" 'if (firstPending && sHost.current() == null) {' "auto show over anoth
 has "$GM" 'show(app, port, true);' "auto show not marked first"
 has "$GM" '@Override protected long autoHideMs() { return GmModel.autoHideMs(ctl.first); }' "auto hide not from GmModel"
 has "$GM" 'if (!hdmiPort(port) || !screen) {' "watcher reads the HAL with no HDMI session or the screen off"
-[ $Z9X = 1 ] && has "$SRC/App.java" 'org.lumen.projector.panel.ProjectorMenu.installGameMenu(this);' "App does not install the game menu"
+# the gmpf families' module list installs it (ONE_PROJECTOR step 5: App asks Family.startModules, they run GmpfModules)
+[ $Z9X = 1 ] && has "$SRC/GmpfModules.java" 'org.lumen.projector.panel.ProjectorMenu.installGameMenu(app);' "App does not install the game menu"
 
 if [ $Z9X = 1 ]; then
 # ---- HAL: the new IGmpf2 calls only from GameMenu, with the stock ranges, each write read back

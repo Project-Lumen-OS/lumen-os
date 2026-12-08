@@ -88,6 +88,19 @@ def main():
                                                              ("lumen-os", "gamma-1.0.11") in kept(p2)))
     eq("a reference keeps only its own repository's tag", False, ("lumen-os", "alpha-1.1.0-beta1") in kept(p2))
 
+    # a model whose slug changed: its old and new tags are one line (the registry's line_of), so the build before the
+    # current one is kept under the old slug and nothing older stays behind as a line of its own
+    slugs = [rel("oldname-1.0.10-beta3"), rel("oldname-1.0.10-beta4"), rel("newname-1.0.10-beta5")]
+    p3 = prune.decide({"lumen-os": slugs}, {"lumen-os": ""}, {},
+                      line_of=lambda repo, t, pre: "m" if pre in ("oldname", "newname") else pre)
+    eq("one line under two slugs", [("lumen-os", "newname-1.0.10-beta5"), ("lumen-os", "oldname-1.0.10-beta4")],
+       sorted(kept(p3)))
+    eq("the registry's line: an old tag and a new tag of one model", True,
+       prune.registry_line("lumen-os", "g0114-1.0.10-beta5", "g0114")
+       == prune.registry_line("lumen-os", "rs30ultra-g0114-1.0.10-beta6", "rs30ultra-g0114") == "model g0114")
+    eq("the registry's line: rs30ultra is the G0170's old slug", "model g0170",
+       prune.registry_line("lumen-os", "rs30ultra-1.0.10-beta14", "rs30ultra"))
+
     # refs: release URLs in text, {version} templates through their channel file
     import tempfile
     t = tempfile.mkdtemp(prefix="prune_test.")

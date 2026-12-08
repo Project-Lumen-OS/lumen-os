@@ -80,6 +80,9 @@ if len({c for c, _ in built}) < 8:
 apps = set()
 for p in layers:
     text = read(p)
+    # a recipe's include lines bring the module list of the projector apps (apps/LumenProjector/app.modules)
+    for inc in re.findall(r"^include\s+(\S+)\s*$", text, re.M):
+        text += "\n" + read(os.path.join(G, inc))
     mods = re.findall(r"^module\s+(\S+)\s*$", text, re.M)
     app = re.search(r"^app\s+(\S+)\s*$", text, re.M)
     rel = os.path.relpath(p, G)
@@ -110,6 +113,19 @@ def manifest(a):
     return p
 
 
+def dropped(a):
+    """the recipes of app A take the Back to the XGIMI system screen out by their manifest patch"""
+    for _c, app, rec in assemble_app.all_recipes(G):
+        if app != a:
+            continue
+        for line in open(os.path.join(G, rec) if not os.path.isabs(rec) else rec, encoding="utf-8"):
+            w = line.split("#", 1)[0].split()
+            if len(w) == 2 and w[0] == "patch" and os.path.isfile(os.path.join(G, w[1])) and re.search(
+                    r'^-\s+android:name="org\.lumen\.about\.XgimiSystemActivity"', read(os.path.join(G, w[1])), re.M):
+                return True
+    return False
+
+
 for a in sorted(apps):
     p = manifest(a)
     if not os.path.isfile(p):
@@ -121,7 +137,9 @@ for a in sorted(apps):
             'android:exported="true"' not in prov.group(0):
         fail("%s: the exported provider org.lumen.about (AboutProvider) is missing" % a)
     act = re.search(r'<activity\s[^>]*android:name="org\.lumen\.about\.XgimiSystemActivity"[^>]*>', m, re.S)
-    if not act or 'android:exported="true"' not in act.group(0):
+    if not act and dropped(a):
+        pass   # a model with no XGIMI system to go back to (JMGO KD11CN): its recipe's manifest patch takes the screen out
+    elif not act or 'android:exported="true"' not in act.group(0):
         fail("%s: the exported screen XgimiSystemActivity is missing" % a)
     if 'android:name="android.permission.INTERNET"' not in m:
         fail("%s: no internet permission (the catalog)" % a)

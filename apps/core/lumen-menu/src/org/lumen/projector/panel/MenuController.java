@@ -2916,7 +2916,12 @@ public final class MenuController {
         if (pic != null) {
             String m = ok ? st.get(FeatureId.PICTURE_MODE) : null;
             String over = ok ? st.tile(MenuSpec.PICTURE) : null;
-            pic.setValue(over != null ? over : m == null ? null : tileLabel(FeatureId.PICTURE_MODE, m));
+            CharSequence name = over != null ? over : m == null ? null : tileLabel(FeatureId.PICTURE_MODE, m);
+            HdrFormat f = ok ? st.format() : null;
+            if (name != null && f != null && f.namedOnTile()) {         // "ISF Night (HDR10)", as the full menu names it
+                name = app.getString(R.string.lumen_m_mode_with_format, name, named(f.label));
+            }
+            pic.setValue(name);
         }
         for (String id : new String[]{FeatureId.INPUT.id, MenuSpec.GAME, MenuSpec.SOUND, MenuSpec.PROJECTION}) {
             QpdTile t = card.tile(id);

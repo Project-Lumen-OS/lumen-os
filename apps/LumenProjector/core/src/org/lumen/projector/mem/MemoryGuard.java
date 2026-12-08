@@ -13,7 +13,7 @@ import android.os.SystemClock;
 import android.os.UserHandle;
 import android.util.Log;
 
-import org.lumen.projector.Hal;
+import org.lumen.projector.Family;
 import org.lumen.projector.SafeHandler;
 
 import java.io.BufferedReader;
@@ -184,7 +184,7 @@ public final class MemoryGuard {
     /** P3 (z9x-mem). */
     private static void bootClean(Context app, String why) {
         if (SystemClock.elapsedRealtime() > BOOT_CLEAN_MAX_UPTIME_MS) return;
-        String boot = Hal.bootId();
+        String boot = Family.bootId();
         SharedPreferences p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (boot != null && boot.equals(p.getString(K_CLEANED_BOOT, ""))) return;
         int removed = 0, kept = 0;

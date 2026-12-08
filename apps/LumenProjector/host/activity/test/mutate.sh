@@ -960,7 +960,7 @@ mut q3d_hdmi_read_everywhere "$P/X50ThreeD.java" "if (in.source != null && Audio
 mut q3d_notes_swapped "$P/X50ThreeD.java" 'R_HIGH_FPS = "lumen_m_3d_120hz", R_HDMI_120 = "lumen_m_3d_high_fps";' 'R_HIGH_FPS = "lumen_m_3d_high_fps", R_HDMI_120 = "lumen_m_3d_120hz";'
 mut q3d_failed_read_refuses "$P/X50ThreeD.java" "if (Boolean.FALSE.equals(in.videoPlaying)) return R_NO_VIDEO;" "if (!Boolean.TRUE.equals(in.videoPlaying)) return R_NO_VIDEO;"
 mut q3d_to2d_as_enable "$P/X50ThreeD.java" "return m.to2d ? h.enable3dTo2d(m.format) : h.enable3d(m.format);" "return h.enable3d(m.format);"
-mut q3d_rs30_six "$P/ModelMenu.java" "X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_ULTRA_MAX, GmpfModel.RS30_PRO_FLAGSHIP)," "X50ThreeD.SIX, Family.NONE, GmpfModel.RS30_ULTRA_MAX, GmpfModel.RS30_PRO_FLAGSHIP),"
+mut q3d_rs30_six "$P/ModelMenu.java" "X50ThreeD.FIVE, Family.NONE, GmpfModel.rs30Flagship())," "X50ThreeD.SIX, Family.NONE, GmpfModel.rs30Flagship()),"
 mut q3d_any_model "$P/X50ThreeD.java" "if (m.model.equals(b)) return ModelMenu.of(b).threeD;" "return ModelMenu.of(b).threeD;"
 mut q3d_untrimmed "$P/X50ThreeD.java" 'String b = bootModel == null ? "" : bootModel.trim();' 'String b = bootModel == null ? "" : bootModel;'
 mut q3d_watch_never "$PA/X50PictureRows.java" "        watch.watchIfOn(m);" ""

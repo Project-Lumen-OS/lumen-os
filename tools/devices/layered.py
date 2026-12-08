@@ -164,8 +164,12 @@ def conf_name(folder_rel, kind):
 
 
 def _value(data, v):
+    """a key's text: a {fact = "k"} value is that [facts] key, {fact = "k", suffix = "S"} the fact followed by S (the
+    catalog tag {fact = "slug", suffix = "-{version}"} of a model whose build table also names its slug)"""
     if isinstance(v, dict) and "fact" in v:
-        return str(data.get("facts", {})[v["fact"]])
+        if set(v) - {"fact", "suffix"}:
+            raise LayerError("a fact value takes only fact and suffix: %r" % (v,))
+        return str(data.get("facts", {})[v["fact"]]) + str(v.get("suffix", ""))
     return str(v)
 
 

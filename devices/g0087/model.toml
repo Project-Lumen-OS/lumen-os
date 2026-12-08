@@ -4,11 +4,13 @@ extends = 'vendors/xgimi/hal-tables/gmpf-hidl-330'
 
 [facts]   # given by more than one kind of this folder
 codename = 'g0087'
+name = 'XGIMI RS 20'
+slug = 'rs20'
 
 [device]
 # XGIMI RS 20 (G0087, stock Product_athenayouth, USB file XGIMI_HORSEPOPULAR_XR03C.bin): the model keys only (devices/g0087/stock.tsv).
 codename = { fact = 'codename' }
-name = 'XGIMI RS 20'
+name = { fact = 'name' }
 models = 'G0087'
 app_prefix = 'Rs20'
 vendor_firmware = 'v1.6.55'
@@ -19,9 +21,9 @@ installer_id = 'rs20'
 # (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
 codename = { fact = 'codename' }
 model = 'G0087'
-'var.NAME' = 'XGIMI RS 20'
+'var.NAME' = { fact = 'name' }
 'var.MODEL' = 'G0087'
-'var.TAGP' = 'rs20'
+'var.TAGP' = { fact = 'slug' }
 'var.PREFIX' = 'rs20'
 # the stock firmware of this model (devices/g0087/stock.tsv) and its model prop file
 'var.FW' = 'v1655'
@@ -32,7 +34,7 @@ model = 'G0087'
 # Lumen Installer catalog data of the RS 20 (G0087), tools/devices/installer_catalog.py: trial only
 # (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
 # (devices/g0087/stock.tsv update_bin, devices/_family/rs20-1655/stock.tsv folder).
-tag = 'rs20-{version}'
+tag = { fact = 'slug', suffix = '-{version}' }
 image = 'system_dsu.img'
 certs = 'devices/g0087/certs/ota.x509.pem devices/g0087/certs/ota_next.x509.pem'
 restore_file = 'XGIMI_HORSEPOPULAR_XR03C.bin'

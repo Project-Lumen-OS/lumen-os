@@ -21,6 +21,7 @@ h0063	H0063	dianahymax	yes	true	open	TITAN v1.2.99 and v1.3.38: a page with the 
 g0155	G0155	athena35ultramax	yes	true	open	RS30 Ultra Max v1.1.42	no
 g0170	G0170	athena35ultrahl	yes	true	open	RS30 Ultra v1.2.5	no
 g0171	G0171	athena35profs	yes	true	open	RS30 Pro Flagship v1.2.11 (official FULL OTA)	no
+g0169	G0169	athena35ultrafs	yes	true	open	RS30 Ultra Flagship v1.1.66 (official FULL OTA: xgimiconfig G0169/feature/feature.xml is a link to the G0155 file, the tree is the athena35ultramax file)	no
 g0114	G0114	athena3ultra	no	-	open	RS30 old line v1.2.27	no
 g0115	G0115	athena3ultramax	no	-	open	RS30 old line v1.2.27	no
 g0124	G0124	athena3promax	no	-	open	RS30 old line v1.2.27	no

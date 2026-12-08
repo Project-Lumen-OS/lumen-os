@@ -25,6 +25,7 @@ H0062	TITAN V1.3.38	yes	unit	xgimiconfig partition of the stock FULL OTA; the G0
 H0063	TITAN V1.3.38	yes	unit	xgimiconfig partition of the stock FULL OTA; the G0100's pair (see there); key format seen live in a TITAN Noir Max user log (LR 2026-11-28: "key:EN_LENS_THREE_SEG_iris0LvL1200_iris1LvL7_iris2LvL0")
 G0155	RS30 Ultra Max V1.1.42	yes	none	xgimiconfig partition of the stock FULL OTA; its unit tables (Stefan's dump) name a stop by its per mille value (wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json), a key no live log of that vendor has shown
 G0170	RS30 Ultra V1.2.5	no	none	xgimiconfig partition of the stock FULL OTA (single iris: f/5.0)
+G0169	RS30 Ultra Flagship V1.1.66	yes	none	xgimiconfig partition of the official v1.1.66 FULL OTA XGIMI_HORSEPOPULAR_XR06C_FULL_V1.1.66.zip (xgimiconfig partition, sha256 = its payload hash 01a78529): G0169/pq/xgimipq.db is a link to the G0155 database (settings_t_chain rows 22 / 23); no unit's laser tables read yet
 G0171	RS30 Pro Flagship V1.2.11	yes	pending	xgimiconfig partition of the official v1.2.11 FULL OTA (settings_t_chain rows 22 / 23 = the G0155 ones); offered once the owner's unit tables are recorded (read-only adb, ~/lumen-build-tmp/menu-1207/IRIS_TABLE_RU.md: a fixture g0171_<unit> with done + the lumens modes of its picture modes in stock_lumens_mode.tsv)
 G0114	unread	no	none	own firmware not read (single iris: f/5.0)
 G0115	unread	unread	none	own firmware not read

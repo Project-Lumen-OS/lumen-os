@@ -13,7 +13,7 @@ HB = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.p
 # the one projector app: an HB source is in this folder (or the assembled tree of
 # build.sh), in the HB family adapter or in the core
 GSI_ROOT = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
-SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"),
+SRC_BASES = (HB, os.path.join(GSI_ROOT, "vendors/xgimi/hal/aidl-gmpf"), os.path.join(GSI_ROOT, "vendors/xgimi/hal/gmpf"),
              os.path.join(GSI_ROOT, "apps/LumenProjector/core"))
 
 
@@ -195,7 +195,9 @@ ok("GameProfile: the console 56(0) is skipped when the type is kept",
 ok("GameProfile: the panel shows On only when the type became manual",
    "if (!keepType) panel.edit().putInt(PANEL_KEY_GAME_MODE, MODE_ON).apply();" in gp
    and gp.count("putInt(PANEL_KEY_GAME_MODE, MODE_ON)") == 1)
-ok("App installs the game menu after GameProfile", 0 <= ap.find("GameProfile.install(this)") < ap.find("ProjectorMenu.installGameMenu(this)"))
+# the gmpf families' module list (ONE_PROJECTOR step 5: App asks Family.startModules)
+gm = read(src_of("org/lumen/projector/GmpfModules.java"))
+ok("App installs the game menu after GameProfile", 0 <= gm.find("GameProfile.install(app)") < gm.find("ProjectorMenu.installGameMenu(app)"))
 ok("QuickPanel controller is only a delegate (no HAL)", qp and "Hal." not in qp and "GmpfClient" not in qp and "ProjectorMenu.get(app)" in qp)
 for gone in ("game/GameBar.java", "game/FpsOverlay.java"):
     ok(gone + " removed", not os.path.exists(os.path.join(P, gone)))

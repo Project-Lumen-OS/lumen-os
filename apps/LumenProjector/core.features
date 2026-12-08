@@ -56,3 +56,5 @@ texts-play6         res/values*/strings_p6.xml res/drawable/ic_tile_night.xml re
 # the sleep timer of a stock that ends it with the power key (an alarm, the stock notices through the family's
 # SleepHost; the MT9681 family): the other families run the in-process fade power/SleepTimer
 sleep-alarm         src/org/lumen/projector/power/SleepAlarm.java src/org/lumen/projector/power/SleepHost.java
+# a family with no menu page of its own (JMGO HIDL: Family.menuPages)
+no-family-pages     src/org/lumen/projector/panel/NoFamilyPages.java

@@ -64,6 +64,10 @@
          :5263 before :5311, :4328 before :4334), so TvSettings no longer opens by itself.
          Short press = quick panel, long press = TvSettings (org.lumen.projector KeyReceiver). -->
     <key keyCode="KEYCODE_SETTINGS" component="org.lumen.projector/.KeyReceiver" />
+    <!-- The stock gear: KEYCODE_MOVE_HOME from any input device (stock xgimi_action_config.xml keycode 122 opens the
+         settings menu; a third-party Bluetooth remote's menu key sending the HID keyboard Home, Generic.kl key 102). The
+         receiver takes it as the gear (lumen-menu GearEvent). -->
+    <key keyCode="KEYCODE_MOVE_HOME" component="org.lumen.projector/.KeyReceiver" />
     <!-- Gear held, as the XGIMI remotes report it themselves: one short press of the stock MENU scancode (BT 127,
          IR / keypad 139), KEYCODE_TV_MEDIA_CONTEXT_MENU in the .kl files: the gear long press (game menu on HDMI
          game mode, else TV Settings). MENU itself stays with the apps (keyboards, other remotes). -->

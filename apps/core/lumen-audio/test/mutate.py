@@ -54,7 +54,7 @@ MUTANTS = [
     (VR, "vendor events: the relay drops the keys", "am.setParameters(kv);", "Log.i(TAG, kv);"),
     (HAC, "vendor events: the HIDL callback reads the string first", "type = req.readInt32();\n            msg = req.readString();",
      "msg = req.readString();\n            type = req.readInt32();"),
-    ("apps/LumenProjector/core/src/org/lumen/projector/App.java", "vendor events: core app never registers",
+    ("vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java", "vendor events: the gmpf modules never register",
      "g.setAudioListener(org.lumen.audio.VendorAudioRelay::onAudioEvent);", "Log.i(TAG, \"audio listener\");"),
     ("vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java", "vendor events: X50 only on a new binder",
      "            audioCallback(g);\n            d.connected();", "            d.connected();"),

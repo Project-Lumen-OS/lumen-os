@@ -14,6 +14,14 @@ public final class GearPressTest {
         else { fail++; System.out.println("FAIL " + what); }
     }
 
+    private static String read(String root, String rel) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(root, rel)), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
+
     private static String profile(String keys) {
         return "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": " + keys
                 + ", \"game_menu\": {\"enabled\": false}}";
@@ -117,6 +125,29 @@ public final class GearPressTest {
             check(n > 20, "the profiles were read (" + n + ")");
         }
 
+        // the stock gear: KEYCODE_MOVE_HOME of any input device is the gear (stock xgimi_action_config.xml 122 ->
+        // the settings menu; AVS 2026-12-07 Sofabaton U3 menu key), every other code stays (MENU stays the apps' key)
+        check(GearPress.STOCK_GEAR == 122 && GearPress.SETTINGS == 176, "KEYCODE_MOVE_HOME 122, KEYCODE_SETTINGS 176");
+        check(GearPress.code(122) == 176, "the stock gear is the gear");
+        for (int c : new int[] {176, 82, 3, 4, 23, 257, 178}) check(GearPress.code(c) == c, c + " stays " + c);
+        if (a.length > 0) {
+            String[][] routes = {
+                    {"apps/overlays/framework/res/xml/global_keys.xml", "org.lumen.projector/.KeyReceiver"},
+                    {"vendors/xgimi/platforms/mt9681/overlays/framework/res/xml/global_keys.xml", "org.lumen.x50.projector/.KeyReceiver"}};
+            for (String[] r : routes) {
+                check(read(a[0], r[0]).contains("<key keyCode=\"KEYCODE_MOVE_HOME\" component=\"" + r[1] + "\" />"),
+                        r[0] + " routes MOVE_HOME to " + r[1]);
+                check(!read(a[0], r[0]).contains("<key keyCode=\"KEYCODE_MENU\""), r[0] + " leaves MENU to the apps");
+            }
+            check(read(a[0], "apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java")
+                    .contains("final KeyEvent ev = GearEvent.of(intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));"),
+                    "the core KeyReceiver reads the stock gear as the gear");
+            check(read(a[0], "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java")
+                    .contains("KeyEvent e = org.lumen.projector.panel.GearEvent.of(i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));"),
+                    "the X50 family KeyReceiver reads the stock gear as the gear");
+            check(read(a[0], "apps/core/lumen-menu/src/org/lumen/projector/panel/GearEvent.java").contains("int code = GearPress.code(e.getKeyCode());"),
+                    "GearEvent maps through GearPress.code");
+        }
         System.out.println("GearPressTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

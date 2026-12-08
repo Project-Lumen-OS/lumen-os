@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # lumen-hdmi host tests: HdmiLink (the HDMI picture rules: signal status, game profile gate, relink decision, EDID
-# flip), EdidModes (the stock HDMI mode rows and their vendor values), HdmiRelink and RelinkHost compiled against the
+# flip), EdidModes (the stock HDMI mode rows and their vendor values), EdidFlip (the flip and the write back), HdmiRelink and RelinkHost compiled against the
 # platform headers, and the wiring of every model (Z9X and HB through source/GmpfRelinkHost, the X50 family through
 # X50RelinkHost and its HdmiHal.EDID): sh apps/core/lumen-hdmi/test/run.sh
 # HdmiAudioKeys (the stock audio HAL keys of the HDMI input) runs with the rules, HdmiAudio compiles with the relink.
@@ -25,6 +25,12 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/rules" "$S
 "$JAVA_HOME/bin/java" -cp "$OUT/rules" org.lumen.hdmi.HdmiLinkTest
 "$JAVA_HOME/bin/java" -cp "$OUT/rules" org.lumen.hdmi.EdidModesTest
 "$JAVA_HOME/bin/java" -cp "$OUT/rules" org.lumen.hdmi.HdmiAudioKeysTest
+# EdidFlip (the relink's flip and the write back of the user's EDID), the AVS SDR report replayed; RelinkHost names
+# Context, so the platform stubs go on the class path (no Android method runs)
+mkdir -p "$OUT/flip"
+jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/flip" -cp "$AJ" "$S/HdmiLink.java" "$S/RelinkHost.java" \
+  "$S/EdidFlip.java" "$HERE/EdidFlipTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/flip:$AJ" org.lumen.hdmi.EdidFlipTest
 # SwitchBlank (the stock player's screen blank around a source switch, the models whose feature.xml asks for it)
 mkdir -p "$OUT/blank"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/blank" "$S/SwitchBlank.java" "$HERE/SwitchBlankTest.java"
@@ -49,7 +55,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/replay" -s
 "$JAVA_HOME/bin/java" -cp "$OUT/replay" org.lumen.hdmi.HdmiAudioReplayTest "$HERE"
 # the Android side compiles on its own (no app class): the host interface is all it needs of a model
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/glue" -cp "$HJ:$AJ" "$S/HdmiLink.java" \
-  "$S/EdidModes.java" "$S/RelinkHost.java" "$S/HdmiRelink.java" "$S/HdmiAudioKeys.java" "$S/HdmiAudio.java" \
+  "$S/EdidModes.java" "$S/RelinkHost.java" "$S/EdidFlip.java" "$S/HdmiRelink.java" "$S/HdmiAudioKeys.java" "$S/HdmiAudio.java" \
   "$S/SourceOff.java" "$S/SourceFollow.java" "$S/CecLog.java" "$S/SleepCec.java" "$S/InactiveSleep.java" \
   "$S/SleepSource.java" "$S/SwitchBlank.java" "$S/AreaReset.java"
 echo "HdmiRelink, HdmiAudio and SourceFollow: compile against the platform headers"

@@ -49,18 +49,18 @@ MUTANTS = [
     ("Play 6 release block without ro.adb.secure=1", "devices/g0058/image/props.tsv", "rel\tline\tro.adb.secure=1\n", ""),
     ("Play 6 recipe back to test images only", "devices/g0058/model.toml",
      " pub:[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'\n", "'\n"),
-    # the one open adb release (kd11cn 1.0.10-beta3, owner OK 2026-12-07): red without its exact recorded exception
-    ("kd11cn open adb release without its recorded exception", EXC, "\nkd11cn\t1.0.10-beta3\topenadb\t", "\n#kd11cn\t"),
-    ("kd11cn open adb kind takes every 1.0.10 beta", KD, "openadb:1\\.0\\.10-beta3 ", "openadb:1\\.0\\.10-beta[0-9]+ "),
-    ("kd11cn open adb exception recorded for another version", EXC, "\nkd11cn\t1.0.10-beta3\t", "\nkd11cn\t1.0.10-beta4\t"),
-    ("kd11cn open adb exception recorded for another model", EXC, "\nkd11cn\t1.0.10-beta3\t", "\ng0155\t1.0.10-beta3\t"),
+    # the one open adb release (kd11cn 1.0.10-beta4, owner OK 2026-12-07): red without its exact recorded exception
+    ("kd11cn open adb release without its recorded exception", EXC, "\nkd11cn\t1.0.10-beta4\topenadb\t", "\n#kd11cn\t"),
+    ("kd11cn open adb kind takes every 1.0.10 beta", KD, "openadb:1\\.0\\.10-beta4 ", "openadb:1\\.0\\.10-beta[0-9]+ "),
+    ("kd11cn open adb exception recorded for another version", EXC, "\nkd11cn\t1.0.10-beta4\t", "\nkd11cn\t1.0.10-beta5\t"),
+    ("kd11cn open adb exception recorded for another model", EXC, "\nkd11cn\t1.0.10-beta4\t", "\ng0155\t1.0.10-beta4\t"),
     ("kd11cn open adb exception names another kind", EXC, "\topenadb\ttrial\t", "\tpub\ttrial\t"),
     ("kd11cn pub takes the open adb prop file", KD, "'var.PROPF.pub' = 'kd11cn_prop_pub.txt'\n",
      "'var.PROPF.pub' = 'kd11cn_prop_netadb.txt'\n"),
     ("kd11cn model rows place the open adb helper in every image", "devices/kd11cn/image/model_steps.tsv",
      "openadb,!image\tplace\tlive_netadb.rc\t", "!image\tplace\tlive_netadb.rc\t"),
-    ("kd11cn open adb kind after pub (1.0.10-beta3 becomes pub with the open adb prop file)", KD,
-     "version = 'openadb:1\\.0\\.10-beta3 test:t[0-9]|t[0-9][0-9] pub:", "version = 'test:t[0-9]|t[0-9][0-9] pub:",
+    ("kd11cn open adb kind after pub (1.0.10-beta4 becomes pub with the open adb prop file)", KD,
+     "version = 'openadb:1\\.0\\.10-beta4 test:t[0-9]|t[0-9][0-9] pub:", "version = 'test:t[0-9]|t[0-9][0-9] pub:",
      "'var.PROPF.pub' = 'kd11cn_prop_pub.txt'\n", "'var.PROPF.pub' = 'kd11cn_prop_netadb.txt'\n"),
 ]
 

@@ -44,9 +44,9 @@ def layer_file(layer, *parts):
 
 MISSING_GMPF = []
 NEED_GMPF = [
-    (core_file('App.java'), [
-        ('the app installs the game keeps (the family adapter)', 'try { Family.installGameKeeps(this); }'),
-        ('the app hands the option to the shared rule', 'try { org.lumen.projector.panel.GamePictureFreePrefs.install(this); }'),
+    (layer_file('gmpf', 'GmpfModules.java'), [
+        ('the app installs the game keeps (the family adapter)', 'try { Family.installGameKeeps(app); }'),
+        ('the app hands the option to the shared rule', 'try { org.lumen.projector.panel.GamePictureFreePrefs.install(app); }'),
     ]),
     (layer_file('hidl-gmpf', 'Family.java'), [
         ('Z9X / RS 20: the stores of the picks', 'org.lumen.projector.game.GmpfGameKeep.install(c);'),
@@ -185,9 +185,9 @@ def fam(family, *parts):
 
 
 NEED_TYPE = [
-    (core_file('App.java'), [
+    (layer_file('gmpf', 'GmpfModules.java'), [
         ('the store only where the family wrote Manual',
-         'if (Family.GAME_TYPE_AUTO_ONCE) {\n                try { Family.installGameTypeOnce(this); }'),
+         'if (Family.GAME_TYPE_AUTO_ONCE) {\n                try { Family.installGameTypeOnce(app); }'),
     ]),
     (layer_file('gmpf', 'game', 'GmpfGameType.java'), [
         ('nothing read once the input moved', 'if (!GameTypeAuto.pending(s, port)) return null;'),
@@ -260,8 +260,9 @@ for path, lines in NEED_TYPE_PIC:
         if line not in text:
             bad += 1
             print('MISSING (game picture) ' + what + ': ' + line)
-APP_SRC = open(core_file('App.java'), encoding='utf-8').read() if os.path.isfile(core_file('App.java')) else None
-if APP_SRC is not None and not 0 <= APP_SRC.find('Family.installGameTypeOnce(this)') < APP_SRC.find('GameProfile.install(this)'):
+# the gmpf families' module list (ONE_PROJECTOR step 5: App asks Family.startModules, the gmpf families run GmpfModules)
+APP_SRC = open(layer_file('gmpf', 'GmpfModules.java'), encoding='utf-8').read() if os.path.isfile(layer_file('gmpf', 'GmpfModules.java')) else None
+if APP_SRC is not None and not 0 <= APP_SRC.find('Family.installGameTypeOnce(app)') < APP_SRC.find('GameProfile.install(app)'):
     bad += 1
     print('MISSING (game type) the store before the console profile starts')
 RA = body(src, 'private Snap readForApplyOnHal(')

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """naming.py (release titles and tags) and models_table.py (the README / install guide tables): python3 naming_test.py"""
+import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -40,7 +42,7 @@ class Naming(unittest.TestCase):
 
     def test_tags_are_the_catalog_patterns(self):
         self.assertEqual(naming.tag("g0130", "1.0.10-beta24"), "z9x-hb-1.0.10-beta24")
-        self.assertEqual(naming.tag("g0155", "1.0.10-beta9"), "rs30-1.0.10-beta9")
+        self.assertEqual(naming.tag("g0155", "1.0.10-beta20"), "rs30ultramaxflagship-1.0.10-beta20")
         with self.assertRaises(SystemExit):
             naming.tag("g0111", "1.0.10 beta")
         for c in naming.devices.load(G):
@@ -48,6 +50,14 @@ class Naming(unittest.TestCase):
                 self.assertEqual(naming.of_tag(naming.tag(c, "1.0.10-beta3")), (c, "1.0.10-beta3"), c)
         # longest slug wins, channel tags and old v-tags belong to no model
         self.assertEqual(naming.of_tag("rs30ultra-1.0.10-beta4"), ("g0170", "1.0.10-beta4"))
+        # a slug that changed: the published tags stay the model's, the new releases take the name's slug
+        self.assertEqual(naming.of_tag("g0115-1.0.10-beta5"), ("g0115", "1.0.10-beta5"))
+        self.assertEqual(naming.of_tag("rs30ultramax-1.0.10-beta6"), ("g0115", "1.0.10-beta6"))
+        self.assertEqual(naming.of_tag("rs30ultra-g0114-1.0.10-beta6"), ("g0114", "1.0.10-beta6"))
+        self.assertEqual(naming.of_tag("rs30-1.0.10-beta19"), ("g0155", "1.0.10-beta19"))
+        self.assertEqual(naming.line("g0114", ["rs30ultra-1.0.10-beta14", "g0114-1.0.10-beta4", "rs30ultra-g0114-1.0.10-beta6",
+                                               "g0114-1.0.10-beta5", "g0114"]),
+                         ["rs30ultra-g0114-1.0.10-beta6", "g0114-1.0.10-beta5", "g0114-1.0.10-beta4"])
         self.assertIsNone(naming.of_tag("z9x-hb"))
         self.assertIsNone(naming.of_tag("v1.0.7"))
 
@@ -66,6 +76,80 @@ class Naming(unittest.TestCase):
         pub = open(os.path.join(G, "tools/release/publish.sh"), encoding="utf-8").read()
         self.assertIn('name="$TITLE"', pub)
         self.assertNotIn("(beta)", pub)
+
+
+class Registry(unittest.TestCase):
+    """The one registry of what users see (2026-12-08: «G0115, что за модель такая?»): every model has a name
+    (the maker first, no CJK, no code) and a slug for its release tags (never a bare model code); a value two kinds of a
+    model.toml use is one [facts] key; every consumer shows the name with the code, never the code alone."""
+    CJK = re.compile("[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]")
+
+    def models(self):
+        return [c for c in sorted(naming.devices.load(G))
+                if naming.devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf"))]
+
+    def test_every_model_has_a_name_and_a_slug(self):
+        seen = {}
+        for c in self.models():
+            d = naming.devices.get(G, c)
+            codes = [m.lower() for m in d["models"]]
+            self.assertTrue(re.fullmatch(r"(XGIMI|JMGO) [A-Za-z0-9 ]+", d["name"]), (c, d["name"]))
+            self.assertIsNone(self.CJK.search(d["name"]), c)
+            self.assertFalse(any(m in d["name"].lower().split() for m in codes), (c, "a code is no name"))
+            slug = naming.slug_of(c)
+            self.assertTrue(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug), (c, slug))
+            self.assertNotIn(slug, codes + [c], (c, "the slug of new releases is the name's, never the bare code"))
+            for t in naming.tag_patterns(c):
+                s = t.split("-{version}")[0]
+                self.assertTrue(t.endswith("-{version}"), (c, t))
+                self.assertNotIn(s, seen, (c, s, "a slug once published is never another model's"))
+                seen[s] = c
+
+    def test_a_value_two_kinds_use_is_one_fact(self):
+        import tomllib
+        for c in self.models():
+            t = tomllib.load(open(os.path.join(G, "devices", c, "model.toml"), "rb"))
+            b, cat, dev, facts = t.get("build", {}), t.get("catalog", {}), t.get("device", {}), t.get("facts", {})
+            d = naming.devices.get(G, c)
+            if "var.NAME" in b:
+                self.assertEqual((b["var.NAME"], dev.get("name")), ({"fact": "name"}, {"fact": "name"}), c)
+            if "var.TAGP" in b:
+                self.assertEqual(b["var.TAGP"], {"fact": "slug"}, c)
+                self.assertEqual(cat.get("tag"), {"fact": "slug", "suffix": "-{version}"}, c)
+                self.assertEqual(facts["slug"], naming.slug_of(c), c)
+            if "name" in facts:
+                self.assertEqual(facts["name"], d["name"], c)
+            bconf = naming.devices.layered.effective(os.path.join(G, "devices", c, "build.conf"))
+            if "var.NAME" in bconf:
+                self.assertEqual(bconf["var.NAME"], d["name"], (c, "the image's name is the registry's"))
+            if "var.TAGP" in bconf:
+                self.assertEqual(bconf["var.TAGP"], naming.slug_of(c), (c, "the image's tag prefix is the slug"))
+
+    def test_consumers_show_the_name_with_the_code(self):
+        sys.path.insert(0, os.path.join(G, "tools", "stats"))
+        import gen_models
+        sys.path.insert(0, os.path.join(G, "tools", "devices"))
+        import installer_catalog as ic
+        for c in self.models():
+            d = naming.devices.get(G, c)
+            t = naming.title(c, "1.0.10-beta3")
+            for n, ms in naming.groups(d):
+                self.assertIn("%s (%s)" % (n, ", ".join(ms)), t, c)
+            self.assertTrue(naming.brand_label(d).startswith(d["name"].split()[0] + " "), c)
+            conf = ic.read_conf(os.path.join(G, "devices", c, "catalog.conf"))
+            rx = ic.tag_re(conf)
+            for p in naming.tag_patterns(c):
+                self.assertEqual(rx.match(p.replace("{version}", "1.0.10-beta3")).group(1), "1.0.10-beta3", (c, p))
+        labels = json.loads(gen_models.server_block().split("LABELS = ", 1)[1])
+        for c in self.models():
+            d = naming.devices.get(G, c)
+            for k in [naming.devices.layered.old_name(G, c)] + [m.lower() for m in d["models"]]:
+                self.assertIn(k, labels, c)
+                self.assertRegex(labels[k], r"^(XGIMI|JMGO) .+ \([A-Z0-9, ]+\)$", k)
+        # the stats server and the download counter carry the generated blocks of this registry
+        for path, block in ((gen_models.SERVER, gen_models.server_block()), (gen_models.DOWNLOADS, gen_models.downloads_block())):
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), gen_models.spliced(path, block), path)
 
 
 class Table(unittest.TestCase):

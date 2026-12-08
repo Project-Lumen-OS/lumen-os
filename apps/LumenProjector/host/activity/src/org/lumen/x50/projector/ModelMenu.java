@@ -42,12 +42,13 @@ enum ModelMenu {
      * (settings_tree_product_athena35ultramax: image_mode_4_color_temp_athena35, picture_gamut_athenaultra), and its own
      * stock row the X50 tree does not have:
      * screen displacement with the pan-tilt head (move_only); devices/g0155/stock analysis The RS30 Pro
-     * Flagship G0171 has the same tree (settings_tree_product_athena35profs = athena35ultramax node for node).
+     * Flagship G0171 and the RS30 Ultra Flagship G0169 have the same tree (settings_tree_product_athena35profs and
+     * athena35ultrafs = athena35ultramax node for node).
      */
     RS30(new String[]{"ai", "sport", X50MenuTokens.PM_IMAX, "movie", "color_accuracy", "bright", X50MenuTokens.PM_PERFORMANCE},
             Sequences.RS30_PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE),
             new String[]{"standard", "movie", "d65", "balanced"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
-            X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_ULTRA_MAX, GmpfModel.RS30_PRO_FLAGSHIP),
+            X50ThreeD.FIVE, Family.NONE, GmpfModel.rs30Flagship()),
     /**
      * RS30 Ultra G0170: the RS30 Ultra Max menu (its settings_tree_product_athena35ultrahl is the athena35ultramax tree
      * but three picture nodes); its colour temperature row names the vendor mode 17 warm

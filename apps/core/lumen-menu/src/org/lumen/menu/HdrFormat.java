@@ -26,6 +26,14 @@ public enum HdrFormat {
         this.kind = kind;
     }
 
+    /**
+     * True when the quick menu's picture tile names this format after the picture mode, "ISF Night (HDR10)", as the full
+     * menu names it beside the picture page title (2026-12-07): every HDR kind; SDR keeps the bare mode name.
+     */
+    public boolean namedOnTile() {
+        return this != SDR;
+    }
+
     /** The format of a getHdrType read, null when nothing was read (a negative value is a failed read). */
     public static HdrFormat ofHdrType(Integer type) {
         if (type == null || type < TYPE_SDR) return null;

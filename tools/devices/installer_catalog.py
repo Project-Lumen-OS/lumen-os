@@ -6,7 +6,9 @@ A projector can take Lumen OS from the app when, and only when, this catalog lis
 catalog is made from what is really published: the device descriptors say where a model's builds are and which
 certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say which builds exist. Nothing else.
 
-  inputs   devices/<codename>/catalog.conf      tag (release tag, {version}), image (file name, {version} optional),
+  inputs   devices/<codename>/catalog.conf      tag (release tag, {version}), tags_before (the tags of releases
+                                                published under an older slug: still this model's builds),
+                                                image (file name, {version} optional),
                                                 certs (when installer.conf has none), stable_manifest / beta_manifest
                                                 (the update channel the updater reads: must name the same build),
                                                 the way back (restore_file, restore_files, restore_stock: below)
@@ -141,7 +143,7 @@ def report_urls(path=None):
     return out
 API = "https://api.github.com/repos/%s/releases?per_page=100&page=%d"
 VERSION = r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(?:-(?:beta|rc)[0-9]{1,2})?"
-CONF_KEYS = {"tag", "image", "certs", "stable_manifest", "beta_manifest", "leftovers_cleared_from", "restore_file",
+CONF_KEYS = {"tag", "tags_before", "image", "certs", "stable_manifest", "beta_manifest", "leftovers_cleared_from", "restore_file",
              "restore_files", "restore_stock", "app_update"}
 # catalog.conf note.<lang> = TEXT (Catalog.java LANG, a text of at most 400 characters, English needed)
 NOTE_KEY = r"note\.([a-z]{2}(?:-r[A-Z]{2})?)"
@@ -626,6 +628,8 @@ def read_conf(path):
             die("%s: %s missing" % (path, k))
     if out["tag"].count("{version}") != 1 or out["image"].count("{version}") > 1:
         die("%s: tag needs {version} once, image at most once" % path)
+    if any(t.count("{version}") != 1 or t == out["tag"] for t in out.get("tags_before", "").split()):
+        die("%s: tags_before needs {version} once in each old tag, none the current tag" % path)
     for k, v in list(out.items()):
         if re.fullmatch(NOTE_KEY, k) and not 0 < len(v) <= 400:
             die("%s: %s needs a text of 1 to 400 characters" % (path, k))
@@ -846,9 +850,20 @@ def manifest(net, url, pems, what):
     return json.loads(b)
 
 
+def tag_re(conf):
+    """the release tags of a device, group 1 the version: catalog.conf tag and the tags_before of a slug that changed
+    (its published releases keep their tags)"""
+    pats = [conf["tag"]] + conf.get("tags_before", "").split()
+    heads, tails = {p.split("{version}")[0] for p in pats}, {p.split("{version}")[1] for p in pats}
+    if len(tails) != 1:
+        die("tags %s: every tag needs the same text after {version}" % " ".join(pats))
+    return re.compile("(?:%s)(%s)%s$" % ("|".join(re.escape(h) for h in sorted(heads, key=len, reverse=True)), VERSION,
+                                         re.escape(tails.pop())))
+
+
 def builds_of(d, conf, pems, rels, net):
     """the newest build per channel of one device: [(channel, build dict without stock)]"""
-    pat = re.compile(re.escape(conf["tag"]).replace(re.escape("{version}"), "(" + VERSION + ")") + "$")
+    pat = tag_re(conf)
     newest = {}
     for r in rels:
         m = pat.match(r["tag_name"])
@@ -908,7 +923,7 @@ def app_updates_of(d, conf, rels, net):
     if not conf.get("app_update"):
         return []
     words = conf["app_update"].split()
-    pat = re.compile(re.escape(conf["tag"]).replace(re.escape("{version}"), "(" + VERSION + ")") + "$")
+    pat = tag_re(conf)
     tags = []
     for r in rels:
         m = pat.match(r["tag_name"])

@@ -40,9 +40,10 @@ public final class VendorAudioEventsTest {
     }
 
     private static void wiring(File g) throws Exception {
-        String core = file(g, "apps/LumenProjector/core/src/org/lumen/projector/App.java");
-        C.ok("core app installs the relay", core.contains("org.lumen.audio.VendorAudioRelay.install(this);"));
-        C.ok("core app registers on every HAL connection",
+        // the gmpf families' module list (ONE_PROJECTOR step 5: App asks Family.startModules, they run GmpfModules)
+        String core = file(g, "vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java");
+        C.ok("gmpf modules install the relay", core.contains("org.lumen.audio.VendorAudioRelay.install(app);"));
+        C.ok("gmpf modules register on every HAL connection",
                 core.contains("g.setAudioListener(org.lumen.audio.VendorAudioRelay::onAudioEvent);")
                         && core.contains("if (!g.hasAudioListener()) return;"));
         String x50 = file(g, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java");

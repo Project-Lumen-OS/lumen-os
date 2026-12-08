@@ -14,6 +14,8 @@ public enum GmpfModel {
     RS30_ULTRA("g0170", "G0170", GmpfHash.RS30_ULTRA_RULE, ""),
     /** RS30 Pro Flagship G0171: its stock v1.2.11 has the G0155 v1.1.42 interface hash (devices/g0171/research/stock_v1211.tsv). */
     RS30_PRO_FLAGSHIP("g0171", "G0171", GmpfHash.RS30_RULE, ""),
+    /** RS30 Ultra Flagship G0169: its stock v1.1.66 has the G0155 code table (0 rows differ; devices/g0169/README.md). */
+    RS30_ULTRA_FLAGSHIP("g0169", "G0169", GmpfHash.RS30_RULE, ""),
     RS30_PRO("g0125", "G0125", GmpfHash.RS30_OLD_RULE, ""),
     RS30_PRO_MAX("g0124", "G0124", GmpfHash.RS30_OLD_RULE, ""),
     RS30_ULTRA_G0114("g0114", "G0114", GmpfHash.RS30_OLD_RULE, ""),
@@ -73,6 +75,18 @@ public enum GmpfModel {
             if (g.model.equals(b)) return g.rule;
         }
         return HashRule.NONE;
+    }
+
+    /**
+     * The Flagship editions of the RS30 3.5 line (vendors/xgimi/lines/rs30-flagship), then MORE: one XGIMI build with one
+     * settings tree and one pq database (the G0169 xgimiconfig links its feature.xml and xgimipq.db to the G0155 files,
+     * the G0171 files are the G0155 ones). A new array on every call.
+     */
+    public static GmpfModel[] rs30Flagship(GmpfModel... more) {
+        GmpfModel[] line = {RS30_ULTRA_MAX, RS30_PRO_FLAGSHIP, RS30_ULTRA_FLAGSHIP};
+        GmpfModel[] all = java.util.Arrays.copyOf(line, line.length + more.length);
+        System.arraycopy(more, 0, all, line.length, more.length);
+        return all;
     }
 
     private static String trim(String s) {

@@ -29,7 +29,7 @@
 *	prop-is	system/product/etc/build.prop	first	ro.z9x.device	kd11cn	product build.prop: ro.z9x.device=@got@, not 'kd11cn'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.vendor	jmgo	product build.prop: ro.lumen.vendor=@got@, not 'jmgo'
 !openadb	prop-is	system/product/etc/build.prop	first	ro.adb.secure	1	product build.prop: ro.adb.secure=@got@, not '1' (adb only for an allowed computer)
-# kind openadb (1.0.10-beta3 only, tools/devices/test/adb_release_exceptions.tsv): adb open on USB and port 5555, its helper
+# kind openadb (1.0.10-beta4 only, tools/devices/test/adb_release_exceptions.tsv): adb open on USB and port 5555, its helper
 # with every trigger only while Lumen OS Live runs
 openadb	prop-is	system/product/etc/build.prop	first	ro.adb.secure	0	product build.prop: ro.adb.secure=@got@, not '0' (the open adb release)
 openadb	prop-is	system/product/etc/build.prop	first	persist.sys.usb.config	adb	product build.prop: persist.sys.usb.config=@got@, not 'adb'
@@ -47,3 +47,6 @@ openadb	rc-on	system/etc/init/live_netadb.rc	all	property:ro.gsid.image_running=
 *	unsign	system/product/overlay/Z9xTvSettingsHdrOverlay.apk
 *	add	system/product/overlay/JmgoFrameworkOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/JmgoFrameworkOverlay.apk
 *	zip-nocode	system/product/overlay/JmgoFrameworkOverlay.apk	JmgoFrameworkOverlay.apk carries code
+# the projector app (model_steps.tsv)
+*	add	system/priv-app/JmgoProjector	0:0	755	u:object_r:system_file:s0	/
+*	add	system/priv-app/JmgoProjector/JmgoProjector.apk	0:0	644	u:object_r:system_file:s0	stage/JmgoProjector.apk

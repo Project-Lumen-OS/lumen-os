@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.jmgo.power;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.PowerManager;
+import android.util.Log;
+
+import org.lumen.jmgo.shark.SharkHidl;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
+
+/**
+ * The Android side of {@link DlpPower} in a Lumen app: the light off when the screen goes off, back on
+ * {@link DlpPower#WAKE_DELAY_MS} after it comes on, on one worker thread (the HAL refuses the main thread). The
+ * screen off holds a partial wake lock until the vendor answered, so the light is off before the kernel suspends.
+ * Lumen's framework has no JMGO step that sends Android back to sleep, so every wake lights (no real wake check).
+ * A screen off before the delayed light ran drops it: nothing came back on, nothing is sent.
+ */
+public final class DlpLight {
+    static final String TAG = "LumenJmgoLight";
+    /** the longest the sleep calls may hold the suspend (three tries of two calls) */
+    static final long HOLD_MS = 5_000L;
+    private static DlpLight sInstance;
+
+    private final DlpPower power;
+    private final Handler worker;
+    private final PowerManager.WakeLock hold;
+    private final Runnable light;
+    /** a LIGHT wake whose delayed light has not run yet (worker thread) */
+    private boolean pending;
+
+    private DlpLight(Context app) {
+        HandlerThread t = new HandlerThread("jmgo-light");
+        t.start();
+        worker = new Handler(t.getLooper());
+        power = new DlpPower(new SharkHidl(), new KernelFlag(), m -> Log.i(TAG, m), false);
+        hold = app.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
+        hold.setReferenceCounted(false);
+        light = () -> {
+            pending = false;
+            power.lightOn();
+        };
+    }
+
+    public static synchronized DlpLight get(Context c) {
+        if (sInstance == null) sInstance = new DlpLight(c.getApplicationContext());
+        return sInstance;
+    }
+
+    /** SCREEN_OFF (main thread): the stock light off sequence, the suspend held until it is done. */
+    public void onScreenOff() {
+        hold.acquire(HOLD_MS);
+        worker.post(() -> {
+            try {
+                if (pending) {
+                    worker.removeCallbacks(light);
+                    pending = false;
+                    power.wakeAborted();
+                } else {
+                    power.sleep();
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "screen off: " + t);
+            } finally {
+                hold.release();
+            }
+        });
+    }
+
+    /** SCREEN_ON (main thread): the light back after the stock delay. */
+    public void onScreenOn() {
+        worker.post(() -> {
+            try {
+                if (power.wake() == DlpWake.LIGHT) {
+                    pending = true;
+                    worker.postDelayed(light, DlpPower.WAKE_DELAY_MS);
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "screen on: " + t);
+            }
+        });
+    }
+
+    /** The kernel flag node as stock's system_server writes it (a failed write or read is logged, nothing else). */
+    static final class KernelFlag implements DlpPower.Flag {
+        @Override
+        public void write(String value) {
+            try (FileWriter w = new FileWriter(DlpPower.WAKEUP_FLAG)) {
+                w.write(value);
+            } catch (Throwable t) {
+                Log.w(TAG, DlpPower.WAKEUP_FLAG + " not written: " + t);
+            }
+        }
+
+        @Override
+        public String read() {
+            try (BufferedReader r = new BufferedReader(new FileReader(DlpPower.WAKEUP_FLAG))) {
+                String s = r.readLine();
+                return s == null ? null : s.trim();
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+    }
+}

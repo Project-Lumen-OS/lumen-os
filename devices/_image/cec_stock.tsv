@@ -18,9 +18,10 @@ dump  G0130-v6.16.24  goat_elegant    375fae007bd02f28285d4f2c201d71cfdbaa65aa74
 dump  G0148-v6.17.12  goat_elegant    c546ebecab5b3a54461b76820ec2c90c21f720712c28764df98f89f90114b779
 dump  G0155-v1.1.42   g0155           b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
 # G0171 v1.2.11: the official FULL OTA of the athenathirtyfiveultramax build, the G0155 v1.1.42 framework-res bytes.
-dump  G0171-v1.2.11   g0171           b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
+dump  G0171-v1.2.11   g0171,g0169     b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
 # G0171 v1.1.66 (a test unit, read there with sha256sum; the official FULL OTA of the same build): the same bytes.
-dump  G0171-v1.1.66   g0171           b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
+# G0169 runs this system on both versions: its XR06C.bin is the XR05C object of each folder (one ETag, the model chosen at boot).
+dump  G0171-v1.1.66   g0171,g0169     b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
 # The RS30 old line (one framework-res on v1.1.47 and v1.2.27) official FULL OTAs, no dump.
 dump  G0170-v1.2.5    g0170           09933d5da8437db123176d6f5d2b20f703ccf2d376b861e2a72d7484b48ef61a
 dump  G0115-v1.2.27   g0114,g0115,g0124,g0125 328bfb8498810e13546a0d8665f39d3c352d9f335c8280160ebaee22b2ea9f17

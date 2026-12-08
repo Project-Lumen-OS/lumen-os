@@ -19,6 +19,8 @@ P = "apps/LumenProjector/core/src/org/lumen/projector/power/"
 T = "apps/LumenProjector/core/test/power/"
 FAM_TAIL = "/src/org/lumen/projector/Family.java"
 STOCK_NEW = "return new org.lumen.projector.power.SleepRule.Stock(\""
+# a family whose stock has no such rule (JMGO: no getShutdownMode in its services.jar) answers null
+NONE = "SleepRule.Stock sleepRule() {\n        return null;"
 
 MUTANTS = [
     # the rule (getShutdownMode's portable part)
@@ -79,6 +81,10 @@ def family_mutants():
     out = []
     for rel in adapters(G):
         fam = rel.split("/")[3]
+        if NONE in open(os.path.join(G, rel), encoding="utf-8").read():
+            out.append((fam + ": a rule its stock does not have", rel, NONE,
+                        NONE.replace("return null;", STOCK_NEW + "persist.sys.max_str_cnt\", 15);")))
+            continue
         out.append((fam + ": the stock limit off by one", rel, "\", 15);\n    }", "\", 16);\n    }"))
         out.append((fam + ": the rule dropped (the stock has it)", rel, STOCK_NEW, "return null; // \""))
         out.append((fam + ": another property", rel, "Stock(\"persist.", "Stock(\"persist.x"))

@@ -177,7 +177,7 @@ MUTANTS = [
      "        for (int i = 0; i < ids.length; i++) if (ids[i] == id) return tokens[i];\n        return null;",
      "        for (int i = 0; i < ids.length; i++) if (ids[i] == id) return tokens[i];\n        return \"ai\";"),
     ("the RS30 takes the X50 picture modes", MODELS,
-     "X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_ULTRA_MAX, GmpfModel.RS30_PRO_FLAGSHIP),", "X50ThreeD.FIVE, Family.NONE),"),
+     "X50ThreeD.FIVE, Family.NONE, GmpfModel.rs30Flagship()),", "X50ThreeD.FIVE, Family.NONE),"),
     # rs30-hidden-1204 (2026-12-04), ports-m1m5-1206: the eye switch or its modes and the lens memory row are
     # the menu layers' (eye options, zoom.memory), not the model table
     # (no RS30 eye layer mutants: both RS30 lines take the base profile's stock on/off switch since rs30-live-1207, no

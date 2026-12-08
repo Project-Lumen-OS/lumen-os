@@ -5,6 +5,8 @@ extends = 'vendors/xgimi/lines/rs30-flagship'
 [facts]   # given by more than one kind of this folder
 model = 'G0155'
 codename = 'g0155'
+name = 'XGIMI RS30 Ultra Max Flagship'
+slug = 'rs30ultramaxflagship'
 
 [device]
 # Lumen OS device registry: XGIMI RS30 Ultra Max 旗舰版 (devices/g0155/README.md). Data
@@ -21,7 +23,7 @@ codename = 'g0155'
 # Lumen OS reaches it only as a trial (2026-11-12): no computer installer profile, no install for good, no OTA,
 # no release channel. No verified G0155 restore file exists yet.
 codename = { fact = 'codename' }
-name = 'XGIMI RS30 Ultra Max Flagship'
+name = { fact = 'name' }
 models = 'G0155'
 vendor_firmware = 'v1.1.42'
 # the X50 family's apps (apps/X50*) under its own recipes (devices/g0155/app); none is RS30 only. Lumen Home and the
@@ -32,7 +34,7 @@ installer_id = 'rs30'
 
 [build]
 # Lumen OS build descriptor: XGIMI RS30 Ultra Max Flagship (g0155). Data only, read by tools/build/build.py
-# (tools/build/README.md); steps devices/g0155/image/steps.tsv. Test images only (rs30-tN-net, trial only).
+# (tools/build/README.md); steps devices/g0155/image/steps.tsv. Test images only (rs30ultramaxflagship-tN-net, trial only).
 # Base: its own arm32 LineageOS 21 lineage_gsi_tv_arm built with uffd GC on builder-llm, pinned in
 # image/base.sha256, AOSP test keys. stage_dir: the Mac's sign output (tools/devices/sign_device.py g0155 all: the
 # base's platform set on the g0155 platform key and the registry apps built by build_apps.sh g0155), never a key.
@@ -49,8 +51,8 @@ remote_dir = 'rs30-out'
 budget = '3104694272'
 'var.DUMP' = '{env:RS30_DUMP|{home}/devices/g0155_mt9681/dump}'
 # the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
-'var.TAGP' = 'rs30'
-'var.NAME' = 'XGIMI RS30 Ultra Max Flagship'
+'var.TAGP' = { fact = 'slug' }
+'var.NAME' = { fact = 'name' }
 'var.MODEL' = 'G0155'
 'var.PRODUCT' = 'Product_athena35ultramax'
 'var.ALLOWF' = 'rs30_blobs_allow.txt'
@@ -59,7 +61,9 @@ budget = '3104694272'
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
 # published. The builds themselves come from the releases (newest stable, newest beta). Data only.
 # trial only (2026-11-12): no update channel; the release ships the trial image as system_dsu.img
-tag = 'rs30-{version}'
+tag = { fact = 'slug', suffix = '-{version}' }
+# the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
+tags_before = 'rs30-{version}'
 image = 'system_dsu.img'
 certs = 'devices/g0155/certs/ota.x509.pem devices/g0155/certs/ota_next.x509.pem'
 

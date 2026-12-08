@@ -21,7 +21,7 @@ KEY = ZJ + 'KeyReceiver.java'
 G2 = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Gmpf2Client.java'
 B2 = 'vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/Gmpf2Base.java'   # the shared IGmpf2 body
 Z9F = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java'
-APPJ = ZJ + 'App.java'
+APPJ = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java'   # the gmpf families' module list (App asks Family.startModules)
 IO = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xGameIo.java'   # the Z9X side of the shared game menu: its reads, writes and read-backs
 RU = M + 'res/values-ru/lumen_strings_gm.xml'
 DE = M + 'res/values-de/lumen_strings_gm.xml'
@@ -197,7 +197,7 @@ MUTANTS = [
     ('auto hide fixed', GM, '@Override protected long autoHideMs() { return GmModel.autoHideMs(ctl.first); }',
      '@Override protected long autoHideMs() { return 10_000; }'),
     ('watcher polls without an HDMI session', GM, 'if (!hdmiPort(port) || !screen) {', 'if (!screen) {'),
-    ('not installed', APPJ, 'try { org.lumen.projector.panel.ProjectorMenu.installGameMenu(this); }', 'try { }'),
+    ('not installed', APPJ, 'try { org.lumen.projector.panel.ProjectorMenu.installGameMenu(app); }', 'try { }'),
     # ---- wiring: HAL
     ('VRR source 3 allowed', B2, 'private static final int HDMI_1 = 1, HDMI_2 = 2;', 'private static final int HDMI_1 = 1, HDMI_2 = 3;'),
     ('VRR read without a source check', B2, 'return wire.i32RetI32(key(GET_VRR_ENABLE_STATE), hdmi(hdmi));',

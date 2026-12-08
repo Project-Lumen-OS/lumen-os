@@ -14,6 +14,7 @@ import android.view.KeyEvent;
 
 import org.lumen.menu.GearPress;
 import org.lumen.menu.KeyTools;
+import org.lumen.projector.panel.GearEvent;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayHost;
 
@@ -72,7 +73,8 @@ public final class KeyReceiver extends BroadcastReceiver {
 
     private static void handle(Context ctx, Intent intent) {
         if (intent == null || !Intent.ACTION_GLOBAL_BUTTON.equals(intent.getAction())) return;
-        final KeyEvent ev = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class);
+        // the stock gear (MOVE_HOME) of any input device is the gear (GearPress.STOCK_GEAR)
+        final KeyEvent ev = GearEvent.of(intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));
         if (ev == null) return;
         final int action = ev.getAction();
         final boolean down = action == KeyEvent.ACTION_DOWN;

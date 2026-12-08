@@ -77,5 +77,24 @@ Read from the stock dump (hippo, services.jar and the system_ext apps decompiled
   `vendor.jmgo.motor_ptz=1`, `vendor.jmgo.optical_zoom=true`).
 - Sleep and wake: the DLP light goes off BEFORE Android sleeps (light 205 = 0 checked, actuator 470 = 0) and comes back
   1000 ms after the wake (470 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`).
-- Remote: the power key of JMGO's remotes is `JMGO_STATUS` and the focus keys `FOUCS_POSITIVE` / `FOUCS_REVERSE`
-  (labels of JMGO's framework, dropped from `image/keylayout`), so they do nothing on Lumen yet.
+- Remote: JMGO's remotes send labels of JMGO's framework, which Android refuses. `vendors/jmgo/keylayout_map.tsv` puts
+  the keys whose stock action Lumen has under a label Lumen knows (`dump_reader.py keylayouts --map`): the power keys
+  `JMGO_STATUS` and `JMGO_POWER` are POWER (the image's power key, as from any other remote: it wakes and sleeps the
+  projector with the stock light sequence; stock shows its power off menu on a short press), the quick menu key `FAST_MENU` is SETTINGS (Android settings; stock
+  opens its quick settings on a short press and its settings when held). Dropped: the focus keys `FOUCS_POSITIVE` /
+  `FOUCS_REVERSE` (no manual focus yet, below), `CUSTOM_KEY`, `MIC_KEY`, `LUNA_SLEEP`, `NEW_LUNA`, `ONEKEY_THREED`,
+  `PTZ`, `HOT_KEY_*` (JMGO's own apps).
+- Not on Lumen (documented, not built): manual focus (stock: hippo `handleForwardFocus` steps the motor 220
+  "focus_motor" by the TMR end stops, ADC channels 2 and 3, and the unit's factory calibration in JMGO's private
+  storage; a motor move without them can drive the lens into its end), autofocus (JMGO's closed camera library in
+  `com.jmgo.tofautofocus`). Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC
+  temperatures, `FAN_CURVE`, duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until
+  a unit shows what the fan does without hippo (`~/lumen-build-tmp/jmgo-features-1207/ASK_TESTER_RU.md` 4).
+- The one projector app on this model: `app/JmgoProjector.layers` (the shared modules, the core classes that name no
+  vendor `app/JmgoProjector.core`, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`; manifest
+  `app/JmgoProjector.manifest.diff`: sharedUserId system as stock's hippo). It starts the overlays, the menu keys and
+  the DLP light of sleep and wake (`DlpLight`: light off at screen off under a wake lock, on 1000 ms after screen on;
+  no real wake check, Lumen has no JMGO step that sends Android back to sleep). The image carries it in
+  `/system/priv-app/JmgoProjector` (`model.toml` apps, `image/model_steps.tsv`). No menu profile and no global key
+  routing yet: the menu has no JMGO row whose stock call sequence is proven (each row comes with it), so the remote's
+  menu key opens Android settings.

@@ -16,14 +16,14 @@ val tables = lumen.moduleDir.resolve("../../hal-tables/shark")
 sourceSets.main {
     java {
         srcDir(src)
-        exclude("org/lumen/jmgo/shark/SharkHidl.java")
+        exclude("org/lumen/jmgo/shark/SharkHidl.java", "org/lumen/jmgo/power/DlpLight.java")
     }
 }
 
 sourceSets.named("android") {
     java {
         srcDir(src)
-        include("org/lumen/jmgo/shark/SharkHidl.java")
+        include("org/lumen/jmgo/shark/SharkHidl.java", "org/lumen/jmgo/power/DlpLight.java")
     }
 }
 
