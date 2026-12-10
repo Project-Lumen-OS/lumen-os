@@ -20,7 +20,7 @@
 # the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
 # the recipe's check_privapp.py runs prove its rows)
 *	free	system/etc/permissions/privapp-permissions-lumen.xml
-*	banned	Z9xUpdater	LumenUpdater	LumenDsuInstall	dsu_test	testadb	adb_keys	lumen_dsu_install	lumen_ota
+*	banned	Z9xUpdater	LumenUpdater	LumenDsuInstall	dsu_test	testadb	adb_keys	lumen_dsu_install	lumen_ota.
 # the Google sign-in helper of every image (tools/build/gmsprops.py): each file of this userspace's layout is there,
 # from the inputs, with the owner of the Android build (the recipe's gmsprops.py check proves bytes, modes and labels)
 *	add-gmsprops

@@ -12,7 +12,7 @@
 # the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
 # the recipe's check_privapp.py runs prove its rows)
 *	free	system/etc/permissions/privapp-permissions-lumen.xml
-*	banned	LumenUpdater	dsu_test	testadb	adb_keys	lumen_ota
+*	banned	LumenUpdater	dsu_test	testadb	adb_keys	lumen_ota.
 *	add-gmsprops
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d
 *	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.version={v}	ro.lumen.models={model}	ro.lumen.dsu_install=1	ro.z9x.variant=public	ro.z9x.gms=0	ro.z9x.keys=release	ro.z9x.device=z9x	ro.product.product.model={name}
