@@ -32,7 +32,7 @@ echo "our libcodec2_vndk (test)" > "$W/v1/c2vndk/system/lib/libcodec2_vndk.so"
 echo "our libcodec2_vndk64 (test)" > "$W/v1/c2vndk/system/lib64/libcodec2_vndk.so"
 
 mkbase() {  # out.tar [compat_extra_line] [xgimi file to alter]
-  python3 - "$1" "$W/otaimg/xgimi_compat_public.rc" "$W/files" "${2-}" "${3-}" "$GSI/release/ota" <<'PY'
+  python3 - "$1" "$W/otaimg/lumen_compat.rc" "$W/files" "${2-}" "${3-}" "$GSI/release/ota" <<'PY'
 import io, sys, tarfile
 out, pub, files, extra, alter = sys.argv[1:6]
 SF, SL = "u:object_r:system_file:s0", "u:object_r:system_lib_file:s0"
@@ -137,7 +137,7 @@ T=$C/out_dir/self/$TAR; S=$C/out_dir/self/spec.txt
 grep -q "member diff ok" "$C/out" || fail "no member diff"
 grep -q "nogms_remove ok: 26 paths" "$C/out" || fail "the nogms check did not check the list"
 grep -q "blobs_allow ok: set=z9x-v61558-b, 6 placeholders" "$C/out" || fail "the public check did not check the allow-list"
-grep -q "xgimi_compat_public.rc = base xgimi_compat.rc minus their binds" "$C/out" || fail "no base check"
+grep -q "lumen_compat.rc = base xgimi_compat.rc minus their binds" "$C/out" || fail "no base check"
 if [ -f "$T" ]; then
   for r in system/etc/xgimi/audio_policy_configuration.xml system/etc/xgimi/libstagefright_foundation.so \
            system/etc/xgimi/libstagefright_foundation64.so system/product/priv-app/Tubesky system/product/etc/init/gapps.rc \
@@ -146,7 +146,7 @@ if [ -f "$T" ]; then
   done
   [ "$(grep -c '^R ' "$S")" = 6 ] || fail "expected 6 R lines (3 XGIMI + 3 Google), got $(grep -c '^R ' "$S")"
   grep -qx "A system/system_ext/lib64/libc2plugin_store.so 644 u:object_r:system_lib_file:s0" "$S" || fail "placeholder spec line"
-  grep -qx "A system/etc/z9x/z9x_blobs.sh 755" "$S" || fail "z9x_blobs.sh spec line"
+  grep -qx "A system/etc/z9x/lumen_blobs.sh 755" "$S" || fail "lumen_blobs.sh spec line"
   grep -qx "P system/etc/init/xgimi_compat.rc 644 u:object_r:system_file:s0" "$S" || fail "xgimi_compat.rc spec line"
   for l in "A system/etc/z9x/z9x_gapps.sh 755" "A system/etc/init/z9x_gapps.rc 644" "A system/etc/z9x/gapps_allow.txt 644" \
            "A system/etc/z9x/gapps 755" "A system/etc/z9x/gapps/sysconfig 755" "A system/etc/z9x/gapps/sysconfig/z9x-gapps.xml 644"; do
@@ -169,14 +169,14 @@ for e in ci.check_gapps_addon(sha, data, meta, otaimg):
     print(e)
 PY
   grep -q "gapps: system/etc/z9x/z9x_gapps.sh differs from release/ota/image/z9x_gapps.sh" "$C/grules2" || fail "a changed z9x_gapps.sh passed: $(cat "$C/grules2")"
-  python3 - "$T" "$GSI/release/ota/image/xgimi_compat_public.rc" <<'PY' || fail "tar contents"
+  python3 - "$T" "$GSI/release/ota/image/lumen_compat.rc" <<'PY' || fail "tar contents"
 import sys, tarfile
 t = tarfile.open(sys.argv[1]); m = {x.name: x for x in t}
 assert not any(n.startswith("system/etc/xgimi/") and n != "system/etc/xgimi" for n in m), sorted(m)
 assert t.extractfile(m["system/etc/init/xgimi_compat.rc"]).read() == open(sys.argv[2], "rb").read()
 for n in ("system/system_ext/lib/libc2plugin_store.so", "system/lib64/libcodec2_soft_common.so"):
     assert m[n].size == 0 and m[n].mode == 0o644, n
-assert m["system/etc/z9x/z9x_blobs.sh"].mode == 0o755
+assert m["system/etc/z9x/lumen_blobs.sh"].mode == 0o755
 PY
 else
   fail "no $T"

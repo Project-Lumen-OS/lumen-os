@@ -30,8 +30,8 @@ import java.util.Set;
  * The menu's Bluetooth page on every model (stock Bluetooth and accessories, X50 live audit 2026-11-24: the tile opened
  * Android's Remotes and accessories and BACK did not come back to the menu): the section's own rows (Add more
  * devices), then the paired devices under a My devices title, each with its state. OK on a device opens its page:
- * Connect or Disconnect, Forget. Add more devices opens the search page: what a scan finds, OK pairs it (Android's own
- * pairing prompt asks for a code where the device needs one) and goes back to the page, where it now stands.
+ * Connect or Disconnect, Forget. Add more devices opens the search page: what a scan finds, OK pairs it (the device's
+ * pairing question comes as the menu's own page, BtPairing) and goes back to the page, where it now stands.
  */
 final class BtPage {
     private static final String TAG = "LumenBtPage";
@@ -43,6 +43,9 @@ final class BtPage {
         void refreshPage();
 
         void back();
+
+        /** back from {@code from} when it is the page shown */
+        void back(Page from);
     }
 
     private final Context app;
@@ -83,7 +86,7 @@ final class BtPage {
         return out;
     }
 
-    private static String name(BluetoothDevice d) {
+    static String name(BluetoothDevice d) {
         try {
             String n = d.getAlias();
             if (n == null || n.isEmpty()) n = d.getName();
@@ -159,13 +162,19 @@ final class BtPage {
         main.postDelayed(host::refreshPage, 1500);
     }
 
-    /** Add more devices: the search page, a scan while it shows. */
+    /**
+     * Add more devices: the search page, a scan while it shows. The device OK paired may finish under the menu's pairing
+     * page (BtPairing; the page above hides this one): back on this page it goes on to the list where the device now
+     * stands, waits while the bond still runs (no scan next to a pairing), or, when the pairing failed, its row loses
+     * "Pairing..." and the scan runs again.
+     */
     void openSearch() {
         BluetoothAdapter a = adapter(app);
         if (a == null) return;
         Page p = new Page(s(R.string.lumen_m_bt_add));
         TextRow status = p.add(new TextRow(app, s(R.string.lumen_m_bt_searching)));
         Map<String, NavRow> found = new HashMap<>();
+        BluetoothDevice[] asked = new BluetoothDevice[1];      // the device OK paired, until its bond is made or dropped
         BroadcastReceiver rx = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
@@ -177,7 +186,8 @@ final class BtPage {
                         r.setValue(s(R.string.lumen_m_bt_pairing));
                         try {
                             a.cancelDiscovery();
-                            if (!d.createBond()) r.setValue("");
+                            if (d.createBond()) asked[0] = d;
+                            else r.setValue("");
                         } catch (RuntimeException e) {
                             Log.w(TAG, "pair " + d.getAddress() + ": " + e);
                             r.setValue("");
@@ -190,17 +200,28 @@ final class BtPage {
                     status.setVisibility(found.isEmpty() ? View.VISIBLE : View.GONE);
                     host.refreshPage();
                 } else if (BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(act) && d != null
-                        && d.getBondState() == BluetoothDevice.BOND_BONDED && found.containsKey(d.getAddress())) {
-                    host.back();                                 // it stands under My devices now
+                        && found.containsKey(d.getAddress())) {
+                    if (afterBond(p, d, found.get(d.getAddress()), asked) == BluetoothDevice.BOND_NONE
+                            && asked[0] == null) {
+                        try {
+                            if (!a.isDiscovering()) a.startDiscovery();     // the pairing failed: the scan goes on
+                        } catch (RuntimeException e) {
+                            Log.w(TAG, "search again: " + e);
+                        }
+                    }
                 }
             }
         };
         p.setOnShown(() -> {
+            BluetoothDevice d = asked[0];
+            int state = d == null ? BluetoothDevice.BOND_NONE : afterBond(p, d, found.get(d.getAddress()), asked);
+            if (state == BluetoothDevice.BOND_BONDED) return;          // bonded under the pairing page: back to the list
             IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_FOUND);
             f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
             f.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
             try {
                 app.registerReceiver(rx, f, Context.RECEIVER_EXPORTED);     // the Bluetooth stack is another uid
+                if (state == BluetoothDevice.BOND_BONDING) return;           // no scan next to a running pairing
                 if (!a.isDiscovering() && !a.startDiscovery()) status.setText(s(R.string.lumen_m_bt_none));
             } catch (RuntimeException e) {
                 Log.w(TAG, "search: " + e);
@@ -216,5 +237,28 @@ final class BtPage {
             }
         });
         host.push(p);
+    }
+
+    /**
+     * The bond state of {@code d}, a device of search page {@code p} with row {@code r}: bonded = back to the list, where
+     * it stands under My devices now; dropped = its row loses "Pairing...". Returns the state read.
+     */
+    private int afterBond(Page p, BluetoothDevice d, NavRow r, BluetoothDevice[] asked) {
+        int state;
+        try {
+            state = d.getBondState();
+        } catch (RuntimeException e) {
+            return BluetoothDevice.BOND_NONE;
+        }
+        boolean ours = asked[0] != null && asked[0].getAddress().equals(d.getAddress());
+        if (state == BluetoothDevice.BOND_BONDED) {
+            if (ours) asked[0] = null;
+            main.post(() -> host.back(p));
+        } else if (state == BluetoothDevice.BOND_NONE) {
+            if (ours) asked[0] = null;
+            if (r != null) r.setValue("");
+            main.post(host::refreshPage);                       // never inside the page's own show
+        }
+        return state;
     }
 }

@@ -228,16 +228,16 @@ public final class X50SleepTest {
         ok("GmpfIface.POWER = xgimi.hardware.gmpf.IPowerManager", iface.contains("POWER(\"xgimi.hardware.gmpf.IPowerManager\")"));
 
         String codes = read(new File(gsi, "devices/g0111/hal/codes.tsv"));
-        ok("codes.tsv: PowerManager PM_GO_TO_SLEEP 6 goToSleep void(int, int) for X50Projector",
-                codes.contains("PowerManager\tPM_GO_TO_SLEEP\t6\tgoToSleep\tvoid(int, int)\tcall\tX50Projector\t"));
+        ok("codes.tsv: PowerManager PM_GO_TO_SLEEP 6 goToSleep void(int, int) for LumenProjector",
+                codes.contains("PowerManager\tPM_GO_TO_SLEEP\t6\tgoToSleep\tvoid(int, int)\tcall\tLumenProjector\t"));
         String stock = read(new File(gsi, "devices/g0111/research/aidl_codes.tsv"));
         ok("the stock X50 table has PowerManager 6 goToSleep void(int, int)", stock.contains("PowerManager\t6\tgoToSleep\tvoid(int, int)"));
         for (String r : new String[] {"PowerManager\t12\twakeUp\tint(int)", "SystemManager\t48\tgetBootMode\tint()",
                 "SystemManager\t225\tgetPJlinkEnable\tboolean()", "SystemManager\t248\tgetConsoleType\tint()"}) {
             ok("the stock X50 table has " + r.replace('\t', ' '), stock.contains(r));
             String[] c = r.split("\t");
-            ok("codes.tsv has " + c[0] + " " + c[1] + " " + c[2] + " for X50Projector", codes.matches(
-                    "(?s).*\n" + c[0] + "\t[A-Z_0-9]+\t" + c[1] + "\t" + c[2] + "\t[^\n]*\tX50Projector\t.*"));
+            ok("codes.tsv has " + c[0] + " " + c[1] + " " + c[2] + " for LumenProjector", codes.matches(
+                    "(?s).*\n" + c[0] + "\t[A-Z_0-9]+\t" + c[1] + "\t" + c[2] + "\t[^\n]*\tLumenProjector\t.*"));
         }
         CHECK.done();
     }

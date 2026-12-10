@@ -53,7 +53,7 @@ import org.lumen.projector.ui.Panel;
  * app sends it (Lumen Home and org.lumen.tvinput listen). Log tag P6Standby. Main thread only.
  */
 public final class LampStandby {
-    private static final String TAG = "P6Standby";
+    private static final String TAG = "LumenStandby";
     /** Signature permission of the standby state (defined by this app, held by org.lumen.tvinput and Home). */
     public static final String PERMISSION_STANDBY_STATE = "org.lumen.projector.permission.STANDBY_STATE";
     public static final String ACTION_STANDBY_CHANGED = "org.lumen.projector.action.STANDBY_CHANGED";

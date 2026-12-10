@@ -68,7 +68,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * re-check 196 and send 195(true) when a lamp-on is still pending while the screen is on).
  */
 final class HalController {
-    private static final String TAG = "Z9xHal";
+    private static final String TAG = "LumenHal";
 
     private static final long LED_WAIT_MAX_MS = 30_000;
     /** Uptime from which a process that finds boot_completed=1 at its first poll is a late (re)start. */
@@ -177,6 +177,7 @@ final class HalController {
         // hwbinder thread: only post (the reply was already sent by FocusCallback).
         this.client = new GmpfClient((type, value) -> Ui.main().post(() -> dispatchEvent(type, value)));
         this.motor = new MotorController(app, client, state, kstInFlight);
+        AfCardOverlay.install(new ControllerAfCardHost(this));   // the one autofocus card answers through this controller
     }
 
     MotorController motor() { return motor; }

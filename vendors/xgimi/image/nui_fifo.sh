@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Z9X NUI fifo server (/system/etc/xgimi/z9x_nui.sh, 0755). v6.2b. Started by z9x_nui.rc as two
+# Z9X NUI fifo server (/system/etc/xgimi/lumen_nui_fifo.sh, 0755). v6.2b. Started by lumen_nui_fifo.rc as two
 # background root services (class main, never 'exec'), so it cannot block init.
 # mksh + toybox only (on the device /system/bin/sh is mksh: 'read -n' and 'print' are mksh builtins).
 #
@@ -15,19 +15,19 @@
 # Eye protection (focusEvent 500 -> nativeShowUIHD), IGmpf 148, the HD UI watchdog and AK/AL
 # native-UI steps all call it. Without a reader the calling vendor thread hangs until reboot.
 #
-#   z9x_nui.sh        (service z9x_nui) creates both fifos if missing, holds both open O_RDWR (an
+#   lumen_nui_fifo.sh        (service z9x_nui) creates both fifos if missing, holds both open O_RDWR (an
 #                     O_RDWR open of a fifo never blocks and counts as a reader and a writer, so
 #                     gmpf never blocks in open() and never gets EPIPE), drains every command at
 #                     once and answers "<action>;<graphics>;ok;0" (stock format '%d;%s;%s;%d').
 #                     Then: setprop sys.z9x.nui ready (the Projector app sends 148/152/114/115 only
 #                     while it reads "ready"; init sets "down" while this service restarts).
-#   z9x_nui.sh hold   (service z9x_nuihold) only holds both fifos open: a second reader, so a
+#   lumen_nui_fifo.sh hold   (service z9x_nuihold) only holds both fifos open: a second reader, so a
 #                     restart of z9x_nui never leaves gmpf_main (which does NOT ignore SIGPIPE) with
 #                     a reader-less fifo. It never reads; z9x_nui drains what queued meanwhile.
 # Nothing is drawn: the Projector app shows its own mask on focusEvent 500 and hides it on 601.
 # That holds only on the models listed below (Z9X G0082, Z9X HB G0130 / G0118 / G0148, Play 6 G0058, and since
 # 2026-12-07 every RS30 (G0155 / G0170 / G0171, the old line G0114 / G0115 / G0124 / G0125: the vendor's multi-point
-# ToF, HumanDetect SOURCE_MODE 4), whose card X50EyeGuard draws in the system language: this script sets
+# ToF, HumanDetect SOURCE_MODE 4), whose card LumenEyeGuard draws in the system language: this script sets
 # sys.lumen.eyecard 1 on the vendor's multi-ToF card command and 0 when the vendor takes it down). On any other
 # model (the X50 family draws its mask with the stock nativeui) the fifos are still held and drained, so the vendor
 # never blocks, but every command is refused and sys.z9x.nui never reads ready: the vendor is never told that a

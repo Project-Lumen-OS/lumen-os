@@ -9,7 +9,7 @@ Hosts:
 - the updater (`apps/updater`, the APKs Z9xUpdater, LumenUpdater and Play6Updater): `Stats` adapts its `Store` (the install
   id and the switch stay where they were, so an update does not make a new install id) and holds the first send after
   an update until the one-time notice was shown;
-- an app without an updater (Play6Projector, X50Projector on the X50 Ultra, Ultra Max and RS30): `StatsJob.schedule`
+- an app without an updater (LumenProjector, LumenProjector on the X50 Ultra, Ultra Max and RS30): `StatsJob.schedule`
   at boot (a run 30 s to 15 min after boot and a daily run), `PrefsState` as storage, the switch in its settings
   (`PrefsState.setOn`). The manifest declares `org.lumen.stats.StatsJob` (BIND_JOB_SERVICE) and INTERNET.
 

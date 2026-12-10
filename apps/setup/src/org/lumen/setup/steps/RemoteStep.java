@@ -27,7 +27,7 @@ import org.lumen.ui.theme.Theme;
 
 /**
  * Remote (Lumen OS 1.0: the FIRST step, always shown; 2.0 look the design notes). The XGIMI remote is
- * Bluetooth only, so before it is paired nothing else can be done with it. Pairing itself runs in Z9xProjector's
+ * Bluetooth only, so before it is paired nothing else can be done with it. Pairing itself runs in LumenProjector's
  * RemotePairing (LE scan open for the whole setup, auto-confirmed bond); this step shows the remote with Back and
  * Home lit, "hold Back and Home for 3 seconds" (in the image's first-start language, set before this screen by
  * FirstLocale) and the live state from the bridge (SETUP_STATE broadcast + 1 Hz remote_state poll): searching /

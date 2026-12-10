@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Theme.Motion;
  * panel opened (a press that began before it never acts). Main thread.
  */
 public final class HbSleepTimerPanel extends Panel {
-    private static final String TAG = "Z9xPowerMenu";
+    private static final String TAG = "LumenPowerMenu";
     /** OK / ENTER is ignored this long after the panel opened (PowerMenu.OK_GUARD_MS). */
     static final long OK_GUARD_MS = PowerMenu.OK_GUARD_MS;
 

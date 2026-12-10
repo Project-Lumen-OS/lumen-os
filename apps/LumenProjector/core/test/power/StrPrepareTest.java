@@ -197,8 +197,8 @@ public final class StrPrepareTest {
                 .contains("GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, \"goToSleep\", \"0,0\")"));
         ok("HB and Z9X maps name the call", read(gsi, V + "aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java").contains(".put(GO_TO_SLEEP, GmpfCall.GO_TO_SLEEP)")
                 && read(gsi, V + "hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java").contains(".put(GO_TO_SLEEP, HalCodes.GMPF_GO_TO_SLEEP)"));
-        String unban = read(gsi, "devices/g0130/research/unbanned_hbprojector.tsv");
-        ok("HB exception: PowerManager 6 with 0,0 only", unban.contains("HbProjector\tPowerManager\t6\tgoToSleep\targs:0,0\t"));
+        String unban = read(gsi, "devices/g0130/research/unbanned_lumenprojector.tsv");
+        ok("HB exception: PowerManager 6 with 0,0 only", unban.contains("LumenProjector\tPowerManager\t6\tgoToSleep\targs:0,0\t"));
         String callers = read(gsi, "apps/check_hal_callers.py");
         ok("Z9X guard: 241 only with (0, 0)", callers.contains("241: {(0, 0)}") && !callers.contains("241: \"power\""));
         ok("X50 family: the same rule", read(gsi, V + "mt9681-aidl/src/org/lumen/x50/projector/SleepSequences.java").contains("StrPrepare.prepare(h)"));

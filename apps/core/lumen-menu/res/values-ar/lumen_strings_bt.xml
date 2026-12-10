@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">لم يتم العثور على أجهزة</string>
     <string name="lumen_m_bt_pairing">جارٍ الإقران…</string>
     <string name="lumen_m_bt_abs_volume">مستوى الصوت المطلق للبلوتوث</string>
+    <string name="lumen_m_bt_pair_request">يطلب %1$s الاقتران عبر البلوتوث</string>
+    <string name="lumen_m_bt_pair_confirm">تأكد من ظهور رمز الاقتران التالي على %1$s</string>
+    <string name="lumen_m_bt_pair_type">أدخل رمز الاقتران التالي على الجهاز ثم اضغط على Enter</string>
+    <string name="lumen_m_bt_pair">إقران</string>
 </resources>

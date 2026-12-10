@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import android.content.Context;
+
+import org.lumen.projector.AfCardHost;
+import org.lumen.projector.ak.AkScreen;
+
+/**
+ * The MT9681 app's side of the one autofocus card (core AfCardOverlay, AfCardHost): the three card sends on the
+ * x50-hal thread (Sequences.afCardOpen / afCardClosed / afStop) and the manual focus overlay (FocusActivity) around it;
+ * the card's window is the core's default (AfCardWindow). The auto keystone screen is the core's (AkScreen, X50AkHost):
+ * no card over it. The app has no notification cards and no quick panel of its own: those parts answer "none".
+ */
+final class X50AfCard implements AfCardHost {
+    private final Context app;
+
+    X50AfCard(Context app) {
+        this.app = app.getApplicationContext();
+    }
+
+    @Override public Context appContext() { return app; }
+
+    @Override public void hal(Runnable r) { HalThread.post("af card", g -> r.run()); }
+
+    @Override public void sendUiOpen() throws Exception { Sequences.afCardOpen(new Gmpf()); }
+
+    @Override public void sendCardClosed() throws Exception { Sequences.afCardClosed(new Gmpf()); }
+
+    @Override public void sendStop() throws Exception { Sequences.afStop(new Gmpf()); }
+
+    @Override public void noteAfEnded() { }
+
+    @Override public boolean akActive() { return AkScreen.isActive(); }
+
+    @Override public boolean screenTaken() { return AkScreen.isActive(); }
+
+    @Override public void holdNotices(boolean held) { }
+
+    @Override public Runnable panelRestorer() { return null; }
+
+    @Override public void closeManualFocus() { FocusActivity.closeForAutofocus(); }
+
+    @Override public void openManualFocus(Context c) { FocusActivity.open(c); }
+}

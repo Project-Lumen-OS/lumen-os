@@ -49,6 +49,7 @@ TOOLS = ("apps/build_apk.sh", "build-logic/src/main/kotlin/org/lumen/gradle/ApkB
 SKIP_DIRS = {"__pycache__", "test", ".DS_Store"}
 BP = "tools/base_patch"   # fixes in the code of base APKs and of services.jar (patch_lines)
 BP_TABLES = ("patches.tsv", "framework.tsv")
+ALIASES = "apps/app_aliases.tsv"   # old APK name -> name now (tools/kt/kt rename apply writes it)
 
 
 def sha_file(p):
@@ -212,8 +213,9 @@ def patch_lines(root, c):
     errs = []
     for r in bp.rows():
         row = [r[k] for k in ("path", "id", "cls", "base", "out")]
-        out.append(("patch", r["id"], text_sha([row], digest(root, src(os.path.join(BP, r["id"])))), r["out"]))
-        p = os.path.join(bp.DEX_DIR, r["id"], bp.DEX)
+        p = bp.dex_file(r)
+        fix = r["id"] if p == os.path.join(bp.DEX_DIR, r["id"], bp.DEX) else "%s@%s" % (r["id"], r["base"][:16])
+        out.append(("patch", fix, text_sha([row], digest(root, src(os.path.join(BP, r["id"])))), r["out"]))
         if os.path.isfile(p) and sha_file(p) != r["out"]:
             errs.append("%s base_patch %s: %s is %s, patches.tsv pins %s" % (c, r["id"], os.path.relpath(p, root),
                                                                            sha_file(p)[:12], r["out"][:12]))
@@ -430,6 +432,17 @@ def zip_diff(a, b):
     return [n for n in y if x.get(n) != y[n]] + [n for n in x if n not in y]
 
 
+def alias_rows(tree):
+    """[(old APK name, name now)] of apps/app_aliases.tsv in TREE (kt rename apply fills it; no row before that)"""
+    p = os.path.join(tree, ALIASES)
+    rows = []
+    for ln in (open(p, encoding="utf-8") if os.path.isfile(p) else []):
+        w = ln.rstrip("\n").split("\t")
+        if not ln.startswith("#") and len(w) > 1:
+            rows.append((w[0], w[1]))
+    return rows
+
+
 class PinRun:
     def __init__(self, root, c, folder, record, spec_path, full, do_record, rerecord=False):
         self.root, self.c, self.folder, self.record, self.rerecord = root, c, folder, record, rerecord
@@ -528,18 +541,42 @@ class PinRun:
                 'a.parse(".", r, c if fam else None)["identical"] != "allow" else print("")')
         if not os.path.isfile(os.path.join(tree, "tools/devices/assemble_app.py")):
             return None
-        r = self.sh([sys.executable, "-B", "-c", code, n, self.c, self.old_dir()], cwd=tree)
-        if r.returncode:
-            return None
-        r = r.stdout.strip()
+        for name in self.names_at(tree, n):
+            r = self.sh([sys.executable, "-B", "-c", code, name, self.c, self.old_dir()], cwd=tree)
+            if r.returncode:
+                return None
+            r = r.stdout.strip()
+            if r:
+                break
         if not r:
-            d = self.sh([sys.executable, "-B", os.path.join(self.root, "tools/devices/assemble_app.py"), "--root",
-                         tree, "--app-dir", n]).stdout.strip()
-            return os.path.join(tree, d)
+            d = self.app_dir(tree, n)
+            return os.path.join(tree, d) if d else None
         a = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py"] + r.split() + ["--out", out, "--quiet"],
                     cwd=tree)
         open(out + ".log", "w").write(a.stdout + a.stderr)
         return out if a.returncode == 0 else None
+
+    def old_names(self, n):   # the APK's names before the rename by function (apps/app_aliases.tsv, kt rename apply)
+        return [o for o, now in alias_rows(self.root) if now == n]
+
+    def names_at(self, tree, n):
+        """the names app N has in TREE, in the order its recipe (src_of) and folder (app_dir) are looked up: first each
+        old name whose rename TREE does not have yet (its apps/app_aliases.tsv lacks that row: a tree from before the
+        rename, or from between two renames), then N. A list in the tree is not enough: main 47fb2c4e8 had the rename
+        by function's rows but knew the projector app only as Z9xProjector (wave-1211 made the five one LumenProjector),
+        and the new word was already the folder of the core there (apps/LumenProjector: no manifest, nothing built)"""
+        have = set(alias_rows(tree))
+        return [o for o in self.old_names(n) if (o, n) not in have] + [n]
+
+    def app_dir(self, tree, n):
+        """the folder of app N in TREE (assemble_app.py --app-dir) under its names there (names_at); '' when it has a
+        folder under none of them"""
+        for name in self.names_at(tree, n):
+            d = self.sh([sys.executable, "-B", os.path.join(self.root, "tools/devices/assemble_app.py"), "--root", tree,
+                         "--app-dir", name]).stdout.strip()
+            if d and os.path.isdir(os.path.join(tree, d)):
+                return d
+        return ""
 
     def old_dir(self):   # the model's folder name before the model-code rename (devices/ALIASES.tsv)
         p = os.path.join(self.root, "devices/ALIASES.tsv")
@@ -570,9 +607,14 @@ class PinRun:
             if self.sh("git archive %s apps %s | tar -x -C '%s'" % (cm, " ".join(dv), d)).returncode:
                 return ""
         if n in self.spec["native"]:
-            ad = self.sh([sys.executable, "-B", "tools/devices/assemble_app.py", "--root", d, "--app-dir", n]
-                         ).stdout.strip()
-            if os.path.isdir(os.path.join(d, ad)) and not self.put_libs(d, ad, n, cm, main):
+            # the app's folder at CM under its names there (names_at): a lookup by the name now gave no folder before
+            # the rename, the libs went nowhere and main's AirPlay built without lib/ (drain after wave-1210)
+            ad = self.app_dir(d, n)
+            if not ad:
+                self.bad("%s: no folder of the app in the tree of %s under its names (%s): its native libs have nowhere "
+                         "to go" % (n, cm[:9], ", ".join(self.names_at(d, n))))
+                return ""
+            if not self.put_libs(d, ad, n, cm, main):
                 return ""
         src = self.src_of(d, n, os.path.join(self.w, "at_tree_" + n))
         out = os.path.join(self.w, n + ".at.apk")

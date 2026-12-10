@@ -1,5 +1,5 @@
 # The stock files that decide when the Play 6 hardware watchdog is taken over, per supported XGIMI firmware
-# (devices/g0058/image/play6_early_mik.rc, docs/play6/FIRST_BOOT_CUTOFF.md 2.1). init.fusion.rc loads the driver chain
+# (devices/g0058/image/lumen_early_mik.rc, docs/play6/FIRST_BOOT_CUTOFF.md 2.1). init.fusion.rc loads the driver chain
 # kheaders ... mik at early-boot, init.xgimi.gmpf.rc starts gmpf_main at post-fs, libporting.so holds its DrvWdt
 # thread (30 tries once a second), mik.ko makes /dev/mik!wdt, init.mt5889.rc mounts what the modules read at fs.
 # vendors/xgimi/image/test/test_play6_early_mik.sh fails when a firmware of the registry or the installer has no rows here, and

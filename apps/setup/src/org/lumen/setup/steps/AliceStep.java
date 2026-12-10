@@ -18,7 +18,7 @@ import org.lumen.ui.theme.Theme;
 
 /**
  * Alice link: a placeholder slot. Hidden in Lumen OS 1.0 (user decision: Alice via Yaha
- * Cloud comes later). Shown only when Z9xProjector's bridge answers feature("alice") with
+ * Cloud comes later). Shown only when LumenProjector's bridge answers feature("alice") with
  * enabled=true; the ALICE track then supplies "url" and "code" in that reply.
  */
 public class AliceStep extends Step {

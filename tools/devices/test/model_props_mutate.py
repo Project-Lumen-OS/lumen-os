@@ -13,11 +13,11 @@ import layered  # noqa: E402
 I = "devices/g0130/image/"
 Z = "devices/g0082/image/"
 PY = "tools/devices/model_props.py"
-RC, TSV, SE, FHM = I + "hb_model_props.rc", I + "hb_model_props.tsv", I + "hb_model_prop_dapengse.txt", I + "hb_model_prop_dapengfhm.txt"
+RC, TSV, SE, FHM = I + "lumen_model_props.rc", I + "lumen_model_props.tsv", I + "hb_model_prop_dapengse.txt", I + "hb_model_prop_dapengfhm.txt"
 ST, VT, BC = I + "steps.tsv", I + "verify.tsv", "devices/g0130/build.conf"
-ZRC, ZTSV, ZP, ZST, ZBC = Z + "z9x_model_props.rc", Z + "z9x_model_props.tsv", Z + "z9x_model_prop_dapeng.txt", Z + "steps.tsv", \
+ZRC, ZTSV, ZP, ZST, ZBC = Z + "lumen_model_props.rc", Z + "lumen_model_props.tsv", Z + "z9x_model_prop_dapeng.txt", Z + "steps.tsv", \
     "devices/g0082/build.conf"
-TRAP = "devices/g0082/image/v1/z9x_trapezoid.rc"
+TRAP = "devices/g0082/image/v1/lumen_trapezoid.rc"
 HP = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java"
 DRV = "vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/AiPqDriver.java"
 X50 = "build-logic/image/props.py"
@@ -54,13 +54,13 @@ MUT = [
     ("hb_prop_twice", SE, "ro.xgimi.mem.policy=2G\n", "ro.xgimi.mem.policy=2G\nro.xgimi.mem.policy=2G\n"),
     ("hb_app_no_ai_scene", HP, "org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);", ""),
     ("ai_driver_other_prop", DRV, 'PROP_RO = "ro.xgimi.default.aipq"', 'PROP_RO = "ro.xgimi.aipq"'),
-    ("hb_steps_no_check", ST, "lumen\trun\tmodel_props.py\tcheck\t{in}\thb_model_props.tsv\tV130={V130}\tV148={V148}\n", ""),
-    ("hb_steps_no_install", ST, "lumen\tinstall\t0644\thb_model_props.rc\t{sys}/etc/init/hb_model_props.rc\n", ""),
+    ("hb_steps_no_check", ST, "lumen\trun\tmodel_props.py\tcheck\t{in}\tlumen_model_props.tsv\tV130={V130}\tV148={V148}\n", ""),
+    ("hb_steps_no_install", ST, "lumen\tinstall\t0644\tlumen_model_props.rc\t{sys}/etc/init/lumen_model_props.rc\n", ""),
     ("hb_steps_not_needed", ST, "\thb_model_prop_dapenghm.txt\thb_model_prop_dapengfhm.txt", "\thb_model_prop_dapengfhm.txt"),
     ("hb_conf_not_staged", BC, " devices/g0130/image/hb_model_prop_dapengfhm.txt ", " "),
     ("hb_conf_rule_not_staged", BP, '"build-logic/image/compose.sh", "build-logic/image/props.py",', '"build-logic/image/compose.sh",'),
     ("hb_conf_loader_copy", BC, " tools/devices/model_props.py ", " devices/g0130/image/hb_model_props.py tools/devices/model_props.py "),
-    ("hb_verify_unknown_rc", VT, "in\tadd\tsystem/etc/init/hb_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\thb_model_props.rc\n", ""),
+    ("hb_verify_unknown_rc", VT, "in\tadd\tsystem/etc/init/lumen_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\tlumen_model_props.rc\n", ""),
     # ---- Z9X data and recipe
     ("z_rc_hand_edit", ZRC, "incremental=v6.15.62\n    setprop ro.xgimi.product.name Product_dapeng\n",
      "incremental=v6.15.62\n    setprop ro.xgimi.product.name Product_dapengse\n"),
@@ -75,12 +75,12 @@ MUT = [
     ("z_prop_trapezoid_twice", ZP, "vendor.mstar.hwc.framebuffer.format=1\n", "vendor.mstar.hwc.framebuffer.format=1\n# read by x\nvendor.xgimi.hwc.aa=true\n"),
     ("z_prop_aipq", ZP, "vendor.mstar.hwc.framebuffer.format=1\n", "vendor.mstar.hwc.framebuffer.format=1\n# read by x\nro.xgimi.default.aipq=film\n"),
     ("z_prop_no_reader", ZP, "# read by the vendor mtkhwcomposer", "# the vendor mtkhwcomposer"),
-    ("z_prop_reorder", ZP, '# read by lumen-control in Z9xProjector: productName of the XGIMI phone remote reply (Replies, AndroidFacts); stock\n# answers Product_dapeng, Lumen answered nothing\nro.xgimi.product.name=Product_dapeng\n# read by the vendor mtkhwcomposer and audio.primary.mt5877 (VendorProperties mstar_hwc_framebuffer_format); the\n# Z9X /vendor/build.prop sets the same 1 before init, so this keeps the stock order of the file and changes nothing\nvendor.mstar.hwc.framebuffer.format=1\n', '# read by the vendor mtkhwcomposer and audio.primary.mt5877 (VendorProperties mstar_hwc_framebuffer_format); the\n# Z9X /vendor/build.prop sets the same 1 before init, so this keeps the stock order of the file and changes nothing\nvendor.mstar.hwc.framebuffer.format=1\n# read by lumen-control in Z9xProjector: productName of the XGIMI phone remote reply (Replies, AndroidFacts); stock\n# answers Product_dapeng, Lumen answered nothing\nro.xgimi.product.name=Product_dapeng\n'),
+    ("z_prop_reorder", ZP, '# read by lumen-control in LumenProjector: productName of the XGIMI phone remote reply (Replies, AndroidFacts); stock\n# answers Product_dapeng, Lumen answered nothing\nro.xgimi.product.name=Product_dapeng\n# read by the vendor mtkhwcomposer and audio.primary.mt5877 (VendorProperties mstar_hwc_framebuffer_format); the\n# Z9X /vendor/build.prop sets the same 1 before init, so this keeps the stock order of the file and changes nothing\nvendor.mstar.hwc.framebuffer.format=1\n', '# read by the vendor mtkhwcomposer and audio.primary.mt5877 (VendorProperties mstar_hwc_framebuffer_format); the\n# Z9X /vendor/build.prop sets the same 1 before init, so this keeps the stock order of the file and changes nothing\nvendor.mstar.hwc.framebuffer.format=1\n# read by lumen-control in LumenProjector: productName of the XGIMI phone remote reply (Replies, AndroidFacts); stock\n# answers Product_dapeng, Lumen answered nothing\nro.xgimi.product.name=Product_dapeng\n'),
     ("z_trap_value", TRAP, "    setprop vendor.mstar.trapezoid.video.gop 0\n", "    setprop vendor.mstar.trapezoid.video.gop 1\n"),
     ("z_trap_line_lost", TRAP, "    setprop vendor.mstar.hwc.tcvideo.format 1\n", ""),
-    ("z_steps_no_check", ZST, "*\trun\tmodel_props.py\tcheck\t{in}\tz9x_model_props.tsv\tZ19={Z19}\tZ58={Z58}\tZ62={Z62}\n", ""),
-    ("z_steps_no_add", ZST, "*\ttar_add\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\t644\n", ""),
-    ("z_steps_no_readback", ZST, "*\ttar_same\t{tar}\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\n", ""),
+    ("z_steps_no_check", ZST, "*\trun\tmodel_props.py\tcheck\t{in}\tlumen_model_props.tsv\tZ19={Z19}\tZ58={Z58}\tZ62={Z62}\n", ""),
+    ("z_steps_no_add", ZST, "*\ttar_add\tsystem/etc/init/lumen_model_props.rc\tlumen_model_props.rc\t644\n", ""),
+    ("z_steps_no_readback", ZST, "*\ttar_same\t{tar}\tsystem/etc/init/lumen_model_props.rc\tlumen_model_props.rc\n", ""),
     ("z_steps_not_needed", ZST, "\tz9x_model_prop_dapeng.txt\tmodel_props.py", "\tmodel_props.py"),
     ("z_conf_not_staged", ZBC, " devices/g0082/image/z9x_model_prop_dapeng.txt", ""),
     ("z_conf_loader_not_staged", ZBC, " tools/devices/model_props.py", ""),

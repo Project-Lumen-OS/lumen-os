@@ -73,7 +73,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Everything is wrapped: the persistent process must never crash.
  */
 public final class DreamLamp {
-    static final String TAG = "Z9xLamp";
+    static final String TAG = "LumenLamp";
 
     /** Device-protected prefs shared with DreamSettings (marker + settings). */
     static final String PREFS = "z9x_lamp";

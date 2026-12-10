@@ -49,7 +49,7 @@ import java.util.Map;
  * app banner, else its icon on a tinted card.
  */
 final class RecentsModel {
-    private static final String TAG = "Z9xRecents";
+    private static final String TAG = "LumenRecents";
     static final int MAX_CARDS = 12;
     private static final int QUERY_MAX = 40;
     static final int THUMB_W = 480, THUMB_H = 270;

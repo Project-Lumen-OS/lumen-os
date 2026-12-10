@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- x50-hdmi rows (Menu.Row SOUND_OUTPUT .. HDMI_INPUTS): the texts of apps/LumenProjector/core / apps/HbProjector, reused as is.
-     hdmi_only (t15): the short value of Play6Projector / Z9xProjector panel_tile_hdmi_only, so a row keeps its title.
-     allm_signal / allm_device (t16): Z9xProjector panel_allm_signal / panel_allm_device, the ALLM row values. -->
+<!-- x50-hdmi rows (Menu.Row SOUND_OUTPUT .. HDMI_INPUTS): the texts of the core (apps/LumenProjector/core), reused as is.
+     hdmi_only (t15): the short value of the core's panel_tile_hdmi_only, so a row keeps its title.
+     allm_signal / allm_device (t16): the core's panel_allm_signal / panel_allm_device, the ALLM row values. -->
 <resources>
     <string name="row_earc" translatable="false">eARC</string>
     <string name="section_hdmi">@string/lumen_hdmi_settings</string>

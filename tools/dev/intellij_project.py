@@ -10,7 +10,7 @@ test as test sources, and the Android framework headers (apps/sdk/framework-full
 navigation and highlighting work. The shared modules apps/core/* are modules too and every
 module depends on them, the way the recipes assemble an app from its folder and those modules. Nothing is built
 by IntelliJ: the apps are built by apps/build_apk.sh and the per-app scripts. the HB app is apps/LumenProjector/core with the aidl-gmpf adapter and its manifest patch
-(devices/g0130/app/HbProjector.layers).
+(devices/g0130/app/LumenProjector.layers).
 """
 import os
 import shutil

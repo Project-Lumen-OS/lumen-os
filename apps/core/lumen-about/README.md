@@ -85,8 +85,8 @@ the chip runs 6.13.7 (`CRISubType:-1,ext-fpga version:NULL flash version:6.13.7`
 asked for every model whose config names a TI controller or an FPGA (DisplayManager 37 is `getDlpImageVersion` in every
 AIDL table: X50, RS30, MIRA, HB); the Z9X has no AIDL display service and keeps the file's version. The About page of Lumen OS shows it too (tester ask 2026-11-23: About
 showed 160T without the version the Installer shows): the projector app that carries this module answers
-`AboutHost.dlpImageLine` from its own HAL transport (X50Projector: `Gmpf.dlpImageVersion`, allowed in
-`allowed_x50projector.tsv`), the provider waits at most 1.5 s, and an app without `AboutHost` (the Z9X and Z9X HB projector app today) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
+`AboutHost.dlpImageLine` from its own HAL transport (LumenProjector: `Gmpf.dlpImageVersion`, allowed in
+`allowed_lumenprojector.tsv`), the provider waits at most 1.5 s, and an app without `AboutHost` (the Z9X and Z9X HB projector app today) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
 H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live on G0111 and (the controller only) on the Z9X HB G0130.
 
 ## Back to the XGIMI system

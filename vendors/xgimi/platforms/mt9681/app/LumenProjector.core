@@ -1,0 +1,53 @@
+# The classes of the one projector app's core (apps/LumenProjector/core) the X50 family's activity host uses as they
+# are, taken by the LumenProjector recipes of every MT9681 model in place of a copy of its own (docs/architecture/
+# the design notes). One path per line, relative to apps/LumenProjector/core.
+src/org/lumen/projector/cec/EarcLink.java
+src/org/lumen/projector/cec/EarcRules.java
+src/org/lumen/projector/cec/EarcStep.java
+src/org/lumen/projector/setup/SetupBridge.java
+src/org/lumen/projector/power/SleepAlarm.java
+src/org/lumen/projector/power/SleepHost.java
+src/org/lumen/projector/power/SleepRule.java
+src/org/lumen/projector/power/StrPrepare.java
+src/org/lumen/projector/panel/ProjectorMenu.java
+src/org/lumen/projector/game/NonGameClose.java
+src/org/lumen/projector/game/AllmGame.java
+src/org/lumen/projector/game/GameHdr.java
+src/org/lumen/projector/game/GameHdrPrefs.java
+src/org/lumen/projector/game/GamePicture.java
+src/org/lumen/projector/game/GamePicturePrefs.java
+src/org/lumen/projector/game/ConsoleMatcher.java
+src/org/lumen/projector/game/ConsoleBrand.java
+# the one autofocus card (2026-12-09, RS30 Ultra Max tester): the vendor's camera passes wait for it (X50AfCard)
+src/org/lumen/projector/AfCardHost.java
+src/org/lumen/projector/AfCardWindow.java
+src/org/lumen/projector/AfCardOverlay.java
+src/org/lumen/projector/AfAfter.java
+# the one auto keystone screen (2026-12-10, RS30 Ultra Max tester): the vendor waits for its uiAkDisplay acks (X50AkHost)
+src/org/lumen/projector/ak/AkHost.java
+src/org/lumen/projector/ak/AkSteps.java
+src/org/lumen/projector/ak/AkLayout.java
+src/org/lumen/projector/ak/AkBoards.java
+src/org/lumen/projector/ak/AkPatternSpec.java
+src/org/lumen/projector/ak/AkPatternRenderer.java
+src/org/lumen/projector/ak/AkWarpView.java
+src/org/lumen/projector/ak/AkNotices.java
+src/org/lumen/projector/ak/AkScreen.java
+res/values/strings_ak.xml
+res/values-ar/strings_ak.xml
+res/values-be/strings_ak.xml
+res/values-de/strings_ak.xml
+res/values-es/strings_ak.xml
+res/values-fr/strings_ak.xml
+res/values-it/strings_ak.xml
+res/values-ja/strings_ak.xml
+res/values-kk/strings_ak.xml
+res/values-ko/strings_ak.xml
+res/values-pl/strings_ak.xml
+res/values-pt/strings_ak.xml
+res/values-pt-rBR/strings_ak.xml
+res/values-ru/strings_ak.xml
+res/values-tr/strings_ak.xml
+res/values-uk/strings_ak.xml
+res/values-zh-rCN/strings_ak.xml
+res/values-zh-rTW/strings_ak.xml

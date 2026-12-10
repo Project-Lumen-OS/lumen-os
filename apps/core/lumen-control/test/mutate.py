@@ -114,7 +114,7 @@ MUTANTS = {
     # the model table and every projector app's wiring
     "tsv_version": ("devices/_control/vcontrol.tsv", "G0082\t20500320\t", "G0082\t20500321\t", True),
     "tsv_play6_hidden": ("devices/_control/vcontrol.tsv", "G0058\t20500319\tv2.5.3.19", "G0058\t-\tv2.5.3.19", True),
-    "wiring_g0155_recipe": (layered.vendor_path(G, "platforms/mt9681/app/X50Projector.layers"), "module    lumen-control\n", ""),
+    "wiring_g0155_recipe": (layered.vendor_path(G, "platforms/mt9681/app/LumenProjector.layers"), "module    lumen-control\n", ""),
     "wiring_play6_start": ("apps/LumenProjector/core/src/org/lumen/projector/Play6App.java", "            org.lumen.control.android.PhoneRemote.start(app);", "            // no phone remote"),
     "registry_other_vendor": ("tools/control/gen_vcontrol.py", "        if d.get(\"vendor\") != PHONE_VENDOR:\n            continue", "        pass"),
     "wiring_z9x_twice": (MODULE_LIST, "        org.lumen.control.android.PhoneRemote.start(app);", "        org.lumen.control.android.PhoneRemote.start(app);\n        org.lumen.control.android.PhoneRemote.start(app);"),

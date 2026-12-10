@@ -3,9 +3,9 @@
 """hb_menu_mutate.py: mutation check of the HB side of the shared projector menu (apps/core/lumen-menu): the gates of
 panel/HbMenuGates (per model, per feature.xml key, the game menu items), the HB wire tables, the light range without
 the Boost step, the adapter's entry gates and refusals (panel/HbMenuFeatures), the game menu io (panel/HbGameIo), the
-owner (panel/HbMenu), the keys, App and the HB profile. Each mutant breaks one rule in a scratch copy (apps/HbProjector,
+owner (panel/HbMenu), the keys, App and the HB profile. Each mutant breaks one rule in a scratch copy (apps/LumenProjector,
 the module's profile parser, devices/g0130/{menu.json, recipe, forks.tsv}, the Z9X and module strings);
-apps/HbProjector/test/menu/run.sh must turn red, and the unmutated copy must pass.
+apps/LumenProjector/test/menu/run.sh must turn red, and the unmutated copy must pass.
   python3 tools/devices/test/hb_menu_mutate.py   (MUT_ONLY="gt_ mf_" to filter)"""
 import os, shutil, subprocess, sys, tempfile
 
@@ -112,7 +112,7 @@ def tree(dst):
         os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
         shutil.copy2(os.path.join(G, rel), os.path.join(dst, rel))
     os.makedirs(os.path.join(dst, "devices/g0130/app"))
-    for f in ("menu.json", "forks.tsv", "app/HbProjector.layers"):
+    for f in ("menu.json", "forks.tsv", "app/LumenProjector.layers"):
         shutil.copy2(os.path.join(G, "devices/g0130", f), os.path.join(dst, "devices/g0130", f))
     # the profile flat (its layers are not copied) and the one reader of profiles the HB checks import
     menu_layers.copy_profile(os.path.join(G, "devices/g0130/menu.json"), os.path.join(dst, "devices/g0130/menu.json"))

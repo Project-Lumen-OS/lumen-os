@@ -41,7 +41,7 @@ public final class App extends Application {
         mGate = new BootGate(um == null || um.isUserUnlocked(), (step, t) -> Log.w(TAG, "after unlock, " + step + ": " + t));
     }
 
-    public static final String TAG = "Z9xHome";
+    public static final String TAG = "LumenHome";
     private static final long CRASH_WINDOW_MS = 60_000;
     private static final int CRASH_LIMIT = 3;
 

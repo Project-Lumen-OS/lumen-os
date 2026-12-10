@@ -53,12 +53,12 @@ def assembled(root, d, scratch, app_rel=None):
     app_rel = app_rel or d["hal_app"]
     name = os.path.basename(app_rel.rstrip("/"))
     recipe = assemble_app.find_recipe(root, d["codename"], name)
-    if not recipe:   # a folder that is not named after its app (apps/app_dirs.tsv: Z9xProjector = apps/LumenProjector/core),
-        # or the top layer of the device's recipe of it (apps/eyeguard of X50EyeGuard, its XGIMI half a base below)
+    if not recipe:   # a folder that is not named after its app (apps/app_dirs.tsv: LumenProjector = apps/LumenProjector/core),
+        # or the top layer of the device's recipe of it (apps/eyeguard of LumenEyeGuard, its XGIMI half a base below)
         for app in assemble_app.recipes(root, d["codename"]):
             r = assemble_app.find_recipe(root, d["codename"], app)
             top = assemble_app.parse(root, r, d["codename"], strict=False)["top"] or ""
-            if app_rel.rstrip("/") in (assemble_app.app_dir(root, app).rstrip("/"), top.rstrip("/")):
+            if app_rel.rstrip("/") in [x.rstrip("/") for x in assemble_app.app_dirs(root, app)] + [top.rstrip("/")]:
                 name, recipe = app, r
                 break
     if not recipe or assemble_app.parse(root, recipe, d["codename"])["identical"] == "allow":

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# hb_gmpf_hash_test.sh: the gmpf V1 hash rule of the Z9X HB apps (GmpfHash.java in apps/HbProjector and support/apps/LumenInfo;
+# hb_gmpf_hash_test.sh: the gmpf V1 hash rule of the Z9X HB apps (GmpfHash.java in apps/LumenProjector and support/apps/LumenInfo;
 # apps/HbBoot, which had a third copy, is gone on this branch: it left the HB image in S7 and was removed as dead code,
 # design decision). On the Mac or Linux, javac only:
 #   bash tools/devices/test/hb_gmpf_hash_test.sh
@@ -30,10 +30,10 @@ first=""
 for d in $COPIES; do
   f=$G/$d/GmpfHash.java
   [ -f "$f" ] || { bad "copy: $d/GmpfHash.java missing"; continue; }
-  sed -E -e '/^package /d' -e 's/\((HbProjector: AidlWire|LumenInfo: HbGmpf)\)/(APP)/' "$f" > "$W/norm.$(echo "$d" | cut -d/ -f2)"
+  sed -E -e '/^package /d' -e 's/\((LumenProjector: AidlWire|LumenInfo: HbGmpf)\)/(APP)/' "$f" > "$W/norm.$(echo "$d" | cut -d/ -f2)"
   if [ -z "$first" ]; then first=$W/norm.$(echo "$d" | cut -d/ -f2)
-  elif cmp -s "$first" "$W/norm.$(echo "$d" | cut -d/ -f2)"; then ok "copy: $d/GmpfHash.java = the HbProjector copy"
-  else bad "copy: $d/GmpfHash.java differs from the HbProjector copy: $(diff "$first" "$W/norm.$(echo "$d" | cut -d/ -f2)" | head -4 | tr '\n' ' ')"; fi
+  elif cmp -s "$first" "$W/norm.$(echo "$d" | cut -d/ -f2)"; then ok "copy: $d/GmpfHash.java = the LumenProjector copy"
+  else bad "copy: $d/GmpfHash.java differs from the LumenProjector copy: $(diff "$first" "$W/norm.$(echo "$d" | cut -d/ -f2)" | head -4 | tr '\n' ' ')"; fi
 done
 
 # 2. + 3. the rule of each copy

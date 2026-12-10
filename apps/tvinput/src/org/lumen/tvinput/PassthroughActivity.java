@@ -70,7 +70,7 @@ import java.util.List;
  * <p>Every lifecycle method and callback is crash-shielded (persistent process).
  */
 public class PassthroughActivity extends Activity {
-    private static final String TAG = "Z9xHdmiViewer";
+    private static final String TAG = "LumenHdmiViewer";
 
     /** Input currently on screen (read by HdmiWatcher / picker). Main thread writes. */
     static volatile String sShowingInputId;

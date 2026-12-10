@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Host checks of the RS30 Ultra Max's own rows: the stock picture sequences (PictureSequences over PictureHal) and the
  * screen displacement page with its pan-tilt head (PanTiltMove over PanTiltHal), with recording fakes held to the
- * argument ranges of Gmpf (the allow list rows of devices/g0111/research/allowed_x50projector.tsv).
+ * argument ranges of Gmpf (the allow list rows of devices/g0111/research/allowed_lumenprojector.tsv).
  *   java org.lumen.x50.projector.Rs30RowsTest
  */
 public final class Rs30RowsTest {
@@ -155,6 +155,11 @@ public final class Rs30RowsTest {
         }
         @Override public boolean moveAk() { log.add("getAccTriggerAK()"); return ak; }
         @Override public boolean moveAkTriggerSet(boolean on) { log.add("temporarySwitchTrigger(2," + on + ")"); return true; }
+        @Override public boolean kstPrepare(boolean enter, int type) {
+            if (type != Hal.PREPARE_SHIFT) throw new IllegalArgumentException("setKstPrepare type " + type);
+            log.add("setKstPrepare(" + enter + "," + type + ")");
+            return true;
+        }
     }
 
     public static void main(String[] a) throws Exception {
@@ -306,8 +311,10 @@ public final class Rs30RowsTest {
         m.open();
         ok("open with the move keystone on: read 7, pause it 15(2,false)", h.log.equals(List.of("getAccTriggerAK()", "temporarySwitchTrigger(2,false)")));
         h.log.clear();
-        ok("first UP press: the picture shifts one step", m.down(19) == PanTiltStep.SHIFTED && !m.headMoving()
-                && h.log.equals(List.of("translationKst(1,true)", "translationKst(1,false)", "temporarySwitchTrigger(2,false)")));
+        ok("first UP press: setKstPrepare(true, 1) first (stock OnlyDisplacementView), then the picture shifts one step",
+                m.down(19) == PanTiltStep.SHIFTED && !m.headMoving()
+                && h.log.equals(List.of("setKstPrepare(true,1)", "translationKst(1,true)", "translationKst(1,false)",
+                        "temporarySwitchTrigger(2,false)")));
         h.log.clear();
         ok("UP at the edge: the head turns up (6), the keystone resumes first", m.down(19) == PanTiltStep.HEAD && m.headMoving()
                 && h.log.equals(List.of("translationKst(1,true)", "translationKst(1,true)", "temporarySwitchTrigger(2,true)",
@@ -336,8 +343,9 @@ public final class Rs30RowsTest {
         m.down(22);
         h.log.clear();
         m.close();
-        ok("close while the head turns: stops 5 and 8, then the keystone resumes", h.log.equals(List.of("pantiltElectricMove(5,0.0)",
-                "pantiltElectricMove(8,0.0)", "temporarySwitchTrigger(2,true)")));
+        ok("close while the head turns: stops 5 and 8, the keystone resumes, then setKstPrepare(false, 1)",
+                h.log.equals(List.of("pantiltElectricMove(5,0.0)", "pantiltElectricMove(8,0.0)", "temporarySwitchTrigger(2,true)",
+                        "setKstPrepare(false,1)")));
         h.log.clear();
         m.close();
         ok("a second close: the stops only, the keystone is not resumed twice", h.log.equals(List.of("pantiltElectricMove(5,0.0)",
@@ -353,6 +361,16 @@ public final class Rs30RowsTest {
         n.down(21);
         n.close();
         ok("without the move keystone: never paused or resumed", off.log.stream().noneMatch(x -> x.startsWith("temporarySwitchTrigger")));
+        ok("setKstPrepare(true, 1) once at the first key, (false, 1) once at the close",
+                off.log.stream().filter(x -> x.equals("setKstPrepare(true,1)")).count() == 1
+                && off.log.get(off.log.size() - 1).equals("setKstPrepare(false,1)")
+                && off.log.indexOf("setKstPrepare(true,1)") < off.log.indexOf("translationKst(1,true)"));
+        FakeHead idle = new FakeHead();
+        PanTiltMove o = new PanTiltMove(idle, true);
+        o.open();
+        o.down(23);
+        o.close();
+        ok("a page closed without an arrow: no setKstPrepare at all", idle.log.stream().noneMatch(x -> x.startsWith("setKstPrepare")));
         ok("a head without pan never turns left", off.log.stream().noneMatch(x -> x.equals("pantiltElectricMove(3,0.0)")));
         ok("the head commands sent: up 6, stop 8, stop 5, left 3, stops, stops, right 4, stops, stops",
                 String.join(" ", h.every).equals("6 8 5 3 5 8 5 8 4 5 8 5 8"));
@@ -385,8 +403,9 @@ public final class Rs30RowsTest {
         m.up(19);
         h.log.clear();
         m.close();
-        ok("RIGHT held, UP tapped, close: the pan stop 5 goes out again with 8, the keystone resumes",
-                h.log.equals(List.of("pantiltElectricMove(5,0.0)", "pantiltElectricMove(8,0.0)", "temporarySwitchTrigger(2,true)")));
+        ok("RIGHT held, UP tapped, close: the pan stop 5 goes out again with 8, the keystone resumes, setKstPrepare(false, 1)",
+                h.log.equals(List.of("pantiltElectricMove(5,0.0)", "pantiltElectricMove(8,0.0)", "temporarySwitchTrigger(2,true)",
+                        "setKstPrepare(false,1)")));
     }
 
     /** review P3-2: a stop that throws keeps the flag up, so the watchdog, the focus loss or the close try again. */
@@ -421,8 +440,9 @@ public final class Rs30RowsTest {
                 tries == PanTiltMove.STOP_RETRIES && PanTiltMove.STOP_RETRIES == 5 && !m.retryStop());
         h.failStops = 1;
         h.log.clear();
-        ok("close with a failing stop: the other stop and the keystone resume still go out", throwsOn(m::close)
-                && h.log.equals(List.of("fail(5)", "pantiltElectricMove(8,0.0)", "temporarySwitchTrigger(2,true)")));
+        ok("close with a failing stop: the other stop, the keystone resume and setKstPrepare(false, 1) still go out",
+                throwsOn(m::close) && h.log.equals(List.of("fail(5)", "pantiltElectricMove(8,0.0)", "temporarySwitchTrigger(2,true)",
+                        "setKstPrepare(false,1)")));
         m.stopHead();
         m.open();
         m.down(22);

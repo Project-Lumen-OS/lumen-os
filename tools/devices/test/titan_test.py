@@ -135,7 +135,7 @@ def hal_cases(c, mc, iid, prod, twin, row, *_):
     new = sorted(set(b) - set(a))
     check(len(a) == 1199 and len(b) == 1219 and len(new) == 20, "v1.2.99 = the 1199 rows plus 20: %d %d %d" % (len(a), len(b), len(new)))
     allowed = set()
-    for f in ("allowed_x50eyeguard.tsv", "allowed_x50projector.tsv"):
+    for f in ("allowed_x50eyeguard.tsv", "allowed_lumenprojector.tsv"):
         for line in (G / "devices" / "g0111" / "research" / f).read_text(encoding="utf-8").splitlines():
             if line and not line.startswith("#") and len(line.split("\t")) > 2:
                 allowed.add(line.split("\t")[2])
@@ -158,7 +158,7 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     b.pop("picture.mode")
     # motion compensation with the original frame as on the twin, on every TITAN firmware (of1299-1203): the stock
     # dianahy* trees list it on v1.2.54, v1.2.99 and v1.3.38; where feature.xml lacks real_cinema_mode (v1.2.54, v1.2.99)
-    # stock sends setOutputTiming(6) after toggleFDBoost(0, 1), and so does X50Projector (RealCinema.timingStep)
+    # stock sends setOutputTiming(6) after toggleFDBoost(0, 1), and so does LumenProjector (RealCinema.timingStep)
     want = b.pop("picture.memc", None)
     check(want is not None and "original" in want.get("options", []) and a.pop("picture.memc", None) == want,
           "%s: motion compensation as on %s, with the original frame" % (c, twin))
@@ -200,7 +200,7 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     check(a.get("picture.iris", {}).get("options") == ["dynamic", "f2", "f3", "f4", "f5_5", "f7"],
           "%s: the iris in the order of the stock node picture_iris_ring_adjustment_diana" % c)
     lay = subprocess.run([sys.executable, "-B", str(G / "tools/devices/assemble_app.py"), "--root", str(G), "--device", c,
-                          "--app", "X50Projector", "--show"], capture_output=True, text=True).stdout
+                          "--app", "LumenProjector", "--show"], capture_output=True, text=True).stdout
     check("devices/%s/menu.json assets/lumen_menu/menu.json" % c in lay and not re.search(r"devices/(g0100|g0111|h006[0-9])/menu", lay.replace("devices/%s/" % c, "")),
           "the menu app carries the %s profile" % c)
 

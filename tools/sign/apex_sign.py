@@ -153,8 +153,13 @@ class Remote:
         subprocess.run(self.rsync + ["-rt", "--partial", *extra, f"{self.host}:{src}", dst], check=True)
 
     def thermal(self):
+        # the CPU's own sensor when the host has one (hwmon k10temp / coretemp / zenpower / cpu_thermal): a desktop's
+        # ACPI zone can read a fixed firmware value (one Ryzen build host's acpitz: 105 C at any load, k10temp Tctl 60-70 C)
+        cpu = ("for h in /sys/class/hwmon/hwmon*; do case $(cat $h/name 2>/dev/null) in "
+               "k10temp|coretemp|zenpower|cpu_thermal) cat $h/temp1_input;; esac; done 2>/dev/null | sort -n | tail -n 1")
         for _ in range(60):
-            t = self.out("cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -n 1").strip()
+            t = (self.out(cpu).strip()
+                 or self.out("cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -n 1").strip())
             if not t or int(t) < 85000:
                 return
             log(f"laptop at {int(t) // 1000} C: waiting")

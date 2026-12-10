@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# X50Projector mutation check: each mutant (one edit of a source or the allow list in a scratch copy of the tree) must
+# LumenProjector mutation check: each mutant (one edit of a source or the allow list in a scratch copy of the tree) must
 # make test/run.sh fail; the unmutated copy must pass.
 #   sh test/mutate.sh                 MUT_ONLY=REGEX: only the mutants whose name matches (a quick re-run)
 #                                     MUT_SHARD=I/N: only every N-th mutant from the I-th (0-based), for N parallel runs
@@ -12,13 +12,13 @@ trap 'rm -rf "$W"' EXIT
 KILLED=0; SURVIVED=0; NMUT=0
 # the shared modules as the app's recipe takes them (assemble_app.py --modules): one list for the APK, run.sh and this
 # copy, so a module the app starts to use reaches the copy without an edit here
-MODS=$(python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app X50Projector --modules) \
-  && [ -n "$MODS" ] || { echo "mutate: no module list from the X50Projector recipe"; exit 1; }
+MODS=$(python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app LumenProjector --modules) \
+  && [ -n "$MODS" ] || { echo "mutate: no module list from the LumenProjector recipe"; exit 1; }
 copy() {
   rm -rf "$W/g"; mkdir -p "$W/g/apps" "$W/g/devices/g0111/research" "$W/g/devices/g0130/research" "$W/g/tools"
   mkdir -p "$W/g/apps/LumenProjector/host/activity" "$W/g/vendors/xgimi/hal/mt9681-aidl" && cp -R "$HERE/." "$W/g/apps/LumenProjector/host/activity/" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/." "$W/g/vendors/xgimi/hal/mt9681-aidl/"
-  cp "$G/devices/g0111/research/aidl_codes.tsv" "$G/devices/g0111/research/aidl_codes_v1254.tsv" "$G/devices/g0111/research/aidl_codes_v1338.tsv" "$G/devices/g0111/research/allowed_x50projector.tsv" \
-    "$G/devices/g0111/research/unbanned_x50projector.tsv" "$W/g/devices/g0111/research/"
+  cp "$G/devices/g0111/research/aidl_codes.tsv" "$G/devices/g0111/research/aidl_codes_v1254.tsv" "$G/devices/g0111/research/aidl_codes_v1338.tsv" "$G/devices/g0111/research/allowed_lumenprojector.tsv" \
+    "$G/devices/g0111/research/unbanned_lumenprojector.tsv" "$W/g/devices/g0111/research/"
   cp "$G/devices/g0130/research/banned.tsv" "$W/g/devices/g0130/research/"
   # X50SleepTest reads the HAL code table of the X50 (run.sh copies it into its menu_view tree)
   mkdir -p "$W/g/devices/g0111/hal" && cp "$G/devices/g0111/hal/codes.tsv" "$W/g/devices/g0111/hal/"
@@ -29,7 +29,7 @@ copy() {
   # g0170: the RS30 Ultra v1.2.5 table its fw: rows are checked against
   mkdir -p "$W/g/devices/g0170/research" && cp "$G/devices/g0170/research/aidl_codes_v125.tsv" "$W/g/devices/g0170/research/"
   cp -R "$G/tools/devices" "$G/tools/play6" "$W/g/tools/"
-  # t14: ProjectorTest holds X50EyeGuard's HalLog copy and Gmpf call log to this app's
+  # t14: ProjectorTest holds LumenEyeGuard's HalLog copy and Gmpf call log to this app's
   # (its generic half apps/eyeguard and its XGIMI half vendors/xgimi/apps/eyeguard, arch-cleanup 4e)
   mkdir -p "$W/g/apps/eyeguard" "$W/g/vendors/xgimi/apps/eyeguard" && cp -R "$G/apps/eyeguard/src" "$G/apps/eyeguard/AndroidManifest.xml" "$W/g/apps/eyeguard/" \
     && cp -R "$G/vendors/xgimi/apps/eyeguard/src" "$G/vendors/xgimi/apps/eyeguard/README.md" "$W/g/vendors/xgimi/apps/eyeguard/"
@@ -37,7 +37,7 @@ copy() {
   cp "$G/devices/g0111/README.md" "$G/devices/g0111/model.toml" "$W/g/devices/g0111/"
   cp -R "$G/devices/_menu" "$W/g/devices/" && mkdir -p "$W/g/vendors" && cp -R "$G/vendors/xgimi" "$W/g/vendors/"
   # t15: the short row values are held to the Play 6 projector (the core since design notes step 4, its shared files since step 3e) and
-  # Z9xProjector translations they reuse
+  # LumenProjector translations they reuse
   # (whole folders: a list of single files rots on every move; the Play 6 texts are core and play6-hidl files since step
   # 3b, the sleep timer is the core feature sleep-alarm since step 4)
   cp -R "$G/apps/LumenProjector/core" "$G/apps/LumenProjector/core.shared" "$W/g/apps/LumenProjector/"
@@ -46,7 +46,7 @@ copy() {
   mkdir -p "$W/g/apps/core" "$W/g/devices/g0111/app" && for m in $MODS apps/core/lumen-testkit; do mkdir -p "$W/g/${m%/*}" && cp -R "$G/$m" "$W/g/$m"; done
   # the android.os stubs the lumen-hal transport tests run on
   mkdir -p "$W/g/vendors/xgimi/modules/lumen-gmpf/test/wire" && cp -R "$G/vendors/xgimi/modules/lumen-gmpf/test/wire/stubs" "$W/g/vendors/xgimi/modules/lumen-gmpf/test/wire/"
-  # CecRowsTest reads the X50Projector recipe of every X50 family model (the family recipe and each model's data)
+  # CecRowsTest reads the LumenProjector recipe of every X50 family model (the family recipe and each model's data)
   for d in g0100 g0155; do mkdir -p "$W/g/devices/$d" && cp "$G/devices/$d/model.toml" "$G/devices/$d/menu.json" "$W/g/devices/$d/"; done
   for c in $(python3 -B "$G/tools/devices/layered.py" --members "$G" mt9681); do        # every MT9681 model's menu profile
     mkdir -p "$W/g/devices/$c" && cp "$G/devices/$c/menu.json" "$G/devices/$c/model.toml" "$W/g/devices/$c/"
@@ -82,7 +82,7 @@ PA=vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector
 G_CORE=apps/LumenProjector/core/src/org/lumen/projector/power
 PC=apps/LumenProjector/core/src/org/lumen/projector
 U=apps/core/lumen-ui/src/org/lumen/ui
-A=devices/g0111/research/allowed_x50projector.tsv
+A=devices/g0111/research/allowed_lumenprojector.tsv
 copy
 if sh "$W/g/apps/LumenProjector/host/activity/test/run.sh" > "$W/log" 2>&1; then echo "ok       unmutated"; else echo "FAIL unmutated"; grep -m3 -A2 "Exception\|^FAIL" "$W/log"; tail -5 "$W/log"; exit 1; fi
 # manual focus: the stock overlay's hold-to-move (FocusHold, Focuser, FocusActivity, KeyReceiver)
@@ -118,7 +118,7 @@ mut focus_overlay_window "$P/FocusActivity.java" "getWindow().setBackgroundDrawa
 mut no_watchdog "$PA/Focuser.java" "if (sMoving) H.postDelayed(WATCHDOG, FocusHold.WATCHDOG_MS);" ""
 mut no_stop_retry "$PA/Focuser.java" "if (HOLD.moving() && sRetries++ < FocusHold.STOP_RETRIES) H.postDelayed(RETRY, FocusHold.STOP_RETRY_MS);" ""
 mut row_400ms_back "$P/Menu.java" "        if (r == MenuRow.MANUAL_FOCUS) return MenuAct.OPEN;" ""
-mut setup_focus_menu "$P/X50SetupBridge.java" "return FocusActivity.open(app) ? ok() : err(\"busy\");" "return ok();"
+mut setup_focus_menu "$P/X50SetupBridge.java" "return !AkScreen.isActive() && FocusActivity.open(app) ? ok() : err(\"busy\");" "return !AkScreen.isActive() ? ok() : err(\"busy\");"
 mut menu_no_overlay "$P/MenuActivity.java" "if (repeat == 0) FocusActivity.open(this, true);" "if (repeat == 0) finish();"
 # auto keystone: human text, never the vendor number
 mut ak_text_swapped "$P/Menu.java" "return v == AK_STARTED ? \"ak_running\" : \"ak_not_started\";" "return v == 0 ? \"ak_running\" : \"ak_not_started\";"
@@ -566,14 +566,14 @@ mut t17_focus_close_no_finish "$P/FocusActivity.java" "        Focuser.stop();
 mut t17_picture_tile_brightness "$P/HomePanel.java" "case \"picture\": return menu(MenuRow.PICTURE_MODE);" "case \"picture\": return menu(MenuRow.BRIGHTNESS);"
 mut t17_tvinput_no_source_card "apps/tvinput/src/org/lumen/tvinput/HdmiInputs.java" "        openSourceOverlay(c);" ""
 mut t17_viewer_menu_no_card "apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java" "                        HdmiInputs.openSourceOverlay(this);" ""
-mut t17_tvinput_module_back "vendors/xgimi/platforms/mt9681/app/X50TvInput.layers" "include   apps/tvinput/app.modules" "include   apps/tvinput/app.modules
+mut t17_tvinput_module_back "vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers" "include   apps/tvinput/app.modules" "include   apps/tvinput/app.modules
 module    lumen-source"
-mut t17_tvinput_no_theme "vendors/xgimi/platforms/mt9681/app/X50TvInput.layers" "include   apps/tvinput/app.modules
+mut t17_tvinput_no_theme "vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers" "include   apps/tvinput/app.modules
 " ""
 mut ui_old_accent "$U/theme/Theme.java" "LUMEN_BLUE = 0xFF3B78E7;" "LUMEN_BLUE = 0xFF2F6BFF;"
 mut ui_menu_own_accent "$P/MenuActivity.java" "static final int ACCENT = Theme.Color.LUMEN_BLUE;" "static final int ACCENT = 0xFF2F6BFF;"
 mut ui_icon_old_accent "apps/LumenProjector/host/activity/res/drawable/icon_projector.xml" "#FF3B78E7" "#FF2F6BFF"
-mut ui_recipe_no_module "vendors/xgimi/platforms/mt9681/app/X50Projector.layers" "module    lumen-ui" "# no module"
+mut ui_recipe_no_module "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers" "module    lumen-ui" "# no module"
 mut vocab_alias_unknown "apps/LumenProjector/host/activity/res/values/strings.xml" "@string/lumen_focus</string>" "@string/lumen_focus_x</string>"
 mut vocab_text_missing_in_ja "apps/core/lumen-common-strings/res/values-ja/lumen_strings.xml" "<string name=\"lumen_focus\">" "<string name=\"lumen_focus_gone\">"
 # t18: the projection Auto radio; MotionDetectionManager 8 true only from the Auto choice
@@ -639,7 +639,7 @@ mut t19_confirm_text_gone "apps/core/lumen-common-strings/res/values-de/lumen_st
 mut t19_allow76_no_basic "$A" "t19 game speed row: 2 -> 1 / 3 -> 0" "t19 game speed row:"
 # t20: zoom (stock ZoomStateView), lens shift (TiltShiftLensViewModel), the screen, the argument ranges, the unban
 H=vendors/xgimi/modules/lumen-hal/src/org/lumen/hal
-UB=devices/g0111/research/unbanned_x50projector.tsv
+UB=devices/g0111/research/unbanned_lumenprojector.tsv
 mut t20_zoom_no_start "$P/Zoom.java" "        h.zoomStart();
         session = true;" "        session = true;"
 mut t20_zoom_no_finish_first "$P/Zoom.java" "            session = false;
@@ -703,7 +703,7 @@ mut fb1_range_no_read_after_stop "$P/LensActivity.java" "            H.removeCal
 mut fb1_range_not_followed "$P/LensActivity.java" "        if (LENS.moving() && !closed) H.postDelayed(shiftRead, SHIFT_READ_MS);" ""
 mut fb1_range_on_zoom_page "$P/LensActivity.java" "range.setVisibility(shiftPage ? android.view.View.VISIBLE : android.view.View.GONE);" "range.setVisibility(android.view.View.VISIBLE);"
 mut fb1_shift_any_orientation "$PA/Gmpf.java" "if (orientation != 0 && orientation != 1) throw" "if (orientation < 0) throw"
-mut fb1_shift_call_dropped "$PA/GmpfCall.java" '    GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1");' '    ;'
+mut fb1_shift_call_dropped "$PA/GmpfCall.java" '    GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1"),' ''
 mut fb1_corner_back_to_text "$P/CornerActivity.java" "        view.show(corner, Boolean.TRUE.equals(can.get(KeystoneDir.UP)), Boolean.TRUE.equals(can.get(KeystoneDir.DOWN))," "        view.show(corner, true, Boolean.TRUE.equals(can.get(KeystoneDir.DOWN)),"
 mut t20_act_no_debounce "$P/LensActivity.java" "                if (now - lastZoomKey < Zoom.DEBOUNCE_MS) return true;   // stock fastClickTime, repeats included" ""
 mut t20_act_no_close "$P/LensActivity.java" "    @Override protected void onPause() {
@@ -770,9 +770,9 @@ mut t20_row_range "$A" "setDlpLumensLevel	void(byte)	args:1..11	" "setDlpLumensL
 mut t20_row_147_gone "$A" "
 SystemManager	147	setPushPullScreenState	" "
 #SystemManager	147	setPushPullScreenState	"
-mut t20_unban_gone "$UB" "X50Projector	ProjectorFocusManager	3	autoFocus	args:47	" "#X50Projector	ProjectorFocusManager	3	autoFocus	args:47	"
+mut t20_unban_gone "$UB" "LumenProjector	ProjectorFocusManager	3	autoFocus	args:47	" "#LumenProjector	ProjectorFocusManager	3	autoFocus	args:47	"
 mut t20_unban_range "$UB" "correctKeystone	args:50	" "correctKeystone	args:0..127	"
-mut t20_unban_other_app "$UB" "X50Projector	DisplayManager	11" "apps/eyeguard	DisplayManager	11"
+mut t20_unban_other_app "$UB" "LumenProjector	DisplayManager	11" "apps/eyeguard	DisplayManager	11"
 mut t20_transport_no_check "$H/AidlTransport.java" "            if (spec != null && !ArgSpec.matches(spec, words(data, start))) {" "            if (false) {"
 mut t20_transport_check_after "$H/AidlTransport.java" "    default String args() { return null; }" "    default String args() { return \"\"; }"
 mut t20_argspec_lower "$H/ArgSpec.java" "return v >= r[0] && v <= r[1];" "return v > r[0] && v <= r[1];"
@@ -867,11 +867,11 @@ mut rs30_retry_no_reset "$P/PanTiltMove.java" "        headDirection = d;
 mut rs30_close_resume_lost_on_fail "$P/PanTiltMove.java" "        try {
             stopHead();
         } finally {
-            if (ak) h.moveAkTriggerSet(true);
-            ak = false;
-        }" "        stopHead();
-        if (ak) h.moveAkTriggerSet(true);
-        ak = false;"
+            try {
+                if (ak) h.moveAkTriggerSet(true);" "        stopHead();
+        {
+            try {
+                if (ak) h.moveAkTriggerSet(true);"
 # review P3-3: at most one repeat waits for the HAL thread
 mut rs30_gate_repeat_always "$P/RepeatGate.java" "        return waiting.compareAndSet(0, 1);" "        waiting.incrementAndGet();
         return true;"
@@ -923,7 +923,7 @@ mut rs30_spec_122 "$PA/GmpfCall.java" '"pantiltElectricMove", "3..8,f:0")' '"pan
 mut rs30_spec_103 "$PA/GmpfCall.java" '"getDispColorSpace", "0..3,0..41")' '"getDispColorSpace", "0..3,0..63")'
 mut rs30_spec_102 "$PA/GmpfCall.java" '"switchDispColorSpace", "1..4;7")' '"switchDispColorSpace", "0..7")'
 mut rs30_row_122 "$A" "pantiltElectricMove	boolean(int, float)	args:3..8,f:0	" "pantiltElectricMove	boolean(int, float)	args:0..8,f:0	"
-mut rs30_unban_122_gone "$UB" "X50Projector	SystemManager	122	pantiltElectricMove	" "#X50Projector	SystemManager	122	pantiltElectricMove	"
+mut rs30_unban_122_gone "$UB" "LumenProjector	SystemManager	122	pantiltElectricMove	" "#LumenProjector	SystemManager	122	pantiltElectricMove	"
 mut rs30_x50_extras "$P/ModelMenu.java" "Sequences.PICTURE_MODES, true, Family.with(FeatureId.SETTINGS_HIGH_ALTITUDE," "Sequences.PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE, FeatureId.SETTINGS_HIGH_ALTITUDE,"
 mut rs30_light_boost_read "$PA/Sequences.java" "        if (boost && h.lensDispMode() == Hal.LENS_DISP_BOOST) return Hal.LIGHT_BOOST;
         int v = h.lightLevel();" "        if (h.lensDispMode() == Hal.LENS_DISP_BOOST) return Hal.LIGHT_BOOST;
@@ -942,7 +942,7 @@ mut key_place_unmarked "$P/KeyReceiver.java" "        openMenu(c, asked, MenuReq
 mut iris_gmpf_get_unguarded "$PA/Gmpf.java" '        stockGuard(FeatureId.PICTURE_IRIS, "irisLevel");' ''
 mut iris_gmpf_set_unguarded "$PA/Gmpf.java" '        stockGuard(FeatureId.PICTURE_IRIS, "irisLevelSet");' ''
 mut iris_gmpf_any_level "$PA/Gmpf.java" '        if (!Sequences.isIrisLevel(level)) throw new IllegalArgumentException("iris level " + level);' ''
-mut iris_allow_set_dropped devices/g0111/research/allowed_x50projector.tsv 'GmTvManager	199	SetIrisLevel' 'GmTvManager	199	SetIrisLevelX'
+mut iris_allow_set_dropped devices/g0111/research/allowed_lumenprojector.tsv 'GmTvManager	199	SetIrisLevel' 'GmTvManager	199	SetIrisLevelX'
 # quick-3d-x50: the stock 3D (X50ThreeD over ThreeDHal, X50PictureRows, X50Features.set3d, Gmpf, the 3D key)
 mut q3d_off_refused "$P/X50ThreeD.java" "if (want == null || want == ThreeDMode.OFF) return null;" "if (want == null) return null;"
 mut q3d_picture_mode_dropped "$P/X50ThreeD.java" "if (is(in.pictureMode, PICTURE_MODE_NO_3D) || is(in.gameState, GAME_RUNNING)) return R_GAME;" "if (is(in.gameState, GAME_RUNNING)) return R_GAME;"
@@ -1112,7 +1112,7 @@ mut snd_dts_true "$PA/Gmpf.java" "p -> p.writeBoolean(false), Parcel::readBoolea
 mut snd_gmpf_guard "$PA/Gmpf.java" "        if (!SoundSequences.isChoice(type)) throw new IllegalArgumentException(\"setSoundProcessType \" + type + \" is not a strong effect choice\");
 " ""
 mut snd_args_wide "$PA/GmpfCall.java" "\"setSoundProcessType\", \"2;5\"" "\"setSoundProcessType\", \"0..7\""
-mut snd_allow_row_dropped "devices/g0111/research/allowed_x50projector.tsv" "GmAudioManager	24	setVolumeBalanceEnable" "#GmAudioManager	24	setVolumeBalanceEnable"
+mut snd_allow_row_dropped "devices/g0111/research/allowed_lumenprojector.tsv" "GmAudioManager	24	setVolumeBalanceEnable" "#GmAudioManager	24	setVolumeBalanceEnable"
 mut snd_profile_options "devices/_menu/base.menu.json" "\"sound.enhancement\": {\"options\": [\"harman\", \"dts_vx\"]}" "\"sound.enhancement\": {\"options\": [\"dts_vx\", \"harman\"]}"
 mut snd_hdmi_adapter_offers "$PA/X50Features.java" "FeatureId.LAMP_OFF,
 " "FeatureId.LAMP_OFF, FeatureId.SETTINGS_HDMI,
@@ -1135,14 +1135,14 @@ mut alt_not_written "$PA/X50Features.java" "projection, power,
 mut alt_on_rs30 "$P/ModelMenu.java" "Family.with(FeatureId.ZOOM_MOVE)," "Family.with(FeatureId.ZOOM_MOVE, FeatureId.SETTINGS_HIGH_ALTITUDE),"
 mut alt_unguarded "$PA/Gmpf.java" "        extraGuard(FeatureId.SETTINGS_HIGH_ALTITUDE, \"highAltitudeSet\");
 " ""
-mut alt_allow_row "devices/g0111/research/allowed_x50projector.tsv" "SystemManager	226	setHighAltitudeMode" "#SystemManager	226	setHighAltitudeMode"
+mut alt_allow_row "devices/g0111/research/allowed_lumenprojector.tsv" "SystemManager	226	setHighAltitudeMode" "#SystemManager	226	setHighAltitudeMode"
 mut sys2_temp_iface "$PA/GmpfCall.java" "GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE," "GET_SYSTEM_TEMPERATURE(GmpfIface.SYSTEM,"
 mut sys2_laser_other_sensor "$PA/Gmpf.java" "RED_LASER_SENSOR = 5;" "RED_LASER_SENSOR = 1;"
 mut sys2_dmd_other_sensor "$PA/Gmpf.java" "DMD_SENSOR = 2;" "DMD_SENSOR = 3;"
 mut sys2_dmd_any_sensor "$PA/GmpfCall.java" "\"getTemperatureFromSensor\", \"2|5\")" "\"getTemperatureFromSensor\", \"0..12\")"
-mut sys2_dmd_allow_row "devices/g0111/research/allowed_x50projector.tsv" "getTemperatureFromSensor	byte(byte)	args:2|5" "getTemperatureFromSensor	byte(byte)	args:5"
+mut sys2_dmd_allow_row "devices/g0111/research/allowed_lumenprojector.tsv" "getTemperatureFromSensor	byte(byte)	args:2|5" "getTemperatureFromSensor	byte(byte)	args:5"
 mut sys2_temp_args "$PA/GmpfCall.java" "\"getSystemTemperature\", \"-\")" "\"getSystemTemperature\", \"0..1\")"
-mut sys2_temp_allow_row "devices/g0111/research/allowed_x50projector.tsv" "TemperatureManager	6	getSystemTemperature" "#TemperatureManager	6	getSystemTemperature"
+mut sys2_temp_allow_row "devices/g0111/research/allowed_lumenprojector.tsv" "TemperatureManager	6	getSystemTemperature" "#TemperatureManager	6	getSystemTemperature"
 mut sys2_temp_not_offered "$PA/X50Features.java" "            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION," "            FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION,"
 mut sys2_vision_profile "devices/_menu/base.menu.json" "[\"off\", \"gray\", \"red_green\", \"green_red\", \"blue_yellow\"]" "[\"off\", \"gray\", \"green_red\", \"red_green\", \"blue_yellow\"]"
 mut sys2_warn_offset "$P/Menu.java" "SLEEP_WARN_BEFORE_MS = 300_000;" "SLEEP_WARN_BEFORE_MS = 60_000;"
@@ -1238,7 +1238,7 @@ mut proj_gmpf_parcel "$PA/Gmpf.java" "if (size < 20) throw" "if (size < 4) throw
 mut proj_args_kst "$PA/GmpfCall.java" "\"setKstPrepare\", \"0..1,0..2\"" "\"setKstPrepare\", \"0..1,1..2\""
 mut proj_args_rot "$PA/GmpfCall.java" "\"setScreenRotation\", \"5..6,f:0.5..90\"" "\"setScreenRotation\", \"5..6,f:0.5..180\""
 mut proj_args_lens "$PA/GmpfCall.java" "\"executeNimbleOpticalPos\", \"1..999\"" "\"executeNimbleOpticalPos\", \"0..999\""
-mut proj_unban_row "devices/g0111/research/unbanned_x50projector.tsv" "X50Projector	ProjectorFocusManager	110	deleteNimbleOpticalPos	args:1..999	" "X50Projector	ProjectorFocusManager	110	deleteNimbleOpticalPos	args:1..99	"
+mut proj_unban_row "devices/g0111/research/unbanned_lumenprojector.tsv" "LumenProjector	ProjectorFocusManager	110	deleteNimbleOpticalPos	args:1..999	" "LumenProjector	ProjectorFocusManager	110	deleteNimbleOpticalPos	args:1..99	"
 mut proj_argspec_neg "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "return a >= 0 && b >= 0 && a <= b ? new long[] {a, b} : null;" "return a <= b ? new long[] {a, b} : null;"
 mut proj_argspec_strlen "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "if (chars < 0 || chars > r[1]) return false;" "if (chars < 0) return false;"
 mut proj_argspec_left "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "        return at == words.length;" "        return true;"
@@ -1777,6 +1777,13 @@ mut bf_row_never "$PA/X50Features.java" "            FeatureId.PICTURE_BLACK_FRA
 mut bf_read_always_off "$PA/X50PictureRows.java" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, X50BlackFrame.on());" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, false);"
 mut bf_write_refused "$PA/X50PictureRows.java" "                return check(X50BlackFrame.option(onOff(value)));" "                return Result.refused(R_UNAVAILABLE, readNow());"
 mut bf_write_ignores_store "$PA/X50BlackFrame.java" "        boolean done = sOption.set(on);" "        boolean done = true; sOption.set(on);"
+mut mc_lease_never_ends "$PA/X50ModuleCaps.java" "        if (dbleOff && now - dbleAt > LEASE_MS) back();" "        if (false) back();"
+mut mc_busy_ignored "$PA/X50ModuleCaps.java" "        if (dble.busy()) return false;" "        if (false) return false;"
+mut mc_renewal_sends_again "$PA/X50ModuleCaps.java" "        if (!dbleOff) {
+            dbleOff = true;" "        if (true) {
+            dbleOff = true;"
+mut mc_level_whole_frame "$PA/X50ModuleCaps.java" "        return s == null ? -1 : s.bright(DBLE_AREA);" "        return s == null ? -1 : s.high;"
+mut bf_start_resets_user_choice "$PA/X50BlackFrame.java" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); }" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); sOption.set(false); }"
 # Dynamic laser (beta): the row of every MT9681 model (X50Features.BASE), its read and its write (X50DynamicLight)
 mut dl_row_never "$PA/X50Features.java" "            FeatureId.PICTURE_DYNAMIC_LIGHT};" "            };"
 mut dl_read_always_off "$PA/X50PictureRows.java" "        if (dynamicLightRow()) b.put(FeatureId.PICTURE_DYNAMIC_LIGHT, X50DynamicLight.token());" "        if (dynamicLightRow()) b.put(FeatureId.PICTURE_DYNAMIC_LIGHT, X50DynamicLight.OFF);"
@@ -1785,6 +1792,13 @@ mut dl_unknown_is_off "$PA/X50PictureRows.java" "                if (v < 0) thro
 mut dl_token_shifted "$PA/X50DynamicLight.java" "        for (int i = 0; i < sTuning.presets.size(); i++) if (sTuning.presets.get(i).name.equals(token)) return i + 1;" "        for (int i = 0; i < sTuning.presets.size(); i++) if (sTuning.presets.get(i).name.equals(token)) return i;"
 mut dl_read_first_preset "$PA/X50DynamicLight.java" "        DynamicLight.Preset p = sTuning.preset(value());" "        DynamicLight.Preset p = sTuning.preset(value() == 0 ? 0 : 1);"
 mut dl_write_ignores_store "$PA/X50DynamicLight.java" "        boolean done = sOption.set(v);" "        boolean done = true; sOption.set(v);"
+# Dynamic laser as a Lumen Store module (org.lumen.module.dynamiclight): row, menu availability and rule only while Core
+# reports the module (X50DynamicLight.served, TitanUxTest.dynamicLightModule)
+mut dlm_row_without_module "$PA/X50PictureRows.java" "return features.contains(FeatureId.PICTURE_DYNAMIC_LIGHT) && X50DynamicLight.served(); }" "return features.contains(FeatureId.PICTURE_DYNAMIC_LIGHT); }"
+mut dlm_available_always "$PA/X50Features.java" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();" "        return true;"
+mut dlm_available_never "$PA/X50Features.java" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT;"
+mut dlm_runs_without_module "$PA/X50DynamicLight.java" "        return sServed && sTuning.preset(sOption.get()) != null;" "        return sTuning.preset(sOption.get()) != null;"
+mut dlm_served_ignored "$PA/X50DynamicLight.java" "        sServed = on;" "        sServed = true;"
 mut r3_row_never "$PH" "            s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);" ""
 mut r3_row_without_rbe "$PH" "        if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {" "        if (rows.contains(FeatureId.PICTURE_3D)) {"
 mut r3_use_no_engine "$PH" "        sRbe3d = ThreeDBlack.antiRbe(s);
@@ -1876,7 +1890,7 @@ mut oft_capability_inverted "$PA/RealCinema.java" "        return model != null 
 mut oft_gmpf_unguarded "$PA/Gmpf.java" "        if (!originalTimingStep()) throw new IllegalStateException(what + " "        if (false) throw new IllegalStateException(what + "
 mut oft_gmpf_any_model "$PA/Gmpf.java" "timingStep = t = RealCinema.timingStep(App.bootModel());" "timingStep = t = true;"
 mut oft_gmpf_other_value "$PA/Gmpf.java" "p -> p.writeInt(PictureSequences.TIMING_DEFAULT), Parcel::readBoolean)" "p -> p.writeInt(4), Parcel::readBoolean)"
-mut oft_allow_any_timing "devices/g0111/research/allowed_x50projector.tsv" "setOutputTiming	boolean(int)	args:6	" "setOutputTiming	boolean(int)	args:0..11	"
+mut oft_allow_any_timing "devices/g0111/research/allowed_lumenprojector.tsv" "setOutputTiming	boolean(int)	args:6	" "setOutputTiming	boolean(int)	args:0..11	"
 mut of_feature_any_value "$PA/RealCinema.java" "            return \"1\".equals(line.substring(v + 7, e));" "            return true;"
 mut of_feature_comment "$PA/RealCinema.java" "            if (i < 0 || line.trim().startsWith(\"<!--\")) continue;" "            if (i < 0) continue;"
 mut of_feature_last_line "$PA/RealCinema.java" "            return \"1\".equals(line.substring(v + 7, e));" "            if (\"1\".equals(line.substring(v + 7, e))) return true;"
@@ -1945,7 +1959,7 @@ mut fw1338_mask_top_half "$P/SubtitleMask.java" "            return new int[]{cl
 mut fw1338_mask_bottom_edge "$P/SubtitleMask.java" "        return new int[]{x1, clamp(y1, HALF, y2 - MIN), clamp(x2, x1 + MIN, WIDTH - MARGIN), y2};" "        return new int[]{x1, clamp(y1, HALF, y2 - MIN), clamp(x2, x1 + MIN, WIDTH), y2};"
 mut fw1338_mask_move_band "$P/SubtitleMask.java" "        return region == TOP ? new int[]{MARGIN, HALF} : new int[]{HALF, HEIGHT - MARGIN};" "        return new int[]{MARGIN, HEIGHT - MARGIN};"
 mut fw1338_mask_words_unclamped "$P/SubtitleMask.java" "        return new int[]{region, POINTS, 1, POINT_BYTES, clamp(r[0], 0, WIDTH), clamp(r[1], 0, HEIGHT)," "        return new int[]{region, POINTS, 1, POINT_BYTES, r[0], clamp(r[1], 0, HEIGHT),"
-mut fw1338_allow_no_fw "devices/g0111/research/allowed_x50projector.tsv" "args:0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080	fw:aidl_codes_v1338.tsv	" "args:0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080	"
+mut fw1338_allow_no_fw "devices/g0111/research/allowed_lumenprojector.tsv" "args:0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080	fw:aidl_codes_v1338.tsv	" "args:0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080	"
 mut fw1338_firmware_any "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java" "        return rule != null && on(rule.hashOn(fw));" "        return rule != null;"
 mut fw1338_hashon_base "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java" "        for (int i = 0; i < hash.length; i++) if (firmware[i].equals(f)) return hash[i];" ""
 # x50-dble-mask-fix: one dynamic black switch on v1.3.38 (stock hides the picture settings row where the page shows) and
@@ -2001,5 +2015,17 @@ mut game_hdr_row_any_state "$PA/X50ProPictureRows.java" "            GameHdr.cho
 mut game_hdr_row_inverted "$PA/X50ProPictureRows.java" "hdrType, on ? GameHdr.MAPPING : GameHdr.OFF);" "hdrType, on ? GameHdr.OFF : GameHdr.MAPPING);"
 mut game_hdr_switch_keeps_over_pick "$PA/X50ProPictureRows.java" "        if (GameHdr.picked() || p == null" "        if (p == null"
 mut game_hdr_switch_never_keeps "$PA/X50ProPictureRows.java" "        if (GameHdr.picked() || p == null" "        if (true || p == null"
+# rs30-ak-1210: the auto keystone screen on the MT9681 app (X50AkHost, X50FocusEvents, Gmpf, Sequences, Setup bridge)
+mut ak_events_skip_screen "$PA/X50FocusEvents.java" "                if (AkScreen.onFocusEvent(type, value)) return;" "                if (false) return;"
+mut ak_not_installed "$PA/X50FocusEvents.java" "        AkScreen.install(c, new X50AkHost());" ""
+mut ak_host_lattice "$PA/X50AkHost.java" "@Override public boolean boards() { return true; }" "@Override public boolean boards() { return false; }"
+mut ak_ack_not_sent "$PA/X50AkHost.java" "            Sequences.akShown(g, type);" ""
+mut ak_shown_noop "$PA/Sequences.java" "    static void akShown(Hal h, int type) throws Exception {
+        h.uiAkDisplay(type);" "    static void akShown(Hal h, int type) throws Exception {"
+mut ak_gmpf_byte "$PA/Gmpf.java" "call(GmpfCall.UI_AK_DISPLAY, p -> p.writeInt(type), p -> null);" "call(GmpfCall.UI_AK_DISPLAY, p -> p.writeByte((byte) type), p -> null);"
+mut ak_spec_110 "$PA/GmpfCall.java" "\"uiAkDisplay\", \"106..109;113..116;118\")" "\"uiAkDisplay\", \"106..118\")"
+mut ak_card_over_screen "$PA/X50AfCard.java" "@Override public boolean akActive() { return AkScreen.isActive(); }" "@Override public boolean akActive() { return false; }"
+mut ak_setup_blind "$P/X50SetupBridge.java" "b.putBoolean(\"akOverlay\", AkScreen.isActive());" "b.putBoolean(\"akOverlay\", false);"
+mut ak_allow_row_gone "devices/g0111/research/allowed_lumenprojector.tsv" "DisplayManager	68	uiAkDisplay	void(int)	args:106..109;113..116;118	" "DisplayManager	68	uiAkDisplay	void(int)	args:106..118	"
 echo "mutate: $KILLED killed, $SURVIVED survived"
 [ "$SURVIVED" = 0 ]

@@ -61,7 +61,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * is re-opened here: re-opening the stream would be tvinput's job.
  */
 public final class HdmiSource {
-    private static final String TAG = "P6Hdmi";
+    private static final String TAG = "LumenHdmi";
     static final long SETTLE_MS = 150;
     static final String PROP_FALLBACK = "persist.lumen.p6.hdmi_fallback";
     static final long STABLE_POLL_MS = 300;
@@ -143,7 +143,7 @@ public final class HdmiSource {
                 onCecEvent(reason, port);
             }
         } catch (Throwable t) {
-            Log.w("P6Hdmi", "HDMI_EVENT: " + t);
+            Log.w("LumenHdmi", "HDMI_EVENT: " + t);
         }
     }
 

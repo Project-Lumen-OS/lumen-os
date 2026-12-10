@@ -33,7 +33,7 @@ import org.lumen.projector.panel.QuickPanel;
  */
 public final class App extends Application {
 
-    private static final String TAG = "Z9xProjector";
+    private static final String TAG = "LumenProjector";
 
     /** startModules ran (main thread). */
     private boolean modulesStarted;
@@ -75,6 +75,11 @@ public final class App extends Application {
         modulesStarted = true;
         // the family's modules in their start order: its vendor layer holds the list (Family.startModules)
         Family.startModules(this);
+        // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the menu's engine the network API drives
+        try {
+            org.lumen.core.android.LumenCore.start(this, () -> org.lumen.projector.panel.ProjectorMenu.get(this).remote(),
+                    org.lumen.projector.panel.ProjectorMenu::built);
+        } catch (Throwable t) { Log.e(TAG, "LumenCore.start", t); }
         // a family that is not direct boot aware starts after the unlock: its receiver serves the Recents boot-clean
         if (!Family.DIRECT_BOOT) {
             try { registerUnlockReceiver(hal); } catch (Throwable t) { Log.e(TAG, "unlock receiver", t); }

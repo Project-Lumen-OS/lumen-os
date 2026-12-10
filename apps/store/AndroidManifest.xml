@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lumen Store (org.lumen.store, apps/store): the modules of Lumen, in place of the
+  stock app market. Only what Lumen signs: a module is an APK signed by the Lumen module key and listed in the catalog
+  the same key signs (the certificate is an asset of this app); no sideload, no USB, no other source. A platform-signed
+  priv-app in every image (/system/priv-app/LumenStore): INSTALL_PACKAGES and DELETE_PACKAGES are privileged, so the
+  image carries privapp-permissions-store.xml (generated from this manifest: check_privapp.py gen); the rest comes by
+  the platform signature. The package name of the earlier private store app is kept, so a copy of it updates in place.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.store"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- the signed catalog and the module files from the Lumen server -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- silent install, update and removal of the modules (privileged: privapp-permissions-store.xml) -->
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.DELETE_PACKAGES" />
+    <!-- which modules and preinstalled apps are on the projector, their versions and signers -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- the daily check after a restart -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- "is something playing" before an automatic update (signature|privileged: the platform signature) -->
+    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
+    <!-- Lumen Core (apps/core/lumen-core): the unit's model, Lumen version and serial hash (signature) -->
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <application
+        android:label="@string/store_title"
+        android:icon="@drawable/store_icon"
+        android:banner="@drawable/store_banner"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Store">
+
+        <activity
+            android:name=".StoreActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|orientation|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- PackageInstaller session results (install, update, removal) -->
+        <receiver android:name=".InstallReceiver" android:exported="false" />
+
+        <!-- after a restart and after an update of the Store itself: schedule the daily check -->
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- the daily check: required modules installed, installed ones updated, never while something plays -->
+        <service
+            android:name=".UpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>

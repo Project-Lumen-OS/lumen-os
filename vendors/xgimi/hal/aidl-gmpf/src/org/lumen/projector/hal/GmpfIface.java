@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
- * GmpfIface: the vendor interfaces of HbProjector (AidlWire), a top-level type since the HAL codes became HalCodes constants
+ * GmpfIface: the vendor interfaces of LumenProjector (AidlWire), a top-level type since the HAL codes became HalCodes constants
  * (devices/goat_elegant/hal/codes.tsv). Their binder and guard state is the shared transport's
  * (lumen-hal AidlTransport, one per descriptor and process).
  */

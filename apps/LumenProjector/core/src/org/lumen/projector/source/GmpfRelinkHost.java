@@ -17,7 +17,7 @@ import java.util.function.Consumer;
  * and its connect hook, the lamp-only standby and tvinput's port provider. Data and plumbing only.
  */
 public final class GmpfRelinkHost implements RelinkHost {
-    private static final String TAG = "Z9xRelink";
+    private static final String TAG = "LumenRelink";
 
     private static Vendor vendor(GmpfClient g) {
         return new Vendor() {

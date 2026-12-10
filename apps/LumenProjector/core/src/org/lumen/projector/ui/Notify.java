@@ -59,7 +59,7 @@ import java.util.Locale;
  * instead.
  */
 public final class Notify {
-    private static final String TAG = "Z9xNotify";
+    private static final String TAG = "LumenNotify";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     // Card geometry (design px; the colours, radius, margin, icon and text sizes are in Theme).
@@ -155,7 +155,7 @@ public final class Notify {
             sLp = OverlayHost.passive(app, 1, 1, Gravity.TOP | Gravity.RIGHT);
             sLp.x = 0;                                        // the window touches the screen edge
             sLp.y = Theme.px(app, Theme.NOTIFY_MARGIN);
-            sLp.setTitle("Z9xNotify");
+            sLp.setTitle("LumenNotify");
         }
         sCard.set(title, desc, icon);                         // lays the text out: the card's size
         // Window = card + right inset. Keep the card clear of a right-side panel (quick panel, source

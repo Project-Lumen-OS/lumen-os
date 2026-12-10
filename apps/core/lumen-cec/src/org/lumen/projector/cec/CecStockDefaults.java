@@ -27,7 +27,7 @@ import java.util.Map;
  * default. Off the main thread (binder calls), at the start of the projector app. Never throws.
  */
 public final class CecStockDefaults {
-    private static final String TAG = "Z9xCec";
+    private static final String TAG = "LumenCec";
     static final String K_DONE = "cec_stock_defaults";
     /** The menu profile of the app (lumen-menu MenuController.PROFILE_ASSET): its "device" picks the table lines. */
     static final String MENU_ASSET = "lumen_menu/menu.json";

@@ -2,13 +2,13 @@
 # The HB image check (build-logic/image/verify.py; steps.tsv step 6 runs it as root on the mounted image): the composed
 # image against the base image, entry by entry (type, owner, group, mode, content, link, SELinux label, file
 # capability). TAG hb-VARIANT-stick|adb|release[-diag]: the USB-stick logger z9x_earlylog.{rc,sh} only with -diag (and
-# in t1, which always carried it); hb_netadb.rc only on a stick image; release: adb secured. Allowed differences, and
+# in t1, which always carried it); lumen_netadb.rc only on a stick image; release: adb secured. Allowed differences, and
 # nothing else: the debloat (removed below system/, never system/framework or system/bin), the .capex -> .apex swap,
 # the added files (uid:gid, mode, label; with IN the staged file each copies or its pinned sha256), the appended product
 # build.prop, the platform set of base_signed.tsv, the boot animation and the base files the image replaces (IN).
 # A DSU test image (TAG hb-x.y.z-release-dsutest) is that release image plus DSU_TEST files, which no other image may
 # carry. The public release (TAG hb-x.y.z[-mark]-release): no t10 lib, no
-# hb_media.rc or audio policy and none of their gate props, the one blobs reader with the HB's settings, no file with
+# lumen_media.rc or audio policy and none of their gate props, the one blobs reader with the HB's settings, no file with
 # the sha256 of a blob, and the OTA client (design S10): the gate, the updater, bootctl, the
 # OTA props, the manifest on the tag z9x-hb, the O1 version code, otacerts.zip of the two HB certificates.
 *	need	base	new	tag
@@ -34,17 +34,17 @@
 in	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
 # mkfs.erofs with --mount-point applies the AOSP fs_config defaults: files under /system/etc get 0644 whatever the
 # source mode (the scripts are started as "/system/bin/sh FILE")
-*	add	system/etc/init/hb_compat.rc	0:0	644	u:object_r:system_file:s0	*
+*	add	system/etc/init/lumen_compat.rc	0:0	644	u:object_r:system_file:s0	*
 *	add	system/etc/init/lumen_escape.rc	0:0	644	u:object_r:system_file:s0	*
 *	add	system/etc/xgimi/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	*
 *	add	system/etc/xgimi	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/empty_dir	0:0	755	u:object_r:system_file:s0	/
-diag	add	system/etc/init/z9x_earlylog.rc	0:0	644	u:object_r:system_file:s0	*
-diag	add	system/etc/xgimi/z9x_earlylog.sh	0:0	644	u:object_r:system_file:s0	*
-stick	add	system/etc/init/hb_netadb.rc	0:0	644	u:object_r:system_file:s0	*
-dsutest	add	system/etc/init/hb_dsu_testadb.rc	0:0	644	u:object_r:system_file:s0	*
+diag	add	system/etc/init/lumen_earlylog.rc	0:0	644	u:object_r:system_file:s0	*
+diag	add	system/etc/xgimi/lumen_earlylog.sh	0:0	644	u:object_r:system_file:s0	*
+stick	add	system/etc/init/lumen_netadb.rc	0:0	644	u:object_r:system_file:s0	*
+dsutest	add	system/etc/init/lumen_dsu_testadb.rc	0:0	644	u:object_r:system_file:s0	*
 dsutest	add	system/etc/lumen/dsu_test_adb_keys	0:0	644	u:object_r:system_file:s0	*
-dsutest,in	add	system/etc/init/hb_dsu_testadb.rc	0:0	644	u:object_r:system_file:s0	hb_dsu_testadb.rc
+dsutest,in	add	system/etc/init/lumen_dsu_testadb.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_testadb.rc
 # with IN (t2 and later): the Lumen files, each byte-identical to its staged source
 in	add	system/product/usr/keylayout/Vendor_000d_Product_3841.kl	0:0	644	u:object_r:system_file:s0	Vendor_000d_Product_3841.kl
 in	add	system/product/usr/keylayout/Vendor_3697_Product_0001.kl	0:0	644	u:object_r:system_file:s0	Vendor_3697_Product_0001.kl
@@ -60,57 +60,59 @@ in	add	system/product/usr/keylayout/Vendor_26e3_Product_af02.kl	0:0	644	u:object
 in	add	system/product/usr/keylayout/Vendor_9999_Product_0666.kl	0:0	644	u:object_r:system_file:s0	Vendor_9999_Product_0666.kl
 in	add	system/product/usr/keylayout/Vendor_9999_Product_0777.kl	0:0	644	u:object_r:system_file:s0	Vendor_9999_Product_0777.kl
 in	add	system/product/usr/idc/Vendor_000d_Product_3841.idc	0:0	644	u:object_r:system_file:s0	Vendor_000d_Product_3841.idc
-in	add	system/priv-app/Z9xHome/Z9xHome.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/Z9xHome.apk
+in	add	system/priv-app/LumenHome/LumenHome.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenHome.apk
 in	add	system/etc/permissions/privapp-permissions-z9xhome.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-home.xml
 in	add	system/etc/default-permissions/z9x-home-default-permissions.xml	0:0	644	u:object_r:system_file:s0	home-default-permissions.xml
 # lumen-remote: BLUETOOTH_SCAN / CONNECT of org.lumen.projector at the first boot of a user (a DSU trial too)
 in	add	system/etc/default-permissions/z9x-projector-default-permissions.xml	0:0	644	u:object_r:system_file:s0	projector-default-permissions.xml
-in	add	system/app/Z9xTvInput/Z9xTvInput.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/HbTvInput.apk
+in	add	system/app/LumenTvInput/LumenTvInput.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenTvInput.apk
 # keyboard-langs: Lumen Keyboard (apps/keyboard, the LeanbackIME package) in LeanbackIME's place
 in	add	system/product/app/LeanbackIME/LeanbackIME.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenKeyboard.apk
 # the AirPlay receiver (built from this tree with the casting screen on the HB key) and its default permissions
-in	add	system/app/Z9xAirPlay/Z9xAirPlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/Z9xAirPlay.apk
+in	add	system/app/LumenAirPlay/LumenAirPlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenAirPlay.apk
 in	add	system/etc/default-permissions/z9x-airplay-default-permissions.xml	0:0	644	u:object_r:system_file:s0	airplay-default-permissions.xml
 # screen casting on every model (2026-11-21): the Miracast sink, its permission files, the Wi-Fi Direct device type TV
 in	add	system/priv-app/LumenMiracast/LumenMiracast.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenMiracast.apk
 in	add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumen-miracast.xml
+in	add	system/etc/permissions/privapp-permissions-store.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-store.xml
 in	add	system/etc/default-permissions/lumen-miracast-default-permissions.xml	0:0	644	u:object_r:system_file:s0	lumen-miracast-default-permissions.xml
 in	add	system/product/overlay/LumenWifiP2pOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenWifiP2pOverlay.apk
-in	add	system/product/overlay/Z9xLineagePlatformOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/Z9xLineagePlatformOverlay.apk
+in	add	system/product/overlay/LumenLineagePlatformOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenLineagePlatformOverlay.apk
 in	add	system/etc/sysconfig/z9x.xml	0:0	644	u:object_r:system_file:s0	sysconfig-nogms.xml
-# HbSetup (apps/setup) since 1.0.10-beta1
-in	add	system/priv-app/Z9xSetup/Z9xSetup.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/HbSetup.apk
+# LumenSetup (apps/setup) since 1.0.10-beta1
+in	add	system/priv-app/LumenSetup/LumenSetup.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenSetup.apk
 in	add	system/etc/permissions/privapp-permissions-z9xsetup.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-setup.xml
-in	add	system/priv-app/HbProjector/HbProjector.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/HbProjector.apk
-in	add	system/etc/permissions/privapp-permissions-hbprojector.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-hbprojector.xml
+in	add	system/priv-app/LumenProjector/LumenProjector.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenProjector.apk
+in	add	system/etc/permissions/privapp-permissions-lumenprojector.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumenprojector.xml
 # t3: the UI click volume fix; t7: the audio policy without the XGIMI-only USB_SUB port (not in the public image)
-in	add	system/etc/init/hb_audio.rc	0:0	644	u:object_r:system_file:s0	hb_audio.rc
+in	add	system/etc/init/lumen_audio.rc	0:0	644	u:object_r:system_file:s0	lumen_audio.rc
 in	add	system/etc/xgimi/hb_audio_policy_engine_stream_volumes.xml	0:0	644	u:object_r:system_file:s0	hb_audio_policy_engine_stream_volumes.xml
 in,!public	add	system/etc/xgimi/hb_audio_policy_configuration.xml	0:0	644	u:object_r:system_file:s0	hb_audio_policy_configuration.xml
 # t8c: smart_ak_server / infoDisp_server stopped when init marks them restarting
-in	add	system/etc/init/hb_vendor_services.rc	0:0	644	u:object_r:system_file:s0	hb_vendor_services.rc
+in	add	system/etc/init/lumen_vendor_services.rc	0:0	644	u:object_r:system_file:s0	lumen_vendor_services.rc
 # hb-bt-1207: the vendor fast_connect once more after boot (USB persist of the G0148 AIC8800 combo)
 in	add	system/etc/init/vendor_fast_connect.rc	0:0	644	u:object_r:system_file:s0	vendor_fast_connect.rc
 # the stock model properties, one block per model and firmware (tools/devices/model_props.py)
-in	add	system/etc/init/hb_model_props.rc	0:0	644	u:object_r:system_file:s0	hb_model_props.rc
+in	add	system/etc/init/lumen_model_props.rc	0:0	644	u:object_r:system_file:s0	lumen_model_props.rc
 # t5: the framework key RRO; the package installer and SystemUI overlays (resources only)
-in	add	system/product/overlay/HbFrameworkOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/HbFrameworkOverlay.apk
+in	add	system/product/overlay/LumenFrameworkOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenFrameworkOverlay.apk
 in	add	system/product/overlay/LumenPackageInstallerOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenPackageInstallerOverlay.apk
 in	add	system/product/overlay/LumenSystemUIOverlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenSystemUIOverlay.apk
 # t6: the native-UI fifo reader (eye protection); t8d: the boot side of the Google services add-on
-in	add	system/etc/init/z9x_nui.rc	0:0	644	u:object_r:system_file:s0	nui_fifo.rc
-in	add	system/etc/xgimi/z9x_nui.sh	0:0	644	u:object_r:system_file:s0	nui_fifo.sh
+in	add	system/etc/init/lumen_nui_fifo.rc	0:0	644	u:object_r:system_file:s0	nui_fifo.rc
+in	add	system/etc/xgimi/lumen_nui_fifo.sh	0:0	644	u:object_r:system_file:s0	nui_fifo.sh
 in	add	system/etc/init/z9x_gapps.rc	0:0	644	u:object_r:system_file:s0	z9x_gapps.rc
 in	add	system/etc/z9x/z9x_gapps.sh	0:0	644	u:object_r:system_file:s0	z9x_gapps.sh
 in	add	system/etc/z9x/gapps_allow.txt	0:0	644	u:object_r:system_file:s0	gapps_allow.txt
 in	add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	0:0	644	u:object_r:system_file:s0	z9x-gapps-sysconfig.xml
 # t10: the codec2 VNDK fix (not in the public image); Bluetooth SBC at 44.1 kHz and AVRCP absolute volume
-in,!public	add	system/etc/init/hb_media.rc	0:0	644	u:object_r:system_file:s0	hb_media.rc
-in	add	system/etc/init/hb_bt.rc	0:0	644	u:object_r:system_file:s0	hb_bt.rc
+in,!public	add	system/etc/init/lumen_media.rc	0:0	644	u:object_r:system_file:s0	lumen_media.rc
+in	add	system/etc/init/lumen_bt.rc	0:0	644	u:object_r:system_file:s0	lumen_bt.rc
 # 1.0.10-beta1: the install from a DSU try (apps/live-installer); Files; the HDMI receiver bridge; the report helper;
 # the power-on sound gate; the wake reason helper of the shared CEC wake
 in	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenDsuInstall.apk
 in	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenFiles.apk
+in	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenStore.apk
 in	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
 in	add	system/etc/lumen/lumen_dsu_install.sh	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.sh
 in	add	system/etc/init/lumen_hdmirx.rc	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.rc
@@ -120,11 +122,11 @@ in	add	system/etc/lumen/lumen_carry.sh	0:0	644	u:object_r:system_file:s0	lumen_c
 in	add	system/etc/init/lumen_report.rc	0:0	644	u:object_r:system_file:s0	lumen_report.rc
 in	add	system/etc/lumen/lumen_report.sh	0:0	644	u:object_r:system_file:s0	lumen_report.sh
 in	add	system/etc/init/lumen_boot_sound.rc	0:0	644	u:object_r:system_file:s0	lumen_boot_sound.rc
-in	add	system/etc/init/z9x_power_cec.rc	0:0	644	u:object_r:system_file:s0	z9x_power_cec.rc
-in	add	system/etc/xgimi/z9x_power_wake.sh	0:0	644	u:object_r:system_file:s0	z9x_power_wake.sh
+in	add	system/etc/init/lumen_power_cec.rc	0:0	644	u:object_r:system_file:s0	lumen_power_cec.rc
+in	add	system/etc/xgimi/lumen_power_wake.sh	0:0	644	u:object_r:system_file:s0	lumen_power_wake.sh
 # the public image: the one blobs reader of every model with the HB's settings and allow-list, the OTA client
-in,public	add	system/etc/init/z9x_blobs.rc	0:0	644	u:object_r:system_file:s0	z9x_blobs.rc
-in,public	add	system/etc/z9x/z9x_blobs.sh	0:0	644	u:object_r:system_file:s0	z9x_blobs.sh
+in,public	add	system/etc/init/lumen_blobs.rc	0:0	644	u:object_r:system_file:s0	lumen_blobs.rc
+in,public	add	system/etc/z9x/lumen_blobs.sh	0:0	644	u:object_r:system_file:s0	lumen_blobs.sh
 in,public	add	system/etc/z9x/blobs.conf	0:0	644	u:object_r:system_file:s0	blobs.conf
 in,public	add	system/etc/z9x/blobs_allow.txt	0:0	644	u:object_r:system_file:s0	blobs_allow.txt
 in,public	add	system/etc/lumen/lumen_ota.sh	0:0	644	u:object_r:system_file:s0	lumen_ota.sh
@@ -137,11 +139,11 @@ in,!noinfo	add	system/priv-app/LumenInfo/LumenInfo.apk	0:0	644	u:object_r:system
 in,!noinfo	add	system/etc/permissions/privapp-permissions-lumeninfo.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumeninfo.xml
 in	add	system/product/usr/idc	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/default-permissions	0:0	755	u:object_r:system_file:s0	/
-in	add	system/priv-app/Z9xHome	0:0	755	u:object_r:system_file:s0	/
-in	add	system/priv-app/Z9xSetup	0:0	755	u:object_r:system_file:s0	/
-in	add	system/priv-app/HbProjector	0:0	755	u:object_r:system_file:s0	/
-in	add	system/app/Z9xTvInput	0:0	755	u:object_r:system_file:s0	/
-in	add	system/app/Z9xAirPlay	0:0	755	u:object_r:system_file:s0	/
+in	add	system/priv-app/LumenHome	0:0	755	u:object_r:system_file:s0	/
+in	add	system/priv-app/LumenSetup	0:0	755	u:object_r:system_file:s0	/
+in	add	system/priv-app/LumenProjector	0:0	755	u:object_r:system_file:s0	/
+in	add	system/app/LumenTvInput	0:0	755	u:object_r:system_file:s0	/
+in	add	system/app/LumenAirPlay	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/z9x	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/z9x/gapps	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/z9x/gapps/sysconfig	0:0	755	u:object_r:system_file:s0	/
@@ -149,6 +151,7 @@ in	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenMiracast	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
+in	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
 in,!noinfo	add	system/priv-app/LumenInfo	0:0	755	u:object_r:system_file:s0	/
 in,public	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
 # /system/bin/bootctl of the OTA client: root:shell 0755, the sha256 of IN/bootctl.sha256
@@ -158,29 +161,29 @@ in,public	add	system/bin/bootctl	0:2000	755	u:object_r:system_file:s0	=@bootctl.
 in,public	replace	system/etc/init/update_verifier.rc	lumen_update_verifier.rc
 in,public	replace	system/etc/security/otacerts.zip	otacerts.zip
 in,public	add	system/etc/xgimi/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	lumen_ota_escape.sh
-# Bluetooth (hb_bt.rc): the base's libbluetooth_jni.so with SBC fed at 44.1 kHz (hb_bt_sbc.py OUT_SHA); t10 (test
+# Bluetooth (lumen_bt.rc): the base's libbluetooth_jni.so with SBC fed at 44.1 kHz (hb_bt_sbc.py OUT_SHA); t10 (test
 # images): MediaTek's VNDK libstagefright_foundation.so, the pinned stock copy
 in	add	system/lib/hb_bt	0:0	755	u:object_r:system_lib_file:s0	/
-in	add	system/lib/hb_bt/libbluetooth_jni.so	0:0	644	u:object_r:system_lib_file:s0	=a8d8b1accec813aa2d0fe2dc20675821663b7d378587e354fc7ca54c7677b1dd
+in	add	system/lib/hb_bt/libbluetooth_jni.so	0:0	644	u:object_r:system_lib_file:s0	=019c7b240d23217dcce1cdf223a8e59c0b2580397013628017cf1f2b94aa2d84
 in,!public	add	system/lib/hb_vndk33	0:0	755	u:object_r:system_lib_file:s0	/
 in,!public	add	system/lib/hb_vndk33/libstagefright_foundation.so	0:0	644	u:object_r:system_lib_file:s0	=b029d806d78f9d560723afe75dc3ff4600d38765f734cf03334d74030961854f
 in	replace	system/product/media/bootanimation.zip	bootanimation.zip
-# the prebuilt apps, the Google sign-in helper, the base's services.jar fix, the platform set (sign_device.py)
+# the prebuilt apps, the Google sign-in helper, the platform set (sign_device.py); the services.jar of the base is its
+# own build with the HDMI framework patches (no swap)
 in	add-prebuilt
 in	add-gmsprops
-in	replace-framework
 in	signed	signed_stage/base_signed/base_signed.tsv	plain
 *	diff	gone-ok	summary=base entries %(base)d, new entries %(new)d; removed %(removed)d (%(capex)d .capex), added %(added)d; common %(common)d, %(identical)d identical
 # every APK of Lumen's own packages is this tree's build: byte for byte an APK of IN/signed_stage/apps or a prebuilt pin
 # (never a Z9X pin or a base copy; devices/_image/kept_apks.tsv has no HB row)
 in	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv	signed_stage/apps
-# t10: hb_media.rc binds the pinned VNDK library over /apex/com.android.vndk.v33/lib, behind its gate prop
-*	flag-file	mediarc	system/etc/init/hb_media.rc
+# t10: lumen_media.rc binds the pinned VNDK library over /apex/com.android.vndk.v33/lib, behind its gate prop
+*	flag-file	mediarc	system/etc/init/lumen_media.rc
 *	flag-file	prodprop	system/product/etc/build.prop
 in,mediarc,prodprop	section
-in,mediarc,prodprop	lines-all	system/etc/init/hb_media.rc	hb_media.rc: not the post-fs-data bind of system/lib/hb_vndk33/libstagefright_foundation.so over the VNDK v33 copy	on post-fs-data && property:ro.lumen.hb.c2foundation=1	    mount none /system/lib/hb_vndk33/libstagefright_foundation.so /apex/com.android.vndk.v33/lib/libstagefright_foundation.so bind
-in,mediarc,prodprop	lines-all	system/product/etc/build.prop	product build.prop: no ro.lumen.hb.c2foundation=1 (hb_media.rc would not run)	ro.lumen.hb.c2foundation=1
-in,mediarc,prodprop	section-note	c2: hb_media.rc binds system/lib/hb_vndk33/libstagefright_foundation.so (sha256 b029d806...) over /apex/com.android.vndk.v33/lib, gate prop set
+in,mediarc,prodprop	lines-all	system/etc/init/lumen_media.rc	lumen_media.rc: not the post-fs-data bind of system/lib/hb_vndk33/libstagefright_foundation.so over the VNDK v33 copy	on post-fs-data && property:ro.lumen.hb.c2foundation=1	    mount none /system/lib/hb_vndk33/libstagefright_foundation.so /apex/com.android.vndk.v33/lib/libstagefright_foundation.so bind
+in,mediarc,prodprop	lines-all	system/product/etc/build.prop	product build.prop: no ro.lumen.hb.c2foundation=1 (lumen_media.rc would not run)	ro.lumen.hb.c2foundation=1
+in,mediarc,prodprop	section-note	c2: lumen_media.rc binds system/lib/hb_vndk33/libstagefright_foundation.so (sha256 b029d806...) over /apex/com.android.vndk.v33/lib, gate prop set
 # 1.0.10-beta1: the DSU install acts only during a DSU try: every trigger names ro.gsid.image_running=1, its services
 # are disabled oneshots, the image says ro.lumen.dsu_install=1 (0 is the kill switch)
 in,prodprop	section
@@ -189,30 +192,30 @@ in,prodprop	rc-services	system/etc/init/lumen_dsu_install.rc	3	lumen_dsu_install
 in,prodprop	prop-lines	system/product/etc/build.prop	ro.lumen.dsu_install	1	product build.prop: ro.lumen.dsu_install lines @got@, want exactly ro.lumen.dsu_install=1
 in,prodprop	section-note	dsu install: all triggers on ro.gsid.image_running=1, 3 disabled oneshots, ro.lumen.dsu_install=1
 # adb keys: only a DSU test image carries one, the build host's public key, used during a DSU try only
-*	adb-keys	dsutest	system/etc/init/hb_dsu_testadb.rc	system/etc/lumen/dsu_test_adb_keys
-dsutest	flag-file	testrc	system/etc/init/hb_dsu_testadb.rc
+*	adb-keys	dsutest	system/etc/init/lumen_dsu_testadb.rc	system/etc/lumen/dsu_test_adb_keys
+dsutest	flag-file	testrc	system/etc/init/lumen_dsu_testadb.rc
 dsutest	flag-file	testkey	system/etc/lumen/dsu_test_adb_keys
 dsutest,testrc,testkey	key-line	system/etc/lumen/dsu_test_adb_keys	[A-Za-z0-9+/]{500,}={0,2}( [!-~]+)?\n?	dsu test: dsu_test_adb_keys is not one adb public key line
-dsutest,testrc,testkey	rc-on	system/etc/init/hb_dsu_testadb.rc	all	property:ro.gsid.image_running=1	dsu test: hb_dsu_testadb.rc has a trigger without property:ro.gsid.image_running=1: 
+dsutest,testrc,testkey	rc-on	system/etc/init/lumen_dsu_testadb.rc	all	property:ro.gsid.image_running=1	dsu test: lumen_dsu_testadb.rc has a trigger without property:ro.gsid.image_running=1: 
 dsutest,testrc,testkey	note	DSU TEST image: network adb with the build host's key during a DSU try, never publish
 # release: adb secured and the USB port a host port (the last line of a key wins, the product build.prop is read last)
 release	prop-is	system/product/etc/build.prop	last	ro.adb.secure	1	release: product build.prop ro.adb.secure=@got@, must be 1
 release	prop-is	system/product/etc/build.prop	last	persist.sys.usb.config	none	release: product build.prop persist.sys.usb.config=@got@, must be none
 release	prop-is	system/product/etc/build.prop	last	service.adb.tcp.port	5555	release: product build.prop service.adb.tcp.port=@got@, must be 5555
 release	prop-none	system/product/etc/build.prop	last	release: product build.prop still has the test line @0@	ro.logd.auditd	persist.logd.size	persist.adb.tcp.port
-release	absent	release: @0@ is in the image	system/etc/init/hb_netadb.rc	system/etc/init/z9x_earlylog.rc
-release	note	release: ro.adb.secure=1, persist.sys.usb.config=none, no hb_netadb.rc, no boot logger
+release	absent	release: @0@ is in the image	system/etc/init/lumen_netadb.rc	system/etc/init/lumen_earlylog.rc
+release	note	release: ro.adb.secure=1, persist.sys.usb.config=none, no lumen_netadb.rc, no boot logger
 public,!in	fail	public release: verified without IN
 public	prop-none	system/product/etc/build.prop	last	public release: product build.prop has the gate @0@ of a file it does not ship	ro.lumen.hb.c2foundation	ro.lumen.hb.audiopolicy
 public	let-re	ver	tag	hb-(.*)-release
 public	prop-is	system/product/etc/build.prop	last	ro.lumen.version	{ver}	public release: ro.lumen.version=@got@, must be {ver}
-public	absent	public release: @0@ is in the image	system/lib/hb_vndk33	system/etc/init/hb_media.rc	system/etc/xgimi/hb_audio_policy_configuration.xml	system/etc/init/z9x_ota.rc	system/etc/z9x/z9x_ota.sh
+public	absent	public release: @0@ is in the image	system/lib/hb_vndk33	system/etc/init/lumen_media.rc	system/etc/xgimi/hb_audio_policy_configuration.xml	system/etc/init/lumen_ota_v1.rc	system/etc/z9x/lumen_ota_v1.sh
 # the files of the blob set (blobs_allow.txt): never in a public image, by sha256 over every file
 public	blob	b029d806d78f9d560723afe75dc3ff4600d38765f734cf03334d74030961854f	MediaTek VNDK libstagefright_foundation.so
 public	blob	d4783b3ed42902b888b4793d10a1e19af8548b710ee5988bc66afafb79e8d077	XGIMI vendor audio_policy_configuration.xml
 public	blob	1f5cb6569af7285f66d88b774ab2232d9624e8c347034f810f6f842fd0c0fae9	audio policy without XGIMI SUB Out (Lumen copy)
 public	blob-scan	empty
-public	note	public: ro.lumen.version={ver}, no gate props, no hb_vndk33 / hb_media.rc / audio policy, blobs reader and allow-list in; {hashed} files hashed
+public	note	public: ro.lumen.version={ver}, no gate props, no hb_vndk33 / lumen_media.rc / audio policy, blobs reader and allow-list in; {hashed} files hashed
 # the OTA client: the props of hb_ota_props.txt (devices/g0130/ota.conf), the manifest on the tag z9x-hb,
 # the O1 version code of the version, otacerts.zip = the two HB certificates
 public	prop-is	system/product/etc/build.prop	last	ro.product.ab_ota_partitions	armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system	public release: product build.prop ro.product.ab_ota_partitions=@got@, must be armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system

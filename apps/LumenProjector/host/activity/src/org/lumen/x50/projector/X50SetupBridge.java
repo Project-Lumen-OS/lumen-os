@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
+import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.setup.SetupBridge;
 import org.lumen.remote.RemotePairing;
 
@@ -50,7 +51,7 @@ public final class X50SetupBridge extends SetupBridge {
                 b.putBoolean("ready", ready);
                 b.putBoolean("kstRunning", KST_RUNNING.get());
                 b.putBoolean("afBusy", false);
-                b.putBoolean("akOverlay", false);
+                b.putBoolean("akOverlay", AkScreen.isActive());     // the auto keystone screen is up (Setup waits)
                 b.putBoolean("curtainFit", false);
                 return b;
             }
@@ -58,7 +59,7 @@ public final class X50SetupBridge extends SetupBridge {
                 KeyReceiver.autoFocus(app);
                 return ok();
             case "kst_auto": {
-                if (!KST_RUNNING.compareAndSet(false, true)) return err("busy");
+                if (AkScreen.isActive() || !KST_RUNNING.compareAndSet(false, true)) return err("busy");
                 new Thread(() -> {
                     try {
                         Sequences.autoKeystone(new Gmpf());
@@ -73,11 +74,12 @@ public final class X50SetupBridge extends SetupBridge {
             case "kst_fit":
                 return err("unsupported");
             case "kst_manual":
+                if (AkScreen.isActive()) return err("busy");
                 app.startActivity(new Intent(app, CornerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return ok();
             case "focus_manual":
                 // the stock manual focus overlay (as the remote's manual focus key), not the menu
-                return FocusActivity.open(app) ? ok() : err("busy");
+                return !AkScreen.isActive() && FocusActivity.open(app) ? ok() : err("busy");
             case "toggles_get":
                 return toggles(hal);
             case "toggle_set": {

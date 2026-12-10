@@ -18,7 +18,6 @@ sys.path.insert(0, os.path.join(G, "tools", "sign"))
 sys.path.insert(0, T)
 import sign_device as sd  # noqa: E402
 import sign_play6  # noqa: E402
-import sign_x50_base  # noqa: E402
 from base_patch_test import make_apk  # noqa: E402
 
 bp = sd.base_patch
@@ -41,7 +40,8 @@ def main():
           "sign_tar.resign_apk, resign_input(r, work)" in inspect.getsource(sd.stage_base))
     check("the X50 family base signs what resign_input returns",
           'sign_tar.resign_apk, sign_device.resign_input({"path": n, "file": p}, work), dst'
-          in inspect.getsource(sign_x50_base.stage_base))
+          in open(os.path.join(G, "devices", "g0111", "image", "sign_x50_base.py"), encoding="utf-8").read())
+    # (read as text: the module stops at import when no model is on the Z9X 1.0.9 image any more)
     check("the Play 6 base signs the base_patch copy",
           'sign_tar.resign_apk, base_patch.patched_apk(r["path"], r["file"], work) or r["file"],'
           in inspect.getsource(sign_play6.stage_base))
@@ -62,6 +62,28 @@ def main():
         got = sd.resign_input({"path": path, "file": apk}, w)
         with zipfile.ZipFile(got) as z:
             check("the TvSettings row is signed from the patched copy", got != apk and z.read("classes.dex") == new_dex)
+        # two base builds of one file (a base this tree builds with other LineageOS patch sets): the chain whose first
+        # base pin is the APK's dex applies, its result built under <id>/<base16>/; the first chain keeps <id>/
+        other_dex, other_new = base_dex + b"other build", new_dex + b"other build"
+        ob, on = hashlib.sha256(other_dex).hexdigest(), hashlib.sha256(other_new).hexdigest()
+        one = bp.rows()[0]
+        bp.rows = lambda: [one, {"path": path, "id": "fakefix", "cls": "La/B;", "base": ob, "out": on}]
+        check("the first chain keeps its result folder", bp.dex_file(one) == os.path.join(bp.DEX_DIR, "fakefix", "classes.dex"))
+        second = bp.rows()[1]
+        check("another chain builds under its base pin", bp.dex_file(second) == os.path.join(bp.DEX_DIR, "fakefix", ob[:16], "classes.dex"))
+        check("two chains of one file", [len(c) for c in bp.chains(path)] == [1, 1])
+        os.makedirs(os.path.dirname(bp.dex_file(second)))
+        open(bp.dex_file(second), "wb").write(other_new)
+        apk2 = os.path.join(w, "other.apk")
+        with zipfile.ZipFile(apk2, "w") as z:
+            z.writestr("classes.dex", other_dex)
+            z.writestr("AndroidManifest.xml", b"")
+        got = bp.patched_apk(path, apk2, w)
+        with zipfile.ZipFile(got) as z:
+            check("the APK of the other build takes the other chain", z.read("classes.dex") == other_new)
+        got = bp.patched_apk(path, apk, w)
+        with zipfile.ZipFile(got) as z:
+            check("the APK of the first build still takes the first chain", z.read("classes.dex") == new_dex)
     finally:
         bp.rows, bp.DEX_DIR = real_rows, real_dir
     print("signer_hook_test: %d failed" % len(FAILS))

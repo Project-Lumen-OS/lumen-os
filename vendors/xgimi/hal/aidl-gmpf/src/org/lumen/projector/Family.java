@@ -425,7 +425,7 @@ public final class Family {
     }
 
     /** cec.EarcLink: the log tag and the thread of the eARC link watch. */
-    public static final String EARC_TAG = "Z9xEarc", EARC_THREAD = "z9x-earc";
+    public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "z9x-earc";
 
     /** cec.EarcLink: one getEARCStatus read (HB TV 79) on the HAL thread, its value to status there. */
     public static void earcStatus(java.util.function.IntConsumer status) {
@@ -457,7 +457,7 @@ public final class Family {
 
     // ---- the log tags and thread names of the core classes that name their family (BootSource, ManualFocusActivity)
     /** The prefix of the core classes' log tags on this family. */
-    public static final String TAG_PREFIX = "Z9x";
+    public static final String TAG_PREFIX = "Lumen";
     /** The prefix of the core classes' thread names and preference files on this family. */
     public static final String THREAD_PREFIX = "z9x";
 
@@ -631,7 +631,7 @@ public final class Family {
 
     /** The auto-keystone overlay (ak/AkOverlay): this family's stock draws the AK screens, ak/AkScreen. */
     public static void akInstall(Context ctx) {
-        org.lumen.projector.ak.AkScreen.install(ctx);
+        org.lumen.projector.ak.AkScreen.install(ctx, new org.lumen.projector.ak.ControllerAkHost());
     }
 
     public static void akLocaleChanged() {

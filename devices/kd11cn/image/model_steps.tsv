@@ -36,15 +36,14 @@ openadb	need	live_netadb.rc	live_netadb.sh
 openadb	sh_n	live_netadb.sh
 openadb,!image	place	live_netadb.rc	{sys}/etc/init/live_netadb.rc	0644	0	0	{LABEL}
 openadb,!image	place	live_netadb.sh	{sys}/etc/lumen/live_netadb.sh	0755	0	0	{LABEL}
-# the Z9X model data of the base's Lumen RROs never fit this model: the TvSettings HDR list goes (the base's framework
-# RRO leaves every image of the recipe: remove.txt); the JMGO layer brings its own values
-!image	rm	{sys}/product/overlay/Z9xTvSettingsHdrOverlay.apk
-# the one framework RRO of this tree with this model's data (devices/kd11cn/app/JmgoFrameworkOverlay.layers)
-*	need	stage/JmgoFrameworkOverlay.apk
-!image	place	stage/JmgoFrameworkOverlay.apk	{sys}/product/overlay/JmgoFrameworkOverlay.apk	0644	0	0	{LABEL}
-# the one projector app with the JMGO layer (devices/kd11cn/app/JmgoProjector.layers; sharedUserId system as stock's
+# the Z9X model data of the Lumen RROs never fit this model (the recipe places the TvSettings HDR RRO only with the
+# XGIMI layer); the JMGO layer brings its own values
+# the one framework RRO of this tree with this model's data (devices/kd11cn/app/LumenFrameworkOverlay.layers)
+*	need	stage/LumenFrameworkOverlay.apk
+!image	place	stage/LumenFrameworkOverlay.apk	{sys}/product/overlay/LumenFrameworkOverlay.apk	0644	0	0	{LABEL}
+# the one projector app with the JMGO layer (devices/kd11cn/app/LumenProjector.layers; sharedUserId system as stock's
 # hippo, a privileged app as the projector app of every MT9681 image)
-*	need	stage/JmgoProjector.apk
-!image	mkdir	0755	{sys}/priv-app/JmgoProjector
-!image	label	{sys}/priv-app/JmgoProjector	{LABEL}
-!image	place	stage/JmgoProjector.apk	{sys}/priv-app/JmgoProjector/JmgoProjector.apk	0644	0	0	{LABEL}
+*	need	stage/LumenProjector.apk
+!image	mkdir	0755	{sys}/priv-app/LumenProjector
+!image	label	{sys}/priv-app/LumenProjector	{LABEL}
+!image	place	stage/LumenProjector.apk	{sys}/priv-app/LumenProjector/LumenProjector.apk	0644	0	0	{LABEL}

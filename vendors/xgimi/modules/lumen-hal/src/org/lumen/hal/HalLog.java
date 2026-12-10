@@ -5,13 +5,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Pacing of the INFO line that every vendor call gets (AidlTransport; tag X50Proj in X50Projector, X50Eye in
- * X50EyeGuard): the method, its small arguments and its result or error. A call is logged when its text (arguments and
+ * Pacing of the INFO line that every vendor call gets (AidlTransport; tag X50Proj in LumenProjector, X50Eye in
+ * LumenEyeGuard): the method, its small arguments and its result or error. A call is logged when its text (arguments and
  * result) differs from the last line of that method; for a getter (get... / is...) at most once per
  * {@link #GETTER_GAP_MS} (the 500 ms angle reads change in the last digits all the time), and the same text again at
  * most once per {@link #HEARTBEAT_MS}; the number of calls skipped in between is added to the next line. So the 1 s
  * pollers and the angle reads cannot flood the log. Plain Java, host-tested. Until 2026-11-10 two copies of this class
- * lived in apps/eyeguard and apps/X50Projector; lumen-hal holds the one class now.
+ * lived in apps/eyeguard and apps/LumenProjector; lumen-hal holds the one class now.
  */
 public final class HalLog {
     /** the same text of one method is logged again at most this often */

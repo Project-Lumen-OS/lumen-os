@@ -35,7 +35,7 @@ vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Gmpf.java	return call(
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/GmpfCall.java	GET_SIGNAL_STATUS(GmpfIface.TV, HalCodes.TV_GET_SIGNAL_STATUS, "getSignalStatus", "-"),
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiHal.java	EdidModes EDID = EdidModes.of(EdidModes.FEATURE_HDMI_20);
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiHal.java	!int EDID_20 = 2;
-devices/g0111/hal/codes.tsv	GmTvManager	TV_GET_SIGNAL_STATUS	106	getSignalStatus	int()	get	X50Projector
+devices/g0111/hal/codes.tsv	GmTvManager	TV_GET_SIGNAL_STATUS	106	getSignalStatus	int()	get	LumenProjector
 apps/LumenProjector/core/src/org/lumen/projector/game/GameProfile.java	        if (!gameReady(signalStatus, signal)) {
 apps/LumenProjector/core/src/org/lumen/projector/game/GameProfile.java	        if (!gameReady(st, now)) {
 apps/LumenProjector/core/src/org/lumen/projector/game/GameProfile.java	return HdmiLink.gameReady(status, s != null && s.plausible(), s != null && s.hdmiMode);

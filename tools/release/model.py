@@ -16,10 +16,13 @@ image name), for KIND=computer INSTALLER (the installer zip of the image, releas
 (the key that signs SHA256SUMS), and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
 rules of release/ota without --device, with SUPER_GROUP from the build table) OTA_KEY (the private OTA key on the Mac)
 WIRE MANIFEST_TAG CHANNEL_LIST (each release channel as NAME:SHAPE, SHAPE installer = the Lumen Installer file of an
-image, updater = the packages file make_manifest.py writes) CHANNELS (their files with the .sig) VCODE.
+image, updater = the packages file make_manifest.py writes) CHANNELS (their files with the .sig) STABLE_CHANNEL (the
+model's own stable channel on MANIFEST_TAG, the catalog's stable_manifest) STABLE_FILES (its file with the .sig) VCODE.
 The channels are model data: the Installer's beta channel (catalog beta_manifest, on MANIFEST_TAG) and the updater's
 staging channel (ota stage_channel). One file when both are the same channel (it then carries the packages); a model
-without an ota table has the Installer's beta channel only, in the packages shape its updater reads.
+without an ota table has the Installer's beta channel only, in the packages shape its updater reads. Every model with
+updates also has its own stable channel (2026-12-10: none is special); a beta publish never writes it, only
+`tools/kt/kt promote` does, run by the lead after the maintainer's word (tools/release/README.md "Stable").
 """
 import json
 import os
@@ -162,6 +165,15 @@ def ota_facts(codename, d, bconf):
                     "SUPER_GROUP": sg})
     out["CHANNEL_LIST"] = " ".join("%s:%s" % c for c in chans)
     out["CHANNELS"] = " ".join("update-%s.json%s" % (ch, s) for ch, _ in chans for s in ("", ".sig"))
+    # the model's own stable channel (2026-12-10: every model has one, none is special): the catalog's
+    # stable_manifest on the same tag; a beta publish never writes it, only `tools/kt/kt promote` after his word
+    sm = URL.fullmatch(cat.get("stable_manifest", ""))
+    if not sm or sm.group(1) != REPO or sm.group(2) != tag:
+        raise ValueError("%s: no catalog stable_manifest on %s/%s (the model's stable channel)" % (codename, REPO, tag))
+    if sm.group(3) in [ch for ch, _ in chans]:
+        raise ValueError("%s: the stable channel %s is a channel a beta publish writes" % (codename, sm.group(3)))
+    out["STABLE_CHANNEL"] = sm.group(3)
+    out["STABLE_FILES"] = "update-%s.json update-%s.json.sig" % (sm.group(3), sm.group(3))
     return out
 
 

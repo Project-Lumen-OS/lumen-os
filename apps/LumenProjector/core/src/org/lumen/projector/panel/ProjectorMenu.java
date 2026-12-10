@@ -17,7 +17,7 @@ import java.util.Locale;
  * MenuController (quick panel D) with the family's adapter and pages (Family.menuFeatures, Family.menuPages), built
  * on first use and again after a locale change, and the game menu with the family's io when the profile and this
  * unit have it (Family.gameIo). The menu's windows live in the family's window host (Family.menuHost: null = the
- * overlay host of the menu; the MT9681 family: its activity host, never over X50EyeGuard's cover), in the same host
+ * overlay host of the menu; the MT9681 family: its activity host, never over LumenEyeGuard's cover), in the same host
  * the game menu's; a family whose menu is not rebuilt by its owner on a locale change (Family.MENU_LOCALE_REBUILD)
  * gets a new menu here on the first use in the new locale. Main thread only.
  *

@@ -32,8 +32,10 @@ import java.util.regex.Pattern;
  * If config.yaml cannot be read or parsed (SELinux enforcing: only system_app may read
  * mnt_xgimiconfig_file), {@link #builtin()} gives the same geometry from the stock-derived facts.
  */
-final class AkPatternSpec {
+final class AkPatternSpec implements AkLayout {
     static final int W = 1920, H = 1080;
+    /** The 4K DLP panel every family drives (the keystone HAL's KstPoint panel): the largest pattern mask. */
+    static final int PANEL_W = 3840, PANEL_H = 2160;
 
     /** DICT_4X4_50 ids 0..3, 4x4 data bits row-major, MSB = top-left, 1 = white (OpenCV). */
     static final int[] ARUCO_4X4_50 = {0xB532, 0x0F9A, 0x332D, 0x9946};
@@ -150,6 +152,22 @@ final class AkPatternSpec {
         String src = "config";
         if (allRef) { mk = copy(REF_MARKERS); src = "config (markers at stock positions)"; }
         return new AkPatternSpec(x0, y0, step, p, mk, src);
+    }
+
+    @Override public String key() { return "lattice"; }
+
+    @Override public boolean caption() { return true; }
+
+    /** Black: the checker cells, the corner brackets and the four marker squares. */
+    @Override public void blackRects(RectSink s) {
+        boardRects(s);
+        bracketRects(s);
+        for (int id = 0; id < 4; id++) markerSquare(id, s);
+    }
+
+    /** White: the data cells of the four markers. */
+    @Override public void whiteRects(RectSink s) {
+        for (int id = 0; id < 4; id++) markerWhiteCells(id, s);
     }
 
     /** True when this lattice equals the stock one (logged by the app as a sanity check). */

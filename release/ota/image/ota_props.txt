@@ -19,9 +19,9 @@ ro.z9x.device=z9x
 # tools/lumen_v1.sh checks both lines against its VER.
 ro.z9x.build_id=lumen-1.0.10-<DATE>
 ro.z9x.version_code=10012
-# OTA gate on (z9x_ota.rc); 0 = stock update_verifier behaviour on every boot
+# OTA gate on (lumen_ota_v1.rc); 0 = stock update_verifier behaviour on every boot
 ro.z9x.ota.gate=1
-# boot rescue on (z9x_rescue.rc, 1.0.1): 3 starts in a row without boot_completed -> fastbootd;
+# boot rescue on (lumen_rescue.rc, 1.0.1): 3 starts in a row without boot_completed -> fastbootd;
 # 0 = only count and log
 ro.z9x.rescue=1
 # update manifest: the update channel, the fixed pre-release tag z9x (since 1.0.8; images up to 1.0.7 read

@@ -32,11 +32,11 @@ done < "$T"
 rm -f "$T"
 [ "$n" -ge 8 ] || { echo "FAIL only $n projector recipes found"; bad=1; }
 # the HB manifest is the core one plus its patch
-HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/g0130/app/HbProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
-for m in LumenProjector/core HbProjector LumenProjector/host/activity Play6Projector; do
+HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/g0130/app/LumenProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
+for m in LumenProjector/core LumenProjector LumenProjector/host/activity LumenProjector; do
   f="$G/apps/$m/AndroidManifest.xml"
-  [ "$m" = HbProjector ] && f=$HBM/AndroidManifest.xml
-  [ "$m" = Play6Projector ] && f=$G/devices/g0058/app/Play6Projector.manifest.xml
+  [ "$m" = LumenProjector ] && f=$HBM/AndroidManifest.xml
+  [ "$m" = LumenProjector ] && f=$G/devices/g0058/app/LumenProjector.manifest.xml
   if grep -q 'android:name="android.permission.MANAGE_APP_OPS_MODES"' "$f" \
      && grep -q 'android:name="android.permission.GRANT_RUNTIME_PERMISSIONS"' "$f" \
      && grep -q 'android:name="org.lumen.filesaccess.FilesAccessStart"' "$f"; then

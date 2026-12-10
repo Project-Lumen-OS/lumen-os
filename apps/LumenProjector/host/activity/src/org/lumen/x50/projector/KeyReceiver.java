@@ -19,12 +19,12 @@ import org.lumen.menu.KeyTools;
 import org.lumen.ui.TvFocus;
 
 /**
- * The projector keys of the X50 remotes (framework global keys, X50PowerOverlay res/xml/global_keys.xml, send
+ * The projector keys of the X50 remotes (framework global keys, LumenPowerOverlay res/xml/global_keys.xml, send
  * ACTION_GLOBAL_BUTTON here; the key layouts of devices/g0111/image/x50_power_keys.py name the stock scancodes):
  *  - SETTINGS (gear, stock MOVE_HOME): short = what the user picked (General, Short press of the settings button:
  *    the shared quick menu D by default on every model, or All settings on Picture; X50Menu: lumen-menu MenuController in its
  *    activity host; a second press closes it), long (>= 800 ms) = the profile's long gear action (the game menu while
- *    game mode runs), else Android settings. Over X50EyeGuard's cover both open the old menu (MenuActivity) on its
+ *    game mode runs), else Android settings. Over LumenEyeGuard's cover both open the old menu (MenuActivity) on its
  *    eye-protection row (Menu.gear, Menu.rowOver): the only place the old menu still opens. While a Lumen tool is in
  *    front (manual focus, the four-corner and lens screens: org.lumen.menu.KeyTools) both presses are its menu key
  *    (the corner and lens screens reset on a held gear, as stock MENU), never the menu over it.
@@ -173,7 +173,7 @@ public final class KeyReceiver extends BroadcastReceiver {
         ComponentName front = top(c);
         String top = front == null ? null : front.getPackageName();
         GearAction a = Menu.gear(top, front == null ? null : front.getClassName(), c.getPackageName(), longPress);
-        // a Lumen tool in front takes the gear as its menu key; never over X50EyeGuard's cover or an unknown front
+        // a Lumen tool in front takes the gear as its menu key; never over LumenEyeGuard's cover or an unknown front
         if (a != GearAction.NOTHING && a != GearAction.COVER_MENU && KeyTools.menuKey(longPress)) return;
         switch (a) {
             case NOTHING:
@@ -208,7 +208,7 @@ public final class KeyReceiver extends BroadcastReceiver {
 
     /**
      * The menu on a row (keys, Lumen Home, the screens' BACK): the quick menu D on that row's page (Menu.sectionOf).
-     * Over X50EyeGuard's cover the old menu instead, on its eye-protection row (Menu.menuOver).
+     * Over LumenEyeGuard's cover the old menu instead, on its eye-protection row (Menu.menuOver).
      */
     static void openMenu(Context c, MenuRow asked) {
         openMenu(c, asked, Menu.sectionOf(asked), false);
@@ -254,7 +254,7 @@ public final class KeyReceiver extends BroadcastReceiver {
     }
 
     /**
-     * The old menu over X50EyeGuard's cover, on the eye-protection row (Menu.rowOver): it is translucent, the black
+     * The old menu over LumenEyeGuard's cover, on the eye-protection row (Menu.rowOver): it is translucent, the black
      * cover stays under it, and the user can switch protection on there.
      */
     private static void openCoverMenu(Context c, MenuRow asked) {

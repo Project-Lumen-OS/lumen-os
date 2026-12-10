@@ -21,7 +21,7 @@ public final class Presentations {
         put(ItemKind.TOGGLE, Presentation.SMALL, Presentation.WIDE, Presentation.ROUND);   // a switch is a tile (2026-11-24)
         put(ItemKind.ACTION, Presentation.WIDE, Presentation.SMALL, Presentation.ROUND);
         put(ItemKind.THEME, Presentation.ROUND, Presentation.SMALL, Presentation.WIDE);
-        put(ItemKind.PINNED, Presentation.ROUND, Presentation.FOOTER, Presentation.SMALL);   // All settings: a tile of the simple menu
+        put(ItemKind.PINNED, Presentation.ROUND, Presentation.FOOTER);
     }
 
     private Presentations() {}

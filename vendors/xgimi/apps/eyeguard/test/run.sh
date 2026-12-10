@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# X50EyeGuard host checks (plain Java, no android.jar): Device, NuiState, Armed (also the user's eye-protection
+# LumenEyeGuard host checks (plain Java, no android.jar): Device, NuiState, Armed (also the user's eye-protection
 # switch), StockSwitch, Handshake with a fake Env, Enforce with a fake HAL and cover (also the blank), Guard with a fake
 # clock, static checks of src/, res/ and the manifest (EyeGuardTest); the lumen-hal transport tests (no vendor call on
 # the main thread); then tools/devices/check_aidl_hal.py on the
 # sources and, with an APK (argument or $APK), on its dex: the Call list must equal
 # devices/g0111/research/allowed_x50eyeguard.tsv and match the X50 code table, none BANNED or REVIEW.
-# The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers): this XGIMI half
+# The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers): this XGIMI half
 # (vendors/xgimi/apps/eyeguard) and the generic half apps/eyeguard; the checks read the union of both as one app
 # folder, apps/eyeguard of a scratch view whose apps/core and vendors/ are the tree's.
 #   sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]

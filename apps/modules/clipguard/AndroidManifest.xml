@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: GPL-3.0-only
+  ClipGuard (org.lumen.module.clipguard, apps/modules/clipguard): FenceMan's ClipGuard for the projector's own DBLE, a
+  Lumen Store module (free, level optional, off by default). Its row in the Picture menu opens its screen; while a mode
+  is chosen, a small service reads the level of the brightest 0.05 % of the picture from Lumen Core ("frames.level", the
+  frame capture of the MT9681 projectors) and switches the projector's DBLE off ("dble.off") where the DBLE model of
+  ClipGuard says it would clip highlights, and back ("dble.back"). The stored DBLE choice of the user never changes:
+  Core takes DBLE off at runtime only and gives it back when the module stops or dies.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.clipguard"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/clipguard_name"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <service
+            android:name=".GuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the projector's dynamic black from clipping highlights while a mode is chosen" />
+        </service>
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

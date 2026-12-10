@@ -35,7 +35,7 @@ import java.lang.reflect.Method;
  * (IAudioService.setBluetoothA2dpOn(true), MODIFY_AUDIO_SETTINGS), so its own state stays consistent. Log tag P6BtAudio.
  */
 public final class BtAudio implements VendorAudio {
-    private static final String TAG = "P6BtAudio";
+    private static final String TAG = "LumenBtAudio";
     private static final int FOR_MEDIA = 1;
     private static final int FORCE_NO_BT_A2DP = 10;
     private static final BtAudio VENDOR = new BtAudio();

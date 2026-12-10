@@ -130,7 +130,7 @@ final class Menu {
 
     /**
      * Sound mode text key of a stock SoundEnum value: the X50 list (Sequences.SOUND_MODES; 3 is the stock
-     * sound_mode_ai "AI", the text of Z9xProjector panel_sound_ai) and, only to name a mode the vendor reports, the
+     * sound_mode_ai "AI", the text of LumenProjector panel_sound_ai) and, only to name a mode the vendor reports, the
      * other SoundEnum values (news, vocal, game), which this menu never sends.
      */
     /** The light row's value: the level 1..10 as a number, "light_boost" for the boost (11), null when unknown. */
@@ -210,7 +210,7 @@ final class Menu {
 
     /**
      * ALLM row value from TV 130: true = "on ALLM signal" (stock game content, timing 0; vendor default), false = "on a
-     * game console" (stock game device, timing 1). Texts = Z9xProjector panel_allm_signal / panel_allm_device.
+     * game console" (stock game device, timing 1). Texts = LumenProjector panel_allm_signal / panel_allm_device.
      */
     /** Game speed row value from DM 77 (HdmiSequences.topSpeed: 2 / 3 = top speed); -1 = unreadable. */
     static String speedKey(int option) {
@@ -297,12 +297,12 @@ final class Menu {
         return topPackage != null && !topPackage.isEmpty();
     }
 
-    /** The row the menu opens on: the eye-protection row over X50EyeGuard, else the one asked for (null = the top). */
+    /** The row the menu opens on: the eye-protection row over LumenEyeGuard, else the one asked for (null = the top). */
     static MenuRow rowOver(String topPackage, MenuRow asked) {
         return EYEGUARD_PKG.equals(topPackage) ? MenuRow.EYE : asked;
     }
 
-    /** A long gear press opens Android settings, except over X50EyeGuard (an opaque app would only hide the cover). */
+    /** A long gear press opens Android settings, except over LumenEyeGuard (an opaque app would only hide the cover). */
     static boolean longGearOpensSettings(String topPackage) {
         return !EYEGUARD_PKG.equals(topPackage);
     }
@@ -315,7 +315,7 @@ final class Menu {
      * setHumandetect(true); the 300 ms only orders "close" after that). End states, stock and here: off only after an
      * explicit "turn off"; anything else leaves it on. Lumen sends nothing before the answer: one call instead of off
      * then on again, and no moment without detection while the dialog is up (t13 live: a cover over the dialog hid its
-     * Cancel). After "turn off" the picture stays on, as stock (X50EyeGuard covers nothing while 62 reads off).
+     * Cancel). After "turn off" the picture stays on, as stock (LumenEyeGuard covers nothing while 62 reads off).
      * Switching on (camera solution: stock asks first): "turn on" = on; "cancel", Back and a dismiss send off again
      * as stock (setHumandetect(false), already off).
      */
@@ -331,7 +331,7 @@ final class Menu {
 
     // ------------------------------------------------------------------ the shared quick menu D (X50Menu)
 
-    /** This app's old menu activity, kept only as the menu over X50EyeGuard's cover. */
+    /** This app's old menu activity, kept only as the menu over LumenEyeGuard's cover. */
     static final String MENU_ACTIVITY = "org.lumen.x50.projector.MenuActivity";
 
     static GearOpen menuOver(String topPackage) {

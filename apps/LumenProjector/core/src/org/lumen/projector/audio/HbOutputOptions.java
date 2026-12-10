@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class HbOutputOptions {
-    private static final String TAG = "Z9xHbOut";
+    private static final String TAG = "LumenHbOut";
     /** A soundbar (ARC output or CEC audio system) was seen in this process (persistent app: this boot). */
     private static volatile boolean sSoundbarSeen;
 

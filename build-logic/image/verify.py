@@ -1096,11 +1096,13 @@ class Verify:
             self.note(text.replace("@sha@", sha(self.N[self.apk])).replace("@libs@", self.v.get("libs", "")))
 
     def op_check(self, name, func, *args):
-        """IN module NAME, FUNC(paths): b:REL / n:REL = a base / new tree path, base / new = the roots; FUNC returns its
-        findings, or (findings, note)"""
+        """IN module NAME, FUNC(paths): b:REL / n:REL = a base / new tree path, i:NAME = an IN file, base / new = the
+        roots; FUNC returns its findings, or (findings, note)"""
         vals = []
         for a in args:
-            if a.startswith(("b:", "n:")):
+            if a.startswith("i:"):
+                vals.append(self.inp(a[2:]))
+            elif a.startswith(("b:", "n:")):
                 tree = self.B if a[0] == "b" else self.N
                 if a[2:] not in tree:
                     self.bad.append("%s missing in the base or the image" % a[2:])

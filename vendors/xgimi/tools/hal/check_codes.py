@@ -70,7 +70,7 @@ TABLE_ROW = re.compile(r"\.\s*put\s*\(\s*([A-Z][A-Z0-9_]*)\s*,\s*([^(),]+?)\s*\)
 
 def app_names(root):
     """{source folder: app} from the java lines of every table: the folder above the src/ of a generated HalCodes
-    class is that app's (apps/installer is LumenInstaller, vendors/xgimi/apps/eyeguard X50EyeGuard: a folder named by
+    class is that app's (apps/installer is LumenInstaller, vendors/xgimi/apps/eyeguard LumenEyeGuard: a folder named by
     its function keeps the APK name the tables use)."""
     out = {}
     for _c, p in codes_table.tables(root):

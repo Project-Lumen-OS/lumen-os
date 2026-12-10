@@ -53,7 +53,7 @@ import java.util.function.Consumer;
  * Values cross as the profile's tokens (HbMenuGates tables); the menu never sees a code.
  */
 public final class HbMenuFeatures implements ProjectorFeatures {
-    static final String TAG = "HbMenu";
+    static final String TAG = "LumenMenu";
     /** The vendor's on value of a status getter (DISPLAY 203). */
     static final int ON = 1;
 

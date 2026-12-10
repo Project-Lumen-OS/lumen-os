@@ -18,7 +18,7 @@ import org.lumen.projector.ak.AkOverlay;
  * platform-signed apps of this image). Action {@link #ACTION}. Main thread, cheap.
  */
 public final class SourceRequestReceiver extends BroadcastReceiver {
-    private static final String TAG = "Z9xSource";
+    private static final String TAG = "LumenSource";
     public static final String ACTION = "org.lumen.projector.action.SHOW_SOURCE";
 
     @Override

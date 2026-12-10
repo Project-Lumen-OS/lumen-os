@@ -14,7 +14,7 @@ import android.util.Log;
  * slot 4 opens (keySlot); slot 1 stays its own.
  */
 final class AppSlots {
-    static final String TAG = "Z9xSlots";
+    static final String TAG = "LumenSlots";
     static final String PLAY_STORE = "com.android.vending";
     /** Default without Play (Lumen OS without Google): the key opens Lumen Home's Apps page (ACTION_ALL_APPS). */
     static final String HOME_APPS = "org.lumen.home";

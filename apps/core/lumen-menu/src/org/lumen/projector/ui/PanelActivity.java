@@ -10,7 +10,7 @@ import android.widget.FrameLayout;
 /**
  * The window of {@link ActivityPanelHost}: a full-screen, transparent activity whose content is one frame the host
  * puts the menu's panel into. The device app declares it in its manifest with a translucent theme, its own task and
- * no history (X50Projector: {@code org.lumen.projector.ui.PanelActivity}, MenuTheme). It starts on the host's first
+ * no history (LumenProjector: {@code org.lumen.projector.ui.PanelActivity}, MenuTheme). It starts on the host's first
  * show, takes the panels between onStart and onStop and is finished by the host when the last panel is gone; it
  * leaves with the menu on HOME, screen off or another app in front.
  */

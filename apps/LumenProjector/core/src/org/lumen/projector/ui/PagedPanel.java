@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Ui;
  * thread. Rows are created once per page; switching pages re-attaches the same row objects.
  */
 public class PagedPanel extends Panel {
-    private static final String TAG = "Z9xPagedPanel";
+    private static final String TAG = "LumenPagedPanel";
     private final ArrayDeque<Page> stack = new ArrayDeque<>();
     private TextView titleView;
     private ScrollView scroll;

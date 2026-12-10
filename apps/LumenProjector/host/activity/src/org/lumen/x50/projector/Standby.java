@@ -10,7 +10,7 @@ import android.view.KeyEvent;
 /**
  * Standby the stock way (com.xgimi.shutdown PowerUtils.shutDownsendKeyCode): the system power key, injected on a
  * worker thread (INJECT_EVENTS; the app runs as android.uid.system). The framework's short press puts the projector
- * to sleep (X50PowerOverlay). One path for the sleep timer's end, Lumen Home's Sleep tile and the held remote power key
+ * to sleep (LumenPowerOverlay). One path for the sleep timer's end, Lumen Home's Sleep tile and the held remote power key
  * (the power menu's Power off is Android's shutdown, X50Power). Before the key, the stock order of a sleep
  * (SleepSource.beforeSleep): {@code <Active Source>} 0.0.0.0, then X50Sleep.beforeSleep, which asks the stock choice
  * between this sleep and a power off (the core's power.SleepRule, stock getShutdownMode); a power off sends no key.

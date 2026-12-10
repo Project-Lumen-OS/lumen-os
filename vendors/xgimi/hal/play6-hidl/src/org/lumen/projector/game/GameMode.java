@@ -46,7 +46,7 @@ import org.lumen.projector.ui.Notify;
  * pairing, so a later Auto "off" stays silent. The two notices alternate, so neither repeats.
  */
 public final class GameMode {
-    private static final String TAG = "P6Game";
+    private static final String TAG = "LumenGame";
     public static final int OFF = 0, ON = 1, AUTO = 2;
     /** Device-protected flag (Play6App.PREFS) of the builds before the shared move: the HDMI type went to Auto once (t15). */
     private static final String K_AUTO_DEFAULT = "game_auto_default";

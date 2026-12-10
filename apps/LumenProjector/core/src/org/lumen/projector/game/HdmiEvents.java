@@ -22,7 +22,7 @@ public final class HdmiEvents {
             org.lumen.projector.power.StandbyController.onHdmiEvent(intent.getIntExtra("port", -1),
                     intent.getBooleanExtra("active", false), intent.getStringExtra("reason"));
         } catch (Throwable t) {
-            Log.w("Z9xGame", "standby HDMI event: " + t);
+            Log.w("LumenGame", "standby HDMI event: " + t);
         }
         // Lumen OS 1.0.3: the HDMI picture (IGmpf 698 follows tvinput's sessions)
         if ("session".equals(intent.getStringExtra("reason"))) {
@@ -30,14 +30,14 @@ public final class HdmiEvents {
                 org.lumen.projector.source.HdmiSource.onSessionEvent(intent.getIntExtra("port", -1),
                         intent.getBooleanExtra("active", false));
             } catch (Throwable t) {
-                Log.w("Z9xGame", "HDMI source event: " + t);
+                Log.w("LumenGame", "HDMI source event: " + t);
             }
             // Lumen OS 1.0.11: no picture from a powered source -> one EDID flip (the replug)
             try {
                 org.lumen.hdmi.HdmiRelink.onSessionEvent(intent.getIntExtra("port", -1),
                         intent.getBooleanExtra("active", false));
             } catch (Throwable t) {
-                Log.w("Z9xGame", "HDMI relink event: " + t);
+                Log.w("LumenGame", "HDMI relink event: " + t);
             }
         }
         GameProfile.onHdmiEvent(ctx, intent);

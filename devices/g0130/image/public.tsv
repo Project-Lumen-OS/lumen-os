@@ -9,8 +9,8 @@
 #     MTK_SHA entry of tools/sign/check_image.py (the Z9X blob set);
 #   - the one blobs reader of every model present and byte-identical to the repo copies, owner root, and the
 #     installer's copy of the allow-list (installer/lib/hb/blobs_allow.txt) the same file when it exists;
-#   - the test-build files absent (hb_vndk33, hb_media.rc, the vendor audio policy copy, hb_netadb.rc, the boot logger,
-#     the Z9X gate, the test adb layer hb_dsu_testadb.rc + dsu_test_adb_keys) and no file named adb_keys anywhere;
+#   - the test-build files absent (hb_vndk33, lumen_media.rc, the vendor audio policy copy, lumen_netadb.rc, the boot logger,
+#     the Z9X gate, the test adb layer lumen_dsu_testadb.rc + dsu_test_adb_keys) and no file named adb_keys anywhere;
 #   - since 1.0.8 the OTA client, owner root, each file byte-identical to its repo
 #     copy; /system/bin/bootctl with the sha256 of bootctl.sha256, root-owned 0755; LumenUpdater an APK; the AirPlay
 #     receiver an APK with stored, page-aligned armeabi-v7a libraries; since 1.0.10-beta6 the tools the OTA gate
@@ -46,22 +46,22 @@ msg	blobs.missing	blobs: {path} is not in the image
 msg	blobs.differs	blobs: {path} is not byte-identical to {src}
 msg	blobs.owner	blobs: {path} is not owned by root ({st})
 msg	blobs.ok	blobs: {path} = {src} ({sha16}..., mode {mode})
-same	blobs	/system/etc/init/z9x_blobs.rc	release/ota/image/z9x_blobs.rc
-same	blobs	/system/etc/z9x/z9x_blobs.sh	release/ota/image/z9x_blobs.sh
+same	blobs	/system/etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc
+same	blobs	/system/etc/z9x/lumen_blobs.sh	release/ota/image/lumen_blobs.sh
 same	blobs	/system/etc/z9x/blobs.conf	devices/{model}/image/blobs.conf
 same	blobs	/system/etc/z9x/blobs_allow.txt	devices/{model}/image/blobs_allow.txt
 repo-same	installer/lib/hb/blobs_allow.txt	devices/{model}/image/blobs_allow.txt	blobs: installer/lib/hb/blobs_allow.txt differs from the image's allow-list	blobs: installer/lib/hb/blobs_allow.txt is the same file	note: no installer/lib/hb/blobs_allow.txt yet (not compared)
 # test-build files and the Z9X gate
 msg	gone.found	test-build or Z9X gate file in the image: {path}
 absent	gone	/system/lib/hb_vndk33
-absent	gone	/system/etc/init/hb_media.rc
+absent	gone	/system/etc/init/lumen_media.rc
 absent	gone	/system/etc/xgimi/hb_audio_policy_configuration.xml
-absent	gone	/system/etc/init/hb_netadb.rc
-absent	gone	/system/etc/init/z9x_earlylog.rc
-absent	gone	/system/etc/xgimi/z9x_earlylog.sh
-absent	gone	/system/etc/init/z9x_ota.rc
-absent	gone	/system/etc/z9x/z9x_ota.sh
-absent	gone	/system/etc/init/hb_dsu_testadb.rc
+absent	gone	/system/etc/init/lumen_netadb.rc
+absent	gone	/system/etc/init/lumen_earlylog.rc
+absent	gone	/system/etc/xgimi/lumen_earlylog.sh
+absent	gone	/system/etc/init/lumen_ota_v1.rc
+absent	gone	/system/etc/z9x/lumen_ota_v1.sh
+absent	gone	/system/etc/init/lumen_dsu_testadb.rc
 absent	gone	/system/etc/lumen/dsu_test_adb_keys
 absent	gone	/adb_keys
 named	base	each	adb key file in the image: {path} (DSU test builds only)	adb_keys	dsu_test_adb_keys
@@ -91,8 +91,8 @@ msg	airplay.notapk	airplay: {path} is not an APK
 msg	airplay.nolibs	airplay: {path} has no uncompressed armeabi-v7a libraries
 msg	airplay.unaligned	airplay: {path} armeabi-v7a libraries not page-aligned (4096): {list}
 msg	airplay.ok	airplay: {path} present ({sha16}..., {n} armeabi-v7a libraries)
-apk-libs	airplay	/system/app/Z9xAirPlay/Z9xAirPlay.apk	armeabi-v7a
-# 1.0.10-beta6: what lumen_ota.sh (stock_record, avb_flags) and z9x_blobs.sh run on the installed Lumen OS, and the
+apk-libs	airplay	/system/app/LumenAirPlay/LumenAirPlay.apk	armeabi-v7a
+# 1.0.10-beta6: what lumen_ota.sh (stock_record, avb_flags) and lumen_blobs.sh run on the installed Lumen OS, and the
 # toybox options they use (dd | tar -xOf - MANIFEST, blockdev --getsize64 of system_<other>)
 msg	toybox.links	ota: /system/bin/{list} not a link to toybox (the boot gate and the blobs reader run them)
 msg	toybox.missing	ota: {path} is not in the image

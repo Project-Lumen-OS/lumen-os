@@ -31,7 +31,7 @@ import org.lumen.projector.power.LampStandby;
  * power off holds it off (no CEC cold start) and the next start puts it back.
  */
 public final class CecFrameworkWake {
-    private static final String TAG = "P6Cec";
+    private static final String TAG = "LumenCec";
     private static volatile boolean sCecWake;
 
     private CecFrameworkWake() {}

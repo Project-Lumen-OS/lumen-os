@@ -224,7 +224,8 @@ def package_tag(version):
 
 def package_base(repo, channel, version):
     """The release URL folder of a channel's packages: z9x-<version> (the tags v<version> end at 1.0.7; the manifest
-    itself goes on the channel tag z9x and on the Latest release, docs/repo/RELEASE_BRANCHES.md), a beta channel its
+    itself goes on the channel tag z9x and, for Z9X images up to 1.0.7, as a copy on the Latest release,
+    docs/repo/RELEASE_BRANCHES.md), a beta channel its
     own pre-release (PACKAGE_TAG)."""
     return f"https://github.com/{repo}/releases/download/" + PACKAGE_TAG.get(channel, package_tag("{version}")).replace(
         "{version}", version) + "/"

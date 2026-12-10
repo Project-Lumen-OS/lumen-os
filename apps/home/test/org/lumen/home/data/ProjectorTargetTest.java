@@ -18,7 +18,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
  * Which projector app Lumen Home talks to (proj/ProjectorTarget) and the contract both projector apps serve: an X50
  * family image (ro.z9x.device=x50) talks to org.lumen.x50.projector, every other image to org.lumen.projector as before; each of the two apps
  * defines the permissions and serves the SHOW_PANEL / SHOW_SOURCE broadcasts and the standby-state provider Home uses,
- * and the X50 app's mic key reaches Home's voice search. Reads apps/X50Projector and apps/LumenProjector/core next to Home.
+ * and the X50 app's mic key reaches Home's voice search. Reads apps/LumenProjector and apps/LumenProjector/core next to Home.
  */
 public final class ProjectorTargetTest {
     static final String A = "http://schemas.android.com/apk/res/android";
@@ -47,7 +47,8 @@ public final class ProjectorTargetTest {
         File g = new File(System.getProperty("home.dir", ".")).getParentFile().getParentFile();
         for (String pf : new String[] {"x50_prop.txt", "x50_prop_pub.txt", "x50max_prop_pub.txt"}) {
             File f = new File(g, "devices/g0111/image/" + pf);
-            if (f.isFile()) T.ok(read(f).contains("\nro.z9x.device=x50\n"), pf + ": the X50 family image says ro.z9x.device=x50");
+            if (f.isFile()) T.ok(java.util.regex.Pattern.compile("(?m)^\\+?ro\\.z9x\\.device=x50$").matcher(read(f)).find(),
+                    pf + ": the X50 family image says ro.z9x.device=x50 (a props.py set or + add row)");
         }
 
         File home = new File(System.getProperty("home.dir", "."));
@@ -69,7 +70,7 @@ public final class ProjectorTargetTest {
                 "home sees both projector apps");
 
         if (!new File(apps, "LumenProjector/host/activity/AndroidManifest.xml").isFile() || !new File(apps, "LumenProjector/core/AndroidManifest.xml").isFile()) {
-            System.out.println("SKIP projector contract: apps/X50Projector or apps/LumenProjector/core not in this tree");
+            System.out.println("SKIP projector contract: apps/LumenProjector or apps/LumenProjector/core not in this tree");
             return;
         }
         // both projector apps serve the same contract

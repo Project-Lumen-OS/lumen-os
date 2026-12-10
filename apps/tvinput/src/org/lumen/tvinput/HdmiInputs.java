@@ -27,7 +27,7 @@ import java.util.List;
 
 /** Shared helpers: our HDMI port inputs, labels, and the intents we fire. Nothing here throws. */
 final class HdmiInputs {
-    static final String TAG = "Z9xHdmi";
+    static final String TAG = "LumenHdmi";
 
     static final String TV_LAUNCHER_PKG = "com.google.android.tvlauncher";
     static final String ACTION_VIEW_INPUTS = "com.android.tv.action.VIEW_INPUTS";

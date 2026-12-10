@@ -20,7 +20,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
   "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/HdmiRangeRuleTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
-  "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" \
+  "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" "$HERE/test/BtPairStepTest.java" \
   "$HERE"/src/org/lumen/menu/quick/*.java "$HERE/test/quick/QuickTest.java" "$HERE/test/quick/FullLayoutTest.java"
 bad=0
 # a red check: the summary says RED; with LUMEN_FAIL_FAST=1 (the mutators: test/mutate.py) the run ends at the first one
@@ -99,6 +99,37 @@ for w in '        GamePictureOption.install(() -> p.getBoolean(KEY, false));' \
   grep -qxF -- "$w" "$HERE/src/org/lumen/projector/panel/GamePictureFreePrefs.java" \
     || { echo "FAIL game picture option: GamePictureFreePrefs is not off by default or stores junk: $w"; red; }
 done
+# a Bluetooth pairing request while a panel of ours is on screen (Slava, Z9X HB beta38: Android's Pair / Cancel prompt
+# opened BEHIND the menu window): the menu's own page as stock's own window, a code to type in goes to Android's prompt
+# with our panel closed (BtPairStep; the pages of every variant: test/snapshots/bt/bt_pair.txt, --update rewrites it)
+if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BtPairStepTest "$HERE" --update || red
+else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BtPairStepTest "$HERE" || red; fi
+# ...and the menu runs it: one listener for the life of the menu, after lumen-remote's (it takes its own remote first),
+# the broadcast stopped only for the menu's page, our panel closed for Android's prompt, a page left unanswered cancels
+BPM="$HERE/src/org/lumen/projector/panel/MenuController.java" BPP="$HERE/src/org/lumen/projector/panel/BtPairing.java"
+for w in '        new BtPairing(app, pairingHost()).listen();            // a pairing request never opens behind the menu' \
+         '            @Override public boolean menuShown() { return ours() && !panel.isBar(); }' \
+         '            @Override public boolean otherPanelShown() { return host.current() != null && !menuShown(); }' \
+         '            @Override public void closePanels() { host.dismissAll(); }' \
+         '        if (panel != null && panel.isShowing() && panel.currentPage() == from) panel.pop();'; do
+  grep -qxF -- "$w" "$BPM" || { echo "FAIL bt pairing: MenuController lost: $w"; red; }
+done
+for w in '    static final int PRIORITY = IntentFilter.SYSTEM_HIGH_PRIORITY - 1;' \
+         '            app.registerReceiver(requests, f, Manifest.permission.BLUETOOTH_PRIVILEGED, null, Context.RECEIVER_EXPORTED);' \
+         '                BtPairStep.Way w = BtPairStep.way(host.menuShown(), host.otherPanelShown(), variant, key);' \
+         '                    if (isOrderedBroadcast()) abortBroadcast();          // no prompt behind the menu' \
+         '                    host.closePanels();                                  // Android'"'"'s prompt in front, with the keys' \
+         '            p.left(bond);                  // BACK, HOME, auto-hide: unanswered = cancelled' \
+         '        pg.setOnShown(() -> p.shown(bond));' \
+         '                if (p.pair(bond)) close(p);' \
+         '                if (d == null || p == null || !p.ends(d.getAddress(), state)) return;' \
+         '                    Log.i(TAG, "confirm " + d.getAddress() + ": " + d.setPairingConfirmation(true));' \
+         '                    Log.i(TAG, "cancel " + d.getAddress() + ": " + d.cancelBondProcess());'; do
+  grep -qxF -- "$w" "$BPP" || { echo "FAIL bt pairing: BtPairing lost: $w"; red; }
+done
+awk '/if \(w == BtPairStep.Way.MENU\) \{/ { m = 1 } m && /abortBroadcast/ { print "ok"; exit } /else if \(w == BtPairStep.Way.CLOSE_PANEL\)/ { exit }' "$BPP" \
+  | grep -qx ok || { echo "FAIL bt pairing: the broadcast is not stopped in the menu's branch alone"; red; }
+if grep -q 'abortBroadcast' "$HERE/src/org/lumen/projector/panel/BtPage.java"; then echo "FAIL bt pairing: the search page stops pairing broadcasts"; red; fi
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.FullLayoutTest || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ElderColorRuleTest || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GeneralChoicesTest || red
@@ -281,7 +312,7 @@ grep -qxF '        for (Map.Entry<FeatureId, View> e : rows.entrySet()) applyRow
 # the remote power key an app receives (X50 family): one shared rule (PowerPress) and the stock power menu items
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.PowerPressTest || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BootKeysTest "$HERE/test" || red
-# its hold is the Z9X HB one (one behaviour everywhere): PowerPress.HOLD_MS = Z9xProjector PowerKey.LONG_PRESS_MS
+# its hold is the Z9X HB one (one behaviour everywhere): PowerPress.HOLD_MS = LumenProjector PowerKey.LONG_PRESS_MS
 ZPK="$G/apps/LumenProjector/core/src/org/lumen/projector/power/PowerKey.java"
 if [ -f "$ZPK" ]; then
   z=$(sed -n 's/.*static final long LONG_PRESS_MS = \([0-9]*\);.*/\1/p' "$ZPK")
@@ -318,6 +349,39 @@ print(" ".join(out))
 PY
 ) || { echo "FAIL lamp.off models: $LAMP_OFF_MODELS"; red; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.SliderOffTest "$G" "$LAMP_OFF_MODELS" || red
+# the options Lumen adds (Full frame to black, Dynamic laser) ship off on every model (2026-12-10: «По дефолту
+# выкл»): a profile lists them only where the projector app is the MT9681 family build, whose adapter reads them from
+# the picture store as off when nothing is stored and keeps the user's stored choice across app starts
+# (TitanUxTest blackFrame / dynamicLight on every MT9681 model, BlackFrameTest); every other family has no such row
+# and its adapter names neither option
+python3 -B - "$LAYERS_ROOT" <<'PY' || red
+import glob, os, sys
+root = sys.argv[1]
+sys.path.insert(0, os.path.join(root, "tools", "devices"))
+import assemble_app, menu_layers
+OPTIONS = ("picture.black_frame", "picture.dynamic_light")
+ENGINE = "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers"
+bad, fams = 0, {}
+for p in sorted(glob.glob(os.path.join(root, "devices", "*", "menu.json"))):
+    if not menu_layers.is_profile(p):
+        continue
+    code = os.path.basename(os.path.dirname(p))
+    rows = [o for o in OPTIONS if o in menu_layers.effective(p).get("features", {})]
+    rcp = assemble_app.find_recipe(root, code, "LumenProjector") or ""
+    fam = os.path.relpath(rcp, root) if rcp else "no projector app"
+    fams.setdefault(fam, []).append(code)
+    if rows and fam != ENGINE:
+        print("FAIL %s: %s in the profile, but its projector app is %s (no off-by-default engine)" % (code, " ".join(rows), fam))
+        bad = 1
+for d in ("vendors/xgimi/hal/hidl-gmpf", "vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/play6-hidl", "vendors/jmgo/hal/jmgo-hidl"):
+    for f in glob.glob(os.path.join(root, d, "**", "*.java"), recursive=True):
+        if "PICTURE_BLACK_FRAME" in open(f, encoding="utf-8").read() or "PICTURE_DYNAMIC_LIGHT" in open(f, encoding="utf-8").read():
+            print("FAIL %s names a Lumen option the menu of its family does not offer" % os.path.relpath(f, root))
+            bad = 1
+for fam, codes in sorted(fams.items()):
+    print("ok   Lumen options off by default: %s (%d models)%s" % (fam, len(codes), "" if fam == ENGINE else ": no such row"))
+sys.exit(bad)
+PY
 LMC="$HERE/src/org/lumen/projector/panel/MenuController.java"
 lw() { grep -qxF -- "$1" "$LMC" || { echo "FAIL lamp slider: MenuController lost: $2"; red; }; }
 lw '            switch (sliderOff.edge(has(FeatureId.LAMP_OFF), row.isKnown() ? row.getValue() : null, row.getMin(), dir, 0,' \
@@ -516,8 +580,8 @@ for w in '        if (problem != 0) {' '            showProblem(problem);' '    
   grep -qxF -- "$w" "$TE" || { echo "FAIL hotspot: TextEditActivity lost: $w"; red; }
 done
 # the HB manifest is the core one plus its patch
-HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/g0130/app/HbProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
-P6M=$(mktemp -d); cp "$G/devices/g0058/app/Play6Projector.manifest.xml" "$P6M/AndroidManifest.xml"
+HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/g0130/app/LumenProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
+P6M=$(mktemp -d); cp "$G/devices/g0058/app/LumenProjector.manifest.xml" "$P6M/AndroidManifest.xml"
 for m in "$G"/apps/LumenProjector/core "$HBM" "$P6M" "$G"/apps/LumenProjector/host/activity; do
   for w in TETHER_PRIVILEGED OVERRIDE_WIFI_CONFIG NETWORK_SETTINGS ACCESS_WIFI_STATE; do
     grep -q "<uses-permission android:name=\"android.permission.$w\" />" "$m/AndroidManifest.xml" \
@@ -542,7 +606,7 @@ grep -qF 'this(c, dev, devicePages, null);' "$MC" && grep -qF 'this.host = host 
   || { echo "FAIL MenuController: the overlay host is not the default"; red; }
 [ -z "$(code 'TYPE_APPLICATION_OVERLAY|OverlayHost\.|getSystemService\(WindowManager|addView\(root, lp\)' "$AH")" ] \
   || { echo "FAIL ActivityPanelHost adds a window of its own"; red; }
-# the device's gate before every new panel, fail closed (X50: never over X50EyeGuard's cover)
+# the device's gate before every new panel, fail closed (X50: never over LumenEyeGuard's cover)
 grep -qF '        if (!allowed()) {' "$AH" && grep -qF '            return gate.mayShow();' "$AH" \
   && [ "$(grep -A3 '            return gate.mayShow();' "$AH" | grep -c 'return false;')" = 1 ] \
   || { echo "FAIL ActivityPanelHost shows a panel past the device's gate"; red; }

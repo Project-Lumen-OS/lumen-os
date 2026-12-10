@@ -32,7 +32,7 @@ import javax.crypto.spec.GCMParameterSpec;
 public final class ServersHandOff extends ContentProvider {
     static final String FILES = "org.lumen.files", METHOD = "take";
     static final String PREFS = "net_servers", LIST = "servers", KEY_ALIAS = "lumen_home_net_pw";
-    private static final String TAG = "Z9xHome";
+    private static final String TAG = "LumenHome";
 
     @Override
     public boolean onCreate() {

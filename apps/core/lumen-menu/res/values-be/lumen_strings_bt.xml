@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Прылады не знойдзены</string>
     <string name="lumen_m_bt_pairing">Спалучэнне…</string>
     <string name="lumen_m_bt_abs_volume">Абсалютная гучнасць Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">«%1$s» запытвае спалучэнне па Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Пераканайцеся, што на «%1$s» паказваецца наступны код спалучэння</string>
+    <string name="lumen_m_bt_pair_type">Увядзіце наступны код спалучэння на прыладзе і націсніце Enter</string>
+    <string name="lumen_m_bt_pair">Спалучыць</string>
 </resources>

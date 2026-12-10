@@ -25,7 +25,7 @@ import java.util.Locale;
  * appears as "Playback_1" and is renamed about 0.4 s later). Read only; worker threads (binder calls).
  */
 public final class GameConsole {
-    private static final String TAG = "P6Game";
+    private static final String TAG = "LumenGame";
     /** Stock xhplayer res/values/arrays.xml game_devices. */
     private static final String[] NAMES = {"playstation", "xbox", "switch", "steam deck"};
     /** CEC vendor id of Sony (the PlayStation family). */

@@ -83,7 +83,7 @@ import org.lumen.ui.theme.Theme.Text;
  * (their files call these; this class does not reach into them). Log tag P6Lens.
  */
 public final class LensMode extends Panel {
-    public static final String TAG = "P6Lens";
+    public static final String TAG = "LumenLens";
     private static final String PREFS = "p6_lens";
     /** Last item per lens (+ lens id), as stock DevicesUtils.setClickedMirror. */
     private static final String K_ITEM = "item_";

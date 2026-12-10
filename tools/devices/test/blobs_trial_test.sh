@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests of the trial-run path of the one blobs reader release/ota/image/z9x_blobs.sh with the data of the Z9X HB
+# Host tests of the trial-run path of the one blobs reader release/ota/image/lumen_blobs.sh with the data of the Z9X HB
 # (devices/g0130/image/blobs.conf: the flattened VNDK APEX of Android 13, two from= rules for the audio policy of
 # stock 6.16.24 and 6.17.12) and of the Z9X (release/ota/image/blobs.conf: the com.android.vndk.current.apex file, lib and
 # lib64, the codec2 libraries). A trial run on stock has no z9x_blobs partition: without these files the HB's vendor
@@ -20,7 +20,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 . "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
-READER=$G/release/ota/image/z9x_blobs.sh
+READER=$G/release/ota/image/lumen_blobs.sh
 HBIMG=$G/devices/g0130/image
 STUBS=$G/release/ota/test/stubs
 ONLY=${1-}
@@ -381,8 +381,8 @@ if want static; then
   grep -q '^ro.lumen.models=' "$HBIMG/hb_lumen_prop.txt" && fail "ro.lumen.models belongs to hb_prop.txt (every image), not hb_lumen_prop.txt"
   want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=flat model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
   [ "$(grep -v '^#' "$HBIMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "HB blobs.conf: $(grep -v '^#' "$HBIMG/blobs.conf")"
-  for l in 'lumen,pub	install	0644	z9x_blobs.rc	{sys}/etc/init/z9x_blobs.rc' \
-           'lumen,pub	install	0755	z9x_blobs.sh	{sys}/etc/z9x/z9x_blobs.sh' \
+  for l in 'lumen,pub	install	0644	lumen_blobs.rc	{sys}/etc/init/lumen_blobs.rc' \
+           'lumen,pub	install	0755	lumen_blobs.sh	{sys}/etc/z9x/lumen_blobs.sh' \
            'lumen,pub	install	0644	blobs.conf	{sys}/etc/z9x/blobs.conf' \
            'lumen,pub	install	0644	blobs_allow.txt	{sys}/etc/z9x/blobs_allow.txt'; do
     grep -qxF "$l" "$HBIMG/steps.tsv" || fail "HB steps.tsv lacks: $l"
@@ -392,7 +392,7 @@ if want static; then
     && fail "a second blobs reader in a recipe"
   for c in $(ls "$G/devices" | grep -v '^g0058$'); do
     desc_exists "$G/devices/$c/build.conf" || continue
-    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -q 'release/ota/image/z9x_blobs.sh' || fail "$c build.conf lacks the one reader"
+    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -q 'release/ota/image/lumen_blobs.sh' || fail "$c build.conf lacks the one reader"
   done
   for pc in g0111/image/x50_prop.txt:g0111 g0111/image/x50_prop_pub.txt:g0111 g0111/image/x50max_prop_pub.txt:g0100 \
             h0061/image/h0061_prop_pub.txt:h0061 h0062/image/h0062_prop_pub.txt:h0062 h0063/image/h0063_prop_pub.txt:h0063; do
@@ -412,15 +412,18 @@ if want static; then
       || fail "$c build.conf: var.NAME is not its device.conf name"
   done
   desc_text "$G/devices/g0082/device.conf" | grep -q "^models=G0082\$" || fail "Z9X device.conf models changed"
-  grep -qxF "*	tar_line	{tar}	system/product/etc/build.prop	ro.lumen.models=G0082" "$G/devices/g0082/image/steps.tsv" \
-    || fail "Z9X steps.tsv: no ro.lumen.models line"
+  # the Z9X image on the source base: z9x_prop.txt (props.py apply) names the models, the reader's rows are place rows
+  grep -qx "+ro.lumen.models=G0082" "$G/devices/g0082/image/z9x_prop.txt" || fail "z9x_prop.txt: ro.lumen.models is not 'G0082'"
+  grep -q "^!image	run_root	props.py	apply	{in}/z9x_prop.txt	" "$G/devices/g0082/image/steps.tsv" \
+    || fail "Z9X steps.tsv: z9x_prop.txt is not applied"
   grep -qF "	line	ro.lumen.models={models}" "$G/devices/g0082/image/props.tsv" || fail "the Z9X props recipe writes no ro.lumen.models"
-  for l in '*	tar_add	system/etc/z9x/z9x_blobs.sh	z9x_blobs.sh	755' '*	tar_add	system/etc/z9x/blobs.conf	blobs.conf	644' \
-           '*	tar_add	system/etc/init/z9x_blobs.rc	z9x_blobs.rc	644'; do
+  for l in '!image	place	lumen_blobs.sh	{sys}/etc/z9x/lumen_blobs.sh	0755	0	0	{LABEL}' \
+           '!image	place	blobs.conf	{sys}/etc/z9x/blobs.conf	0644	0	0	{LABEL}' \
+           '!image	place	lumen_blobs.rc	{sys}/etc/init/lumen_blobs.rc	0644	0	0	{LABEL}'; do
     grep -qxF "$l" "$G/devices/g0082/image/steps.tsv" || fail "Z9X steps.tsv lacks: $l"
   done
   # the HB recipe pins the reader, its rc and the HB settings by sha256: the pins are these files
-  for f in "$G/release/ota/image/z9x_blobs.rc" "$G/release/ota/image/z9x_blobs.sh" "$HBIMG/blobs.conf"; do
+  for f in "$G/release/ota/image/lumen_blobs.rc" "$G/release/ota/image/lumen_blobs.sh" "$HBIMG/blobs.conf"; do
     grep -qxF "pub	sha	$(basename "$f")	$(sha256sum "$f" | cut -d' ' -f1)" "$HBIMG/steps.tsv" \
       || fail "HB steps.tsv: no sha pin of the current $(basename "$f")"
   done

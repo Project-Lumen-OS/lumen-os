@@ -23,7 +23,7 @@ import org.gradle.api.tasks.TaskProvider
  *   ./gradlew pitest                                 PIT of every Gradle module
  *   ./gradlew legacySuites [-Psuites="a b"]          tools/arch/suites.sh (the run.sh suites not on Gradle yet)
  *   ./gradlew :apps:LumenHome:assemble [-Pmodel=g0111]   one app folder, test key (with a model: its build of it)
- *   ./gradlew apk -Pmodel=g0111 -Papp=X50Projector   one app of a model, test key
+ *   ./gradlew apk -Pmodel=g0111 -Papp=LumenProjector   one app of a model, test key
  *   ./gradlew apks -Pmodel=g0111 [-Plumen.keys=release]  every app of the model (release keys: Mac only)
  *   ./gradlew compileAllRecipes                      every app recipe of every model, throwaway key
  *   ./gradlew imageCheck [-Pmodel=]                  every build descriptor resolves (nothing built)
@@ -206,8 +206,13 @@ class PipelinePlugin : Plugin<Project> {
             needs(this, "lane", lane); needs(this, "lumen.ciOut", prop("lumen.ciOut"))
         }
 
-        // the app projects (:apps:<Folder> and the developer apps :support:<Folder>, settings.gradle.kts) get lumen.app
-        p.subprojects { if (path.startsWith(":apps:") || path.startsWith(":support:")) pluginManager.apply(AppPlugin::class.java) }
+        // the app projects (:apps:<Folder>, the developer apps :support:<Folder> and the Store modules :modules:<id>,
+        // settings.gradle.kts) get lumen.app
+        p.subprojects {
+            if (path.startsWith(":apps:") || path.startsWith(":support:") || path.startsWith(":modules:")) {
+                pluginManager.apply(AppPlugin::class.java)
+            }
+        }
     }
 
     companion object {

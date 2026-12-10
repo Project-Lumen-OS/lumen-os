@@ -47,7 +47,7 @@ import java.util.function.BooleanSupplier;
  * HAL calls only through {@link Hal#runDelayed} (z9x-hal); scheduling on "z9x-lampctl".
  */
 final class LampControl {
-    private static final String TAG = "Z9xLamp";
+    private static final String TAG = "LumenLamp";
 
     /** Is the request still wanted (besides being the newest generation)? Any thread. */
     interface Guard { boolean ok(); }

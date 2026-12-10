@@ -42,7 +42,7 @@ copy against the checksum it read when the install began, and the vendor writes 
 change, so an input switch during the install failed it with code 20) and names it in `ro.lumen.ota.last_copy`: the
 updater copies it itself as the last step before the slot switch, checked against the running half at that moment
 (`FwSet.lastNames`, `lumen_ota.sh finish`, `apps/core/lumen-updater` Finish). The Z9X row has none yet: its gate is the
-separate `tools/ota/image/z9x_ota.sh`.
+separate `tools/ota/image/lumen_ota_v1.sh`.
 
 `installOnly` (the HB mboot) changes nothing in the install copy. It only takes the partition out of the list a Lumen
 image gives update_engine, so Lumen's own update never writes a bootloader on the HB: the install has made both halves

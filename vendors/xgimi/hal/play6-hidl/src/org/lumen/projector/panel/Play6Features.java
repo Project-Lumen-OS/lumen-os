@@ -45,7 +45,7 @@ import java.util.function.Consumer;
  * Values cross as the profile's tokens (Play6MenuGates tables); the menu never sees a code.
  */
 public final class Play6Features implements ProjectorFeatures {
-    static final String TAG = "P6Menu";
+    static final String TAG = "LumenMenu";
     /** Every part the menu shows (KEYSTONE adds only the zoom / rotation probes: their screens check themselves). */
     private static final int PARTS = Play6Snapshot.ROOT | Play6Snapshot.FOCUS | Play6Snapshot.LAMP
             | Play6Snapshot.PICTURE | Play6Snapshot.SOUND | Play6Snapshot.PROJECTION | Play6Snapshot.GAME

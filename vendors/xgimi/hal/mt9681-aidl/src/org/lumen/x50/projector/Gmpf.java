@@ -19,10 +19,10 @@ import org.lumen.menu.FeatureId;
  * services "xgimi.hardware.gmpf.I{Display,ProjectorFocus,MotionDetection,GmFactory}Manager/default" (format aidl, V1,
  * hash rule of the model, org.lumen.hal.GmpfModel; devices/g0111/research/aidl_codes.tsv). Raw Binder transactions
  * laid out as the stock Java proxies of the X50 (com.xgimi.middle.jar): writeInterfaceToken + arguments -> transact ->
- * readException + value, the wire of apps/eyeguard Gmpf and HbProjector AidlCaller.
+ * readException + value, the wire of apps/eyeguard Gmpf and LumenProjector AidlCaller.
  *
  * Allow list: only the members of {@link Call} can be sent; the list equals stock analysis
- * allowed_x50projector.tsv (each row with its X50 code, found by method name in the X50 table, and the stock X50
+ * allowed_lumenprojector.tsv (each row with its X50 code, found by method name in the X50 table, and the stock X50
  * caller it mirrors) and is checked by tools/devices/check_aidl_hal.py on the sources and the dex (test/run.sh), and in
  * the image by verify_tree_x50.py MENU_APP. Every value a setter may carry is fixed here: {@link Hal} has no generic
  * entry, and each method checks its argument against the stock values before anything is sent.
@@ -31,11 +31,11 @@ import org.lumen.menu.FeatureId;
  * newsettings sends them (MoreRepository.setHumandetect: 61 setHumanDetectOnOff(z), then the property
  * persist.sys.humandetect.enable; MoreViewModel ACTION_EYE_PROJECT_FOLLOW / _BE_AT_EASE: 126 setHumanDetectMode(0 | 1)).
  * Never here (X50 rules, gsi-stock analysis and the lumen-os skill): 101 setHumanDetectOnOffEx (not the
- * newsettings path), 66 setHumanDetectScreenOnOff with false (the vendor's eye cover; X50EyeGuard owns the blank), the heartbeat
+ * newsettings path), 66 setHumanDetectScreenOnOff with false (the vendor's eye cover; LumenEyeGuard owns the blank), the heartbeat
  * (99 / 100), the laser current, the ambient light switch and getter (59 / 60) and every factory call except the
  * power-on auto keystone switch (GmFactoryManager 45 / 46, EXCEPTION rows of banned.tsv). t20 (decision
  * 2026-11-10): three BANNED rows are unbanned for this app only, each with its argument range
- * (devices/g0111/research/unbanned_x50projector.tsv): correctKeystone((byte) 50) (DisplayManager 11, the stock
+ * (devices/g0111/research/unbanned_lumenprojector.tsv): correctKeystone((byte) 50) (DisplayManager 11, the stock
  * setLowConfigureKeyStoneValue(50) of the keystone reset), setTiltShiftMove (ProjectorFocusManager 88: the lens shift
  * page and the reset's shift home) and autoFocus((byte) 47) (ProjectorFocusManager 3, the stock auto focus after an
  * optical zoom change; the remote's auto focus stays sendFocusStatus(44)).
@@ -79,7 +79,7 @@ import org.lumen.menu.FeatureId;
 final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,
         ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,
         CustomPictureHal, UniformityHal, CaptureHal, DimHal {
-    private static final String TAG = "X50Proj";
+    private static final String TAG = "LumenProj";
 
     Gmpf() {
         super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), GmpfCall.GET_INTERFACE_VERSION,
@@ -96,6 +96,18 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
 
     @Override public void autoFocusKey() throws RemoteException {
         call(GmpfCall.SEND_FOCUS_STATUS, p -> p.writeByte((byte) Hal.FOCUS_STATUS_REMOTE_AF), p -> null);
+    }
+
+    @Override public void focusCardStatus(int status) throws RemoteException {
+        if (status != Hal.FOCUS_STATUS_CARD_OPEN && status != Hal.FOCUS_STATUS_CARD_CLOSED
+                && status != Hal.FOCUS_STATUS_CARD_DONE) {
+            throw new IllegalArgumentException("sendFocusStatus " + status + " is not a card value (4, 5, 3)");
+        }
+        call(GmpfCall.SEND_FOCUS_STATUS, p -> p.writeByte((byte) status), p -> null);
+    }
+
+    @Override public void uiAkDisplay(int type) throws RemoteException {
+        call(GmpfCall.UI_AK_DISPLAY, p -> p.writeInt(type), p -> null);
     }
 
     @Override public int autoKeystone() throws RemoteException {

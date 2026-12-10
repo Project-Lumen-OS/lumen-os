@@ -28,9 +28,9 @@ import java.util.function.Predicate;
  * <li>screensaver_default_component (DreamManager's fallback; no settings screen writes it): unset, a
  * previous default or a dream that is not installed -> the Gallery.</li>
  * <li>screensaver_components (the active screensaver): only when it names nothing but previous
- * defaults or dreams that are not installed -> the Gallery. An installed dream (Z9xProjector's
+ * defaults or dreams that are not installed -> the Gallery. An installed dream (LumenProjector's
  * clock, the user's pick) is never replaced: Home cannot tell the projector's automatic choice from the
- * user's. Empty stays empty: DreamManager then uses the default above, and Z9xProjector's own one-shot
+ * user's. Empty stays empty: DreamManager then uses the default above, and LumenProjector's own one-shot
  * default still decides on a fresh projector.</li>
  * </ul>
  * Needs WRITE_SECURE_SETTINGS (platform-signed priv-app); without it nothing is written and the next
@@ -40,7 +40,7 @@ import java.util.function.Predicate;
 public final class DreamDefault {
     private DreamDefault() {}
 
-    private static final String TAG = "Z9xSky";
+    private static final String TAG = "LumenSky";
     private static final String K_DONE = "dream_default_v2";
     // Settings.Secure keys (@hide constants; literal names as in Settings.java, Android 14)
     private static final String SCREENSAVER_COMPONENTS = "screensaver_components";
@@ -114,6 +114,17 @@ public final class DreamDefault {
             if (installedDream.test(n)) return false;
         }
         return true;
+    }
+
+    /**
+     * The Gallery is the screensaver DreamManager starts: the first entry of screensaver_components, or, while that
+     * names nothing readable, screensaver_default_component (DreamManagerService.getDreamComponentsForUser falls back
+     * to it). A unit whose components stayed empty runs the Gallery from the default, and its photo refresh
+     * (GalleryJob) must run then too.
+     */
+    public static boolean galleryActive(String components, String defaultComponent) {
+        String first = components == null ? null : normalize(components.split(",")[0]);
+        return GALLERY.equals(first != null ? first : normalize(defaultComponent));
     }
 
     /** "pkg/cls" as ComponentName.unflattenFromString reads it ("pkg/.Cls" = "pkg/pkg.Cls"); null if none. */

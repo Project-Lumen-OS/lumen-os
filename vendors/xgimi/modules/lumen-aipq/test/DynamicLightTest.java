@@ -21,9 +21,24 @@ import java.util.List;
 public final class DynamicLightTest {
     private static final Check C = new Check("dynamic light");
 
+    /** The level of the brightest 0.05 % (FrameStats.bright): what the ClipGuard module asks Core for (frames.level). */
+    private static void brightArea() {
+        int[] h = new int[FrameStats.BINS];
+        h[2] = 99_960;                              // a dark scene ...
+        h[31] = 40;                                 // ... with a highlight of 0.04 %
+        FrameStats f = new FrameStats(20, 20, 0, 99, h, 100_000);
+        C.eq("0.04 % white: under the 0.05 % DBLE counts, the level is the scene's", 20, f.bright(5));
+        h[31] = 60;
+        h[2] = 99_940;
+        C.eq("0.06 % white: counted, the level is the highlight's", 252, new FrameStats(20, 20, 0, 99, h, 100_000).bright(5));
+        C.eq("a flat grey: its own bin", 132, FrameStats.flat(130, 10).bright(5));
+        C.eq("an empty scene: 0", 0, new FrameStats(0, 0, 0, 0, new int[FrameStats.BINS], 0).bright(5));
+    }
+
     public static void main(String[] a) throws Exception {
         File data = a.length > 0 ? new File(a[0]) : null;
         stats();
+        brightArea();
         curves();
         sceneLock();
         transitions();

@@ -23,64 +23,64 @@ public final class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         String a = intent == null ? null : intent.getAction();
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(a)) return;
-        Log.i("Z9xProjector", "boot broadcast " + a);
+        Log.i("LumenProjector", "boot broadcast " + a);
         try {
             HalController.get(ctx).onBootCompleted();
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver hal", t);
+            Log.e("LumenProjector", "BootReceiver hal", t);
         }
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a)) return;
         try {
             // v6.5 boot-dark: an unattended reset (0xF1, no wake source) powers off again
             org.lumen.projector.power.StandbyController.onBootCompleted(ctx);
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver boot-dark", t);
+            Log.e("LumenProjector", "BootReceiver boot-dark", t);
         }
         try {
             // Lumen OS 1.0.4: "Open at power-on" (checks after a few seconds that the projector stayed on)
             org.lumen.projector.source.BootSource.onPowerOn(ctx, "boot");
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver boot source", t);
+            Log.e("LumenProjector", "BootReceiver boot source", t);
         }
         try {
             org.lumen.projector.mem.MemoryGuard.onBoot(ctx, "boot completed");
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver memory guard", t);
+            Log.e("LumenProjector", "BootReceiver memory guard", t);
         }
         try {
             org.lumen.projector.home.LauncherSwitcher.ensure(ctx);
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver launcher", t);
+            Log.e("LumenProjector", "BootReceiver launcher", t);
         }
         try {
             Z9xAudioFixer.onBootCompleted(ctx);
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver audio", t);
+            Log.e("LumenProjector", "BootReceiver audio", t);
         }
         try {
             AudioPathReporter.onBootCompleted(ctx);
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver audio path", t);
+            Log.e("LumenProjector", "BootReceiver audio path", t);
         }
         try {
             org.lumen.projector.audio.AudioOutputChoice.onBootCompleted(ctx);
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver audio output", t);
+            Log.e("LumenProjector", "BootReceiver audio output", t);
         }
         try {
             org.lumen.projector.audio.SoundEq.onBootCompleted(ctx);    // v6.4 equalizer after the vendor restore
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver equalizer", t);
+            Log.e("LumenProjector", "BootReceiver equalizer", t);
         }
         try {
             org.lumen.projector.audio.AiSoundEngine.onBootCompleted(ctx);   // v6.4 AI sub-mode after the vendor restore
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "BootReceiver AI sound", t);
+            Log.e("LumenProjector", "BootReceiver AI sound", t);
         }
         try {
             SystemFixes.onBoot(ctx.getApplicationContext());
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "SystemFixes.onBoot", t);
+            Log.e("LumenProjector", "SystemFixes.onBoot", t);
         }
     }
 }

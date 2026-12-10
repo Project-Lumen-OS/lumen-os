@@ -1,0 +1,1 @@
+https://api.lumen-os.net/store/v1/catalog.json

@@ -10,7 +10,7 @@
 #     ISA          arm64 or arm: the instruction set of the base (its soong dexpreopt_<ISA> boot image)
 #     APK          the exact APK that goes into the image (signed or not: re-signing keeps classes*.dex
 #                  byte-identical, so the vdex dex checksums stay valid)
-#     DEVICE_PATH  its final location, e.g. /system/priv-app/Z9xHome/Z9xHome.apk
+#     DEVICE_PATH  its final location, e.g. /system/priv-app/LumenHome/LumenHome.apk
 #     OUTDIR       gets oat/<ISA>/<Name>.odex and oat/<ISA>/<Name>.vdex
 #     REF_ODEX     an odex the base build made (webview.odex of the base): the GC mode (uffd / CMC vs. concurrent
 #                  copying) is taken from it, and the new odex must carry the same bootclasspath-checksums, else

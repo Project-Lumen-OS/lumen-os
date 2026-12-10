@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">デバイスが見つかりません</string>
     <string name="lumen_m_bt_pairing">ペアリング中…</string>
     <string name="lumen_m_bt_abs_volume">Bluetooth絶対音量</string>
+    <string name="lumen_m_bt_pair_request">「%1$s」がBluetoothのペアリングをリクエストしています</string>
+    <string name="lumen_m_bt_pair_confirm">以下のペアリングコードが「%1$s」に表示されていることを確認します</string>
+    <string name="lumen_m_bt_pair_type">以下のペアリングコードをデバイスに入力した後、Enterを押します</string>
+    <string name="lumen_m_bt_pair">ペアリング</string>
 </resources>

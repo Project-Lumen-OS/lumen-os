@@ -16,7 +16,8 @@ import java.util.function.BooleanSupplier;
  * the user's own level (DM 7) as the full light, back with the same call at that level. The vendor's own dynamic black
  * goes off while the option is on and back to what it was when it goes off (its own RAM mark, so a crash or the next app
  * start gives it back too); HDR, 3D, game mode, the light off and a DBLE someone turned on again pause the rule. Plain
- * Java: App hands over the HAL, the marks and the clock.
+ * Java: App hands over the HAL, the marks and the clock. A Lumen Store module (org.lumen.module.dynamiclight,
+ * preinstalled on every MT9681 image) switches it: without the module there is no row and no rule ({@link #served}).
  */
 final class X50DynamicLight {
     private X50DynamicLight() {}
@@ -35,6 +36,10 @@ final class X50DynamicLight {
     private static volatile DimHal sDim;
     private static volatile Mark sDble;
     private static volatile boolean sAwake = true;
+    /** True while Lumen Core reports the Store module serving the row (org.lumen.module.dynamiclight). */
+    private static volatile boolean sServed;
+    /** False until Lumen Core's first answer about the module. */
+    private static volatile boolean sKnown;
 
     /** App start: the store, the session, the crash handler; what this option left behind in this boot comes back. */
     static void install(PictureHold.Store store, DynamicLightRun run, DimHal dim, Mark dble, Executor hal) {
@@ -50,7 +55,32 @@ final class X50DynamicLight {
             run.restore();
             if (sTuning.preset(v) == null) dbleBack();          // option off: a DBLE left off by a crash comes back
         });
-        if (sTuning.preset(v) != null && sAwake) begin(v);
+        if (on() && sAwake) begin(v);
+    }
+
+    /** Lumen Core: the module that serves the row is installed (true) or gone (false). */
+    static void served(boolean on) {
+        boolean first = !sKnown;
+        boolean was = sServed;
+        sKnown = true;
+        sServed = on;
+        DynamicLightRun r = sRun;
+        if (r == null || (!first && was == on)) return;
+        if (!on) {                                              // module gone: stock light, the stored choice kept
+            if (!first) r.stop(true);                           // (Core's first answer: nothing ran yet)
+            Executor hal = sHal;
+            if (hal != null) hal.execute(X50DynamicLight::dbleBack);
+        } else if (on() && sAwake) {
+            begin(sOption.get());
+        }
+    }
+
+    /** True while the module serving the row is installed. */
+    static boolean served() { return sServed; }
+
+    /** True while the stored option is a preset and may run. */
+    static boolean on() {
+        return sServed && sTuning.preset(sOption.get()) != null;
     }
 
     /** The option's store alone, no session (host tests; null = reads off, takes nothing). */
@@ -92,7 +122,7 @@ final class X50DynamicLight {
             r.stop(true);
             Executor hal = sHal;
             if (hal != null) hal.execute(X50DynamicLight::dbleBack);
-        } else if (sAwake) {
+        } else if (sAwake && sServed) {
             begin(v);
         }
         return true;
@@ -139,7 +169,7 @@ final class X50DynamicLight {
         DynamicLightRun r = sRun;
         if (r != null && r.running()) {
             r.stop(true);
-            if (sAwake && sTuning.preset(sOption.get()) != null) r.start();
+            if (sAwake && on()) r.start();
         }
     }
 
@@ -155,8 +185,7 @@ final class X50DynamicLight {
         Executor hal = sHal;
         if (r == null || hal == null) return;
         hal.execute(r::restore);
-        int v = sOption.get();
-        if (sTuning.preset(v) != null) r.start();
+        if (on()) r.start();
     }
 
     /** The light of the family: DM 116 runtime only, the user's stored level as the full light. */

@@ -5,7 +5,7 @@ alpha (VP8X alpha flag, no animation flag, no ANIM/ANMF chunk) of 600 x 360, dec
 (Pillow, when installed). With --apk the built APK must hold every frame byte-identical to assets/ (a missing or
 altered asset in the image leaves the card empty on the projector).
 
-  python3 test/gamemenu/apk_frames.py --assets assets/gamemenu [--apk build/Z9xProjector.apk] [--need-pil]
+  python3 test/gamemenu/apk_frames.py --assets assets/gamemenu [--apk build/LumenProjector.apk] [--need-pil]
 """
 import argparse, io, os, struct, sys, zipfile
 

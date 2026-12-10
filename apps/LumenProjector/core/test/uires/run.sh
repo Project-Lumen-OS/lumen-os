@@ -12,7 +12,7 @@ BR=$HERE/src/org/lumen/projector/sys/BootReason.java   # an assembled tree, else
 [ -f "$BR" ] || BR=${LUMEN_GSI:-.}/apps/LumenProjector/core/src/org/lumen/projector/sys/BootReason.java
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/src/org/lumen/projector/display/UiRes.java" "$HERE/src/org/lumen/projector/display/UiResKeep.java" "$BR" \
-  "$HERE/src/org/lumen/projector/ak/AkPatternSpec.java" \
+  "$HERE/src/org/lumen/projector/ak/AkPatternSpec.java" "$HERE/src/org/lumen/projector/ak/AkLayout.java" \
   "$HERE/test/uires/UiResTest.java" "$HERE/test/uires/AkUnitsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.display.UiResTest
 # the screen shows a resolution only as a left to right isolate (right to left languages broke a bare "3840 × 2160")

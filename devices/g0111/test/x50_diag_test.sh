@@ -1,11 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_diag_test.sh: host tests of devices/g0111/image/x50_diag.py on a copy of the Z9X boot logger
-# (devices/g0082/image/v1/z9x_diag.sh = the base image's /system/etc/xgimi/z9x_diag.sh): the edit, its check, refusals.
+# (devices/g0082/image/v1/lumen_diag.sh = the /system/etc/xgimi/lumen_diag.sh the arm64 layer places,
+# vendors/xgimi/image/arm64_layer.tsv): the edit, its check, refusals; the image check takes that input as the base.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
 PY=$G/devices/g0111/image/x50_diag.py
-SRC=$G/devices/g0082/image/v1/z9x_diag.sh
+SRC=$G/devices/g0082/image/v1/lumen_diag.sh
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50_diag.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
@@ -34,7 +35,9 @@ t other_base_refused 1 python3 -I "$PY" apply "$W/other"
 t usage 2 python3 -I "$PY"
 t z9x_file_untouched 0 cmp "$SRC" "$W/base"
 V=$G/devices/g0111/image/verify.tsv
-t verify_runs_it 0 grep -qE '^(\*|xgimi)[[:space:]]check[[:space:]]x50_diag[[:space:]]check[[:space:]]b:system/etc/xgimi/z9x_diag\.sh[[:space:]]n:system/etc/xgimi/z9x_diag\.sh$' "$V"
-t compose_applies_it 0 grep -qE 'x50_diag.py.apply.[{]sys[}]/etc/xgimi/z9x_diag.sh' "$G/devices/g0111/image/steps.tsv"
+# on the arm64 base this tree builds the logger is no base file: the layer places the input, the X50 recipe edits it
+t layer_places_it 0 grep -qE '^!image[[:space:]]place[[:space:]]lumen_diag\.sh[[:space:]]\{sys\}/etc/xgimi/lumen_diag\.sh[[:space:]]' "$G/vendors/xgimi/image/arm64_layer.tsv"
+t verify_runs_it 0 grep -qE '^(\*|xgimi)[[:space:]]check[[:space:]]x50_diag[[:space:]]check[[:space:]]i:lumen_diag\.sh[[:space:]]n:system/etc/xgimi/lumen_diag\.sh$' "$V"
+t compose_applies_it 0 grep -qE 'x50_diag.py.apply.[{]sys[}]/etc/xgimi/lumen_diag.sh' "$G/devices/g0111/image/steps.tsv"
 echo "x50_diag_test: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

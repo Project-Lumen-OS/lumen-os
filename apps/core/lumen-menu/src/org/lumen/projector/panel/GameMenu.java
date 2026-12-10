@@ -45,7 +45,7 @@ import java.util.function.Consumer;
  * activity host has them through CoverLayers, off while the eye-guard cover is in front).
  */
 public final class GameMenu {
-    static final String TAG = "Z9xGameMenu";
+    static final String TAG = "LumenGameMenu";
     static final String PREFS = "z9x_gamemenu";
     static final String K_FIRST_SHOWN = "first_shown";
     /** Vendor id our own TV device reports (ConsoleMatcher.VENDOR_SELF_MTK, "mtk"). */

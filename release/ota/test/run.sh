@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test harness for the Lumen OS boot gate (release/ota/image/z9x_ota.sh) and boot rescue
-# (release/ota/image/z9x_rescue.sh). POSIX sh, runs on the Mac:
+# Host test harness for the Lumen OS boot gate (release/ota/image/lumen_ota_v1.sh) and boot rescue
+# (release/ota/image/lumen_rescue.sh). POSIX sh, runs on the Mac:
 #   sh release/ota/test/run.sh              every case, the scripts under 'sh'
 #   SH=dash sh release/ota/test/run.sh      the scripts under another shell (dash: strict POSIX; SH=ksh:
 #                                          ksh93, a relative of the device's mksh, builtin sleep dropped)
@@ -10,10 +10,10 @@
 # system/bin, proc/uptime, dev/block/by-name) and the stub state (Z9X_T: props, hal/, logcat,
 # setprop.log, hal.log). stubs/ stand in for getprop, setprop, service (the AIDL boot HAL, replies in
 # the shape measured on a Z9X), log, timeout, sleep and pidof and come first on PATH; date, cat, dd, od,
-# awk are the host's. A start is simulated in init's order: z9x_rescue.sh count ('on init') ->
-# z9x_ota.sh count (post-fs-data) -> z9x_ota.sh verifier (zygote-start); a reboot request
-# (sys.powerctl) ends it like init would. complete() = sys.boot_completed=1: z9x_rescue.sh ok, and
-# z9x_ota.sh health while sys.z9x.ota=pending (the rc triggers). Every case also fails on any output of
+# awk are the host's. A start is simulated in init's order: lumen_rescue.sh count ('on init') ->
+# lumen_ota_v1.sh count (post-fs-data) -> lumen_ota_v1.sh verifier (zygote-start); a reboot request
+# (sys.powerctl) ends it like init would. complete() = sys.boot_completed=1: lumen_rescue.sh ok, and
+# lumen_ota_v1.sh health while sys.z9x.ota=pending (the rc triggers). Every case also fails on any output of
 # the scripts (stderr included) and on a property value the real setprop would refuse (> 91 bytes).
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir.
 set -u
@@ -60,8 +60,8 @@ run() {
     env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" ksh -c 'builtin -d sleep; f=$1; shift; . "$f"' ksh "$IMG/$s" "$@" >> "$T/out" 2>&1
   else env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$IMG/$s" "$@" >> "$T/out" 2>&1; fi
 }
-gate() { run z9x_ota.sh "$@"; }
-resc() { run z9x_rescue.sh "$@"; }
+gate() { run lumen_ota_v1.sh "$@"; }
+resc() { run lumen_rescue.sh "$@"; }
 prop() { Z9X_T=$T "$BIN/getprop" "$1"; }
 setp() { awk -v k="$1" 'index($0, k "=") != 1' "$T/props" > "$T/props.tmp"; printf '%s=%s\n' "$1" "$2" >> "$T/props.tmp"; mv "$T/props.tmp" "$T/props"; }
 rebooted() { [ -n "$(prop sys.powerctl)" ]; }
@@ -78,7 +78,7 @@ boot() {  # one start, in init's order
   gate verifier
   return 0
 }
-complete() {  # sys.boot_completed=1 (z9x_rescue.rc / z9x_ota.rc triggers)
+complete() {  # sys.boot_completed=1 (lumen_rescue.rc / lumen_ota_v1.rc triggers)
   setp sys.boot_completed 1
   resc ok
   [ "$(prop sys.z9x.ota)" = pending ] && gate health
@@ -192,7 +192,7 @@ case_gate_ota_4th_attempt_rollback() {
   ota_to_b
   for i in 1 2 3; do boot; expect_reboot ""; expect_prop sys.z9x.ota.attempt $i; done
   boot
-  expect_log z9x_rescue "update slot, z9x_ota.sh rolls back first"
+  expect_log z9x_rescue "update slot, lumen_ota_v1.sh rolls back first"
   expect_reboot reboot,z9x-ota-rollback; expect_prop sys.z9x.ota rollback; expect_hal "9 0"; expect_hal "6 0"
   expect_file z9x_rescue/count "4 _b"
   switch_slot a; boot
@@ -520,15 +520,15 @@ case_e2e_source_slot_also_broken() {   # rollback worked, but the old slot loops
 # ------------------------------------------------------------------ static checks
 case_syntax() {
   begin syntax
-  for s in z9x_ota.sh z9x_rescue.sh; do
+  for s in lumen_ota_v1.sh lumen_rescue.sh; do
     sh -n "$IMG/$s" || fail "sh -n $s"
     if command -v dash >/dev/null 2>&1; then dash -n "$IMG/$s" || fail "dash -n $s"; fi
     # the device shell is mksh, a ksh: ksh93 is stricter about patterns ('(' in ${var#...} opens a group)
     if command -v ksh >/dev/null 2>&1; then ksh -n "$IMG/$s" || fail "ksh -n $s"; fi
     if grep -nE "<<-?[[:space:]]*['\"]?[A-Za-z_]" "$IMG/$s" | grep -v '^[0-9]*:#' | grep -q .; then fail "$s uses a here-document (mksh needs a writable TMPDIR, not there at 'on init')"; fi
   done
-  grep -q '^    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_rescue.sh count$' "$IMG/z9x_rescue.rc" || fail "z9x_rescue.rc: exec line"
-  grep -q '^on init$' "$IMG/z9x_rescue.rc" || fail "z9x_rescue.rc: on init"
+  grep -q '^    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_rescue.sh count$' "$IMG/lumen_rescue.rc" || fail "lumen_rescue.rc: exec line"
+  grep -q '^on init$' "$IMG/lumen_rescue.rc" || fail "lumen_rescue.rc: on init"
   end
 }
 

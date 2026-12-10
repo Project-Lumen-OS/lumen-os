@@ -21,6 +21,7 @@ import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.lumen.home.sky.DreamDefault;
 
 /**
  * The Gallery screensaver's daily refresh ({@link GalleryRefresh}) as a job of Android's JobScheduler: once a day
@@ -29,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * photos stay for a return). The photos live in Home's own files (files/gallery), nothing is sent anywhere.
  */
 public final class GalleryJob extends JobService {
-    static final String TAG = "Z9xGallery";
+    static final String TAG = "LumenGallery";
     /** Job ids: "LG" + 1 (daily), + 2 (now). */
     static final int DAILY = 0x4c470001, NOW = 0x4c470002;
     private static final long DAY_MS = 24 * 3600_000L, FLEX_MS = 6 * 3600_000L, BACKOFF_MS = 10 * 60_000L;
@@ -48,12 +49,14 @@ public final class GalleryJob extends JobService {
         return new ComponentName(c.getPackageName(), GalleryDreamService.class.getName());
     }
 
-    /** Gallery is the chosen screensaver (Settings.Secure screensaver_components, its first entry). */
+    /**
+     * Gallery is the screensaver Android starts: the first entry of Settings.Secure screensaver_components, or the
+     * default component while that is empty (DreamDefault.galleryActive). Before, an empty list read as "not chosen":
+     * the Gallery ran from the default and never got its photos (RS30 Ultra Max tester 2026-12-09, online).
+     */
     static boolean chosen(Context c) {
-        String comps = Settings.Secure.getString(c.getContentResolver(), "screensaver_components");
-        if (comps == null) return false;
-        ComponentName first = ComponentName.unflattenFromString(comps.split(",")[0].trim());
-        return dream(c).equals(first);
+        return DreamDefault.galleryActive(Settings.Secure.getString(c.getContentResolver(), "screensaver_components"),
+                Settings.Secure.getString(c.getContentResolver(), "screensaver_default_component"));
     }
 
     /** Schedules the refresh while Gallery is chosen, cancels it while not. Any thread; the work runs on its own. */

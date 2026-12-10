@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
  * property or for a value that is no model code (one letter and four digits).
  */
 public final class UnitModel {
-    private static final String TAG = "Z9xUnitModel";
+    private static final String TAG = "LumenUnitModel";
     static final String VENDOR_CONF = "lumen_vendor/vendor.conf";
 
     private UnitModel() {}

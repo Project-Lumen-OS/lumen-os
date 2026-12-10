@@ -10,11 +10,11 @@
          back). As the Z9X: NO dispatchWhenNonInteractive, so with the screen off the WAKE press only wakes the
          projector (the framework swallows it). IR, keypad and the other remotes stay KEYCODE_POWER, which the framework
          handles itself (res/values/config.xml): the fallback.
-       - KEYCODE_SETTINGS (gear): the X50 projector menu org.lumen.x50.projector/.KeyReceiver (t11, apps/X50Projector;
+       - KEYCODE_SETTINGS (gear): the X50 projector menu org.lumen.x50.projector/.KeyReceiver (t11, apps/LumenProjector;
          before t11 it was not here and opened Android TV Settings, which the menu now links to).
        - KEYCODE_TV_INPUT (Source): org.lumen.x50.projector/.KeyReceiver, the Source key of every model
          (apps/core/lumen-source: straight to the next input with a small card, as stock).
-     t12: every projector key goes to org.lumen.x50.projector/.KeyReceiver (apps/X50Projector KeyReceiver says what
+     t12: every projector key goes to org.lumen.x50.projector/.KeyReceiver (apps/LumenProjector KeyReceiver says what
      each one does: voice search, auto / manual focus, focus steps, keystone, Ambient = screen saver, app slots = the
      app list), plus the stock keys the base layouts dropped (devices/g0111/image/x50_power_keys.py ADD: sound mode
      TV_AUDIO_DESCRIPTION, remote low battery TV_DATA_SERVICE). None names org.lumen.projector any more; a focus step
@@ -30,7 +30,7 @@
     <!-- TvFrameworkOverlay original: <key keyCode="KEYCODE_TV_INPUT" component="com.google.android.tv/.receiver.GlobalKeyReceiver" /> -->
     <!-- Source: the projector app, the same Source key module as every model (apps/core/lumen-source) -->
     <key keyCode="KEYCODE_TV_INPUT" component="org.lumen.x50.projector/.KeyReceiver" />
-    <!-- t11: the gear key opens the X50 projector menu (apps/X50Projector KeyReceiver) -->
+    <!-- t11: the gear key opens the X50 projector menu (apps/LumenProjector KeyReceiver) -->
     <key keyCode="KEYCODE_SETTINGS" component="org.lumen.x50.projector/.KeyReceiver" />
     <!-- the stock gear MOVE_HOME of any input device (stock xgimi_action_config.xml keycode 122): the gear -->
     <key keyCode="KEYCODE_MOVE_HOME" component="org.lumen.x50.projector/.KeyReceiver" />

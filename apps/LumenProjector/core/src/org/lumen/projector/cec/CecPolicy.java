@@ -32,7 +32,7 @@ import java.util.List;
  *
  * <b>Turning on</b> ("Turn on with an HDMI device" = framework tv_wake_on_one_touch_play):
  * <ul>
- *   <li><b>Default OFF</b> (cec spec guard 8): Z9xFrameworkKeysOverlay ships tv_wake_on_one_touch_play
+ *   <li><b>Default OFF</b> (cec spec guard 8): LumenFrameworkOverlay ships tv_wake_on_one_touch_play
  *       off (user-configurable: our CEC page and TvSettings). Everything below applies once the user
  *       turns it on.</li>
  *   <li><b>From STR</b> (the normal "off"): init writes the PM51 wake source cec0 from {@link
@@ -45,7 +45,7 @@ import java.util.List;
  *       While the CPU stays awake asleep, the guards are re-checked every {@value #RECHECK_MS} ms (night
  *       hours that begin during the sleep). The PM51 wakes the SoC, Android wakes (vendor KEY_POWER),
  *       PowerPolicy lights the lamp after the verdict ({@link #holdLampOn}). {@link #onScreenOn} asks the root helper z9x_power_wake
- *       (z9x_power_cec.rc: the app cannot read /sys/mtk_pm) for /sys/mtk_pm/wakeup_reason/name: "cec*"
+ *       (lumen_power_cec.rc: the app cannot read /sys/mtk_pm) for /sys/mtk_pm/wakeup_reason/name: "cec*"
  *       after an armed sleep = a CEC wake ({@link WakeRules#cecWake}). Android's own wake reason is not readable by apps
  *       (PowerManager has no getLastWakeup on Android 14) and an STR wake is a KEY_POWER wake anyway. A wake the
  *       helper does not name (no helper in the image, no answer in time) is the user's, as on stock; a real CEC
@@ -92,7 +92,7 @@ import java.util.List;
  * binder / sysfs work on "z9x-cec". Every entry point is shielded.
  */
 public final class CecPolicy {
-    private static final String TAG = "Z9xCec";
+    private static final String TAG = "LumenCec";
 
     /** CPU kept up after SCREEN_OFF so the framework's &lt;Standby&gt; leaves before the suspend. */
     static final long TX_HOLD_MS = 2_000;
@@ -105,7 +105,7 @@ public final class CecPolicy {
     static final long VETO_GRACE_MS = 120_000;
     /** tvinput's &lt;Active Source&gt; this soon after SCREEN_ON (no remote key between) = a CEC wake. */
     static final long CEC_AFTER_WAKE_MS = 10_000;
-    /** Root helper z9x_power_wake (overlay/v1/z9x_power_cec.rc): query token in, "token pm51 kernel" out. */
+    /** Root helper z9x_power_wake (overlay/v1/lumen_power_cec.rc): query token in, "token pm51 kernel" out. */
     static final String PROP_WAKE_QUERY = "sys.z9x.wake_query";
     static final String PROP_WAKE_NOW = "sys.z9x.wake_now";
     private static final long WAKE_QUERY_TIMEOUT_MS = 1_500;
@@ -329,7 +329,7 @@ public final class CecPolicy {
                 Log.i(TAG, "sleep: HdmiControlService put Android to sleep (the watched device sent <Standby> or a"
                         + " CEC power key): the projector's sleep path runs (lamp off, STR)");
             }
-            // boot default first: a persist.z9x.cec_wake change makes init write cec0 (z9x_power.rc), so the
+            // boot default first: a persist.z9x.cec_wake change makes init write cec0 (lumen_power.rc), so the
             // per-sleep decision below must be the LAST cec0 write
             CecSettings.syncWakeProp(sApp);
             CecSettings.syncVendorWakeOnce(sApp);            // only until it went through once
@@ -634,7 +634,7 @@ public final class CecPolicy {
     }
 
     /**
-     * z9x-cec: asks the root helper z9x_power_wake (init, z9x_power_cec.rc) for the PM51 wake name.
+     * z9x-cec: asks the root helper z9x_power_wake (init, lumen_power_cec.rc) for the PM51 wake name.
      * Returns null without an answer within {@value #WAKE_QUERY_TIMEOUT_MS} ms.
      */
     private static String queryPmWakeName() {

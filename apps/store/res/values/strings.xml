@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen Store (apps/store): English base; the other languages are generated from apps/i18n/langs/<locale>.txt
+     (@store/strings.xml) by apps/i18n/gen.py. -->
+<resources>
+    <string name="store_title">Lumen Store</string>
+    <string name="store_crumb">Lumen OS</string>
+    <string name="store_about">Modules made and signed by Lumen. Each one adds a feature to this projector and keeps itself up to date.</string>
+    <string name="store_footer">Only modules signed by Lumen are installed.</string>
+    <string name="store_last_check">Last check</string>
+    <string name="store_never">Not yet</string>
+    <string name="store_checking">Checking for modules…</string>
+    <string name="store_offline">No connection to the Lumen server. The list is the last one received.</string>
+    <string name="store_offline_none">No connection to the Lumen server</string>
+    <string name="store_bad">The module list from the server failed its signature check and is not used.</string>
+    <string name="store_empty">No modules for this projector yet</string>
+    <string name="store_section_installed">Installed</string>
+    <string name="store_section_available">Available</string>
+    <string name="store_state_installed">Installed, version %1$s</string>
+    <string name="store_state_update">Update to %1$s</string>
+    <string name="store_state_available">Version %1$s</string>
+    <string name="store_state_refused">Another app uses this name, it is not touched</string>
+    <string name="store_state_downloading">Downloading, %1$d%%</string>
+    <string name="store_state_installing">Installing…</string>
+    <string name="store_state_removing">Removing…</string>
+    <string name="store_failed">Could not finish. Try again later.</string>
+    <string name="store_action_install">Install</string>
+    <string name="store_action_update">Update</string>
+    <string name="store_action_remove">Remove</string>
+    <string name="store_action_check">Check for updates</string>
+    <string name="store_by">By %1$s</string>
+    <string name="store_required">Required for this projector</string>
+    <string name="store_built_in">Comes with the system</string>
+</resources>

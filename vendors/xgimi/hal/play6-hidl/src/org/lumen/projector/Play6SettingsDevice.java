@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * standby, HDMI and the 404 feature list on p6-long. No interface resolution on the Play 6.
  */
 public final class Play6SettingsDevice implements SettingsRows.Device {
-    private static final String TAG = "P6Settings";
+    private static final String TAG = "LumenSettings";
     private final Context app;
 
     public Play6SettingsDevice(Context c) { app = c.getApplicationContext(); }

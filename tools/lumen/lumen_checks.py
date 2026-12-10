@@ -7,7 +7,7 @@ Subcommands (every one exits non-zero with 'ERROR ...' lines on a failure):
   apks APPS_DIR TESTCERTS RELEASECERTS PLAN_OUT
         validate the APK set of every app in devices/g0082/pins (package, version, overlay target,
         signer, contract filters, dexpreopt eligibility) and write the install plan (TSV)
-  maxui APK MIN_WIDTH          the framework RRO (Z9xFrameworkKeysOverlay.apk) sets
+  maxui APK MIN_WIDTH          the framework RRO (LumenFrameworkOverlay.apk) sets
                                integer/config_maxUiWidth, once, default config, a plain integer
                                >= MIN_WIDTH (UI resolution 4K: the model's input check while
                                ro.z9x.uires.allow=1); read tool-free and, when an aapt2 is found,
@@ -74,25 +74,25 @@ def certs_in(d):
 # name, package, install dir in the tar ('' = system/product/overlay/<name>.apk), kind
 # kind: app = our code APK; rro = static overlay; pinned = unchanged older build (sha pinned)
 APKS = [
-    ('Z9xProjector', 'org.lumen.projector', 'system/app/Z9xProjector', 'app'),
-    ('Z9xTvInput', 'org.lumen.tvinput', 'system/app/Z9xTvInput', 'pinned'),
-    ('Z9xAirPlay', 'org.lumen.airplay', 'system/app/Z9xAirPlay', 'pinned'),
-    ('Z9xHome', 'org.lumen.home', 'system/priv-app/Z9xHome', 'app'),
-    ('Z9xSetup', 'org.lumen.setup', 'system/priv-app/Z9xSetup', 'app'),
+    ('LumenProjector', 'org.lumen.projector', 'system/app/LumenProjector', 'app'),
+    ('LumenTvInput', 'org.lumen.tvinput', 'system/app/LumenTvInput', 'pinned'),
+    ('LumenAirPlay', 'org.lumen.airplay', 'system/app/LumenAirPlay', 'pinned'),
+    ('LumenHome', 'org.lumen.home', 'system/priv-app/LumenHome', 'app'),
+    ('LumenSetup', 'org.lumen.setup', 'system/priv-app/LumenSetup', 'app'),
     ('Z9xUpdater', 'org.lumen.updater', 'system/app/Z9xUpdater', 'app'),
     # screen mirroring receiver (Miracast sink, apps/miracast): priv-app for its two signature|privileged
     # Wi-Fi Direct / background-start permissions (platform/image/etc/privapp-permissions-lumen-miracast.xml)
     ('LumenMiracast', 'org.lumen.miracast', 'system/priv-app/LumenMiracast', 'app'),
-    ('Z9xFrameworkKeysOverlay', 'org.lumen.overlay.framework', '', 'rro'),
-    ('Z9xLineagePlatformOverlay', 'org.lumen.overlay.lineageplatform', '', 'rro'),
-    ('Z9xTvSettingsHdrOverlay', 'org.lumen.overlay.tvsettings.hdr', '', 'pinned'),
+    ('LumenFrameworkOverlay', 'org.lumen.overlay.framework', '', 'rro'),
+    ('LumenLineagePlatformOverlay', 'org.lumen.overlay.lineageplatform', '', 'rro'),
+    ('LumenTvSettingsOverlay', 'org.lumen.overlay.tvsettings.hdr', '', 'pinned'),
 ]
 # unchanged v6.5 builds (nothing edits them in Lumen OS 1.0; re-signed with the release key by the
 # sign stage). An apps_v1/PINS.sha256 line for the name overrides the pin (a rebuilt APK).
 PINNED = {
-    'Z9xTvInput': 'f277d1dff699214fddbf914bcbc97b0a40f43077626a160bc5052c878bdaabbf',
-    'Z9xAirPlay': '82c646a478ffbd7fb245d1e36134188c91f7e7d50c2ab7cbf355703e7065a0ab',
-    'Z9xTvSettingsHdrOverlay': None,   # v6.1 build, content-checked below instead of a pin
+    'LumenTvInput': 'f277d1dff699214fddbf914bcbc97b0a40f43077626a160bc5052c878bdaabbf',
+    'LumenAirPlay': '82c646a478ffbd7fb245d1e36134188c91f7e7d50c2ab7cbf355703e7065a0ab',
+    'LumenTvSettingsOverlay': None,   # v6.1 build, content-checked below instead of a pin
 }
 RRO = {  # package -> (target, priority, isStatic)
     'org.lumen.overlay.framework': ('android', 2000, True),
@@ -110,14 +110,14 @@ VERSION_NAME = '1.0.10'  # Lumen OS 1.0.10 (1.0.9 had '1.0.9', 1.0.8 had '1.0.8'
 # Since 1.0.3 an app or RRO whose sources did not change keeps its earlier build byte for byte, and so its
 # version (devices/g0082/pins/README.txt): name -> the versionName it kept. A self-build (LUMEN_SELF=1,
 # docs/selfbuild) builds every APK from source, so there VERSION_NAME is accepted for them too.
-# 1.0.9: the three RROs have no source change since z9x-1.0.8 (Z9xLineagePlatformOverlay: only its README.txt, not
+# 1.0.9: the three RROs have no source change since z9x-1.0.8 (LumenLineagePlatformOverlay: only its README.txt, not
 # in the APK) and keep their 1.0.8 files. 1.0.8 kept none (the rename gave every APK a new package).
-# 1.0.10: Z9xProjector is built for it (VERSION_CODE=110 VERSION_NAME=1.0.10); Z9xSetup and Z9xUpdater keep their
+# 1.0.10: LumenProjector is built for it (VERSION_CODE=110 VERSION_NAME=1.0.10); LumenSetup and Z9xUpdater keep their
 # z9x-1.0.9 files (Z9xUpdater: only the repo name of its fallback URL changed, GitHub redirects the old one),
-# LumenMiracast keeps the 1.0.9 / 109 build pinned for screen mirroring (z9x-az2); Z9xHome (install lock) is
+# LumenMiracast keeps the 1.0.9 / 109 build pinned for screen mirroring (z9x-az2); LumenHome (install lock) is
 # built for 1.0.10 (manifest 110 / 1.0.10).
-KEPT_VERSION = {'Z9xFrameworkKeysOverlay': '1.0.8', 'Z9xLineagePlatformOverlay': '1.0.8',
-                'Z9xSetup': '1.0.9', 'Z9xUpdater': '1.0.9', 'LumenMiracast': '1.0.9'}
+KEPT_VERSION = {'LumenFrameworkOverlay': '1.0.8', 'LumenLineagePlatformOverlay': '1.0.8',
+                'LumenSetup': '1.0.9', 'Z9xUpdater': '1.0.9', 'LumenMiracast': '1.0.9'}
 
 
 def cmd_apks(apps, testcerts, releasecerts, plan_out):
@@ -235,7 +235,7 @@ def cmd_apks(apps, testcerts, releasecerts, plan_out):
 def check_airplay(p, m):
     """v6.3 rules: not persistent, extractNativeLibs=false, libs stored + 16 KB aligned."""
     if m['extractNativeLibs'] is not False:
-        err('Z9xAirPlay: extractNativeLibs must be false')
+        err('LumenAirPlay: extractNativeLibs must be false')
     z = zipfile.ZipFile(p)
     libs = []
     with open(p, 'rb') as f:
@@ -245,10 +245,10 @@ def check_airplay(p, m):
             f.seek(i.header_offset); h = f.read(30)
             off = i.header_offset + 30 + sum(struct.unpack('<HH', h[26:30]))
             if i.compress_type != zipfile.ZIP_STORED or off % 16384:
-                err('Z9xAirPlay: %s not stored / not 16 KB aligned' % i.filename)
+                err('LumenAirPlay: %s not stored / not 16 KB aligned' % i.filename)
             libs.append(i.filename)
     if sorted(libs) != ['lib/arm64-v8a/libz9xairplay.so', 'lib/armeabi-v7a/libz9xairplay.so']:
-        err('Z9xAirPlay: native libs %r' % libs)
+        err('LumenAirPlay: native libs %r' % libs)
 
 
 # ------------------------------------------------------------------- UI resolution: max UI width

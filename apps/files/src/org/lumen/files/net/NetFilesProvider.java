@@ -44,7 +44,7 @@ import java.util.Map;
  */
 public class NetFilesProvider extends ContentProvider {
     public static final String AUTHORITY = "org.lumen.files.netfiles";
-    private static final String TAG = "Z9xHomeNet";
+    private static final String TAG = "LumenHomeNet";
     static final int BLOCK = 1 << 20;
     /** Blocks kept: the read-ahead plus a few behind (players step back for MKV cues and seeks). */
     static final int BLOCKS = 12;

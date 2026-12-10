@@ -62,22 +62,22 @@ members	tar_mkdir	system/etc/z9x	755
 !members	tar_add	system/product/usr/idc/Vendor_000d_Product_3843.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3843.idc	644
 !members	tar_add	system/product/usr/idc/Vendor_1d5a_Product_c081.idc	vendors/xgimi/image/idc/Vendor_1d5a_Product_c081.idc	644
 !members	tar_add	system/product/usr/idc/Vendor_26e3_Product_af02.idc	vendors/xgimi/image/idc/Vendor_26e3_Product_af02.idc	644
-!members	tar_add	system/etc/init/z9x_diag.rc	devices/g0082/image/v1/z9x_diag.rc	644
+!members	tar_add	system/etc/init/z9x_diag.rc	devices/g0082/image/v1/lumen_diag.rc	644
 !members	tar_add	system/etc/init/z9x_base.rc	vendors/xgimi/image/always_on.rc	644
 !members	tar_add	system/etc/init/z9x_setup.rc	vendors/xgimi/image/first_boot.rc	644
-!members	tar_add	system/etc/init/z9x_poweroff.rc	devices/g0082/image/v1/z9x_poweroff.rc	644
+!members	tar_add	system/etc/init/z9x_poweroff.rc	devices/g0082/image/v1/lumen_poweroff.rc	644
 !members	tar_add	system/etc/init/z9x_nui.rc	vendors/xgimi/image/nui_fifo.rc	644
-!members	tar_add	system/etc/init/z9x_bootinfo.rc	devices/g0082/image/v1/z9x_bootinfo.rc	644
-!members	tar_add	system/etc/init/z9x_speed.rc	devices/g0082/image/v1/z9x_speed.rc	644
-!members	tar_add	system/etc/init/z9x_adb_net.rc	devices/g0082/image/v1/z9x_adb_net.rc	644
-!members	tar_add	system/etc/init/z9x_trapezoid.rc	devices/g0082/image/v1/z9x_trapezoid.rc	644
-!members	tar_add	system/etc/init/z9x_power.rc	devices/g0082/image/v1/z9x_power.rc	644
-!members	tar_add	system/etc/init/z9x_power_cec.rc	devices/g0130/image/z9x_power_cec.rc	644
-!members	tar_add	system/etc/xgimi/z9x_diag.sh	devices/g0082/image/v1/z9x_diag.sh	755
-!members	tar_add	system/etc/xgimi/z9x_poweroff.sh	devices/g0082/image/v1/z9x_poweroff.sh	755
+!members	tar_add	system/etc/init/z9x_bootinfo.rc	devices/g0082/image/v1/lumen_bootinfo.rc	644
+!members	tar_add	system/etc/init/z9x_speed.rc	devices/g0082/image/v1/lumen_swappiness.rc	644
+!members	tar_add	system/etc/init/z9x_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	644
+!members	tar_add	system/etc/init/z9x_trapezoid.rc	devices/g0082/image/v1/lumen_trapezoid.rc	644
+!members	tar_add	system/etc/init/z9x_power.rc	devices/g0082/image/v1/lumen_power.rc	644
+!members	tar_add	system/etc/init/z9x_power_cec.rc	devices/g0130/image/lumen_power_cec.rc	644
+!members	tar_add	system/etc/xgimi/z9x_diag.sh	devices/g0082/image/v1/lumen_diag.sh	755
+!members	tar_add	system/etc/xgimi/z9x_poweroff.sh	devices/g0082/image/v1/lumen_poweroff.sh	755
 !members	tar_add	system/etc/xgimi/z9x_nui.sh	vendors/xgimi/image/nui_fifo.sh	755
-!members	tar_add	system/etc/xgimi/z9x_bootinfo.sh	devices/g0082/image/v1/z9x_bootinfo.sh	755
-!members	tar_add	system/etc/xgimi/z9x_power_wake.sh	devices/g0130/image/z9x_power_wake.sh	755
+!members	tar_add	system/etc/xgimi/z9x_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	755
+!members	tar_add	system/etc/xgimi/z9x_power_wake.sh	devices/g0130/image/lumen_power_wake.sh	755
 !members	tar_add	system/etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	644
 !members	tar_add	system/etc/permissions/privapp-permissions-z9xhome.xml	platform/image/etc/privapp-permissions-home.xml	644
 !members	tar_add	system/etc/permissions/privapp-permissions-z9xsetup.xml	platform/image/etc/privapp-permissions-setup.xml	644
@@ -88,16 +88,16 @@ members	tar_mkdir	system/etc/z9x	755
 !members	tar_add	system/product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	644
 !members	tar_add	system/product/etc/default-permissions/z9x-updater.xml	{OTAIMG}/z9x-updater-default-permissions.xml	644
 !members	tar_mkdir	system/etc/z9x	755
-!members	tar_add	system/etc/z9x/z9x_ota.sh	{OTAIMG}/z9x_ota.sh	755
-!members	tar_add	system/etc/init/z9x_ota.rc	{OTAIMG}/z9x_ota.rc	644
-!members	tar_add	system/etc/z9x/z9x_rescue.sh	{OTAIMG}/z9x_rescue.sh	755
-!members	tar_add	system/etc/init/z9x_rescue.rc	{OTAIMG}/z9x_rescue.rc	644
+!members	tar_add	system/etc/z9x/z9x_ota.sh	{OTAIMG}/lumen_ota_v1.sh	755
+!members	tar_add	system/etc/init/z9x_ota.rc	{OTAIMG}/lumen_ota_v1.rc	644
+!members	tar_add	system/etc/z9x/z9x_rescue.sh	{OTAIMG}/lumen_rescue.sh	755
+!members	tar_add	system/etc/init/z9x_rescue.rc	{OTAIMG}/lumen_rescue.rc	644
 !members	tar_replace	system/etc/init/update_verifier.rc	{OTAIMG}/update_verifier.rc	644	u:object_r:system_file:s0
-!members	tar_add	system/etc/z9x/z9x_uires.sh	devices/g0082/image/z9x_uires/z9x_uires.sh	755
+!members	tar_add	system/etc/z9x/z9x_uires.sh	devices/g0082/image/z9x_uires/lumen_uires.sh	755
 !members	tar_replace	system/product/etc/init/init.lineage.atv.scaling.rc	devices/g0082/image/z9x_uires/init.lineage.atv.scaling.rc	644	u:object_r:system_file:s0
 !members	tar_replace	system/product/media/bootanimation.zip	platform/image/bootanimation.zip	644	u:object_r:system_file:s0
 #
-# ---- the Codec2 store plugin as 0-byte placeholders (z9x_blobs.sh binds the user's own files over them at boot), the
+# ---- the Codec2 store plugin as 0-byte placeholders (lumen_blobs.sh binds the user's own files over them at boot), the
 # libcodec2_vndk rebuild, the blobs reader, the base's xgimi_compat.rc without the binds of the dropped XGIMI files
 self	tar_mkdir	system/system_ext/lib	755	{LIBLABEL}
 self	tar_add	system/system_ext/lib/libc2plugin_store.so	/dev/null	644	{LIBLABEL}
@@ -108,11 +108,11 @@ self	tar_add	system/lib/libcodec2_soft_common.so	/dev/null	644	{LIBLABEL}
 self	tar_add	system/lib64/libcodec2_soft_common.so	/dev/null	644	{LIBLABEL}
 self	tar_replace	system/lib/libcodec2_vndk.so	{V1}/c2vndk/system/lib/libcodec2_vndk.so	644	{LIBLABEL}
 self	tar_replace	system/lib64/libcodec2_vndk.so	{V1}/c2vndk/system/lib64/libcodec2_vndk.so	644	{LIBLABEL}
-self	tar_add	system/etc/z9x/z9x_blobs.sh	{OTAIMG}/z9x_blobs.sh	755
-self	tar_add	system/etc/init/z9x_blobs.rc	{OTAIMG}/z9x_blobs.rc	644
+self	tar_add	system/etc/z9x/z9x_blobs.sh	{OTAIMG}/lumen_blobs.sh	755
+self	tar_add	system/etc/init/z9x_blobs.rc	{OTAIMG}/lumen_blobs.rc	644
 self	tar_add	system/etc/z9x/blobs.conf	{OTAIMG}/blobs.conf	644
 self	tar_add	system/etc/z9x/blobs_allow.txt	{OTAIMG}/blobs_allow.txt	644
-self	tar_replace	system/etc/init/xgimi_compat.rc	{OTAIMG}/xgimi_compat_public.rc	644	u:object_r:system_file:s0
+self	tar_replace	system/etc/init/xgimi_compat.rc	{OTAIMG}/lumen_compat.rc	644	u:object_r:system_file:s0
 # the boot side of the Google services add-on (it does nothing unless the user made its partition)
 self	tar_add	system/etc/z9x/z9x_gapps.sh	{OTAIMG}/z9x_gapps.sh	755
 self	tar_add	system/etc/init/z9x_gapps.rc	{OTAIMG}/z9x_gapps.rc	644

@@ -22,7 +22,7 @@ import org.lumen.projector.ui.Theme;
  * rebuilt on a locale change, ProjectorMenu.reset). Everything else is a screen of HbMenuFeatures.open or nothing.
  */
 public final class HbMenuPages implements MenuController.Pages {
-    private static final String TAG = "HbMenu";
+    private static final String TAG = "LumenMenu";
     private final Context app;
     private final SharedPreferences prefs;
     private ProPicture pro;

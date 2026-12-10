@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * HB menu gates (apps/HbProjector panel/HbMenuGates) against the real profile devices/g0130/menu.json, read by
+ * HB menu gates (apps/LumenProjector panel/HbMenuGates) against the real profile devices/g0130/menu.json, read by
  * the module's own parser: every profile feature has exactly one gate row (same order), the G0130 / G0148 / unknown
  * model / feature.xml-off gating, the game menu items, the option tokens of every table equal the profile's options,
  * the HB wire values (stock dapengse tree / allowed.tsv), the light range without the Boost step, and projection.

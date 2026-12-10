@@ -32,11 +32,14 @@ public final class AppOrder {
     /**
      * Hidden unless the user shows them again (Customize, Hidden apps): Lumen's own system helpers and the service apps
      * with a launcher entry that are no app to open, such as Google's Android TV Remote Service of the Google editions
-     * (2026-11-19: the tile is gone from Home by default, the service keeps working). Only the default: the
-     * user's own hidden and shown sets win, so an app shown again stays shown.
+     * (2026-11-19: the tile is gone from Home by default, the service keeps working). The projector app's launcher
+     * entry only opens the projector menu the remote's menu key opens (tester report 2026-12-09: a projector icon on
+     * Home that is no app), so both projector packages are hidden too. Only the default: the user's own hidden and
+     * shown sets win, so an app shown again stays shown.
      */
     public static final Set<String> DEFAULT_HIDDEN = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "org.lumen.home", "com.android.tv.settings", "org.lumen.tvinput", "org.lumen.setup", "org.lumen.updater",
+            "org.lumen.projector", "org.lumen.x50.projector",
             "com.android.tv.frameworkpackagestubs", "org.lineageos.setupwizard",
             // Google editions: setup, voice, remote and helper services, never a user app
             "com.google.android.tungsten.setupwraith", "com.google.android.katniss",

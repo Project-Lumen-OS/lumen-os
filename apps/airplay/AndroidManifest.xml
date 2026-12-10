@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   org.lumen.airplay ("AirPlay") for the XGIMI Z9X GSI (v6.3). GPL-3.0 (see NOTICE / LICENSE).
-  Install: /system/app/Z9xAirPlay/Z9xAirPlay.apk (NOT priv-app), platform-signed, no sharedUserId.
+  Install: /system/app/LumenAirPlay/LumenAirPlay.apk (NOT priv-app), platform-signed, no sharedUserId.
   Also works when adb-installed to /data for testing: libz9xairplay.so is self-contained
   (BoringSSL linked statically) and is loaded straight from the APK (stored, 16 KB aligned,
   extractNativeLibs=false).
@@ -86,7 +86,7 @@
         android:extractNativeLibs="false"
         android:usesCleartextTraffic="true"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Z9xAirPlay.Settings">
+        android:theme="@style/Theme.LumenAirPlay.Settings">
 
         <service
             android:name=".AirPlayService"
@@ -118,7 +118,7 @@
             android:excludeFromRecents="true"
             android:resizeableActivity="false"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
-            android:theme="@style/Theme.Z9xAirPlay.Mirror" />
+            android:theme="@style/Theme.LumenAirPlay.Mirror" />
 
         <!-- Screen casting: the Home tile and the menu's casting row. -->
         <activity
@@ -127,7 +127,7 @@
             android:label="@string/cast_title"
             android:launchMode="singleTask"
             android:configChanges="keyboard|keyboardHidden|navigation"
-            android:theme="@style/Theme.Z9xAirPlay.Cast">
+            android:theme="@style/Theme.LumenAirPlay.Cast">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

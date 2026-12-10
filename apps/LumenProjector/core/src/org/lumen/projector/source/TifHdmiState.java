@@ -27,7 +27,7 @@ import android.util.Log;
  * that has to name the port (a vendor source switch). Same threading and error rules.
  */
 public final class TifHdmiState {
-    private static final String TAG = "Z9xTifState";
+    private static final String TAG = "LumenTifState";
     static final String AUTHORITY = "org.lumen.tvinput.hdmistate";
     private static final Uri URI = Uri.parse("content://" + AUTHORITY);
     private static final String METHOD = "hdmi_state";

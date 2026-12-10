@@ -5,13 +5,16 @@
 # One model's beta, whatever the model: KIT holds the release files named by tools/release/model.py ASSETS (images may
 # be hard links into the build output) and, for a model with updates, KIT/channel/ with the two signed channel
 # manifests and KIT/notes.md. Steps, each resumable (a rerun keeps what is already uploaded with the right size):
-#   1. preflight: tools/release/verify.sh on KIT, Latest is LATEST (default z9x-1.0.10), the tag is free or our own
-#      pre-release, the live channel files saved in KIT/live_before, no channel file of KIT goes below its live
-#      version_code (channel_guard.py, again right before the channel upload)
-#   2. pre-release TAG (target main, never Latest, never draft, body notes.md), upload every asset
+#   1. preflight: tools/release/verify.sh on KIT, the release marked Latest noted (whichever it is: no model's
+#      release is pinned as Latest, nothing new reads the flag), the tag is free or our own pre-release, the live
+#      channel files saved in KIT/live_before, no channel file of KIT goes below its live version_code
+#      (channel_guard.py, again right before the channel upload), none of them the model's stable channel
+#   2. pre-release TAG (target main, make_latest=false, never draft, body notes.md), upload every asset
 #   3. download back every asset from the plain public URL, sha256 equal, verify.sh on the downloads
-#   4. a model with updates: its channel files to MANIFEST_TAG, public bytes equal, signatures
+#   4. a model with updates: its beta channel files to MANIFEST_TAG, public bytes equal, signatures
 #   5. Latest unchanged; PUBLISHED <url> and VERIFY_GREEN
+# A beta never touches a stable channel: the model's stable file (model.py STABLE_FILES) changes only through
+# `tools/kt/kt promote`, which the lead runs after the maintainer's word (tools/release/README.md "Stable").
 # --dry-run uploads nothing and needs no token: steps 1 and, when TAG is already live, 3 on the live files (the check
 # of a published release). The catalog of Lumen Installer is the next step (tools/release/README.md).
 set -uo pipefail
@@ -21,7 +24,6 @@ eval "$(python3 -B "$H/model.py" "$C" "$V")"
 # the release's deltas (tools/release/delta.py) when the kit holds them: assets beside the full package
 DELTAS=$(cd "$K" && ls -- *-nogms-from-*-ota.zip *-nogms-from-*-payload_metadata.bin 2> /dev/null | tr '\n' ' ')
 ASSETS="$ASSETS${DELTAS:+ $DELTAS}"
-LATEST=${LATEST:-z9x-1.0.10}
 B=https://github.com/$REPO/releases/download
 R=$K/publish_$MODE.log; : > "$R"
 export GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1 GH_SPINNER_DISABLED=1 NO_COLOR=1
@@ -50,8 +52,10 @@ else
   bash "$H/verify.sh" "$C" "$V" "$K" >> "$R" 2>&1 || die "verify.sh on the kit (see $R)"
   log "ok kit: $(tail -1 "$R")"
 fi
-[ "$(latest)" = "$LATEST" ] || die "Latest is not $LATEST"
+LATEST=$(latest) || die "the release marked Latest cannot be read"
+log "ok Latest is $LATEST (left as it is)"
 if [ "$KIND" = ota ]; then
+  case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*) die "the kit's channels hold the stable channel $STABLE_CHANNEL: only kt promote writes it" ;; esac
   mkdir -p "$K/live_before"
   for f in $CHANNELS; do
     # a channel file that answers 404 twice is not live yet: the model's first release with updates

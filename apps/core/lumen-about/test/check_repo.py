@@ -96,38 +96,36 @@ for p in layers:
 # 3. manifests (an app without its own manifest file has the one its recipe assembles: the HB, core + patch)
 
 
-def manifest(a):
-    p = os.path.join(G, app_dir(G, a), "AndroidManifest.xml")
-    if os.path.isfile(p):
-        return p
-    for c, app, rec in assemble_app.all_recipes(G):
-        if app == a:
-            # a manifest the recipe takes as one model data file (the Play 6): that file, no assembly
-            for line in open(os.path.join(G, rec) if not os.path.isabs(rec) else rec, encoding="utf-8"):
-                w = line.split("#", 1)[0].split()
-                if len(w) == 3 and w[0] == "file" and w[2] == "AndroidManifest.xml":
-                    return os.path.join(G, w[1])
-            files, _st, _w, errs = assemble_app.assemble(G, rec, codename=c)
-            if not errs and "AndroidManifest.xml" in files:
-                return files["AndroidManifest.xml"]
-    return p
+def manifest_of(c, rec):
+    """the manifest the recipe REC builds for model C: the app's own file, the one model data file the recipe takes
+    (the Play 6), or the assembled one (the HB, core + patch)"""
+    for line in open(os.path.join(G, rec) if not os.path.isabs(rec) else rec, encoding="utf-8"):
+        w = line.split("#", 1)[0].split()
+        if len(w) == 3 and w[0] == "file" and w[2] == "AndroidManifest.xml":
+            return os.path.join(G, w[1])
+    files, _st, _w, errs = assemble_app.assemble(G, rec, codename=c)
+    if not errs and "AndroidManifest.xml" in files:
+        return files["AndroidManifest.xml"]
+    app = re.search(r"^app\s+(\S+)\s*$", read(rec if os.path.isabs(rec) else os.path.join(G, rec)), re.M)
+    return os.path.join(G, app_dir(G, app.group(1)) if app else "", "AndroidManifest.xml")
 
 
-def dropped(a):
-    """the recipes of app A take the Back to the XGIMI system screen out by their manifest patch"""
-    for _c, app, rec in assemble_app.all_recipes(G):
-        if app != a:
-            continue
-        for line in open(os.path.join(G, rec) if not os.path.isabs(rec) else rec, encoding="utf-8"):
-            w = line.split("#", 1)[0].split()
-            if len(w) == 2 and w[0] == "patch" and os.path.isfile(os.path.join(G, w[1])) and re.search(
-                    r'^-\s+android:name="org\.lumen\.about\.XgimiSystemActivity"', read(os.path.join(G, w[1])), re.M):
-                return True
+def dropped(rec):
+    """the recipe REC takes the Back to the XGIMI system screen out by its manifest patch"""
+    for line in open(os.path.join(G, rec) if not os.path.isabs(rec) else rec, encoding="utf-8"):
+        w = line.split("#", 1)[0].split()
+        if len(w) == 2 and w[0] == "patch" and os.path.isfile(os.path.join(G, w[1])) and re.search(
+                r'^-\s+android:name="org\.lumen\.about\.XgimiSystemActivity"', read(os.path.join(G, w[1])), re.M):
+            return True
     return False
 
 
-for a in sorted(apps):
-    p = manifest(a)
+# one projector app (LumenProjector) is built from several recipes: check the manifest of EVERY recipe, not one per
+# app name (after the merge of the five projector apps a set of names checked only the first family's manifest)
+units = sorted({rec: c for c, rec in built}.items())
+for rec, c in units:
+    a = os.path.relpath(rec, G) if os.path.isabs(rec) else rec
+    p = manifest_of(c, rec)
     if not os.path.isfile(p):
         fail("%s: no manifest" % a)
         continue
@@ -137,7 +135,7 @@ for a in sorted(apps):
             'android:exported="true"' not in prov.group(0):
         fail("%s: the exported provider org.lumen.about (AboutProvider) is missing" % a)
     act = re.search(r'<activity\s[^>]*android:name="org\.lumen\.about\.XgimiSystemActivity"[^>]*>', m, re.S)
-    if not act and dropped(a):
+    if not act and dropped(rec):
         pass   # a model with no XGIMI system to go back to (JMGO KD11CN): its recipe's manifest patch takes the screen out
     elif not act or 'android:exported="true"' not in act.group(0):
         fail("%s: the exported screen XgimiSystemActivity is missing" % a)
@@ -178,8 +176,9 @@ if 'XGIMI_SYSTEM = "settings.xgimi_system"' not in req \
     fail("lumen-menu: the place settings.xgimi_system does not open Back to the XGIMI system")
 if "confirm(s(R.string.lumen_about_back), s(R.string.lumen_about_erases), s(R.string.lumen_continue)" not in menu:
     fail("lumen-menu: Back to the XGIMI system must ask the erase warning first")
-for a in sorted(apps):
-    m = read(manifest(a))
+for rec, c in units:
+    a = os.path.relpath(rec, G) if os.path.isabs(rec) else rec
+    m = read(manifest_of(c, rec))
     act = re.search(r'<activity\s[^>]*android:name="org\.lumen\.about\.XgimiSystemActivity"[^>]*>', m, re.S)
     if act and 'android:theme="@android:style/Theme.NoDisplay"' not in act.group(0):
         fail("%s: XgimiSystemActivity must have no window (Theme.NoDisplay)" % a)
@@ -267,13 +266,17 @@ for meth, ret in (("insert", "null"), ("delete", "0"), ("update", "0"), ("query"
 
 # 7. the TvSettings fix reaches every image
 pt = read(os.path.join(G, "tools/base_patch/patches.tsv"))
-if "\ttvsettings_about\tLcom/android/tv/settings/about/AboutFragment;\t" not in pt:
-    fail("patches.tsv: no tvsettings_about row")
+tv = [r.split("\t") for r in pt.splitlines() if r and not r.startswith("#") and "/TvSettingsTwoPanel.apk\t" in r]
+outs = {r[4] for r in tv if len(r) > 4}
+chains = [r for r in tv if len(r) > 4 and r[3] not in outs]   # one chain per base TvSettings dex
+about = [r for r in tv if r[1] == "tvsettings_about" and r[2] == "Lcom/android/tv/settings/about/AboutFragment;"]
+if not about or len(about) < len(chains):
+    fail("patches.tsv: %d TvSettings chain(s) but %d tvsettings_about row(s)" % (len(chains), len(about)))
 for rel, needle in (("tools/devices/sign_device.py", "base_patch.patched_apk("),
                     ("devices/g0111/image/sign_x50_base.py", "resign_input"),
                     ("tools/sign/sign_play6.py", "base_patch.patched_apk("),
-                    ("devices/g0082/image/steps.tsv",
-                     "system/system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk\tstage/apk/TvSettingsTwoPanel.apk")):
+                    # the Z9X on the arm64 source base: sign_tar.py --base-signed applies the fixes to the base file
+                    ("tools/sign/sign_tar.py", '"base_patch.py"), "apply"')):
     p = os.path.join(G, rel)
     if not os.path.isfile(p) or needle not in read(p):
         fail("%s: the TvSettings fixes are not signed in (%s)" % (rel, needle))

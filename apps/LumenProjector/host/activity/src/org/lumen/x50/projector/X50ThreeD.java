@@ -14,7 +14,7 @@ import java.util.function.Consumer;
  * {@link ThreeDHal}. Plain Java, host-tested by X50FeaturesTest.
  *
  * Stock path (newsettings PictureRepository$setImage3D$1, the same bytecode in the X50 1.2.64, TITAN 1.2.99 and RS30
- * 1.1.42 builds; calls and evidence in devices/g0111/research/allowed_x50projector.tsv):
+ * 1.1.42 builds; calls and evidence in devices/g0111/research/allowed_lumenprojector.tsv):
  * - Refusal order ({@link #refusal}): picture mode 4 or game mode running, no video, no 3D in 4K, HDR, high frame rate
  *   output, HDMI 120 Hz. HDR reads GmTvManager 78 getHdrType (stock isHdrOn = DisplayManager 26 is banned). The keystone
  *   rule (support_Trapezoid_3D) never refuses on this family: its feature.xml says 3 on every model.

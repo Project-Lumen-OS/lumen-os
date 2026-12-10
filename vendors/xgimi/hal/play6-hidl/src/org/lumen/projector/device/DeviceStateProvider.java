@@ -48,7 +48,7 @@ import org.lumen.projector.battery.Battery;
  * onCreate does nothing (plan 2.2 step 1: no thread, no HAL, no I/O); not direct-boot aware (manifest).
  */
 public final class DeviceStateProvider extends ContentProvider {
-    private static final String TAG = "P6Battery";
+    private static final String TAG = "LumenBattery";
     public static final String AUTHORITY = "org.lumen.projector.device";
     public static final String PATH_BATTERY = "battery";
     public static final Uri BATTERY_URI = Uri.parse("content://" + AUTHORITY + "/" + PATH_BATTERY);

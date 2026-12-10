@@ -1,0 +1,4 @@
+# A made-up table in the grammar of Support.java (the real one: the vendor module of the recipe, assets/lumen_hdr/).
+model_prop ro.test.model
+# two models of one test package
+row test-v1 M0001,M0002 5.15.0-test-g0123abcd aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc lumen_hdr_test.ko dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd

@@ -3,7 +3,7 @@
   org.lumen.setup ("Setup"): the Lumen OS first-run wizard (the design notes,
   C17, C22, C23, C25). Built by gsi/apps/build_apk.sh (Lumen OS 1.0.3: versionCode 104 / versionName 1.0.3 in this manifest).
 
-  Install: /system/priv-app/Z9xSetup/Z9xSetup.apk (priv-app ONLY so that the HOME priority 10 is not
+  Install: /system/priv-app/LumenSetup/LumenSetup.apk (priv-app ONLY so that the HOME priority 10 is not
   capped: ComponentResolver.adjustPriority caps non-privileged apps to 0). Platform-signed (release
   platform key of ~/.lumen-keys after sign_tar). Every permission below is 'signature' (plus other
   flags) or 'normal' on the image, so the platform signature grants it; no privapp-permissions
@@ -13,7 +13,7 @@
   for every Google sign-in on Android TV). NO receivers, services, providers or jobs: after setup the
   single activity is disabled and the app never runs again (0 RAM).
 
-  NO MANAGE_ROLE_HOLDERS: the launcher switch lives only in Z9xProjector's
+  NO MANAGE_ROLE_HOLDERS: the launcher switch lives only in LumenProjector's
   LauncherSwitcher (bridge set_launcher); this app has no fallback copy of it.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -52,7 +52,7 @@
     <uses-permission android:name="android.permission.GET_ACCOUNTS_PRIVILEGED" />
     <!-- GSF android_id for the uncertified-device helper, Gservices ip_timezone (normal) -->
     <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES" />
-    <!-- Z9xProjector SetupBridge (signature permission defined by org.lumen.projector) -->
+    <!-- LumenProjector SetupBridge (signature permission defined by org.lumen.projector) -->
     <uses-permission android:name="org.lumen.projector.permission.SETUP_BRIDGE" />
     <!-- installed/enabled checks of the launchers, GMS, SetupWraith (normal) -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
@@ -83,7 +83,7 @@
         android:hardwareAccelerated="true"
         android:largeHeap="false"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:theme="@style/Theme.Z9xSetup">
+        android:theme="@style/Theme.LumenSetup">
 
         <!-- One activity; the steps are Views. configChanges so that a language switch re-binds the
              strings instead of recreating the activity (no 1-2 s restart, no flicker).

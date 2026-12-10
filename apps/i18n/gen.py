@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Generate values-<locale>/strings*.xml for org.lumen.projector, .tvinput, .airplay, .home, .setup, .updater
-and .files from
+"""Generate values-<locale>/strings*.xml for org.lumen.projector, .tvinput, .airplay, .home, .setup, .updater,
+.files and .store from
 compact per-language sources (langs/<locale>.txt), and validate every locale dir
 (including hand-written ones such as values-ru) against the English base.
 Target common = the strings files of apps/LumenProjector/core/res listed in apps/LumenProjector/core.shared (the
@@ -9,7 +9,7 @@ files every projector app takes, also the apps that take the core by lists); the
 common target takes only them.
 
 Source format (UTF-8):
-    @<app>/<file>          app = projector | common | tvinput | airplay | home | setup | updater | miracast | files, file = strings_panel.xml ...
+    @<app>/<file>          app = projector | common | tvinput | airplay | home | setup | updater | miracast | files | store, file = strings_panel.xml ...
     key=text               plain text, no XML escaping (the generator escapes)
     key#quantity=text      plural item
     # comment / blank lines ignored
@@ -35,6 +35,8 @@ RES = {"projector": APPS + "/LumenProjector/core/res", "tvinput": APPS + "/tvinp
        "miracast": APPS + "/miracast/res",
        # Files (file manager), every values-<locale>/strings.xml generated
        "files": APPS + "/files/res",
+       # Lumen Store (the module store), every values-<locale>/strings.xml generated
+       "store": APPS + "/store/res",
        # the core's strings files every projector app takes (apps/LumenProjector/core.shared; same folder as projector)
        "common": APPS + "/LumenProjector/core/res",
        # the shared string module: every text two places show, once (tools/i18n/share.py); the others alias it

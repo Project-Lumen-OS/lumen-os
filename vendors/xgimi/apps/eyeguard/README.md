@@ -1,11 +1,11 @@
-# X50EyeGuard, the XGIMI half (vendors/xgimi/apps/eyeguard): eye-follow fail-safe of the MT9681 family
+# LumenEyeGuard, the XGIMI half (vendors/xgimi/apps/eyeguard): eye-follow fail-safe of the MT9681 family
 
-This folder is the vendor half of the app `org.lumen.x50.eyeguard` (APK X50EyeGuard): the stock boot handshake
+This folder is the vendor half of the app `org.lumen.x50.eyeguard` (APK LumenEyeGuard): the stock boot handshake
 (`Handshake`, `BootEnv`), the armed check (`Armed`, `Detector`, `StockSwitch`, `BlankCause`), the drawer state
 (`NuiState`, `NuiKind`), the model check (`Device`), the HAL transport and its generated code table (`Gmpf`, `GmpfCall`,
 `GmpfIface`, `HalCodes`), the app entry and its watch loop (`App`, `Watch`) and the host tests (`test/`). The generic
 half, `apps/eyeguard` (manifest, texts, cover, notice, guard state, log pace), is the top layer of the one recipe
-`vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers`; both halves keep the package path, so the APK is the one it was
+`vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers`; both halves keep the package path, so the APK is the one it was
 before the split (arch-cleanup 4e).
 
 X50 only. On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
@@ -17,7 +17,7 @@ without the drawer eye follow masks nothing. This app is the fail-safe for that 
 ## Eye-protection settings: only the projector menu writes them
 
 This app sends no setter of the eye-protection settings; the switch and the mode are rows of the projector menu
-(`apps/X50Projector`: 61 `setHumanDetectOnOff` + `persist.sys.humandetect.enable` + 127 / 62 read back, 126 for the
+(`apps/LumenProjector`: 61 `setHumanDetectOnOff` + `persist.sys.humandetect.enable` + 127 / 62 read back, 126 for the
 mode, exactly as stock newsettings MoreRepository / MoreViewModel; since t20 with argument ranges the transport
 enforces). The vendor keeps the stock eye-protection settings outside `/data`, in its Env store (xgimicri partition), which the
 stock system, a DSU trial and Lumen share (`gsi-research/X50_EYE_PERSIST.md`, libxgimi disassembly and xgimicri dumps):
@@ -54,11 +54,11 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   60 s, every 2 s for 30 s after a poke). `persist.sys.humandetect.enable` decides nothing: each
   system keeps its own copy in its own `/data`, so it goes stale (t13 live: switched on again in stock, the same DSU
   trial still had `false` from an earlier menu write and stayed covered while 62 read on and `hd_server2` ran). A
-  change of the property only pokes the 62 reader; X50Projector makes it follow 62 at boot. Before a value: PENDING
+  change of the property only pokes the 62 reader; LumenProjector makes it follow 62 at boot. Before a value: PENDING
   inside the 270 s window.
 - Switch off = nothing to guard (`ArmState.OFF`), exactly as stock: newsettings `MoreRepository.setHumanDetectOnOff`
   asks first ("brightness is no longer lowered when someone is in front of the lens, avoid looking into the light",
-  Turn off / Cancel with Cancel focused; in Lumen the X50Projector menu dialog), then the vendor runs no detection and
+  Turn off / Cancel with Cancel focused; in Lumen the LumenProjector menu dialog), then the vendor runs no detection and
   the picture stays on. No cover, no card, not even for a missing drawer; a blank running for another reason ends.
   Switched on again (`StockSwitch.Edge`), the vendor starts `hd_server2` from that moment: PENDING (picture on) for
   30 s to start plus 12 s to run steadily, then the normal rules (not running = blank, fail closed).
@@ -73,7 +73,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   no restart of the projector (LR-EHTESV). The restart card comes only for 3 stops within 10 min, or when the
   program is not running steadily 42 s (30 s start + 12 s steady) after its last stop; a calm card already shown is
   told again with the new reason (`Detector.Track.notSteady`, `Guard`).
-  The card has no button. The gear key over the cover opens X50Projector's menu on its eye-protection row.
+  The card has no button. The gear key over the cover opens LumenProjector's menu on its eye-protection row.
 - The blank ends when detection is ARMED with the drawer OK, or protection is switched off, on 2 consecutive checks
   (1 s polls): the cover goes, a blank notice still on screen is closed. A later NOT_ARMED blanks again and tells again.
 - Watches `sys.lumen.nui`, `init.svc.nativeui` and `sys.boot_completed` every second (`Watch`). The drawer is usable
@@ -91,18 +91,18 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   of this app with the same code), or nothing is sent.
 - Idle anywhere but the Lumen X50 image (`Device`: `ro.lumen.device=g0111` and `ro.boot.xgimi.modelname=G0111`).
 
-The switch and mode are written only by the user's own explicit choice in X50Projector's menu rows (stock confirm
+The switch and mode are written only by the user's own explicit choice in LumenProjector's menu rows (stock confirm
 dialogs), never as a side effect of a safety action.
 
 ## Build and test
 
     sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]   # host tests (Device, NuiState, Armed, StockSwitch, Handshake, Enforce, Guard, CoverCard, statics) + HAL check
     sh vendors/xgimi/apps/eyeguard/test/mutate.sh      # mutations of handshake, armed check, switch, cover, restore, call table: each must turn run.sh red
-    ./gradlew apk -Pmodel=g0111 -Papp=X50EyeGuard      # the test-key APK of the recipe (both halves and the modules)
+    ./gradlew apk -Pmodel=g0111 -Papp=LumenEyeGuard      # the test-key APK of the recipe (both halves and the modules)
 
 The test-key build is for checks only. For an image it is built by `./gradlew apks -Pmodel=g0111 -Plumen.keys=release
 -Plumen.apksOut=build/g0111/stage` with the X50's own platform key (`~/.lumen-keys/g0111`, Mac only) and installed as
-`/system/app/X50EyeGuard/X50EyeGuard.apk` (persistent needs the system partition), allowed in
+`/system/app/LumenEyeGuard/LumenEyeGuard.apk` (persistent needs the system partition), allowed in
 `devices/g0111/image/hal_apps.json` (HAL_APP: that path, the staged bytes, the g0111 signer, exactly the eight
 calls). In the X50 test image since t3; the cover since t9.
 

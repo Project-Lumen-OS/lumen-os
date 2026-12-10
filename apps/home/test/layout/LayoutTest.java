@@ -341,8 +341,9 @@ public final class LayoutTest {
         String act = read("src/org/lumen/home/HomeActivity.java");
         check(act.contains("appsHead.addView(mAppsTitle);") && act.contains("appsHead.addView(mAppsHint);")
                 && act.contains("appsHead.setGravity(android.view.Gravity.BOTTOM")
-                && act.contains("mAppsGrid.addView(appsHead, at(-2, Theme.px(Grid.APPS_GRID_Y - Space.TEXT_GAP)"),
-                "Apps page: title and hint in one column standing on the grid (it grows upward, never into the tiles)");
+                && act.contains("mAppsGrid.addView(appsHead, at(-2, Theme.px(Grid.APPS_GRID_Y - Space.TEXT_GAP - liftRoom)")
+                && act.contains("int liftRoom = Vitrina.liftRoom(Grid.DOCK_H, Focus.LIFT, Space.OFFSET_HOME, Stroke.FOCUS_RING_GAP, Stroke.FOCUS_RING);"),
+                "Apps page: title and hint in one column standing on the grid's focused first line (it grows upward, never into the tiles or their ring)");
         check(!act.contains("mAppsTitle.setLineHeight("), "Apps page: the title's line height is the role's own");
         check(act.contains("Theme.text(mAppsHint, Text.CAPTION,"), "Apps page: the hint is a caption (HINT 32 hit the tiles)");
         String safe = read("src/org/lumen/home/SafeModeView.java");

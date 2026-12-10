@@ -6,7 +6,7 @@ import android.content.Context;
 /**
  * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a core class its
  * recipe takes asks its family (the list
- * devices/kd11cn/app/JmgoProjector.core). It has the members of those core classes only: the process entry (App), the
+ * devices/kd11cn/app/LumenProjector.core). It has the members of those core classes only: the process entry (App), the
  * remote keys (KeyReceiver), the menu owner (panel.ProjectorMenu, panel.QuickPanel) and the AK overlay entry; a feature
  * JMGO's stock has but Lumen does not drive yet answers "none" here (no row, no key action), never another brand's.
  */
@@ -14,7 +14,7 @@ public final class Family {
     private Family() {}
 
     /** Log tag and thread prefix of the core classes. */
-    public static final String TAG_PREFIX = "Jmgo";
+    public static final String TAG_PREFIX = "Lumen";
     public static final String THREAD_PREFIX = "jmgo";
 
     /** App: the modules start at once (no direct boot split). */

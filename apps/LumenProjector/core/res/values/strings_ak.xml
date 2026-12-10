@@ -11,7 +11,6 @@
 
     <!-- Event 105 result notices (stock spec 2.6). -->
     <string name="ak_done">Keystone correction complete</string>
-    <string name="ak_running">@string/lumen_correcting_the_picture</string>
     <!-- stock auto_keystone_angle_error -->
     <string name="ak_out_range">Correction failed, please adjust the projection position or angle</string>
     <!-- stock ak_adv_out_range_error -->

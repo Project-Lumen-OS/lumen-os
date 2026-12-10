@@ -106,8 +106,11 @@ final class X50PictureRows extends X50Rows {
     /** The option Full frame to black (beta): this model's row (a stock frame capture service, mt9681.menu.json). */
     private boolean blackFrameRow() { return features.contains(FeatureId.PICTURE_BLACK_FRAME); }
 
-    /** The option Dynamic laser (beta): this model's row (the frame capture and the runtime light, mt9681.menu.json). */
-    private boolean dynamicLightRow() { return features.contains(FeatureId.PICTURE_DYNAMIC_LIGHT); }
+    /**
+     * The option Dynamic laser (beta): this model's row (the frame capture and the runtime light, mt9681.menu.json) while
+     * its Lumen Store module is installed (X50DynamicLight.served).
+     */
+    private boolean dynamicLightRow() { return features.contains(FeatureId.PICTURE_DYNAMIC_LIGHT) && X50DynamicLight.served(); }
 
     /** The option Turn off DBLE in 3D: this model's row (the 3D row and a dynamic black switch, X50Features.featuresOf). */
     private boolean dbleOff3dRow() { return features.contains(FeatureId.PICTURE_DBLE_OFF_3D) && env.pro != null; }

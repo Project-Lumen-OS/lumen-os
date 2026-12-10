@@ -83,7 +83,7 @@ import org.lumen.projector.ui.Panel;
  * ZoomStateView: 63(12,10) limit position through 189 / 190, 97 / 98, 95, the session 185 + 93 / 94).
  */
 public final class OpticalZoomPanel extends Panel {
-    static final String TAG = "Z9xZoom";
+    static final String TAG = "LumenZoom";
 
     private static final String PREFS = "z9x_zoom";
     private static final String K_OPEN = "session_open";

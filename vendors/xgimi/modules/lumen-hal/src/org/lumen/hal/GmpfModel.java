@@ -33,7 +33,7 @@ public enum GmpfModel {
     public final String model;
     public final HashRule rule;
     /**
-     * The vendor service whose steady run shows that the person detection behind eye protection is up (X50EyeGuard
+     * The vendor service whose steady run shows that the person detection behind eye protection is up (LumenEyeGuard
      * Detector), "" when the detection has no service of its own. X50: hd_server2 (xgimiconfig G0111/xlab/
      * HumanDetect.ini SOURCE_MODE 5, every *DETECT_START 0, stock v1.2.64 runs hd_server2 while the switch is on).
      * RS30: none. Its HumanDetect.ini has SOURCE_MODE 4 and MULTTOFDETECT_START 1, the multi-point ToF detection runs

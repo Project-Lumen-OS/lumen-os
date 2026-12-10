@@ -41,7 +41,7 @@ import java.util.List;
  * 195(false)) with every playing media session paused and the sound muted, and as soon as the lamp-off
  * is confirmed Android goes to sleep (PowerManager.goToSleep) and suspends at once. There is no
  * quick-wake window and no power-off after a window any more. Wake: a remote key (PM51 wake sources
- * keypad0 / ir0 / bt-gpio / mute-gpio, set at boot by overlay/v1/z9x_power.rc) wakes the SoC, the vendor
+ * keypad0 / ir0 / bt-gpio / mute-gpio, set at boot by overlay/v1/lumen_power.rc) wakes the SoC, the vendor
  * power HAL injects KEY_POWER, Android wakes and PowerPolicy's SCREEN_ON path lights the lamp (no boot
  * animation, the same app resumes). If the lamp-off is not confirmed within {@value #STR_LAMP_WAIT_MS}
  * ms, Android sleeps anyway (the vendor suspend powers the lamp down).
@@ -113,7 +113,7 @@ import java.util.List;
  * {@link #isActive()}.
  */
 public final class StandbyController {
-    private static final String TAG = "Z9xStandby";
+    private static final String TAG = "LumenStandby";
 
     public static final String ACTION_STANDBY_CHANGED = "org.lumen.projector.action.STANDBY_CHANGED";
     public static final String EXTRA_STANDBY = "standby";
@@ -155,7 +155,7 @@ public final class StandbyController {
     private static final String PROP_BOOTDARK = "persist.z9x.bootdark";
     private static final String PROP_BOOT_REASON = "sys.z9x.boot_reason";
     private static final String PROP_WAKE_NAME = "sys.z9x.wake_name";
-    /** wdt_extend/wdt_reset_chk (z9x_bootinfo.sh): sticky, cleared only by AC loss. */
+    /** wdt_extend/wdt_reset_chk (lumen_bootinfo.sh): sticky, cleared only by AC loss. */
     private static final String PROP_WDT_CHK = "sys.z9x.wdt_reset_chk";
     private static final String WDT_RESET = "pm51-wdt-reset";
     /** wdt_reset_chk after AC loss (an AC plug-in, never an unattended reset). */
@@ -939,7 +939,7 @@ public final class StandbyController {
 
     // =================================================================== power off
 
-    /** Real power-off (ShutdownThread, reason userrequested -> z9x_poweroff.sh stops the PM watchdog). Main thread. */
+    /** Real power-off (ShutdownThread, reason userrequested -> lumen_poweroff.sh stops the PM watchdog). Main thread. */
     static void powerOffNow(final String why) {
         if (!Ui.main().isCurrentThread()) {
             Ui.main().post(() -> powerOffNow(why));

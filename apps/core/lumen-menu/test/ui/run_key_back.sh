@@ -12,8 +12,8 @@ OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
 ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
-[ $# -gt 0 ] || set -- h0063:X50Projector:en-US:iris h0063:X50Projector:ru-RU:iris h0063:X50Projector:ar:iris \
-  g0111:X50Projector:en-US:iris g0082:Z9xProjector:en-US
+[ $# -gt 0 ] || set -- h0063:LumenProjector:en-US:iris h0063:LumenProjector:ru-RU:iris h0063:LumenProjector:ar:iris \
+  g0111:LumenProjector:en-US:iris g0082:LumenProjector:en-US
 "$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
 bad=0

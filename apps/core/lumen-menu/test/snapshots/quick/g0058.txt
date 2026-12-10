@@ -1,61 +1,13 @@
 quick menu of g0058 (every runtime check passing)
 catalogue
-  picture
-    picture section wide/small/round
-    lamp slider slider/wide/small/round
-    picture.mode choice wide/small/round
-    picture.pq.brightness slider slider/wide/small/round
-    picture.pq.contrast slider slider/wide/small/round
-    picture.pq.saturation slider slider/wide/small/round
-    picture.pq.sharpness slider slider/wide/small/round
-    picture.color_temp choice wide/small/round
-    picture.memc choice wide/small/round
-    picture.dynamic_contrast toggle small/wide/round
-    picture.pro action wide/small/round
-    picture.reset action wide/small/round
-    picture.aspect choice wide/small/round
-    game.mode choice wide/small/round
-  screen
-    screen section wide/small/round
-    keystone.ak_now action wide/small/round
-    zoom.digital action wide/small/round
-    eye choice wide/small/round
-    keystone.realtime toggle small/wide/round
-    keystone.on_power toggle small/wide/round
-    keystone.manual action wide/small/round
-    focus.af_now action wide/small/round
-    focus.manual action wide/small/round
-    focus.settings action wide/small/round
-    focus.smart toggle small/wide/round
-    keystone.rotation action wide/small/round
-    keystone.restore action wide/small/round
-    projection.mode choice wide/small/round
-    projection.rear toggle small/wide/round
-  sound
-    sound section wide/small/round
-    sound.volume slider slider/wide/small/round
-    sound.mode choice wide/small/round
-    sound.eq action wide/small/round
-    sound.earc toggle small/wide/round
-    sound.output choice wide/small/round
-    sound.key_tone toggle small/wide/round
-  connections
-    bluetooth action wide/small/round
-    network action wide/small/round
-    mirroring action wide/small/round
-    bluetooth.add action wide/small/round
-    bluetooth.abs_volume toggle small/wide/round
-    source.list action wide/small/round
-    connections.hdmi action wide/small/round
-    hdmi.range choice wide/small/round
-    hdmi.edid choice wide/small/round
-    settings.hdmi action wide/small/round
-    settings.casting action wide/small/round
   general
     theme theme round/small/wide
-    general pinned round/footer/small
-    edit pinned round/footer/small
+    general pinned round/footer
+    edit pinned round/footer
     input action wide/small/round
+    network action wide/small/round
+    mirroring action wide/small/round
+    eye choice wide/small/round
     lamp.off action wide/small/round
     settings.language action wide/small/round
     settings.date_time action wide/small/round
@@ -66,7 +18,6 @@ catalogue
     settings.screensaver_now action wide/small/round
     settings.screensaver_delay choice wide/small/round
     settings.screensaver_show choice wide/small/round
-    settings.appearance action wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
     settings.remote action wide/small/round
@@ -76,6 +27,7 @@ catalogue
     voice.key action wide/small/round
     settings.launcher choice wide/small/round
     settings.recents action wide/small/round
+    settings.casting action wide/small/round
     settings.ambient_speaker action wide/small/round
     settings.parental action wide/small/round
     settings.network_control toggle small/wide/round
@@ -90,6 +42,52 @@ catalogue
     settings.stats toggle small/wide/round
     settings.licences action wide/small/round
     settings.system action wide/small/round
+  keystone
+    keystone.ak_now action wide/small/round
+    keystone section wide/small/round
+    zoom.digital action wide/small/round
+    keystone.realtime toggle small/wide/round
+    keystone.on_power toggle small/wide/round
+    keystone.manual action wide/small/round
+    focus.af_now action wide/small/round
+    focus.manual action wide/small/round
+    focus.settings action wide/small/round
+    focus.smart toggle small/wide/round
+    keystone.rotation action wide/small/round
+    keystone.restore action wide/small/round
+    projection.mode choice wide/small/round
+    projection.rear toggle small/wide/round
+  picture
+    picture section wide/small/round
+    lamp slider slider/wide/small/round
+    picture.mode choice wide/small/round
+    picture.pq.brightness slider slider/wide/small/round
+    picture.pq.contrast slider slider/wide/small/round
+    picture.pq.saturation slider slider/wide/small/round
+    picture.pq.sharpness slider slider/wide/small/round
+    picture.color_temp choice wide/small/round
+    picture.memc choice wide/small/round
+    picture.dynamic_contrast toggle small/wide/round
+    picture.pro action wide/small/round
+    picture.reset action wide/small/round
+    hdmi.range choice wide/small/round
+    hdmi.edid choice wide/small/round
+    picture.aspect choice wide/small/round
+  source
+    source.list action wide/small/round
+    settings.hdmi action wide/small/round
+  bluetooth
+    bluetooth action wide/small/round
+    bluetooth.add action wide/small/round
+    bluetooth.abs_volume toggle small/wide/round
+  sound
+    sound section wide/small/round
+    sound.volume slider slider/wide/small/round
+    sound.mode choice wide/small/round
+    sound.eq action wide/small/round
+    sound.earc toggle small/wide/round
+    sound.output choice wide/small/round
+    sound.key_tone toggle small/wide/round
   developer
     signal.panel action wide/small
     sensors.panel action wide/small
@@ -100,8 +98,6 @@ catalogue
     dev.system_info action wide/small
     dev.network_adb toggle small/wide
     dev.android action wide/small
-  keystone
-    keystone section wide/small/round
   focus
     focus section wide/small/round
   projection

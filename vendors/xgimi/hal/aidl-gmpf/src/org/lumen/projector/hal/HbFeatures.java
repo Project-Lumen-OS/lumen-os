@@ -36,7 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class HbFeatures {
-    private static final String TAG = "Z9xFeatures";
+    private static final String TAG = "LumenFeatures";
     /** The model rows of the line (model code, the MODEL_SENSITIVE features it hides), an asset of the app. */
     static final String MODEL_TABLE = "lumen_hal/model_features.tsv";
     static final String CONFIG_ROOT = "/mnt/vendor/xgimiconfig/";
@@ -147,7 +147,7 @@ public final class HbFeatures {
          * Eye protection (stock "eye radiation protection": newsettings MoreRepository.setHumanDetectOnOff -> DISPLAY 61;
          * focusEvent 500 / 601 -> SystemUI HumanDetectManager -> com.xgimi.config EyeProjectionService: the mask, BACK =
          * 66(true), gear = 66(true) + 61(false); the vendor dims the light itself, 66(false) is only in a debug activity).
-         * The same flow as the Z9X EyeGuard; the image runs the NUI fifo reader since hb-t6 (z9x_nui.rc,
+         * The same flow as the Z9X EyeGuard; the image runs the NUI fifo reader since hb-t6 (lumen_nui_fifo.rc,
          * sys.z9x.nui=ready), and EyeGuard still sends nothing while it is not ready. The vendor watchdog (99 / 100
          * uiHeartBeatSet("NativeUIWatch", 1|0, 1500) and uiHeartBeatDo every 1 s) stays refused (9.4, owner).
          * ON in the public 1.0.8 (2026-11-05: "Защита глаз должна быть в релизе"), not yet tested live on the HB.

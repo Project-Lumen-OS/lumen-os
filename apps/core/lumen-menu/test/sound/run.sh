@@ -10,7 +10,7 @@ G=$(cd "$T/../../../../.." && pwd)                 # gsi/
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
 python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
-  --app "${MENU_APP:-Z9xProjector}" --out "$TREE/app" || { echo "FAIL: the app does not assemble"; rm -rf "$TREE"; exit 1; }
+  --app "${MENU_APP:-LumenProjector}" --out "$TREE/app" || { echo "FAIL: the app does not assemble"; rm -rf "$TREE"; exit 1; }
 HERE=$TREE/app
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
@@ -118,9 +118,9 @@ has "$AIS" 'resend("HAL reconnected", WakeReapply.SCREEN_ON_MS, false);' "AiSoun
 has "$AIS" 'if (onlyUnconfirmed && sConfirmed) return;' "AiSoundEngine wake re-send after the sub-mode was already confirmed"
 has "$P6EQ" 'for (long d : WakeReapply.screenOn(false)) Hal.runDelayed((g, g2) -> wake(app, g, 0), d);' "Play 6 EQ wake re-apply not from WakeReapply"
 has "$P6EQ" 'if (WakeReapply.retry(apply(app, g, false, "screen on" + (attempt > 0 ? " (retry, the HAL refused)" : "")), attempt))' "Play 6 EQ retry not from WakeReapply"
-grep -qxF 'src/org/lumen/projector/audio/WakeReapply.java' "$G/devices/g0058/app/Play6Projector.gmpf" || fail "the Play 6 recipe lacks WakeReapply"
+grep -qxF 'src/org/lumen/projector/audio/WakeReapply.java' "$G/devices/g0058/app/LumenProjector.gmpf" || fail "the Play 6 recipe lacks WakeReapply"
 # ---- HB: the audio ports part of the core stays out of the HB app (its feature audio-ports, core.features)
-HB="$G/devices/g0130/app/HbProjector.layers"
+HB="$G/devices/g0130/app/LumenProjector.layers"
 F="$G/apps/LumenProjector/core.features"
 for p in src/org/lumen/projector/audio/AudioPorts.java src/org/lumen/projector/audio/AudioPortRules.java \
          'res/values*/strings_trial.xml'; do

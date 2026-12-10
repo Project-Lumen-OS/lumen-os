@@ -10,4 +10,4 @@ Test code only: no recipe may name it (`module lumen-testkit` would put test cod
 compiles `apps/core/lumen-testkit/src/org/lumen/testkit/Check.java` with its tests; a mutation script that copies the
 tree copies `apps/core/lumen-testkit` too.
 
-Users (2026-11-10): X50EyeGuard (EyeGuardTest), X50Projector (ProjectorTest, HdmiAudioTest, HomePanelTest).
+Users (2026-11-10): LumenEyeGuard (EyeGuardTest), LumenProjector (ProjectorTest, HdmiAudioTest, HomePanelTest).

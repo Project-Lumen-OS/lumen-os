@@ -1,0 +1,24 @@
+# apps/app_aliases.tsv: the APK names before the Lumen OS 2.0 rename by function, old name<TAB>name now, written by
+# tools/kt/kt rename apply from tools/rename/names.tsv (no row before the rename is applied). tools/release/gate.py
+# builds a pin at a pin commit from before the rename under the old name.
+Z9xHome	LumenHome
+Z9xSetup	LumenSetup
+HbSetup	LumenSetup
+Z9xTvInput	LumenTvInput
+HbTvInput	LumenTvInput
+X50TvInput	LumenTvInput
+Z9xAirPlay	LumenAirPlay
+X50EyeGuard	LumenEyeGuard
+Z9xFrameworkKeysOverlay	LumenFrameworkOverlay
+HbFrameworkOverlay	LumenFrameworkOverlay
+Play6FrameworkOverlay	LumenFrameworkOverlay
+X50PowerOverlay	LumenPowerOverlay
+JmgoFrameworkOverlay	LumenFrameworkOverlay
+Z9xTvSettingsHdrOverlay	LumenTvSettingsOverlay
+Play6TvSettingsOverlay	LumenTvSettingsOverlay
+Z9xLineagePlatformOverlay	LumenLineagePlatformOverlay
+Z9xProjector	LumenProjector
+X50Projector	LumenProjector
+HbProjector	LumenProjector
+Play6Projector	LumenProjector
+JmgoProjector	LumenProjector

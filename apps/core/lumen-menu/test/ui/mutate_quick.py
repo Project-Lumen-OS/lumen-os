@@ -20,12 +20,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.dirname(os.path.dirname(HERE))
 P = os.path.join(MOD, "src/org/lumen/projector/")
 MC, UI, QP = P + "panel/MenuController.java", P + "ui/PageAccess.java", P + "panel/QpdPanel.java"
-MODELS = {"x50": ("g0111", "X50Projector", ["picture.memc", "picture.dynamic_black", "--via", "Professional settings"]),
-          "z9x": ("g0082", "Z9xProjector", ["picture.memc", "picture.ai_contrast"]),
-          "titan_iris": ("h0063", "X50Projector", [], "iris_tile_walk.py"),
-          "z9x_swap": ("g0082", "Z9xProjector", [], "ok_after_swap_walk.py"),
-          "titan_3d": ("h0063", "X50Projector", [], "shortcut_3d_walk.py"),
-          "titan_keyback": ("h0063", "X50Projector", ["--iris"], "key_back_walk.py")}
+MODELS = {"x50": ("g0111", "LumenProjector", ["picture.memc", "picture.dynamic_black", "--via", "Professional settings"]),
+          "z9x": ("g0082", "LumenProjector", ["picture.memc", "picture.ai_contrast"]),
+          "titan_iris": ("h0063", "LumenProjector", [], "iris_tile_walk.py"),
+          "z9x_swap": ("g0082", "LumenProjector", [], "ok_after_swap_walk.py"),
+          "titan_3d": ("h0063", "LumenProjector", [], "shortcut_3d_walk.py"),
+          "titan_keyback": ("h0063", "LumenProjector", ["--iris"], "key_back_walk.py")}
 MUTANTS = [
     ("choice tile: OK no longer steps", MC, "PageAccess.cycle((ChoiceRow) row);\n", "PageAccess.activate((Row) row);\n"),
     ("choice tile: no round to the first option", UI, "        if (r.getSelected() + 1 >= choiceCount(r)) r.setSelected(-1);", ""),

@@ -8,7 +8,7 @@ package org.lumen.system;
  * the level itself. It is persist.bluetooth.disableabsvol, which the Bluetooth stack reads when a device connects, so
  * it applies from the next connection, as on stock.
  *
- * <p>The images that force the stock default at early-boot (hb_bt.rc, z9x_base.rc, play6_base.rc: units of Lumen 1.0.6
+ * <p>The images that force the stock default at early-boot (lumen_bt.rc, lumen_always_on.rc, lumen_bt_roles.rc: units of Lumen 1.0.6
  * kept a stored false) keep the user's choice through {@link #CHOICE}: they set the default unless it is 1.
  */
 public final class BtAbsVolume {

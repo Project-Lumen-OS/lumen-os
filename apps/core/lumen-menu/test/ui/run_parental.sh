@@ -11,7 +11,7 @@ ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../../../.." && pwd)
-[ $# -gt 0 ] || set -- g0111:X50Projector g0130:HbProjector g0082:Z9xProjector g0058:Play6Projector
+[ $# -gt 0 ] || set -- g0111:LumenProjector g0130:LumenProjector g0082:LumenProjector g0058:LumenProjector
 mkdir -p "$OUT/home"
 python3 -B "$G/tools/devices/assemble_app.py" "$G/apps/home/app.layers" --out "$OUT/home/tree" --quiet
 KEY_PK8="$G/apps/sdk/platform.pk8" KEY_PEM="$G/apps/sdk/platform.x509.pem" BUILD_DIR="$OUT/home/b" \

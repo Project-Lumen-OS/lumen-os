@@ -31,8 +31,8 @@ import java.util.List;
  * Lumen image or this repository, and the stock app is never installed or run.
  *
  * Where the APK is: Lumen hides /vendor/app and /vendor/priv-app behind an empty folder at post-fs-data (XGIMI's
- * android.uid.system apps abort the package scan, overlay/play6/play6_compat.rc), so the vendor path is empty at
- * runtime. play6_compat.rc binds the one starmirror folder, before the hide, onto the image's empty folder
+ * android.uid.system apps abort the package scan, overlay/play6/lumen_compat_lens.rc), so the vendor path is empty at
+ * runtime. lumen_compat_lens.rc binds the one starmirror folder, before the hide, onto the image's empty folder
  * {@value #LUMEN_DIR}: the same vendor file (label vendor_app_file, read only), not a copy, and in no folder the
  * package manager scans. The vendor path itself is tried second (a build without the hide).
  *
@@ -59,7 +59,7 @@ import java.util.List;
 final class LensContent {
     private static final String TAG = LensMode.TAG;
     static final String PKG = "com.xgimi.starmirror";
-    /** Lumen's bind of the vendor folder (overlay/play6/play6_compat.rc). */
+    /** Lumen's bind of the vendor folder (overlay/play6/lumen_compat_lens.rc). */
     static final String LUMEN_DIR = "/system/etc/lumen_lens";
     private static final String VENDOR_DIR = "/vendor/priv-app/release_838_starmirror";
     private static final String APK_NAME = "release_838_starmirror.apk";

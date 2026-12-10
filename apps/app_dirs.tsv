@@ -1,26 +1,23 @@
 # APK name <TAB> source folder, for the apps whose folder was renamed after the APK had shipped (2026-11-18: the
 # shared apps of every model lost their misleading Z9x prefix). The APK name stays everywhere it is a file name: the
-# install path on every projector (/system/priv-app/Z9xHome/Z9xHome.apk, kept so updates replace the same file),
+# install path on every projector (/system/priv-app/LumenHome/LumenHome.apk, kept so updates replace the same file),
 # the pins in overlay/apps_v1, stage/ and signed_stage/, the recipes' app lines and device.conf apps lists.
 # Read by tools/devices/assemble_app.py app_dir (also --app-dir NAME for shell scripts) and tools/release/z9x_gate.sh,
 # which takes the folders below as the Z9X apps' inputs. Since arch-cleanup 4e every app folder is named by its
 # function; one whose own recipe app.layers names its APK needs no row here (apps/keyboard: LumenKeyboard,
 # apps/files: LumenFiles, support/apps/LumenDump; assemble_app.own_apps), and the recipe a model builds an app with
-# names its layers (the mt9681 platform's app/X50EyeGuard.layers: apps/eyeguard on vendors/<vendor>/apps/eyeguard).
-Z9xHome	apps/home
-Z9xSetup	apps/setup
-# the HB build of the same app keeps its own APK name (devices/g0130/app/HbSetup.layers, no HB layer since 2026-11-18)
-HbSetup	apps/setup
+# names its layers (the mt9681 platform's app/LumenEyeGuard.layers: apps/eyeguard on vendors/<vendor>/apps/eyeguard).
+LumenHome	apps/home
+LumenSetup	apps/setup
+# the HB build of the same app keeps its own APK name (devices/g0130/app/LumenSetup.layers, no HB layer since 2026-11-18)
 # the HDMI input app of every model (2026-12-02: one folder by function; the HB and X50 builds keep their APK
-# names, their model data and versions are in their recipes devices/g0130/app/HbTvInput.layers and
-# vendors/xgimi/platforms/mt9681/app/X50TvInput.layers)
-Z9xTvInput	apps/tvinput
-HbTvInput	apps/tvinput
-X50TvInput	apps/tvinput
-Z9xAirPlay	apps/airplay
-Z9xProjector	apps/LumenProjector/core
-X50Projector	apps/LumenProjector/host/activity
-HbProjector	vendors/xgimi/hal/aidl-gmpf
+# names, their model data and versions are in their recipes devices/g0130/app/LumenTvInput.layers and
+# vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers)
+LumenTvInput	apps/tvinput
+LumenAirPlay	apps/airplay
+LumenProjector	apps/LumenProjector/core
+LumenProjector	apps/LumenProjector/host/activity
+LumenProjector	vendors/xgimi/hal/aidl-gmpf
 # the one updater app (arch-cleanup 3c): every model's build of org.lumen.updater, the APK name stays the file on the
 # projectors (/system/app/Z9xUpdater, /system/app/LumenUpdater, /system/app/Play6Updater); the Z9X row first
 Z9xUpdater	apps/updater
@@ -34,12 +31,9 @@ LumenInfo	support/apps/LumenInfo
 # the shared resource overlays of apps/overlays (2026-12-02 architecture cleanup step 3d): the TvSettings RRO
 # of the Z9X and the Play 6 (one source plus each model's data, the recipes devices/<code>/app/<APK>.layers; the
 # Z9X row first, z9x_gate maps a path of the folder to it) and the Lineage platform RRO
-Z9xTvSettingsHdrOverlay	apps/overlays/tvsettings
-Play6TvSettingsOverlay	apps/overlays/tvsettings
-Z9xLineagePlatformOverlay	apps/overlays/lineage-platform
+LumenTvSettingsOverlay	apps/overlays/tvsettings
+LumenLineagePlatformOverlay	apps/overlays/lineage-platform
 # the framework RRO of every model (PLAN 3a, 2026-12-02): one source folder, apps/overlays/framework, the model's data
 # in its devices/<m>/overlays/framework; each model keeps the APK name its units have
-Z9xFrameworkKeysOverlay	apps/overlays/framework
-HbFrameworkOverlay	apps/overlays/framework
-Play6FrameworkOverlay	apps/overlays/framework
-X50PowerOverlay	apps/overlays/framework
+LumenFrameworkOverlay	apps/overlays/framework
+LumenPowerOverlay	apps/overlays/framework

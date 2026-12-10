@@ -144,7 +144,7 @@ hbc = open(os.path.join(G, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/
 m = re.search(r"OutputTimingInfo getOutputTimingInfo\(\)[^{]*\{([^}]*)\}", hbc)
 hb_refuses = bool(m) and "NotOnHbException" in m.group(1)
 hbsig = open(os.path.join(G, "devices/g0130/signal.tsv"), encoding="utf-8").read()
-ok("HB signal.tsv has a chip row only when HbProjector reads getOutputTimingInfo",
+ok("HB signal.tsv has a chip row only when LumenProjector reads getOutputTimingInfo",
    bool(m) and (not hb_refuses or not re.search(r"^chip\t", hbsig, re.M)))
 ok("signal.tsv notes carry no unmeasured picture stall (owner 2026-11-18: UNVERIFIED)",
    not any(re.search(r"stall the picture about", open(f, encoding="utf-8").read())
@@ -254,6 +254,9 @@ OVERLAY_WINDOWS = {
     # holds every key a window gets for the seconds of the last copy, then goes (the power key stays the system's)
     "apps/core/lumen-updater/src/org/lumen/updater/FinishScreen.java":
         "WindowManager.LayoutParams lp = Overlays.panel(WindowManager.LayoutParams.MATCH_PARENT,",
+    # the autofocus card of an app without an OverlayHost (the MT9681 app): a theme panel while the card is up, it
+    # reports itself in front (the HalController apps put the same card into their OverlayHost)
+    "apps/LumenProjector/core/src/org/lumen/projector/AfCardWindow.java": "KeyHook.front(card, true);",
 }
 found = set()
 # followlinks: a mutator scratch tree links the modules it does not copy (test/mutate_keys.py)
@@ -273,18 +276,19 @@ panel_users = sorted(os.path.relpath(os.path.join(dp, f), G)
                      for f in fn if f.endswith(".java") and "/test" not in "/" + os.path.relpath(dp, G)
                      and not f == "Overlays.java"
                      and "Overlays.panel(" in open(os.path.join(dp, f), encoding="utf-8").read())
-# the key-taking theme overlays (Overlays.panel): OverlayHost (panels in front), the developer OverlayWindow, the
-# wall colour windows (a focusable one reports itself in front: KeyHook.front), the Miracast prompt of its own app
-# while it asks, the HDMI plug tip of the input app while it asks and the updater's finishing notice while the last
-# copy runs, each keeping its reason above
-PANEL_WINDOWS = ["apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java",
+# the key-taking theme overlays (Overlays.panel): OverlayHost (panels in front), the MT9681 app's autofocus card
+# window, the developer OverlayWindow, the wall colour windows (a focusable one reports itself in front:
+# KeyHook.front), the Miracast prompt of its own app while it asks, the HDMI plug tip of the input app while it asks
+# and the updater's finishing notice while the last copy runs, each keeping its reason above
+PANEL_WINDOWS = ["apps/LumenProjector/core/src/org/lumen/projector/AfCardWindow.java",
+                 "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java",
                  "apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java",
                  "apps/core/lumen-updater/src/org/lumen/updater/FinishScreen.java",
                  "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java",
                  "apps/miracast/src/org/lumen/miracast/PromptOverlay.java",
                  "apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java"]   # sorted, as panel_users
-ok("only OverlayHost, OverlayWindow, the wall colour windows, the Miracast prompt, the HDMI plug tip and the updater's "
-   "finishing notice build a key-taking theme overlay (Overlays.panel): %s"
+ok("only OverlayHost, the MT9681 autofocus card window, OverlayWindow, the wall colour windows, the Miracast prompt, "
+   "the HDMI plug tip and the updater's finishing notice build a key-taking theme overlay (Overlays.panel): %s"
    % panel_users,
    panel_users == PANEL_WINDOWS and all(OVERLAY_WINDOWS[r] in src(r) for r in PANEL_WINDOWS))
 # the finishing notice (2026-12-02): every key a window gets is held while it is up, Back too (the step cannot

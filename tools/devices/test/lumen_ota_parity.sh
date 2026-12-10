@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Parity test: the Z9X gate scenarios of release/ota/test/run.sh, each run twice from the same start, once against
-# the Z9X gate release/ota/image/z9x_ota.sh (unchanged, read only) and once against the neutral fork
+# the Z9X gate release/ota/image/lumen_ota_v1.sh (unchanged, read only) and once against the neutral fork
 # release/ota/image/lumen_ota.sh with the Z9X data (ota_gate.conf hal=aidl, health=zygote surfaceflinger
 # gmpf_main, lamp=gmpf_main), through the same stubs (release/ota/test/stubs: the AIDL boot HAL 'service call' in
 # the shape measured on a Z9X, and its bootctl for the fallback cases). 
@@ -14,7 +14,7 @@
 # same state-changing HAL calls (markBootSuccessful, setActiveBootSlot, bootctl mark / set-active) in the same
 # order, the same update_verifier runs and the same sleeps. The fork reads the HAL more (z9x_ota_decide's probe)
 # and publishes sys.z9x.ota.hal / .marked / .merge / .active on top: those are not compared. The Z9X boot rescue
-# (z9x_rescue.sh) is not run: the projectors with the fork have none (design decision). A start is count, then (the
+# (lumen_rescue.sh) is not run: the projectors with the fork have none (design decision). A start is count, then (the
 # fork only, as its rc trigger does) decide while pending, then verifier; ro.z9x.* settings of a scenario are
 # given to the fork as ro.lumen.*. Exit status 0 only when every scenario gives the same trace.
 # Deliberate differences (DIFF below, each with its reason): the step is still run on both and compared, only with
@@ -71,7 +71,7 @@ begin() {  # impl: fresh root as release/ota/test/run.sh begin(): slot B runs, b
   chmod 755 "$R/system/bin/update_verifier"
 }
 gate() {
-  if [ "$IMPL" = z9x ]; then s=$ZIMG/z9x_ota.sh; else s=$LIMG/lumen_ota.sh; fi
+  if [ "$IMPL" = z9x ]; then s=$ZIMG/lumen_ota_v1.sh; else s=$LIMG/lumen_ota.sh; fi
   if [ -n "$KSH93" ]; then
     env Z9X_ROOT="$R" LUMEN_OTA_ROOT="$R" Z9X_T="$T" BOOTCTL_INNER="$ZSTUBS/bootctl" PATH="$BIN:$PATH" ksh -c 'builtin -d sleep; f=$1; shift; . "$f"' ksh "$s" "$@" >> "$T/out" 2>&1
   else env Z9X_ROOT="$R" LUMEN_OTA_ROOT="$R" Z9X_T="$T" BOOTCTL_INNER="$ZSTUBS/bootctl" PATH="$BIN:$PATH" $SH "$s" "$@" >> "$T/out" 2>&1; fi
@@ -170,7 +170,7 @@ setactive_fails setactive_ignored setactive_odd_reply other_not_bootable cancell
 mark_fails_no_reboot deadline_hal_down_stuck bootctl_fallback bootctl_fallback_rollback bootctl_errors
 rolledback_only_when_real bootloader_fallback legacy_attempts rollback_did_not_take e2e_ota_rollback_then_normal"
 
-echo "lumen_ota parity with z9x_ota.sh (scripts under: $SH)"
+echo "lumen_ota parity with lumen_ota_v1.sh (scripts under: $SH)"
 for SCN in $SCENARIOS; do
   case "$SCN" in "$ONLY"*) ;; *) continue ;; esac
   for i in z9x lumen; do begin $i; "sc_$SCN"; done

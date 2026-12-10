@@ -67,7 +67,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Log tag P6Speaker.
  */
 public final class SpeakerMode extends Panel {
-    static final String TAG = "P6Speaker";
+    static final String TAG = "LumenSpeaker";
     private static final String PREFS = "p6_speaker";
     /** Light while a phone plays: 0 off, 1 ambient light. */
     private static final String K_LIGHT = "light";

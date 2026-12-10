@@ -20,7 +20,7 @@ import org.lumen.projector.panel.X50GameIo;
  * {@link X50NonGameClose}. Only on a model whose stock menu has the game mode row.
  */
 final class X50GameAuto {
-    private static final String TAG = "X50Game";
+    private static final String TAG = "LumenGame";
     /** x50-hal: the newest re-send request (an older pending one is dropped) and the end of the echo window. */
     private static int sAsk;
     private static long sEchoUntil;

@@ -54,12 +54,12 @@ devices/<c>/NAME, else the nearest family folder's NAME):
   patch DIFF            a model's few changes to one shared file of the assembled bases, as a unified diff (relative
                         to gsi/; its '+++ b/PATH' names the path in the app): applied after the bases and drops, every
                         hunk exactly (rule 10). The HB manifest is the core manifest plus
-                        devices/g0130/app/HbProjector.manifest.diff.
+                        devices/g0130/app/LumenProjector.manifest.diff.
   include FILE          the lines of a recipe fragment (relative to gsi/), read in place: the module set of the one
                         projector app is apps/LumenProjector/app.modules; a fragment has no app, top, identical or
                         version line.
   version CODE NAME     the build version of the APK whose manifest has none (apps/build_apk.sh VERSION_CODE and
-                        VERSION_NAME): a model's version of a shared app is data of its recipe (HbTvInput 111 1.0.8).
+                        VERSION_NAME): a model's version of a shared app is data of its recipe (LumenTvInput 111 1.0.8).
                         Without it the app's folder may hold BUILD_VERSION "CODE NAME" (build_version()).
   identical allow|error a top file byte-identical to the base file it shadows: 'error' (default) = a pointless
                         copy, delete it; 'allow' only while a device still keeps copies (compare mode).
@@ -691,6 +691,20 @@ def write(files, out):
         shutil.copy2(files[rel], dst)
 
 
+def app_dirs(root, app):
+    """Every source folder of the app APP: all its rows of apps/app_dirs.tsv in order (one APK name built from a
+    folder per family: LumenProjector = the Z9X core, the MT9681 activity host, the HB AIDL adapter), else
+    [app_dir(root, app)]."""
+    table = os.path.join(root, "apps", "app_dirs.tsv")
+    rows = []
+    if os.path.isfile(table):
+        for line in open(table, encoding="utf-8"):
+            p = line.rstrip("\n").split("\t")
+            if not line.startswith("#") and len(p) >= 2 and p[0] == app:
+                rows.append(p[1])
+    return rows or [app_dir(root, app)]
+
+
 def app_dir(root, app):
     """The source folder of the app APP (its APK name), relative to root: apps/<app> when that folder holds an app (an
     older tree, before a rename), else the app's row of apps/app_dirs.tsv, else the app folder whose own recipe
@@ -711,7 +725,7 @@ def app_dir(root, app):
 
 def recipe_top(root, app):
     """The app folder (its own manifest) that a model's recipe of APP builds on as its top layer, or None: the recipe
-    is the model data that names the folder (the mt9681 platform's app/X50EyeGuard.layers: apps/eyeguard, its vendor
+    is the model data that names the folder (the mt9681 platform's app/LumenEyeGuard.layers: apps/eyeguard, its vendor
     half vendors/<vendor>/apps/eyeguard a base below), no table repeats it."""
     for c, n, r in all_recipes(root):
         if n == app:
@@ -721,12 +735,12 @@ def recipe_top(root, app):
     return None
 
 
-OWN_RECIPES = ("apps/*/app.layers", "apps/overlays/*/app.layers", "support/apps/*/app.layers")
+OWN_RECIPES = ("apps/*/app.layers", "apps/overlays/*/app.layers", "apps/modules/*/app.layers", "support/apps/*/app.layers")
 
 
 def own_apps(root):
     """{APK name: folder relative to root} of every app folder named by its function whose own recipe app.layers
-    names the APK it builds (apps/home: Z9xHome, apps/keyboard: LumenKeyboard, support/apps/LumenDump: LumenDump): the
+    names the APK it builds (apps/home: LumenHome, apps/keyboard: LumenKeyboard, support/apps/LumenDump: LumenDump): the
     APK name is the app's data, no table repeats it. Two folders naming one APK are an error."""
     out = {}
     for pat in OWN_RECIPES:

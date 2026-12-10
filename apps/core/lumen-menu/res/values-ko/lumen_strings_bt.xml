@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">기기를 찾을 수 없음</string>
     <string name="lumen_m_bt_pairing">페어링 중…</string>
     <string name="lumen_m_bt_abs_volume">블루투스 절대 볼륨</string>
+    <string name="lumen_m_bt_pair_request">“%1$s”에서 블루투스 페어링을 요청합니다</string>
+    <string name="lumen_m_bt_pair_confirm">다음 페어링 코드가 “%1$s”에 표시되는지 확인하십시오.</string>
+    <string name="lumen_m_bt_pair_type">다음 페어링 코드를 기기에 입력한 후 Enter 키를 누르십시오.</string>
+    <string name="lumen_m_bt_pair">페어링</string>
 </resources>

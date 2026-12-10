@@ -19,7 +19,7 @@ import android.os.HwParcel;
 import android.util.Log;
 
 public final class Play6MusicPlayerCallback extends HidlCallback {
-    private static final String TAG = "P6Music";
+    private static final String TAG = "LumenMusic";
     public static final String IMUSIC_PLAYER_CALLBACK = "xgimi.hardware.gmpf@1.0::IMusicPlayerCallback";
 
     static final int MUSIC_PLAYER_EVENT = 1;

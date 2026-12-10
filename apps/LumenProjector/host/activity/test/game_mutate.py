@@ -25,7 +25,7 @@ GMC = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/GmpfCall.java" 
 SEQ = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/GameSequences.java"
 IO = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/panel/X50GameIo.java"
 HAL = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/GameHal.java"
-ALLOW = "devices/g0111/research/allowed_x50projector.tsv"
+ALLOW = "devices/g0111/research/allowed_lumenprojector.tsv"
 VER = "devices/g0111/image/hal_apps.json"
 P0111 = "devices/g0111/menu.json"
 P0100 = "devices/g0100/menu.json"
@@ -96,8 +96,8 @@ MUTANTS = [
       '["DisplayManager", 179, "getDispOutputFps", "-"]'),
      ('GET_DISP_OUTPUT_FPS(GmpfIface.DISPLAY, HalCodes.DM_GET_DISP_LUMENS_LEVEL, "getDispLumensLevel", "-")', "DisplayManager\t178\tgetDispLumensLevel\tint()\targs:-\t",
       '["DisplayManager", 178, "getDispLumensLevel", "-"]')),
-    ("laser RGB lumens named by the game adapter", IO, '    private static final String TAG = "X50GameIo";',
-     '    private static final String TAG = "X50GameIo";\n    static final String M = "setDlpLumensComponent_RGB_Level";'),
+    ("laser RGB lumens named by the game adapter", IO, '    private static final String TAG = "LumenGameIo";',
+     '    private static final String TAG = "LumenGameIo";\n    static final String M = "setDlpLumensComponent_RGB_Level";'),
     ("ambient light switch named by the game sequences", SEQ, "    public static final int NONE = Integer.MIN_VALUE;",
      "    public static final int NONE = Integer.MIN_VALUE;\n    static final String AL = \"getALOnOff\";"),
     # ---- the gate: read first, read back, closed for the boot

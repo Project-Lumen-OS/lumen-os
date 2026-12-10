@@ -25,6 +25,6 @@ The Android settings screens every Lumen app opens, in one place:
 
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-system`. Users: the shared
 projector menu (`apps/core/lumen-menu`, its tiles; every recipe with `module lumen-menu` names this module too) and the
-first-run app (`devices/g0082/app/Z9xSetup.layers`, `devices/g0130/app/HbSetup.layers`: the remote
+first-run app (`devices/g0082/app/LumenSetup.layers`, `devices/g0130/app/LumenSetup.layers`: the remote
 step's "other remote"). Tests: `sh apps/core/lumen-system/test/run.sh` (ColourVisionTest runs on host stubs of android.* in `test/stubs`),
 mutants `test/mutate.py`.

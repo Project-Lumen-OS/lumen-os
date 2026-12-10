@@ -6,13 +6,13 @@ package org.lumen.home.proj;
  * never on the model, the product or the device: the Z9X, the X50 and the RS30 all report horse_popular.
  *
  *  - an X50 family image (ro.z9x.device=x50: the X50 recipe devices/g0111/image/steps.tsv and its prop files, the same
- *    value LumenDsuInstall's X50 profiles and verify_tree_x50.py require): org.lumen.x50.projector (apps/X50Projector).
+ *    value LumenDsuInstall's X50 profiles and verify_tree_x50.py require): org.lumen.x50.projector (apps/LumenProjector).
  *    Those images have no org.lumen.projector; the X50 app serves the same SHOW_PANEL / SHOW_SOURCE broadcasts and the
  *    standby-state provider under the same signature permissions (it defines them there), so the actions, extras and
  *    permissions of ProjectorBridge stay as they are. A new model of the family needs no change here.
  *  - the RS30 images (ro.lumen.device=g0155 RS30 Ultra Max, g0170 RS30 Ultra, g0171 RS30 Pro Flagship, g0169 RS30 Ultra
  *    Flagship: their recipe
- *    on the bare Lineage base, no ro.z9x.device, the same X50Projector app): org.lumen.x50.projector.
+ *    on the bare Lineage base, no ro.z9x.device, the same LumenProjector app): org.lumen.x50.projector.
  *  - every other image (Z9X ro.z9x.device=z9x, the HB, the Play 6, an unset or unreadable value): org.lumen.projector,
  *    as before.
  */

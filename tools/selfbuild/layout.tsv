@@ -109,6 +109,7 @@ keys/public/apex/com.android.wifi.avbpubkey	tools/sign/release_certs/apex/com.an
 keys/public/apex/com.android.wifi.pubkey.pem	tools/sign/release_certs/apex/com.android.wifi.pubkey.pem
 keys/public/apex/com.android.wifi.x509.pem	tools/sign/release_certs/apex/com.android.wifi.x509.pem
 keys/public/bluetooth.x509.pem	tools/sign/release_certs/bluetooth.x509.pem
+keys/public/lumen-module.x509.pem	tools/sign/release_certs/lumen-module.x509.pem
 keys/public/media.x509.pem	tools/sign/release_certs/media.x509.pem
 keys/public/networkstack.x509.pem	tools/sign/release_certs/networkstack.x509.pem
 keys/public/nfc.x509.pem	tools/sign/release_certs/nfc.x509.pem

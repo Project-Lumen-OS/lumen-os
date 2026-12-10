@@ -37,7 +37,7 @@ import java.util.Set;
  * thread), which supply the {@link Host}.
  */
 public final class CecPage {
-    private static final String TAG = "Z9xCec";
+    private static final String TAG = "LumenCec";
     private static final String TVINPUT_PKG = "org.lumen.tvinput";
     private static final String TVINPUT_VIEWER = "org.lumen.tvinput.PassthroughActivity";
     /** org.lumen.tvinput's port inputs: ".../HW&lt;deviceId&gt;", deviceId == HDMI port id. */

@@ -13,7 +13,7 @@ import android.util.Log;
  */
 final class HidlFocusCallback extends HidlCallback {
     static final String DESCRIPTOR = "xgimi.hardware.gmpf@1.0::IProjectorFocusCallback";
-    private static final String TAG = "Z9xGmpf";
+    private static final String TAG = "LumenGmpf";
 
     private static HidlFocusCallback sCallback;
     private static volatile FocusEventSink sSink;

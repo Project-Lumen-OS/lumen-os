@@ -45,7 +45,7 @@ default  query_sad_max                             0
 # nothing stores it, so <Image View On> wakes it (its SettingsProvider stores auto device off = false)
 device   dragon_healthy  tv_wake_on_one_touch_play  1
 reset    goat_elegant    tv_wake_on_one_touch_play
-# Z9X HB: the old image had no CEC values (LineageOS: wake on), and the power policy (Z9xProjector cec.CecPolicy)
+# Z9X HB: the old image had no CEC values (LineageOS: wake on), and the power policy (LumenProjector cec.CecPolicy)
 # stores that value itself around guarded sleeps and power-offs
 
 # 2026-11-26: every HDMI-CEC switch is ON by default on every family ("users who do not want it switch it

@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * "z9x-eye" thread (Hal.runEye), so the vendor restores the light itself if this process dies. Main thread only.
  */
 public final class EyeWatchdog {
-    private static final String TAG = "Z9xEye";
+    private static final String TAG = "LumenEye";
     /** Stock watchdog name (GlobalConfig EyeProjectionService / SystemUI EyeProjectionDialog). */
     private static final String HB_NAME = "NativeUIWatch";
     /** Stock 1500; 3000 tolerates a busy z9x-hal thread (vendor ticks are 1 ms, so ~3 s+). */

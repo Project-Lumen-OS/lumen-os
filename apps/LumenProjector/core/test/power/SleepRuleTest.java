@@ -233,7 +233,7 @@ public final class SleepRuleTest {
                 && body(p6, "static void onSleep(Context app) {").contains("String off = SleepRule.decide(app);")
                 && body(p6, "private static void onScreenOn(Context c) {").contains("SleepRule.woke();"),
                 "Play 6: a sleep it did not start asks at SCREEN_OFF, SCREEN_ON ends the sleep");
-        // the MT9681 host and adapter (X50Sleep, Standby, X50Projector.core): the X50 host suite (ProjectorTest)
+        // the MT9681 host and adapter (X50Sleep, Standby, LumenProjector.core): the X50 host suite (ProjectorTest)
         check(!Files.exists(Paths.get(gsi, "apps/core/lumen-menu/src/org/lumen/menu/SleepRule.java")),
                 "the X50-only lumen-menu SleepRule is gone (one implementation)");
         String rule = read(gsi, P + "SleepRule.java");

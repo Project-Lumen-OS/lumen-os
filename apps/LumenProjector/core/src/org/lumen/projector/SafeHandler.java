@@ -37,7 +37,7 @@ public final class SafeHandler extends Handler {
         try {
             super.dispatchMessage(msg);
         } catch (Throwable t) {
-            Log.e("Z9xProjector", "uncaught in " + tag + " (ignored)", t);
+            Log.e("LumenProjector", "uncaught in " + tag + " (ignored)", t);
         }
     }
 }

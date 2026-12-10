@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The four-corner keystone screen (CornerView). Reused: the title (HbProjector kst_precise_hb), the corner names
-     (apps/LumenProjector/core panel_kst_corner_*), the move keys (Z9xProjector kst_hint_move). -->
+<!-- The four-corner keystone screen (CornerView). Reused: the title (LumenProjector kst_precise_hb), the corner names
+     (apps/LumenProjector/core panel_kst_corner_*), the move keys (LumenProjector kst_hint_move). -->
 <resources>
     <string name="lumen_corner_circle">Ustawiaj, aż okrąg na środku będzie okrągły</string>
     <string name="lumen_corner_keys_more">Klawisz z kołem zębatym: plansza testowa · Przytrzymaj klawisz z kołem zębatym: resetuj · Wstecz: gotowe</string>

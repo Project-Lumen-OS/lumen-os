@@ -40,11 +40,11 @@ public final class Ui {
             if (pm != null && !pm.isInteractive()) return;
             DreamManager dm = ctx.getSystemService(DreamManager.class);
             if (dm != null && dm.isDreaming()) {
-                Log.i("Z9xUi", "screensaver running: stopDream");
+                Log.i("LumenUi", "screensaver running: stopDream");
                 dm.stopDream();
             }
         } catch (Throwable t) {
-            Log.w("Z9xUi", "stopDream: " + t);
+            Log.w("LumenUi", "stopDream: " + t);
         }
     }
 

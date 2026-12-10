@@ -68,5 +68,14 @@ tools/release/ota.sh	    echo "$(sha "$IMG")  $IMAGE" > "$OUT/SHA256SUMS"	    ec
 tools/release/ota.sh	  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die	  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] || die
 tools/release/verify.sh	if [ "$KIND" = trial ]; then want="system_dsu.img trial.sh"; else want="$IMAGE"; fi	if [ "$KIND" = ota ]; then want="$IMAGE"; else want="system_dsu.img trial.sh"; fi
 tools/release/verify.sh	pack_installer.sh" --check "$DIR/$INSTALLER" "$DIR/$IMAGE"	pack_installer.sh" --check "$DIR/$IMAGE" "$DIR/$IMAGE"
+tools/release/model.py	if not sm or sm.group(1) != REPO or sm.group(2) != tag:	if not sm or sm.group(1) != REPO:
+tools/release/model.py	if not sm or sm.group(1) != REPO or sm.group(2) != tag:	if not sm or sm.group(2) != tag:
+tools/release/model.py	if not sm or sm.group(1) != REPO or sm.group(2) != tag:	if False:
+tools/release/model.py	if sm.group(3) in [ch for ch, _ in chans]:	if False:
+tools/release/model.py	out["STABLE_CHANNEL"] = sm.group(3)	out["STABLE_CHANNEL"] = sm.group(3).replace("-nogms", "-test")
+tools/release/model.py	out["STABLE_FILES"] = "update-%s.json update-%s.json.sig" % (sm.group(3), sm.group(3))	out["STABLE_FILES"] = "update-%s.json" % sm.group(3)
+devices/g0082/model.toml	stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json'	stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json'
+tools/release/publish.sh	case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*)	case " $CHANNELS " in *" update-$STABLE_CHANNEL.sig "*)
+tools/release/publish.sh	LATEST=$(latest) || die	LATEST=z9x-1.0.10 || die
 M
 [ $n -gt 0 ] && [ $k = $n ] && echo "MUTANTS_OK $k/$n" || { echo "MUTANTS_RED $k/$n"; exit 1; }

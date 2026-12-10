@@ -7,9 +7,9 @@ power-on, HDMI-CEC switches and the plug tip. One source for every model; a mode
 
 | APK name (on the units) | models | recipe | model data |
 |---|---|---|---|
-| `Z9xTvInput` | every model without its own build (the Z9X image ships its pin) | `apps/tvinput/app.layers` | none |
-| `HbTvInput` | Z9X HB (G0130, G0148, G0118) | `devices/g0130/app/HbTvInput.layers` | `devices/g0130/apps/tvinput/` (`res/values/bools.xml`: the one-time BACK hint on, a row in `devices/g0130/forks.tsv`), version `111 1.0.8` |
-| `X50TvInput` | X50 family, TITAN, RS30 (MT9681) | `vendors/xgimi/platforms/mt9681/app/X50TvInput.layers` | none, version `109 1.0.8` |
+| `LumenTvInput` | every model without its own build (the Z9X image ships its pin) | `apps/tvinput/app.layers` | none |
+| `LumenTvInput` | Z9X HB (G0130, G0148, G0118) | `devices/g0130/app/LumenTvInput.layers` | `devices/g0130/apps/tvinput/` (`res/values/bools.xml`: the one-time BACK hint on, a row in `devices/g0130/forks.tsv`), version `111 1.0.8` |
+| `LumenTvInput` | X50 family, TITAN, RS30 (MT9681) | `vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers` | none, version `109 1.0.8` |
 
 Every recipe takes the shared modules from `app.modules` (`include apps/tvinput/app.modules`: lumen-ui, lumen-icons and
 the Inter font of the shared menu). A model build is this folder as a base plus the model's data layer on top; its

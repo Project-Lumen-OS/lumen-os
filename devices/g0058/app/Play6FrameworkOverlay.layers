@@ -1,7 +1,0 @@
-# Recipe of the framework RRO of the Play 6 (G0058; APK Play6FrameworkOverlay, package org.lumen.overlay.play6), read
-# by tools/devices/assemble_app.py: the shared RRO (apps/overlays/framework) with the shared key routing, and the
-# model data devices/g0058/overlays/framework. Built by tools/play6/build_play6.sh.
-app       Play6FrameworkOverlay
-include   apps/overlays/framework.layers
-feature   projector-keys
-top       {device}/overlays/framework

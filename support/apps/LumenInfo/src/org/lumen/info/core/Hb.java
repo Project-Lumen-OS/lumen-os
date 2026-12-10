@@ -7,7 +7,7 @@ import java.util.Map;
  * Facts of the XGIMI Z9X HB (goat_elegant, G0130) that LumenInfo uses, as plain data (host tests):
  *  - PLAN: every vendor call this app can send (service, absolute code, stub method, read-only flag). The
  *    test checks each row against devices/goat_elegant/research/allowed.tsv, aidl_codes.tsv and banned.tsv,
- *    and that hal/HbGmpf.java has exactly these calls. All are getters: the EDID choice is HbProjector's stock row
+ *    and that hal/HbGmpf.java has exactly these calls. All are getters: the EDID choice is LumenProjector's stock row
  *    (TV 40 sets the input on screen, and this app's own screen is never an HDMI input).
  *  - wire values of the getters (input source, HDR type, EDID version, HDMI range, colour space);
  *  - which built-in EDID file the vendor loads: libxgimi Device_HdmiInput builds

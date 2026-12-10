@@ -13,7 +13,7 @@ import java.io.FileReader;
 
 /** {@link Handshake.Env} on the X50: the shared {@link Gmpf}, system properties, device protected storage. */
 final class BootEnv implements Handshake.Env {
-    private static final String TAG = "X50Boot";
+    private static final String TAG = "LumenBoot";
 
     private final Context app;
     private final Gmpf gmpf;

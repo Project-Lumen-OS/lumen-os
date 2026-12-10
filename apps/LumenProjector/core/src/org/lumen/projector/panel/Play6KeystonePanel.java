@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * Manual 4-point keystone of the Play 6. A fork of Z9xProjector panel/ManualKeystonePanel.java
+ * Manual 4-point keystone of the Play 6. A fork of LumenProjector panel/ManualKeystonePanel.java
  * (tools/play6/forks.tsv): the same full-screen card (grid / frame over the picture / test quad, MENU
  * cycles them), the same keys, coalescing, 150 learning and read-backs, with the Play 6 sequence of
  * design notes 1.3 (stock KeyStoneWind on the non-GMPF2 platform):
@@ -72,7 +72,7 @@ import org.lumen.ui.theme.Theme.Text;
  * HAL: all on p6-hal (Hal.run, FIFO), typed methods of Play6Gmpf / Play6Gmpf2 only.
  */
 public final class Play6KeystonePanel extends Panel {
-    private static final String TAG = "P6PanelKst";
+    private static final String TAG = "LumenPanelKst";
     /** Stock user_manu_keystone_step_x / _y defaults, in Play 6 panel units (1920x1080). */
     private static final float STEP_X = 6.0f, STEP_Y = 3.375f;
     /** Picture-edge line width (design px), drawn from the outermost pixel inwards. */

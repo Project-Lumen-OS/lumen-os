@@ -23,7 +23,7 @@ import org.lumen.ui.theme.TextStyle;
  * prototype's optical sizes, soft text edges. Its curves are lumen-ui Curves (EASE_OUT, SPRING).
  */
 final class QpdStyle {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
 
     private QpdStyle() {}
 

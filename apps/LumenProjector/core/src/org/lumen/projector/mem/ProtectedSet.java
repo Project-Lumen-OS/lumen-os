@@ -27,7 +27,7 @@ import java.util.Set;
  * built-in, Speech Services, TvProvider). For them Close only removes the card.
  */
 final class ProtectedSet {
-    private static final String TAG = "Z9xMem";
+    private static final String TAG = "LumenMem";
     private static final String[] FIXED = {
             "android", "com.android.systemui", "com.android.providers.tv", "com.android.bluetooth",
             "com.android.networkstack", "com.android.providers.settings", "com.android.tv.settings",

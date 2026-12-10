@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """gmpf_firmware_calls.py [REPO]: no X50 family firmware ever gets a call its own HAL table names differently.
 
-The X50 family shares one menu app (X50Projector) over many vendor firmwares, and their gmpf tables differ: the RS30
+The X50 family shares one menu app (LumenProjector) over many vendor firmwares, and their gmpf tables differ: the RS30
 Ultra v1.2.5 table ends ProjectorFocusManager at 107, which is getUitiltShiftSwithStatus there and the lens memory
 writer executeNimbleOpticalPos everywhere else. A call is sent only on the interface hash the transport accepted
 (org.lumen.hal.GmpfHash, each model's HashRule in GmpfModel), and Gmpf.java holds back the calls of only some

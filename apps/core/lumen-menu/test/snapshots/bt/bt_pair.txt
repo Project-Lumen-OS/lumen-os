@@ -1,0 +1,10 @@
+variant 0 key -: menu CLOSE_PANEL, other panel CLOSE_PANEL, none SYSTEM, no page
+variant 1 key -: menu CLOSE_PANEL, other panel CLOSE_PANEL, none SYSTEM, no page
+variant 2 key 7: menu MENU, other panel CLOSE_PANEL, none SYSTEM, page code '000007' text CHECK_CODE rows PAIR CANCEL focus PAIR on show NOTHING on pair CONFIRM
+variant 2 key -: menu SYSTEM, other panel SYSTEM, none SYSTEM, no page
+variant 3 key -: menu MENU, other panel CLOSE_PANEL, none SYSTEM, page code '' text NONE rows PAIR CANCEL focus PAIR on show NOTHING on pair CONFIRM
+variant 4 key 482913: menu MENU, other panel CLOSE_PANEL, none SYSTEM, page code '482913' text TYPE_CODE rows CANCEL focus CANCEL on show CONFIRM on pair NOTHING
+variant 4 key -: menu SYSTEM, other panel SYSTEM, none SYSTEM, no page
+variant 5 key 77: menu MENU, other panel CLOSE_PANEL, none SYSTEM, page code '0077' text TYPE_CODE rows CANCEL focus CANCEL on show PIN on pair NOTHING
+variant 6 key -: menu MENU, other panel CLOSE_PANEL, none SYSTEM, page code '' text NONE rows PAIR CANCEL focus PAIR on show NOTHING on pair NOTHING
+variant 7 key 1: menu SYSTEM, other panel SYSTEM, none SYSTEM, no page

@@ -17,7 +17,7 @@ import android.util.Log;
  * back within {@link #RELAUNCH_MS} when another window (Home, an app) hid it while the blank is on.
  */
 final class Cover {
-    private static final String TAG = "X50Eye";
+    private static final String TAG = "LumenEye";
     static final long WAIT_MS = 3_000L, POLL_MS = 100L, RELAUNCH_MS = 2_000L;
 
     private final Context app;

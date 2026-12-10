@@ -28,7 +28,7 @@ KD = "devices/kd11cn/model.toml"
 EXC = "tools/devices/test/adb_release_exceptions.tsv"
 # name, file, anchor (exactly once), replacement
 MUTANTS = [
-    ("rs30 netadb in every variant (the shipped bug)", STEPS, "test\tplace\tx50_netadb.rc\t", "*\tplace\tx50_netadb.rc\t"),
+    ("rs30 netadb in every variant (the shipped bug)", STEPS, "test\tplace\tlumen_netadb_logsize.rc\t", "*\tplace\tlumen_netadb_logsize.rc\t"),
     ("rs30 pub without product ro.adb.secure=1", PUB, "+ro.adb.secure=1\n", ""),
     ("rs30 pub product ro.adb.secure=0", PUB, "+ro.adb.secure=1\n", "+ro.adb.secure=0\n"),
     ("rs30 pub system ro.adb.secure=0", PUB, "[system]\n", "[system]\nro.adb.secure=0\n"),
@@ -38,12 +38,13 @@ MUTANTS = [
     ("rs30 pub takes the test prop file", RS30, "'var.PROPF.pub' = 'rs30_prop_pub.txt'\n", ""),
     ("MIRA line overrides to test images only", MIRA, "remote_dir = '{codename}-out'\n",
      "remote_dir = '{codename}-out'\nversion = 'test:t[0-9]|t[0-9][0-9]'\n"),
-    ("X50 recipe places netadb in pub images", "devices/g0111/image/steps.tsv", "test,!image\tplace\tx50_netadb.rc\t",
-     "!image\tplace\tx50_netadb.rc\t"),
+    ("X50 recipe places netadb in pub images", "devices/g0111/image/steps.tsv", "test,!image\tplace\tlumen_netadb_logsize.rc\t",
+     "!image\tplace\tlumen_netadb_logsize.rc\t"),
     ("TITAN pub prop sets ro.adb.secure=0", "devices/h0061/image/h0061_prop_pub.txt", "[product]\n", "[product]\nro.adb.secure=0\n"),
     ("HB release keeps the test line ro.adb.secure=0", "devices/g0130/image/props.tsv",
      "rel\trows\thb_prop.txt\t^(ro\\.adb\\.secure=0|", "rel\trows\thb_prop.txt\t^("),
-    ("Z9X product prop ro.adb.secure=0", "devices/g0082/image/product_prop_v1.txt", "\nro.adb.secure=1\n", "\nro.adb.secure=0\n"),
+    # Z9X on the arm64 source base: its z9x_prop.txt row is the product's last word over the GSI's system_ext value
+    ("Z9X product prop ro.adb.secure=0", "devices/g0082/image/z9x_prop.txt", "\n+ro.adb.secure=1\n", "\n+ro.adb.secure=0\n"),
     ("Play 6 release keeps the test line ro.adb.secure=0", "devices/g0058/image/props.tsv",
      "rel\trows\tproduct_prop.txt\t^ro\\.adb\\.secure=0$", "rel\trows\tproduct_prop.txt\t^none$"),
     ("Play 6 release block without ro.adb.secure=1", "devices/g0058/image/props.tsv", "rel\tline\tro.adb.secure=1\n", ""),
@@ -57,6 +58,9 @@ MUTANTS = [
     ("kd11cn open adb exception names another kind", EXC, "\topenadb\ttrial\t", "\tpub\ttrial\t"),
     ("kd11cn pub takes the open adb prop file", KD, "'var.PROPF.pub' = 'kd11cn_prop_pub.txt'\n",
      "'var.PROPF.pub' = 'kd11cn_prop_netadb.txt'\n"),
+    # the open adb release says it itself (product ro.adb.secure=0): one that says nothing leaves adb to the vendor's 0
+    ("kd11cn open adb release whose product file says nothing", "devices/kd11cn/image/kd11cn_prop_netadb.txt",
+     "\n+ro.adb.secure=0\n", "\n"),
     ("kd11cn model rows place the open adb helper in every image", "devices/kd11cn/image/model_steps.tsv",
      "openadb,!image\tplace\tlive_netadb.rc\t", "!image\tplace\tlive_netadb.rc\t"),
     ("kd11cn open adb kind after pub (1.0.10-beta5 becomes pub with the open adb prop file)", KD,

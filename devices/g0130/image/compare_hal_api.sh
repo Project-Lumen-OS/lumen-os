@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # compare_hal_api.sh: the public members of the Z9X and HB hal clients must be equal,
-# except the device calls listed below. Builds apps/LumenProjector/core and apps/HbProjector into a scratch dir with the
+# except the device calls listed below. Builds apps/LumenProjector/core and apps/LumenProjector into a scratch dir with the
 # test key of apps/sdk (nothing is written into the tree), then compares javap -public of GmpfClient, Gmpf2Client
 # and KstPoint with their public nested types.
 #
@@ -44,11 +44,11 @@ W=$(mktemp -d "${TMPDIR:-/tmp}/hal_api.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 JH=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 # both apps are assembled from their recipes first (the Z9X app takes lumen-menu)
-python3 -B "$G/tools/devices/assemble_app.py" --device g0130 --app HbProjector --out "$W/tree/HbProjector" --quiet \
-  || { echo "compare_hal_api: the HbProjector recipe does not assemble" >&2; exit 1; }
-python3 -B "$G/tools/devices/assemble_app.py" --device g0082 --app Z9xProjector --out "$W/tree/Z9xProjector" --quiet \
-  || { echo "compare_hal_api: the Z9xProjector recipe does not assemble" >&2; exit 1; }
-for a in Z9xProjector HbProjector; do
+python3 -B "$G/tools/devices/assemble_app.py" --device g0130 --app LumenProjector --out "$W/tree/LumenProjector" --quiet \
+  || { echo "compare_hal_api: the LumenProjector recipe does not assemble" >&2; exit 1; }
+python3 -B "$G/tools/devices/assemble_app.py" --device g0082 --app LumenProjector --out "$W/tree/LumenProjector" --quiet \
+  || { echo "compare_hal_api: the LumenProjector recipe does not assemble" >&2; exit 1; }
+for a in LumenProjector LumenProjector; do
   BUILD_DIR=$W/$a sh "$G/apps/build_apk.sh" "$W/tree/$a" "$W/$a.apk" > "$W/$a.log" 2>&1 \
     || { cat "$W/$a.log" >&2; echo "compare_hal_api: $a does not build" >&2; exit 1; }
 done
@@ -59,8 +59,8 @@ api() { # classes dir, class: its declared public members; the superclass withou
 }
 RC=0
 for c in GmpfClient Gmpf2Client KstPoint; do
-  api "$W/Z9xProjector/classes" "$c" > "$W/z.$c"
-  api "$W/HbProjector/classes" "$c" > "$W/h.$c"
+  api "$W/LumenProjector/classes" "$c" > "$W/z.$c"
+  api "$W/LumenProjector/classes" "$c" > "$W/h.$c"
   base=
   case $c in GmpfClient) base=GmpfBase ;; Gmpf2Client) base=Gmpf2Base ;; esac
   for s in z h; do

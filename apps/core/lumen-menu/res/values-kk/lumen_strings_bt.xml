@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Құрылғылар табылмады</string>
     <string name="lumen_m_bt_pairing">Жұптастыру…</string>
     <string name="lumen_m_bt_abs_volume">Bluetooth абсолютті дыбыс деңгейі</string>
+    <string name="lumen_m_bt_pair_request">«%1$s» Bluetooth арқылы жұптастыруды сұрайды</string>
+    <string name="lumen_m_bt_pair_confirm">«%1$s» құрылғысында келесі жұптастыру коды көрсетілгенін тексеріңіз</string>
+    <string name="lumen_m_bt_pair_type">Құрылғыда келесі жұптастыру кодын енгізіп, Enter пернесін басыңыз</string>
+    <string name="lumen_m_bt_pair">Жұптастыру</string>
 </resources>

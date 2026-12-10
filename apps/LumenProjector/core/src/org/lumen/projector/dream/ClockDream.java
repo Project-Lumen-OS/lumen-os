@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Theme;
  *    cleanup + restore (idempotent; DreamLamp.onDreamEnded).
  */
 public final class ClockDream extends DreamService {
-    private static final String TAG = "Z9xDream";
+    private static final String TAG = "LumenDream";
 
     private static final long DIM_DELAY_MS = 300;
     private static final long FADE_IN_MS = Theme.Motion.MS1400;

@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * The sound-output and HDMI decisions of the X50 port (plain Java, host-tested by test/HdmiAudioTest). The rules are the
- * HB ones, proven on the HB with the same audio HAL parameters (apps/HbProjector audio/HbAudioRules, audio/HbOutputRows,
+ * HB ones, proven on the HB with the same audio HAL parameters (apps/LumenProjector audio/HbAudioRules, audio/HbOutputRows,
  * audio/AudioPathReporter.map, cec/HbSystemAudio; device tests), with
  * the X50 stock values (devices/g0111/stock analysis). No HAL access, no Android class.
  */

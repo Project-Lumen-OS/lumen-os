@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Host checks of X50Projector (plain Java): the stock call sequences against a fake HAL that records every call and
+ * Host checks of LumenProjector (plain Java): the stock call sequences against a fake HAL that records every call and
  * refuses non-stock values like Gmpf does, the menu model, the eye-protection priority and static checks of the
  * sources, the manifest, the allow list and the 18 string folders.
  *   java org.lumen.x50.projector.ProjectorTest APP_DIR GSI_DIR
@@ -52,6 +52,15 @@ public final class ProjectorTest {
             if (failing.contains(dir)) throw new IllegalStateException("vendor down");
         }
         @Override public void autoFocusKey() { log.add("sendFocusStatus(44)"); }
+        @Override public void focusCardStatus(int s) {
+            if (s != 3 && s != 4 && s != 5) throw new IllegalArgumentException("sendFocusStatus " + s);
+            log.add("sendFocusStatus(" + s + ")");
+        }
+        @Override public void uiAkDisplay(int t) {
+            // GmpfCall.UI_AK_DISPLAY's argument spec 106..109;113..116;118: the steps stock AK2Window acks
+            if (!((t >= 106 && t <= 109) || (t >= 113 && t <= 116) || t == 118)) throw new IllegalArgumentException("uiAkDisplay " + t);
+            log.add("uiAkDisplay(" + t + ")");
+        }
         @Override public int autoKeystone() { log.add("autoKst()"); return kst; }
         @Override public void keystoneReset() { log.add("correctKeystoneReset(0)"); }
         @Override public int keystoneMode() { log.add("getCurrentKeystoneMode()"); return mode; }
@@ -398,6 +407,7 @@ public final class ProjectorTest {
         halLog();
         constants();
         menu();
+        afCard(app, gsi);
         statics(app, gsi);
         staticsT20(app, gsi);
         stockLight(app);
@@ -408,6 +418,48 @@ public final class ProjectorTest {
         Fake f = new Fake();
         Sequences.autoFocus(f);
         ok("auto focus = sendFocusStatus(44) only", f.log.equals(List.of("sendFocusStatus(44)")));
+        // one stock autofocus run with its card (RS30 Ultra Max v1.2.27 SystemUI FocusUIV2 + AutoMaticFA, jadx): the key's
+        // 44, the vendor's card event 333 / 334 / 335, 4 once the card is drawn (the vendor's coarse and fine camera
+        // passes wait for it), the vendor's end event 5, then 5 and 3 as the card goes (tester 2026-12-09: without 4
+        // the vendor logs "wait ui open time out" and ends without its camera passes)
+        f.log.clear();
+        Sequences.autoFocus(f);
+        Sequences.afCardOpen(f);
+        Sequences.afCardClosed(f);
+        ok("autofocus run with the card = 44, 4, 5, 3 (stock AutoMaticFA)", f.log.equals(List.of("sendFocusStatus(44)",
+                "sendFocusStatus(4)", "sendFocusStatus(5)", "sendFocusStatus(3)")));
+        f.log.clear();
+        Sequences.autoFocus(f);
+        Sequences.afCardOpen(f);
+        Sequences.afStop(f);
+        Sequences.afCardClosed(f);
+        ok("autofocus stopped on the card = 44, 4, 3, 5, 3 (stock newVontrolAf, then hideAutoMaticFaView)",
+                f.log.equals(List.of("sendFocusStatus(44)", "sendFocusStatus(4)", "sendFocusStatus(3)", "sendFocusStatus(5)",
+                        "sendFocusStatus(3)")));
+        boolean refused = false;
+        try {
+            f.focusCardStatus(44);
+        } catch (IllegalArgumentException expected) {
+            refused = true;
+        }
+        ok("the card sends only 4, 5 and 3", refused);
+        // the auto keystone screen's acks (core AkScreen through X50AkHost): one uiAkDisplay per drawn step, in the order
+        // of a stock four-marker run (RS30 Ultra Max v1.2.27 SystemUI AK2Window: 106 curtain, 107 board, 109 corners, 113
+        // fade, 116 white, 118 done, 114 end) and the 108 fade of the same screen; 110 and 105 are never acked
+        f.log.clear();
+        for (int t : new int[] {106, 107, 109, 113, 116, 118, 114, 108, 115}) Sequences.akShown(f, t);
+        ok("auto keystone acks = uiAkDisplay of each drawn step", f.log.equals(List.of("uiAkDisplay(106)", "uiAkDisplay(107)",
+                "uiAkDisplay(109)", "uiAkDisplay(113)", "uiAkDisplay(116)", "uiAkDisplay(118)", "uiAkDisplay(114)",
+                "uiAkDisplay(108)", "uiAkDisplay(115)")));
+        int akRefused = 0;
+        for (int t : new int[] {105, 110, 111, 112, 117, 119, 120, 121, 122, 0}) {
+            try {
+                Sequences.akShown(f, t);
+            } catch (IllegalArgumentException expected) {
+                akRefused++;
+            }
+        }
+        ok("uiAkDisplay refuses every type stock never acks", akRefused == 10);
         f.log.clear();
         ok("auto keystone = autoKst() only (stock KeyStoneManager.autoKeystone: no focus call before or after), its byte "
                 + "returned", Sequences.autoKeystone(f) == 1 && f.log.equals(List.of("autoKst()")));
@@ -1385,6 +1437,67 @@ public final class ProjectorTest {
         return m;
     }
 
+    /**
+     * The autofocus card on the MT9681 app (2026-12-09): the vendor's focus callback from the app's start, one sink for
+     * the wall colour messages and the card, the core card through X50AfCard, the recipe carrying the core files.
+     */
+    static void afCard(File app, File gsi) throws Exception {
+        File src = new File(app, "src/org/lumen/x50/projector");
+        String appSrc = read(new File(src, "App.java")), wall = read(new File(src, "X50WallColor.java")),
+                ev = read(new File(src, "X50FocusEvents.java")), host = read(new File(src, "X50AfCard.java")),
+                seq = read(new File(src, "Sequences.java")),
+                recipe = read(new File(gsi, "vendors/xgimi/platforms/mt9681/app/LumenProjector.core"));
+        int create = appSrc.indexOf("public void onCreate()"), inst = appSrc.indexOf("X50FocusEvents.install(this);");
+        ok("af card: the focus callback is registered at the app's start", create >= 0 && inst > create
+                && appSrc.indexOf("X50FocusEvents.install(this);", inst + 1) < 0);
+        ok("af card: again at SCREEN_ON (new vendor binder)", appSrc.contains("X50FocusEvents.onScreenOn();"));
+        ok("af card: the wall colour start keeps the one sink", wall.contains("g.focusCallbackSet(X50FocusEvents::onEvent)")
+                && !wall.contains("focusCallbackSet(WallColor::onFocusEvent)"));
+        ok("af card: wall colour messages first, every other event to the card",
+                ev.indexOf("WallColor.onFocusEvent(type, value)") >= 0
+                        && ev.indexOf("WallColor.onFocusEvent(type, value)") < ev.indexOf("AfCardOverlay.onFocusEvent(type)")
+                        && ev.contains("AfCardOverlay.install(new X50AfCard(c));"));
+        ok("af card: the three sends through Sequences", host.contains("Sequences.afCardOpen(new Gmpf())")
+                && host.contains("Sequences.afCardClosed(new Gmpf())") && host.contains("Sequences.afStop(new Gmpf())")
+                && seq.contains("h.focusCardStatus(Hal.FOCUS_STATUS_CARD_OPEN);"));
+        ok("af card: the recipe takes the core card", recipe.contains("\nsrc/org/lumen/projector/AfCardOverlay.java\n")
+                && recipe.contains("\nsrc/org/lumen/projector/AfCardHost.java\n")
+                && recipe.contains("\nsrc/org/lumen/projector/AfAfter.java\n")
+                && recipe.contains("\nsrc/org/lumen/projector/AfCardWindow.java\n"));
+        // the auto keystone screen (2026-12-10): the core AkScreen takes 105 .. 118 before the card, answers through
+        // X50AkHost (Sequences.akShown = uiAkDisplay), draws the boards; the card stays off it
+        String ak = read(new File(src, "X50AkHost.java"));
+        ok("ak screen: installed at the start with this app's host", ev.contains("AkScreen.install(c, new X50AkHost());")
+                && ev.indexOf("AkScreen.install(c, new X50AkHost());") < ev.indexOf("register(0);"));
+        ok("ak screen: wall colour first, then the screen, then the card", ev.indexOf("WallColor.onFocusEvent(type, value)")
+                < ev.indexOf("if (AkScreen.onFocusEvent(type, value)) return;")
+                && ev.indexOf("if (AkScreen.onFocusEvent(type, value)) return;") < ev.indexOf("AfCardOverlay.onFocusEvent(type)"));
+        ok("ak screen: acks through Sequences on the HAL thread, boards, no standby", ak.contains("Sequences.akShown(g, type);")
+                && ak.contains("HalThread.post(") && ak.contains("@Override public boolean boards() { return true; }")
+                && ak.contains("@Override public boolean standby() { return false; }")
+                && seq.contains("    static void akShown(Hal h, int type) throws Exception {\n        h.uiAkDisplay(type);\n    }"));
+        ok("ak screen: no autofocus card over it", host.contains("@Override public boolean akActive() { return AkScreen.isActive(); }")
+                && host.contains("@Override public boolean screenTaken() { return AkScreen.isActive(); }"));
+        for (String f : new String[] {"AkHost", "AkSteps", "AkLayout", "AkBoards", "AkPatternSpec", "AkPatternRenderer",
+                "AkWarpView", "AkNotices", "AkScreen"}) {
+            ok("ak screen: the recipe takes ak/" + f, recipe.contains("\nsrc/org/lumen/projector/ak/" + f + ".java\n"));
+        }
+        String bridge = read(new File(src, "X50SetupBridge.java"));
+        ok("ak screen: Setup's picture step sees it and waits (first-run auto keystone)",
+                bridge.contains("b.putBoolean(\"akOverlay\", AkScreen.isActive());")
+                        && bridge.contains("if (AkScreen.isActive() || !KST_RUNNING.compareAndSet(false, true)) return err(\"busy\");")
+                        && countCode(bridge, "AkScreen.isActive()") == 4);
+        ok("ak screen: not the HalController host", !recipe.contains("ControllerAkHost") && !recipe.contains("ak/AkOverlay.java"));
+        ok("ak screen: its texts in every locale of the app", recipe.contains("\nres/values/strings_ak.xml\n")
+                && recipe.contains("\nres/values-zh-rTW/strings_ak.xml\n") && recipe.split("/strings_ak.xml\n", -1).length == 19);
+        ok("af card: the adapter has no window of its own (the core's AfCardWindow)", !host.contains("addView(")
+                && !host.contains("import android.view."));
+        // the idle time starts the screensaver on this family too (no IdleOwner here): lumen-system ScreensaverIdle once
+        ok("screensaver: the idle path is set once at the app's start", appSrc.contains(
+                "if (org.lumen.system.ScreensaverIdle.apply(this)) p.edit().putBoolean(\"idle_v1\", true).apply();")
+                && appSrc.indexOf("new Thread(this::screensaverAtIdleOnce, \"x50-screensaver-idle\").start();") > create);
+    }
+
     static void statics(File app, File gsi) throws Exception {
         File src = new File(app, "src/org/lumen/x50/projector");
         String gmpf = gmpfView(src);
@@ -1626,8 +1739,13 @@ public final class ProjectorTest {
                 && countCode(gmpf, "Call.SET_PUSH_PULL_SCREEN_ON_OFF") == 1);
         ok("keystone grid read / written in four-point mode only", gmpf.contains("p.writeByte((byte) Keystone.MODE_FOUR_POINT)")
                 && countCode(gmpf, "Keystone.requireFourPoint(g)") == 2);
-        ok("sendFocusStatus sends 44 only", gmpf.contains("p.writeByte((byte) Hal.FOCUS_STATUS_REMOTE_AF)")
-                && countCode(gmpf, "Call.SEND_FOCUS_STATUS") == 1);
+        ok("sendFocusStatus sends 44 (focus key) and the card's 4, 5, 3 only", gmpf.contains("p.writeByte((byte) Hal.FOCUS_STATUS_REMOTE_AF)")
+                && gmpf.contains("if (status != Hal.FOCUS_STATUS_CARD_OPEN && status != Hal.FOCUS_STATUS_CARD_CLOSED\n"
+                        + "                && status != Hal.FOCUS_STATUS_CARD_DONE) {\n            throw new IllegalArgumentException(")
+                && countCode(gmpf, "Call.SEND_FOCUS_STATUS") == 2);
+        ok("uiAkDisplay sends the step as an int, only through Hal.uiAkDisplay, under its argument spec",
+                gmpf.contains("call(Call.UI_AK_DISPLAY, p -> p.writeInt(type), p -> null);")
+                        && countCode(gmpf, "Call.UI_AK_DISPLAY") == 1);
         ok("correctKeystoneReset sends 0 only", gmpf.contains("call(Call.CORRECT_KEYSTONE_RESET, p -> p.writeByte((byte) 0)")
                 && countCode(gmpf, "Call.CORRECT_KEYSTONE_RESET") == 1);
         ok("switchKeystoneMode sends (0, 0) only", gmpf.contains("call(Call.SWITCH_KEYSTONE_MODE, p -> { p.writeInt(0); p.writeInt(0); }")
@@ -1672,7 +1790,7 @@ public final class ProjectorTest {
         String tvf = read(new File(ui, "TvFocus.java")), tok = read(new File(ui, "theme/Theme.java"));
         ok("lumen-ui TvFocus never sets eye protection", !tvf.contains("eyeSet(") && !tvf.contains("eyeSwitchSet"));
         ok("no own TvFocus copy; the recipe names lumen-ui; the users import it", !new File(src, "TvFocus.java").exists()
-                && Check.recipe(gsi, "g0111", "X50Projector").contains("\nmodule    lumen-ui\n")
+                && Check.recipe(gsi, "g0111", "LumenProjector").contains("\nmodule    lumen-ui\n")
                 && menuAct.contains("import org.lumen.ui.TvFocus;") && read(new File(src, "KeyReceiver.java")).contains("import org.lumen.ui.TvFocus;"));
         ok("one accent (D3): Theme.Color.LUMEN_BLUE #3B78E7, the menu and the icons use it",
                 tok.contains("LUMEN_BLUE = 0xFF3B78E7;") && tvf.contains("ACCENT = Theme.Color.LUMEN_BLUE")
@@ -1699,13 +1817,13 @@ public final class ProjectorTest {
         // the unclip fix) on the 1.1 line until their move onto lumen-ui is redone (core-menu merge of arch)
         for (String other : new String[] {"apps/eyeguard/src/org/lumen/x50/eyeguard/TvFocus.java",
                 "vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/TvFocus.java",
-                "apps/LumenFlasher/src/org/lumen/flasher/TvFocus.java", "apps/X50TvInput/src/org/lumen/tvinput/TvFocus.java"}) {
+                "apps/LumenFlasher/src/org/lumen/flasher/TvFocus.java", "apps/LumenTvInput/src/org/lumen/tvinput/TvFocus.java"}) {
             ok(other + ": gone, the app uses lumen-ui", !new File(gsi, other).exists());
         }
-        // the X50 TV input is the one HDMI input app (vendors/xgimi/platforms/mt9681/app/X50TvInput.layers): no X50 copy and no
+        // the X50 TV input is the one HDMI input app (vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers): no X50 copy and no
         // source picker, the inputs come from the Source key card (lumen-source) that the viewer and the SOURCE fallback open
         File zp = new File(gsi, "apps/tvinput/src/org/lumen/tvinput/InputPickerActivity.java");
-        ok("no source picker: no X50 copy of the app, none in the base", !new File(gsi, "apps/X50TvInput").exists() && !zp.exists());
+        ok("no source picker: no X50 copy of the app, none in the base", !new File(gsi, "apps/LumenTvInput").exists() && !zp.exists());
         String tvm = read(new File(gsi, "apps/tvinput/AndroidManifest.xml"));
         ok("TV input manifest: no picker activity", !tvm.contains("InputPickerActivity"));
         String hi = read(new File(gsi, "apps/tvinput/src/org/lumen/tvinput/HdmiInputs.java"));
@@ -1714,13 +1832,13 @@ public final class ProjectorTest {
         ok("SOURCE without the Google TV panel: the Source card", ops.endsWith("        openSourceOverlay(c);"));
         String pt = read(new File(gsi, "apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java"));
         ok("MENU in the viewer: the Source card", countCode(pt, "HdmiInputs.openSourceOverlay(this);") == 1);
-        File rcp = new File(gsi, "vendors/xgimi/platforms/mt9681/app/X50TvInput.layers");
+        File rcp = new File(gsi, "vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers");
         if (rcp.isFile()) {
             String rc = read(rcp);
             // the shared modules come from apps/tvinput/app.modules, the fragment the base recipe takes too
             String inc = "\ninclude   apps/tvinput/app.modules\n";
             String base = read(new File(gsi, "apps/tvinput/app.layers"));
-            ok("X50TvInput recipe: the base app with the base recipe's modules only (apps/tvinput/app.modules)",
+            ok("LumenTvInput recipe: the base app with the base recipe's modules only (apps/tvinput/app.modules)",
                     rc.contains("\nbase      apps/tvinput\n") && rc.contains(inc) && base.contains(inc)
                     && moduleLines(rc).isEmpty() && moduleLines(base).isEmpty());
         }
@@ -1734,7 +1852,7 @@ public final class ProjectorTest {
         ok("gear key receiver", mf.contains("android.intent.action.GLOBAL_BUTTON"));
         ok("setup bridge provider guarded by SETUP_BRIDGE", mf.contains("android:authorities=\"org.lumen.projector.setupbridge\"")
                 && mf.contains("android:permission=\"org.lumen.projector.permission.SETUP_BRIDGE\""));
-        // the shared protocol of every projector (X50Projector.core: core setup/SetupBridge), the X50 methods X50SetupBridge
+        // the shared protocol of every projector (LumenProjector.core: core setup/SetupBridge), the X50 methods X50SetupBridge
         ok("bridge checks the permission itself", read(new File(app.getParentFile(), "LumenProjector/core/src/org/lumen/projector/setup/SetupBridge.java"))
                 .contains("ctx.checkCallingPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED")
                 && read(new File(src, "X50SetupBridge.java")).contains("public final class X50SetupBridge extends SetupBridge {"));
@@ -1756,7 +1874,7 @@ public final class ProjectorTest {
                 && key.contains("            case COVER:\n                openCoverMenu(c, asked);"));
         ok("no EYE_PROTECTION_ON permission or receiver left", !mf.contains("EYE_PROTECTION_ON") && !mf.contains("EyeOnReceiver"));
         File egm = new File(gsi, "apps/eyeguard/AndroidManifest.xml");
-        if (egm.isFile()) ok("X50EyeGuard asks for no EYE_PROTECTION_ON", !read(egm).contains("EYE_PROTECTION_ON"));
+        if (egm.isFile()) ok("LumenEyeGuard asks for no EYE_PROTECTION_ON", !read(egm).contains("EYE_PROTECTION_ON"));
         ok("no menu key acts on a key begun with the screen off (the power key's rule is told and drops it)",
                 key.contains("        boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);")
                 && key.indexOf("        if (beganAsleep) return;") > key.indexOf("            X50Power.key(c, e, beganAsleep);")
@@ -1788,14 +1906,17 @@ public final class ProjectorTest {
                 && key.indexOf("if (FocusActivity.closeOnFocusKey()) return;", fk) > fk
                 && key.indexOf("if (FocusActivity.closeOnFocusKey()) return;", fk) < key.indexOf("TvFocus.toast(c, R.string.focusing", fk)
                 && key.indexOf("TvFocus.toast(c, R.string.focusing", fk) < key.indexOf("autoFocus(c);\n", fk)
-                && countCode(key, "FocusActivity.closeOnFocusKey()") == 1 && !r.contains("closeForAutofocus"));
+                && countCode(key, "FocusActivity.closeOnFocusKey()") == 1 && !key.contains("closeForAutofocus")
+                && countCode(r, "FocusActivity.closeForAutofocus()") == 1);
         ok("auto focus: a held lens stopped first, on the focus thread", key.contains(
                 "        Focuser.stop();\n        Focuser.run(\"auto\", () -> Sequences.autoFocus(new Gmpf()));"));
         ok("no 400 ms pulse left", !r.contains("focusStep") && !r.contains("Thread.sleep") && !r.contains("Thread::sleep"));
         String fa = read(new File(src, "FocusActivity.java"));
-        int cf = fa.indexOf("    static boolean closeOnFocusKey() {");
+        int cf = fa.indexOf("    private static boolean close(String why) {");
         String cfs = cf > 0 ? fa.substring(cf, fa.indexOf("\n    }\n", cf)) : "";
-        ok("closeOnFocusKey: true only for a shown overlay, which it finishes", cfs.contains(
+        ok("closeOnFocusKey / closeForAutofocus: one close", fa.contains("    static boolean closeOnFocusKey() {\n        return close(")
+                && fa.contains("    static void closeForAutofocus() {\n        close("));
+        ok("close: true only for a shown overlay, which it finishes", cfs.contains(
                 "if (!sShown || a == null || a.isFinishing()) return false;") && cfs.contains("a.finish();")
                 && cfs.indexOf("a.finish();") < cfs.indexOf("return true;") && !cfs.contains("Focuser.run(")
                 && !cfs.contains("autoFocus"));
@@ -1825,7 +1946,8 @@ public final class ProjectorTest {
         ok("auto keystone row: text from Menu.akResultKey, never the raw byte", menuAct.contains("show(r, str(Menu.akResultKey(v)));")
                 && !menuAct.contains("vendor_result") && !menuAct.contains("R.string.done) : "));
         String bridge = read(new File(src, "X50SetupBridge.java"));
-        ok("Setup's manual focus = the overlay", bridge.contains("return FocusActivity.open(app) ? ok() : err(\"busy\");"));
+        ok("Setup's manual focus = the overlay, not over the auto keystone screen",
+                bridge.contains("return !AkScreen.isActive() && FocusActivity.open(app) ? ok() : err(\"busy\");"));
         // t17 (X50_T16_PARITY B3): no power-on AF toggle offered to Setup (shared Z9X / HB Setup hides a missing name)
         ok("Setup bridge: MOVE_AK the only toggle, POWER_ON_AF neither offered nor accepted",
                 bridge.contains("if (!\"MOVE_AK\".equals(name)) return err(\"denied\");")
@@ -2046,14 +2168,14 @@ public final class ProjectorTest {
         ok("Gmpf logs every call result", tport.contains("                logCall(c, args, show(v));\n                return v;")
                 && countCode(tport, "logCall(c, args, \"error \" + e);") == 3 && tport.contains("logCall(c, args, \"unimplemented\");")
                 && gmpf.contains("        if (v instanceof Keystone.Grid) return \"corners\";\n        return super.show(v);"));
-        File eyeSrc = new File(gsi, "vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard");   // the XGIMI half of X50EyeGuard
+        File eyeSrc = new File(gsi, "vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard");   // the XGIMI half of LumenEyeGuard
         String eyeGmpf = read(new File(eyeSrc, "Gmpf.java"));
-        ok("X50EyeGuard Gmpf logs every call result through the same transport", eyeGmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> {")
-                && !eyeGmpf.contains("logCall(") && !eyeGmpf.contains("show(") && eyeGmpf.contains("private static final String TAG = \"X50Eye\";"));
+        ok("LumenEyeGuard Gmpf logs every call result through the same transport", eyeGmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> {")
+                && !eyeGmpf.contains("logCall(") && !eyeGmpf.contains("show(") && eyeGmpf.contains("private static final String TAG = \"LumenEye\";"));
         ok("HalLog: one class in lumen-hal, no app copy", new File(APPS, "../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java").isFile()
                 && !new File(src, "HalLog.java").exists() && !new File(eyeSrc, "HalLog.java").exists()
                 && !new File(APPS, "eyeguard/src/org/lumen/x50/eyeguard/HalLog.java").exists());
-        ok("X50Proj tag", gmpf.contains("private static final String TAG = \"X50Proj\";"));
+        ok("LumenProj tag", gmpf.contains("private static final String TAG = \"LumenProj\";"));
         ok("angles refresh only while the menu is in front", menuAct.contains("main.postDelayed(angleTick, Menu.ANGLE_REFRESH_MS);")
                 && menuAct.contains("        resumed = false;\n        main.removeCallbacks(angleTick);")
                 && menuAct.contains("if (showAngles() && resumed) main.postDelayed(angleTick, Menu.ANGLE_REFRESH_MS);"));
@@ -2123,8 +2245,8 @@ public final class ProjectorTest {
         ok("sleep or power off: never in Lumen OS Live (the core rule reads ro.gsid.image_running)",
                 coreRule.contains("if (s != null && !in.live()) {")
                 && coreRule.contains("return \"1\".equals(SystemProperties.get(\"ro.gsid.image_running\", \"\"));"));
-        ok("sleep or power off: the recipe takes the core rule (X50Projector.core), the X50-only copy in lumen-menu is gone",
-                read(new File(gsi, "vendors/xgimi/platforms/mt9681/app/X50Projector.core"))
+        ok("sleep or power off: the recipe takes the core rule (LumenProjector.core), the X50-only copy in lumen-menu is gone",
+                read(new File(gsi, "vendors/xgimi/platforms/mt9681/app/LumenProjector.core"))
                         .contains("src/org/lumen/projector/power/SleepRule.java\n")
                 && !new File(gsi, "apps/core/lumen-menu/src/org/lumen/menu/SleepRule.java").exists());
         ok("the persistent process listens for standby and cancels the timer",
@@ -2132,7 +2254,7 @@ public final class ProjectorTest {
                 && appSrc.contains("                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {\n                    SleepAlarm.cancelOnScreenOff(c);")
                 && mf.contains("android:persistent=\"true\""));
         // the allow list: rows == Gmpf Call list, codes == the X50 table by method name
-        List<String[]> allowed = tsv(new File(gsi, "devices/g0111/research/allowed_x50projector.tsv"));
+        List<String[]> allowed = tsv(new File(gsi, "devices/g0111/research/allowed_lumenprojector.tsv"));
         List<String[]> codes = tsv(new File(gsi, "devices/g0111/research/aidl_codes.tsv"));
         // x50-1338-menu: a fw: row (calls of only some firmwares) is checked against the table it names
         List<String[]> codes1338 = tsv(new File(gsi, "devices/g0111/research/aidl_codes_v1338.tsv"));
@@ -2175,7 +2297,7 @@ public final class ProjectorTest {
             if (row[1].equals("6")) ok("DisplayManager 6 with 1..11 only", row[4].equals("args:1..11"));
         }
         ok("one 151 row", boostRows == 1);
-        ok("265 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
+        ok("266 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
                 + "and MotionDetectionManager 5 + t18 getAutoReverse 9 + t20 reset 11 / 63 / 88, light 6 / 7 / 152, zoom and "
                 + "shift 15 + core-menu-x50game game menu 12 + rs30-power light 168 / 27 / 28 / 67 / 66 + rs30-menu the RS30 "
                 + "picture rows, screen displacement and head 12 + x50-iris 199 / 200 + quick-3d-x50 3D 22 / 23 / 24 / 25 / 10 / "
@@ -2197,8 +2319,9 @@ public final class ProjectorTest {
                 + "HDR item GmTvManager 191 setHGiGMode + x50-game2-1128 the game menu's FreeSync item GmTvManager 172 + x50-game3-1128 the game menu's screen shift GmTvManager 151, 41, 171 + stamp-hdmi-1129 the vendor audio events GmAudioManager 1 setAudioCallback + x50fam-parity "
                 + "the TITAN rainbow reduction mode DisplayManager 206 / 204 + of1299-1203 the original frame's timing step "
                 + "of the TITAN v1.2.99 DisplayManager 49 and its toast read GmTvManager 132 + fftb-1207 the frame capture "
-                + "MtkVssCapture 1 / 2 / 6 / 12 + ebl-1207 Dynamic laser DisplayManager 116",
-                allowed.size() == 265);
+                + "MtkVssCapture 1 / 2 / 6 / 12 + ebl-1207 Dynamic laser DisplayManager 116 + rs30-ak-1210 the auto keystone "
+                + "screen's ack DisplayManager 68",
+                allowed.size() == 266);
         boolean md8 = false, md9 = false;
         for (String[] row : allowed) {
             if (row[0].equals("MotionDetectionManager") && row[1].equals("8")) {
@@ -2249,7 +2372,7 @@ public final class ProjectorTest {
             ok("strings folder values" + loc, sf.isFile());
             if (!sf.isFile()) continue;
             String s = read(sf) + aliasedNames(app);
-            // x50-hdmi: the HDMI / sound rows live in strings_hdmi.xml (texts reused from Z9xProjector / HbProjector);
+            // x50-hdmi: the HDMI / sound rows live in strings_hdmi.xml (texts reused from LumenProjector / LumenProjector);
             // a translatable="false" text of the default folder (row_earc "eARC") counts for every locale
             File hf = new File(app, "res/values" + loc + "/strings_hdmi.xml");
             ok("strings_hdmi.xml texts in values" + loc, Check.strings(hf).contains("<string "));
@@ -2257,7 +2380,7 @@ public final class ProjectorTest {
             for (String line : read(new File(app, "res/values/strings_hdmi.xml")).split("\n")) {
                 if (line.contains("translatable=\"false\"")) s += line;
             }
-            // t14 picture page: strings_picture.xml (texts reused from Z9xProjector / Play6Projector / HbProjector)
+            // t14 picture page: strings_picture.xml (texts reused from LumenProjector / LumenProjector / LumenProjector)
             File pf = new File(app, "res/values" + loc + "/strings_picture.xml");
             ok("strings_picture.xml texts in values" + loc, Check.strings(pf).contains("<string "));
             s += Check.strings(pf);
@@ -2273,7 +2396,7 @@ public final class ProjectorTest {
                     {"speed_switch", "strings_panel.xml", "panel_switch"},
                     {"speed_top_confirm", "strings_parity.xml", "game_top_speed_confirm"}}) {
                 String v = stringOf(gf, p[0]);
-                ok(p[0] + " = Z9xProjector " + p[2] + " in values" + loc, v != null && v.equals(stringOf(
+                ok(p[0] + " = LumenProjector " + p[2] + " in values" + loc, v != null && v.equals(stringOf(
                         z9xRes(gsi, "values" + loc, p[1]), p[2])));
             }
             // RS30 performance warning: the stock RS30 dialog's meaning (vents, 25 °C, not for long, wears out) in
@@ -2289,7 +2412,7 @@ public final class ProjectorTest {
             s += Check.strings(lf);
             for (String[] p : new String[][] {{"row_light", "panel_lamp"}, {"light_boost", "panel_boost"}}) {
                 String v = resolved(app, gsi, loc, "strings_light.xml", p[0]);
-                ok(p[0] + " = Z9xProjector " + p[1] + " in values" + loc, v != null && v.equals(stringOf(
+                ok(p[0] + " = LumenProjector " + p[1] + " in values" + loc, v != null && v.equals(stringOf(
                         z9xRes(gsi, "values" + loc, "strings_panel.xml"), p[1])));
             }
             File zf = new File(app, "res/values" + loc + "/strings_zoom.xml");
@@ -2299,7 +2422,7 @@ public final class ProjectorTest {
             ok("strings_stats.xml texts in values" + loc, Check.strings(tf).contains("<string "));
             s += Check.strings(tf);
             String st = stringOf(tf, "row_stats");
-            ok("row_stats = Z9xProjector stats_row in values" + loc, st != null && st.equals(stringOf(
+            ok("row_stats = LumenProjector stats_row in values" + loc, st != null && st.equals(stringOf(
                     z9xRes(gsi, "values" + loc, "strings_stats.xml"), "stats_row")));
             for (String k : need) ok("string " + k + " in values" + loc, s.contains("name=\"" + k + "\""));
             // t15: the short row values reuse existing translations (t14 live: the long texts broke the row layout)
@@ -2318,17 +2441,17 @@ public final class ProjectorTest {
             // t16: the ALLM row values are the Z9X panel's texts for the same stock choice
             for (String[] p : new String[][] {{"allm_signal", "panel_allm_signal"}, {"allm_device", "panel_allm_device"}}) {
                 String v = resolved(app, gsi, loc, "strings_hdmi.xml", p[0]);
-                ok(p[0] + " = Z9xProjector " + p[1] + " in values" + loc, v != null && v.equals(stringOf(
+                ok(p[0] + " = LumenProjector " + p[1] + " in values" + loc, v != null && v.equals(stringOf(
                         z9xRes(gsi, "values" + loc, "strings_panel.xml"), p[1])));
             }
             ok("no contrast enhancement text left in values" + loc, !s.contains("name=\"row_contrast_enhance\""));
             // t17: sound mode 3 is the stock AI mode, its text is the Z9X panel's "AI sound"
             String sa = resolved(app, gsi, loc, "strings.xml", "sound_ai");
-            ok("sound_ai = Z9xProjector panel_sound_ai in values" + loc, sa != null && sa.equals(stringOf(
+            ok("sound_ai = LumenProjector panel_sound_ai in values" + loc, sa != null && sa.equals(stringOf(
                     z9xRes(gsi, "values" + loc, "strings_panel.xml"), "panel_sound_ai")));
             // t18: the Auto placement radio is the Z9X panel's projection "Auto" (panel_proj_auto)
             String pa = resolved(app, gsi, loc, "strings.xml", "put_auto");
-            ok("put_auto = Z9xProjector panel_proj_auto in values" + loc, pa != null && pa.equals(stringOf(
+            ok("put_auto = LumenProjector panel_proj_auto in values" + loc, pa != null && pa.equals(stringOf(
                     z9xRes(gsi, "values" + loc, "strings_panel.xml"), "panel_proj_auto")));
             for (String gone : new String[] {"sound_auto", "row_power_on_af", "row_move_af", "sound_now"}) {
                 ok("no " + gone + " text left in values" + loc, !s.contains("name=\"" + gone + "\""));
@@ -2840,12 +2963,12 @@ public final class ProjectorTest {
                         + "        }, ms);\n")
                 && aiq.contains("            int r = check.call();\n")
                 && aiq.contains("        } catch (Exception e) {\n            Log.w(TAG, what + \": \" + e);"));
-        String unb = read(new File(gsi, "devices/g0111/research/unbanned_x50projector.tsv"));
+        String unb = read(new File(gsi, "devices/g0111/research/unbanned_lumenprojector.tsv"));
         int rows = 0;
         for (String l : unb.split("\n")) {
             if (l.startsWith("#") || l.trim().isEmpty()) continue;
             rows++;
-            ok("unbanned row for X50Projector only: " + l.split("\t")[2], l.startsWith("X50Projector\t"));
+            ok("unbanned row for LumenProjector only: " + l.split("\t")[2], l.startsWith("LumenProjector\t"));
         }
         ok("unbanned: exactly 11, 88, 3, 122, the lens memory 107-110 and the stock sleep's goToSleep and wakeUp", rows == 10
                 && unb.contains("\tPowerManager\t6\tgoToSleep\targs:0,0;4,2\t")
@@ -2860,7 +2983,7 @@ public final class ProjectorTest {
                 && unb.contains("\tSystemManager\t122\tpantiltElectricMove\targs:3..8,f:0\t"));
         String conf = "\n" + Check.descriptor(gsi, "devices/g0111/device.conf");
         ok("device.conf: hal_unbanned names the menu only",
-                conf.contains("\nhal_unbanned=apps/LumenProjector/host/activity:devices/g0111/research/unbanned_x50projector.tsv\n"));
+                conf.contains("\nhal_unbanned=apps/LumenProjector/host/activity:devices/g0111/research/unbanned_lumenprojector.tsv\n"));
         String man = read(new File(app, "AndroidManifest.xml"));
         int la = man.indexOf("android:name=\".LensActivity\"");
         ok("manifest: LensActivity, not exported", la > 0 && man.indexOf("android:exported=\"false\"", la) > la
@@ -2916,7 +3039,7 @@ public final class ProjectorTest {
             String zz = read(z1) + read(z2);
             for (String k : keys) {
                 String mine = str(zs, k), theirs = str(zz, k);
-                ok(d.getName() + "/" + k + " = Z9xProjector's", mine != null && mine.equals(theirs));
+                ok(d.getName() + "/" + k + " = LumenProjector's", mine != null && mine.equals(theirs));
             }
             ok(d.getName() + "/row_zoom_shift = zs_title", str(zs, "row_zoom_shift") != null && str(zs, "row_zoom_shift").equals(str(zs, "zs_title")));
         }

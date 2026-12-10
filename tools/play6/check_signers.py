@@ -6,7 +6,7 @@ Play 6 image and no APK in it is ever signed with a certificate a Z9X image trus
   check_signers.py [--cert PEM] [--apex-certs DIR] [--gms] [--jobs N] PATH...
       PATH: an APK or APEX (.apex, .capex), or a directory (every *.apk, *.apex and *.capex below it)
 
-Run by build_test.sh on every staged file (Play6Projector, Play6FrameworkOverlay, and the re-signed pinned
+Run by build_test.sh on every staged file (LumenProjector, LumenFrameworkOverlay, and the re-signed pinned
 APKs, base platform set and APEXes of sign_play6.py), and by sign_play6.py on its own output. Per APK: every
 certificate apksigner verify --print-certs reports (each signer, v1 to v3.1), plus the certificate lineage
 of a v3 signature (apksigner lineage --print-certs): an older certificate in the lineage is trusted like the

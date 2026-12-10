@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+
+import org.lumen.projector.AfCardOverlay;
+import org.lumen.projector.ak.AkScreen;
+import org.lumen.wallcolor.WallColor;
+
+/**
+ * The process's one vendor focus callback (ProjectorFocusManager 1 setFocusCallback, stock SystemUI
+ * ProjectorFocusManagerWrapper.initCallback at its start) and the one place its events go: the wall colour messages
+ * (11001) to lumen-wallcolor, then the auto keystone screen (core AkScreen: 105 .. 118, it says which it took), every
+ * other type to the autofocus card (core AfCardOverlay: 4 / 8 / 10 / 333 / 334 / 335 open it, 5 / 7 / 2 close it). Registered at the app's start, polled until the vendor answers, and again at
+ * SCREEN_ON when the vendor binder is new; the wall colour start registers the same sink.
+ * Before 2026-12-09 the callback came only with the first wall colour start, so the vendor's autofocus never saw
+ * its card and ended its camera passes after "wait ui open time out" (RS30 Ultra Max tester: close but never sharp).
+ */
+final class X50FocusEvents {
+    private static final String TAG = "LumenFocus";
+    /** As the AI picture start: poll every 2 s for up to 60 s while the vendor service comes up. */
+    static final long START_POLL_MS = 2_000;
+    static final long START_MAX_MS = 60_000;
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private X50FocusEvents() {}
+
+    /** App.onCreate: the auto keystone screen and the card answer through this app, then the callback is registered. */
+    static void install(Context c) {
+        AkScreen.install(c, new X50AkHost());
+        AfCardOverlay.install(new X50AfCard(c));
+        register(0);
+    }
+
+    /** SCREEN_ON: the callback again if the vendor restarted (a new binder); a no-op otherwise. */
+    static void onScreenOn() {
+        HalThread.post("focus callback screen on", g -> {
+            if (g.focusCallbackSet(X50FocusEvents::onEvent)) Log.i(TAG, "focus event callback registered again (new vendor binder)");
+        });
+    }
+
+    private static void register(long waited) {
+        HalThread.postDelayed("focus callback", g -> {
+            try {
+                g.focusCallbackSet(X50FocusEvents::onEvent);
+            } catch (Exception e) {
+                if (waited >= START_MAX_MS) {
+                    Log.w(TAG, "focus event callback: no vendor for " + START_MAX_MS / 1000 + " s: " + e);
+                    return;
+                }
+                register(waited + START_POLL_MS);
+                return;
+            }
+            Log.i(TAG, "focus event callback registered");
+        }, waited == 0 ? 0 : START_POLL_MS);
+    }
+
+    /** A vendor focus event, on a binder thread: only posts. */
+    static void onEvent(int type, String value) {
+        if (WallColor.onFocusEvent(type, value)) return;
+        MAIN.post(() -> {
+            try {
+                if (AkScreen.onFocusEvent(type, value)) return;
+            } catch (Throwable t) {
+                Log.w(TAG, "AkScreen.onFocusEvent(" + type + "): " + t);
+            }
+            try {
+                AfCardOverlay.onFocusEvent(type);
+            } catch (Throwable t) {
+                Log.w(TAG, "AfCardOverlay.onFocusEvent(" + type + "): " + t);
+            }
+        });
+    }
+}

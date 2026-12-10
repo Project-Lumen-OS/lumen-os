@@ -1,0 +1,14 @@
+# Recipe of the Lumen Store module Lumen HDR (apps/modules/lumen-hdr): the vendor
+# module of the platform (the built kernel module, its guard and the table of the kernel + display driver sets it was
+# proven on, assets/lumen_hdr/; its kernel/ folder is the kernel module's GPL-2.0 source, never part of the APK), the
+# shared look and icons (the Lumen two-pane page), then the module's own code. Not in any image: a release build is
+# signed with the Lumen module key on the Mac and published in the Store's catalog.
+app       LumenModuleHdr
+file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
+file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
+module    lumen-hdr-mt9681
+module    lumen-icons
+module    lumen-ui
+module    lumen-common-strings
+top       apps/modules/lumen-hdr
+skip      build/ test/ tools/ kernel/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

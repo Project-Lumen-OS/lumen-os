@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # test_build.sh CODENAME APP [OUT_APK]: compile check of a recipe-built app with a THROWAWAY test key (never the image
-# keys), the build suite of the Z9X HB projector app (tools/arch/suites.sh: goat_elegant HbProjector).
+# keys), the build suite of the Z9X HB projector app (tools/arch/suites.sh: goat_elegant LumenProjector).
 #   1. the fork rows of the model (tools/devices/check_forks.py --device CODENAME);
 #   2. the tree from the recipe into build/test_build/CODENAME.APP/assembled (tools/devices/assemble_app.py);
 #   3. build_apk.sh on it with a key pair generated once into build/testkey/ (RSA 2048, self-signed, a throwaway);

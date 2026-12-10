@@ -29,7 +29,7 @@ import org.lumen.projector.Family;
  * opens the 3D popup the same way. Nothing here can reach a HAL code that the quick panel itself cannot.
  */
 public final class PanelRequestReceiver extends BroadcastReceiver {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     public static final String ACTION = "org.lumen.projector.action.SHOW_PANEL";
 
     @Override

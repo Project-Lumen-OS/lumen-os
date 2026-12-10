@@ -596,7 +596,7 @@ public final class UpdaterActivity extends Activity {
     }
 
     /**
-     * The update runs, but the boot gate's check after it failed (z9x_ota.sh: unhealthy, no rollback
+     * The update runs, but the boot gate's check after it failed (lumen_ota_v1.sh: unhealthy, no rollback
      * possible any more): what was found in plain words, the rescue hint with a QR code to the guide, and
      * the gate's own words for support.
      */

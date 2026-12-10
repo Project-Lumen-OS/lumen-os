@@ -15,7 +15,7 @@ What each model gives (its data folder, `devices/<model>/overlays/framework/`, e
 
 | file | what |
 |---|---|
-| `AndroidManifest.xml` | the overlay's package, version and priority, and the model's notes. The APK name and package stay what the units have (`Z9xFrameworkKeysOverlay` / `org.lumen.overlay.framework`, `HbFrameworkOverlay` / `org.lumen.overlay.hb`, `Play6FrameworkOverlay` / `org.lumen.overlay.play6`, `X50PowerOverlay` / `org.lumen.x50.overlay.power`) |
+| `AndroidManifest.xml` | the overlay's package, version and priority, and the model's notes. The APK name and package stay what the units have (`LumenFrameworkOverlay` / `org.lumen.overlay.framework`, `LumenFrameworkOverlay` / `org.lumen.overlay.hb`, `LumenFrameworkOverlay` / `org.lumen.overlay.play6`, `LumenPowerOverlay` / `org.lumen.x50.overlay.power`) |
 | `res/values/config.xml` | the model's framework values (power key presses, assistant, screensaver, UI width, vendor apps to hide) |
 | `res/values/lumen_cec.xml` | the stock HDMI-CEC defaults, written by `tools/devices/cec_defaults.py` from `devices/_image/cec_defaults.tsv` |
 | `res/xml/global_keys.xml` | only a family whose projector app has another package (the MT9681 family: `org.lumen.x50.projector`) |
@@ -28,17 +28,17 @@ manifest, so one shared manifest with one comment would change the APK of every 
 
 Each model's recipe is four lines (the APK name is the model's):
 
-    app       X50PowerOverlay
+    app       LumenPowerOverlay
     include   apps/overlays/framework.layers
     feature   projector-keys          # not for a family with its own key routing
     top       {device}/overlays/framework
 
 `apps/overlays/framework.layers` holds the shared lines (this folder as the base, `test/` and notes skipped). The
-recipes: `vendors/<vendor>/lines/z9x/app/Z9xFrameworkKeysOverlay.layers` (G0082 and the RS 20 line),
-`vendors/<vendor>/platforms/mt9681/app/X50PowerOverlay.layers` (RS30, MIRA and AURA lines),
-`vendors/<vendor>/lines/x50/app/X50PowerOverlay.layers` (X50 Ultra, Ultra Max, TITAN: the same with one more base,
+recipes: `vendors/<vendor>/lines/z9x/app/LumenFrameworkOverlay.layers` (G0082 and the RS 20 line),
+`vendors/<vendor>/platforms/mt9681/app/LumenPowerOverlay.layers` (RS30, MIRA and AURA lines),
+`vendors/<vendor>/lines/x50/app/LumenPowerOverlay.layers` (X50 Ultra, Ultra Max, TITAN: the same with one more base,
 `lines/x50/overlays/framework-base`, the framework values these images had from their Z9X 1.0.9 image base),
-`devices/g0130/app/HbFrameworkOverlay.layers`, `devices/g0058/app/Play6FrameworkOverlay.layers`. A model's data folder
+`devices/g0130/app/LumenFrameworkOverlay.layers`, `devices/g0058/app/LumenFrameworkOverlay.layers`. A model's data folder
 never gives one of the shared files (`tools/devices/assemble_app.py` refuses a shadow without a fork row, and
 `test/power_menu_test.py` refuses a copy). `apps/app_dirs.tsv` maps the four APK names to this folder.
 
@@ -54,4 +54,4 @@ A new model of a known family needs nothing here. A new family adds its data fol
   `apps/core/lumen-source/test/check_source.py`: the key routing.
 - `tools/devices/test/resume_key_test.py`, `devices/g0111/test/x50_power_keys_test.sh`,
   `devices/g0111/test/x50_resume_key_test.py`: the power key values of each family.
-- `tools/play6/z9x_gate.sh`: the Z9X pin of `Z9xFrameworkKeysOverlay` rebuilds from the recipe.
+- `tools/play6/z9x_gate.sh`: the Z9X pin of `LumenFrameworkOverlay` rebuilds from the recipe.

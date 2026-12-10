@@ -35,7 +35,7 @@ import org.lumen.projector.hal.GmpfClient;
  *    (the first syllables would be lost anyway).
  */
 public final class PowerUi {
-    private static final String TAG = "Z9xPowerUi";
+    private static final String TAG = "LumenPowerUi";
     private static Context sApp;
     private static SafeHandler sWorker;
 

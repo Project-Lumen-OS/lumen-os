@@ -163,7 +163,7 @@ public final class HalSinkTest {
             C.ok(r + ": no own sink (PathSwitch)", Check.countCode(s, "HalSink.") == 0 && installs(s) == 1);
         }
         // no switch_end / switch_start written past HalSink anywhere in the apps
-        for (String app : new String[] {"vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/core", "apps/LumenProjector/host/activity", "vendors/xgimi/hal/mt9681-aidl", "apps/Play6Projector",
+        for (String app : new String[] {"vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/core", "apps/LumenProjector/host/activity", "vendors/xgimi/hal/mt9681-aidl", "apps/LumenProjector",
                 "vendors/xgimi/hal/play6-hidl"}) {
             List<File> files = new java.util.ArrayList<>();
             walk(new File(g, app + "/src"), files);

@@ -48,7 +48,7 @@ mut install_not_gms "$S" "$I" '!gms\tinstall\t0755\tsurfaceflinger\t{sys}/bin/su
 mut install_diag_only "$S" "$I" 'diag\tinstall\t0755\tsurfaceflinger\t{sys}/bin/surfaceflinger'
 mut install_wrong_path "$S" "$I" '*\tinstall\t0755\tsurfaceflinger\t{sys}/bin/surfaceflinger.lumen'
 mut install_mode_0644 "$S" "$I" '*\tinstall\t0644\tsurfaceflinger\t{sys}/bin/surfaceflinger'
-mut pack_before_install "$S" '*\tinstall\t0644\tplay6_early_mik.rc' '*\tpack\t{sys}\n*\tinstall\t0644\tplay6_early_mik.rc'
+mut pack_before_install "$S" '*\tinstall\t0644\tlumen_early_mik.rc' '*\tpack\t{sys}\n*\tinstall\t0644\tlumen_early_mik.rc'
 mut no_need "$S" '*\tneed\tsurfaceflinger\n' ''
 mut no_input_pin "$S" '*\tsha\tsurfaceflinger\t{SF_SHA}\n' ''
 mut no_type_check "$S" '*\tfile_type\tsurfaceflinger\t^ELF 32-bit LSB pie executable, ARM\n' ''

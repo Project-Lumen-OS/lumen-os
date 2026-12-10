@@ -20,7 +20,7 @@ own key (and so its code) as an alias: <string name="their_key">@string/lumen_x<
 
 A group is kept (known_dups.tsv) when its translations differ (another grammatical context, or a translation that
 still has to be agreed), when a place lacks locales (an app shows English for those), when a place is built without
-a recipe (LumenInfo, LumenKeyboard, LumenMiracast, Z9xTvInput's apps/tvinput) or the text has markup.
+a recipe (LumenInfo, LumenKeyboard, LumenMiracast, LumenTvInput's apps/tvinput) or the text has markup.
 Exit 0 green, 1 red, 2 usage.
 """
 import os

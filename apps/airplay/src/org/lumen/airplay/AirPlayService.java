@@ -82,7 +82,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class AirPlayService extends Service {
-    static final String TAG = "Z9xAirPlay";
+    static final String TAG = "LumenAirPlay";
 
     static final String ACTION_START = "org.lumen.airplay.action.START";
     static final String ACTION_RELOAD = "org.lumen.airplay.action.RELOAD";
@@ -1142,7 +1142,7 @@ public final class AirPlayService extends Service {
     // ------------------------------------------------------------------ MediaSession
 
     private void setupMediaSession() {
-        mediaSession = new MediaSession(this, "Z9xAirPlay");
+        mediaSession = new MediaSession(this, "LumenAirPlay");
         mediaSession.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { togglePlay(true); }
             @Override public void onPause() { togglePlay(false); }

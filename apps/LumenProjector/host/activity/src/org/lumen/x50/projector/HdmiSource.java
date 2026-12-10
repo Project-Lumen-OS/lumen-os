@@ -33,7 +33,7 @@ import android.util.Log;
  * port on the window gets the stock player's game mode close check (X50NonGameClose, core NonGameClose).
  */
 final class HdmiSource {
-    private static final String TAG = "X50Hdmi";
+    private static final String TAG = "LumenHdmi";
     static final String AUTHORITY = "org.lumen.tvinput.hdmistate";
     static final String PORTS_URI = "content://org.lumen.tvinput.hdmistate/ports";
     private static final Uri URI = Uri.parse("content://" + AUTHORITY);

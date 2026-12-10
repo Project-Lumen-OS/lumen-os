@@ -21,7 +21,7 @@ import java.util.Set;
  * lumen-hal: the one raw Binder path from a Lumen app to XGIMI's stable AIDL vendor services
  * "xgimi.hardware.gmpf.I*Manager/default" (format aidl). Transactions laid out as the stock Java proxies:
  * writeInterfaceToken + arguments -> transact -> readException + value. Taken from the two transports of
- * apps/eyeguard and apps/X50Projector (Gmpf), which were the same code (2026-11-10).
+ * apps/eyeguard and apps/LumenProjector (Gmpf), which were the same code (2026-11-10).
  *
  * Allow list: an app subclasses this class once (its Gmpf) with its own enum Call implementing {@link Method}. That enum
  * is the app's allow list (= devices/<c>/research/allowed_<app>.tsv, checked by tools/devices/check_aidl_hal.py on the
@@ -29,7 +29,7 @@ import java.util.Set;
  * sent. The subclass fixes every value a setter may carry; this class adds no call of its own beyond the two meta calls
  * of the guard. A Call with an argument range (Method.args, ArgSpec) is also refused here when its written words fall
  * outside that range (t20: the calls the owner unbanned for one app carry one each, stock analysis
- * unbanned_x50projector.tsv).
+ * unbanned_lumenprojector.tsv).
  *
  * Guard: before the first call on an interface getInterfaceVersion must be the app's version and getInterfaceHash a
  * hash its {@link HashRule} accepts on the running stock firmware (the base hash anywhere, an extra hash only on its

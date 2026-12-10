@@ -554,15 +554,6 @@ public enum FeatureId {
      * picture value per input, picture mode and signal type ({@link InputCopy}). A page of the menu's own rows.
      */
     PICTURE_INPUTS("picture.inputs", FeatureKind.PAGE),
-    /**
-     * The fold pages of the simple menu (2026-12-07, MenuSpec.FOLDS): the 3D options (the 3D mode and the
-     * three picture rows that hold in 3D), HDMI (range, EDID, CEC, the HDMI input options, a page of Connections)
-     * and Menu appearance (menu side, density, colour vision, a page of System). No profile names them: each is
-     * there where the profile has one of its rows.
-     */
-    PICTURE_3D_PAGE("picture.3d_page", FeatureKind.PAGE),
-    CONNECTIONS_HDMI("connections.hdmi", FeatureKind.PAGE),
-    SETTINGS_APPEARANCE("settings.appearance", FeatureKind.PAGE),
     /** Same settings on all inputs: a change of a picture value goes to every input (off = stock, {@link InputCopy}). */
     PICTURE_INPUTS_SAME("picture.inputs.same", FeatureKind.TOGGLE),
     /** Copy the values of this picture mode and signal type to every other input, with a question and an undo. */

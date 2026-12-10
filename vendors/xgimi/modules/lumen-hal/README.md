@@ -20,7 +20,7 @@ format aidl): `AidlTransport` and the paced call log `HalLog`. Taken on 2026-11-
   the dex (one transact site, here; the allow list in the app); `devices/g0111/image/x50_apk_check.py` reads the
   allow list from the dex.
 
-Consumers: X50EyeGuard (8 calls), X50Projector (the menu) and the HB projector app (aidl-gmpf `AidlWire`, since
+Consumers: LumenEyeGuard (8 calls), LumenProjector (the menu) and the HB projector app (aidl-gmpf `AidlWire`, since
 2026-11-25: the HB rules as the family hooks `replyError` (ReplyException for a delivered failure), `closesOnFailedGuard`,
 `watchesDeath` / `vendorDied`, the stable parcelables of its calls through `proxyCall` with `Out` / `In`, the callbacks
 it registers at every connect through `sendCallback`; the X50 family keeps the defaults). `LumenInfo` HbGmpf (a

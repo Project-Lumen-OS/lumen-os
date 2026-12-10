@@ -34,9 +34,9 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KEEPER_RC = "apps/core/lumen-report/image/lumen_report.rc"
-# the Z9X 1.0.9 base image (build/lumen_v1-1.0.9 tar): tools/lumen_v1.sh RCS, z9x_diag.rc, z9x_power*.rc, OTA_RC ...
+# the Z9X 1.0.9 base image (build/lumen_v1-1.0.9 tar): tools/lumen_v1.sh RCS, lumen_diag.rc, z9x_power*.rc, OTA_RC ...
 # (the .rc files of the old overlay/v1, by layer since the architecture cleanup 5a: tools/dev/proof/maps/arch-5a.tsv)
-BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/z9x_pwm_early.rc", "devices/g0130/image/z9x_power_cec.rc",
+BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_early.rc", "devices/g0130/image/lumen_power_cec.rc",
               "vendors/*/image/nui_fifo.rc", "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc",
               "devices/g0082/image/z9x_uires/*.rc", "release/ota/image/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
@@ -101,9 +101,9 @@ EXEC_START = {"update_verifier"}
 EXEC = {
     "/system/bin/lumen_gmsprops apply": "exec_background: applies the GMS check-in props once",
     "/system/bin/lumen_gmsprops restart": "exec_background: restarts the GMS processes once",
-    "/system/bin/sh /system/etc/xgimi/z9x_poweroff.sh": "exec at a real power-off: init waits for it",
+    "/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh": "exec at a real power-off: init waits for it",
     "/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko": "exec: loads one kernel module, init waits",
-    "/system/bin/sh /system/etc/z9x/z9x_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
+    "/system/bin/sh /system/etc/z9x/lumen_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh load": "exec at post-fs-data: puts the carried XGIMI picture store "
         "in place once (well under 1 MiB) before the vendor opens it, init waits",
@@ -113,9 +113,9 @@ EXEC = {
         "the last boot's logs aside and puts the carried Wi-Fi networks in place once, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_wbtable.sh": "exec at post-fs-data: copies the unit's laser tables once, "
                                                          "init waits",
-    "/system/bin/sh /system/etc/z9x/z9x_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
-    "/system/bin/sh /system/etc/z9x/z9x_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
-    "/system/bin/sh /system/etc/z9x/z9x_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
+    "/system/bin/sh /system/etc/z9x/lumen_ota_v1.sh count": "exec at post-fs-data: counts the boot try, init waits",
+    "/system/bin/sh /system/etc/z9x/lumen_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
+    "/system/bin/sh /system/etc/z9x/lumen_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
     "/system/bin/sh /system/etc/z9x/z9x_gapps.sh": "exec at post-fs-data: binds the Google apps, init waits",
 }
 
@@ -235,7 +235,7 @@ MUTANTS = [
     ("keeper not a number", KEEPER_RC, "    oom_score_adjust 800\n", "    oom_score_adjust high\n"),
     ("nui reader killable", "vendors/xgimi/image/nui_fifo.rc", "    oom_score_adjust -1000\n\nservice z9x_nuihold",
      "    oom_score_adjust 0\n\nservice z9x_nuihold"),
-    ("stock nativeui changed", "devices/g0111/image/x50_nui.rc", "    class main\n    oneshot\n",
+    ("stock nativeui changed", "devices/g0111/image/lumen_nui.rc", "    class main\n    oneshot\n",
      "    class main\n    oneshot\n    oom_score_adjust 0\n"),
     ("short helper restarted", "apps/core/lumen-signal/image/lumen_hdmirx.rc", "    oneshot\n", ""),
     ("new daemon, no decision", KEEPER_RC, "service lumen_logkeep ",

@@ -5,15 +5,15 @@
   (README.md: which stock X50 call each row sends), the remote keys, the sleep timer, the Setup bridge, plus the remote
   pairing of the shared remote module apps/core/lumen-remote (RemotePairing, host X50RemoteHost). X50 image only.
   NOT org.lumen.projector on purpose (Lumen TV input and Setup change behaviour when that package exists, dev-x50.md).
-  t12: android.uid.system, like HbProjector on the HB: the X50 image's framework and platform set are re-signed with the
+  t12: android.uid.system, like LumenProjector on the HB: the X50 image's framework and platform set are re-signed with the
   g0111 platform key (devices/g0111/image/sign_x50_base.py), which also signs this app, so it is a platform app
   (SELinux system_app; DEVICE_POWER / INJECT_EVENTS for the sleep timer, REAL_GET_TASKS for the eye-protection check,
   WRITE_SECURE_SETTINGS for the device name, the persist.sys.humandetect.enable write of the stock eye switch and its
   boot sync to the vendor's switch 62).
   BLUETOOTH_SCAN / BLUETOOTH_CONNECT stay in /system/product/etc/default-permissions/x50-projector.xml as well.
-  It defines the Setup bridge permission SETUP_BRIDGE (signature; Z9xProjector, its definer on the Z9X, is not in this
+  It defines the Setup bridge permission SETUP_BRIDGE (signature; LumenProjector, its definer on the Z9X, is not in this
   image; only ONE package may define it) and serves org.lumen.projector.setupbridge (Setup's Picture step).
-  The projector HAL is reached only through Gmpf (allow list devices/g0111/research/allowed_x50projector.tsv).
+  The projector HAL is reached only through Gmpf (allow list devices/g0111/research/allowed_lumenprojector.tsv).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.x50.projector"
@@ -41,7 +41,7 @@
 
     <uses-permission android:name="org.lumen.projector.permission.SETUP_BRIDGE" />
     <!-- Lumen Home's projector contract (apps/home proj/ProjectorBridge + ProjectorTarget: Home talks to this app on
-         the X50): the three signature permissions Z9xProjector defines on the Z9X, defined here (no org.lumen.projector
+         the X50): the three signature permissions LumenProjector defines on the Z9X, defined here (no org.lumen.projector
          in this image). PanelReceiver, SourceReceiver, StandbyStateProvider. -->
     <permission
         android:name="org.lumen.projector.permission.SHOW_PANEL"
@@ -119,7 +119,7 @@
             android:noHistory="true"
             android:taskAffinity="org.lumen.x50.projector.quickmenu"
             android:theme="@style/MenuTheme" />
-        <!-- The old menu: only over X50EyeGuard's cover now, opened on its eye-protection row (KeyReceiver.openMenu). -->
+        <!-- The old menu: only over LumenEyeGuard's cover now, opened on its eye-protection row (KeyReceiver.openMenu). -->
         <activity
             android:name=".MenuActivity"
             android:exported="false"
@@ -368,5 +368,27 @@
             android:taskAffinity="org.lumen.projector.textedit"
             android:windowSoftInputMode="stateAlwaysVisible|adjustNothing"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <!-- Lumen Core (apps/core/lumen-core): the one door of Lumen Store modules into
+             the projector. Only apps holding org.lumen.permission.CORE call it (this image's platform-signed apps and
+             apps signed by the Lumen module key); the Core checks the permission and the caller's signer on every call. -->
+        <provider
+            android:name="org.lumen.core.android.LumenCoreProvider"
+            android:authorities="org.lumen.core"
+            android:exported="true"
+            android:permission="org.lumen.permission.CORE" />
     </application>
+    <!-- Lumen Core's permissions (apps/core/lumen-core): CORE binds the Core, granted to this image's platform-signed
+         apps (signature) and to apps signed by the Lumen module key (knownSigner, the digests of
+         res/values/lumen_core_certs.xml); MODULE_HOST guards a module's row provider, so only the platform-signed apps
+         (this menu, Lumen Store) read and write module rows. QUERY_ALL_PACKAGES (normal): the Core finds the
+         installed modules (ModuleScan) and calls their row providers. -->
+    <permission
+        android:name="org.lumen.permission.CORE"
+        android:protectionLevel="signature|knownSigner"
+        android:knownCerts="@array/lumen_core_module_certs" />
+    <permission
+        android:name="org.lumen.permission.MODULE_HOST"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.lumen.permission.MODULE_HOST" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 </manifest>

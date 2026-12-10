@@ -26,7 +26,7 @@ import org.lumen.remote.RemotePairing;
  * thread; before install a "remote" event is sent on the caller's thread (RemotePairing's own).
  */
 public final class SetupEvents {
-    private static final String TAG = "P6Bridge";
+    private static final String TAG = "LumenBridge";
     public static final String ACTION = "org.lumen.projector.action.SETUP_STATE";
     /** Signature permission of the bridge (defined by this app). */
     public static final String PERMISSION = SetupBridgeProvider.PERMISSION;

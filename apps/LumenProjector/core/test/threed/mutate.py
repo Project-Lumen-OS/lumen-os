@@ -63,8 +63,10 @@ MUTANTS = [
      "ROUND_TILES = {THEME, GENERAL, FeatureId.NETWORK};"),
     ("3D not a Picture row", M + "MenuSpec.java", "FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D,\n",
      "FeatureId.PICTURE_ANTI_RBE_MODE,\n"),
-    # (the default quick menu is the simple menu's two rows since menu-1207, QuickDefaults takes spec.quickRound: the 3D
-    # round tile is in the catalogue only, so no mutant of the runtime round row there)
+    # the controller's card is QuickDefaults.of(spec, tilePresent) since the quick menu editor
+    ("the controller ignores the runtime round row", M + "quick/QuickDefaults.java",
+     "for (MenuSpec.Tile t : spec.roundRow(usable)) {",
+     "for (MenuSpec.Tile t : spec.round) if (usable.test(t.id)) {"),
     # ---- the popup and the tile state
     ("no 3D popup", P + "MenuController.java", "        if (has(FeatureId.PICTURE_3D)) threeDPopup();\n", ""),
     ("the popup marks nothing", P + "MenuController.java", "td.get(i).setChecked(opts.get(i).equals(now));",

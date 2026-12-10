@@ -11,7 +11,7 @@ import org.lumen.projector.source.TifHdmiState;
 
 /** Z9X HAL reads the menu sections check right before a write (HAL thread). */
 public final class Z9xHalReads {
-    private static final String TAG = "Z9xFeatures";
+    private static final String TAG = "LumenFeatures";
     private static final long GAME_OPTION_WAIT_MS = 6_000, GAME_OPTION_POLL_MS = 100;
 
     private Z9xHalReads() {}

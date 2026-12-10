@@ -38,7 +38,7 @@ import java.util.List;
  * rear projection on the Z9X). QpdPanel owns the page stack and the keys; this view only shows them.
  */
 final class QpdAll extends ViewGroup {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
 
     private final QpdPanel panel;
     private final LinearLayout railCard;

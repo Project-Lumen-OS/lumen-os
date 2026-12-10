@@ -23,7 +23,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 final class Dacp {
-    private static final String TAG = "Z9xAirPlay.Dacp";
+    private static final String TAG = "LumenAirPlay.Dacp";
 
     private final NsdManager nsd;
     private final ExecutorService exec = Executors.newSingleThreadExecutor(r -> {

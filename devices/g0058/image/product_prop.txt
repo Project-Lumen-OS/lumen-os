@@ -57,7 +57,7 @@ ro.lumen.home.cec_names=1
 
 # ---- experiments, test builds only (D 6.1, plan section 4): every line below starts with '#expN ', so it is a
 # comment. tools/play6/compose.sh --exp[=N,...] removes that prefix for the chosen experiments only (--exp
-# alone = 1, 2, 3 and 5). EXP-2 and EXP-3 are overlay/play6/play6_perf.rc.
+# alone = 1, 2, 3 and 5). EXP-2 and EXP-3 are overlay/play6/lumen_perf.rc.
 # EXP-1 (D item 9): SurfaceFlinger skips the start-up shader priming: tests whether the 4.5 s WaitForDisplay
 # of t10 is SurfaceFlinger's main thread waiting for RenderEngine. Shaders then compile on first use.
 #exp1 service.sf.prime_shader_cache=0

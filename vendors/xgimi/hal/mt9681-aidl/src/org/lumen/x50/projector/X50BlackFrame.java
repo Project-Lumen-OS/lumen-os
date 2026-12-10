@@ -30,7 +30,7 @@ final class X50BlackFrame {
      * back first ({@code bootStart}: the first start of this boot, where the light comes on once when the option is on).
      */
     static void install(PictureHold.Store store, BlackFrameRun run, Executor hal, boolean bootStart) {
-        sOption = new BlackFrame.Option(store);
+        use(store);                             // as stored: the user's own choice, nothing stored = off (BlackFrame.Option)
         sRun = run;
         sHal = hal;
         Thread.setDefaultUncaughtExceptionHandler(run.onCrash(Thread.getDefaultUncaughtExceptionHandler()));
@@ -39,7 +39,7 @@ final class X50BlackFrame {
         if (sOption.on() && sAwake) run.start();
     }
 
-    /** The option's store alone, no session (host tests; null = reads off, takes nothing). */
+    /** The option's store alone, no session (an app start; host tests; null = reads off, takes nothing). */
     static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); }
 
     /** The row: on or off. */

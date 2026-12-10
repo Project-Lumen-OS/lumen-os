@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- t14 picture page. Texts reused from Z9xProjector / Play6Projector / HbProjector under the
+<!-- t14 picture page. Texts reused from LumenProjector / LumenProjector / LumenProjector under the
      same meaning (and their translations); new here: pm_soft, pm_isf_day, pm_isf_night, pm_bright (RS30, the stock
      image_set_bright_mode). The performance warning (RS30) says what the stock RS30 dialog says (vents, 25 °C, not for
      long, overheating shortens its life), its OK is the shared "Turn on". The iris refusals (stock newsettings
-     SettingMutexManager toasts): office = the shared office text, performance = Z9xProjector rules_not_performance,
+     SettingMutexManager toasts): office = the shared office text, performance = LumenProjector rules_not_performance,
      iris_not_picture_mode new (the RS30 vendor rule, stock SystemUI display_aperture_blocked_by_picmode_tip). -->
 <resources>
     <string name="row_picture_mode">@string/lumen_picture_mode</string>

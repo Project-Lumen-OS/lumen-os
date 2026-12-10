@@ -83,9 +83,47 @@ def row(key):
     return None
 
 
-def chain(path):
-    """the fixes of one base file in the order they apply"""
-    return [r for r in rows() if r["path"] == path]
+def chains(path):
+    """the fix chains of one base file: its rows in table order, each on the result of the row above; the file's first
+    fix pinned on another dex starts another chain, the same fixes written for another build of the file (a base this
+    tree builds with other LineageOS patch sets, e.g. TvSettings with lineage/patches/settings); any other row not on
+    the result above is refused"""
+    out = []
+    for r in rows():
+        if r["path"] != path:
+            continue
+        if out and out[-1][-1]["out"] == r["base"]:
+            out[-1].append(r)
+        elif not out or r["id"] == out[0][0]["id"]:
+            out.append([r])
+        else:
+            raise Stop(f"{path}: fix {r['id']} is pinned on {r['base'][:16]}, not on the result of the row above "
+                       f"({out[-1][-1]['out'][:16]}); another chain starts with the file's first fix {out[0][0]['id']}")
+    return out
+
+
+def chain(path, dex=None):
+    """the fixes of one base file in the order they apply: the chain written for the dex bytes (its first base pin), the
+    first chain without dex or when none is (fixed_dex then stops on it with the port message)"""
+    cs = chains(path)
+    if not cs:
+        return []
+    if dex is not None:
+        have = sha256(dex)
+        for c in cs:
+            if c[0]["base"] == have:
+                return c
+    return cs[0]
+
+
+def dex_file(r, out_dir=None):
+    """where the patched classes.dex of row r is built: <id>/classes.dex for the first chain of its file, <id>/<first 16
+    hex of its base pin>/classes.dex for another chain (one fix id, several base builds)"""
+    out_dir = out_dir or DEX_DIR
+    first = chains(r["path"])[0]
+    if any(x["id"] == r["id"] and x["base"] == r["base"] for x in first):
+        return os.path.join(out_dir, r["id"], DEX)
+    return os.path.join(out_dir, r["id"], r["base"][:16], DEX)
 
 
 def run(cmd, **kw):
@@ -389,8 +427,9 @@ def build(fid, base_apk, out_dir=DEX_DIR):
     if not r or r["id"] != fid:
         raise Stop(f"no fix {fid} in patches.tsv")
     dex, xml = apk_dex(base_apk), apk_manifest(base_apk)
-    for prev in chain(r["path"]):
+    for prev in chain(r["path"], dex):
         if prev["id"] == fid:
+            r = prev
             break
         dex = open(fixed_dex(prev, dex, out_dir), "rb").read()
         xml = fixed_manifest(prev, xml)
@@ -440,11 +479,11 @@ def build_dex(r, dex, out_dir=DEX_DIR):
               f"{uses} uses by the other classes kept, patched classes.dex {got}")
         if r["out"] != PENDING and got != r["out"]:
             raise Stop(f"patched classes.dex {got}, patches.tsv pins {r['out']} (another toolchain? see README)")
-        dst = os.path.join(out_dir, fid)
-        os.makedirs(dst, exist_ok=True)
-        shutil.copyfile(w("out.dex"), os.path.join(dst, DEX + ".part"))
-        os.replace(os.path.join(dst, DEX + ".part"), os.path.join(dst, DEX))
-        return os.path.join(dst, DEX), got
+        target = dex_file(r, out_dir) if r["out"] != PENDING else os.path.join(out_dir, fid, r["base"][:16], DEX)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(w("out.dex"), target + ".part")
+        os.replace(target + ".part", target)
+        return target, got
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -540,7 +579,7 @@ def fixed_dex(r, dex, out_dir):
     if have != r["base"]:
         raise Stop(f"{r['path']}: classes.dex {have}, the fix {r['id']} is written for {r['base']} (a new base: port the "
                    "fix again or drop the row)")
-    p = os.path.join(out_dir, r["id"], DEX)
+    p = dex_file(r, out_dir)
     if not os.path.isfile(p):
         build_dex(r, dex, out_dir)
     data = open(p, "rb").read()
@@ -551,10 +590,10 @@ def fixed_dex(r, dex, out_dir):
 
 def patched_apk(path, apk, work, dex_dir=None):
     """The base file path (image path) of apk: None without a fix, else the copy with every fix of its chain in work."""
-    fixes = chain(path)
-    if not fixes:
+    if not chains(path):
         return None
     data, xml = apk_dex(apk), apk_manifest(apk)
+    fixes = chain(path, data)
     base_xml = xml
     for r in fixes:
         data = open(fixed_dex(r, data, dex_dir or DEX_DIR), "rb").read()

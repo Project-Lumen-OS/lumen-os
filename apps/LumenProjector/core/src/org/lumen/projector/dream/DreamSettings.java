@@ -45,7 +45,7 @@ import org.lumen.system.ScreensaverDreams;
  * Lumen default (900000) becomes it once (marker hb_delay_stock_v1, applyDefaultsOnce step 3, Family.DREAM_DEFAULT_NEVER).
  */
 public final class DreamSettings {
-    private static final String TAG = "Z9xDream";
+    private static final String TAG = "LumenDream";
 
     /** Our dream. */
     public static final ComponentName CLOCK =

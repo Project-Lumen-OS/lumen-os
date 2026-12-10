@@ -5,7 +5,7 @@
 # host (image.conf host; Linux: the xattrs and labels are real there). Run on the Mac after
 # 'bash tools/image/compose.sh g0111 tN stage':
 #   bash devices/g0111/test/x50_verify_negtest.sh tN
-# On the Mac: two APKs of X50EyeGuard signed with the AOSP test key (apps/sdk), one unchanged, one with a
+# On the Mac: two APKs of LumenEyeGuard signed with the AOSP test key (apps/sdk), one unchanged, one with a
 # HAL call more (DisplayManager 61, not allowed). On the host, in ~/<remote_dir>/negtest-tN (removed at the end), each case is a
 # hard-link copy of ~/<remote_dir>/x50-tN-net/root (cp -al: the staged tree itself is never changed) and a copy of
 # ~/<remote_dir>/in, with one change, checked by the staged verify.py and verify.tsv against the mounted base image:
@@ -20,11 +20,11 @@
 #   z9x_app      (t12) a Z9X-platform-signed APK of the base (SettingsProvider) put back over its signed copy: refused
 #   uffd_false   the product build.prop says ro.dalvik.vm.enable_uffd_gc=false (the stock X50's value): refused, an
 #                ART property differs from the base and the boot image is compiled for the userfaultfd GC
-#   logd_reinit  (t17) x50_netadb.rc (tree and IN) gets t16's size properties + logd --reinit back: refused (Android
+#   logd_reinit  (t17) lumen_netadb_logsize.rc (tree and IN) gets t16's size properties + logd --reinit back: refused (Android
 #                14 logd ignores the properties and a reinit sets 256 KiB again)
-#   tvinput_base (t17) the base's re-signed Z9xTvInput.apk instead of the X50 build: refused, not IN/stage/X50TvInput.apk
-#   setup_base   the base's re-signed 1.0.9 Z9xSetup.apk instead of the tree's Lumen Setup: refused, not IN/stage/Z9xSetup.apk
-#   setup_old    the same 1.0.9 copy also staged as IN/stage/Z9xSetup.apk: refused, no theme step (not this tree's Setup)
+#   tvinput_base (t17) the base's re-signed LumenTvInput.apk instead of the X50 build: refused, not IN/stage/LumenTvInput.apk
+#   setup_base   the base's re-signed 1.0.9 LumenSetup.apk instead of the tree's Lumen Setup: refused, not IN/stage/LumenSetup.apk
+#   setup_old    the same 1.0.9 copy also staged as IN/stage/LumenSetup.apk: refused, no theme step (not this tree's Setup)
 #   bootanim_base  the base's 1.0.9 boot animation (no sound) in tree and IN: refused, no part0/audio.wav
 #   bootanim_deflated  the animation re-zipped with deflated entries (tree and IN): refused, entries not Stored
 # No key is read (test key only), nothing signed with the X50 key leaves the Mac, nothing of the X50 image changes.
@@ -38,10 +38,10 @@ W=$(mktemp -d "${TMPDIR:-/tmp}/x50_negtest.XXXXXX") && W=$(cd "$W" && pwd) || ex
 trap 'rm -rf "$W"' EXIT
 retry() { local i; for i in 1 2 3 4 5 6; do "$@" && return 0; sleep 10; done; return 1; }
 for n in testkey fifth; do
-  # the two halves of X50EyeGuard (vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers)
+  # the two halves of LumenEyeGuard (vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers)
   cp -R "$G/apps/eyeguard" "$W/app_$n"; cp -R "$G/vendors/xgimi/apps/eyeguard/." "$W/app_$n/"
   rm -rf "$W/app_$n/build" "$W/app_$n/test" "$W/app_$n/README.md"
-  # the source modules of devices/g0111/app/X50EyeGuard.layers (their src/ only)
+  # the source modules of devices/g0111/app/LumenEyeGuard.layers (their src/ only)
   cp -R "$G/apps/core/lumen-ui/src/." "$G/vendors/xgimi/modules/lumen-hal/src/." "$W/app_$n/src/"
 done
 python3 -B - "$W/app_fifth/src/org/lumen/x50/eyeguard/GmpfCall.java" <<'PY' || exit 1
@@ -63,7 +63,7 @@ O=$HOME/$RD; T=$O/x50-$V-net; N=$O/negtest-$V
 [ -f "$T/STAGE_INFO.txt" ] && [ -d "$T/root" ] || { echo "negtest: no staged tree $T (compose.sh g0111 $V stage first)"; exit 1; }
 BID=$(sed -n 's/^bid=//p' "$T/STAGE_INFO.txt")
 LBL=u:object_r:system_file:s0
-APP=system/app/X50EyeGuard/X50EyeGuard.apk
+APP=system/app/LumenEyeGuard/LumenEyeGuard.apk
 cleanup() { mountpoint -q "$N/mnt_base" && sudo umount "$N/mnt_base"; sudo rm -rf "$N"; }
 trap cleanup EXIT
 mkdir -p "$N/mnt_base"; mv "$O/negtest-$V.in/"*.apk "$N/" && rmdir "$O/negtest-$V.in"
@@ -85,7 +85,7 @@ check() {  # name want-rc text...
   if [ $ok = 1 ]; then PASS=$((PASS + 1)); echo "ok   $n (exit $rc)"; else FAIL=$((FAIL + 1)); echo "FAIL $n (exit $rc)"; tail -n 8 "$N/$n.log" | sed 's/^/     | /'; fi
   sudo rm -rf "$N/c_$n"
 }
-TK=$N/testkey.apk; FIVE=$N/fifth.apk; REAL=$O/in/stage/X50EyeGuard.apk
+TK=$N/testkey.apk; FIVE=$N/fifth.apk; REAL=$O/in/stage/LumenEyeGuard.apk
 prep unchanged; check unchanged 0 "verify: OK" "HAL app $APP" "verify: platform set g0111" "0 on the Z9X platform key" \
   "verify: ART ro.dalvik.vm.enable_uffd_gc=true, boot image and services.odex concurrent-copying=false"
 # the stock X50's value in the image: refused (a property differs from the base; the boot image is the uffd one)
@@ -98,12 +98,12 @@ f = open(p, "r+"); f.truncate(0); f.write(s.replace(o, "ro.dalvik.vm.enable_uffd
 sudo mv "$P.new" "$P"
 check uffd_false 1 "ART / dexopt / zygote properties differ from the base: ro.dalvik.vm.enable_uffd_gc 'true' -> 'false'" \
   "system/framework/arm64/boot.oat is compiled for the userfaultfd GC (concurrent-copying=false), but ro.dalvik.vm.enable_uffd_gc=false"
-prep testkey; setfile "$N/c_testkey/root" "$APP" "$TK"; cp "$TK" "$N/c_testkey/in/stage/X50EyeGuard.apk"
+prep testkey; setfile "$N/c_testkey/root" "$APP" "$TK"; cp "$TK" "$N/c_testkey/in/stage/LumenEyeGuard.apk"
 check testkey 1 "(the one HAL app): v2 signer certificate" "(the one HAL app): v3 signer certificate"
-prep fifth_call; setfile "$N/c_fifth_call/root" "$APP" "$FIVE"; cp "$FIVE" "$N/c_fifth_call/in/stage/X50EyeGuard.apk"
+prep fifth_call; setfile "$N/c_fifth_call/root" "$APP" "$FIVE"; cp "$FIVE" "$N/c_fifth_call/in/stage/LumenEyeGuard.apk"
 check fifth_call 1 "(the one HAL app): the calls are" "'DisplayManager', 61, 'setHumanDetectOnOff'"
 prep not_staged; setfile "$N/c_not_staged/root" "$APP" "$TK"
-check not_staged 1 "added $APP is not the staged stage/X50EyeGuard.apk"
+check not_staged 1 "added $APP is not the staged stage/LumenEyeGuard.apk"
 prep missing; sudo rm -f "$N/c_missing/root/$APP"
 check missing 1 "added file missing: $APP" "the HAL app $APP is not in the image"
 prep elsewhere; setfile "$N/c_elsewhere/root" system/app/Other/Other.apk "$REAL"
@@ -115,21 +115,21 @@ check z9x_framework 1 "not the file base_signed.tsv signed: $FW" "$FW is not sig
 SP=system/priv-app/SettingsProvider/SettingsProvider.apk
 prep z9x_app; setfile "$N/c_z9x_app/root" "$SP" "$N/mnt_base/$SP"
 check z9x_app 1 "signed by the Z9X release platform certificate: $SP"
-# t17: t16's log size block back in x50_netadb.rc (tree and IN): refused by the logd checks
-prep logd_reinit; NRC=$N/c_logd_reinit/in/x50_netadb.rc
+# t17: t16's log size block back in lumen_netadb_logsize.rc (tree and IN): refused by the logd checks
+prep logd_reinit; NRC=$N/c_logd_reinit/in/lumen_netadb_logsize.rc
 printf '%s\n' '' 'on property:sys.boot_completed=1' '    setprop persist.logd.size.main 16777216' '    start x50-logd-reinit' '' \
   'service x50-logd-reinit /system/bin/logd --reinit' '    oneshot' '    disabled' '    user logd' '    group logd' >> "$NRC"
-setfile "$N/c_logd_reinit/root" system/etc/init/x50_netadb.rc "$NRC"
+setfile "$N/c_logd_reinit/root" system/etc/init/lumen_netadb_logsize.rc "$NRC"
 check logd_reinit 1 "no logd size property (Android 14 logd ignores them" "no logd --reinit (it sets the 256 KiB default again"
 # t17: the base's TV input (re-signed, without the X50 source picker look) instead of the staged X50 build: refused
-TVA=system/app/Z9xTvInput/Z9xTvInput.apk
+TVA=system/app/LumenTvInput/LumenTvInput.apk
 prep tvinput_base; setfile "$N/c_tvinput_base/root" "$TVA" "$O/in/stage/base_signed/$TVA"
-check tvinput_base 1 "$TVA is not IN/stage/X50TvInput.apk"
+check tvinput_base 1 "$TVA is not IN/stage/LumenTvInput.apk"
 # the base's re-signed 1.0.9 Setup instead of the tree's Lumen Setup: refused, in the tree alone and staged too
-SUA=system/priv-app/Z9xSetup/Z9xSetup.apk
+SUA=system/priv-app/LumenSetup/LumenSetup.apk
 prep setup_base; setfile "$N/c_setup_base/root" "$SUA" "$O/in/stage/base_signed/$SUA"
-check setup_base 1 "$SUA is not IN/stage/Z9xSetup.apk"
-prep setup_old; setfile "$N/c_setup_old/root" "$SUA" "$O/in/stage/base_signed/$SUA"; cp "$O/in/stage/base_signed/$SUA" "$N/c_setup_old/in/stage/Z9xSetup.apk"
+check setup_base 1 "$SUA is not IN/stage/LumenSetup.apk"
+prep setup_old; setfile "$N/c_setup_old/root" "$SUA" "$O/in/stage/base_signed/$SUA"; cp "$O/in/stage/base_signed/$SUA" "$N/c_setup_old/in/stage/LumenSetup.apk"
 check setup_old 1 "$SUA has no theme step and no org.lumen.ui module"
 # the base's silent 1.0.9 animation, and the sounding one with deflated entries: refused (tree and IN changed alike)
 BA=system/product/media/bootanimation.zip

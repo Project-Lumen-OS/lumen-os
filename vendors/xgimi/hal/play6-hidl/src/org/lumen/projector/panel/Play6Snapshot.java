@@ -34,7 +34,7 @@ import org.lumen.projector.hal.WbItem;
  * without another call.
  */
 final class Play6Snapshot {
-    private static final String TAG = "P6Panel";
+    private static final String TAG = "LumenPanel";
 
     /** Parts (bit flags) of a read. */
     static final int ROOT = 1, FOCUS = 1 << 1, KEYSTONE = 1 << 2, LAMP = 1 << 3, PICTURE = 1 << 4, SOUND = 1 << 5,

@@ -5,9 +5,9 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
 
-/** One log line per event under the tag Z9xSetup. */
+/** One log line per event under the tag LumenSetup. */
 public final class L {
-    public static final String TAG = "Z9xSetup";
+    public static final String TAG = "LumenSetup";
 
     private L() {}
 

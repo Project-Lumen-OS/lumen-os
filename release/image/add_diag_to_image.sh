@@ -13,12 +13,12 @@
 #     OUT.img  e.g. build/release/play6-1.0.7-diag1/lumen-os-play6-1.0.7-diag1-nogms-system.img
 #
 # Adds (root, label system_file), the same files and modes as aic2 had, plus the timing:
-#   /system/etc/init/z9x_earlylog.rc 0644, /system/etc/xgimi/z9x_earlylog.sh 0755   USB-stick boot log from 'on init'
+#   /system/etc/init/lumen_earlylog.rc 0644, /system/etc/xgimi/lumen_earlylog.sh 0755   USB-stick boot log from 'on init'
 #   /system/etc/xgimi/earlylog_usb.sh 0644                                          Play 6 USB host modules for it
 #   /system/etc/init/lumen_escape.rc 0644, /system/etc/xgimi/lumen_escape.sh 0755   fastbootd after a failed boot
-#   /system/etc/init/play6_boottiming.rc 0644, /system/etc/xgimi/play6_boottiming.sh 0755   boot timing record
+#   /system/etc/init/lumen_boottiming.rc 0644, /system/etc/xgimi/lumen_boottiming.sh 0755   boot timing record
 #                                                (since diag2 also the early DrvWdt / MI3 log, drvwdt.txt)
-#   /system/etc/init/play6_early_mik.rc 0644      (diag2) the vendor's projector driver chain at late-fs, so gmpf's
+#   /system/etc/init/lumen_early_mik.rc 0644      (diag2) the vendor's projector driver chain at late-fs, so gmpf's
 #                                                DrvWdt finds /dev/mik!wdt (docs/play6/FIRST_BOOT_CUTOFF.md 2.1),
 #                                                unless IN has it already (every image of the recipe since
 #                                                play6-boot-fix): then it must equal the repository file
@@ -52,14 +52,14 @@ OLD_VER=$(sed -n 's/^ro\.lumen\.version=//p' "$T/product.prop" | tail -n 1)
 OLD_ID=$(sed -n 's/^ro\.lumen\.build_id=//p' "$T/product.prop" | tail -n 1)
 [ -n "$OLD_ID" ] || die "no ro.lumen.build_id in $IN"
 iv_new_version "$OLD_VER" "$VER" >/dev/null || die "$IN is Lumen OS $OLD_VER, VERSION $VER is not a diag of it"
-for f in /system/etc/init/z9x_earlylog.rc /system/etc/init/lumen_escape.rc /system/etc/init/play6_boottiming.rc; do
+for f in /system/etc/init/lumen_earlylog.rc /system/etc/init/lumen_escape.rc /system/etc/init/lumen_boottiming.rc; do
   "$D" -R "stat $f" "$IN" 2>/dev/null | grep -q '^Inode' && die "$IN already has $f"
 done
-MIK=/system/etc/init/play6_early_mik.rc
+MIK=/system/etc/init/lumen_early_mik.rc
 HAS_MIK=0
 if "$D" -R "stat $MIK" "$IN" 2>/dev/null | grep -q '^Inode'; then
   "$D" -R "cat $MIK" "$IN" > "$T/mik.in" 2>/dev/null
-  cmp -s "$T/mik.in" "$G/devices/g0058/image/play6_early_mik.rc" || die "$IN has another $MIK than devices/g0058/image/play6_early_mik.rc"
+  cmp -s "$T/mik.in" "$G/devices/g0058/image/lumen_early_mik.rc" || die "$IN has another $MIK than devices/g0058/image/lumen_early_mik.rc"
   HAS_MIK=1
 fi
 grep -v -E '^(ro\.lumen\.version|ro\.lumen\.build_id|ro\.logd\.auditd|persist\.logd\.size)=' "$T/product.prop" > "$T/product.new"
@@ -91,14 +91,14 @@ add() {  # add IMAGE_PATH LOCAL MODE; debugfs splits paths at spaces, so write f
     echo "set_inode_field $1 uid 0"; echo "set_inode_field $1 gid 0"; echo "ea_set -f $T/l_sys $1 security.selinux"; } >> "$CMDS"
   echo "$1 $T/f$NF $3" >> "$LIST"
 }
-add /system/etc/init/z9x_earlylog.rc "$G/vendors/xgimi/image/diag/earlylog.rc" 644
-add /system/etc/xgimi/z9x_earlylog.sh "$G/vendors/xgimi/image/diag/earlylog.sh" 755
+add /system/etc/init/lumen_earlylog.rc "$G/vendors/xgimi/image/diag/earlylog.rc" 644
+add /system/etc/xgimi/lumen_earlylog.sh "$G/vendors/xgimi/image/diag/earlylog.sh" 755
 add /system/etc/xgimi/earlylog_usb.sh "$G/devices/g0058/image/earlylog_usb.sh" 644
 add /system/etc/init/lumen_escape.rc "$G/vendors/xgimi/image/diag/lumen_escape.rc" 644
 add /system/etc/xgimi/lumen_escape.sh "$G/vendors/xgimi/image/diag/lumen_escape.sh" 755
-add /system/etc/init/play6_boottiming.rc "$G/devices/g0058/image/play6_boottiming.rc" 644
-add /system/etc/xgimi/play6_boottiming.sh "$G/devices/g0058/image/play6_boottiming.sh" 755
-[ "$HAS_MIK" = 1 ] || add $MIK "$G/devices/g0058/image/play6_early_mik.rc" 644
+add /system/etc/init/lumen_boottiming.rc "$G/devices/g0058/image/lumen_boottiming.rc" 644
+add /system/etc/xgimi/lumen_boottiming.sh "$G/devices/g0058/image/lumen_boottiming.sh" 755
+[ "$HAS_MIK" = 1 ] || add $MIK "$G/devices/g0058/image/lumen_early_mik.rc" 644
 add $PROD "$T/product.new" 644
 
 "$D" -w -f "$CMDS" "$OUT.part" >/dev/null 2>"$T/dbg.err" || true

@@ -2,7 +2,7 @@
 <!--
   org.lumen.projector ("Projector") of Lumen OS 1.0 for XGIMI projectors (author kmuradoff; package and
   property names keep the internal z9x prefix in v1).
-  Install: /system/app/Z9xProjector/Z9xProjector.apk (NOT priv-app), platform-signed, no sharedUserId.
+  Install: /system/app/LumenProjector/LumenProjector.apk (NOT priv-app), platform-signed, no sharedUserId.
   versionCode/versionName come from build_apk.sh (Lumen OS 1.0: VERSION_CODE=100 VERSION_NAME=1.0;
   Lumen OS 1.0.0: VERSION_CODE=101 VERSION_NAME=1.0.0; Lumen OS 1.0.1: VERSION_CODE=102 VERSION_NAME=1.0.1;
   Lumen OS 1.0.2: VERSION_CODE=103 VERSION_NAME=1.0.2; Lumen OS 1.0.3: VERSION_CODE=104 VERSION_NAME=1.0.3).
@@ -516,5 +516,25 @@
             android:taskAffinity="org.lumen.projector.textedit"
             android:windowSoftInputMode="stateAlwaysVisible|adjustNothing"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <!-- Lumen Core (apps/core/lumen-core): the one door of Lumen Store modules into
+             the projector. Only apps holding org.lumen.permission.CORE call it (this image's platform-signed apps and
+             apps signed by the Lumen module key); the Core checks the permission and the caller's signer on every call. -->
+        <provider
+            android:name="org.lumen.core.android.LumenCoreProvider"
+            android:authorities="org.lumen.core"
+            android:exported="true"
+            android:permission="org.lumen.permission.CORE" />
     </application>
+    <!-- Lumen Core's permissions (apps/core/lumen-core): CORE binds the Core, granted to this image's platform-signed
+         apps (signature) and to apps signed by the Lumen module key (knownSigner, the digests of
+         res/values/lumen_core_certs.xml); MODULE_HOST guards a module's row provider, so only the platform-signed apps
+         (this menu, Lumen Store) read and write module rows. -->
+    <permission
+        android:name="org.lumen.permission.CORE"
+        android:protectionLevel="signature|knownSigner"
+        android:knownCerts="@array/lumen_core_module_certs" />
+    <permission
+        android:name="org.lumen.permission.MODULE_HOST"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.lumen.permission.MODULE_HOST" />
 </manifest>

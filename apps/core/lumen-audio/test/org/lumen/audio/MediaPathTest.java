@@ -185,10 +185,10 @@ public final class MediaPathTest {
             C.ok("ARC absent clears the mark: " + p, Check.countCode(s, "if (!arc) sFormatSinceArc = false;") == 1);
         }
         String[] recipes = {
-                "devices/g0082/app/Z9xProjector.layers",
-                "devices/g0130/app/HbProjector.layers",
-                "devices/g0058/app/Play6Projector.layers",
-                "vendors/xgimi/platforms/mt9681/app/X50Projector.layers",
+                "devices/g0082/app/LumenProjector.layers",
+                "devices/g0130/app/LumenProjector.layers",
+                "devices/g0058/app/LumenProjector.layers",
+                "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers",
         };
         for (String r : recipes) {
             boolean named = false;

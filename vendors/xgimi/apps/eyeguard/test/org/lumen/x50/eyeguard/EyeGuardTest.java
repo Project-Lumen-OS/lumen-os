@@ -1753,7 +1753,7 @@ public final class EyeGuardTest {
             ok("allowed tsv: no row DisplayManager " + c, !Pattern.compile("(?m)^DisplayManager\\t" + c + "\\t").matcher(tsvAll).find());
         }
         ok("Gmpf: no setter of eye protection at all", !gmpf.contains("\"setHumanDetect"));
-        // t14: every vendor call result at INFO (tag X50Eye), paced by HalLog (the same class as X50Projector's)
+        // t14: every vendor call result at INFO (tag LumenEye), paced by HalLog (the same class as LumenProjector's)
         // 2026-11-10: the transport is the shared lumen-hal AidlTransport (the same code this app's Gmpf held); the
         // app keeps the allow list, its tag and the guard values, and logs every result as the transport shows it
         String hashes = read(new File(app, "../../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java"));
@@ -1762,7 +1762,7 @@ public final class EyeGuardTest {
         ok("Gmpf: every call result logged", tport.contains("                logCall(c, args, show(v));\n                return v;")
                 && count(tport, "logCall(c, args, \"error \" + e);") == 3 && tport.contains("logCall(c, args, \"unimplemented\");")
                 && tport.contains("String line = LOG.line(c.method(), args, result, SystemClock.elapsedRealtime());")
-                && tport.contains("if (line != null) Log.i(tag, line);") && gmpf.contains("TAG = \"X50Eye\"")
+                && tport.contains("if (line != null) Log.i(tag, line);") && gmpf.contains("TAG = \"LumenEye\"")
                 && tport.contains("        if (v == null) return \"done\";") && tport.contains("        return String.valueOf(v);\n")
                 && !gmpf.contains("show(") && !gmpf.contains("logCall(") && !gmpf.contains("transact("));
         ok("Gmpf: on the shared transport with the X50 guard", gmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> {")
@@ -1945,7 +1945,7 @@ public final class EyeGuardTest {
         ok("strings: no switch-off card and no turn-on button (stock keeps the picture on when off)",
                 !base.contains("eye_switch_off") && !base.contains("eye_enable") && !base.contains("eye_enabling"));
         File[] folders = res.listFiles((d, n) -> n.startsWith("values"));
-        ok("strings: 18 folders (default + 17 locales, as Z9xProjector)", folders != null && folders.length == 18);
+        ok("strings: 18 folders (default + 17 locales, as LumenProjector)", folders != null && folders.length == 18);
         for (File d : folders) {
             String x = read(new File(d, "strings.xml"));
             ok(d.getName() + ": same keys", keys(x).equals(base));
@@ -2010,7 +2010,7 @@ public final class EyeGuardTest {
         File ui = new File(devices.getParentFile(), "apps/core/lumen-ui/src/org/lumen/ui");
         String tf = read(new File(ui, "TvFocus.java")), tok = read(new File(ui, "theme/Theme.java"));
         ok("no own TvFocus copy (module lumen-ui), the recipe names the module", !new File(src, "TvFocus.java").exists()
-                && read(new File(devices.getParentFile(), "vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers")).contains("\nmodule    lumen-ui\n")
+                && read(new File(devices.getParentFile(), "vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers")).contains("\nmodule    lumen-ui\n")
                 && cov.contains("import org.lumen.ui.TvFocus;") && na.contains("import org.lumen.ui.TvFocus;"));
         int cb = tf.indexOf("    public static void coverButton(Button b) {");
         String coverB = cb > 0 ? tf.substring(cb, tf.indexOf("\n    }\n", cb)) : "";

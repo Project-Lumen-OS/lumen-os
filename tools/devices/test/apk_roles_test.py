@@ -110,19 +110,19 @@ def activity(name, prio, enabled=True, extra=""):
 
 
 APKS = {
-    "priv-app/Z9xSetup/Z9xSetup.apk": ("org.lumen.setup", activity(".SetupActivity", 10)),
-    "priv-app/Z9xHome/Z9xHome.apk": ("org.lumen.home", activity(".HomeActivity", 3)),
+    "priv-app/LumenSetup/LumenSetup.apk": ("org.lumen.setup", activity(".SetupActivity", 10)),
+    "priv-app/LumenHome/LumenHome.apk": ("org.lumen.home", activity(".HomeActivity", 3)),
     "product/priv-app/TvProvision/TvProvision.apk": ("com.android.tv.provision", activity(
         ".DefaultActivity", 3, extra='<category android:name="android.intent.category.SETUP_WIZARD" />')),
     "priv-app/ManagedProvisioning/ManagedProvisioning.apk": ("com.android.managedprovisioning", activity(
         ".preprovisioning.PostEncryptionActivity", 10, enabled=False)),
     "system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk": ("com.android.tv.settings", activity(
         ".system.FallbackHome", -1000)),
-    "priv-app/X50Projector/X50Projector.apk": ("org.lumen.x50.projector", ""),
+    "priv-app/LumenProjector/LumenProjector.apk": ("org.lumen.x50.projector", ""),
 }
-SETUP = "priv-app/Z9xSetup/Z9xSetup.apk:org.lumen.setup:setup"
-LHOME = "priv-app/Z9xHome/Z9xHome.apk:org.lumen.home:home"
-PROJ = "priv-app/X50Projector/X50Projector.apk:org.lumen.x50.projector:nohome"
+SETUP = "priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup"
+LHOME = "priv-app/LumenHome/LumenHome.apk:org.lumen.home:home"
+PROJ = "priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome"
 
 
 def real(tmp):
@@ -154,12 +154,12 @@ def real(tmp):
           rc == 0 and "other priv-apps below HOME 3" in out)
     rc, out = roles(LHOME, PROJ)
     check("real: Home row alone while Lumen Setup sits in the tree unlisted is refused (10 outranks 3)",
-          rc != 0 and "Z9xSetup" in out)
-    st = os.path.join(sysd, "priv-app/Z9xSetup")
-    shutil.move(st, os.path.join(tmp, "Z9xSetup"))
+          rc != 0 and "LumenSetup" in out)
+    st = os.path.join(sysd, "priv-app/LumenSetup")
+    shutil.move(st, os.path.join(tmp, "LumenSetup"))
     rc, out = roles(LHOME, PROJ)
     check("real: Home alone, no Setup and no TvProvision, passes", rc == 0 and "below HOME 3" in out)
-    shutil.move(os.path.join(tmp, "Z9xSetup"), st)
+    shutil.move(os.path.join(tmp, "LumenSetup"), st)
     shutil.move(os.path.join(tmp, "TvProvision"), tv)
     rc, out = roles(PROJ)
     check("real: no setup or home row, no HOME rule", rc == 0)

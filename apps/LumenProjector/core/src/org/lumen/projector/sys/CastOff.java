@@ -15,7 +15,7 @@ import android.util.Log;
  * Casting on Lumen OS: AirPlay, DLNA (Lumen Play), YouTube "Link with TV code".
  */
 public final class CastOff {
-    private static final String TAG = "Z9xCastOff";
+    private static final String TAG = "LumenCastOff";
     private static final String PKG = "com.google.android.apps.mediashell";
     private static final String PREF = "cast_off";
 

@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Public entry point to the vendor HAL of the XGIMI Play 6 for the module packages
- *. The Play 6 counterpart of Z9xProjector Hal + HalController, typed
+ *. The Play 6 counterpart of LumenProjector Hal + HalController, typed
  * on the Play 6 clients: hal/Play6Gmpf (IGmpf) and hal/Play6Gmpf2 (IGmpf2, Play 6 codes, identity
  * guard). The stock boot handshake (org.lumen.play6.BootHandshake) has its own Play6Gmpf instance and
  * thread and is not part of this class; the handshake is never re-sent from here (OQ 18).
@@ -61,16 +61,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * busy window as on the Z9X: 4 / 8 / 333..335 busy, 5 done, 2 failed.
  */
 public final class Hal {
-    private static final String TAG = "P6Hal";
-    private static final String FOCUS_TAG = "P6Focus";
+    private static final String TAG = "LumenHal";
+    private static final String FOCUS_TAG = "LumenFocus";
     private static final long AF_DEBOUNCE_MS = 1_000;
     private static final long AF_BUSY_MS = 15_000;
     private static final long RECONNECT_MIN_MS = 500;
     private static final long RECONNECT_MAX_MS = 10_000;
     private static final long REFUSED_NOTICE_GAP_MS = 2_000;
     private static final int LISTENER_TRIES = 3;
-    private static final String POWER_TAG = "P6Power";
-    private static final String MUSIC_TAG = "P6Music";
+    private static final String POWER_TAG = "LumenPower";
+    private static final String MUSIC_TAG = "LumenMusic";
     /**
      * Kill switch of the music-player listener (IGmpf 215 / 227, stock parity 2026-10-21: the ambient speaker's
      * device-closed event): anything but "0" registers (default 1).
@@ -682,7 +682,7 @@ public final class Hal {
         if (!T_MOVE_AK.equals(name)) return false;
         query((g, g2) -> {
             boolean r = g.setMoveAk(on);                   // 585
-            Log.i("P6Bridge", "585 real-time keystone " + on + " -> " + r);
+            Log.i("LumenBridge", "585 real-time keystone " + on + " -> " + r);
             return g.getMoveAk();                          // 586
         }, v -> cb.accept(v == null ? null : java.util.Collections.singletonMap(T_MOVE_AK, v)));
         return true;

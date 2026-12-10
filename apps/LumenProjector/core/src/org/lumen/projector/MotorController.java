@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * manualFocus call interrupts a running autofocus in the vendor.
  */
 final class MotorController {
-    private static final String TAG = "Z9xMotor";
+    private static final String TAG = "LumenMotor";
     static final String KEY_MOVING = "manual_moving";
     private static final long WATCHDOG_MS = 700;
     private static final long STOP_RETRY_MS = 200;

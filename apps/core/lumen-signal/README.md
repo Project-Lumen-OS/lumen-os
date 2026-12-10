@@ -157,7 +157,7 @@ once. Design: `gsi-research/SIGNAL_PANEL.md` variant A, approved by the owner on
 | `OkHold`, `CardHold`, `PanelMotion` | holding OK on a card (pure rules, the key filter hook, the grow and fold motion), shared with lumen-sensors |
 
 Readers (no new HAL client, the apps' own getters): `apps/LumenProjector/core/.../panel/GmpfSignalReader` (Z9X and, through
-the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X50 family), `apps/Play6Projector/.../panel/Play6SignalReader`.
+the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X50 family), `apps/LumenProjector/.../panel/Play6SignalReader`.
 LumenSensors and LumenInfo keep their own readers for now: they are separate APKs (LumenInfo only on the HB image)
 with their own transports, the projector apps' clients are the shared ones (lumen-gmpf).
 

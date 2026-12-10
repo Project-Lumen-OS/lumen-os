@@ -28,7 +28,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  * Max, its own picture modes and eye switch: ModelMenu) and devices/h0062, h0063 (TITAN Noir Pro and Max), each mapped
  * onto the X50 stock
  * sequences this app already sends ({@link Sequences}, {@link HdmiSequences}) through its own allow-listed transport
- * ({@link Gmpf}, research/allowed_x50projector.tsv). Plain Java (host-tested by X50FeaturesTest): the Android side
+ * ({@link Gmpf}, research/allowed_lumenprojector.tsv). Plain Java (host-tested by X50FeaturesTest): the Android side
  * (screens, Android pages, the audio output path) is the {@link Host}.
  *
  * Built by composition: one section per menu area reads and writes its rows ({@link X50Rows}: X50EyeRows,
@@ -59,7 +59,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  * - Sleep timer and remote pairing send no vendor call: pages of the app (X50MenuPages: SleepAlarm, RemotePairing of apps/core/lumen-remote).
  * - Eye protection: only the stock user-row calls (DisplayManager 61 + persist.sys.humandetect.enable, 126; reads 62,
  *   127); 126 / 127 only where the eye row of the model's menu profile offers the modes (X50MenuTokens.eyeModes: the
- *   x50 and rs30 line layers; the RS30 old line keeps the switch). The safety cover is X50EyeGuard's and is not part
+ *   x50 and rs30 line layers; the RS30 old line keeps the switch). The safety cover is LumenEyeGuard's and is not part
  *   of this interface.
  * - HDMI rows send nothing off HDMI ({@link HdmiSequences#needHdmi}); ALLM only while the game mode reads Auto; the
  *   aspect ratio not in the game picture mode or while the game mode is on (stock checkImageRatioMutex).
@@ -159,7 +159,7 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
      * lens memory only where the firmware has its calls (X50FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
      * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships: 2026-12-04). The
      * X50 has no Lumen projector settings screen besides this menu (the old X50 menu stays only as the menu over
-     * X50EyeGuard's cover). settings.cec is the shared HDMI-CEC page with the stock rows of every X50
+     * LumenEyeGuard's cover). settings.cec is the shared HDMI-CEC page with the stock rows of every X50
      * family tree (X50Cec).
      */
     static final FeatureId[] BASE = {FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM,
@@ -382,6 +382,11 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
     }
 
     @Override public Set<FeatureId> implemented() { return features; }
+
+    /** Dynamic laser (beta): a row only while its Lumen Store module is installed (X50DynamicLight.served). */
+    @Override public boolean available(FeatureId f) {
+        return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();
+    }
 
     @Override public boolean ready() { return hal != null && hdmi != null; }
 

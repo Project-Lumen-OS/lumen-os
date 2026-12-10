@@ -1,0 +1,2 @@
+obj-m := lumen_hdr.o
+lumen_hdr-y := lumen_hdr_main.o lumen_hdr_curve.o lumen_hdr_pq.o

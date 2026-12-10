@@ -134,11 +134,18 @@ class Ctx:
             self.img = devices.image(G, codename)
         except devices.RegistryError as e:
             die(str(e))
-        # the model's own image/sign.conf, else its family's ({codename} and {remote_dir} are the model's)
+        # the model's own image/sign.conf, else its family's, else the image/sign.conf of its base pin's folder (one file
+        # for every family on a base this tree builds: lineage/bases/<table>/image/sign.conf); {codename} and
+        # {remote_dir} are the model's
         import layered
-        p = layered.find(os.path.join(G, "devices", codename, "build.conf"), os.path.join("image", "sign.conf"))
+        bc = os.path.join(G, "devices", codename, "build.conf")
+        p = layered.find(bc, os.path.join("image", "sign.conf"))
         if not p:
-            die(f"no image/sign.conf for {codename} (model or family folder)")
+            pin = layered.effective(bc).get("base_pin", "") if layered.exists(bc) else ""
+            q = os.path.join(G, os.path.dirname(pin), "image", "sign.conf") if pin else ""
+            p = q if q and os.path.isfile(q) else None
+        if not p:
+            die(f"no image/sign.conf for {codename} (model or family folder, or next to its base pin)")
         conf = {}
         for n, line in enumerate(open(p), 1):
             line = line.strip()

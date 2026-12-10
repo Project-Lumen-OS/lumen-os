@@ -1,6 +1,0 @@
-# devices/kd11cn/app/JmgoFrameworkOverlay.layers: the one framework RRO of apps/overlays/framework (the Lumen power menu
-# list and the power off / restart screen) with this model's data folder; no projector-keys feature: the image has no
-# projector app of its vendor yet, so the remote's global keys stay the base's
-app       JmgoFrameworkOverlay
-include   apps/overlays/framework.layers
-top       {device}/overlays/framework

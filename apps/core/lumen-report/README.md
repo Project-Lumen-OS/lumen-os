@@ -188,7 +188,7 @@ never served by Android, the run-time receiver of `ReportBoot.listen` does that 
 the provider `org.lumen.report.AliveStart` (authority `<package>.alive`, not exported, not direct boot aware:
 it starts the unexpected-stop watch at every process start). REAL_GET_TASKS names the activity in front. READ_LOGS and
 DUMP are signature|privileged: platform-signed apps get them, a priv-app on an enforcing image also needs them in its
-privapp-permissions file (HB: devices/g0130/image/privapp-permissions-hbprojector.xml). The system log itself
+privapp-permissions file (HB: devices/g0130/image/privapp-permissions-lumenprojector.xml). The system log itself
 comes from the log helper (above), so no app ever shows Android's log access dialog.
 
 ## Tests

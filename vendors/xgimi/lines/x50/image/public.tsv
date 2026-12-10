@@ -24,7 +24,7 @@
 #     sha256 equal to the pin): its open-source library files (a BouncyCastle provider list, a picture) match stock apps
 #   - the eye-protection drawer and the gmpf NDK library not being 0-byte placeholders (the user's own projector gives
 #     them at run time)
-#   - network adb: x50_netadb.rc, any adb_keys, service.adb.tcp.port / persist.adb.tcp.port, ro.adb.secure=0
+#   - network adb: lumen_netadb_logsize.rc, any adb_keys, service.adb.tcp.port / persist.adb.tcp.port, ro.adb.secure=0
 if	mode=tree
 fs	dir
 report	each	check_public_x50: BLOCK {msg}
@@ -36,7 +36,7 @@ msg	placeholder.missing	placeholder {rel} missing
 msg	placeholder.big	{rel} is not a 0-byte placeholder ({bytes} bytes)
 placeholder	placeholder	/system/bin/nativeui
 placeholder	placeholder	/system/lib64/xgimi.hardware.gmpf-V1-ndk.so
-named	suffix	each	network / preset adb: {rel}	adb_keys	x50_netadb.rc
+named	suffix	each	network / preset adb: {rel}	adb_keys	lumen_netadb_logsize.rc
 grep	{rel}: {line}	^(service\.adb\.tcp\.port=|persist\.adb\.tcp\.port=)|^ro\.adb\.secure=0$	/system/build.prop	/system/product/etc/build.prop
 else
 fs	erofs
@@ -51,7 +51,7 @@ msg	placeholder.big	{rel} is not a 0-byte placeholder ({bytes} bytes)
 placeholder	placeholder	/system/bin/nativeui
 placeholder	placeholder	/system/lib64/xgimi.hardware.gmpf-V1-ndk.so
 msg	adb.found	network / preset adb: {path}
-absent	adb	/system/etc/init/x50_netadb.rc
+absent	adb	/system/etc/init/lumen_netadb_logsize.rc
 absent	adb	/adb_keys
 absent	adb	/system/etc/adb_keys
 absent	adb	/system/product/etc/security/adb_keys
@@ -74,8 +74,8 @@ same	gate	/system/etc/init/update_verifier.rc	release/ota/image/lumen_update_ver
 same	gate	/system/etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh
 same	gate	/system/etc/lumen/ota_gate.conf	devices/g0111/image/ota_gate.conf
 msg	z9xgate.found	ota: the Z9X gate {path} is in the image
-absent	z9xgate	/system/etc/init/z9x_ota.rc
-absent	z9xgate	/system/etc/z9x/z9x_ota.sh
+absent	z9xgate	/system/etc/init/lumen_ota_v1.rc
+absent	z9xgate	/system/etc/z9x/lumen_ota_v1.sh
 msg	updater.missing	ota: no updater APK /system/app/LumenUpdater/LumenUpdater.apk
 msg	updater.notapk	ota: no updater APK /system/app/LumenUpdater/LumenUpdater.apk
 apk	updater	/system/app/LumenUpdater/LumenUpdater.apk	pk

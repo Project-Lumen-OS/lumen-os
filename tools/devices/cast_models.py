@@ -8,7 +8,7 @@ tree and writes the model table the casting screen reads.
   cast_models.py [--root DIR] table     print the table
 
 The rule, for every device with an image recipe (devices/<c>/build.conf):
-  - the recipe's apps= ship the AirPlay receiver with the casting screen (Z9xAirPlay), the Miracast sink
+  - the recipe's apps= ship the AirPlay receiver with the casting screen (LumenAirPlay), the Miracast sink
     (LumenMiracast) and its Wi-Fi Direct TV device type (LumenWifiP2pOverlay);
   - the recipe's overlays= carry the sink's privileged and default permission files;
   - the recipe's prebuilt= carries Lumen Play, the DLNA renderer the casting screen explains;
@@ -27,7 +27,7 @@ import menu_layers  # noqa: E402
 
 
 KEYS = ("airplay", "miracast", "mirror_4k")
-APPS = ("Z9xAirPlay", "LumenMiracast", "LumenWifiP2pOverlay")
+APPS = ("LumenAirPlay", "LumenMiracast", "LumenWifiP2pOverlay")
 OVERLAYS = ("platform/image/etc/privapp-permissions-lumen-miracast.xml", "platform/image/etc/lumen-miracast-default-permissions.xml")
 FEATURES = ("mirroring", "settings.casting")
 TABLE = "apps/airplay/assets/cast/models.tsv"

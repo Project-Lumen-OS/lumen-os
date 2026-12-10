@@ -28,7 +28,7 @@ import org.lumen.hal.gmpf.TvEventSink;
  * FOCUS (GmpfClient.connect), every other interface connects on its first call.
  */
 final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCall> {
-    static final String TAG = "Z9xGmpf";
+    static final String TAG = "LumenGmpf";
     /** xgimi.hardware.gmpf V1; the accepted interface hashes per firmware are GmpfHash.RULE. */
     static final int VERSION = 1;
     private static final String PKG = "xgimi.hardware.gmpf.";

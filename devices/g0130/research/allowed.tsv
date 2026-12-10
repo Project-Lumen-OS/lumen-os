@@ -1,6 +1,6 @@
-# allowed.tsv: the complete list of gmpf calls HbProjector may send on the Z9X HB (goat_elegant). Read by
+# allowed.tsv: the complete list of gmpf calls LumenProjector may send on the Z9X HB (goat_elegant). Read by
 # tools/devices/check_aidl_hal.py (hal_allowed in devices/g0130/device.conf, rule 6): every Call of
-# apps/HbProjector AidlCaller.java must be a row here and every row a Call. Source: the design notes
+# apps/LumenProjector AidlCaller.java must be a row here and every row a Call. Source: the design notes
 # (the allow rows: the Java method it serves and the Z9X code it replaces) plus the two meta calls. REVIEW rows of
 # banned.tsv (generateLogoByTrapezoid, uiHeartBeatSet / uiHeartBeatDo, getBootReason) are not here: they stay
 # refused until approved. newAutoKst was approved on

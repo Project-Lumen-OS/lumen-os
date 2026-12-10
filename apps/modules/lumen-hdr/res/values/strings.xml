@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="app_name">Lumen HDR (beta)</string>
+    <string name="hdr_path">@string/lumen_picture</string>
+    <string name="version_line">Lumen HDR %1$s</string>
+    <string name="st_off">Off: the stock picture</string>
+    <string name="st_on">On, screen peak %1$d nits</string>
+    <string name="st_loaded_off">Loaded, the curve is off</string>
+    <string name="st_busy">Please wait…</string>
+    <string name="now_hdr10_active">HDR10 video now: the Lumen curve is working</string>
+    <string name="now_hdr10_wait">HDR10 video now: the curve starts in a moment</string>
+    <string name="now_not_hdr10">No HDR10 video now: the picture stays stock</string>
+    <string name="now_works_only">Works only in HDR10 video. Dolby Vision, HLG, SDR and the menus stay stock.</string>
+    <string name="btn_200">On: 200 nits (brighter)</string>
+    <string name="btn_340">On: 340 nits (more accurate)</string>
+    <string name="btn_off">@string/lumen_turn_off</string>
+    <string name="btn_check">Check this projector</string>
+    <string name="step_connect">Connecting to this projector\'s network debugging</string>
+    <string name="step_prompt">Allow debugging on the screen: tick \"Always allow\" and press OK</string>
+    <string name="step_check">Checking model, kernel and display drivers</string>
+    <string name="step_root">Getting root through the projector\'s debugging (debugging restarts)</string>
+    <string name="step_stage">Copying the module into memory (/dev/lhdr)</string>
+    <string name="step_guard">Starting the Lumen HDR helper</string>
+    <string name="step_unroot">Debugging back without root</string>
+    <string name="step_done">@string/lumen_done</string>
+    <string name="check_ok">Supported: this projector runs the firmware Lumen HDR was proven on</string>
+    <string name="check_need_root">Model and kernel fit; the drivers are checked with root when you switch it on</string>
+    <string name="unsupported">Not supported on this projector (%1$s). Lumen HDR runs only on the projector firmware it was proven on.</string>
+    <string name="why_model">other model</string>
+    <string name="why_kernel">other kernel</string>
+    <string name="why_driver">other display drivers</string>
+    <string name="why_modules">module loading is off</string>
+    <string name="e_no_adb">No connection to network debugging. Turn on: Menu, All settings, For developers, Android developer options: USB debugging. Then For developers: Network debugging.</string>
+    <string name="e_auth">Debugging was not allowed on the screen. Press On again and allow it (tick \"Always allow\").</string>
+    <string name="e_root">Root was refused. Turn on Rooted debugging in Android developer options. Answer: %1$s</string>
+    <string name="e_start">Could not start: %1$s</string>
+    <string name="e_still">The module did not unload. Restart the projector: after a restart the picture is always stock.</string>
+    <string name="e_no_answer">The helper did not answer. Press the button again.</string>
+    <string name="e_apk">Lumen HDR is damaged (module check failed). Remove it in Lumen Store and install it again.</string>
+    <string name="e_guard">Lumen HDR refused: %1$s</string>
+    <string name="off_nothing">Nothing to switch off: the picture is stock</string>
+    <string name="info_title">What it does</string>
+    <string name="info_body">Lumen\'s own HDR10 tone curve: mid tones a little brighter, highlights rolled off smoothly up to the film\'s own peak (MaxCLL), so bright sky, sun and lamps keep their detail. HDR10 video only. 200 nits: brighter. 340 nits: more accurate, darker mid tones. Back to the stock picture any time: Off, a restart of the projector or removing Lumen HDR in Lumen Store.</string>
+    <string name="info_req_title">Needed once after each power-on</string>
+    <string name="info_req_body">1. Menu, All settings, For developers, Android developer options: USB debugging and Rooted debugging on.\n2. For developers: Network debugging on.\n3. The first time, allow debugging on the screen and tick \"Always allow\".\n4. Open this screen and press On.</string>
+</resources>

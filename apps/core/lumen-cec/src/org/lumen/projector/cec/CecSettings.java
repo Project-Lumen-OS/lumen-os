@@ -42,7 +42,7 @@ import java.util.List;
  * that does binder or provider work must run off the main thread (CecPolicy's worker). Never throws.
  */
 public final class CecSettings {
-    private static final String TAG = "Z9xCec";
+    private static final String TAG = "LumenCec";
 
     static final String PREFS = "z9x_cec";
     static final String K_AVR_ON = "cec_avr_on";
@@ -66,9 +66,9 @@ public final class CecSettings {
     /** Night guard choices (NightGuard): {from hour, to hour} local time, {-1,-1} = off; off unless the user picks hours. */
     static final int[][] NIGHT_CHOICES = NightGuard.CHOICES;
 
-    /** Boot default of PM51 cec0 (overlay/v1/z9x_power.rc block 2): 1 = CEC master on AND wake on. */
+    /** Boot default of PM51 cec0 (overlay/v1/lumen_power.rc block 2): 1 = CEC master on AND wake on. */
     static final String PROP_WAKE = "persist.z9x.cec_wake";
-    /** Per-sleep arm decision (overlay/v1/z9x_power_cec.rc writes cec0 from it). */
+    /** Per-sleep arm decision (overlay/v1/lumen_power_cec.rc writes cec0 from it). */
     static final String PROP_ARM = "sys.z9x.cec_arm";
 
     /** org.lumen.tvinput's HdmiStateProvider. */
@@ -426,7 +426,7 @@ public final class CecSettings {
 
     /**
      * Arms or disarms the PM51 CEC wake source for the coming sleep. The property is cleared first so
-     * init's trigger always fires, also after z9x_power.rc wrote cec0 from {@value #PROP_WAKE} meanwhile.
+     * init's trigger always fires, also after lumen_power.rc wrote cec0 from {@value #PROP_WAKE} meanwhile.
      */
     static void arm(boolean on, String why) {
         try {

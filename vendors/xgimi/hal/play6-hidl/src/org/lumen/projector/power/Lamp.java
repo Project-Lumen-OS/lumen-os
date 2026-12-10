@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *    {@value #AWAIT_MAX_MS} ms.
  */
 public final class Lamp {
-    private static final String TAG = "P6Lamp";
+    private static final String TAG = "LumenLamp";
     static final long POLL_MS = 250;
     static final long ON_WAIT_MS = 3_000;
     static final long ON_RESEND_MS = 1_500;

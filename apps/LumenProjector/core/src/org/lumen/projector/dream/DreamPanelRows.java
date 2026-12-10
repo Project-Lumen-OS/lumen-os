@@ -27,7 +27,7 @@ import org.lumen.projector.ui.ToggleRow;
  * dreaming).
  */
 final class DreamPanelRows implements QuickPanel.Extension {
-    private static final String TAG = "Z9xDream";
+    private static final String TAG = "LumenDream";
 
     private Context app;
     private ToggleRow enabled;

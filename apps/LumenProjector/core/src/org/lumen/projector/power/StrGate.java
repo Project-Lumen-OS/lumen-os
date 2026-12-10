@@ -18,7 +18,7 @@ import java.io.FileReader;
  * Lumen OS 1.0 (VERIFIED on the device 2026-10-06): real STR works. A short POWER press, the sleep timer,
  * the power menu's Sleep and the idle timeout switch the lamp off at once and then put Android to sleep,
  * which suspends at once (no quick-wake window, no power-off after a window). The PM51 wake sources
- * are set at boot by init (overlay/v1/z9x_power.rc); a remote key wakes, the vendor power HAL injects
+ * are set at boot by init (overlay/v1/lumen_power.rc); a remote key wakes, the vendor power HAL injects
  * KEY_POWER, Android wakes and our SCREEN_ON path lights the lamp.
  *
  * <b>Blockers</b> ({@link #blocker}), in order. While one holds, the projector stays in the lamp-only
@@ -30,7 +30,7 @@ import java.io.FileReader;
  * <li>an update is being installed: {@value #PROP_OTA_BUSY}=1 or the updater's OTA_STATE broadcast
  *     (update_engine needs the CPU).</li>
  * <li>the updated system slot is not confirmed yet (first {@value #OTA_UNMARKED_MAX_MS} ms after boot
- *     only): {@value #PROP_OTA} = "pending" (published by z9x_ota.sh while the booted slot is an update
+ *     only): {@value #PROP_OTA} = "pending" (published by lumen_ota_v1.sh while the booted slot is an update
  *     on probation; the health gate needs about 90 s of running system to mark it). Every
  *     other value (none, marked, merging = marked slot with a snapshot merge still running, rollback,
  *     rolledback = back on the old, confirmed slot) is a confirmed slot.</li>
@@ -50,7 +50,7 @@ import java.io.FileReader;
  * caller's thread. Never touches the HAL.
  */
 public final class StrGate {
-    private static final String TAG = "Z9xStr";
+    private static final String TAG = "LumenStr";
 
     static final String PROP_ALLOW_STR = "persist.z9x.allow_str";
     static final String PROP_USB_DROP = "persist.z9x.str_usb_drop";
@@ -112,7 +112,7 @@ public final class StrGate {
 
     /**
      * Same without the time limit (boot-dark: never power off a slot that is still on probation). Only
-     * z9x_ota.sh's "pending" counts: "merging" is a marked slot whose snapshot merge is still running,
+     * lumen_ota_v1.sh's "pending" counts: "merging" is a marked slot whose snapshot merge is still running,
      * "rollback" / "rolledback" mean the old, confirmed slot runs (or is about to), "none" / "marked"
      * are confirmed. The attempt counter (sys.z9x.ota.attempt) is only meaningful next to "pending".
      */
@@ -181,7 +181,7 @@ public final class StrGate {
         return sUsbDropped;
     }
 
-    /** Asks init (z9x_power.rc) to set sys.usb.config none. Main thread. */
+    /** Asks init (lumen_power.rc) to set sys.usb.config none. Main thread. */
     static void dropUsb(String why) {
         try {
             SystemProperties.set(PROP_USB_DROP_REQ, "1");

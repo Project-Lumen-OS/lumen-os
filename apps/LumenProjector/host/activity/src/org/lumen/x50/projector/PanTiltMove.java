@@ -11,6 +11,10 @@ package org.lumen.x50.projector;
  * flag drops only after the stops went out (a failed stop is tried again), and the watchdog, the focus loss and the
  * close send both stops. Not sent: the reads stock makes only for its data reporter (getCorrectKeystone 12 at open and
  * close, setImageShift) and the tint reads of the three other arrows.
+ * 2026-12-09 (RS30 Ultra Max tester: the shift page moves nothing): stock OnlyDisplacementView.dealDispatchKeyEvent sends
+ * setKstPrepare(true, 1) at the page's first key DOWN that is not OK / BACK, before that key's translationKst, and
+ * close() setKstPrepare(false, 1) after PtzViewModel.close when it was sent (newsettings v1.2.27, jadx); the lens shift
+ * page (LensHold) already did, this page did not.
  */
 final class PanTiltMove {
     /** Stock numpad aliases of left / right on this page (PtzViewModel.onKey 149 / 153). */
@@ -26,6 +30,8 @@ final class PanTiltMove {
     /** Stock ptzMoving: a head command is out and no key UP came yet. */
     private boolean headMoving;
     private int headDirection;
+    /** Stock !isFirst: setKstPrepare(true, 1) went out at the first key of this page. */
+    private boolean prepared;
     /** How often in a row a failed stop is tried again (MoveActivity's watchdog) before only close and focus loss are left. */
     static final int STOP_RETRIES = 5;
     private int retries;
@@ -72,6 +78,11 @@ final class PanTiltMove {
     PanTiltStep down(int keyCode) throws Exception {
         int d = direction(keyCode);
         if (d == 0) return PanTiltStep.NONE;
+        if (!prepared) {
+            prepared = true;
+            GeometryOwed.owe(GeometryOwed.prepare(Hal.PREPARE_SHIFT));
+            h.kstPrepare(true, Hal.PREPARE_SHIFT);
+        }
         int r = h.translate(d, true);
         boolean can = r == PanTiltHal.CAN_MOVE;
         if (can) r = h.translate(d, false);
@@ -116,13 +127,24 @@ final class PanTiltMove {
 
     boolean headMoving() { return headMoving; }
 
-    /** PtzViewModel.close: the head stops first (Lumen), then temporarySwitchTrigger(2, true) when it was paused. */
+    /**
+     * PtzViewModel.close: the head stops first (Lumen), then temporarySwitchTrigger(2, true) when it was paused, then
+     * OnlyDisplacementView.close's setKstPrepare(false, 1) when the first key sent true.
+     */
     void close() throws Exception {
         try {
             stopHead();
         } finally {
-            if (ak) h.moveAkTriggerSet(true);
-            ak = false;
+            try {
+                if (ak) h.moveAkTriggerSet(true);
+                ak = false;
+            } finally {
+                if (prepared) {
+                    prepared = false;
+                    h.kstPrepare(false, Hal.PREPARE_SHIFT);
+                    GeometryOwed.paid(GeometryOwed.prepare(Hal.PREPARE_SHIFT));
+                }
+            }
         }
     }
 

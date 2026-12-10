@@ -43,7 +43,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Formats come from ICU per locale (24/12 h follows the system setting; AM/PM drawn small and apart).
  */
 final class ClockView extends View {
-    private static final String TAG = "Z9xDream";
+    private static final String TAG = "LumenDream";
 
     private static final float TIME_SIZE = Text.CLOCK.size;
     private static final float AMPM_SIZE = Text.CAPTION_DREAM_AMPM.size;

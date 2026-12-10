@@ -132,18 +132,18 @@ def hb_manifest():
     pf = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(pf)
     return pf.apply(read("apps/LumenProjector/core/AndroidManifest.xml"),
-                    read("devices/g0130/app/HbProjector.manifest.diff"))
+                    read("devices/g0130/app/LumenProjector.manifest.diff"))
 
 
 def manifest(m):
-    if m == "apps/Play6Projector":    # the Play 6 manifest is model data of its recipe
-        return read("devices/g0058/app/Play6Projector.manifest.xml")
-    return hb_manifest() if m == "apps/HbProjector" else read(m + "/AndroidManifest.xml")
+    if m == "apps/LumenProjector":    # the Play 6 manifest is model data of its recipe
+        return read("devices/g0058/app/LumenProjector.manifest.xml")
+    return hb_manifest() if m == "apps/LumenProjector" else read(m + "/AndroidManifest.xml")
 
 for a in actions:
     if a["intent"] == "-":
         continue
-    declared = [m for m in ("apps/LumenProjector/core", "apps/HbProjector", "apps/Play6Projector", "apps/LumenProjector/host/activity")
+    declared = [m for m in ("apps/LumenProjector/core", "apps/LumenProjector", "apps/LumenProjector", "apps/LumenProjector/host/activity")
                 if a["intent"] in manifest(m)]
     profiles = [c for c in sorted(os.listdir(os.path.join(G, "devices")))
                 if os.path.isfile(os.path.join(G, "devices", c, "menu.json")) and a["feature"] != "-"
@@ -242,7 +242,7 @@ for app, guards, first_action in (
     for g in guards:
         ok("%s: %s comes before the Remote buttons handler" % (app, g), g in text and text.index(g) < at)
     ok("%s: the handler comes before the key actions (%s)" % (app, first_action), first_action in text and at < text.index(first_action))
-for man in ("apps/LumenProjector/core", "apps/HbProjector", "apps/Play6Projector", "apps/LumenProjector/host/activity"):
+for man in ("apps/LumenProjector/core", "apps/LumenProjector", "apps/LumenProjector", "apps/LumenProjector/host/activity"):
     text = manifest(man)
     ok("%s declares KeyBindActivity" % man, 'android:name="org.lumen.remote.keys.KeyBindActivity"' in text)
     svc = re.search(r'<service\s+android:name="org\.lumen\.remote\.keys\.KeyFilterService".*?</service>', text, re.S)

@@ -28,7 +28,7 @@ import org.lumen.projector.Ui;
  * later without another projector build.
  */
 public final class OtaStateReceiver extends BroadcastReceiver {
-    private static final String TAG = "Z9xStr";
+    private static final String TAG = "LumenStr";
     public static final String ACTION = "org.lumen.projector.action.OTA_STATE";
     public static final String PERMISSION = "org.lumen.projector.permission.OTA_STATE";
     public static final String EXTRA_BUSY = "busy";

@@ -23,7 +23,7 @@ key 2          HOME
 key 3          MENU
 key 4          POWER WAKE
 key 5          DPAD_UP
-key 6          POWER WAKE  # XGIMI: KPPOWER; system POWER (fallback): v6.5 short = nothing while awake (config_shortPressOnPowerBehavior 0, Z9xFrameworkKeysOverlay), wakes from a sleep; long = system power menu (power off, restart)
+key 6          POWER WAKE  # XGIMI: KPPOWER; system POWER (fallback): v6.5 short = nothing while awake (config_shortPressOnPowerBehavior 0, LumenFrameworkOverlay), wakes from a sleep; long = system power menu (power off, restart)
 key 7          DPAD_LEFT
 key 8          DPAD_DOWN
 key 9          SETTINGS  # XGIMI: MOVE_HOME; gear -> org.lumen.projector quick panel (short) / TvSettings (long)

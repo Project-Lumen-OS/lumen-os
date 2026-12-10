@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Builds the TEST APK of the quick menu key walks (never shipped): the assembled X50Projector tree of a model with
+# Builds the TEST APK of the quick menu key walks (never shipped): the assembled LumenProjector tree of a model with
 # test/ui/MenuWalkActivity (eye protection, the picture mode list with Dolby Vision) and test/ui/OverlayWalkActivity
 # (developer overlays under the quick menu, with the key filter service) as its only activities besides the menu's
 # PanelActivity, signed with the public test platform key of apps/sdk. Needs the Android SDK (build-tools 36,
@@ -14,7 +14,7 @@ BT=$ANDROID_SDK/build-tools/36.0.0; AJ=$ANDROID_SDK/platforms/android-34/android
 HJ=$G/apps/sdk/framework-full-headers.jar
 APP=$OUT/tree; B=$OUT/b
 rm -rf "$APP" "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex" "$B/src/org/lumen/x50/projector"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$DEV" --app X50Projector --out "$APP" --quiet
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$DEV" --app LumenProjector --out "$APP" --quiet
 cat > "$B/AndroidManifest.xml" <<EOM
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.lumen.x50.projector"
     android:versionCode="9000" android:versionName="menu-walk">

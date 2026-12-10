@@ -22,7 +22,7 @@ import org.lumen.ui.theme.Theme;
 
 /**
  * The remote power key of Lumen on the Play 6, and the power UI wiring (design notes
- * 1.8). A fork of Z9xProjector power/PowerKey.java (tools/play6/forks.tsv) with the Z9X PowerUi entry
+ * 1.8). A fork of LumenProjector power/PowerKey.java (tools/play6/forks.tsv) with the Z9X PowerUi entry
  * points folded in (the Play 6 has no PowerUi, PowerPolicy or TimerLamp). What differs from the Z9X:
  *  - the sleep (t13, stock analysis 9): after the fade to black,
  *    {@link PowerActions#sleep} gives the lamp-only standby (LampStandby: IGmpf 195 lamp off,
@@ -57,7 +57,7 @@ import org.lumen.ui.theme.Theme;
  * curtain still up and not fading to black: the press only lifts it.
  */
 public final class Play6PowerKey {
-    private static final String TAG = "P6Power";
+    private static final String TAG = "LumenPower";
     public static final int KEYCODE = KeyEvent.KEYCODE_STB_POWER;   // 179
     /** Hold time for the power menu (~7 framework repeats). The stock used ~1.35 s; tune on device. */
     static final long LONG_PRESS_MS = 700;

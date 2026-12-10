@@ -38,7 +38,7 @@ import org.lumen.ui.theme.Ui;
  * BACK dismisses with (0, false) only. Not shown during standby. Main thread only.
  */
 final class CurtainAlignOverlay {
-    private static final String TAG = "Z9xFitGuide";
+    private static final String TAG = "LumenFitGuide";
     /** The focusEvent 105 value that opens the window (stock AK2Window.MSG_AK_UI_CURTAIN_FIT_GUIDE). */
     static final String VALUE = "AK_Curtain_Fit_Guide";
     /** Stock lastKeyOnTime debounce. */
@@ -67,7 +67,7 @@ final class CurtainAlignOverlay {
         Context app = hc.appContext();
         if (sCard == null) sCard = new Card(app);
         WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
-        lp.setTitle("Z9xFitGuide");
+        lp.setTitle("LumenFitGuide");
         OverlayHost host = OverlayHost.get(app);
         host.dismissAll(false);                               // stock BaseExclusionDialog: the other dialogs go
         if (!host.addStatic(sCard, lp)) {

@@ -6,7 +6,7 @@
 #
 # Why (the first model that needed it and its logs: devices/kd11cn/README.md 'Display'):
 # - an MTK vendor composer builds its one display mode from vendor.display-size (HWComposerOSD::init), and the stock
-#   relation is display-size = the OSD region of the vendor's panel ini (devices/g0082/image/z9x_uires/z9x_uires.sh,
+#   relation is display-size = the OSD region of the vendor's panel ini (devices/g0082/image/z9x_uires/lumen_uires.sh,
 #   header: the GOP destination is display-size x panel / region).
 # - the base's UI resolution rc (/system/product/etc/init/init.lineage.atv.scaling.rc, 'on fs') sets 1920x1080 over it
 #   on every image. That is the stock value of every model of the base's own vendor; a vendor whose build.prop says

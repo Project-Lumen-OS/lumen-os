@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_power_keys_test.sh: host tests of the X50 power key (devices/g0111/README.md, "Power key"):
 # devices/g0111/image/x50_power_keys.py on copies of the base's key layouts (devices/g0111/test/base109_keylayout = the
-# published Z9X 1.0.9 image's /system/product/usr/keylayout, the pinned base; vendors/xgimi/image/keylayout = a later base with
-# the shared gear-hold fix), its check against mutants, and the RRO X50PowerOverlay (mt9681 data, priority, global
-# keys). Optional: BUILD=1 also builds the RRO with the test key (apps/build_apk.sh).
+# published Z9X 1.0.9 image's /system/product/usr/keylayout, the X50 base up to x50-1.0.10-beta29; vendors/xgimi/image/keylayout
+# = a later base with the shared gear-hold fix, the layouts the arm64 layer places on the base this tree builds), its check
+# against mutants (with the image's inputs as the base on the source-built base), and the RRO LumenPowerOverlay (mt9681 data,
+# priority, global keys). Optional: BUILD=1 also builds the RRO with the test key (apps/build_apk.sh).
 #   sh devices/g0111/test/x50_power_keys_test.sh
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
-T=$(mktemp -d "${TMPDIR:-/tmp}/x50pk.XXXXXX")
+T=$(mktemp -d "${TMPDIR:-/tmp}/x50pk.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 PKT=$G/devices/g0111/image/x50_power_keys.py
 export PKT
@@ -110,6 +111,18 @@ for f_ in Vendor_000d_Product_3838.kl Vendor_000d_Product_3840.kl Vendor_000d_Pr
   t "later base: $f_ keeps the base's 185 SECONDARY_POWER line byte for byte, once" sh -c \
     "[ \"\$(grep -E '^key 185[[:space:]]' '$T/new/$f_')\" = \"\$(grep -E '^key 185[[:space:]]' '$T/base/$f_')\" ] && [ \$(grep -cE '^key 185[[:space:]]+STB_POWER WAKE' '$T/new/$f_') = 1 ]"
 done
+# --- the arm64 base this tree builds (lineage/bases/arm64): its product/usr/keylayout has none of the XGIMI layouts, the
+# layer places the shared ones (vendors/xgimi/image/arm64_layer.tsv) and the image check takes those inputs ({in}) as the
+# base of each layout (x50_power_keys.py check BASE NEW REF...)
+rm -rf "$T/gsi" "$T/in" "$T/new"; mkdir "$T/gsi" "$T/in" "$T/new"
+cp "$G"/vendors/xgimi/image/keylayout/*.kl "$T/in/"; cp "$T/in"/*.kl "$T/new/"
+pk apply "$T/new" >/dev/null
+t "source base: check takes the image's input layouts for the base's" pk check "$T/gsi" "$T/new" "$T/in"
+f "source base: check without the inputs refuses (the layouts are in no base)" pk check "$T/gsi" "$T/new"
+printf 'key 999   POWER\n' >> "$T/new/Vendor_000d_Product_3839.kl"
+f "source base: check refuses a layout outside FILES that differs from its input" pk check "$T/gsi" "$T/new" "$T/in"
+cp "$T/in/Vendor_000d_Product_3839.kl" "$T/new/"; cp "$T/in/Vendor_000d_Product_3840.kl" "$T/new/"
+f "source base: check refuses an edited layout left as its input" pk check "$T/gsi" "$T/new" "$T/in"
 
 # --- check refuses every mutant
 fresh; pk apply "$T/new" >/dev/null
@@ -252,23 +265,37 @@ assert all(x[k] == P for k in RS30), x
 assert set(x) == set(z) | {"KEYCODE_TV_AUDIO_DESCRIPTION", "KEYCODE_TV_DATA_SERVICE",
                           "KEYCODE_TV_MEDIA_CONTEXT_MENU"} | RS30, sorted(set(x) ^ set(z))
 PY
-t "registry: g0111 builds X50PowerOverlay; build.conf stages x50_power_keys.py" sh -c \
-  "python3 '$G/tools/devices/layered.py' '$G/devices/g0111/device.conf' | grep -qE '^apps=(.* )?X50PowerOverlay( .*)?$' && python3 '$G/tools/devices/layered.py' '$G/devices/g0111/build.conf' | grep -q 'devices/g0111/image/x50_power_keys.py'"
+t "registry: g0111 builds LumenPowerOverlay; build.conf stages x50_power_keys.py" sh -c \
+  "python3 '$G/tools/devices/layered.py' '$G/devices/g0111/device.conf' | grep -qE '^apps=(.* )?LumenPowerOverlay( .*)?$' && python3 '$G/tools/devices/layered.py' '$G/devices/g0111/build.conf' | grep -q 'devices/g0111/image/x50_power_keys.py'"
 t "compose and verify name the key edit and the RRO" sh -c \
-  "grep -qE 'x50_power_keys.py.apply.[{]sys[}]/product/usr/keylayout' '$G/devices/g0111/image/steps.tsv' && grep -q '{sys}/product/overlay/X50PowerOverlay.apk' '$G/devices/g0111/image/steps.tsv' && grep -qE '^(\\*|xgimi)[[:space:]]add[[:space:]]system/product/overlay/X50PowerOverlay\\.apk[[:space:]]0:0[[:space:]]644[[:space:]]u:object_r:system_file:s0[[:space:]]stage/X50PowerOverlay\\.apk$' '$G/devices/g0111/image/verify.tsv'"
+  "grep -qE 'x50_power_keys.py.apply.[{]sys[}]/product/usr/keylayout' '$G/devices/g0111/image/steps.tsv' && grep -q '{sys}/product/overlay/LumenPowerOverlay.apk' '$G/devices/g0111/image/steps.tsv' && grep -qE '^(\\*|xgimi)[[:space:]]add[[:space:]]system/product/overlay/LumenPowerOverlay\\.apk[[:space:]]0:0[[:space:]]644[[:space:]]u:object_r:system_file:s0[[:space:]]stage/LumenPowerOverlay\\.apk$' '$G/devices/g0111/image/verify.tsv'"
 fresh
 pk apply "$T/new" > /dev/null
 t "every layout the edit changes is one of its files" sh -c \
   "cd '$T/new' && for n in *.kl; do cmp -s \"\$n\" '$T/base/'\"\$n\" || python3 -B \"\$PKT\" files | grep -qx \"\$n\" || exit 1; done"
-t "verify.tsv lets exactly the edited layouts differ (FILES, the remote power keys included)" sh -c \
-  "grep -qE '^(\\*|xgimi)[[:space:]]change-module[[:space:]]x50_power_keys[[:space:]]FILES[[:space:]]system/product/usr/keylayout$' '$G/devices/g0111/image/verify.tsv' && ! grep -q 'TABLE' '$G/devices/g0111/image/verify.tsv'"
+# the arm64 base has no XGIMI layout: every edited one (FILES, the remote power keys included) is an image file the verify
+# adds, and the key check judges its content against the image's input of that name ({in}); no change-module row (the
+# 1.0.9 base's layouts are gone), no TABLE
+t "verify.tsv adds exactly the edited layouts and checks them against the image's inputs (FILES, the remote power keys included)" \
+  python3 -B -c '
+import subprocess, sys
+v = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if not l.startswith("#")]
+files = subprocess.run([sys.executable, "-B", sys.argv[2], "files"], capture_output=True, text=True, check=True).stdout.split()
+added = sorted(r[2].rsplit("/", 1)[1] for r in v if len(r) > 2 and r[0] in ("*", "xgimi") and r[1] == "add"
+               and r[2].startswith("system/product/usr/keylayout/"))
+run = ["run", "last", "key layouts: ", "x50_power_keys.py", "check", "{base}/system/product/usr/keylayout",
+       "{new}/system/product/usr/keylayout", "{in}"]
+assert files and added == sorted(files), (added, files)
+assert [r[1:] for r in v if r[0] in ("*", "xgimi") and r[1:3] == ["run", "last"] and "x50_power_keys.py" in r] == [run], v
+assert not [r for r in v if "x50_power_keys" in r and r[1] == "change-module"] and "TABLE" not in open(sys.argv[1], encoding="utf-8").read()
+' "$G/devices/g0111/image/verify.tsv" "$PKT"
 t "nothing outside the X50 names the RRO or the key tool" sh -c \
-  "! grep -rhE 'X50PowerOverlay|x50_power_keys' '$G/release/ota' '$G/tools/play6' '$G/installer' '$G/devices/g0082' '$G/devices/g0130' 2>/dev/null | grep -q ."
+  "! grep -rhE 'LumenPowerOverlay|x50_power_keys' '$G/release/ota' '$G/tools/play6' '$G/installer' '$G/devices/g0082' '$G/devices/g0130' 2>/dev/null | grep -q ."
 
 if [ "${BUILD:-0}" = 1 ]; then
-  t "RRO assembles from its recipe" python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app X50PowerOverlay --out "$T/rro" --quiet
-  t "RRO builds with the test key" env BUILD_DIR="$T/b" sh "$G/apps/build_apk.sh" "$T/rro" "$T/X50PowerOverlay.apk"
-  t "RRO APK has no code" sh -c "! unzip -l '$T/X50PowerOverlay.apk' | grep -qE '\\.dex|\\.so'"
+  t "RRO assembles from its recipe" python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app LumenPowerOverlay --out "$T/rro" --quiet
+  t "RRO builds with the test key" env BUILD_DIR="$T/b" sh "$G/apps/build_apk.sh" "$T/rro" "$T/LumenPowerOverlay.apk"
+  t "RRO APK has no code" sh -c "! unzip -l '$T/LumenPowerOverlay.apk' | grep -qE '\\.dex|\\.so'"
 fi
 echo "x50_power_keys_test: $pass passed, $fail failed"
 [ "$fail" = 0 ]

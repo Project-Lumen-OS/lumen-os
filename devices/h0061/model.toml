@@ -60,6 +60,9 @@ tag = 'titannoir-{v}-pub'
 tag = 'titannoir-{version}'
 image = 'lumen-os-titannoir-{version}-nogms-system.img'
 beta_manifest = { fact = 'beta_manifest' }
+# the model's own stable channel (2026-12-10: every model has one): the updater's stable file of its pair,
+# written only by tools/kt/kt promote after the maintainer's word; read by the catalog once a stable release exists
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titannoir-nogms.json'
 # Every TITAN build with the install open (1.0.10-beta15 on) clears what a finished XGIMI update left in super, as
 # Android does (LumenDsuInstall Snapshots.clearable). TITAN units reach V1.3.38 by an XGIMI update, so the app on
 # the XGIMI system must not call the install closed for those leftovers.

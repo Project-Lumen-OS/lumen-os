@@ -396,6 +396,26 @@ class T(unittest.TestCase):
         finally:
             lr.PART_WAIT = lr_wait
 
+    def test_log_tags_old_and_new(self):
+        # projectors in the field send the tags before the rename by function, updated ones the new names
+        for old, new in (("Z9xPanel", "LumenPanel"), ("X50Eye", "LumenEye"), ("HbMenu", "LumenMenu"), ("P6Hal", "LumenHal"),
+                         ("Play6Boot", "LumenBoot"), ("JmgoHal", "LumenHal"), ("Z9xProjector", "LumenProjector"),
+                         ("X50Projector", "LumenProjector"), ("Z9x3D", "Lumen3D"), ("Z9x", "Lumen")):
+            self.assertEqual((lr.canonical_tag(old), lr.canonical_tag(new)), (new, new))
+        for keep in ("LumenBlackFrame", "Hbx", "Z9xhome", "ActivityManager", "HbaseX"):
+            self.assertEqual(lr.canonical_tag(keep), keep)
+        p = os.path.join(self.tmp, "r.zip")
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("logcat.txt", "12-10 10:00:00.000  1000  1001 I Z9xPanel: open\n"
+                       "12-10 10:00:01.000  1000  1001 I LumenPanel: close\n"
+                       "12-10 10:00:02.000  1000  1001 W ActivityManager: Z9xPanel in a message\n"
+                       "12-10 10:00:03.000  1000  1001 E X50Eye  : guard\n")
+            z.writestr("logcat_crash.txt", "12-10 10:00:04.000  1000  1001 E LumenEye: crash\n")
+        got = lr.log_lines(p, ["LumenPanel"])
+        self.assertEqual([g.split()[-1] for g in got], ["open", "close"])
+        self.assertEqual(len(lr.log_lines(p, ["Z9xEye"])), 2)
+        self.assertEqual(lr.log_lines(p, ["Nothing"]), [])
+
     def test_summary_read_is_capped(self):
         z = os.path.join(self.tmp, "big.zip")
         with open(z, "wb") as f:

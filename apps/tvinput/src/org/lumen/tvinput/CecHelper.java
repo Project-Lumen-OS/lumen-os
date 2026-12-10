@@ -24,7 +24,7 @@ import java.util.function.Predicate;
  * HDMI video or the process.
  */
 final class CecHelper {
-    private static final String TAG = "Z9xHdmiCec";
+    private static final String TAG = "LumenHdmiCec";
     /** How old the device list may be for {@link #audioFor}: PortState asks right after sourceFor fetched it. */
     private static final long AUDIO_LIST_AGE_MS = 1000;
 

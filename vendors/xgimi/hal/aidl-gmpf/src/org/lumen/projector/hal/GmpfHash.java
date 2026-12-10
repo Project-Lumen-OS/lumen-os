@@ -3,7 +3,7 @@ package org.lumen.projector.hal;
 
 /**
  * GmpfHash: which getInterfaceHash answer of XGIMI's stable AIDL gmpf V1 this app accepts on the
- * Z9X HB (goat_elegant), bound to the stock vendor firmware (HbProjector: AidlWire). Plain Java, no Android
+ * Z9X HB (goat_elegant), bound to the stock vendor firmware (LumenProjector: AidlWire). Plain Java, no Android
  * API: the transport reads ro.vendor.build.version.incremental and asks {@link #accepted} in its version guard.
  *
  * XGIMI edited the "frozen" V1 in place between the stock firmwares (gsi-stock analysis section
@@ -14,7 +14,7 @@ package org.lumen.projector.hal;
  *   V61624 on any firmware (the 6.16.24 interface, every 6.17.12 code Lumen uses is equal to it);
  *   V61712 ONLY when the firmware is exactly V61712_FIRMWARE, never on another or an unknown one;
  *   anything else, null or an empty firmware: refused (the guard latches the interface closed, nothing is sent).
- * The same three constants and rule are in apps/HbProjector, apps/HbBoot and apps/LumenInfo (one app each, no shared
+ * The same three constants and rule are in apps/LumenProjector, apps/HbBoot and apps/LumenInfo (one app each, no shared
  * library between them); tools/devices/test/hb_gmpf_hash_test.sh runs the rule of all three copies.
  */
 public final class GmpfHash {

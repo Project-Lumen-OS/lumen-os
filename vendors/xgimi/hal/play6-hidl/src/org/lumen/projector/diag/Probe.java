@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Turn on: adb shell setprop persist.lumen.p6.probe 1; adb reboot. Turn off: setprop ... 0.
  */
 public final class Probe {
-    private static final String TAG = "P6Probe";
+    private static final String TAG = "LumenProbe";
     private static final String SWITCH = "persist.lumen.p6.probe";
     /**
      * IGmpf hash recorded offline, the same on vendor v1.7.116 and v1.1.67 (stock analysis,

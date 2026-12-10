@@ -46,7 +46,7 @@ import java.util.List;
  * protected), Close all (P2), then "No open apps" for 600 ms and HOME.
  */
 public final class RecentsActivity extends Activity implements RecentsView.Listener {
-    private static final String TAG = "Z9xRecents";
+    private static final String TAG = "LumenRecents";
     /** AssistUtils.INVOCATION_TYPE_HOME_BUTTON_LONG_PRESS. */
     static final int TYPE_HOME_LONG_PRESS = 5;
     private static final String EXTRA_TYPE = "invocation_type";

@@ -11,7 +11,7 @@
 # Cases: blobs from a running Lumen PRIVATE system (its own copies, the audio policy as bound), from XGIMI
 # stock (the audio policy derived from the stock original with the allow-list's from=), a firmware whose
 # file does not match (refused), --no-blobs; the partition the installer builds is then read by the real
-# z9x_blobs.sh (round trip: every file bound). 'check' on a running Lumen 1.0.1 private system with
+# lumen_blobs.sh (round trip: every file bound). 'check' on a running Lumen 1.0.1 private system with
 # firmware v6.15.58, v6.15.62 and v6.15.19 (accepted) and v6.15.30 (refused), a public image with --blobs=embedded
 # (refused). The installer must never write to the projector here (no push, no fastboot flash).
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir.
@@ -107,7 +107,7 @@ end() {
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   $CASE"
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; sed 's/^/     | /' "$C/out" | tail -12; fi
 }
-# the partition the installer made, read by the real z9x_blobs.sh: every line bound with its file
+# the partition the installer made, read by the real lumen_blobs.sh: every line bound with its file
 roundtrip() {
   local R=$C/root T=$C/dt img=$C/backup/blobs-$SER.img
   [ -f "$img" ] || { fail "no $img"; return; }
@@ -119,8 +119,8 @@ roundtrip() {
     "$W/allow.txt" > "$T/want"
   while read -r h t; do mkdir -p "$(dirname "$R$t")"; case "$t" in /system/*) : > "$R$t" ;; *) echo own > "$R$t" ;; esac; done < "$T/want"
   echo ro.boot.slot_suffix=_b > "$T/props"; : > "$T/binds"
-  env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/dbin:$PATH" sh "$IMGDIR/z9x_blobs.sh" > "$T/out" 2>&1
-  [ ! -s "$T/out" ] || fail "z9x_blobs.sh output: $(cat "$T/out")"
+  env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/dbin:$PATH" sh "$IMGDIR/lumen_blobs.sh" > "$T/out" 2>&1
+  [ ! -s "$T/out" ] || fail "lumen_blobs.sh output: $(cat "$T/out")"
   grep -qx 'sys.z9x.blobs=ok' "$T/props" || fail "round trip: $(grep sys.z9x.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
   while read -r h t; do grep -qx "$h $R$t" "$T/binds" || fail "round trip: $t not bound with its file"; done < "$T/want"
 }

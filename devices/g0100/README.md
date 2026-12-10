@@ -14,7 +14,7 @@ temperature tables) and calibration files: gsi-research/X50_ULTRA_MAX_RU.md.
   has been checked. The engine path is the X50 Ultra one (gsi-research/X50_INSTALL_OPEN.md). The computer installer
   has no profile for it.
 - Light level (DisplayManager 6 / 7 / 152), iris (GmTvManager 199 / 200) and DLP dynamic black (172 / 174) as the
-  stock tree has them (apps/X50Projector `StockLight`, `Gmpf.stockGuard`, evidence in
+  stock tree has them (apps/LumenProjector `StockLight`, `Gmpf.stockGuard`, evidence in
   devices/g0111/research/LIGHT_ROWS_STOCK.md). No ambient light getter, no laser current call.
 - `app/*.layers`: the same recipes as devices/g0111/app.
 - Published (2026-11-11, pre-release, public repo Project-Lumen-OS/lumen-os): `x50max-1.0.10-beta1`, image

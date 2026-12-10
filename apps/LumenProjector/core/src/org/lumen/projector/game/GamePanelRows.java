@@ -22,7 +22,7 @@ import org.lumen.projector.ui.ToggleRow;
  * Only preferences are written here (no HAL call); GameProfile applies or restores on its own threads.
  */
 final class GamePanelRows implements QuickPanel.Extension {
-    private static final String TAG = "Z9xGame";
+    private static final String TAG = "LumenGame";
 
     private Context app;
     private ToggleRow auto, console, hfr;

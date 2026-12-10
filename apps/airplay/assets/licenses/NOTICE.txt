@@ -1,4 +1,4 @@
-Z9xAirPlay (org.lumen.airplay) - AirPlay receiver for the XGIMI Z9X
+LumenAirPlay (org.lumen.airplay) - AirPlay receiver for the XGIMI Z9X
 Version 1.0 (versionCode 1)
 
 Copyright (C) 2026 Z9X project; parts Copyright (C) jqssun / android-airplay-server
@@ -74,7 +74,7 @@ LLVM libc++ (NDK r29, c++_static)  Apache-2.0 WITH LLVM-exception, linked static
 
 Corresponding source / how to rebuild
 -------------------------------------
-The complete corresponding source is the directory gsi/apps/Z9xAirPlay (AndroidManifest.xml,
+The complete corresponding source is the directory gsi/apps/LumenAirPlay (AndroidManifest.xml,
 res/, assets/, src/, jni/ with glue/, patches/ and build scripts) plus the unmodified
 third-party trees gsi/apps/third_party/{UxPlay,libplist,boringssl,alac} at the commits above,
 gsi/apps/build_apk.sh and gsi/apps/i18n (translations: gen.py + langs/). Exact versions,
@@ -86,15 +86,15 @@ Build inputs (offline, macOS or Linux shell):
   - JDK 21 (17 also works)
   - build_apk.sh's HEADERS_JAR (default gsi/apps/sdk/framework-full-headers.jar: the
     compile-time header jar of the image's framework, built from the LineageOS 21 tree).
-    Z9xAirPlay uses only public SDK APIs, so HEADERS_JAR=<sdk>/platforms/android-34/android.jar
+    LumenAirPlay uses only public SDK APIs, so HEADERS_JAR=<sdk>/platforms/android-34/android.jar
     builds the same app.
   - signing key: KEY_PK8 / KEY_PEM (default gsi/apps/sdk/platform.*, the image's platform key)
 
 From the directory that contains gsi/:
-  sh gsi/apps/Z9xAirPlay/jni/build_native.sh            # -> Z9xAirPlay/lib/<abi>/, BUILDINFO.txt
-  BUILD_DIR="$PWD/gsi/apps/Z9xAirPlay/build/apk" VERSION_CODE=1 VERSION_NAME=1.0 \
-    sh gsi/apps/build_apk.sh gsi/apps/Z9xAirPlay gsi/apps/out/Z9xAirPlay.apk
-(BUILD_DIR keeps build_apk.sh from wiping Z9xAirPlay/build, which also holds the native
+  sh gsi/apps/LumenAirPlay/jni/build_native.sh            # -> LumenAirPlay/lib/<abi>/, BUILDINFO.txt
+  BUILD_DIR="$PWD/gsi/apps/LumenAirPlay/build/apk" VERSION_CODE=1 VERSION_NAME=1.0 \
+    sh gsi/apps/build_apk.sh gsi/apps/LumenAirPlay gsi/apps/out/LumenAirPlay.apk
+(BUILD_DIR keeps build_apk.sh from wiping LumenAirPlay/build, which also holds the native
 build cache.)
 
 Whoever receives this app in an image may ask the image distributor for this source; it is

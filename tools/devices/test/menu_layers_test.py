@@ -92,7 +92,7 @@ MUTANTS = [
     ("TITAN builds on the X50 Ultra layer", "outside its family chain",
      _json_edit("devices/h0062/menu.json", lambda d: d.update({"include": layered.vendor_path(G, "lines/x50-ultra/x50-ultra.menu.json")}))),
     ("a recipe ships the raw layer", "use 'menu SRC DEST'",
-     _text_edit(layered.vendor_path(G, "platforms/mt9681/app/X50Projector.layers"), "menu      {device}/menu.json", "file      {device}/menu.json")),
+     _text_edit(layered.vendor_path(G, "platforms/mt9681/app/LumenProjector.layers"), "menu      {device}/menu.json", "file      {device}/menu.json")),
     ("the X50 pages handle Pair remote again", "handles the module row SETTINGS_REMOTE",
      _text_edit("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50MenuPages.java",
                 "            case SETTINGS_SLEEP_TIMER: return sleep();",

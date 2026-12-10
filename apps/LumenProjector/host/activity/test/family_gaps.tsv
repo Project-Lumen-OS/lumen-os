@@ -1,4 +1,4 @@
-# The family models a check of the X50Projector tests leaves out, with the reason (test/org/lumen/x50/projector/
+# The family models a check of the LumenProjector tests leaves out, with the reason (test/org/lumen/x50/projector/
 # FamilyModels.java reads it): one place for every such gap, so a model joins a check by deleting its row here.
 # A row names a member of the mt9681 family (tools/devices/layered.py --members) and a check, the reason is required.
 # codename<TAB>check<TAB>reason

@@ -5,8 +5,8 @@ projector app stays exactly as it was tested (t1..t11): BootHandshake.java, Boot
 added statistics line, App.java with at most the one added Play6App line, and the handshake calls of the IGmpf client.
 
   check_handshake.py [APP_DIR]        default APP_DIR: the assembled Play 6 projector tree
-  (devices/g0058/app/Play6Projector.layers, written to a temp dir by play6_tree.py;
-  apps/Play6Projector alone is only the Play 6 layer since design notes step 4)
+  (devices/g0058/app/LumenProjector.layers, written to a temp dir by play6_tree.py;
+  apps/LumenProjector alone is only the Play 6 layer since design notes step 4)
 
 Baseline: vendors/xgimi/hal/play6-hidl/test/baseline/{App,BootReceiver,BootHandshake}.java, copied at setup step 0. The sha256 of each
 baseline copy is fixed below, so an edited baseline fails too.
@@ -15,7 +15,7 @@ baseline copy is fixed below, so an edited baseline fails too.
   indentation): the statistics of apps/core/lumen-stats, scheduled after the handshake has started.
 - BootHandshake.java: the baseline with exactly the MIGRATION edits (each applied exactly once), nothing else: the
   order and the text of every handshake step stay. The edits are the typed boot stage and the exception of the
-  shared gmpf client (vendors/xgimi/modules/lumen-gmpf).
+  shared gmpf client (vendors/xgimi/modules/lumen-gmpf), and the log tag by function (LumenBoot).
 - App.java: the baseline, or the baseline plus exactly one line right after `BootHandshake.start(this);`:
   `org.lumen.projector.Play6App.onProcessStart(this);` (any indentation). Nothing else may differ.
 - The handshake calls run in the shared client body GmpfBase (Play6Gmpf extends it):
@@ -57,7 +57,7 @@ GOLDEN = os.path.join(G, "vendors/xgimi/modules/lumen-gmpf/test/wire/golden/g005
 # rename (each copy differs from the t1..t11 baseline only by that rename: org/lumen, org.lumen), and again for the
 # licence commit 912a62f13 (2026-11-26): each copy gained only the SPDX first line, without it the old pin holds
 BASELINE_SHA = {
-    "BootHandshake.java": "2144f12663745e283f8200d80ea96181df5628021374918f007f5ef37dfb3342",
+    "BootHandshake.java": "474695d3f31c53ab1bb152d627740401ea2b22ee5a11f88028884abf5db3cb34",
     "BootReceiver.java": "7f81755f732b451f16abf077819c97810bd6e821967ae10a95ab59fddb897acc",
     "App.java": "44ba9e63dafb24e08484277b9d1353749ecce849a6926b716988bfc5db3ad154",
 }
@@ -75,6 +75,8 @@ MIGRATION = (
     ("gmpf.goToBootCompleted(Play6Gmpf.STAGE_EARLY)", "gmpf.goToBootCompleted(BootStage.EARLY)"),
     ("gmpf.goToBootCompleted(Play6Gmpf.STAGE_AFTER_BOOTANIM)", "gmpf.goToBootCompleted(BootStage.AFTER_BOOTANIM)"),
     ("catch (Play6Gmpf.ReplyException e)", "catch (ReplyException e)"),
+    # the log tag by function (tools/rename/names.tsv tag rows): the text of the steps stays
+    ('private static final String TAG = "Play6Boot";', 'private static final String TAG = "LumenBoot";'),
 )
 # member -> (operation, value expression or None)
 HANDSHAKE = {

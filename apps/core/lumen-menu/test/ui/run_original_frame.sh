@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Original frame of motion compensation on a TITAN, key walk on an EMULATOR (never a user's projector): builds the menu
-# walk APK of each model (test/ui/build.sh, MenuWalkActivity; DEVICE or DEVICE:APP, X50Projector by default) and runs
+# walk APK of each model (test/ui/build.sh, MenuWalkActivity; DEVICE or DEVICE:APP, LumenProjector by default) and runs
 # test/ui/original_frame_walk.py in every language given, once per firmware answer of the X50 family adapter: v1.3.38
 # (real_cinema_mode 1, 160 alone), v1.2.99 with the stock timing step taken, v1.2.99 with it refused (the IMAX toast,
 # the video toast). One screenshot per model, language and answer goes to OUT (the Original frame on, after the toast).
@@ -18,7 +18,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
 bad=0
 for m in "$@"; do
-  d=${m%%:*}; a=X50Projector; [ "$d" = "$m" ] || a=${m#*:}
+  d=${m%%:*}; a=LumenProjector; [ "$d" = "$m" ] || a=${m#*:}
   bash "$HERE/build.sh" "$OUT/$d" "$d" "$a" >/dev/null
   "$ADB" -s "$SERIAL" install -r -g "$OUT/$d/walk.apk" >/dev/null </dev/null
   p=$(cat "$OUT/$d/package")

@@ -21,19 +21,19 @@ vendor_firmware = 'v1.2.64 v1.2.54 v1.3.38'
 ota_engine = 'update_engine'
 ota_conf = 'yes'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/research/aidl_codes_v1338.tsv'
-# device-only apps (image/compose_x50.sh): X50EyeGuard in /system/app, the power-key framework RRO X50PowerOverlay in
+# device-only apps (image/compose_x50.sh): LumenEyeGuard in /system/app, the power-key framework RRO LumenPowerOverlay in
 # /system/product/overlay, and (t8) the install-from-DSU app LumenDsuInstall in /system/priv-app (acts only while
 # ro.gsid.image_running=1; a real install on stock 1.2.64 since 2026-11-13, apps/live-installer the design notes),
-# and (t11) the projector menu X50Projector in /system/priv-app (the gear key; its own allow list
-# research/allowed_x50projector.tsv, checked by apps/LumenProjector/host/activity/test/run.sh with tools/devices/check_aidl_hal.py and in
+# and (t11) the projector menu LumenProjector in /system/priv-app (the gear key; its own allow list
+# research/allowed_lumenprojector.tsv, checked by apps/LumenProjector/host/activity/test/run.sh with tools/devices/check_aidl_hal.py and in
 # the image by MENU_APP of image/hal_apps.json), which also hosts the remote pairing of t10 (the former X50Remote app:
-# the original XGIMI RC bonds by itself), and (t17) X50TvInput: the HDMI input app org.lumen.tvinput built from
-# vendors/xgimi/platforms/mt9681/app/X50TvInput.layers (apps/tvinput as it is, the X50 build version) in place of the base's Z9xTvInput
+# the original XGIMI RC bonds by itself), and (t17) LumenTvInput: the HDMI input app org.lumen.tvinput built from
+# vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers (apps/tvinput as it is, the X50 build version) in place of the base's LumenTvInput
 # (2026-11-14) LumenUpdater: the shared updater (apps/core/lumen-updater, neutral recipe app/LumenUpdater.layers) in
 # /system/app of the public image
-# (2026-11-19) Z9xSetup: Lumen Setup of this tree (apps/setup, shared recipe apps/setup/app.layers) in place
+# (2026-11-19) LumenSetup: Lumen Setup of this tree (apps/setup, shared recipe apps/setup/app.layers) in place
 # of the base's 1.0.9 copy, as the Z9X builds it (image/steps.tsv)
-apps = 'X50EyeGuard X50PowerOverlay LumenDsuInstall X50Projector Z9xHome X50TvInput Z9xSetup Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles Z9xLineagePlatformOverlay Z9xTvSettingsHdrOverlay'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenTvInput LumenSetup LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenModuleDynamicLight LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): TI DLPC8455. XGIMI launched the X50 Ultra series (X50 Ultra,
 # X50 Ultra Max, 2026-04-29) on TI's 0.47 inch SST DMD DLP473TE; TI's DLP473TE datasheet (DLPS282) and the DLPC84x5
 # datasheet (DLPS253): the DLP473TE works only with the DLPC8455 (or the dual DLPC8555), the DLPC8445 and DLPC8445V
@@ -47,7 +47,7 @@ dlp_controller = 'TI DLPC8455'
 # installs and OTA. Data only, read by tools/build/build.py through tools/devices/layered.py (devices/README.md). A
 # model file names its family file on its first key line (include=) and holds only its own keys; {codename} is the
 # including model's.
-apps = 'X50EyeGuard X50PowerOverlay LumenDsuInstall X50Projector Z9xHome Z9xSetup X50TvInput Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles Z9xLineagePlatformOverlay Z9xTvSettingsHdrOverlay'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenModuleDynamicLight LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 host = 'xgimi-ryzen'
 # flag ota (steps.tsv): the update client goes into every public image of this model
 # the capability of the shared MT9681 recipe (devices/g0111/image/steps.tsv header): the XGIMI layer, in every kind

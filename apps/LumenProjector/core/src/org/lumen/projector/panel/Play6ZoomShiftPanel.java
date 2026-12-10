@@ -36,7 +36,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Play 6 "Zoom and shift" (stock Settings > Picture correction > zoom_and_displacement, the
  * ZoomDisplacementWind of the non-GMPF2 platform, stock analysis B 4.1): the picture is made smaller and moved inside
  * the projected area by the keystone engine (digital only: G0058 zoom.ini ZoomControlEn = 0, no zoom motor), so
- * it can be fitted to the screen frame without moving the projector. Ideas from Z9xProjector
+ * it can be fitted to the screen frame without moving the projector. Ideas from LumenProjector
  * panel/ZoomShiftPanel.java (Lumen OS 1.0.4); the Play 6 calls and numbers are the stock Play 6 ones.
  *
  * A full-screen grid with a white edge shows the picture's edge.
@@ -64,7 +64,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Log tag P6ZoomShift.
  */
 public final class Play6ZoomShiftPanel extends Panel {
-    static final String TAG = "P6ZoomShift";
+    static final String TAG = "LumenZoomShift";
 
     private static final long MIN_STEP_GAP_MS = 150;
     private static final long AUTO_HIDE_MS = 60_000;

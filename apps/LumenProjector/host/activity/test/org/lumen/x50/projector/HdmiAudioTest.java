@@ -481,7 +481,7 @@ public final class HdmiAudioTest {
         ok("HdmiSource: the self-heal never switches to HDMI", hs.contains("send(g, HdmiHal.SOURCE_MEDIA, \"self-heal on \""));
         ok("HdmiSource: tvinput's provider", hs.contains("AUTHORITY = \"org.lumen.tvinput.hdmistate\"")
                 && hs.contains("call(URI, \"hdmi_state\", null, null)"));
-        // the core cec/EarcLink (X50Projector.core), its MT9681 seam the adapter's Family and HalThread
+        // the core cec/EarcLink (LumenProjector.core), its MT9681 seam the adapter's Family and HalThread
         String earc = read(new File(app.getParentFile(), "LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java"));
         String fam = read(new File(app, "src/org/lumen/projector/Family.java"));
         String halt = read(new File(src, "HalThread.java"));
@@ -523,7 +523,7 @@ public final class HdmiAudioTest {
         int gb = menu.indexOf("HdmiSequences.gameSpeedBasic(hdmi)", gs);
         ok("menu: standard from top speed without a dialog, before it", gb > gs && gb < gd && count(menu, "HdmiSequences.gameSpeedBasic(") == 1);
         ok("menu: no 76 from the menu itself", !menu.contains("hdmi.gameOptionSet("));
-        String allow = read(new File(app.getAbsoluteFile().getParentFile().getParentFile(), "devices/g0111/research/allowed_x50projector.tsv"));
+        String allow = read(new File(app.getAbsoluteFile().getParentFile().getParentFile(), "devices/g0111/research/allowed_lumenprojector.tsv"));
         ok("allow list: 76 names the game speed values and 38 the reset after top speed",
                 allow.contains("t19 game speed row: 2 -> 1 / 3 -> 0 (setGameModeOptionHrrNormal), 1 -> 2 / 0 -> 3 after the confirm dialog")
                         && allow.contains("t19 also right after 76 to top speed: PictureViewModel.switchGameModeSpeed setIChipReset"));

@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <!-- Emulator check of the automatic switch tip (test/emu/run.sh), never shipped: the real PlugTip and PlugTipWindow of
      LumenTvInput with a stub HdmiInputs.labelOf, a control receiver and an activity below the tip that logs every key it
-     gets. Rights as Z9xTvInput: SYSTEM_ALERT_WINDOW (appops on the emulator) and BROADCAST_CLOSE_SYSTEM_DIALOGS (granted
+     gets. Rights as LumenTvInput: SYSTEM_ALERT_WINDOW (appops on the emulator) and BROADCAST_CLOSE_SYSTEM_DIALOGS (granted
      only with the emulator image's platform key, like the platform key on the projectors). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.lumen.plugtipcheck">
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />

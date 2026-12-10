@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /**
  * Z9X HB: the read-only device state contract of Lumen Home (apps/home ProjectorBridge, the same authority
- * and methods as apps/Play6Projector device/DeviceStateProvider). HB-only file, no HAL access.
+ * and methods as apps/LumenProjector device/DeviceStateProvider). HB-only file, no HAL access.
  *
  * Contract:
  *  - call("caps") -> Bundle {unsupported: String[]}: the Lumen Home Projector tab tiles this projector does not

@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Nie znaleziono urządzeń</string>
     <string name="lumen_m_bt_pairing">Parowanie…</string>
     <string name="lumen_m_bt_abs_volume">Głośność bezwzględna przez Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">„%1$s” żąda parowania Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Sprawdź, czy na urządzeniu „%1$s” pojawił się następujący kod parowania</string>
+    <string name="lumen_m_bt_pair_type">Wprowadź poniższy kod parowania na urządzeniu i naciśnij Enter</string>
+    <string name="lumen_m_bt_pair">Sparuj</string>
 </resources>

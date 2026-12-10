@@ -16,7 +16,7 @@ A source module (tools/arch/README.md): an app names it in its recipe with `modu
 `tools/devices/assemble_app.py` copies `src/` (and `res/`, if any) into the app tree before `apps/build_apk.sh` runs.
 Modules are closed: an app never shadows or drops a module file. Resources of a module are named `lumen_*`.
 
-Users: LumenInstaller, LumenDsuInstall (apps/<App>/app.layers), X50EyeGuard, X50Projector, X50TvInput
+Users: LumenInstaller, LumenDsuInstall (apps/<App>/app.layers), LumenEyeGuard, LumenProjector, LumenTvInput
 (devices/g0111/app/*.layers). The Z9X, HB and Play 6 projector apps take it with lumen-menu, whose sound output page
 (2026-11-18) is drawn in the 2.0 palette.
 Lumen Setup (org.lumen.setup, every Setup recipe: horse_popular, g0155, goat_elegant) uses the 2.0 look since

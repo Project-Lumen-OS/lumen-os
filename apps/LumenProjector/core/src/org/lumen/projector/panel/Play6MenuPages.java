@@ -32,7 +32,7 @@ import org.lumen.projector.ui.ToggleRow;
  * Hal.query.
  */
 final class Play6MenuPages implements MenuController.Pages {
-    private static final String TAG = "P6Menu";
+    private static final String TAG = "LumenMenu";
     private static final long CHOICE_COMMIT_MS = 500;
     /** Picture styles in row order (174 values, stock color_style_*). */
     private static final int[] STYLE_ORDER = Play6PanelIo.STYLE_ORDER;

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The files of an image of the Z9X HIDL line (RS 20, and the Z9X itself once it is on this base) on the arm64 base this
+# tree builds, on top of vendors/xgimi/image/arm64_layer.tsv (a recipe includes this file right after that one):
+# the native UI fifo stub (it refuses every command of a model not on its list, so the vendor is never told a mask is
+# up), the Z9X OTA boot gate (ro.z9x.ota.gate=0 keeps it idle on a trial), the Z9X blobs allow-list and the Z9X
+# projector app's default permissions, the CEC wake reason helper (lumen_power_cec.rc and its script: only the Z9X
+# projector app's cec/CecPolicy reads it, tools/devices/test/wake_helper_test.py). The X50 family (X50, TITAN, JMGO KD11CN) never includes it: its stock nativeui
+# draws the human-shape mask, so no ACK-only fifo reader may run there (devices/g0111/image/verify.tsv), and it has its
+# own allow-list, gate and projector app. Steps of tools/build/engine.py, WHEN<TAB>OP<TAB>ARGS; {LABEL} as the layer's.
+!image	place	nui_fifo.rc	{sys}/etc/init/lumen_nui_fifo.rc	0644	0	0	{LABEL}
+!image	place	lumen_ota_v1.rc	{sys}/etc/init/lumen_ota_v1.rc	0644	0	0	{LABEL}
+!image	place	lumen_ota_v1.sh	{sys}/etc/z9x/lumen_ota_v1.sh	0755	0	0	{LABEL}
+!image	place	blobs_allow.txt	{sys}/etc/z9x/blobs_allow.txt	0644	0	0	{LABEL}
+!image	place	projector-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-projector.xml	0644	0	0	{LABEL}
+*	line	lumen_power_cec.rc	service z9x_power_wake /system/bin/sh /system/etc/xgimi/lumen_power_wake.sh
+!image	place	lumen_power_cec.rc	{sys}/etc/init/lumen_power_cec.rc	0644	0	0	{LABEL}
+!image	place	lumen_power_wake.sh	{sys}/etc/xgimi/lumen_power_wake.sh	0755	0	0	{LABEL}

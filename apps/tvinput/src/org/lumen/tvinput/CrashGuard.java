@@ -28,7 +28,7 @@ import java.util.List;
  * parts (TV input service, viewer, keys) still work. A reboot clears safe mode (new boot id).
  */
 final class CrashGuard {
-    private static final String TAG = "Z9xHdmiCrash";
+    private static final String TAG = "LumenHdmiCrash";
     private static final String FILE = "crash_log.txt";
     static final int LIMIT = 3;
     static final long WINDOW_MS = 10 * 60 * 1000L;

@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The XGIMI files of an XGIMI arm64 image on the arm64 base this tree builds (lineage/bases/arm64,
-# docs/architecture/BASE_FROM_SOURCE.md): what the published Z9X 1.0.9 image used to bring along for the RS 20 and X50
-# recipes, now placed from this tree, each as the Z9X 1.1.0 image has it (devices/g0082/image/selfbuild.tsv rows).
-# A recipe includes it after copy_base (`!image include arm64_layer.tsv`) and names every file below in its overlays=.
+# docs/architecture/BASE_FROM_SOURCE.md): what the published Z9X 1.0.9 image used to bring along for the RS 20, X50,
+# TITAN and JMGO KD11CN recipes, now placed from this tree, each as the Z9X 1.1.0 image has it
+# (devices/g0082/image/selfbuild.tsv rows). A recipe includes it after copy_base (`!image include arm64_layer.tsv`) and
+# names every file below in its overlays=. The files only the models of the Z9X HIDL line carry (the native UI fifo
+# stub, the Z9X OTA boot gate, the Z9X blobs allow-list, the Z9X projector app's permissions, the CEC wake reason helper only its CecPolicy reads)
+# are in arm64_layer_z9x.tsv:
+# the X50 family must not have them (its remove.txt took them out of the 1.0.9 image).
 # Steps of tools/build/engine.py, WHEN<TAB>OP<TAB>ARGS. What a family places itself (its apps, the blobs reader, the
 # remote's key layouts, the first boot rc) stays in its own steps. The recipe defines {LABEL} (system_file) and {LIB}
 # (system_lib_file).
@@ -16,46 +20,48 @@
 !image	label	{sys}/product/usr/idc	{LABEL}
 !image	label	{sys}/product/etc/default-permissions	{LABEL}
 #
-# the init files and scripts of the Z9X family (boot info, diagnostics, speed, network adb switch, keystone, CEC power,
-# the native UI fifo, the OTA boot gate, the Google add-on reader) and the base's xgimi_compat.rc without the binds of
-# XGIMI files no image carries (release/ota/image/xgimi_compat_public.rc)
-!image	place	xgimi_compat_public.rc	{sys}/etc/init/xgimi_compat.rc	0644	0	0	{LABEL}
-!image	place	z9x_adb_net.rc	{sys}/etc/init/z9x_adb_net.rc	0644	0	0	{LABEL}
-!image	place	z9x_bootinfo.rc	{sys}/etc/init/z9x_bootinfo.rc	0644	0	0	{LABEL}
-!image	place	z9x_diag.rc	{sys}/etc/init/z9x_diag.rc	0644	0	0	{LABEL}
-!image	place	z9x_speed.rc	{sys}/etc/init/z9x_speed.rc	0644	0	0	{LABEL}
-!image	place	z9x_trapezoid.rc	{sys}/etc/init/z9x_trapezoid.rc	0644	0	0	{LABEL}
-*	line	z9x_power_cec.rc	service z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh
-!image	place	z9x_power_cec.rc	{sys}/etc/init/z9x_power_cec.rc	0644	0	0	{LABEL}
-!image	place	nui_fifo.rc	{sys}/etc/init/z9x_nui.rc	0644	0	0	{LABEL}
+# the init files and scripts of the Z9X family (boot info, diagnostics, speed, network adb switch, keystone, the
+# Google add-on reader) and the base's xgimi_compat.rc without the binds of
+# XGIMI files no image carries (release/ota/image/lumen_compat.rc)
+!image	place	lumen_compat.rc	{sys}/etc/init/xgimi_compat.rc	0644	0	0	{LABEL}
+!image	place	lumen_adb_net.rc	{sys}/etc/init/lumen_adb_net.rc	0644	0	0	{LABEL}
+!image	place	lumen_bootinfo.rc	{sys}/etc/init/lumen_bootinfo.rc	0644	0	0	{LABEL}
+!image	place	lumen_diag.rc	{sys}/etc/init/lumen_diag.rc	0644	0	0	{LABEL}
+!image	place	lumen_swappiness.rc	{sys}/etc/init/lumen_swappiness.rc	0644	0	0	{LABEL}
+!image	place	lumen_trapezoid.rc	{sys}/etc/init/lumen_trapezoid.rc	0644	0	0	{LABEL}
 !image	place	z9x_gapps.rc	{sys}/etc/init/z9x_gapps.rc	0644	0	0	{LABEL}
-!image	place	z9x_ota.rc	{sys}/etc/init/z9x_ota.rc	0644	0	0	{LABEL}
-!image	place	z9x_bootinfo.sh	{sys}/etc/xgimi/z9x_bootinfo.sh	0755	0	0	{LABEL}
-!image	place	z9x_diag.sh	{sys}/etc/xgimi/z9x_diag.sh	0755	0	0	{LABEL}
-!image	place	z9x_power_wake.sh	{sys}/etc/xgimi/z9x_power_wake.sh	0755	0	0	{LABEL}
-!image	place	z9x_ota.sh	{sys}/etc/z9x/z9x_ota.sh	0755	0	0	{LABEL}
-!image	place	z9x_uires.sh	{sys}/etc/z9x/z9x_uires.sh	0755	0	0	{LABEL}
+!image	place	lumen_bootinfo.sh	{sys}/etc/xgimi/lumen_bootinfo.sh	0755	0	0	{LABEL}
+!image	place	lumen_diag.sh	{sys}/etc/xgimi/lumen_diag.sh	0755	0	0	{LABEL}
+!image	place	lumen_uires.sh	{sys}/etc/z9x/lumen_uires.sh	0755	0	0	{LABEL}
 # the UI resolution rc in the place of LineageOS's (its 'on fs' 1920,1080 @ 320 and the post-fs-data resolution props):
-# it runs z9x_uires.sh at 'on fs' and sets the size once, the density being the one product value of every image
+# it runs lumen_uires.sh at 'on fs' and sets the size once, the density being the one product value of every image
 !image	exists	{sys}/product/etc/init/init.lineage.atv.scaling.rc
 !image	place	init.lineage.atv.scaling.rc	{sys}/product/etc/init/init.lineage.atv.scaling.rc	0644	0	0	{LABEL}
-!image	place	blobs_allow.txt	{sys}/etc/z9x/blobs_allow.txt	0644	0	0	{LABEL}
 !image	place	gapps_allow.txt	{sys}/etc/z9x/gapps_allow.txt	0644	0	0	{LABEL}
 !image	place	z9x-gapps-sysconfig.xml	{sys}/etc/z9x/gapps/sysconfig/z9x-gapps.xml	0644	0	0	{LABEL}
 #
-# the permissions of the Z9X family apps (Home, Setup, the projector app, AirPlay)
+# the permissions of the Z9X family apps (Home, Setup, AirPlay)
 !image	place	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml	0644	0	0	{LABEL}
 !image	place	privapp-permissions-setup.xml	{sys}/etc/permissions/privapp-permissions-z9xsetup.xml	0644	0	0	{LABEL}
 !image	place	home-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-home.xml	0644	0	0	{LABEL}
-!image	place	projector-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-projector.xml	0644	0	0	{LABEL}
 !image	place	airplay-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-airplay.xml	0644	0	0	{LABEL}
 #
-# the XGIMI remotes and the generic layout of every XGIMI image (the family places its own remote's layouts)
+# the XGIMI remotes and the generic layout of every XGIMI image (a model with its own remote places its layouts after
+# the layer: JMGO KD11CN, devices/kd11cn/image/model_steps.tsv)
 !image	place	Generic.kl	{sys}/product/usr/keylayout/Generic.kl	0644	0	0	{LABEL}
 !image	place	Vendor_0001_Product_0001.kl	{sys}/product/usr/keylayout/Vendor_0001_Product_0001.kl	0644	0	0	{LABEL}
 !image	place	Vendor_000d_Product_3839.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3839.kl	0644	0	0	{LABEL}
 !image	place	Vendor_9999_Product_0666.kl	{sys}/product/usr/keylayout/Vendor_9999_Product_0666.kl	0644	0	0	{LABEL}
 !image	place	Vendor_9999_Product_0777.kl	{sys}/product/usr/keylayout/Vendor_9999_Product_0777.kl	0644	0	0	{LABEL}
+!image	place	Vendor_000d_Product_3838.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3838.kl	0644	0	0	{LABEL}
+!image	place	Vendor_000d_Product_3840.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3840.kl	0644	0	0	{LABEL}
+!image	place	Vendor_000d_Product_3841.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3841.kl	0644	0	0	{LABEL}
+!image	place	Vendor_000d_Product_3842.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3842.kl	0644	0	0	{LABEL}
+!image	place	Vendor_000d_Product_3843.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3843.kl	0644	0	0	{LABEL}
+!image	place	Vendor_1d5a_Product_c081.kl	{sys}/product/usr/keylayout/Vendor_1d5a_Product_c081.kl	0644	0	0	{LABEL}
+!image	place	Vendor_26e3_Product_af02.kl	{sys}/product/usr/keylayout/Vendor_26e3_Product_af02.kl	0644	0	0	{LABEL}
+!image	place	Vendor_3697_Product_0001.kl	{sys}/product/usr/keylayout/Vendor_3697_Product_0001.kl	0644	0	0	{LABEL}
+!image	place	Vendor_3697_Product_0002.kl	{sys}/product/usr/keylayout/Vendor_3697_Product_0002.kl	0644	0	0	{LABEL}
 !image	place	Vendor_000d_Product_3838.idc	{sys}/product/usr/idc/Vendor_000d_Product_3838.idc	0644	0	0	{LABEL}
 !image	place	Vendor_000d_Product_3839.idc	{sys}/product/usr/idc/Vendor_000d_Product_3839.idc	0644	0	0	{LABEL}
 !image	place	Vendor_000d_Product_3840.idc	{sys}/product/usr/idc/Vendor_000d_Product_3840.idc	0644	0	0	{LABEL}
@@ -65,7 +71,13 @@
 !image	place	Vendor_1d5a_Product_c081.idc	{sys}/product/usr/idc/Vendor_1d5a_Product_c081.idc	0644	0	0	{LABEL}
 !image	place	Vendor_26e3_Product_af02.idc	{sys}/product/usr/idc/Vendor_26e3_Product_af02.idc	0644	0	0	{LABEL}
 #
-# the MediaTek Codec2 store plugin as 0-byte placeholders: z9x_blobs.sh binds the unit's own files over them at boot
+# the always-on settings of every XGIMI image (vendors/xgimi/image/always_on.rc: Bluetooth LE privacy off, the audio
+# standby time, the stock AVRCP absolute volume default) and the sysconfig that starts Lumen's services from the first
+# boot without being opened (platform/image/etc/sysconfig-nogms.xml), both as the Z9X 1.1.0 image places them
+!image	place	always_on.rc	{sys}/etc/init/lumen_always_on.rc	0644	0	0	{LABEL}
+!image	place	sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml	0644	0	0	{LABEL}
+#
+# the MediaTek Codec2 store plugin as 0-byte placeholders: lumen_blobs.sh binds the unit's own files over them at boot
 # (bind= lines of blobs_allow.txt); the LineageOS base has no such file, so an absent check guards each
 !image	absent	{sys}/system_ext/lib/libc2plugin_store.so
 !image	absent	{sys}/system_ext/lib64/libc2plugin_store.so

@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test harness for the Lumen OS UI resolution (overlay/v1/z9x_uires: z9x_uires.sh and the
+# Host test harness for the Lumen OS UI resolution (overlay/v1/z9x_uires: lumen_uires.sh and the
 # init.lineage.atv.scaling.rc that replaces LineageOS's). POSIX sh, runs on the Mac:
 #   sh overlay/v1/z9x_uires/test/run.sh           every case, the script under 'sh'
 #   SH=dash sh overlay/v1/z9x_uires/test/run.sh   the script under another shell (dash: strict POSIX;
@@ -17,12 +17,12 @@
 # bind that inherits the tmpfs's ro / rw; mountinfo lines in the Z9X's shape. The vendor path reads as the
 # bound file, the original is kept; a start (and the end of every case) undoes every mount, like a restart.
 # A start is simulated in init's order:
-#   'on init'      z9x_rescue.sh count (the real L-OTA script, tools/ota/image, when it is in the tree;
+#   'on init'      lumen_rescue.sh count (the real L-OTA script, tools/ota/image, when it is in the tree;
 #                  else its counter is simulated)
-#   'on fs'        z9x_uires.sh fs, then the rc's own 'on fs' setprops, read from the rc and expanded like
+#   'on fs'        lumen_uires.sh fs, then the rc's own 'on fs' setprops, read from the rc and expanded like
 #                  init expands ${name:-default}
-#   post-fs-data   the persist trigger (z9x_uires.sh pick) when persist.z9x.ui_res is set
-# complete() = sys.boot_completed=1: z9x_rescue.sh ok and z9x_uires.sh check, against SurfaceFlinger dumps
+#   post-fs-data   the persist trigger (lumen_uires.sh pick) when persist.z9x.ui_res is set
+# complete() = sys.boot_completed=1: lumen_rescue.sh ok and lumen_uires.sh check, against SurfaceFlinger dumps
 # built from the real lines of the Z9X's dump (logs/<device>/for_101/display_4k/sf.txt: the HWC
 # table with "Display Region", the GOP line; that file itself is parsed too when it is in the tree, and so is
 # the stock firmware's dual-GOP dump with keystone on, ../z9x-firmware-dump/info/surfaceflinger.txt).
@@ -36,10 +36,10 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$(cd "$HERE/.." && pwd)
 GSI=$(cd "$SRC/../../../.." && pwd)
-SCRIPT=$SRC/z9x_uires.sh
+SCRIPT=$SRC/lumen_uires.sh
 RC=$SRC/init.lineage.atv.scaling.rc
 PROPS=$SRC/product_prop.txt
-RESCUE=${RESCUE:-$GSI/tools/ota/image/z9x_rescue.sh}
+RESCUE=${RESCUE:-$GSI/tools/ota/image/lumen_rescue.sh}
 # REAL_SF=<file> picks the dump; default: the first logs/*/for_101/display_4k/sf.txt of the private tree
 REAL_SF=${REAL_SF:-$(ls "$GSI"/logs/*/for_101/display_4k/sf.txt 2>/dev/null | head -n 1)}
 REAL_SF=${REAL_SF:-$GSI/logs/<device>/for_101/display_4k/sf.txt}
@@ -172,7 +172,7 @@ fault() { : > "$T/$1"; }        # fault tmpfs.fail|tmpfs.noop|tmpfs.full|remount
                                 # mount.noop|mount.rw|umount.fail|chcon.fail|stat.fail|ls.fail (stubs/mount, umount)
 nofault() { rm -f "$T/$1"; }
 
-resc() {  # z9x_rescue.sh (L-OTA), or its counter when the script is not in the tree
+resc() {  # lumen_rescue.sh (L-OTA), or its counter when the script is not in the tree
   if [ -f "$RESCUE" ]; then
     env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$RESCUE" "$1" >> "$T/out" 2>&1
     return 0
@@ -451,7 +451,7 @@ case_syntax() {
 case_rc() {
   begin rc
   got=$(awk '/^(on|service) /{ a = ($0 == "on fs"); next } a && NF' "$RC")
-  want='    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_uires.sh fs
+  want='    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_uires.sh fs
     setprop vendor.display-size ${sys.z9x.ui_res.display_size:-1920x1080}
     setprop vendor.mstar.resize.framebuffer ${sys.z9x.ui_res.resize_fb:-1}
     setprop ro.config.size_override ${sys.z9x.ui_res.size_override:-1920,1080}'
@@ -464,10 +464,10 @@ case_rc() {
   set -- $(table_row 1080)
   eq "rc defaults vs table 1080" "$(sed -n 's/.*:-\([^}]*\)}$/\1/p' "$RC" | tr '\n' ' ')" "$2 $3 $4 "
   for l in 'on property:persist.z9x.ui_res=*' '    start z9x_uires_pick' 'on property:sys.boot_completed=1' \
-           '    start z9x_uires_check' 'service z9x_uires_pick /system/bin/sh /system/etc/z9x/z9x_uires.sh pick' \
+           '    start z9x_uires_check' 'service z9x_uires_pick /system/bin/sh /system/etc/z9x/lumen_uires.sh pick' \
            'on property:sys.z9x.ui_res.check=pending' '    start z9x_uires_watch' \
-           'service z9x_uires_watch /system/bin/sh /system/etc/z9x/z9x_uires.sh watch' \
-           'service z9x_uires_check /system/bin/sh /system/etc/z9x/z9x_uires.sh check'; do
+           'service z9x_uires_watch /system/bin/sh /system/etc/z9x/lumen_uires.sh watch' \
+           'service z9x_uires_check /system/bin/sh /system/etc/z9x/lumen_uires.sh check'; do
     grep -qxF "$l" "$RC" || fail "rc lacks: $l"
   done
   eq "service options" "$(awk '/^service /{ s = 1; next } /^on /{ s = 0 } s && NF' "$RC" | sort | uniq -c | tr -s ' ' | tr '\n' ';')" \
@@ -653,7 +653,7 @@ case_fs_twice() {   # 'fs' run again in the same start (adb): refused, nothing j
   expect_mode 2160
   got=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$SCRIPT" fs 2>&1); rc=$?
   eq "second fs exit" "$rc" 1
-  eq "second fs output" "$got" "z9x_uires.sh fs: this start's mode is set already (sys.z9x.ui_res.active)"
+  eq "second fs output" "$got" "lumen_uires.sh fs: this start's mode is set already (sys.z9x.ui_res.active)"
   eq "mount calls" "$(mlog)" "$M_TMPFS;$M_REMOUNT;$M_BIND;"
   expect_file pending "2160 _b"; expect_nofile failed.2160; expect_mode 2160
   good - 3840x2160; complete; expect_prop sys.z9x.ui_res.check ok

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="app_name">Lumen HDR (beta)</string>
+    <string name="hdr_path">@string/lumen_picture</string>
+    <string name="version_line">Lumen HDR %1$s</string>
+    <string name="st_off">Выключен: стоковая картинка</string>
+    <string name="st_on">Включён, пик экрана %1$d нит</string>
+    <string name="st_loaded_off">Загружен, кривая выключена</string>
+    <string name="st_busy">Подождите…</string>
+    <string name="now_hdr10_active">Сейчас HDR10: работает кривая Lumen</string>
+    <string name="now_hdr10_wait">Сейчас HDR10: кривая сейчас включится</string>
+    <string name="now_not_hdr10">Сейчас не HDR10: картинка стоковая</string>
+    <string name="now_works_only">Работает только в видео HDR10. Dolby Vision, HLG, обычное видео и меню остаются стоковыми.</string>
+    <string name="btn_200">Включить: 200 нит (ярче)</string>
+    <string name="btn_340">Включить: 340 нит (точнее)</string>
+    <string name="btn_off">@string/lumen_turn_off</string>
+    <string name="btn_check">Проверить проектор</string>
+    <string name="step_connect">Подключаюсь к отладке по сети этого проектора</string>
+    <string name="step_prompt">Разрешите отладку на экране: отметьте «Всегда разрешать» и нажмите OK</string>
+    <string name="step_check">Проверяю модель, ядро и драйверы изображения</string>
+    <string name="step_root">Получаю root через отладку проектора (отладка перезапускается)</string>
+    <string name="step_stage">Копирую модуль в память (/dev/lhdr)</string>
+    <string name="step_guard">Запускаю помощника Lumen HDR</string>
+    <string name="step_unroot">Возвращаю отладку без root</string>
+    <string name="step_done">@string/lumen_done</string>
+    <string name="check_ok">Поддерживается: на проекторе прошивка, на которой Lumen HDR проверен</string>
+    <string name="check_need_root">Модель и ядро подходят, драйверы проверю с root при включении</string>
+    <string name="unsupported">Не поддерживается на этом проекторе (%1$s). Lumen HDR работает только на той прошивке проектора, на которой он проверен.</string>
+    <string name="why_model">другая модель</string>
+    <string name="why_kernel">другое ядро</string>
+    <string name="why_driver">другие драйверы изображения</string>
+    <string name="why_modules">загрузка модулей выключена</string>
+    <string name="e_no_adb">Нет связи с отладкой по сети. Включите: Меню, Все настройки, Для разработчиков, Параметры разработчика Android: «Отладка по USB». Затем Для разработчиков: «Отладка по сети».</string>
+    <string name="e_auth">Отладку не разрешили на экране. Нажмите «Включить» ещё раз и разрешите (отметьте «Всегда разрешать»).</string>
+    <string name="e_root">Root не дали. Включите «Rooted debugging» (отладка с правами root) в «Параметры разработчика Android». Ответ: %1$s</string>
+    <string name="e_start">Не удалось запустить: %1$s</string>
+    <string name="e_still">Модуль не выгрузился. Перезапустите проектор: после перезапуска картинка всегда стоковая.</string>
+    <string name="e_no_answer">Помощник не ответил. Нажмите кнопку ещё раз.</string>
+    <string name="e_apk">Lumen HDR повреждён (проверка модуля не прошла). Удалите его в Lumen Store и установите заново.</string>
+    <string name="e_guard">Lumen HDR отказал: %1$s</string>
+    <string name="off_nothing">Выключать нечего: картинка стоковая</string>
+    <string name="info_title">Что это</string>
+    <string name="info_body">Своя тон-кривая HDR10 от Lumen: средние тона немного ярче, блики плавно сжимаются до пика самого фильма (MaxCLL), поэтому яркое небо, солнце и лампы не теряют деталей. Только видео HDR10. 200 нит: ярче. 340 нит: точнее, средние тона темнее. Вернуть стоковую картинку можно всегда: «Выключить», перезапуск проектора или удаление Lumen HDR в Lumen Store.</string>
+    <string name="info_req_title">Нужно один раз после каждого включения</string>
+    <string name="info_req_body">1. Меню, Все настройки, Для разработчиков, Параметры разработчика Android: включите «Отладка по USB» и «Rooted debugging».\n2. Для разработчиков: включите «Отладка по сети».\n3. В первый раз разрешите отладку на экране и отметьте «Всегда разрешать».\n4. Откройте этот экран и нажмите «Включить».</string>
+</resources>

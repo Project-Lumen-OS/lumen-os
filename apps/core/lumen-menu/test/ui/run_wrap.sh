@@ -14,8 +14,8 @@ ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
 LOCALES=${LOCALES:-en ru ar}
-[ $# -gt 0 ] || set -- h0063:X50Projector:picture.gamut:picture.memc:via g0111:X50Projector:picture.gamut:picture.memc:via \
-  g0082:Z9xProjector:picture.mode:picture.memc g0130:HbProjector:picture.mode:picture.memc
+[ $# -gt 0 ] || set -- h0063:LumenProjector:picture.gamut:picture.memc:via g0111:LumenProjector:picture.gamut:picture.memc:via \
+  g0082:LumenProjector:picture.mode:picture.memc g0130:LumenProjector:picture.mode:picture.memc
 "$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
 bad=0

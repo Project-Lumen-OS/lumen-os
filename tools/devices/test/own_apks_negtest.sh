@@ -26,8 +26,8 @@ CODENAME=$(sed -n 's/^codename=//p' "$O/$V/STAGE_INFO.txt" 2>/dev/null | head -1
 grep -P '^\*\t(scan|own-apks)\t' "$IN/$RECIPE" > "$T/guard.tsv"
 [ "$(grep -c own-apks "$T/guard.tsv")" = 1 ] || { echo "own_apks_negtest: $RECIPE has no own-apks row"; exit 2; }
 pass=0; fail=0
-HOMEP=system/priv-app/Z9xHome/Z9xHome.apk
-BASEHOME=$(find "$IN/stage/base_signed" -name Z9xHome.apk | head -1)
+HOMEP=system/priv-app/LumenHome/LumenHome.apk
+BASEHOME=$(find "$IN/stage/base_signed" -name LumenHome.apk | head -1)
 [ -f "$BASEHOME" ] || { echo "own_apks_negtest: no re-signed base Lumen Home in $IN/stage/base_signed"; exit 2; }
 mkdir -p "$T/mb"; mount -o ro,loop "$(ls "$O"/base/*.img | head -1)" "$T/mb" || { echo "own_apks_negtest: base mount"; exit 2; }
 case_() {  # NAME EXPECT(ok|refused) GREP_TEXT SETUP

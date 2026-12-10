@@ -37,7 +37,7 @@ import org.lumen.ui.theme.Ui;
  * long as the key is held; BACK (its UP) closes, any other key closes at its DOWN, the volume keys pass; the remote's
  * focus key (a global key, KeyReceiver) only closes it (closeOnFocusKey). No idle close (decision 2026-11-28,
  * a deliberate deviation from stock FocusAdjust, which hides 3 s after the last key, HIDE_MENU_DELAY_TIME 3000): no
- * timer closes it; it closes at once when it loses the front (the X50EyeGuard cover, another app, sleep): a moving
+ * timer closes it; it closes at once when it loses the front (the LumenEyeGuard cover, another app, sleep): a moving
  * lens is stopped then. A plain activity (no overlay window), so
  * the eye-protection cover always stays above it. A Lumen tool screen (ToolActivity, org.lumen.menu.KeyTools): a quick
  * menu shown when it opens waits under it and has the keys again when it closes; the gear closes it like any other
@@ -117,11 +117,20 @@ public final class FocusActivity extends ToolActivity {
      * close). True when the overlay was shown and is now closing; false = not on screen, the key is an auto focus.
      */
     static boolean closeOnFocusKey() {
+        return close("focus key: manual focus overlay closed, no auto focus (stock FocusAdjust)");
+    }
+
+    /** The vendor's autofocus starts (its card event, main thread): stock FocusUIV2 closes the manual focus window. */
+    static void closeForAutofocus() {
+        close("autofocus started: manual focus overlay closed (stock FocusUIV2)");
+    }
+
+    private static boolean close(String why) {
         FocusActivity a = sOpen;
         if (!sShown || a == null || a.isFinishing()) return false;
         Focuser.stop();
         a.finish();
-        Log.i(App.TAG, "focus key: manual focus overlay closed, no auto focus (stock FocusAdjust)");
+        Log.i(App.TAG, why);
         return true;
     }
 

@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Nenhum dispositivo encontrado</string>
     <string name="lumen_m_bt_pairing">Pareando…</string>
     <string name="lumen_m_bt_abs_volume">Volume absoluto do Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">%1$s solicita pareamento Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Confirme se o seguinte código de pareamento aparece em %1$s</string>
+    <string name="lumen_m_bt_pair_type">Digite o seguinte código de pareamento no dispositivo e pressione Enter</string>
+    <string name="lumen_m_bt_pair">Parear</string>
 </resources>

@@ -74,5 +74,5 @@ public final class RuleNotes {
         return in;
     }
 
-    private static final String TAG = "Z9xRules";
+    private static final String TAG = "LumenRules";
 }

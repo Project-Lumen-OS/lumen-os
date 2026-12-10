@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Пристрої не знайдено</string>
     <string name="lumen_m_bt_pairing">Створення пари…</string>
     <string name="lumen_m_bt_abs_volume">Абсолютна гучність Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">«%1$s» запитує створення пари через Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Переконайтеся, що на «%1$s» відображається такий код створення пари</string>
+    <string name="lumen_m_bt_pair_type">Введіть такий код створення пари на пристрої та натисніть Enter</string>
+    <string name="lumen_m_bt_pair">Створити пару</string>
 </resources>

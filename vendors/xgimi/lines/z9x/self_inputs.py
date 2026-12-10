@@ -9,7 +9,7 @@ tools/lumen/inputs.py. Every subcommand exits 1 with 'ERROR ...' lines on a fail
                                          set), OTAIMG (release/ota/image), V1 (devices/g0082/image/v1: the rebuilt
                                          libraries), RELCERTS, TESTCERTS, AB_OTA, MANIFEST_BASE (build.conf), WORK
   self_inputs.py public OTAIMG [ROOT]    the blobs reader of the public image, its settings, its allow-list,
-                                         xgimi_compat_public.rc, then the boot side of the Google services add-on
+                                         lumen_compat.rc, then the boot side of the Google services add-on
   self_inputs.py publicbase BASE OTAIMG  the base's XGIMI files are the allow-listed ones, the public xgimi_compat.rc
                                          is the base's without their binds
 The files live where the tree keeps them (SRC below); the recipe installs the same paths.
@@ -29,23 +29,23 @@ from inputs import (ERR, after, check_bootanimation, check_certs, check_gapps, c
 
 # the image name of each input (system/etc/init, system/etc/xgimi, ...) -> its file in the tree
 SRC = {
-    "z9x_base.rc": "vendors/xgimi/image/always_on.rc",
-    "z9x_setup.rc": "vendors/xgimi/image/first_boot.rc",
-    "z9x_nui.rc": "vendors/xgimi/image/nui_fifo.rc",
-    "z9x_nui.sh": "vendors/xgimi/image/nui_fifo.sh",
-    "z9x_poweroff.rc": "devices/g0082/image/v1/z9x_poweroff.rc",
-    "z9x_poweroff.sh": "devices/g0082/image/v1/z9x_poweroff.sh",
-    "z9x_bootinfo.rc": "devices/g0082/image/v1/z9x_bootinfo.rc",
-    "z9x_bootinfo.sh": "devices/g0082/image/v1/z9x_bootinfo.sh",
-    "z9x_speed.rc": "devices/g0082/image/v1/z9x_speed.rc",
-    "z9x_adb_net.rc": "devices/g0082/image/v1/z9x_adb_net.rc",
-    "z9x_trapezoid.rc": "devices/g0082/image/v1/z9x_trapezoid.rc",
-    "z9x_diag.rc": "devices/g0082/image/v1/z9x_diag.rc",
-    "z9x_diag.sh": "devices/g0082/image/v1/z9x_diag.sh",
-    "z9x_power.rc": "devices/g0082/image/v1/z9x_power.rc",
-    "z9x_power_cec.rc": "devices/g0130/image/z9x_power_cec.rc",
-    "z9x_power_wake.sh": "devices/g0130/image/z9x_power_wake.sh",
-    "z9x_pwm_early.rc": "devices/g0082/image/z9x_pwm_early.rc",
+    "lumen_always_on.rc": "vendors/xgimi/image/always_on.rc",
+    "lumen_first_boot.rc": "vendors/xgimi/image/first_boot.rc",
+    "lumen_nui_fifo.rc": "vendors/xgimi/image/nui_fifo.rc",
+    "lumen_nui_fifo.sh": "vendors/xgimi/image/nui_fifo.sh",
+    "lumen_poweroff.rc": "devices/g0082/image/v1/lumen_poweroff.rc",
+    "lumen_poweroff.sh": "devices/g0082/image/v1/lumen_poweroff.sh",
+    "lumen_bootinfo.rc": "devices/g0082/image/v1/lumen_bootinfo.rc",
+    "lumen_bootinfo.sh": "devices/g0082/image/v1/lumen_bootinfo.sh",
+    "lumen_swappiness.rc": "devices/g0082/image/v1/lumen_swappiness.rc",
+    "lumen_adb_net.rc": "devices/g0082/image/v1/lumen_adb_net.rc",
+    "lumen_trapezoid.rc": "devices/g0082/image/v1/lumen_trapezoid.rc",
+    "lumen_diag.rc": "devices/g0082/image/v1/lumen_diag.rc",
+    "lumen_diag.sh": "devices/g0082/image/v1/lumen_diag.sh",
+    "lumen_power.rc": "devices/g0082/image/v1/lumen_power.rc",
+    "lumen_power_cec.rc": "devices/g0130/image/lumen_power_cec.rc",
+    "lumen_power_wake.sh": "devices/g0130/image/lumen_power_wake.sh",
+    "lumen_pwm_early.rc": "devices/g0082/image/lumen_pwm_early.rc",
     "z9x-sysconfig.xml": "devices/g0082/image/v1/z9x-sysconfig.xml",
     "z9x-sysconfig-nogms.xml": "platform/image/etc/sysconfig-nogms.xml",
     "build_prop_v1.txt": "devices/g0082/image/build_prop_v1.txt",
@@ -66,18 +66,18 @@ UIRES = "devices/g0082/image/z9x_uires"
 FIRST = "devices/_image/first_start_prop.txt"
 NOGMS_LIST = "tools/lumen/nogms_remove.txt"
 STATIC_REMOVE = "devices/g0082/image/self_remove.txt"
-RCS = ["z9x_base.rc", "z9x_setup.rc", "z9x_poweroff.rc", "z9x_nui.rc", "z9x_bootinfo.rc", "z9x_speed.rc", "z9x_adb_net.rc",
-       "z9x_trapezoid.rc"]
-SCRIPTS = ["z9x_diag.sh", "z9x_poweroff.sh", "z9x_nui.sh", "z9x_bootinfo.sh"]
-POWER_RC = ["z9x_power.rc", "z9x_power_cec.rc"]     # the PM51 wake sources (z9x_power*.rc but z9x_poweroff.rc)
-POWER_SH = ["z9x_power_wake.sh"]
+RCS = ["lumen_always_on.rc", "lumen_first_boot.rc", "lumen_poweroff.rc", "lumen_nui_fifo.rc", "lumen_bootinfo.rc", "lumen_swappiness.rc", "lumen_adb_net.rc",
+       "lumen_trapezoid.rc"]
+SCRIPTS = ["lumen_diag.sh", "lumen_poweroff.sh", "lumen_nui_fifo.sh", "lumen_bootinfo.sh"]
+POWER_RC = ["lumen_power.rc", "lumen_power_cec.rc"]     # the PM51 wake sources (z9x_power*.rc but lumen_poweroff.rc)
+POWER_SH = ["lumen_power_wake.sh"]
 KL = ["Vendor_0001_Product_0001", "Vendor_000d_Product_3838", "Vendor_000d_Product_3839", "Vendor_000d_Product_3840",
       "Vendor_000d_Product_3841", "Vendor_000d_Product_3842", "Vendor_000d_Product_3843", "Vendor_1d5a_Product_c081",
       "Vendor_26e3_Product_af02", "Vendor_3697_Product_0001", "Vendor_3697_Product_0002", "Vendor_9999_Product_0666",
       "Vendor_9999_Product_0777"]
 IDC = ["Vendor_000d_Product_3838", "Vendor_000d_Product_3839", "Vendor_000d_Product_3840", "Vendor_000d_Product_3841",
        "Vendor_000d_Product_3842", "Vendor_000d_Product_3843", "Vendor_1d5a_Product_c081", "Vendor_26e3_Product_af02"]
-OTA = ["z9x_ota.rc", "z9x_ota.sh", "z9x_rescue.rc", "z9x_rescue.sh", "update_verifier.rc",
+OTA = ["lumen_ota_v1.rc", "lumen_ota_v1.sh", "lumen_rescue.rc", "lumen_rescue.sh", "update_verifier.rc",
        "z9x-updater-default-permissions.xml", "ota_props.txt", "z9x-gapps-sysconfig.xml"]
 # the MediaTek Codec2 libs a public image carries as 0-byte placeholders (their stock sha256: the blobs allow-list)
 C2LIBS = ["system_ext/lib/libc2plugin_store.so", "system_ext/lib64/libc2plugin_store.so",
@@ -94,7 +94,7 @@ VNDKLIBS = ["system/lib/libcodec2_vndk.so", "system/lib64/libcodec2_vndk.so"]
 # longer locks its stream lock twice), a symbol only the patched source exports
 SYSLIBS = ["system/lib/libandroid_servers.so", "system/lib64/libandroid_servers.so"]
 SYSLIBMARK = "_ZN7android11JTvInputHal18removeStreamLockedEii"
-# the base's XGIMI / MediaTek audio files a public image leaves out (z9x_blobs.sh binds the user's own copies)
+# the base's XGIMI / MediaTek audio files a public image leaves out (lumen_blobs.sh binds the user's own copies)
 XGIMI_FILES = ["system/etc/xgimi/audio_policy_configuration.xml", "system/etc/xgimi/libstagefright_foundation.so",
                "system/etc/xgimi/libstagefright_foundation64.so"]
 
@@ -102,41 +102,41 @@ XGIMI_FILES = ["system/etc/xgimi/audio_policy_configuration.xml", "system/etc/xg
 
 
 def check_public(otaimg, root):
-    """The blobs reader (z9x_blobs.sh, its rc, the Z9X settings blobs.conf), its allow-list and xgimi_compat_public.rc:
+    """The blobs reader (lumen_blobs.sh, its rc, the Z9X settings blobs.conf), its allow-list and lumen_compat.rc:
     the reader only reads its partition and binds checked copies; the allow-list names exactly the files the public
     image does not carry."""
-    f = {n: os.path.join(otaimg, n) for n in ("z9x_blobs.sh", "z9x_blobs.rc", "blobs.conf", "blobs_allow.txt",
-                                              "xgimi_compat_public.rc")}
+    f = {n: os.path.join(otaimg, n) for n in ("lumen_blobs.sh", "lumen_blobs.rc", "blobs.conf", "blobs_allow.txt",
+                                              "lumen_compat.rc")}
     if not all(need(p) for p in f.values()):
         return
-    sh = f["z9x_blobs.sh"]
-    first_line(sh, "z9x_blobs.sh")
+    sh = f["lumen_blobs.sh"]
+    first_line(sh, "lumen_blobs.sh")
     shlint(sh)
-    if nocomment(f["z9x_blobs.rc"]) != "on post-fs-data\n exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_blobs.sh":
-        err("z9x_blobs.rc: expected only the post-fs-data exec of /system/etc/z9x/z9x_blobs.sh")
+    if nocomment(f["lumen_blobs.rc"]) != "on post-fs-data\n exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_blobs.sh":
+        err("lumen_blobs.rc: expected only the post-fs-data exec of /system/etc/z9x/lumen_blobs.sh")
     c = code(sh)
     if any(re.search(r'>[\s]*"?[$A-Za-z_]*/dev/block|of=[^ ]*/dev/|avbtool|vbmeta|sys\.powerctl|setprop persist\.|(^|[^a-z])reboot', l)
            for l in c):
-        err("z9x_blobs.sh: block-device write / reboot / persist prop (never allowed)")
+        err("lumen_blobs.sh: block-device write / reboot / persist prop (never allowed)")
     ok_lp = re.compile(r'^  (command -v lpdump >/dev/null 2>&1 && command -v dmctl |\[ -n "\$_lpdone" \] \|\| \{ _lp=\$\(timeout 3 lpdump --slot='
                        r'|timeout 3 dmctl create "lumen_ro_\$1" -ro |STOCK_DEV=\$\(timeout 3 dmctl getpath '
                        r'|for _d in \$_dms; do timeout 3 dmctl delete )')
     if any(re.search(r"lpdump|dmctl", l) and not ok_lp.search(l) for l in c):
-        err("z9x_blobs.sh: lpdump / dmctl outside the bounded trial-run calls")
+        err("lumen_blobs.sh: lpdump / dmctl outside the bounded trial-run calls")
     if " ".join(nocomment(f["blobs.conf"]).split("\n")) + " " != \
             "tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=zip " \
             "model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9] ":
         err("blobs.conf: not the Z9X reader settings")
     t = read(sh)
     if not re.search(r'(?m)^  timeout [1-5] dd if="\$dev" of=\$img bs=65536 count=\$BLOCKS ', t):
-        err("z9x_blobs.sh: the partition read must be one bounded dd (timeout <= 5 s, blocks of blobs.conf)")
+        err("lumen_blobs.sh: the partition read must be one bounded dd (timeout <= 5 s, blocks of blobs.conf)")
     if not (re.search(r"(?m)^  \( cd \$M/x && timeout [1-5] tar -xf \$img \) ", t)
             and re.search(r"(?m)^  timeout [1-5] tar -tf \$img .*&& fail bad:path$", t)
             and "odd=$(timeout 3 tar -tvf $img 2>/dev/null | grep '^[lhcbps]' | head -n 1)" in t
             and "odd=$(find $M/x ! -type d \\( ! -type f -o -size +${MAXF}c \\)" in t):
-        err("z9x_blobs.sh: the untar must be bounded and followed by the name and entry checks")
+        err("lumen_blobs.sh: the untar must be bounded and followed by the name and entry checks")
     if not re.search(r'(?m)^\[ -n "\$R" \] \|\| mount -t tmpfs .*\|\| fail bad:tmpfs$', t):
-        err("z9x_blobs.sh: its tmpfs must be required (|| fail bad:tmpfs)")
+        err("lumen_blobs.sh: its tmpfs must be required (|| fail bad:tmpfs)")
     um = set()
     for l in c:
         for m in re.finditer(r"(^|[^A-Za-z0-9_.-])(u?mount +[^;&|)]*)", l):
@@ -147,7 +147,7 @@ def check_public(otaimg, root):
             'mount -t tmpfs -o mode=0750,uid=0,gid=0,size=$TMPFS,nosuid,nodev tmpfs $M',
             'umount "$_d"', 'umount "$_s"', 'umount "$dst"', 'umount failed'}
     if um != want:
-        err("z9x_blobs.sh: unexpected mounts: %s" % sorted(um ^ want))
+        err("lumen_blobs.sh: unexpected mounts: %s" % sorted(um ^ want))
     if root:
         inst = os.path.join(root, "installer", "lib", "blobs_allow.txt")
         if os.path.isfile(inst) and os.path.samefile(otaimg, os.path.join(root, "release", "ota", "image")) \
@@ -192,8 +192,8 @@ def check_public(otaimg, root):
         err("blobs_allow.txt: bind= lines %s != %s" % (sorted(binds), XGIMI_FILES))
     if not ERR:
         print("blobs_allow ok: %s, %d placeholders (= the private Codec2 pins), %d bind= files" % (sets[0], len(place), len(binds)))
-    # xgimi_compat_public.rc keeps no bind of a dropped file, and no init file or script of ours uses one
-    files = [f["xgimi_compat_public.rc"]] + [os.path.join(otaimg, n) for n in sorted(os.listdir(otaimg)) if n.endswith(".rc")]
+    # lumen_compat.rc keeps no bind of a dropped file, and no init file or script of ours uses one
+    files = [f["lumen_compat.rc"]] + [os.path.join(otaimg, n) for n in sorted(os.listdir(otaimg)) if n.endswith(".rc")]
     if root:
         files += [os.path.join(root, SRC[n]) for n in SRC if n.endswith((".rc", ".sh"))]
         files += [os.path.join(root, UIRES, "init.lineage.atv.scaling.rc")]
@@ -204,7 +204,7 @@ def check_public(otaimg, root):
 
 
 def check_publicbase(base, otaimg):
-    """With the base: the bind= files of blobs_allow.txt are exactly the base's XGIMI files, and xgimi_compat_public.rc
+    """With the base: the bind= files of blobs_allow.txt are exactly the base's XGIMI files, and lumen_compat.rc
     is the base's xgimi_compat.rc without their three binds (everything else it does stays)."""
     allow = os.path.join(otaimg, "blobs_allow.txt")
     rows = [l.split() for l in open(allow) if l.split() and not l.startswith("#")]
@@ -223,9 +223,9 @@ def check_publicbase(base, otaimg):
         os.unlink(tmp)
     if sum(1 for l in rc if rx.search(l)) != 3:
         err("base xgimi_compat.rc: expected exactly the 3 binds of %s" % " ".join(XGIMI_FILES))
-    if "\n".join(l for l in rc if not rx.search(l)) != nocomment(os.path.join(otaimg, "xgimi_compat_public.rc")):
-        err("xgimi_compat_public.rc is not the base's xgimi_compat.rc without the binds of %s" % " ".join(XGIMI_FILES))
-    done("public: base %s = the blobs_allow.txt bind= entries; xgimi_compat_public.rc = base xgimi_compat.rc minus their binds"
+    if "\n".join(l for l in rc if not rx.search(l)) != nocomment(os.path.join(otaimg, "lumen_compat.rc")):
+        err("lumen_compat.rc is not the base's xgimi_compat.rc without the binds of %s" % " ".join(XGIMI_FILES))
+    done("public: base %s = the blobs_allow.txt bind= entries; lumen_compat.rc = base xgimi_compat.rc minus their binds"
          % " ".join(XGIMI_FILES))
 
 
@@ -252,7 +252,7 @@ def power_rc_check(path, sh_dirs):
 
 def check_init(root, otaimg, work):
     p = {n: os.path.join(root, s) for n, s in SRC.items()}
-    for n in RCS + SCRIPTS + ["z9x_diag.rc", "z9x-sysconfig.xml", "build_prop_v1.txt", "product_prop_v1.txt",
+    for n in RCS + SCRIPTS + ["lumen_diag.rc", "z9x-sysconfig.xml", "build_prop_v1.txt", "product_prop_v1.txt",
                               "z9x-projector-default-permissions.xml", "z9x-airplay-default-permissions.xml",
                               "z9x-home-default-permissions.xml", "privapp-permissions-z9xhome.xml",
                               "privapp-permissions-z9xsetup.xml", "bootanimation.zip", "z9x-sysconfig-nogms.xml",
@@ -265,7 +265,7 @@ def check_init(root, otaimg, work):
         err("devices/g0082/image/v1/z9x_features.rc exists (v6 kill switch, gone since v6.1)")
     for n in OTA:
         need(os.path.join(otaimg, n))
-    for n in ("z9x_uires.sh", "init.lineage.atv.scaling.rc", "product_prop.txt", "test/run.sh"):
+    for n in ("lumen_uires.sh", "init.lineage.atv.scaling.rc", "product_prop.txt", "test/run.sh"):
         need(os.path.join(root, UIRES, n))
     kl, idc = os.path.join(root, KEYLAYOUT), os.path.join(root, IDC_DIR)
     for k in KL:
@@ -294,25 +294,25 @@ def check_init(root, otaimg, work):
     for s in POWER_SH:
         first_line(p[s], s)
         shlint(p[s])
-        if not any("/system/etc/xgimi/" + s in read(p[r]) for r in POWER_RC + ["z9x_poweroff.rc"]):
+        if not any("/system/etc/xgimi/" + s in read(p[r]) for r in POWER_RC + ["lumen_poweroff.rc"]):
             err("%s is not used by any z9x_power*.rc" % s)
         power_forbidden(p[s])
     for r in POWER_RC:
         power_rc_check(p[r], set(SCRIPTS + POWER_SH))
     if sum(read(p[x]).count("wakeup_source") for x in POWER_RC + POWER_SH) == 0:
         err("z9x_power*: no /sys/mtk_pm/wakeup_source write (user decision 2026-10-06)")
-    # ---- z9x_base.rc: STR allowed (no post-fs wakelock), smart_ak rule, builtins only
-    base_src = nocomment(p["z9x_base.rc"])
+    # ---- lumen_always_on.rc: STR allowed (no post-fs wakelock), smart_ak rule, builtins only
+    base_src = nocomment(p["lumen_always_on.rc"])
     if "afbc" in base_src.lower():
-        err("z9x_base.rc: an AFBC property is set")
+        err("lumen_always_on.rc: an AFBC property is set")
     if "on post-fs" in base_src.split("\n"):
-        err("z9x_base.rc: 'on post-fs' (the v6.5 never-STR wakelock) must be gone")
+        err("lumen_always_on.rc: 'on post-fs' (the v6.5 never-STR wakelock) must be gone")
     if "z9x_no_str" in base_src:
-        err("z9x_base.rc: the z9x_no_str wakelock belongs to z9x_power.rc now")
+        err("lumen_always_on.rc: the z9x_no_str wakelock belongs to lumen_power.rc now")
     if after(base_src, "on property:init.svc.smart_ak_server=restarting") != " stop smart_ak_server":
-        err("z9x_base.rc: smart_ak_server rule missing")
+        err("lumen_always_on.rc: smart_ak_server rule missing")
     if re.search(r"(?m)^ *(exec|start|service|class_start|wait|exec_start|exec_background) ", base_src):
-        err("z9x_base.rc: only init builtins setprop / write / stop allowed")
+        err("lumen_always_on.rc: only init builtins setprop / write / stop allowed")
     # z9x_no_str only as the persist.z9x.allow_str=0 kill switch of the power init (never unconditionally)
     for n in [x for x in SRC if x.endswith(".rc") and not x.startswith("z9x_power")]:
         if "z9x_no_str" in nocomment(p[n]):
@@ -326,121 +326,121 @@ def check_init(root, otaimg, work):
             trig = l
         if " write /sys/power/wake_lock z9x_no_str" in l and "persist.z9x.allow_str=0" not in trig:
             err("z9x_power*.rc: z9x_no_str is locked outside the allow_str=0 triggers (STR must be allowed by default)")
-    # ---- z9x_speed.rc: exactly the swappiness write
-    if nocomment(p["z9x_speed.rc"]) != "on property:sys.boot_completed=1\n write /proc/sys/vm/swappiness 100":
-        err("z9x_speed.rc: unexpected content (only vm.swappiness 100)")
-    # ---- z9x_trapezoid.rc: exactly the 7 stock G0082 '##trapezoid' setprops at early-init, G0082 only
-    if nocomment(p["z9x_trapezoid.rc"]) != "\n".join([
+    # ---- lumen_swappiness.rc: exactly the swappiness write
+    if nocomment(p["lumen_swappiness.rc"]) != "on property:sys.boot_completed=1\n write /proc/sys/vm/swappiness 100":
+        err("lumen_swappiness.rc: unexpected content (only vm.swappiness 100)")
+    # ---- lumen_trapezoid.rc: exactly the 7 stock G0082 '##trapezoid' setprops at early-init, G0082 only
+    if nocomment(p["lumen_trapezoid.rc"]) != "\n".join([
             "on early-init && property:ro.boot.xgimi.modelname=G0082", " setprop vendor.xgimi.hwc.aa true",
             " setprop vendor.mstar.trapezoid.secure.enable 1", " setprop vendor.mstar.trapezoid.4K.enable 1",
             " setprop vendor.mstar.trapezoid.dual.gop.mode 1", " setprop vendor.mstar.trapezoid.video.gop 0",
             " setprop vendor.mstar.hwc.tcvideo.format 1", " setprop vendor.mstar.trapezoid.resolution.switch 1"]):
-        err("z9x_trapezoid.rc: unexpected content (only the 7 G0082 trapezoid setprops at early-init, G0082 only)")
-    # ---- z9x_setup.rc: block 3 only empties the stock wizard's language and time zone (the one first-start setting
+        err("lumen_trapezoid.rc: unexpected content (only the 7 G0082 trapezoid setprops at early-init, G0082 only)")
+    # ---- lumen_first_boot.rc: block 3 only empties the stock wizard's language and time zone (the one first-start setting
     # is devices/_image/first_start_prop.txt since 2026-11-13)
-    su = nocomment(p["z9x_setup.rc"]).split("\n")
+    su = nocomment(p["lumen_first_boot.rc"]).split("\n")
     if sum(1 for l in su if re.match(r'^ ?setprop persist\.sys\.(locale|timezone) ""$', l)) != 2:
-        err('z9x_setup.rc: block 3 must empty persist.sys.locale and persist.sys.timezone (setprop KEY "")')
+        err('lumen_first_boot.rc: block 3 must empty persist.sys.locale and persist.sys.timezone (setprop KEY "")')
     if any(re.search(r"setprop (persist\.sys\.(locale|language|country|localevar|timezone)|ro\.product\.locale)", l)
            and not re.search(r' ""$', l) for l in su):
-        err("z9x_setup.rc sets a language or time zone of its own (only %s may)" % FIRST)
+        err("lumen_first_boot.rc sets a language or time zone of its own (only %s may)" % FIRST)
     # ---- z9x_bootinfo
-    if nocomment(p["z9x_bootinfo.rc"]) != "\n".join([
-            "on boot", " start z9x_bootinfo", "service z9x_bootinfo /system/bin/sh /system/etc/xgimi/z9x_bootinfo.sh",
+    if nocomment(p["lumen_bootinfo.rc"]) != "\n".join([
+            "on boot", " start z9x_bootinfo", "service z9x_bootinfo /system/bin/sh /system/etc/xgimi/lumen_bootinfo.sh",
             " user root", " group root system", " seclabel u:r:su:s0", " oneshot", " disabled"]):
-        err("z9x_bootinfo.rc: unexpected content")
-    first_line(p["z9x_bootinfo.sh"], "z9x_bootinfo.sh")
-    bi = code(p["z9x_bootinfo.sh"])
+        err("lumen_bootinfo.rc: unexpected content")
+    first_line(p["lumen_bootinfo.sh"], "lumen_bootinfo.sh")
+    bi = code(p["lumen_bootinfo.sh"])
     if "\n".join(re.sub(" +", " ", l) for l in bi if "setprop" in l) != \
             'setprop sys.z9x.wake_name "$w"\nsetprop sys.z9x.wdt_reset_chk "$c"\nsetprop sys.z9x.boot_reason "$r"':
-        err("z9x_bootinfo.sh: only the three sys.z9x setprops (boot_reason last) allowed")
+        err("lumen_bootinfo.sh: only the three sys.z9x setprops (boot_reason last) allowed")
     if sum(1 for l in bi if "/sys/" in l) != 3:
-        err("z9x_bootinfo.sh: expected exactly 3 sysfs reads")
+        err("lumen_bootinfo.sh: expected exactly 3 sysfs reads")
     if any(re.search(r"/sys/", l) and not re.search(
             r"timeout 1 cat (/sys/mtk_pm/|/sys/bus/platform/devices/1c400600\.wdt0/wdt_extend/wdt_reset_chk )", l) for l in bi):
-        err("z9x_bootinfo.sh: unbounded or unexpected sysfs access")
+        err("lumen_bootinfo.sh: unbounded or unexpected sysfs access")
     # ---- z9x_poweroff (the watchdog magic close at a real power-off)
-    po = read(p["z9x_poweroff.rc"]).split("\n")
-    if "on shutdown" not in po or not any(re.match(r"^ +exec u:r:su:s0 root root -- /system/bin/sh /system/etc/xgimi/z9x_poweroff\.sh$", l) for l in po):
-        err("z9x_poweroff.rc: the 'on shutdown' exec of z9x_poweroff.sh is missing")
-    first_line(p["z9x_poweroff.sh"], "z9x_poweroff.sh")
-    ps = read(p["z9x_poweroff.sh"]).split("\n")
-    pc = code(p["z9x_poweroff.sh"])
+    po = read(p["lumen_poweroff.rc"]).split("\n")
+    if "on shutdown" not in po or not any(re.match(r"^ +exec u:r:su:s0 root root -- /system/bin/sh /system/etc/xgimi/lumen_poweroff\.sh$", l) for l in po):
+        err("lumen_poweroff.rc: the 'on shutdown' exec of lumen_poweroff.sh is missing")
+    first_line(p["lumen_poweroff.sh"], "lumen_poweroff.sh")
+    ps = read(p["lumen_poweroff.sh"]).split("\n")
+    pc = code(p["lumen_poweroff.sh"])
     if "  shutdown*) ;;" not in ps:
-        err("z9x_poweroff.sh: no shutdown* gate")
+        err("lumen_poweroff.sh: no shutdown* gate")
     if any("setprop" in l for l in pc):
-        err("z9x_poweroff.sh calls setprop")
+        err("lumen_poweroff.sh calls setprop")
     w = next((i for i, l in enumerate(pc) if "echo V > /dev/watchdog0" in l), None)
     m = next((i for i, l in enumerate(pc) if re.search(r"mtk_pm|/proc/driver|wdt_extend", l)), None)
     if w is None or m is None or not w < m:
-        err("z9x_poweroff.sh: watchdog stop is not before the diagnostic reads")
+        err("lumen_poweroff.sh: watchdog stop is not before the diagnostic reads")
     if "( timeout 3 /system/bin/sh -c '" not in ps:
-        err("z9x_poweroff.sh: diagnostics not under timeout 3")
+        err("lumen_poweroff.sh: diagnostics not under timeout 3")
     # ---- z9x_nui (vendors/xgimi/image/nui_fifo.sh): its rc exactly; setprop only of sys.z9x.nui, ready and refused
-    if nocomment(p["z9x_nui.rc"]) != "\n".join([
-            "service z9x_nui /system/bin/sh /system/etc/xgimi/z9x_nui.sh", " class main", " user root",
+    if nocomment(p["lumen_nui_fifo.rc"]) != "\n".join([
+            "service z9x_nui /system/bin/sh /system/etc/xgimi/lumen_nui_fifo.sh", " class main", " user root",
             " group root system log", " seclabel u:r:su:s0", " oom_score_adjust -1000",
-            "service z9x_nuihold /system/bin/sh /system/etc/xgimi/z9x_nui.sh hold", " class main", " user root",
+            "service z9x_nuihold /system/bin/sh /system/etc/xgimi/lumen_nui_fifo.sh hold", " class main", " user root",
             " group root system log", " seclabel u:r:su:s0", " oom_score_adjust -1000",
             "on property:init.svc.z9x_nui=restarting", " setprop sys.z9x.nui down",
             "on property:init.svc.z9x_nui=stopped", " setprop sys.z9x.nui down"]):
-        err("z9x_nui.rc: unexpected content")
-    nui = [l.strip() for l in code(p["z9x_nui.sh"]) if "setprop" in l]
+        err("lumen_nui_fifo.rc: unexpected content")
+    nui = [l.strip() for l in code(p["lumen_nui_fifo.sh"]) if "setprop" in l]
     if "setprop sys.z9x.nui ready" not in nui or not set(nui) <= {"setprop sys.z9x.nui ready", "setprop sys.z9x.nui refused"}:
-        err("z9x_nui.sh: only 'setprop sys.z9x.nui ready' (and 'refused') allowed")
+        err("lumen_nui_fifo.sh: only 'setprop sys.z9x.nui ready' (and 'refused') allowed")
     # ---- z9x_diag (passive)
-    first_line(p["z9x_diag.sh"], "z9x_diag.sh")
-    dc, dt = code(p["z9x_diag.sh"]), read(p["z9x_diag.sh"])
+    first_line(p["lumen_diag.sh"], "lumen_diag.sh")
+    dc, dt = code(p["lumen_diag.sh"]), read(p["lumen_diag.sh"])
     if any("setprop" in l for l in dc):
-        err("z9x_diag.sh must be passive (setprop found)")
+        err("lumen_diag.sh must be passive (setprop found)")
     if any("wakeup_count" in l for l in dc):
-        err("z9x_diag.sh reads /sys/power/wakeup_count (blocks)")
+        err("lumen_diag.sh reads /sys/power/wakeup_count (blocks)")
     if "CLASS=SELF-RESET" not in dt or not re.search(r"(?m)^pwatch\(\) \{", dt):
-        err("z9x_diag.sh: boot class / power watch missing")
+        err("lumen_diag.sh: boot class / power watch missing")
     if 'gp persist.z9x.allow_str)" = 0 ]' not in dt:
-        err("z9x_diag.sh: the vendor-suspend alarm must fire only with allow_str=0")
+        err("lumen_diag.sh: the vendor-suspend alarm must fire only with allow_str=0")
     if "usb_dev=$(gp persist.z9x.diag_usb)" not in dt or 'if [ ! -d "$m/z9x_diag_logs" ]; then' not in dt:
-        err("z9x_diag.sh: the USB log copy must be opt-in (existing z9x_diag_logs/ folder or persist.z9x.diag_usb=1)")
+        err("lumen_diag.sh: the USB log copy must be opt-in (existing z9x_diag_logs/ folder or persist.z9x.diag_usb=1)")
     for s in SCRIPTS:
         shlint(p[s])
     # ---- the OTA and boot rescue files of release/ota/image
-    ota_sh, ota_rc = os.path.join(otaimg, "z9x_ota.sh"), os.path.join(otaimg, "z9x_ota.rc")
-    first_line(ota_sh, "z9x_ota.sh")
+    ota_sh, ota_rc = os.path.join(otaimg, "lumen_ota_v1.sh"), os.path.join(otaimg, "lumen_ota_v1.rc")
+    first_line(ota_sh, "lumen_ota_v1.sh")
     shlint(ota_sh)
     if not re.search(r"(?m)^service update_verifier ", read(os.path.join(otaimg, "update_verifier.rc"))):
         err("update_verifier.rc: no 'service update_verifier'")
-    if "/system/etc/z9x/z9x_ota.sh" not in read(ota_rc):
-        err("z9x_ota.rc does not run /system/etc/z9x/z9x_ota.sh")
+    if "/system/etc/z9x/lumen_ota_v1.sh" not in read(ota_rc):
+        err("lumen_ota_v1.rc does not run /system/etc/z9x/lumen_ota_v1.sh")
     if any(re.search(r"(dd|cat|echo|printf)[^|]*>[\s]*/dev/block|of=/dev/block|fastboot|avbtool", l) for l in code(ota_sh)):
-        err("z9x_ota.sh writes a block device / vbmeta (never allowed)")
-    rsh, rrc = os.path.join(otaimg, "z9x_rescue.sh"), os.path.join(otaimg, "z9x_rescue.rc")
-    first_line(rsh, "z9x_rescue.sh")
+        err("lumen_ota_v1.sh writes a block device / vbmeta (never allowed)")
+    rsh, rrc = os.path.join(otaimg, "lumen_rescue.sh"), os.path.join(otaimg, "lumen_rescue.rc")
+    first_line(rsh, "lumen_rescue.sh")
     shlint(rsh)
-    if not re.search(r"(?m)^ +exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_rescue\.sh count$", read(rrc)):
-        err("z9x_rescue.rc does not exec /system/etc/z9x/z9x_rescue.sh count")
+    if not re.search(r"(?m)^ +exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_rescue\.sh count$", read(rrc)):
+        err("lumen_rescue.rc does not exec /system/etc/z9x/lumen_rescue.sh count")
     rc_ = code(rsh)
     if any(re.search(r"(dd|cat|echo|printf)[^|]*>[\s]*/dev/block|of=/dev/block|avbtool|vbmeta", l) for l in rc_):
-        err("z9x_rescue.sh writes a block device / vbmeta (never allowed)")
+        err("lumen_rescue.sh writes a block device / vbmeta (never allowed)")
     if "\n".join(re.sub(" +", " ", l) for l in rc_ if "sys.powerctl" in l) != " setprop sys.powerctl reboot,fastboot":
-        err("z9x_rescue.sh: the only sys.powerctl use must be 'setprop sys.powerctl reboot,fastboot'")
+        err("lumen_rescue.sh: the only sys.powerctl use must be 'setprop sys.powerctl reboot,fastboot'")
 
 
 def check_uires(root, otaimg, work, apps):
     """The UI resolution (devices/g0082/image/z9x_uires/README.md): the script chooses the mode at 'on fs', the
     replaced LineageOS rc sets the mode props once, the product snippet lifts SurfaceFlinger's cap."""
     u = os.path.join(root, UIRES)
-    sh, rc, pp = os.path.join(u, "z9x_uires.sh"), os.path.join(u, "init.lineage.atv.scaling.rc"), os.path.join(u, "product_prop.txt")
-    first_line(sh, "z9x_uires.sh")
+    sh, rc, pp = os.path.join(u, "lumen_uires.sh"), os.path.join(u, "init.lineage.atv.scaling.rc"), os.path.join(u, "product_prop.txt")
+    first_line(sh, "lumen_uires.sh")
     shlint(sh)
-    if not re.search(r"(?m)^ +exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_uires\.sh fs$", read(rc)):
-        err("init.lineage.atv.scaling.rc does not exec z9x_uires.sh fs")
+    if not re.search(r"(?m)^ +exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_uires\.sh fs$", read(rc)):
+        err("init.lineage.atv.scaling.rc does not exec lumen_uires.sh fs")
     c = code(sh)
     if "\n".join(re.sub(" +", " ", l) for l in c if "sys.powerctl" in l) != " setprop sys.powerctl reboot,z9x-uires":
-        err("z9x_uires.sh: the only sys.powerctl use must be reboot,z9x-uires")
+        err("lumen_uires.sh: the only sys.powerctl use must be reboot,z9x-uires")
     if any(not re.match(r"^setprop (sys\.z9x\.ui_res\.[a-z_]+|sys\.powerctl)$", m.group(0)) for l in c for m in re.finditer(r"setprop [^ ]+", l)):
-        err("z9x_uires.sh: setprop only of sys.z9x.ui_res.* (and the one sys.powerctl)")
+        err("lumen_uires.sh: setprop only of sys.z9x.ui_res.* (and the one sys.powerctl)")
     if any(re.search(r"/dev/block|of=/dev|avbtool|vbmeta|IGmpf|service call|/data/", l) for l in c):
-        err("z9x_uires.sh: block device / vbmeta / HAL / /data access (never allowed)")
+        err("lumen_uires.sh: block device / vbmeta / HAL / /data access (never allowed)")
     t, rows = "", []
     for l in nocomment(rc).split("\n"):
         if l.startswith("on "):
@@ -465,7 +465,7 @@ def check_uires(root, otaimg, work, apps):
         if f and l.startswith(" setprop ") and s is None:
             s = i
     if not (e is not None and s is not None and e < s):
-        err("init.lineage.atv.scaling.rc: the z9x_uires.sh exec must come before the setprops of 'on fs'")
+        err("init.lineage.atv.scaling.rc: the lumen_uires.sh exec must come before the setprops of 'on fs'")
     ppl = read(pp).split("\n")
     for l in ("ro.surface_flinger.max_graphics_width=3840", "ro.surface_flinger.max_graphics_height=2160"):
         if l not in ppl:
@@ -488,11 +488,11 @@ def check_uires(root, otaimg, work, apps):
     # the reviewed mode table (4K default; 1080p and 4K from the app, 2K debug only; the density is the image's one
     # value since 2026-11-30): a new value needs a device test first (z9x_uires README section 3)
     if re.findall(r"(?m)^DEFAULT=\S+", read(sh))[:1] != ["DEFAULT=2160"]:
-        err("z9x_uires.sh: DEFAULT must be 2160 (4K default)")
+        err("lumen_uires.sh: DEFAULT must be 2160 (4K default)")
     m = re.search(r"(?ms)^MODES='(.*?)'$", read(sh))
     if not m or m.group(1) != "1080 - 1920x1080 1 1920,1080 app\n2160 3840x2160 3840x2160 1 3840,2160 app\n" \
                               "1440 2560x1440 2560x1440 1 2560,1440 debug":
-        err("z9x_uires.sh: MODES is not the reviewed table (1080p stock, 4K 1:1 from the app, 2K debug only)")
+        err("lumen_uires.sh: MODES is not the reviewed table (1080p stock, 4K 1:1 from the app, 2K debug only)")
     # the 4K OSD region is a RAM copy of the panel ini in a tmpfs of the script's own, remounted read-only, then bound
     # over the vendor file: the vendor partition is never written
     um = set()
@@ -502,27 +502,27 @@ def check_uires(root, otaimg, work, apps):
     need3 = ['mount -t tmpfs -o size=$RAM_SIZE,mode=0755 z9x_uires "$ram"', 'mount -o remount,ro "$ram"', 'mount -o bind "$copy" "$src"']
     for l in need3:
         if l not in um:
-            err("z9x_uires.sh: no '%s' (its tmpfs, that tmpfs's read-only remount, the bind of the RAM copy)" % l)
+            err("lumen_uires.sh: no '%s' (its tmpfs, that tmpfs's read-only remount, the bind of the RAM copy)" % l)
     for l in sorted(um - set(need3 + ['umount "$src"', 'umount "$ram"'])):
-        err("z9x_uires.sh: unexpected mount '%s'" % l)
+        err("lumen_uires.sh: unexpected mount '%s'" % l)
     if not re.search(r"(?m)^RAM=/dev/z9x_uires( |$)", read(sh)):
-        err("z9x_uires.sh: RAM must be /dev/z9x_uires (its own tmpfs)")
+        err("lumen_uires.sh: RAM must be /dev/z9x_uires (its own tmpfs)")
     if any(re.search(r"remount,bind|bind,ro|remount,rw|-o rw", l) for l in c):
-        err("z9x_uires.sh: a bind remount, 'bind,ro' or a read-write (re)mount")
+        err("lumen_uires.sh: a bind remount, 'bind,ro' or a read-write (re)mount")
     if any(re.search(r'>[\s]*"?(\$R)?/vendor', l) for l in c):
-        err("z9x_uires.sh writes into /vendor")
+        err("lumen_uires.sh writes into /vendor")
     if any(re.search(r'(^|[^A-Za-z0-9_$.-])(rm|mv|cp|chmod|chown|chcon|touch|dd|truncate|ln|restorecon|setfattr|tee)[\s]'
                      r'[^;&|]*("\$src"|"\$R\$PN"|"\$R\$CUST"|/vendor)', l) for l in c):
-        err("z9x_uires.sh: a file operation on a /vendor path")
+        err("lumen_uires.sh: a file operation on a /vendor path")
     for x in [os.path.join(root, SRC[n]) for n in SRC if n.endswith((".rc", ".sh"))] + \
              [os.path.join(otaimg, n) for n in sorted(os.listdir(otaimg)) if n.endswith((".rc", ".sh"))] + [rc]:
         if "tvconfig" in nocomment(x):
-            err("%s touches /vendor/tvconfig (only z9x_uires.sh may)" % os.path.basename(x))
+            err("%s touches /vendor/tvconfig (only lumen_uires.sh may)" % os.path.basename(x))
     # WindowManager's max UI width: while the image allows the 4K mode our framework RRO must set it to >= 3840
     if "ro.z9x.uires.allow=1" in [l for l in ppl if not l.startswith("#")]:
         if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "lumen", "lumen_checks.py"), "maxui",
-                           os.path.join(apps, "Z9xFrameworkKeysOverlay.apk"), "3840"]).returncode:
-            err("Z9xFrameworkKeysOverlay.apk: config_maxUiWidth must be >= 3840 while ro.z9x.uires.allow=1")
+                           os.path.join(apps, "LumenFrameworkOverlay.apk"), "3840"]).returncode:
+            err("LumenFrameworkOverlay.apk: config_maxUiWidth must be >= 3840 while ro.z9x.uires.allow=1")
     log = os.path.join(work, "uires_test.log")
     with open(log, "w") as f:
         r = subprocess.run(["sh", os.path.join(u, "test", "run.sh")], stdout=f, stderr=subprocess.STDOUT)
@@ -587,7 +587,7 @@ def check_props(root, otaimg, ver, vcode, ab_ota, manifest_base):
     dup = sorted({k for k in keys if keys.count(k) > 1})
     if dup:
         err("prop set twice across the snippets: %s" % " ".join(dup))
-    v6 = read(bp) + "\n".join(nocomment(os.path.join(root, SRC[r])) for r in RCS + ["z9x_diag.rc"])
+    v6 = read(bp) + "\n".join(nocomment(os.path.join(root, SRC[r])) for r in RCS + ["lumen_diag.rc"])
     if re.search(r"featblock|persist\.z9x\.strike|persist\.z9x\.lastfeat|persist\.z9x\.lastboot", v6):
         err("v6 kill-switch property still used")
 

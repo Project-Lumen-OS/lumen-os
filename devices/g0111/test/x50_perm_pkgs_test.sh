@@ -1,11 +1,11 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_perm_pkgs_test.sh: host tests of devices/g0111/image/x50_perm_pkgs.py (t11 review P0.1d) on small trees built
-# from the real X50Projector APK and its real default-permissions file, and its hook in the X50 image check (devices/g0111/image/verify.tsv).
-#   sh devices/g0111/test/x50_perm_pkgs_test.sh [X50Projector.apk]     (default build/g0111/stage/X50Projector.apk)
+# from the real LumenProjector APK and its real default-permissions file, and its hook in the X50 image check (devices/g0111/image/verify.tsv).
+#   sh devices/g0111/test/x50_perm_pkgs_test.sh [LumenProjector.apk]     (default build/g0111/stage/LumenProjector.apk)
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
-APK=${1:-$G/build/g0111/stage/X50Projector.apk}
+APK=${1:-$G/build/g0111/stage/LumenProjector.apk}
 PY=$G/devices/g0111/image/x50_perm_pkgs.py
 XML=$G/apps/LumenProjector/host/activity/image/x50-projector.xml
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50_perm.XXXXXX") || exit 1
@@ -17,9 +17,9 @@ expect() {  # name want-rc text
   if [ "$rc" = "$2" ] && grep -qF -- "$3" "$W/out"; then ok "$1"; else bad "$1 (exit $rc, want $2, '$3')"; fi
 }
 [ -f "$APK" ] || { echo "no APK $APK (./gradlew apks -Pmodel=g0111 -Plumen.keys=release -Plumen.apksOut=build/g0111/stage)"; exit 1; }
-tree() {  # dir: the X50Projector APK and its default-permissions file
-  mkdir -p "$1/system/priv-app/X50Projector" "$1/system/product/etc/default-permissions" "$1/system/etc/permissions"
-  cp "$APK" "$1/system/priv-app/X50Projector/X50Projector.apk"
+tree() {  # dir: the LumenProjector APK and its default-permissions file
+  mkdir -p "$1/system/priv-app/LumenProjector" "$1/system/product/etc/default-permissions" "$1/system/etc/permissions"
+  cp "$APK" "$1/system/priv-app/LumenProjector/LumenProjector.apk"
   cp "$XML" "$1/system/product/etc/default-permissions/x50-projector.xml"
 }
 run() { python3 -I "$PY" "$@" > "$W/out" 2>&1; rc=$?; }

@@ -6,7 +6,7 @@ package org.lumen.projector.power;
  * thread, host-tested by test/power StrPrepareTest and the X50 family's X50SleepTest). The stock PowerManagerService
  * runs a prepare step inside goToSleep(100), once per sleep: the vendor goToSleep(0, 0), then setScreenOnOff(false) when
  * getScreenOnOff reads true (the stock evidence per family: the family adapters' Family.strVendor and
- * devices/goat_elegant/research/unbanned_hbprojector.tsv). In the vendor service type 0 sets the standby stage (1 for
+ * devices/goat_elegant/research/unbanned_lumenprojector.tsv). In the vendor service type 0 sets the standby stage (1 for
  * mode 0), runs its shutdown step, music, TV, eye protection and audio, and on the AIDL services releases
  * gmpf_wake_lock, which every vendor wakeUp takes (the power HAL sends one on each STR resume). No other argument pair
  * releases it: type 1 is the power HAL's own step at the suspend entry, type 2 the light standby. Without type 0 the

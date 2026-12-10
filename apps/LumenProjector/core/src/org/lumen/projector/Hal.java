@@ -31,7 +31,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Before the boot handshake connected the HAL, tasks are skipped (logged) and queries return null.
  */
 public final class Hal {
-    private static final String TAG = "Z9xHalApi";
+    private static final String TAG = "LumenHalApi";
 
     private Hal() {}
 

@@ -86,7 +86,7 @@ public final class ThreeDTest {
                 {"g0082", "off sbs tb sbs_2d tb_2d"},                 // Z9X dapeng image_3d_info_state
                 {"g0130", ""},                                         // HB dapengse: no image_3d nodes
                 {"g0058", ""},                                         // Play 6 dayao: no image_3d nodes
-                {"g0111", "off sbs tb sbs_2d tb_2d frame_packing"},   // X50 Ultra dianapro (X50Projector X50ThreeD)
+                {"g0111", "off sbs tb sbs_2d tb_2d frame_packing"},   // X50 Ultra dianapro (LumenProjector X50ThreeD)
                 {"g0100", "off sbs tb sbs_2d tb_2d frame_packing"},   // X50 Ultra Max dianamax
                 {"h0061", "off sbs tb sbs_2d tb_2d frame_packing"},   // TITAN Noir dianahy
                 {"h0062", "off sbs tb sbs_2d tb_2d frame_packing"},   // TITAN Noir Pro dianahypro

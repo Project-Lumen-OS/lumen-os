@@ -10,7 +10,7 @@
 # a TEST one made by devices/g0111/test/x50_fixture.py from the real one (its structure, made-up files; the fake
 # drawer is 5 MiB, so a 4 MiB partition is too small; no proprietary file is ever used). The projector is the
 # fake network adb of tools/devices/test/installer_hb.sh, reduced to what 'blobs' asks ('adb pull' reads $DEV).
-# Cases: the 16 MiB tar from a stock projector and its round trip through the real blobs reader z9x_blobs.sh with the
+# Cases: the 16 MiB tar from a stock projector and its round trip through the real blobs reader lumen_blobs.sh with the
 # X50 family's blobs.conf
 # (sys.z9x.blobs=ok, sys.lumen.nui=ok, every file bound, the drawer nativeui_main_exec); the drawer or its library
 # wrong or missing, a codec file wrong: STOP with the eye-protection text, no tar, never the --no-blobs advice;
@@ -22,7 +22,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 INST=$G/installer
 OTEST=$G/release/ota/test
-READER=$G/release/ota/image/z9x_blobs.sh
+READER=$G/release/ota/image/lumen_blobs.sh
 RCONF=$G/devices/g0111/image/blobs.conf
 DCONF=$G/devices/g0111/device.conf
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_x50b.XXXXXX") && W=$(cd "$W" && pwd) || exit 1
@@ -173,7 +173,7 @@ roundtrip() {  # the tar the installer wrote, read by the real blobs reader with
   while read -r h t; do mkdir -p "$(dirname "$R$t")"; case "$t" in /system/*) : > "$R$t" ;; *) echo own > "$R$t" ;; esac; done < "$T/want"
   printf '%s\n' "ro.boot.slot_suffix=_$SL" "ro.vendor.build.version.incremental=${RTFW:-$FW}" > "$T/props"; : > "$T/binds"
   env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/dbin:$PATH" sh "$READER" > "$T/out" 2>&1
-  [ ! -s "$T/out" ] || fail "z9x_blobs.sh output: $(cat "$T/out")"
+  [ ! -s "$T/out" ] || fail "lumen_blobs.sh output: $(cat "$T/out")"
   grep -qx 'sys.z9x.blobs=ok' "$T/props" || fail "round trip: $(grep sys.z9x.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
   grep -qx 'sys.lumen.nui=ok' "$T/props" || fail "round trip: $(grep sys.lumen.nui "$T/props")"
   while read -r h t; do

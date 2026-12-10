@@ -43,7 +43,7 @@ import static org.lumen.menu.utils.MenuValues.uniqueToken;
  * {@link Z9xMenuPages}.
  */
 public final class Z9xFeatures implements ProjectorFeatures {
-    static final String TAG = "Z9xFeatures";
+    static final String TAG = "LumenFeatures";
     static final String KEY_GAME_MODE = QuickPanel.KEY_GAME_MODE;
     static final String KEY_ULTRA_120 = QuickPanelController.KEY_ULTRA_120;
 

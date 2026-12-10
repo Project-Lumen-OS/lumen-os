@@ -7,10 +7,10 @@ the Z9X sends to org.lumen.projector/.KeyReceiver (own standby). The X50 image h
 keys did nothing (the design notes/B16). The stock X50 has these scancodes as the system power key
 (vendor .kl: POWER or XGIMI's KPPOWER), and its PhoneWindowManager ends a short press in a plain
 PowerManager.goToSleep (XgimiWindowManager.xgimiGotoSleep, no projector HAL call). So the X50 image turns exactly
-those lines back into KEYCODE_POWER WAKE; X50PowerOverlay makes the framework sleep on a short press and open
+those lines back into KEYCODE_POWER WAKE; LumenPowerOverlay makes the framework sleep on a short press and open
 the power menu on a long one. rs30-power: the XGIMI BT remotes' own power keys (stock KPPOWER 113 and SECONDARY_POWER
 185, services.jar XgimiWindowManagerDomestic.kPPowerPress: short = power menu, held = standby, with the light off = the
-light back) stay or become KEYCODE_STB_POWER WAKE (REMOTE, ADD), which X50PowerOverlay sends to
+light back) stay or become KEYCODE_STB_POWER WAKE (REMOTE, ADD), which LumenPowerOverlay sends to
 org.lumen.x50.projector/.KeyReceiver also while asleep; IR, keypad and the other remotes keep the system power key as
 the fallback. t12 adds stock scancodes the base drops (ADD); GEAR_HOLD names the stock MENU scancodes
 (the gear held): ALL_APPS in the published 1.0.9 base becomes the gear hold key, a gear hold line is kept as it is.
@@ -65,7 +65,7 @@ REMOTE = {
 REMOTE_NOTE = "  # XGIMI: KPPOWER (BT remote); the remote power key -> org.lumen.x50.projector (devices/g0111/image/x50_power_keys.py)"
 SECONDARY = (185, "STB_POWER WAKE", "XGIMI: SECONDARY_POWER (BT remote); the remote power key, as KPPOWER (stock kPPowerPress)")
 # t12: stock X50 scancodes the Z9X base layouts drop, added at the end of the file (the scancode must be absent in the
-# base): file -> (scancode, Android key, comment). Routed by X50PowerOverlay global_keys.xml to
+# base): file -> (scancode, Android key, comment). Routed by LumenPowerOverlay global_keys.xml to
 # org.lumen.x50.projector/.KeyReceiver; rs30-power: 185 SECONDARY_POWER of the 000d remotes (stock 3838 / 3840 / 3841 /
 # 3842) as the remote power key. Left unmapped on purpose (stock handler not proven or no Lumen function):
 # 1d5a:c081 185 SECONDARY_POWER (its power key stays the system one), IR 0001 60/87 OSD, 63 ROTATE, 65 ZOOM_SHIFT,
@@ -97,7 +97,7 @@ ADD = {
 # remote B970C hint long_press_reset). Stock xhplayer InputActivity.dispatchKeyEvent opens the game menu on MENU UP and
 # newsettings KeyStoneWind.onKey resets the corners on it. The base layouts (vendors/xgimi/image/keylayout, since the shared
 # gear-hold fix, tools/devices/test/keylayout_gear_test.py) map every one of them to TV_MEDIA_CONTEXT_MENU, a global key
-# that X50PowerOverlay sends to org.lumen.x50.projector/.KeyReceiver = the long gear press (game menu on HDMI game
+# that LumenPowerOverlay sends to org.lumen.x50.projector/.KeyReceiver = the long gear press (game menu on HDMI game
 # mode, corner reset on the four-corner screen, else Android settings). The X50 image is composed from the PUBLISHED
 # Z9X 1.0.9 image (base.sha256), whose layouts predate that fix and map all five to ALL_APPS (PhoneWindowManager
 # consumes it, so the app in front never sees the hold). The edit turns exactly those ALL_APPS lines into the gear hold
@@ -245,11 +245,14 @@ def strip_comments(p):
     return "\n".join(l.split("#", 1)[0] for l in open(p, encoding="utf-8"))
 
 
-def check(base, new):
+def check(base, new, *refs):
+    """NEW against BASE; a layout of a REF folder (the image's inputs: the layouts the image places itself before the
+    edit, vendors/xgimi/image/arm64_layer.tsv) stands for the base's of that name"""
     bad = []
     names = sorted(n for n in set(os.listdir(base)) | set(os.listdir(new)) if n.endswith(".kl"))
     for name in names:
-        pb, pn = os.path.join(base, name), os.path.join(new, name)
+        pb, pn = next((os.path.join(r, name) for r in refs if os.path.isfile(os.path.join(r, name))),
+                      os.path.join(base, name)), os.path.join(new, name)
         if not (os.path.isfile(pb) and os.path.isfile(pn)):
             bad.append("%s is not in both trees" % name)
             continue
@@ -284,8 +287,8 @@ def main(a):
     if len(a) == 2 and a[0] == "apply":
         bad = apply(a[1])
         what = "applied to %d files" % len(FILES)
-    elif len(a) == 3 and a[0] == "check":
-        bad = check(a[1], a[2])
+    elif len(a) >= 3 and a[0] == "check":
+        bad = check(*a[1:])
         what = ("%d files are the base with the power-key edit (%d remote power keys kept, %d added stock keys, %d gear-hold keys, "
                 "%d shortcut keys), the rest unchanged") % (len(FILES), sum(len(v) for v in REMOTE.values()),
                                                            sum(len(v) for v in ADD.values()), sum(len(v) for v in GEAR_HOLD.values()),

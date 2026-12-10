@@ -121,9 +121,8 @@ public final class TitanUxMenuTest {
                 : manual < 0 && af >= 0);   // a HAL without the manual keystone (RS 20 v1.6.52): the row is off
         ok(dev + ": smart focus on the focus.settings sub page of that page (where its stock has it)", in(ks, FeatureId.FOCUS_SETTINGS)
                 && in(s.pages.get(FeatureId.FOCUS_SETTINGS), FeatureId.FOCUS_SMART) == p.has(FeatureId.FOCUS_SMART) && !in(ks, FeatureId.FOCUS_SMART));
-        ok(dev + ": All settings has no own Focus page, the focus rows stand on Screen and focus (simple menu 2026-12-07)",
-                !s.allSettings.contains(MenuSpec.FOCUS) && s.allSettings.contains(MenuSpec.SCREEN)
-                        && s.areaRowsOf(MenuSpec.SCREEN).contains(FeatureId.FOCUS_AF_NOW));
+        ok(dev + ": All settings has no own Focus category any more", !s.allSettings.contains(MenuSpec.FOCUS)
+                && s.allSettings.contains(MenuSpec.KEYSTONE));
         ok(dev + ": the keystone popup leaves the focus rows to the Focus tile (each row once on the card)",
                 !in(kp, FeatureId.FOCUS_AF_NOW) && !in(kp, FeatureId.FOCUS_MANUAL) && !in(kp, FeatureId.FOCUS_SETTINGS));
         List<MenuSpec.Group> fp = s.popups.get(MenuSpec.FOCUS);

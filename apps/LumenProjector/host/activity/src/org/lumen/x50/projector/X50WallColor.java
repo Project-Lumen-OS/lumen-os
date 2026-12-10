@@ -9,8 +9,8 @@ import org.lumen.wallcolor.WallColorHal;
 
 /**
  * The X50 family's part of the wall colour adaptation (apps/core/lumen-wallcolor): the four stock calls on the x50-hal
- * thread; before the start the process's focus callback is registered (stock ProjectorFocusManagerWrapper), whose
- * wall colour events go to the module. Each vendor answer is logged under the module's tag.
+ * thread; before the start the process's focus callback is registered again (stock ProjectorFocusManagerWrapper; the
+ * app's start registered it already, X50FocusEvents), whose wall colour events go to the module. Each vendor answer is logged under the module's tag.
  */
 final class X50WallColor implements WallColorHal {
     private static final String TAG = WallColor.TAG;
@@ -25,7 +25,8 @@ final class X50WallColor implements WallColorHal {
                         ok = true;
                         break;
                     case START:
-                        Log.i(TAG, "setFocusCallback = " + g.focusCallbackSet(WallColor::onFocusEvent));
+                        // the process's one focus sink (X50FocusEvents): wall colour messages and the autofocus card
+                        Log.i(TAG, "setFocusCallback = " + g.focusCallbackSet(X50FocusEvents::onEvent));
                         ok = g.autoColorStart();
                         Log.i(TAG, "startAutoColor() = " + ok);
                         break;

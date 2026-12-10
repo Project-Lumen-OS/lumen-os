@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the TEST APKs of the casting page key walk (test/ui/cast_walk.py, never shipped): Lumen AirPlay (Z9xAirPlay,
+# Builds the TEST APKs of the casting page key walk (test/ui/cast_walk.py, never shipped): Lumen AirPlay (LumenAirPlay,
 # assembled from apps/airplay/app.layers, one APK for every model) and the Miracast sink of this tree, both
 # signed with the public test platform key of apps/sdk, so the sink's CONTROL permission holds between them. An
 # emulator cannot carry them as system apps, so the test copy of the casting page takes a sink that is not one: the
@@ -10,7 +10,7 @@ set -eu
 OUT=$1
 G=${TREE:-$(cd "$(dirname "$0")/../../../.." && pwd)}   # TREE: another tree (the before screenshots of the base)
 rm -rf "$OUT/tree" "$OUT/b"; mkdir -p "$OUT/b"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app Z9xAirPlay --out "$OUT/tree/airplay" --quiet
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app LumenAirPlay --out "$OUT/tree/airplay" --quiet
 python3 - "$OUT/tree/airplay/src/org/lumen/airplay/CastActivity.java" <<'EOP'
 import sys
 p = sys.argv[1]

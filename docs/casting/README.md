@@ -7,7 +7,7 @@ X50 Ultra Max, RS30 Ultra Max, TITAN H0061 to H0063). One code path, model diffe
 
 | Part | Where | Models |
 |---|---|---|
-| AirPlay receiver with the casting screen (org.lumen.airplay, APK Z9xAirPlay 1.0.11) | apps/airplay, recipe app.layers | all, built on each model's own key |
+| AirPlay receiver with the casting screen (org.lumen.airplay, APK LumenAirPlay 1.0.11) | apps/airplay, recipe app.layers | all, built on each model's own key |
 | Screen mirroring sink (Miracast, org.lumen.miracast) | apps/miracast, priv-app | all (new on HB, X50, X50 Max, TITAN) |
 | Wi-Fi Direct device type TV (static RRO) | apps/overlays/wifip2p | all |
 | DLNA renderer | Lumen Play (com.xgimiru.player, prebuilt=LumenPlay) | all |
@@ -69,5 +69,5 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
 
 - `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring), `python3 apps/airplay/test/mutate.py`
 - `python3 tools/devices/test/cast_models_test.py` (the rule, red cases, the source zip)
-- lumen-menu, HB menu, X50Projector, RS30 image tests (snapshots carry the new tile and row)
+- lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
 - Renders (headless emulator, demo states): `~/lumen-build-tmp/casting/sheet.jpg`

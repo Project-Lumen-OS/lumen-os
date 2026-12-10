@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+     Banner of Lumen Store (Android TV 320x180 dp): the icon's bag and spark on the dark Lumen tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#FF17181B" android:pathData="M0,0 H320 V180 H0 Z" />
+    <group android:translateX="112" android:translateY="42" android:scaleX="2" android:scaleY="2">
+        <path android:strokeColor="#FFF4EFE6" android:strokeWidth="2.2" android:strokeLineJoin="round" android:fillColor="#00000000"
+            android:pathData="M13,17 H35 L33.5,36 a2,2 0 0,1 -2,1.8 H16.5 a2,2 0 0,1 -2,-1.8 Z" />
+        <path android:strokeColor="#FFF4EFE6" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M19,17 V15 a5,5 0 0,1 10,0 V17" />
+        <path android:fillColor="#FFF2B26B" android:pathData="M24,22.5 L25.6,26.4 L29.5,28 L25.6,29.6 L24,33.5 L22.4,29.6 L18.5,28 L22.4,26.4 Z" />
+    </group>
+</vector>

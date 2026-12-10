@@ -26,6 +26,7 @@ public final class TitanUxTest {
 
     public static void main(String[] a) throws Exception {
         keep();
+        moduleCaps();
         for (String m : new String[]{"H0062", "H0063", "G0111", "G0100", "G0155"}) {
             antiRbe(m);
             sharpness(m);
@@ -75,6 +76,7 @@ public final class TitanUxTest {
         for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170", "G0171", "G0114", "G0115",
                 "G0124", "G0125", "G0109", "G0110", "G0104"}) {
             dynamicLight(m);
+            dynamicLightModule(m);
         }
         CHECK.done();
     }
@@ -760,15 +762,62 @@ public final class TitanUxTest {
      * (X50PictureRows.rbeOff3dRow guards the write as it guards the read).
      */
     /**
+     * The module capabilities of the family (X50ModuleCaps, for the ClipGuard Store module): the frame level of the
+     * brightest 0.05 %, a DBLE lease that is taken once, renewed by calls, refused while Dynamic laser holds DBLE, and
+     * ends by itself (capture closed, DBLE back) when the client stops calling or dies.
+     */
+    static void moduleCaps() throws Exception {
+        long[] now = {0};
+        java.util.List<String> log = new java.util.ArrayList<>();
+        boolean[] busy = {false};
+        org.lumen.aipq.DynamicLightRun.Frames frames = new org.lumen.aipq.DynamicLightRun.Frames() {
+            @Override public boolean open() { log.add("open"); return true; }
+
+            @Override public org.lumen.aipq.FrameStats next() { return org.lumen.aipq.FrameStats.flat(250, 10); }
+
+            @Override public void close() { log.add("close"); }
+        };
+        X50ModuleCaps c = new X50ModuleCaps(frames, new X50ModuleCaps.Dble() {
+            @Override public void off() { log.add("dble off"); }
+
+            @Override public void back() { log.add("dble back"); }
+
+            @Override public boolean busy() { return busy[0]; }
+        }, Runnable::run, () -> now[0]);
+        ok("module caps: frames.level = the brightest 0.05 % (a flat 250: its bin)",
+                Integer.valueOf(252).equals(c.frames("level").get("level")) && log.equals(java.util.List.of("open")));
+        ok("module caps: an unknown verb is no verb", c.frames("other") == null);
+        ok("module caps: dble.off takes DBLE off once", Boolean.FALSE.equals(c.dble("off").get("busy"))
+                && log.get(log.size() - 1).equals("dble off"));
+        now[0] = 2000;
+        c.dble("off");
+        ok("module caps: a renewal sends nothing", log.stream().filter("dble off"::equals).count() == 1);
+        now[0] = 4500;
+        c.tick();
+        ok("module caps: a lease renewed 2.5 s ago holds, the idle capture closes", c.held() && !c.capturing()
+                && log.contains("close"));
+        now[0] = 5100;
+        c.tick();
+        ok("module caps: no renewal for over 3 s: DBLE back", !c.held() && log.get(log.size() - 1).equals("dble back"));
+        busy[0] = true;
+        ok("module caps: Dynamic laser holds DBLE: busy, nothing sent", Boolean.TRUE.equals(c.dble("off").get("busy"))
+                && !c.held());
+        busy[0] = false;
+        c.dble("off");
+        c.back();                                   // App: the client gone
+        ok("module caps: the client dies: DBLE back", !c.held() && log.get(log.size() - 1).equals("dble back"));
+    }
+
+    /**
      * Full frame to black (beta) (org.lumen.aipq.BlackFrame, X50BlackFrame): the row on every MT9681 model, whose profile
      * lists it (mt9681.menu.json: the stock frame capture service of every line), off by default = stock; on and off are
      * stored in the picture store and read back; the light calls of its session are BlackFrameTest's (lumen-aipq). A store
-     * that does not take it fails the row and leaves the option off.
+     * that does not take it fails the row and leaves the option off. An app start keeps the user's stored choice.
      */
     static void blackFrame(String m) throws Exception {
         java.util.Map<String, Integer> store = new java.util.HashMap<>();
         boolean[] refuse = {false};
-        X50BlackFrame.use(new org.lumen.aipq.PictureHold.Store() {
+        org.lumen.aipq.PictureHold.Store ps = new org.lumen.aipq.PictureHold.Store() {
             @Override public int get(String key, int none) { return store.getOrDefault(key, none); }
 
             @Override public boolean put(String key, int value) {
@@ -776,7 +825,8 @@ public final class TitanUxTest {
                 store.put(key, value);
                 return true;
             }
-        });
+        };
+        X50BlackFrame.use(ps);
         X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m);
         FeatureId row = FeatureId.PICTURE_BLACK_FRAME;
         String at = m + ", full frame to black: ";
@@ -789,6 +839,18 @@ public final class TitanUxTest {
         refuse[0] = true;
         ok(at + "a store that refuses: the row fails, the option stays off", r.set(row, "on").kind == ResultKind.FAILED
                 && "off".equals(r.read().get(row)));
+        refuse[0] = false;
+        // 2026-12-10 «По дефолту выкл»: nothing stored (a new install) reads off; the user's own choice stays as he
+        // set it across app starts, ON as well as OFF (no one-time reset: a stored value is only ever his)
+        store.clear();
+        X50BlackFrame.use(ps);
+        ok(at + "nothing stored (a new install): off", "off".equals(r.read().get(row)) && store.isEmpty());
+        r.set(row, "on");
+        X50BlackFrame.use(ps);
+        ok(at + "the user's ON survives the next app start", "on".equals(r.read().get(row)));
+        r.set(row, "off");
+        X50BlackFrame.use(ps);
+        ok(at + "the user's OFF survives the next app start", "off".equals(r.read().get(row)));
         X50BlackFrame.use(null);
     }
 
@@ -839,6 +901,44 @@ public final class TitanUxTest {
         refuse[0] = true;
         ok(at + "a store that refuses: the row fails, the option stays off", r.set(row, "deep").kind == ResultKind.FAILED
                 && "off".equals(r.read().get(row)));
+        X50DynamicLight.use(null);
+    }
+
+    /**
+     * Dynamic laser (beta) as a Lumen Store module (org.lumen.module.dynamiclight, preinstalled on every MT9681 image):
+     * the row and the rule live only while Lumen Core reports the module serving picture.dynamic_light. Without it the
+     * menu shows no row (available false), the row reads nothing, a write is refused with nothing stored and a stored
+     * preset does not run; the stored value stays and is the user's again when the module is back.
+     */
+    static void dynamicLightModule(String m) throws Exception {
+        java.util.Map<String, Integer> store = new java.util.HashMap<>();
+        X50DynamicLight.use(new org.lumen.aipq.PictureHold.Store() {
+            @Override public int get(String key, int none) { return store.getOrDefault(key, none); }
+
+            @Override public boolean put(String key, int value) {
+                store.put(key, value);
+                return true;
+            }
+        });
+        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m);
+        FeatureId row = FeatureId.PICTURE_DYNAMIC_LIGHT;
+        String at = m + ", dynamic laser module: ";
+        String key = org.lumen.aipq.DynamicLight.OPTION;
+        ok(at + "installed: the row shows and reads off", r.f.available(row) && "off".equals(r.read().get(row)));
+        ok(at + "installed: a preset is stored and runs", r.set(row, "balanced").kind == ResultKind.DONE
+                && Integer.valueOf(2).equals(store.get(key)) && X50DynamicLight.on());
+        X50DynamicLight.served(false);
+        ok(at + "removed: no row in the menu", !r.f.available(row));
+        ok(at + "removed: the row reads nothing", r.read().get(row) == null);
+        ok(at + "removed: a write is refused, the stored preset stays", r.set(row, "deep").kind == ResultKind.REFUSED
+                && Integer.valueOf(2).equals(store.get(key)));
+        ok(at + "removed: the stored preset does not run", !X50DynamicLight.on());
+        ok(at + "other rows stay available", r.f.available(FeatureId.PICTURE_BLACK_FRAME));
+        X50DynamicLight.served(true);
+        ok(at + "back: the user's preset is there and runs again", "balanced".equals(r.read().get(row))
+                && X50DynamicLight.on());
+        r.set(row, "off");
+        ok(at + "back, set off: nothing runs", !X50DynamicLight.on());
         X50DynamicLight.use(null);
     }
 

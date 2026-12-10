@@ -18,7 +18,7 @@ import java.util.Map;
  * safe default, never an exception.
  */
 public final class PageAccess {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
 
     private PageAccess() {}
 

@@ -58,7 +58,7 @@ import java.util.Locale;
  * balance or calibration call exists in the clients (check_hal_callers.py).
  */
 final class ProPicture {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     /** Stock waits 100 ms after a white balance gain move and drops the older value. */
     private static final long WB_COMMIT_MS = 100;
     private static final long CHOICE_COMMIT_MS = 500;

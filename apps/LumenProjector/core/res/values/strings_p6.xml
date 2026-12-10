@@ -162,7 +162,7 @@
     <string name="eq_preset_voice">@string/lumen_voice</string>
     <string name="eq_preset_night">@string/lumen_night</string>
 
-    <!-- Sound > Sound output (audio/AudioOutputChoice, fork of the Z9X rows; texts as Z9xProjector strings_stock.xml) -->
+    <!-- Sound > Sound output (audio/AudioOutputChoice, fork of the Z9X rows; texts as LumenProjector strings_stock.xml) -->
     <string name="sound_output">@string/lumen_sound_output</string>
     <string name="sound_output_auto">@string/lumen_auto_output</string>
     <string name="sound_output_speaker">@string/lumen_projector_speaker</string>

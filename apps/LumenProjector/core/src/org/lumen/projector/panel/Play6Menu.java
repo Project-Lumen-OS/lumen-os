@@ -30,7 +30,7 @@ import java.util.Locale;
  * closed first, R7) or the eye protection presence (NUI reader) changed. Main thread only.
  */
 public final class Play6Menu {
-    private static final String TAG = "P6Menu";
+    private static final String TAG = "LumenMenu";
     private static MenuController sMenu;
     private static Locale sLocale;
     private static boolean sEye;
@@ -64,7 +64,7 @@ public final class Play6Menu {
     }
 
     /** The menu built now, or null (QuickPanel.addExtension: rows reach the built menu too). */
-    static MenuController built() { return sMenu; }
+    public static MenuController built() { return sMenu; }
 
     /** Gear short press: the card, or close it. */
     static void toggle(Context c) {
@@ -87,7 +87,7 @@ public final class Play6Menu {
     }
 
     // ---- core QuickPanel on the Play 6 (play6-hidl Family.menu*): the old section names onto the shared menu
-    private static final String PANEL_TAG = "P6Panel";
+    private static final String PANEL_TAG = "LumenPanel";
 
     public static void quickToggle(Context c) { toggle(c); }
 

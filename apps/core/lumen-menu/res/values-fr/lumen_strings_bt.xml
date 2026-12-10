@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Aucun appareil trouvé</string>
     <string name="lumen_m_bt_pairing">Association…</string>
     <string name="lumen_m_bt_abs_volume">Volume absolu Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">« %1$s » demande un appairage Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Confirmez que le code d’appairage suivant apparaît sur « %1$s »</string>
+    <string name="lumen_m_bt_pair_type">Saisissez le code d’appairage suivant sur l’appareil, puis appuyez sur Entrée</string>
+    <string name="lumen_m_bt_pair">Appairer</string>
 </resources>

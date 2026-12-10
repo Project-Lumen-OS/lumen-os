@@ -27,7 +27,7 @@ VIEW=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/table/menu
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null
 bad=0
 first=1
-for pr in ${MODELS:-h0063:X50Projector g0111:X50Projector}; do
+for pr in ${MODELS:-h0063:LumenProjector g0111:LumenProjector}; do
   d=${pr%%:*} a=${pr#*:}
   WALK=ProKeysWalkActivity bash "$HERE/build.sh" "$OUT/$d" "$d" "$a" >/dev/null
   pkg=$(cat "$OUT/$d/package")
@@ -39,7 +39,7 @@ for pr in ${MODELS:-h0063:X50Projector g0111:X50Projector}; do
   "$ADB" -s "$SERIAL" uninstall "$pkg" >/dev/null 2>&1 || true
   first=0
 done
-for pr in ${DEVICE_MODELS:-g0082:Z9xProjector:family g0130:HbProjector:family g0058:Play6Projector:play6}; do
+for pr in ${DEVICE_MODELS:-g0082:LumenProjector:family g0130:LumenProjector:family g0058:LumenProjector:play6}; do
   d=${pr%%:*} r=${pr#*:}; a=${r%%:*} pg=${r#*:}
   # the walk reaches the family's menu and HAL front by reflection: their sources go into the APK by name
   case $pg in

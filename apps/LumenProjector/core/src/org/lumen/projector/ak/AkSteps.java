@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.ak;
+
+/**
+ * What the auto keystone screen ({@link AkScreen}) does with one vendor focus event, and which board it draws: the stock
+ * screen's rules as plain Java, host tested (test/ak). Stock: SystemUI FocusUIV2.onProjectorFocusEventCall hands
+ * AK2Window.show(type, value) the events whose value is a drawn mode (AK_Ui_Mode, AK_30w_Ui_Mode, AK_Ui_LCK_P1 .. P4),
+ * onProjectorFocusEventAkCall every 109 (the corners) and 110 (dismiss); 105 is the result notice.
+ *
+ * | event | action        | stock show()                                        | ack (uiAkDisplay)          |
+ * |-------|---------------|-----------------------------------------------------|----------------------------|
+ * | 106   | CURTAIN       | white oval 0.1 -> 2.1, 500 ms, after 100 / 400 ms    | 106 at the end             |
+ * | 107   | PATTERN       | the board full screen (LCK by value)                | 107 once it is drawn       |
+ * | 108   | FADE_GONE     | board alpha 1 -> 0, 500 ms, dismiss 180 ms later    | 108 at the fade end        |
+ * | 109   | CORNERS       | after 88 ms the board slides into the corners       | 109 at the end             |
+ * | 110   | HIDE          | dismiss                                             | none                       |
+ * | 113   | FADE          | board alpha 1 -> 0, 500 ms                          | 113 at the end             |
+ * | 114   | END           | dismiss                                             | 114 at once                |
+ * | 115   | ZOOM          | the board with the optical zoom caption             | 115 once it is drawn       |
+ * | 116   | WHITE         | white layer alpha 0 -> 1, 300 ms                    | 116 at the end             |
+ * | 118   | DONE          | the done animation                                  | 118 at its start           |
+ * A drawn step with a value we have no board for (the _Detect environment monitor) is DETECT: the screen goes, no ack.
+ * 108 and the LCK values are steps of the board families' stock only ({@code boards}); for the lattice families they
+ * stay NOT_OURS as before.
+ */
+final class AkSteps {
+    static final int NOT_OURS = 0, RESULT = 1, HIDE = 2, CURTAIN = 3, PATTERN = 4, CORNERS = 5, FADE = 6, FADE_GONE = 7,
+            END = 8, ZOOM = 9, WHITE = 10, DONE = 11, DETECT = 12;
+    static final String UI_MODE = "AK_Ui_Mode", UI_MODE_30W = "AK_30w_Ui_Mode", LCK = "AK_Ui_LCK_P", DETECT_END = "_Detect";
+    /** Stock 108: the dismiss message comes this long after the fade's ack. */
+    static final long GONE_AFTER_FADE_MS = 180;
+
+    private AkSteps() {}
+
+    /** The action for event {@code type} with {@code value}; {@code boards}: the family's stock draws AkBoards. */
+    static int action(int type, String value, boolean boards) {
+        switch (type) {
+            case 105: return RESULT;
+            case 109: return CORNERS;
+            case 110: return HIDE;
+            case 108:
+                if (!boards) return NOT_OURS;
+                // fall through: a drawn step of the board families
+            case 106: case 107: case 113: case 114: case 115: case 116: case 118:
+                if (!drawn(value, boards)) return value != null && value.endsWith(DETECT_END) ? DETECT : NOT_OURS;
+                return step(type);
+            default:
+                return NOT_OURS;
+        }
+    }
+
+    private static int step(int type) {
+        switch (type) {
+            case 106: return CURTAIN;
+            case 107: return PATTERN;
+            case 108: return FADE_GONE;
+            case 113: return FADE;
+            case 114: return END;
+            case 115: return ZOOM;
+            case 116: return WHITE;
+            default: return DONE;
+        }
+    }
+
+    /** A value the stock screen draws for: the two UI modes, and for the board families the LCK steps. */
+    static boolean drawn(String value, boolean boards) {
+        return UI_MODE.equals(value) || UI_MODE_30W.equals(value) || (boards && lck(value) > 0);
+    }
+
+    /** 1 .. 4 for AK_Ui_LCK_P1 .. P4, else 0. */
+    static int lck(String value) {
+        if (value == null || value.length() != LCK.length() + 1 || !value.startsWith(LCK)) return 0;
+        int n = value.charAt(LCK.length()) - '0';
+        return n >= 1 && n <= 4 ? n : 0;
+    }
+
+    /** The action acks the vendor (every drawn step and the corners; never the result, a hide or DETECT). */
+    static boolean acks(int action) {
+        return action >= CURTAIN && action <= DONE;
+    }
+
+    /**
+     * The board a board family draws for {@code action} (stock FeatureUtils): short throw (the stock isShortFocus,
+     * feature support_af_type 2, the same word as the short focus chart) 107 by value LCK1 .. LCK4 (another value keeps
+     * the board on screen, stock keeps its image), 109 LCK2, 106 prepares LCK1; every other model AK4; 115 is AK4 for
+     * all (stock icon_optical_zoom). {@code current}: the board on screen, null for none.
+     */
+    static String board(int action, String value, boolean shortThrow, String current) {
+        if (!shortThrow || action == ZOOM) return AkBoards.AK4;
+        if (action == CORNERS) return AkBoards.LCK2;
+        if (action == PATTERN) {
+            int n = lck(value);
+            if (n > 0) return "lck" + n;
+            return current != null ? current : AkBoards.LCK1;
+        }
+        return current != null ? current : AkBoards.LCK1;
+    }
+}

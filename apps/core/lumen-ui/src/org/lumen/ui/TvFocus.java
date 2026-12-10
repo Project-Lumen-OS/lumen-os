@@ -15,7 +15,7 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The D-pad focus look of every Lumen TV app (module lumen-ui; it replaced six copies in LumenInstaller, LumenFlasher,
- * LumenDsuInstall, X50EyeGuard, X50Projector and X50TvInput): the focused button is an accent fill with a white
+ * LumenDsuInstall, LumenEyeGuard, LumenProjector and LumenTvInput): the focused button is an accent fill with a white
  * outline, white text and a 1.04 scale; the others are a muted dark pill with grey text and no outline. Dialogs and
  * short notices get a dark card with light text as well. Every colour is set here, none comes from the theme: the
  * DeviceDefault dialog buttons and the system text toast of our images drew a light (cyan) fill with white text,
@@ -53,7 +53,7 @@ public final class TvFocus {
     }
 
     /**
-     * A button on a full-screen safety cover or notice (X50EyeGuard): the {@link #button} look, focusable in touch mode
+     * A button on a full-screen safety cover or notice (LumenEyeGuard): the {@link #button} look, focusable in touch mode
      * as well (the cover must hold the D-pad focus however its window starts), 24 dp side padding, 48 dp high.
      */
     public static void coverButton(Button b) {

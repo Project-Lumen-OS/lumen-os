@@ -29,9 +29,9 @@ tree	devices/g0082/image/v65
 tree	devices/g0082/image/z9x_uires
 tree	devices/g0082/image/build_prop_v1.txt
 tree	devices/g0082/image/product_prop_v1.txt
-tree	devices/g0082/image/z9x_pwm_early.rc
-tree	devices/g0130/image/z9x_power_cec.rc
-tree	devices/g0130/image/z9x_power_wake.sh
+tree	devices/g0082/image/lumen_pwm_early.rc
+tree	devices/g0130/image/lumen_power_cec.rc
+tree	devices/g0130/image/lumen_power_wake.sh
 tree	devices/g0082/pins
 tree	tools/lumen
 tree	tools/sign
@@ -93,13 +93,13 @@ rule	apps/app_dirs.tsv	build
 rule	apps/overlays/framework.*	build
 rule	apps/Z9x*/jni/*	jni
 rule	apps/Z9x*/*	app
-tmdb	Z9xHome
+tmdb	LumenHome
 gone	LumenBridge*	the 1.0.8 bridges are gone since 1.1.0
-native	Z9xAirPlay
-check	assemble Z9xProjector	python3 -B tools/devices/assemble_app.py --device g0082 --app Z9xProjector
-check	assemble HbProjector	python3 -B tools/devices/assemble_app.py --device g0130 --app HbProjector
-check	assemble Play6Projector	python3 -B tools/devices/assemble_app.py --device g0058 --app Play6Projector
+native	LumenAirPlay
+check	assemble LumenProjector	python3 -B tools/devices/assemble_app.py --device g0082 --app LumenProjector
+check	assemble LumenProjector	python3 -B tools/devices/assemble_app.py --device g0130 --app LumenProjector
+check	assemble LumenProjector	python3 -B tools/devices/assemble_app.py --device g0058 --app LumenProjector
 check	power_menu_test	python3 -B apps/overlays/framework/test/power_menu_test.py
 check	gen.py --check-only	python3 -B apps/i18n/gen.py --check-only
-check	Z9X HAL callers	python3 -B tools/devices/assemble_app.py --device g0082 --app Z9xProjector --out {work}/hal_tree --quiet && python3 -B apps/check_hal_callers.py {work}/hal_tree/src
+check	Z9X HAL callers	python3 -B tools/devices/assemble_app.py --device g0082 --app LumenProjector --out {work}/hal_tree --quiet && python3 -B apps/check_hal_callers.py {work}/hal_tree/src
 check	theme	python3 -B tools/theme/gen_theme.py --check && python3 -B tools/theme/check_theme.py && python3 -B tools/theme/check_theme.py --strict

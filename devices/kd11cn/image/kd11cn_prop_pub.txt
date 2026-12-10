@@ -6,32 +6,35 @@
 [system]
 ro.product.system.model=JMGO N5S Ultra Max
 ro.build.display.id=Lumen OS kd11cn-@V@ (AP2A.240905.003, @BID@)
-ro.z9x.version=kd11cn-@V@
++ro.z9x.version=kd11cn-@V@
+# the remote's click curve, the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc) and no deprecated-ABI
+# warning (the Google services add-on's setup app is 32-bit only): rows the 1.0.9 image carried, now this file's
++ro.z9x.clickcurve=1
++persist.z9x.firstrun=1
++debug.wm.disable_deprecated_abi_dialog=true
 # every build has its own identity (a reused Live /data re-runs the default grants only on a new fingerprint)
-ro.build.version.incremental=eng.root.20261003.104216.lumen10.kd11cn.@V@.@BID@
+ro.build.version.incremental=eng.root.20261208.165621.kd11cn.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261003.104216.kd11cn.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261003.104216.kd11cn.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261208.165621.kd11cn.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261208.165621.kd11cn.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
 # the vendor's SurfaceFlinger graphics cap (stock /vendor/build.prop:194-195 of 1.1.52.6: the composer mode is
 # 3840x2160, the UI renders at 1920x1080 and the composer scales it); the base product file raises it to 3840x2160
-ro.surface_flinger.max_graphics_width=1920
-ro.surface_flinger.max_graphics_height=1080
++ro.surface_flinger.max_graphics_width=1920
++ro.surface_flinger.max_graphics_height=1080
 ro.product.product.model=JMGO N5S Ultra Max
-bluetooth.device.default_name=JMGO N5S Ultra Max
++bluetooth.device.default_name=JMGO N5S Ultra Max
 # the release name with the model prefix as every image without an updater (devices/g0111/image/verify.tsv: no version code)
-ro.lumen.version=kd11cn-@V@
++ro.lumen.version=kd11cn-@V@
 # no OTA: no partition list, no manifest, no Z9X build id or version code
--ro.product.ab_ota_partitions
--ro.z9x.ota.manifest_url
-ro.z9x.device=kd11cn
-ro.z9x.build_id=lumen-kd11cn-@V@-@BID@
-ro.z9x.version_code=0
-ro.z9x.ota.gate=0
-ro.z9x.rescue=0
++ro.z9x.device=kd11cn
++ro.z9x.build_id=lumen-kd11cn-@V@-@BID@
++ro.z9x.version_code=0
++ro.z9x.ota.gate=0
++ro.z9x.rescue=0
 # public image: adb stays as the base (Lumen OS 1.0.9) has it; no network adb, no adb without confirmation
 # identity of the image (registry devices/kd11cn: vendor jmgo, model KD11CN)
 +ro.lumen.device=kd11cn
@@ -40,4 +43,25 @@ ro.z9x.rescue=0
 +ro.lumen.family=kd11cn
 +ro.lumen.vendor=jmgo
 +ro.lumen.build_id=lumen-kd11cn-@V@-@BID@
-+ro.lumen.base_build_id=lumen-1.0.9-20261106anp
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-d4580686d956
+# the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files (devices/g0082/image/build_prop_v1.txt,
+# product_prop_v1.txt, z9x_uires/product_prop.txt, self_edition_props.txt), now written from this file on the arm64
+# base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
+# killer, the dex2oat threads, adb, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
+ro.build.characteristics=tv
+bluetooth.device.class_of_device=44,4,60
++ro.lmk.swap_free_low_percentage=10
++ro.lmk.thrashing_limit=30
++ro.lmk.psi_complete_stall_ms=700
++dalvik.vm.dex2oat-threads=4
++dalvik.vm.boot-dex2oat-threads=4
++dalvik.vm.background-dex2oat-threads=2
++dalvik.vm.background-dex2oat-cpu-set=2,3
++ro.adb.secure=1
++persist.sys.usb.config=none
++ro.z9x.report.url=
++persist.bluetooth.disableabsvol=false
++ro.z9x.uires.allow=0
++ro.z9x.variant=public
++ro.z9x.gms=0
++ro.z9x.keys=release

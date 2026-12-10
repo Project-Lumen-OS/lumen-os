@@ -16,7 +16,7 @@ import java.util.List;
  * Host checks of the X50 family's stock picture rows (rs30-parity-picture): the stock call sequences with their codes'
  * arguments (ProPictureSequences over ProPictureHal), the stock rules that refuse a row in a mode or for a content, and
  * the adapter rows on the RS30 and the X50 (X50Features with X50ProPictureRows), with a recording fake held to the
- * argument ranges of the Gmpf Calls (devices/g0111/research/allowed_x50projector.tsv).
+ * argument ranges of the Gmpf Calls (devices/g0111/research/allowed_lumenprojector.tsv).
  *   java org.lumen.x50.projector.ProPictureTest
  */
 public final class ProPictureTest {

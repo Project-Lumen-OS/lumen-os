@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
  * ambient light or laser current call anywhere, eye
  * protection only through the stock user-row calls, HDMI rows only on HDMI, the level angles only inside the stock
  * angle dialog calls while the keystone page is open; and the wiring of the quick menu D: the activity host, never an
- * overlay window, the old menu only over X50EyeGuard's cover.
+ * overlay window, the old menu only over LumenEyeGuard's cover.
  *   java org.lumen.x50.projector.X50FeaturesTest APP_DIR GSI_DIR
  */
 public final class X50FeaturesTest {
@@ -203,6 +203,7 @@ public final class X50FeaturesTest {
         /** {@code wrap}: the Hal the adapter gets around this rig's fake (a test adds an interface, e.g. CustomPictureHal). */
         Rig(String model, Rs30RowsTest.FakePicture pic, ProPictureTest.FakePro pro, ColorHal color, String firmware,
             java.util.function.UnaryOperator<Hal> wrap) {
+            X50DynamicLight.served(true);          // the Dynamic laser module, preinstalled on every MT9681 image
             this.pic = pic;
             hal.menu = ModelMenu.of(model);
             IrisLight.unitDir(unitDir);
@@ -2317,7 +2318,7 @@ public final class X50FeaturesTest {
 
     /**
      * The quick menu D wiring (sources): the shared MenuController in the ACTIVITY host only (never OverlayHost, never an
-     * overlay window or permission), the old MenuActivity only over X50EyeGuard's cover, the module's PanelActivity
+     * overlay window or permission), the old MenuActivity only over LumenEyeGuard's cover, the module's PanelActivity
      * declared, the X50 pages and texts reused.
      */
     static void wiring(File app, File gsi) throws Exception {
@@ -2421,7 +2422,7 @@ public final class X50FeaturesTest {
         ok("manual focus from D: BACK back to D's focus page", fa.contains("KeyReceiver.openMenu(getApplicationContext(), MenuRow.MANUAL_FOCUS);")
                 && fa.contains(".putExtra(EXTRA_FROM_MENU, fromMenu)"));
         String manifest = new String(Files.readAllBytes(new File(app, "AndroidManifest.xml").toPath()), StandardCharsets.UTF_8);
-        ok("X50Projector does not ask for overlay windows", !manifest.contains("SYSTEM_ALERT_WINDOW")
+        ok("LumenProjector does not ask for overlay windows", !manifest.contains("SYSTEM_ALERT_WINDOW")
                 && !manifest.contains("INTERNAL_SYSTEM_WINDOW"));
         int pa = manifest.indexOf("android:name=\"org.lumen.projector.ui.PanelActivity\"");
         String paDecl = pa < 0 ? "" : manifest.substring(pa, manifest.indexOf("/>", pa));

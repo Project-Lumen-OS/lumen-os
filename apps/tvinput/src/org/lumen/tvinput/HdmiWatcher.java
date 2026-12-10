@@ -65,7 +65,7 @@ import java.util.Map;
  * crash-shielded.
  */
 final class HdmiWatcher {
-    private static final String TAG = "Z9xHdmiWatcher";
+    private static final String TAG = "LumenHdmiWatcher";
 
     /** A plug must stay CONNECTED this long before we switch (HPD bounces during EDID/HDCP). */
     static final long PLUG_DEBOUNCE_MS = 2000;

@@ -9,7 +9,7 @@ apps/LumenProjector/core/src/org/lumen/projector/Hal.java	11
 apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java	4
 apps/LumenProjector/core/src/org/lumen/projector/MotorController.java	6
 apps/LumenProjector/core/src/org/lumen/projector/ak/AkNotices.java	1
-apps/LumenProjector/core/src/org/lumen/projector/ak/AkScreen.java	3
+apps/LumenProjector/core/src/org/lumen/projector/ak/AkScreen.java	2
 apps/LumenProjector/core/src/org/lumen/projector/ak/AkPatternRenderer.java	1
 apps/LumenProjector/core/src/org/lumen/projector/ak/AkPatternSpec.java	2
 apps/LumenProjector/core/src/org/lumen/projector/audio/AiSoundEngine.java	14
@@ -56,7 +56,7 @@ apps/LumenProjector/core/src/org/lumen/projector/source/BootSource.java	1
 apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java	9
 apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java	14
 apps/LumenProjector/core/src/org/lumen/projector/utils/KstFrames.java	1
-# the activity host (step 4, from apps/X50Projector, where the legacy rule did not count them): the MT9681 product code
+# the activity host (step 4, from apps/LumenProjector, where the legacy rule did not count them): the MT9681 product code
 # that still names the XGIMI HAL types, model tables and props
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java	12
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/AudioOutput.java	2

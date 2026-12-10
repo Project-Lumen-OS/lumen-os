@@ -1,0 +1,3 @@
+# Dynamic laser (apps/modules/dynamic-light): the menu row of the model profile this module serves (grammar:
+# apps/core/lumen-module-api ModuleRows). The row keeps its place on the Picture page; its value is the projector's.
+serves	picture.dynamic_light

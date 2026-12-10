@@ -133,6 +133,13 @@ public final class BlackFrameTest {
         s.refuse = true;
         C.ok("a store that refuses: not taken", !o.set(true));
         C.ok("no store: off", !new BlackFrame.Option(null).on() && !new BlackFrame.Option(null).set(true));
+        // off by default (2026-12-10 «По дефолту выкл»): nothing stored reads off; the user's stored choice reads
+        // as stored by every later Option over the same store (an app start) and nothing else is ever written
+        Store user = new Store();
+        C.ok("nothing stored (a new install): off", !new BlackFrame.Option(user).on() && user.m.isEmpty());
+        C.ok("the user turns it on", new BlackFrame.Option(user).set(true));
+        C.ok("the user's ON after an app start: on", new BlackFrame.Option(user).on());
+        C.eq("only the user's choice is stored", "{black_frame=1}", String.valueOf(user.m));
     }
 
     private static void tuning(File data) throws Exception {

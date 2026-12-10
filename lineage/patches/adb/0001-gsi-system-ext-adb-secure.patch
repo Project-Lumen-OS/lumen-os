@@ -1,0 +1,14 @@
+--- a/build/make/target/board/gsi_system_ext.prop
++++ b/build/make/target/board/gsi_system_ext.prop
+@@ -1,8 +1,9 @@
+ # GSI always generate dex pre-opt in system image
+ ro.cp_system_other_odex=0
+ 
+-# GSI always disables adb authentication
+-ro.adb.secure=0
++# Lumen OS: adb asks for authorization, as on stock (the GSI turned it off here, and post_process_props then
++# added persist.sys.usb.config=adb to this file); the product build.prop says the same.
++ro.adb.secure=1
+ 
+ # GSI disables non-AOSP nnapi extensions on product partition
+ ro.nnapi.extensions.deny_on_product=true

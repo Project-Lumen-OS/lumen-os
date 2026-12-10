@@ -41,7 +41,7 @@ import java.io.FileReader;
  * apart), then 195(true).
  *
  * CEC: Lumen OS 1.0 hands "wake on One Touch Play" to the cec module (org.lumen.projector.cec: the
- * panel's "Turn on with an HDMI device", default on through Z9xFrameworkKeysOverlay, guarded and mirrored
+ * panel's "Turn on with an HDMI device", default on through LumenFrameworkOverlay, guarded and mirrored
  * into the PM51 wake source cec0). The v6.5 one-shot switch-off (marker {@link #KEY_CEC_WAKE_OFF}) is
  * gone: it would undo that default on a fresh install. The marker key stays reserved.
  *
@@ -55,7 +55,7 @@ import java.io.FileReader;
  * with allow_str=0 and no longer shows the row). Read synchronously in {@link #install}.
  */
 public final class PowerPolicy {
-    private static final String TAG = "Z9xPower";
+    private static final String TAG = "LumenPower";
 
     private static final String PREFS = "z9x_power";
     private static final String KEY_QUICK_WAKE_MIN = "quick_wake_min";

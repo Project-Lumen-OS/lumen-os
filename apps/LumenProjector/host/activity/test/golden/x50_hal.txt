@@ -1,4 +1,22 @@
 sendFocusStatus(44)
+sendFocusStatus(44)
+sendFocusStatus(4)
+sendFocusStatus(5)
+sendFocusStatus(3)
+sendFocusStatus(44)
+sendFocusStatus(4)
+sendFocusStatus(3)
+sendFocusStatus(5)
+sendFocusStatus(3)
+uiAkDisplay(106)
+uiAkDisplay(107)
+uiAkDisplay(109)
+uiAkDisplay(113)
+uiAkDisplay(116)
+uiAkDisplay(118)
+uiAkDisplay(114)
+uiAkDisplay(108)
+uiAkDisplay(115)
 autoKst()
 autoKst()
 correctKeystoneReset(0)
@@ -55997,6 +56015,7 @@ setAisrType(1)
 getAisrType()
 getAccTriggerAK()
 temporarySwitchTrigger(2,false)
+setKstPrepare(true,1)
 translationKst(1,true)
 translationKst(1,false)
 temporarySwitchTrigger(2,false)
@@ -56022,9 +56041,11 @@ pantiltElectricMove(4,0.0)
 pantiltElectricMove(5,0.0)
 pantiltElectricMove(8,0.0)
 temporarySwitchTrigger(2,true)
+setKstPrepare(false,1)
 pantiltElectricMove(5,0.0)
 pantiltElectricMove(8,0.0)
 getAccTriggerAK()
+setKstPrepare(true,1)
 translationKst(1,true)
 translationKst(1,true)
 pantiltElectricMove(6,0.0)
@@ -56033,8 +56054,15 @@ translationKst(3,true)
 translationKst(3,true)
 pantiltElectricMove(5,0.0)
 pantiltElectricMove(8,0.0)
+setKstPrepare(false,1)
 getAccTriggerAK()
 temporarySwitchTrigger(2,false)
+pantiltElectricMove(5,0.0)
+pantiltElectricMove(8,0.0)
+temporarySwitchTrigger(2,true)
+getAccTriggerAK()
+temporarySwitchTrigger(2,false)
+setKstPrepare(true,1)
 translationKst(4,true)
 translationKst(4,true)
 temporarySwitchTrigger(2,true)
@@ -56064,8 +56092,10 @@ pantiltElectricMove(5,0.0)
 pantiltElectricMove(5,0.0)
 pantiltElectricMove(8,0.0)
 temporarySwitchTrigger(2,true)
+setKstPrepare(false,1)
 getAccTriggerAK()
 temporarySwitchTrigger(2,false)
+setKstPrepare(true,1)
 translationKst(4,true)
 translationKst(4,true)
 temporarySwitchTrigger(2,true)
@@ -56085,10 +56115,12 @@ pantiltElectricMove(8,0.0)
 fail(5)
 pantiltElectricMove(8,0.0)
 temporarySwitchTrigger(2,true)
+setKstPrepare(false,1)
 pantiltElectricMove(5,0.0)
 pantiltElectricMove(8,0.0)
 getAccTriggerAK()
 temporarySwitchTrigger(2,false)
+setKstPrepare(true,1)
 translationKst(4,true)
 translationKst(4,true)
 temporarySwitchTrigger(2,true)
@@ -200814,11 +200846,13 @@ getMASTER()
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -200845,15 +200879,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -200880,15 +200922,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -200915,15 +200965,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -200950,15 +201008,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -200985,15 +201051,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201020,15 +201094,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201055,15 +201137,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201090,15 +201180,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201125,15 +201223,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201160,15 +201266,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201195,15 +201309,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201230,15 +201352,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201265,15 +201395,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201300,15 +201438,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201335,15 +201481,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201370,15 +201524,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201405,15 +201567,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201440,15 +201610,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201475,15 +201653,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201510,15 +201696,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201545,15 +201739,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201580,15 +201782,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201615,15 +201825,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201650,15 +201868,23 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
+getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -201685,6 +201911,12 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
 77
 148
 getPictureMode(0)
@@ -202535,6 +202767,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202569,6 +202802,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202603,6 +202837,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202637,6 +202872,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202671,6 +202907,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202705,6 +202942,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202739,6 +202977,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202773,6 +203012,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202807,6 +203047,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202841,6 +203082,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202875,6 +203117,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202909,6 +203152,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202943,6 +203187,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -202977,6 +203222,7 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -203014,6 +203260,7 @@ getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
+getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -203048,6 +203295,7 @@ getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
+getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -203082,6 +203330,7 @@ getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
+getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -203116,6 +203365,7 @@ getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
+getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -203150,6 +203400,7 @@ getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
+getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -203184,6 +203435,7 @@ getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
+getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -203218,6 +203470,7 @@ getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
+getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -203243,13 +203496,11 @@ getSystemTemperature()
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203276,23 +203527,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203319,23 +203562,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203362,23 +203597,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203405,23 +203632,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203448,23 +203667,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203491,23 +203702,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203534,23 +203737,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203577,23 +203772,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203620,23 +203807,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203663,23 +203842,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203706,23 +203877,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203749,23 +203912,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203792,23 +203947,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203835,23 +203982,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203878,23 +204017,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203921,23 +204052,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -203964,23 +204087,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204007,23 +204122,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204050,23 +204157,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204093,23 +204192,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204136,23 +204227,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204179,23 +204262,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204222,23 +204297,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204265,23 +204332,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204308,23 +204367,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204351,23 +204402,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204394,23 +204437,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204437,23 +204472,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204480,23 +204507,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204523,23 +204542,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204566,23 +204577,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204609,23 +204612,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204652,23 +204647,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204695,23 +204682,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204738,23 +204717,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204781,23 +204752,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204824,23 +204787,6604 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
 getACK_GROUP()
 getACK_ALL()
 getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204867,23 +211411,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204910,23 +211446,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204953,23 +211481,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -204996,23 +211516,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205039,23 +211551,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205082,23 +211586,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205125,23 +211621,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205168,23 +211656,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205211,23 +211691,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205254,23 +211726,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205297,23 +211761,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205340,23 +211796,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205383,23 +211831,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205426,23 +211866,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205469,23 +211901,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205512,23 +211936,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205555,23 +211971,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205598,23 +212006,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205641,23 +212041,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205684,23 +212076,85 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205727,23 +212181,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205770,23 +212216,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205813,23 +212251,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205856,23 +212286,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205899,23 +212321,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205942,23 +212356,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -205985,23 +212391,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206028,23 +212426,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206071,23 +212461,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206114,23 +212496,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206157,23 +212531,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206200,23 +212566,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206243,23 +212601,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206286,23 +212636,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206329,23 +212671,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206372,23 +212706,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206415,23 +212741,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206458,23 +212776,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206501,23 +212811,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206544,23 +212846,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206587,23 +212881,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206630,23 +212916,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206673,23 +212951,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206716,23 +212986,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206759,23 +213021,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206802,23 +213056,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206845,23 +213091,15 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
 getHumanDetectOnOff()
-getHumanDetectMode()
 get MOVE_AK
 get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
-getLensDispMode()
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -206888,12 +213126,6 @@ getAutoReverse()
 148
 get POWER_ON_AC
 getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
 77
 148
 getPictureMode(0)
@@ -210439,7 +216671,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210474,7 +216705,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210509,7 +216739,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210544,7 +216773,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210579,7 +216807,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210614,7 +216841,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210649,7 +216875,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210684,7 +216909,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210719,7 +216943,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210754,7 +216977,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210789,7 +217011,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210824,7 +217045,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210859,7 +217079,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210894,7 +217113,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210929,7 +217147,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210964,7 +217181,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -210999,7 +217215,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -211034,7 +217249,6 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
-GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
 getDynamicBlackType()
@@ -212021,9 +218235,9 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
-getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -212055,9 +218269,9 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
-getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -212089,9 +218303,9 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
-getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -212123,9 +218337,9 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
-getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -212157,9 +218371,9 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
-getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION
@@ -212191,9 +218405,9 @@ get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
 getDlpLumensLevel()
+GetIrisLevel()
 getPictureMode(0)
 getTvDynamicContrastEnable(0)
-getDynamicBlackType()
 getBRIGHTNESS
 getCONTRAST
 getSATURATION

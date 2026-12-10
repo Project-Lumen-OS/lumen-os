@@ -11,7 +11,7 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (507):
+- Files (508):
   - `apps/core/lumen-updater/` (6)
   - `apps/keyboard/` (2)
   - `apps/keyboard/res/` (263)
@@ -24,7 +24,9 @@ files and checks that none of them carries the Lumen licence.
   - `devices/g0130/overlays/` (3)
   - `devices/kd11cn/image/` (21)
   - `devices/kd11cn/overlays/` (1)
-  - `lineage/patches/bt/` (4)
+  - `lineage/patches/adb/` (1)
+  - `lineage/patches/bt/` (2)
+  - `lineage/patches/bt-sbc48k/` (2)
   - `lineage/patches/codec2/` (1)
   - `lineage/patches/hdmi/` (3)
   - `lineage/patches/input/` (1)
@@ -109,6 +111,25 @@ files and checks that none of them carries the Lumen licence.
   - `apps/airplay/src/` (20)
   - `apps/airplay/test/` (11)
   - `apps/airplay/tools/` (1)
+
+## ClipGuard for Lumen OS (Store module)
+
+- Licence: GPL-3.0-only (apps/modules/clipguard/LICENSE, apps/modules/clipguard/NOTICE)
+- Copyright: ClipGuard by FenceMan (AVS Forum); ported to Lumen OS with his permission
+- Source: https://github.com/peterbiancardi-fenceman/ClipGuard-Media-Player
+- What: the module ports the DBLE model of ClipGuard, so all of it stays under the GPL
+- Files (16):
+  - `apps/modules/clipguard/` (16)
+
+## Lumen HDR kernel module
+
+- Licence: GPL-2.0-only (vendors/xgimi/modules/lumen-hdr-mt9681/kernel/LICENSE)
+- Copyright: Copyright (c) 2026 Kamal Muradov
+- Source: this repository, vendors/xgimi/modules/lumen-hdr-mt9681/kernel and its build tools tools/kt/src/main/kotlin/org/lumen/kt/hdr
+- What: Lumen's own HDR10 tone curve as a Linux kernel module (the Lumen HDR Store module loads it): GPL-2.0 like the kernel it is loaded into; the rest of Lumen HDR is under the Lumen licence
+- Files (27):
+  - `tools/kt/src/` (5)
+  - `vendors/xgimi/modules/` (22)
 
 ## Values read from XGIMI stock firmware
 

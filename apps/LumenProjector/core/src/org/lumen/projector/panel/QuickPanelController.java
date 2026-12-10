@@ -19,7 +19,7 @@ import org.lumen.projector.Ui;
  * Main thread.
  */
 final class QuickPanelController {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     /** boolean in QuickPanel.PREFS: the Ultra 120 Hz value set last (synced from 157 on every read; ProPicture too). */
     static final String KEY_ULTRA_120 = "ultra_120";
 

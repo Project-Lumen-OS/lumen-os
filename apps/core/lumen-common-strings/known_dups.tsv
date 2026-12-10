@@ -34,6 +34,7 @@ Bluetooth	apps/core/lumen-common-strings:lumen_bluetooth apps/core/lumen-signal:
 Bright	apps/LumenProjector/host/activity:pm_bright apps/core/lumen-menu:lumen_m_pm_bright apps/core/lumen-signal:lumen_signal_dv_bright	not in all 17 locales: apps/core/lumen-signal:lumen_signal_dv_bright(1); translations differ: ko
 Cancel	support/apps/LumenInfo:cancel apps/installer:btn_cancel apps/core/lumen-common-strings:lumen_cancel apps/live-installer:btn_cancel	in an app with English and Russian only: support/apps/LumenInfo apps/installer apps/live-installer; not in all 17 locales: support/apps/LumenInfo:cancel(1) apps/installer:btn_cancel(1) apps/live-installer:btn_cancel(1)
 Check	apps/installer:step_check apps/live-installer:btn_check	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:step_check(1) apps/live-installer:btn_check(1)
+Check for updates	apps/core/lumen-updater:btn_check apps/store:store_action_check	built without a recipe: apps/core/lumen-updater; translations differ: tr
 City	apps/home:sky_scene_city apps/home:weather_city	translations differ: ja
 Clarity	apps/LumenProjector/core:pro_clarity apps/core/lumen-menu:lumen_gm_snd_3 apps/core/lumen-menu:lumen_m_hdr_clarity	pt and pt-rBR differ; translations differ: ar de es fr it ja ko pt pt-rBR ru zh-rCN zh-rTW
 Close	support/apps/LumenInfo:close apps/core/lumen-common-strings:lumen_close apps/core/lumen-sensors:lumen_sensors_hint_close apps/live-installer:btn_close	in an app with English and Russian only: support/apps/LumenInfo apps/live-installer; not in all 17 locales: support/apps/LumenInfo:close(1) apps/core/lumen-sensors:lumen_sensors_hint_close(1) apps/live-installer:btn_close(1)
@@ -87,7 +88,7 @@ Home screen	apps/core/lumen-common-strings:lumen_home_screen apps/core/lumen-com
 How to go back	apps/installer:about_back_title apps/live-installer:about_back_title	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_back_title(1) apps/live-installer:about_back_title(1)
 Input	apps/core/lumen-common-strings:lumen_input apps/core/lumen-common-strings:lumen_input_2 apps/core/lumen-signal:lumen_signal_sec_input	not in all 17 locales: apps/core/lumen-signal:lumen_signal_sec_input(1); translations differ: be ru uk
 Input source	apps/home:source_title apps/core/lumen-menu:lumen_m_sec_source	translations differ: ar de zh-rTW
-Install	apps/files:files_install apps/live-installer:btn_install	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:btn_install(1)
+Install	apps/files:files_install apps/live-installer:btn_install apps/store:store_action_install	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:btn_install(1); translations differ: uk
 Install Lumen OS permanently	apps/live-installer:app_name apps/live-installer:offer_title	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:app_name(1) apps/live-installer:offer_title(1)
 Keystone	apps/home:tile_keystone apps/core/lumen-common-strings:lumen_keystone	translations differ: de tr
 Language	apps/keyboard:keyboardview_keycode_language apps/setup:done_language	same translations
@@ -99,6 +100,7 @@ Limited	apps/core/lumen-common-strings:lumen_limited apps/core/lumen-signal:lume
 Listening…	apps/home:voice_listening apps/LumenProjector/core:voice_listening	translations differ: ar it ko zh-rTW
 Low	apps/LumenProjector/core:dream_light_low apps/core/lumen-common-strings:lumen_low apps/core/lumen-common-strings:lumen_low_2	translations differ: be fr it ja pl pt pt-rBR ru uk
 Lumen Keyboard	apps/keyboard:ime_name apps/keyboard:ime_service_name	same translations
+Lumen OS	apps/store:store_crumb support/apps/LumenInfo:r_lumen	not in all 17 locales: support/apps/LumenInfo:r_lumen(1)
 Lumen OS %1$s	apps/core/lumen-updater:status_version apps/live-installer:about_version	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:about_version(1)
 Manual	apps/core/lumen-common-strings:lumen_manual apps/core/lumen-signal:lumen_signal_fmt_manual	not in all 17 locales: apps/core/lumen-signal:lumen_signal_fmt_manual(1)
 Manual focus	apps/setup:pic_focus_manual apps/core/lumen-common-strings:lumen_manual_focus	translations differ: kk tr
@@ -119,7 +121,7 @@ Not available in this picture mode	apps/LumenProjector/host/activity:iris_not_pi
 Not available while Ultra 120 Hz is on	apps/LumenProjector/core:rules_not_ultra120 apps/core/lumen-menu:lumen_m_original_120	pt and pt-rBR differ; translations differ: ar es fr it ko pl pt pt-rBR zh-rCN zh-rTW
 Not now	apps/core/lumen-remote:lumen_remote_lost_dismiss apps/core/lumen-updater:consent_deny apps/live-installer:btn_not_now apps/live-installer:fw_deny	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:btn_not_now(1) apps/live-installer:fw_deny(1); translations differ: ja zh-rCN zh-rTW
 OK	apps/eyeguard:eye_ok apps/LumenProjector/core:ok apps/core/lumen-updater:notice_ok	translations differ: be kk ru uk zh-rCN zh-rTW
-Off	apps/airplay:cast_state_off apps/keyboard:btn_off apps/LumenProjector/core:pro_off_hb apps/core/lumen-cec:lumen_cec_night_off apps/core/lumen-common-strings:lumen_off apps/core/lumen-common-strings:lumen_off_2 apps/core/lumen-menu:lumen_gm_off apps/overlays/tvsettings/stub:v7_preference_off	built without a recipe: apps/overlays/tvsettings/stub; not in all 17 locales: apps/keyboard:btn_off(14) apps/overlays/tvsettings/stub:v7_preference_off(0); translations differ: ar be es fr it ko pl pt pt-rBR ru uk zh-rCN zh-rTW
+Off	apps/airplay:cast_state_off apps/keyboard:btn_off apps/modules/clipguard:clipguard_off apps/LumenProjector/core:pro_off_hb apps/core/lumen-cec:lumen_cec_night_off apps/core/lumen-common-strings:lumen_off apps/core/lumen-common-strings:lumen_off_2 apps/core/lumen-menu:lumen_gm_off apps/overlays/tvsettings/stub:v7_preference_off	built without a recipe: apps/overlays/tvsettings/stub; not in all 17 locales: apps/keyboard:btn_off(14) apps/overlays/tvsettings/stub:v7_preference_off(0); translations differ: ar be es fr it ko pl pt pt-rBR ru uk zh-rCN zh-rTW
 Office	apps/setup:name_office apps/core/lumen-common-strings:lumen_office	translations differ: ar be de es it ja kk ko pl ru tr uk zh-rCN zh-rTW
 On	apps/keyboard:btn_on apps/core/lumen-common-strings:lumen_on apps/core/lumen-menu:lumen_gm_on apps/core/lumen-updater:beta_on apps/overlays/tvsettings/stub:v7_preference_on	built without a recipe: apps/overlays/tvsettings/stub; not in all 17 locales: apps/keyboard:btn_on(14) apps/overlays/tvsettings/stub:v7_preference_on(0); translations differ: ar be de es fr it ko pt pt-rBR uk zh-rCN zh-rTW
 Open	apps/files:files_menu_open apps/home:menu_open	same translations
@@ -153,6 +155,8 @@ Refresh	apps/LumenProjector/core:act_refresh apps/core/lumen-sensors:lumen_senso
 Remote	apps/setup:done_remote apps/core/lumen-about:lumen_about_remote	in an app with English and Russian only: apps/core/lumen-about; pt and pt-rBR differ; translations differ: ar es pt
 Remote connected	apps/setup:remote_connected apps/core/lumen-remote:lumen_remote_connected	translations differ: ar ko pt pt-rBR
 Remote not found	apps/setup:remote_not_found apps/core/lumen-remote:lumen_remote_pair_not_found	translations differ: ar es pt pt-rBR
+Remove	apps/home:photos_remove_yes apps/store:store_action_remove	translations differ: kk ko zh-rCN
+Removing…	apps/installer:btn_busy_remove apps/store:store_state_removing	in an app with English and Russian only: apps/installer; not in all 17 locales: apps/installer:btn_busy_remove(1)
 Rename	apps/files:files_rename apps/home:menu_rename apps/LumenProjector/host/activity:lm_rename	pt and pt-rBR differ; translations differ: ar es ko pt
 Reset	apps/home:bk_reset_go apps/LumenProjector/core:zs_menu_reset apps/core/lumen-common-strings:lumen_reset	translations differ: ar it kk pl pt pt-rBR ru
 Restart	apps/core/lumen-common-strings:lumen_restart apps/live-installer:btn_restart	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:btn_restart(1)
@@ -191,6 +195,8 @@ Turn off	apps/LumenProjector/core:p6_batt_turn_off apps/core/lumen-common-string
 Turn on	apps/LumenProjector/core:p6_eco_turn_on apps/core/lumen-common-strings:lumen_turn_on apps/core/lumen-common-strings:lumen_turn_on_2	translations differ: ar pt pt-rBR
 Type a name	apps/home:folder_own_name apps/LumenProjector/host/activity:lm_name_empty	pt and pt-rBR differ; translations differ: be de es fr ja kk ko pt pt-rBR ru tr uk zh-rCN zh-rTW
 USB drive	apps/home:bk_usb apps/home:usb_drive	translations differ: ar de it ja kk pl
+Update	apps/files:usb_update apps/store:store_action_update	translations differ: be de es fr it ja pl pt pt-rBR ru tr uk
+Version %1$s	apps/LumenProjector/core:version_line apps/store:store_state_available	translations differ: kk
 Video	apps/files:kind_video apps/home:folder_video support/apps/LumenInfo:sec_video	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:sec_video(1); translations differ: pl
 What happens	apps/installer:about_what_title apps/live-installer:about_what_title	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_what_title(1) apps/live-installer:about_what_title(1)
 Wi-Fi	apps/core/lumen-about:lumen_about_wifi apps/core/lumen-menu:lumen_m_hotspot_wifi	in an app with English and Russian only: apps/core/lumen-about; translations differ: zh-rCN
@@ -203,7 +209,7 @@ connected	support/apps/LumenInfo:v_connected apps/tvinput:state_connected	in an 
 github.com/Project-Lumen-OS/lumen-os	apps/installer:about_project_1 apps/live-installer:about_project_1	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_project_1(1) apps/live-installer:about_project_1(1)
 never	support/apps/LumenInfo:v_match_never support/apps/LumenInfo:v_surround_never	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:v_match_never(1) support/apps/LumenInfo:v_surround_never(1)
 no	support/apps/LumenInfo:no apps/core/lumen-signal:lumen_signal_no	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:no(1) apps/core/lumen-signal:lumen_signal_no(1)
-none	support/apps/LumenInfo:e_none support/apps/LumenInfo:v_none	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:e_none(1) support/apps/LumenInfo:v_none(1)
+none	apps/modules/core-check:core_check_caps_none support/apps/LumenInfo:e_none support/apps/LumenInfo:v_none	in an app with English and Russian only: apps/modules/core-check; not in all 17 locales: apps/modules/core-check:core_check_caps_none(1) support/apps/LumenInfo:e_none(1) support/apps/LumenInfo:v_none(1)
 not connected	support/apps/LumenInfo:v_not_connected apps/tvinput:state_disconnected	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:v_not_connected(1)
 off	support/apps/LumenInfo:off apps/core/lumen-signal:lumen_signal_off	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:off(1) apps/core/lumen-signal:lumen_signal_off(1)
 on	support/apps/LumenInfo:on apps/core/lumen-cec:lumen_cec_state_on apps/core/lumen-signal:lumen_signal_on	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:on(1) apps/core/lumen-signal:lumen_signal_on(1)

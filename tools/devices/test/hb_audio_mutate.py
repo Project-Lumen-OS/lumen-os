@@ -5,7 +5,7 @@ HbMenuFeatures / SlideMain) and the 3.5 mm output (HbAudioRules jack rules, HbOu
 over lumen-audio JackOutput, AudioOutputChoice.apply order, the HB family's audio device callback for the shared switch, HbFeatures WIRED_HEADPHONE; the
 path switch and the chip levels are lumen-audio's, mutated by apps/core/lumen-audio/test/mutate.py). Each
 mutant breaks one rule in a scratch copy of the HB app as its recipe assembles it (apps/LumenProjector core and the
-aidl-gmpf family, at apps/HbProjector of the copy); test/slider, test/audio and test/features must turn red,
+aidl-gmpf family, at apps/LumenProjector of the copy); test/slider, test/audio and test/features must turn red,
 and the unmutated copy must pass.  python3 tools/devices/test/hb_audio_mutate.py   (MUT_ONLY="sc_ ar_" to filter)"""
 import os, shutil, subprocess, sys, tempfile
 
@@ -18,7 +18,7 @@ AR, ROWS, OPT, AOC = A + "HbAudioRules.java", A + "HbOutputRows.java", A + "HbOu
 APR, JACK = A + "AudioPathReporter.java", A + "HbWiredJack.java"
 FEAT = "src/org/lumen/projector/hal/HbFeatures.java"
 FAM = "src/org/lumen/projector/Family.java"                 # the HB family adapter: its audio device callback
-BTRC = "../../devices/g0130/image/hb_bt.rc"
+BTRC = "../../devices/g0130/image/lumen_bt.rc"
 MUT = [
     # ---- the stock split lives in lumen-audio (StockVolume / PathSwitch, mutated by its own mutate.py); the HB adapter
     ("apr_own_switch", APR, "        PathSwitch.install(sApp, VENDOR);\n", ""),
@@ -75,23 +75,23 @@ SUITES = ["test/slider/run.sh", "test/audio/run.sh", "test/features/run.sh"]
 def tree(dst):
     # the HB app as its recipe assembles it (the one projector app: core, aidl-gmpf family, modules, test folders)
     r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/assemble_app.py"), "--root", G, "--device", "g0130",
-                        "--app", "HbProjector", "--out", os.path.join(dst, "apps/HbProjector"), "--quiet"], capture_output=True, text=True)
+                        "--app", "LumenProjector", "--out", os.path.join(dst, "apps/LumenProjector"), "--quiet"], capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit("assemble_app: " + r.stdout + r.stderr)
     # HbAudioRules asks lumen-audio SoundbarMode, check_wiring reads PathSwitch
     shutil.copytree(os.path.join(G, "apps/core/lumen-audio"), os.path.join(dst, "apps/core/lumen-audio"))
-    # test/audio/check_wiring.py reads the stock Bluetooth absolute volume line of hb_bt.rc
+    # test/audio/check_wiring.py reads the stock Bluetooth absolute volume line of lumen_bt.rc
     os.makedirs(os.path.join(dst, "devices/g0130/image"))
-    shutil.copy(os.path.join(G, "devices/g0130/image/hb_bt.rc"), os.path.join(dst, "devices/g0130/image/hb_bt.rc"))
+    shutil.copy(os.path.join(G, "devices/g0130/image/lumen_bt.rc"), os.path.join(dst, "devices/g0130/image/lumen_bt.rc"))
     # and the HB chip volume table and the recipe that ships it
-    for rel in ("devices/g0130/audio/chip_volume.tsv", "devices/g0130/app/HbProjector.layers"):
+    for rel in ("devices/g0130/audio/chip_volume.tsv", "devices/g0130/app/LumenProjector.layers"):
         os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
         shutil.copy(os.path.join(G, rel), os.path.join(dst, rel))
 
 
 def run(root):
     for s in SUITES:
-        r = subprocess.run(["sh", os.path.join(root, "apps/HbProjector", s)], capture_output=True, text=True,
+        r = subprocess.run(["sh", os.path.join(root, "apps/LumenProjector", s)], capture_output=True, text=True,
                            env=dict(os.environ, LUMEN_GSI=root))
         if r.returncode != 0: return False
     return True
@@ -107,7 +107,7 @@ try:
     for name, rel, old, new in MUT:
         if only and not any(name.startswith(o) for o in only): continue
         t = os.path.join(w, name); tree(t)
-        f = os.path.join(t, "apps/HbProjector", rel); s = open(f, encoding="utf-8").read()
+        f = os.path.join(t, "apps/LumenProjector", rel); s = open(f, encoding="utf-8").read()
         for o, nw in (old if isinstance(old, list) else [(old, new)]):
             if s.count(o) != 1:
                 print("BROKEN mutant %s: anchor found %d times" % (name, s.count(o))); sys.exit(2)

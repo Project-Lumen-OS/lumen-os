@@ -99,7 +99,7 @@ sys.path.insert(0, os.path.join(root, "tools", "devices"))
 import assemble_app  # noqa: E402  (every recipe a model builds, its own or its family's)
 for c, a, f in assemble_app.all_recipes(root):
     t = open(f, encoding="utf-8").read()
-    if re.search(r"(?m)^app\s+(Z9xSetup|HbSetup)\s*$", t):
+    if re.search(r"(?m)^app\s+(LumenSetup|LumenSetup)\s*$", t):
         recipes.append(c)
         ok(re.search(r"(?m)^module\s+lumen-system\s*$", t) is not None, "%s (%s) ships lumen-system" % (os.path.relpath(f, root), c))
 ok("g0155" in recipes and "g0082" in recipes and "g0130" in recipes, "Setup recipes of the Z9X, the RS30 and the HB: %s" % recipes)

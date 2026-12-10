@@ -13,7 +13,7 @@ import android.util.Log;
  * made for this projector. Thread "x50-eye-foreign" puts the cover back whenever another window hides it.
  */
 final class ForeignBlank {
-    private static final String TAG = "X50Eye";
+    private static final String TAG = "LumenEye";
     private static boolean sStarted;
 
     private ForeignBlank() {}

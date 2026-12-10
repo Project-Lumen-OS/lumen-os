@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets;
  * (assets lumen_vendor/vendor.conf model_prop, read as core UnitModel reads it).
  */
 public final class Device {
-    private static final String TAG = "P6Hal";
+    private static final String TAG = "LumenHal";
     static final String MODEL = "G0058";
     static final String PLATFORM = "mt5889";
     static final String LUMEN_DEVICE = "play6";

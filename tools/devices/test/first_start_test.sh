@@ -90,7 +90,7 @@ def tree(name, product, rcs=None, overlays=None, system_ext="persist.sys.languag
 
 
 BASE_PRODUCT = "ro.product.product.model=X\nro.product.locale=en-US\npersist.sys.timezone=Europe/Moscow\nro.lmk.x=1\n"
-s = tree("good", BASE_PRODUCT, {"z9x_setup.rc": 'on load_bpf_programs && property:persist.z9x.firstrun=1\n'
+s = tree("good", BASE_PRODUCT, {"lumen_first_boot.rc": 'on load_bpf_programs && property:persist.z9x.firstrun=1\n'
                                                 '    setprop persist.sys.locale ""\n    setprop persist.sys.timezone ""\n'},
          {"Ok.apk": b"\x02\x00config_x\x00"})
 rc, out = run(TOOL, "apply", PROP, s)

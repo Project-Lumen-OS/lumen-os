@@ -6,12 +6,12 @@
 # are proprietary and are never in git or in a public image. The installer copies them from the user's own stock
 # (or Lumen) system with adb and refuses any file whose sha256 is not listed here.
 # Image path /system/etc/z9x/blobs_allow.txt; installer copy installer/lib/hb/blobs_allow.txt (identical).
-# Read by the unchanged Z9X reader /system/etc/z9x/z9x_blobs.sh (tools/ota/image).
+# Read by the unchanged Z9X reader /system/etc/z9x/lumen_blobs.sh (tools/ota/image).
 #
 # set=<id> names this exact file set (sys.z9x.blobs.set).
 # <sha256> <path inside the blobs tar> <stock source path> [bind=<path>] [from=<sha256>:<sed> ...]
 #   path       path relative to /system/ (also the fallback source: a private test image has the file there),
-#   bind=      z9x_blobs.sh binds the file over this vendor / VNDK APEX file (no placeholder in the image),
+#   bind=      lumen_blobs.sh binds the file over this vendor / VNDK APEX file (no placeholder in the image),
 #   from=      the installer may derive the file from the stock file at <stock source path> with that
 #              sha256 by deleting lines (sed 'N,Md' commands only), then checks <sha256> as usual. One from= per
 #              stock firmware whose original differs: V6.16.24 (d4783b3e...) and V6.17.12 (93a25325..., the

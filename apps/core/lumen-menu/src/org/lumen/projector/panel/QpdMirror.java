@@ -28,7 +28,7 @@ import org.lumen.projector.ui.ToggleRow;
  * receiver's settings screen straight on its name field (extra "edit" = "name"), which closes again after it.
  */
 final class QpdMirror {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     static final String PKG = "org.lumen.miracast";
     private static final String AUTHORITY = "org.lumen.miracast";
     private static final Uri URI = Uri.parse("content://" + AUTHORITY);

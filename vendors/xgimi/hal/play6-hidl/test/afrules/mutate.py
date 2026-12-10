@@ -53,7 +53,7 @@ def main():
     only = os.environ.get("MUT_ONLY")
     tmp = tempfile.mkdtemp(prefix="p6afrules_mut.")
     try:
-        root = os.path.join(tmp, "Play6Projector")
+        root = os.path.join(tmp, "LumenProjector")
         for rel in (R, M, "test/afrules"):
             s, d = os.path.join(APP, rel), os.path.join(root, rel)
             os.makedirs(os.path.dirname(d), exist_ok=True)

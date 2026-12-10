@@ -18,7 +18,7 @@ import android.widget.Toast;
  * detection program (DETECTOR_RESTARTED) has its own calm card: the picture comes back by itself, no restart asked.
  */
 final class Notice {
-    private static final String TAG = "X50Eye";
+    private static final String TAG = "LumenEye";
     static final String EXTRA_NOTICE = "notice";
     static final String EXTRA_REASON = "reason";
     static final String EXTRA_CAUSE = "cause";

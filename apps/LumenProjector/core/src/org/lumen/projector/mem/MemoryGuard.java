@@ -43,8 +43,8 @@ import java.util.Set;
  * Everything runs on the worker "z9x-mem". Logs: tag Z9xMem / Z9xRecents.
  */
 public final class MemoryGuard {
-    private static final String TAG = "Z9xMem";
-    private static final String TAG_RECENTS = "Z9xRecents";
+    private static final String TAG = "LumenMem";
+    private static final String TAG_RECENTS = "LumenRecents";
     private static final String[] FIRST_BOOT_DISABLE = {
             "com.android.healthconnect.controller",
             "com.android.health.connect.backuprestore",

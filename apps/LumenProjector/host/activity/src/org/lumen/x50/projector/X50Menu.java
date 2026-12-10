@@ -35,7 +35,7 @@ import java.util.concurrent.Executors;
  * The X50 side of the shared quick menu D (apps/core/lumen-menu): the core's
  * panel/ProjectorMenu owns the one MenuController (Family.menuFeatures / menuPages / menuHost name this class) with the X50 adapter (X50Features over Gmpf on its own HAL thread), the X50 pages inside the menu (X50MenuPages:
  * sleep timer, remote pairing) and the ACTIVITY host (ActivityPanelHost + org.lumen.projector.ui.PanelActivity: the
- * same views in a translucent activity of this app, never an overlay window: X50EyeGuard's black cover stays the top
+ * same views in a translucent activity of this app, never an overlay window: LumenEyeGuard's black cover stays the top
  * window). Keys, Lumen Home and the screens' BACK reach it through KeyReceiver.openMenu / KeyReceiver.gear, which open
  * the old MenuActivity instead while the cover is in front (Menu.menuOver). The shared game menu lives in the same host
  * (installGameMenu). Main thread only.
@@ -91,7 +91,7 @@ public final class X50Menu {
 
     /**
      * The one activity host of the app (the quick menu D and the game menu): every new panel past the same front check
-     * as the keys, never over X50EyeGuard's cover, nothing when the activity in front is unknown (also for paths that
+     * as the keys, never over LumenEyeGuard's cover, nothing when the activity in front is unknown (also for paths that
      * do not start at a key, e.g. the game menu's first show).
      */
     public static ActivityPanelHost host(Context c) {
@@ -109,7 +109,7 @@ public final class X50Menu {
         return h;
     }
 
-    /** X50EyeGuard's package: its black CoverActivity is the eye-protection blank (no layer may stay over it). */
+    /** LumenEyeGuard's package: its black CoverActivity is the eye-protection blank (no layer may stay over it). */
     static final String EYE_GUARD = "org.lumen.x50.eyeguard";
 
     /** The cover rule of the layers over the game: the eye guard in front = up, unknown front = null (layers off). */

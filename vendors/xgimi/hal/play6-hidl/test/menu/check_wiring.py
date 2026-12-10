@@ -271,7 +271,7 @@ ok("settings rows: the speech language goes through GeneralChoices", "Assistant.
 ok("old panel dropped", not os.path.exists(os.path.join(P, "panel/Play6PanelController.java")))
 src_all = "".join(read(f) for d in (P, A6) for f in glob.glob(os.path.join(d, "**/*.java"), recursive=True))
 ok("nothing names the old panel class", re.search(r"\bPlay6PanelController\s*[.(]", src_all) is None and "new Play6PanelController" not in src_all)
-lay = read(os.path.join(GSI, "devices/g0058/app/Play6Projector.layers"))
+lay = read(os.path.join(GSI, "devices/g0058/app/LumenProjector.layers"))
 if lay:
     ok("recipe: module lumen-menu", re.search(r"^module\s+lumen-menu\s*$", lay, re.M) is not None)
     ok("recipe: the Play 6 profile", re.search(r"^menu\s+devices/g0058/menu.json assets/lumen_menu/menu.json\s*$", lay, re.M) is not None)

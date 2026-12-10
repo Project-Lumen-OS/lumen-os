@@ -61,7 +61,7 @@ import org.lumen.projector.ui.Page;
  * Threads: "z9x-uires" (prefs, properties, reboot), main (panel, checks). Everything is wrapped.
  */
 public final class UiResolution {
-    static final String TAG = "Z9xUiRes";
+    static final String TAG = "LumenUiRes";
 
     static final String PROP_WANT = "persist.z9x.ui_res";
     /** Debug only (adb): 1 = the chooser also offers 2K. Never written by the app. */

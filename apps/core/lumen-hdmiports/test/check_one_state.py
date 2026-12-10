@@ -99,8 +99,8 @@ def menu_and_source_read_one_state(root):
 @rule
 def no_old_hdmi_screen(root):
     bad = []
-    for rel in ("apps/X50TvInput/src/org/lumen/tvinput/SettingsActivity.java",
-                "apps/X50TvInput/src/org/lumen/tvinput/InputPickerActivity.java",
+    for rel in ("apps/LumenTvInput/src/org/lumen/tvinput/SettingsActivity.java",
+                "apps/LumenTvInput/src/org/lumen/tvinput/InputPickerActivity.java",
                 "apps/tvinput/src/org/lumen/tvinput/InputPickerActivity.java"):
         if os.path.exists(os.path.join(root, rel)):
             bad.append("%s: an old HDMI screen is back (the menu's HDMI page and the Source card replace it)" % rel)

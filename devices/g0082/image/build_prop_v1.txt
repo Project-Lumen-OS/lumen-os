@@ -2,7 +2,7 @@
 # The PackageManager parse cache stays ON (Lumen OS 1.0): every added / re-signed member and its package
 # directory carry the build time as mtime (patch_tar.py --mtime, sign_tar.py) and the image keeps tar
 # mtimes (mkfs.erofs --mkfs-time), so an updated APK is newer than its cache entry and is re-parsed.
-# One-time en-US / Europe/Moscow on the first boot over stock data (see z9x_setup.rc).
+# One-time en-US / Europe/Moscow on the first boot over stock data (see lumen_first_boot.rc).
 persist.z9x.firstrun=1
 # UI clicks follow the media volume: Android plays them at 0 dB and the DSP applies the volume (lumen-audio StockVolume,
 # the stock split). The mark lets SystemFixes turn the click sounds on once.

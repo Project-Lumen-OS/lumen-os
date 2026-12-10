@@ -17,7 +17,7 @@ and xgimiGotoSleep refuses while it is false (services.jar 1.3.38 PhoneWindowMan
 XgimiWindowManager.java:318-325, 452-459). On stock that key is the wake itself (the BT KPPOWER line has no WAKE flag).
 
 This test takes the image's key layouts as the image recipe builds them (vendors/xgimi/image/keylayout + x50_power_keys.py
-apply) and the framework value of X50PowerOverlay (mt9681 data), and replays the log's key events through the framework rules
+apply) and the framework value of LumenPowerOverlay (mt9681 data), and replays the log's key events through the framework rules
 that decide them (Lineage 21 PhoneWindowManager: POWER while awake = config_shortPressOnPowerBehavior, while asleep =
 wake; WAKEUP wakes and does nothing while awake; STB_POWER = the global key of org.lumen.x50.projector). The vendor's
 resume key must never put an awake projector to sleep; every user power key must keep what it does today.
@@ -124,7 +124,7 @@ BASES = (os.path.join(ROOT, "devices", "g0111", "test", "base109_keylayout"), os
 
 def main():
     short = short_press_behavior()
-    check("X50PowerOverlay keeps the short press = sleep (Standby injects KEYCODE_POWER, stock shutDownsendKeyCode)", short == 1)
+    check("LumenPowerOverlay keeps the short press = sleep (Standby injects KEYCODE_POWER, stock shutDownsendKeyCode)", short == 1)
     for base in BASES:
         print("== " + os.path.relpath(base, ROOT))
         kl = layouts(base)

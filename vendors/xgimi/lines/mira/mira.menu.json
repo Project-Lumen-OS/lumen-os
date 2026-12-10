@@ -48,7 +48,7 @@
     "keystone.angle_h": "no angle_monitor in the line's trees",
     "keystone.angle_v": "no angle_monitor in the line's trees",
     "focus.smart": "no smart_auto_focus in the line's trees (boot_focus and displacement_focus instead: open)",
-    "eye": "feature.xml support_human_detect_source_type 0: no person detection X50EyeGuard can watch on this line, open (needs a unit)",
+    "eye": "feature.xml support_human_detect_source_type 0: no person detection LumenEyeGuard can watch on this line, open (needs a unit)",
     "picture.dv_screen": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)",
     "picture.dv_screen.size": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)",
     "picture.dv_screen.gain": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)"

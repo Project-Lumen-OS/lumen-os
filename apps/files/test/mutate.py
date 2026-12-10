@@ -64,7 +64,7 @@ MUTANTS = [
     ("an alias names no shared text", "apps/files/res/values/strings.xml", "@string/lumen_network<", "@string/lumen_networks<"),
     ("recipe without the shared texts", "apps/files/app.layers", "module    lumen-common-strings\n", ""),
     ("Russian misses a string", "apps/files/res/values-ru/strings.xml", '    <string name="files_paste_here">Вставить сюда</string>\n', ""),
-    ("RS30 image without Files", layered.vendor_path(ROOT, "lines/rs30/rs30.build.conf"), " LumenFiles\n", "\n"),
+    ("RS30 image without Files", layered.vendor_path(ROOT, "lines/rs30/rs30.build.conf"), " LumenFiles ", " "),
     ("X50 image does not place Files", "devices/g0111/image/steps.tsv", "{sys}/priv-app/LumenFiles/LumenFiles.apk", "{sys}/app/LumenFiles/LumenFiles.apk"),
     ("any app takes the servers", H + "src/org/lumen/home/data/ServersHandOff.java",
      "\n                || c.getPackageManager().checkSignatures(c.getPackageName(), FILES) != PackageManager.SIGNATURE_MATCH", ""),

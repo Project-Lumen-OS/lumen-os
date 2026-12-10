@@ -267,6 +267,12 @@ public final class HomeModelTest {
                 && act.contains("order.add(k.pkg)") && act.contains("dockTokens()"), "wiring: hide and move store packages");
         check(safe.contains("AppSource.load(c)") && !safe.contains("queryIntentActivities"),
                 "wiring: safe mode lists the same one-per-package apps");
+        // tester report 2026-12-09 (item 6): the source menu lists sources only; the projector settings are the
+        // remote's menu key and the round Settings button, not a source
+        int s = act.indexOf("private void openSource()"), e = s < 0 ? -1 : act.indexOf("mSource.open(", s);
+        String body = s < 0 || e < 0 ? "" : act.substring(s, e);
+        check(!body.isEmpty() && !body.contains("tile_projector_settings") && !body.contains("section:general"),
+                "wiring: the source menu has no projector settings entry");
     }
 
     /** The real default list (2026-11-19): Google's Android TV Remote Service tile is off Home, the user decides. */
@@ -274,6 +280,7 @@ public final class HomeModelTest {
         Set<String> d = AppOrder.DEFAULT_HIDDEN, none = new HashSet<>();
         String remote = "com.google.android.tv.remote.service";
         for (String p : new String[] {remote, "org.lumen.home", "org.lumen.setup", "org.lumen.updater",
+                "org.lumen.projector", "org.lumen.x50.projector",
                 "com.google.android.tungsten.setupwraith", "com.google.android.katniss", "com.google.android.gms",
                 "com.google.android.gsf", "com.google.android.backdrop"}) {
             check(d.contains(p), "hidden by default: " + p);
@@ -939,6 +946,10 @@ public final class HomeModelTest {
         eq(Vitrina.scroll(0, 3, 4, 6), 0, "a short row never slides");
         eq(Vitrina.scroll(3, 3, 14, 6), 2, "LEFT onto the first shown keeps one of look ahead");
         eq(Vitrina.gridY(6, 6), Grid.APPS_GRID_Y + Grid.APPS_PITCH, "apps page: second line");
+        // the focused first-line tile: 152 high grown 1.12 (9.12 up), lifted 6, ring 3 + 3 outside: 21.12 -> 22
+        eq(Vitrina.liftRoom(152, 1.12f, 6, 3, 3), 22, "apps page: the focused first line reaches 22 above it");
+        eq(Vitrina.liftRoom(152, 1f, 0, 0, 0), 0, "apps page: no lift, no room");
+        eq(Vitrina.liftRoom(100, 1.1f, 0, 0, 0), 5, "apps page: a whole number stays whole");
         eq(Vitrina.gridOffset(0, 40, 6), 0, "apps page: first line, no scroll");
         check(Vitrina.gridY(36, 6) - Vitrina.gridOffset(36, 40, 6) + Grid.DOCK_H < Grid.BOTTOM, "apps page: the last line comes up");
         check(Vitrina.console("PlayStation 5") && Vitrina.console("Xbox Series X") && Vitrina.console("PS5"), "consoles");

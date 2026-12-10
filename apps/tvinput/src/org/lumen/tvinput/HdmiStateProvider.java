@@ -40,7 +40,7 @@ import android.util.Log;
  * The state lives in this (persistent) process: if it dies, every session died with it.
  */
 public final class HdmiStateProvider extends ContentProvider {
-    private static final String TAG = "Z9xHdmiState";
+    private static final String TAG = "LumenHdmiState";
     static final String PERMISSION = "org.lumen.tvinput.permission.HDMI_STATE";
     private static final String METHOD = "hdmi_state";
     private static final String METHOD_GET_CEC = "get_cec_prefs";

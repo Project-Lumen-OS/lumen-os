@@ -30,7 +30,7 @@ import org.lumen.projector.Ui;
  * now, that would loop into Recents).
  */
 public final class HomeSearch {
-    private static final String TAG = "Z9xSearch";
+    private static final String TAG = "LumenSearch";
     public static final String PKG = "org.lumen.home";
     public static final String ACTION_VOICE = "org.lumen.home.action.VOICE_SEARCH";
     public static final String ACTION_MIC_UP = "org.lumen.home.action.MIC_UP";

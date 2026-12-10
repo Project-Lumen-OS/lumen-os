@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="clipguard_name">ClipGuard</string>
+    <string name="clipguard_row">ClipGuard (highlights under DBLE)</string>
+    <string name="clipguard_off">Off</string>
+    <string name="clipguard_cut">Turn off DBLE when highlights appear</string>
+    <string name="clipguard_dark">DBLE only in dark scenes</string>
+    <string name="clipguard_help">With the projector\'s DBLE on, the laser dims in dark scenes and small highlights clip. ClipGuard predicts that from the picture and turns DBLE off just for those moments. Your DBLE setting stays as you chose it.</string>
+    <string name="clipguard_unavailable">This projector gives modules no frame capture or DBLE control: ClipGuard cannot work here.</string>
+    <string name="clipguard_credit">ClipGuard by FenceMan (AVS Forum), ported to Lumen OS with his permission. Free software under the GNU GPL v3.</string>
+    <string name="clipguard_running">ClipGuard watches the picture</string>
+</resources>

@@ -29,7 +29,7 @@ Z9X and the X50), board mt5877 / mt9681, stock v1.1.42 (built 2026-10-07), VNDK 
 - Signing: `tools/devices/sign_device.py g0155 all` on the Mac (`image/sign.conf`), keys never leave the Mac.
 
 ## Apps
-X50EyeGuard, X50PowerOverlay (gear, its hold, projector keys and power), X50Projector and X50TvInput (org.lumen.tvinput,
+LumenEyeGuard, LumenPowerOverlay (gear, its hold, projector keys and power), LumenProjector and LumenTvInput (org.lumen.tvinput,
 the HDMI inputs behind the input, HDMI and game rows: the same tv.input AIDL HAL as the X50) under their own recipes
 (`app/`), the same code as the X50: every HAL code they send is
 proven against this model's stock table (`research/aidl_codes.tsv`); only the interface hash differs

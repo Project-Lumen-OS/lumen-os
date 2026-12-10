@@ -14,7 +14,7 @@
 #     Google file, no OTA updater (Play 6 updates over the cable only, since 2026-10-13), no Wi-Fi or Bluetooth driver
 #     of our own (no AIC file: V1.8.127 drives both chips itself, since 2026-11-12);
 #   - the Lumen system files byte-identical to their repo copies, among them the early projector driver chain
-#     play6_early_mik.rc (every image), mode 0644;
+#     lumen_early_mik.rc (every image), mode 0644;
 #   - /system/bin/surfaceflinger is the keystone SurfaceFlinger pinned in devices/g0058/build.conf (SF_SHA: stock
 #     sampling), not the base build's own (SF_BASE_SHA, nearest sampling);
 #   - the screen mirroring receiver (priv-app), its Wi-Fi Direct TV overlay and the AirPlay receiver, whose
@@ -52,14 +52,14 @@ noprop	ro.lumen.gms	ro.lumen.gms is set: a Google mark in the no-Google image
 show	props: {list}	ro.adb.secure	persist.sys.usb.config	service.adb.tcp.port	ro.lumen.device	ro.lumen.version	ro.lumen.version_code	ro.lumen.build_id
 # absent files
 msg	gone.found	{path} is in the image (test build, OTA, Google or AIC file)
-absent	gone	/system/etc/init/z9x_earlylog.rc
-absent	gone	/system/etc/xgimi/z9x_earlylog.sh
+absent	gone	/system/etc/init/lumen_earlylog.rc
+absent	gone	/system/etc/xgimi/lumen_earlylog.sh
 absent	gone	/system/etc/xgimi/earlylog_usb.sh
 absent	gone	/system/etc/init/lumen_escape.rc
 absent	gone	/system/etc/xgimi/lumen_escape.sh
-absent	gone	/system/etc/init/play6_boottiming.rc
-absent	gone	/system/etc/xgimi/play6_boottiming.sh
-absent	gone	/system/product/etc/init/play6_perf.rc
+absent	gone	/system/etc/init/lumen_boottiming.rc
+absent	gone	/system/etc/xgimi/lumen_boottiming.sh
+absent	gone	/system/product/etc/init/lumen_perf.rc
 absent	gone	/system/app/Play6Updater
 absent	gone	/system/app/LumenBridgeUpdater
 absent	gone	/system/etc/init/lumen_recovery.rc
@@ -83,13 +83,13 @@ say	no test-build, OTA, Google, AIC or adb_keys file ({n_gone} paths checked)
 # Lumen files equal to the repo (the recipe installs each as it is)
 msg	same.missing	{path} missing
 msg	same.differs	{path} differs from {src}
-same	same	/system/etc/init/play6_compat.rc	devices/g0058/image/play6_compat.rc
-same	same	/system/etc/init/play6_base.rc	devices/g0058/image/play6_base.rc
-same	same	/system/etc/init/play6_early_mik.rc	devices/g0058/image/play6_early_mik.rc
+same	same	/system/etc/init/lumen_compat_lens.rc	devices/g0058/image/lumen_compat_lens.rc
+same	same	/system/etc/init/lumen_bt_roles.rc	devices/g0058/image/lumen_bt_roles.rc
+same	same	/system/etc/init/lumen_early_mik.rc	devices/g0058/image/lumen_early_mik.rc
 same	same	/system/etc/init/lumen_gapps.rc	devices/g0058/image/lumen_gapps.rc
 same	same	/system/etc/xgimi/lumen_gapps.sh	devices/g0058/image/lumen_gapps.sh
-same	same	/system/etc/init/z9x_nui.rc	vendors/xgimi/image/nui_fifo.rc
-same	same	/system/etc/xgimi/z9x_nui.sh	vendors/xgimi/image/nui_fifo.sh
+same	same	/system/etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc
+same	same	/system/etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh
 same	same	/system/product/usr/keylayout/Vendor_000d_Product_3841.kl	devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl
 same	same	/system/product/usr/keylayout/Vendor_3697_Product_0001.kl	vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl
 same	same	/system/product/usr/keylayout/Vendor_3697_Product_0002.kl	vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl
@@ -115,8 +115,8 @@ same	same	/system/etc/default-permissions/z9x-airplay-default-permissions.xml	pl
 say	{n_same} Lumen system files equal to their repo copies
 # metadata of the files init reads (the recipe installs them 0644)
 msg	mode644.bad	{path} is not mode 0644
-mode	mode644	0644	/system/etc/init/play6_early_mik.rc
-say	mode 0644: /system/etc/init/play6_early_mik.rc
+mode	mode644	0644	/system/etc/init/lumen_early_mik.rc
+say	mode 0644: /system/etc/init/lumen_early_mik.rc
 # the keystone SurfaceFlinger: both pins from the build descriptor (the one source the recipe checks too)
 let	conf	devices/{model}/build.conf
 confkey	sf_sha	{conf}	var.SF_SHA	check_public_play6: no var.SF_SHA in {file}
@@ -129,21 +129,21 @@ pin	sf	/system/bin/surfaceflinger	{sf_sha}	{sf_base}	none	-	-
 since	receivers
 msg	receivers.missing	{path} missing (screen mirroring / AirPlay)
 present	receivers	/system/priv-app/LumenMiracast/LumenMiracast.apk
-present	receivers	/system/app/Z9xAirPlay/Z9xAirPlay.apk
+present	receivers	/system/app/LumenAirPlay/LumenAirPlay.apk
 present	receivers	/system/product/overlay/LumenWifiP2pOverlay.apk
-run	/system/app/Z9xAirPlay/Z9xAirPlay.apk	devices/_image/checks/airplay_libs.py	{path}: {out}
+run	/system/app/LumenAirPlay/LumenAirPlay.apk	devices/_image/checks/airplay_libs.py	{path}: {out}
 if	clean:receivers
-say	receivers: /system/priv-app/LumenMiracast/LumenMiracast.apk, /system/app/Z9xAirPlay/Z9xAirPlay.apk, /system/product/overlay/LumenWifiP2pOverlay.apk, the AirPlay armeabi-v7a library stored and page-aligned
+say	receivers: /system/priv-app/LumenMiracast/LumenMiracast.apk, /system/app/LumenAirPlay/LumenAirPlay.apk, /system/product/overlay/LumenWifiP2pOverlay.apk, the AirPlay armeabi-v7a library stored and page-aligned
 end
 # AOT
 aot-ref	/system/product/app/webview/oat/arm/webview.odex	arm	speed
 msg	aot.missing	no odex/vdex for {path}
 msg	aot.bad	{path} odex: filter {filter!r}, checksums {sums!r} (base {base!r})
-aot	aot	/system/priv-app/Z9xHome/Z9xHome.apk
-aot	aot	/system/app/Play6Projector/Play6Projector.apk
-aot	aot	/system/priv-app/Z9xSetup/Z9xSetup.apk
+aot	aot	/system/priv-app/LumenHome/LumenHome.apk
+aot	aot	/system/app/LumenProjector/LumenProjector.apk
+aot	aot	/system/priv-app/LumenSetup/LumenSetup.apk
 aot	aot	/system/priv-app/LumenMiracast/LumenMiracast.apk
-aot	aot	/system/app/Z9xAirPlay/Z9xAirPlay.apk
+aot	aot	/system/app/LumenAirPlay/LumenAirPlay.apk
 say	AOT odex for {n_aot} apps against the base boot image
 # MediaTek blobs, file count
 table-py	mtk	tools/sign/check_image.py	MTK_SHA

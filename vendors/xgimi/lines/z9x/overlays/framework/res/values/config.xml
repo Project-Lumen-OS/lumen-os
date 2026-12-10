@@ -60,7 +60,7 @@
          Before the table this file set "Turn off devices with the projector" (tv_send_standby_on_sleep) ON and
          <Set Menu Language> OFF; every XGIMI stock has the first OFF and the second ON. The wake on One Touch
          Play stays OFF as before (stock). org.lumen.projector (cec.CecPolicy) arms the PM51 wake source cec0 only
-         while the user has "Turn on with an HDMI device" on (init: z9x_power.rc, z9x_power_cec.rc). -->
+         while the user has "Turn on with an HDMI device" on (init: lumen_power.rc, lumen_power_cec.rc). -->
 
     <!-- ================= Lumen OS 1.0.0 ====
 
@@ -70,7 +70,7 @@
          SettingsProvider (DatabaseHelper.loadSecureSettings) copies this value into Settings.Secure
          screensaver_default_component on a fresh userdata only; DreamManagerService falls back to it
          when screensaver_components is empty or names a missing dream. The active choice
-         (screensaver_components) is not set here: Z9xProjector's one-shot dream defaults and the user
+         (screensaver_components) is not set here: LumenProjector's one-shot dream defaults and the user
          (TvSettings > Screen saver, quick panel) own it. -->
     <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.sky.SkyDreamService</string>
 
@@ -80,7 +80,7 @@
          right at 'on fs' (OSD region bound read-only, vendor.display-size 3840x2160, ro.config.size_override
          3840,2160, density_override 640; SF mode / client target, HWC Display Region and GOP Layer / Dst all
          3840x2160 at 17 s), but `wm size` said "Physical size: 3840x2160 / Override size: 1920x1080" and
-         `dumpsys window displays` "init=3840x2160 640dpi base=1920x1080 640dpi", so z9x_uires.sh check failed
+         `dumpsys window displays` "init=3840x2160 640dpi base=1920x1080 640dpi", so lumen_uires.sh check failed
          ("check: WM 1920x1080, GOP 1920x1080->3840x2160") and restarted once into 1080p, as designed.
          Cause: `cmd overlay lookup android android:integer/config_maxUiWidth` = 1920, from TvFrameworkOverlay
          (com.android.tv.overlay.framework, device/google/atv/overlay/TvFrameworkOverlay/res/values/config.xml:173;
@@ -93,7 +93,7 @@
          TvFrameworkOverlay and the Lineage product RRO (priority 2000, see AndroidManifest.xml), so its value
          wins. Device check: `cmd overlay lookup android android:integer/config_maxUiWidth` prints 3840, and in
          4K `wm size` shows no "Override size". Build guard: tools/lumen_v1.sh preflight (lumen_checks.py
-         maxui) refuses an APK set whose Z9xFrameworkKeysOverlay.apk lacks a value >= 3840 while
+         maxui) refuses an APK set whose LumenFrameworkOverlay.apk lacks a value >= 3840 while
          ro.z9x.uires.allow=1. -->
     <integer name="config_maxUiWidth">3840</integer>
 </resources>

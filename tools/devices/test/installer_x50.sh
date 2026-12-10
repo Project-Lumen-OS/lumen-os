@@ -301,9 +301,10 @@ end() {
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; sed 's/^/     | /' "$C/out" | tail -8; fi
 }
 # what the X50 image says about itself (devices/g0111/image/x50_prop.txt): the profile's LUMEN_PROP, its own device id
+# (both + rows of build-logic/image/props.py: the arm64 base this tree builds lacks the keys, the props.py edit adds them)
 XPT=$G/devices/g0111/image/x50_prop.txt
 grep -qx "+$XLP=$XLV" "$XPT" || { echo "x50_prop.txt does not set $XLP=$XLV (the profile's LUMEN_PROP)"; exit 1; }
-XZD=$(sed -n 's/^ro\.z9x\.device=//p' "$XPT")
+XZD=$(sed -n 's/^+\{0,1\}ro\.z9x\.device=//p' "$XPT")
 [ -n "$XZD" ] && [ "$XZD" != z9x ] || { echo "x50_prop.txt: ro.z9x.device '$XZD'"; exit 1; }
 ZPROPS_IMG="ro.z9x.device=z9x ro.z9x.gms=0 $ZVP=1.0.2 ro.adb.secure=1"
 XPROPS_IMG="$XLP=$XLV ro.z9x.device=$XZD ro.z9x.gms=0 $XVP=$VER ro.adb.secure=1"

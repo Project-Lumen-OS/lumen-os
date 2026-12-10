@@ -18,7 +18,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 
 final class SlideMain {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
 
     private SlideMain() {}
 

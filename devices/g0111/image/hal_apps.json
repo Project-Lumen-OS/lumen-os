@@ -1,7 +1,7 @@
 {
   "HAL_APP": {
-    "path": "system/app/X50EyeGuard/X50EyeGuard.apk",
-    "staged": "stage/X50EyeGuard.apk",
+    "path": "system/app/LumenEyeGuard/LumenEyeGuard.apk",
+    "staged": "stage/LumenEyeGuard.apk",
     "cert": "3a741e26026295ba510b6135b98294198013e271b8916db50a80a45be6fd76d2",
     "ifaces": ["xgimi.hardware.gmpf.IDisplayManager", "xgimi.hardware.gmpf.IPowerManager", "xgimi.hardware.gmpf.ISystemManager"],
     "calls": [
@@ -16,8 +16,8 @@
     ]
   },
   "MENU_APP": {
-    "path": "system/priv-app/X50Projector/X50Projector.apk",
-    "staged": "stage/X50Projector.apk",
+    "path": "system/priv-app/LumenProjector/LumenProjector.apk",
+    "staged": "stage/LumenProjector.apk",
     "cert": "3a741e26026295ba510b6135b98294198013e271b8916db50a80a45be6fd76d2",
     "ifaces": ["vendor.mediatek.tv.mtkvsscapture.IMtkVssCapture", "xgimi.hardware.gmpf.IDisplayManager", "xgimi.hardware.gmpf.IGmAudioManager", "xgimi.hardware.gmpf.IGmFactoryManager", "xgimi.hardware.gmpf.IGmTvManager", "xgimi.hardware.gmpf.IMotionDetectionManager", "xgimi.hardware.gmpf.IPowerManager", "xgimi.hardware.gmpf.IProjectorFocusManager", "xgimi.hardware.gmpf.ISystemManager", "xgimi.hardware.gmpf.ITemperatureManager"],
     "callbacks": ["xgimi.hardware.gmpf.IAudioCallback", "xgimi.hardware.gmpf.IGmTvCallback", "xgimi.hardware.gmpf.IProjectorFocusCallback", "xgimi.hardware.gmpf.ISystemCallback"],
@@ -30,6 +30,7 @@
       ["-", 16777215, "getInterfaceVersion"],
       ["-", 16777214, "getInterfaceHash"],
       ["DisplayManager", 38, "correctKeystoneReset"],
+      ["DisplayManager", 68, "uiAkDisplay"],
       ["DisplayManager", 84, "getCurrentKeystoneMode"],
       ["DisplayManager", 85, "switchKeystoneMode"],
       ["DisplayManager", 62, "getHumanDetectOnOff"],

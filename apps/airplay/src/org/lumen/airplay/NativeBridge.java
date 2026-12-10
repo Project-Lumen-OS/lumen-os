@@ -1,11 +1,11 @@
 /*
- * Z9xAirPlay - AirPlay receiver for the XGIMI Z9X.
+ * LumenAirPlay - AirPlay receiver for the XGIMI Z9X.
  * Java side of libz9xairplay.so (jni/glue/z9x_jni.cpp). The natives are bound with
  * RegisterNatives in JNI_OnLoad: names and signatures here must match its table exactly,
  * otherwise System.loadLibrary fails.
  *
  * Ported from jqssun/android-airplay-server v0.0.31 NativeBridge.kt + RaopCallbackHandler.kt
- * (GPL-3.0), rewritten for the Z9xAirPlay native API.
+ * (GPL-3.0), rewritten for the LumenAirPlay native API.
  *
  * Copyright (C) jqssun / android-airplay-server contributors
  * Copyright (C) 2026 Z9X project
@@ -53,11 +53,11 @@ final class NativeBridge {
         try {
             System.loadLibrary("z9xairplay");
             sLoaded = true;
-            if (sLoadFailures > 0) android.util.Log.i("Z9xAirPlay", "libz9xairplay loaded after " + sLoadFailures + " failure(s)");
+            if (sLoadFailures > 0) android.util.Log.i("LumenAirPlay", "libz9xairplay loaded after " + sLoadFailures + " failure(s)");
         } catch (Throwable t) {
             sLoadFailures++;
-            if (sLoadFailures == 1) android.util.Log.e("Z9xAirPlay", "cannot load libz9xairplay", t);
-            else android.util.Log.e("Z9xAirPlay", "cannot load libz9xairplay (attempt " + sLoadFailures + "): " + t);
+            if (sLoadFailures == 1) android.util.Log.e("LumenAirPlay", "cannot load libz9xairplay", t);
+            else android.util.Log.e("LumenAirPlay", "cannot load libz9xairplay (attempt " + sLoadFailures + "): " + t);
         }
         return sLoaded;
     }

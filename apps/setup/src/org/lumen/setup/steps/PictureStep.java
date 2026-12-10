@@ -27,7 +27,7 @@ import org.lumen.ui.theme.Theme;
 /**
  * Picture: autofocus + keystone (2.0 look the design notes FULL: grid field, five tiles, two switches). Every action is
  * one named SetupBridge method (af_run, kst_auto, kst_fit, kst_manual, focus_manual, toggle_set of
- * POWER_ON_AF / MOVE_AK); Z9xProjector keeps the HAL whitelist and its busy gates, and refuses while
+ * POWER_ON_AF / MOVE_AK); LumenProjector keeps the HAL whitelist and its busy gates, and refuses while
  * the vendor's own power-on AF/AK runs. Busy/ready from hal_state (STATE broadcast + 2 Hz poll).
  * Hidden when the bridge is missing.
  */

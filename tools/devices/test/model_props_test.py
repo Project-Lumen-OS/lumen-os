@@ -8,7 +8,7 @@ Per image: the committed rc is exactly what its table makes, every prop file kee
 (x50_props.model_rule) keeps and no key the image sets itself, every supported model and firmware of device.conf has
 its block keyed on both, and the recipe stages, proves (model_props.py check) and adds the rc. HB: every line of the
 rule, the AI scene the app writes is the scene every file names, the image check (verify.tsv) knows the file. Z9X: only the lines
-with a reader, each named, none of the seven z9x_trapezoid.rc lines twice, and z9x_trapezoid.rc is the stock
+with a reader, each named, none of the seven lumen_trapezoid.rc lines twice, and lumen_trapezoid.rc is the stock
 '##trapezoid' block. With the stock dumps present (HB_V130 / HB_V148, default ~/devices/g01{30,48}_mt9660/work/fs;
 Z9X_V61519 / Z9X_V61558 / Z9X_V61562, default the xgimi-builder dumps under ~/devices/g0082_mt9952) it runs the
 build host check. Negative cases: a dropped, an identity, a spaced, an unread and an unknown-model line each fail.
@@ -154,9 +154,9 @@ for im in IMAGES:
 
 # ---- HB: installed by compose, the image check (verify.tsv) knows the file, the AI scene the app writes is the scene the files name
 steps = read(os.path.join(G, "devices/g0130/image/steps.tsv"))
-ok("hb steps.tsv: the rc is installed", "lumen\tinstall\t0644\thb_model_props.rc\t{sys}/etc/init/hb_model_props.rc\n" in steps)
-ok("hb steps.tsv: proven before installed", steps.find("model_props.py\tcheck") < steps.find("install\t0644\thb_model_props.rc"))
-ok("hb verify.tsv: the rc is an expected file", "in\tadd\tsystem/etc/init/hb_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\thb_model_props.rc\n"
+ok("hb steps.tsv: the rc is installed", "lumen\tinstall\t0644\tlumen_model_props.rc\t{sys}/etc/init/lumen_model_props.rc\n" in steps)
+ok("hb steps.tsv: proven before installed", steps.find("model_props.py\tcheck") < steps.find("install\t0644\tlumen_model_props.rc"))
+ok("hb verify.tsv: the rc is an expected file", "in\tadd\tsystem/etc/init/lumen_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\tlumen_model_props.rc\n"
    in read(os.path.join(G, "devices/g0130/image/verify.tsv")))
 hp = read(os.path.join(G, "vendors", "xgimi", "hal", "aidl-gmpf", "src", "org", "lumen", "projector", "panel",
                      "HbPictureRows.java"))
@@ -164,20 +164,20 @@ ok("hb app: the AI mode hands its write to the shared AI picture quality", "org.
 drv = read(os.path.join(G, "vendors", "xgimi", "modules", "lumen-aipq", "src", "org", "lumen", "aipq", "AiPqDriver.java"))
 ok("lumen-aipq: the AI default scene is ro.xgimi.default.aipq of the model file", 'PROP_RO = "ro.xgimi.default.aipq"' in drv)
 
-# ---- Z9X: added to the tar after the check and read back; the trapezoid lines stay once, in z9x_trapezoid.rc
+# ---- Z9X: added to the tar after the check and read back; the trapezoid lines stay once, in lumen_trapezoid.rc
 steps = read(os.path.join(G, "devices/g0082/image/steps.tsv"))
-add = "*\ttar_add\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\t644\n"
+add = "*\ttar_add\tsystem/etc/init/lumen_model_props.rc\tlumen_model_props.rc\t644\n"
 ok("z9x steps.tsv: the rc is added", add in steps)
 ok("z9x steps.tsv: proven before added", 0 <= steps.find("model_props.py\tcheck") < steps.find(add))
-ok("z9x steps.tsv: read back from the patched tar", "*\ttar_same\t{tar}\tsystem/etc/init/z9x_model_props.rc\tz9x_model_props.rc\n" in steps)
-trap = [l.split()[1:] for l in read(os.path.join(G, "devices/g0082/image/v1/z9x_trapezoid.rc")).split("\n") if l.strip().startswith("setprop ")]
+ok("z9x steps.tsv: read back from the patched tar", "*\ttar_same\t{tar}\tsystem/etc/init/lumen_model_props.rc\tlumen_model_props.rc\n" in steps)
+trap = [l.split()[1:] for l in read(os.path.join(G, "devices/g0082/image/v1/lumen_trapezoid.rc")).split("\n") if l.strip().startswith("setprop ")]
 # the '##trapezoid' block of the stock G0082 build.prop: the dumps check below proves it against every pinned stock
 # file where the dumps are, this copy holds the values on a host without them
 STOCK_TRAP = [["vendor.xgimi.hwc.aa", "true"], ["vendor.mstar.trapezoid.secure.enable", "1"],
               ["vendor.mstar.trapezoid.4K.enable", "1"], ["vendor.mstar.trapezoid.dual.gop.mode", "1"],
               ["vendor.mstar.trapezoid.video.gop", "0"], ["vendor.mstar.hwc.tcvideo.format", "1"],
               ["vendor.mstar.trapezoid.resolution.switch", "1"]]
-ok("z9x_trapezoid.rc: the seven stock trapezoid lines, values and order", trap == STOCK_TRAP)
+ok("lumen_trapezoid.rc: the seven stock trapezoid lines, values and order", trap == STOCK_TRAP)
 zlines = [l for f in IMAGES[1]["files"] for l in read(os.path.join(G, "devices/g0082/image", f)).split("\n")
           if l and not l.startswith("#")]
 ok("z9x: no trapezoid line set twice", not {k for k, _ in trap} & {x50_props.keyof(l) for l in zlines})
@@ -276,7 +276,7 @@ for im in IMAGES:
                 lines = [l.strip() for l in raw.decode("utf-8", "replace").split("\n")]
                 block = lines[lines.index("##trapezoid") + 1:]
                 block = [l for l in block[:block.index("")] if l and not l.startswith("#")] if "" in block else []
-                ok("z9x dumps: z9x_trapezoid.rc = the '##trapezoid' block of %s %s" % (w[0], w[1]),
+                ok("z9x dumps: lumen_trapezoid.rc = the '##trapezoid' block of %s %s" % (w[0], w[1]),
                    [l.split("=", 1) for l in block] == trap)
     else:
         print("note: no %s stock dumps here, the build host check runs in the recipe" % im["x"])

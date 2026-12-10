@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Client of the Z9xProjector SetupBridge (setup/bridge_api.md). Z9xSetup never talks to the HAL or
+ * Client of the LumenProjector SetupBridge (setup/bridge_api.md). LumenSetup never talks to the HAL or
  * to Bluetooth bonding itself: it only sends these named methods. There is no generic call; the
  * method set below is the whole surface, so no calibration or factory code is reachable from here.
  *
@@ -35,7 +35,7 @@ public final class Bridge {
     public static final int API = 1;
 
     public static final long TIMEOUT_MS = 1500;
-    /** set_launcher waits for RoleManager's callback inside Z9xProjector. */
+    /** set_launcher waits for RoleManager's callback inside LumenProjector. */
     public static final long LAUNCHER_TIMEOUT_MS = 6000;
 
     public static final String M_PING = "ping";

@@ -1,12 +1,12 @@
 # allowed_lumeninfo.tsv: the gmpf getters LumenInfo (support/apps/LumenInfo, org.lumen.info) may send on the Z9X HB
 # (goat_elegant) in addition to its rows of allowed.tsv. Design decision 2026-11-01 ("Lumen Info - разрешаю", the
-# list of the design notes "Чего нет"). A separate file because allowed.tsv is HbProjector's exact list (rule 6 of
-# tools/devices/check_aidl_hal.py: every row there must be a Call of HbProjector). Read only by the LumenInfo host
+# list of the design notes "Чего нет"). A separate file because allowed.tsv is LumenProjector's exact list (rule 6 of
+# tools/devices/check_aidl_hal.py: every row there must be a Call of LumenProjector). Read only by the LumenInfo host
 # test (support/apps/LumenInfo/test): every row must be a row of core.Hb.PLAN and of aidl_codes.tsv with the same method
 # and signature, none a BANNED / REVIEW row of banned.tsv, none in allowed.tsv, and every PLAN row must be in
 # allowed.tsv or here. DISPLAY 26 isPlayingHDRVideo of the maintainer's list is NOT here: banned.tsv has it BANNED
 # (P6-NoteA, Z9X IGmpf 194 forbidden); it stays out until its own decision.
-# A row HbProjector starts to send leaves this file for allowed.tsv, and LumenInfo keeps it as a row there: TV 153
+# A row LumenProjector starts to send leaves this file for allowed.tsv, and LumenInfo keeps it as a row there: TV 153
 # getHdmiHwConfig (2026-11-18, signal panel port row), DISPLAY 57 getOutputTimingInfo (2026-11-29, the HB player
 # start area check as stock xhplayer InputActivity.checkAndResetDisplayArea).
 #

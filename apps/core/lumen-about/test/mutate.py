@@ -21,7 +21,7 @@ COPY = ("apps/core", "apps/sdk", "apps/installer/assets", "apps/installer/src", 
         "apps/installer/app.layers", "apps/installer/lumen-about.files", "apps/app_dirs.tsv",
         "tools/devices", "apps/LumenProjector",   # check_repo assembles the HB manifest (core + patch)
         "devices", "vendors", "tools/base_patch", "tools/i18n",
-        "tools/sign/sign_play6.py")
+        "tools/sign/sign_play6.py", "tools/sign/sign_tar.py")
 MUTANTS = {
     # Lumen Installer takes the row texts in exactly its own languages (one language per screen)
     "installer_rows_lose_russian": ("apps/installer/lumen-about.files", "res/values-ru/lumen_strings_about.xml\n", ""),
@@ -141,8 +141,8 @@ MUTANTS = {
     "ru_english": (RU, '<string name="lumen_about_model_code">Код модели</string>',
                    '<string name="lumen_about_model_code">Model code</string>'),
     "ru_semicolon": (RU, '<string name="lumen_about_scan">', '<string name="lumen_about_scan">;'),
-    "g0155_no_module": ("vendors/xgimi/platforms/mt9681/app/X50Projector.layers", "module    lumen-about\n", ""),
-    "play6_no_screen": ("devices/g0058/app/Play6Projector.manifest.xml", 'android:name="org.lumen.about.XgimiSystemActivity"',
+    "g0155_no_module": ("vendors/xgimi/platforms/mt9681/app/LumenProjector.layers", "module    lumen-about\n", ""),
+    "play6_no_screen": ("devices/g0058/app/LumenProjector.manifest.xml", 'android:name="org.lumen.about.XgimiSystemActivity"',
                         'android:name="org.lumen.about.XgimiSystemScreen"'),
     "screen_not_redirect": ("apps/core/lumen-about/src/org/lumen/about/XgimiSystemActivity.java",
                             '.putExtra("section", PLACE)', '.putExtra("section", "general")'),
@@ -150,7 +150,8 @@ MUTANTS = {
                            "confirm(s(R.string.lumen_about_back), s(R.string.lumen_about_erases), s(R.string.lumen_continue)",
                            "confirm(s(R.string.lumen_about_back), null, s(R.string.lumen_continue)"),
     "fix_other_method": ("tools/base_patch/tvsettings_about/AboutFragment.java", 'LUMEN_ROWS = "rows"', 'LUMEN_ROWS = "list"'),
-    "fix_row_dropped": ("tools/base_patch/patches.tsv", "\ttvsettings_about\t", "\ttvsettings_about_off\t"),
+    "fix_row_dropped": ("tools/base_patch/patches.tsv", "\ttvsettings_about\tLcom/android/tv/settings/about/AboutFragment;\t60131f71",
+                        "\ttvsettings_about_off\tLcom/android/tv/settings/about/AboutFragment;\t60131f71"),
     "dsu_word_on_screen": (RU, '<string name="lumen_about_back_summary">', '<string name="lumen_about_back_summary">DSU '),
 }
 

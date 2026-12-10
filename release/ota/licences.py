@@ -76,6 +76,17 @@ COMPONENTS = {  # key: (name, SPDX licence, copyright / authors, source, licence
                 "https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay",
                 "apps/airplay/LICENSE, apps/airplay/NOTICE, apps/airplay/assets/licenses/",
                 "the whole app adapts GPL code, so all of it stays under the GPL"),
+    "clipguard": ("ClipGuard for Lumen OS (Store module)", "GPL-3.0-only",
+                  "ClipGuard by FenceMan (AVS Forum); ported to Lumen OS with his permission",
+                  "https://github.com/peterbiancardi-fenceman/ClipGuard-Media-Player",
+                  "apps/modules/clipguard/LICENSE, apps/modules/clipguard/NOTICE",
+                  "the module ports the DBLE model of ClipGuard, so all of it stays under the GPL"),
+    "lumen-hdr-kernel": ("Lumen HDR kernel module", "GPL-2.0-only", "Copyright (c) 2026 Kamal Muradov",
+                         "this repository, vendors/xgimi/modules/lumen-hdr-mt9681/kernel and its build tools "
+                         "tools/kt/src/main/kotlin/org/lumen/kt/hdr",
+                         "vendors/xgimi/modules/lumen-hdr-mt9681/kernel/LICENSE",
+                         "Lumen's own HDR10 tone curve as a Linux kernel module (the Lumen HDR Store module loads it): "
+                         "GPL-2.0 like the kernel it is loaded into; the rest of Lumen HDR is under the Lumen licence"),
     "xgimi-data": ("Values read from XGIMI stock firmware", "NOASSERTION", "XGIMI",
                    "stock firmware of the projectors", "",
                    "facts the code must match to work with the hardware (feature tables, EDID, model files) "
@@ -97,6 +108,10 @@ RULES = [(re.compile(rx), key) for rx, key in [
      r"\.xml$", "lucide"),
     (r"(^|/)res/drawable[^/]*/lumen_ic_[^/]+\.xml$", "material"),
     (r"^apps/airplay/", "airplay"),
+    (r"^apps/modules/clipguard/", "clipguard"),
+    (r"^vendors/[^/]+/modules/lumen-hdr-mt9681/kernel/", "lumen-hdr-kernel"),
+    # the scripts that control the module's build (tables header, Module.symvers, the load gate): GPL-2.0 with it
+    (r"^tools/kt/src/main/kotlin/org/lumen/kt/hdr/", "lumen-hdr-kernel"),
     (r"^apps/keyboard/(?:AndroidManifest\.xml|LICENSE|res/|src/com/android/)", "aosp"),
     (r"^apps/[^/]*Overlay/(?:AndroidManifest\.xml$|res/)", "aosp"),
     (r"^apps/overlays/framework/res/", "aosp"),

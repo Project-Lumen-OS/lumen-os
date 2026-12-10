@@ -123,7 +123,7 @@ public abstract class SetupBridge extends ContentProvider {
     protected abstract Bundle hardware(Context app, String method, String arg, Bundle x) throws Exception;
 
     /**
-     * Settings.Global device_name (read by Chromecast built-in and the framework; Z9xAirPlay 1.0 follows it
+     * Settings.Global device_name (read by Chromecast built-in and the framework; LumenAirPlay 1.0 follows it
      * through a ContentObserver unless the user saved an AirPlay-only name) and the Bluetooth adapter name
      * (BLUETOOTH_CONNECT, held). 1..32 printable characters after trimming.
      */

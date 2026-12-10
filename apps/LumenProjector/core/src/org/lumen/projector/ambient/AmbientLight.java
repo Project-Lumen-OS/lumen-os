@@ -52,7 +52,7 @@ import org.lumen.ui.theme.Theme;
  * HAL: IGmpf 177 read, 176(1..10) write, both existing Play6Gmpf methods, on p6-hal. Log tag P6Ambient.
  */
 public final class AmbientLight extends Panel {
-    static final String TAG = "P6Ambient";
+    static final String TAG = "LumenAmbient";
 
     /** Stock Settings.Global key and JSON (SystemUI SystemUtils.setAmbientLight / doubanfm AmbientBean). */
     public static final String GLOBAL_KEY = "ambient_light_data";

@@ -552,6 +552,34 @@ def restore_cases(c):
                                                                   % (at("6.15.19", "20260401-000000"), url),
                                                 "restore_stock": "G0082:v6.15.19>v6.15.19"})):
         check(dies(lambda: ic.restore_of(d, dict(ok, **edit))), "restore_of refuses " + what)
+    # a model on its own XGIMI line under its own stick name (Play 6 Speed Edition G0080: XN03C01 v1.1.10 beside the
+    # Play 6 G0058: XN03C), each model only with the files of its own name, build order per name
+    p6 = {"codename": "p", "models": ["G0058", "G0080"], "vendor_firmware": ["v1.7.116", "v1.8.127", "v1.1.10"]}
+    xc, xc01 = "XGIMI_DRAGONHEALTHY_XN03C.bin", "XGIMI_DRAGONHEALTHY_XN03C01.bin"
+    u116, u127 = at("1.7.116", "20251125-162039", xc), at("1.8.127", "20260410-175145", xc)
+    u110 = at("1.1.10", "20250516-135436", xc01)
+    p6ok = {"restore_file": xc + " G0080:" + xc01, "restore_files": "v1.7.116:5:%s v1.8.127:6:%s v1.1.10:7:%s" % (u116, u127, u110),
+            "restore_stock": "G0058:v1.7.116>v1.7.116,v1.8.127>v1.8.127 G0080:v1.1.10>v1.1.10"}
+    r6 = ic.restore_of(p6, p6ok)
+    check(r6["G0080"] == {"file": xc01, "files": [{"stock": "v1.1.10", "version": "v1.1.10", "size": 7, "url": u110}]}
+          and r6["G0058"]["file"] == xc and [f["version"] for f in r6["G0058"]["files"]] == ["v1.7.116", "v1.8.127"],
+          "restore_of: a model with its own stick name gets its own file, the others the first name")
+    later = dict(p6ok, restore_files="v1.7.116:5:%s v1.1.10:7:%s" % (u116, at("1.1.10", "20260601-000000", xc01)),
+                 restore_stock="G0058:v1.7.116>v1.7.116 G0080:v1.1.10>v1.1.10")
+    check(not dies(lambda: ic.restore_of(p6, later)), "restore_of: the build order is checked per stick name")
+    for what, edit in (
+            ("a model offered another model's file", {"restore_stock": "G0058:v1.7.116>v1.7.116 G0080:v1.1.10>v1.7.116"}),
+            ("a model offered the file of the other name", {"restore_stock": "G0058:v1.1.10>v1.1.10"}),
+            ("an own name for a code of another projector", {"restore_file": xc + " G0130:" + xc01}),
+            ("an own name twice", {"restore_file": xc + " G0080:" + xc01 + " G0080:" + xc01}),
+            ("an own name equal to the first", {"restore_file": xc + " G0080:" + xc}),
+            ("an odd own name", {"restore_file": xc + " G0080:update.bin"}),
+            ("a file of no listed name", {"restore_file": xc}),
+            ("an unused file of no listed name", {"restore_files": p6ok["restore_files"] + " v1.9.1:8:"
+                                                   + at("1.9.1", "20260601-000000", "XGIMI_DRAGONHEALTHY_XN03D.bin")})):
+        check(dies(lambda: ic.restore_of(p6, dict(p6ok, **edit))), "restore_of refuses " + what)
+    check(dies(lambda: ic.restore_of(d, dict(ok, restore_file=stick + " G0130:XGIMI_GOATELEGANT_XR03D.bin"))),
+          "restore_of refuses an own name for a code the entry does not have")
     z = copy.deepcopy(next(e for e in c["models"] if e["model"] == "G0082"))
     for what, edit in (("a file off XGIMI's server", lambda r: r["files"][0].update(url="https://example.com/x/" + r["file"])),
                        ("a string size", lambda r: r["files"][0].update(size="5")),
@@ -681,10 +709,10 @@ def trial_cases(c, t):
 def reader_cases(t, mk):
     """the reader lookup over HTTP ranges against mkfs.erofs images, its readers.json cache and record"""
     imgs = {}
-    for name, files in (("shared", ("system/etc/z9x/z9x_blobs.sh", "system/etc/z9x/blobs.conf")),
+    for name, files in (("shared", ("system/etc/z9x/lumen_blobs.sh", "system/etc/z9x/blobs.conf")),
                         ("x50", ("system/etc/z9x/x50_blobs.sh", "system/etc/z9x/blobs_stock_dsu.sh")),
                         ("both", ("system/etc/z9x/blobs_stock_dsu.sh", "system/etc/z9x/blobs.conf")),
-                        ("none", ("system/etc/z9x/z9x_blobs.sh", "system/etc/init/z9x_blobs.rc")),
+                        ("none", ("system/etc/z9x/lumen_blobs.sh", "system/etc/init/lumen_blobs.rc")),
                         ("noprop", ("system/etc/z9x/blobs.conf",))):
         src = t / ("rd_" + name)
         for f in files + (() if name == "noprop" else ("system/build.prop",)):

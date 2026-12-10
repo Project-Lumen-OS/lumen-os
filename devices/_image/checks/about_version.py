@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """about_version.py: the Lumen OS version row of Settings > About, one rule for every image.
 
-TvSettings shows ro.lineage.display.version in the row the overlay Z9xLineagePlatformOverlay names Lumen OS version.
+TvSettings shows ro.lineage.display.version in the row the overlay LumenLineagePlatformOverlay names Lumen OS version.
 Every image shows its own release name there, the value of ro.lumen.version, followed by the maintainer:
 "1.0.10-beta13 (kmuradoff)". The Z9X 1.0.9 base that the X50 family images start from carries "1.0.9 (kmuradoff)",
 so an image recipe that forgets the row shows the base's version (X50 beta13 did).

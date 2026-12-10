@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import android.Manifest;
+import android.bluetooth.BluetoothDevice;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.util.Log;
+
+import org.lumen.menu.BtPairStep;
+import org.lumen.projector.R;
+import org.lumen.projector.ui.NavRow;
+import org.lumen.projector.ui.Page;
+import org.lumen.projector.ui.TextRow;
+import org.lumen.projector.ui.Theme;
+
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Bluetooth pairing requests while a panel of ours is on screen, on every model (one class, both window hosts): the
+ * menu answers the request on its own page instead of leaving Android's prompt behind its window (rule and evidence:
+ * org.lumen.menu.BtPairStep). The receiver runs right after lumen-remote's (its RemotePairing takes the remote it is
+ * bonding at SYSTEM_HIGH_PRIORITY and stops the broadcast) and before the base's TvSettings receiver (priority 0); it
+ * stops the broadcast only for a request the menu shows. Only the Bluetooth stack may send it (BLUETOOTH_PRIVILEGED).
+ * The page: the stock title "«name» requests Bluetooth pairing", the code where there is one, Pair and Cancel (stock
+ * newsettings BluInputPairDialog texts); BACK, HOME or the panel closing before Pair cancel the bond process, as the
+ * base's prompt does when it is left.
+ */
+final class BtPairing {
+    private static final String TAG = "LumenBtPair";
+    /** Right after lumen-remote's RemotePairing (IntentFilter.SYSTEM_HIGH_PRIORITY), before TvSettings (0). */
+    static final int PRIORITY = IntentFilter.SYSTEM_HIGH_PRIORITY - 1;
+
+    /** The menu's part. */
+    interface Host {
+        /** the menu panel itself is on screen with its pages (not the brightness bar) */
+        boolean menuShown();
+
+        /** another panel of ours is on screen (game menu, power menu, brightness bar) */
+        boolean otherPanelShown();
+
+        /** closes whatever panel of ours is shown */
+        void closePanels();
+
+        void push(Page p);
+
+        /** pops {@code p} when it is the page shown */
+        void back(Page p);
+    }
+
+    private final Context app;
+    private final Host host;
+    private BtPairStep.Pending pending;
+    private Page page;
+
+    BtPairing(Context c, Host host) {
+        this.app = c.getApplicationContext();
+        this.host = host;
+    }
+
+    /** Starts listening (once, for the life of the menu). */
+    void listen() {
+        try {
+            IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_PAIRING_REQUEST);
+            f.setPriority(PRIORITY);
+            app.registerReceiver(requests, f, Manifest.permission.BLUETOOTH_PRIVILEGED, null, Context.RECEIVER_EXPORTED);
+            app.registerReceiver(bonds, new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED),
+                    Manifest.permission.BLUETOOTH_PRIVILEGED, null, Context.RECEIVER_EXPORTED);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "listen: " + e);
+        }
+    }
+
+    private final BroadcastReceiver requests = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            try {
+                BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
+                int variant = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, BluetoothDevice.ERROR);
+                int key = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_KEY, BluetoothDevice.ERROR);
+                if (d == null) return;
+                BtPairStep.Way w = BtPairStep.way(host.menuShown(), host.otherPanelShown(), variant, key);
+                Log.i(TAG, "request " + d.getAddress() + " variant " + variant + ": " + w);
+                if (w == BtPairStep.Way.MENU) {
+                    if (isOrderedBroadcast()) abortBroadcast();          // no prompt behind the menu
+                    show(d, BtPairStep.plan(variant, key));
+                } else if (w == BtPairStep.Way.CLOSE_PANEL) {
+                    host.closePanels();                                  // Android's prompt in front, with the keys
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "request: " + e);
+            }
+        }
+    };
+
+    private final BroadcastReceiver bonds = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            try {
+                BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
+                int state = i.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.ERROR);
+                BtPairStep.Pending p = pending;
+                if (d == null || p == null || !p.ends(d.getAddress(), state)) return;
+                Log.i(TAG, "bond " + d.getAddress() + " state " + state + ": page closes");
+                close(p);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "bond: " + e);
+            }
+        }
+    };
+
+    /** The request's page on top of the menu (a page of the same request before it is replaced, never cancelled). */
+    private void show(BluetoothDevice d, BtPairStep.Plan plan) {
+        BtPairStep.Pending old = pending;
+        if (old != null) {
+            old.replacedBy(d.getAddress());
+            close(old);                    // another device's open request is cancelled by its page going
+        }
+        BtPairStep.Pending p = new BtPairStep.Pending(d.getAddress(), plan);
+        BtPairStep.Bond bond = bond(d);
+        String name = BtPage.name(d);
+        Page pg = new Page(app.getString(R.string.lumen_m_bt_pair_request, name));
+        if (plan.text == BtPairStep.Text.CHECK_CODE) pg.add(new TextRow(app, app.getString(R.string.lumen_m_bt_pair_confirm, name)));
+        if (plan.text == BtPairStep.Text.TYPE_CODE) pg.add(new TextRow(app, app.getString(R.string.lumen_m_bt_pair_type)));
+        if (!plan.code.isEmpty()) pg.add(new TextRow(app, plan.code, Theme.PANEL_TITLE, Theme.TEXT));
+        if (plan.pairRow) {
+            pg.add(new NavRow(app, app.getString(R.string.lumen_m_bt_pair), () -> {
+                if (p.pair(bond)) close(p);
+            }).setChevron(false));
+        }
+        pg.add(new NavRow(app, app.getString(R.string.lumen_m_cancel), () -> {
+            p.cancel(bond);
+            close(p);
+        }).setChevron(false));
+        pg.setInitialFocus(pg.rows().size() - (plan.pairRow ? 2 : 1));     // Pair, else the only row: Cancel
+        pg.setOnShown(() -> p.shown(bond));
+        pg.setOnHidden(() -> {
+            p.left(bond);                  // BACK, HOME, auto-hide: unanswered = cancelled
+            if (pending == p) {
+                pending = null;
+                page = null;
+            }
+        });
+        pending = p;
+        page = pg;
+        host.push(pg);
+    }
+
+    /** Closes the page of {@code p} when it is the page shown. */
+    private void close(BtPairStep.Pending p) {
+        if (pending != p || page == null) return;
+        Page pg = page;
+        pending = null;
+        page = null;
+        host.back(pg);
+    }
+
+    /** The stack calls of one device (system APIs; BLUETOOTH_PRIVILEGED for the confirmation and the cancel). */
+    private static BtPairStep.Bond bond(BluetoothDevice d) {
+        return new BtPairStep.Bond() {
+            @Override public void confirm() {
+                try {
+                    Log.i(TAG, "confirm " + d.getAddress() + ": " + d.setPairingConfirmation(true));
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "confirm " + d.getAddress() + ": " + e);
+                }
+            }
+
+            @Override public void pin(String code) {
+                try {                      // the base's setPin(String) sends the same UTF-8 bytes
+                    Log.i(TAG, "pin " + d.getAddress() + ": " + d.setPin(code.getBytes(StandardCharsets.UTF_8)));
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "pin " + d.getAddress() + ": " + e);
+                }
+            }
+
+            @Override public void cancel() {
+                try {
+                    Log.i(TAG, "cancel " + d.getAddress() + ": " + d.cancelBondProcess());
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "cancel " + d.getAddress() + ": " + e);
+                }
+            }
+        };
+    }
+}

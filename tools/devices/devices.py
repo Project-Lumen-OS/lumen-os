@@ -353,7 +353,7 @@ def vendor_conf(path):
 
 
 def app_name(root, folder):
-    """The app a folder builds: its row of apps/app_dirs.tsv (X50Projector = apps/LumenProjector/host/activity), else
+    """The app a folder builds: its row of apps/app_dirs.tsv (LumenProjector = apps/LumenProjector/host/activity), else
     the app its own recipe app.layers names (apps/keyboard: LumenKeyboard), else the folder's name."""
     p = os.path.join(root, "apps", "app_dirs.tsv")
     if os.path.isfile(p):

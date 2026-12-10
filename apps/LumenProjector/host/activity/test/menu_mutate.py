@@ -4,7 +4,7 @@
 gate (light level, iris and dynamic black only where the model's stock has them, StockLight, no ambient light / laser current call, the boost setter only as the stock Boost step, eye protection
 only through the stock user-row calls, HDMI rows only on HDMI, ALLM only in Auto, the stock confirmations, profile =
 adapter) and must turn the fast suite red: X50FeaturesTest, ProPictureTest, ColorTest, check_aidl_hal on the
-X50Projector sources and the lumen-menu snapshots of the MT9681 family profiles. Works on a scratch copy of the tree
+LumenProjector sources and the lumen-menu snapshots of the MT9681 family profiles. Works on a scratch copy of the tree
 (scratch_tree.py), never in place.
   [MUT_SHARD=I/N] python3 apps/LumenProjector/host/activity/test/menu_mutate.py [NAME_PREFIX]
 The unmutated run compiles once (javac, and the warm javac of test/WarmJavac.java, which must give the same bytes); a
@@ -40,7 +40,7 @@ EYEROWS = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50EyeRows.
 MENU = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Menu.java"
 GMPF = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Gmpf.java"
 GMPFC = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/GmpfCall.java"   # the allow list (top-level enum)
-ALLOW = "devices/g0111/research/allowed_x50projector.tsv"
+ALLOW = "devices/g0111/research/allowed_lumenprojector.tsv"
 P0111 = "devices/g0111/menu.json"
 P0100 = "devices/g0100/menu.json"
 P0062 = "devices/h0062/menu.json"
@@ -432,7 +432,7 @@ MUTANTS = [
 LAYER = r'''set -u
 cd "$G"
 # the app as its recipe layers it: the activity host with the MT9681 HAL adapter's sources
-V=$O/g/apps/X50Projector
+V=$O/g/apps/LumenProjector
 mkdir -p "$V" && for f in "$PWD"/* "$PWD"/apps/*; do [ -e "$O/g/${f#"$PWD"/}" ] || ln -s "$f" "$O/g/${f#"$PWD"/}"; done && cp -R apps/LumenProjector/host/activity/. "$V/" && cp -R vendors/xgimi/hal/mt9681-aidl/src/. "$V/src/"
 '''
 L = "apps/LumenProjector/host/activity/test"
@@ -538,7 +538,7 @@ def suite(baseline=False):
             return 8
         view = r.stdout.strip()
         subprocess.run(["sh", "-c", LAYER], env=dict(os.environ, G=view, O=o), check=False)
-        v = os.path.join(o, "g/apps/X50Projector")
+        v = os.path.join(o, "g/apps/LumenProjector")
         s = os.path.join(v, "src/org/lumen/x50/projector")
         # the compile list of test/run.sh (test/javac_main.txt)
         main = os.path.join(o, "main.txt")
@@ -551,11 +551,11 @@ def suite(baseline=False):
             os.path.join(view, "apps/core/lumen-menu/test/MenuSnapshot.java")]
         menu_key = key(menu_files, o)
         rc = 0
-        # check_aidl_hal on the X50Projector sources
+        # check_aidl_hal on the LumenProjector sources
         if run([sys.executable, "-B", "tools/devices/check_aidl_hal.py", "--app", v, "--codes",
                 "devices/g0111/research/aidl_codes.tsv", "--banned", "devices/g0130/research/banned.tsv", "--allowed",
-                "devices/g0111/research/allowed_x50projector.tsv", "--module", "vendors/xgimi/modules/lumen-hal",
-                "--unbanned", "devices/g0111/research/unbanned_x50projector.tsv",
+                "devices/g0111/research/allowed_lumenprojector.tsv", "--module", "vendors/xgimi/modules/lumen-hal",
+                "--unbanned", "devices/g0111/research/unbanned_lumenprojector.tsv",
                 "--codes-iface", "vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv"], view, os.path.join(o, "a.log")) != 0:
             rc = 3
             if not baseline:

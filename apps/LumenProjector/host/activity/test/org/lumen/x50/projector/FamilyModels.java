@@ -7,7 +7,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The models the X50Projector app is built for (family mt9681), from the registry: tools/devices/layered.py --members
+/** The models the LumenProjector app is built for (family mt9681), from the registry: tools/devices/layered.py --members
  *  and each model's models= key. A test that checks every model takes its list here, so a new model is checked
  *  without editing a test (system property lumen.gsi of test/run.sh, else the working folder). */
 final class FamilyModels {

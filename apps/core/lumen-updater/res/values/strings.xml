@@ -83,7 +83,7 @@
     <string name="done_ok_title">Updated to Lumen OS %1$s</string>
     <string name="done_rollback_title">The update could not start</string>
     <string name="done_rollback_body">Lumen OS %1$s was restored. Nothing was lost.</string>
-    <!-- the update runs, but the boot gate's check after it found a problem (z9x_ota.sh: sys.z9x.ota=unhealthy,
+    <!-- the update runs, but the boot gate's check after it found a problem (lumen_ota_v1.sh: sys.z9x.ota=unhealthy,
          no way back any more); %1$s of done_unhealthy_body = one of the why_* phrases below -->
     <string name="done_unhealthy_title">Lumen OS %1$s is running</string>
     <string name="done_unhealthy_body">A check after the update found a problem: %1$s. If something does not work, use the installer’s rescue. Your data stays.</string>

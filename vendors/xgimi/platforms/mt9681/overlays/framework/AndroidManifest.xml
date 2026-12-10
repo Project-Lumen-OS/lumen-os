@@ -5,7 +5,7 @@
      /system/product/overlay, which has no overlay config.xml, so static overlays on "android" are ordered by priority
      and this one wins (its res/xml/global_keys.xml replaces the base file as a whole; its two config values replace
      the base ones).
-     Install: /system/product/overlay/X50PowerOverlay.apk (root 0644 system_file) by devices/g0111/image/compose_x50.sh
+     Install: /system/product/overlay/LumenPowerOverlay.apk (root 0644 system_file) by devices/g0111/image/compose_x50.sh
      and devices/g0155/image/compose_rs30.sh.
      Signed with the device's platform key (tools/devices/build_apps.sh CODENAME); a preinstalled overlay on the product
      partition passes the overlayable policy of framework-res (no <overlayable> for these resources).

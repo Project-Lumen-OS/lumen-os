@@ -15,7 +15,7 @@ import android.os.Bundle;
  * 2026-11-24, so this only asks the projector app to show that page and closes. No screen of its own.
  */
 public class SettingsActivity extends Activity {
-    private static final String TAG = "Z9xHdmiSettings";
+    private static final String TAG = "LumenHdmiSettings";
     /** The projector apps' menu request (Lumen Home's tiles send the same), with the menu place as "section". */
     static final String SHOW_PANEL = "org.lumen.projector.action.SHOW_PANEL";
     static final String PAGE = "settings.hdmi";

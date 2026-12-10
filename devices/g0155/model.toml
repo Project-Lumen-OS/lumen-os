@@ -28,7 +28,7 @@ models = 'G0155'
 vendor_firmware = 'v1.1.42'
 # the X50 family's apps (apps/X50*) under its own recipes (devices/g0155/app); none is RS30 only. Lumen Home and the
 # screen mirroring receiver with its Wi-Fi Direct overlay are the shared apps, built from source on the g0155 key, and
-# so is Lumen Setup (Z9xSetup, the first start: remote, language, Wi-Fi, time zone, picture, then provisioned)
+# so is Lumen Setup (LumenSetup, the first start: remote, language, Wi-Fi, time zone, picture, then provisioned)
 app_prefix = 'Rs30'
 installer_id = 'rs30'
 
@@ -41,7 +41,7 @@ installer_id = 'rs30'
 # Variants: net = the trial image (needs the stage), unsigned = the same tree without the stage (base test keys, no
 # Lumen app: a build check of the host side, never for a unit). Since t3 the image also carries the shared apps of the
 # other Lumen images: Lumen Home (the one HOME), screen mirroring (LumenMiracast + LumenWifiP2pOverlay) and AirPlay
-# (since 2026-11-21 built from this tree with the casting screen, signed_stage/apps). Since beta3 Lumen Setup (Z9xSetup) runs the first start and
+# (since 2026-11-21 built from this tree with the casting screen, signed_stage/apps). Since beta3 Lumen Setup (LumenSetup) runs the first start and
 # provisions the device, as on the X50, the HB and the Play 6 (TvProvision goes in the signed variants).
 codename = { fact = 'codename' }
 model = { fact = 'model' }
@@ -89,7 +89,9 @@ hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibr
 # so a concurrent copying boot image would make odrefresh compile before zygote).
 product = 'gsi_tv_arm'
 targets = 'systemimage apksigner'
-patches = 'kernel-compat sf tvinput input bt settings codec2'
+# hdmi: the HDMI framework patches (lineage/patches/hdmi) built into the base, in place of the services.jar swap the
+# images made over the old base (tools/base_patch framework=), as lineage/bases/arm64 does.
+patches = 'kernel-compat sf tvinput input bt-sbc48k bt settings codec2 hdmi'
 dexpreopt = 'boot-and-system-server'
 uffd_gc = 'true'
 out = 'separate'

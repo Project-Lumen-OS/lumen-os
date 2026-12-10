@@ -39,7 +39,7 @@ public final class DreamDefaultTest {
         ok(!DreamDefault.newDefault(CLOCK, installed), "default an installed dream: kept");
 
         // screensaver_components: only old defaults / missing dreams are replaced; empty stays empty
-        ok(!DreamDefault.newActive(null, installed), "active unset: left to the fallback and Z9xProjector");
+        ok(!DreamDefault.newActive(null, installed), "active unset: left to the fallback and LumenProjector");
         ok(!DreamDefault.newActive("  ", installed), "active blank: left alone");
         ok(DreamDefault.newActive(COLORS, installed), "active BasicDreams Colors -> gallery");
         ok(DreamDefault.newActive(COLORS + "," + BACKDROP, installed), "active list of old defaults -> gallery");
@@ -58,6 +58,15 @@ public final class DreamDefaultTest {
                 "active deskclock default -> gallery");
 
         eq(DreamDefault.normalize("a.b/.C"), "a.b/a.b.C", "normalize short class");
+
+        // the Gallery is what DreamManager starts: the first entry, else the default while the list names nothing
+        ok(DreamDefault.galleryActive(GALLERY, null), "active list = the Gallery: running");
+        ok(DreamDefault.galleryActive(GALLERY + "," + CLOCK, CLOCK), "the Gallery first in the list: running");
+        ok(!DreamDefault.galleryActive(CLOCK + "," + GALLERY, GALLERY), "another dream first: not the Gallery");
+        ok(DreamDefault.galleryActive(null, GALLERY), "empty list, default the Gallery: running (its photos must come)");
+        ok(DreamDefault.galleryActive("  ", "org.lumen.home/.photos.GalleryDreamService"), "blank list, short default: running");
+        ok(!DreamDefault.galleryActive(null, COLORS), "empty list, another default: not the Gallery");
+        ok(!DreamDefault.galleryActive(null, null), "nothing at all: not the Gallery");
         eq(DreamDefault.normalize(" a.b/x.Y "), "a.b/x.Y", "normalize trims");
         eq(DreamDefault.normalize("/x.Y"), null, "normalize no package");
         eq(DreamDefault.normalize("a.b/"), null, "normalize no class");

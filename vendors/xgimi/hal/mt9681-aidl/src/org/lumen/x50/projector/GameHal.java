@@ -6,7 +6,7 @@ package org.lumen.x50.projector;
  * by {@link Gmpf}, faked by test/GameTest. Plain Java, no Android type. Public because the shared game menu's adapter
  * (org.lumen.projector.panel.X50GameIo, in the module's package) drives it through {@link GameSequences} on the x50-hal
  * thread ({@link GameBridge}). Stock caller of every method, with file and line: devices/g0111/stock analysis;
- * each is a row of devices/g0111/research/allowed_x50projector.tsv with its argument range.
+ * each is a row of devices/g0111/research/allowed_lumenprojector.tsv with its argument range.
  */
 public interface GameHal {
     /** The stock "src" argument: xhplayer TV.inputToInt maps HDMI1..3TVINPUTSERVICE to 1..3 (the X50 has three). */

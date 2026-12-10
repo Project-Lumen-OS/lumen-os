@@ -21,7 +21,7 @@ import android.view.Surface;
 
 /** Main thread only. */
 final class HlsPlayer {
-    private static final String TAG = "Z9xAirPlay.Hls";
+    private static final String TAG = "LumenAirPlay.Hls";
     private static final long REPORT_MS = 250;
 
     interface Listener {

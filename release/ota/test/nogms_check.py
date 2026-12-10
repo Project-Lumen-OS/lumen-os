@@ -40,7 +40,7 @@ def clean_members():
         "system/etc/sysconfig/z9x.xml": SYSCONFIG,
         "system/etc/permissions/privapp-permissions-lineage-atv.xml":
             b'<permissions><privapp-permissions package="com.google.android.tvlauncher" /></permissions>\n',
-        "system/etc/init/z9x_ota.rc": b"on post-fs-data\n    exec -- /system/bin/true\n",
+        "system/etc/init/lumen_ota_v1.rc": b"on post-fs-data\n    exec -- /system/bin/true\n",
     }
 
 

@@ -36,6 +36,10 @@ served by lumen_stats.py on the same port, behind the same nginx and Cloudflare)
 There is no way to read reports over HTTP. They are read over ssh only:
     lumen_reports.py list [DAYS]    newest first: code, received (UTC), kind, model, version, size
     lumen_reports.py show CODE      metadata, the file list and summary.txt of one report
+    lumen_reports.py log CODE TAG.. the lines of logcat.txt (and logcat_crash.txt) whose log tag is one of TAG, in its
+                                    new name or the old one (Lumen OS 2.0 renamed the tags by function: Z9xPanel,
+                                    X50Eye, HbMenu, P6Hal ... are LumenPanel, LumenEye, LumenMenu, LumenHal; projectors
+                                    in the field send the old ones until they update)
     lumen_reports.py cat CODE       the zip on stdout
     lumen_reports.py rm CODE        delete one report
     lumen_reports.py prune          retention and size cap now (the server also prunes every hour)
@@ -666,6 +670,37 @@ def summary_of(zip_path, limit=12000):
         return [], ""
 
 
+# the log tags of Lumen's apps before the rename by function (tools/rename/names.tsv `tag` and `apk` rows: a family
+# prefix, then the function; JMGO and Play 6 had their own prefix) and after it (Lumen + the function)
+OLD_TAG_RE = re.compile(r"^(?:Play6|Z9x|X50|Hb|P6|Jmgo)(?=[A-Z0-9]|$)")
+# a threadtime logcat line: date time pid tid level tag: message
+LOG_LINE_RE = re.compile(r"^\S+\s+\S+\s+\d+\s+\d+\s+[VDIWEFA]\s+(.+?)\s*: ")
+
+
+def canonical_tag(tag):
+    """The tag's name by function: an old family tag (Z9xPanel, X50Eye, HbMenu, P6Hal, JmgoHal) as the new one."""
+    return OLD_TAG_RE.sub("Lumen", tag.strip(), count=1)
+
+
+def log_lines(zip_path, tags, names=("logcat.txt", "logcat_crash.txt"), limit=64 << 20):
+    """The logcat lines of a report whose tag is one of TAGS, old and new names alike (capped read per member)."""
+    want = {canonical_tag(t) for t in tags}
+    out = []
+    try:
+        with zipfile.ZipFile(zip_path) as z:
+            for n in names:
+                if n not in z.namelist():
+                    continue
+                with z.open(n) as fh:
+                    for raw in fh.read(limit).decode("utf-8", "replace").splitlines():
+                        m = LOG_LINE_RE.match(raw)
+                        if m and canonical_tag(m.group(1)) in want:
+                            out.append(raw)
+    except (zipfile.BadZipFile, OSError, KeyError, NotImplementedError, RuntimeError):
+        pass
+    return out
+
+
 def cli(argv, root):
     store = Store(root, b"")
     cmd = argv[0] if argv else "list"
@@ -699,6 +734,14 @@ def cli(argv, root):
                 print(json.dumps(json.load(f), indent=1, sort_keys=True))
             names, s = summary_of(z)
             print("\nfiles:\n  " + "\n  ".join(names) + "\n\nsummary.txt:\n" + s)
+        return 0
+    if cmd == "log" and len(argv) >= 3:
+        z = store.find(argv[1])
+        if not z:
+            print("no report %s" % argv[1], file=sys.stderr)
+            return 1
+        for line in log_lines(z, argv[2:]):
+            print(line)
         return 0
     if cmd == "prune":
         print("removed %d" % store.prune(time.time()))

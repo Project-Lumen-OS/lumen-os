@@ -158,7 +158,7 @@ MUTANTS = [
      'HalCodes.TV_GET_HDR_TYPE, "getSignalStatus"'),
     ('X50 table row of another code', 'devices/g0111/hal/codes.tsv', 'TV_GET_SIGNAL_STATUS\t106\t', 'TV_GET_SIGNAL_STATUS\t107\t'),
     ('X50 generated constant of another code', XA + 'HalCodes.java', 'TV_GET_SIGNAL_STATUS = 106;', 'TV_GET_SIGNAL_STATUS = 107;'),
-    ('X50 recipe without the module', 'vendors/xgimi/platforms/mt9681/app/X50Projector.layers', 'module    lumen-hdmi\n', ''),
+    ('X50 recipe without the module', 'vendors/xgimi/platforms/mt9681/app/LumenProjector.layers', 'module    lumen-hdmi\n', ''),
     ('a per-app relink copy again', 'apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java',
      'public final class GmpfRelinkHost', 'final class HdmiRelinkCopy { }\npublic final class GmpfRelinkHost'),
     ('relink without the tvinput check', R, 'if (!HdmiLink.relinkNow(noPictureMs, onMs, awake(), streaming, sSessionRelinks, sBootRelinks)) {',
@@ -278,7 +278,7 @@ MUTANTS = [
 
 COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar', 'apps/core/lumen-testkit/javac_cache.sh'] + [
     '%s.layers' % r for r in (
-        'devices/g0082/app/Z9xProjector', 'devices/g0130/app/HbProjector', 'vendors/xgimi/platforms/mt9681/app/X50Projector',
+        'devices/g0082/app/LumenProjector', 'devices/g0130/app/LumenProjector', 'vendors/xgimi/platforms/mt9681/app/LumenProjector',
     )]
 
 

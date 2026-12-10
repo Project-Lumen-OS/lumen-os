@@ -47,7 +47,7 @@ import java.util.ArrayList;
  * Main thread only (every public method checks and re-posts if needed where noted).
  */
 public final class OverlayHost implements KeyTools.Host {
-    private static final String TAG = "Z9xOverlay";
+    private static final String TAG = "LumenOverlay";
     /** A panel back from aside that has not got the window focus again by then closes (another window keeps it). */
     static final long BACK_FOCUS_MS = 1_000;
     private static OverlayHost sInstance;
@@ -170,7 +170,7 @@ public final class OverlayHost implements KeyTools.Host {
             root.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
             WindowManager.LayoutParams lp = p.onCreateLayoutParams(app);
-            lp.setTitle("Z9x" + p.getClass().getSimpleName());
+            lp.setTitle("Lumen" + p.getClass().getSimpleName());
             p.host = this;
             p.root = root;
             p.showSerial++;

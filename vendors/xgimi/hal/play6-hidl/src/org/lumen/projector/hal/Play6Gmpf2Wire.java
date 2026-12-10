@@ -18,7 +18,7 @@ import org.lumen.hal.gmpf.GmpfWire;
 final class Play6Gmpf2Wire implements GmpfWire<Integer> {
     static final String IGMPF2 = "xgimi.hardware.gmpf@1.0::IGmpf2";
     private static final String IBASE = "android.hidl.base@1.0::IBase";
-    private static final String TAG = "Z9xGmpf";
+    private static final String TAG = "LumenGmpf";
     private static final int CHAIN_HEADER = 16, CHAIN_SIZE_AT = 8, HASH_SIZE = 32, CHAIN_MAX = 8;
 
     private final HidlWire hidl = new HidlWire(IGMPF2, true);

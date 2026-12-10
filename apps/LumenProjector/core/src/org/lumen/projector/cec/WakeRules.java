@@ -15,11 +15,11 @@ public final class WakeRules {
     /** After a wake, the app's &lt;System Audio Mode Request&gt; for "Turn on the soundbar with the projector". */
     public static final long AVR_ON_DELAY_MS = 4_000;
     /**
-     * The init file of the wake reason helper (overlay/v1/z9x_power_cec.rc): its oneshot service z9x_power_wake copies
+     * The init file of the wake reason helper (overlay/v1/lumen_power_cec.rc): its oneshot service z9x_power_wake copies
      * the PM51 wake source name (/sys/mtk_pm/wakeup_reason/name, root only) into a property. Images of the families
      * whose stock kernel has that node ship it with its script.
      */
-    public static final String WAKE_HELPER_RC = "/system/etc/init/z9x_power_cec.rc";
+    public static final String WAKE_HELPER_RC = "/system/etc/init/lumen_power_cec.rc";
     static final String WAKE_HELPER_SERVICE = "z9x_power_wake";
 
     private WakeRules() {}

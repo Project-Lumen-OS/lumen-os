@@ -52,13 +52,13 @@ checks() {  # ROOT: every rule on that tree, one line per broken rule, nothing o
   # its privileged permissions, the setup role (HOME 10, nothing else at 10 or at Lumen Home's priority), TvProvision
   # removed after the launcher and checked gone there, kept in the unsigned build check
   apps=$(python3 -B "$R/tools/devices/devices.py" --root "$R" get g0155 apps)
-  echo " $apps " | grep -q " Z9xSetup " || echo "setup: Z9xSetup is not a g0155 app"
-  echo " $(sed -n 's/^apps=//p' "$B") " | grep -q " Z9xSetup " || echo "setup: Z9xSetup is not in build.conf apps"
+  echo " $apps " | grep -q " LumenSetup " || echo "setup: LumenSetup is not a g0155 app"
+  echo " $(sed -n 's/^apps=//p' "$B") " | grep -q " LumenSetup " || echo "setup: LumenSetup is not in build.conf apps"
   grep -qE "^overlays=.* platform/image/etc/privapp-permissions-setup.xml( |$)" "$B" || echo "setup: its privileged permissions are not staged"
-  grep -qxF $'!unsigned\tplace\tsigned_stage/apps/Z9xSetup.apk\t{sys}/priv-app/Z9xSetup/Z9xSetup.apk\t0644\t0\t0\t{LABEL}' "$S" || echo "setup: Lumen Setup is not installed"
-  grep -qxF $'!unsigned\tsame\t{mn}/system/priv-app/Z9xSetup/Z9xSetup.apk\tsigned_stage/apps/Z9xSetup.apk' "$S" || echo "setup: Lumen Setup is not checked in the image"
+  grep -qxF $'!unsigned\tplace\tsigned_stage/apps/LumenSetup.apk\t{sys}/priv-app/LumenSetup/LumenSetup.apk\t0644\t0\t0\t{LABEL}' "$S" || echo "setup: Lumen Setup is not installed"
+  grep -qxF $'!unsigned\tsame\t{mn}/system/priv-app/LumenSetup/LumenSetup.apk\tsigned_stage/apps/LumenSetup.apk' "$S" || echo "setup: Lumen Setup is not checked in the image"
   grep -qxF $'!unsigned\tplace\tprivapp-permissions-setup.xml\t{sys}/etc/permissions/privapp-permissions-z9xsetup.xml\t0644\t0\t0\t{LABEL}' "$S" || echo "setup: its privileged permissions are not installed"
-  grep -qF $'\tpriv-app/Z9xSetup/Z9xSetup.apk:org.lumen.setup:setup\t' "$S" || echo "setup: no setup role check"
+  grep -qF $'\tpriv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup\t' "$S" || echo "setup: no setup role check"
   k=$(row remove debloat_launcher.txt '{sys}'); r=$(row rm '{sys}/product/priv-app/TvProvision')
   grep -qxF $'!unsigned\trm\t{sys}/product/priv-app/TvProvision' "$S" && [ -n "$k" ] && [ "$r" -gt "$k" ] || echo "setup: TvProvision stays next to Lumen Setup"
   grep -qE $'^[*u][a-z]*\trm\t[{]sys[}]/product/priv-app/TvProvision' "$S" && echo "setup: the unsigned build check loses TvProvision"
@@ -70,12 +70,12 @@ checks() {  # ROOT: every rule on that tree, one line per broken rule, nothing o
   r=$(row remove debloat_launcher.txt '{sys}')
   [ -n "$k" ] && [ -n "$r" ] && [ "$k" -lt "$r" ] || echo "home: the base launcher is not removed after its keep rules"
   grep -qxF $'!unsigned\tgone\tdebloat_launcher.txt\t{mn}/system' "$S" || echo "home: the image is not checked for the base launcher"
-  grep -qF $'\tpriv-app/Z9xHome/Z9xHome.apk:org.lumen.home:home\t' "$S" || echo "home: no HOME role check"
+  grep -qF $'\tpriv-app/LumenHome/LumenHome.apk:org.lumen.home:home\t' "$S" || echo "home: no HOME role check"
   apps=$(python3 -B "$R/tools/devices/devices.py" --root "$R" get g0155 apps)
-  for a in Z9xHome LumenMiracast LumenWifiP2pOverlay; do
+  for a in LumenHome LumenMiracast LumenWifiP2pOverlay; do
     echo " $apps " | grep -q " $a " || echo "cast/home: $a is not a g0155 app"
   done
-  for a in "Z9xHome.apk	{sys}/priv-app/Z9xHome/Z9xHome.apk	home: Lumen Home" \
+  for a in "LumenHome.apk	{sys}/priv-app/LumenHome/LumenHome.apk	home: Lumen Home" \
            "LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	cast: the Miracast receiver" \
            "LumenWifiP2pOverlay.apk	{sys}/product/overlay/LumenWifiP2pOverlay.apk	cast: the Wi-Fi Direct overlay"; do
     IFS='	' read -r f p want <<EOF2
@@ -87,9 +87,9 @@ EOF2
   grep -qxF "!unsigned	place	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml	0644	0	0	{LABEL}" "$S" \
     || echo "cast: the receiver's privileged permissions are not installed"
   # AirPlay: the released pin re-signed on the g0155 key (sign.conf pinned), its v7a library checked
-  grep -q '^apps=.* Z9xAirPlay ' "$B" || echo "airplay: not built for g0155"
-  grep -qxF "!unsigned	place	signed_stage/apps/Z9xAirPlay.apk	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk	0644	0	0	{LABEL}" "$S" || echo "airplay: not installed"
-  grep -qxF "!unsigned	run	airplay_libs.py	{sys}/app/Z9xAirPlay/Z9xAirPlay.apk" "$S" || echo "airplay: its armeabi-v7a library is not checked"
+  grep -q '^apps=.* LumenAirPlay ' "$B" || echo "airplay: not built for g0155"
+  grep -qxF "!unsigned	place	signed_stage/apps/LumenAirPlay.apk	{sys}/app/LumenAirPlay/LumenAirPlay.apk	0644	0	0	{LABEL}" "$S" || echo "airplay: not installed"
+  grep -qxF "!unsigned	run	airplay_libs.py	{sys}/app/LumenAirPlay/LumenAirPlay.apk" "$S" || echo "airplay: its armeabi-v7a library is not checked"
   # sysconfig: no Lumen package starts stopped (the base sets config_stopSystemPackagesByDefault)
   for f in "sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml" "rs30-sysconfig.xml	{sys}/etc/sysconfig/rs30.xml"; do
     IFS='	' read -r a p <<EOF2
@@ -109,7 +109,7 @@ def running(path):
     s = re.sub(r"<!--.*?-->", "", open(r + "/" + path, encoding="utf-8").read(), flags=re.S)
     return set(re.findall(r'<initial-package-state package="([^"]+)" stopped="false" />', s))
 own = running("devices/g0155/image/rs30-sysconfig.xml") | running("platform/image/etc/sysconfig-nogms.xml")
-for app in ("X50Projector", "X50EyeGuard", "Z9xSetup", "Z9xHome", "LumenMiracast", "Z9xTvInput"):
+for app in ("LumenProjector", "LumenEyeGuard", "LumenSetup", "LumenHome", "LumenMiracast", "LumenTvInput"):
     if pkg(app) not in own:
         print("sysconfig: %s (%s) starts stopped" % (pkg(app), app))
 if "org.lumen.airplay" not in own:
@@ -189,22 +189,22 @@ PY
       || echo "keys: KeyReceiver does not handle KEYCODE_$key"
   done
   apps=$(python3 -B "$R/tools/devices/devices.py" --root "$R" get g0155 apps)
-  for a in X50PowerOverlay X50TvInput X50Projector; do
+  for a in LumenPowerOverlay LumenTvInput LumenProjector; do
     echo " $apps " | grep -q " $a " || echo "apps: $a is not a g0155 app"
   done
-  for a in "X50PowerOverlay.apk	{sys}/product/overlay/X50PowerOverlay.apk	keys: the overlay" \
-           "X50TvInput.apk	{sys}/app/X50TvInput/X50TvInput.apk	hdmi: org.lumen.tvinput"; do
+  for a in "LumenPowerOverlay.apk	{sys}/product/overlay/LumenPowerOverlay.apk	keys: the overlay" \
+           "LumenTvInput.apk	{sys}/app/LumenTvInput/LumenTvInput.apk	hdmi: org.lumen.tvinput"; do
     IFS='	' read -r f p want <<EOF2
 $a
 EOF2
     grep -qxF "!unsigned	place	signed_stage/apps/$f	$p	0644	0	0	{LABEL}" "$S" || echo "$want is not installed"
     grep -qxF "!unsigned	same	{mn}/system${p#\{sys\}}	signed_stage/apps/$f" "$S" || echo "$want is not checked in the image"
-    grep -qxF "!unsigned	need	signed_stage/SHA256SUMS	signed_stage/apps/X50EyeGuard.apk	signed_stage/apps/X50Projector.apk	signed_stage/apps/X50PowerOverlay.apk	signed_stage/apps/X50TvInput.apk	signed_stage/apps/LumenKeyboard.apk	signed_stage/base_signed/base_signed.tsv" "$S" \
+    grep -qxF "!unsigned	need	signed_stage/SHA256SUMS	signed_stage/apps/LumenEyeGuard.apk	signed_stage/apps/LumenProjector.apk	signed_stage/apps/LumenPowerOverlay.apk	signed_stage/apps/LumenTvInput.apk	signed_stage/apps/LumenKeyboard.apk	signed_stage/base_signed/base_signed.tsv" "$S" \
       || echo "$want is not a need of the signed stage"
   done
   b=$(sed -n 's/^apps=//p' "$B")
-  for a in X50PowerOverlay X50TvInput X50Projector; do echo " $b " | grep -q " $a " || echo "apps: $a is not in build.conf apps"; done
-  python3 "$G/tools/devices/assemble_app.py" --root "$R" --recipes g0155 2>/dev/null | grep -q "^X50TvInput	" || echo "hdmi: no g0155 recipe of X50TvInput"
+  for a in LumenPowerOverlay LumenTvInput LumenProjector; do echo " $b " | grep -q " $a " || echo "apps: $a is not in build.conf apps"; done
+  python3 "$G/tools/devices/assemble_app.py" --root "$R" --recipes g0155 2>/dev/null | grep -q "^LumenTvInput	" || echo "hdmi: no g0155 recipe of LumenTvInput"
   # every global key goes to a component of the image (the base TvFrameworkOverlay rows to com.google.android.tv stay as
   # the base has them: no such app, the key does nothing, as without the overlay)
   python3 -B - "$R" <<'PY'
@@ -289,32 +289,32 @@ mut menu_unused_same_refused "keys: menu-key edit fails" devices/g0155/image/rs3
 mut x50_picture_key_gone "keys: 3843 172 is not TV_ZOOM_MODE" devices/g0111/image/x50_power_keys.py $'                                    (172, "TV_ZOOM_MODE", ' $'                                    (172, "TV_ZOOM_OUT", '
 mut rs30_custom_dropped "keys: 3840 135 is not MACRO_1" vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl 'key 135        MACRO_1' 'key 135        TV'
 mut gear_elsewhere "keys: KEYCODE_SETTINGS" vendors/xgimi/platforms/mt9681/overlays/framework/res/xml/global_keys.xml '<key keyCode="KEYCODE_SETTINGS" component="org.lumen.x50.projector/.KeyReceiver" />' '<key keyCode="KEYCODE_SETTINGS" component="org.lumen.projector/.KeyReceiver" />'
-mut no_tvinput "apps: X50TvInput" vendors/xgimi/lines/rs30/rs30.device.conf 'X50Projector X50TvInput' 'X50Projector'
+mut no_tvinput "apps: LumenTvInput" vendors/xgimi/lines/rs30/rs30.device.conf 'LumenProjector LumenTvInput' 'LumenProjector'
 mut idc_not_staged "keys: Vendor_000d_Product_3840.idc" vendors/xgimi/lines/rs30/rs30.build.conf 'vendors/xgimi/image/idc/Vendor_000d_Product_3840.idc ' ''
 mut kl_not_placed "keys: Vendor_000d_Product_3840.kl" "$S" $'*\tplace\tVendor_000d_Product_3840.kl\t' $'*\tplace\tVendor_000d_Product_3841.kl\t'
-mut overlay_not_installed "keys: the overlay" "$S" $'signed_stage/apps/X50PowerOverlay.apk\t{sys}/product/overlay/X50PowerOverlay.apk' $'signed_stage/apps/X50PowerOverlay.apk\t{sys}/product/overlay/Other.apk'
-mut tvinput_unchecked "hdmi: org.lumen.tvinput is not checked" "$S" $'!unsigned\tsame\t{mn}/system/app/X50TvInput/X50TvInput.apk' $'!unsigned\tsame\t{mn}/system/app/X50TvInput/Other.apk'
+mut overlay_not_installed "keys: the overlay" "$S" $'signed_stage/apps/LumenPowerOverlay.apk\t{sys}/product/overlay/LumenPowerOverlay.apk' $'signed_stage/apps/LumenPowerOverlay.apk\t{sys}/product/overlay/Other.apk'
+mut tvinput_unchecked "hdmi: org.lumen.tvinput is not checked" "$S" $'!unsigned\tsame\t{mn}/system/app/LumenTvInput/LumenTvInput.apk' $'!unsigned\tsame\t{mn}/system/app/LumenTvInput/Other.apk'
 mut launcher_kept "home: the base launcher is not removed" "$S" $'!unsigned\tremove\tdebloat_launcher.txt\t{sys}\n' ''
 mut launcher_unlisted "home: the base launcher stays" devices/_image/debloat_launcher.txt $'product/priv-app/TVLauncherNoGMS\n' ''
 mut launcher_unchecked "home: the image is not checked for the base launcher" "$S" $'!unsigned\tgone\tdebloat_launcher.txt\t{mn}/system\n' ''
-mut home_role "home: no HOME role" "$S" 'Z9xHome.apk:org.lumen.home:home' 'Z9xHome.apk:org.lumen.home:nohome'
-mut home_not_app "cast/home: Z9xHome" vendors/xgimi/lines/rs30/rs30.device.conf ' Z9xHome LumenMiracast' ' LumenMiracast'
-mut home_not_placed "home: Lumen Home is not installed" "$S" $'signed_stage/apps/Z9xHome.apk\t{sys}/priv-app/Z9xHome/Z9xHome.apk' $'signed_stage/apps/Z9xHome.apk\t{sys}/app/Z9xHome/Z9xHome.apk'
-mut home_unchecked "home: Lumen Home is not checked" "$S" $'!unsigned\tsame\t{mn}/system/priv-app/Z9xHome/Z9xHome.apk' $'!unsigned\tsame\t{mn}/system/priv-app/Z9xHome/Other.apk'
+mut home_role "home: no HOME role" "$S" 'LumenHome.apk:org.lumen.home:home' 'LumenHome.apk:org.lumen.home:nohome'
+mut home_not_app "cast/home: LumenHome" vendors/xgimi/lines/rs30/rs30.device.conf ' LumenHome LumenMiracast' ' LumenMiracast'
+mut home_not_placed "home: Lumen Home is not installed" "$S" $'signed_stage/apps/LumenHome.apk\t{sys}/priv-app/LumenHome/LumenHome.apk' $'signed_stage/apps/LumenHome.apk\t{sys}/app/LumenHome/LumenHome.apk'
+mut home_unchecked "home: Lumen Home is not checked" "$S" $'!unsigned\tsame\t{mn}/system/priv-app/LumenHome/LumenHome.apk' $'!unsigned\tsame\t{mn}/system/priv-app/LumenHome/Other.apk'
 mut miracast_not_app "cast/home: LumenMiracast" vendors/xgimi/lines/rs30/rs30.device.conf ' LumenMiracast LumenWifiP2pOverlay' ' LumenWifiP2pOverlay'
 mut p2p_not_placed "cast: the Wi-Fi Direct overlay is not installed" "$S" $'signed_stage/apps/LumenWifiP2pOverlay.apk\t{sys}/product/overlay/LumenWifiP2pOverlay.apk' $'signed_stage/apps/LumenWifiP2pOverlay.apk\t{sys}/app/LumenWifiP2pOverlay.apk'
 mut miracast_privapp "cast: the receiver's privileged" "$S" $'privapp-permissions-lumen-miracast.xml\t{sys}/etc/permissions/' $'privapp-permissions-lumen-miracast.xml\t{sys}/etc/sysconfig/'
-mut airplay_unbuilt "airplay: not built" vendors/xgimi/lines/rs30/rs30.build.conf ' Z9xAirPlay ' ' '
-mut airplay_libs "airplay: its armeabi-v7a" "$S" $'!unsigned\trun\tairplay_libs.py\t{sys}/app/Z9xAirPlay/Z9xAirPlay.apk\n' ''
+mut airplay_unbuilt "airplay: not built" vendors/xgimi/lines/rs30/rs30.build.conf ' LumenAirPlay ' ' '
+mut airplay_libs "airplay: its armeabi-v7a" "$S" $'!unsigned\trun\tairplay_libs.py\t{sys}/app/LumenAirPlay/LumenAirPlay.apk\n' ''
 mut sysconfig_unplaced "sysconfig: rs30-sysconfig.xml" "$S" $'*\tplace\trs30-sysconfig.xml\t' $'*\tplace\tother.xml\t'
 mut projector_stopped "sysconfig: org.lumen.x50.projector" devices/g0155/image/rs30-sysconfig.xml '<initial-package-state package="org.lumen.x50.projector" stopped="false" />' ''
-mut setup_not_app "setup: Z9xSetup is not a g0155 app" vendors/xgimi/lines/rs30/rs30.device.conf ' Z9xSetup Z9xHome' ' Z9xHome'
-mut setup_not_built "setup: Z9xSetup is not in build.conf" vendors/xgimi/lines/rs30/rs30.build.conf ' Z9xSetup Z9xHome' ' Z9xHome'
+mut setup_not_app "setup: LumenSetup is not a g0155 app" vendors/xgimi/lines/rs30/rs30.device.conf ' LumenSetup LumenHome' ' LumenHome'
+mut setup_not_built "setup: LumenSetup is not in build.conf" vendors/xgimi/lines/rs30/rs30.build.conf ' LumenSetup LumenHome' ' LumenHome'
 mut setup_privapp_unstaged "setup: its privileged permissions are not staged" vendors/xgimi/lines/rs30/rs30.build.conf ' platform/image/etc/privapp-permissions-setup.xml' ''
-mut setup_not_placed "setup: Lumen Setup is not installed" "$S" $'signed_stage/apps/Z9xSetup.apk\t{sys}/priv-app/Z9xSetup/Z9xSetup.apk' $'signed_stage/apps/Z9xSetup.apk\t{sys}/app/Z9xSetup/Z9xSetup.apk'
-mut setup_unchecked "setup: Lumen Setup is not checked" "$S" $'!unsigned\tsame\t{mn}/system/priv-app/Z9xSetup/Z9xSetup.apk' $'!unsigned\tsame\t{mn}/system/priv-app/Z9xSetup/Other.apk'
+mut setup_not_placed "setup: Lumen Setup is not installed" "$S" $'signed_stage/apps/LumenSetup.apk\t{sys}/priv-app/LumenSetup/LumenSetup.apk' $'signed_stage/apps/LumenSetup.apk\t{sys}/app/LumenSetup/LumenSetup.apk'
+mut setup_unchecked "setup: Lumen Setup is not checked" "$S" $'!unsigned\tsame\t{mn}/system/priv-app/LumenSetup/LumenSetup.apk' $'!unsigned\tsame\t{mn}/system/priv-app/LumenSetup/Other.apk'
 mut setup_privapp_unplaced "setup: its privileged permissions are not installed" "$S" $'privapp-permissions-setup.xml\t{sys}/etc/permissions/' $'privapp-permissions-setup.xml\t{sys}/etc/sysconfig/'
-mut setup_role "setup: no setup role" "$S" 'Z9xSetup.apk:org.lumen.setup:setup' 'Z9xSetup.apk:org.lumen.setup:plain'
+mut setup_role "setup: no setup role" "$S" 'LumenSetup.apk:org.lumen.setup:setup' 'LumenSetup.apk:org.lumen.setup:plain'
 mut provision_kept "setup: TvProvision stays" "$S" $'!unsigned\trm\t{sys}/product/priv-app/TvProvision\n' ''
 mut provision_rm_early "setup: TvProvision stays" "$S" $'!unsigned\tremove\tdebloat_launcher.txt\t{sys}\n!unsigned\trm\t{sys}/product/priv-app/TvProvision\n' $'!unsigned\trm\t{sys}/product/priv-app/TvProvision\n!unsigned\tremove\tdebloat_launcher.txt\t{sys}\n'
 mut provision_gone_unsigned "setup: the unsigned build check loses" "$S" $'!unsigned\trm\t{sys}/product/priv-app/TvProvision' $'*\trm\t{sys}/product/priv-app/TvProvision'

@@ -103,7 +103,7 @@ ok('X50 writes it only in set(POWER_ON_AC)', x50rows.count('Sequences.toggle(hal
    and 'hal.set(' not in x50rows)
 snap = read('apps/LumenProjector/core/src/org/lumen/projector/panel/Snapshot.java')
 ok('the Z9X / HB menu read only reads it', 'g::getPowerOnMode' in snap and 'setPowerOnMode' not in snap)
-for rel in ('apps/HbProjector/src/org/lumen/projector/BootReceiver.java', 'apps/LumenProjector/core/src/org/lumen/projector/BootReceiver.java',
+for rel in ('apps/LumenProjector/src/org/lumen/projector/BootReceiver.java', 'apps/LumenProjector/core/src/org/lumen/projector/BootReceiver.java',
             'apps/LumenProjector/host/activity/src/org/lumen/x50/projector/BootReceiver.java'):
     if os.path.exists(os.path.join(G, rel)):
         ok('%s never touches it' % rel, 'PowerOnMode' not in read(rel) and 'POWER_ON_AC' not in read(rel))

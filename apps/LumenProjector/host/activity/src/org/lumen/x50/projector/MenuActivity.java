@@ -54,7 +54,7 @@ import org.lumen.ui.theme.Ui;
  * The gear-key menu: a side panel over the picture with the stock rows (Menu.rows) in sections, driven by DPAD. Every
  * HAL call runs on one worker thread, one at a time (Sequences); the values shown are always read back from the
  * vendor, on every open (onResume) and after every change. A normal activity (no overlay window), so the
- * eye-protection cover of X50EyeGuard always comes on top of it. The gear key while the menu is in front closes it
+ * eye-protection cover of LumenEyeGuard always comes on top of it. The gear key while the menu is in front closes it
  * (KeyReceiver sends EXTRA_CLOSE, onNewIntent).
  */
 public final class MenuActivity extends Activity {
@@ -489,7 +489,7 @@ public final class MenuActivity extends Activity {
 
     /**
      * The eye switch row: the stock confirm dialog first, the call after the answer (Menu.eyeAfter: off only after an
-     * explicit "turn off", on after "turn on"; nothing is sent while the dialog is open, so X50EyeGuard's cover, which
+     * explicit "turn off", on after "turn on"; nothing is sent while the dialog is open, so LumenEyeGuard's cover, which
      * comes up as soon as 62 reads off, can never hide a dialog that still has to be answered).
      */
     private void eyeFlip() {

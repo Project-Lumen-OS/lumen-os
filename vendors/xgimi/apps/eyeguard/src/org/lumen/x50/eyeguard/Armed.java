@@ -155,7 +155,7 @@ final class Armed {
      * value. The property (prop, "" when not set) is NO input of the decision: every system keeps its own copy in its
      * own /data, so it can be stale (t13 live: protection switched on again in the stock system, then the same DSU
      * trial booted with its own persist.sys.humandetect.enable=false from an earlier menu write while 62 read on and
-     * hd_server2 ran, and the old rule kept the picture covered for good). X50Projector makes the property follow 62
+     * hd_server2 ran, and the old rule kept the picture covered for good). LumenProjector makes the property follow 62
      * at boot; here a property that disagrees with an armed 62 only goes into the log line.
      * {@link ArmState#OFF} (whatever h says) when 62 reads off: the user turned protection off after the stock warning,
      * the vendor runs no detection, and stock keeps the picture on (newsettings MoreRepository.setHumanDetectOnOff:

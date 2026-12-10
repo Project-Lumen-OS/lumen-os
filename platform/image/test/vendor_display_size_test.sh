@@ -4,8 +4,8 @@
 # on a model's image, by an init model of the actions that touch it: the build.prop values, the rc files in init's
 # parse order (/system/etc/init, then /product/etc/init, file names sorted), the boot triggers early-init, init,
 # early-fs, fs, post-fs, late-fs, 'on <trigger> && property:K=V' (V '*' = any value), setprop with ${K} and ${K:-D}
-# (a missing ${K} fails the command, as in init), and the base's 'exec ... z9x_uires.sh fs', which publishes the
-# 1080p row on every image (kill switch ro.z9x.uires.allow=0: z9x_uires.sh 'fs'). The rc files of a model: the base
+# (a missing ${K} fails the command, as in init), and the base's 'exec ... lumen_uires.sh fs', which publishes the
+# 1080p row on every image (kill switch ro.z9x.uires.allow=0: lumen_uires.sh 'fs'). The rc files of a model: the base
 # rc (devices/g0082/image/z9x_uires/init.lineage.atv.scaling.rc) plus every .rc its model_steps.tsv places under
 # {sys}/etc/init, found by name in the overlays of its model.toml.
 #   sh platform/image/test/vendor_display_size_test.sh [ROOT]
@@ -76,7 +76,7 @@ boot() {
           if (L[i] ~ /^setprop /) {
             split(L[i], x, /[ \t]+/); FAILED = 0; val = expand(x[3])
             if (!FAILED && !(x[2] ~ /^ro\./ && (x[2] in P) && P[x[2]] != "")) P[x[2]] = val
-          } else if (L[i] ~ /^exec .*z9x_uires\.sh fs$/) {
+          } else if (L[i] ~ /^exec .*lumen_uires\.sh fs$/) {
             P["sys.z9x.ui_res.display_size"] = "1920x1080"; P["sys.z9x.ui_res.resize_fb"] = "1"
             P["sys.z9x.ui_res.size_override"] = "1920,1080"
           }

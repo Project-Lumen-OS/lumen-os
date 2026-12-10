@@ -18,7 +18,7 @@ import org.lumen.projector.hal.GmpfClient;
  * source to a port, before the source switch (stock: onCreate, before checkInSignal).
  */
 public final class HbAreaReset {
-    private static final String TAG = "Z9xHdmi";
+    private static final String TAG = "LumenHdmi";
 
     private HbAreaReset() {}
 

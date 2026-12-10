@@ -17,7 +17,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null
 bad=0
 for d in "$@"; do
-  bash "$HERE/build.sh" "$OUT/$d" "$d" X50Projector >/dev/null
+  bash "$HERE/build.sh" "$OUT/$d" "$d" LumenProjector >/dev/null
   "$ADB" -s "$SERIAL" install -r -g "$OUT/$d/walk.apk" >/dev/null </dev/null
   p=$(cat "$OUT/$d/package")
   for l in ${LANGS:-en ru ar}; do

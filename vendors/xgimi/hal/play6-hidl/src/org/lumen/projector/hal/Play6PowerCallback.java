@@ -22,7 +22,7 @@ import android.os.HwParcel;
 import android.util.Log;
 
 public final class Play6PowerCallback extends HidlCallback {
-    private static final String TAG = "P6Power";
+    private static final String TAG = "LumenPower";
     public static final String IPOWER_CALLBACK = "xgimi.hardware.gmpf@1.0::IPowerCallback";
 
     static final int POWER_EVENT = 1;

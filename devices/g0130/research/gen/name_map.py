@@ -6,7 +6,7 @@ device and the HB (G0130, AIDL V1) service and code found by name (case-insensit
   Z9X:    apps/LumenProjector/core/.../hal/GmpfClient.java (IGmpf) and Gmpf2Client.java (IGmpf2). A constant
           counts only if it is the code argument of a call*( site; its name comes from
           research/play6/z9x_gmpf_codes.txt (the Z9X HIDL proxy disassembly).
-  Play 6: apps/Play6Projector/.../hal/Play6Gmpf.java and Play6Gmpf2.java, `// tsv:<method>` constants
+  Play 6: apps/LumenProjector/.../hal/Play6Gmpf.java and Play6Gmpf2.java, `// tsv:<method>` constants
           (the comment is enforced by vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py).
 Methods with no HB match are MISSING; REPLACEMENTS_TSV (method, replacement, note) gives the HB method to use.
 Reads the repo only. Source paths are tried under org/z9x and org/lumen so it still works after the rename.
@@ -60,7 +60,7 @@ for f, cls, iface in (('GmpfClient.java', 'BpHwGmpf', 'IGmpf'), ('Gmpf2Client.ja
         if m: add(m, 'z9x', '%s:%d' % (iface, consts[name]))
 TSV = re.compile(r'static\s+final\s+int\s+\w+\s*=\s*(0x[0-9a-fA-F]+|\d+)\s*;\s*//\s*tsv:(\w+)')
 for f, iface in (('Play6Gmpf.java', 'IGmpf'), ('Play6Gmpf2.java', 'IGmpf2')):
-    src = open(find('Play6Projector', 'projector/hal/' + f)).read()
+    src = open(find('LumenProjector', 'projector/hal/' + f)).read()
     for v, m in TSV.findall(src):
         add(m, 'p6', '%s:%d' % (iface, int(v, 0)))
     if f == 'Play6Gmpf.java':   # frozen handshake constants carry no tsv: comment (check_play6_hal.py HANDSHAKE_CODES)

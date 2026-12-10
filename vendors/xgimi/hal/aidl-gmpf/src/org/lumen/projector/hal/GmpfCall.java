@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
- * GmpfCall: the allow list (every transaction the app can produce) of HbProjector (AidlWire on lumen-hal AidlTransport), a top-level type since the HAL codes became HalCodes constants
+ * GmpfCall: the allow list (every transaction the app can produce) of LumenProjector (AidlWire on lumen-hal AidlTransport), a top-level type since the HAL codes became HalCodes constants
  * (devices/goat_elegant/hal/codes.tsv). Each code is a HalCodes constant; vendors/xgimi/tools/hal/check_codes.py proves it is the stock method named here.
  */
 package org.lumen.projector.hal;

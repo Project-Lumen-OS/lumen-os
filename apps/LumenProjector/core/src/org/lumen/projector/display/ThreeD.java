@@ -41,7 +41,7 @@ import org.lumen.projector.picture.ContrastHold;
  * 3D gives it back (also right away when the 3D call is not taken).
  */
 public final class ThreeD {
-    static final String TAG = "Z9x3D";
+    static final String TAG = "Lumen3D";
 
     /** Picture mode stock refuses 3D in (newsettings: "picture mode 4"). */
     private static final int PICTURE_MODE_NO_3D = 4;

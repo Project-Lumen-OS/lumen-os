@@ -90,12 +90,12 @@ import java.util.Set;
  *    screen is on (repairs a restore that every other trigger missed);
  *  - nothing is requested (no HAL call) while the confirmed output path is not the speaker (BT,
  *    ARC, wired, USB): the speaker-path listener re-sends when it comes back;
- *  - AirPlay audio with the receiver screen off (Z9xAirPlay MUSIC_SCREEN off: the foreground stays on
+ *  - AirPlay audio with the receiver screen off (LumenAirPlay MUSIC_SCREEN off: the foreground stays on
  *    the launcher or the previous app): when the foreground is KEEP or unknown and org.lumen.airplay
  *    has a playing media session, its category is used.
  */
 public final class AiSoundEngine {
-    private static final String TAG = "Z9xAiSound";
+    private static final String TAG = "LumenAiSound";
     static final String PROP_PKG_MOD = "xgimi.pkg.effect.mod";
     private static final String PREFS = "z9x_aisound";
     private static final String KEY_LAST = "last_sub";
@@ -575,7 +575,7 @@ public final class AiSoundEngine {
 
     /**
      * Category of a PLAYING (or buffering) org.lumen.airplay media session, else null. Used when the
-     * foreground app is KEEP / unknown: with MUSIC_SCREEN off Z9xAirPlay plays audio without bringing
+     * foreground app is KEEP / unknown: with MUSIC_SCREEN off LumenAirPlay plays audio without bringing
      * its screen to the front.
      */
     private static SoundEffect airplayPlayingCategory() {

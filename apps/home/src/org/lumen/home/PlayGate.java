@@ -28,7 +28,7 @@ public final class PlayGate {
     static final String EXTRA_TYPE = "accountType";
     static final String PERMISSION = "android.permission.GET_ACCOUNTS_PRIVILEGED";
     /** App.TAG (not referenced: the host test compiles this class alone). */
-    private static final String TAG = "Z9xHome";
+    private static final String TAG = "LumenHome";
 
     private PlayGate() {}
 

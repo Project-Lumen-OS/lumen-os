@@ -5,6 +5,7 @@
     sign_tar.py --inventory IN.tar [--report-dir DIR]
     sign_tar.py IN.tar OUT.tar --apex-dir APEXDIR [--keys ~/.lumen-keys] [--report-dir DIR]
     sign_tar.py --verify OUT.tar [--keys ~/.lumen-keys] [--report-dir DIR]
+    sign_tar.py --base-signed STAGE --base-dir BASE OUT.tar [--keys ~/.lumen-keys]
 
 IN.tar is the composed system tar from the build laptop (tools/lumen_v1.sh): every member with its
 mode, uid/gid, mtime and the security.selinux PAX xattr, APKs and APEXes signed with the PUBLIC AOSP
@@ -56,6 +57,12 @@ so PackageManager's parse cache, keyed by the unchanged fingerprint, re-parses e
 whose signature changed (PackageCacher compares the package path's mtime with its cache file; for an
 APK inside an APEX it uses the mtime of the backing APEX file). Everything else keeps its mtime.
 OUT.tar is written as OUT.tar.part and renamed only on success. Exit 0 = OK, 1 = failure.
+--base-signed (a model on a base this tree builds, e.g. the Z9X on lineage/bases/arm64): BASE is the base export
+(BASE/system/..., the files of the pinned image) and OUT.tar the signed tar of its tar (this tool over apex_sign.py's
+APEXes). Every member whose bytes differ from the BASE file becomes a row of STAGE/base_signed/base_signed.tsv (apk /
+apex / mac_permissions, the file under STAGE/base_signed/<path>), the rows tools/build/tree.py base_signed reads;
+otacerts.zip goes to STAGE/otacerts.zip; any other changed member stops. The APKs tools/base_patch fixes
+(patches.tsv) come from the BASE file with their fixes (base_patch.py apply), re-signed with the release platform key.
 """
 import argparse
 import binascii
@@ -567,6 +574,76 @@ def sha256_file(p):
     return apexlib.sha256_file(p)
 
 
+
+def base_signed(signed_tar, base_dir, stage, kd):
+    """--base-signed: STAGE/base_signed (base_signed.tsv + files) and STAGE/otacerts.zip from the signed tar of a base
+    export (module docstring)."""
+    root = os.path.normpath(os.path.join(HERE, "..", ".."))
+    out = os.path.join(stage, "base_signed")
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    rows, other = [], []
+    with tarfile.open(signed_tar) as t:
+        for m in t:
+            if not m.isfile():
+                continue
+            n = m.name.lstrip("./")
+            b = os.path.join(base_dir, n)
+            data = t.extractfile(m).read()
+            if os.path.isfile(b) and hashlib.sha256(data).hexdigest() == sha256_file(b):
+                continue
+            if n.endswith("otacerts.zip"):
+                with open(os.path.join(stage, "otacerts.zip"), "wb") as f:
+                    f.write(data)
+                continue
+            kind = ("apk" if n.endswith(".apk") else "apex" if n.endswith((".apex", ".capex"))
+                    else "mac_permissions" if n.endswith("mac_permissions.xml") else None)
+            if not kind or not os.path.isfile(b):
+                other.append(n)
+                continue
+            d = os.path.join(out, n)
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            with open(d, "wb") as f:
+                f.write(data)
+            rows.append([n, kind, sha256_file(b), sha256_file(d), n])
+    if other:
+        die("changed members that are no apk/apex/mac_permissions of the base: %s" % other)
+    tools, env, openssl = find_tools()
+    check_keys_dir(kd)
+    key = release_cert(kd, "platform", openssl, need_key=True)
+    with open(os.path.join(root, "tools", "base_patch", "patches.tsv")) as f:
+        fixed = {line.split("\t")[0] for line in f if line.strip() and not line.startswith("#")}
+    work = tempfile.mkdtemp(prefix="lumen-base-signed-")
+    try:
+        for r in rows:
+            if r[0] not in fixed:
+                continue
+            p = os.path.join(work, os.path.basename(r[0]))
+            subprocess.run([sys.executable, "-B", os.path.join(root, "tools", "base_patch", "base_patch.py"), "apply",
+                            r[0], os.path.join(base_dir, r[0]), p], check=True, cwd=root)
+            info = inspect_apk(os.path.join(base_dir, r[0]), tools, env)
+            d = os.path.join(out, r[0])
+            resign_apk(p, d, key, info["schemes"], tools, env)
+            chk = inspect_apk(d, tools, env)
+            if not (chk["ok"] and [x[0] for x in chk["signers"]] == [key["sha256"]] and chk["package"] == info["package"]):
+                die(f"{r[0]}: the fixed APK does not verify with the release platform certificate only")
+            r[3] = sha256_file(d)
+            with zipfile.ZipFile(d) as z:
+                log(f"base_patch {r[0]}: classes.dex {hashlib.sha256(z.read('classes.dex')).hexdigest()}")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    with open(os.path.join(out, "base_signed.tsv"), "w") as o:
+        o.write("# sign_tar.py --base-signed: the base this tree builds on the release keys (apex_sign.py + sign_tar.py)\n")
+        o.write("# image path\tkind\told sha256\tnew sha256\treplaces (base file)\n")
+        for r in sorted(rows):
+            o.write("\t".join(r) + "\n")
+    k = {}
+    for r in rows:
+        k[r[1]] = k.get(r[1], 0) + 1
+    log("base_signed: %d rows %s, otacerts %s" % (len(rows), k, os.path.isfile(os.path.join(stage, "otacerts.zip"))))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inp")
@@ -578,10 +655,16 @@ def main():
     ap.add_argument("--report-dir")
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 2))
     ap.add_argument("--work", help="keep the work dir here (default: a temp dir, deleted)")
+    ap.add_argument("--base-signed", metavar="STAGE", help="the stage rows of a signed base export (with --base-dir)")
+    ap.add_argument("--base-dir", help="the unsigned base export the signed tar was made of (--base-signed)")
     ap.add_argument("--mtime", type=int, default=int(time.time()),
                     help="mtime of every rewritten member and of the directory of every re-signed APK / APEX (default: now)")
     a = ap.parse_args()
 
+    if a.base_signed:
+        if not a.base_dir or a.out or a.inventory or a.verify:
+            die("--base-signed STAGE takes --base-dir BASE and the signed tar only")
+        return base_signed(a.inp, a.base_dir, a.base_signed, a.keys)
     if not a.inventory and not a.verify and not a.out:
         die("need OUT.tar (or --inventory / --verify)")
     if a.out and not a.verify and not a.inventory and not a.apex_dir:

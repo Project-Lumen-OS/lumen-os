@@ -109,7 +109,7 @@ import java.util.Set;
  * Hal.query. Never applies on a non-HDMI source. Every entry point is wrapped (persistent process).
  */
 public final class GameProfile {
-    private static final String TAG = "Z9xGame";
+    private static final String TAG = "LumenGame";
 
     // ---- user settings (prefs z9x_game)
     static final String PREFS = "z9x_game";

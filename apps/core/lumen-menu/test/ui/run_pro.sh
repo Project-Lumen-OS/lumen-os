@@ -31,7 +31,7 @@ walk() { # name device app walk-arguments...
   case " $* " in *" --iris "*) python3 "$HERE/iris_tile_walk.py" "$SERIAL" "$pkg" --shots "$SHOTS/$n" || bad=1 ;; esac
   case " $* " in *" --3d "*) python3 "$HERE/shortcut_3d_walk.py" "$SERIAL" "$pkg" --shots "$SHOTS/$n" || bad=1 ;; esac
 }
-walk titan h0063 X50Projector picture.settings --page --iris --3d
-walk x50 g0111 X50Projector picture.settings --page --iris --3d
-walk z9x g0082 Z9xProjector picture.pro --3d
+walk titan h0063 LumenProjector picture.settings --page --iris --3d
+walk x50 g0111 LumenProjector picture.settings --page --iris --3d
+walk z9x g0082 LumenProjector picture.pro --3d
 exit $bad

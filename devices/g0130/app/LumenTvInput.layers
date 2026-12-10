@@ -1,0 +1,11 @@
+# Recipe of the Z9X HB HDMI input app (org.lumen.tvinput, APK name LumenTvInput), read by tools/devices/assemble_app.py:
+# the one HDMI input app (apps/tvinput) with the HB data on top (devices/g0130/apps/tvinput: res/values/bools.xml, a
+# fork with a row in devices/g0130/forks.tsv: the one-time BACK hint on) and the HB build version. The Z9X image
+# keeps its pinned LumenTvInput.apk.
+app       LumenTvInput
+include   apps/tvinput/app.modules
+base      apps/tvinput
+top       devices/g0130/apps/tvinput
+version   111 1.0.8
+# never part of an app tree: build output, APKs, notes, the recipes
+skip      build/ test/ *.apk CHANGES*.md README*.md .DS_Store BUILD_VERSION app.layers app.modules

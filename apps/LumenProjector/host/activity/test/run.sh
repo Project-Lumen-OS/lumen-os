@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# X50Projector host checks (plain Java, no android.jar): the stock call sequences with a fake HAL, the menu model, the
+# LumenProjector host checks (plain Java, no android.jar): the stock call sequences with a fake HAL, the menu model, the
 # eye-protection priority, static checks of src/, the manifest and the allow list (ProjectorTest); the HDMI / sound
 # port (HdmiAudioTest); the shared game menu's X50 adapter (X50GameTest); the remote pairing
 # merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread); then
 # tools/devices/check_aidl_hal.py on the sources and, with an APK (argument or
-# $APK), on its dex: the Call list must equal devices/g0111/research/allowed_x50projector.tsv and match the X50 code
-# table, none BANNED or REVIEW except the owner's per-app exceptions of devices/g0111/research/unbanned_x50projector.tsv
+# $APK), on its dex: the Call list must equal devices/g0111/research/allowed_lumenprojector.tsv and match the X50 code
+# table, none BANNED or REVIEW except the owner's per-app exceptions of devices/g0111/research/unbanned_lumenprojector.tsv
 # (t20), each with the argument range the Call carries.
 #   sh test/run.sh [APK]
 set -eu
@@ -18,9 +18,11 @@ OUT=$(mktemp -d)
 . "$G/apps/core/lumen-testkit/javac_cache.sh"   # jc: javac, reused by the mutators (LUMEN_JAVAC_CACHE)
 trap 'rm -rf "$OUT"' EXIT
 # the app as its recipe layers it: the activity host with the MT9681 HAL adapter's sources (both one package), at
-# apps/X50Projector of a linked copy of the tree (the tests find the tree and the modules next to the app folder)
-HERE=$OUT/g/apps/X50Projector
+# apps/LumenProjector of a linked copy of the tree (the tests find the tree and the modules next to the app folder)
+HERE=$OUT/g/apps/LumenProjector
 mkdir -p "$HERE" && cp -R "$HOST/." "$HERE/" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/src/." "$HERE/src/"
+# the app folder now has the name of the source folder of the one app: its core, core.shared and the rest stay readable
+for f in "$G"/apps/LumenProjector/*; do [ -e "$HERE/${f##*/}" ] || ln -s "$f" "$HERE/${f##*/}"; done
 for f in "$G"/* "$G"/apps/*; do [ -e "$OUT/g/${f#"$G"/}" ] || ln -s "$f" "$OUT/g/${f#"$G"/}"; done
 G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
 S=$HERE/src/org/lumen/x50/projector
@@ -102,8 +104,8 @@ set -- python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$HERE" \
   --codes "$G/devices/g0111/research/aidl_codes.tsv" --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv" \
   --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" \
   --banned "$G/devices/g0130/research/banned.tsv" \
-  --allowed "$G/devices/g0111/research/allowed_x50projector.tsv" --module "$G/vendors/xgimi/modules/lumen-hal" \
-  --unbanned "$G/devices/g0111/research/unbanned_x50projector.tsv" \
+  --allowed "$G/devices/g0111/research/allowed_lumenprojector.tsv" --module "$G/vendors/xgimi/modules/lumen-hal" \
+  --unbanned "$G/devices/g0111/research/unbanned_lumenprojector.tsv" \
   --codes-iface "$G/vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv"
 if [ -n "$APK" ]; then "$@" --dex "$APK"; else "$@"; echo "run.sh: no APK given, dex not checked"; fi
 # the X50 wire golden: every call of the fake HALs of the tests above, in order (lumen-testkit HalTrace). Recorded only

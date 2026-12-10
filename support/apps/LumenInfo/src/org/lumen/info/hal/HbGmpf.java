@@ -15,14 +15,14 @@ import org.lumen.info.core.HalStructs;
 /**
  * The only path from LumenInfo to XGIMI's vendor services on the Z9X HB (goat_elegant): raw Binder transactions to
  * the stable AIDL services "xgimi.hardware.gmpf.I<Name>/default", laid out as the stock Java proxies do
- * (writeInterfaceToken + arguments -> transact -> readException + value), the same wire as HbProjector's
+ * (writeInterfaceToken + arguments -> transact -> readException + value), the same wire as LumenProjector's
  * AidlCaller. Allow list: only the members of {@link Call} can be sent; every one is a row of core.Hb.PLAN, which
  * the host test checks against devices/goat_elegant/research/allowed.tsv, aidl_codes.tsv and banned.tsv.
  * All are getters. The getters added on
  * 2026-11-01 are rows of research/allowed_lumeninfo.tsv; arguments are limited to HDMI ports 1 / 2, the
  * HDMI ARC device id and the DISPLAY 103 ranges.
  *
- * Guard (as HbProjector): before the first call on an interface getInterfaceVersion must be 1 and
+ * Guard (as LumenProjector): before the first call on an interface getInterfaceVersion must be 1 and
  * getInterfaceHash a V1 hash GmpfHash.accepted for ro.vendor.build.version.incremental (908de964 of V6.16.24
  * anywhere, 715affd0 only on v6.17.12); a mismatch closes that interface for the process. checkService only
  * (never the blocking getService); calls on the main thread are refused. The vendor policy lets only system_app
@@ -98,7 +98,7 @@ public final class HbGmpf {
         return call(GmpfCall.GET_ALLM_STATUS, p -> p.writeInt(hdmi), Parcel::readBoolean);
     }
 
-    /** source 0..2, picture mode 0..40 (as HbProjector). */
+    /** source 0..2, picture mode 0..40 (as LumenProjector). */
     public static int colorSpace(int source, int pictureMode) throws RemoteException {
         if (source < 0 || source > 2 || pictureMode < 0 || pictureMode > 40) throw new IllegalArgumentException("range");
         return call(GmpfCall.GET_DISP_COLOR_SPACE, p -> { p.writeInt(source); p.writeInt(pictureMode); }, Parcel::readInt);

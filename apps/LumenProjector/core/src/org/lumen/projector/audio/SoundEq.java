@@ -66,7 +66,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Threads: HAL calls on "z9x-hal" (Hal.run / runDelayed); timers on "z9x-eq". Never throws.
  */
 public final class SoundEq {
-    private static final String TAG = "Z9xEq";
+    private static final String TAG = "LumenEq";
     private static final String PREFS = "z9x_eq";
     private static final String PROP_EFFECT_PROCESS = "vendor.xgimi.audio.current.effect_process";
 

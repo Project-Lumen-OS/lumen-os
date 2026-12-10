@@ -47,17 +47,17 @@ for top in ["devices"] + sorted(os.path.relpath(d, G) for d in glob.glob(os.path
         p = os.path.join(G, top, c, "image", "steps.tsv")
         if os.path.isfile(p):
             check("tree " + os.path.join(top, c), p, 0)
-# the vendor PWM driver at post-fs (devices/g0082/image/z9x_pwm_early.rc): before gmpf_main's 12 s wait for pwmchip8 (started at
+# the vendor PWM driver at post-fs (devices/g0082/image/lumen_pwm_early.rc): before gmpf_main's 12 s wait for pwmchip8 (started at
 # the vendor's 'on post-fs') ends, whatever early-boot's delay. HELD out of the Z9X recipe until a live cold start plus
 # sleep/wake on a Z9X (2026-11-28): the file stays as it is, placed 0 times; 1 once the live gate passed.
 PWM_RC_PLACED = 0
-rc = open(os.path.join(G, "devices", "g0082", "image", "z9x_pwm_early.rc")).read().split("\n")
+rc = open(os.path.join(G, "devices", "g0082", "image", "lumen_pwm_early.rc")).read().split("\n")
 body = [ln for ln in rc if ln.strip() and not ln.startswith("#")]
 want = ["on post-fs", "    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko"]
 z = [a for _, _, op, a in recipe.read_steps(os.path.join(G, "devices", "g0082", "image", "steps.tsv"))
-     if op == "tar_add" and a[:2] == ["system/etc/init/z9x_pwm_early.rc", "z9x_pwm_early.rc"]]
+     if op == "tar_add" and a[:2] == ["system/etc/init/lumen_pwm_early.rc", "lumen_pwm_early.rc"]]
 ok = body == want and len(z) == PWM_RC_PLACED
 fails += not ok
-print("%s z9x_pwm_early.rc: %s, placed by the Z9X recipe %d time(s)" % ("ok  " if ok else "FAIL", body, len(z)))
+print("%s lumen_pwm_early.rc: %s, placed by the Z9X recipe %d time(s)" % ("ok  " if ok else "FAIL", body, len(z)))
 print("first_boot_oat: %s" % ("FAILED %d" % fails if fails else "OK"))
 sys.exit(1 if fails else 0)

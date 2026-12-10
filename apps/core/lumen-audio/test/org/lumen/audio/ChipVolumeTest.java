@@ -137,8 +137,7 @@ public final class ChipVolumeTest {
         C.eq(code + ": {spdif} alone is the optical path only with the jack", spdif, heard(t, 6));
         C.eq(code + ": {hdmi_arc, bt} plays on Bluetooth (not heap order)", MediaPath.BT, heard(t, 10, 8));
         C.eq(code + ": {earc, usb headset} plays on USB", MediaPath.USB, heard(t, 29, 22));
-        String recipe = Check.recipe(g, code, code.equals("g0082") ? "Z9xProjector"
-                : code.equals("g0130") ? "HbProjector" : code.equals("g0058") ? "Play6Projector" : "X50Projector");
+        String recipe = Check.recipe(g, code, "LumenProjector");
         C.ok(code + ": the recipe ships the table as the app asset",
                 recipe.contains("file      " + rel + " assets/lumen_audio/chip_volume.tsv\n"));
     }
@@ -228,7 +227,7 @@ public final class ChipVolumeTest {
                         && !Check.read(new File(g, "vendors/xgimi/hal/play6-hidl/src/org/lumen/play6/BootReceiver.java")).contains("BtAudio"));
         C.ok("PathSwitch: the boot step at install once the boot completed", ps.contains("if (booted()) sH.post(() -> boot(\"process start\"));"));
         String[] keys = {"\"spk_volume", "\"headphone_volume", "\"bluetooth_volume", "\"usb_volume", "\"xgimi_pcm_volume"};
-        for (String app : new String[] {"apps/LumenProjector/core", "vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/host/activity", "vendors/xgimi/hal/mt9681-aidl", "apps/Play6Projector",
+        for (String app : new String[] {"apps/LumenProjector/core", "vendors/xgimi/hal/aidl-gmpf", "apps/LumenProjector/host/activity", "vendors/xgimi/hal/mt9681-aidl", "apps/LumenProjector",
                 "vendors/xgimi/hal/play6-hidl"}) {
             List<File> files = new ArrayList<>();
             walk(new File(g, app + "/src"), files);
@@ -240,8 +239,8 @@ public final class ChipVolumeTest {
             C.eq(app + ": no chip level sent past StockVolume", 0, n);
         }
         for (String gone : new String[] {"apps/LumenProjector/core/src/org/lumen/projector/source/HdmiVolume.java",
-                "apps/HbProjector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiVolume.java", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiVolume.java",
-                "apps/Play6Projector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/core/src/org/lumen/projector/audio/BtDspVolume.java",
+                "apps/LumenProjector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiVolume.java", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiVolume.java",
+                "apps/LumenProjector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/core/src/org/lumen/projector/audio/BtDspVolume.java",
                 "devices/g0082/image/v1/z9x_audio.rc", "devices/g0082/image/v1/audio_policy_engine_stream_volumes.xml"}) {
             C.ok("no copy left: " + gone, !new File(g, gone).exists());
         }
@@ -251,21 +250,22 @@ public final class ChipVolumeTest {
                 && base.substring(eb, next < 0 ? base.length() : next).contains("\n    setprop persist.bluetooth.disableabsvol true\n")
                 && userChoiceOnly(base));
         C.ok("Z9X product props: no 1.0.6 absolute volume line", !Check.read(new File(g, "devices/g0082/image/product_prop_v1.txt")).contains("disableabsvol"));
-        String p6 = Check.read(new File(g, "devices/g0058/image/play6_base.rc"));
+        String p6 = Check.read(new File(g, "devices/g0058/image/lumen_bt_roles.rc"));
         C.ok("Play 6: no AVRCP absolute volume at early-boot", p6.contains("on early-boot\n    setprop persist.bluetooth.disableabsvol true\n")
                 && userChoiceOnly(p6));
-        String hbRc = Check.read(new File(g, "devices/g0130/image/hb_bt.rc"));
+        String hbRc = Check.read(new File(g, "devices/g0130/image/lumen_bt.rc"));
         C.ok("HB: no AVRCP absolute volume at early-boot", hbRc.contains("setprop persist.bluetooth.disableabsvol true")
                 && userChoiceOnly(hbRc));
         for (String pf : new String[] {"devices/g0111/image/x50_prop.txt", "devices/g0111/image/x50_prop_pub.txt",
                 "devices/g0111/image/x50max_prop_pub.txt", "devices/h0061/image/h0061_prop_pub.txt", "devices/h0062/image/h0062_prop_pub.txt", "devices/h0063/image/h0063_prop_pub.txt"}) {
             String t = Check.read(new File(g, pf));
-            C.ok(pf + ": no AVRCP absolute volume (stock)", t.contains("\npersist.bluetooth.disableabsvol=true\n") && !t.contains("disableabsvol=false"));
+            C.ok(pf + ": no AVRCP absolute volume (stock)", java.util.regex.Pattern.compile("(?m)^\\+?persist\\.bluetooth\\.disableabsvol=true$")
+                    .matcher(t).find() && !t.contains("disableabsvol=false"));   // a props.py set or + add row
         }
         C.ok("Z9X self-build recipe: no click curve copy", !Check.read(new File(g, "devices/g0082/image/selfbuild.tsv")).contains("stream_volumes.xml"));
         String steps = Check.read(new File(g, "devices/g0082/image/steps.tsv"));
-        C.ok("Z9X beta recipe: the tree's z9x_base.rc in the image", steps.contains("\ttar_add\tsystem/etc/init/z9x_base.rc\talways_on.rc\t644\n")
-                && steps.contains("\ttar_same\t{tar}\tsystem/etc/init/z9x_base.rc\talways_on.rc\n"));
+        C.ok("Z9X beta recipe: the tree's lumen_always_on.rc in the image", steps.contains("\ttar_add\tsystem/etc/init/lumen_always_on.rc\talways_on.rc\t644\n")
+                && steps.contains("\ttar_same\t{tar}\tsystem/etc/init/lumen_always_on.rc\talways_on.rc\n"));
         C.ok("Z9X beta recipe: the 1.0.9 click curve copy goes", steps.contains("\ttar_rm\tsystem/etc/init/z9x_audio.rc\n")
                 && steps.contains("\ttar_rm\tsystem/etc/xgimi/audio_policy_engine_stream_volumes.xml\n"));
     }

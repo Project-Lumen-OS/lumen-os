@@ -1,0 +1,9 @@
+# Lumen HDR: where the kernel module may load (apps/modules/lumen-hdr Support.java reads this file; grammar there).
+# One row per kernel + vendor display driver set the kernel module was built for AND proven on live: it reads and
+# writes the stock PQ memory at fixed places of these driver builds, so another build is a new live proof first
+# (kernel/README.md "Where it may load"), then one row here.
+model_prop ro.boot.xgimi.modelname
+# X50 line on stock v1.3.38: one stock package for X50 Ultra G0111, X50 Ultra Max G0100 and TITAN Noir H0061, Pro
+# H0062, Max H0063 (the same kernel and the same three driver modules byte for byte). Kernel module = kernel/ built for
+# 5.15.192 (kernel/prebuilt/README.md), gate GREEN against stock v1.3.38, live on an X50 Ultra G0111.
+row x50-v1.3.38 G0111,G0100,H0061,H0062,H0063 5.15.192-android14-11-gc245c06d4331-dirty 7c9d72baa62ce2acd1606a8ae458d2575ca8de61a7a947fddd9b395fbbc41ca4 5ce28a2bade2cca16e72c296a8809ccb9b1253d5a5e2cd523f327eafe52f9833 89c8d9238f38e044de37e100bec7861bcbfdd571c037bdc36299c14e7e41eddc lumen_hdr_k5.15.192.ko b7d62849d4d635c7257778acc8357b8ba6bf37b7c3dde2a58a3385289eef2a22

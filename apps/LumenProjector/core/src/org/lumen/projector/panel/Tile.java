@@ -40,7 +40,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Main thread only. The action is wrapped in try/catch (persistent process must never crash).
  */
 final class Tile extends View {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
 
     /** Design px (1920-wide). */
     static final float SQUARE_H = 176, WIDE_H = 96;

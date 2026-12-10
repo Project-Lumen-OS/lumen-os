@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of devices/g0058/image/play6_boottiming.sh (DIAG images only) on a fake root: /proc, /sys, /dev and the
+# Host test of devices/g0058/image/lumen_boottiming.sh (DIAG images only) on a fake root: /proc, /sys, /dev and the
 # boot logger's stick are folders in a temp dir; getprop and sleep are stubs. The sleep stub moves the fake
 # uptime on and plays a scripted boot (stages, a module, a pwm chip, vendor services, boot_completed).
 # Cases: the record lands in the stick folder of THIS boot (found by ro.boottime.init), not in an older one;
@@ -10,7 +10,7 @@
 # builder: mksh R59 from external/mksh, prebuilts/build-tools toybox).
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
-SCRIPT=$G/devices/g0058/image/play6_boottiming.sh
+SCRIPT=$G/devices/g0058/image/lumen_boottiming.sh
 fails=0; n=0
 check() { n=$((n + 1)); if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
 

@@ -26,10 +26,11 @@ import android.view.WindowManager;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 
-import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
+import org.lumen.projector.panel.MenuController;
+import org.lumen.menu.FocusChart;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.ui.theme.Theme;
@@ -107,12 +108,18 @@ import java.nio.charset.StandardCharsets;
  * "Auto keystone now" / "Fit to screen now" (Hal.requestKeystone -> 326 / 272(11)), because the
  * vendor sends the same events for all of them.
  *
+ * Families (2026-12-10, RS30 Ultra Max tester: auto keystone did nothing on the MT9681 app, which drew no screen and
+ * sent no ack): the app gives its {@link AkHost} at install: how the ack goes to the vendor, the standby gate and which
+ * pattern its stock draws. The lattice families (HalController: Z9X, HB, RS 20) draw the config.yaml lattice; the board
+ * families (MT9681: X50, TITAN, RS30, MIRA, AURA) draw {@link AkBoards} (AK4, or LCK1 .. LCK4 by value on the short-throw
+ * models, the profile word of the short focus chart) and have the stock 108 step. The event rules: {@link AkSteps}.
+ *
  * Entry points (main thread): {@link #install}, {@link #onFocusEvent}; {@link #isActive} for other
  * modules (do not open panels over the pattern). The other modules reach it through {@link AkOverlay}
  * (the families whose stock has these screens: their Family forwards to this class).
  */
 public final class AkScreen {
-    private static final String TAG = "Z9xAk";
+    private static final String TAG = "LumenAk";
     static final String CONFIG_PATH = "/mnt/vendor/xgimiconfig/public/AK/config.yaml";
     private static final long WATCHDOG_MS = 8_000;
     private static final long CURTAIN_DELAY_MS = 100, CURTAIN_DELAY_SETUP_MS = 400;
@@ -123,8 +130,7 @@ public final class AkScreen {
     private static final long BITMAP_RELEASE_MS = 30_000;
     private static final int MAX_CONFIG_BYTES = 256 * 1024;
     /** The pattern mask is never larger than the DLP panel (3840 x 2160 ALPHA_8 = 8.3 MB). */
-    private static final int MAX_PATTERN_W = org.lumen.projector.hal.KstPoint.PANEL_W,
-            MAX_PATTERN_H = org.lumen.projector.hal.KstPoint.PANEL_H;
+    private static final int MAX_PATTERN_W = AkPatternSpec.PANEL_W, MAX_PATTERN_H = AkPatternSpec.PANEL_H;
     /** BACK hides the overlay only once it has been up this long (a press already in flight does not). */
     private static final long BACK_AFTER_MS = 2_000;
     /** Main-thread hang watchdog: ping period and the silence that counts as a hang. */
@@ -133,8 +139,13 @@ public final class AkScreen {
     private static Context sApp;
     private static SafeHandler sMain;
     private static SafeHandler sGen;                 // "z9x-akgen": config read + bitmap render
+    private static AkHost sHost;
     private static volatile AkPatternSpec sSpec;
     private static volatile Bitmap sBitmap;
+    /** The layout {@link #sBitmap} shows (AkLayout.key), the board on screen of a board family; main thread. */
+    private static volatile String sBitmapKey;
+    private static String sBoard;
+    private static Boolean sShortThrow;
     private static volatile boolean sGenerating;
 
     // views (main thread)
@@ -181,14 +192,18 @@ public final class AkScreen {
 
     private AkScreen() {}
 
-    /** App.onCreate (main thread). Cheap: starts the config read on its own thread, no window. */
-    public static void install(Context ctx) {
+    /**
+     * App.onCreate (main thread). Cheap: a lattice family starts the config read on its own thread (a board family has
+     * its boards built in), no window.
+     */
+    public static void install(Context ctx, AkHost host) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
+        sHost = host;
         sMain = Ui.main();
         AkNotices.install(sApp);
         sGen = SafeHandler.newThread("z9x-akgen");
-        sGen.post(AkScreen::loadSpec);
+        if (!host.boards()) sGen.post(AkScreen::loadSpec);
         try {
             BroadcastReceiver off = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
@@ -233,48 +248,48 @@ public final class AkScreen {
 
     /**
      * Main thread. true = handled (HalController skips its own handling).
-     * v6.5: during the lamp-only standby (StandbyController.isActive) nothing is shown or acked and
+     * v6.5: during the lamp-only standby (AkHost.standby) nothing is shown or acked and
      * no notice card appears: the event is swallowed (an un-acked vendor AK times out), the overlay is
      * hidden if it was up; StandbyController re-checks the lamp (PowerUi focus listener).
      */
     public static boolean onFocusEvent(int type, String value) {
         if (sApp == null) return false;
-        if (org.lumen.projector.power.StandbyController.isActive()) {
+        if (sHost.standby()) {
             Log.w(TAG, type + " \"" + value + "\" during standby: not shown, not acked");
             if (sShown) hide("standby");
             return true;
         }
         if (swallowAfterBack(type, value)) return true;
-        switch (type) {
-            case 105:
+        int action = AkSteps.action(type, value, sHost.boards());
+        switch (action) {
+            case AkSteps.RESULT:
                 return AkNotices.onResult(value, sShown);
-            case 110:
+            case AkSteps.HIDE:
                 Log.i(TAG, "110: hide (no ack)");
                 hide("110");
                 return true;
-            case 109:
+            case AkSteps.CORNERS:
                 onCorners(value);
                 return true;
-            case 106: case 107: case 113: case 114: case 115: case 116: case 118:
-                if (!isOurUiMode(value)) {
-                    if (value != null && value.endsWith("_Detect")) {
-                        // Known gap (see header): no verified env-monitor pattern, so no ack;
-                        // do not leave the 106 curtain up until the watchdog fires.
-                        Log.w(TAG, type + " \"" + value + "\": env-monitor pattern not implemented, not acked"
-                                + (sShown ? "; hiding the overlay" : ""));
-                        hide("detect unsupported");
-                        return true;
-                    }
-                    // 116 = XGIMI's AK report (JSON), read by OpticalZoomPanel.onAkReport: no UI step, nothing to ack
-                    if (type != 116 && (type != 118 || !"AK_Tof_Stage_End".equals(value))) {
-                        Log.w(TAG, type + " \"" + value + "\": UI mode not supported (no verified pattern), not acked");
-                    }
-                    return false;
-                }
-                onStep(type);
+            case AkSteps.DETECT:
+                // Known gap (see header): no verified env-monitor pattern, so no ack;
+                // do not leave the 106 curtain up until the watchdog fires.
+                Log.w(TAG, type + " \"" + value + "\": env-monitor pattern not implemented, not acked"
+                        + (sShown ? "; hiding the overlay" : ""));
+                hide("detect unsupported");
                 return true;
+            case AkSteps.NOT_OURS:
+                // 116 = the AK report (JSON), read by OpticalZoomPanel.onAkReport: no UI step, nothing to ack;
+                // 108, 111, 112, 117, 120 of a lattice family: not a step there, silent as before
+                boolean stepType = type == 106 || type == 107 || (type >= 113 && type <= 115) || type == 118
+                        || (type == 108 && sHost.boards());
+                if (stepType && (type != 118 || !"AK_Tof_Stage_End".equals(value))) {
+                    Log.w(TAG, type + " \"" + value + "\": UI mode not supported (no verified pattern), not acked");
+                }
+                return false;
             default:
-                return false;                                  // 108, 111, 112, 117, 120, ...
+                onStep(type, action, value);
+                return true;
         }
     }
 
@@ -286,8 +301,8 @@ public final class AkScreen {
      * a no-op hide). Other events (108, 111, 112, 117, Detect values, ...) are never touched.
      */
     private static boolean swallowAfterBack(int type, String value) {
-        boolean step = type == 109 || ((type == 106 || type == 107 || (type >= 113 && type <= 116) || type == 118)
-                && isOurUiMode(value));
+        int action = AkSteps.action(type, value, sHost.boards());
+        boolean step = AkSteps.acks(action);
         boolean end = type == 105 || type == 110;
         if (!step && !end) return false;
         long now = SystemClock.uptimeMillis();
@@ -309,31 +324,27 @@ public final class AkScreen {
         return true;
     }
 
-    /** The values for which stock AK2Window draws the ak4_30w pattern (Z9X image type 1). */
-    private static boolean isOurUiMode(String v) {
-        return "AK_Ui_Mode".equals(v) || "AK_30w_Ui_Mode".equals(v);
-    }
-
     // ================================================================== steps
-    private static void onStep(int type) {
+    private static void onStep(int type, int action, String value) {
         if (!ensureShown()) {
             Log.e(TAG, type + ": overlay window could not be shown, not acked");
             return;
         }
         final int tok = ++sToken;
         armWatchdog();
-        Log.i(TAG, "step " + type);
-        switch (type) {
-            case 106: step106(tok); break;
-            case 107: step107(tok); break;
-            case 113: step113(tok); break;
-            case 114:
+        Log.i(TAG, "step " + type + (sHost.boards() ? " \"" + value + "\"" : ""));
+        switch (action) {
+            case AkSteps.CURTAIN: step106(tok, value); break;
+            case AkSteps.PATTERN: step107(tok, value); break;
+            case AkSteps.FADE: step113(tok, 113, false); break;
+            case AkSteps.FADE_GONE: step113(tok, 108, true); break;
+            case AkSteps.END:
                 ack(114, tok);
                 hide("114");
                 break;
-            case 115: step115(tok); break;
-            case 116: step116(tok); break;
-            case 118:
+            case AkSteps.ZOOM: step115(tok, value); break;
+            case AkSteps.WHITE: step116(tok); break;
+            case AkSteps.DONE:
                 sWarp.startDone(() -> ack(118, tok));
                 break;
             default:
@@ -341,9 +352,34 @@ public final class AkScreen {
         }
     }
 
+    /**
+     * The layout of this step: the config.yaml lattice for a lattice family, else the board of {@link AkSteps#board}
+     * (the short-throw word read once from the model's menu profile, the short focus chart's: stock isShortFocus).
+     */
+    private static AkLayout layoutFor(int action, String value) {
+        if (!sHost.boards()) {
+            AkPatternSpec s = sSpec;
+            return s != null ? s : AkPatternSpec.builtin();
+        }
+        if (sShortThrow == null) {
+            boolean shortThrow = false;
+            try {
+                shortThrow = FocusChart.SHORT.equals(FocusChart.style(MenuController.profile(sApp)));
+            } catch (Throwable t) {
+                Log.w(TAG, "menu profile: " + t);
+            }
+            sShortThrow = shortThrow;
+            Log.i(TAG, "boards: " + (shortThrow ? "short throw (LCK1 .. LCK4)" : "four-marker board (AK4)"));
+        }
+        String key = AkSteps.board(action, value, sShortThrow, sBoard);
+        if (action != AkSteps.ZOOM) sBoard = key;
+        return AkBoards.of(key);
+    }
+
     /** 106: AK2Window.show(106) non-LCD branch. */
-    private static void step106(int tok) {
-        startPatternGeneration();
+    private static void step106(int tok, String value) {
+        sBoard = null;                                         // a new run starts from its first board
+        startPatternGeneration(layoutFor(AkSteps.CURTAIN, value));
         sWarp.resetFull();                                     // initAllData
         sMainLayer.setVisibility(View.GONE);
         sWhite.setVisibility(View.GONE);
@@ -372,8 +408,8 @@ public final class AkScreen {
     }
 
     /** 107: pattern full screen on the black layer, ack once the frame is on screen. */
-    private static void step107(int tok) {
-        if (!ensurePattern()) {
+    private static void step107(int tok, String value) {
+        if (!ensurePattern(layoutFor(AkSteps.PATTERN, value))) {
             Log.e(TAG, "107: no pattern, not acked");
             return;
         }
@@ -395,8 +431,8 @@ public final class AkScreen {
      * visible again first (our 8 s watchdog may have hidden them between 109 and 115, as onCorners
      * handles for 109), so 115 is acked only once the pattern frame is really on screen.
      */
-    private static void step115(int tok) {
-        if (!ensurePattern()) {
+    private static void step115(int tok, String value) {
+        if (!ensurePattern(layoutFor(AkSteps.ZOOM, value))) {
             Log.e(TAG, "115: no pattern, not acked");
             return;
         }
@@ -436,7 +472,7 @@ public final class AkScreen {
         }
         final int tok = ++sToken;
         armWatchdog();
-        if (ensurePattern()) sWarp.setMode(AkWarpView.MODE_PATTERN);
+        if (ensurePattern(layoutFor(AkSteps.CORNERS, value))) sWarp.setMode(AkWarpView.MODE_PATTERN);
         // Stock re-sets the pattern image here. We also make the layer visible, in case our 8 s
         // watchdog hid it while the vendor was still computing (stock had no such watchdog).
         if (sFadeAnim != null) sFadeAnim.cancel();
@@ -474,8 +510,13 @@ public final class AkScreen {
         }, WARP_DELAY_MS);
     }
 
-    /** 113: pattern alpha 1 -> 0 in 500 ms, then gone. */
-    private static void step113(int tok) {
+    /**
+     * 113: pattern alpha 1 -> 0 in 500 ms, then gone, ack 113. 108 (board families): the same fade, ack 108, and the
+     * screen goes {@value AkSteps#GONE_AFTER_FADE_MS} ms later (stock: handler message 108). Stock shares one fade
+     * animator between 108 and 113, so after the first of them the other acked the first one's type; each acks its own
+     * type here (the vendor waits for the type it sent).
+     */
+    private static void step113(int tok, int type, boolean gone) {
         sCurtain.setVisibility(View.GONE);
         if (sFadeAnim != null) sFadeAnim.cancel();
         ObjectAnimator a = ObjectAnimator.ofFloat(sWarp, View.ALPHA, sWarp.getAlpha(), 0f);
@@ -486,7 +527,8 @@ public final class AkScreen {
             @Override public void onAnimationEnd(Animator an) {
                 if (cancelled) return;
                 sWarp.setVisibility(View.GONE);
-                ack(113, tok);
+                ack(type, tok);
+                if (gone) sMain.postDelayed(() -> { if (tok == sToken && sShown) hide("108"); }, AkSteps.GONE_AFTER_FADE_MS);
             }
         });
         sFadeAnim = a;
@@ -510,19 +552,14 @@ public final class AkScreen {
         }).start();
     }
 
-    /** Sends 146 uiAkDisplay(type) on "z9x-ak" if the step is still the current one. */
+    /** Sends uiAkDisplay(type) through the host's HAL thread if the step is still the current one. */
     private static void ack(int type, int tok) {
         try {
             if (tok != sToken || !sShown) {
                 Log.i(TAG, "ack " + type + " skipped: step no longer current");
                 return;
             }
-            long t0 = SystemClock.elapsedRealtime();
-            boolean queued = Hal.runAk((g, g2) -> {
-                g.uiAkDisplay(type);
-                Log.i(TAG, "146 uiAkDisplay(" + type + ") sent (+" + (SystemClock.elapsedRealtime() - t0) + " ms queue)");
-            });
-            if (!queued) Log.w(TAG, "146 uiAkDisplay(" + type + "): HAL not available");
+            if (!sHost.ack(type)) Log.w(TAG, "uiAkDisplay(" + type + "): HAL not available");
         } catch (Throwable t) {                               // animator callbacks: never crash
             Log.e(TAG, "ack " + type, t);
         }
@@ -738,20 +775,22 @@ public final class AkScreen {
         }
     }
 
-    /** Renders the bitmap on "z9x-akgen" (106 gives ~600 ms before 107 needs it). */
-    private static void startPatternGeneration() {
-        if (sBitmap != null || sGenerating || sGen == null) return;
+    /** Renders the bitmap of {@code l} on "z9x-akgen" (106 gives ~600 ms before 107 needs it). */
+    private static void startPatternGeneration(AkLayout l) {
+        if (l == null || (sBitmap != null && l.key().equals(sBitmapKey)) || sGenerating || sGen == null) return;
         sGenerating = true;
         int[] size = patternSize();
         final int w = size[0], h = size[1];
         sGen.post(() -> {
             try {
-                AkPatternSpec s = sSpec != null ? sSpec : AkPatternSpec.builtin();
                 long t0 = SystemClock.elapsedRealtime();
-                Bitmap b = AkPatternRenderer.render(s, w, h);
-                Log.i(TAG, "pattern " + w + "x" + h + " rendered in " + (SystemClock.elapsedRealtime() - t0) + " ms");
+                // a lattice family's config.yaml is read on this thread first: take it now, not the 106 snapshot
+                AkLayout use = l instanceof AkPatternSpec && sSpec != null ? sSpec : l;
+                Bitmap b = AkPatternRenderer.render(use, w, h);
+                Log.i(TAG, "pattern " + l.key() + " " + w + "x" + h + " rendered in " + (SystemClock.elapsedRealtime() - t0) + " ms");
                 sMain.post(() -> {
                     sBitmap = b;
+                    sBitmapKey = l.key();
                     if (sWarp != null) sWarp.setPattern(b);
                 });
             } finally {
@@ -760,22 +799,32 @@ public final class AkScreen {
         });
     }
 
-    /** Main thread: makes sure the warp view has the pattern; renders here only as a last resort. */
-    private static boolean ensurePattern() {
+    /**
+     * Main thread: makes sure the warp view shows {@code l}; renders here when the background render is not ready or
+     * another layout is on screen (a board family's next LCK step).
+     */
+    private static boolean ensurePattern(AkLayout l) {
+        if (l == null) {
+            Log.e(TAG, "no layout for this step");
+            return false;
+        }
         Bitmap b = sBitmap;
-        if (b == null) {
+        if (b == null || !l.key().equals(sBitmapKey)) {
             try {
-                AkPatternSpec s = sSpec != null ? sSpec : AkPatternSpec.builtin();
                 int[] size = patternSize();
-                b = AkPatternRenderer.render(s, size[0], size[1]);
+                long t0 = SystemClock.elapsedRealtime();
+                b = AkPatternRenderer.render(l, size[0], size[1]);
                 sBitmap = b;
-                Log.w(TAG, "pattern rendered on the main thread (background render not ready)");
+                sBitmapKey = l.key();
+                sWarp.setPattern(b);
+                Log.i(TAG, "pattern " + l.key() + " rendered on the main thread in " + (SystemClock.elapsedRealtime() - t0) + " ms");
             } catch (Throwable t) {
                 Log.e(TAG, "pattern render failed", t);
                 return false;
             }
         }
         if (!sWarp.hasPattern()) sWarp.setPattern(b);
+        sWarp.setCaption(l.caption());
         return true;
     }
 

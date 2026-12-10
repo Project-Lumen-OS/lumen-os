@@ -24,7 +24,7 @@ import org.lumen.ui.theme.Theme;
 /**
  * Home screen choice: two big cards, Lumen Home (recommended, focused by
  * default) and the classic Android TV launcher. Only stored here; Finish applies it through
- * Z9xProjector's LauncherSwitcher (bridge set_launcher). Hidden when only one launcher is installed.
+ * LumenProjector's LauncherSwitcher (bridge set_launcher). Hidden when only one launcher is installed.
  * Also the only step of the one-time "choose your home screen" after an upgrade over old data.
  */
 public class LauncherStep extends Step {

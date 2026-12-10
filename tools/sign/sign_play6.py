@@ -25,8 +25,8 @@ release_cert, inspect_apk, classify, resign_apk, replace_mac_permissions, apex_a
 apk_certs; rebuild_zip, sign_container, same_entries; read_apex, avb_info, run_avb, verify_signed_apex);
 tools/sign is not edited.
 
-pinned: the pinned Lumen APKs the Play 6 image carries, devices/g0082/pins/{Z9xHome, Z9xTvInput,
-  Z9xLineagePlatformOverlay, Z9xSetup}.apk (only read; an APK listed in PINS.sha256 must match its pin).
+pinned: the pinned Lumen APKs the Play 6 image carries, devices/g0082/pins/{LumenHome, LumenTvInput,
+  LumenLineagePlatformOverlay, LumenSetup}.apk (only read; an APK listed in PINS.sha256 must match its pin).
   Each must be signed by exactly the AOSP test platform certificate, as devices/g0082/pins/README.txt says,
   else the stage stops. Output DIR/<App>.apk (zipalign -P 16, the original v1/v2/v3 schemes, every zip entry outside
   META-INF unchanged, so dex and resources stay byte-identical) and DIR/pinned.tsv.
@@ -134,10 +134,10 @@ import check_signers  # noqa: E402  (the S1 sets)
 import sign_tar  # noqa: E402  (read only)
 
 APPS_V1 = os.path.join(G, "devices", "g0082", "pins")
-# Z9xSetup since t19: without --setup-src the image carries the Z9X pin;
-# Z9xAirPlay was here from play6-cast to 2026-11-21: since screen casting on every model it is built from its recipe
-# with the casting screen (tools/build/build_play6.sh, build/play6/Z9xAirPlay.apk)
-PINNED = ("Z9xHome", "Z9xTvInput", "Z9xLineagePlatformOverlay", "Z9xSetup")
+# LumenSetup since t19: without --setup-src the image carries the Z9X pin;
+# LumenAirPlay was here from play6-cast to 2026-11-21: since screen casting on every model it is built from its recipe
+# with the casting screen (tools/build/build_play6.sh, build/play6/LumenAirPlay.apk)
+PINNED = ("LumenHome", "LumenTvInput", "LumenLineagePlatformOverlay", "LumenSetup")
 PLAY6_CERT = check_signers.PLAY6_CERT
 PLAY6_APEX_CERTS = check_signers.PLAY6_APEX_CERTS
 PLAY6_KEY = os.path.expanduser("~/.lumen-keys/play6/platform.pk8")

@@ -41,7 +41,7 @@ import org.lumen.projector.SafeHandler;
  * "z9x-sys" thread and is wrapped; nothing here touches the gmpf HAL.
  */
 public final class SystemFixes {
-    private static final String TAG = "Z9xSys";
+    private static final String TAG = "LumenSys";
 
     private static final String RESTRICTED_NETWORKING_MODE = "restricted_networking_mode"; // Settings.Global, @hide
     private static final String PROP_CLICK_CURVE = "ro.z9x.clickcurve";

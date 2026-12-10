@@ -30,9 +30,9 @@ walk() { # name device app walk-arguments...
   echo "== $n ($d $a, $pkg)"
   python3 "$HERE/quick_walk.py" "$SERIAL" "$pkg" "$@" --shots "$SHOTS/$n" || bad=1
 }
-walk x50 g0111 X50Projector picture.memc picture.dynamic_black --also picture.ai_contrast --via "Professional settings"
-walk z9x g0082 Z9xProjector picture.memc picture.ai_contrast --absent picture.dynamic_black
+walk x50 g0111 LumenProjector picture.memc picture.dynamic_black --also picture.ai_contrast --via "Professional settings"
+walk z9x g0082 LumenProjector picture.memc picture.ai_contrast --absent picture.dynamic_black
 WITHOUT=picture.memc
 export WITHOUT
-walk x50_no_memc g0111 X50Projector - - --absent picture.memc --seed "$SEED"
+walk x50_no_memc g0111 LumenProjector - - --absent picture.memc --seed "$SEED"
 exit $bad

@@ -1,0 +1,13 @@
+ClipGuard for Lumen OS (org.lumen.module.clipguard)
+
+ClipGuard by FenceMan (AVS Forum), https://github.com/peterbiancardi-fenceman/ClipGuard-Media-Player
+ClipGuard Media Player and its renderer (https://github.com/peterbiancardi-fenceman/unplugged-VideoRenderer, branch
+clipguard-media-player, Source/ClipGuard.h) are free software under the GNU General Public License version 3.
+
+This module ports the DBLE model of ClipGuard (the measured laser model of the TITAN Noir Max DBLE, the rules "DBLE off
+at cuts" and "DBLE only in dark scenes") to Java for the projectors running Lumen OS, with FenceMan's permission. It is
+distributed under the same licence, GNU GPL v3 (LICENSE); its complete source is this folder of the Lumen OS public
+repository (Project-Lumen-OS/lumen-os, apps/modules/clipguard). The measurements are FenceMan's (ClipGuard Meter,
+i1Display Pro, firmware V1.3.38).
+
+Thank you, FenceMan.

@@ -59,11 +59,11 @@ import java.util.concurrent.atomic.AtomicReference;
  * and nothing happens; otherwise the role holder and the enabled states are repaired silently (a Play
  * update re-enabling tvlauncher, an image update), never starting HOME.
  *
- * C3 HOME priorities: Z9xSetup 10 (priv-app), Lumen Home 3, tvlauncher 2, so the fallback holder is
+ * C3 HOME priorities: LumenSetup 10 (priv-app), Lumen Home 3, tvlauncher 2, so the fallback holder is
  * deterministic. Log tag Z9xLauncher: {@code apply mode=... role=ok disabled=[...] ms=...}.
  */
 public final class LauncherSwitcher {
-    private static final String TAG = "Z9xLauncher";
+    private static final String TAG = "LumenLauncher";
 
     public static final String MODE_LUMEN = "z9x";
     public static final String MODE_CLASSIC = "classic";

@@ -1,4 +1,4 @@
-# The main compile list of the X50Projector host suite (test/run.sh) and of test/menu_mutate.py: one list, so a file
+# The main compile list of the LumenProjector host suite (test/run.sh) and of test/menu_mutate.py: one list, so a file
 # the tests start to use reaches both. S/ = the app's org/lumen/x50/projector sources as the recipe layers them,
 # A/ = the layered app folder, G/ = the tree (menu profiles as readers see them); a * matches as in the shell.
 S/Hal.java
@@ -58,6 +58,7 @@ G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java
 S/X50BlackFrame.java
+S/X50ModuleCaps.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/BlackFrame.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/BlackFrameRun.java
 S/DimHal.java

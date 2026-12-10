@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests of release/ota/image/z9x_blobs.sh, the one blobs reader of every model, with the Z9X's data (its settings
+# Host tests of release/ota/image/lumen_blobs.sh, the one blobs reader of every model, with the Z9X's data (its settings
 # release/ota/image/blobs.conf: binds the user's own MediaTek / XGIMI files from z9x_blobs<slot> at post-fs-data), of
 # its refusal of odd settings and of the format of release/ota/image/blobs_allow.txt and blobs.conf. POSIX sh, no
 # projector (the other models' data: devices/g0111/test/x50_blobs_test.sh, tools/devices/test/blobs_trial_test.sh;
@@ -47,7 +47,7 @@ begin() {  # case name: slot B, every placeholder and target in place, a good pa
   : > "$T/setprop.log"; : > "$T/logcat"; : > "$T/out"; : > "$T/binds"; : > "$T/mount.log"
   python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b"
 }
-run() { env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$IMG/z9x_blobs.sh" >> "$T/out" 2>&1; }
+run() { env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$IMG/lumen_blobs.sh" >> "$T/out" 2>&1; }
 prop() { Z9X_T=$T "$BIN/getprop" "$1"; }
 expect_prop() { [ "$(prop "$1")" = "$2" ] || fail "$1='$(prop "$1")', want '$2'"; }
 bound() { grep -c . "$T/binds" | tr -d ' '; }

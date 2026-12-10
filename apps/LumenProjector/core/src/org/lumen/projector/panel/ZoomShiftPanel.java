@@ -50,7 +50,7 @@ import org.lumen.ui.theme.Theme.Text;
  * optical zoom did. "Reset keystone" puts size and position back.
  */
 public final class ZoomShiftPanel extends Panel {
-    static final String TAG = "Z9xZoomShift";
+    static final String TAG = "LumenZoomShift";
 
     private static final String PREFS = "z9x_zoomshift";
     private static final String K_OPEN = "session_open";

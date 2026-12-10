@@ -23,7 +23,7 @@ import org.lumen.menu.Rehost;
  * The activity host of the shared menu (PanelHost): the same {@link Panel} views the overlay
  * host puts into TYPE_APPLICATION_OVERLAY windows, here inside ONE translucent activity of the app
  * ({@link PanelActivity}, declared by the device app with a translucent theme). For a projector app that adds no
- * overlay windows: X50Projector (no overlay permission by rule; X50EyeGuard's black cover must stay the top
+ * overlay windows: LumenProjector (no overlay permission by rule; LumenEyeGuard's black cover must stay the top
  * window, so the menu is an ordinary activity the cover can come over).
  *
  * <p>What stays as in {@link OverlayHost}: one panel at a time (a new one replaces the shown one), the panel's own
@@ -57,7 +57,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
     }
 
     /**
-     * The device's check before a NEW panel comes on screen (main thread, cheap). X50: never over X50EyeGuard's
+     * The device's check before a NEW panel comes on screen (main thread, cheap). X50: never over LumenEyeGuard's
      * cover, nothing when the activity in front is unknown. False, or a throw, = not shown (fail closed).
      */
     public interface Gate {
@@ -78,7 +78,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
 
     /**
      * Layers over the game this host may draw (the game menu's crosshair and frame counter): windows of the app that
-     * the device keeps under its cover (X50: CoverLayers, off while X50EyeGuard's cover is in front). None by default.
+     * the device keeps under its cover (X50: CoverLayers, off while LumenEyeGuard's cover is in front). None by default.
      */
     public interface Layers {
         boolean add(View v, WindowManager.LayoutParams lp);

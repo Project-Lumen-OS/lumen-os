@@ -4,7 +4,7 @@
 # family); the script checks the model code as well.
 #
 # The signal panel of org.lumen.projector (system uid) sets sys.lumen.hdmirx.req to a new token (the same request
-# pattern as sys.z9x.wake_query in z9x_power_cec.rc); this oneshot asks the MStar receiver once and answers in
+# pattern as sys.z9x.wake_query in lumen_power_cec.rc); this oneshot asks the MStar receiver once and answers in
 # sys.lumen.hdmirx.done with the info lines in /dev/lumen_hdmirx/info.txt. A request that comes while one runs is not
 # started twice (init: start of a running oneshot does nothing; the app then simply asks again later).
 # Labels: the service runs in u:r:su:s0 like every Lumen root helper of these userdebug images (z9x_power_wake,

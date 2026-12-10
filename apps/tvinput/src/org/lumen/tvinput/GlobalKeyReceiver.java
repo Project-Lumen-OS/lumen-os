@@ -34,7 +34,7 @@ import android.view.KeyEvent;
  * itself refuses key-started activities and HOME during setup).
  */
 public class GlobalKeyReceiver extends BroadcastReceiver {
-    private static final String TAG = "Z9xHdmiKeys";
+    private static final String TAG = "LumenHdmiKeys";
 
     @Override
     public void onReceive(Context context, Intent intent) {

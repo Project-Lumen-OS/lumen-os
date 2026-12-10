@@ -26,7 +26,7 @@ import org.lumen.projector.hal.ReplyException;
  * cards never run together (each open checks the others). HAL thread only, except install. Log tag P6Adjust.
  */
 public final class Play6AdjustSession {
-    static final String TAG = "P6Adjust";
+    static final String TAG = "LumenAdjust";
     private static final String PREFS = "p6_adjust";
     /** Real-time keystone was on and this session sent 573(2,false): 573(2,true) owed. */
     private static final String KEY_PAUSED = "rt_paused";

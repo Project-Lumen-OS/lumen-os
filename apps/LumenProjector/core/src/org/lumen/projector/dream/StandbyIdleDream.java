@@ -23,7 +23,7 @@ import org.lumen.ui.theme.Theme;
  * binds it by component (validateDream checks only the BIND_DREAM_SERVICE permission).
  */
 public final class StandbyIdleDream extends DreamService {
-    private static final String TAG = "Z9xIdle";
+    private static final String TAG = "LumenIdle";
     private static final long ENTER_DELAY_MS = 200;
 
     private final SafeHandler mH = new SafeHandler(Looper.getMainLooper(), "idle-dream");

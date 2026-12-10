@@ -25,7 +25,7 @@ import org.lumen.projector.hal.ReplyException;
  * boot id sends without storing. A call that was not delivered is tried once more after 1 s.
  */
 public final class UiReady17 {
-    private static final String TAG = "P6Power";
+    private static final String TAG = "LumenPower";
     private static final String KILL_SWITCH = "persist.lumen.p6.ui_ready17";
     private static final String K_BOOT17 = "boot_id_307_17";
     private static final int MAX_TRIES = 2;

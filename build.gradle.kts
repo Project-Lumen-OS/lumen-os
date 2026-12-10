@@ -11,3 +11,5 @@ project(":apps") {
 }
 // the same for the folder project of the developer apps (support/apps, settings.gradle.kts)
 findProject(":support")?.let { it.layout.buildDirectory = rootDir.resolve("build/gradle/apps-gradle/support-root") }
+// and of the Lumen Store modules (apps/modules)
+findProject(":modules")?.let { it.layout.buildDirectory = rootDir.resolve("build/gradle/apps-gradle/modules-root") }

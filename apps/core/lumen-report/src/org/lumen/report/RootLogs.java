@@ -19,6 +19,8 @@ final class RootLogs {
     static final String PROP_REQ = "sys.lumen.report.req";
     static final String PROP_DONE = "sys.lumen.report.done";
     static final String PROP_ACK = "sys.lumen.report.ack";
+    /** init's state of the helper service of lumen_report.rc: running, stopped, restarting; empty = not started. */
+    static final String PROP_SVC = "init.svc.lumen_report";
     static final String DIR = "/dev/lumen_report";
     /** The helper's files and the zip names they go in as (the logcat ones through LogcatFilter). */
     static final String LOGCAT = "logcat.txt", CRASH = "crash.txt", KERNEL = "kernel.txt";
@@ -124,6 +126,30 @@ final class RootLogs {
         } catch (IOException | RuntimeException e) {
             return false;
         }
+    }
+
+    /**
+     * Why a request got no answer in time, one line for the report's summary: init's state of the helper service
+     * ({@code svc}, PROP_SVC) and the helper's last answer ({@code done}, PROP_DONE) in the helper's own words. Three Z9X
+     * units sent every report of a week without the system log and the report said only "timeout": whether the helper
+     * never started, still ran or answered another request decides where the fix goes. Never prints another request's
+     * token, and a value that is not one of the words init or the helper write is called unreadable.
+     */
+    static String waitState(String svc, String done, String token) {
+        String s = svc == null ? "" : svc.trim();
+        String state = s.isEmpty() ? "not started in this boot" : s.matches("[a-z_]{1,24}") ? s : "unreadable";
+        String d = done == null ? "" : done.trim();
+        int sp = d.lastIndexOf(' ');
+        String word = sp > 0 && Answer.of(d.substring(sp + 1)) != null ? d.substring(sp + 1) : "unreadable";
+        String last;
+        if (d.isEmpty()) {
+            last = "no answer in this boot";
+        } else if (sp > 0 && token != null && d.substring(0, sp).equals(token)) {
+            last = "answered this request " + word + " after the wait";
+        } else {
+            last = "last answer " + word + " to an earlier request";
+        }
+        return "helper " + state + ", " + last;
     }
 
     /** The app read the files: the helper may remove them now. Best effort. */

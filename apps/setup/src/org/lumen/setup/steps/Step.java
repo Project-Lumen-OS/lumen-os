@@ -95,7 +95,7 @@ public abstract class Step {
     /** Default network or validation changed (host NetMon). */
     public void onNetChanged() {}
 
-    /** SETUP_STATE event from Z9xProjector (lossy; steps also poll). */
+    /** SETUP_STATE event from LumenProjector (lossy; steps also poll). */
     public void onBridgeEvent(Bundle extras) {}
 
     /** Every key before the views (and before the BACK handling) while no sheet is shown. True = consumed. */

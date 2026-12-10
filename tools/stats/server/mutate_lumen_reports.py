@@ -63,6 +63,11 @@ MUTANTS = [
     (R, "retention 30 days", "KEEP_DAYS = 30", "KEEP_DAYS = 60"),
     (S, "report route", 'if self.path in ("/lumen/v1/report", "/lumen/v1/report/part") and reports is not None:', "if False:"),
     (S, "no caching of answers", 'self.send_header("Cache-Control", "no-store")', "pass"),
+    (R, "old tags: the HB prefix", 'OLD_TAG_RE = re.compile(r"^(?:Play6|Z9x|X50|Hb|P6|Jmgo)(?=[A-Z0-9]|$)")',
+     'OLD_TAG_RE = re.compile(r"^(?:Play6|Z9x|X50|P6|Jmgo)(?=[A-Z0-9]|$)")'),
+    (R, "old tags: a prefix without the function's capital", '(?=[A-Z0-9]|$)")', ')")'),
+    (R, "old tags: only the new name", 'return OLD_TAG_RE.sub("Lumen", tag.strip(), count=1)', "return tag.strip()"),
+    (R, "log: the asked tags as given", "want = {canonical_tag(t) for t in tags}", "want = set(tags)"),
 ]
 
 
@@ -74,7 +79,9 @@ def main():
         return 2
     tmp = tempfile.mkdtemp()
     try:
-        shutil.copy(os.path.join(HERE, "test_lumen_reports.py"), tmp)
+        # the test and the server's other module lumen_stats.py imports (report_check.py), unmutated
+        for f in ("test_lumen_reports.py", "report_check.py"):
+            shutil.copy(os.path.join(HERE, f), tmp)
         alive = []
         for f, n, a, b in [(None, "unmutated", "", "")] + MUTANTS:
             for g in (R, S):

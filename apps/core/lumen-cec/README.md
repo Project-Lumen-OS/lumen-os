@@ -43,7 +43,7 @@ the stock evidence per model dump in `devices/_image/cec_stock.tsv`. No XGIMI st
 devices when the projector sleeps, none wakes on `<Image View On>` (Play 6, an Android 11 stock, does), CEC is on.
 
 - `tools/devices/cec_defaults.py write` puts the table into the framework RRO of every image
-  (`res/values/lumen_cec.xml` of Z9xFrameworkKeysOverlay, HbFrameworkOverlay, Play6FrameworkOverlay, X50PowerOverlay)
+  (`res/values/lumen_cec.xml` of LumenFrameworkOverlay, LumenFrameworkOverlay, LumenFrameworkOverlay, LumenPowerOverlay)
   and `check` holds the RROs, the stock dumps and the recipes against it (`tools/devices/test/cec_defaults_test.sh`).
   A unit that never stored a value gets the stock value from the RRO, also after an update.
 - Every recipe with this module ships the table as the asset `lumen_cec/defaults.tsv`. `CecStockDefaults.applyOnce`

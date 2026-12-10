@@ -31,7 +31,7 @@ import java.util.Map;
  * itself is persistent). All callbacks here run on the main thread and never throw.
  */
 public class HdmiInputService extends TvInputService {
-    static final String TAG = "Z9xHdmiTis";
+    static final String TAG = "LumenHdmiTis";
 
     private static final Object sLock = new Object();
     /** deviceId -> hardware info (from onHardwareAdded). */

@@ -5,6 +5,7 @@
 #  2. SystemPages.open walks the chain: a missing or refusing way goes on, true only when a way started;
 #  3. ColourVisionTest: the stock colour vision tokens on Android's daltonizer settings (map-backed stub);
 #     ScreensaverDelayTest, ScreensaverShowTest: the screensaver's start after and Show rows (map-backed stubs);
+#     ScreensaverIdleTest: the idle time starts the screensaver on an app without an idle owner (MT9681);
 #  4. no Android settings action outside SystemIntent in the apps that use the module.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -39,6 +40,14 @@ mkdir -p "$OUT/ss"
   "$HERE/test/stubs/android/content/pm/PackageManager.java" "$HERE/test/stubs/android/content/pm/ServiceInfo.java" \
   "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/ScreensaverShowTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/ss" org.lumen.system.ScreensaverShowTest || bad=1
+# the idle time of an app without an idle owner (ScreensaverIdle, the MT9681 app) on the map-backed Settings.Secure
+mkdir -p "$OUT/si"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/si" "$HERE/src/org/lumen/system/ScreensaverIdle.java" \
+  "$HERE/test/stubs/android/content/Context.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
+  "$HERE/test/stubs/android/content/pm/PackageManager.java" "$HERE/test/stubs/android/content/pm/ServiceInfo.java" \
+  "$HERE/test/stubs/android/content/ComponentName.java" "$HERE/test/stubs/android/app/DreamManager.java" \
+  "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/ScreensaverIdleTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/si" org.lumen.system.ScreensaverIdleTest || bad=1
 mkdir -p "$OUT/hs"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/hs" "$HERE/src/org/lumen/system/HotspotRules.java" \
   "$HERE/src/org/lumen/system/HotspotProblem.java" "$HERE/test/HotspotRulesTest.java"

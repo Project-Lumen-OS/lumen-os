@@ -2,7 +2,7 @@
 <!-- Z9X v6.1: static RRO on framework-res ("android"): res/xml/global_keys.xml (remote keys routed
      to our apps) and res/values/config.xml (power key: short press nothing (v6.5; was sleep), long press power menu
      with "restart" only).
-     Install: /system/product/overlay/Z9xFrameworkKeysOverlay.apk (0644). Signed with the image's
+     Install: /system/product/overlay/LumenFrameworkOverlay.apk (0644). Signed with the image's
      platform key by gsi/apps/build_apk.sh.
      /system/product/overlay has no config.xml, so static overlays on "android" are ordered by
      priority (OverlayConfig.sStaticOverlayComparator). Live v6.2 device (`cmd overlay list android`):

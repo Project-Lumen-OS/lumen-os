@@ -7,7 +7,7 @@ enum BootVerdict {
     NONE,
     /** a pending record from an install that never reached update_engine's end: dropped */
     STALE,
-    /** the update runs; the gate's verdict comes later (z9x_ota.sh health, 90 s after boot) */
+    /** the update runs; the gate's verdict comes later (lumen_ota_v1.sh health, 90 s after boot) */
     OK,
     /** the update runs, and the gate already reports a problem */
     UNHEALTHY,

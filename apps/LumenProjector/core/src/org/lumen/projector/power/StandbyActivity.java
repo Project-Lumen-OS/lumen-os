@@ -44,7 +44,7 @@ import org.lumen.ui.theme.Theme;
  * wake as a second guard. A finish for a sleep (SCREEN_OFF) is never held.
  */
 public final class StandbyActivity extends Activity {
-    private static final String TAG = "Z9xStandby";
+    private static final String TAG = "LumenStandby";
 
     private static StandbyActivity sInstance;
     private static boolean sResumed;

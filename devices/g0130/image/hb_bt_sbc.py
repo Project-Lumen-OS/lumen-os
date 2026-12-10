@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""HB Bluetooth: the base's libbluetooth_jni.so with SBC fed at 44.1 kHz (hb_bt.rc).
+"""HB Bluetooth: the base's libbluetooth_jni.so with SBC fed at 44.1 kHz (lumen_bt.rc).
 
     python3 -I hb_bt_sbc.py IN_SO OUT_SO
 
 IN_SO must be the pinned base copy (/lib/libbluetooth_jni.so of the base's com.android.btservices.apex, Lumen's own
-build of the Play 6 base, lineage/patches/bt/0001). In a2dp_sbc_encoder_update the Play 6 patch 0005 compiled to
+build of the Play 6 base, lineage/patches/bt-sbc48k/0001). In a2dp_sbc_encoder_update the Play 6 patch 0005 compiled to
     movw r1, #44100 ; cmp r0, r1 ; itt eq ; movweq r0, #48000 ; streq.w r0, [r4, #0x49c]
 ("if (sample_rate == 44100) sample_rate = 48000"). The movweq at file offset FIX_OFF becomes movweq r0, #44100, so the
 feeding stays at the SBC rate: lumen_sbc_out_rate equals the feeding rate, the down-sampler is never used and the
@@ -15,9 +15,9 @@ import hashlib
 import struct
 import sys
 
-IN_SHA = "8ab2a30170eb8a73d077655045288fd5c493a5db41e5631985b650429ef2e8d9"
-OUT_SHA = "a8d8b1accec813aa2d0fe2dc20675821663b7d378587e354fc7ca54c7677b1dd"
-FIX_OFF = 0x52841E      # vaddr 0x52941e (text segment: file offset = vaddr - 0x1000)
+IN_SHA = "507c25a6a7d1c01cbf3911f26450fa9dbda018c284882e204447313a2783e35c"
+OUT_SHA = "019c7b240d23217dcce1cdf223a8e59c0b2580397013628017cf1f2b94aa2d84"
+FIX_OFF = 0x5284EE      # vaddr 0x5294ee (text segment: file offset = vaddr - 0x1000)
 
 
 def movw(rd, imm):

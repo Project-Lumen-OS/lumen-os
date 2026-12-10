@@ -10,7 +10,7 @@ import android.util.Log;
  * on the main thread (Gmpf refuses that). The menu keeps its own worker (MenuActivity).
  */
 public final class HalThread {
-    private static final String TAG = "X50Hal";
+    private static final String TAG = "LumenHal";
     private static Handler sH;
     private static final Gmpf G = new Gmpf();
 

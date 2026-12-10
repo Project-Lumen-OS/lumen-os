@@ -149,7 +149,7 @@ NEED_X50 = [
     (os.path.join(HOST, 'HdmiSource.java'), [
         ('every TV 3 starts the session check', 'X50NonGameClose.onSwitch(source);'),
     ]),
-    (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'X50Projector.core'), [
+    (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'LumenProjector.core'), [
         ('the X50 recipe takes the shared rule', 'src/org/lumen/projector/game/NonGameClose.java'),
         ('and the shared start rule', 'src/org/lumen/projector/game/AllmGame.java'),
         ('and the console match', 'src/org/lumen/projector/game/ConsoleMatcher.java'),
@@ -343,7 +343,7 @@ NEED_X50 += [
         ('the picks live in the app\'s preferences',
          'org.lumen.projector.game.GamePicture.install(new org.lumen.projector.game.GamePicturePrefs(ctx));'),
     ]),
-    (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'X50Projector.core'), [
+    (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'LumenProjector.core'), [
         ('the X50 recipe takes the picture mode rule', 'src/org/lumen/projector/game/GamePicture.java'),
         ('and its store', 'src/org/lumen/projector/game/GamePicturePrefs.java'),
     ]),

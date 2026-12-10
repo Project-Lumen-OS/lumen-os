@@ -1,5 +1,5 @@
 /*
- * Z9xAirPlay settings: keys, defaults and the immutable snapshot the server is built from.
+ * LumenAirPlay settings: keys, defaults and the immutable snapshot the server is built from.
  * Inspired by jqssun/android-airplay-server Prefs.kt (GPL-3.0).
  *
  * Copyright (C) jqssun / android-airplay-server contributors

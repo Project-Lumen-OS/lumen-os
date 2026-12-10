@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""x50_diag.py: the X50 edit of the base's boot logger /system/etc/xgimi/z9x_diag.sh (compose_x50.sh step 6b).
+"""x50_diag.py: the X50 edit of the base's boot logger /system/etc/xgimi/lumen_diag.sh (compose_x50.sh step 6b).
 
   x50_diag.py apply FILE          edit the base script in place (inode, owner, mode and label kept)
   x50_diag.py check BASE NEW      NEW is exactly BASE with the edit (verify.tsv runs check())
@@ -22,7 +22,7 @@ PIDOF_OLD = "pidof gmpf_main"
 PIDOF_NEW = "pidof xgimi.hardware.gmpf-service"
 LOG_OLD = "'Motion_det_ctl:S' 'XGIMI_PERCEPTION_DEBUG:S'"
 LOG_NEW = "'Motion_det_ctl:S' 'XGIMI_PERCEPTION_DEBUG:S' 'FaceCutoutBin:S'"
-# what the base must hold before the edit (the Z9X 1.0.9 z9x_diag.sh)
+# what the base must hold before the edit (the Z9X 1.0.9 lumen_diag.sh)
 NEED = {PIDOF_OLD: 1, LOG_OLD: 1, "init.svc.gmpf_main": 2, "init.svc_debug_pid.gmpf_main": 3,
         "ro.boottime.gmpf_main": 3}
 
@@ -30,10 +30,10 @@ NEED = {PIDOF_OLD: 1, LOG_OLD: 1, "init.svc.gmpf_main": 2, "init.svc_debug_pid.g
 def edit(text):
     """the X50 text of the base script; raises ValueError when the base is not the expected script"""
     if not text.startswith("#!/system/bin/sh\n"):
-        raise ValueError("not the base z9x_diag.sh (first line)")
+        raise ValueError("not the base lumen_diag.sh (first line)")
     for s, n in NEED.items():
         if text.count(s) != n:
-            raise ValueError("base z9x_diag.sh has %r %d times, expected %d" % (s, text.count(s), n))
+            raise ValueError("base lumen_diag.sh has %r %d times, expected %d" % (s, text.count(s), n))
     if "xgimi_middle" in text or "FaceCutoutBin" in text:
         raise ValueError("already edited")
     out = text.replace(PIDOF_OLD, PIDOF_NEW).replace(LOG_OLD, LOG_NEW).replace("gmpf_main", "xgimi_middle")
@@ -47,9 +47,9 @@ def check(base_path, new_path):
     try:
         want = edit(open(base_path, encoding="utf-8").read())
     except (OSError, ValueError) as e:
-        return ["z9x_diag.sh base: %s" % e]
+        return ["lumen_diag.sh base: %s" % e]
     if open(new_path, encoding="utf-8").read() != want:
-        return ["%s is not the X50 edit of the base z9x_diag.sh (x50_diag.py)" % new_path]
+        return ["%s is not the X50 edit of the base lumen_diag.sh (x50_diag.py)" % new_path]
     return []
 
 

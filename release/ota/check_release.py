@@ -7,22 +7,26 @@ docs/architecture/OTA_CLIENT.md, section 4).
 
 Uses the GitHub CLI ($GH, else gh on PATH; logged in) on the repo of devices/<codename>/ota.conf. Exit 1 on any
 of these:
-  - releases/latest is not a Z9X release, z9x-<x.y.z> (v<x.y.z> up to 1.0.7) (a device's pre-release published as
-    Latest would make every Z9X up to 1.0.7 report "up to date"), or it is a pre-release or a draft;
-  - releases/latest's update-public-nogms.json and .sig are missing or do not verify with
-    installer/certs/ota.x509.pem, or that manifest is not the Z9X's (device z9x, channel public-nogms);
+  - the release marked Latest is a pre-release or a draft. Which model's release it is does not matter (owner
+    2026-12-10: every model has its own stable channel, none is special, and nothing new reads the flag; no tool
+    moves it: publish.sh and kt promote send make_latest=false). Its one reader left is the Z9X images up to 1.0.7,
+    which read releases/latest/download/update-public-nogms.json: when the Latest release carries that file (and
+    its .sig), they must verify with installer/certs/ota.x509.pem and be the Z9X's (device z9x, channel
+    public-nogms); a Latest release without it is a note (those old images are then offered nothing);
   - the Z9X update channel (images from 1.0.8 on read it): the tag z9x missing while Latest is a z9x-<x.y.z>
     release; z9x not a pre-release, or a draft; on z9x an asset other than update-public-nogms.json,
     update-public-beta.json and their .sig, a manifest without its .sig, one that does not verify with
     installer/certs/ota.x509.pem, is not device z9x of its channel (public-nogms, public-beta), has a version other
-    than x.y.z (the beta also x.y.z-betaN), or lists a package or side-car that is not an asset of z9x-<version>
-    with the manifest's size; the manifest on Latest not byte-identical to the stable one on z9x (images up to
-    1.0.7 and from 1.0.8 must be offered the same); a z9x-<x.y.z> release that is a draft;
+    than x.y.z or x.y.z-betaN (a beta the owner promoted to stable keeps its version), or lists a package or
+    side-car that is not an asset of z9x-<version> with the manifest's size; the update-public-nogms.json on Latest
+    (when it carries one) not byte-identical to the stable one on z9x (images up to 1.0.7 and from 1.0.8 must be
+    offered the same: kt promote refreshes that copy); a z9x-<x.y.z> release that is a draft;
   - the Z9X beta channel (the updater's Beta updates switch reads both manifests on z9x and offers the higher
-    version): a z9x-<x.y.z>-betaN release that is not a pre-release or is a draft (it is never Latest: see above);
+    version): a z9x-<x.y.z>-betaN release that is a draft (a normal release is a beta promoted to stable);
   - a release of the device (the manifest tag, or <package_tag> of any version) that is a draft, the manifest tag
-    when it is not a pre-release (a version release may be a normal release since the owner's HB 1.0.8, 2026-11-05,
-    but never Latest), or one that carries an asset named update-stable*, update-public* (the Z9X manifests);
+    when it is not a pre-release (a version release is a normal release once it is the device's stable: HB 1.0.8,
+    2026-11-05, and every beta kt promote turned into a stable), or one that carries an asset named update-stable*,
+    update-public* (the Z9X manifests);
   - on the manifest tag: an asset other than update-<channel>.json and .sig of a registry channel, a manifest
     without its .sig, one that fails verify_manifest.check with devices/<codename>/certs/ota.x509.pem (device and
     channel = the tag's device and the file's channel, O1 version code, package URLs https on the version's tag),
@@ -55,9 +59,6 @@ sys.path.insert(0, HERE)
 import ota_conf  # noqa: E402
 import verify_manifest as vm  # noqa: E402
 
-# the Z9X release pointer this audit guards (release/ota/make_manifest.py public-nogms, installer/certs/ota.x509.pem):
-# z9x-<version> from 1.0.8 on, v<version> up to 1.0.7
-Z9X_TAG = re.compile(r"(v|z9x-)\d+\.\d+\.\d+")
 # the Z9X update channel: a fixed pre-release holding only the signed manifest (tools/lumen_v1.sh MANIFEST_BASE)
 Z9X_CHANNEL_TAG = "z9x"
 Z9X_PKG_TAG = re.compile(r"z9x-(\d+\.\d+\.\d+)")
@@ -110,14 +111,17 @@ def audit(dev, gh, errs, notes):
     try:
         lt = gh.latest()
         tag = lt.get("tag_name", "")
-        if not Z9X_TAG.fullmatch(tag) or lt.get("prerelease") or lt.get("draft"):
-            errs.append("releases/latest is %r (prerelease %s, draft %s): it must stay the Z9X release (z9x-<x.y.z>; v<x.y.z> up to 1.0.7)"
+        if lt.get("prerelease") or lt.get("draft"):
+            errs.append("releases/latest is %r (prerelease %s, draft %s): Latest is always a published normal release"
                         % (tag, lt.get("prerelease"), lt.get("draft")))
         else:
-            notes.append("releases/latest = %s (Z9X)" % tag)
+            notes.append("releases/latest = %s" % tag)
             names = [x.get("name") for x in lt.get("assets", [])]
-            if Z9X_MANIFEST not in names or Z9X_MANIFEST + ".sig" not in names:
-                errs.append("releases/latest %s has no %s and .sig" % (tag, Z9X_MANIFEST))
+            if Z9X_MANIFEST not in names and Z9X_MANIFEST + ".sig" not in names:
+                notes.append("releases/latest %s carries no %s: the Z9X images up to 1.0.7, the only reader of the "
+                             "Latest flag, are offered nothing" % (tag, Z9X_MANIFEST))
+            elif Z9X_MANIFEST not in names or Z9X_MANIFEST + ".sig" not in names:
+                errs.append("releases/latest %s has %s without its pair" % (tag, Z9X_MANIFEST))
             else:
                 d = os.path.join(tmp, "latest")
                 os.makedirs(d)
@@ -133,12 +137,12 @@ def audit(dev, gh, errs, notes):
                     else:
                         notes.append("releases/latest/%s verifies with %s (Z9X %s)" % (Z9X_MANIFEST, Z9X_CERT, m.get("version")))
         rels = {r["tag_name"]: r for r in gh.releases()}
-        z9x_channel(dev, gh, rels, tag if Z9X_TAG.fullmatch(tag) else "", tmp, errs, notes)
+        z9x_channel(dev, gh, rels, tag, tmp, errs, notes)
         ptag = re.compile(re.escape(c["package_tag"]).replace(re.escape("{version}"), r"(.+)"))
         mine = {t: r for t, r in rels.items() if t == c["manifest_tag"] or ptag.fullmatch(t)}
         for t, r in sorted(mine.items()):
-            # the manifest tag is always a published pre-release; a version release (package_tag) may be a normal
-            # release since the owner's HB 1.0.8 (2026-11-05), but never a draft, and never Latest (checked above)
+            # the manifest tag is always a published pre-release; a version release (package_tag) is a normal
+            # release once it is the device's stable (HB 1.0.8, 2026-11-05; kt promote), never a draft
             if r.get("draft") or (t == c["manifest_tag"] and not r.get("prerelease")):
                 errs.append("%s: prerelease %s, draft %s (%s)" % (t, r.get("prerelease"), r.get("draft"),
                             "the manifest tag of %s is always a published pre-release" % dev["name"]
@@ -303,13 +307,13 @@ def installer_manifest(dev, mine, mf, errs, notes):
 def z9x_channel(dev, gh, rels, latest, tmp, errs, notes):
     """The Z9X update channel z9x: a published pre-release with update-public-nogms.json and its .sig, and the beta
     channel's update-public-beta.json and its .sig when a beta is published; each manifest's packages are assets of
-    z9x-<version> (a beta's version may carry -betaN: that release is a pre-release, never Latest); the Latest
-    release carries the same stable manifest bytes."""
+    z9x-<version> (a beta's version may carry -betaN: a pre-release, or a normal release once kt promote made it
+    the Z9X's stable); a Latest release that carries update-public-nogms.json carries the stable manifest bytes."""
     for t, r in sorted(rels.items()):
         if (Z9X_PKG_TAG.fullmatch(t) or Z9X_BETA_PKG_TAG.fullmatch(t)) and r.get("draft"):
             errs.append("%s: a draft (a Z9X release is never a draft)" % t)
         if Z9X_BETA_PKG_TAG.fullmatch(t) and not r.get("prerelease"):
-            errs.append("%s: not a pre-release (a Z9X beta release is always a pre-release, never Latest)" % t)
+            notes.append("%s: a normal release (a beta promoted to stable)" % t)
     zc = rels.get(Z9X_CHANNEL_TAG)
     if zc is None:
         if Z9X_PKG_TAG.fullmatch(latest):
@@ -376,9 +380,8 @@ def z9x_manifest(dev, gh, rels, tmp, errs, notes, name, channel):
                     % (Z9X_CHANNEL_TAG, name, m.get("device"), m.get("channel"), "Z9X beta" if beta else "Z9X", channel))
         return None
     ver = str(m.get("version", ""))
-    if not (Z9X_VERSION.fullmatch(ver) or (beta and Z9X_BETA_VERSION.fullmatch(ver))):
-        errs.append("%s/%s: version %r is not %s" % (Z9X_CHANNEL_TAG, name, ver,
-                                                    "x.y.z or x.y.z-betaN" if beta else "x.y.z"))
+    if not (Z9X_VERSION.fullmatch(ver) or Z9X_BETA_VERSION.fullmatch(ver)):
+        errs.append("%s/%s: version %r is not x.y.z or x.y.z-betaN" % (Z9X_CHANNEL_TAG, name, ver))
         return None
     vt = "z9x-%s" % ver
     vr = rels.get(vt)

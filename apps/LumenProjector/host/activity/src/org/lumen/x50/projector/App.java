@@ -28,7 +28,7 @@ import org.lumen.projector.power.SleepAlarm;
  * AI picture quality (X50AiPq: the vendor's TV events, scene 16 over AI, reset at SCREEN_ON).
  */
 public final class App extends Application implements org.lumen.about.AboutHost {
-    static final String TAG = "X50Proj";
+    static final String TAG = "LumenProj";
 
     /** the About FPGA row (lumen-about AboutHost): the light engine line of DisplayManager 37, null off the X50 image */
     @Override public String dlpImageLine() {
@@ -39,6 +39,14 @@ public final class App extends Application implements org.lumen.about.AboutHost 
             Log.w(TAG, "light engine line: " + e);
             return null;
         }
+    }
+
+    /** ScreensaverIdle once per data partition (device protected prefs: the app starts before the user unlocks). */
+    private void screensaverAtIdleOnce() {
+        android.content.SharedPreferences p = createDeviceProtectedStorageContext()
+                .getSharedPreferences("x50_screensaver", MODE_PRIVATE);
+        if (p.getBoolean("idle_v1", false)) return;
+        if (org.lumen.system.ScreensaverIdle.apply(this)) p.edit().putBoolean("idle_v1", true).apply();
     }
 
     @Override public void onCreate() {
@@ -60,7 +68,11 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         int owes = GeometryOwed.owes();
         X50Menu.halThread().execute(() -> settleGeometry(owes, 3));
         RemotePairing.install(this, new X50RemoteHost());
+        // the vendor's focus events (stock SystemUI at its start): the autofocus card and the wall colour messages
+        X50FocusEvents.install(this);
         new Thread(() -> followEyeSwitch("process start"), "x50-eye-sync").start();
+        // the idle time starts the screensaver (2026-12-07: the Gallery by itself), once (lumen-system ScreensaverIdle)
+        new Thread(this::screensaverAtIdleOnce, "x50-screensaver-idle").start();
         // the stock HDMI-CEC defaults (apps/core/lumen-cec): a reset line of this device once after the update
         new Thread(() -> org.lumen.projector.cec.CecStockDefaults.applyOnce(this), "x50-cec-defaults").start();
         // the vendor's own HDMI-CEC wake flag (TV 52 / 53, written by the HDMI-CEC page as stock): a power off holds it
@@ -84,6 +96,11 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         X50Serial.install(this);   // the stock serial port control's events (USB to RS-232 adapter)
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
         org.lumen.netapi.android.NetApi.start(this, () -> X50Menu.get(this).remote());   // Network control (beta), off by default (apps/core/lumen-netapi)
+        // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
+        org.lumen.core.android.LumenCore.start(this, () -> X50Menu.get(this).remote(), org.lumen.projector.panel.ProjectorMenu::built);
+        // Dynamic laser (beta) is a Store module (org.lumen.module.dynamiclight, in every MT9681 image): row and rule follow it
+        org.lumen.core.android.LumenCore.onServed(() -> X50DynamicLight.served(org.lumen.core.android.LumenCore.served(
+                org.lumen.menu.FeatureId.PICTURE_DYNAMIC_LIGHT.id) != null));
         EarcLink.install(this);
         // the stock order of a sleep Lumen starts: the vendor's sleep step before the power key (the stock prepare)
         org.lumen.hdmi.SleepSource.setVendorPrepare(X50Sleep::beforeSleep);
@@ -128,6 +145,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     AudioOutput.onScreenOn();
                     X50LampOff.onScreenOn(c);
                     X50AiPq.onScreenOn();
+                    X50FocusEvents.onScreenOn();
                     X50Serial.onScreenOn();
                     X50Sleep.onScreenOn(c);
                     X50Power.onScreenOn(c);
@@ -221,6 +239,28 @@ public final class App extends Application implements org.lumen.about.AboutHost 
 
             @Override public void set(String v) { SystemProperties.set(DYNAMIC_LIGHT_DBLE, v); }
         }, X50Menu.halThread());
+        // what Store modules may ask beyond the menu (ClipGuard): the frame level and a DBLE lease (X50ModuleCaps)
+        X50ModuleCaps caps = new X50ModuleCaps(new VssLightFrames(blackFrameTuning, t, () -> fftb != null && fftb.running(),
+                android.os.SystemClock::uptimeMillis), X50ModuleCaps.vendorDble(), X50Menu.halThread(),
+                android.os.SystemClock::uptimeMillis);
+        org.lumen.core.android.LumenCore.capability("frames", new org.lumen.core.CoreCalls.Capability() {
+            @Override public java.util.Map<String, Object> call(String verb, java.util.Map<String, Object> args, Object client)
+                    throws Exception {
+                return caps.frames(verb);
+            }
+
+            @Override public void clientGone(Object client) { caps.closeFrames(); }
+        });
+        org.lumen.core.android.LumenCore.capability("dble", new org.lumen.core.CoreCalls.Capability() {
+            @Override public java.util.Map<String, Object> call(String verb, java.util.Map<String, Object> args, Object client) {
+                return caps.dble(verb);
+            }
+
+            @Override public void clientGone(Object client) { caps.back(); }
+        });
+        new java.util.Timer("LumenModuleCaps", true).schedule(new java.util.TimerTask() {
+            @Override public void run() { caps.tick(); }
+        }, 1000L, 1000L);
     }
 
     /** "1" while Dynamic laser left the light dimmed in this boot (RAM). */

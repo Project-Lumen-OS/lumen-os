@@ -7,7 +7,7 @@ import android.util.Log;
 
 /**
  * ADB over network, the switch of LineageOS TV's developer options: it sets the non-persistent service.adb.tcp.port
- * (5555 on, -1 off) and the image remembers the choice across restarts (overlay z9x_adb_net.rc). adbd listens only
+ * (5555 on, -1 off) and the image remembers the choice across restarts (overlay lumen_adb_net.rc). adbd listens only
  * with USB debugging on and still asks for the computer's key on screen.
  */
 public final class NetworkAdb {

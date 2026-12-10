@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Nessun dispositivo trovato</string>
     <string name="lumen_m_bt_pairing">Associazione…</string>
     <string name="lumen_m_bt_abs_volume">Volume assoluto Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">%1$s richiede l\'associazione Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Confermare che il seguente codice di associazione appare su %1$s</string>
+    <string name="lumen_m_bt_pair_type">Immettere il seguente codice di associazione sul dispositivo e premere Invio</string>
+    <string name="lumen_m_bt_pair">Associa</string>
 </resources>

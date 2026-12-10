@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Test stub of toybox mount (release/ota/test/blobs.sh, gapps.sh, installer_gapps.sh): logs every call to
 # $Z9X_T/mount.log; fails every call when $Z9X_T/mount_fail exists.
-#   '--bind SRC DST' / '-o bind SRC DST' (z9x_blobs.sh): records "<sha256 of SRC> DST" in $Z9X_T/binds; fails
+#   '--bind SRC DST' / '-o bind SRC DST' (lumen_blobs.sh): records "<sha256 of SRC> DST" in $Z9X_T/binds; fails
 #     when DST is not an existing file or directory (like the kernel).
 #   '-t ext4 -o OPTS DEV DIR' (z9x_gapps.sh, gapps_fill.sh): the test's partition DEV is a directory; its
 #     content is copied into DIR (an rw mount is copied back by stubs/umount). Fails when

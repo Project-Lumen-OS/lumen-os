@@ -4,7 +4,7 @@ package org.lumen.x50.projector;
 /**
  * What the projector menu may ask the X50 vendor HAL (implemented by {@link Gmpf}, faked by the host tests). Plain Java:
  * no Android type, so the sequences (Sequences) and the menu model (Menu) run on the host. Every method is one stock
- * call with stock values (devices/g0111/research/allowed_x50projector.tsv names the stock X50 caller of each).
+ * call with stock values (devices/g0111/research/allowed_lumenprojector.tsv names the stock X50 caller of each).
  */
 interface Hal {
     /**
@@ -21,6 +21,15 @@ interface Hal {
     int FOCUS_ENTER = 17;
     /** ProjectorFocusManager 8 sendFocusStatus(44): stock SystemUI FocusUIV2.autoFocus (MusicPlayerManager 44). */
     int FOCUS_STATUS_REMOTE_AF = 44;
+    /**
+     * ProjectorFocusManager 8 sendFocusStatus of the autofocus card (stock SystemUI AutoMaticFA, VERIFIED in jadx of the
+     * RS30 Ultra Max v1.2.27 SystemUI): 4 once the card view is laid out (AF_UI_OPEN, the vendor's camera passes wait
+     * about 3 s for it: libxgimi "wait ui open time out"), 5 then 3 when a card that sent 4 goes, 3 alone when the user
+     * stops the autofocus on the card.
+     */
+    int FOCUS_STATUS_CARD_OPEN = 4;
+    int FOCUS_STATUS_CARD_CLOSED = 5;
+    int FOCUS_STATUS_CARD_DONE = 3;
     /** DisplayManager 84 getCurrentKeystoneMode value after which stock setIChipReset switches back with 85(0, 0). */
     int KEYSTONE_MODE_SWITCH_BACK = 6;
 
@@ -52,6 +61,16 @@ interface Hal {
     void manualFocus(int dir) throws Exception;
 
     void autoFocusKey() throws Exception;
+
+    /** sendFocusStatus(status) of the autofocus card: only 4, 5 and 3 ({@link #FOCUS_STATUS_CARD_OPEN} ...). */
+    void focusCardStatus(int status) throws Exception;
+
+    /**
+     * DisplayManager 68 uiAkDisplay(type): the auto keystone screen drew step {@code type} (stock SystemUI AK2Window
+     * uiDisplay = GmDisplayManager.uiAkDisplay, once per drawn step; the vendor's AK waits for it before its camera
+     * shot). Only the steps the stock acks: 106..109, 113..116, 118 (the call's argument spec refuses the rest).
+     */
+    void uiAkDisplay(int type) throws Exception;
 
     int autoKeystone() throws Exception;
 
@@ -329,7 +348,7 @@ interface Hal {
     /** DisplayManager 185 setKstPrepare(enter, type 1 | 2). */
     boolean kstPrepare(boolean enter, int type) throws Exception;
 
-    /** ProjectorFocusManager 3 autoFocus(47): only from Zoom.close (owner unban, unbanned_x50projector.tsv). */
+    /** ProjectorFocusManager 3 autoFocus(47): only from Zoom.close (owner unban, unbanned_lumenprojector.tsv). */
     void zoomAutoFocus() throws Exception;
 
     /** ProjectorFocusManager 94 getShiftProfessionalMode. */

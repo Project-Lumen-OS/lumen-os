@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of devices/g0058/image/play6_early_mik.rc (every Play 6 image, docs/play6/FIRST_BOOT_CUTOFF.md 2.1):
+# Host test of devices/g0058/image/lumen_early_mik.rc (every Play 6 image, docs/play6/FIRST_BOOT_CUTOFF.md 2.1):
 #   - rc syntax: comments, one 'on' block, 4-space commands, only insmod of /vendor/lib/modules/*.ko and two
 #     'write /proc/boottime' marks, no service, no exec, no setprop, no other trigger
 #   - the trigger is late-fs AND ro.boot.xgimi.modelname=G0058 (no other projector runs it)
@@ -18,7 +18,7 @@
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
 . "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
-RC=$G/devices/g0058/image/play6_early_mik.rc
+RC=$G/devices/g0058/image/lumen_early_mik.rc
 V=${P6_STOCK_VENDOR:-}   # the private stock dump: logs/play6_<serial>/v1.7.116/fs/vendor, found below
 if [ -z "$V" ]; then for d in "$G"/logs/play6_*/v1.7.116/fs/vendor; do [ -f "$d/etc/init/init.fusion.rc" ] && { V=$d; break; }; done; fi
 fails=0; n=0
@@ -43,8 +43,8 @@ check "no module twice" '[ -z "$(echo "$mods" | tr " " "\n" | sort | uniq -d)" ]
 P6PLAN() { python3 -B "$G/tools/build/build.py" plan g0058 t41 "$@" 2>&1; }
 for o in none --diag --ota --gms --no-dexpreopt --usb-adb; do
   if [ "$o" = none ]; then plan=$(P6PLAN); else plan=$(P6PLAN "$o"); fi
-  ni=$(printf '%s\n' "$plan" | grep -c -E ' install 0644 play6_early_mik\.rc [^ ]*/system/etc/init/play6_early_mik\.rc$')
-  nn=$(printf '%s\n' "$plan" | grep -E '^ *[0-9]+ need ' | grep -c -E ' play6_early_mik\.rc( |$)')
+  ni=$(printf '%s\n' "$plan" | grep -c -E ' install 0644 lumen_early_mik\.rc [^ ]*/system/etc/init/lumen_early_mik\.rc$')
+  nn=$(printf '%s\n' "$plan" | grep -E '^ *[0-9]+ need ' | grep -c -E ' lumen_early_mik\.rc( |$)')
   check "recipe installs it once in variant t41 $o" '[ "$ni" = 1 ] && [ "$nn" = 1 ]'
 done
 check "no diag-only line for it in the steps" '! grep -E "^diag[[:space:]]" "$G/devices/g0058/image/steps.tsv" | grep -q play6_early_mik'

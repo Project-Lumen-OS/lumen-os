@@ -26,7 +26,7 @@ import org.lumen.projector.ui.TextRow;
  * audio.SoundEq). Built once per menu (the menu is rebuilt on a locale change).
  */
 public final class Z9xMenuPages implements MenuController.Pages {
-    private static final String TAG = "Z9xMenu";
+    private static final String TAG = "LumenMenu";
     /** Equalizer presets in EqCurve.PRESET_* order (Custom last). */
     static final String[] EQ_PRESET_LABELS = {"eq_preset_flat", "eq_preset_bass", "eq_preset_voice", "eq_preset_night",
             "eq_preset_custom"};

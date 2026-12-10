@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """hb_beta6_mutate.py: mutation check of the HB beta6 changes (vendor-held Boost in Performance / Office in the HB
 adapter of the shared menu, the stock HB Boost texts, the optical zoom tile, ZoomScale, one-way fit / obstacle coupling, the manual-focus chart). Each mutant breaks one rule in a scratch
-copy of apps/HbProjector (+ the Z9X Hal.java the HB app takes from its recipe); apps/HbProjector/test/beta6/run.sh must
+copy of apps/LumenProjector (+ the Z9X Hal.java the HB app takes from its recipe); apps/LumenProjector/test/beta6/run.sh must
 turn red, and the unmutated copy must pass.  python3 tools/devices/test/hb_beta6_mutate.py"""
 import os, shutil, subprocess, sys, tempfile
 

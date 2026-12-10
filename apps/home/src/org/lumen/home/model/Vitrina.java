@@ -112,6 +112,17 @@ public final class Vitrina {
     }
 
     /**
+     * Apps page: how far the focused tile of the first line reaches above its line (design px, rounded up): the face
+     * grows by {@code lift} about its middle, rises {@code offset}, and the focus ring stands {@code ringGap} +
+     * {@code ring} outside it. The title and its hint end this much (plus their text gap) above the line: with only
+     * the text gap the ring of a focused first-line tile cut into the hint (RS30 Ultra Max tester 2026-12-09: 184 -
+     * 9.1 - 6 - 6 = 163 against the hint's bottom at 168).
+     */
+    public static int liftRoom(int tileH, float lift, int offset, int ringGap, int ring) {
+        return (int) Math.ceil(tileH * (lift - 1f) / 2f + offset + ringGap + ring - 1e-3f);
+    }
+
+    /**
      * Apps page scroll (design px, 0 or more) for the focused tile: its line stays above the bottom line with its
      * name; the first lines never scroll.
      */

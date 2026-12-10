@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
- * GmpfCall: the allow list (every transaction the app can produce) of X50Projector (Gmpf.java), a top-level type since the HAL codes became HalCodes constants
+ * GmpfCall: the allow list (every transaction the app can produce) of LumenProjector (Gmpf.java), a top-level type since the HAL codes became HalCodes constants
  * (devices/g0111/hal/codes.tsv). Each code is a HalCodes constant; vendors/xgimi/tools/hal/check_codes.py proves it is the stock method named here.
  */
 package org.lumen.x50.projector;
@@ -8,7 +8,7 @@ package org.lumen.x50.projector;
 import org.lumen.hal.AidlTransport;
 
 
-/** Every transaction this app can produce (= research/allowed_x50projector.tsv). */
+/** Every transaction this app can produce (= research/allowed_lumenprojector.tsv). */
 enum GmpfCall implements AidlTransport.Method {
     GET_INTERFACE_VERSION(null, HalCodes.META_GET_INTERFACE_VERSION, "getInterfaceVersion"),
     GET_INTERFACE_HASH(null, HalCodes.META_GET_INTERFACE_HASH, "getInterfaceHash"),
@@ -24,6 +24,7 @@ enum GmpfCall implements AidlTransport.Method {
     SET_CORRECT_KEYSTONE_FULL_PIONT(GmpfIface.DISPLAY, HalCodes.DM_SET_CORRECT_KEYSTONE_FULL_PIONT, "setCorrectKeystoneFullPiont"),
     GET_CORRECT_KEYSTONE_FULL_PIONT(GmpfIface.DISPLAY, HalCodes.DM_GET_CORRECT_KEYSTONE_FULL_PIONT, "getCorrectKeystoneFullPiont"),
     CHECK_TRAPEZOID_COORDINATE(GmpfIface.DISPLAY, HalCodes.DM_CHECK_TRAPEZOID_COORDINATE, "checkTrapezoidCoordinate"),
+    UI_AK_DISPLAY(GmpfIface.DISPLAY, HalCodes.DM_UI_AK_DISPLAY, "uiAkDisplay", "106..109;113..116;118"),
     SET_AUTO_REVERSE(GmpfIface.MOTION, HalCodes.MD_SET_AUTO_REVERSE, "setAutoReverse"),
     GET_AUTO_REVERSE(GmpfIface.MOTION, HalCodes.MD_GET_AUTO_REVERSE, "getAutoReverse"),
     GET_MOTION_ATTITUDE(GmpfIface.MOTION, HalCodes.MD_GET_MOTION_ATTITUDE, "getMotionAttitude"),
@@ -121,7 +122,7 @@ enum GmpfCall implements AidlTransport.Method {
     // t20 decision (2026-11-10): the whole stock keystone reset, the light source level, the zoom and lens shift
     // screen. Every t20 call carries its argument range (org.lumen.hal.ArgSpec = the allow list's args column,
     // check_aidl_hal rule 8): the shared transport refuses any other argument before the transact. 11, 88 and 3 are
-    // BANNED rows, unbanned for this app only by the owner (devices/g0111/research/unbanned_x50projector.tsv).
+    // BANNED rows, unbanned for this app only by the owner (devices/g0111/research/unbanned_lumenprojector.tsv).
     CORRECT_KEYSTONE(GmpfIface.DISPLAY, HalCodes.DM_CORRECT_KEYSTONE, "correctKeystone", "50"),
     ZOOM_CONTROL(GmpfIface.DISPLAY, HalCodes.DM_ZOOM_CONTROL, "zoomControl", "5,10;11,10;12,10;13,10;18,1"),
     SET_TILT_SHIFT_MOVE(GmpfIface.FOCUS, HalCodes.PF_SET_TILT_SHIFT_MOVE, "setTiltShiftMove", "1..5,f:0;13,f:0"),

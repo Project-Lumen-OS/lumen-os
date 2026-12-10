@@ -37,7 +37,7 @@ import org.lumen.ui.theme.Ui;
  * viewer's cards (BrandCard). Main thread.
  */
 final class PlugTipWindow implements PlugTip.Out {
-    private static final String TAG = "Z9xPlugTip";
+    private static final String TAG = "LumenPlugTip";
     static final String TITLE = "LumenPlugTip";
     /** The reason of our own close-system-dialogs broadcast (the tip itself only reacts to HOME and recent apps). */
     static final String REASON_MENU_HIDE = "lumen_plug_tip";

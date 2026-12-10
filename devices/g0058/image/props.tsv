@@ -2,7 +2,7 @@
 # The Play 6 props recipe (build-logic/image/props.py write, steps.tsv): the block appended to
 # /system/product/etc/build.prop, read last by init, and the performance experiments 1 to 5:
 # product_prop.txt with the '#expN ' lines of the chosen experiments live, the version, version code and
-# build id, ro.lumen.p6.exp, adb over USB, the test-build log props; EXP-2 and EXP-3 also install play6_perf.rc.
+# build id, ro.lumen.p6.exp, adb over USB, the test-build log props; EXP-2 and EXP-3 also install lumen_perf.rc.
 *	experiments	1-5
 *	let	expnote
 exps	let	expnote	, experiments EXP-{exps}
@@ -31,7 +31,7 @@ usbadb	line	persist.sys.usb.config=adb
 diag	line	ro.logd.auditd=false
 diag	line	persist.logd.size=2097152
 *	emit	append	{sys}/product/etc/build.prop
-exp2|exp3	install	play6_perf.rc	{sys}/product/etc/init/play6_perf.rc	0644
+exp2|exp3	install	lumen_perf.rc	{sys}/product/etc/init/lumen_perf.rc	0644
 gms	forbid-in	^ro\.lumen\.gms=	gms: a build.prop sets ro.lumen.gms, the no-Google mark	{sys}/build.prop	{sys}/product/etc/build.prop	{sys}/system_ext/etc/build.prop
 *	explines
 *	print	props: version {vname}, code {vcode}, build id {build_id}{expnote}

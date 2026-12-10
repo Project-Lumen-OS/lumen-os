@@ -46,6 +46,7 @@ final class AkWarpView extends View {
     private Bitmap pattern;
     private int mode = MODE_PATTERN;
     private String captionKeystone = "", captionZoom = "";
+    private boolean caption = true;
     /** Corners LT(x,y), RT, RB, LB in view px; valid only when !full. */
     private final float[] cur = new float[8];
     private final float[] from = new float[8], to = new float[8];
@@ -76,6 +77,13 @@ final class AkWarpView extends View {
         donePaint.setStrokeJoin(Paint.Join.ROUND);
         donePaint.setColor(Theme.Color.WHITE);
         setWillNotDraw(false);
+    }
+
+    /** The layout has room for the caption under it (AkLayout.caption: the short-throw boards fill the frame). */
+    void setCaption(boolean on) {
+        if (caption == on) return;
+        caption = on;
+        invalidate();
     }
 
     void setCaptions(String keystone, String zoom) {
@@ -200,7 +208,7 @@ final class AkWarpView extends View {
             drawContent(canvas);
         } catch (Throwable t) {                               // persistent process: never crash
             canvas.restoreToCount(save);
-            android.util.Log.e("Z9xAk", "draw", t);
+            android.util.Log.e("LumenAk", "draw", t);
         }
     }
 
@@ -221,8 +229,10 @@ final class AkWarpView extends View {
             canvas.save();
             canvas.scale(w / (float) AkPatternSpec.W, h / (float) AkPatternSpec.H);
             boolean zoom = mode == MODE_ZOOM;
-            AkPatternRenderer.drawCaption(canvas, captionPaints, zoom ? captionZoom : captionKeystone,
-                    zoom ? AkPatternRenderer.CAPTION_ZOOM : AkPatternRenderer.CAPTION_KEYSTONE);
+            if (caption) {
+                AkPatternRenderer.drawCaption(canvas, captionPaints, zoom ? captionZoom : captionKeystone,
+                        zoom ? AkPatternRenderer.CAPTION_ZOOM : AkPatternRenderer.CAPTION_KEYSTONE);
+            }
             canvas.restore();
         }
         outline.setStrokeWidth((float) Theme.Stroke.W5 * w / AkPatternSpec.W); // AutoAdaptation.getDisplayWidthValue(5)

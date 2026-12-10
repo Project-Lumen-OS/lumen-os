@@ -7,7 +7,7 @@
   drawer (/system/bin/nativeui, the user's own blobs) is not running. Eye protection switched off by the user (switch
   62 off) covers nothing: stock keeps the picture on and runs no detection then. It only READS the
   user's eye-protection settings (mode 127, switch 62); the projector menu's eye rows write them the stock way (61 +
-  persist prop, 126; X50Projector). The vendor keeps them outside /data,
+  persist prop, 126; LumenProjector). The vendor keeps them outside /data,
   shared with the stock system (gsi-stock analysis); persist.sys.humandetect.enable (per-system /data,
   can be stale) decides nothing. directBootAware: the handshake starts before unlock,
   as on stock (SystemUI, XRMService). persistent: the process runs from boot on and keeps the watch alive; a

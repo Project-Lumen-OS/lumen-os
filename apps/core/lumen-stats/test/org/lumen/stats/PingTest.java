@@ -112,8 +112,8 @@ public final class PingTest {
         eq("updater sends through the module", true, z.contains("StatsClient.maybeSend(c, new State(st), new Release(Ota.currentVersion(), Ota.currentVersionCode(),")
                 && z.contains("Ota.buildId()), st.noticeDue());"));
         eq("updater keeps no body of its own", false, z.contains("\"v\\\":") || z.contains("Build.getSerial"));
-        for (String rcp : new String[] {"apps/updater/app.modules", "devices/g0058/app/Play6Projector.layers",
-                "vendors/xgimi/platforms/mt9681/app/X50Projector.layers"}) {
+        for (String rcp : new String[] {"apps/updater/app.modules", "devices/g0058/app/LumenProjector.layers",
+                "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers"}) {
             eq(rcp + " names lumen-stats", true, read(g.resolve(rcp)).contains("\nmodule    lumen-stats\n"));
         }
         // every updater recipe takes the one updater's shared part (apps/updater/app.modules)
@@ -122,8 +122,8 @@ public final class PingTest {
             eq(rcp + " takes apps/updater/app.modules", true,
                     read(g.resolve(rcp)).contains("\ninclude   apps/updater/app.modules\n"));
         }
-        // the Play 6 app is the one projector app with its own manifest (apps/Play6Projector is gone, 0c325f033)
-        for (String app : new String[] {"devices/g0058/app/Play6Projector.manifest.xml",
+        // the Play 6 app is the one projector app with its own manifest (apps/LumenProjector is gone, 0c325f033)
+        for (String app : new String[] {"devices/g0058/app/LumenProjector.manifest.xml",
                 "apps/LumenProjector/host/activity/AndroidManifest.xml"}) {
             String mf = read(g.resolve(app));
             eq(app + " declares StatsJob", true, mf.contains("android:name=\"org.lumen.stats.StatsJob\"")

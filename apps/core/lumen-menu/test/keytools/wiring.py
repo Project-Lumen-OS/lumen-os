@@ -16,7 +16,7 @@ KeyToolsTest proves the rule and the window hosts; this checks the device glue i
 """
 import os, re, sys
 
-Z, HB, P6, X = ("apps/LumenProjector/core/src/org/lumen/projector/", "apps/HbProjector/src/org/lumen/projector/",
+Z, HB, P6, X = ("apps/LumenProjector/core/src/org/lumen/projector/", "apps/LumenProjector/src/org/lumen/projector/",
                 "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/")
 GEAR_SHORT = ("        if (action == KeyEvent.ACTION_UP && GEAR.up(ev.getDownTime(), ev.isCanceled()) && !KeyTools.menuKey(false)) {\n"
               "            QuickPanel.gearShort(ctx);")

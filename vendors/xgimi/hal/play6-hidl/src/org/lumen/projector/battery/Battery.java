@@ -56,7 +56,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * one P6Battery line per event and one per change of the agreed state, never per watchdog read.
  */
 public final class Battery {
-    static final String TAG = "P6Battery";
+    static final String TAG = "LumenBattery";
 
     /**
      * Stock thresholds of G58/powerSupply/powerSupply.ini (lowPowerSaving = 30, lowPower = 10, powerOff = 5,

@@ -25,7 +25,7 @@ import org.lumen.projector.power.StandbyController;
  * </ul>
  */
 public final class HbPanelRequestReceiver extends BroadcastReceiver {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     /** Same window as PowerKey.WAKE_GUARD_MS: presses this soon after a wake belong to the wake. */
     static final long WAKE_GUARD_MS = 1500;
 

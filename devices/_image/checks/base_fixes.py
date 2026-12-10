@@ -14,7 +14,7 @@ refuses a variant without a "base_fixes.py check" step.
 
 The image passes only when:
   - every base file TABLE names (image path system/...) is there and its classes.dex is the result of the LAST fix of
-    its chain (the patched sha256 of that file's last row);
+    one of its chains (the patched sha256 of a chain's last row; one chain per base build of the file);
   - no other APK of an app folder is a settings app (SETTINGS_APPS by folder name), so the patched one is the only
     settings app that answers the android.settings screens.
 Standard library only. As root on a tree or a mounted image (some folders are root only).
@@ -37,7 +37,9 @@ APP_DIRS = ("app", "priv-app", "system_ext/app", "system_ext/priv-app", "product
 
 
 def table(path):
-    """{image path under system/: (fix ids in order, the result sha256 of the last fix)} of patches.tsv"""
+    """{image path under system/: [(fix ids in order, the result sha256 of the last fix), one per chain]} of
+    patches.tsv: a row whose base pin is not the result pin of the row above starts another chain of its file (the
+    same fixes written for another base build of it, tools/base_patch/base_patch.py chains)"""
     out = {}
     for line in open(path, encoding="utf-8"):
         if not line.strip() or line.startswith("#"):
@@ -45,8 +47,11 @@ def table(path):
         f = line.rstrip("\n").split("\t")
         if len(f) != 5 or not f[0].startswith("system/"):
             raise ValueError("%s: not a patches.tsv row: %r" % (path, line))
-        ids, _ = out.get(f[0][len("system/"):], ([], None))
-        out[f[0][len("system/"):]] = (ids + [f[1]], f[4])
+        cs = out.setdefault(f[0][len("system/"):], [])
+        if cs and (cs[-1][1] == f[3] or f[1] != cs[0][0][0]):
+            cs[-1] = (cs[-1][0] + [f[1]], f[4])
+        else:
+            cs.append(([f[1]], f[4]))
     return out
 
 
@@ -74,17 +79,20 @@ def check(table_path, src):
     fixes = table(table_path)
     img = Tar(src[1]) if src[0] == "--tar" else Tree(src[0])
     bad, ok = [], []
-    for rel, (ids, want) in sorted(fixes.items()):
+    for rel, cs in sorted(fixes.items()):
+        ids = cs[0][0]
         data = img.read(rel)
         if data is None:
             bad.append("no system/%s (the fixes %s ship in it)" % (rel, " ".join(ids)))
             continue
         have = dex_sha(data)
-        if have != want:
+        hit = [c for c in cs if c[1] == have]
+        if not hit:
             bad.append("system/%s: classes.dex %s, not %s, the result of %s (sign the base APK again through "
-                       "tools/base_patch, never take it from an older signed set)" % (rel, have, want, " ".join(ids)))
+                       "tools/base_patch, never take it from an older signed set)" % (
+                           rel, have, " or ".join(c[1] for c in cs), " ".join(ids)))
         else:
-            ok.append("system/%s: classes.dex %s = %s" % (rel, want[:16], " + ".join(ids)))
+            ok.append("system/%s: classes.dex %s = %s" % (rel, have[:16], " + ".join(hit[0][0])))
     for rel in settings_apps(img.files()):
         if rel not in fixes:
             bad.append("system/%s: a settings app tools/base_patch does not fix" % rel)

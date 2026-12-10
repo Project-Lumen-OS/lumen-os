@@ -24,6 +24,30 @@ final class Sequences {
         h.autoFocusKey();
     }
 
+    /** The autofocus card is on screen: stock AutoMaticFA.initFocusAdjustView, after the first layout, sendFocusStatus(4). */
+    static void afCardOpen(Hal h) throws Exception {
+        h.focusCardStatus(Hal.FOCUS_STATUS_CARD_OPEN);
+    }
+
+    /** A card that sent 4 went away (vendor event 5 / 7 / 2, the 20 s timeout, a key): stock hideAutoMaticFaView 5 then 3. */
+    static void afCardClosed(Hal h) throws Exception {
+        h.focusCardStatus(Hal.FOCUS_STATUS_CARD_CLOSED);
+        h.focusCardStatus(Hal.FOCUS_STATUS_CARD_DONE);
+    }
+
+    /**
+     * The auto keystone screen drew step {@code type}: stock AK2Window uiDisplay(type) = uiAkDisplay(type), one per drawn
+     * step (the core AkScreen decides when, AkSteps which).
+     */
+    static void akShown(Hal h, int type) throws Exception {
+        h.uiAkDisplay(type);
+    }
+
+    /** The user stopped the autofocus on the card (BACK, LEFT, RIGHT): stock newVontrolAf sendFocusStatus(3) first. */
+    static void afStop(Hal h) throws Exception {
+        h.focusCardStatus(Hal.FOCUS_STATUS_CARD_DONE);
+    }
+
     /**
      * Auto keystone now: stock newsettings KeyStoneManager.autoKeystone (settings caller, ACTION_AUTO_KEYSTONE) =
      * GmDisplayManager.autoKst(), nothing before or after it. The auto focus the tester saw is the vendor's own: its AK
@@ -58,8 +82,8 @@ final class Sequences {
      * setTiltShiftMove(13, 0f) (ProjectorFocusManager 88, the lens shift home): stock sends it when
      * getShiftProfessionalMode() reads 1 and otherwise when the unit is not commercial and support_tiltshift_type is
      * 1 / 2 / 3 (X50: 2, consumer), so on the X50 always; the professional-mode read changes nothing and is not sent.
-     * DisplayManager 11 and ProjectorFocusManager 88 are unbanned for X50Projector only by the owner (2026-11-10,
-     * devices/g0111/research/unbanned_x50projector.tsv). The return value is the switch back of the chip half.
+     * DisplayManager 11 and ProjectorFocusManager 88 are unbanned for LumenProjector only by the owner (2026-11-10,
+     * devices/g0111/research/unbanned_lumenprojector.tsv). The return value is the switch back of the chip half.
      */
     static boolean keystoneReset(Hal h) throws Exception {
         boolean back = iChipReset(h);

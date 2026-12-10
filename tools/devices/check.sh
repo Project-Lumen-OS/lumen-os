@@ -16,7 +16,7 @@
 #   hal       tools/devices/check_hal.py --device <c>
 #   build     tools/build/build.py check <c>: the image descriptor and every variant plan (a dry run, nothing built)
 #   device    every model with an image: the one gate (tools/release/gate.py check) and its pin rebuild (gate.py pins);
-#             g0058: check K (vendors/xgimi/hal/play6-hidl/test/check_handshake.py) on its assembled Play6Projector tree
+#             g0058: check K (vendors/xgimi/hal/play6-hidl/test/check_handshake.py) on its assembled LumenProjector tree
 # Once: the tests in tools/devices/test/*.sh and the publish audit (to a temp manifest; no REVIEW row).
 # Mac only, no device, no network, no key of an image. Writes only build/devices_check/ (the throwaway key) and
 # what the Z9X gate writes itself (build/gate/pins_g0082.log). Prints one line per step and a summary.
@@ -122,7 +122,7 @@ for c in $DEVS; do
     step "$c.pins" python3 -B tools/release/gate.py pins --model "$c"
   fi
   case $c in
-    g0058) step "$c.check_k" python3 -B vendors/xgimi/hal/play6-hidl/test/check_handshake.py "$W/apps/$c/Play6Projector" ;;
+    g0058) step "$c.check_k" python3 -B vendors/xgimi/hal/play6-hidl/test/check_handshake.py "$W/apps/$c/LumenProjector" ;;
   esac
 done
 

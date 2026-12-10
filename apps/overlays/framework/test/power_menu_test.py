@@ -162,14 +162,14 @@ def self_test():
                             '<resources><string-array name="config_globalActionsList"><item>power</item></string-array>'),
              z9x + " defines config_globalActionsList"),
             ("a model without its framework RRO",
-             lambda t: edit(t, layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "X50PowerOverlay ", ""), "ships 0 framework RROs"),
+             lambda t: edit(t, layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "LumenPowerOverlay ", ""), "ships 0 framework RROs"),
             ("a model with two framework RROs",
-             lambda t: edit(t, "devices/g0130/build.conf", "HbFrameworkOverlay ",
-                            "HbFrameworkOverlay Z9xFrameworkKeysOverlay "), "ships 2 framework RROs"),
+             lambda t: edit(t, "devices/g0130/build.conf", "LumenFrameworkOverlay ",
+                            "LumenFrameworkOverlay LumenFrameworkOverlay "), "ships 2 framework RROs"),
             ("the Play 6 RRO built from a folder of its own",
-             lambda t: edit(t, "devices/g0058/app/Play6FrameworkOverlay.layers",
+             lambda t: edit(t, "devices/g0058/app/LumenFrameworkOverlay.layers",
                             "include   apps/overlays/framework.layers\n", "base      devices/g0058/overlays/framework\n"),
-             "Play6FrameworkOverlay is not built from apps/overlays/framework"),
+             "LumenFrameworkOverlay is not built from apps/overlays/framework"),
         ]
         bad = 0
         for name, fn, want in mutants:

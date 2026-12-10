@@ -34,7 +34,7 @@ import android.view.Surface;
  * Every runnable and callback is crash-shielded (persistent process).
  */
 final class HdmiSession extends TvInputService.Session {
-    private static final String TAG = "Z9xHdmiSession";
+    private static final String TAG = "LumenHdmiSession";
 
     /** Main-thread only: the session that the framework last made "main" (TvView.setMain). */
     private static HdmiSession sMainSession;

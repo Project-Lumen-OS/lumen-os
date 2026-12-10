@@ -42,4 +42,7 @@
     <string name="toast_failed">@string/lumen_could_not_do_that</string>
     <string name="toast_curtain_offer">The picture moved: Projector › Keystone › “Fit to screen now”</string>
     <string name="toast_setup_running">@string/lumen_finish_the_setup_first</string>
+    <!-- the auto keystone notice AK_Tof_Start (ak/AkNotices); here, not in strings_ak.xml, because the MT9681 app takes
+         strings_ak.xml and has its own ak_running alias (its menu row) -->
+    <string name="ak_running">@string/lumen_correcting_the_picture</string>
 </resources>

@@ -20,7 +20,7 @@ import org.lumen.projector.ui.OverlayHost;
  *. The bodies are App's as they were (one shared list for both families).
  */
 final class GmpfModules {
-    private static final String TAG = "Z9xProjector";
+    private static final String TAG = "LumenProjector";
 
     private GmpfModules() {}
 

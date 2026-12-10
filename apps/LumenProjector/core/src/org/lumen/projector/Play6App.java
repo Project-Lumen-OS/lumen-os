@@ -68,7 +68,7 @@ import java.util.List;
  * credential-protected prefs (RemotePairing, MemoryGuard, AppSlots) starts only after the unlock check.
  */
 public final class Play6App {
-    private static final String TAG = "P6Hal";
+    private static final String TAG = "LumenHal";
     private static final long GATE_POLL_MS = 500;
     private static final long GATE_EXTRA_MS = 2_000;
     private static final long GATE_LOG_EVERY_MS = 30_000;
@@ -121,6 +121,9 @@ public final class Play6App {
             org.lumen.control.android.PhoneRemote.start(app);
             // Network control (beta), off by default (apps/core/lumen-netapi): the menu's engine without its windows
             org.lumen.netapi.android.NetApi.start(app, () -> org.lumen.projector.panel.Play6Menu.get(app).remote());
+            // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
+            org.lumen.core.android.LumenCore.start(app, () -> org.lumen.projector.panel.Play6Menu.get(app).remote(),
+                    org.lumen.projector.panel.Play6Menu::built);
         } catch (Throwable t) {
             Log.e(TAG, "onProcessStart", t);
         }
@@ -402,7 +405,7 @@ public final class Play6App {
             Family.STOCK_BT_NAMES;
 
     /**
-     * Once per data, after the audio-jack fix of Play6FrameworkOverlay (plan section 4, C 5.1): t10 routed
+     * Once per data, after the audio-jack fix of LumenFrameworkOverlay (plan section 4, C 5.1): t10 routed
      * all media to a phantom wired headphone and left the speaker index at 0, so the first boot with the
      * fix would be silent. When media plays on the built-in speaker and its STREAM_MUSIC index is 0, set
      * {@link #SPEAKER_INIT_INDEX}. Decided only once the speaker is the active device (a boot that still

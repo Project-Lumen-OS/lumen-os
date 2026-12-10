@@ -14,7 +14,7 @@ import org.lumen.remote.RemotePairing;
  * Lumen Setup as a SETUP_STATE "remote" event (the fields of the Setup bridge's remote_state; this app defines
  * SETUP_BRIDGE, Setup's receiver needs the sender to hold it), the boot reason rule of every model, and no blocker of
  * its own for the remote-lost prompt (this app has no standby screen or full-screen overlay of its own; eye
- * protection is the separate X50EyeGuard app, whose window the overlay host sees).
+ * protection is the separate LumenEyeGuard app, whose window the overlay host sees).
  */
 final class X50RemoteHost implements RemoteHost {
     static final String SETUP_PKG = "org.lumen.setup";

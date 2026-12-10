@@ -1,0 +1,384 @@
+{
+ "ko": "modfix/lumen_hdr.ko",
+ "checks": [
+  {
+   "check": "vermagic equals stock mik.ko",
+   "ok": true,
+   "detail": "vermagic=5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  {
+   "check": "depends only on given stock modules",
+   "ok": true,
+   "detail": [
+    "depends=utpa2k,kdrv_xc,mik"
+   ]
+  },
+  {
+   "check": "struct module size equals stock",
+   "ok": true,
+   "detail": "896 vs 896"
+  },
+  {
+   "check": "init/exit offsets equal stock",
+   "ok": true,
+   "detail": "{'init_module': 328, 'cleanup_module': 872} vs {'init_module': 328, 'cleanup_module': 872}"
+  },
+  {
+   "check": "every undefined symbol versioned",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "every import resolves in stock vmlinux or the given modules",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "every CRC equals stock",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "module_layout versioned",
+   "ok": true,
+   "detail": 2202855815
+  },
+  {
+   "check": "__cfi_check present (CFI_CLANG)",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "imports": [
+  {
+   "sym": "KDrv_XC_VR_ReadByte",
+   "from": "kdrv_xc",
+   "crc": "c5c507d4",
+   "stock": "c5c507d4",
+   "equal": true
+  },
+  {
+   "sym": "KDrv_XC_VR_WriteByte",
+   "from": "kdrv_xc",
+   "crc": "1d735b6c",
+   "stock": "1d735b6c",
+   "equal": true
+  },
+  {
+   "sym": "MApi_XC_HDR_Control",
+   "from": "utpa2k",
+   "crc": "19fb826e",
+   "stock": "19fb826e",
+   "equal": true
+  },
+  {
+   "sym": "MI_DISP_GetAttr",
+   "from": "mik",
+   "crc": "0803eed7",
+   "stock": "0803eed7",
+   "equal": true
+  },
+  {
+   "sym": "MI_DISP_GetHandle",
+   "from": "mik",
+   "crc": "42bec190",
+   "stock": "42bec190",
+   "equal": true
+  },
+  {
+   "sym": "MI_DISP_GetPictureParam",
+   "from": "mik",
+   "crc": "fda7b426",
+   "stock": "fda7b426",
+   "equal": true
+  },
+  {
+   "sym": "MI_DISP_SetAttr",
+   "from": "mik",
+   "crc": "da14dbe7",
+   "stock": "da14dbe7",
+   "equal": true
+  },
+  {
+   "sym": "__kmalloc",
+   "from": "vmlinux",
+   "crc": "eb233a45",
+   "stock": "eb233a45",
+   "equal": true
+  },
+  {
+   "sym": "__msecs_to_jiffies",
+   "from": "vmlinux",
+   "crc": "7f02188f",
+   "stock": "7f02188f",
+   "equal": true
+  },
+  {
+   "sym": "__refrigerator",
+   "from": "vmlinux",
+   "crc": "04482cdb",
+   "stock": "04482cdb",
+   "equal": true
+  },
+  {
+   "sym": "__stack_chk_fail",
+   "from": "vmlinux",
+   "crc": "c2c193d2",
+   "stock": "c2c193d2",
+   "equal": true
+  },
+  {
+   "sym": "__ubsan_handle_cfi_check_fail_abort",
+   "from": "vmlinux",
+   "crc": "df7a4c69",
+   "stock": "df7a4c69",
+   "equal": true
+  },
+  {
+   "sym": "_printk",
+   "from": "vmlinux",
+   "crc": "92997ed8",
+   "stock": "92997ed8",
+   "equal": true
+  },
+  {
+   "sym": "freezing_slow_path",
+   "from": "vmlinux",
+   "crc": "e2f86fc6",
+   "stock": "e2f86fc6",
+   "equal": true
+  },
+  {
+   "sym": "jiffies",
+   "from": "vmlinux",
+   "crc": "15ba50a6",
+   "stock": "15ba50a6",
+   "equal": true
+  },
+  {
+   "sym": "jiffies_to_msecs",
+   "from": "vmlinux",
+   "crc": "37befc70",
+   "stock": "37befc70",
+   "equal": true
+  },
+  {
+   "sym": "kernel_kobj",
+   "from": "vmlinux",
+   "crc": "639a00bc",
+   "stock": "639a00bc",
+   "equal": true
+  },
+  {
+   "sym": "kfree",
+   "from": "vmlinux",
+   "crc": "037a0cba",
+   "stock": "037a0cba",
+   "equal": true
+  },
+  {
+   "sym": "kmalloc_caches",
+   "from": "vmlinux",
+   "crc": "1d8964f8",
+   "stock": "1d8964f8",
+   "equal": true
+  },
+  {
+   "sym": "kmem_cache_alloc_trace",
+   "from": "vmlinux",
+   "crc": "e8dea689",
+   "stock": "e8dea689",
+   "equal": true
+  },
+  {
+   "sym": "kobject_create_and_add",
+   "from": "vmlinux",
+   "crc": "78748b4d",
+   "stock": "78748b4d",
+   "equal": true
+  },
+  {
+   "sym": "kobject_put",
+   "from": "vmlinux",
+   "crc": "d7b6e1bc",
+   "stock": "d7b6e1bc",
+   "equal": true
+  },
+  {
+   "sym": "kthread_create_on_node",
+   "from": "vmlinux",
+   "crc": "d77bc1e2",
+   "stock": "d77bc1e2",
+   "equal": true
+  },
+  {
+   "sym": "kthread_should_stop",
+   "from": "vmlinux",
+   "crc": "b3f7646e",
+   "stock": "b3f7646e",
+   "equal": true
+  },
+  {
+   "sym": "kthread_stop",
+   "from": "vmlinux",
+   "crc": "3b598bff",
+   "stock": "3b598bff",
+   "equal": true
+  },
+  {
+   "sym": "memcpy",
+   "from": "vmlinux",
+   "crc": "4829a47e",
+   "stock": "4829a47e",
+   "equal": true
+  },
+  {
+   "sym": "memset",
+   "from": "vmlinux",
+   "crc": "dcb764ad",
+   "stock": "dcb764ad",
+   "equal": true
+  },
+  {
+   "sym": "module_layout",
+   "from": "vmlinux",
+   "crc": "834ce987",
+   "stock": "834ce987",
+   "equal": true
+  },
+  {
+   "sym": "mutex_lock",
+   "from": "vmlinux",
+   "crc": "52b9d5be",
+   "stock": "52b9d5be",
+   "equal": true
+  },
+  {
+   "sym": "mutex_unlock",
+   "from": "vmlinux",
+   "crc": "781f8de3",
+   "stock": "781f8de3",
+   "equal": true
+  },
+  {
+   "sym": "param_ops_charp",
+   "from": "vmlinux",
+   "crc": "7433839a",
+   "stock": "7433839a",
+   "equal": true
+  },
+  {
+   "sym": "param_ops_int",
+   "from": "vmlinux",
+   "crc": "e5f74a53",
+   "stock": "e5f74a53",
+   "equal": true
+  },
+  {
+   "sym": "param_ops_uint",
+   "from": "vmlinux",
+   "crc": "ec4ac48d",
+   "stock": "ec4ac48d",
+   "equal": true
+  },
+  {
+   "sym": "param_ops_ulong",
+   "from": "vmlinux",
+   "crc": "a45c6d6d",
+   "stock": "a45c6d6d",
+   "equal": true
+  },
+  {
+   "sym": "register_pm_notifier",
+   "from": "vmlinux",
+   "crc": "9cc4f70a",
+   "stock": "9cc4f70a",
+   "equal": true
+  },
+  {
+   "sym": "schedule_timeout_interruptible",
+   "from": "vmlinux",
+   "crc": "054496b4",
+   "stock": "054496b4",
+   "equal": true
+  },
+  {
+   "sym": "set_freezable",
+   "from": "vmlinux",
+   "crc": "9e61bb05",
+   "stock": "9e61bb05",
+   "equal": true
+  },
+  {
+   "sym": "sprint_symbol",
+   "from": "vmlinux",
+   "crc": "661601de",
+   "stock": "661601de",
+   "equal": true
+  },
+  {
+   "sym": "sscanf",
+   "from": "vmlinux",
+   "crc": "bcab6ee6",
+   "stock": "bcab6ee6",
+   "equal": true
+  },
+  {
+   "sym": "strlen",
+   "from": "vmlinux",
+   "crc": "98cf60b3",
+   "stock": "98cf60b3",
+   "equal": true
+  },
+  {
+   "sym": "strncmp",
+   "from": "vmlinux",
+   "crc": "5a921311",
+   "stock": "5a921311",
+   "equal": true
+  },
+  {
+   "sym": "strstr",
+   "from": "vmlinux",
+   "crc": "1e6d26a8",
+   "stock": "1e6d26a8",
+   "equal": true
+  },
+  {
+   "sym": "sysfs_create_group",
+   "from": "vmlinux",
+   "crc": "cf9866f2",
+   "stock": "cf9866f2",
+   "equal": true
+  },
+  {
+   "sym": "sysfs_emit_at",
+   "from": "vmlinux",
+   "crc": "99f2d00a",
+   "stock": "99f2d00a",
+   "equal": true
+  },
+  {
+   "sym": "system_freezing_cnt",
+   "from": "vmlinux",
+   "crc": "7ab88a45",
+   "stock": "7ab88a45",
+   "equal": true
+  },
+  {
+   "sym": "unregister_pm_notifier",
+   "from": "vmlinux",
+   "crc": "7681946c",
+   "stock": "7681946c",
+   "equal": true
+  },
+  {
+   "sym": "wake_up_process",
+   "from": "vmlinux",
+   "crc": "8c19ac48",
+   "stock": "8c19ac48",
+   "equal": true
+  }
+ ],
+ "ok": true
+}

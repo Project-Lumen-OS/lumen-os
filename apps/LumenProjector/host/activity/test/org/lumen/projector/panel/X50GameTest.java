@@ -1099,7 +1099,7 @@ public final class X50GameTest {
 
         // the allow list: the 12 game rows, each with the Call's range; no ambient / laser row anywhere
         List<String[]> rows = new ArrayList<>();
-        for (String line : Check.read(new File(gsi, "devices/g0111/research/allowed_x50projector.tsv")).split("\n")) {
+        for (String line : Check.read(new File(gsi, "devices/g0111/research/allowed_lumenprojector.tsv")).split("\n")) {
             if (line.startsWith("#") || line.trim().isEmpty()) continue;
             rows.add(line.split("\t", -1));
         }

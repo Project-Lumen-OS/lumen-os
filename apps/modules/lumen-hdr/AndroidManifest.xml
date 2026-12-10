@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+  Lumen HDR (org.lumen.module.hdr, apps/modules/lumen-hdr): Lumen's own HDR10 tone curve, a free Lumen Store module
+  (level optional, off until the user switches it on). Its row on the Picture page opens its one screen. The curve is a
+  kernel module, so it needs root once per power-on: the module is its own adb client of the unit's adbd on
+  127.0.0.1:5555 (network debugging + Rooted debugging, allowed on the screen once), starts a guard in memory
+  (/dev/lhdr) and gives adbd back without root. No image hook and no system rights: a system app may not load a kernel
+  module. Off, a restart or removing the module = the stock picture.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.hdr"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <!-- the unit's own adbd on 127.0.0.1:5555 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- a Lumen Store module may call Lumen Core; Lumen HDR needs none of its operations (nothing system rights can
+         do loads a kernel module) -->
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/icon"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode" />
+    </application>
+</manifest>

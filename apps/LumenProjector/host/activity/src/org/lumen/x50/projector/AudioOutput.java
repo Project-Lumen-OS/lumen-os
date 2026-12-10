@@ -56,7 +56,7 @@ import java.util.List;
  * Thread "x50-audioout" for every AudioManager / HdmiControlManager write. Log tag X50AudioOut.
  */
 final class AudioOutput {
-    private static final String TAG = "X50AudioOut";
+    private static final String TAG = "LumenAudioOut";
     /** A plug of the 3.5 mm jack is reported by the kernel: the wired output is an Auto candidate (lumen-audio AutoOutput). */
     private static final boolean JACK_SENSED = true;
     static final String PREFS = "audio_output";

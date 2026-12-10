@@ -4,7 +4,7 @@
 #. Read only. Usage:
 #   python3 -I hb_audio_policy_check.py VENDOR_ETC STAGED_XML
 # VENDOR_ETC is the extracted stock HB /vendor/etc (the builder's ~/devices/g0130_mt9660/work/fs/vendor/etc),
-# STAGED_XML the file hb_audio.rc binds over /vendor/etc/audio_policy_configuration.xml.
+# STAGED_XML the file lumen_audio.rc binds over /vendor/etc/audio_policy_configuration.xml.
 #
 # 1. VENDOR_ETC/audio_policy_configuration.xml is the pinned HB vendor file (sha256 below).
 # 2. STAGED_XML is that file with exactly two blocks removed and nothing else changed (same bytes in every other

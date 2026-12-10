@@ -1,7 +1,7 @@
 # ---- UI resolution (overlay/v1/z9x_uires, Lumen OS 1.0.1). Append to the PRODUCT build.prop snippet.
 # SurfaceFlinger's client target is min(display mode, this cap). The vendor build.prop caps it at 1920x1080;
 # the product build.prop is read last, so this replaces it: the cap is the 3840x2160 panel and the target
-# follows the mode of z9x_uires.sh (1080p is unaffected). The mode itself (the panel ini's OSD region by a RAM
+# follows the mode of lumen_uires.sh (1080p is unaffected). The mode itself (the panel ini's OSD region by a RAM
 # bind mount, vendor.display-size, ro.config.size_override / density_override) is set at 'on fs' by
 # init.lineage.atv.scaling.rc.
 ro.surface_flinger.max_graphics_width=3840

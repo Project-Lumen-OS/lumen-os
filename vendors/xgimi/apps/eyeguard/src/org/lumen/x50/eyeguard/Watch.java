@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
  * (gsi-stock analysis).
  */
 final class Watch {
-    private static final String TAG = "X50Eye";
+    private static final String TAG = "LumenEye";
     static final long POLL_MS = 1000L;
 
     private static Watch sWatch;

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Z9X NUI fifo server (install as /system/etc/init/z9x_nui.rc; script /system/etc/xgimi/z9x_nui.sh 0755). v6.2b.
+# Z9X NUI fifo server (install as /system/etc/init/lumen_nui_fifo.rc; script /system/etc/xgimi/lumen_nui_fifo.sh 0755). v6.2b.
 #
 # Replaces the reader side of stock "service nativeui /system/bin/nativeui / class main / oneshot"
 # (not shipped on the GSI), so the vendor's blocking open of /data/vendor/tmp/nuififo in gmpf_main
@@ -14,18 +14,18 @@
 # sys.z9x.nui (not persistent, empty on every boot): "ready" from the script; init sets "down" while
 # z9x_nui is restarting or stopped. The Projector app sends IGmpf 148/152/114/115 only on "ready".
 #
-# Domain u:r:su:s0 exists only on userdebug/eng and is permissive there (like z9x_diag.rc). On a
+# Domain u:r:su:s0 exists only on userdebug/eng and is permissive there (like lumen_diag.rc). On a
 # user build the services fail to start, sys.z9x.nui stays empty and the app sends none of those
 # calls (eye protection then shows its mask but cannot give the vendor's light back).
 
-service z9x_nui /system/bin/sh /system/etc/xgimi/z9x_nui.sh
+service z9x_nui /system/bin/sh /system/etc/xgimi/lumen_nui_fifo.sh
     class main
     user root
     group root system log
     seclabel u:r:su:s0
     oom_score_adjust -1000
 
-service z9x_nuihold /system/bin/sh /system/etc/xgimi/z9x_nui.sh hold
+service z9x_nuihold /system/bin/sh /system/etc/xgimi/lumen_nui_fifo.sh hold
     class main
     user root
     group root system log

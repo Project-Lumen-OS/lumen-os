@@ -1,6 +1,6 @@
 # Property edits of every RS 20 trial image (vendors/xgimi/lines/rs20/image/steps.tsv, build-logic/image/props.py;
 # format in its header). Base: the arm64 LineageOS base this tree builds (lineage/bases/arm64, pin base.sha256; its
-# build.prop stamps are eng.root.20261207.100552). One file for every model of the line: @NAME@, @TAGP@, @CODENAME@ and
+# build.prop stamps are eng.root.20261208.165621). One file for every model of the line: @NAME@, @TAGP@, @CODENAME@ and
 # @MODEL@ are the model's build.conf var.NAME, var.TAGP, codename and var.MODEL. Every build has its own identity:
 # Android re-runs the default permission grants and rescans packages only when the fingerprint differs from the one
 # stored in /data. The + rows are the Lumen rows the published Z9X 1.0.9 image brought along in its build.prop files
@@ -16,11 +16,11 @@ ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
 +persist.z9x.firstrun=1
 # the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning (tools/selfbuild/make_base.sh)
 +debug.wm.disable_deprecated_abi_dialog=true
-ro.build.version.incremental=eng.root.20261207.100552.@TAGP@.@V@.@BID@
+ro.build.version.incremental=eng.root.20261208.165621.@TAGP@.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261207.100552.@TAGP@.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261207.100552.@TAGP@.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261208.165621.@TAGP@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261208.165621.@TAGP@.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -39,14 +39,14 @@ bluetooth.device.class_of_device=44,4,60
 +dalvik.vm.background-dex2oat-threads=2
 +dalvik.vm.background-dex2oat-cpu-set=2,3
 # public image: adb asks for the key and is off until the user turns it on; the product file is read last, so these win
-# over the GSI's system_ext values (ro.adb.secure=0, persist.sys.usb.config=adb); no network adb
+# over every earlier file (the arm64 base's system_ext says ro.adb.secure=1 too: lineage/patches/adb); no network adb
 +ro.adb.secure=1
 +persist.sys.usb.config=none
 # problem reports off (no server URL)
 +ro.z9x.report.url=
 # Bluetooth absolute volume on (the vendor build.prop turns it off)
 +persist.bluetooth.disableabsvol=false
-# the UI resolution: SurfaceFlinger's cap is the 3840x2160 panel, the 4K UI lane off (z9x_uires.sh)
+# the UI resolution: SurfaceFlinger's cap is the 3840x2160 panel, the 4K UI lane off (lumen_uires.sh)
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160
 +ro.z9x.uires.allow=0
@@ -60,13 +60,13 @@ bluetooth.device.class_of_device=44,4,60
 +ro.z9x.version_code=0
 # the OTA boot gate behaves like stock update_verifier (no update can be pending without an updater)
 +ro.z9x.ota.gate=0
-# no rescue reboot to fastbootd (z9x_rescue.rc is not in the image)
+# no rescue reboot to fastbootd (lumen_rescue.rc is not in the image)
 +ro.z9x.rescue=0
 +ro.lumen.device=@CODENAME@
 +ro.lumen.model=@MODEL@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-5dc2908bbf83
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-d4580686d956
 # Lumen OS Live only: no install from the trial (the kill switch of apps/LumenDsuInstall, which this image does not carry)
 +ro.lumen.dsu_install=0

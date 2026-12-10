@@ -6,8 +6,8 @@ code (research/play6/gmpf_codes_play6.tsv, by name), nothing banned (Note A) is 
 of Note C can only leave from the members allowed to send them.
 
   check_play6_hal.py [APP_DIR]        APP_DIR: an assembled Play 6 projector tree; without it (or given the layer
-  apps/Play6Projector, as tools/devices/check_hal.py passes) the tree of devices/g0058/app/
-  Play6Projector.layers, written to a temp dir by play6_tree.py
+  apps/LumenProjector, as tools/devices/check_hal.py passes) the tree of devices/g0058/app/
+  LumenProjector.layers, written to a temp dir by play6_tree.py
 
 The clients (docs/architecture: vendors/xgimi/modules/lumen-gmpf): Play6Gmpf extends the shared GmpfBase over the Z9X HIDL
 transport, Play6Gmpf2 extends Gmpf2Base over Play6Gmpf2Wire (the IGmpf2 identity guard). A shared call sends the code
@@ -18,7 +18,7 @@ one counts where the override calls super.name( ).
 
 Rules:
  1. Structure (Note B). Every file of package org.lumen.projector.hal is a Play 6 HAL file (HAL_FILES), a file of
-    the module or a Z9X file of devices/g0058/app/Play6Projector.gmpf; no GmpfClient, Gmpf2Client or
+    the module or a Z9X file of devices/g0058/app/LumenProjector.gmpf; no GmpfClient, Gmpf2Client or
     KstPoint anywhere. Outside hal/ (and the module's call layer org/lumen/hal) no file names the transport or the
     tables (INTERNAL), imports org.lumen.projector.hal.* or imports a hal member statically (the caller rules
     need qualified calls). No transact( outside HidlCaller and the vendor callbacks (Binder stubs), no
@@ -74,7 +74,7 @@ TSV = os.path.join(G, "research/play6/gmpf_codes_play6.tsv")
 TSV_V1167 = os.path.join(G, "research/play6/vendor_v1167/gmpf_codes_play6.tsv")
 HASHES = os.path.join(G, "research/play6/hidl_hashes.txt")
 COMMON_FILES = os.path.join(G, "apps/LumenProjector/core.shared")
-Z9X_LIST = os.path.join(G, "devices/g0058/app/Play6Projector.gmpf")
+Z9X_LIST = os.path.join(G, "devices/g0058/app/LumenProjector.gmpf")
 # the XGIMI HIDL transport layer of the one projector app (whole layer in the Play 6 recipe)
 HIDL_LAYER = os.path.join(G, "vendors/xgimi/hal/hidl/src/org/lumen/projector/hal")
 # the Play 6 HAL family adapter of the one projector app (its own value tables)
@@ -569,7 +569,7 @@ def main():
     hidl = {f[:-5] for f in os.listdir(HIDL_LAYER) + os.listdir(PLAY6_LAYER) if f.endswith(".java")}
     for f in sorted(os.listdir(hal)):
         if f.endswith(".java") and f[:-5] not in HAL_FILES | z9x | module | hidl:
-            find(HAL + "/" + f, "not a Play 6 HAL file (HAL_FILES, the module lumen-gmpf, the HIDL layer, the Play 6 adapter, Play6Projector.gmpf)")
+            find(HAL + "/" + f, "not a Play 6 HAL file (HAL_FILES, the module lumen-gmpf, the HIDL layer, the Play 6 adapter, LumenProjector.gmpf)")
     for name in sorted(HAL_FILES | {"GmpfBase", "Gmpf2Base", "HidlWire"}):
         if name not in t.files:
             find(HAL, "%s.java is missing" % name)

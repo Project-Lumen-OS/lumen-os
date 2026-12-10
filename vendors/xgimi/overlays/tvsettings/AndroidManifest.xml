@@ -5,7 +5,7 @@
      the v4 system tar) with {2, 3, 4}: the Z9X has no Dolby Vision (HWC reports dv=false, no DV
      decoder, SKU hashkey mode 8), so Display > HDR no longer lists Dolby Vision under
      "Unsupported formats". Never fakes DV support.
-     Install: /system/product/overlay/Z9xTvSettingsHdrOverlay.apk (0644). TvSettings declares no
+     Install: /system/product/overlay/LumenTvSettingsOverlay.apk (0644). TvSettings declares no
      <overlayable> (aapt2 dump overlayable prints nothing), so idmap2 accepts a preinstalled
      product overlay whatever its signature. Lineage's auto-generated TvSettings RRO has priority 1
      and does not touch this resource. No code, no permissions.

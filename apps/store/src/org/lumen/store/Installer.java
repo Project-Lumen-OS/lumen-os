@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.store;
+
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentSender;
+import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.util.Log;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+/**
+ * PackageInstaller sessions of Lumen Store (from the earlier private store app): one verified APK per session, silent
+ * (INSTALL_PACKAGES, privapp-permissions-store.xml), the result back through InstallReceiver. Removal the same way
+ * (DELETE_PACKAGES).
+ */
+final class Installer {
+    static final String TAG = "LumenStore";
+    static final String ACTION = "org.lumen.store.INSTALL_RESULT";
+    static final String EXTRA_PKG = "pkg", EXTRA_OP = "op";
+    static final String OP_INSTALL = "install", OP_REMOVE = "remove";
+
+    private Installer() {}
+
+    static void install(Context c, String pkg, File apk) throws IOException {
+        PackageInstaller pi = c.getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        sp.setAppPackageName(pkg);
+        sp.setSize(apk.length());
+        sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
+        sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        sp.setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE);
+        int id = pi.createSession(sp);
+        try (PackageInstaller.Session s = pi.openSession(id)) {
+            try (InputStream in = new FileInputStream(apk); OutputStream out = s.openWrite("base.apk", 0, apk.length())) {
+                byte[] buf = new byte[65536];
+                for (int k; (k = in.read(buf)) > 0; ) out.write(buf, 0, k);
+                s.fsync(out);
+            }
+            s.commit(sender(c, pkg, OP_INSTALL, id));
+        } catch (IOException | RuntimeException e) {
+            try {
+                pi.abandonSession(id);
+            } catch (RuntimeException ignored) {
+                // gone already
+            }
+            throw e;
+        }
+        Log.i(TAG, "install session " + id + " committed for " + pkg);
+    }
+
+    static void uninstall(Context c, String pkg) {
+        c.getPackageManager().getPackageInstaller().uninstall(pkg, sender(c, pkg, OP_REMOVE, pkg.hashCode()));
+    }
+
+    private static IntentSender sender(Context c, String pkg, String op, int code) {
+        Intent i = new Intent(ACTION).setClass(c, InstallReceiver.class).putExtra(EXTRA_PKG, pkg).putExtra(EXTRA_OP, op);
+        return PendingIntent.getBroadcast(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE)
+                .getIntentSender();
+    }
+}

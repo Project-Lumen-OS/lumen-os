@@ -24,12 +24,12 @@ public final class LauncherRequestReceiver extends BroadcastReceiver {
             if (i == null || !ACTION.equals(i.getAction())) return;
             String mode = i.getStringExtra(EXTRA_MODE);
             if (!LauncherSwitcher.MODE_LUMEN.equals(mode) && !LauncherSwitcher.MODE_CLASSIC.equals(mode)) {
-                Log.w("Z9xLauncher", "SET_LAUNCHER: unknown mode " + mode);
+                Log.w("LumenLauncher", "SET_LAUNCHER: unknown mode " + mode);
                 return;
             }
             LauncherSwitcher.apply(ctx, mode, i.getBooleanExtra(EXTRA_START_HOME, true), "SET_LAUNCHER", null);
         } catch (Throwable t) {
-            Log.w("Z9xLauncher", "SET_LAUNCHER: " + t);
+            Log.w("LumenLauncher", "SET_LAUNCHER: " + t);
         }
     }
 }

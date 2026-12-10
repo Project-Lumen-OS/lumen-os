@@ -139,13 +139,13 @@ tb = open(TB, encoding="utf-8").read()
 ok("HB table: the jack types on headphone_volume, path 4",
    re.search(r"^out\s+3\s+headphone_volume\s+-\s+4", tb, re.M) and re.search(r"^out\s+4\s+headphone_volume\s+-\s+4", tb, re.M))
 ok("HB recipe ships its table", "file      devices/g0130/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv" in
-   open(os.path.join(HB, "../../devices/g0130/app/HbProjector.layers"), encoding="utf-8").read()
-   if os.path.exists(os.path.join(HB, "../../devices/g0130/app/HbProjector.layers")) else True)
-RC = os.path.join(HB, "../../devices/g0130/image/hb_bt.rc")
+   open(os.path.join(HB, "../../devices/g0130/app/LumenProjector.layers"), encoding="utf-8").read()
+   if os.path.exists(os.path.join(HB, "../../devices/g0130/app/LumenProjector.layers")) else True)
+RC = os.path.join(HB, "../../devices/g0130/image/lumen_bt.rc")
 if not os.path.exists(RC):                    # the assembled tree of build.sh
-    RC = os.path.join(os.environ["LUMEN_GSI"], "devices/g0130/image/hb_bt.rc")
+    RC = os.path.join(os.environ["LUMEN_GSI"], "devices/g0130/image/lumen_bt.rc")
 rc = open(RC, encoding="utf-8").read()
-ok("hb_bt.rc keeps the stock 'no AVRCP absolute volume' at early-boot, off only by the user's stock switch",
+ok("lumen_bt.rc keeps the stock 'no AVRCP absolute volume' at early-boot, off only by the user's stock switch",
    re.search(r"on early-boot\n    setprop persist\.bluetooth\.disableabsvol true\n", rc) is not None
    and rc.count("disableabsvol false") == 1
    and "on early-boot && property:persist.lumen.bt_absvol=1\n    setprop persist.bluetooth.disableabsvol false\n" in rc

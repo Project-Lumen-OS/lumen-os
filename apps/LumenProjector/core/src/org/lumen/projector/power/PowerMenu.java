@@ -60,7 +60,7 @@ public final class PowerMenu extends RoundTilePanel {
     /** The app's context of the last show (the power key again powers off through it). */
     private Context shownIn;
 
-    private static final String TAG = "Z9xPowerMenu";
+    private static final String TAG = "LumenPowerMenu";
     /** OK / ENTER is ignored this long after the menu opened (RoundTilePanel). */
     static final long OK_GUARD_MS = RoundTilePanel.OK_GUARD_MS;
 

@@ -1,0 +1,8 @@
+# Recipe of the Lumen Store module ClipGuard (apps/modules/clipguard). GPL-3.0: FenceMan's
+# ClipGuard DBLE model ported (NOTICE). Its own sources only: no Lumen library is linked in (it talks to Lumen Core over
+# the provider protocol of org.lumen.core), so the APK is GPL-3.0 as a whole and its source is public (the export).
+app       LumenModuleClipGuard
+file      apps/modules/clipguard/LICENSE assets/licenses/LICENSE.txt
+file      apps/modules/clipguard/NOTICE assets/licenses/NOTICE.txt
+top       apps/modules/clipguard
+skip      build/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md LICENSE NOTICE .DS_Store app.layers

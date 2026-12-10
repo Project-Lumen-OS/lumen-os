@@ -93,7 +93,7 @@ public final class OutcomeTest {
         eq("not ready", false, Outcome.readyStale(false, "b5", "b4", "1.0.8-beta5", "b5", "1.0.8-beta5"));
         eq("rolled back to the old build", false, Outcome.readyStale(true, "b5", "b4", "1.0.8-beta5", "b4", "1.0.8-beta4"));
 
-        // ---- reasons (z9x_ota.sh health_ok / mark / rollback)
+        // ---- reasons (lumen_ota_v1.sh health_ok / mark / rollback)
         eq("why empty", GateReason.NONE, Outcome.why(""));
         eq("why null", GateReason.NONE, Outcome.why(null));
         eq("why system_server", GateReason.RESTARTED, Outcome.why("system_server restarted (3)"));

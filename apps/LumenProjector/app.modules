@@ -35,3 +35,7 @@ module    lumen-audio
 module    lumen-control
 # the network control API: off by default, the menu's engine through lumen-menu
 module    lumen-netapi
+# Lumen Core: the door of Lumen Store modules (apps/core/lumen-core) and the
+# module API it shares with the Store and the modules
+module    lumen-module-api
+module    lumen-core

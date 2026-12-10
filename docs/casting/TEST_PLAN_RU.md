@@ -15,7 +15,7 @@ adb shell cmd overlay list | grep -i p2p
 adb shell ip link show p2p0
 adb shell 'ls /system/etc/sysconfig/ | grep -E "z9x|lumen-cast"'
 adb shell dumpsys media.player | grep -i -E 'c2.mtk|OMX.MTK' | head
-adb logcat -d -s LumenCast Z9xAirPlay LumenMiracast | tail -50
+adb logcat -d -s LumenCast LumenAirPlay LumenMiracast | tail -50
 ```
 
 Ожидаем: `android.hardware.wifi.direct` есть, все три пакета стоят, AirPlay 1.0.11, у org.lumen.miracast

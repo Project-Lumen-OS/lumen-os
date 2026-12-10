@@ -20,7 +20,7 @@ import java.util.List;
  * the list is read when the panel page is shown and when a wake needs it. Worker thread only.
  */
 final class CecDevices {
-    private static final String TAG = "Z9xCec";
+    private static final String TAG = "LumenCec";
 
     /** One device as the panel shows it. */
     static final class Dev {

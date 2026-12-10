@@ -5,7 +5,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * What the updater tells the user after a restart, from the pending update (Store) and the boot gate's
- * properties (tools/ota/image/z9x_ota.sh: sys.z9x.ota, sys.z9x.ota.why). Plain Java, no Android
+ * properties (tools/ota/image/lumen_ota_v1.sh: sys.z9x.ota, sys.z9x.ota.why). Plain Java, no Android
  * calls: host test test/org/lumen/updater/OutcomeTest (sh test/run.sh).
  *
  * "Restored" is said only while the build the update started from runs again: the 1.0.0 gate
@@ -107,7 +107,7 @@ final class Outcome {
         return offered >= 0 && offered <= current;
     }
 
-    /** The reasons z9x_ota.sh writes (health_ok, mark, rollback); anything else is shown as it is. */
+    /** The reasons lumen_ota_v1.sh writes (health_ok, mark, rollback); anything else is shown as it is. */
     static GateReason why(String why) {
         String w = why == null ? "" : why.trim();
         if (w.isEmpty()) return GateReason.NONE;

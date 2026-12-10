@@ -17,7 +17,7 @@ import org.lumen.projector.SafeHandler;
  * queue drops events); the clients poll while visible. Sent from a small worker, never the HAL thread.
  */
 public final class SetupEvents {
-    private static final String TAG = "Z9xBridge";
+    private static final String TAG = "LumenBridge";
     public static final String ACTION = "org.lumen.projector.action.SETUP_STATE";
     private static final String[] TARGETS = {"org.lumen.setup", "org.lumen.home"};
     /** AF start (4, 8, 333-335) and end (2, 5) focus events (HalController.onFocusEvent). */

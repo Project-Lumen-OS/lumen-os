@@ -31,7 +31,7 @@ same place.
    whose code or signature changed between firmwares (HB FOCUS 102 doProImgFusionOverlap) can never be sent. A row
    with a fw:TABLE[,TABLE] column (X50 v1.3.38 calls: aidl_codes_v1338.tsv) is a call of only those firmwares: it
    must be a row of each named table that is a --codes one (equal in all) and the others are not asked; the app's
-   transport sends it only behind its firmware guard (org.lumen.hal.GmpfFirmware, X50Projector Gmpf.firmwareGuard).
+   transport sends it only behind its firmware guard (org.lumen.hal.GmpfFirmware, LumenProjector Gmpf.firmwareGuard).
    A shared app is checked once per model with that model's tables, so a named table outside --codes is the firmware
    of another model (X50 v1.3.38 for a TITAN build): it must be a code table of the tree, and a row none of whose
    tables is a --codes one is never sent on this model.

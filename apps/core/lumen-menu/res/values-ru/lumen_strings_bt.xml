@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Устройства не найдены</string>
     <string name="lumen_m_bt_pairing">Сопряжение…</string>
     <string name="lumen_m_bt_abs_volume">Абсолютная громкость Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">«%1$s» запрашивает сопряжение по Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Убедитесь, что на «%1$s» отображается следующий код сопряжения</string>
+    <string name="lumen_m_bt_pair_type">Введите следующий код сопряжения на устройстве и нажмите Enter</string>
+    <string name="lumen_m_bt_pair">Выполнить сопряжение</string>
 </resources>

@@ -32,7 +32,7 @@ import org.lumen.hal.gmpf.utils.ReadBudget;
  * the design notes.
  */
 public abstract class GmpfBase<K> extends GmpfCaller<K> {
-    static final String TAG = "Z9xGmpf";
+    static final String TAG = "LumenGmpf";
 
     /** EDID of the current HDMI input (stock GmTvManager): 0 = 1.4, 1 = 2.0, 2 = auto, 3 = the enhanced 2.1 style. */
     public static final int EDID_14 = 0, EDID_20 = 1, EDID_AUTO = 2, EDID_21 = 3;
@@ -49,7 +49,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     /** The top senior colour strength the vendor takes. */
     static final int ELDER_LEVEL_MAX = 2;
     public static final int PEQ_GAIN_MIN = -120, PEQ_GAIN_MAX = 60;
-    /** Set to "ready" by the reader service of the vendor native-UI fifos (Z9X z9x_nui.sh); empty until then. */
+    /** Set to "ready" by the reader service of the vendor native-UI fifos (Z9X lumen_nui_fifo.sh); empty until then. */
     public static final String NUI_READY_PROP = "sys.z9x.nui";
 
     /** Picture calls address window 0, as stock XgimiVideo. */

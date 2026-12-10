@@ -5,7 +5,7 @@
   x50_perm_pkgs.py NEW_ROOT [BASE_ROOT]     NEW_ROOT / BASE_ROOT = trees holding system/ (staged tree or mounted image)
 
 A default-permissions file (<exception package=...>) or a privapp / sysconfig file (<privapp-permissions package=...>)
-that names a package missing from the image grants nothing, silently: after X50Remote was merged into X50Projector a
+that names a package missing from the image grants nothing, silently: after X50Remote was merged into LumenProjector a
 file still naming the old package would have left the remote without Bluetooth permissions at first boot. Rule: every
 package named by such a file that is NEW or CHANGED against the base (all files when no base is given) must be the
 package of an APK of the image (system, product and system_ext app / priv-app, framework-res = "android"). Files kept

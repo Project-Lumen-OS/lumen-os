@@ -60,7 +60,7 @@ public final class SkyView extends View {
             WEATHER_OVERCAST = 5;
     public static final String AUTO = "auto";
 
-    private static final String TAG = "Z9xSky";
+    private static final String TAG = "LumenSky";
     private static final int BG = Theme.Color.NIGHT_BG;
     private static final long FADE_MS = Theme.Motion.MS700;
     /** The bottom scrim (setScrim): its height at full strength in design px, and the solid part of it. */

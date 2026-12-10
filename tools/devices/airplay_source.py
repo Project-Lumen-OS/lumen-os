@@ -33,7 +33,7 @@ README = """AirPlay receiver of Lumen OS (org.lumen.airplay): complete source, G
 
 Build: python3 tools/devices/assemble_app.py apps/airplay/app.layers --out TREE, put the native library into
 TREE/lib/<abi>/ (apps/airplay/jni/build_native.sh with Android NDK r29 builds it from the upstream sources at
-the commits of jni/BUILDINFO.txt), then sh apps/build_apk.sh TREE Z9xAirPlay.apk (JDK 17+, the Android SDK's
+the commits of jni/BUILDINFO.txt), then sh apps/build_apk.sh TREE LumenAirPlay.apk (JDK 17+, the Android SDK's
 build-tools 36.0.0 and platform android-34; on first use it compiles the APK step, build-logic/, with ./gradlew).
 The Inter font the build copies in is from github.com/rsms/inter (SIL Open Font License 1.1,
 assets/licenses/OFL-1.1-Inter.txt in the app).

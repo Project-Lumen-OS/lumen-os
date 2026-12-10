@@ -4,7 +4,7 @@
   Contains no XGIMI code and makes no IGmpf / vendor HwBinder calls; it talks only to
   system_server (TvInputManager, HdmiControlManager).
 
-  Install: /system/app/Z9xTvInput/Z9xTvInput.apk (dir 0755, apk 0644, system_file). NOT priv-app.
+  Install: /system/app/LumenTvInput/LumenTvInput.apk (dir 0755, apk 0644, system_file). NOT priv-app.
   Signed by gsi/apps/build_apk.sh with the image's platform key, so every permission below is
   granted through the "signature" part of its protectionLevel (checked in Lineage 21
   frameworks/base/core/res/AndroidManifest.xml). No privapp-permissions XML is needed.

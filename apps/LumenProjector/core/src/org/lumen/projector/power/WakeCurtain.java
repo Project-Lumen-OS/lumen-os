@@ -56,7 +56,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Main thread only (public methods post when needed).
  */
 public final class WakeCurtain {
-    private static final String TAG = "Z9xCurtain";
+    private static final String TAG = "LumenCurtain";
     /** Lamp-on wait before revealing anyway (PowerPolicy's STR path polls 196 for up to 7 s). */
     private static final long LAMP_WAIT_MS = 8_500;
     /** Absolute cap after SCREEN_ON. */
@@ -265,7 +265,7 @@ public final class WakeCurtain {
             lp.windowAnimations = 0;
             try { lp.setFitInsetsTypes(0); } catch (Throwable ignored) { }
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-            lp.setTitle("Z9xCurtain");
+            lp.setTitle("LumenCurtain");
             if (!OverlayHost.get(app).addStatic(v, lp)) return false;
             sView = v;
             return true;

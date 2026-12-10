@@ -13,7 +13,7 @@ import org.lumen.hal.GmpfModel;
  * model the picture stays covered (ForeignBlank); anything else leaves the app idle (Device.fit).
  */
 public final class App extends Application {
-    private static final String TAG = "X50Eye";
+    private static final String TAG = "LumenEye";
 
     @Override public void onCreate() {
         super.onCreate();

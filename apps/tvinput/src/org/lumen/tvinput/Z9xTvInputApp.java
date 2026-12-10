@@ -14,7 +14,7 @@ import android.util.Log;
  */
 public class Z9xTvInputApp extends Application {
 
-    private static final String TAG = "Z9xHdmiApp";
+    private static final String TAG = "LumenHdmiApp";
 
     @Override
     public void onCreate() {

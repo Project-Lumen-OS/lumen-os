@@ -26,7 +26,7 @@ OW = CP + "Play6Menu.java"
 MJ = "devices/g0058/menu.json"
 DV = "apps/LumenProjector/core/src/org/lumen/projector/Device.java"
 SD = "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/Play6SettingsDevice.java"
-LY = "devices/g0058/app/Play6Projector.layers"
+LY = "devices/g0058/app/LumenProjector.layers"
 MUTANTS = [
     # ---- rule: values (Play6MenuGates.state)
     ("pq items outside Custom", GT, "if (custom && v != null && v >= 0 && v <= 100) b.number(f, v);", "if (v != null && v >= 0 && v <= 100) b.number(f, v);"),

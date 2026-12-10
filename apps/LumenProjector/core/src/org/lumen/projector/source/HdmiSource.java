@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * spk_volume while Lumen selects no XGIMI audio path, so neither changes the HDMI loudness yet.
  */
 public final class HdmiSource {
-    private static final String TAG = "Z9xHdmi";
+    private static final String TAG = "LumenHdmi";
     static final long SETTLE_MS = 150;
 
     private static final AtomicInteger TOKEN = new AtomicInteger();

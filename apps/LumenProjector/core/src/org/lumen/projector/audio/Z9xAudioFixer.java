@@ -53,7 +53,7 @@ import android.util.Log;
  *   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
  */
 public final class Z9xAudioFixer {
-    private static final String TAG = "Z9xAudio";
+    private static final String TAG = "LumenAudio";
 
     /** AudioManager.STREAM_MUTE_CHANGED_ACTION (@hide, protected broadcast, registered receivers only). */
     static final String ACTION_STREAM_MUTE_CHANGED = "android.media.STREAM_MUTE_CHANGED_ACTION";

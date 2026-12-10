@@ -15,8 +15,8 @@
 # adb file or port, ro.adb.secure=1 where init reads it last), the DSU copy and its hashtree.
 *	need	codename	v	home
 *	default	tree	{home}/lumen-src-rs30lines
-*	default	tools	{home}/rs30-base/out/host/linux-x86/bin
-*	default	labels	{home}/rs30-base/src/frameworks/native/libs/input/InputEventLabels.cpp
+*	default	tools	{home}/lumen-base/g0155-out/host/linux-x86/bin
+*	default	labels	{home}/lumen-base/arm64-src/frameworks/native/libs/input/InputEventLabels.cpp
 # the model's descriptor (build.conf and device.conf through layered.py), its stock product, the gmpf hashes of its
 # rule (GmpfModel row -> GmpfHash rule constants), its effective menu profile (menu_layers.py)
 *	descriptor	{tree}	devices/{codename}/build.conf	b
@@ -57,10 +57,10 @@ test	let	tag	{b_var_TAGP}-{v}-net
 !test	no-line-re	public: no ro.adb.secure=0 in system or product	^ro\.adb\.secure=0$	product/etc/build.prop	build.prop
 !test	no-line-re	public: no test mark in ro.build.display.id	^ro\.build\.display\.id=.*, test\)	build.prop
 !test	has-line	public: ro.lumen.version is the release {v}	product/etc/build.prop	ro.lumen.version={v}
-test	kept	test: network adb (@0@)	etc/init/x50_netadb.rc
+test	kept	test: network adb (@0@)	etc/init/lumen_netadb_logsize.rc
 test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	service.adb.tcp.port:5555
 *	echo-prop	product/etc/build.prop	ro.lumen.build_id
-*	mtime	files dated at the build (mtime = ro.build.date.utc @du@, not a fixed old epoch)	build.prop	ro.build.date.utc	1767225600	build.prop	priv-app/X50Projector/X50Projector.apk
+*	mtime	files dated at the build (mtime = ro.build.date.utc @du@, not a fixed old epoch)	build.prop	ro.build.date.utc	1767225600	build.prop	priv-app/LumenProjector/LumenProjector.apk
 *	abi	arm32 only (abilist armeabi-v7a,armeabi, no lib64)	build.prop	ro.system.product.cpu.abilist=armeabi-v7a,armeabi	lib64
 *	count	14 Lumen key layouts + the base's Xbox one	product/usr/keylayout	15
 *	count	8 input configs	product/usr/idc	8
@@ -82,58 +82,58 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	kl-flag	every STB_POWER key wakes	product/usr/keylayout	STB_POWER	WAKE
 *	kl-known	every key label is known to the framework	product/usr/keylayout	{labels}
 # every Lumen app of the image: present, one signer (the model's platform certificate of the tree), verified
-*	apk-cert	@0@: {codename} platform signer, verified	priv-app/Z9xSetup/Z9xSetup.apk app/X50EyeGuard/X50EyeGuard.apk priv-app/X50Projector/X50Projector.apk product/overlay/X50PowerOverlay.apk app/X50TvInput/X50TvInput.apk priv-app/Z9xHome/Z9xHome.apk priv-app/LumenMiracast/LumenMiracast.apk product/overlay/LumenWifiP2pOverlay.apk app/Z9xAirPlay/Z9xAirPlay.apk	{tree}/devices/{codename}/certs/platform.x509.pem
-*	aapt	Z9xSetup is org.lumen.setup	Z9xSetup	packagename	\Aorg\.lumen\.setup\s*\Z
-*	aapt	X50Projector is org.lumen.x50.projector	X50Projector	packagename	\Aorg\.lumen\.x50\.projector\s*\Z
-*	aapt	X50EyeGuard is org.lumen.x50.eyeguard	X50EyeGuard	packagename	\Aorg\.lumen\.x50\.eyeguard\s*\Z
-*	aapt	X50TvInput is org.lumen.tvinput	X50TvInput	packagename	\Aorg\.lumen\.tvinput\s*\Z
-*	aapt	Z9xHome is org.lumen.home	Z9xHome	packagename	\Aorg\.lumen\.home\s*\Z
+*	apk-cert	@0@: {codename} platform signer, verified	priv-app/LumenSetup/LumenSetup.apk app/LumenEyeGuard/LumenEyeGuard.apk priv-app/LumenProjector/LumenProjector.apk product/overlay/LumenPowerOverlay.apk app/LumenTvInput/LumenTvInput.apk priv-app/LumenHome/LumenHome.apk priv-app/LumenMiracast/LumenMiracast.apk product/overlay/LumenWifiP2pOverlay.apk app/LumenAirPlay/LumenAirPlay.apk	{tree}/devices/{codename}/certs/platform.x509.pem
+*	aapt	LumenSetup is org.lumen.setup	LumenSetup	packagename	\Aorg\.lumen\.setup\s*\Z
+*	aapt	LumenProjector is org.lumen.x50.projector	LumenProjector	packagename	\Aorg\.lumen\.x50\.projector\s*\Z
+*	aapt	LumenEyeGuard is org.lumen.x50.eyeguard	LumenEyeGuard	packagename	\Aorg\.lumen\.x50\.eyeguard\s*\Z
+*	aapt	LumenTvInput is org.lumen.tvinput	LumenTvInput	packagename	\Aorg\.lumen\.tvinput\s*\Z
+*	aapt	LumenHome is org.lumen.home	LumenHome	packagename	\Aorg\.lumen\.home\s*\Z
 *	aapt	LumenMiracast is org.lumen.miracast	LumenMiracast	packagename	\Aorg\.lumen\.miracast\s*\Z
-*	aapt	Z9xAirPlay is org.lumen.airplay	Z9xAirPlay	packagename	\Aorg\.lumen\.airplay\s*\Z
+*	aapt	LumenAirPlay is org.lumen.airplay	LumenAirPlay	packagename	\Aorg\.lumen\.airplay\s*\Z
 *	aapt	LumenWifiP2pOverlay is org.lumen.overlay.wifip2p	LumenWifiP2pOverlay	packagename	\Aorg\.lumen\.overlay\.wifip2p\s*\Z
 *	aapt	LumenMiracast version 112 1.0.12	LumenMiracast	badging	versionCode=.112. versionName=.1.0.12.
-*	aapt	Lumen Home has a HOME filter	Z9xHome	xmltree:AndroidManifest.xml	android\.intent\.category\.HOME
+*	aapt	Lumen Home has a HOME filter	LumenHome	xmltree:AndroidManifest.xml	android\.intent\.category\.HOME
 *	aapt	Wi-Fi Direct overlay: static, on com.android.wifi.resources	LumenWifiP2pOverlay	xmltree:AndroidManifest.xml	com\.android\.wifi\.resources	isStatic\(0x[0-9a-f]+\)=(true|\(type 0x12\)0xffffffff)
 *	aapt	Wi-Fi Direct device type television (7-0050F204-1)	LumenWifiP2pOverlay	resources	config_wifi_p2p_device_type[^\n]*\n?[^\n]*7-0050F204-1
-*	ok-run	AirPlay armeabi-v7a library stored, page-aligned	python3	-B	{tree}/devices/_image/checks/airplay_libs.py	{apks}/Z9xAirPlay.apk
-*	dex	Lumen Setup carries the first-start language (FirstLocale) and the remote step	Z9xSetup	Lorg/lumen/setup/FirstLocale;	Lorg/lumen/setup/steps/RemoteStep;
-*	dex	X50Projector carries the statistics client	X50Projector	Lorg/lumen/stats/StatsClient;
+*	ok-run	AirPlay armeabi-v7a library stored, page-aligned	python3	-B	{tree}/devices/_image/checks/airplay_libs.py	{apks}/LumenAirPlay.apk
+*	dex	Lumen Setup carries the first-start language (FirstLocale) and the remote step	LumenSetup	Lorg/lumen/setup/FirstLocale;	Lorg/lumen/setup/steps/RemoteStep;
+*	dex	LumenProjector carries the statistics client	LumenProjector	Lorg/lumen/stats/StatsClient;
 # the profile the APK ships is the model's effective one (its layers merged by menu_layers.py, never the raw layer file)
-*	asset-json	X50Projector menu profile = the effective profile of devices/{codename}/menu.json (mirroring listed)	X50Projector	assets/lumen_menu/menu.json	{profile}	"mirroring"
-*	dex	X50Projector carries the game menu and the quick menu D	X50Projector	Lorg/lumen/projector/panel/GameMenu;	Lorg/lumen/projector/panel/QpdMirror;
+*	asset-json	LumenProjector menu profile = the effective profile of devices/{codename}/menu.json (mirroring listed)	LumenProjector	assets/lumen_menu/menu.json	{profile}	"mirroring"
+*	dex	LumenProjector carries the game menu and the quick menu D	LumenProjector	Lorg/lumen/projector/panel/GameMenu;	Lorg/lumen/projector/panel/QpdMirror;
 # Lumen Home picks the projector app by the image: ro.lumen.device of every RS30 family image (ProjectorTarget) ->
 # org.lumen.x50.projector, the prop in the product build.prop of this recipe (the image has no ro.z9x.device)
-*	dex	+	Z9xHome	{codename}	org.lumen.x50.projector
+*	dex	+	LumenHome	{codename}	org.lumen.x50.projector
 *	has-line	+	product/etc/build.prop	ro.lumen.device={codename}
 *	no-line-re	+	^ro\.z9x\.device=	build.prop	product/etc/build.prop
 *	chk-end	Lumen Home knows this image (ro.lumen.device {codename} -> org.lumen.x50.projector)
 # rs30-power and rs30-menu: the power key rule, Turn off screen, the RS30 picture rows, the screen shift with the head
-*	dex	X50Projector carries the power key rule and the power menu	X50Projector	Lorg/lumen/menu/PowerPress;	Lorg/lumen/projector/panel/PowerMenu;
+*	dex	LumenProjector carries the power key rule and the power menu	LumenProjector	Lorg/lumen/menu/PowerPress;	Lorg/lumen/projector/panel/PowerMenu;
 # beta2 (t6): the HB power rule (short = sleep, held 700 ms = the menu), the eye guard's detector per model, its card
-*	dex	PowerPress is the HB rule (HOLD_MS, no stock HOLD_REPEATS)	X50Projector	HOLD_MS	!HOLD_REPEATS
-*	dex	X50EyeGuard names the reason (BlankCause) and reads the detector from the model table	X50EyeGuard	Lorg/lumen/x50/eyeguard/BlankCause;	inside xgimi_middle
-*	aapt	X50EyeGuard reason texts (eye_reason_late, eye_reason_detector_missing)	X50EyeGuard	resources	string/eye_reason_late	string/eye_reason_detector_missing
-*	dex	X50Projector carries the RS30 picture rows and the pan-tilt screen shift	X50Projector	Lorg/lumen/x50/projector/PictureSequences;	Lorg/lumen/x50/projector/PanTiltMove;
+*	dex	PowerPress is the HB rule (HOLD_MS, no stock HOLD_REPEATS)	LumenProjector	HOLD_MS	!HOLD_REPEATS
+*	dex	LumenEyeGuard names the reason (BlankCause) and reads the detector from the model table	LumenEyeGuard	Lorg/lumen/x50/eyeguard/BlankCause;	inside xgimi_middle
+*	aapt	LumenEyeGuard reason texts (eye_reason_late, eye_reason_detector_missing)	LumenEyeGuard	resources	string/eye_reason_late	string/eye_reason_detector_missing
+*	dex	LumenProjector carries the RS30 picture rows and the pan-tilt screen shift	LumenProjector	Lorg/lumen/x50/projector/PictureSequences;	Lorg/lumen/x50/projector/PanTiltMove;
 # beta3 (t8): the shared remote module, mouse clicks on Lumen Home, the Setup pages through lumen-system
-*	dex	X50Projector pairs through the shared remote module (RemotePairing, RemoteAdvert), no X50 copy	X50Projector	Lorg/lumen/remote/RemotePairing;	Lorg/lumen/remote/RemoteAdvert;	!Lorg/lumen/x50/remote/
+*	dex	LumenProjector pairs through the shared remote module (RemotePairing, RemoteAdvert), no X50 copy	LumenProjector	Lorg/lumen/remote/RemotePairing;	Lorg/lumen/remote/RemoteAdvert;	!Lorg/lumen/x50/remote/
 # Home 2.0 (6b753ff4, 2026-11-18) dropped TapGesture: the click target search is Hit
-*	dex	Lumen Home takes mouse and touch clicks (Hit)	Z9xHome	Lorg/lumen/home/ui/Hit;
-*	dex	Lumen Setup opens its Android pages through lumen-system (SystemPages)	Z9xSetup	Lorg/lumen/system/SystemPages;
+*	dex	Lumen Home takes mouse and touch clicks (Hit)	LumenHome	Lorg/lumen/home/ui/Hit;
+*	dex	Lumen Setup opens its Android pages through lumen-system (SystemPages)	LumenSetup	Lorg/lumen/system/SystemPages;
 # beta4 (t9): the light rows from each model's stock (StockLight) and the RS30 iris row (GmTvManager 199 / 200)
-*	dex	X50Projector carries StockLight and IrisRule, no Menu.laserRows left	X50Projector	Lorg/lumen/x50/projector/StockLight;	Lorg/lumen/menu/IrisRule;	!laserRows
-*	dex	X50Projector calls the iris (SetIrisLevel 0;20;30;35;40;50;55;70 with the single iris, GetIrisLevel)	X50Projector	0;20;30;35;40;50;55;70	GetIrisLevel
+*	dex	LumenProjector carries StockLight and IrisRule, no Menu.laserRows left	LumenProjector	Lorg/lumen/x50/projector/StockLight;	Lorg/lumen/menu/IrisRule;	!laserRows
+*	dex	LumenProjector calls the iris (SetIrisLevel 0;20;30;35;40;50;55;70 with the single iris, GetIrisLevel)	LumenProjector	0;20;30;35;40;50;55;70	GetIrisLevel
 # the light rows of the shipped profile: the level 1..10 and Turn off screen wherever the model's stock has the light
 # level, its iris options (if any) as the profile gives them (StockLight and stock_picture.py hold them to the stock)
-*	asset-features	the image menu profile offers the light level 1..10 and Turn off screen	X50Projector	assets/lumen_menu/menu.json	lamp	{"min": 1, "max": 10}	lamp.off
-*	echo-asset	   iris: @0@	X50Projector	assets/lumen_menu/menu.json	picture.iris	options
+*	asset-features	the image menu profile offers the light level 1..10 and Turn off screen	LumenProjector	assets/lumen_menu/menu.json	lamp	{"min": 1, "max": 10}	lamp.off
+*	echo-asset	   iris: @0@	LumenProjector	assets/lumen_menu/menu.json	picture.iris	options
 *	var-set	+	hashes
-*	dex-all	+	X50Projector	{hashes} SHIFT_PAGE_107
-*	chk-end	X50Projector carries the gmpf hashes of the {model} rule ({hashes}) and the 107 page flag guard
-*	aapt	the iris row title is Диафрагма in Russian	X50Projector	resources	string/lumen_m_iris$(?:\n[^\n]*){0,29}\n[^\n]*\(ru\) "Диафрагма"
+*	dex-all	+	LumenProjector	{hashes} SHIFT_PAGE_107
+*	chk-end	LumenProjector carries the gmpf hashes of the {model} rule ({hashes}) and the 107 page flag guard
+*	aapt	the iris row title is Диафрагма in Russian	LumenProjector	resources	string/lumen_m_iris$(?:\n[^\n]*){0,29}\n[^\n]*\(ru\) "Диафрагма"
 *	copy	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk
 *	aapt	TvSettings has Remotes & Accessories for Setup (SLICE_SETTINGS + the accessories slice provider)	TvSettingsTwoPanel	xmltree:AndroidManifest.xml	"android\.settings\.SLICE_SETTINGS"	"com\.android\.tv\.settings\.accessories\.sliceprovider"
-*	global-keys	global key @0@ -> org.lumen.x50.projector	X50PowerOverlay	org.lumen.x50.projector/.KeyReceiver	KEYCODE_STB_POWER	KEYCODE_TV_ZOOM_MODE	KEYCODE_TV_TIMER_PROGRAMMING	KEYCODE_TV_NUMBER_ENTRY	KEYCODE_SETTINGS
-*	global-keys	KEYCODE_STB_POWER not dispatched while asleep (it only wakes)	X50PowerOverlay	-	!KEYCODE_STB_POWER
+*	global-keys	global key @0@ -> org.lumen.x50.projector	LumenPowerOverlay	org.lumen.x50.projector/.KeyReceiver	KEYCODE_STB_POWER	KEYCODE_TV_ZOOM_MODE	KEYCODE_TV_TIMER_PROGRAMMING	KEYCODE_TV_NUMBER_ENTRY	KEYCODE_SETTINGS
+*	global-keys	KEYCODE_STB_POWER not dispatched while asleep (it only wakes)	LumenPowerOverlay	-	!KEYCODE_STB_POWER
 # permissions, sysconfig, boot animation
 *	nonempty	present @0@	etc/permissions/privapp-permissions-z9xsetup.xml	etc/permissions/privapp-permissions-z9xhome.xml	etc/permissions/privapp-permissions-lumen-miracast.xml	product/etc/default-permissions/z9x-home.xml	product/etc/default-permissions/lumen-miracast.xml	product/etc/default-permissions/z9x-airplay.xml	product/etc/default-permissions/x50-projector.xml
 *	same	sysconfig z9x.xml = the tree's	etc/sysconfig/z9x.xml	{tree}/platform/image/etc/sysconfig-nogms.xml
@@ -143,9 +143,9 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	readlink	the dark boot animation link points at it	product/media/bootanimation-dark.zip	bootanimation.zip
 # HOME: besides Lumen Setup and Lumen Home only ManagedProvisioning (its HOME activity disabled in the manifest) and
 # the settings fallback (TvSettingsTwoPanel FallbackHome) have a HOME filter: no second launcher, no TvProvision
-*	homes	HOME only in Lumen Setup, Lumen Home, ManagedProvisioning and the settings fallback	(priv-app/Z9xSetup/|priv-app/Z9xHome/|priv-app/ManagedProvisioning/|system_ext/priv-app/TvSettings(TwoPanel)?/)	priv-app/Z9xHome/Z9xHome.apk	priv-app/Z9xSetup/Z9xSetup.apk
+*	homes	HOME only in Lumen Setup, Lumen Home, ManagedProvisioning and the settings fallback	(priv-app/LumenSetup/|priv-app/LumenHome/|priv-app/ManagedProvisioning/|system_ext/priv-app/TvSettings(TwoPanel)?/)	priv-app/LumenHome/LumenHome.apk	priv-app/LumenSetup/LumenSetup.apk
 # the builder's rule on the mounted image: Setup 10, Home 3, no live HOME filter of another priv-app at 3 or above
-*	ok-show	HOME resolution: no tie with Lumen Home (tree.py apk-roles, the beta2 chooser)	python3	-I	{tree}/tools/build/tree.py	apk-roles	{sys}	{tree}/tools/lumen	priv-app/Z9xSetup/Z9xSetup.apk:org.lumen.setup:setup	priv-app/Z9xHome/Z9xHome.apk:org.lumen.home:home
+*	ok-show	HOME resolution: no tie with Lumen Home (tree.py apk-roles, the beta2 chooser)	python3	-I	{tree}/tools/build/tree.py	apk-roles	{sys}	{tree}/tools/lumen	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup	priv-app/LumenHome/LumenHome.apk:org.lumen.home:home
 # beta3: the one first-start setting (English over the vendor's zh-CN, no fixed zone over Asia/Shanghai)
 *	ok-run	first start: first_start.py check over the image	python3	-B	{tree}/devices/_image/checks/first_start.py	check	{tree}/devices/_image/first_start_prop.txt	{sys}
 *	last-prop	first start: ro.product.locale en-US, persist.sys.language / country empty last in product	product/etc/build.prop	ro.product.locale:en-US	persist.sys.language:	persist.sys.country:	+persist.sys.language
@@ -160,7 +160,7 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	grep-none	no private key material in text files	BEGIN (RSA |EC |ENCRYPTED )?PRIVATE KEY	etc	product/etc	system_ext/etc
 *	none-named	no .pk8 / .key files	.	.*\.pk8|.*\.key
 *	none-named	no adb keys in the image	.	adb_keys.*
-*	no-dir	no @0@	4	Z9xUpdater	LumenUpdater	Play6Updater	LumenDsuInstall	LumenInstaller	LumenFlasher	Z9xProjector	HbProjector	Play6Projector	GmsCore	Phonesky
+*	no-dir	no @0@	4	Z9xUpdater	LumenUpdater	Play6Updater	LumenDsuInstall	LumenInstaller	LumenFlasher	LumenProjector	LumenProjector	LumenProjector	GmsCore	Phonesky
 *	identity	identity only {codename} (no other ro.lumen.device)	ro.lumen.device	{codename}
 *	zip-word-none	no OTA certificate of a Lumen channel (no updater, trial only)	etc/security/otacerts.zip	lumen
 *	umount

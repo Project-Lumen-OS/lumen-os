@@ -4,10 +4,10 @@
 #
 #   bash tools/devices/test/check_aidl_hal_test.sh
 #
-# The app named by hal_app of the Z9X HB (apps/HbProjector, assembled from devices/g0130/app/HbProjector.layers
+# The app named by hal_app of the Z9X HB (apps/LumenProjector, assembled from devices/g0130/app/LumenProjector.layers
 # when that recipe exists), checked with the registry's allowlist. The section header and the
 # "p2_" test names date from when a second app (apps/HbBoot, since removed) was tested as part 1.
-# The clean HbProjector copy must pass ('OK: N calls on M interfaces', N and M counted from the registry's
+# The clean LumenProjector copy must pass ('OK: N calls on M interfaces', N and M counted from the registry's
 # allowed.tsv: the rows and their distinct interfaces, never a fixed number) and each broken copy must fail: a Call of
 # DataBaseManager 2 updateDbInt (BANNED), a Call of a REVIEW row (DisplayManager 56 generateLogoByTrapezoid, even with an
 # allowlist row; newAutoKst left REVIEW on 2026-10-29, 9.1), a wrong code (getBootAnimState 34), a second '.transact(' in GmpfClient.java, Parcel used in
@@ -36,7 +36,7 @@ UNBAN=""   # parts 2 and 3: the HB app's per-app exceptions (hal_unbanned), the 
 run() { # extra args...
   local more=() c app=$W/app
   for c in $CODES_ALSO; do more+=(--codes "$G/$c"); done
-  if [ -n "$UNBAN" ]; then ln -sfn "$W/app" "$W/HbProjector"; app=$W/HbProjector; more+=(--unbanned "$UNBAN"); fi
+  if [ -n "$UNBAN" ]; then ln -sfn "$W/app" "$W/LumenProjector"; app=$W/LumenProjector; more+=(--unbanned "$UNBAN"); fi
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$app" --codes "$R/aidl_codes.tsv" ${more[@]+"${more[@]}"} \
     --banned "$R/banned.tsv" "$@" > "$W/out" 2>&1
 }
@@ -100,7 +100,7 @@ build() { # build-dir: compile $W/app with the throwaway key into $W/app.apk
 APP=$HAL_APP
 # an app built from a recipe: the test runs on its assembled tree, as the build
 if [ -n "$(ls "$G"/devices/g0130/app/*.layers 2>/dev/null)" ]; then
-  python3 -B "$G/tools/devices/assemble_app.py" --device g0130 --app HbProjector --out "$W/hal_app" --quiet \
+  python3 -B "$G/tools/devices/assemble_app.py" --device g0130 --app LumenProjector --out "$W/hal_app" --quiet \
     || { echo "FAIL p2: the recipe of ${HAL_APP#$G/} does not assemble"; exit 1; }
   APP=$W/hal_app
 fi
@@ -265,23 +265,23 @@ else
 fi
 
 # ------------------------------------------------------------------ part 4: calls of only some firmwares (fw: rows)
-# x50-1338-menu: X50Projector sends DisplayManager 233..235 and GmTvManager 204 only on XGIMI v1.3.38 (its allow rows
+# x50-1338-menu: LumenProjector sends DisplayManager 233..235 and GmTvManager 204 only on XGIMI v1.3.38 (its allow rows
 # carry fw:aidl_codes_v1338.tsv), without the column those rows are no row of the v1.2.64 table, a fw: column naming
 # a table that is not a --codes one is refused too
-X=$W/X50Projector XR=$G/devices/g0111/research   # the app as its recipe layers it: the activity host and its HAL adapter
+X=$W/mt9681/LumenProjector XR=$G/devices/g0111/research   # the app as its recipe layers it (its own folder: part 2 links $W/LumenProjector to the HB copy)
 VSS=$G/vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv   # MediaTek's frame capture beside gmpf (--codes-iface)
 mkdir -p "$X" && cp -R "$G/apps/LumenProjector/host/activity/src" "$X/" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/src/." "$X/src/"
 x50() { # allowed-file
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
     --codes "$XR/aidl_codes_v1338.tsv" --banned "$R/banned.tsv" --allowed "$1" --module "$G/vendors/xgimi/modules/lumen-hal" \
-    --unbanned "$XR/unbanned_x50projector.tsv" --codes-iface "${2:-$VSS}" > "$W/out" 2>&1
+    --unbanned "$XR/unbanned_lumenprojector.tsv" --codes-iface "${2:-$VSS}" > "$W/out" 2>&1
 }
-echo "part 4: X50Projector fw: rows"
-x50 "$XR/allowed_x50projector.tsv"; result p4_clean 0 $?
-sed 's/\tfw:aidl_codes_v1338\.tsv\t/\t/' "$XR/allowed_x50projector.tsv" > "$W/x50_nofw.tsv"
+echo "part 4: LumenProjector fw: rows"
+x50 "$XR/allowed_lumenprojector.tsv"; result p4_clean 0 $?
+sed 's/\tfw:aidl_codes_v1338\.tsv\t/\t/' "$XR/allowed_lumenprojector.tsv" > "$W/x50_nofw.tsv"
 x50 "$W/x50_nofw.tsv"; result p4_no_fw_column 1 $?
 reported p4_no_fw_column "setDynamicBlackSubtitleRegion is not a row of aidl_codes.tsv"
-sed 's/\tfw:aidl_codes_v1338\.tsv\t/\tfw:aidl_codes_v1339.tsv\t/' "$XR/allowed_x50projector.tsv" > "$W/x50_badfw.tsv"
+sed 's/\tfw:aidl_codes_v1338\.tsv\t/\tfw:aidl_codes_v1339.tsv\t/' "$XR/allowed_lumenprojector.tsv" > "$W/x50_badfw.tsv"
 x50 "$W/x50_badfw.tsv"; result p4_fw_unknown_table 1 $?
 reported p4_fw_unknown_table "fw: names aidl_codes_v1339.tsv"
 # the shared app is checked once per model: a TITAN build has the v1.2.99 table and no v1.3.38 one, so the v1.3.38
@@ -289,26 +289,26 @@ reported p4_fw_unknown_table "fw: names aidl_codes_v1339.tsv"
 x50t() { # allowed-file
   python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
     --codes "$G/devices/h0062/research/aidl_codes_v1299.tsv" --banned "$R/banned.tsv" --allowed "$1" \
-    --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_x50projector.tsv" --codes-iface "$VSS" > "$W/out" 2>&1
+    --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_lumenprojector.tsv" --codes-iface "$VSS" > "$W/out" 2>&1
 }
-x50t "$XR/allowed_x50projector.tsv"; result p4_titan_tables 0 $?
-sed 's/^\(DisplayManager\t233\t.*\)\tfw:aidl_codes_v1338\.tsv\t/\1\tfw:aidl_codes_v1254.tsv,aidl_codes_v1338.tsv\t/' "$XR/allowed_x50projector.tsv" > "$W/x50_fw1254.tsv"
+x50t "$XR/allowed_lumenprojector.tsv"; result p4_titan_tables 0 $?
+sed 's/^\(DisplayManager\t233\t.*\)\tfw:aidl_codes_v1338\.tsv\t/\1\tfw:aidl_codes_v1254.tsv,aidl_codes_v1338.tsv\t/' "$XR/allowed_lumenprojector.tsv" > "$W/x50_fw1254.tsv"
 x50 "$W/x50_fw1254.tsv"; result p4_named_table_without_row 1 $?
 reported p4_named_table_without_row "setDynamicBlackSubtitleRegion is not a row of aidl_codes_v1254.tsv"
 
 # fftb-1207: the menu's frame capture calls (MtkVssCapture) are rows of their own stock table (--codes-iface) alone: without
 # it they are no row of the gmpf table, a wrong method there is refused, and an own table may not name a gmpf service
-echo "part 5: X50Projector calls of an interface beside gmpf"
+echo "part 5: LumenProjector calls of an interface beside gmpf"
 python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \
-  --codes "$XR/aidl_codes_v1338.tsv" --banned "$R/banned.tsv" --allowed "$XR/allowed_x50projector.tsv" \
-  --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_x50projector.tsv" > "$W/out" 2>&1
+  --codes "$XR/aidl_codes_v1338.tsv" --banned "$R/banned.tsv" --allowed "$XR/allowed_lumenprojector.tsv" \
+  --module "$G/vendors/xgimi/modules/lumen-hal" --unbanned "$XR/unbanned_lumenprojector.tsv" > "$W/out" 2>&1
 result p5_no_iface_table 1 $?
 reported p5_no_iface_table "MtkVssCapture 6 captureOneSync is not a row of aidl_codes.tsv"
 sed 's/^MtkVssCapture\t6\tcaptureOneSync\t/MtkVssCapture\t6\tcaptureOne\t/' "$VSS" > "$W/vss_moved.tsv"
-x50 "$XR/allowed_x50projector.tsv" "$W/vss_moved.tsv"; result p5_iface_method_differs 1 $?
+x50 "$XR/allowed_lumenprojector.tsv" "$W/vss_moved.tsv"; result p5_iface_method_differs 1 $?
 reported p5_iface_method_differs "captureOneSync is not a row of vss_moved.tsv (the table has 'captureOne')"
 { cat "$VSS"; printf 'DisplayManager\t27\tsetScreenOnOff\tvoid(boolean)\t-\tmethod\tjava\n'; } > "$W/vss_gmpf.tsv"
-x50 "$XR/allowed_x50projector.tsv" "$W/vss_gmpf.tsv"; result p5_iface_names_gmpf 1 $?
+x50 "$XR/allowed_lumenprojector.tsv" "$W/vss_gmpf.tsv"; result p5_iface_names_gmpf 1 $?
 reported p5_iface_names_gmpf "service DisplayManager is also in another code table"
 
 echo "check_aidl_hal_test: $PASS passed, $FAIL failed"

@@ -36,7 +36,7 @@ import java.util.function.Consumer;
  * Screen shift (stock SCREEN_OFFSET, ScreenOffsetDialog): GameSequences.shift, TV 151 / 41 / 171 and DM 57, only with 21:9 / 32:9.
  */
 public final class X50GameIo implements GameMenu.Io {
-    private static final String TAG = "X50GameIo";
+    private static final String TAG = "LumenGameIo";
 
     /** One job on the HAL thread with the game calls and the corner reset (GameBridge.Job on the device). */
     interface Job<T> {

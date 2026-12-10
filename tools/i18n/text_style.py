@@ -52,7 +52,7 @@ NAMES = {
     "Harman", "Kardon", "Bilibili", "Kinopoisk", "Lampa", "Wink", "Okko", "Ivi", "VK", "Rutube", "Prime", "Video",
     "Disney", "Plus", "Kodi", "Plex", "Twitch", "Spotify", "MX", "VLC", "Projectivy", "Sony", "PlayStation", "Xbox",
     "Nintendo", "Switch", "PS5", "PS4", "Chromecast", "Fire", "Stick", "Apple TV", "Roku", "Steam", "Deck",
-    "Unsplash", "Wikimedia",
+    "Unsplash", "Wikimedia", "AVS",   # AVS Forum: the forum of the ClipGuard credit (apps/modules/clipguard)
 }
 ABBREVIATIONS = {
     "3D", "2D", "4K", "8K", "HDMI", "HDR", "HDR10", "HLG", "SDR", "ARC", "EARC", "CEC", "USB", "LED", "DLP", "AI", "PQ",
@@ -67,7 +67,7 @@ ABBREVIATIONS = {
 }
 # names of several words whose later words keep their capitals (trademarks and the names other systems give their pages)
 PHRASES = ("Dolby Vision Bright", "Dolby Vision Dark", "Dolby Vision IQ", "IMAX Enhanced", "HDR Vivid", "ISF Day",
-           "ISF Night", "Screen Mirroring", "Control Center", "Lumen OS Live", "Wikimedia Commons")
+           "ISF Night", "Screen Mirroring", "Control Center", "Lumen OS Live", "Lumen Core", "Wikimedia Commons")
 ABBREVIATIONS |= {"HEVC", "AVC", "AOSP", "DRM", "TMDB", "PDIF", "DVI", "SIDEBAND", "FPGA", "GNU", "GPL", "LGPL", "ALAC",
                   "SSL", "MIT", "BSD", "DMD"}
 # DBLE: dynamic black level enhancement, the maintainer's short name in the option Same contrast & DBLE everywhere (2026-11-30)

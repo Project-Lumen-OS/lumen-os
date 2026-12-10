@@ -9,7 +9,7 @@
 #
 # set=<id> names this exact file set (sys.z9x.blobs.set, update manifest "blobs_set").
 # <sha256> <path inside the blobs tar> <stock source path> [bind=<path>] [from=<sha256>:<sed>]
-#   path       image path relative to /system/: z9x_blobs.sh binds the file over that 0-byte placeholder,
+#   path       image path relative to /system/: lumen_blobs.sh binds the file over that 0-byte placeholder,
 #   bind=      or, when given, over this vendor / VNDK APEX file instead (no placeholder; what
 #              xgimi_compat.rc does on a private image),
 #   from=      the installer may derive the file from the stock file at <stock source path> with that

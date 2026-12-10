@@ -38,7 +38,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            picks Beta, so a stable trial build keeps only the stock versions no beta trial build of the model takes
            and is left out when none is left (the app then reads the beta without a choice). Every trial build that
            stays must carry the reader that gives a trial the projector's own vendor files (release/ota/image/
-           z9x_blobs.sh with its blobs.conf, or the X50 family's older blobs_stock_dsu.sh: sound path, codecs, secure
+           lumen_blobs.sh with its blobs.conf, or the X50 family's older blobs_stock_dsu.sh: sound path, codecs, secure
            video): erofs lookup over HTTP ranges, cached by sha256 in readers.json next to the --cache file. A trial
            build without it, or an image that cannot be read, stops the build
   models   a trial build is offered to a model only when its image is for that model: ro.lumen.models of its build.prop
@@ -53,14 +53,17 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            knows no model, older versions ignore the key
 
   restore  the way back to the XGIMI system (Settings > About > Back to the XGIMI system, apps/core/lumen-about):
-           restore_file = the file name the XGIMI recovery USB stick needs, restore_files = the official XGIMI files
-           (VERSION:SIZE:URL, on XGIMI's firmware server under that name), restore_stock = per model the stock versions
+           restore_file = the file name the XGIMI recovery USB stick needs (NAME [CODE:NAME ...]: the first for every
+           model, CODE:NAME for a model XGIMI builds on its own line under its own name, e.g. a Play 6 Speed Edition
+           G0080 XN03C01 beside the Play 6 G0058 XN03C), restore_files = the official XGIMI files
+           (VERSION:SIZE:URL, on XGIMI's firmware server under one of those names), restore_stock = per model the stock versions
            and the official version each goes back with (MODEL:STOCK>VERSION,STOCK>VERSION, the guide's Back to stock
            table). A model of restore_stock gets "restore": {"file", "files": [{"stock", "version", "size", "url"}]}.
            Never an older file: the stick may refuse a file older than the projector's firmware (XGIMI's anti-rollback
            compares build times). A stock goes back with its own version, or with a newer official one only when its
            own has no file. The address must name its version and build time (..._6.15.62_20260325-154151/), and a
-           higher version must be built later, else the version number says nothing about what the stick takes.
+           higher version of the same name must be built later, else the version number says nothing about what the stick takes.
+           A model gets only the files of its own stick name.
 
   live     Lumen Installer 1.0.15 (catalog-v3.json) knows no model and no maker: every row says how to recognise its
            projector and how to work with its stock system, from its vendor's vendors/<vendor>/live.conf (maker,
@@ -154,7 +157,7 @@ STOCK = r"[vV][0-9]{1,4}(?:\.[0-9]{1,4}){1,4}"
 MAX_STOCK_FILE = 8 << 30
 HANDOVER = ("/system/priv-app/LumenDsuInstall/LumenDsuInstall.apk", "/system/etc/init/lumen_dsu_install.rc")
 # image paths of the reader that gives a trial the projector's own vendor files (newest first): the shared one
-# (release/ota/image/z9x_blobs.sh with its model settings), the X50 family's before it
+# (release/ota/image/lumen_blobs.sh with its model settings), the X50 family's before it
 STOCK_READERS = (
     ("system/etc/z9x/blobs.conf", "shared reader"),
     ("system/etc/z9x/blobs_stock_dsu.sh", "x50 reader"),
@@ -654,6 +657,22 @@ def official_file(url, name):
             and ".." not in url and re.fullmatch(r"[A-Za-z0-9._~/:-]+", url) is not None)
 
 
+def stick_names(d, conf, where):
+    """{model: stick file name} of restore_file 'NAME [CODE:NAME ...]': the first word for every model without its own
+    CODE:NAME (a model code of this entry that XGIMI builds on its own line under its own name); dies on anything odd"""
+    words = conf["restore_file"].split()
+    if not words or not re.fullmatch(STICK, words[0]):
+        die("%s: restore_file %r is no XGIMI stick file name" % (where, conf["restore_file"]))
+    own = {}
+    for w in words[1:]:
+        code, _, name = w.partition(":")
+        if code not in d["models"] or code in own or not re.fullmatch(STICK, name) or name == words[0]:
+            die("%s: restore_file %r: not CODE:NAME of a model of %s with a stick name of its own, or twice"
+                % (where, w, d["codename"]))
+        own[code] = name
+    return {m: own.get(m, words[0]) for m in d["models"]}
+
+
 def restore_of(d, conf):
     """{model: restore entry} of catalog.conf's way back, {} without one; dies on anything odd"""
     have = [k for k in RESTORE_KEYS if conf.get(k)]
@@ -662,42 +681,44 @@ def restore_of(d, conf):
         return {}
     if len(have) != len(RESTORE_KEYS):
         die("%s: the way back needs %s together" % (where, ", ".join(RESTORE_KEYS)))
-    name = conf["restore_file"]
-    if not re.fullmatch(STICK, name):
-        die("%s: restore_file %r is no XGIMI stick file name" % (where, name))
+    names = stick_names(d, conf, where)
     files, built_at = {}, {}
     for item in conf["restore_files"].split():
         parts = item.split(":", 2)
         if len(parts) != 3 or not re.fullmatch(STOCK, parts[0]) or not parts[1].isdigit():
             die("%s: restore_files %r is not VERSION:SIZE:URL" % (where, item))
         v, size, url = parts[0].lower(), int(parts[1]), parts[2]
-        if v in files or not 0 < size <= MAX_STOCK_FILE or not official_file(url, name):
-            die("%s: restore_files %s: twice, an odd size or not %s on XGIMI's firmware server" % (where, v, name))
+        name = url.rsplit("/", 1)[-1]
+        if v in files or not 0 < size <= MAX_STOCK_FILE or name not in names.values() or not official_file(url, name):
+            die("%s: restore_files %s: twice, an odd size or not %s on XGIMI's firmware server"
+                % (where, v, " or ".join(sorted(set(names.values())))))
         built = re.search(r"_%s_([0-9]{8}-[0-9]{6})/[^/]+$" % re.escape(v[1:]), url)
         if not built:
             die("%s: restore_files %s: the address does not name this version and its build time" % (where, v))
         files[v] = {"version": v, "size": size, "url": url}
-        built_at[v] = built.group(1)
-    order = [built_at[v] for v in sorted(files, key=stock_key)]
-    if order != sorted(order):
-        die("%s: restore_files: a higher version was built earlier, its number says nothing about the stick" % where)
+        built_at[v] = (name, built.group(1))
+    for name in set(names.values()):
+        order = [built_at[v][1] for v in sorted(files, key=stock_key) if built_at[v][0] == name]
+        if order != sorted(order):
+            die("%s: restore_files: a higher version was built earlier, its number says nothing about the stick" % where)
     out = {}
     for item in conf["restore_stock"].split():
         model, _, pairs = item.partition(":")
         if model not in d["models"] or model in out or not pairs:
             die("%s: restore_stock %r: not a model of %s, or twice" % (where, item, d["codename"]))
+        mine = {v for v in files if built_at[v][0] == names[model]}
         rows = []
         for pair in pairs.split(","):
             stock, _, v = (x.lower() for x in pair.partition(">"))
-            if stock not in d["vendor_firmware"] or v not in files or stock in [r["stock"] for r in rows]:
-                die("%s: restore_stock %s %r: stock not in device.conf vendor_firmware, no such file or twice"
-                    % (where, model, pair))
+            if stock not in d["vendor_firmware"] or v not in mine or stock in [r["stock"] for r in rows]:
+                die("%s: restore_stock %s %r: stock not in device.conf vendor_firmware, no %s file or twice"
+                    % (where, model, pair, names[model]))
             if stock_key(v) < stock_key(stock):
                 die("%s: restore_stock %s %r: a file older than the stock, the stick may refuse it" % (where, model, pair))
-            if v != stock and stock in files:
+            if v != stock and stock in mine:
                 die("%s: restore_stock %s %r: the stock has its own file, offer that one" % (where, model, pair))
             rows.append(dict({"stock": stock}, **files[v]))
-        out[model] = {"file": name, "files": rows}
+        out[model] = {"file": names[model], "files": rows}
     return out
 
 

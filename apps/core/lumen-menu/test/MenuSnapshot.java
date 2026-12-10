@@ -47,16 +47,6 @@ public final class MenuSnapshot {
             if (t.feature == FeatureId.LAMP) continue;
             b.append("  slider: ").append(t.id).append(' ').append(p.options(t.feature)).append('\n');
         }
-        b.append("quick menu (owner 2026-12-07)\n");
-        StringBuilder q0 = new StringBuilder();
-        for (MenuSpec.Tile t : m.quickRound) q0.append(t).append(" | ");
-        b.append("  top: ").append(q0).append("round edit\n");
-        int qn = 1;
-        for (List<MenuSpec.Tile> row : m.quickRows) {
-            StringBuilder r = new StringBuilder();
-            for (MenuSpec.Tile t : row) r.append(r.length() == 0 ? "" : " | ").append(t);
-            b.append("  row ").append(qn++).append(": ").append(r).append('\n');
-        }
         for (String sec : m.sections.keySet()) {
             b.append("section ").append(sec);
             String src = p.orderSource(sec);
@@ -75,10 +65,6 @@ public final class MenuSnapshot {
                 if (g.header != null) b.append("  -- ").append(g.header).append('\n');
                 for (FeatureId f : g.rows) b.append("  ").append(f).append('\n');
             }
-        }
-        for (String a : m.areas.keySet()) {                 // what All settings shows, page by page
-            b.append("all settings page ").append(a).append('\n');
-            groups(b, p, m.areas.get(a));
         }
         b.append("all settings: ").append(String.join(" ", m.allSettings)).append('\n');
         b.append("keys: gear short ").append(p.gearShort()).append(", gear long ").append(p.gearLong())

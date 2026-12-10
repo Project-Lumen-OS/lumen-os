@@ -1,0 +1,61 @@
+# Property edits of the Z9X image on the arm64 LineageOS base this tree builds (devices/g0082/image/steps.tsv,
+# build-logic/image/props.py; format in its header). Base: lineage/bases/arm64 (pin base.sha256; its build.prop
+# stamps are eng.root.20261208.165621). The rows are the ones the Z9X 1.1.0-beta18 image (on the published 1.0.9 base)
+# carries over its base's build.prop files, row for row (vendors/xgimi/lines/z9x/base-parity.md lists each); the
+# language/time zone rows come from devices/_image/first_start_prop.txt (first_start.py) and the vendor log rows from
+# vendors/xgimi/image/vendor_log_prop.txt (build.conf vendor_props), as on every model.
+# Words: VC (the Z9X version code of V), INCREMENTAL (var.INCREMENTAL: this base's stamp + .lumen10, the OTA line's
+# incremental), MANIFEST (var.MANIFEST), AB_OTA (var.AB_OTA), BUILDID (the build's build_id).
+[system]
+ro.product.system.model=XGIMI Z9X
+ro.build.display.id=Lumen OS @V@ (AP2A.240905.003, @BID@)
+ro.build.version.incremental=@INCREMENTAL@
+# About and Setup show it; the OTA updater compares it
++ro.z9x.version=@V@
+# the remote's click curve and the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc)
++ro.z9x.clickcurve=1
++persist.z9x.firstrun=1
+# the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning
++debug.wm.disable_deprecated_abi_dialog=true
+# which <Standby> from an HDMI device puts the projector to sleep: the Z9X 6.15.62 framework rule (lineage/patches/hdmi/0002)
++ro.lumen.cec.standby_rule=active_seen
+[product]
+ro.product.product.model=XGIMI Z9X
+# a TV, not the GSI's emulator, and the Bluetooth class of a TV
+ro.build.characteristics=tv
+bluetooth.device.class_of_device=44,4,60
++bluetooth.device.default_name=XGIMI Z9X
++ro.lumen.version=@V@
+# memory and dex2oat of the MT9681
++ro.lmk.swap_free_low_percentage=10
++ro.lmk.thrashing_limit=30
++ro.lmk.psi_complete_stall_ms=700
++dalvik.vm.dex2oat-threads=4
++dalvik.vm.boot-dex2oat-threads=4
++dalvik.vm.background-dex2oat-threads=2
++dalvik.vm.background-dex2oat-cpu-set=2,3
+# public image: adb asks for the key and is off until the user turns it on; the product file is read last, so these win
+# over the GSI's system_ext values (ro.adb.secure=0, persist.sys.usb.config=adb)
++ro.adb.secure=1
++persist.sys.usb.config=none
+# problem reports off (no server URL)
++ro.z9x.report.url=
+# the UI resolution: SurfaceFlinger's cap is the 3840x2160 panel, the 4K UI lane off (lumen_uires.sh)
++ro.surface_flinger.max_graphics_width=3840
++ro.surface_flinger.max_graphics_height=2160
++ro.z9x.uires.allow=0
+# the partitions an OTA of the Z9X updates (release/ota/image/ota_props.txt, var.AB_OTA)
++ro.product.ab_ota_partitions=@AB_OTA@
+# the identity the apps read: the Z9X, the platform set on release keys, the public no-Google edition
++ro.z9x.keys=release
++ro.z9x.device=z9x
++ro.z9x.build_id=@BUILDID@
++ro.z9x.version_code=@VC@
+# the OTA boot gate and the rescue reboot to fastbootd (lumen_ota_v1.rc, lumen_rescue.rc)
++ro.z9x.ota.gate=1
++ro.z9x.rescue=1
++ro.z9x.ota.manifest_url=@MANIFEST@
++ro.z9x.variant=public
++ro.z9x.gms=0
++ro.lumen.dsu_install=1
++ro.lumen.models=G0082

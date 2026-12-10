@@ -206,7 +206,7 @@ public final class CecRowsTest {
         ok("52 is sent only through CecSequences (Gmpf, CecHal): " + senders, senders.isEmpty());
         ok("the stock XRMService one-touch-play property is not written (no reader on a Lumen image): " + propWriters,
                 propWriters.isEmpty());
-        String allowed = read(new File(gsi, "devices/g0111/research/allowed_x50projector.tsv"));
+        String allowed = read(new File(gsi, "devices/g0111/research/allowed_lumenprojector.tsv"));
         ok("allow list: 52 / 53 with their ranges", allowed.contains("GmTvManager\t52\tsetCecWakeUp\tboolean(boolean)\targs:0..1\t")
                 && allowed.contains("GmTvManager\t53\tgetCecWakeUpState\tboolean()\targs:-\t"));
     }
@@ -215,7 +215,7 @@ public final class CecRowsTest {
         for (String c : DEVICES) {
             MenuProfile p = X50FeaturesTest.profile(gsi, c);
             ok(c + ": settings.cec listed", p.has(FeatureId.SETTINGS_CEC));
-            String recipe = Check.recipe(gsi, c, "X50Projector");
+            String recipe = Check.recipe(gsi, c, "LumenProjector");
             ok(c + ": the recipe has the lumen-cec module", recipe.contains("\nmodule    lumen-cec\n"));
         }
     }

@@ -38,7 +38,6 @@ import x50_power_keys  # noqa: E402
 
 LOG = os.path.join(ROOT, "devices", "g0111", "test", "fixtures", "x50_resume_key_1126.txt")
 V1 = sorted(glob.glob(os.path.join(ROOT, "vendors", "*", "image", "keylayout")))[0]   # the shared key layouts
-BASE109 = os.path.join(ROOT, "devices", "g0111", "test", "base109_keylayout")
 POWERKEY = os.path.join(ROOT, "apps", "LumenProjector", "core", "src", "org", "lumen", "projector", "power", "PowerKey.java")
 IR, KEYPAD = resume_key.IR, "Vendor_3697_Product_0002.kl"
 VENDOR = (IR, resume_key.SCANCODE)
@@ -48,8 +47,10 @@ FAM = {
     "hb": ("devices/g0130/build.conf", V1, None, "devices/g0130/overlays/framework/res/values/config.xml"),
     "rs20": ("vendors/xgimi/lines/rs20/rs20.build.conf", V1, None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
     "play6": ("devices/g0058/build.conf", V1, "resume_key", "devices/g0058/overlays/framework/res/values/config.xml"),
-    "x50": ("vendors/xgimi/lines/x50/x50.build.conf", BASE109, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
-    "titan": ("vendors/xgimi/lines/titan/titan.build.conf", BASE109, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
+    # X50 / TITAN on the arm64 base this tree builds: the shared layouts (vendors/xgimi/image/arm64_layer.tsv), the 1.0.9
+    # image's copies (devices/g0111/test/base109_keylayout) no longer reach them; the X50 Ultra's own descriptor names them
+    "x50": ("devices/g0111/build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
+    "titan": ("vendors/xgimi/lines/titan/titan.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
     "rs30": ("vendors/xgimi/lines/rs30/rs30.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
     "mira": ("vendors/xgimi/lines/mira/mira.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
 }

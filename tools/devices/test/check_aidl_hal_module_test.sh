@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # check_aidl_hal_module_test.sh: tools/devices/check_aidl_hal.py on an app whose transport is the shared source module
-# vendors/xgimi/modules/lumen-hal (org.lumen.hal.AidlTransport; the X50 eye guard, devices/g0111/app/X50EyeGuard.layers).
+# vendors/xgimi/modules/lumen-hal (org.lumen.hal.AidlTransport; the X50 eye guard, devices/g0111/app/LumenEyeGuard.layers).
 #
 #   bash tools/devices/test/check_aidl_hal_module_test.sh
 #
@@ -48,8 +48,8 @@ broken() { # name pattern: run the edited copy with --module, it must fail with 
 }
 
 copy; run "$W/app" --module "$W/mod"; result layer_with_module 0 $? "OK: 8 calls on 3 interfaces"
-python3 -B "$G/tools/devices/assemble_app.py" --device g0111 --app X50EyeGuard --out "$W/tree" --quiet \
-  || { echo "FAIL the X50EyeGuard recipe does not assemble"; exit 1; }
+python3 -B "$G/tools/devices/assemble_app.py" --device g0111 --app LumenEyeGuard --out "$W/tree" --quiet \
+  || { echo "FAIL the LumenEyeGuard recipe does not assemble"; exit 1; }
 run "$W/tree"; result assembled_tree_found_by_itself 0 $? "OK: 8 calls on 3 interfaces"
 copy; run "$W/app"; result layer_without_module 1 $? "must be in exactly one file, found in none"
 

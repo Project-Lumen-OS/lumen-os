@@ -1,10 +1,10 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50_apk_check_test.sh: the one exception of the X50 image check (devices/g0111/image/hal_apps.json HAL_APP:
-# X50EyeGuard may name the gmpf HAL) and its reader devices/g0111/image/x50_apk_check.py. On the Mac (Android
+# LumenEyeGuard may name the gmpf HAL) and its reader devices/g0111/image/x50_apk_check.py. On the Mac (Android
 # SDK and JDK as apps/build_apk.sh), no projector, no network, never reads a private key:
 #   bash devices/g0111/test/x50_apk_check_test.sh [APK]
-# APK: the image's X50EyeGuard.apk signed with the g0111 platform key (default build/g0111/stage/X50EyeGuard.apk,
+# APK: the image's LumenEyeGuard.apk signed with the g0111 platform key (default build/g0111/stage/LumenEyeGuard.apk,
 # ./gradlew apks -Pmodel=g0111 -Plumen.keys=release -Plumen.apksOut=build/g0111/stage); without it the real-APK
 # cases are skipped and said so.
 # Cases:
@@ -26,7 +26,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 CHK=$G/devices/g0111/image/x50_apk_check.py
 VER=$G/devices/g0111/image/hal_apps.json
-APK=${1:-$G/build/g0111/stage/X50EyeGuard.apk}
+APK=${1:-$G/build/g0111/stage/LumenEyeGuard.apk}
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50_apk_check.XXXXXX") && W=$(cd "$W" && pwd) || exit 1
 trap 'rm -rf "$W"' EXIT
 PASS=0; FAIL=0; SKIP=0
@@ -118,12 +118,12 @@ fi
 
 # ---------------------------------------------------------------- test key and mutants
 TK=$(certsha "$G/apps/sdk/platform.x509.pem")
-build() {  # name: the two halves of X50EyeGuard (apps/eyeguard and vendors/xgimi/apps/eyeguard) copied to $W/app_<name>,
+build() {  # name: the two halves of LumenEyeGuard (apps/eyeguard and vendors/xgimi/apps/eyeguard) copied to $W/app_<name>,
           # Gmpf.java edited by $W/edit_<name>.py, built with the test key
   rm -rf "$W/app_$1"; cp -R "$G/apps/eyeguard" "$W/app_$1"; cp -R "$G/vendors/xgimi/apps/eyeguard/." "$W/app_$1/"
   rm -rf "$W/app_$1/build" "$W/app_$1/test" "$W/app_$1/README.md"
   if [ -f "$W/edit_$1.py" ]; then python3 -B "$W/edit_$1.py" "$W/app_$1" || return 1; fi
-  # the lumen-ui module, as devices/g0111/app/X50EyeGuard.layers assembles it (its src/ only)
+  # the lumen-ui module, as devices/g0111/app/LumenEyeGuard.layers assembles it (its src/ only)
   cp -R "$G/apps/core/lumen-ui/src/." "$W/app_$1/src/"
   cp -R "$G/vendors/xgimi/modules/lumen-hal/src/." "$W/app_$1/src/"
   BUILD_DIR="$W/b_$1" sh "$G/apps/build_apk.sh" "$W/app_$1" "$W/$1.apk" > "$W/b_$1.log" 2>&1

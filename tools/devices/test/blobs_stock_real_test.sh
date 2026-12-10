@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The trial-run path of the one blobs reader release/ota/image/z9x_blobs.sh on the REAL stock dumps of every model, with
+# The trial-run path of the one blobs reader release/ota/image/lumen_blobs.sh on the REAL stock dumps of every model, with
 # each model's real settings and allow-list: Z9X G0082 6.15.19 / 6.15.58 / 6.15.62, Z9X HB G0130 6.16.24 and G0148
 # 6.17.12, X50 Ultra G0111 1.2.64, RS30 Ultra Max G0155 1.1.42, TITAN Noir Pro H0062 1.2.99 and 1.2.54. Runs where
 # the dumps are (xgimi-builder ~/devices); nothing of a dump is ever copied out of that host or into the tree:
@@ -18,7 +18,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 . "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 D=${1:-$HOME/devices}
-READER=$G/release/ota/image/z9x_blobs.sh
+READER=$G/release/ota/image/lumen_blobs.sh
 [ -d "$D/g0082_mt9952" ] || { echo "blobs_stock_real_test: skip (no stock dumps in $D)"; exit 0; }
 PATH=$PATH:/usr/sbin:/sbin
 command -v debugfs >/dev/null 2>&1 && command -v unzip >/dev/null 2>&1 || { echo "need debugfs and unzip"; exit 1; }

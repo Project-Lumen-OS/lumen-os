@@ -63,8 +63,18 @@ print("ok   strings: %d files, %d keys each" % (len(files), len(base)))
 import assemble_app  # noqa: E402  (the recipes each model builds, its own or its family's: devices/README.md)
 built = [(c, p) for c, a, p in assemble_app.all_recipes(G) if a.endswith("Projector")]
 recipes = sorted({p for _, p in built})
+
+
+def recipe_text(p):
+    """A recipe with the files its include lines name (LumenProjector takes the shared modules from app.modules)."""
+    t = read(p)
+    for inc in re.findall(r"^include\s+(\S+)\s*$", t, re.M):
+        t += "\n" + read(os.path.join(G, inc))
+    return t
+
+
 for r in recipes:
-    if not re.search(r"^module\s+lumen-report\s*$", read(r), re.M):
+    if not re.search(r"^module\s+lumen-report\s*$", recipe_text(r), re.M):
         fail("recipe %s does not name lumen-report" % os.path.relpath(r, G))
 if len({c for c, _ in built}) < 6:
     fail("only %d models build a projector app" % len({c for c, _ in built}))
@@ -85,7 +95,7 @@ def manifest_of(a):
     own = os.path.join(G, app_dir(G, a), "AndroidManifest.xml")
     if os.path.isfile(own):
         return read(own)
-    for r in recipes:                  # a model's whole manifest as a recipe file row (Play 6, since apps/Play6Projector is gone)
+    for r in recipes:                  # a model's whole manifest as a recipe file row (Play 6, since apps/LumenProjector is gone)
         if re.search(r"^app\s+%s\s*$" % re.escape(a), read(r), re.M):
             m = re.search(r"^file\s+(\S+)\s+AndroidManifest\.xml\s*$", read(r), re.M)
             if m:
@@ -244,6 +254,11 @@ for pkg in sorted(report_pkgs):
         fail("lumen_report.sh HOSTS lacks the report app %s (its group could not read the logs)" % pkg)
 if 'MAX_TOKEN = 24' not in read(os.path.join(S, "RootLogs.java")) or '[ "${#1}" -le 24 ]' not in HS:
     fail("RootLogs.valid and lumen_report.sh valid() no longer share the 24 character rule")
+# the wait state of a timeout reads init's property of the helper service: the service name of lumen_report.rc
+svc = re.search(r'^service (\S+) /system/bin/sh /system/etc/lumen/lumen_report\.sh$',
+                read(os.path.join(M, "image/lumen_report.rc")), re.M)
+if not svc or ('PROP_SVC = "init.svc.%s"' % svc.group(1)) not in read(os.path.join(S, "RootLogs.java")):
+    fail("RootLogs.PROP_SVC is not init.svc.<the helper service of lumen_report.rc>")
 for root, _, fs in os.walk(M):
     for f in fs:
         if f.endswith((".java", ".xml")) and "/test/" not in os.path.join(root, f):
@@ -258,6 +273,8 @@ for w in ["boolean root = rootLogs(since);",
           "        } finally {\n            RootLogs.ack(PROPS, token);\n        }",
           # evleo790 LR-9MEQZP: a slow helper's late answer is still taken, a log cut by the time limit is kept
           "if (a == RootLogs.Answer.TIMEOUT && RootLogs.late(PROPS, root, token)) {",
+          # three Z9X units, every report without the system log: a timeout names the helper's state and last answer
+          'note("logs: " + RootLogs.waitState(PROPS.get(RootLogs.PROP_SVC), PROPS.get(RootLogs.PROP_DONE), token));',
           "if (kill == null || !kill.fired) throw e;",
           "}, token, RootLogs.timeout(manual));",
           "            settings();",

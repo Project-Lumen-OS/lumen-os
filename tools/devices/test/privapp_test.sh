@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # privapp_test.sh: the privapp allow-list rule of every image (tools/build/check_privapp.py, tools/build/build.py
 # check). The JMGO KD11CN vendor sets ro.control_privapp_permissions=enforce: its 1.0.10-beta4 looped in system_server
-# because JmgoProjector had no allow-list and Lumen Home only the base's 1.0.9 one, and no build step looked.
+# because LumenProjector had no allow-list and Lumen Home only the base's 1.0.9 one, and no build step looked.
 #   1. every variant plan of every descriptor runs check_privapp.py's check on its tree, image or tar (build.py
 #      has_privapp_check; a plan without it is refused), and every recipe that composes on a base with this tree's
 #      priv-apps makes their list with check_privapp.py gen;
@@ -32,12 +32,11 @@ def ok(name, cond, detail=""):
         bad.append(name)
 
 
-# ---- 1. the rule over every descriptor (red on the main of 2026-12-08: the X50 family, MT9681, KD11CN, RS 20, RS30,
-# Z9X recipes and the HB t1 variants ran no check)
+# ---- 1. the rule over every descriptor (red on the main of 2026-12-08: the recipes of the MT9681 family with the
+# KD11CN, of RS 20, of the RS30 lines and of the Z9X, and the HB t1 variants ran no check)
 devs = sorted(c for c in os.listdir(os.path.join(G, "devices"))
               if build.recipe.layered.exists(os.path.join(G, "devices", c, "build.conf")))
 ok("every_family_has_a_descriptor", {"g0082", "g0130", "g0058", "g0111", "g0100", "g0155", "g0087", "kd11cn"} <= set(devs), devs)
-GEN_STEPS = {"devices/g0111/image/steps.tsv", "devices/g0155/image/steps.tsv", "vendors/xgimi/lines/rs20/image/steps.tsv"}
 for c in devs:
     d = build.descriptor(G, c)
     ok("stages_check_privapp_%s" % c, any(f.endswith("/check_privapp.py") for f in build.stage_files(G, d)))
@@ -52,8 +51,9 @@ for c in devs:
             ok("checks_privapp_%s_%s_%s" % (c, name, s), build.has_privapp_check(steps))
             stripped = [st for st in steps if st[2][:1] != ["check_privapp.py"]]
             ok("refused_without_check_%s_%s_%s" % (c, name, s), not build.has_privapp_check(stripped))
-            if d.raw["steps"] in GEN_STEPS and any(op == "place" and "/priv-app/" in " ".join(a) and
-                                                   ("stage/" in a[0]) for _, op, a in steps):
+            # a plan that places an app of the stage into a priv-app folder over a base makes the list of the stage's
+            # apps (the recipes that install or tar_add them place their apps' own list files)
+            if any(op == "place" and len(a) > 1 and "/priv-app/" in a[1] and "stage/" in a[0] for _, op, a in steps):
                 ok("gen_%s_%s_%s" % (c, name, s), any(op == "run" and a[:2] == ["check_privapp.py", "gen"]
                                                       for _, op, a in steps))
     ok("planned_%s" % c, plans > 0)

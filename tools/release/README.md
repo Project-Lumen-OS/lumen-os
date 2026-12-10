@@ -20,7 +20,7 @@ compare of two builds runs both on one host.
 | facts | any | `python3 tools/release/model.py CODENAME VERSION` (shell: `eval "$(...)"`) |
 | name | any | `python3 tools/release/naming.py CODENAME VERSION`: TITLE and TAG of the release (model.py passes them on) |
 | tables | Mac | `python3 tools/release/models_table.py` after every release or catalog change: the supported projectors tables of the README sources, the install overview and the Installer README, from the live catalog and release list (`--check` only reports) |
-| apps + platform set | Mac | `./gradlew apks -Pmodel=CODE -Plumen.keys=release -Plumen.apksOut=build/CODE/stage` (+ the family's base signing, `devices/g0111/image/sign_x50_base.py` for the X50 recipe) |
+| apps + platform set | Mac | `./gradlew apks -Pmodel=CODE -Plumen.keys=release -Plumen.apksOut=build/CODE/stage` (+ the base's signing: `tools/devices/sign_device.py CODE base-import <base export>` then `all` for the models whose non-platform APKs keep the base build's keys; the Z9X, every APK on its release keys: `tools/sign/apex_sign.py run <base export tar> <apex dir>`, `tools/sign/sign_tar.py <tar> <signed tar> --apex-dir <apex dir>`, then `sign_tar.py --base-signed build/g0082/stage --base-dir <base export> <signed tar>`) |
 | stage + compose | Mac, build host | `python3 tools/build/build.py files CODENAME` lists every staged input (family files included); `build.py compose VERSION --stage-only`, then `--image-only` on the build host |
 | digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `sign_payload.py --check-only` recomputes `payload.hash` / `metadata.hash` without a key; the Mac signs them with `sign.sh CODENAME VERSION DIR --digests` |
 | finish | build host | `bash tools/release/ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json`: the package, its signature (own certificate yes, sibling no), ota_extractor byte for byte (without an ota table also `check_release_assets.py`), the file of every updater channel unsigned (`make_manifest.py --unsigned`) |
@@ -28,7 +28,8 @@ compare of two builds runs both on one host.
 | delta | build host, Mac | `python3 tools/release/delta.py` (below): the update from the build the channel names now, beside the full package |
 | sign | Mac | `./gradlew signRelease -Pmodel=CODE -Pversion=V -Pkit=KIT` (`tools/release/sign.sh`; `./gradlew release` = sign + verify + a GitHub draft): SHA256SUMS, the two channel manifests, the payload digests; only small files cross the line, keys never leave the Mac |
 | verify | any | `bash tools/release/verify.sh CODENAME VERSION DIR`: sums, signatures (sibling refuses), trial.sh, manifests, payload |
-| publish | build host | `gh auth token \| ssh xgimi-ryzen 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh CODENAME VERSION KIT'`: pre-release, upload, download back + verify, channel files, Latest unchanged; `--dry-run` first (no token) |
+| publish | build host | `gh auth token \| ssh xgimi-ryzen 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh CODENAME VERSION KIT'`: pre-release (make_latest=false), upload, download back + verify, the beta channel files (never the stable one), Latest unchanged; `--dry-run` first (no token) |
+| stable | Mac | only after the owner's word for this model and build: `tools/kt/kt promote plan CODENAME TAG`, then `tools/kt/kt promote run CODENAME TAG --owner-ok "<his words>"` (below, "Stable") |
 | channel guard | any | `python3 tools/release/channel_guard.py NEW.json... --live-dir DIR` or `--live-base URL`: a channel file never goes below its live version_code (publish.sh runs it in the preflight and right before the channel upload; test `test/channel_guard_test.py`) |
 | catalog | Mac + build host | `tools/devices/installer_catalog.py` with `--out-dir --live` from a tree that holds every live row's data, signed on the Mac, verified on the build host |
 | prune | Mac | after a wave: `python3 tools/release/prune.py --refs <public repo> <site>/content --exclude '*/test/*' '*/releases.json' '*/catalog-v2.json' '*/restore.json'` prints what the retention rule keeps and deletes (a dry run); archive the DELETE set (every file + the release JSON, INDEX.tsv with size and sha256), then `prune.py apply --archive INDEX.tsv` with the same arguments, then `prune.py check` (test `test/prune_test.py`) |
@@ -61,6 +62,37 @@ beta5 and RS30 Ultra beta1 byte for byte (10 of 10 signatures), and `publish.sh 
 back and verified the live TITAN Noir Max beta5, RS30 Ultra beta1 and X50 Ultra beta12 (sums, signatures with the
 sibling refusing, trial.sh, both channel manifests; the payload signature check runs where `delta_generator` is on
 PATH, llm has none).
+
+## Stable
+
+Every model has its own stable channel beside its beta (owner 2026-12-10: no model is the only one with a stable,
+and moving a build from beta to stable is his call, for any model). A model with updates: its updater's stable file
+on its channel tag (`model.py` STABLE_CHANNEL / STABLE_FILES, from the catalog's `stable_manifest`; Z9X
+`update-public-nogms.json` on `z9x`, HB `update-hb-nogms.json` on `z9x-hb`, X50 line `update-<wire>-nogms.json` on
+`x50`). Every model: its newest normal (not pre-) release is its stable in the Lumen Installer's catalog
+(`installer_catalog.py`), the models table and the site. `publish.sh` never writes a stable channel (it refuses a kit
+that holds one) and never moves Latest.
+
+`tools/kt/kt promote` turns a published beta into the model's stable, run by the lead on the Mac after the owner's
+word, never by CI or a kit:
+
+    tools/kt/kt promote plan CODENAME TAG                         the checks and what would change, nothing written
+    tools/kt/kt promote run CODENAME TAG --owner-ok "<his words>"  the stable file, the release flag, a record
+
+For a model with updates it writes the stable file from the manifest the beta updater channel offers for TAG (only
+`channel` changes), signed with the model's OTA key and verified with its certificate; it refuses a build the beta
+channel does not offer, a lower version_code than the live stable file (channel_guard's rule) and, with an ota table,
+a stable channel whose T7 gate is closed (`ota_conf.channel_open`). A copy of the stable file on the release marked
+Latest (the Z9X images up to 1.0.7 read `releases/latest/download/update-public-nogms.json`) gets the same bytes.
+Then TAG becomes a normal release with `make_latest=false`; Latest must be unchanged at the end. The record
+`promote-TAG/promoted.txt` keeps his words, the sha256 of the files and every step; a rerun skips what is done. After
+it: the catalog (`installer_catalog.py`), the site run and `models_table.py`, as after a publish. `z9x-1.0.10` stays
+the Z9X's stable until he promotes a newer Z9X build.
+
+The Latest flag is no model's and nothing new reads it: Lumen OS images read their model's channel tag, the
+Installer reads its catalog, the site the catalog and the release list (`releases/latest` of the lumen-installer
+repository is the Lumen OS Live app's own, a different repository). `check_release.py` notes a Latest without the
+legacy Z9X file and checks the copy when it is there.
 
 ## Deltas (incremental updates)
 

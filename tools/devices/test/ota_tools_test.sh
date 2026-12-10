@@ -132,7 +132,7 @@ if os.environ.get("ALIGN", "1") == "1":
 z.writestr(zi, b"stand-in")
 z.close()
 APK
-py "$WORK/mkapk.py" "$OFX/Z9xAirPlay.apk"
+py "$WORK/mkapk.py" "$OFX/LumenAirPlay.apk"
 ALIGN=0 py "$WORK/mkapk.py" "$OFX/Z9xAirPlay_unaligned.apk"
 
 # ------------------------------------------------------------------ tiny images
@@ -162,11 +162,11 @@ if kind == "hb":
             "ro.lumen.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-%s.json" % chan,
             "ro.product.ab_ota_partitions": "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "ro.lumen.ota.last_copy": "xgimiconfig"}
     for x in ("system/etc/lumen", "system/etc/xgimi", "system/etc/security", "system/etc/default-permissions",
-              "system/bin", "system/app/LumenUpdater", "system/app/Z9xAirPlay"):
+              "system/bin", "system/app/LumenUpdater", "system/app/LumenAirPlay"):
         os.makedirs(os.path.join(d, x))
     OFX = os.environ["OFX"]
-    for src, dst in (("release/ota/image/z9x_blobs.rc", "system/etc/init/z9x_blobs.rc"),
-                     ("release/ota/image/z9x_blobs.sh", "system/etc/z9x/z9x_blobs.sh"),
+    for src, dst in (("release/ota/image/lumen_blobs.rc", "system/etc/init/lumen_blobs.rc"),
+                     ("release/ota/image/lumen_blobs.sh", "system/etc/z9x/lumen_blobs.sh"),
                      ("devices/g0130/image/blobs.conf", "system/etc/z9x/blobs.conf"),
                      ("devices/g0130/image/blobs_allow.txt", "system/etc/z9x/blobs_allow.txt"),
                      ("release/ota/image/lumen_ota.sh", "system/etc/lumen/lumen_ota.sh"),
@@ -179,7 +179,7 @@ if kind == "hb":
                      (OFX + "/bootctl", "system/bin/bootctl"),
                      (OFX + "/otacerts.zip", "system/etc/security/otacerts.zip"),
                      (OFX + "/LumenUpdater.apk", "system/app/LumenUpdater/LumenUpdater.apk"),
-                     (OFX + "/Z9xAirPlay.apk", "system/app/Z9xAirPlay/Z9xAirPlay.apk")):
+                     (OFX + "/LumenAirPlay.apk", "system/app/LumenAirPlay/LumenAirPlay.apk")):
         shutil.copyfile(os.path.join(G, src), os.path.join(d, dst))
     os.chmod(os.path.join(d, "system/bin/bootctl"), 0o755)
     # 1.0.10-beta6: the toybox applets the boot gate runs (devices/g0130/image/public.tsv applets), with the options it uses
@@ -235,9 +235,9 @@ mkimg "$I/aospoc/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nog
   "/system/etc/security/otacerts.zip=$OFX/aosp_otacerts.zip"
 mkimg "$I/nobc/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms nobc /system/bin/bootctl=-
 mkimg "$I/apunal/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms apunal \
-  "/system/app/Z9xAirPlay/Z9xAirPlay.apk=$OFX/Z9xAirPlay_unaligned.apk"
+  "/system/app/LumenAirPlay/LumenAirPlay.apk=$OFX/Z9xAirPlay_unaligned.apk"
 mkimg "$I/z9xgate/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms z9xgate \
-  "/system/etc/init/z9x_ota.rc=$G/release/ota/image/z9x_ota.rc"
+  "/system/etc/init/lumen_ota_v1.rc=$G/release/ota/image/lumen_ota_v1.rc"
 # the gate's toybox tools (1.0.10-beta6): tar no link to toybox; a toybox without tar -O and blockdev --getsize64
 mkdir -p "$I/notar" "$I/oldtb"
 printf 'toybox 0.7.0\0' > "$OFX/toybox_old"
@@ -436,7 +436,7 @@ if want image_; then
     mo --root "$FX" unsigned --new "$I/nobc/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
   refuse "make_ota refuses an image whose AirPlay libraries are not page-aligned" "not page-aligned (4096)" \
     mo --root "$FX" unsigned --new "$I/apunal/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "make_ota refuses an image with a Z9X gate file" "Z9X gate file in the image: /system/etc/init/z9x_ota.rc" \
+  refuse "make_ota refuses an image with a Z9X gate file" "Z9X gate file in the image: /system/etc/init/lumen_ota_v1.rc" \
     mo --root "$FX" unsigned --new "$I/z9xgate/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
   refuse "make_ota refuses an image whose tar is no toybox link (the gate's stock_record)" "/system/bin/tar not a link to toybox" \
     mo --root "$FX" unsigned --new "$I/notar/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
@@ -783,12 +783,18 @@ EOF
   cr() { env GH="$WORK/bin/gh" python3 -B "$OTA/check_release.py" --device $DEV --root "$FX"; }
   meta "$GOOD"
   expect 0 "check_release: the good state passes" cr
-  has "$OUT" "releases/latest = v1.0.7 (Z9X)" "check_release: latest is the Z9X v1.0.7"
+  has "$OUT" "releases/latest = v1.0.7" "check_release: latest is v1.0.7"
+  has "$OUT" "releases/latest/update-public-nogms.json verifies with installer/certs/ota.x509.pem" \
+    "check_release: the legacy file on Latest (Z9X images up to 1.0.7) checked"
   has "$OUT" "z9x-hb/update-hb-nogms.json: hb-nogms 1.0.8-beta1 (1000801)" "check_release: the hb manifest checked"
   grep -qE "release (upload|create|delete|edit)" "$GF/calls.log" && bad "check_release called a writing gh command" \
     || ok "check_release made only read calls (api, release download)"
   meta '{"latest": "z9x-hb-1.0.8-beta1", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": false}}'
-  refuse "check_release: an HB release as Latest is red" "it must stay the Z9X" cr
+  expect 0 "check_release: another model's stable release as Latest is fine (no model is pinned as Latest)" cr
+  has "$OUT" "releases/latest z9x-hb-1.0.8-beta1 carries no update-public-nogms.json" \
+    "check_release: a Latest without the legacy file is a note for the Z9X images up to 1.0.7"
+  meta '{"latest": "z9x-hb-1.0.8-beta1", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
+  refuse "check_release: a pre-release as Latest is red" "Latest is always a published normal release" cr
   meta '{"latest": "v1.0.7", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": false}}'
   expect 0 "check_release: a version release that is a normal release (not Latest) is fine" cr
   meta '{"latest": "v1.0.7", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": false}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
@@ -833,7 +839,7 @@ json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms', 'version': '
   ZGOOD='{"latest": "z9x-1.0.8", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x": {"prerelease": true}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
   meta "$ZGOOD"
   expect 0 "check_release: Latest z9x-1.0.8 with the channel z9x passes" cr
-  has "$OUT" "releases/latest = z9x-1.0.8 (Z9X)" "check_release: z9x-1.0.8 is accepted as the Z9X Latest"
+  has "$OUT" "releases/latest = z9x-1.0.8" "check_release: z9x-1.0.8 is accepted as Latest"
   has "$OUT" "Z9X channel: z9x/update-public-nogms.json verifies" "check_release: the z9x channel manifest checked"
   has "$OUT" "releases/latest z9x-1.0.8 carries the same update-public-nogms.json" "check_release: Latest carries the channel manifest"
   meta '{"latest": "z9x-1.0.8", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
@@ -841,7 +847,7 @@ json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms', 'version': '
   meta '{"latest": "z9x-1.0.8", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
   refuse "check_release: Latest z9x-1.0.8 without the channel z9x is red" "no z9x release, but Latest is z9x-1.0.8" cr
   meta '{"latest": "z9x", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  refuse "check_release: the channel z9x as Latest is red" "it must stay the Z9X" cr
+  refuse "check_release: the channel z9x as Latest is red" "the Z9X channel is always a published pre-release" cr
   meta "$ZGOOD"
   echo x > "$GF/z9x/lumen-os-1.0.8-nogms-full-ota.zip"
   refuse "check_release: a package on the channel z9x is red" "asset lumen-os-1.0.8-nogms-full-ota.zip is not update-public-nogms.json" cr
@@ -859,7 +865,10 @@ json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms', 'version': '
   expect 0 "check_release: the z9x channel green again" cr
   mkdir -p "$GF/z9x-1.0.8-beta1"; cp "$GF/v1.0.7"/update-public-nogms.json* "$GF/z9x-1.0.8-beta1/"
   meta '{"latest": "z9x-1.0.8-beta1", "v1.0.7": {"prerelease": false}, "z9x-1.0.8-beta1": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  refuse "check_release: z9x-1.0.8-beta1 as Latest is red" "it must stay the Z9X" cr
+  expect 0 "check_release: a Z9X beta promoted to stable as Latest, with the legacy file, is fine" cr
+  has "$OUT" "releases/latest/update-public-nogms.json verifies" "check_release: its legacy file checked"
+  rm "$GF/z9x-1.0.8-beta1/update-public-nogms.json.sig"
+  refuse "check_release: a legacy file on Latest without its .sig is red" "has update-public-nogms.json without its pair" cr
   rm -r "$GF/z9x-1.0.8-beta1"
   meta "$GOOD"
   R=$WORK/rel_closed; mktree "$R"; printf '# no runs yet\n' > "$R/devices/$DEV/install/OTA_RESULTS.tsv"
@@ -898,11 +907,13 @@ json.dump({'schema': 1, 'device': 'z9x', 'channel': '$1', 'version': v, 'version
   has "$OUT" "Z9X beta channel: z9x/update-public-beta.json verifies" "check_release: the Z9X beta manifest checked"
   has "$OUT" "Z9X channel: z9x/update-public-nogms.json verifies" "check_release: the stable manifest beside it checked"
   meta "{$ZB, \"z9x-$BV\": {\"prerelease\": false}}"
-  refuse "check_release: z9x-$BV not a pre-release is red" "a Z9X beta release is always a pre-release" cr
+  expect 0 "check_release: z9x-$BV promoted to a normal release is fine" cr
+  has "$OUT" "z9x-$BV: a normal release (a beta promoted to stable)" "check_release: a promoted Z9X beta is noted"
   meta "{$ZB, \"z9x-$BV\": {\"prerelease\": true, \"draft\": true}}"
   refuse "check_release: z9x-$BV as a draft is red" "z9x-$BV: a draft" cr
   meta "{$(printf '%s' "$ZB" | sed 's/"latest": "z9x-1.0.8"/"latest": "z9x-'$BV'"/'), \"z9x-$BV\": {\"prerelease\": false}}"
-  refuse "check_release: z9x-$BV as Latest is red" "it must stay the Z9X" cr
+  expect 0 "check_release: z9x-$BV as Latest is fine (no model is pinned as Latest)" cr
+  has "$OUT" "releases/latest z9x-$BV carries no update-public-nogms.json" "check_release: z9x-$BV as Latest noted"
   meta "$ZGOOD"
   refuse "check_release: a Z9X beta without its package release is red" "has no release z9x-$BV" cr
   meta "$BETA"

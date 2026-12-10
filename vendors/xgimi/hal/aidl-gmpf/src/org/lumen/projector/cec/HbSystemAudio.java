@@ -62,7 +62,7 @@ import org.lumen.projector.audio.AudioOutputKind;
 import org.lumen.projector.audio.HbAudioRules;
 
 public final class HbSystemAudio {
-    private static final String TAG = "Z9xHbSam";
+    private static final String TAG = "LumenHbSam";
     private static final long START_CHECK_MS = 10_000L;
     private static final Object CHECK_TOKEN = new Object();
     private static Handler sH;

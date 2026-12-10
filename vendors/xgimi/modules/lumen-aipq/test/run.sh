@@ -70,8 +70,8 @@ else
 fi
 # the projector apps: the module in every recipe, the own writes handed over (the files exist in a full tree only)
 if [ -d "$G/devices/g0082" ]; then
-  for r in devices/g0082/app/Z9xProjector devices/g0130/app/HbProjector devices/g0058/app/Play6Projector \
-      vendors/xgimi/platforms/mt9681/app/X50Projector; do
+  for r in devices/g0082/app/LumenProjector devices/g0130/app/LumenProjector devices/g0058/app/LumenProjector \
+      vendors/xgimi/platforms/mt9681/app/LumenProjector; do
     grep -q '^module *lumen-aipq$' "$G/$r.layers" || { echo "FAIL recipe $r.layers does not name lumen-aipq"; bad=1; }
   done
   for f in vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java \

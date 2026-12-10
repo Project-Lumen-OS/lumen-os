@@ -24,7 +24,7 @@ import org.lumen.projector.Ui;
  * Never inside a standby (the lamp is off, nobody sees it) and never with the screen off.
  */
 public final class StrNotice {
-    private static final String TAG = "Z9xStrNotice";
+    private static final String TAG = "LumenStrNotice";
     /** After the long press is recognised, let the menu come up first. */
     static final long MENU_DELAY_MS = 300;
 

@@ -70,7 +70,7 @@ def main():
         print("FAIL " + b)
     fails += bool(got)
     if not got:
-        print("ok   z9x_nui.sh acks only the stub models " + ", ".join(sorted(set().union(*(registry_models(c) for c in STUB_DEVICES)))))
+        print("ok   lumen_nui_fifo.sh acks only the stub models " + ", ".join(sorted(set().union(*(registry_models(c) for c in STUB_DEVICES)))))
     mutants = {
         "ack everywhere": ("  *) OWN=0 ;;", "  *) OWN=1 ;;"),
         "x50 acked": ("G0082|G0130", "G0082|G0111|G0130"),

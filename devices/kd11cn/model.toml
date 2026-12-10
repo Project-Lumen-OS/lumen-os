@@ -13,9 +13,9 @@ name = 'JMGO N5S Ultra Max'
 models = 'KD11CN'
 vendor_firmware = '1.1.52.6'
 # Lumen's own apps, this tree's build on this model's platform key (Gradle apks, the shared recipes); the one projector
-# app JmgoProjector (devices/kd11cn/app/JmgoProjector.layers) carries the JMGO layer (vendors/jmgo/hal/jmgo-hidl and the
+# app LumenProjector (devices/kd11cn/app/LumenProjector.layers) carries the JMGO layer (vendors/jmgo/hal/jmgo-hidl and the
 # shark HAL bridge jmgo-shark: the stock light sequence at screen off and on)
-apps = 'Z9xHome Z9xSetup X50TvInput Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles Z9xLineagePlatformOverlay JmgoFrameworkOverlay JmgoProjector'
+apps = 'LumenHome LumenSetup LumenTvInput LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
 app_prefix = 'Jmgo'
 installer_id = 'kd11cn'
 # the vendor and the MT9681 platform (one model: the vendor's and the family's keys stay in this file,
@@ -27,10 +27,10 @@ vendor = 'jmgo'
 platform = 'mt5877'
 hardware = 'mt9952'
 abi = 'arm64'
-base_product = 'lumen-image z9x-1.0.9'
+base_product = 'lineage_gsi_tv_arm64'
 vendor_sdk = '34'
 hal_transport = 'hidl'
-# the HAL family of vendors/jmgo/vendor.conf, its adapter vendors/jmgo/hal/jmgo-hidl (the projector app JmgoProjector)
+# the HAL family of vendors/jmgo/vendor.conf, its adapter vendors/jmgo/hal/jmgo-hidl (the projector app LumenProjector)
 hal_family = 'jmgo-hidl'
 image_fs = 'erofs'
 slots = 'ab-virtual'
@@ -44,7 +44,7 @@ channel = 'none'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
 forks = 'none'
-# JmgoProjector calls the shark HAL only through jmgo-shark, whose allow list is data (vendors/jmgo/hal-tables/shark,
+# LumenProjector calls the shark HAL only through jmgo-shark, whose allow list is data (vendors/jmgo/hal-tables/shark,
 # its host tests refuse any other call); check_hal.py has no JMGO kind yet
 hal_check = 'none'
 hal_app = 'none'
@@ -60,13 +60,14 @@ hal_banned = 'none'
 # (1.0.10-beta2, published 2026-12-06, was the first open adb release of this kind; beta 3, beta 4 and then beta 5
 # replaced its row.)
 # Lumen's own apps of every image (the shared MT9681 recipe takes this tree's build, never the base's copy)
-apps = 'Z9xHome Z9xSetup X50TvInput Z9xAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles Z9xLineagePlatformOverlay JmgoFrameworkOverlay JmgoProjector'
+apps = 'LumenHome LumenSetup LumenTvInput LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
 # The shared MT9681 recipe of the X50 line (devices/g0111/image/steps.tsv) without its capabilities xgimi and apps
-# (flags_off): the published Z9X 1.0.9 image as base (Lumen's own, no vendor file), its platform set re-signed with
+# (flags_off): the arm64 LineageOS base this tree builds (lineage/bases/arm64, no vendor file) with the XGIMI arm64
+# layer the 1.0.9 image used to bring (docs/architecture/base-parity/kd11cn.md), its platform set re-signed with
 # this model's key (stage/base_signed), Lumen's own apps of this tree over the base's copies, the model's own rows in
 # model_steps.tsv. No updates (ota off): a Lumen OS Live image only runs from /data, there is nothing to update.
-base = 'erofs {out}/base/z9x-1.0.9-anp-system.img'
-base_pin = 'devices/g0111/image/base.sha256'
+base = 'ext4 {env:LUMEN_BASE_ARM64|{home}/lumen-base/arm64}/system.img'
+base_pin = 'lineage/bases/arm64/base.sha256'
 steps = 'devices/g0111/image/steps.tsv'
 tools = 'devices/g0111/image/verify.tsv devices/g0111/image/x50_apk_check.py devices/_image/checks/about_version.py tools/lumen/apkinfo.py tools/erofs_kcheck.py tools/brand/bootanim_check.py tools/build/check_privapp.py'
 stage_dir = 'build/kd11cn/stage'
@@ -78,11 +79,9 @@ pack_tool = '{home}/lumen-builder-backup/lineage-out/host/linux-x86/bin'
 build_id = 'lumen-{PREFIX}-{v}-{bid}'
 uuid = 'lumen-jmgo:{tag}:{bid}:{base_sha256}'
 budget = '2500000000'
-built = 'build/wifi_apex/arm64/com.android.wifi.capex build/wifi_apex/arm64/service-wifi.odex build/wifi_apex/arm64/service-wifi.vdex'
-'var.WIFI_APEX_SHA' = '97f942dc2cc1911ac5e6cd0c314c2c0d52e044e9356b5f84477023a51f614274'
-'var.WIFI_ODEX_SHA' = 'b2f108926ae16497fb4f08f84ec4546c65408e971fb5e6be585d8f194c4ca759'
-'var.WIFI_VDEX_SHA' = '683a088c08f33bebd5b4dbc4d7b794bea30dde71997d23110018ad73cbfe522c'
-'var.BASE_BUILD_ID' = 'lumen-1.0.9-20261106anp'
+built = ''
+'var.BASE_BUILD_ID' = 'lineage-21-gsi_tv_arm64-d4580686d956'
+'var.LIB' = 'u:object_r:system_lib_file:s0'
 'var.AT' = '@'
 keys = 'kd11cn'
 ota_channel = 'none'
@@ -96,7 +95,7 @@ epoch = '1230768000'
 codename = { fact = 'codename' }
 model = { fact = 'model' }
 props = 'devices/kd11cn/image/kd11cn_prop.txt devices/kd11cn/image/kd11cn_model_prop.txt devices/kd11cn/image/kd11cn_prop_pub.txt devices/kd11cn/image/kd11cn_prop_netadb.txt'
-overlays = 'devices/kd11cn/certs/platform.x509.pem devices/kd11cn/certs/apex/FINGERPRINTS.txt devices/g0111/image/remove.txt release/ota/image/z9x_blobs.sh release/ota/image/z9x_blobs.rc release/ota/image/z9x_gapps.sh devices/kd11cn/image/blobs.conf devices/kd11cn/image/kd11cn_blobs_allow.txt platform/image/composer3_prefreeze_prop.txt platform/image/vendor_display_size.rc devices/kd11cn/image/model_steps.tsv devices/kd11cn/image/model_verify.tsv apps/core/lumen-audio/image/lumen_boot_sound.rc vendors/xgimi/image/first_boot.rc platform/image/bootanimation.zip platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/lumen-cast-sysconfig.xml devices/_image/checks/airplay_libs.py apps/core/lumen-netadb/image/live_netadb.rc apps/core/lumen-netadb/image/live_netadb.sh devices/kd11cn/image/keylayout/jmgo_Vendor_000d_Product_3838.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0046_Product_3838.kl devices/kd11cn/image/keylayout/jmgo_Vendor_005d_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_006c_Product_2710.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0094_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0094_Product_0002.kl devices/kd11cn/image/keylayout/jmgo_Vendor_045e_Product_077c.kl devices/kd11cn/image/keylayout/jmgo_Vendor_04b4_Product_2411.kl devices/kd11cn/image/keylayout/jmgo_Vendor_04b4_Product_2412.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0508_Product_0111.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0525_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_1915_Product_0040.kl devices/kd11cn/image/keylayout/jmgo_Vendor_1d5a_Product_c080.kl devices/kd11cn/image/keylayout/jmgo_Vendor_1d5a_Product_c081.kl devices/kd11cn/image/keylayout/jmgo_Vendor_2b54_Product_1600.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3000_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_30ae_Product_c081.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3697_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3697_Product_0002.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3697_Product_0003.kl devices/kd11cn/image/keylayout/jmgo_Vendor_5131_Product_2019.kl'
+overlays = 'devices/kd11cn/certs/platform.x509.pem devices/kd11cn/certs/apex/FINGERPRINTS.txt release/ota/image/lumen_blobs.sh release/ota/image/lumen_blobs.rc release/ota/image/z9x_gapps.sh devices/kd11cn/image/blobs.conf devices/kd11cn/image/kd11cn_blobs_allow.txt platform/image/composer3_prefreeze_prop.txt platform/image/vendor_display_size.rc devices/kd11cn/image/model_steps.tsv devices/kd11cn/image/model_verify.tsv apps/core/lumen-audio/image/lumen_boot_sound.rc vendors/xgimi/image/first_boot.rc platform/image/bootanimation.zip platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/lumen-cast-sysconfig.xml devices/_image/checks/airplay_libs.py apps/core/lumen-netadb/image/live_netadb.rc apps/core/lumen-netadb/image/live_netadb.sh devices/kd11cn/image/keylayout/jmgo_Vendor_000d_Product_3838.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0046_Product_3838.kl devices/kd11cn/image/keylayout/jmgo_Vendor_005d_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_006c_Product_2710.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0094_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0094_Product_0002.kl devices/kd11cn/image/keylayout/jmgo_Vendor_045e_Product_077c.kl devices/kd11cn/image/keylayout/jmgo_Vendor_04b4_Product_2411.kl devices/kd11cn/image/keylayout/jmgo_Vendor_04b4_Product_2412.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0508_Product_0111.kl devices/kd11cn/image/keylayout/jmgo_Vendor_0525_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_1915_Product_0040.kl devices/kd11cn/image/keylayout/jmgo_Vendor_1d5a_Product_c080.kl devices/kd11cn/image/keylayout/jmgo_Vendor_1d5a_Product_c081.kl devices/kd11cn/image/keylayout/jmgo_Vendor_2b54_Product_1600.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3000_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_30ae_Product_c081.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3697_Product_0001.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3697_Product_0002.kl devices/kd11cn/image/keylayout/jmgo_Vendor_3697_Product_0003.kl devices/kd11cn/image/keylayout/jmgo_Vendor_5131_Product_2019.kl platform/image/arm64_debloat.txt release/ota/image/blobs_allow.txt vendors/xgimi/image/always_on.rc platform/image/etc/sysconfig-nogms.xml vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl vendors/xgimi/image/arm64_layer.tsv vendors/xgimi/image/arm64_layer_verify.tsv release/ota/image/lumen_compat.rc devices/g0082/image/v1/lumen_adb_net.rc devices/g0082/image/v1/lumen_bootinfo.rc devices/g0082/image/v1/lumen_diag.rc devices/g0082/image/v1/lumen_swappiness.rc devices/g0082/image/v1/lumen_trapezoid.rc release/ota/image/z9x_gapps.rc devices/g0082/image/v1/lumen_bootinfo.sh devices/g0082/image/v1/lumen_diag.sh devices/g0082/image/z9x_uires/lumen_uires.sh devices/g0082/image/z9x_uires/init.lineage.atv.scaling.rc release/ota/image/gapps_allow.txt release/ota/image/z9x-gapps-sysconfig.xml platform/image/etc/privapp-permissions-home.xml platform/image/etc/privapp-permissions-setup.xml platform/image/etc/home-default-permissions.xml platform/image/etc/airplay-default-permissions.xml vendors/xgimi/image/keylayout/Generic.kl vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl vendors/xgimi/image/idc/Vendor_000d_Product_3838.idc vendors/xgimi/image/idc/Vendor_000d_Product_3839.idc vendors/xgimi/image/idc/Vendor_000d_Product_3840.idc vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc vendors/xgimi/image/idc/Vendor_000d_Product_3842.idc vendors/xgimi/image/idc/Vendor_000d_Product_3843.idc vendors/xgimi/image/idc/Vendor_1d5a_Product_c081.idc vendors/xgimi/image/idc/Vendor_26e3_Product_af02.idc'
 remote_dir = 'kd11cn-out'
 version = 'openadb:1\.0\.10-beta5 test:t[0-9]|t[0-9][0-9] pub:[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'
 samples = 't1 1.0.10-beta1 1.0.10-beta3 1.0.10-beta4 1.0.10-beta5'
@@ -107,8 +106,8 @@ tag = 'kd11cn-{v}-pub'
 'var.public.openadb' = '1'
 'var.public.pub' = '1'
 'var.public' = '0'
-# the base's services.jar fix (tools/base_patch/framework.tsv: every image of the Z9X 1.0.9 base)
-framework = 'z9x'
+# the stock eARC link and the Wi-Fi Direct fix are the base build's own (patch sets hdmi and wifi): no swap
+framework = ''
 'var.MODEL' = 'KD11CN'
 'var.PCERT' = '286a7be5cecbddedf9edd613add693d4755296bb58a726ddd179eb5cb2faa89e'
 'var.PROPF.openadb' = 'kd11cn_prop_netadb.txt'

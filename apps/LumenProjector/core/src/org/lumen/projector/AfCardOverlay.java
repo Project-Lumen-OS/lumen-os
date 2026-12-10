@@ -7,16 +7,12 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.FrameLayout;
-
-import org.lumen.projector.ak.AkOverlay;
-import org.lumen.projector.ui.Notify;
-import org.lumen.projector.ui.OverlayHost;
 
 /**
  * Lumen OS 1.0.8 (the parity report items 1 and 13): the full-screen autofocus card.
@@ -46,15 +42,23 @@ import org.lumen.projector.ui.OverlayHost;
  * back after LEFT / RIGHT (the manual focus window opens), and no other overlay is ever restored.
  * 2026-10-31 (HB af2 test): a queued action also runs when the AF ends (events 5 / 7 / 2 / 18) without any card,
  * whichever comes first (AfAfter); the start-wait fallback only when neither came. It never runs twice.
- * Main thread only; the HAL calls run on HalController's "z9x-hal" thread.
+ * 2026-12-09 (RS30 Ultra Max tester: autofocus close but never sharp, the vendor log of the same flow "wait ui open
+ * time out"): the MT9681 app never answered the card protocol, so every family now shows this one card through its
+ * {@link AfCardHost} (HalController apps: ControllerAfCardHost, MT9681: X50AfCard); the vendor's camera passes
+ * (coarse, then fine with backlash and settle, xlab/Autofocus.ini, all inside the vendor library) only run once 4 came.
+ * Main thread only; the HAL calls run on the host's HAL thread.
  */
-final class AfCardOverlay {
-    private static final String TAG = "Z9xAfCard";
+public final class AfCardOverlay {
+    private static final String TAG = "LumenAfCard";
     /** Stock AutoMaticFA hideFocusAdjustDelay(3). */
     private static final long TIMEOUT_MS = 20_000;
     /** 307(4) also goes out after this long when no frame-commit callback came. */
     private static final long OPEN_FALLBACK_MS = 400;
 
+    /** The main thread (SafeHandler: a throwing step is logged, never kills the app). */
+    private static final SafeHandler MAIN = new SafeHandler(Looper.getMainLooper(), TAG);
+    /** The app's side of the card, installed at its start (null before: no card, the vendor times out as before). */
+    private static volatile AfCardHost sHost;
     private static Card sCard;
     private static boolean sShown;
     private static boolean sOpenSent;
@@ -76,14 +80,17 @@ final class AfCardOverlay {
 
     private AfCardOverlay() {}
 
+    /** The app's side of the card (its start, before the vendor's focus events are registered). */
+    public static void install(AfCardHost host) { sHost = host; }
+
     /** Z9X App: LEFT / RIGHT open manual focus only on a card of event 8; the motor keys pass. */
     static void useStockKeys() { sStockKeys = true; }
 
     /** The card is on screen. Main thread. */
-    static boolean isShown() { return sShown; }
+    public static boolean isShown() { return sShown; }
 
     /** Events that open the card (stock FocusUIV2.onProjectorFocusEventAfCall). */
-    static boolean isOpenEvent(int type) {
+    public static boolean isOpenEvent(int type) {
         return type == 4 || type == 8 || type == 10 || type == 333 || type == 334 || type == 335;
     }
 
@@ -93,15 +100,15 @@ final class AfCardOverlay {
      * Replaces an action queued before. Not run when the card closes with LEFT / RIGHT (manual focus).
      */
     static void runAfterCard(Runnable r, long startWaitMs) {
-        Ui.main().removeCallbacks(AFTER_NO_CARD);
-        if (AFTER.queue(r)) Ui.main().postDelayed(AFTER_NO_CARD, startWaitMs);
+        MAIN.removeCallbacks(AFTER_NO_CARD);
+        if (AFTER.queue(r)) MAIN.postDelayed(AFTER_NO_CARD, startWaitMs);
     }
 
     /** Main thread: runs a queued action unless an overlay or the AK took the screen meanwhile. */
     private static void runAfter(Runnable r) {
-        HalController hc = HalController.peek();
-        if (hc == null) return;
-        if (AkOverlay.isActive() || OverlayHost.get(hc.appContext()).current() != null) {
+        AfCardHost h = sHost;
+        if (h == null) return;
+        if (h.screenTaken()) {
             Log.i(TAG, "queued action dropped: the screen is taken");
             return;
         }
@@ -112,10 +119,11 @@ final class AfCardOverlay {
         }
     }
 
-    /** MAIN thread, from HalController.dispatchEvent, before any other handling of the event. */
-    static void onFocusEvent(int type) {
+    /** MAIN thread, from the app's focus event dispatch, before any other handling of the event. */
+    public static void onFocusEvent(int type) {
         if (isOpenEvent(type)) {
-            ManualFocusActivity.closeForAutofocus();        // stock: AF start closes the manual focus window
+            AfCardHost h = sHost;
+            if (h != null) h.closeManualFocus();             // stock: AF start closes the manual focus window
             show(type);
         } else if (sShown && (type == 5 || type == 7 || type == 2)) {
             close("event " + type, false, false);
@@ -123,7 +131,7 @@ final class AfCardOverlay {
             // the AF ended without a card (HB af2: optical step 0 -> 5 and 18 in 1.4 s, no 335): no fallback wait
             Runnable r = AFTER.focusEvent(type);
             if (r != null) {
-                Ui.main().removeCallbacks(AFTER_NO_CARD);
+                MAIN.removeCallbacks(AFTER_NO_CARD);
                 Log.i(TAG, "AF ended (event " + type + ") without a card: running the queued action now");
                 runAfter(r);
             }
@@ -132,26 +140,22 @@ final class AfCardOverlay {
 
     private static void show(int type) {
         if (sShown) return;
-        if (AkOverlay.isActive()) {
+        AfCardHost h = sHost;
+        if (h == null) return;
+        if (h.akActive()) {
             Log.i(TAG, "event " + type + ": auto keystone overlay active, no AF card");
             return;
         }
-        HalController hc = HalController.peek();
-        if (hc == null) return;
-        Context app = hc.appContext();
+        Context app = h.appContext();
         if (sCard == null) sCard = new Card(app);
-        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
-        lp.setTitle("Z9xAfCard");
-        OverlayHost host = OverlayHost.get(app);
         // a quick panel shown now comes back after the card (a queued runAfterCard action wins)
-        Runnable restore = AFTER.hasPending() ? null : org.lumen.projector.panel.QuickPanel.restorer();
-        host.dismissAll(false);                               // no panel over the card (camera)
-        if (!host.addStatic(sCard, lp)) {
+        Runnable restore = AFTER.hasPending() ? null : h.panelRestorer();
+        if (!h.addCard(sCard, "LumenAfCard")) {
             Log.e(TAG, "event " + type + ": card window could not be added, vendor will time out");
-            if (restore != null) Ui.main().post(() -> runAfter(restore));
+            if (restore != null) MAIN.post(() -> runAfter(restore));
             return;
         }
-        Ui.main().removeCallbacks(AFTER_NO_CARD);
+        MAIN.removeCallbacks(AFTER_NO_CARD);
         AFTER.cardShown(restore);
         if (restore != null) Log.i(TAG, "quick panel closed for the card: it comes back after it");
         sShown = true;
@@ -159,19 +163,19 @@ final class AfCardOverlay {
         sOpenSent = false;
         sShownAt = SystemClock.elapsedRealtime();
         final int token = ++sToken;
-        Notify.setHeld(true);
+        h.holdNotices(true);
         sCard.requestFocus();
         Log.i(TAG, "event " + type + ": AF card shown");
         Runnable open = () -> sendOpen(token);
         try {
-            sCard.getViewTreeObserver().registerFrameCommitCallback(() -> Ui.main().post(open));
+            sCard.getViewTreeObserver().registerFrameCommitCallback(() -> MAIN.post(open));
         } catch (Throwable t) {
             Log.w(TAG, "frame-commit callback: " + t);
             sCard.post(open);
         }
-        Ui.main().postDelayed(open, OPEN_FALLBACK_MS);
-        Ui.main().removeCallbacks(TIMEOUT);
-        Ui.main().postDelayed(TIMEOUT, TIMEOUT_MS);
+        MAIN.postDelayed(open, OPEN_FALLBACK_MS);
+        MAIN.removeCallbacks(TIMEOUT);
+        MAIN.postDelayed(TIMEOUT, TIMEOUT_MS);
     }
 
     /** Main thread: 307(4) once per shown card. */
@@ -179,11 +183,11 @@ final class AfCardOverlay {
         if (!sShown || token != sToken || sOpenSent) return;
         sOpenSent = true;
         final long after = SystemClock.elapsedRealtime() - sShownAt;
-        HalController hc = HalController.peek();
-        if (hc == null) return;
-        hc.halHandler().post(() -> {
+        AfCardHost h = sHost;
+        if (h == null) return;
+        h.hal(() -> {
             try {
-                hc.client().sendAfUiOpen();
+                h.sendUiOpen();
                 Log.i(TAG, "sendFocusStatus(4) " + after + " ms after the card was added");
             } catch (Throwable t) {
                 Log.w(TAG, "sendFocusStatus(4): " + t);
@@ -196,23 +200,23 @@ final class AfCardOverlay {
      * {@code manual}: then open the manual focus window (LEFT / RIGHT on the card).
      */
     private static void close(String why, boolean stop, boolean manual) {
-        Ui.main().removeCallbacks(TIMEOUT);
+        MAIN.removeCallbacks(TIMEOUT);
         sToken++;
         if (!sShown) return;
         sShown = false;
         final Runnable after = AFTER.cardClosed(manual);
         Log.i(TAG, "AF card closed (" + why + ") after " + (SystemClock.elapsedRealtime() - sShownAt) + " ms");
-        HalController hc = HalController.peek();
-        Context app = hc == null ? null : hc.appContext();
-        if (app != null) OverlayHost.get(app).removeStatic(sCard);
-        Notify.setHeld(false);
-        if (hc == null) return;
+        AfCardHost h = sHost;
+        if (h == null) return;
+        Context app = h.appContext();
+        h.removeCard(sCard);
+        h.holdNotices(false);
         final boolean opened = sOpenSent;
-        if (stop) hc.noteAfEnded();
-        hc.halHandler().post(() -> {
+        if (stop) h.noteAfEnded();
+        h.hal(() -> {
             try {
-                if (stop) hc.client().sendAfStop();
-                if (opened) hc.client().sendAfCardClosed();
+                if (stop) h.sendStop();
+                if (opened) h.sendCardClosed();
                 Log.i(TAG, (stop ? "sendFocusStatus(3), " : "") + (opened ? "sendFocusStatus(5), (3)" : "no 5 / 3 (4 not sent)"));
             } catch (Throwable t) {
                 Log.w(TAG, "sendFocusStatus on close: " + t);
@@ -220,9 +224,9 @@ final class AfCardOverlay {
         });
         if (manual && app != null) {
             final Context c = app;
-            Ui.main().postDelayed(() -> ManualFocusActivity.open(c), 150);
+            MAIN.postDelayed(() -> h.openManualFocus(c), 150);
         } else if (after != null) {
-            Ui.main().post(() -> runAfter(after));
+            MAIN.post(() -> runAfter(after));
         }
     }
 

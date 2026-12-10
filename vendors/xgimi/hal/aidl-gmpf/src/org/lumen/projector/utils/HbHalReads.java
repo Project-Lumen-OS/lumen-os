@@ -11,7 +11,7 @@ import org.lumen.projector.source.TifHdmiState;
 
 /** HB HAL reads the menu sections check right before a write (HAL thread); a failed read is null or false. */
 public final class HbHalReads {
-    private static final String TAG = "HbMenu";
+    private static final String TAG = "LumenMenu";
 
     private HbHalReads() {}
 

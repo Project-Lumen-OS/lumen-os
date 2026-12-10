@@ -4,7 +4,7 @@
 must drop the emulator's tether overlay (EmulatorTetheringConfigOverlay: Wi-Fi tether list wlan only, a product
 overlay that outranks the vendor TetheringRROOverlay with ap0), else Android starts the hotspot on ap0 and hands the
 phones no address. Per recipe: Z9X tar_rm, HB and Play 6 the shared 32-bit debloat list, RS30 (Ultra Max and Ultra) its debloat
-list, the X50 family and the RS 20 line their remove.txt. Also: the profile's iface is one the vendor tether list (wlan, softap, ap + digit) matches and
+list, the X50 family and the RS 20 line the arm64 debloat list. Also: the profile's iface is one the vendor tether list (wlan, softap, ap + digit) matches and
 the emulator's list does not, and the default name is "Lumen " + the registry name without "XGIMI ".
 
   python3 tools/devices/test/hotspot_image.py [REPO]
@@ -35,10 +35,10 @@ def on_recipe(steps):
             and layered.effective(os.path.join(G, "devices", c, "build.conf")).get("steps") == steps]
 
 
-# every model on the X50 recipe
+# every model on the X50 recipe: the arm64 base's debloat list, applied to the image root by its steps
 for x50 in on_recipe("devices/g0111/image/steps.tsv"):
-    RECIPES[x50] = ("devices/g0111/image/remove.txt", "system/product/overlay/" + OVERLAY,
-                    ("devices/%s/build.conf" % x50, "devices/g0111/image/remove.txt"))
+    RECIPES[x50] = ("platform/image/arm64_debloat.txt", "system/product/overlay/" + OVERLAY,
+                    ("devices/g0111/image/steps.tsv", "\tremove\tarm64_debloat.txt\t{root}\n"))
 # every other model on the RS30 recipe (its steps apply debloat.txt) with the RS30 debloat list in its build.conf
 for rs30 in on_recipe("devices/g0155/image/steps.tsv"):
     if rs30 != "g0155":

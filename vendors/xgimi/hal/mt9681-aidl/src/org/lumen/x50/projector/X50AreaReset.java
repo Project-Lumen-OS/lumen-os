@@ -13,7 +13,7 @@ import org.lumen.hdmi.AreaReset;
  * {@link #onPlayerStart} when the video window goes from a non HDMI source to a port, before the screen blank and TV 3.
  */
 final class X50AreaReset {
-    private static final String TAG = "X50Hdmi";
+    private static final String TAG = "LumenHdmi";
 
     private X50AreaReset() {}
 

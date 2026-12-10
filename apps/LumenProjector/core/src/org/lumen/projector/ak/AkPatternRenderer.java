@@ -13,11 +13,11 @@ import android.graphics.Typeface;
 import android.text.TextPaint;
 
 /**
- * Draws the auto-keystone test pattern of {@link AkPatternSpec} with android.graphics, generated at
+ * Draws an auto-keystone test pattern ({@link AkLayout}: the config.yaml lattice or a measured board) with android.graphics, generated at
  * runtime (no XGIMI image is shipped). The same drawing order as the Mac harness that was compared
- * with the stock image: white background; ONE black path (checker cells + corner brackets + marker
- * squares, non-zero winding so adjacent squares have no seams); then per marker ONE anti-aliased
- * white path of its data cells (their edges are fractional, 160/6 px, like the stock image).
+ * with the stock image: white background; ONE black path (AkLayout.blackRects: checker cells + corner brackets + marker
+ * squares, non-zero winding so adjacent squares have no seams); then ONE anti-aliased white path of
+ * AkLayout.whiteRects (the lattice's marker data cells, fractional edges of 160/6 px like the stock image).
  *
  * The caption under the board (stock: blue icon + "自动梯形校正中", or orange icon + "光学变焦中"
  * for event 115) is drawn separately by {@link #drawCaption} so it can be localized and switched
@@ -41,7 +41,7 @@ final class AkPatternRenderer {
      * (cleared = white) background, then the white data cells taking the black away again (DST_OUT is
      * exactly "white painted over black" for an anti-aliased edge).
      */
-    static Bitmap render(AkPatternSpec s, int w, int h) {
+    static Bitmap render(AkLayout s, int w, int h) {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8);
         b.eraseColor(Color.TRANSPARENT);
         Canvas c = new Canvas(b);
@@ -51,20 +51,15 @@ final class AkPatternRenderer {
 
         Path black = new Path();
         black.setFillType(Path.FillType.WINDING);
-        AkPatternSpec.RectSink sb = (l, t, r, bt) -> black.addRect(l, t, r, bt, Path.Direction.CW);
-        s.boardRects(sb);
-        AkPatternSpec.bracketRects(sb);
-        for (int id = 0; id < 4; id++) s.markerSquare(id, sb);
+        s.blackRects((l, t, r, bt) -> black.addRect(l, t, r, bt, Path.Direction.CW));
         p.setColor(Color.BLACK); // theme: stock AK pattern
         c.drawPath(black, p);
 
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
-        for (int id = 0; id < 4; id++) {
-            Path white = new Path();
-            white.setFillType(Path.FillType.WINDING);
-            s.markerWhiteCells(id, (l, t, r, bt) -> white.addRect(l, t, r, bt, Path.Direction.CW));
-            c.drawPath(white, p);
-        }
+        Path white = new Path();
+        white.setFillType(Path.FillType.WINDING);
+        s.whiteRects((l, t, r, bt) -> white.addRect(l, t, r, bt, Path.Direction.CW));
+        c.drawPath(white, p);
         return b;
     }
 

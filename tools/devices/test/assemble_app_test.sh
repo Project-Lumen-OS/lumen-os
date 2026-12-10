@@ -45,16 +45,16 @@ while read -r c app; do
 done < "$W/family_recipes"
 [ -s "$W/family_recipes" ] || { echo "FAIL no family recipe found"; FAIL=$((FAIL + 1)); }
 # --modules: every module folder the recipe takes (the list the mutators' scratch copies take)
-expect modules_own 0 '^vendors/xgimi/modules/lumen-gmpf$' --device g0130 --app HbProjector --modules
-expect modules_family 0 '^apps/core/lumen-cec$' --device g0111 --app X50Projector --modules
+expect modules_own 0 '^vendors/xgimi/modules/lumen-gmpf$' --device g0130 --app LumenProjector --modules
+expect modules_family 0 '^apps/core/lumen-cec$' --device g0111 --app LumenProjector --modules
 expect modules_no_recipe 1 'no recipe' --device g0111 --app NoSuchApp --modules
 # the About page's DLP controller table (lumen-about assets) reaches the projector app of the models it names
-expect about_table_x50 0 ' assets/lumen_about/dlp_parts.tsv$' --device g0111 --app X50Projector --list /dev/stdout
+expect about_table_x50 0 ' assets/lumen_about/dlp_parts.tsv$' --device g0111 --app LumenProjector --list /dev/stdout
 # --version: the version line of the model's recipe (one HDMI input app, three builds), else the folder's BUILD_VERSION
-expect version_hb 0 '^111 1.0.8$' --device g0130 --app HbTvInput --version
-expect version_x50_family 0 '^109 1.0.8$' --device h0063 --app X50TvInput --version
-expect version_none 0 '^$' --device g0082 --app Z9xTvInput --version
-expect version_folder 0 '^[0-9][0-9]* [0-9][0-9.]*$' --device g0082 --app Z9xAirPlay --version
+expect version_hb 0 '^111 1.0.8$' --device g0130 --app LumenTvInput --version
+expect version_x50_family 0 '^109 1.0.8$' --device h0063 --app LumenTvInput --version
+expect version_none 0 '^$' --device g0082 --app LumenTvInput --version
+expect version_folder 0 '^[0-9][0-9]* [0-9][0-9.]*$' --device g0082 --app LumenAirPlay --version
 
 # a small two-layer app in the scratch dir: base B (a, b, c/d), top T
 mkdir -p "$W/B/c" "$W/T"

@@ -55,7 +55,7 @@
     "keystone.fit_now": "no fit-now action in the X50 port",
     "picture.pro": "the MT9681 models have the stock picture settings page instead (picture.settings)",
     "sound.eq": "no equalizer in the X50 port",
-    "settings.recents": "no recent apps screen in X50Projector, Lumen Home only (no launcher choice in this port)",
+    "settings.recents": "no recent apps screen in LumenProjector, Lumen Home only (no launcher choice in this port)",
     "settings.launcher": "no launcher choice in this port, Lumen Home only",
     "power.boot_source": "stock 1.3.38 has it (signal_boot_source_info), but on the X50 family the source at power-on lives in LumenTvInput's own settings (org.lumen.tvinput BootSource, its preferences file): the menu row needs a shared reader of that value first (a provider of LumenTvInput), not a second copy",
     "voice.language": "the voice assistant (apps/LumenProjector/core voice) is not in the X50 family recipes: the stock X50 voice_assistant is XGIMI's own cloud service; porting Lumen's assistant is its own task",

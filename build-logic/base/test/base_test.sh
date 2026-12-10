@@ -67,7 +67,7 @@ refuse "a kind without types refused" "python3 -B '$G/tools/devices/layered.py' 
 
 # ---- 2. plans (HOME and LINEAGE fixed; the repository path printed as <repo>)
 plan() { HOME=/h LINEAGE=/L JOBS= BASE_OUT= BASE_MEM= bash "$B" plan "$@" | sed "s#$G#<repo>#g" | grep -v -E '^(patch|file|docker) '; }
-P6="kernel-compat sf tvinput input bt settings"
+P6="kernel-compat sf tvinput input bt-sbc48k bt settings"
 want() { printf '%s\n' "$@" > "$T/want"; }
 want "base g0082 system" "product gsi_tv_arm64" \
   "env WITH_DEXPREOPT=true WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true SKIP_ABI_CHECKS=true ALLOW_MISSING_DEPENDENCIES=true" \
@@ -86,11 +86,11 @@ check "plan g0155 system" "plan g0155 system | diff '$T/want' -"
 refuse "no lib build of g0155" "bash '$B' plan g0155 lib" "has no lib build"
 # the shared bases of lineage/bases (a TABLE folder): the arm64 base of every arm64 model, its patch sets in order
 check "plan lineage/bases/arm64" "HOME=/h bash '$B' plan lineage/bases/arm64 | grep -qx 'product gsi_tv_arm64'"
-check "patch sets in order (arm64)" "[ \"\$(HOME=/h bash '$B' plan lineage/bases/arm64 | sed -n 's#^patch \\([^/]*\\)/.*#\\1#p' | uniq | tr '\\n' ' ')\" = 'tvinput codec2 hdmi wifi ' ]"
+check "patch sets in order (arm64)" "[ \"\$(HOME=/h bash '$B' plan lineage/bases/arm64 | sed -n 's#^patch \\([^/]*\\)/.*#\\1#p' | uniq | tr '\\n' ' ')\" = 'tvinput codec2 hdmi wifi bt settings adb ' ]"
 check "a TABLE folder names the container and the out folder" "HOME=/h LINEAGE=/L bash '$B' plan lineage/bases/arm64 | grep '^docker ' | grep -q -- '--name lumen-base-arm64-system .*-v /h/lumen-base/arm64-system:/out'"
 check "BASE_NICE runs the build niced in the container" "HOME=/h LINEAGE=/L BASE_NICE=19 bash '$B' plan lineage/bases/arm64 | grep '^docker ' | grep -q -- ' lineage-builder nice -n 19 bash /base.sh inside '"
 refuse "a folder without a base table" "bash '$B' plan devices/g0111" "devices/g0111: no valid"
-check "patch sets in order (g0155)" "[ \"\$(HOME=/h bash '$B' plan g0155 | sed -n 's#^patch \([^/]*\)/.*#\1#p' | uniq | tr '\n' ' ')\" = '$P6 codec2 ' ]"
+check "patch sets in order (g0155)" "[ \"\$(HOME=/h bash '$B' plan g0155 | sed -n 's#^patch \([^/]*\)/.*#\1#p' | uniq | tr '\n' ' ')\" = '$P6 codec2 hdmi ' ]"
 check "tree build mounts the tree read-write, no out" \
   "HOME=/h LINEAGE=/L bash '$B' plan g0082 | grep '^docker ' | grep -q -- '-v /L:/src -v ' && ! HOME=/h LINEAGE=/L bash '$B' plan g0082 | grep -q ':/out'"
 check "separate build: read-only tree, out, trace file, one overlay mount per file" \

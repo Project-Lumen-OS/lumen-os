@@ -1,0 +1,15 @@
+# Recipe of Lumen Store (apps/store), read by tools/devices/assemble_app.py: the shared
+# look (apps/core/lumen-ui), icons and texts, the module API it shares with Lumen Core and the modules, the one JSON
+# reader of the command core and the Lumen module key's certificate (the catalog's signer), then the app. One APK for
+# every model (no per-model part), signed with the model's platform key by each image recipe.
+app       LumenStore
+file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
+file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
+file      apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java src/org/lumen/control/vcontrol/Json.java
+file      tools/sign/release_certs/lumen-module.x509.pem assets/lumen_store/module.x509.pem
+module    lumen-icons
+module    lumen-ui
+module    lumen-common-strings
+module    lumen-module-api
+top       apps/store
+skip      build/ test/ tools/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers

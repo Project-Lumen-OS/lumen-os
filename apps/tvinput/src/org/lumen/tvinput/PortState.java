@@ -45,7 +45,7 @@ import java.util.Map;
  * port's transitions. Nothing polls in the background.
  */
 final class PortState {
-    private static final String TAG = "Z9xHdmiPortState";
+    private static final String TAG = "LumenHdmiPortState";
 
     static final int UNKNOWN = PortRule.UNKNOWN;
     static final int ON = PortRule.ON;

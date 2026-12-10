@@ -241,6 +241,30 @@ public final class ReportTest {
         p.refuseSet = true;
         RootLogs.ack(p, "r-6");                                   // must not throw
 
+        // a timeout says why the helper gave nothing (three Z9X units sent every report without the system log and the
+        // summary said only "timeout"): init's state of the service and the helper's last answer in its own words
+        check(RootLogs.PROP_SVC.equals("init.svc.lumen_report"), "wait state: init's property of the helper service");
+        check(RootLogs.waitState("", null, "r-9").equals("helper not started in this boot, no answer in this boot"),
+                "wait state: never started, no answer: " + RootLogs.waitState("", null, "r-9"));
+        check(RootLogs.waitState(null, "", "r-9").equals("helper not started in this boot, no answer in this boot"),
+                "wait state: missing values read as not started, no answer");
+        check(RootLogs.waitState("running", "old-1 ok", "r-9").equals("helper running, last answer ok to an earlier request"),
+                "wait state: still running after an earlier request: " + RootLogs.waitState("running", "old-1 ok", "r-9"));
+        check(RootLogs.waitState("stopped", "old-1 busy", "r-9").equals("helper stopped, last answer busy to an earlier request"),
+                "wait state: ended, its last word busy to an earlier request");
+        check(RootLogs.waitState("stopped", "r-9 ok", "r-9").equals("helper stopped, answered this request ok after the wait"),
+                "wait state: answered this request too late: " + RootLogs.waitState("stopped", "r-9 ok", "r-9"));
+        check(RootLogs.waitState("running", "r-90 ok", "r-9").equals("helper running, last answer ok to an earlier request"),
+                "wait state: a longer token that starts like ours is another request");
+        check(RootLogs.waitState("restarting", "old-1 maybe", "r-9").equals("helper restarting, last answer unreadable to an earlier request"),
+                "wait state: an unknown answer word is unreadable");
+        check(RootLogs.waitState("running", "r-9", "r-9").equals("helper running, last answer unreadable to an earlier request"),
+                "wait state: a done value without a word is unreadable");
+        check(RootLogs.waitState("run ning; rm", "old-1 ok", "r-9").startsWith("helper unreadable, "),
+                "wait state: a service state that is not an init word is unreadable");
+        check(!RootLogs.waitState("running", "zz-secret-7 ok", "r-9").contains("zz-secret-7"),
+                "wait state: never prints another request's token");
+
         // the helper's logcat as root goes through the same filter: system and image apps, crash of any app
         LogcatFilter f = new LogcatFilter(new HashSet<>(Collections.singletonList(10057)), 10057, true);
         check(f.keep("--------- beginning of main"), "helper log: divider");

@@ -41,7 +41,7 @@ import java.util.Arrays;
  * mode change +600 ms (panel/Play6Features, the shared menu). Log tag P6Eq. HAL on p6-hal only.
  */
 public final class P6SoundEq {
-    static final String TAG = "P6Eq";
+    static final String TAG = "LumenEq";
     private static final String PREFS = "p6_eq";
     private static final String K_PRESET = "preset";
     private static final String K_ENABLED = "enabled_by_us";

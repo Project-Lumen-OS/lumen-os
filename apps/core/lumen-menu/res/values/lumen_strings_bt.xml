@@ -11,4 +11,10 @@
     <string name="lumen_m_bt_none">No devices found</string>
     <string name="lumen_m_bt_pairing">Pairing…</string>
     <string name="lumen_m_bt_abs_volume">Bluetooth absolute volume</string>
+    <!-- a pairing request on the menu's own page (BtPairing): stock newsettings blu_pair_request_tip,
+         bluetooth_confirm_passkey_msg, bluetooth_display_passkey_pin_msg, blu_pair_text -->
+    <string name="lumen_m_bt_pair_request">%1$s requests Bluetooth pairing</string>
+    <string name="lumen_m_bt_pair_confirm">Confirm that the following pairing code appears on %1$s</string>
+    <string name="lumen_m_bt_pair_type">Enter the following pairing code on the device and then press Enter</string>
+    <string name="lumen_m_bt_pair">Pair</string>
 </resources>

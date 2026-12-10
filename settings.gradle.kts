@@ -100,6 +100,13 @@ file("apps").listFiles()?.filter { it.isDirectory }?.sortedBy { it.name }?.forEa
         project(":apps:${a.name}").projectDir = a
     }
 }
+// the Lumen Store modules (apps/modules/<id>, docs/architecture/LUMEN_STORE.md): the project :modules:<id>, built like
+// an app from its recipe, never in an image (signed with the Lumen module key on the Mac, published in the catalog)
+file("apps/modules").listFiles()?.filter { File(it, "app.layers").isFile }?.sortedBy { it.name }?.forEach { a ->
+    include(":modules:${a.name}")
+    project(":modules").projectDir = a.parentFile
+    project(":modules:${a.name}").projectDir = a
+}
 // the developer apps of support/apps (LumenInfo: test images only, never a release image): the project :support:<Folder>
 file("support/apps").listFiles()?.filter { File(it, "AndroidManifest.xml").isFile || File(it, "app.layers").isFile }
     ?.sortedBy { it.name }?.forEach { a ->

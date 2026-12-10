@@ -24,7 +24,7 @@ import tempfile
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
-R = "release/ota/image/z9x_blobs.sh"
+R = "release/ota/image/lumen_blobs.sh"
 # the property the Z9X data names (blobs.conf model_prop): a mutant reads it instead of the one blobs.conf names
 Z9X_PROP = re.search(r"^model_prop=(\S+)$", open(os.path.join(G, "release/ota/image/blobs.conf"), encoding="utf-8").read(),
                      re.M).group(1)
@@ -100,7 +100,7 @@ MUTANTS = [
                           "*\ttar_line\t{tar}\tsystem/product/etc/build.prop\tro.lumen.models=G0082\n", "")]),
     ("z9x_reader_not_added", [("devices/g0082/image/steps.tsv", "*\ttar_add\tsystem/etc/z9x/blobs.conf\tblobs.conf\t644\n", "")]),
     ("hb_steps_no_conf", [("devices/g0130/image/steps.tsv", "lumen,pub\tinstall\t0644\tblobs.conf\t{sys}/etc/z9x/blobs.conf\n", "")]),
-    ("titan_old_reader", [(layered.vendor_path(G, "lines/titan/titan.build.conf"), "release/ota/image/z9x_blobs.sh", "devices/g0111/image/x50_blobs.sh")]),
+    ("titan_old_reader", [(layered.vendor_path(G, "lines/titan/titan.build.conf"), "release/ota/image/lumen_blobs.sh", "devices/g0111/image/x50_blobs.sh")]),
 ]
 EQUIVALENT = {
     "the final remount ro of the tmpfs": "the tmpfs is not mounted in the host tests (Z9X_ROOT set), as before the move",

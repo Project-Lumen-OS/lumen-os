@@ -115,13 +115,13 @@ red("own copy: a CEC value back in the Z9X config.xml", Z9X_RRO + "/config.xml "
 red("own copy: a CEC value in another app's resources", "apps/LumenProjector/core/res/values/zz_cec.xml sets",
     lambda: open(os.path.join(T, "apps/LumenProjector/core/res/values/zz_cec.xml"), "w").write(
         '<resources><bool name="config_cecTvWakeOnOneTouchPlayEnabled_default">true</bool></resources>\n'))
-red("recipe: the HB app without the table asset", "devices/g0130/app/HbProjector.layers: has the lumen-cec module",
-    lambda: edit("devices/g0130/app/HbProjector.layers",
+red("recipe: the HB app without the table asset", "devices/g0130/app/LumenProjector.layers: has the lumen-cec module",
+    lambda: edit("devices/g0130/app/LumenProjector.layers",
                  "file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv\n", ""))
 red("image: the RS30 without its framework RRO", "devices/g0155/build.conf: 0 framework RROs",
-    lambda: edit(layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "X50PowerOverlay ", ""))
-red("RRO: the HB overlay built from a folder of its own", "devices/g0130: HbFrameworkOverlay is not built from "
-    "apps/overlays/framework", lambda: edit("devices/g0130/app/HbFrameworkOverlay.layers",
+    lambda: edit(layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "LumenPowerOverlay ", ""))
+red("RRO: the HB overlay built from a folder of its own", "devices/g0130: LumenFrameworkOverlay is not built from "
+    "apps/overlays/framework", lambda: edit("devices/g0130/app/LumenFrameworkOverlay.layers",
                                             "include   apps/overlays/framework.layers\n",
                                             "base      devices/g0130/overlays/framework\n"))
 red("own copy: a CEC value in a model's data folder", "devices/g0130/overlays/framework/res/values/zz.xml sets",

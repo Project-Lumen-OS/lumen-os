@@ -21,7 +21,7 @@ import android.util.Log;
  * Extras: port (int 1|2), active (boolean), reason ("session" | "cec_added" | "cec_removed").
  */
 final class ProjectorEvents {
-    private static final String TAG = "Z9xHdmiEvents";
+    private static final String TAG = "LumenHdmiEvents";
     static final String ACTION = "org.lumen.projector.action.HDMI_EVENT";
     static final String RECEIVER = "org.lumen.projector.game.HdmiEventReceiver";
     static final String PERMISSION = "org.lumen.projector.permission.HDMI_EVENT";

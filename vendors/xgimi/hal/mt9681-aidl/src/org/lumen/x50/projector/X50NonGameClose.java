@@ -23,7 +23,7 @@ import java.util.List;
  * CEC list (core ConsoleMatcher, as GameProfile). Only on a model whose stock menu has the game mode row.
  */
 final class X50NonGameClose {
-    private static final String TAG = "X50Game";
+    private static final String TAG = "LumenGame";
     /** The stock player's GmTvManager events (xhplayer utils/TV GMTV_STATUS_GAME, TV_ALLM_STATUS, TV_ALLM_SW_STATUS_CHANGE). */
     static final int EV_GAME = 16, EV_ALLM = 19, EV_ALLM_SWITCH = 20;
     /** The source left ALLM (TV_ALLM_STATUS message). */

@@ -6,10 +6,6 @@ card
   row 3: wide input | small bluetooth | small picture.3d|network
   row 4: wide game | small projection (yields) | small mirroring | small eye
   slider: lamp 1..10, Boost at 11 (hint: paler)
-quick menu (owner 2026-12-07)
-  top: round theme | round edit
-  row 1: wide picture | small lamp | small screen
-  row 2: wide input | small sound | small general
 section keystone  (stock order: settings_tree_product_dapeng projection_screen (G0082 V6.15.62), test/stock/projection_screen.json)
   toggle keystone.realtime
   action keystone.ak_now
@@ -145,18 +141,6 @@ page settings.advanced
   page settings.power_on_off
 page focus.settings
   toggle focus.smart
-page picture.3d_page
-  choice picture.3d [off, sbs, tb, sbs_2d, tb_2d]
-  toggle picture.dble_off_3d
-  toggle picture.native_fps_off_3d
-page connections.hdmi
-  choice hdmi.range [auto, full, limited]
-  choice hdmi.edid [compat, enhanced] ordered
-  screen settings.cec
-  screen settings.hdmi
-page settings.appearance
-  choice settings.menu_side [left, right] ordered
-  choice settings.menu_density [normal, compact]
 popup keystone (rows with a tile of their own left out)
   keystone.realtime
   keystone.fit_now
@@ -184,113 +168,7 @@ popup picture (rows with a tile of their own left out)
   hdmi.range
   hdmi.edid
   picture.aspect
-all settings page picture
-  choice picture.mode [ai, sport, hdr_vivid, color_accuracy, office, performance]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10  hint picture picture_mode
-  slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
-  choice picture.memc [off, low, medium, high] ordered
-  toggle picture.ai_contrast
-  toggle picture.super_res
-  toggle picture.ultra120
-  screen picture.pro
-  action picture.reset
-  page picture.inputs
-  action picture.reset_all
-  page picture.3d_page
-  -- hdmi
-  choice picture.aspect [auto, r4_3, r16_9, original]
-  -- game
-  choice game.mode [off, on, auto] ordered
-  choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr] ordered
-  choice game.allm [signal, device]
-  toggle game.picture_free
-all settings page screen
-  toggle keystone.realtime
-  action keystone.ak_now
-  action keystone.fit_now
-  -- auto_correction
-  toggle keystone.on_power
-  toggle keystone.obstacle
-  toggle keystone.curtain
-  -- line
-  action focus.af_now
-  screen focus.manual
-  page focus.settings
-  screen keystone.rotation
-  action keystone.restore
-  -- line
-  choice projection.mode [auto, table, ceiling]
-  toggle projection.rear  hint picture rear_projection
-  -- eye
-  choice eye [off, on] ordered
-all settings page sound
-  choice sound.enhancement [harman, dts_vx]
-  choice sound.mode [ai, movie, music, sports, karaoke]
-  screen sound.eq
-  toggle sound.leveling
-  toggle sound.earc
-  output page sound.output [auto, speaker, arc, wired, bt, usb]
-    at its bottom sound.format [auto, pcm, passthrough]
-  toggle sound.key_tone
-all settings page connections
-  screen network.wifi
-  -- line
-  toggle network.hotspot
-  screen network.hotspot_name
-  screen network.hotspot_password
-  action network.hotspot_reset
-  -- line
-  tile bluetooth
-  -- source
-  screen source.list
-  page connections.hdmi
-  screen settings.casting
-  tile mirroring
-all settings page general
-  -- language_time
-  screen settings.language
-  screen settings.date_time
-  choice voice.language [system, ru, en, uk, kk, de, fr, es, it, pt, pl, tr, zh, ja, ko, ar]
-  -- power
-  choice settings.power_key [power_menu, sleep]
-  screen settings.sleep_timer
-  -- display_menu
-  page settings.appearance
-  -- remote_voice
-  screen settings.remote
-  screen settings.remote_keys
-  choice settings.gear_key [quick_menu, picture]
-  toggle voice.speak
-  screen voice.key
-  -- apps_devices
-  choice settings.launcher [lumen, classic]
-  screen settings.recents
-  screen settings.parental
-  toggle settings.network_control
-  -- more
-  page settings.advanced
-  -- storage_updates
-  screen settings.storage
-  screen settings.update
-  screen settings.about
-  -- help
-  screen settings.report
-  toggle settings.stats
-  screen settings.licences
-  screen settings.system
-all settings page developer
-  screen signal.panel
-  screen sensors.panel
-  toggle signal.pin
-  choice signal.refresh [normal, fast] ordered
-  info settings.temperature
-  screen settings.diagnostics
-  screen dev.mirror_diag
-  -- system
-  screen settings.ui_resolution
-  screen dev.system_info
-  toggle dev.network_adb
-  screen dev.android
-all settings: picture screen sound connections general developer
+all settings: general keystone picture network source bluetooth sound developer
 keys: gear short quick_menu, gear long game_menu, eye_gear_short restore
 game menu: lat vrr hfr pic dark sr ar snd aim fps
   themes: ps xbox switch pad apple windows computer, CEC detection on

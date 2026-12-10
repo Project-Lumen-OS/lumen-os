@@ -51,7 +51,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * AiSoundEngine (WakeReapply) is the re-apply trigger. Never throws.
  */
 public final class VendorSoundWatch {
-    private static final String TAG = "Z9xSndWatch";
+    private static final String TAG = "LumenSndWatch";
     static final String PROP = "vendor.xgimi.audio.switch.effect";
     private static final String[] AREAS = {
             "/dev/__properties__/u:object_r:vendor_default_prop:s0",

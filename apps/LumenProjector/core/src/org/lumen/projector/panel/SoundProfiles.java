@@ -56,7 +56,7 @@ import org.lumen.projector.hal.SoundProcess;
 public final class SoundProfiles {
     /** Lumen OS 1.0.4: the user turned volume leveling on (Sound page); a profile choice then keeps it. */
     static final String KEY_VOLUME_LEVELING = "volume_leveling";
-    private static final String TAG = "Z9xSound";
+    private static final String TAG = "LumenSound";
 
     /** Order of the "Sound enhancement" choices (labels: Harman Kardon, DTS Virtual:X). */
     static final SoundProfile[] ORDER = {SoundProfile.HARMAN, SoundProfile.DTS};

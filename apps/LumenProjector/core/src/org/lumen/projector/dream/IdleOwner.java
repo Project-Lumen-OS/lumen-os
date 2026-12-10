@@ -56,7 +56,7 @@ import org.lumen.projector.power.StandbyController;
  *  - Lumen OS 1.0.3: Global stay_on_while_plugged_in = 0. This base defaults it to 1 (stay awake on AC,
  *    package "android"), and a projector is always on mains power, so PowerManagerService never reached
  *    the idle time and the screensaver (and the standby after it) never started. SetupWraith's finish
- *    writes it; our first-run (Z9xSetup Finisher) leaves it to this class. Written at every process start
+ *    writes it; our first-run (LumenSetup Finisher) leaves it to this class. Written at every process start
  *    (so once per boot) and when anything changes it, only when it is not 0 already (Developer options
  *    "Stay awake" does not stick: the idle time is ours).
  * Every Secure / Global write runs on "z9x-lamp" and is idempotent; a ContentObserver re-applies the rules
@@ -64,7 +64,7 @@ import org.lumen.projector.power.StandbyController;
  * PowerManagerService's own sleep follows (PowerPolicy's sleep path: lamp off, no STR, power-off).
  */
 public final class IdleOwner {
-    private static final String TAG = "Z9xIdle";
+    private static final String TAG = "LumenIdle";
 
     public static final ComponentName IDLE_DREAM =
             new ComponentName("org.lumen.projector", "org.lumen.projector.dream.StandbyIdleDream");

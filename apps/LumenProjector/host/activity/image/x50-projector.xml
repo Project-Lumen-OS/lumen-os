@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- X50 image (devices/g0111/image/compose_x50.sh): runtime Bluetooth permissions of org.lumen.x50.projector
-     (apps/X50Projector, the remote pairing merged from X50Remote), granted at first boot so it can scan for and bond
+     (apps/LumenProjector, the remote pairing merged from X50Remote), granted at first boot so it can scan for and bond
      the XGIMI remote before anyone can answer a dialog (the remote is the only input device). -->
 <exceptions>
     <exception package="org.lumen.x50.projector">

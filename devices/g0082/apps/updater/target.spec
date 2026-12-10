@@ -3,7 +3,7 @@
 # src/org/lumen/updater/Target.java from it (gen apps/updater/tools/UpdaterTarget.java). Data only.
 doc The Z9X (G0082) facts of the shared updater (apps/core/lumen-updater, UpdateTarget): the ro.z9x.* properties,
 doc wire id z9x, the published no-Google edition on the channel tag z9x with its beta file beside it, the Z9X install
-doc guide, update_engine into the other slot behind the Z9X boot gate (tools/ota/image/z9x_ota.sh).
+doc guide, update_engine into the other slot behind the Z9X boot gate (tools/ota/image/lumen_ota_v1.sh).
 channel_tag z9x
 props ro.z9x
 device z9x

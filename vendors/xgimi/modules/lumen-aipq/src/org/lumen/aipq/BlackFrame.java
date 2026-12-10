@@ -173,7 +173,11 @@ public final class BlackFrame {
         }
     }
 
-    /** The option as the family's store keeps it (null: reads off, takes nothing). */
+    /**
+     * The option as the family's store keeps it (null: reads off, takes nothing). Off by default (2026-12-10: «По
+     * дефолту выкл»): nothing stored reads off, as on a new install. The only writer is the menu row ({@link #set}), so
+     * a stored value is always the user's own choice and nothing here ever changes it at an app start.
+     */
     public static final class Option {
         private final PictureHold.Store store;
 

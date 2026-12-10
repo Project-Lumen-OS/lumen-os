@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Focus motor of the XGIMI Play 6, on the "p6-motor" thread (Hal.motorWorker, created on first use). A
- * fork of Z9xProjector MotorController.java (tools/play6/forks.tsv): the same rules, on the Play 6 client
+ * fork of LumenProjector MotorController.java (tools/play6/forks.tsv): the same rules, on the Play 6 client
  * (Play6Gmpf.manualFocus, IGmpf 300 with 17 / 1 / 0 / 2 only, Note C) and behind the Hal facade's start
  * gate (nothing moves before Hal.isReady()). Stock FocusAdjust sends the same four values.
  *
@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
  * One instance per process ({@link #get}); without a manual focus nothing of it exists (no thread).
  */
 final class MotorController {
-    private static final String TAG = "P6Motor";
+    private static final String TAG = "LumenMotor";
     static final String KEY_MOVING = "manual_moving";
     private static final long WATCHDOG_MS = 700;
     private static final long STOP_RETRY_MS = 200;

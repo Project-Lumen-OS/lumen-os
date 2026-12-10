@@ -7,7 +7,7 @@
 The checker passes a zip of Stored entries with desc.txt first and one part0/audio.wav (PCM 16 bit 48 kHz stereo,
 2.0 to 3.5 s) and refuses a deflated entry, no sound, a mono or 44.1 kHz or too long sound, a second sound, desc.txt
 not first, and (with a base) changed or missing frames. The recipe guard: every descriptor on the shared X50 family
-steps (G0111, G0100, TITAN H0061 to H0063) and the RS30 lists Lumen Setup (Z9xSetup) in apps, ships
+steps (G0111, G0100, TITAN H0061 to H0063) and the RS30 lists Lumen Setup (LumenSetup) in apps, ships
 platform/image/bootanimation.zip and runs the checker, and the X50 steps place both over the base's 1.0.9 copies.
 """
 import os
@@ -127,7 +127,7 @@ class Recipes(unittest.TestCase):
     def test_every_model_ships_setup_and_the_sounding_animation(self):
         for c in self.family() + ["g0155", "g0170"]:
             d = conf(c)
-            self.assertIn("Z9xSetup", d["apps"].split(), "%s: Lumen Setup (Z9xSetup) not in apps=" % c)
+            self.assertIn("LumenSetup", d["apps"].split(), "%s: Lumen Setup (LumenSetup) not in apps=" % c)
             self.assertIn("platform/image/bootanimation.zip", d["overlays"].split(), "%s: no bootanimation.zip" % c)
             self.assertIn("tools/brand/bootanim_check.py", d["tools"].split(), "%s: no bootanim_check.py" % c)
 
@@ -135,14 +135,14 @@ class Recipes(unittest.TestCase):
         rows = [ln.rstrip("\n").split("\t") for ln in open(os.path.join(G, self.X50_STEPS), encoding="utf-8")
                 if ln.strip() and not ln.startswith("#")]
         ops = {tuple(r[1:4]) for r in rows if len(r) >= 4}
-        self.assertIn(("place", "stage/Z9xSetup.apk", "{sys}/priv-app/Z9xSetup/Z9xSetup.apk"), ops)
+        self.assertIn(("place", "stage/LumenSetup.apk", "{sys}/priv-app/LumenSetup/LumenSetup.apk"), ops)
         self.assertIn(("place", "bootanimation.zip", "{sys}/product/media/bootanimation.zip"), ops)
-        self.assertTrue(any(r[1:3] == ["cleanup", "{sys}/priv-app/Z9xSetup/oat"] for r in rows), "Setup oat not removed")
+        self.assertTrue(any(r[1:3] == ["cleanup", "{sys}/priv-app/LumenSetup/oat"] for r in rows), "Setup oat not removed")
         self.assertTrue(any(r[1:4] == ["run", "bootanim_check.py", "{in}/bootanimation.zip"] for r in rows))
         need = {x for r in rows if r[1] == "need" for x in r[2:]}
-        self.assertTrue({"stage/Z9xSetup.apk", "bootanimation.zip", "bootanim_check.py"} <= need)
+        self.assertTrue({"stage/LumenSetup.apk", "bootanimation.zip", "bootanim_check.py"} <= need)
         info = [r for r in rows if r[1] == "info" and r[2] == "STAGE_INFO.txt"][0]
-        self.assertTrue(any(re.match(r"setup=system/priv-app/Z9xSetup/Z9xSetup\.apk @sha\(stage/Z9xSetup\.apk\)$", x)
+        self.assertTrue(any(re.match(r"setup=system/priv-app/LumenSetup/LumenSetup\.apk @sha\(stage/LumenSetup\.apk\)$", x)
                             for x in info), "STAGE_INFO has no setup row")
         self.assertTrue(any(x.startswith("bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)")
                             for x in info), "STAGE_INFO has no bootanim row")

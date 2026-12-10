@@ -34,7 +34,7 @@ import org.lumen.ui.theme.Theme;
  * (Generic.kl's 116 / 152 POWER stay: harmless while awake, config_shortPressOnPowerBehavior 0). Only the
  * factory remotes (9999_0666, 9999_0777) keep KEYCODE_POWER. A system KEYCODE_POWER (factory remotes,
  * a phone remote app's POWER, KEYCODE_TV_POWER which PhoneWindowManager turns into POWER on leanback)
- * does NOTHING on a short press while Android is awake (Z9xFrameworkKeysOverlay v6.5:
+ * does NOTHING on a short press while Android is awake (LumenFrameworkOverlay v6.5:
  * config_shortPressOnPowerBehavior 0), also during our standby, so it can never hand standby over to
  * a display-off sleep; its long press still opens the system power menu and from a real sleep it
  * still wakes. Volume keys during standby: STREAM_MUSIC is re-muted (StandbyController volume watch).
@@ -70,7 +70,7 @@ import org.lumen.ui.theme.Theme;
  * press acts (a person pressing power "to wake" a black picture must not put it back to sleep).
  */
 public final class PowerKey {
-    private static final String TAG = "Z9xPowerKey";
+    private static final String TAG = "LumenPowerKey";
     public static final int KEYCODE = KeyEvent.KEYCODE_STB_POWER;   // 179
     /** Hold time for the power menu (~7 framework repeats). Stock XGIMI used ~1.35 s; tune on device. */
     static final long LONG_PRESS_MS = 700;
@@ -295,8 +295,8 @@ public final class PowerKey {
          * TODO(v6.2 power-off auto-boot): stock analysis found the likely cause (the PM-domain
          * hardware watchdog of wdt-mt5896.ko keeps running after "reboot: Power down" because
          * nothing opened /dev/watchdog0), but it is NOT proven on the device yet.
-         * Its proposed fix lives in the image, not here: /system/etc/init/z9x_poweroff.rc
-         * ("on shutdown" -> z9x_poweroff.sh, magic close of /dev/watchdog0 only when sys.powerctl
+         * Its proposed fix lives in the image, not here: /system/etc/init/lumen_poweroff.rc
+         * ("on shutdown" -> lumen_poweroff.sh, magic close of /dev/watchdog0 only when sys.powerctl
          * starts with "shutdown"; kill switch persist.z9x.poweroff.wdtstop=0). It keys on
          * sys.powerctl, so this normal shutdown call is all the app has to do. Until that test
          * passes the projector may still power itself back on after a power-off.

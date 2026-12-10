@@ -31,7 +31,7 @@ import java.util.List;
  * attributes.
  */
 final class SpdifOff {
-    private static final String TAG = "Z9xSpdifOff";
+    private static final String TAG = "LumenSpdifOff";
 
     private SpdifOff() {}
 

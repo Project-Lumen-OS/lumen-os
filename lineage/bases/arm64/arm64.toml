@@ -7,12 +7,19 @@
 #            libcodec2_vndk with it; the RS30 base builds it in)
 #   hdmi     the stock XGIMI eARC link and HDMI standby (the images swapped a patched services.jar into the old base)
 #   wifi     the Wi-Fi Direct supplicant v3 calls (the images placed a separately built Wi-Fi APEX over the old base)
+#   bt       the Bluetooth fixes of every model: a controller Hardware Error restarts the process without an abort,
+#            pairing a device without a name or class no longer stops Bluetooth (not bt-sbc48k: that one is for
+#            audio HALs that feed A2DP at 48 kHz without resampling, the Play 6 line)
+#   settings the TvSettings fixes of every model (the Ads row only with a screen for it, Add account without a picker);
+#            its TvSettings dex is the one the second chain of tools/base_patch/patches.tsv is written for
+#   adb      system_ext asks for adb authorization as stock (the GSI's gsi_system_ext.prop turned it off and so put
+#            persist.sys.usb.config=adb there; every arm64 image's product file said 1 / none over it)
 # uffd GC stays the GSI default: every arm64 model's kernel has CONFIG_USERFAULTFD=y (x50_kconfig.py checks the X50's).
 
 [base]
 product = 'gsi_tv_arm64'
 targets = 'systemimage'
-patches = 'tvinput codec2 hdmi wifi'
+patches = 'tvinput codec2 hdmi wifi bt settings adb'
 dexpreopt = 'boot-and-system-server'
 uffd_gc = ''
 out = 'separate'

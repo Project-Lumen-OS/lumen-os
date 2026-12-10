@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen OS: /system/etc/permissions/privapp-permissions-store.xml (0644, root:root, system_file).
+     org.lumen.store (Lumen Store, apps/store) lives in /system/priv-app/LumenStore, platform-signed. The rows are the
+     privileged permissions its manifest requests (tools/build/check_privapp.py gen writes the same rows into
+     privapp-permissions-lumen.xml on the recipes that generate their list; this file is for the recipes that place
+     fixed lists: the HB and the Play 6, whose vendor enforces the allow-lists). -->
+<permissions>
+    <privapp-permissions package="org.lumen.store">
+        <!-- PackageInstaller sessions without a prompt: install and update of Lumen-signed modules -->
+        <permission name="android.permission.INSTALL_PACKAGES" />
+        <!-- removal of a module the user takes off -->
+        <permission name="android.permission.DELETE_PACKAGES" />
+        <!-- MediaSessionManager.getActiveSessions: no automatic update while something plays -->
+        <permission name="android.permission.MEDIA_CONTENT_CONTROL" />
+    </privapp-permissions>
+</permissions>

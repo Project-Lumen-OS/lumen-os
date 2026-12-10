@@ -6,7 +6,7 @@ import org.lumen.hdmi.EdidModes;
 /**
  * The HDMI and sound calls of the X50 vendor HAL (implemented by {@link Gmpf}, faked by test/HdmiAudioTest). Plain Java,
  * no Android type. Every method is one stock X50 call with stock values; the stock caller of each is in
- * devices/g0111/research/allowed_x50projector.tsv (rows marked x50-hdmi) and the design notes.
+ * devices/g0111/research/allowed_lumenprojector.tsv (rows marked x50-hdmi) and the design notes.
  */
 interface HdmiHal {
     /**

@@ -5,14 +5,14 @@ import android.content.Context;
 
 /**
  * What the Play 6 HIDL family answers where a core class its recipe takes asks its family
- * (the core list devices/dragon_healthy/app/Play6Projector.aipq). It has
+ * (the core list devices/dragon_healthy/app/LumenProjector.aipq). It has
  * the members of those core classes; the other members of the gmpf families' Family join with the next folds.
  */
 public final class Family {
     private Family() {}
 
     /** The prefix of the core classes' log tags on this family. */
-    public static final String TAG_PREFIX = "P6";
+    public static final String TAG_PREFIX = "Lumen";
     /** The prefix of the core classes' thread names and preference files on this family. */
     public static final String THREAD_PREFIX = "p6";
 
@@ -217,7 +217,7 @@ public final class Family {
         long now = android.os.SystemClock.elapsedRealtime();
         boolean newRun = sAkLastAt < 0 || now - sAkLastAt > AK_RUN_GAP_MS;
         sAkRunEvents = newRun ? 1 : sAkRunEvents + 1;
-        android.util.Log.i("P6Focus", "AK event type=" + type + (value == null || value.isEmpty() ? "" : " value=" + value)
+        android.util.Log.i("LumenFocus", "AK event type=" + type + (value == null || value.isEmpty() ? "" : " value=" + value)
                 + (newRun ? " (new run)" : " (+" + (now - sAkLastAt) + " ms, #" + sAkRunEvents + ")"));
         sAkLastAt = now;
         return false;

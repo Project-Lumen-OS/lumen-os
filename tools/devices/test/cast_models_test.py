@@ -77,7 +77,7 @@ def main():
         ("an unknown cast key", "devices/g0130/cast.conf", "mirror_4k=1", "mirror_4k=1\nhdcp=1"),
         ("a bad 4K flag", "devices/g0082/cast.conf", "mirror_4k=1", "mirror_4k=yes"),
         ("an HB recipe without the sink", "devices/g0130/build.conf", " LumenMiracast ", " "),
-        ("a TITAN recipe without AirPlay", vp("lines/titan/titan.build.conf"), " Z9xAirPlay ", " "),
+        ("a TITAN recipe without AirPlay", vp("lines/titan/titan.build.conf"), " LumenAirPlay ", " "),
         ("an X50 recipe without the P2P overlay", xu, " LumenWifiP2pOverlay ", " "),
         ("a recipe without the sink permissions", vp("lines/rs30/rs30.build.conf"),
          " platform/image/etc/privapp-permissions-lumen-miracast.xml", ""),

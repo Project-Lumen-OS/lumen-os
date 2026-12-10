@@ -17,7 +17,7 @@ mode= / need= options) with the fake files' hashes.
         --alt: those members are the alt= firmware's copies (<path>.alt, or <path>.alt.<FW> with --altfw FW)
     x50_fixture.py stock FILES_DIR ALLOW OUT_DIR ROOT [--drop PATH] [--corrupt PATH] [--symlink PATH] [--no-apex]
                    [--alt PATH[,PATH]] [--altfw FW]
-        a fake stock slot for the trial-run path of release/ota/image/z9x_blobs.sh: OUT_DIR/system.tar and
+        a fake stock slot for the trial-run path of release/ota/image/lumen_blobs.sh: OUT_DIR/system.tar and
         OUT_DIR/system_ext.tar stand for the stock partitions (the test's mount stub extracts them), each file at
         its stock source path (system-as-root: system/...), the stock VNDK APEX system/apex/
         com.android.vndk.current.apex as a zip whose stored apex_payload.img is a tar of the /apex/... files, and

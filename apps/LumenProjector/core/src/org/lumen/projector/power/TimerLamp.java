@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * "z9x-powerui". Everything wrapped: the persistent process must never crash.
  */
 public final class TimerLamp {
-    private static final String TAG = "Z9xTimerLamp";
+    private static final String TAG = "LumenTimerLamp";
     private static final String PREFS = "z9x_timer_lamp";
     private static final String K_SAVED = "saved";
     private static final String K_TARGET = "target";

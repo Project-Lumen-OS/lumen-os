@@ -557,7 +557,7 @@ final class GmModel {
     static final String[] FRAME_THEMES = {TH_PS, TH_XBOX, TH_SWITCH, TH_PAD};
     /** CEC vendor id of Sony (ConsoleMatcher.VENDOR_SONY): a PS5 that sends no name. */
     static final int VENDOR_SONY = 0x080046;
-    /** IEEE blocks of Microsoft and Nintendo (Z9xTvInput Brands): only for a device without a real name. */
+    /** IEEE blocks of Microsoft and Nintendo (LumenTvInput Brands): only for a device without a real name. */
     static final int[] VENDORS_MICROSOFT = {0x0050F2, 0x000D3A, 0x002248, 0x7C1E52, 0x985FD3};
     static final int[] VENDORS_NINTENDO = {0x0009BF, 0x0017AB, 0x001F32};
 
@@ -589,7 +589,7 @@ final class GmModel {
         }
     }
 
-    /** HdmiUtils default names of the framework's CEC list (Z9xTvInput Brands.PLACEHOLDER): not a device name. */
+    /** HdmiUtils default names of the framework's CEC list (LumenTvInput Brands.PLACEHOLDER): not a device name. */
     private static final java.util.regex.Pattern PLACEHOLDER = java.util.regex.Pattern.compile(
             "(?i)(tv|audio|audiosystem|secondary_tv|(playback|recorder|tuner|audio|backup|reserved)[_ ]\\d+)");
 

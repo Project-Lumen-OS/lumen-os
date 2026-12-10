@@ -38,6 +38,21 @@ public final class FrameStats {
         this.pixels = pixels;
     }
 
+    /**
+     * The level of the brightest {@code perTenThousand} parts per ten thousand of the scene (5 = 0.05 %, the bright area
+     * a TITAN's DBLE counts, FenceMan's measurement): the middle code of the histogram bin where that share is reached
+     * from the top, 0..255; 0 for an empty scene.
+     */
+    public int bright(int perTenThousand) {
+        long need = Math.max(1L, (long) pixels * Math.max(0, perTenThousand) / 10000L);
+        long n = 0;
+        for (int b = BINS - 1; b >= 0; b--) {
+            n += hist[b];
+            if (n >= need) return b * 8 + 4;
+        }
+        return 0;
+    }
+
     /** One frame for host tests: a flat picture of one luma code over {@code rows} rows. */
     public static FrameStats flat(int luma, int rows) {
         int[] h = new int[BINS];

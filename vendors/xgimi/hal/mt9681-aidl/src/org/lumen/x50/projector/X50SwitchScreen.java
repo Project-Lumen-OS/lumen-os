@@ -18,7 +18,7 @@ import java.nio.file.Files;
  * HdmiSource calls {@link #onSwitch} right before every TV 3, the GmTvManager event sink {@link #onTvEvent}.
  */
 final class X50SwitchScreen {
-    private static final String TAG = "X50Hdmi";
+    private static final String TAG = "LumenHdmi";
     static final String CONFIG = "/mnt/vendor/xgimiconfig";
 
     private static volatile SwitchBlank sRule = new SwitchBlank(false);

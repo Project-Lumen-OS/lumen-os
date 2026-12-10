@@ -8,7 +8,7 @@ import org.lumen.projector.panel.Play6MenuGates;
 
 /** Play 6 HAL reads the menu sections check right before a write (p6-hal). */
 public final class Play6HalReads {
-    private static final String TAG = "P6Menu";
+    private static final String TAG = "LumenMenu";
 
     private Play6HalReads() {}
 

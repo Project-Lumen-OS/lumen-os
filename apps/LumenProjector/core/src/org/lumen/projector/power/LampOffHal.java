@@ -20,7 +20,7 @@ import java.util.function.Consumer;
  * app: the menu row, the key receiver and the sleep paths all use {@link #get}.
  */
 public final class LampOffHal implements LampOff.Light {
-    private static final String TAG = "Z9xLampOff";
+    private static final String TAG = "LumenLampOff";
     private static final LampOffHal LIGHT = new LampOffHal();
 
     private LampOffHal() {}

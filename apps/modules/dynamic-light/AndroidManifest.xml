@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dynamic laser (org.lumen.module.dynamiclight, apps/modules/dynamic-light): the software EBL option "Dynamic laser
+  (beta)" as a Lumen Store module. Preinstalled in every
+  MT9681 image (X50 Ultra, Ultra Max, TITAN, RS30, MIRA 4K, AURA 3 Max), so nobody who had the option loses it: the
+  image signs it with the model's platform key and the Store updates it per model like the other Lumen apps. It holds
+  no code: its rows asset says it serves the menu row picture.dynamic_light, Lumen Core then shows that row where it
+  always was and runs the rule (frame capture and light are Core calls of the projector app); the stored choice stays
+  the projector's, off by default as before. Removed (Store or a model without it): no row, no rule, stock light.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.dynamiclight"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/lumen_m_dynamic_light"
+        android:allowBackup="false"
+        android:hasCode="false"
+        android:supportsRtl="true" />
+</manifest>

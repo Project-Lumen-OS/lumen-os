@@ -6,14 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -54,77 +49,6 @@ public final class MenuSpecTest {
             open.clear();
         }
         return out;
-    }
-
-    /**
-     * The simple menu (2026-12-07, every model): All settings is Picture, Screen and focus, Sound, Connections,
-     * System and For developers in this order; each row stands once in its tree (Focus, Projection, Brightness and Eye
-     * protection only once); the rare rows live on their fold pages only; every row and tile of the old menu (every
-     * section page, every page, every card tile and slider of layout D) is still in the tree or on the quick menu; the
-     * quick menu a user who never edits sees is two rows with All settings on them.
-     */
-    static void simpleMenu(String dev, MenuProfile p, MenuSpec m) {
-        List<String> rail = Arrays.asList(MenuSpec.PICTURE, MenuSpec.SCREEN, MenuSpec.SOUND, MenuSpec.CONNECTIONS,
-                MenuSpec.GENERAL, MenuSpec.DEVELOPER);
-        int last = -1;
-        for (String a : m.allSettings) {
-            int i = rail.indexOf(a);
-            check(i > last, dev + ": All settings page " + a + " is not in the simple rail order " + m.allSettings);
-            last = Math.max(last, i);
-        }
-        check(m.allSettings.contains(MenuSpec.GENERAL), dev + ": no System page");
-        Map<FeatureId, Integer> seen = new LinkedHashMap<>();
-        for (String a : m.areas.keySet()) for (FeatureId f : m.areaRowsOf(a)) count(f, m, seen);
-        for (Map.Entry<FeatureId, Integer> e : seen.entrySet()) {
-            check(e.getValue() == 1, dev + ": " + e.getKey() + " stands " + e.getValue() + " times in All settings");
-            FeatureId fold = MenuSpec.foldOf(e.getKey());
-            check(fold == null || m.pageRowsOf(fold).contains(e.getKey()), dev + ": " + e.getKey() + " is not on its page " + fold);
-        }
-        for (String a : m.areas.keySet()) {
-            for (FeatureId f : m.areaRowsOf(a)) {
-                FeatureId fold = MenuSpec.foldOf(f);
-                check(fold == null || !m.pages.containsKey(fold), dev + ": " + f + " on page " + a + " beside its page " + fold);
-            }
-        }
-        Set<FeatureId> now = new HashSet<>(seen.keySet());
-        for (FeatureId f : seen.keySet()) if (f.kind == FeatureKind.TILE) now.addAll(m.rowsOf(f.id));   // a tile's row opens its page
-        Set<String> quick = new HashSet<>();
-        for (MenuSpec.Tile t : m.quickRound) quick.add(t.id);
-        for (List<MenuSpec.Tile> row : m.quickRows) {
-            for (MenuSpec.Tile t : row) {
-                quick.add(t.id);
-                if (t.feature != null) now.add(t.feature);
-                now.addAll(m.rowsOf(t.id));                            // a section tile's popup, the light level's page
-            }
-        }
-        Set<FeatureId> old = new LinkedHashSet<>();
-        for (String sec : m.sections.keySet()) for (FeatureId f : m.rowsOf(sec)) collect(f, m, old);
-        List<MenuSpec.Tile> card = new ArrayList<>(m.round);
-        for (List<MenuSpec.Tile> row : m.rows) card.addAll(row);
-        card.addAll(m.sliders);
-        for (MenuSpec.Tile t : card) {
-            if (t.feature != null) old.add(t.feature);
-            if (t.orElse != null && FeatureId.known(t.orElse) != null) old.add(FeatureId.known(t.orElse));
-        }
-        for (FeatureId f : old) {
-            boolean viaSection = f.kind == FeatureKind.TILE && m.hasSection(f.id) && now.containsAll(m.rowsOf(f.id));
-            check(now.contains(f) || viaSection, dev + ": " + f + " of the old menu is nowhere in the simple menu");
-        }
-        check(m.quickRows.size() <= 2 && quick.contains(MenuSpec.GENERAL) && quick.contains(MenuSpec.THEME),
-                dev + ": the quick menu is not two rows with All settings " + quick);
-        int tiles = 0;
-        for (List<MenuSpec.Tile> row : m.quickRows) tiles += row.size();
-        check(tiles <= 6, dev + ": the quick menu has " + tiles + " tiles");
-    }
-
-    private static void count(FeatureId f, MenuSpec m, Map<FeatureId, Integer> seen) {
-        seen.merge(f, 1, Integer::sum);
-        if (m.pages.containsKey(f)) for (FeatureId r : m.pageRowsOf(f)) count(r, m, seen);
-    }
-
-    private static void collect(FeatureId f, MenuSpec m, Set<FeatureId> out) {
-        if (!out.add(f)) return;
-        if (m.pages.containsKey(f)) for (FeatureId r : m.pageRowsOf(f)) collect(r, m, out);
     }
 
     /** The profile text without one feature (and its hint line entry). */
@@ -225,7 +149,7 @@ public final class MenuSpecTest {
             }
             // owner option B 2026-11-26: General is the first page of All settings, Send a problem report opens its last
             // group (Help), picture off has no row there but stays in the quick menu editor
-            simpleMenu(dev, p, dm);
+            check(MenuSpec.GENERAL.equals(dm.allSettings.get(0)), dev + ": General is not the first page " + dm.allSettings);
             List<MenuSpec.Group> gen = dm.sections.get(MenuSpec.GENERAL);
             MenuSpec.Group help = gen == null ? null : gen.get(gen.size() - 1);
             check(!p.has(FeatureId.SETTINGS_REPORT) || help != null && MenuSpec.HELP.equals(help.header)
@@ -421,9 +345,7 @@ public final class MenuSpecTest {
         // a section whose rows all have tiles of their own: no section tile (an empty popup), All settings keeps it
         MenuSpec tiled = MenuSpec.of(MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"keystone.ak_now\": {}, \"zoom\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"));
         check(tiled.hasSection("keystone") && !tiled.popups.containsKey("keystone") && !tiled.hasTile("keystone")
-                && tiled.hasTile("keystone.ak_now") && tiled.hasTile("zoom") && tiled.allSettings.contains(MenuSpec.SCREEN)
-                && tiled.areaRowsOf(MenuSpec.SCREEN).contains(FeatureId.KEYSTONE_AK_NOW)
-                && tiled.allSettings.equals(java.util.Arrays.asList(MenuSpec.SCREEN, MenuSpec.GENERAL)),   // no empty page
+                && tiled.hasTile("keystone.ak_now") && tiled.hasTile("zoom") && tiled.allSettings.contains("keystone"),
                 "tiled-only section: tile or All settings wrong " + cardIds(tiled) + " " + tiled.allSettings);
         // both zoom candidates: the slot shows the first, so the second stays a popup row (reached once)
         MenuSpec both = MenuSpec.of(MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"keystone.manual\": {}, \"zoom\": {}, \"zoom.digital\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"));
@@ -756,9 +678,8 @@ public final class MenuSpecTest {
         List<MenuSpec.Group> g = m.popups.get(MenuSpec.NETWORK);
         check(g != null && g.size() == 2 && g.get(0).header == null && MenuSpec.LINE.equals(g.get(1).header),
                 "hotspot: a line parts Wi-Fi from the hotspot rows");
-        // the simple menu (2026-12-07): Wi-Fi and the hotspot rows stand on the Connections page of All settings
-        check(m.allSettings.contains(MenuSpec.CONNECTIONS) && m.areaRowsOf(MenuSpec.CONNECTIONS).contains(FeatureId.NETWORK_WIFI)
-                && m.areaRowsOf(MenuSpec.CONNECTIONS).contains(FeatureId.NETWORK_HOTSPOT), "hotspot: Wi-Fi and the hotspot on Connections");
+        // the stock 1.3.38 rail (X50 live audit 2026-11-24): Network is a category of All settings too
+        check(m.allSettings.contains(MenuSpec.NETWORK), "hotspot: Network is a category of All settings (stock rail)");
         check("Lumen Z9X".equals(z.text(FeatureId.NETWORK_HOTSPOT, "name")) && "ap0".equals(z.text(FeatureId.NETWORK_HOTSPOT, "iface")),
                 "hotspot: the Z9X default name and AP interface");
         for (FeatureId f : MenuSpec.HOTSPOT_ROWS) check(MenuSpec.module(f), "hotspot: " + f + " is a module row");

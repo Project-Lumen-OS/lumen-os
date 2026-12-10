@@ -296,7 +296,7 @@ public final class DynamicBlackTest {
         }
         ok("the firmware guard checks the guarded hash", gmpf.contains("String h = guardedHash(i);")
                 && gmpf.contains("if (!f.on(h)) throw new IllegalStateException("));
-        String allowed = read(gsi, "devices/g0111/research/allowed_x50projector.tsv");
+        String allowed = read(gsi, "devices/g0111/research/allowed_lumenprojector.tsv");
         for (String row : new String[]{"DisplayManager\t173\t", "DisplayManager\t175\t", "DisplayManager\t233\t",
                 "DisplayManager\t234\t", "DisplayManager\t235\t", "GmTvManager\t204\t"}) {
             String line = Arrays.stream(allowed.split("\n")).filter(l -> l.startsWith(row)).findFirst().orElse("");

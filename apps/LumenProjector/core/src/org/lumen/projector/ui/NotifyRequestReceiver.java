@@ -16,7 +16,7 @@ import android.util.Log;
  * cut to {@link #MAX_LEN} characters. Main thread, cheap.
  */
 public final class NotifyRequestReceiver extends BroadcastReceiver {
-    private static final String TAG = "Z9xNotify";
+    private static final String TAG = "LumenNotify";
     public static final String ACTION = "org.lumen.projector.action.NOTIFY";
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_DESCRIPTION = "description";

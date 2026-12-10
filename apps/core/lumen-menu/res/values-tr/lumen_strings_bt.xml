@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Cihaz bulunamadı</string>
     <string name="lumen_m_bt_pairing">Eşleniyor…</string>
     <string name="lumen_m_bt_abs_volume">Bluetooth mutlak ses seviyesi</string>
+    <string name="lumen_m_bt_pair_request">%1$s, Bluetooth eşlemesi istiyor</string>
+    <string name="lumen_m_bt_pair_confirm">Aşağıdaki eşleme kodunun %1$s cihazında göründüğünü onaylayın</string>
+    <string name="lumen_m_bt_pair_type">Aşağıdaki eşleme kodunu cihaza girin ve ardından Enter tuşuna basın</string>
+    <string name="lumen_m_bt_pair">Eşle</string>
 </resources>

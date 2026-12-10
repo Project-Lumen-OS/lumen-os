@@ -24,7 +24,7 @@ import org.lumen.projector.Hal;
  * no-STR path.
  */
 final class VendorSleep {
-    private static final String TAG = "Z9xPower";
+    private static final String TAG = "LumenPower";
     static final long HOLD_MS = 10_000L;
     /** {@link #beforeSleep} waits at most this long for the vendor's answer (stock: a synchronous call in goToSleep). */
     static final long BEFORE_WAIT_MS = 2_000L;

@@ -72,7 +72,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Hal.addConnectedListener hooks run (PowerPolicy: re-check the lamp).
  */
 final class HalController {
-    private static final String TAG = "Z9xHal";
+    private static final String TAG = "LumenHal";
 
     private static final long CONNECT_MAX_MS = 120_000, CONNECT_POLL_MS = 500;
     private static final long UNLOCK_MAX_MS = 300_000, UNLOCK_POLL_MS = 500;
@@ -180,6 +180,7 @@ final class HalController {
         // binder thread (oneway callback): only post.
         this.client = new GmpfClient((type, value) -> Ui.main().post(() -> dispatchEvent(type, value)));
         this.motor = new MotorController(app, client, state, kstInFlight);
+        AfCardOverlay.install(new ControllerAfCardHost(this));   // the one autofocus card answers through this controller
     }
 
     MotorController motor() { return motor; }

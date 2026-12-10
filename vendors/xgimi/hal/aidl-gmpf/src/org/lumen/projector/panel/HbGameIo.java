@@ -36,7 +36,7 @@ import static org.lumen.projector.utils.KstFrames.isFullFrame;
  * empty and a write is refused (module request: hide them by profile game_menu.items, REQUESTS-hb.md).
  */
 public final class HbGameIo implements GameMenu.Io {
-    private static final String TAG = "HbGameIo";
+    private static final String TAG = "LumenGameIo";
     private static final long SPEED_WAIT_MS = 6_000, SPEED_POLL_MS = 100, AFTER_SPEED_MS = 200, TOP_SPEED_WAIT_MS = 10_000;
     private static final long READ_BACK_MS = 1_500, READ_BACK_POLL_MS = 150;
     private final Context app;

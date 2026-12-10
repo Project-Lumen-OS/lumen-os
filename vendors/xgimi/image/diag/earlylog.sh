@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS DIAG images only (never in a release image): boot log on a USB stick from the very start
 # of the boot, for a boot that never reaches 'on boot' (no adb, no z9x_diag). Started at 'on init' by
-# z9x_earlylog.rc. It loads the USB host modules itself (the vendor loads them only at
+# lumen_earlylog.rc. It loads the USB host modules itself (the vendor loads them only at
 # load_bpf_programs on the Z9X; a device image whose vendor loads more of them later in the boot adds
 # /system/etc/xgimi/earlylog_usb.sh, sourced in every round with $K), mounts the first FAT/exFAT stick and writes ONLY into
 # <stick>/lumen_os_diag_logs/early/boot_N/ (N = 1..40; nothing else on the stick is read, changed or deleted).

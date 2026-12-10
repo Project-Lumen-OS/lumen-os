@@ -8,7 +8,7 @@ set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
 if [ -f "$(dirname "$0")/../../../core.features" ]; then
   G=$(cd "$(dirname "$0")/../../../../.." && pwd); mkdir -p "$G/build"; A=$(mktemp -d "$G/build/hbt.XXXXXX")
-  python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0130 --app HbProjector --out "$A" --quiet
+  python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0130 --app LumenProjector --out "$A" --quiet
   rc=0; LUMEN_GSI=$G sh "$A/test/$(basename "$(dirname "$0")")/run.sh" || rc=$?; rm -rf "$A"; exit $rc
 fi
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -16,7 +16,7 @@ HERE=$(cd "$(dirname "$0")/../.." && pwd)
 # folder two levels up
 GSI=${LUMEN_GSI:-$(cd "$HERE/../.." && pwd)}
 T=$HERE/test/power
-# StrGate has no HB copy: run from apps/HbProjector (not the assembled tree), take the file the recipe takes
+# StrGate has no HB copy: run from apps/LumenProjector (not the assembled tree), take the file the recipe takes
 SRC=$HERE/src/org/lumen/projector/power/StrGate.java
 [ -f "$SRC" ] || SRC=$GSI/apps/LumenProjector/core/src/org/lumen/projector/power/StrGate.java
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}

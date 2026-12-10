@@ -111,7 +111,7 @@ def main():
     print("publish (first time): gh release create play6 --repo %s --prerelease --latest=false "
           "--title 'Lumen OS for XGIMI Play 6' --notes-file NOTES.md %s %s.sig %s" % (a.repo, out, out, a.package))
     print("publish (later):      gh release upload play6 --repo %s --clobber %s %s.sig %s" % (a.repo, out, out, a.package))
-    print("then check:           gh api repos/%s/releases/latest --jq .tag_name   (must stay a v1.x Z9X tag)" % a.repo)
+    print("then check:           gh api repos/%s/releases/latest --jq .tag_name   (unchanged: no tool moves Latest)" % a.repo)
 
 
 if __name__ == "__main__":

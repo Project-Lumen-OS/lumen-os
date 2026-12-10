@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mutation check of the X50 family model table (vendors/xgimi/modules/lumen-hal GmpfModel / GmpfHash) and its two users,
-# X50EyeGuard (Device, Gmpf) and X50Projector (Gmpf, its remote pairing starts behind App.isX50 since lumen-remote):
+# LumenEyeGuard (Device, Gmpf) and LumenProjector (Gmpf, its remote pairing starts behind App.isX50 since lumen-remote):
 # each edit below lets one model's image run on another
 # model, gives a model another model's interface hash rule, or ignores ro.xgimi.modelname; the host suites of both apps
 # (vendors/xgimi/apps/eyeguard/test/run.sh, apps/LumenProjector/host/activity/test/run.sh) must turn red on each, and pass unmutated.
@@ -24,7 +24,7 @@ setup() {
   done
   for a in "$G"/apps/*; do [ -e "$W/t/apps/${a##*/}" ] || ln -s "$a" "$W/t/apps/${a##*/}"; done
   cp -R "$G/devices" "$W/t/devices"
-  # the whole vendor layer as a copy (the XGIMI half of X50EyeGuard, lumen-hal GmpfModel, the mt9681 adapter), without
+  # the whole vendor layer as a copy (the XGIMI half of LumenEyeGuard, lumen-hal GmpfModel, the mt9681 adapter), without
   # build outputs; one cp into a fresh folder (a cp -R into an existing t/vendors would nest it as t/vendors/vendors)
   cp -R "$G/vendors" "$W/t/vendors"
   find "$W/t/vendors" -type d -name build -prune -exec rm -rf {} +

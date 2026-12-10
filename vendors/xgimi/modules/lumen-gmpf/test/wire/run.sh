@@ -28,9 +28,9 @@ if [ -f "$TREE/vendors/xgimi/hal/gmpf/src/org/lumen/projector/picture/ContrastHo
 fi
 for D in "$@"; do
   case $D in
-    g0082) APP=Z9xProjector; DEV=z9x; MAIN=WireTrace ;;
-    g0130) APP=HbProjector; DEV=hb; MAIN=WireTrace ;;
-    g0058) APP=Play6Projector; DEV=p6; MAIN=P6WireTrace ;;
+    g0082) APP=LumenProjector; DEV=z9x; MAIN=WireTrace ;;
+    g0130) APP=LumenProjector; DEV=hb; MAIN=WireTrace ;;
+    g0058) APP=LumenProjector; DEV=p6; MAIN=P6WireTrace ;;
     *) echo "wire: unknown codename $D" >&2; exit 2 ;;
   esac
   T=$W/$D

@@ -11,7 +11,7 @@ it, the planned steps (tools/build/build.py plan) must give an image that:
   1. EXISTS: a model whose descriptor knows only a test kind (tN) ships its test image as the beta; up to rs30-pub-1204
      the RS30 recipe (G0155, G0170, G0171, RS30 old line, MIRA, AURA 3) did, with network adb open (a release made by a
      converter of the test image names it in CONVERTERS, with the line the converter must write);
-  2. places no network adb init file (x50_netadb.rc, hb_netadb.rc: any file named *netadb*);
+  2. places no network adb init file (lumen_netadb_logsize.rc, lumen_netadb.rc: any file named *netadb*);
   3. never sets ro.adb.secure=0, and says ro.adb.secure=1 in the file init reads last: /system/product/etc/build.prop.
      Every stock vendor/build.prop of these firmware lines sets ro.adb.secure=0 and the GSI base's system_ext says 0 too;
      init (Android 14 PropertyLoadBootDefaults) reads system, system_ext, vendor, odm and product in that order and a
@@ -19,7 +19,8 @@ it, the planned steps (tools/build/build.py plan) must give an image that:
      prop edits (build-logic/image/props.py apply: [product]; props.py write: the block appended to the product file;
      else the descriptor's props= files), or from its base when the plan proves the base is a Lumen image (a base_line
      or base_prefix step naming a Lumen build: the Z9X 1.0.9 image, whose product file the Z9X self-build checks for
-     ro.adb.secure=1, devices/g0082/image/selfbuild.tsv).
+     ro.adb.secure=1, devices/g0082/image/selfbuild.tsv) when the plan says nothing. A product value other than 1
+     that the plan's edits write is reported once, as that edit (the one problem a recorded exception may excuse).
 The steps of a file the plan includes (include model_steps.tsv: a model's own rows) count as the plan's own.
 One release may carry open adb (1 and 3 fail) only by a row of adb_release_exceptions.tsv next to this file (the
 maintainer's OK for that one release): its model, version and descriptor kind, and that kind's pattern takes exactly that
@@ -233,6 +234,10 @@ def check_plan(mods, root, d, files, v, steps, others_write):
     bad += why
     if prod == "1":
         note = "%s: product %s=1" % (src, KEY)
+    elif prod is not None:
+        # the plan's own prop edits set another value: the rule that read it reported it ("sets ro.adb.secure=V"),
+        # which only a recorded exception excuses (open adb itself), never a Lumen base
+        note = "%s: product %s=%s" % (src, KEY, prod)
     elif lumen_base(steps):
         note = "%s: product %s from the Lumen base" % (src, KEY)
     else:

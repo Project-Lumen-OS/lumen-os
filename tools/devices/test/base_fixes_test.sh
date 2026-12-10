@@ -39,24 +39,37 @@ def run(*a):
     return r.returncode, r.stdout + r.stderr
 
 
-# ---- the real table: the TvSettings chain and its last result
+# ---- the real table: the TvSettings chains (one per base build of the file: the 1.0.9 base's TvSettings and the one
+# the source-built bases make with lineage/patches/settings) and the last result of each
 rows = [l.rstrip("\n").split("\t") for l in open(TABLE, encoding="utf-8") if l.strip() and not l.startswith("#")]
 tvs = [r for r in rows if r[0] == TVS]
+chains = []   # the table's rows split where a row's base pin is not the result of the row above
+for r in tvs:
+    if chains and chains[-1][-1][4] == r[3]:
+        chains[-1].append(r)
+    else:
+        chains.append([r])
 t = bf.table(TABLE)
-ok("table_tvsettings_chain", t.get(TVS[len("system/"):], ([], None))[0] == [r[1] for r in tvs] and len(tvs) >= 3, t)
-ok("table_last_result", t.get(TVS[len("system/"):], ([], None))[1] == tvs[-1][4], (t, tvs[-1][4]))
-ok("table_focus_fix_in_chain", "tvsettings_focus" in t.get(TVS[len("system/"):], ([], None))[0], t)
-# each row's base pin is the result of the row above (the chain base_patch.py applies)
-ok("table_chain_links", all(tvs[i][3] == tvs[i - 1][4] for i in range(1, len(tvs))), tvs)
-# the Z9X image has no base signer: its recipe needs and adds every base file of the table from its stage (patched and
-# signed on the Mac) and drops the file's base oat/ folder, so a new row cannot skip the Z9X
+got = t.get(TVS[len("system/"):], [])
+ok("table_tvsettings_chain", [c[0] for c in got] == [[r[1] for r in c] for c in chains] and len(chains) >= 1
+   and all(len(c) >= 3 for c in chains), (got, chains))
+ok("table_last_result", [c[1] for c in got] == [c[-1][4] for c in chains], (got, chains))
+ok("table_focus_fix_in_chain", bool(got) and all("tvsettings_focus" in c[0] for c in got), got)
+# each row's base pin is the result of the row above in its chain (the chain base_patch.py applies); another chain is
+# the same fixes in the same order written for another base build of the file
+ok("table_chain_links", all(c[i][3] == c[i - 1][4] for c in chains for i in range(1, len(c))), chains)
+ok("table_chains_carry_every_fix", all([r[1] for r in c] == [r[1] for r in chains[0]] for c in chains), chains)
+# the Z9X image builds on the arm64 base this tree builds and has no base signer of its own: the Mac's release signing
+# of that base (tools/sign/sign_tar.py --base-signed reads this table) puts every base file of the table, fixed,
+# into stage/base_signed; the recipe needs that set, lays it over the base and drops each file's base oat/ folder (it
+# names the unfixed dex), so a new row cannot skip the Z9X
 z9x = open(os.path.join(G, "devices", "g0082", "image", "steps.tsv"), encoding="utf-8").read()
 need = [l.split("\t") for l in z9x.splitlines() if l.startswith("*\tneed\t")]
+ok("z9x_needs_base_signed", any("stage/base_signed/base_signed.tsv" in n for n in need), need)
+ok("z9x_lays_base_signed", sum(l.startswith("!image\tbase_signed\tstage/base_signed\t") for l in z9x.splitlines()) == 1)
 for path in sorted(set(r[0] for r in rows)):
-    apk = "stage/apk/" + os.path.basename(path)
-    ok("z9x_needs_%s" % os.path.basename(path), any(apk in n for n in need), apk)
-    ok("z9x_adds_%s" % os.path.basename(path), "*\ttar_add\t%s\t%s\t644\n" % (path, apk) in z9x, path)
-    ok("z9x_drops_oat_%s" % os.path.basename(path), "*\ttar_rm\t%s/oat\n" % os.path.dirname(path) in z9x, path)
+    ok("z9x_drops_oat_%s" % os.path.basename(path),
+       "!image\trm\t{sys}/%s/oat\n" % os.path.dirname(path)[len("system/"):] in z9x, path)
 
 # ---- the build rule: every variant of every descriptor runs the check, both files staged for every device
 devs = sorted(c for c in os.listdir(os.path.join(G, "devices")) if build.recipe.layered.exists(os.path.join(G, "devices", c, "build.conf")))
@@ -168,6 +181,19 @@ for i, extra in enumerate(("system/priv-app/Settings/Settings.apk", "system/syst
     ok("check_refuses_second_settings_app_%d" % i, rc == 1 and "%s: a settings app" % extra in out, out)
 rc, out = run("check", T, "--tar", tar("second_tar", dict(GOOD, **{"system/priv-app/Settings/Settings.apk": apk(D0)})))
 ok("check_refuses_second_settings_app_tar", rc == 1 and "Settings.apk: a settings app" in out, out)
+
+# two chains of one file (base_patch.py chains: the same fixes for another base build of it): the end of either passes,
+# a middle or the base of the second does not
+F0, F1, F2 = b"dex-other-base", b"dex-other-fix1", b"dex-other-fix2"
+T2 = os.path.join(W, "patches2.tsv")
+open(T2, "w").write("\n".join("\t".join(r) for r in (
+    (A, "fix1", "La;", sha(D0), sha(D1)), (A, "fix2", "La;", sha(D1), sha(D2)),
+    (A, "fix1", "La;", sha(F0), sha(F1)), (A, "fix2", "La;", sha(F1), sha(F2)))) + "\n")
+ok("table_two_chains", bf.table(T2).get(A[len("system/"):]) == [(["fix1", "fix2"], sha(D2)), (["fix1", "fix2"], sha(F2))],
+   bf.table(T2))
+for name, dex, want in (("first_end", D2, 0), ("second_end", F2, 0), ("second_middle", F1, 1), ("second_base", F0, 1)):
+    rc, out = run("check", T2, tree("two_" + name, {A: apk(dex)}))
+    ok("check_two_chains_" + name, rc == want and (want == 0 or "not %s or %s" % (sha(D2), sha(F2)) in out), out)
 
 rc, out = run("check", T)
 ok("usage", rc == 2, out)

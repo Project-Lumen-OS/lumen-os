@@ -1,0 +1,8 @@
+# Recipe of the framework RRO of the MT9681 family (RS30, MIRA and AURA lines; the X50 line's own recipe
+# vendors/xgimi/lines/x50/app/LumenPowerOverlay.layers adds the values of its Z9X 1.0.9 image base; APK
+# LumenPowerOverlay, package org.lumen.x50.overlay.power), read by tools/devices/assemble_app.py: the shared RRO
+# (apps/overlays/framework) without the shared key routing, and the family data
+# vendors/xgimi/platforms/mt9681/overlays/framework with its own res/xml/global_keys.xml (keys to org.lumen.x50.projector).
+app       LumenPowerOverlay
+include   apps/overlays/framework.layers
+top       {device}/overlays/framework

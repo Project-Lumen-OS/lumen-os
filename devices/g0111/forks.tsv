@@ -3,5 +3,5 @@
 #   X50 path <TAB> origin <TAB> sha256 of the origin at fork time <TAB> note
 # Files the X50 image takes from the Z9X image unchanged are not forks: they stay the base image's bytes
 # (devices/g0111/image/compose_x50.sh, the image check devices/g0111/image/verify.tsv).
-devices/g0111/image/x50_netadb.rc	devices/g0130/image/hb_netadb.rc	16f2bd3e1568348ba9085a45a3fe672ef3ecf04a0aead490b986b4fdff623c5b	adbd at boot for network adb in the test images; the same three triggers, X50 comment; the test image's larger log buffers (t17: Android 14 logd ignores the size properties, so three one-shot logcat -G services at boot completed; no logd --reinit)
-devices/g0111/image/x50_blobs_allow.txt	release/ota/image/blobs_allow.txt	6d767518b279a183371d68a16d080146ff5e3b3b518a5f0a6d7372f89e2ac6b4	the nine Z9X lines unchanged (the X50 stock copies have the same sha256), set x50-v1264-a, plus the two need=eye lines
+devices/g0111/image/lumen_netadb_logsize.rc	devices/g0130/image/lumen_netadb.rc	16f2bd3e1568348ba9085a45a3fe672ef3ecf04a0aead490b986b4fdff623c5b	adbd at boot for network adb in the test images; the same three triggers, X50 comment; the test image's larger log buffers (t17: Android 14 logd ignores the size properties, so three one-shot logcat -G services at boot completed; no logd --reinit)
+devices/g0111/image/x50_blobs_allow.txt	release/ota/image/blobs_allow.txt	be0029d7ba8c58e87541a11a940bccc5c33b0023e327189e4b4e77628238fe81	the nine Z9X lines unchanged (the X50 stock copies have the same sha256), set x50-v1264-a, plus the two need=eye lines

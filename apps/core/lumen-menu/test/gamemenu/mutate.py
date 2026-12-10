@@ -25,7 +25,7 @@ APPJ = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java'   # the
 IO = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xGameIo.java'   # the Z9X side of the shared game menu: its reads, writes and read-backs
 RU = M + 'res/values-ru/lumen_strings_gm.xml'
 DE = M + 'res/values-de/lumen_strings_gm.xml'
-HB = 'devices/g0130/app/HbProjector.layers'
+HB = 'devices/g0130/app/LumenProjector.layers'
 
 MUTANTS = [
     # ---- game-theme-1128: the stock MENU_THEME row (Auto by default, kept per HDMI port, the picture changes at once)

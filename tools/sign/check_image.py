@@ -21,7 +21,7 @@ Checks (every failure is listed, exit 1 if any):
   updater   system/app/Z9xUpdater/Z9xUpdater.apk present, signed with the release platform key,
             sysconfig initial-package-state org.lumen.updater stopped="false"
   ota       (unless --no-ota-plumbing) the OTA init files of release/ota/image are in the tar, byte-identical
-  uires     (1.0.1) z9x_uires.sh and the replaced init.lineage.atv.scaling.rc byte-identical to
+  uires     (1.0.1) lumen_uires.sh and the replaced init.lineage.atv.scaling.rc byte-identical to
             devices/g0082/image/z9x_uires; effective ro.surface_flinger.max_graphics_width/height 3840/2160;
             ro.config.size_override, vendor.display-size and vendor.mstar.resize.framebuffer set once
             by that rc and by no build.prop or other init file; effective ro.config.density_override is
@@ -29,14 +29,14 @@ Checks (every failure is listed, exit 1 if any):
             no init file sets it;
             ro.z9x.build_id = lumen-<ro.z9x.version>-<yyyymmdd>[suffix]. 20261009c (4K default, the OSD
             region by a RAM copy of the panel ini bound read-only at 'on fs'): the exec of
-            'z9x_uires.sh fs' is in 'on fs' of the PRODUCT rc (init's parse order puts it after the
+            'lumen_uires.sh fs' is in 'on fs' of the PRODUCT rc (init's parse order puts it after the
             vendor's tvconfig mount and before the MI daemon) and in no other init file; no other init
             file or script of ours (system/etc/z9x, system/etc/xgimi) touches /vendor/tvconfig; no
             XGIMI config in the image (no .ini member, nothing under vendor/ or system/vendor/, no
             tvconfig path)
   blobs     public: no MediaTek/XGIMI file (by sha256 over EVERY member, and by path), the codec
             placeholders exist with size 0 (0644, root, system_lib_file), no libcodec2store, no XGIMI
-            audio file; z9x_blobs.sh / z9x_blobs.rc / blobs.conf / blobs_allow.txt and the replaced xgimi_compat.rc
+            audio file; lumen_blobs.sh / lumen_blobs.rc / blobs.conf / blobs_allow.txt and the replaced xgimi_compat.rc
             byte-identical to release/ota/image (release/ota/image/README.md section 2), every allow-list hash a known
             MTK_SHA entry, no init file or script of ours using a dropped file; private (your own
             image): MTK codec libs allowed, reported
@@ -98,7 +98,7 @@ MTK_SHA = {
     "66e9a1676bcaa8a7dddb724eab3e5d9f4b474ea857bf09eca1ea2e2372953b83": "system/lib/libcodec2_soft_common.so",
     "21dffeba0d3fae032d53b607d838141d58aea2e826a0a44e803d9ae73e260645": "system/lib64/libcodec2_soft_common.so",
 }
-# image paths of the blob set (0-byte placeholders in a public image; bind-mounted by z9x_blobs.sh)
+# image paths of the blob set (0-byte placeholders in a public image; bind-mounted by lumen_blobs.sh)
 BLOB_PATHS = [
     "system/system_ext/lib/libc2plugin_store.so", "system/system_ext/lib64/libc2plugin_store.so",
     "system/system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so",
@@ -112,13 +112,13 @@ NEVER_PUBLIC = [
 ]
 # public images (release/ota/image/README.md section 2): release/ota/image/<file> -> image path, byte-identical
 PUBLIC_FILES = {
-    "z9x_blobs.sh": "system/etc/z9x/z9x_blobs.sh",
-    "z9x_blobs.rc": "system/etc/init/z9x_blobs.rc",
+    "lumen_blobs.sh": "system/etc/z9x/lumen_blobs.sh",
+    "lumen_blobs.rc": "system/etc/init/lumen_blobs.rc",
     "blobs.conf": "system/etc/z9x/blobs.conf",
     "blobs_allow.txt": "system/etc/z9x/blobs_allow.txt",
-    "xgimi_compat_public.rc": "system/etc/init/xgimi_compat.rc",
+    "lumen_compat.rc": "system/etc/init/xgimi_compat.rc",
 }
-PUBLIC_MODES = {"system/etc/z9x/z9x_blobs.sh": 0o755}
+PUBLIC_MODES = {"system/etc/z9x/lumen_blobs.sh": 0o755}
 # public images, both editions (release/ota/image/README.md section 2b): the boot side of the Google services add-on
 GAPPS_FILES = {
     "z9x_gapps.sh": "system/etc/z9x/z9x_gapps.sh",
@@ -148,18 +148,18 @@ SYSCONFIG = "system/etc/sysconfig/z9x.xml"
 UPDATER = "system/app/Z9xUpdater/Z9xUpdater.apk"
 # release/ota/image/<file> -> image path (release/ota/image/README.md)
 OTA_FILES = {
-    "z9x_ota.rc": "system/etc/init/z9x_ota.rc",
-    "z9x_ota.sh": "system/etc/z9x/z9x_ota.sh",
+    "lumen_ota_v1.rc": "system/etc/init/lumen_ota_v1.rc",
+    "lumen_ota_v1.sh": "system/etc/z9x/lumen_ota_v1.sh",
     "update_verifier.rc": "system/etc/init/update_verifier.rc",
     # 1.0.1 boot rescue
-    "z9x_rescue.rc": "system/etc/init/z9x_rescue.rc",
-    "z9x_rescue.sh": "system/etc/z9x/z9x_rescue.sh",
+    "lumen_rescue.rc": "system/etc/init/lumen_rescue.rc",
+    "lumen_rescue.sh": "system/etc/z9x/lumen_rescue.sh",
 }
 # 1.0.1 UI resolution (devices/g0082/image/z9x_uires/README.md): devices/g0082/image/z9x_uires/<file> -> image path. The rc
 # replaces LineageOS's file of that path and is the only place that sets the mode props.
 UIRES = os.path.join(GSI, "devices", "g0082", "image", "z9x_uires")
 UIRES_FILES = {
-    "z9x_uires.sh": "system/etc/z9x/z9x_uires.sh",
+    "lumen_uires.sh": "system/etc/z9x/lumen_uires.sh",
     "init.lineage.atv.scaling.rc": "system/product/etc/init/init.lineage.atv.scaling.rc",
 }
 # set by the uires rc only (ro.config.* can be set once; a build.prop line would beat the rc's choice)
@@ -178,9 +178,9 @@ def first_start_density():
     except OSError:
         return None
 INIT_DIRS = ("system/etc/init/", "system/product/etc/init/", "system/system_ext/etc/init/")
-# our scripts (z9x_uires.sh is the only one that may touch /vendor/tvconfig)
+# our scripts (lumen_uires.sh is the only one that may touch /vendor/tvconfig)
 SCRIPT_DIRS = ("system/etc/z9x/", "system/etc/xgimi/")
-UIRES_EXEC = "exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_uires.sh fs"
+UIRES_EXEC = "exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_uires.sh fs"
 
 
 def load_nogms_list(path=NOGMS_LIST):
@@ -617,7 +617,7 @@ def main():
             in_fs = True
     if not in_fs:
         errs.append(f"uires: {rc} has no '{UIRES_EXEC}' in 'on fs'")
-    sh = UIRES_FILES["z9x_uires.sh"]
+    sh = UIRES_FILES["lumen_uires.sh"]
     for n in sorted(data):
         if not (n.startswith(INIT_DIRS) or n.startswith(SCRIPT_DIRS)):
             continue
@@ -626,8 +626,8 @@ def main():
         code = [l for l in data[n].decode("utf-8", "replace").splitlines() if l.strip() and not l.strip().startswith("#")]
         if n != sh and any("tvconfig" in l for l in code):
             errs.append(f"uires: {n} touches /vendor/tvconfig (only {sh} may)")
-        if n not in (sh, rc) and n.startswith(INIT_DIRS) and any("z9x_uires.sh" in l for l in code):
-            errs.append(f"uires: {n} runs z9x_uires.sh (only {rc} may)")
+        if n not in (sh, rc) and n.startswith(INIT_DIRS) and any("lumen_uires.sh" in l for l in code):
+            errs.append(f"uires: {n} runs lumen_uires.sh (only {rc} may)")
     for n in sorted(sha):
         low = n.lower()
         if low.endswith(".ini") or "tvconfig" in low or low.startswith(("vendor/", "system/vendor/")):

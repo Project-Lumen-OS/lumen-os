@@ -33,7 +33,7 @@ import org.lumen.projector.hal.SoundEffect;
  * Deliberately NOT read: 623 Dolby Vision (unreachable on this SKU).
  */
 final class Snapshot {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
 
     Integer source, hdr, pictureMode, lamp, colorTemp, memc, fmt3d, gameOption, aspect, soundEffect,
             soundProcess, putMode;

@@ -42,7 +42,7 @@ public final class Finisher {
             st.setState(SetupState.STATE_FINISHING);
             L.i("finish step=1 ok");
         }
-        // 2. launcher through Z9xProjector LauncherSwitcher (C1: no local copy of the switch)
+        // 2. launcher through LumenProjector LauncherSwitcher (C1: no local copy of the switch)
         if (mode == FULL || mode == LAUNCHER_ONLY) {
             applyLauncher(c, st);
         }
@@ -54,7 +54,7 @@ public final class Finisher {
                     & Settings.Secure.putInt(cr, Settings.Secure.TV_USER_SETUP_COMPLETE, 1);
             L.i("finish step=3 " + (ok ? "ok" : "partial"));
             // 4. what SetupWraith's performFinishingTasks broadcasts (not copied: screensaver_* and
-            //    stay_on_while_plugged_in, which Z9xProjector IdleOwner owns; deferred job, PAI, Edu)
+            //    stay_on_while_plugged_in, which LumenProjector IdleOwner owns; deferred job, PAI, Edu)
             broadcasts(c);
             L.i("finish step=4 ok");
         }
@@ -82,7 +82,7 @@ public final class Finisher {
         }
         Bundle r = Bridge.setLauncherSync(c, choice);
         if (!Bridge.ok(r)) {
-            // one retry: Z9xProjector may be restarting (persistent app, comes back in seconds)
+            // one retry: LumenProjector may be restarting (persistent app, comes back in seconds)
             try {
                 Thread.sleep(1500);
             } catch (InterruptedException ignored) {

@@ -21,7 +21,7 @@ public final class Sys {
     public static final ComponentName SETUPWRAITH_MAIN =
             new ComponentName(PKG_SETUPWRAITH, "com.google.android.tungsten.setupwraith.MainActivity");
 
-    /** Settings.Secure key of the launcher mode (owned by Z9xProjector LauncherSwitcher, C1/C2). */
+    /** Settings.Secure key of the launcher mode (owned by LumenProjector LauncherSwitcher, C1/C2). */
     public static final String KEY_LAUNCHER = "z9x_launcher";
 
     private Sys() {}

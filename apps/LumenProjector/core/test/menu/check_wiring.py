@@ -203,14 +203,14 @@ for gone in ("game/GameBar.java", "game/FpsOverlay.java"):
     ok(gone + " removed", not os.path.exists(os.path.join(P, gone)))
 src_all = "".join(read(f) for f in [f for b in SRC_BASES for f in glob.glob(os.path.join(b, "src", "org", "lumen", "projector", "**", "*.java"), recursive=True)])
 ok("no GameBar reference left", "GameBar." not in src_all and "FpsOverlay." not in src_all)
-recipe = read(os.path.join(GSI, "devices/g0130/app/HbProjector.layers"))
+recipe = read(os.path.join(GSI, "devices/g0130/app/LumenProjector.layers"))
 if recipe:
     ok("recipe: module lumen-menu", re.search(r"^module\s+lumen-menu$", recipe, re.M) is not None)
     ok("recipe: the HB profile", re.search(r"^menu\s+devices/g0130/menu\.json assets/lumen_menu/menu\.json$", recipe, re.M) is not None)
     ok("recipe: the one controller (no drop)", re.search(r"^drop\s+src/org/lumen/projector/panel/QuickPanelController\.java$", recipe, re.M) is None)
 forks = read(os.path.join(GSI, "devices/g0130/forks.tsv"))
 if forks:
-    ok("forks: no QuickPanelController row", "apps/HbProjector/src/org/lumen/projector/panel/QuickPanelController.java\t" not in forks)
+    ok("forks: no QuickPanelController row", "apps/LumenProjector/src/org/lumen/projector/panel/QuickPanelController.java\t" not in forks)
 
 # the output row lists the rows the HB offers now (2026-11-14: a refused Bluetooth row stayed on screen)
 hbf = read(src_of("org/lumen/projector/panel/HbMenuFeatures.java"))

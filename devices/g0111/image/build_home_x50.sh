@@ -5,8 +5,8 @@
 # which the X50 image does not have; this tree's Home picks org.lumen.x50.projector on an X50 family image
 # (ro.z9x.device=x50, proj/ProjectorTarget). The
 # Z9X image is not touched: its Home stays the pinned devices/g0082/pins APK.
-#   sh devices/g0111/image/build_home_x50.sh [OUT_DIR]      default build/g0111/stage -> OUT_DIR/Z9xHome.apk
-# compose_x50.sh installs it over the base's /system/priv-app/Z9xHome/Z9xHome.apk and drops the base's oat files
+#   sh devices/g0111/image/build_home_x50.sh [OUT_DIR]      default build/g0111/stage -> OUT_DIR/LumenHome.apk
+# compose_x50.sh installs it over the base's /system/priv-app/LumenHome/LumenHome.apk and drops the base's oat files
 # (they were compiled for the base APK); the image check (verify.tsv) checks it. The private key is read here only.
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
@@ -32,11 +32,11 @@ mkdir -p "$OUT"
 B=$(mktemp -d "${TMPDIR:-/tmp}/home_x50.XXXXXX")
 trap 'rm -rf "$B"' EXIT
 # Home's recipe (apps/home/app.layers: the shared icon set apps/core/lumen-icons) assembled first
-python3 -B "$G/tools/devices/assemble_app.py" --device "$C" --app Z9xHome --out "$B/tree" --quiet \
-  || die "the Z9xHome recipe does not assemble"
+python3 -B "$G/tools/devices/assemble_app.py" --device "$C" --app LumenHome --out "$B/tree" --quiet \
+  || die "the LumenHome recipe does not assemble"
 env -u TMDB_KEY_FILE KEY_PK8="$KEY_PK8" KEY_PEM="$KEY_PEM" BUILD_DIR="$B/build" \
-  sh "$G/apps/build_apk.sh" "$B/tree" "$OUT/Z9xHome.apk" > "$B/log" 2>&1 || { tail -20 "$B/log"; die "build failed"; }
+  sh "$G/apps/build_apk.sh" "$B/tree" "$OUT/LumenHome.apk" > "$B/log" 2>&1 || { tail -20 "$B/log"; die "build failed"; }
 APKSIGNER=${BUILD_TOOLS:-${ANDROID_SDK:-$HOME/Library/Android/sdk}/build-tools/36.0.0}/apksigner
-got=$("$APKSIGNER" verify --print-certs "$OUT/Z9xHome.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)
-[ "$got" = "$(certsha "$KEY_PEM")" ] || die "Z9xHome.apk is not signed by the $C platform certificate alone ($got)"
-echo "build_home_x50: Z9xHome -> $OUT/Z9xHome.apk ($(sha256in < "$OUT/Z9xHome.apk"))"
+got=$("$APKSIGNER" verify --print-certs "$OUT/LumenHome.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)
+[ "$got" = "$(certsha "$KEY_PEM")" ] || die "LumenHome.apk is not signed by the $C platform certificate alone ($got)"
+echo "build_home_x50: LumenHome -> $OUT/LumenHome.apk ($(sha256in < "$OUT/LumenHome.apk"))"

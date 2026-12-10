@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   org.lumen.home "Lumen Home": the Google TV style launcher of Lumen OS (author kmuradoff).
-  Install: /system/priv-app/Z9xHome/Z9xHome.apk, platform-signed (release platform key after sign_tar),
+  Install: /system/priv-app/LumenHome/LumenHome.apk, platform-signed (release platform key after sign_tar),
   NOT persistent, no sharedUserId. Image files: image/privapp-permissions-z9xhome.xml,
   image/default-permissions-z9xhome.xml, and initial-package-state stopped=false.
 
@@ -218,11 +218,11 @@
             <intent-filter><action android:name="android.media.tv.action.CHANNEL_BROWSABLE_REQUESTED" /></intent-filter>
         </receiver>
         <!-- Lumen screensaver: the living landscape (org.lumen.home.sky, scene shared with the Home wallpaper).
-             Stays enabled in classic-launcher mode (org.lumen.keep_in_classic: Z9xProjector's LauncherSwitcher
-             skips it). The image makes it the framework default dream (Z9xFrameworkKeysOverlay
+             Stays enabled in classic-launcher mode (org.lumen.keep_in_classic: LumenProjector's LauncherSwitcher
+             skips it). The image makes it the framework default dream (LumenFrameworkOverlay
              config_dreamsDefaultComponent -> Settings.Secure screensaver_default_component on a fresh
              userdata; 1.0.1: sky/DreamDefault does it once on projectors upgraded from 1.0); the active
-             choice (screensaver_components) stays with the user / Z9xProjector (DreamDefault replaces it
+             choice (screensaver_components) stays with the user / LumenProjector (DreamDefault replaces it
              only when it names no installed dream). -->
         <service
             android:name=".sky.SkyDreamService"

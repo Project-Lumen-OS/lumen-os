@@ -128,6 +128,62 @@ class Facts(unittest.TestCase):
             self.assertEqual(f["IMAGE"], "lumen-os-%s-1.0.10-beta29-nogms-system.img" % w)
             self.assertEqual(os.path.relpath(f["CERT"], G), "devices/%s/certs/ota.x509.pem" % c)
 
+    def test_stable_channel_of_every_model(self):
+        """Every model with updates has its own stable channel beside its beta (2026-12-10: no model is the only
+        one with a stable): the catalog's stable_manifest on the model's channel tag, a channel of its registry entry,
+        for a model with an ota table the stable file of the updater's pair (apps/core/lumen-updater ChannelRule.PAIR:
+        update-<wire>-nogms.json). A beta publish never writes it (not in CHANNEL_LIST): only `kt promote` does."""
+        n = 0
+        for c, d in sorted(devices.load(G).items()):
+            if d.get("ota_engine") != "update_engine":
+                continue
+            if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
+                continue
+            f = model.facts(c, "1.0.10-beta3")
+            st = f["STABLE_CHANNEL"]
+            n += 1
+            self.assertEqual(f["STABLE_FILES"], "update-%s.json update-%s.json.sig" % (st, st), c)
+            self.assertNotIn(st, [x.split(":")[0] for x in f["CHANNEL_LIST"].split()], c)
+            self.assertIn(st, d["channel"], c)
+            if f["OTA_CONF"] == "yes":
+                self.assertEqual(st, f["WIRE"] + "-nogms", c)
+        self.assertGreaterEqual(n, 7)
+
+    def test_stable_channel_pinned(self):
+        """What the units read as stable today: the Z9X update-public-nogms.json on z9x (z9x-1.0.10 stays its stable),
+        the HB update-hb-nogms.json on z9x-hb, the X50 line update-<wire>-nogms.json on x50."""
+        for c, tag, st in (("g0082", "z9x", "public-nogms"), ("g0130", "z9x-hb", "hb-nogms"), ("g0111", "x50", "x50-nogms"),
+                           ("g0100", "x50", "x50max-nogms"), ("h0061", "x50", "titannoir-nogms")):
+            f = model.facts(c, "1.0.11-beta1")
+            self.assertEqual((f["MANIFEST_TAG"], f["STABLE_CHANNEL"]), (tag, st), c)
+
+    def test_stable_channel_refused(self):
+        """A model whose catalog names no stable channel, one on another tag, or one a beta publish writes is refused."""
+        real = model.layered.effective
+        for bad in ("", "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-x50-nogms.json",
+                    "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-test.json",
+                    "https://github.com/kmuradoff/lumen-os/releases/download/x50/update-x50-nogms.json"):
+            def eff(path, bad=bad):
+                out = real(path)
+                if path.endswith(os.path.join("g0111", "catalog.conf")):
+                    out = dict(out, stable_manifest=bad)
+                return out
+            model.layered.effective = eff
+            try:
+                with self.assertRaises(ValueError, msg=bad):
+                    model.facts("g0111", "1.0.10-beta3")
+            finally:
+                model.layered.effective = real
+
+    def test_publish_never_moves_latest_or_stable(self):
+        """publish.sh: a pre-release with make_latest=false, Latest checked unchanged against what it was at the start
+        (no model's release is pinned as Latest), and it refuses a kit whose channel files include the stable one."""
+        s = text("publish.sh")
+        self.assertIn("-f make_latest=false", s)
+        self.assertNotIn("z9x-1.0.10", s)
+        self.assertIn('LATEST=$(latest)', s)
+        self.assertIn('case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*)', s)
+
     def test_one_truth_with_delta(self):
         # delta.py signs the deltas with the key and certificate the full release uses
         for c, d in sorted(devices.load(G).items()):

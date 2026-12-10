@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Keine Geräte gefunden</string>
     <string name="lumen_m_bt_pairing">Wird gekoppelt…</string>
     <string name="lumen_m_bt_abs_volume">Absolute Bluetooth-Lautstärke</string>
+    <string name="lumen_m_bt_pair_request">%1$s fordert Bluetooth-Kopplung an</string>
+    <string name="lumen_m_bt_pair_confirm">Bestätigen Sie, dass der folgende Kopplungscode auf %1$s angezeigt wird</string>
+    <string name="lumen_m_bt_pair_type">Geben Sie den folgenden Kopplungscode auf dem Gerät ein und drücken Sie dann die Enter-Taste.</string>
+    <string name="lumen_m_bt_pair">Koppeln</string>
 </resources>

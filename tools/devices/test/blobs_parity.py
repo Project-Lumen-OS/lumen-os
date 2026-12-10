@@ -35,10 +35,10 @@ BF = os.path.join(G, "release", "ota", "test", "blobs_fixture.py")
 XF = os.path.join(G, "devices", "g0111", "test", "x50_fixture.py")
 
 # name: (reader, its settings file or None, allow-list, its image name, partition MiB, fixture)
-# The golden files were recorded from the per-model readers before the move (release/ota/image/z9x_blobs.sh of
+# The golden files were recorded from the per-model readers before the move (release/ota/image/lumen_blobs.sh of
 # 2026-11-14 for the Z9X and the HB, devices/g0111/image/x50_blobs.sh for the X50 family and the RS30); since then every
 # profile runs the one shared reader with that model's blobs.conf.
-READER = "release/ota/image/z9x_blobs.sh"
+READER = "release/ota/image/lumen_blobs.sh"
 PROFILES = {
     "z9x": (READER, "release/ota/image/blobs.conf", "release/ota/image/blobs_allow.txt", "blobs_allow.txt", 4, BF),
     "hb": (READER, "devices/g0130/image/blobs.conf", "devices/g0130/image/blobs_allow.txt",

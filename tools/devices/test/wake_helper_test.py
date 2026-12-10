@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The wake reason helper of the shared HDMI-CEC wake in every image (devices/g0130/image/z9x_power_cec.rc, whose oneshot service
-z9x_power_wake runs devices/g0130/image/z9x_power_wake.sh; apps/LumenProjector/core cec/CecPolicy asks it at every sleep and
+"""The wake reason helper of the shared HDMI-CEC wake in every image (devices/g0130/image/lumen_power_cec.rc, whose oneshot service
+z9x_power_wake runs devices/g0130/image/lumen_power_wake.sh; apps/LumenProjector/core cec/CecPolicy asks it at every sleep and
 wake and uses it only when WakeRules.wakeHelperInImage finds both files):
   1. an image that ships the init file ships the script at the very path its z9x_power_wake service runs;
   2. a recipe that adds them takes the devices/g0130/image bytes (build.conf overlays) and pins the service line (a line step);
-  3. every image whose projector app runs CecPolicy ships it: the Z9X and RS 20 (Z9xProjector) from the Z9X 1.0.9
-     base, the Z9X HB (HbProjector) by its steps (its kernel has /sys/mtk_pm/wakeup_reason/name); a recipe never adds
-     it to an image whose app has no CecPolicy (the X50Projector line: X50, TITAN, RS30, MIRA, AURA; the Play 6, whose
+  3. every image whose projector app runs CecPolicy ships it: the Z9X and RS 20 (LumenProjector) from the Z9X 1.0.9
+     base, the Z9X HB (LumenProjector) by its steps (its kernel has /sys/mtk_pm/wakeup_reason/name); a recipe never adds
+     it to an image whose app has no CecPolicy (the LumenProjector line: X50, TITAN, RS30, MIRA, AURA; the Play 6, whose
      stock has no mtk_pm driver: CecFrameworkWake). The X50 family keeps the copy of its Z9X base unread.
 HB beta30 shipped without it: every remote wake after an armed sleep was taken for an HDMI-CEC wake and slept again
 after 2 minutes. Red on the tree when any point breaks, and red on a scratch copy for every mutant.
@@ -20,12 +20,12 @@ import subprocess
 import sys
 import tempfile
 
-RC, SH = "z9x_power_cec.rc", "z9x_power_wake.sh"
+RC, SH = "lumen_power_cec.rc", "lumen_power_wake.sh"
 SRC = "devices/g0130/image/"   # the one copy of both files in the tree (the HB recipe stages it)
 RC_PATH = "etc/init/" + RC
 # the Z9X 1.0.9 system image every Z9X / X50 family / TITAN / RS 20 image starts from carries both files (tar listing of
-# build/lumen_v1-1.0.9/system_tv_lumen_v1_public_nogms_signed.tar: system/etc/init/z9x_power_cec.rc,
-# system/etc/xgimi/z9x_power_wake.sh, tools/lumen_v1.sh installs every z9x_power*.rc and .sh of its overlay/v1 copy there)
+# build/lumen_v1-1.0.9/system_tv_lumen_v1_public_nogms_signed.tar: system/etc/init/lumen_power_cec.rc,
+# system/etc/xgimi/lumen_power_wake.sh, tools/lumen_v1.sh installs every z9x_power*.rc and .sh of its overlay/v1 copy there)
 Z9X_BASE_MARK = "z9x-1.0.9"
 Z9X_BASE_FILES = {RC_PATH, "etc/xgimi/" + SH}
 POLICY = "src/org/lumen/projector/cec/CecPolicy.java"
@@ -192,34 +192,34 @@ def edit(root, path, old, new):
 
 MUTANTS = [
     ("HB without the script (beta30)", "devices/g0130/image/steps.tsv",
-     "lumen\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n", ""),
+     "lumen\tinstall\t0755\tlumen_power_wake.sh\t{sys}/etc/xgimi/lumen_power_wake.sh\n", ""),
     ("HB without both files", "devices/g0130/image/steps.tsv",
-     "lumen\tinstall\t0644\tz9x_power_cec.rc\t{sys}/etc/init/z9x_power_cec.rc\n"
-     "lumen\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n", ""),
+     "lumen\tinstall\t0644\tlumen_power_cec.rc\t{sys}/etc/init/lumen_power_cec.rc\n"
+     "lumen\tinstall\t0755\tlumen_power_wake.sh\t{sys}/etc/xgimi/lumen_power_wake.sh\n", ""),
     ("HB script at the export path system/etc/", "devices/g0130/image/steps.tsv",
-     "{sys}/etc/xgimi/z9x_power_wake.sh\n", "{sys}/etc/z9x_power_wake.sh\n"),
+     "{sys}/etc/xgimi/lumen_power_wake.sh\n", "{sys}/etc/lumen_power_wake.sh\n"),
     ("HB rc without its service line pinned", "devices/g0130/image/steps.tsv",
-     "lumen\tline\tz9x_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh\n", ""),
-    ("RS30 recipe adds the helper its X50Projector never reads", "devices/g0155/image/steps.tsv",
+     "lumen\tline\tlumen_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/lumen_power_wake.sh\n", ""),
+    ("RS30 recipe adds the helper its LumenProjector never reads", "devices/g0155/image/steps.tsv",
      "*\tplace\tlumen_hdmirx.sh\t{sys}/etc/lumen/lumen_hdmirx.sh\t0755\t0\t0\t{LABEL}\n",
      "*\tplace\tlumen_hdmirx.sh\t{sys}/etc/lumen/lumen_hdmirx.sh\t0755\t0\t0\t{LABEL}\n"
-     "*\tneed\tz9x_power_cec.rc\tz9x_power_wake.sh\n"
-     "*\tline\tz9x_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh\n"
-     "*\tplace\tz9x_power_cec.rc\t{sys}/etc/init/z9x_power_cec.rc\t0644\t0\t0\t{LABEL}\n"
-     "*\tplace\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\t0755\t0\t0\t{LABEL}\n"),
+     "*\tneed\tlumen_power_cec.rc\tlumen_power_wake.sh\n"
+     "*\tline\tlumen_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/lumen_power_wake.sh\n"
+     "*\tplace\tlumen_power_cec.rc\t{sys}/etc/init/lumen_power_cec.rc\t0644\t0\t0\t{LABEL}\n"
+     "*\tplace\tlumen_power_wake.sh\t{sys}/etc/xgimi/lumen_power_wake.sh\t0755\t0\t0\t{LABEL}\n"),
     ("HB script only in the release variants", "devices/g0130/image/steps.tsv",
-     "lumen\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n",
-     "pub\tinstall\t0755\tz9x_power_wake.sh\t{sys}/etc/xgimi/z9x_power_wake.sh\n"),
-    ("the arm64 layer (RS 20) without the rc", "vendors/xgimi/image/arm64_layer.tsv",
-     "!image\tplace\tz9x_power_cec.rc\t{sys}/etc/init/z9x_power_cec.rc\t0644\t0\t0\t{LABEL}\n", ""),
-    ("the arm64 layer (RS 20) without its service line pinned", "vendors/xgimi/image/arm64_layer.tsv",
-     "*\tline\tz9x_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/z9x_power_wake.sh\n", ""),
-    ("X50 base copy loses the script", "devices/g0111/image/remove.txt",
-     "system/etc/xgimi/z9x_poweroff.sh\t", "system/etc/xgimi/z9x_power_wake.sh\tmutant\nsystem/etc/xgimi/z9x_poweroff.sh\t"),
-    ("the rc runs the script from another path", "devices/g0130/image/z9x_power_cec.rc",
-     "/system/bin/sh /system/etc/xgimi/z9x_power_wake.sh", "/system/bin/sh /system/etc/lumen/z9x_power_wake.sh"),
+     "lumen\tinstall\t0755\tlumen_power_wake.sh\t{sys}/etc/xgimi/lumen_power_wake.sh\n",
+     "pub\tinstall\t0755\tlumen_power_wake.sh\t{sys}/etc/xgimi/lumen_power_wake.sh\n"),
+    ("the Z9X arm64 layer (RS 20) without the rc", "vendors/xgimi/image/arm64_layer_z9x.tsv",
+     "!image\tplace\tlumen_power_cec.rc\t{sys}/etc/init/lumen_power_cec.rc\t0644\t0\t0\t{LABEL}\n", ""),
+    ("the Z9X arm64 layer (RS 20) without its service line pinned", "vendors/xgimi/image/arm64_layer_z9x.tsv",
+     "*\tline\tlumen_power_cec.rc\tservice z9x_power_wake /system/bin/sh /system/etc/xgimi/lumen_power_wake.sh\n", ""),
+    ("the X50 recipe takes the Z9X arm64 layer (the helper without a CecPolicy)", "devices/g0111/image/steps.tsv",
+     "!image\tinclude\tarm64_layer.tsv\n", "!image\tinclude\tarm64_layer.tsv\n!image\tinclude\tarm64_layer_z9x.tsv\n"),
+    ("the rc runs the script from another path", "devices/g0130/image/lumen_power_cec.rc",
+     "/system/bin/sh /system/etc/xgimi/lumen_power_wake.sh", "/system/bin/sh /system/etc/lumen/lumen_power_wake.sh"),
     ("HB takes a copy instead of the devices/g0130/image file", "devices/g0130/build.conf",
-     " devices/g0130/image/z9x_power_wake.sh ", " devices/g0130/image/T2_NOTES.md "),
+     " devices/g0130/image/lumen_power_wake.sh ", " devices/g0130/image/T2_NOTES.md "),
 ]
 
 

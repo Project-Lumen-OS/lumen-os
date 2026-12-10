@@ -26,7 +26,7 @@ import android.util.Log;
 
 /** Main thread only. */
 final class NsdPublisher {
-    private static final String TAG = "Z9xAirPlay.Nsd";
+    private static final String TAG = "LumenAirPlay.Nsd";
     private static final long RETRY_MS = 5000;
     private static final int MAX_RETRIES = 12;
     private static final long SLOW_RETRY_MS = 5 * 60_000;

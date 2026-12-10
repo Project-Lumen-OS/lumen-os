@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * HidlCaller: the single transact path to XGIMI's vendor HAL (xgimi.hardware.gmpf@1.0), shared by every
- * Lumen device app, each with its own typed clients (Z9xProjector: GmpfClient = IGmpf, Gmpf2Client = IGmpf2).
+ * Lumen device app, each with its own typed clients (LumenProjector: GmpfClient = IGmpf, Gmpf2Client = IGmpf2).
  * SINGLE SOURCE: the XGIMI HIDL layer apps/LumenProjector/vendor/xgimi/hidl, which the recipes of the HIDL
  * models take as a base (tools/devices/assemble_app.py); no app keeps a copy.
  * The method codes are NOT here: each device app keeps its own typed client with that device's code table.
@@ -35,7 +35,7 @@ import android.os.RemoteException;
 import android.util.Log;
 
 abstract class HidlCaller {
-    static final String TAG = "Z9xGmpf";
+    static final String TAG = "LumenGmpf";
     static final String INSTANCE = "default";
     private static final int TWO_WAY = 0;
 

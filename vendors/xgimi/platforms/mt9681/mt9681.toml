@@ -27,8 +27,8 @@ keys_dir = '~/.lumen-keys/{codename}'
 # fastbootd of this family answers product mt5877 like the Z9X: never enough to tell them apart (README.md)
 fastboot_product = 'mt5877'
 forks = 'devices/g0111/forks.tsv'
-# one app of ours in the X50 image calls the projector HAL (Z9xProjector is removed, devices/g0111/image): the
-# eye-follow fail-safe X50EyeGuard (apps/eyeguard on its XGIMI half vendors/xgimi/apps/eyeguard; decision
+# one app of ours in the X50 image calls the projector HAL (LumenProjector is removed, devices/g0111/image): the
+# eye-follow fail-safe LumenEyeGuard (apps/eyeguard on its XGIMI half vendors/xgimi/apps/eyeguard; decision
 # 2026-11-07, stock analysis), which also
 # sends the stock boot handshake (stock analysis), with exactly the eight calls of
 # research/allowed_x50eyeguard.tsv (the version and hash guard; DisplayManager 127 and 62, read only: the guard sends no
@@ -45,10 +45,10 @@ hal_allowed = 'devices/g0111/research/allowed_x50eyeguard.tsv'
 # VSS calls are rows of it, not of the gmpf tables (check_aidl_hal.py --codes-iface)
 hal_codes_iface = 'vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv'
 # the second HAL app of the image, the projector menu, with its own allow list (tools/devices/check_hal.py checks both)
-hal_more = 'apps/LumenProjector/host/activity:devices/g0111/research/allowed_x50projector.tsv'
+hal_more = 'apps/LumenProjector/host/activity:devices/g0111/research/allowed_lumenprojector.tsv'
 # t20 (decision 2026-11-10): the menu's three exceptions to hal_banned (correctKeystone 11, setTiltShiftMove 88,
 # autoFocus 3), each with its argument range; passed by check_hal.py to the menu's check only
-hal_unbanned = 'apps/LumenProjector/host/activity:devices/{codename}/research/unbanned_x50projector.tsv'
+hal_unbanned = 'apps/LumenProjector/host/activity:devices/{codename}/research/unbanned_lumenprojector.tsv'
 
 [build]
 # Lumen OS build descriptor, family file: the keys every MT9681 model shares (X50 Ultra G0111, Ultra Max G0100, TITAN

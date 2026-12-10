@@ -10,7 +10,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
 
 /**
  * Eye protection: only the stock user-row calls (a switch, or a switch and modes, as the model's menu profile offers
- * them: X50RowsEnv.eyeModes); the cover belongs to X50EyeGuard.
+ * them: X50RowsEnv.eyeModes); the cover belongs to LumenEyeGuard.
  */
 final class X50EyeRows extends X50Rows {
     X50EyeRows(X50RowsEnv env) { super(env); }

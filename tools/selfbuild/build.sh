@@ -114,7 +114,7 @@ cmd_tree() {
     mkdir -p "$TREE/$(dirname "$b")"; cp -p "$REPO/$a" "$TREE/$b"; n=$((n + 1))
   done < "$layout"
   log "  $n files moved to their build-tree paths"
-  # z9x_setup.rc must stay byte-identical to the v6.5 file it came from (the build checks that copy): the first boot
+  # lumen_first_boot.rc must stay byte-identical to the v6.5 file it came from (the build checks that copy): the first boot
   # rc the Z9X recipe stages (overlays= of devices/g0082/build.conf)
   a=$(desc_text "$TREE/devices/g0082/build.conf" | sed -n 's/^overlays=//p' | tr ' ' '\n' | grep '/first_boot\.rc$' | head -n 1)
   [ -n "$a" ] && [ -f "$TREE/$a" ] || die "no first_boot.rc in the overlays= of devices/g0082/build.conf"
@@ -196,8 +196,8 @@ cmd_apps() {
     [ -d "$TREE/apps/third_party/UxPlay/lib" ] || die "no apps/third_party/UxPlay: clone with --recurse-submodules (git submodule update --init)"
     ANDROID_NDK=$ANDROID_NDK sh "$TREE/apps/airplay/jni/build_native.sh"
   fi
-  for a in Z9xProjector Z9xTvInput Z9xAirPlay Z9xHome Z9xSetup Z9xUpdater Z9xFrameworkKeysOverlay \
-           Z9xLineagePlatformOverlay Z9xTvSettingsHdrOverlay; do
+  for a in LumenProjector LumenTvInput LumenAirPlay LumenHome LumenSetup Z9xUpdater LumenFrameworkOverlay \
+           LumenLineagePlatformOverlay LumenTvSettingsOverlay; do
     log "app $a"
     d=$(cd "$TREE" && python3 -B tools/devices/assemble_app.py --app-dir "$a")   # apps/app_dirs.tsv: renamed folders
     src=$TREE/$d
@@ -208,8 +208,8 @@ cmd_apps() {
         || die "the $a recipe does not assemble"
     elif [ ! -f "$src/AndroidManifest.xml" ]; then
       # a folder of shared sources with the Z9X data in a recipe (the TvSettings RRO: apps/overlays/tvsettings plus
-      # vendors/<vendor>/app/Z9xTvSettingsHdrOverlay.layers; the framework RRO: apps/overlays/framework plus
-      # vendors/<vendor>/lines/z9x/overlays/framework, vendors/<vendor>/lines/z9x/app/Z9xFrameworkKeysOverlay.layers)
+      # vendors/<vendor>/app/LumenTvSettingsOverlay.layers; the framework RRO: apps/overlays/framework plus
+      # vendors/<vendor>/lines/z9x/overlays/framework, vendors/<vendor>/lines/z9x/app/LumenFrameworkOverlay.layers)
       src=$WORK/apptree/$a; rm -rf "$src"
       ( cd "$TREE" && python3 -B tools/devices/assemble_app.py --device g0082 --app "$a" --out "$src" --quiet ) \
         || die "the $a recipe does not assemble"

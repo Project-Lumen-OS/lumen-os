@@ -230,7 +230,7 @@ abstract class ApkSetTask : DefaultTask() {
                          log: File): Pair<String, String> {
         var src = File(root, d)
         val rcp = reg.recipeOf(n, d)
-        // an app the model's recipe builds may have no folder of its own (Play6Projector: devices/g0058/app)
+        // an app the model's recipe builds may have no folder of its own (LumenProjector: devices/g0058/app)
         if (!src.isDirectory && rcp.isEmpty()) return "RED" to "no app dir $d"
         val env = HashMap<String, String>()
         if (rcp.isNotEmpty()) {

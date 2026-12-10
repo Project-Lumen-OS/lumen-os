@@ -64,7 +64,7 @@ import java.util.WeakHashMap;
  * the rail close All settings.
  */
 final class QpdPanel extends PagedPanel {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     private static final long OPEN_MS = 320, CLOSE_MS = 160;
 
     interface Host {
@@ -440,7 +440,9 @@ final class QpdPanel extends PagedPanel {
             card.setPivotX(right ? card.getWidth() : 0f);
             card.setAlpha(0f);
             card.setTranslationX(edge(Ui.pxf(ctx, 30)));
-            card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
+            // in a hardware layer, as the close: the card's rows are drawn once, not again with alpha on every frame
+            // while the full-screen shade fades in under it (RS30 Ultra Max tester 2026-12-09: the open stuttered)
+            card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).withLayer().start();
         }
         if (root.getBackground() != null) {
             root.getBackground().setAlpha(0);
@@ -769,7 +771,7 @@ final class QpdPanel extends PagedPanel {
         all.setVisibility(View.VISIBLE);
         all.setAlpha(0f);
         all.setTranslationX(edge(Ui.pxf(ctx, 30)));
-        all.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
+        all.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).withLayer().start();
     }
 
     private void hideAll() {
@@ -784,7 +786,7 @@ final class QpdPanel extends PagedPanel {
         if (allAnchor != null) card.remember(allAnchor);
         card.animate().cancel();
         card.setVisibility(View.VISIBLE);
-        card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).start();
+        card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).withLayer().start();
     }
 
     private void safeShown(Page p) {

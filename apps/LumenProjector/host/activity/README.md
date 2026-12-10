@@ -1,25 +1,25 @@
-# X50Projector (org.lumen.x50.projector)
+# LumenProjector (org.lumen.x50.projector)
 
 Since step 4 of the one projector app (docs/architecture/ONE_PROJECTOR.md) the app is two layers of
 apps/LumenProjector: this folder, the activity host (the app, its screens, menu pages, product value types, the model
 tables), and the MT9681 HAL adapter `vendors/xgimi/hal/mt9681-aidl` (the AIDL clients, call tables, codes, stock call
 sequences, the ProjectorFeatures implementation and its rows). Both are one Java package; the family recipe
-`vendors/xgimi/platforms/mt9681/app/X50Projector.layers` takes the adapter as a base and this folder on top. Core classes the
-host uses as they are come from `apps/LumenProjector/core` through the list `X50Projector.core` next to the recipe
+`vendors/xgimi/platforms/mt9681/app/LumenProjector.layers` takes the adapter as a base and this folder on top. Core classes the
+host uses as they are come from `apps/LumenProjector/core` through the list `LumenProjector.core` next to the recipe
 (step 4b: a folded fork leaves this folder and its class is added there). `test/run.sh` runs
-on the two layered at `apps/X50Projector` of a linked copy of the tree. The text below predates the move: a class it
+on the two layered at `apps/LumenProjector` of a linked copy of the tree. The text below predates the move: a class it
 names is in one of the two folders.
 
 The gear-key menu of Lumen OS on the XGIMI X50 Ultra (G0111), with the stock focus and keystone functions, plus the
 remote pairing of t10 (package `org.lumen.x50.remote`, merged from the former X50Remote app; `RemoteBridge` is its
-API). X50 image only (`ro.lumen.device=g0111`, model G0111). Design as apps/HbProjector and apps/eyeguard: one HAL
+API). X50 image only (`ro.lumen.device=g0111`, model G0111). Design as apps/LumenProjector and apps/eyeguard: one HAL
 transport (`Gmpf`), an allow list by interface + method name with the X50 codes, host tests that refuse anything not
 listed, a mutation check.
 
 **t12 (supersedes the table below where they differ; host-tested, not yet seen working live):** the X50 framework is
 re-signed with the g0111 keys, so this app runs as `android.uid.system` (platform). Added to the menu, each by stock
-method name (`devices/g0111/research/allowed_x50projector.tsv`, 43 rows on 7 interfaces): eye-protection switch and
-mode as stock newsettings does it (61 then `persist.sys.humandetect.enable`, mode 126, re-read 62 / 127; X50EyeGuard still blanks until
+method name (`devices/g0111/research/allowed_lumenprojector.tsv`, 43 rows on 7 interfaces): eye-protection switch and
+mode as stock newsettings does it (61 then `persist.sys.humandetect.enable`, mode 126, re-read 62 / 127; LumenEyeGuard still blanks until
 62 + hd_server2 confirm), projection mode (2 / 3 + MotionDetection 8, SystemManager 140), four-corner keystone
 (15 / 16 / 64, `CornerActivity`), picture brightness / contrast / saturation /
 sharpness (GmTvManager 5-12), sound effect (GmAudioManager 6 / 7), sleep timer (`SleepTimer`: the stock power-key press at expiry,
@@ -54,8 +54,8 @@ key opens the stock-like manual focus overlay `FocusActivity` (never the menu); 
 
 **t15 (fixes from the t14 live test, gsi-research/X50_T14_LIVE.md; host-tested, not yet seen live).**
 - Row layout: the title takes the room the value leaves (two lines at most), the value is one line of at most 160 dp
-  ending in an ellipsis; the HDMI-only rows say "HDMI only" (Play6Projector `panel_tile_hdmi_only` texts) and the remote
-  row "Looking for the remote…" (Z9xProjector `remote_pair_searching`). t14: a long value squeezed the HDMI titles into
+  ending in an ellipsis; the HDMI-only rows say "HDMI only" (LumenProjector `panel_tile_hdmi_only` texts) and the remote
+  row "Looking for the remote…" (LumenProjector `remote_pair_searching`). t14: a long value squeezed the HDMI titles into
   a one-letter column and made the remote row half the screen tall. The pages no longer clip the focused row's scale.
 - Manual focus from the menu: the menu stays open under the overlay (stock consumer X50: newsettings closes its menu
   only on commercial units, `FocusViewModel` MANUAL_FOCUS + `isCommercial`), and the pill sits centred in the picture
@@ -63,7 +63,7 @@ key opens the stock-like manual focus overlay `FocusActivity` (never the menu); 
 - Corner keystone from the menu: BACK (its UP, stock `KeyStoneWind.onKey` -> `hideKstWind`) reopens the menu on the
   corner row; stock's KeyStoneWind is a window over the still open menu. From elsewhere BACK returns to what was below.
 - `TvFocus.button` lets the focused 1.04 scale draw past the parent's padding (parent and grandparent: no clip to
-  padding / children, scroll containers keep theirs); same code in X50EyeGuard and LumenDsuInstall (t14 live: the eye
+  padding / children, scroll containers keep theirs); same code in LumenEyeGuard and LumenDsuInstall (t14 live: the eye
   cover button's left edge was cut).
 
 **t14 picture page (host-tested, not yet seen working live; gsi-research/X50_DLBE_PICTURE.md).** Rows in the X50 stock
@@ -106,8 +106,8 @@ Plain-Java rules `AudioRules`, `HdmiSequences`, `HdmiHal`; tests `test/org/lumen
 steps, keystone, lens, Ambient, app keys, sound mode, remote low battery).
 
 Gear key: the remote's gear (BT scan code 66, IR 192) is `KEYCODE_SETTINGS` in the Lumen key layouts
-(gsi-research/X50_MENU_LIVE.md 2). the X50 family's framework RRO (`X50PowerOverlay`) routes it as a global key to `KeyReceiver`, which opens
-`MenuActivity`; over the eye-protection cover of X50EyeGuard (`org.lumen.x50.eyeguard`) it opens on the eye-protection
+(gsi-research/X50_MENU_LIVE.md 2). the X50 family's framework RRO (`LumenPowerOverlay`) routes it as a global key to `KeyReceiver`, which opens
+`MenuActivity`; over the eye-protection cover of LumenEyeGuard (`org.lumen.x50.eyeguard`) it opens on the eye-protection
 row (short or long press), so a switched-off protection can always be switched on again (t13 live: the gear was
 refused there and the unit was stuck). The menu is a translucent plain activity, never an overlay window: the black
 cover stays visible under it and comes on top of it whenever detection is not armed. When the activity in front cannot
@@ -118,24 +118,24 @@ Eye switch (t14): the stock confirm dialog first, the call after the answer (`Me
 sends off again after 300 ms, "cancel" / Back / any other dismiss turn it back on. Same end states here, but nothing is
 sent before the answer (one call instead of off then on again, no gap while the dialog is up). Off is stock: the
 dialog warns that the picture no longer dims when someone is in front of the lens, and after "Turn off" the picture
-stays on (X50EyeGuard covers nothing while 62 reads off; the old "Off. The picture stays dark" card and its "Turn on
+stays on (LumenEyeGuard covers nothing while 62 reads off; the old "Off. The picture stays dark" card and its "Turn on
 eye protection" button are gone, 2026-11-15). At boot `App.followEyeSwitch` reads 62
 and makes this system's `persist.sys.humandetect.enable` follow it (it lives in each system's /data and goes stale).
 Dialogs, buttons and short notices use `TvFocus` colours (dark card, accent + white outline focus); the system text
 toast and the DeviceDefault dialog buttons of this image drew white text on a light fill (t13 live).
 
-## Stock vs X50Projector
+## Stock vs LumenProjector
 
 Stock X50 v1.2.64 menu = SystemUI `XGimiSettingAction` -> newsettings `SettingService` (X50_MENU_LIVE.md 4). Calls taken
 from the stock apps decompiled on xgimi-builder (`~/devices/g0111_mt9681/work/dec/`), the codes by method name from
 `devices/g0111/research/aidl_codes.tsv` (call sites: `devices/g0111/research/X50_MENU_STOCK.md`).
 
-| stock feature | X50Projector | stock X50 call sequence (X50 code) |
+| stock feature | LumenProjector | stock X50 call sequence (X50 code) |
 |---|---|---|
 | Auto focus now | yes | SystemUI FocusUIV2.autoFocus: ProjectorFocusManager sendFocusStatus(44) (8). The settings page uses autoFocus(46) (3, BANNED): not used |
 | Manual focus (overlay) | yes, `FocusActivity` (t14) | SystemUI FocusAdjust: opening sends manualFocus(17) (2); LEFT key DOWN manualFocus(1) nearer, RIGHT DOWN manualFocus(0) farther, the key UP manualFocus(2): the lens moves while the key is held, a short press is a short step. Opened by the remote's manual focus key (the focus key held, FOCUS_MAN_NEW: FocusUIV2 AF_AK type 7 -> message 14 -> showFocusAdjust), its focus left / right keys and the menu row (newsettings MANUAL_FOCUS -> type 1 -> showFocusAdjust). BACK (UP) or any other key closes it; stock also closes it 3 s after the last key (HIDE_MENU_DELAY_TIME), Lumen has no idle close on any family (owner 2026-11-28). Up to t13 the row moved the lens 400 ms per press (the newsettings FocusViewModel MANUAL_FOCUS_LEFT / RIGHT pulse) and the key opened the menu: too coarse / wrong (t13 live) |
 | Auto keystone now | yes | newsettings KeyStoneManager.autoKeystone: autoKst() (27), nothing else. The vendor's AK runs its own auto focus inside it (stock too: same call; HB RESULTS_hb-t6 2.10 shows the vendor AF events inside the AK). The returned byte is shown as text: 1 (the vendor started it; X50 libxgimi AK3_Process::startAutoKeystone returns 1) = "Correcting the picture…" for 10 s, anything else = "Auto keystone did not start"; never the number |
-| Reset keystone | yes (t20) | the whole stock KeyStoneManager.resetKeyStone(false): setIChipReset = correctKeystoneReset(0) (38), getCurrentKeystoneMode (84), switchKeystoneMode(0, 0) (85) if 6, then setLowConfigureKeyStoneValue(50) = correctKeystone((byte) 50) (11), zoomControl(5, 10) (63, the lens home) and setTiltShiftMove(13, 0f) (88, the shift home); 11 and 88 unbanned for this app only (owner 2026-11-10, `devices/g0111/research/unbanned_x50projector.tsv`) |
+| Reset keystone | yes (t20) | the whole stock KeyStoneManager.resetKeyStone(false): setIChipReset = correctKeystoneReset(0) (38), getCurrentKeystoneMode (84), switchKeystoneMode(0, 0) (85) if 6, then setLowConfigureKeyStoneValue(50) = correctKeystone((byte) 50) (11), zoomControl(5, 10) (63, the lens home) and setTiltShiftMove(13, 0f) (88, the shift home); 11 and 88 unbanned for this app only (owner 2026-11-10, `devices/g0111/research/unbanned_lumenprojector.tsv`) |
 | Auto focus at power on | no (t17) | not in the X50 settings tree (focus_tab has only smart_auto_focus): no row, 4 / 5 out of the allow list; Setup's switch is not offered |
 | Smart auto focus | yes | FocusRepository.setSmartAutoFocus: setPowerOnAFUseDistance (85) then setAngTriggerAF (MotionDetection 4); read 86 |
 | Auto focus when moved | inside smart AF (t17) | not a node of its own on the X50: setAngTriggerAF (MotionDetection 4) only right after 85 in smart AF; its getter 5 is out of the allow list |
@@ -158,7 +158,7 @@ from the stock apps decompiled on xgimi-builder (`~/devices/g0111_mt9681/work/de
 | Brightness level, turbo light, AI contrast, HDR mapping | no | brightness / turbo go through GmFactory setCommonCmd("Xlab", "ALA_*") (factory channel), the laser stays vendor-controlled; AI contrast / HDR args not traced |
 | Sound modes | yes (t17 list) | the X50 tree sound_effect: AI 3, music 2, movie 1, karaoke 4, sports 12, standard 20 (SoundHelper.setSoundMode -> GmAudioManager 6, read 7); the remote's speaker-mode key (64, stock Bluetooth speaker mode NewSounderMode) sends nothing |
 | Sleep timer | no | needs PowerManager.goToSleep (DEVICE_POWER): this app is not platform-signed on the Z9X-keyed framework |
-| Power menu | framework | long POWER (X50PowerOverlay) |
+| Power menu | framework | long POWER (LumenPowerOverlay) |
 | Input source | org.lumen.tvinput | Source key |
 | Android settings | link row | the gear opened it before t11 |
 
@@ -168,7 +168,7 @@ t17 (gsi-research/X50_T16_PARITY.md): sound modes = the X50 tree list in its ord
 translation), no power-on AF / AF-when-moved rows (allow list 67), the speaker-mode key 64 only says "not available",
 the focus key over the manual focus overlay only closes it (stock FocusAdjust), the Home picture tile opens on the
 picture mode row. The source picker of org.lumen.tvinput got the TvFocus look through an X50 layer of its own (gone
-since: the X50 build is apps/tvinput as it is, vendors/xgimi/platforms/mt9681/app/X50TvInput.layers; ProjectorTest holds it).
+since: the X50 build is apps/tvinput as it is, vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers; ProjectorTest holds it).
 
 t18 (gsi-research/X50_T16_PARITY.md B5, owner OK): the placement row is a list page of the stock projection radios in
 the tree order Auto, desk, ceiling. Auto sends MotionDetection 8 setAutoReverse(true) (the only sender of true,
@@ -192,10 +192,10 @@ table by name; HdmiAudioTest: the HDMI / sound port; RemoteTest; check_aidl_hal 
 `sh test/mutate.sh` (mutants of the sequences, rules and statics),
 `sh devices/g0111/test/x50_menu_apk_check_test.sh` (MENU_APP of hal_apps.json against the built APK).
 
-Image: `/system/priv-app/X50Projector/X50Projector.apk` (g0111 platform key; from t12 the framework is on the same key,
+Image: `/system/priv-app/LumenProjector/LumenProjector.apk` (g0111 platform key; from t12 the framework is on the same key,
 so the app is platform and android.uid.system; up to t11 it was a plain privileged app),
 `/system/product/etc/default-permissions/x50-projector.xml` (BLUETOOTH_SCAN + CONNECT).
 
-Unproven until live: the vendor answers this app for the seven interfaces (X50EyeGuard proved it for
+Unproven until live: the vendor answers this app for the seven interfaces (LumenEyeGuard proved it for
 Display / System / Power only; t12 runs it as system uid), the global gear key reaches the receiver (also during Setup), REAL_GET_TASKS is granted
 (else the menu never opens, by design), HidHost setConnectionPolicy(ALLOWED) also connects the remote.

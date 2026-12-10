@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Mutation check of X50EyeGuard: every edit below breaks one rule of the boot handshake, the armed check (also the
+# Mutation check of LumenEyeGuard: every edit below breaks one rule of the boot handshake, the armed check (also the
 # retried read of 33, the model's detector service: hd_server2 on the X50, none on the RS30, one restart of it vs a
 # loop, and the user's eye-protection switch), the cover (blank), its
 # removal after the blank, or the call table (a Call of 61 / 66 / 101 / 126, with or without its tsv row, must be
 # refused: eye-protection setters belong to the projector menu's rows, 66 / 101 drive the vendor cover); test/run.sh (host tests +
 # check_aidl_hal on the sources) must turn red on each, and pass unmutated.
-# The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers): the generic half
+# The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers): the generic half
 # apps/eyeguard and this XGIMI half vendors/xgimi/apps/eyeguard; the scratch tree holds both.
 #   sh vendors/xgimi/apps/eyeguard/test/mutate.sh
 set -u
@@ -18,8 +18,8 @@ PASS=0
 FAIL=0
 # the shared modules as the app's recipe takes them (assemble_app.py --modules): a module the app starts to use reaches
 # the copy without an edit here
-MODS=$(python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app X50EyeGuard --modules) \
-  && [ -n "$MODS" ] || { echo "FAIL no module list from the X50EyeGuard recipe"; exit 1; }
+MODS=$(python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app LumenEyeGuard --modules) \
+  && [ -n "$MODS" ] || { echo "FAIL no module list from the LumenEyeGuard recipe"; exit 1; }
 setup() {
   rm -rf "$W/t"; mkdir -p "$W/t/apps" "$W/t/devices/g0111" "$W/t/devices/g0130/research"
   mkdir -p "$W/t/vendors/xgimi/apps"
@@ -32,7 +32,7 @@ setup() {
   mkdir -p "$W/t/apps/core" "$W/t/devices/g0111/app" && for m in $MODS apps/core/lumen-testkit; do mkdir -p "$W/t/${m%/*}" && cp -R "$G/$m" "$W/t/$m"; done
   # the android.os stubs the lumen-hal transport tests run on
   mkdir -p "$W/t/vendors/xgimi/modules/lumen-gmpf/test/wire" && cp -R "$G/vendors/xgimi/modules/lumen-gmpf/test/wire/stubs" "$W/t/vendors/xgimi/modules/lumen-gmpf/test/wire/"
-  mkdir -p "$W/t/vendors/xgimi/platforms/mt9681/app" && cp "$G/vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers" "$W/t/vendors/xgimi/platforms/mt9681/app/"
+  mkdir -p "$W/t/vendors/xgimi/platforms/mt9681/app" && cp "$G/vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers" "$W/t/vendors/xgimi/platforms/mt9681/app/"
 }
 # name file old new [file old new ...]
 mut() {
@@ -259,7 +259,7 @@ mut tvfocus_light_idle $U/TvFocus.java 'bg.addState(new int[0], pill(IDLE, r, 0)
 mut tvfocus_old_accent $U/theme/Theme.java 'LUMEN_BLUE = 0xFF3B78E7;' 'LUMEN_BLUE = 0xFF2F6BFF;'
 mut cover_button_plain $SG/NoticeActivity.java 'TvFocus.coverButton(' 'TvFocus.button('
 mut cover_button_no_touch_focus $U/TvFocus.java '        b.setFocusableInTouchMode(true);' ''
-mut recipe_no_module vendors/xgimi/platforms/mt9681/app/X50EyeGuard.layers 'module    lumen-ui' '# module dropped'
+mut recipe_no_module vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers 'module    lumen-ui' '# module dropped'
 mut manifest_eye_permission_back apps/eyeguard/AndroidManifest.xml '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 ' '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="org.lumen.x50.projector.permission.EYE_PROTECTION_ON" />
@@ -281,7 +281,7 @@ mut hal_get_service vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransp
 mut hal_eye_own_show $SV/Gmpf.java '    boolean connect() {' '    @Override protected String show(Object v) { return "x"; }
 
     boolean connect() {'
-mut hal_eye_other_tag $SV/Gmpf.java 'super(TAG, GmpfModel.VERSION,' 'super("X50Proj", GmpfModel.VERSION,'
+mut hal_eye_other_tag $SV/Gmpf.java 'super(TAG, GmpfModel.VERSION,' 'super("LumenProj", GmpfModel.VERSION,'
 mut hal_main_thread vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("vendor call' 'if (false) throw new RemoteException("vendor call'
 mut halog_no_pace vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java 'now - t < HEARTBEAT_MS' 'now - t < 0'
 mut t15_unclip_dropped $U/TvFocus.java '        scale(b, b.isFocused());

@@ -1,7 +1,7 @@
 # apps/tvinput/app.modules: the shared modules of the HDMI input app (org.lumen.tvinput), the same for every model.
 # Every recipe of the app names it with 'include apps/tvinput/app.modules' (tools/devices/assemble_app.py): this
-# folder's own app.layers (APK Z9xTvInput) and the models' recipes (devices/g0130/app/HbTvInput.layers,
-# vendors/<vendor>/platforms/mt9681/app/X50TvInput.layers), which add only their model data and build version.
+# folder's own app.layers (APK LumenTvInput) and the models' recipes (devices/g0130/app/LumenTvInput.layers,
+# vendors/<vendor>/platforms/mt9681/app/LumenTvInput.layers), which add only their model data and build version.
 # the theme of every Lumen screen and the one Inter file of the shared menu with its licence
 module    lumen-ui
 # the Lumen icon set: the Back key of the automatic switch tip (PlugTipWindow)

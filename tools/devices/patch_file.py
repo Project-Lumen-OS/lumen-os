@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """patch_file.py BASE DIFF: BASE with the unified diff DIFF applied exactly (no fuzz, no offset), on stdout; exit 1 when
 a hunk does not apply. The one reader of a recipe's patch line (tools/devices/assemble_app.py rule 10), also for tests
-that read a patched file, e.g. the HB manifest: the core manifest plus devices/g0130/app/HbProjector.manifest.diff.
+that read a patched file, e.g. the HB manifest: the core manifest plus devices/g0130/app/LumenProjector.manifest.diff.
 """
 import re
 import sys

@@ -15,11 +15,12 @@ TOOL = os.path.join(G, "devices", "_image", "checks", "base_fixes.py")
 BUILD = os.path.join(G, "tools", "build")
 TEST = os.path.join(G, "tools", "devices", "test", "base_fixes_test.sh")
 M = [  # (name, file, old, new)
-    ("first_fix_result", "tool", 'out[f[0][len("system/"):]] = (ids + [f[1]], f[4])',
-     'out[f[0][len("system/"):]] = (ids + [f[1]], _ or f[4])'),
-    ("base_pin_not_result", "tool", "(ids + [f[1]], f[4])", "(ids + [f[1]], f[3])"),
+    ("first_fix_result", "tool", "cs[-1] = (cs[-1][0] + [f[1]], f[4])", "cs[-1] = (cs[-1][0] + [f[1]], cs[-1][1])"),
+    ("base_pin_not_result", "tool", "cs[-1] = (cs[-1][0] + [f[1]], f[4])", "cs[-1] = (cs[-1][0] + [f[1]], f[3])"),
+    ("one_chain_per_file", "tool", "if cs and (cs[-1][1] == f[3] or f[1] != cs[0][0][0]):", "if cs:"),
+    ("second_chain_ignored", "tool", "hit = [c for c in cs if c[1] == have]", "hit = [c for c in cs[:1] if c[1] == have]"),
     ("missing_passes", "tool", 'bad.append("no system/%s (the fixes %s ship in it)" % (rel, " ".join(ids)))', "pass"),
-    ("stale_passes", "tool", "if have != want:", "if have is None:"),
+    ("stale_passes", "tool", "if not hit:", "if hit is None:"),
     ("apk_sha_not_dex", "tool", "return hashlib.sha256(z.read(DEX)).hexdigest()",
      "return z.read(DEX) and hashlib.sha256(apk).hexdigest()"),
     ("no_second_app_check", "tool", "if rel not in fixes:", "if False:"),
@@ -28,8 +29,8 @@ M = [  # (name, file, old, new)
     ("exit_zero", "tool", "return 1 if bad else 0", "return 0"),
     ("tar_ignored", "tool", 'img = Tar(src[1]) if src[0] == "--tar" else Tree(src[0])', 'img = Tree(src[-1])'),
     ("rule_always_true", "build", 'a[:2] == ["base_fixes.py", "check"] for _, op, a in steps)', 'True for _ in [0])'),
-    ("table_not_staged", "build", '"devices/_image/checks/base_fixes.py",\n                "tools/base_patch/patches.tsv")',
-     '"devices/_image/checks/base_fixes.py")'),
+    ("table_not_staged", "build", '"tools/base_patch/patches.tsv", "devices/_image/gmsprops/lumen_gmsprops.rc",',
+     '"devices/_image/gmsprops/lumen_gmsprops.rc",'),
     ("check_not_staged", "build", '"devices/_image/checks/base_fixes.py",\n', ''),
 ]
 

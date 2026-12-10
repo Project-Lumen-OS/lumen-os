@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">未发现设备</string>
     <string name="lumen_m_bt_pairing">正在配对…</string>
     <string name="lumen_m_bt_abs_volume">蓝牙绝对音量</string>
+    <string name="lumen_m_bt_pair_request">“%1$s”请求蓝牙配对</string>
+    <string name="lumen_m_bt_pair_confirm">请确认以下配对码显示在“%1$s”上</string>
+    <string name="lumen_m_bt_pair_type">请在该设备上输入以下配对码，然后按回车键</string>
+    <string name="lumen_m_bt_pair">配对</string>
 </resources>

@@ -11,4 +11,8 @@
     <string name="lumen_m_bt_none">Nenhum dispositivo encontrado</string>
     <string name="lumen_m_bt_pairing">A emparelhar…</string>
     <string name="lumen_m_bt_abs_volume">Volume absoluto do Bluetooth</string>
+    <string name="lumen_m_bt_pair_request">%1$s solicita emparelhamento Bluetooth</string>
+    <string name="lumen_m_bt_pair_confirm">Confirme se o seguinte código de emparelhamento aparece em %1$s</string>
+    <string name="lumen_m_bt_pair_type">Introduza o seguinte código de emparelhamento no dispositivo e pressione Enter</string>
+    <string name="lumen_m_bt_pair">Emparelhar</string>
 </resources>

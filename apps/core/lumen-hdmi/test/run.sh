@@ -73,7 +73,7 @@ done < "$HERE/wiring.tsv"
 copies=$(grep -rlF --include=*.java "class HdmiRelink" "$G/apps" "$G/vendors" "$G/support/apps" | grep -v "/build/" | grep -vF "apps/core/lumen-hdmi/" || true)
 if [ -n "$copies" ]; then echo "FAIL a per-app HdmiRelink copy: $copies"; fail=1; fi
 # every app that installs the relink carries the module
-for r in devices/g0082/app/Z9xProjector devices/g0130/app/HbProjector vendors/xgimi/platforms/mt9681/app/X50Projector; do
+for r in devices/g0082/app/LumenProjector devices/g0130/app/LumenProjector vendors/xgimi/platforms/mt9681/app/LumenProjector; do
   grep -q '^module    lumen-hdmi$' "$G/$r.layers" || { echo "FAIL $r.layers lacks lumen-hdmi"; fail=1; }
 done
 # one sleep entry: no shared or projector code calls PowerManager.goToSleep itself (SleepSource sends the

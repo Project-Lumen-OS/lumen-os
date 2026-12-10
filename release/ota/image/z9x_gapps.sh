@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS PUBLIC images (image path /system/etc/z9x/z9x_gapps.sh 0755; z9x_gapps.rc runs it as an exec
-# at post-fs-data, like z9x_blobs.sh: default mount namespace, before zygote-start, so PackageManager and
+# at post-fs-data, like lumen_blobs.sh: default mount namespace, before zygote-start, so PackageManager and
 # SystemConfig see the add-on at their first scan). Only Lumen OS without Google (ro.z9x.gms=0) uses it.
 #
 # The user's own Google services add-on lives in the logical partition z9x_gapps<slot> in super, made from the
@@ -13,15 +13,15 @@
 # survives Lumen OS updates (the same mechanism as z9x_blobs).
 #   boot (the rc):
 #    1. nothing on the Google edition (sys.z9x.gapps=skip) or without the partition (none);
-#    2. off after failed starts: when the boot rescue counter (/metadata/z9x_rescue/count of z9x_rescue.sh,
+#    2. off after failed starts: when the boot rescue counter (/metadata/z9x_rescue/count of lumen_rescue.sh,
 #       this start included) says this is the 3rd start of this slot in a row that has not completed, the
 #       add-on stays off from now on (marker /metadata/z9x_gapps/off = "<n> <slot> <ro.z9x.build_id>",
 #       removed by the installer's 'gapps'), so a system that fails with Google services gets one start
 #       without them before the rescue at the 4th start sends it to fastbootd. The marker holds only for
 #       the slot and build that failed: after a 'rescue' with another build, or on the other slot, the add-on
-#       is on again. Not on an update slot that the OTA gate (z9x_ota.sh) can still roll back (libsnapshot's
+#       is on again. Not on an update slot that the OTA gate (lumen_ota_v1.sh) can still roll back (libsnapshot's
 #       indicator /metadata/ota/snapshot-boot names the other slot, ro.z9x.ota.gate is not 0, no no_rollback
-#       record for this slot; the same rule as z9x_rescue.sh): there the gate decides, it rolls back at its
+#       record for this slot; the same rule as lumen_rescue.sh): there the gate decides, it rolls back at its
 #       4th attempt to the old slot with its Google services, and a third start that completes keeps them on
 #       the new build too (before, that third start wrote the marker, and the updated system went on without
 #       Google services for good after one rough first start);
@@ -126,7 +126,7 @@ glog() {
   [ -z "$(find "$LOG" -size +16384c 2>/dev/null)" ] || mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null
   echo "$(date +%m%d-%H%M%S 2>/dev/null) up ${up}s $cur $bid start ${rn:-?} update ${upd:-0}: $1 ($ms ms)" 2>/dev/null >> "$LOG"
 }
-# ota_waits: 0 = this start is on an update slot that z9x_ota.sh can still roll back by itself (z9x_rescue.sh's
+# ota_waits: 0 = this start is on an update slot that lumen_ota_v1.sh can still roll back by itself (lumen_rescue.sh's
 # rule): libsnapshot's indicator names the other slot (upd=1), the gate is on, no no_rollback for this slot
 ota_waits() {
   [ "$upd" = 1 ] && [ "$(getprop ro.z9x.ota.gate)" != 0 ] || return 1

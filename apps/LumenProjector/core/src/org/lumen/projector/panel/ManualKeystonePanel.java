@@ -145,7 +145,7 @@ import org.lumen.ui.theme.Theme.Text;
  *          game profile's 207 reset needs a keystone known to be the full frame.
  */
 public final class ManualKeystonePanel extends Panel {
-    private static final String TAG = "Z9xPanelKst";
+    private static final String TAG = "LumenPanelKst";
     /** Stock user_manu_keystone_step_x / _y defaults (stock spec 2.4), in PANEL units (3840x2160). */
     private static final float STEP_X = 6.0f, STEP_Y = 3.375f;
     /**
@@ -532,7 +532,7 @@ public final class ManualKeystonePanel extends Panel {
      * Lumen 1.0 to 1.0.7 kept it OFF (user report 2026-10-07): 18(true) switches the vendor to its
      * real-time SW keystone (HWC GL warp), whose geometry on our GSI differed from the DLPC8445 HW warp
      * because the G0082 trapezoid props were not loaded, so the picture jumped at the first move and
-     * back at exit. 1.0.8 loads them (overlay/v1/z9x_trapezoid.rc, parity keystone item 13), so the stock
+     * back at exit. 1.0.8 loads them (overlay/v1/lumen_trapezoid.rc, parity keystone item 13), so the stock
      * call is ON again by default and the vendor's hybrid policy picks HW or SW itself, as stock.
      * Kill switch: persist.z9x.kst_prepare=0 (HW warp only, the 1.0.7 behaviour). {@link #prepared} is
      * set only when 18(true) is really sent: a 18(false) without it resets the warp to the full frame

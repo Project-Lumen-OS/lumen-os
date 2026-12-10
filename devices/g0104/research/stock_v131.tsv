@@ -22,7 +22,7 @@ tree	extra	boot_focus	focus > focus at power on: no Lumen row, open
 tree	extra	displacement_focus	focus > focus after a move: no Lumen row, open
 tree	extra	displacement_autoKeystone_v5	correction settings > keystone after a move (keystone.on_move): not offered, open
 tree	extra	silent_mode	more settings > silent mode: no Lumen row, open
-tree	absent	eye	more_eye is in the tree, but feature.xml support_human_detect_source_type 0: no person detection Lumen can watch (X50EyeGuard), off, open
+tree	absent	eye	more_eye is in the tree, but feature.xml support_human_detect_source_type 0: no person detection Lumen can watch (LumenEyeGuard), off, open
 tree	picture_modes	image_mode_4_state	ai sport color_accuracy cinema gorgeous filmmaker imax office performance
 tree	color_temp	image_mode_4_color_temp_oscar	standard movie d65 fresh
 tree	iris	picture_iris_ring_adjustment	f2 f3 f4 f5_5 f7 dynamic

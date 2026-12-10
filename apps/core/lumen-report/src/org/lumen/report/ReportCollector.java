@@ -387,6 +387,10 @@ final class ReportCollector {
             note("logs: the image's log helper answered late, its full system log replaces the app's own");
             return true;
         }
+        // no system log in this report: say why the helper gave none (its service state and last answer)
+        if (a == RootLogs.Answer.TIMEOUT) {
+            note("logs: " + RootLogs.waitState(PROPS.get(RootLogs.PROP_SVC), PROPS.get(RootLogs.PROP_DONE), token));
+        }
         return false;
     }
 

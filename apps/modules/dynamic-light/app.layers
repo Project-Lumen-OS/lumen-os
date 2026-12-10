@@ -1,0 +1,24 @@
+# Recipe of the Store module Dynamic laser (apps/modules/dynamic-light): no code, the
+# rows asset and the option's own name in every language (the menu's strings, one source: apps/core/lumen-menu).
+# Preinstalled in every MT9681 image (platform key of the model); updates come from the Store's catalog.
+app       LumenModuleDynamicLight
+file      apps/core/lumen-menu/res/values/lumen_strings_dynamic_light.xml res/values/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-ar/lumen_strings_dynamic_light.xml res/values-ar/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-be/lumen_strings_dynamic_light.xml res/values-be/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-de/lumen_strings_dynamic_light.xml res/values-de/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-es/lumen_strings_dynamic_light.xml res/values-es/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-fr/lumen_strings_dynamic_light.xml res/values-fr/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-it/lumen_strings_dynamic_light.xml res/values-it/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-ja/lumen_strings_dynamic_light.xml res/values-ja/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-kk/lumen_strings_dynamic_light.xml res/values-kk/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-ko/lumen_strings_dynamic_light.xml res/values-ko/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-pl/lumen_strings_dynamic_light.xml res/values-pl/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-pt/lumen_strings_dynamic_light.xml res/values-pt/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-pt-rBR/lumen_strings_dynamic_light.xml res/values-pt-rBR/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-ru/lumen_strings_dynamic_light.xml res/values-ru/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-tr/lumen_strings_dynamic_light.xml res/values-tr/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-uk/lumen_strings_dynamic_light.xml res/values-uk/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-zh-rCN/lumen_strings_dynamic_light.xml res/values-zh-rCN/lumen_strings_dynamic_light.xml
+file      apps/core/lumen-menu/res/values-zh-rTW/lumen_strings_dynamic_light.xml res/values-zh-rTW/lumen_strings_dynamic_light.xml
+top       apps/modules/dynamic-light
+skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store app.layers

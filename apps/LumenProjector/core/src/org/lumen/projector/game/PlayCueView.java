@@ -51,7 +51,7 @@ import org.lumen.ui.theme.Theme.Text;
  * removed at the end. Main thread only.
  */
 final class PlayCueView extends View {
-    private static final String TAG = "Z9xGame";
+    private static final String TAG = "LumenGame";
 
     // design px (1920-wide screen, Theme.px)
     private static final float CAP_H = 120, CAP_MIN_W = 520, CAP_MAX_W = 1040, PAD_L = Space.MENU_CARD_PAD_H_CUE_PAD_L, PAD_R = Space.MENU_CARD_PAD_H_CUE_PAD_R;

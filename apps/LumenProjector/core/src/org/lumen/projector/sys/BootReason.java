@@ -9,7 +9,7 @@ import java.util.Locale;
  *
  * Unattended restarts: the updater and its boot gate (init "reboot,z9x-ota", "reboot,z9x-ota-rollback",
  * "reboot,z9x-ota-stuck"), the interface resolution change and its boot fallback ("reboot,z9x-uires*",
- * display.UiResolution), the boot rescue and the installer (z9x_rescue.sh "reboot,fastboot", fastbootd's
+ * display.UiResolution), the boot rescue and the installer (lumen_rescue.sh "reboot,fastboot", fastbootd's
  * own "reboot,from_fastboot", "reboot,bootloader") and Android's RescueParty. After those the remote is
  * simply asleep (it reconnects at its first key), so RemoteAutoPair does not ask for it.
  *

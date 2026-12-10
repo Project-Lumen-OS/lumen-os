@@ -27,7 +27,7 @@ import java.util.Map;
  * Main thread.
  */
 final class AkNotices {
-    private static final String TAG = "Z9xAk";
+    private static final String TAG = "LumenAk";
     private static final Map<String, Integer> TEXT = new HashMap<>();
     static final String PICTURE_INSIDE_CURTAIN = "SAK_Picture_Inside_Curtain";
     static final String CANCEL_ALL = "SAK_Cancel_All_Toast";

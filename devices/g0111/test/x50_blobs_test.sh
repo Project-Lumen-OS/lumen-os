@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests of the one blobs reader release/ota/image/z9x_blobs.sh with the X50 family's data (devices/g0111/image/
+# Host tests of the one blobs reader release/ota/image/lumen_blobs.sh with the X50 family's data (devices/g0111/image/
 # blobs.conf and x50_blobs_allow.txt: the user's own codec / audio files
-# and the stock eye-protection drawer nativeui from z9x_blobs<slot> at post-fs-data), of x50_nui.rc and
+# and the stock eye-protection drawer nativeui from z9x_blobs<slot> at post-fs-data), of lumen_nui.rc and
 # x50_blobs.rc, and of the format of x50_blobs_allow.txt. POSIX sh, on the Mac, no projector:
 #   sh devices/g0111/test/x50_blobs_test.sh          every case under sh, dash and ksh (the ones installed)
 #   sh devices/g0111/test/x50_blobs_test.sh eye_     only the cases whose name starts with this
@@ -18,7 +18,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 IMG=$G/devices/g0111/image
-READER=$G/release/ota/image/z9x_blobs.sh
+READER=$G/release/ota/image/lumen_blobs.sh
 STUBS=$G/release/ota/test/stubs
 INST=$G/installer
 ONLY=${1-}
@@ -667,27 +667,27 @@ PY
     rc)
       # stock nativeui.rc: service nativeui /system/bin/nativeui, class main, oneshot (root, label by the file);
       # here the same plus 'disabled', started with class main only on sys.lumen.nui=ok
-      awk '/^service nativeui /,/^$/' "$IMG/x50_nui.rc" > "$WORK/svc"
+      awk '/^service nativeui /,/^$/' "$IMG/lumen_nui.rc" > "$WORK/svc"
       printf '%s\n' "service nativeui /system/bin/nativeui" "    class main" "    oneshot" "    disabled" "" > "$WORK/svc.want"
-      cmp -s "$WORK/svc" "$WORK/svc.want" || fail "x50_nui.rc service: $(cat "$WORK/svc")"
-      [ "$(grep -c '^ *start nativeui$' "$IMG/x50_nui.rc")" = 1 ] || fail "nativeui is started more than once"
-      grep -B1 '^ *start nativeui$' "$IMG/x50_nui.rc" | head -n 1 | grep -qx 'on nonencrypted && property:sys.lumen.nui=ok' \
+      cmp -s "$WORK/svc" "$WORK/svc.want" || fail "lumen_nui.rc service: $(cat "$WORK/svc")"
+      [ "$(grep -c '^ *start nativeui$' "$IMG/lumen_nui.rc")" = 1 ] || fail "nativeui is started more than once"
+      grep -B1 '^ *start nativeui$' "$IMG/lumen_nui.rc" | head -n 1 | grep -qx 'on nonencrypted && property:sys.lumen.nui=ok' \
         || fail "nativeui is not started by 'on nonencrypted && property:sys.lumen.nui=ok'"
-      awk '/^on property:init.svc.nativeui=stopped$/,/^$/' "$IMG/x50_nui.rc" > "$WORK/stop"
+      awk '/^on property:init.svc.nativeui=stopped$/,/^$/' "$IMG/lumen_nui.rc" > "$WORK/stop"
       for l in "setprop sys.lumen.nui down" "rm /data/vendor/tmp/nuififo" "rm /data/vendor/tmp/retnuififo"; do
         grep -qx "    $l" "$WORK/stop" || fail "the stopped trigger lacks '$l'"
       done
-      grep -E '^ *(user|group|seclabel|capabilities|exec|setenv) ' "$IMG/x50_nui.rc" && fail "x50_nui.rc changes the stock user, label or environment"
-      [ "$(grep -v '^#' "$G/release/ota/image/z9x_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_blobs.sh')" ] \
-        || fail "z9x_blobs.rc is not only the post-fs-data exec of z9x_blobs.sh"
+      grep -E '^ *(user|group|seclabel|capabilities|exec|setenv) ' "$IMG/lumen_nui.rc" && fail "lumen_nui.rc changes the stock user, label or environment"
+      [ "$(grep -v '^#' "$G/release/ota/image/lumen_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_blobs.sh')" ] \
+        || fail "lumen_blobs.rc is not only the post-fs-data exec of lumen_blobs.sh"
       # the X50 family's reader settings: the 16 MiB partition (256 x 64 KiB), 8 MiB members, the eye group, the zip APEX
       want="tag=x50_blobs allow=x50_blobs_allow.txt blocks=256 tmpfs=32m maxf=8388608 eye=1 src_partition=1 stock_apex=zip model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
       [ "$(grep -v '^#' "$IMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "blobs.conf: $(grep -v '^#' "$IMG/blobs.conf")"
       # nothing but rm and the reader names the fifo; no file of ours opens it
       grep -nE 'nuififo' "$READER" | grep -vE 'rm -f|for f in nuififo|^[0-9]+:#|say "removed' && fail "the reader uses the fifo other than to remove it"
-      grep -nE '(<|>)[^&]*nuififo|exec [0-9]' "$READER" "$IMG/x50_nui.rc" && fail "a redirection to the fifo"
+      grep -nE '(<|>)[^&]*nuififo|exec [0-9]' "$READER" "$IMG/lumen_nui.rc" && fail "a redirection to the fifo"
       # the X50 image check (verify.tsv) lets only these two /system/etc files name the fifo
-      grep -l nuififo "$IMG/x50_blobs_allow.txt" "$G/release/ota/image/z9x_blobs.rc" "$IMG/x50_netadb.rc" "$IMG/blobs.conf" \
+      grep -l nuififo "$IMG/x50_blobs_allow.txt" "$G/release/ota/image/lumen_blobs.rc" "$IMG/lumen_netadb_logsize.rc" "$IMG/blobs.conf" \
         && fail "another staged file names the fifo"
       # no model list in the reader: the image's own codes (ro.lumen.models) on that very model, an XGIMI code
       grep -nE 'G0[0-9]{3}|H0[0-9]{3}' "$READER" | grep -v ':[0-9]*: *#' && fail "the reader names a model code outside its comments"

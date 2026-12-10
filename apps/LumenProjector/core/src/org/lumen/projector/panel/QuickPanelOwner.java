@@ -9,7 +9,7 @@ import android.util.Log;
  * on first use and again after a locale change. Main thread only (KeyReceiver), so no locking beyond this.
  */
 public final class QuickPanelOwner {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     private static QuickPanelController sCtl;
 
     private QuickPanelOwner() {}

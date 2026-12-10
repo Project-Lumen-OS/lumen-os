@@ -37,7 +37,7 @@ import org.lumen.ui.theme.Ui;
  * blur, so an idle panel draws static vectors only; none while the system animations are off).
  */
 final class QpdTile extends View {
-    private static final String TAG = "Z9xPanel";
+    private static final String TAG = "LumenPanel";
     static final int WIDE = 0, SMALL = 1, ROUND = 2;
     /** One row of the list look (pencil editor): icon, name, value on the right; All settings as a footer button too. */
     static final int LIST = 3;

@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * saved photos ({@link #store}) the screensaver shows.
  */
 public final class PhotoJob {
-    static final String TAG = "Z9xPhotos";
+    static final String TAG = "LumenPhotos";
     /** JPEG quality of a USB photo's saved copy. */
     private static final int JPEG_QUALITY = 90;
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="clipguard_name">ClipGuard</string>
+    <string name="clipguard_row">ClipGuard (блики при DBLE)</string>
+    <string name="clipguard_off">Выкл</string>
+    <string name="clipguard_cut">Выключать DBLE, когда появляются блики</string>
+    <string name="clipguard_dark">DBLE только в тёмных сценах</string>
+    <string name="clipguard_help">Когда в проекторе включён DBLE, в тёмных сценах лазер приглушается и мелкие блики обрезаются. ClipGuard предсказывает это по картинке и выключает DBLE только на эти моменты. Ваша настройка DBLE не меняется.</string>
+    <string name="clipguard_unavailable">Этот проектор не даёт модулям захват кадра и управление DBLE: ClipGuard здесь работать не может.</string>
+    <string name="clipguard_credit">ClipGuard от FenceMan (AVS Forum), перенесён в Lumen OS с его разрешения. Свободная программа под GNU GPL v3.</string>
+    <string name="clipguard_running">ClipGuard следит за картинкой</string>
+</resources>

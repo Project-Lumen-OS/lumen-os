@@ -3,7 +3,7 @@ package org.lumen.updater;
 
 /** The ordered checks before an install, by what publishes the facts they read. The first refusal wins. */
 public enum InstallChecks {
-    /** tools/ota/image/z9x_ota.sh (the Z9X, and the X50 family whose image keeps the Z9X base's gate) */
+    /** tools/ota/image/lumen_ota_v1.sh (the Z9X, and the X50 family whose image keeps the Z9X base's gate) */
     Z9X_GATE("z9x_ota", Check.VBMETA, Check.PENDING, Check.THERMAL, Check.ENGINE),
     /** tools/devices/ota/image/lumen_ota.sh (the HB) */
     LUMEN_GATE("lumen_ota", Check.VBMETA, Check.STORAGE, Check.GATE_PROBE, Check.SLOT_STATE, Check.THERMAL, Check.ENGINE),

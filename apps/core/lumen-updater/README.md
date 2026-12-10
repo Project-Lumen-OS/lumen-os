@@ -38,7 +38,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 | name (image property value) | checks | published by |
 |---|---|---|
-| `Z9X_GATE` (`z9x_ota`) | VBMETA, PENDING, THERMAL, ENGINE | tools/ota/image/z9x_ota.sh |
+| `Z9X_GATE` (`z9x_ota`) | VBMETA, PENDING, THERMAL, ENGINE | tools/ota/image/lumen_ota_v1.sh |
 | `LUMEN_GATE` (`lumen_ota`) | VBMETA, STORAGE, GATE_PROBE, SLOT_STATE, THERMAL, ENGINE | tools/devices/ota/image/lumen_ota.sh |
 | `RECOVERY` | RECOVERY_CERT, POWER, THERMAL | lumen_recovery.sh (Play 6) |
 | any other value | always refused (blk_hal "boot gate ...") | |

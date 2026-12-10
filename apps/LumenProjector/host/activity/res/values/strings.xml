@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- X50Projector texts (clean-room, Lumen wording). 17 locales as the other X50 apps: values-*/strings.xml. -->
+<!-- LumenProjector texts (clean-room, Lumen wording). 17 locales as the other X50 apps: values-*/strings.xml. -->
 <resources>
     <string name="app_name">@string/lumen_projector</string>
     <string name="menu_title">@string/lumen_projector</string>

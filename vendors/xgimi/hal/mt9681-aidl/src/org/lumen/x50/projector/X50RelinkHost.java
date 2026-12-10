@@ -20,7 +20,7 @@ import java.util.function.Consumer;
  * Data and plumbing only.
  */
 final class X50RelinkHost implements RelinkHost {
-    private static final String TAG = "X50Relink";
+    private static final String TAG = "LumenRelink";
     /** The EDID versions TV 40 takes on this family (Gmpf.edidVersionSet refuses any other). */
     static final int[] EDID_VERSIONS = HdmiHal.EDID.wires();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
