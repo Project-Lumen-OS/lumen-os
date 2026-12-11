@@ -43,7 +43,7 @@ import java.util.Locale;
  * Vendor sequence (libxgimi HumDet_Process::setHumanDetectScreenOnOffMultTof, VERIFIED):
  *   person close -> focusEvent 500 "humDetByMultTof"
  *                -> nuiCommand "1;generalGraphics;{..HDNativeUI_MultTof.bmp..}" (stock nativeui drew a
- *                   black card; on this GSI the init service z9x_nui only acknowledges it)
+ *                   black card; on this GSI the init service lumen_nui_fifo only acknowledges it)
  *                -> the vendor dims the light, then focusEvent 501 (statistics JSON)
  *   restore (person gone, 148(true), or UI watchdog timeout) -> "3;generalGraphics; " -> 601.
  *
@@ -65,14 +65,14 @@ import java.util.Locale;
  *  - while the opaque mask is up the vendor UI watchdog is armed: 115 uiHeartBeatSet("NativeUIWatch",
  *    1, 3000) and 114 uiHeartBeatDo every 1 s; if this process dies the vendor restores the light
  *    itself (heartBeat -> vtable+0x34 = setHumanDetectScreenOnOff(1), VERIFIED). 115(name, 0) on hide.
- *    114/115 run on their own "z9x-eye" thread (Hal.runEye), never queued behind a slow z9x-hal
+ *    114/115 run on their own "lumen-eye" thread (Hal.runEye), never queued behind a slow lumen-hal
  *    task; a beat that completes later than period/2 is logged (tune on the device). A 115(0)
- *    refused because sys.z9x.nui was not "ready" is retried every 1 s (up to 30 s) once it is.
+ *    refused because sys.lumen.nui_fifo was not "ready" is retried every 1 s (up to 30 s) once it is.
  *  - SCREEN_OFF (or a 500 while the screen is off) removes the mask without 148; the vendor may
  *    still hold the light dimmed. Unless a 601 arrives first, the next lamp-on (PowerUi.onLampOn,
  *    after SCREEN_ON) sends one gated 148(true) unconditionally (harmless when the light is on;
  *    PowerPolicy's own 147 -> 148 check covers only the no-STR path with 196 false).
- * Gate (Family.nuiReaderReady, sys.z9x.nui == ready, set by the z9x_nui service): 148, 152, 114
+ * Gate (Family.nuiReaderReady, sys.lumen.nui_fifo == ready, set by the lumen_nui_fifo service): 148, 152, 114
  * The vendor UI watchdog (114 / 115) is the family's (Family.eyeWatchdog: eye/EyeWatchdog on the gmpf
  * families; none on the Play 6, banned there until its own review, Note A: if the process dies while the mask
  * is up, the light stays dimmed until the next 148(true) at lamp-on or the vendor's own 601).

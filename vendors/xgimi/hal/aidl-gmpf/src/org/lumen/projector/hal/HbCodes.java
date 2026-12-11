@@ -73,6 +73,8 @@ final class HbCodes {
             .put(GET_HUMAN_DETECT_ON_OFF, GmpfCall.GET_HUMAN_DETECT_ON_OFF)
             .put(GET_HUMAN_DETECT_SCREEN_ON_OFF, GmpfCall.GET_HUMAN_DETECT_SCREEN_ON_OFF)
             .put(GET_LENS_DISP_MODE, GmpfCall.GET_LENS_DISP_MODE)
+            .put(GET_LIGHT_USAGE_INFO, GmpfCall.GET_LIGHT_USAGE_INFO)
+            .put(GET_MACHINE_USAGE_TIME, GmpfCall.GET_MACHINE_USAGE_TIME)
             .put(GET_MEMC_LEVEL, GmpfCall.GET_MEMC_LEVEL)
             .put(GET_MOTION_DETECTION, GmpfCall.GET_MOTION_DETECTION)
             .put(GET_ONE_OF_MULTI_POINT_WB, GmpfCall.GET_ONE_OF_MULTI_POINT_WB)

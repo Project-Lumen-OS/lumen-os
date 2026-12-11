@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Код сопряжения %1$s. Адрес %2$s</string>
     <string name="lumen_m_netapi_code_toast">Код сопряжения для управления по сети: %1$s</string>
     <string name="lumen_m_netapi_paired">Управление по сети: %1$s подключено</string>
+    <string name="lumen_m_netapi_paired_link">Управление по сети: %1$s подключено, его токен работает и в ссылках</string>
 </resources>

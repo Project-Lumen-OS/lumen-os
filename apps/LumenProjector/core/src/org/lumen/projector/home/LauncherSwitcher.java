@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * </ul>
  * Backdrop is not launcher-linked (0 RAM unless it is the screensaver).
  *
- * <b>Apply</b> (worker "z9x-launcher"): write Secure {@value #SETTING}; enable the target set (DEFAULT);
+ * <b>Apply</b> (worker "lumen-launcher"): write Secure {@value #SETTING}; enable the target set (DEFAULT);
  * RoleManager.addRoleHolderAsUser(ROLE_HOME, target); only after the role callback said yes, disable the
  * other set (DISABLED, which also kills it), so HOME never resolves to nothing; optionally start HOME
  * (user-initiated switches outside the first-run setup). A refused role keeps the old state (the setting
@@ -90,7 +90,7 @@ public final class LauncherSwitcher {
     private LauncherSwitcher() {}
 
     private static synchronized SafeHandler worker() {
-        if (sWorker == null) sWorker = SafeHandler.newThread("z9x-launcher");
+        if (sWorker == null) sWorker = SafeHandler.newThread("lumen-launcher");
         return sWorker;
     }
 

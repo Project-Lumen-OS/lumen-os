@@ -101,7 +101,7 @@ public class MenuWalkActivity extends Activity {
     @Override public void dump(String prefix, FileDescriptor fd, PrintWriter w, String[] args) {
         Runnable r = () -> {
             w.println("walk.hal on=" + eyeOn + " mode=" + eyeMode + " writes=" + writes
-                    + " prop=" + PROPS.get("sys.lumen.x50.eye") + " persist=" + PROPS.get("persist.sys.humandetect.enable")
+                    + " prop=" + PROPS.get("sys.lumen.eye") + " persist=" + PROPS.get("persist.sys.humandetect.enable")
                     + " hdr=" + hdr + " dv=" + dvMode + " pm=" + pictureMode);
             MenuState st = menu == null ? null : menu.state();
             Panel cur = menu == null ? null : menu.host().current();

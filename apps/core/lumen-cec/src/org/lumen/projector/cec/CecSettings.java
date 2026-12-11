@@ -6,14 +6,12 @@ import android.content.SharedPreferences;
 import android.hardware.hdmi.HdmiControlManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.cec.CecRow;
 import org.lumen.cec.CecWakeFlag;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 
 /**
@@ -23,20 +21,21 @@ import java.util.List;
  * <ul>
  *   <li><b>Framework</b> (HdmiControlManager @SystemApi, HDMI_CEC; system_server's HdmiCecConfig, also
  *       shown by TvSettings): master switch hdmi_cec_enabled; "Turn on with an HDMI device" =
- *       tv_wake_on_one_touch_play (the Z9X power policy keeps the PM51 wake source cec0 that init writes from
- *       {@value #PROP_WAKE} in line with it); "Turn off HDMI devices with the projector" =
+ *       tv_wake_on_one_touch_play; "Turn off HDMI devices with the projector" =
  *       tv_send_standby_on_sleep; soundbar = system_audio_control + volume_control_enabled. Their defaults are
  *       the stock XGIMI ones of devices/_image/cec_defaults.tsv (the image's framework RRO, CecStockDefaults).</li>
  *   <li><b>org.lumen.tvinput</b> (its HdmiStateProvider call get_cec_prefs / set_cec_pref, HDMI_STATE):
  *       switch to a device when it turns on, remote controls the device, internal source on exit.</li>
- *   <li><b>Ours</b> (prefs {@value #PREFS}): soundbar on with the projector, night guard hours. The
+ *   <li><b>Ours</b> (prefs {@value #PREFS}): soundbar on with the projector. The
  *       projector following the watched device when it turns off is tv_send_standby_on_sleep too (the stock
  *       switch couples them), read by lumen-hdmi SourceFollow.</li>
  *   <li><b>The vendor's own wake flag</b> (org.lumen.cec.CecWakeFlag, the family's HAL through
  *       {@link #useVendorWake}): follows the two power switches after every write of either here, as the stock
- *       settings rows write it; once per unit it is synced to them, a power off holds it off until the next
- *       start. A projector whose page driver writes it itself (the X50 family's stock sequences) registers it with
- *       {@link #usePageVendorWake}: only the power-off hold, which keeps its value for the next start.</li>
+ *       settings rows write it, and at every start of the projector app ({@link #startVendorWake}); a power off
+ *       holds it off until the next start. It alone arms the PM CEC wake source (cec0), as on stock; the vendor also
+ *       names the source of the last wake ({@link #vendorWakeSource}). A projector whose page driver writes the flag
+ *       itself (the X50 family's stock sequences) registers it with {@link #usePageVendorWake}: only the power-off
+ *       hold, which keeps its value for the next start.</li>
  * </ul>
  * Getters return null when the value cannot be read (CEC service missing, binder error). Every method
  * that does binder or provider work must run off the main thread (CecPolicy's worker). Never throws.
@@ -44,15 +43,14 @@ import java.util.List;
 public final class CecSettings {
     private static final String TAG = "LumenCec";
 
-    static final String PREFS = "z9x_cec";
+    static final String PREFS = "lumen_cec";
     static final String K_AVR_ON = "cec_avr_on";
-    static final String K_NIGHT = "cec_night_choice";
+    /** Marks of removed features a unit may still have stored: dropped at the start ({@link #forgetRemoved}). */
+    static final String[] K_REMOVED = {"cec_night_choice", "cec_vendor_wake_synced_v1"};
     /** The framework OTP wake was switched off for a real power-off and is restored at the next start. */
     static final String K_RESTORE_OTP = "cec_restore_otp_after_poweroff";
     /** + a CecRow name: the user switched that row of the page (CecStockDefaults keeps the value then). */
     static final String K_USER_ROW = "cec_user_";
-    /** The vendor wake flag got the rows' value once (CecWakeFlag.syncOnce). */
-    static final String K_VENDOR_SYNCED = "cec_vendor_wake_synced_v1";
     /** A power off wrote the vendor wake flag off; the next start puts it back (CecWakeFlag.holdOff / release). */
     static final String K_VENDOR_HELD = "cec_vendor_wake_held";
     /** The vendor wake flag before that power off, 1 / 0 (CecWakeFlag.holdOffKeeping); -1 or absent = unknown. */
@@ -62,14 +60,6 @@ public final class CecSettings {
     private static volatile CecWakeFlag.Vendor sVendor;
     /** The family's HDMI-CEC page driver writes the flag itself (usePageVendorWake): only the power-off hold here. */
     private static volatile boolean sVendorByPage;
-
-    /** Night guard choices (NightGuard): {from hour, to hour} local time, {-1,-1} = off; off unless the user picks hours. */
-    static final int[][] NIGHT_CHOICES = NightGuard.CHOICES;
-
-    /** Boot default of PM51 cec0 (overlay/v1/lumen_power.rc block 2): 1 = CEC master on AND wake on. */
-    static final String PROP_WAKE = "persist.z9x.cec_wake";
-    /** Per-sleep arm decision (overlay/v1/lumen_power_cec.rc writes cec0 from it). */
-    static final String PROP_ARM = "sys.z9x.cec_arm";
 
     /** org.lumen.tvinput's HdmiStateProvider. */
     static final Uri TVINPUT_URI = Uri.parse("content://org.lumen.tvinput.hdmistate");
@@ -233,17 +223,39 @@ public final class CecSettings {
         return done;
     }
 
-    /** Once per unit, retried by every call until it went through (CecWakeFlag.syncOnce). Off the main thread. */
-    public static void syncVendorWakeOnce(Context c) {
+    /**
+     * Every start of the projector app (CecWakeFlag.atStart): the flag follows the switches, or gets its value back
+     * after a power off (the kept value where the page owns it). True when it went through (or there is nothing to
+     * write); false = the vendor service was not reachable, the caller tries again. Off the main thread.
+     */
+    public static boolean startVendorWake(Context c, String why) {
         CecWakeFlag.Vendor v = sVendor;
-        if (v == null || sVendorByPage) return;
+        if (v == null) return true;
+        if (sVendorByPage) return !vendorWakeHeld(c) || releaseVendorWake(c);
         List<String> log = new ArrayList<>();
+        boolean done = false;
         try {
-            CecWakeFlag.syncOnce(v, marks(c), masterOn(c), wakeOn(c), log);
+            done = CecWakeFlag.atStart(v, marks(c), masterOn(c), wakeOn(c), why, log);
         } catch (Throwable t) {
-            Log.w(TAG, "vendor wake sync: " + t);
+            Log.w(TAG, "vendor wake start: " + t);
         }
         log(log);
+        return done;
+    }
+
+    /**
+     * The vendor's PM wake source of the last resume (CecWakeFlag.Vendor.wakeSource), null = unknown. Off the main
+     * thread.
+     */
+    public static Integer vendorWakeSource() {
+        CecWakeFlag.Vendor v = sVendor;
+        if (v == null) return null;
+        try {
+            return v.wakeSource();
+        } catch (Throwable t) {
+            Log.w(TAG, "vendor wake source: " + t);
+            return null;
+        }
     }
 
     /** A real power off (ACTION_SHUTDOWN): the vendor flag off until the next start (CecWakeFlag.holdOff). */
@@ -295,8 +307,6 @@ public final class CecSettings {
     private static CecWakeFlag.Marks marks(Context c) {
         final SharedPreferences p = prefs(c);
         return new CecWakeFlag.Marks() {
-            @Override public boolean synced() { return p.getBoolean(K_VENDOR_SYNCED, false); }
-            @Override public void setSynced() { p.edit().putBoolean(K_VENDOR_SYNCED, true).commit(); }
             @Override public boolean held() { return p.getBoolean(K_VENDOR_HELD, false); }
             @Override public void setHeld(boolean held) { p.edit().putBoolean(K_VENDOR_HELD, held).commit(); }
             @Override public Boolean kept() {
@@ -337,27 +347,26 @@ public final class CecSettings {
         Log.i(TAG, "setting: soundbar on with the projector " + (on ? "on" : "off"));
     }
 
-    static int nightChoice(Context c) {
-        Integer i;
-        try { i = prefs(c).getInt(K_NIGHT, -1); } catch (Throwable t) { i = null; }   // -1: none stored
-        return NightGuard.choice(i);
-    }
-
-    static void setNightChoice(Context c, int i) {
-        if (i < 0 || i >= NIGHT_CHOICES.length) return;
-        try { prefs(c).edit().putInt(K_NIGHT, i).apply(); } catch (Throwable t) { Log.w(TAG, "prefs: " + t); }
-        Log.i(TAG, "setting: night guard " + describeNight(i));
-    }
-
-    static String describeNight(int i) {
-        return NightGuard.describe(i);
-    }
-
-    /** Inside the night guard hours right now (local time)? */
-    static boolean inNight(Context c, long wallMs) {
-        Calendar cal = Calendar.getInstance();
-        cal.setTimeInMillis(wallMs);
-        return NightGuard.blocks(nightChoice(c), cal.get(Calendar.HOUR_OF_DAY));
+    /**
+     * The values a unit may still have stored for removed features (the night guard hours, the old one-time sync mark):
+     * dropped, nothing reads them. Once per start, off the main thread.
+     */
+    static void forgetRemoved(Context c) {
+        try {
+            SharedPreferences p = prefs(c);
+            SharedPreferences.Editor e = null;
+            for (String k : K_REMOVED) {
+                if (!p.contains(k)) continue;
+                if (e == null) e = p.edit();
+                e.remove(k);
+            }
+            if (e != null) {
+                e.apply();
+                Log.i(TAG, "removed settings dropped (night guard hours, the old sync mark)");
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "prefs: " + t);
+        }
     }
 
     static boolean restoreOtpPending(Context c) {
@@ -404,37 +413,6 @@ public final class CecSettings {
         } catch (Throwable t) {
             Log.w(TAG, "tvinput hdmi_state: " + t);
             return null;
-        }
-    }
-
-    // =================================================================== PM51 cec0 (init properties)
-
-    /** Boot default of cec0 = master && wake (persist, so init applies it at the next boot_completed). */
-    static void syncWakeProp(Context c) {
-        Boolean m = masterOn(c), w = wakeOn(c);
-        if (m == null || w == null) return;
-        String want = m && w ? "1" : "0";
-        try {
-            if (!want.equals(SystemProperties.get(PROP_WAKE, ""))) {
-                SystemProperties.set(PROP_WAKE, want);
-                Log.i(TAG, PROP_WAKE + " = " + want);
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "set " + PROP_WAKE + ": " + t);
-        }
-    }
-
-    /**
-     * Arms or disarms the PM51 CEC wake source for the coming sleep. The property is cleared first so
-     * init's trigger always fires, also after lumen_power.rc wrote cec0 from {@value #PROP_WAKE} meanwhile.
-     */
-    static void arm(boolean on, String why) {
-        try {
-            SystemProperties.set(PROP_ARM, "");
-            SystemProperties.set(PROP_ARM, on ? "1" : "0");
-            Log.i(TAG, "PM51 CEC wake " + (on ? "armed" : "off") + " (" + why + ")");
-        } catch (Throwable t) {
-            Log.w(TAG, "set " + PROP_ARM + ": " + t);
         }
     }
 }

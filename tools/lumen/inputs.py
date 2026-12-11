@@ -124,21 +124,21 @@ def check_nogms(path, static_list):
 
 # ------------------------------------------------------------------------------- the public image (blobs)
 def check_gapps(otaimg, root):
-    """The boot side of the Google services add-on (release/ota/image, section 2b of its notes): z9x_gapps.sh runs while
+    """The boot side of the Google services add-on (release/ota/image, section 2b of its notes): lumen_gapps_addon.sh runs while
     init waits and in front of PackageManager, so it may only read its partition (read-only, bounded), overlay it
     read-only, set its properties and write its one marker and its log; it never unpacks anything at boot."""
-    f = {n: os.path.join(otaimg, n) for n in ("z9x_gapps.sh", "z9x_gapps.rc", "gapps_allow.txt", "z9x-gapps-sysconfig.xml")}
+    f = {n: os.path.join(otaimg, n) for n in ("lumen_gapps_addon.sh", "lumen_gapps_addon.rc", "gapps_allow.txt", "lumen-gapps-addon-sysconfig.xml")}
     if not all(need(p) for p in f.values()):
         return
-    sh = f["z9x_gapps.sh"]
-    first_line(sh, "z9x_gapps.sh")
+    sh = f["lumen_gapps_addon.sh"]
+    first_line(sh, "lumen_gapps_addon.sh")
     shlint(sh)
-    if nocomment(f["z9x_gapps.rc"]) != "on post-fs-data\n exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/z9x_gapps.sh":
-        err("z9x_gapps.rc: expected only the post-fs-data exec of /system/etc/z9x/z9x_gapps.sh")
+    if nocomment(f["lumen_gapps_addon.rc"]) != "on post-fs-data\n exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh":
+        err("lumen_gapps_addon.rc: expected only the post-fs-data exec of /system/etc/lumen/lumen_gapps_addon.sh")
     c = code(sh)
     if any(re.search(r"of=|setrw|mke2fs|make_f2fs|unzip|tar |lpdump|sys\.powerctl|setprop persist\.|(^|[^a-z])reboot|/data/|rw,|,rw|remount", l)
            for l in c):
-        err("z9x_gapps.sh: block-device write / read-write mount / unpacking / lpdump / reboot / persist prop / /data (never allowed)")
+        err("lumen_gapps_addon.sh: block-device write / read-write mount / unpacking / lpdump / reboot / persist prop / /data (never allowed)")
     um = set()
     for l in c:
         for m in re.finditer(r"(^|[^A-Za-z0-9_.:-])(u?mount +[^;&|)]*)", l):
@@ -147,34 +147,34 @@ def check_gapps(otaimg, root):
             'mount -t erofs -o ro,nosuid,nodev "$dev" "$M"', 'mount -t overlay overlay -o "ro,lowerdir=$1:$R$2" "$R$2"',
             'umount "$M"', 'umount "$t"'}
     if um != want:
-        err("z9x_gapps.sh: unexpected mounts: %s" % sorted(um ^ want))
+        err("lumen_gapps_addon.sh: unexpected mounts: %s" % sorted(um ^ want))
     t = read(sh)
     bad_mount = [l for l in c if re.search(r"mount -t (ext4|erofs)", l)
                  and not re.search(r"(^|if |elif )timeout [1-5] mount -t (ext4|erofs) -o ro,", l)]
     if bad_mount or not re.search(r"(?m)(^|if |elif )timeout [1-5] mount -t ext4 -o ro,", t) \
             or 'blockdev --setro "$dev"' not in t or "CTX=u:object_r:system_file:s0" not in t:
-        err("z9x_gapps.sh: the partition must be mounted read-only (system_file, timeout <= 5 s on every mount) after blockdev --setro")
+        err("lumen_gapps_addon.sh: the partition must be mounted read-only (system_file, timeout <= 5 s on every mount) after blockdev --setro")
     if "# lumen-gapps-fs: erofs ext4" not in t.split("\n"):
-        err("z9x_gapps.sh: needs its line '# lumen-gapps-fs: erofs ext4' (the installer's --gapps-zip reads it)")
+        err("lumen_gapps_addon.sh: needs its line '# lumen-gapps-fs: erofs ext4' (the installer's --gapps-zip reads it)")
     b = re.findall(r"(?m)^BUDGET=([0-9]+)\s", t)
     if not b or int(b[0]) > 300 or "budget mount" not in t.split("\n") or any(re.search(r'\$\(find "\$M" ', l) for l in c):
-        err("z9x_gapps.sh: needs its time budget (BUDGET <= 300 centiseconds, 'budget mount') and timeouts on its tree listings")
+        err("lumen_gapps_addon.sh: needs its time budget (BUDGET <= 300 centiseconds, 'budget mount') and timeouts on its tree listings")
     props = {m.group(0) for l in c for m in re.finditer(r"setprop [^ ]+", l)}
-    if props != {"setprop ro.com.google.gmsversion", "setprop sys.lumen.gapps", "setprop sys.z9x.gapps",
-                 "setprop sys.z9x.gapps.fs", "setprop sys.z9x.gapps.zip"}:
-        err("z9x_gapps.sh: setprop only of sys.lumen.gapps (the Google services signal of every model), sys.z9x.gapps, "
-            "sys.z9x.gapps.zip, sys.z9x.gapps.fs and ro.com.google.gmsversion")
+    if props != {"setprop ro.com.google.gmsversion", "setprop sys.lumen.gapps", "setprop sys.lumen.gapps_addon",
+                 "setprop sys.lumen.gapps_addon.fs", "setprop sys.lumen.gapps_addon.zip"}:
+        err("lumen_gapps_addon.sh: setprop only of sys.lumen.gapps (the Google services signal of every model), sys.lumen.gapps_addon, "
+            "sys.lumen.gapps_addon.zip, sys.lumen.gapps_addon.fs and ro.com.google.gmsversion")
     w = set()
     for l in c:
         for m in re.finditer(r"[^2>]>>?[\s]*([^ &|;)>]+)", l):
             if "/dev/null" not in m.group(0):
                 w.add(m.group(1))
     if w != {'"$LOG"', '"$OFF"'}:
-        err("z9x_gapps.sh: it may write only its marker $OFF and its log $LOG (got: %s)" % " ".join(sorted(w)))
+        err("lumen_gapps_addon.sh: it may write only its marker $OFF and its log $LOG (got: %s)" % " ".join(sorted(w)))
     ops = [re.sub(r"^[^a-z]", "", m.group(0)) for l in c for m in re.finditer(r"(^|[^A-Za-z0-9_.-])(mv|cp|rm|ln|dd|tee) [^;&|)]*", l)]
-    if "OFF=$R/metadata/z9x_gapps/off" not in t.split("\n") or "LOG=$R/metadata/z9x_gapps/log.txt" not in t.split("\n") \
+    if "OFF=$R/metadata/lumen_gapps_addon/off" not in t.split("\n") or "LOG=$R/metadata/lumen_gapps_addon/log.txt" not in t.split("\n") \
             or ops != ['mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null']:
-        err("z9x_gapps.sh: OFF and LOG must stay in /metadata/z9x_gapps, and the only mv / cp / rm / ln / dd / tee is the "
+        err("lumen_gapps_addon.sh: OFF and LOG must stay in /metadata/lumen_gapps_addon, and the only mv / cp / rm / ln / dd / tee is the "
             "log's move to log.old")
     ga = os.path.join(os.path.dirname(otaimg), "gapps_allow.py")
     if root:
@@ -247,7 +247,7 @@ def check_certs(relcerts, testcerts):
 
 
 def check_scaling(rc):
-    """The base's init.lineage.atv.scaling.rc (z9x_uires replaces it) is still exactly LineageOS's two 'on fs'
+    """The base's init.lineage.atv.scaling.rc (lumen_uires replaces it) is still exactly LineageOS's two 'on fs'
     setprops: a rebase that changes it is noticed before the replacement hides it."""
     rows, t = [], ""
     for l in nocomment(rc).split("\n"):
@@ -257,9 +257,9 @@ def check_scaling(rc):
         if w and w[0] == "setprop":
             rows.append("%s:%s=%s" % (t, w[1] if len(w) > 1 else "", w[2] if len(w) > 2 else ""))
     if rows != ["fs:ro.config.size_override=1920,1080", "fs:ro.config.density_override=320"]:
-        err("base init.lineage.atv.scaling.rc is not LineageOS's 'on fs' 1920,1080 @ 320 file (z9x_uires replaces it): %s"
+        err("base init.lineage.atv.scaling.rc is not LineageOS's 'on fs' 1920,1080 @ 320 file (lumen_uires replaces it): %s"
             % rows)
-    done("base init.lineage.atv.scaling.rc: LineageOS's 1920,1080 @ 320 (replaced by z9x_uires)")
+    done("base init.lineage.atv.scaling.rc: LineageOS's 1920,1080 @ 320 (replaced by lumen_uires)")
 
 
 def check_signing_keys(keys, certs, root):

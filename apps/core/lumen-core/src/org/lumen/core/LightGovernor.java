@@ -1,0 +1,392 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.core;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.lumen.moduleapi.CoreProtocol;
+
+/**
+ * Lumen Core's capability "light": the one way a Store module changes the light,
+ * with the safety in Core, not in the module. A family hands over its light ({@link Hal}: the stock calls it already
+ * makes) and its limits ({@link Limits}: per model data); Core then enforces for every module:
+ *
+ * <ul>
+ *   <li>range: a dim is clamped to the family's floor and to the user's own light (never brighter than he set it);
+ *   <li>rate: at most one dim per {@link Limits#writeMs}, an off at least {@link Limits#offMs} after the last on;
+ *   <li>one holder per kind (off has priority over dim); another module gets "busy";
+ *   <li>lease: a holder that has not called for {@link Limits#leaseMs} gets its light back (a hung module);
+ *   <li>kill switch: a holder that dies, is stopped or removed ({@link #clientGone}) gets its light back at once;
+ *   <li>journal: before the light goes off or dimmed a RAM mark is written ({@link Journal}), so a restart of Core
+ *       gives it back ({@link #restore}); a sleep parks the holders and the wake gives the light back ({@link #wake}).
+ * </ul>
+ *
+ * Nothing is written while the light is the user's own: an "on" or "back" of a module that holds nothing makes no HAL
+ * call. Plain Java, any thread (one lock); the family's HAL thread is the caller's.
+ */
+public final class LightGovernor implements CoreCalls.Capability {
+    /** The family's light, the calls it already makes (runtime only, nothing stored). */
+    public interface Hal {
+        /** The user's own light on the full scale (per mille), negative when it cannot be read. */
+        int user() throws Exception;
+
+        /** The light at {@code permille} of the full scale, runtime only. */
+        void dim(int permille) throws Exception;
+
+        /** The user's own light back after a dim, runtime only. */
+        void back() throws Exception;
+
+        /** The light off (picture mute), runtime only. */
+        void off() throws Exception;
+
+        /** The light on again after {@link #off}. */
+        void on() throws Exception;
+
+        /** The user's own Turn off screen holds the light off: Core switches nothing on or off then. */
+        boolean userOff();
+
+        /** The family says the light must stay the user's now (HDR, 3D, game, light off, the vendor's dynamic black). */
+        boolean paused();
+    }
+
+    /** The RAM marks of what a module holds (kind {@link #DIM} or {@link #OFF}), kept over a restart of Core in one boot. */
+    public interface Journal {
+        boolean owed(String kind);
+
+        void owe(String kind, boolean held);
+    }
+
+    public interface Clock { long now(); }
+
+    public static final String DIM = "dim", OFF = "off";
+
+    /** Per model: the light's scale and what Core lets a module do with it (the family's data). */
+    public static final class Limits {
+        /** The lowest dim (per mille of the full scale); MT9681: 0, the unit's calibrated lowest step. */
+        public final int floor;
+        /** The full scale. */
+        public final int full;
+        /** Shortest time between two dims, ms (each is a laser current write over I2C). */
+        public final long writeMs;
+        /** Shortest time between an on and the next off, ms (no flicker faster than this). */
+        public final long offMs;
+        /** A holder that makes no call for this long gets its light back, ms. */
+        public final long leaseMs;
+        /** The user's light is read again after this long, ms (he may change it). */
+        public final long userMs;
+
+        public Limits(int floor, int full, long writeMs, long offMs, long leaseMs, long userMs) {
+            this.floor = Math.max(0, Math.min(full, floor));
+            this.full = full;
+            this.writeMs = writeMs;
+            this.offMs = offMs;
+            this.leaseMs = leaseMs;
+            this.userMs = userMs;
+        }
+    }
+
+    private final Hal hal;
+    private final Limits lim;
+    private final Journal journal;
+    private final Clock clock;
+    private final CoreEvents events;
+    private Object dimHolder, offHolder;
+    private long dimAt = -1, onAt = -1, userAt = -1;
+    private long dimCall = -1, offCall = -1;
+    private int user = -1;
+    private boolean asleep;
+
+    public LightGovernor(Hal hal, Limits lim, Journal journal, Clock clock, CoreEvents events) {
+        this.hal = hal;
+        this.lim = lim;
+        this.journal = journal;
+        this.clock = clock;
+        this.events = events;
+    }
+
+    @Override public String[] verbs() { return new String[] {"info", "user", "dim", "back", "off", "on", "state"}; }
+
+    @Override public Map<String, String> limits() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("floor", String.valueOf(lim.floor));
+        m.put("full", String.valueOf(lim.full));
+        m.put("write_ms", String.valueOf(lim.writeMs));
+        m.put("off_ms", String.valueOf(lim.offMs));
+        m.put("lease_ms", String.valueOf(lim.leaseMs));
+        m.put("ceiling", "user");
+        return m;
+    }
+
+    @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
+        Map<String, Object> r = new LinkedHashMap<>();
+        switch (verb) {
+            case "info":
+                for (Map.Entry<String, String> e : limits().entrySet()) r.put(e.getKey(), e.getValue());
+                return r;
+            case "user":
+                r.put(CoreProtocol.KEY_USER, user(true));
+                return r;
+            case "dim":
+                return dim(client, intArg(args, CoreProtocol.KEY_PERMILLE));
+            case "back":
+                back(client, "module");
+                return r;
+            case "off":
+                return off(client);
+            case "on":
+                on(client, "module");
+                return r;
+            case "state":
+                synchronized (this) {
+                    r.put(CoreProtocol.KEY_HELD, client.equals(dimHolder) || client.equals(offHolder));
+                    r.put(CoreProtocol.KEY_USER_OFF, hal.userOff());
+                }
+                r.put(CoreProtocol.KEY_PAUSED, hal.paused());
+                return r;
+            default:
+                return null;
+        }
+    }
+
+    /** The user's light, read again when older than {@link Limits#userMs} ({@code now}: a module asked, read it now). */
+    private synchronized int user(boolean now) throws Exception {
+        long t = clock.now();
+        if (now || user < 0 || userAt < 0 || t - userAt >= lim.userMs) {
+            int u = hal.user();
+            if (u >= 0) {
+                user = Math.min(lim.full, u);
+                userAt = t;
+            }
+        }
+        return user;
+    }
+
+    private synchronized Map<String, Object> dim(Object client, int ask) throws Exception {
+        Map<String, Object> r = new LinkedHashMap<>();
+        if (ask == Integer.MIN_VALUE) throw new IllegalArgumentException("no permille");
+        if ((offHolder != null && !client.equals(offHolder)) || (dimHolder != null && !client.equals(dimHolder))) {
+            r.put(CoreProtocol.KEY_BUSY, true);
+            return r;
+        }
+        long now = clock.now();
+        dimCall = now;
+        if (asleep) {
+            r.put(CoreProtocol.KEY_LIMITED, true);
+            return r;
+        }
+        int u = user(false);
+        int ceiling = u < 0 ? lim.full : u;
+        int want = Math.max(lim.floor, Math.min(ceiling, ask));
+        if (want != ask) r.put(CoreProtocol.KEY_CLAMPED, true);
+        if (dimAt >= 0 && now - dimAt < lim.writeMs) {
+            r.put(CoreProtocol.KEY_LIMITED, true);
+            return r;
+        }
+        boolean below = want < ceiling;
+        if (below) {
+            journal.owe(DIM, true);
+            dimHolder = client;
+        }
+        try {
+            hal.dim(want);
+        } catch (Exception e) {
+            giveBack("dim failed");                         // unknown state: the user's light, then the module learns
+            throw e;
+        }
+        dimAt = now;
+        if (!below) {
+            journal.owe(DIM, false);
+            dimHolder = null;
+        }
+        r.put(CoreProtocol.KEY_PERMILLE, want);
+        return r;
+    }
+
+    private synchronized void back(Object client, String why) throws Exception {
+        if (!client.equals(dimHolder)) return;              // not held: the light is the user's, no call
+        dimHolder = null;
+        if (asleep) return;                                 // parked: the wake gives it back
+        hal.back();
+        journal.owe(DIM, false);
+        dimAt = -1;
+    }
+
+    private synchronized Map<String, Object> off(Object client) throws Exception {
+        Map<String, Object> r = new LinkedHashMap<>();
+        if (offHolder != null && !client.equals(offHolder)) {
+            r.put(CoreProtocol.KEY_BUSY, true);
+            return r;
+        }
+        long now = clock.now();
+        offCall = now;
+        if (hal.userOff()) {
+            r.put(CoreProtocol.KEY_USER_OFF, true);
+            return r;
+        }
+        if (asleep || (onAt >= 0 && now - onAt < lim.offMs)) {
+            r.put(CoreProtocol.KEY_LIMITED, true);
+            return r;
+        }
+        journal.owe(OFF, true);
+        offHolder = client;
+        try {
+            hal.off();
+        } catch (Exception e) {
+            relight("off failed");
+            throw e;
+        }
+        return r;
+    }
+
+    private synchronized void on(Object client, String why) throws Exception {
+        if (!client.equals(offHolder)) return;              // not held: no call
+        if (asleep) {
+            offHolder = null;                               // parked: the wake gives it back
+            return;
+        }
+        relight(why);
+    }
+
+    /** Under the lock: the light on unless the user's own Turn off screen holds it, the mark cleared. */
+    private void relight(String why) throws Exception {
+        offHolder = null;
+        if (hal.userOff()) {
+            journal.owe(OFF, false);
+            return;
+        }
+        hal.on();
+        journal.owe(OFF, false);
+        onAt = clock.now();
+    }
+
+    /** Under the lock: everything any module holds back now (no throw: the next path still runs). */
+    private void giveBack(String why) {
+        try {
+            if (offHolder != null || journal.owed(OFF)) relight(why);
+        } catch (Exception ignored) {
+            // the mark stays: the next restore tries again
+        }
+        try {
+            if (dimHolder != null || journal.owed(DIM)) {
+                dimHolder = null;
+                hal.back();
+                journal.owe(DIM, false);
+                dimAt = -1;
+            }
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+    }
+
+    /** The kill switch: a module died, stopped or was removed; what it held comes back at once (at the wake if asleep). */
+    @Override public synchronized void clientGone(Object client) {
+        try {
+            if (client.equals(offHolder)) on(client, "module gone");
+        } catch (Exception ignored) {
+            // the mark stays: restore at the next start
+        }
+        try {
+            if (client.equals(dimHolder)) back(client, "module gone");
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+    }
+
+    /** The family takes the light back from every module now (a source change); modules learn it as an event. */
+    public synchronized void release(String why) {
+        boolean held = offHolder != null || dimHolder != null || journal.owed(OFF) || journal.owed(DIM);
+        if (!asleep) giveBack(why);
+        if (held && events != null) events.post(CoreProtocol.EV_LIGHT_BACK, why);
+    }
+
+    /** Core started (the projector app): what a module left in this boot comes back ({@code boot}: the light on once). */
+    public synchronized void restore(boolean boot) {
+        try {
+            if (journal.owed(OFF) || boot) relight(boot ? "boot" : "restore");
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+        try {
+            if (journal.owed(DIM)) {
+                hal.back();
+                journal.owe(DIM, false);
+            }
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+        dimHolder = offHolder = null;
+    }
+
+    /** Android sleeps: the standby owns the light; holders are parked, nothing is written until the wake. */
+    public synchronized void sleep() { asleep = true; }
+
+    /** Android woke: a light a module left off or dimmed comes back, then modules may act again. */
+    public synchronized void wake() {
+        asleep = false;
+        Object off = offHolder, dim = dimHolder;
+        offHolder = dimHolder = null;
+        try {
+            if (off != null || journal.owed(OFF)) relight("wake");
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+        try {
+            if (dim != null || journal.owed(DIM)) {
+                hal.back();
+                journal.owe(DIM, false);
+                dimAt = -1;
+            }
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+    }
+
+    /** A module's frame came (frames.*): its lease runs on. */
+    public synchronized void renew(Object client) {
+        long now = clock.now();
+        if (client.equals(dimHolder)) dimCall = now;
+        if (client.equals(offHolder)) offCall = now;
+    }
+
+    /** The lease watchdog (Core calls it about four times a lease): a holder silent past the lease gets its light back. */
+    public synchronized void tick() {
+        long now = clock.now();
+        try {
+            if (offHolder != null && !asleep && offCall >= 0 && now - offCall > lim.leaseMs) relight("lease");
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+        try {
+            if (dimHolder != null && !asleep && dimCall >= 0 && now - dimCall > lim.leaseMs) back(dimHolder, "lease");
+        } catch (Exception ignored) {
+            // the mark stays
+        }
+    }
+
+    /** The process crashes: everything back first (the crash handler), then the system's handler. */
+    public Thread.UncaughtExceptionHandler onCrash(Thread.UncaughtExceptionHandler next) {
+        return (th, e) -> {
+            try {
+                synchronized (this) {
+                    giveBack("crash");
+                }
+            } catch (Throwable ignored) {
+                // the next start's restore tries again
+            }
+            if (next != null) next.uncaughtException(th, e);
+        };
+    }
+
+    /** True while a module holds the light off (the family's pause of a dim: off has priority). */
+    public synchronized boolean heldOff() { return offHolder != null; }
+
+    /** True while a module holds the light dimmed. */
+    public synchronized boolean heldDim() { return dimHolder != null; }
+
+    private static int intArg(Map<String, Object> args, String key) {
+        Object v = args == null ? null : args.get(key);
+        if (v instanceof Integer) return (Integer) v;
+        if (v instanceof Long) return (int) Math.max(Integer.MIN_VALUE + 1, Math.min(Integer.MAX_VALUE, (Long) v));
+        return Integer.MIN_VALUE;
+    }
+}

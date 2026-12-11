@@ -11,11 +11,9 @@ import android.hardware.hdmi.HdmiTvClient;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.os.SystemProperties;
 import android.text.TextUtils;
 import android.util.Log;
 
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.StandbyController;
@@ -23,64 +21,47 @@ import org.lumen.projector.power.StandbyController;
 import java.util.List;
 
 /**
- * MODULE "cec" (Lumen OS 1.0, HDMI-CEC phase 1: cec spec, adapted to real STR).
- * The projector side of HDMI-CEC power: who may turn the projector on, what the projector tells the HDMI
- * devices when it goes dark, and the guards against unwanted power-ons. Routing (which input to show,
- * CEC child inputs, key forwarding) belongs to org.lumen.tvinput. system_server's HdmiControlService (@SystemApi,
- * HDMI_CEC), PowerManager (DEVICE_POWER) and two init properties; the one vendor call (the wake flag) goes through the
- * family adapter (Family.cecVendorWake) inside CecSettings.
+ * MODULE "cec": the projector side of HDMI-CEC power on the Z9X, the RS 20 line and the Z9X HB. Who may turn the
+ * projector on, what the projector tells the HDMI devices when it goes dark. Routing (which input to show, CEC child
+ * inputs, key forwarding) belongs to org.lumen.tvinput. system_server's HdmiControlService (@SystemApi, HDMI_CEC),
+ * PowerManager (DEVICE_POWER) and the vendor's own wake flag through the family adapter (Family.cecVendorWake) inside
+ * CecSettings.
  *
- * <b>Turning on</b> ("Turn on with an HDMI device" = framework tv_wake_on_one_touch_play):
+ * <b>Turning on</b> is the stock one: HDMI-CEC on and "Turn on with an HDMI device" (framework
+ * tv_wake_on_one_touch_play) on, nothing else.
  * <ul>
- *   <li><b>Default OFF</b> (cec spec guard 8): LumenFrameworkOverlay ships tv_wake_on_one_touch_play
- *       off (user-configurable: our CEC page and TvSettings). Everything below applies once the user
- *       turns it on.</li>
- *   <li><b>From STR</b> (the normal "off"): init writes the PM51 wake source cec0 from {@link
- *       CecSettings#PROP_ARM}, decided here at every SCREEN_OFF ({@link #onScreenOff}): armed only with
- *       CEC on, the wake setting on, setup complete (C14) and outside the night guard hours (the night
- *       guard is off unless the user picks hours). When a sleep is NOT armed although the setting is on, the framework setting itself is
- *       switched off for that sleep ({@link #suspendOtp}) and restored at the next user wake (or the next
- *       start): HdmiControlService then cannot wake Android on &lt;Image/Text View On&gt; behind the guards
- *       (blocked sleep: Android asleep, CPU held awake) and the vendor HAL's enableWakeupByOtp is off too.
- *       While the CPU stays awake asleep, the guards are re-checked every {@value #RECHECK_MS} ms (night
- *       hours that begin during the sleep). The PM51 wakes the SoC, Android wakes (vendor KEY_POWER),
- *       PowerPolicy lights the lamp after the verdict ({@link #holdLampOn}). {@link #onScreenOn} asks the root helper z9x_power_wake
- *       (lumen_power_cec.rc: the app cannot read /sys/mtk_pm) for /sys/mtk_pm/wakeup_reason/name: "cec*"
- *       after an armed sleep = a CEC wake ({@link WakeRules#cecWake}). Android's own wake reason is not readable by apps
- *       (PowerManager has no getLastWakeup on Android 14) and an STR wake is a KEY_POWER wake anyway. A wake the
- *       helper does not name (no helper in the image, no answer in time) is the user's, as on stock; a real CEC
- *       wake is then still seen by the framework path below. The
- *       guards are checked again: a wake they refuse (night hours reached during the sleep) goes back to
- *       sleep at once (StandbyController.enter("cec_veto: ...")); a second wake within {@value
- *       #VETO_GRACE_MS} ms of a veto is always the user's (a stale PM51 name can never lock the user
- *       out).</li>
- *   <li><b>Framework wake in the blocked sleep</b> (armed, STR blocked): org.lumen.tvinput's "cec_wake"
- *       call (the source's &lt;Active Source&gt;) within {@value #CEC_AFTER_WAKE_MS} ms of SCREEN_ON, with
- *       no remote key in between, marks the wake as a CEC wake ({@link #cecWakeActive}: no remote prompt).</li>
- *   <li><b>From the lamp-only standby</b> (STR blocked, e.g. USB host on the cable; Android awake):
- *       org.lumen.tvinput sees the source's &lt;Active Source&gt; (InputChangeListener) and calls
- *       StandbyStateProvider "cec_wake" -> {@link #onWakeRequest}: same guards plus the device type
- *       (playback / tuner / recorder only), then StandbyController.exit("cec_otp:...").</li>
- *   <li><b>After a CEC wake</b> the projector stays on, picture or not, remote key or not, as on every stock
- *       system (stock services.jar, XRMService, the vendor service and newsettings have no timer that puts it back to
- *       sleep). The old unattended return (card after 90 s, sleep 30 s later) and storm limit were Lumen's own and are
- *       gone (stamp-cec-1129): evleo790's "off two minutes after Alice turned it on".</li>
+ *   <li><b>From STR</b> (the normal "off"): the vendor flag (stock setCecWakeUp, CecSettings / CecWakeFlag) is on
+ *       exactly while both switches are on. libporting PlatformSys::setCecWakeUp sets bit 11 of the PM wakeup config
+ *       (MI_PM_SetAttr), which mik.ko writes as pm_set_wakeup_config("cec0"): the same switch as
+ *       /sys/mtk_pm/wakeup_source/cec0 (G0082, the RS 20 line and G0130 alike). The vendor keeps it in its own database
+ *       and writes it again at every start of its TV service; this app writes it after every switch write and at
+ *       every start ({@link #startup}). The PM51 wakes the SoC, Android wakes (vendor KEY_POWER), PowerPolicy lights
+ *       the lamp at once, as on stock. {@link #onScreenOn} asks the vendor for the wake source (stock
+ *       getWakeUpSource, {@link WakeRules#wokeByHdmi}): a CEC wake marks the viewing as an HDMI device's
+ *       ({@link #cecWakeActive}: no remote prompt).</li>
+ *   <li><b>Framework wake in the blocked sleep</b> (STR blocked, CPU awake): org.lumen.tvinput's "cec_wake" call (the
+ *       source's &lt;Active Source&gt;) within {@value #CEC_AFTER_WAKE_MS} ms of SCREEN_ON, with no remote key in
+ *       between, marks the wake as a CEC wake too.</li>
+ *   <li><b>From the lamp-only standby</b> (STR blocked, e.g. USB host on the cable; Android awake): org.lumen.tvinput
+ *       sees the source's &lt;Active Source&gt; (InputChangeListener) and calls StandbyStateProvider "cec_wake" ->
+ *       {@link #onWakeRequest}: the two switches plus the device type (playback / tuner / recorder only), then
+ *       StandbyController.exit("cec_otp:...").</li>
+ *   <li><b>After a CEC wake</b> the projector stays on, picture or not, remote key or not, as on every stock system
+ *       (stock services.jar, XRMService, the vendor service and newsettings have no timer that puts it back to
+ *       sleep).</li>
  * </ul>
  *
- * <b>Going dark</b>: a real STR sleep is an Android sleep, so HdmiControlService itself broadcasts
- * &lt;Standby&gt; (tv_send_standby_on_sleep); {@link #onScreenOff} only keeps the CPU up
- * {@value #TX_HOLD_MS} ms so that message leaves before the suspend. The lamp-only standby keeps Android
- * awake, so {@link #onLampOnlyStandby} sends it: the TV takes the active source back (an echoed
- * &lt;Standby&gt; from the old source is then "not from the active source"), 300 ms later a directed
- * &lt;Standby&gt; to every known device, the audio system first. A real power-off (ACTION_SHUTDOWN)
- * disarms cec0, the framework OTP wake and the projector vendor's own wake flag (restored at the next start): no CEC
- * cold boot. That vendor flag (lumen-cec CecSettings / CecWakeFlag, the family's HAL through
- * Family.cecVendorWake) follows the two power switches as on stock: the vendor drops a received &lt;Standby&gt; while
- * it is off ("Alice, turn off"), and it arms the PM CEC wake source itself.
+ * <b>Going dark</b>: a real STR sleep is an Android sleep, so HdmiControlService itself broadcasts &lt;Standby&gt;
+ * (tv_send_standby_on_sleep); {@link #onScreenOff} only keeps the CPU up {@value #TX_HOLD_MS} ms so that message
+ * leaves before the suspend. The lamp-only standby keeps Android awake, so {@link #onLampOnlyStandby} sends it: the TV
+ * takes the active source back (an echoed &lt;Standby&gt; from the old source is then "not from the active source"),
+ * 300 ms later a directed &lt;Standby&gt; to every known device, the audio system first. A real power-off
+ * (ACTION_SHUTDOWN) switches the framework OTP wake and the vendor flag off (both back at the next start): no CEC cold
+ * boot (decision PLAN Q13). The vendor drops a received &lt;Standby&gt; while its flag is off ("Alice, turn
+ * off").
  *
- * <b>Console off</b> (phase 1): &lt;Standby&gt; from the watched source makes HdmiControlService call
- * goToSleep(HDMI); that is a foreign sleep and goes through PowerPolicy's sleep path (lamp off, STR gate).
- * Logged here. Phase 2 (framework hook, CecPowerReceiver) is deferred (C11).
+ * <b>Console off</b>: &lt;Standby&gt; from the watched source makes HdmiControlService call goToSleep(HDMI); that is a
+ * foreign sleep and goes through PowerPolicy's sleep path (lamp off, STR gate). Logged here.
  *
  * <b>Waking up</b> from the lamp-only standby (Android stayed awake): 4 s later, with "Turn on the soundbar with
  * the projector" on and an audio system known but system audio off: &lt;System Audio Mode Request&gt;
@@ -89,7 +70,7 @@ import java.util.List;
  * discovery turned System Audio off and ended ARC (WakeRules.appSystemAudioRequest).
  *
  * Threading: entry points on the main thread except {@link #onWakeRequest} (provider binder thread);
- * binder / sysfs work on "z9x-cec". Every entry point is shielded.
+ * binder / HAL work on "lumen-cec". Every entry point is shielded.
  */
 public final class CecPolicy {
     private static final String TAG = "LumenCec";
@@ -99,21 +80,11 @@ public final class CecPolicy {
     static final long AVR_FALLBACK_MS = 4_000;
     static final long INTERNAL_TO_STANDBY_MS = 300;
     private static final long STARTUP_DELAY_MS = 15_000;
-    /** Guards re-checked this often while Android sleeps with the CPU awake (blocked sleep). */
-    static final long RECHECK_MS = 60_000;
-    /** A wake this soon after a veto is the user insisting: never vetoed again. */
-    static final long VETO_GRACE_MS = 120_000;
+    /** The start's vendor flag write, retried this often while the vendor service is not up, at most this often. */
+    static final long START_RETRY_MS = 2_000;
+    static final int START_RETRIES = 60;
     /** tvinput's &lt;Active Source&gt; this soon after SCREEN_ON (no remote key between) = a CEC wake. */
     static final long CEC_AFTER_WAKE_MS = 10_000;
-    /** Root helper z9x_power_wake (overlay/v1/lumen_power_cec.rc): query token in, "token pm51 kernel" out. */
-    static final String PROP_WAKE_QUERY = "sys.z9x.wake_query";
-    static final String PROP_WAKE_NOW = "sys.z9x.wake_now";
-    private static final long WAKE_QUERY_TIMEOUT_MS = 1_500;
-    /**
-     * After a sleep with cec0 armed the lamp waits for the CEC verdict ({@link #holdLampOn}); never longer
-     * than this (the helper answers within {@value #WAKE_QUERY_TIMEOUT_MS} ms): a user must never stay dark.
-     */
-    static final long LAMP_HOLD_MAX_MS = 4_000;
 
     private static Context sApp;
     private static SafeHandler sWorker;
@@ -125,22 +96,18 @@ public final class CecPolicy {
     private static long sCecWakeAt = -1;
     private static String sCecWakeWho = "";
     private static long sLastUserKeyAt;
-    private static long sLastVetoAt = -VETO_GRACE_MS;
-    /** PowerPolicy's lamp-on, held until the CEC verdict of this wake (null = nothing held). */
-    private static Runnable sHeldLampOn;
-    private static final Runnable sHoldTimeout = () -> releaseLamp("no CEC verdict within " + LAMP_HOLD_MAX_MS + " ms");
+    // ---- lumen-cec
+    /** The start's vendor flag write went through; its tries so far. */
+    private static boolean sStarted;
+    private static int sStartTries;
     // ---- any thread
-    /** PM51 wake name read at the last SCREEN_OFF (the previous wake's reason; null = unknown). */
-    private static volatile String sPmNameAtOff;
-    /** cec0 armed for the current / last sleep (decided in sleepWork, z9x-cec). */
-    private static volatile boolean sArmedAtSleep;
+    /** The two switches let HDMI devices wake the projector at the last sleep. */
+    private static volatile boolean sWakeAllowedAtSleep;
+    /** elapsedRealtime - uptimeMillis at the last SCREEN_OFF (grows only while the SoC is suspended); -1 = unknown. */
+    private static volatile long sSuspendedMsAtOff = -1;
     private static volatile long sScreenOnAt = -CEC_AFTER_WAKE_MS;
-    private static int sQuerySeq;
-    /** The image ships the wake reason helper ({@link WakeRules#wakeHelperInImage}); null = not read yet. */
-    private static volatile Boolean sWakeHelper;
 
     private static final Object AVR_TOKEN = new Object();
-    private static final Object RECHECK_TOKEN = new Object();
 
     private CecPolicy() {}
 
@@ -150,7 +117,7 @@ public final class CecPolicy {
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        sWorker = SafeHandler.newThread("z9x-cec");
+        sWorker = SafeHandler.newThread("lumen-cec");
         CecSettings.useVendorWake(org.lumen.projector.Family.cecVendorWake());
         try {
             sPm = sApp.getSystemService(PowerManager.class);
@@ -167,7 +134,7 @@ public final class CecPolicy {
                     if (i != null && Intent.ACTION_SHUTDOWN.equals(i.getAction())) onShutdown();
                 }
             };
-            // handled on z9x-cec, synchronously inside onReceive (ShutdownThread waits for receivers)
+            // handled on lumen-cec, synchronously inside onReceive (ShutdownThread waits for receivers)
             sApp.registerReceiver(r, new IntentFilter(Intent.ACTION_SHUTDOWN), null, sWorker, Context.RECEIVER_EXPORTED);
         } catch (Throwable t) {
             Log.w(TAG, "shutdown receiver: " + t);
@@ -180,45 +147,43 @@ public final class CecPolicy {
     }
 
     /**
-     * z9x-cec, once per process: the one-time stock CEC defaults of an update (CecStockDefaults: on the HB a wake
-     * switch the old image stored by itself goes back to stock off, and a pending restore of it is dropped), undo the
-     * power-off's OTP switch-off, mirror the boot default of cec0.
-     * Only while the projector is on: a restart in the middle of a guarded sleep (the CPU held awake) keeps
-     * the OTP wake off for that sleep; the next user wake ({@link #onScreenOn}) restores it.
+     * lumen-cec, once per process: the one-time stock CEC defaults of an update (CecStockDefaults: on the HB a wake
+     * switch the old image stored by itself goes back to stock off, and a pending restore of it is dropped), the
+     * framework OTP wake back after a power-off, the values of removed settings dropped, then the vendor flag
+     * ({@link #startVendorWake}).
      */
     private static void startup() {
         try {
             CecStockDefaults.applyOnce(sApp);
-            if (CecSettings.restoreOtpPending(sApp) && !interactive()) {
-                Log.i(TAG, "start while asleep: turn on with an HDMI device stays off until the next user wake");
-            } else if (CecSettings.restoreOtpPending(sApp)) {
-                boolean ok = CecSettings.setWake(sApp, true);
-                Log.i(TAG, "turn on with an HDMI device restored at the start (it was off for a power-off or a guarded sleep): " + ok);
-                if (ok) CecSettings.setRestoreOtpPending(sApp, false);
-            }
-            CecSettings.releaseVendorWake(sApp);
-            CecSettings.syncVendorWakeOnce(sApp);
-            CecSettings.syncWakeProp(sApp);
+            restoreOtp("start");
+            CecSettings.forgetRemoved(sApp);
             Log.i(TAG, "installed: CEC " + CecSettings.masterOn(sApp) + ", turn on with device " + CecSettings.wakeOn(sApp)
-                    + ", send standby " + CecSettings.sendStandbyOn(sApp) + ", night guard "
-                    + CecSettings.describeNight(CecSettings.nightChoice(sApp)));
+                    + ", send standby " + CecSettings.sendStandbyOn(sApp));
         } catch (Throwable t) {
             Log.w(TAG, "startup: " + t);
         }
+        startVendorWake();
+    }
+
+    /**
+     * lumen-cec: the vendor flag follows the switches at every start (or gets their value back after a power-off), as
+     * the stock TV service writes its stored value at its start. Retried while the vendor service is not up.
+     */
+    private static void startVendorWake() {
+        if (sStarted) return;
+        try {
+            sStarted = CecSettings.startVendorWake(sApp, "start of the projector app");
+        } catch (Throwable t) {
+            Log.w(TAG, "vendor wake start: " + t);
+        }
+        if (!sStarted && sStartTries++ < START_RETRIES) sWorker.postDelayed(CecPolicy::startVendorWake, START_RETRY_MS);
     }
 
     // =================================================================== guards
 
-    /** Null when a CEC wake is allowed right now, else the reason. Any thread (binder reads). */
+    /** Null when a CEC wake is allowed right now, else the reason (the two switches, as on stock). Any thread. */
     static String wakeBlock() {
-        if (!KeyReceiver.isSetupComplete(sApp)) return "setup not complete";
-        Boolean m = CecSettings.masterOn(sApp);
-        if (!Boolean.TRUE.equals(m)) return m == null ? "HDMI-CEC not available" : "HDMI-CEC off";
-        if (!Boolean.TRUE.equals(CecSettings.wakeOn(sApp))) return "turn on with an HDMI device is off";
-        if (CecSettings.inNight(sApp, System.currentTimeMillis())) {
-            return "night guard " + CecSettings.describeNight(CecSettings.nightChoice(sApp));
-        }
-        return null;
+        return WakeRules.wakeBlock(CecSettings.masterOn(sApp), CecSettings.wakeOn(sApp));
     }
 
     private static boolean isSourceType(int type) {
@@ -258,9 +223,9 @@ public final class CecPolicy {
             if (!standby && !asleep) {
                 r.putBoolean("accepted", true);                 // projector on: tvinput's own switch rule
                 final long onAt = sScreenOnAt;
-                if (sArmedAtSleep && SystemClock.uptimeMillis() - onAt < CEC_AFTER_WAKE_MS && isSourceType(type)) {
-                    // the framework woke Android on <Image/Text View On> in a blocked sleep (armed, so the
-                    // guards passed at the sleep): no veto, only the bookkeeping (no remote prompt)
+                if (sWakeAllowedAtSleep && SystemClock.uptimeMillis() - onAt < CEC_AFTER_WAKE_MS && isSourceType(type)) {
+                    // the framework woke Android on <Image/Text View On> in a blocked sleep: only the bookkeeping
+                    // (no remote prompt)
                     Ui.main().post(() -> {
                         if (sCecWakeAt >= 0 || sLastUserKeyAt > onAt || sScreenOnAt != onAt) return;
                         Log.i(TAG, "wake by HDMI-CEC (" + what + " right after SCREEN_ON, no remote key)");
@@ -295,51 +260,28 @@ public final class CecPolicy {
 
     // =================================================================== screen hooks (App, main thread)
 
-    /** SCREEN_OFF: arm / disarm the PM51 CEC wake for this sleep; hold the CPU for the &lt;Standby&gt; TX. */
+    /** SCREEN_OFF: hold the CPU for the &lt;Standby&gt; TX; note what the wake will be compared with. */
     public static void onScreenOff(Context ctx) {
         try {
             install(ctx);
-            dropLamp("screen off");
-            acquireTx();
             noteSleep();
+            sSuspendedMsAtOff = suspendedMs();
+            acquireTx();
             sWorker.post(CecPolicy::sleepWork);
         } catch (Throwable t) {
             Log.w(TAG, "screen off: " + t);
         }
     }
 
-    /**
-     * PowerPolicy.resumeSleep (main thread): this process (re)started with the display off, so SCREEN_OFF
-     * will not come for the current sleep. Decide cec0 and the framework OTP wake for it like SCREEN_OFF.
-     */
-    public static void onSleepResumed(Context ctx) {
-        try {
-            install(ctx);
-            Log.i(TAG, "process (re)started asleep: deciding this sleep's CEC wake again");
-            sWorker.post(CecPolicy::sleepWork);
-        } catch (Throwable t) {
-            Log.w(TAG, "sleep resumed: " + t);
-        }
-    }
-
-    /** z9x-cec, right after SCREEN_OFF (the "z9x:cecstandby" wakelock is held). */
+    /** lumen-cec, right after SCREEN_OFF (the "z9x:cecstandby" wakelock is held). */
     private static void sleepWork() {
         try {
             if (lastSleepReasonHdmi()) {
                 Log.i(TAG, "sleep: HdmiControlService put Android to sleep (the watched device sent <Standby> or a"
                         + " CEC power key): the projector's sleep path runs (lamp off, STR)");
             }
-            // boot default first: a persist.z9x.cec_wake change makes init write cec0 (lumen_power.rc), so the
-            // per-sleep decision below must be the LAST cec0 write
-            CecSettings.syncWakeProp(sApp);
-            CecSettings.syncVendorWakeOnce(sApp);            // only until it went through once
-            String block = wakeBlock();
-            sArmedAtSleep = block == null;
-            CecSettings.arm(block == null, block == null ? "sleep" : "sleep, " + block);
-            if (block != null) suspendOtp(block);
-            sWorker.removeCallbacksAndMessages(RECHECK_TOKEN);
-            if (block == null) sWorker.postDelayed(CecPolicy::recheckAsleep, RECHECK_TOKEN, RECHECK_MS);
-            sPmNameAtOff = wakeHelper() ? queryPmWakeName() : null;
+            startVendorWake();                              // only until the start's write went through
+            sWakeAllowedAtSleep = wakeBlock() == null;
             boolean tx = Boolean.TRUE.equals(CecSettings.masterOn(sApp)) && Boolean.TRUE.equals(CecSettings.sendStandbyOn(sApp))
                     && CecDevices.any(sApp);
             if (!tx) releaseTx();                           // nothing to send: suspend at once
@@ -349,110 +291,34 @@ public final class CecPolicy {
         }
     }
 
-    /** SCREEN_ON: was it a CEC wake (then guards again, or veto), else a user wake (soundbar on). */
+    /** SCREEN_ON: a CEC wake (the vendor names cec0) is marked, any other wake is the user's (soundbar on). */
     public static void onScreenOn(Context ctx) {
         try {
             install(ctx);
             releaseTx();
             sScreenOnAt = SystemClock.uptimeMillis();
-            final boolean graced = SystemClock.uptimeMillis() - sLastVetoAt < VETO_GRACE_MS;
+            final long atOff = sSuspendedMsAtOff;
+            final long now = suspendedMs();
             sWorker.post(() -> {
                 try {
-                    sWorker.removeCallbacksAndMessages(RECHECK_TOKEN);
-                    String src = cecWakeSource();
-                    if (src == null || graced) {
-                        if (src != null) Log.i(TAG, "wake (" + src + ") within " + VETO_GRACE_MS / 1000 + " s of a veto: the user's, stays on");
-                        Ui.main().post(() -> releaseLamp("user wake"));
-                        restoreOtp("user wake");
-                        Ui.main().post(() -> avrOnLater("screen on", true));
+                    restoreOtp("wake");                     // a power-off restore that failed at the start
+                    boolean suspended = atOff >= 0 && now - atOff >= WakeRules.SUSPENDED_MIN_MS;
+                    Integer source = suspended ? CecSettings.vendorWakeSource() : null;
+                    if (WakeRules.wokeByHdmi(suspended, source)) {
+                        Log.i(TAG, "wake from STR by HDMI-CEC (vendor wake source " + source + ")");
+                        Ui.main().post(() -> {
+                            noteCecWake("");
+                            avrOnLater("cec wake", true);
+                        });
                         return;
                     }
-                    String block = wakeBlock();
-                    if (block != null) {
-                        Log.w(TAG, "wake from STR by HDMI-CEC (" + src + ") refused: " + block + ": back to sleep");
-                        // the lamp stays off: the held lamp-on is dropped before anything else
-                        Ui.main().post(() -> dropLamp("veto, " + block));
-                        CecSettings.arm(false, "veto, " + block);
-                        sArmedAtSleep = false;
-                        suspendOtp(block);
-                        Ui.main().post(() -> veto(block));
-                        return;
-                    }
-                    Log.i(TAG, "wake from STR by HDMI-CEC (" + src + ") accepted");
-                    Ui.main().post(() -> {
-                        releaseLamp("CEC wake accepted");
-                        noteCecWake("");
-                        avrOnLater("cec wake", true);
-                    });
+                    Ui.main().post(() -> avrOnLater("screen on", true));
                 } catch (Throwable t) {
-                    Log.w(TAG, "screen on verdict: " + t);
-                    Ui.main().post(() -> releaseLamp("verdict failed"));
+                    Log.w(TAG, "screen on: " + t);
                 }
             });
         } catch (Throwable t) {
             Log.w(TAG, "screen on: " + t);
-            releaseLamp("screen on failed");
-        }
-    }
-
-    /**
-     * PowerPolicy.onScreenOn (main thread, runs before {@link #onScreenOn}): a wake after a sleep with cec0
-     * armed may be a CEC wake the guards refuse (night hours reached while the SoC was in STR, where
-     * {@link #recheckAsleep} cannot run). Then the lamp waits for the verdict instead of lighting for
-     * 1-3 s before the veto: returns true and runs {@code lampOn} once the wake is accepted (user or
-     * allowed CEC), drops it on a veto (StandbyController.enter then sends 195(false) if the vendor resume
-     * relit the lamp). At most {@value #LAMP_HOLD_MAX_MS} ms. False = not held, the caller lights now; also when the
-     * image has no wake reason helper (nothing can name a CEC wake then, so nothing is vetoed) and when the night guard
-     * is off (nothing else can refuse a wake the sleep allowed: the lamp comes on at once, as on stock).
-     */
-    public static boolean holdLampOn(Context ctx, Runnable lampOn) {
-        try {
-            install(ctx);
-            if (lampOn == null || !sArmedAtSleep || !wakeHelper()) return false;
-            if (NightGuard.off(CecSettings.nightChoice(sApp))) return false;   // stock: the lamp at once
-            if (SystemClock.uptimeMillis() - sLastVetoAt < VETO_GRACE_MS) return false;   // the user insisting
-            Ui.main().removeCallbacks(sHoldTimeout);
-            sHeldLampOn = lampOn;
-            Ui.main().postDelayed(sHoldTimeout, LAMP_HOLD_MAX_MS);
-            Log.i(TAG, "wake after an armed sleep: lamp-on waits for the CEC verdict");
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "hold lamp: " + t);
-            return false;
-        }
-    }
-
-    /** Main thread: run the held lamp-on (if any). */
-    private static void releaseLamp(String why) {
-        Ui.main().removeCallbacks(sHoldTimeout);
-        Runnable r = sHeldLampOn;
-        sHeldLampOn = null;
-        if (r == null) return;
-        Log.i(TAG, "lamp-on released (" + why + ")");
-        try {
-            r.run();
-        } catch (Throwable t) {
-            Log.w(TAG, "lamp-on: " + t);
-        }
-    }
-
-    /** Main thread: forget the held lamp-on (veto, or the display went off again). */
-    private static void dropLamp(String why) {
-        Ui.main().removeCallbacks(sHoldTimeout);
-        if (sHeldLampOn != null) Log.i(TAG, "held lamp-on dropped (" + why + ")");
-        sHeldLampOn = null;
-    }
-
-    private static void veto(String block) {
-        sLastVetoAt = SystemClock.uptimeMillis();
-        if (!interactive()) return;
-        if (!StandbyController.enter(sApp, "cec_veto: " + block)) {
-            Log.w(TAG, "veto: standby not possible, Android sleep");
-            try {
-                org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
-            } catch (Throwable t) {
-                Log.w(TAG, "goToSleep: " + t);
-            }
         }
     }
 
@@ -472,14 +338,10 @@ public final class CecPolicy {
         }
     }
 
-    /** StandbyController.exit (any wake from the lamp-only standby). */
+    /** StandbyController.exit (any wake from the lamp-only standby; noteCecWake of a cec_otp exit ran already). */
     public static void onStandbyExit(Context ctx, String why) {
         try {
             install(ctx);
-            if (why != null && why.startsWith("cec_otp")) {
-                avrOnLater(why, false);                     // noteCecWake ran in onWakeRequest's post
-                return;
-            }
             avrOnLater(why, false);
         } catch (Throwable t) {
             Log.w(TAG, "standby exit: " + t);
@@ -499,11 +361,10 @@ public final class CecPolicy {
         sLastUserKeyAt = SystemClock.uptimeMillis();
     }
 
-    // =================================================================== shutdown (z9x-cec, inside onReceive)
+    // =================================================================== shutdown (lumen-cec, inside onReceive)
 
     private static void onShutdown() {
         try {
-            CecSettings.arm(false, "power-off");
             if (Boolean.TRUE.equals(CecSettings.wakeOn(sApp))) {
                 // the vendor HAL arms its own OTP wake from this setting (enableWakeupByOtp); a real
                 // power-off must never end in a CEC cold boot
@@ -531,7 +392,7 @@ public final class CecPolicy {
         sCecWakeAt = -1;
     }
 
-    // =================================================================== z9x-cec work
+    // =================================================================== lumen-cec work
 
     private static void sendStandbyToDevices(String reason) {
         try {
@@ -604,114 +465,22 @@ public final class CecPolicy {
         }
     }
 
-    /**
-     * z9x-cec: was this wake HDMI-CEC? Null = the user's wake. {@link WakeRules#cecWake} decides from the PM51 wake name
-     * at the sleep and now; a wake the helper does not name (no helper in this image, no answer) is the user's.
-     */
-    private static String cecWakeSource() {
-        String before = sPmNameAtOff;
-        boolean helper = wakeHelper();
-        String now = helper ? queryPmWakeName() : null;
-        if (now != null && !now.equals(before)) Log.i(TAG, "PM51 wake reason '" + before + "' -> '" + now + "'");
-        String src = WakeRules.cecWake(sArmedAtSleep, before, now);
-        if (now == null && sArmedAtSleep) {
-            Log.i(TAG, "wake after an armed sleep, reason unknown (" + (helper ? "the wake reason helper did not answer"
-                    : "no wake reason helper in this image") + "): the user's wake");
-        }
-        return src;
-    }
-
-    /** The image ships the wake reason helper (init file + the script it runs); read once, any thread. */
-    private static boolean wakeHelper() {
-        Boolean h = sWakeHelper;
-        if (h == null) {
-            h = WakeRules.wakeHelperInImage("");
-            sWakeHelper = h;
-            Log.i(TAG, h ? "wake reason helper: in the image" : "wake reason helper: not in this image ("
-                    + WakeRules.WAKE_HELPER_RC + "), an STR wake is the user's unless a CEC source turns active right after it");
-        }
-        return h;
-    }
-
-    /**
-     * z9x-cec: asks the root helper z9x_power_wake (init, lumen_power_cec.rc) for the PM51 wake name.
-     * Returns null without an answer within {@value #WAKE_QUERY_TIMEOUT_MS} ms.
-     */
-    private static String queryPmWakeName() {
-        try {
-            String token = Long.toString(SystemClock.uptimeMillis(), 36) + "-" + (++sQuerySeq);
-            SystemProperties.set(PROP_WAKE_QUERY, token);
-            long end = SystemClock.uptimeMillis() + WAKE_QUERY_TIMEOUT_MS;
-            while (true) {
-                String v = SystemProperties.get(PROP_WAKE_NOW, "");
-                if (v.startsWith(token + " ")) {
-                    String[] p = v.split(" ");
-                    String name = p.length > 1 ? p[1] : "";
-                    Log.i(TAG, "wake reason: pm51=" + name + (p.length > 2 ? " kernel=" + p[2] : ""));
-                    return "unknown".equals(name) ? "" : name;
-                }
-                if (SystemClock.uptimeMillis() >= end) {
-                    Log.w(TAG, "wake reason helper: no answer (" + PROP_WAKE_NOW + "='" + v + "')");
-                    return null;
-                }
-                SystemClock.sleep(40);
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "wake reason helper: " + t);
-            return null;
-        }
-    }
-
-    /**
-     * z9x-cec: a sleep the guards do not allow while "Turn on with an HDMI device" is on: switch the
-     * framework setting off for this sleep (HdmiControlService's own &lt;Image/Text View On&gt; wake in a
-     * blocked sleep and the vendor HAL's enableWakeupByOtp), restored by {@link #restoreOtp}.
-     */
-    private static void suspendOtp(String why) {
-        try {
-            if (!Boolean.TRUE.equals(CecSettings.masterOn(sApp)) || !Boolean.TRUE.equals(CecSettings.wakeOn(sApp))) return;
-            CecSettings.setRestoreOtpPending(sApp, true);
-            if (CecSettings.setWake(sApp, false)) {
-                Log.i(TAG, "turn on with an HDMI device: off for this sleep (" + why + ")");
-            } else {
-                CecSettings.setRestoreOtpPending(sApp, false);
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "suspend OTP: " + t);
-        }
-    }
-
-    /** z9x-cec: undo {@link #suspendOtp} (a user wake). */
+    /** lumen-cec: the framework OTP wake back after the power-off switched it off. */
     private static void restoreOtp(String why) {
         try {
             if (!CecSettings.restoreOtpPending(sApp)) return;
             if (CecSettings.setWake(sApp, true)) {
                 CecSettings.setRestoreOtpPending(sApp, false);
-                Log.i(TAG, "turn on with an HDMI device: back on (" + why + ")");
+                Log.i(TAG, "turn on with an HDMI device: back on after the power-off (" + why + ")");
             }
         } catch (Throwable t) {
             Log.w(TAG, "restore OTP: " + t);
         }
     }
 
-    /**
-     * z9x-cec, every {@value #RECHECK_MS} ms of an armed sleep while the CPU runs (blocked sleep; in STR
-     * uptime stands still and nothing runs): night hours that begin during the sleep disarm it.
-     */
-    private static void recheckAsleep() {
-        try {
-            if (interactive() || !sArmedAtSleep) return;
-            String block = wakeBlock();
-            if (block != null) {
-                sArmedAtSleep = false;
-                CecSettings.arm(false, "asleep, " + block);
-                suspendOtp(block);
-                return;
-            }
-            sWorker.postDelayed(CecPolicy::recheckAsleep, RECHECK_TOKEN, RECHECK_MS);
-        } catch (Throwable t) {
-            Log.w(TAG, "recheck: " + t);
-        }
+    /** Time the SoC spent suspended since boot (elapsedRealtime counts it, uptimeMillis does not). */
+    private static long suspendedMs() {
+        return SystemClock.elapsedRealtime() - SystemClock.uptimeMillis();
     }
 
     private static boolean lastSleepReasonHdmi() {

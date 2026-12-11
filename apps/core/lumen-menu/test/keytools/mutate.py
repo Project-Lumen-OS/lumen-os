@@ -83,12 +83,58 @@ for kst, name in (("panel/ManualKeystonePanel.java", "Z9X"), ("panel/Play6Keysto
     MUTANTS += [
         (name + ": the fine corner adjustment is no tool panel", Z + kst, wiring.TOOL_PANEL,
          "    protected boolean takesMenuKey() { return false; }"),
+        # keystone-fine-1211: the held gear switches 1-pixel steps (org.lumen.menu.KeystoneStep)
+        (name + ": the held gear does not switch pixel steps", Z + kst,
+         "    protected void onMenuHeld() {\n        boolean on = step.toggle();\n", "    protected void onMenuHeld() {\n        boolean on = false;\n"),
+        (name + ": the arrows move by the stock step only", Z + kst,
+         "float wantX = tx[corner] + dx * step.x() * mult, wantY = ty[corner] + dy * step.y() * mult;",
+         "float wantX = tx[corner] + dx * 6.0f * mult, wantY = ty[corner] + dy * 3.375f * mult;"),
+        (name + ": the held-key lead keeps the stock step", Z + kst,
+         "float lx = lead(repeat) * step.x(), ly = lead(repeat) * step.y();", "float lx = lead(repeat) * 6.0f, ly = lead(repeat) * 3.375f;"),
+        (name + ": the card never shows the pixel step", Z + kst,
+         "centred(c, step.pixel() ? fStepPixel : fStepStandard, step.pixel() ? sub : hint, left, cw, hy - dp(152));\n",
+         "centred(c, fStepStandard, hint, left, cw, hy - dp(152));\n"),
+        (name + ": the card does not name the held gear", Z + kst,
+         "            hintPixel = c.getString(R.string.lumen_corner_keys_pixel_gear);\n",
+         "            hintPixel = c.getString(R.string.kst_hint_view);\n"),
     ]
-# manual focus is one core class for every family since step 3b part 3 (the Play 6 copy is gone)
 MUTANTS += [
-    ("manual focus is no tool screen", Z + "ManualFocusActivity.java", wiring.MF_TOOL,
-     "public final class ManualFocusActivity extends android.app.Activity {"),
-    ("the gear leaves manual focus open", Z + "ManualFocusActivity.java", "        if (motor != null) motor.stop();\n        if (!isFinishing()) finish();\n    }\n", "        if (motor != null) motor.stop();\n    }\n"),
+    ("X50: the corner page shows no step", "apps/core/lumen-menu/src/org/lumen/projector/panel/CornerView.java",
+     "        centred(c, stepText(), pixelSteps ? stepPaint : sub, w, circleBase + sub.descent() + 8 * s - sub.ascent());\n", ""),
+    ("X50: the corner page shows the standard step always", "apps/core/lumen-menu/src/org/lumen/projector/panel/CornerView.java",
+     "    public String stepText() { return pixelSteps ? stepPixel : stepStandard; }", "    public String stepText() { return stepStandard; }"),
+    ("a tool panel's held gear never reaches it", PN, "            resetAutoHide();\n            onMenuHeld();\n", "            resetAutoHide();\n"),
+    ("a tool panel's held gear is a short MENU press", PN, "        if (!held) {\n            long t = SystemClock.uptimeMillis();",
+     "        if (true) {\n            long t = SystemClock.uptimeMillis();"),
+]
+# manual focus is one core class for every family since step 3b part 3 (the Play 6 copy is gone); LR-PVFCD0: an overlay
+# window of the host (ToolWindow), never an activity that pauses the player in front
+TW, MF = wiring.TW, Z + "ManualFocusWindow.java"
+MUTANTS += [
+    ("manual focus is no tool window", MF, wiring.MF_TOOL,
+     "public final class ManualFocusWindow extends android.app.Activity implements org.lumen.menu.KeyTools.Tool {"),
+    ("the gear leaves manual focus open", MF, "        motor.stop();\n        close();\n    }\n", "        motor.stop();\n    }\n"),
+    ("manual focus opened as an activity again", MF, wiring.MF_OPEN,
+     "            ctx.startActivity(new android.content.Intent(app, ManualFocusWindow.class));"),
+    ("a manual focus activity declared again", "apps/LumenProjector/core/AndroidManifest.xml",
+     '            android:name=".voice.VoiceKeyActivity"', '            android:name=".ManualFocusActivity"'),
+    ("tool window: it starts an activity", TW, "        if (!h.addTool(this, r, lp)) return false;",
+     "        app.startActivity(new android.content.Intent(app, ToolWindow.class));\n"
+     "        if (!h.addTool(this, r, lp)) return false;"),
+    ("tool window: never in front (the menu keeps the keys)", TW, "        KeyTools.shown(this);", "        // shown"),
+    ("tool window: never leaves the front (the menu stays aside)", TW, "        KeyTools.gone(this);", "        // gone"),
+    ("tool window: its window stays after close", TW, "        if (host != null && r != null) host.removeTool(this, r);", ""),
+    ("tool window: a window without the keys", TW, "        onLayoutParams(lp);",
+     "        lp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;\n        onLayoutParams(lp);"),
+    ("tool window: a key after close reaches the closed tool", TW, "            if (open && onKey(ev)) return true;",
+     "            if (onKey(ev)) return true;"),
+    ("tool window: a refused open stays on screen", TW, "        if (!on) close();", ""),
+    ("host: HOME leaves the tool open", OH, "        if (current != null) dismissAll(false);\n        closeTool();",
+     "        if (current != null) dismissAll(false);"),
+    ("host: sleep leaves the tool open", OH, "    public void onScreenOff() {\n        dismissAll(false);\n        closeTool();",
+     "    public void onScreenOff() {\n        dismissAll(false);"),
+    ("host: two tool windows at once", OH, "        if (tool != null && tool != t) tool.close();\n", ""),
+    ("host: the tool window is never forgotten", OH, "        if (tool == t) tool = null;\n", ""),
 ]
 for app, name in ((Z, "Z9X"),):
     MUTANTS.append((name + ": the zoom card is no tool panel", app + "panel/OpticalZoomPanel.java", wiring.TOOL_PANEL,
@@ -99,10 +145,11 @@ MUTANTS += [
     ("X50: the gear opens the menu over a tool", X + "KeyReceiver.java", " && KeyTools.menuKey(longPress)) return;", " && false) return;"),
     ("X50: manual focus is no tool screen", X + "FocusActivity.java", "extends ToolActivity {", "extends android.app.Activity {"),
     # no idle close (2026-11-28): a timer brought back on either manual focus screen
-    ("manual focus closes 3 s after open", Z + "ManualFocusActivity.java",
+    ("manual focus closes 3 s after open", MF,
      "        motor.enter();                                            // manualFocus(17)\n",
      "        motor.enter();                                            // manualFocus(17)\n"
-     "        getWindow().getDecorView().postDelayed(this::finish, 3_000);\n"),
+     "        rootView().postDelayed(this::close, 3_000);\n"),
+    ("tool window: a timer closes it", TW, "        if (!on) close();", "        if (!on) close();\n        else root.postDelayed(this::close, 3_000);"),
     ("X50: manual focus closes 3 s after open", X + "FocusActivity.java",
      "        sStartedAt = NOT_STARTING;", "        getWindow().getDecorView().postDelayed(this::finish, 3000);\n        sStartedAt = NOT_STARTING;"),
     ("X50: the corner screen is no tool screen", X + "CornerActivity.java", "extends ToolActivity {", "extends android.app.Activity {"),

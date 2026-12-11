@@ -1,22 +1,22 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS boot rescue (image path /system/etc/init/lumen_rescue.rc; script /system/etc/z9x/lumen_rescue.sh
+# Lumen OS boot rescue (image path /system/etc/init/lumen_rescue.rc; script /system/etc/lumen/lumen_rescue.sh
 # 0755). Since 2026-10-08: 3 starts in a row without sys.boot_completed -> the next start
 # reboots into fastbootd (reboot,fastboot) for 'lumen-install rescue'. An unverified OTA slot is left to
 # lumen_ota_v1.sh's rollback first. See lumen_rescue.sh and docs/ota.md ("Boot rescue").
 #
-#   init           lumen_rescue.sh count (exec, root): counter in /metadata/z9x_rescue (first-stage
+#   init           lumen_rescue.sh count (exec, root): counter in /metadata/lumen_rescue (first-stage
 #                  mount, so it is there at 'on init', before every other Lumen exec); a few ms
-#   boot_completed z9x_rescue_ok: counter back to 0
-# Kill switch: ro.z9x.rescue=0, or the file /metadata/z9x_rescue/off.
-# Domain u:r:su:s0 exists only on userdebug (this image), like z9x_ota.
+#   boot_completed lumen_rescue_ok: counter back to 0
+# Kill switch: ro.lumen.rescue=0, or the file /metadata/lumen_rescue/off.
+# Domain u:r:su:s0 exists only on userdebug (this image), like lumen_ota_v1.
 
 on init
-    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_rescue.sh count
+    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_rescue.sh count
 
 on property:sys.boot_completed=1
-    start z9x_rescue_ok
+    start lumen_rescue_ok
 
-service z9x_rescue_ok /system/bin/sh /system/etc/z9x/lumen_rescue.sh ok
+service lumen_rescue_ok /system/bin/sh /system/etc/lumen/lumen_rescue.sh ok
     user root
     group root system
     seclabel u:r:su:s0

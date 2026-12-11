@@ -131,7 +131,7 @@ good "$R"; sed -i.bak '/^tb.FLOW=/d' "$R/installer/lib/devices.conf"
 expect installer_no_flow 1 py --root "$R" check-installer
 good "$R"; echo "tc.NAME=Unknown" >> "$R/installer/lib/devices.conf"
 expect installer_unknown_id 1 py --root "$R" check-installer
-good "$R"; sed -i.bak 's/^tb.VERSION_PROP=.*/tb.VERSION_PROP=ro.z9x.version/' "$R/installer/lib/devices.conf"
+good "$R"; sed -i.bak 's/^tb.VERSION_PROP=.*/tb.VERSION_PROP=ro.build.version.incremental/' "$R/installer/lib/devices.conf"
 expect installer_prop_namespace 1 py --root "$R" check-installer
 good "$R"; sed -i.bak -e 's/^ota_engine=.*/ota_engine=update_engine/' -e 's/^ota_wire_id=.*/ota_wire_id=ta/' \
   "$R/devices/alpha_one/device.conf"

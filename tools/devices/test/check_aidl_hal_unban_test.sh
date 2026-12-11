@@ -52,7 +52,7 @@ menu() { rm -rf "$W/LumenProjector"; mkdir -p "$W/LumenProjector"; cp -R "$G/app
 GM=src/org/lumen/x50/projector/GmpfCall.java
 UN=$W/unbanned_lumenprojector.tsv
 
-menu; chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 266 calls"
+menu; chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 271 calls"
 menu; chk "$W/LumenProjector" "$W/allowed.tsv"; RC=$?; expect menu_without_list_11 1 "Call.CORRECT_KEYSTONE: DisplayManager 11 correctKeystone is banned"
 grep -qF "Call.SET_TILT_SHIFT_MOVE: ProjectorFocusManager 88 setTiltShiftMove is banned" "$W/out" && grep -qF "Call.AUTO_FOCUS: ProjectorFocusManager 3 autoFocus is banned" "$W/out" \
   && ok menu_without_list_88_3 || bad menu_without_list_88_3

@@ -6,9 +6,9 @@
 version
 start-server
 devices
--s ZF62TEST0009 shell getprop ro.z9x.version
--s ZF62TEST0009 shell getprop sys.z9x.gapps
--s ZF62TEST0009 shell getprop sys.z9x.gapps.zip
+-s ZF62TEST0009 shell getprop ro.lumen.version
+-s ZF62TEST0009 shell getprop sys.lumen.gapps_addon
+-s ZF62TEST0009 shell getprop sys.lumen.gapps_addon.zip
 kill-server
 == fastboot
 --version

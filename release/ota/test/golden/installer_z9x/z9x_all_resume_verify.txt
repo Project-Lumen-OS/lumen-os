@@ -16,20 +16,20 @@ version
 start-server
 devices
 -s ZF62TEST0009 shell getprop ro.boot.slot_suffix
--s ZF62TEST0009 shell getprop ro.z9x.version
+-s ZF62TEST0009 shell getprop ro.lumen.version
 devices
 -s ZF62TEST0009 shell getprop sys.boot_completed
 -s ZF62TEST0009 shell getprop sys.boot_completed
--s ZF62TEST0009 shell getprop ro.z9x.version
--s ZF62TEST0009 shell getprop ro.z9x.keys
--s ZF62TEST0009 shell getprop sys.z9x.blobs
+-s ZF62TEST0009 shell getprop ro.lumen.version
+-s ZF62TEST0009 shell getprop ro.lumen.keys
+-s ZF62TEST0009 shell getprop sys.lumen.blobs
 -s ZF62TEST0009 shell getprop init.svc.gmpf_main
--s ZF62TEST0009 shell getprop ro.z9x.gms
--s ZF62TEST0009 shell getprop ro.z9x.build_id
--s ZF62TEST0009 shell getprop ro.z9x.variant
--s ZF62TEST0009 shell getprop sys.z9x.gapps
+-s ZF62TEST0009 shell getprop ro.lumen.gms
+-s ZF62TEST0009 shell getprop ro.lumen.build_id
+-s ZF62TEST0009 shell getprop ro.lumen.variant
+-s ZF62TEST0009 shell getprop sys.lumen.gapps_addon
 -s ZF62TEST0009 shell pm list packages
--s ZF62TEST0009 shell getprop sys.z9x.gapps
+-s ZF62TEST0009 shell getprop sys.lumen.gapps_addon
 -s ZF62TEST0009 shell dumpsys media.audio_policy
 -s ZF62TEST0009 shell mount | grep " /data "
 kill-server

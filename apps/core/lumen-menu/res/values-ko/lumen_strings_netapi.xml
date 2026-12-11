@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">페어링 코드 %1$s. 주소 %2$s</string>
     <string name="lumen_m_netapi_code_toast">네트워크 제어 페어링 코드: %1$s</string>
     <string name="lumen_m_netapi_paired">네트워크 제어: %1$s 페어링됨</string>
+    <string name="lumen_m_netapi_paired_link">네트워크 제어: %1$s 페어링됨, 토큰은 링크에서도 작동합니다</string>
 </resources>

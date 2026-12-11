@@ -59,8 +59,9 @@
          devices/_image/cec_defaults.tsv (the stock XGIMI values of every model, cec-standby-stock 2026-11-15).
          Before the table this file set "Turn off devices with the projector" (tv_send_standby_on_sleep) ON and
          <Set Menu Language> OFF; every XGIMI stock has the first OFF and the second ON. The wake on One Touch
-         Play stays OFF as before (stock). org.lumen.projector (cec.CecPolicy) arms the PM51 wake source cec0 only
-         while the user has "Turn on with an HDMI device" on (init: lumen_power.rc, lumen_power_cec.rc). -->
+         Play stays OFF as before (stock). The vendor arms the PM51 wake source cec0 from its own flag, which
+         org.lumen.projector (cec.CecPolicy, lumen-cec CecSettings) keeps on only while the user has HDMI-CEC and
+         "Turn on with an HDMI device" on, as the stock settings rows do. -->
 
     <!-- ================= Lumen OS 1.0.0 ====
 
@@ -74,7 +75,7 @@
          (TvSettings > Screen saver, quick panel) own it. -->
     <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.sky.SkyDreamService</string>
 
-    <!-- ================= Lumen OS 1.0.1 final, build suffix e (UI resolution 4K, overlay/v1/z9x_uires) ====
+    <!-- ================= Lumen OS 1.0.1 final, build suffix e (UI resolution 4K, overlay/v1/lumen_uires) ====
 
          Max UI width 3840: the 4K start of lumen-1.0.1-20261009d (a test projector, slot _a) did everything
          right at 'on fs' (OSD region bound read-only, vendor.display-size 3840x2160, ro.config.size_override
@@ -88,12 +89,12 @@
          (:1181) hands it to DisplayContent, whose updateBaseDisplayMetrics (DisplayContent.java:3099) clamps
          the base width to it and scales the height, and setForcedSize (:3172) clamps a forced size too, so
          neither ro.config.size_override nor `wm size 3840x2160` can get past 1920.
-         3840 = the panel and the largest mode (z9x_uires MODES): 4K runs 1:1; 2K debug (2560) is no longer
+         3840 = the panel and the largest mode (lumen_uires MODES): 4K runs 1:1; 2K debug (2560) is no longer
          capped either; 1080p (1920 wide) is below the cap, so nothing changes there. This RRO is ordered after
          TvFrameworkOverlay and the Lineage product RRO (priority 2000, see AndroidManifest.xml), so its value
          wins. Device check: `cmd overlay lookup android android:integer/config_maxUiWidth` prints 3840, and in
          4K `wm size` shows no "Override size". Build guard: tools/lumen_v1.sh preflight (lumen_checks.py
          maxui) refuses an APK set whose LumenFrameworkOverlay.apk lacks a value >= 3840 while
-         ro.z9x.uires.allow=1. -->
+         ro.lumen.uires.allow=1. -->
     <integer name="config_maxUiWidth">3840</integer>
 </resources>

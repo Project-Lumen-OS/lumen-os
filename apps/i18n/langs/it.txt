@@ -1236,3 +1236,8 @@ store_action_check=Cerca aggiornamenti
 store_by=Di %1$s
 store_required=Necessario per questo proiettore
 store_built_in=Incluso nel sistema
+
+@projector/strings_video.xml
+video_tip_title=Regola lo schermo
+video_tip_desc=Indica dimensione e guadagno del tuo schermo per un'immagine ottimale
+video_tip_action=Premi OK per regolare lo schermo

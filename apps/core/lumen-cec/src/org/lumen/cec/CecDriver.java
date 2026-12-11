@@ -32,9 +32,6 @@ public interface CecDriver {
 
     boolean setWake(Context c, boolean on);
 
-    /** After every read of the page. */
-    void afterRead(Context c);
-
     /** The other rows can be used only while HDMI-CEC is on (greyed otherwise); false = always usable (stock X50). */
     boolean rowsNeedMaster();
 }

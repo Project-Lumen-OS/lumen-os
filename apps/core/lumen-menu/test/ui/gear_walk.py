@@ -176,11 +176,84 @@ def picture_cycle():
     key("back", 1.5)
     check("ONE BACK on the rail closes the menu", not showing(state()), state()["menu"])
     deeper_from_picture()
+    second_level_from_picture()
 
 
 def depth_of(s):
     m = re.search(r"depth=(\d+)", s["menu"])
     return int(m.group(1)) if m else None
+
+
+def open_page_row(at):
+    """OK on the first row of the page at depth {at} that opens a menu page above it (a NavRow; a question, a sheet or
+    another app's screen is passed over): the state then, or None when the page has no such row."""
+    tried = []
+    for _ in range(40):
+        s = state()
+        f = s["focus"]
+        m = re.search(r" key=(\S+)", f)
+        k = m.group(1) if m else None
+        if "class=NavRow" in f and k not in tried:
+            tried.append(k)
+            key("ok", 1.8)
+            s = state()
+            if showing(s) and depth_of(s) == at + 1:
+                return s
+            if not showing(s) or depth_of(s) != at:                    # another app's screen: not a menu page
+                return None
+            if s["focus"] != f:                                       # a question or a sheet of the page
+                key("back", 1.2)
+        key("down", 0.6)
+        if state()["focus"] == f:                                     # the end of the page
+            break
+    return None
+
+
+def second_level_from_picture():
+    """TITAN Noir Max user, beta22 (FS 2026-12-09): "pressing the Back button inside a second-level submenu closes the
+    entire settings menu instead of stepping up one level". Picture by the gear, a page from Picture, a page from that
+    page: each BACK steps up one level (second level, first level, Picture), only the BACK on Picture closes. Each row
+    of Picture that opens a page is tried (a fresh gear open each time) until one of those pages opens a page of its
+    own."""
+    seen, done, entry = [], False, 0
+    for _ in range(16):
+        close_all()
+        gear()
+        entry = depth_of(state()) or 0
+        picked = None
+        for _ in range(40):                                           # the next NavRow of Picture not tried yet
+            f = state()["focus"]
+            m = re.search(r" key=(\S+)", f)
+            k = m.group(1) if m else None
+            if "class=NavRow" in f and k not in seen:
+                picked = k
+                break
+            key("down", 0.6)
+            if state()["focus"] == f:
+                break
+        if picked is None:
+            break
+        seen.append(picked)
+        key("ok", 1.8)
+        s = state()
+        if showing(s) and depth_of(s) == entry + 1 and open_page_row(entry + 1) is not None:
+            done = True
+            break
+    if not done:
+        print("INFO second level: no page of Picture opens a further page on this model (rows %s)" % seen)
+        close_all()
+        return
+    check("second level: a page of a Picture page shows (from %s)" % seen[-1], depth_of(state()) == entry + 2,
+          state()["menu"])
+    key("back", 1.5)
+    s = state()
+    check("second level: BACK steps up to the first level page", showing(s) and depth_of(s) == entry + 1, s["menu"])
+    key("back", 1.5)
+    s = state()
+    check("second level: the next BACK steps up to Picture", showing(s) and depth_of(s) == entry
+          and " all=picture" in s["gear"], s["menu"] + " " + s["gear"])
+    key("back", 1.5)
+    check("second level: BACK on Picture closes the menu", not showing(state()), state()["menu"])
 
 
 def deeper_from_picture():

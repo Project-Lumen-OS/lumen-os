@@ -260,6 +260,24 @@ public final class LayoutTest {
         p.add(new MemoryRules.Proc(Arrays.asList("two.app"), 100, false, 0));             // its other process is in front
         List<String> v = MemoryRules.victims(p, new HashSet<>(Arrays.asList("ime.app")));
         eq(v, Arrays.asList("cached.app", "service.app"), "only background processes of user apps, never a protected one");
+        // Lumen's own apps the user leaves (a tester: Lumen Play stayed loaded after a film): closed by the same rule
+        List<MemoryRules.Proc> own = new ArrayList<>();
+        own.add(new MemoryRules.Proc(Arrays.asList("org.lumen.play"), 400, true, 0));      // left after a film
+        own.add(new MemoryRules.Proc(Arrays.asList("org.lumen.files"), 300, true, 0));
+        own.add(new MemoryRules.Proc(Arrays.asList("org.lumen.projector"), 400, true, 0)); // the projector app: never
+        own.add(new MemoryRules.Proc(Arrays.asList("org.lumen.store"), 400, true, 0));     // Store: never
+        own.add(new MemoryRules.Proc(Arrays.asList("org.lumen.home"), 400, true, 0));      // Home: kept
+        eq(MemoryRules.victims(own, new HashSet<>(Arrays.asList("org.lumen.home"))), Arrays.asList("org.lumen.files", "org.lumen.play"),
+                "Lumen Play and Files close when in the background, no other system app, never Home");
+        List<MemoryRules.Proc> playing = new ArrayList<>();
+        playing.add(new MemoryRules.Proc(Arrays.asList("org.lumen.play"), 125, true, 0));  // its foreground service: playing
+        playing.add(new MemoryRules.Proc(Arrays.asList("org.lumen.files"), 100, true, 0)); // in front
+        eq(MemoryRules.victims(playing, new HashSet<>()), new ArrayList<String>(), "a playing Lumen Play or a Files in front stays");
+        List<MemoryRules.Proc> shared = new ArrayList<>();
+        shared.add(new MemoryRules.Proc(Arrays.asList("org.lumen.play", "org.lumen.airplay"), 400, true, 0));
+        eq(MemoryRules.victims(shared, new HashSet<>()), new ArrayList<String>(), "a process shared with another system app stays");
+        check(MemoryRules.OWN_APPS.equals(new HashSet<>(Arrays.asList("org.lumen.files", "org.lumen.play"))),
+                "only Lumen Play and Files among Lumen's own apps");
         eq(MemoryRules.freedMb(100L << 20, 612L << 20), 512L, "freed MB");
         eq(MemoryRules.freedMb(600L << 20, 500L << 20), 0L, "never below zero");
     }

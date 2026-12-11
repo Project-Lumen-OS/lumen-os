@@ -7,6 +7,9 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import org.lumen.core.CoreCalls;
+import org.lumen.core.CoreEvents;
+import org.lumen.core.CoreSessions;
+import org.lumen.core.ModuleSettings;
 import org.lumen.netapi.Projector;
 
 /**
@@ -23,6 +26,12 @@ final class CoreHolder {
     /** The trusted module certificate digests; null = the projector's knownCerts resource (CoreGuard.moduleCerts). */
     static volatile java.util.Set<String> moduleCerts;
     static final Map<String, CoreCalls.Capability> CAPABILITIES = Collections.synchronizedMap(new LinkedHashMap<>());
+    /** Core's events (every model): the projector app posts, modules poll (CoreProtocol.CAP_EVENTS). */
+    static final CoreEvents EVENTS = new CoreEvents();
+    /** The values of the rows modules serve, as the families set them (CoreProtocol.CAP_SERVED). */
+    static final org.lumen.core.ServedValues SERVED = new org.lumen.core.ServedValues();
+    /** The modules' settings store (LumenCore.start: SharedPreferences per module), null before the start. */
+    static volatile ModuleSettings.Store settings;
     private static CoreCalls calls;
 
     /** A family's capability ("light", "frames"): its verbs become the Core operations NAME.VERB. */
@@ -37,6 +46,28 @@ final class CoreHolder {
                 Supplier<Projector> p = projector;
                 return p == null ? null : p.get();
             }, () -> serialSha256.get(), () -> lumenCode.get(), CAPABILITIES);
+            CoreCalls c = calls;
+            c.eventSeq(EVENTS::seq);
+            // Core's own capabilities, the same on every model
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_EVENTS, EVENTS);
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SERVED, SERVED);
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SETTINGS, new ModuleSettings(new ModuleSettings.Store() {
+                @Override public Map<String, String> all(String pkg) {
+                    ModuleSettings.Store s = settings;
+                    return s == null ? Collections.emptyMap() : s.all(pkg);
+                }
+
+                @Override public boolean put(String pkg, String key, String value) {
+                    ModuleSettings.Store s = settings;
+                    return s != null && s.put(pkg, key, value);
+                }
+
+                @Override public boolean remove(String pkg, String key) {
+                    ModuleSettings.Store s = settings;
+                    return s != null && s.remove(pkg, key);
+                }
+            }));
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SESSION, new CoreSessions(new CoreDeaths(), c::clientGone));
         }
         return calls;
     }

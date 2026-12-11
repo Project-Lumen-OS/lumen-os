@@ -563,7 +563,7 @@ class PinRun:
         """the names app N has in TREE, in the order its recipe (src_of) and folder (app_dir) are looked up: first each
         old name whose rename TREE does not have yet (its apps/app_aliases.tsv lacks that row: a tree from before the
         rename, or from between two renames), then N. A list in the tree is not enough: main 47fb2c4e8 had the rename
-        by function's rows but knew the projector app only as Z9xProjector (wave-1211 made the five one LumenProjector),
+        by function's rows but knew the projector app only as LumenProjector (wave-1211 made the five one LumenProjector),
         and the new word was already the folder of the core there (apps/LumenProjector: no manifest, nothing built)"""
         have = set(alias_rows(tree))
         return [o for o in self.old_names(n) if (o, n) not in have] + [n]

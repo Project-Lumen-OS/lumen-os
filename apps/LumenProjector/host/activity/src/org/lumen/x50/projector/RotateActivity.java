@@ -48,7 +48,7 @@ public final class RotateActivity extends ToolActivity {
     private static final long FAST_CLICK_MS = 100;
 
     static {
-        HandlerThread t = new HandlerThread("x50-rotate-hal");
+        HandlerThread t = new HandlerThread("lumen-rotate-hal");
         t.start();
         H = new Handler(t.getLooper());
     }

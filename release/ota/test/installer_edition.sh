@@ -5,7 +5,7 @@
 #   bash release/ota/test/installer_edition.sh
 # A copy of the installer goes into a temp dir with a throwaway test certificate, fake images and
 # SHA256SUMS(.sig) signed by that key. A fake adb answers getprop / pm from a props file, a fake dump.erofs the
-# image's product build.prop (ro.z9x.gms) and the codec placeholder size, a fake fastboot only its version.
+# image's product build.prop (ro.lumen.gms) and the codec placeholder size, a fake fastboot only its version.
 # Cases: two images next to the installer (refused: --image needed), 'check' of a no-Google image (edition
 # shown and saved), file name and image disagreeing either way (refused), 'flash --keep-data'
 # with an image of the other edition than the projector runs (refused before anything is written), the same
@@ -63,11 +63,11 @@ printf '#!/bin/sh\nexit 0\n' > "$W/bin/sleep"
 printf '#!/bin/sh\nexit 0\n' > "$W/bin/make_f2fs"; cp "$W/bin/make_f2fs" "$W/bin/mke2fs"
 chmod 755 "$W/bin/"*
 
-NOGMS_PROP='ro.z9x.variant=public
-ro.z9x.gms=0
-ro.z9x.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json'
-GMS_PROP='ro.z9x.variant=public
-ro.z9x.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json'
+NOGMS_PROP='ro.lumen.variant=public
+ro.lumen.gms=0
+ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json'
+GMS_PROP='ro.lumen.variant=public
+ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json'
 
 begin() {
   CASE=$1; CFAIL=0
@@ -85,9 +85,9 @@ image() {  # name prop-text: an image next to the installer, listed in the signe
    openssl dgst -sha256 -sign "$W/keys/k.pem" -out SHA256SUMS.sig SHA256SUMS)
 }
 running() {  # a running Lumen OS: version [gms prop value or empty]
-  printf '%s\n' "ro.z9x.version=$1" sys.boot_completed=1 init.svc.gmpf_main=running ro.z9x.keys=release \
-    ro.z9x.build_id=lumen-1.0.1-20261009enp ro.z9x.variant=public >> "$C/fb/props"
-  [ -n "${2-}" ] && echo "ro.z9x.gms=$2" >> "$C/fb/props"
+  printf '%s\n' "ro.lumen.version=$1" sys.boot_completed=1 init.svc.gmpf_main=running ro.lumen.keys=release \
+    ro.lumen.build_id=lumen-1.0.1-20261009enp ro.lumen.variant=public >> "$C/fb/props"
+  [ -n "${2-}" ] && echo "ro.lumen.gms=$2" >> "$C/fb/props"
   return 0
 }
 inst() {  # args... -> runs the installer copy; exit status in RC, output in $C/out

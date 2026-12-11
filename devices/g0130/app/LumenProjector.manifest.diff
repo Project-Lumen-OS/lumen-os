@@ -106,15 +106,7 @@
          android:allowBackup="false"
          android:supportsRtl="true"
          android:theme="@style/Theme.Z9x.Settings">
-@@ -243,6 +250,7 @@
- 
-         <activity
-             android:name=".ManualFocusActivity"
-+            android:directBootAware="false"
-             android:exported="false"
-             android:label="@string/act_manual_focus"
-             android:theme="@style/Theme.Z9x.Overlay"
-@@ -255,6 +263,7 @@
+@@ -245,6 +252,7 @@
               only by StandbyController. Own task, never in recents, no animations. -->
          <activity
              android:name=".power.StandbyActivity"
@@ -122,7 +114,7 @@
              android:exported="false"
              android:label="@string/app_name"
              android:theme="@style/Theme.Z9x.Standby"
-@@ -271,6 +280,7 @@
+@@ -261,6 +269,7 @@
               task, never in recents, no history, no relaunch on config changes. -->
          <activity
              android:name=".recents.RecentsActivity"
@@ -130,7 +122,7 @@
              android:exported="true"
              android:label="@string/recents_title"
              android:theme="@style/Theme.Z9x.Recents"
-@@ -291,27 +301,31 @@
+@@ -281,27 +290,31 @@
               permission is checked in call(). -->
          <provider
              android:name=".setup.SetupBridgeProvider"
@@ -167,7 +159,7 @@
                  <!-- the other stock custom-key functions (lumen-remote key actions, org.lumen.menu.MenuRequest) -->
                  <action android:name="org.lumen.projector.action.PICTURE_PRO" />
                  <action android:name="org.lumen.projector.action.BRIGHTNESS" />
-@@ -319,8 +333,11 @@
+@@ -309,8 +322,11 @@
                  <action android:name="org.lumen.projector.action.GAME_MENU" />
              </intent-filter>
          </receiver>
@@ -179,7 +171,7 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.OTA_STATE">
              <intent-filter>
-@@ -330,8 +347,17 @@
+@@ -320,8 +336,17 @@
  
          <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
               standby_state; the signature permission STANDBY_STATE is checked in call()). -->
@@ -197,7 +189,7 @@
              android:authorities="org.lumen.projector.standbystate"
              android:exported="true"
              android:permission="org.lumen.projector.permission.STANDBY_STATE" />
-@@ -339,11 +365,13 @@
+@@ -329,11 +354,13 @@
          <!-- GLOBAL_BUTTON from PhoneWindowManager (explicit, protected): no intent-filter. -->
          <receiver
              android:name=".KeyReceiver"
@@ -211,7 +203,7 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.SHOW_SOURCE">
              <intent-filter>
-@@ -354,6 +382,7 @@
+@@ -344,6 +371,7 @@
          <!-- Shared notification card on request of org.lumen.tvinput (signature permission). -->
          <receiver
              android:name=".ui.NotifyRequestReceiver"
@@ -219,7 +211,7 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.NOTIFY">
              <intent-filter>
-@@ -364,6 +393,7 @@
+@@ -354,6 +382,7 @@
          <!-- ===== v6.2 module "game" BEGIN: HDMI session / CEC events from org.lumen.tvinput ===== -->
          <receiver
              android:name=".game.HdmiEventReceiver"
@@ -227,7 +219,7 @@
              android:exported="true"
              android:permission="org.lumen.projector.permission.HDMI_EVENT">
              <intent-filter>
-@@ -372,9 +402,11 @@
+@@ -362,9 +391,11 @@
          </receiver>
          <!-- ===== v6.2 module "game" END ===== -->
  
@@ -240,7 +232,7 @@
              android:exported="false">
              <intent-filter>
                  <action android:name="android.intent.action.BOOT_COMPLETED" />
-@@ -389,6 +421,7 @@
+@@ -379,6 +410,7 @@
               No new permission: WRITE_DREAM_STATE / WRITE_SECURE_SETTINGS / WRITE_SETTINGS are held. -->
          <service
              android:name=".dream.ClockDream"
@@ -248,7 +240,7 @@
              android:exported="true"
              android:label="@string/dream_label"
              android:permission="android.permission.BIND_DREAM_SERVICE">
-@@ -406,6 +439,7 @@
+@@ -396,6 +428,7 @@
               BIND_DREAM_SERVICE permission, Lineage 21 DreamManagerService.java:580-593). -->
          <service
              android:name=".dream.StandbyIdleDream"

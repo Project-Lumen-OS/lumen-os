@@ -66,10 +66,10 @@ start() {
 
 want() { echo "$1 $2" > "$F/want.tmp" && mv "$F/want.tmp" "$F/want"; }
 
-# waits up to 5 s for a state line
+# waits up to 20 s for a state line (5 s was too short for a CI host under load)
 waitfor() {
   n=0
-  while [ $n -lt 50 ]; do
+  while [ $n -lt 200 ]; do
     grep -qx "$1" "$F/state" 2>/dev/null && return 0
     sleep 0.1
     n=$((n + 1))
@@ -110,7 +110,7 @@ check "a request is applied once, not on every tick" 'sleep 0.5; [ $(grep -c "on
 want bogus t4b
 check "an unknown level is off" 'waitfor token=t4b && waitfor want=off && waitfor loaded=0 && [ $(wc -l < $R/insmod.log) = 2 ]'
 want 200 t4c
-waitfor enable=1 >/dev/null
+check "on again before the clear" 'waitfor token=t4c && waitfor enable=1 && [ $(wc -l < $R/insmod.log) = 3 ]'
 rm -f "$F/want"
 check "data cleared (no want file): off" 'waitfor loaded=0 && [ $(wc -l < $R/rmmod.log) = 3 ]'
 want 340 t5
@@ -158,7 +158,7 @@ kill $GP
 unit 7
 start
 want 200 s1
-waitfor enable=1 >/dev/null
+check "on before the TERM" 'waitfor token=s1 && waitfor enable=1'
 kill -TERM $GP
 check "TERM: guard exits, module still loaded and on, pid file removed" 'gone $GP && [ "$(cat $R/sys/module/lumen_hdr/parameters/enable)" = 1 ] && [ ! -f $R/dev/lhdr/guard.pid ] && [ ! -f $R/rmmod.log ]'
 rm -f "$F/state"

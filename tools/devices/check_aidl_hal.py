@@ -85,6 +85,14 @@ BYPASS = ((r"\bIBinder\b", "IBinder"), (r"\bParcel\b", "Parcel"), (r"\bHwBinder\
           (r"\bHwParcel\b", "HwParcel"), (r"\bBinderProxy\b", "BinderProxy"), (r"\bgetMethod\s*\(", "getMethod("),
           (r"\bgetDeclaredMethod\s*\(", "getDeclaredMethod("), (r"\bClass\s*\.\s*forName\s*\(", "Class.forName("),
           (r"\.\s*invoke\s*\(", ".invoke("))
+# Lumen Core's module sessions: the token of a module's process that Core watches
+# for its death and the bound-service plumbing (ModuleRun binds a module, ModuleService answers it) name IBinder. They
+# never transact (rule 1 keeps '.transact(' in the one transport file, rule 7 one IBinder.transact in the dex) and touch
+# no Parcel or ServiceManager (still checked here)
+CORE_TOKEN_FILES = frozenset((
+    "src/org/lumen/core/android/Bundles.java", "src/org/lumen/core/android/CoreDeaths.java",
+    "src/org/lumen/core/android/ModuleRun.java", "src/org/lumen/moduleapi/CoreClient.java",
+    "src/org/lumen/moduleapi/ModuleService.java"))
 DEX_METHOD = re.compile(r"\|\[[0-9a-f]+\] ([\w.$]+)\.([\w$<>]+):\(")
 DEX_INVOKE = re.compile(r"\|[0-9a-f]+: invoke-[\w/-]+ \{[^}]*\}, (L[\w/$]+;)\.([\w$<>]+):")
 DEX_STRING = re.compile(r'\|[0-9a-f]+: const-string(?:/jumbo)? v\d+, "(.*)" // string@')
@@ -320,6 +328,8 @@ def check(app, codes, banned, allowed, module=None, unbanned=None, codes_iface=N
             for rx, what in BYPASS:
                 if f == af and what == "Parcel":
                     continue   # the allow list writes the arguments and reads the reply (no Binder without IBinder)
+                if what == "IBinder" and f in CORE_TOKEN_FILES:
+                    continue   # a module session's death token and bound-service plumbing, never a HAL call
                 for bm in re.finditer(rx, m):
                     if what == "IBinder" and f == ifile and not module and (
                             re.match(r"IBinder\s+\w+\s*;", m[bm.start():]) or "import android.os.IBinder;" in m[max(0, bm.start() - 20):bm.end() + 1]):

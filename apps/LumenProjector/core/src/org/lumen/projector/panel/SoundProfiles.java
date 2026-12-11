@@ -51,7 +51,7 @@ import org.lumen.projector.hal.SoundProcess;
  * setAdvSnd turns the SoC PEQ off on a process change); that forced apply also covers a 61 sent by
  * ensureMode in the same task.
  *
- * All HAL work runs on the "z9x-hal" thread; setters on a user action, except the boot check.
+ * All HAL work runs on the "lumen-hal" thread; setters on a user action, except the boot check.
  */
 public final class SoundProfiles {
     /** Lumen OS 1.0.4: the user turned volume leveling on (Sound page); a profile choice then keeps it. */
@@ -67,7 +67,7 @@ public final class SoundProfiles {
             SoundEffect.SPORTS, SoundEffect.KARAOKE};
 
     /** Device-protected prefs (readable before the first unlock). */
-    private static final String PREFS = "z9x_sound";
+    private static final String PREFS = "lumen_sound";
     /** int, SoundEffect wire: the sound mode chosen last (restored when 62 is not a valid mode). */
     private static final String KEY_MODE = "sound_mode";
 

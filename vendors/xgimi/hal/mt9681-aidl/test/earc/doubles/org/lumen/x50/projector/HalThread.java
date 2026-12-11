@@ -6,7 +6,7 @@ import org.lumen.testkit.HalTrace;
 import java.util.List;
 
 /**
- * Double of the adapter's "x50-hal" thread: the vendor of the scenario. TV 79 getEARCStatus answers {@link #status};
+ * Double of the adapter's "lumen-hal" thread: the vendor of the scenario. TV 79 getEARCStatus answers {@link #status};
  * every call is in the wire log (HalTrace). AudioPath's path jobs get no vendor here (the scenario sends no path).
  */
 public final class HalThread {

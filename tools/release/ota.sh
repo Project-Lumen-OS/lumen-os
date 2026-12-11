@@ -145,7 +145,7 @@ finish)
         > "$OUT/manifest_$CH.log" 2>&1 || { tail -20 "$OUT/manifest_$CH.log"; die "make_manifest $CH"; }
     else
       TS=$(python3 -B -c "import json,sys; print(json.load(open(sys.argv[1]))['timestamp'])" "$OUT/ota.json") || die "timestamp of ota.json"
-      BID=$(cd release/ota && python3 -B -c "import ota_conf, sys; p = ota_conf.image_props(sys.argv[1]); print(p.get('ro.lumen.build_id') or p['ro.z9x.build_id'])" "$IMG") \
+      BID=$(cd release/ota && python3 -B -c "import ota_conf, sys; p = ota_conf.image_props(sys.argv[1]); print(p.get('ro.lumen.build_id') or p['ro.lumen.build_id'])" "$IMG") \
         || die "the build id of the image"
       VARGS=$(python3 -B tools/devices/devices.py get "$C" vendor_firmware | tr ' ' '\n' | sed 's/^/--vendor /' | tr '\n' ' ')
       BARGS=$(cd release/ota && python3 -B -c "import make_manifest, sys; print(' '.join('--blobs-set ' + b for b in make_manifest.blobs_sets(sys.argv[1])))" "$IMG")

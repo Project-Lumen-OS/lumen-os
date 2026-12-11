@@ -25,7 +25,7 @@ public final class DynamicBlackTest {
     private static final Check CHECK = new Check("DynamicBlackTest");
     static final FeatureId[] ROWS = {FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
             FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET};
-    static final String V1338 = "v1.3.38", V1264 = "v1.2.64";
+    static final String V1338 = "v1.3.38", V1264 = "v1.2.64", V1344 = "v1.3.44";
 
     static void ok(String what, boolean v) { CHECK.ok(what, v); }
 
@@ -59,8 +59,23 @@ public final class DynamicBlackTest {
                             && f.offered(GmpfModel.ruleOf("H0063"), V1338) && !f.offered(GmpfModel.ruleOf("H0063"), V1264)
                             && !f.offered(GmpfModel.ruleOf("H0063"), ""));
             ok(f + ": the guard's hash check", f.on(GmpfHash.X50_V1338) && !f.on(GmpfHash.X50) && !f.on(GmpfHash.TITAN_V1299)
-                    && !f.on(GmpfHash.RS30) && !f.on(null));
+                    && !f.on(GmpfHash.RS30) && !f.on(null) && f.on(GmpfHash.TITAN_V1344));
+            // the TITAN overseas v1.3.44 (stock analysis): its own hash, the v1.3.38 table plus appended
+            // methods and the v1.3.38 settings trees, so the same rows; never on the X50 (no X50 v1.3.44 read)
+            ok(f + ": on the TITAN overseas v1.3.44 (its own hash), not on the X50 or the TITAN v1.3.38 with that hash",
+                    f.offered(GmpfModel.ruleOf("H0061"), V1344) && f.offered(GmpfModel.ruleOf("H0062"), V1344)
+                            && f.offered(GmpfModel.ruleOf("H0063"), V1344) && !f.offered(x50, V1344)
+                            && !f.offered(GmpfModel.ruleOf("G0100"), V1344) && !f.offered(GmpfModel.ruleOf("G0155"), V1344));
         }
+        for (String m : new String[]{"H0061", "H0062", "H0063"}) {
+            HashRule t = GmpfModel.ruleOf(m);
+            ok(m + ": the TITAN rule takes the v1.3.44 hash on v1.3.44 only", GmpfHash.TITAN_V1344.equals(t.hashOn(V1344))
+                    && t.accepted(GmpfHash.TITAN_V1344, V1344) && !t.accepted(GmpfHash.TITAN_V1344, V1338)
+                    && !t.accepted(GmpfHash.TITAN_V1344, "") && !t.accepted(GmpfHash.X50_V1338, V1344)
+                    && GmpfHash.X50_V1338.equals(t.hashOn(V1338)));
+        }
+        ok("the X50 rule does not take the TITAN v1.3.44 hash", !x50.accepted(GmpfHash.TITAN_V1344, V1344)
+                && GmpfHash.X50.equals(x50.hashOn(V1344)) && !GmpfModel.ruleOf("G0100").accepted(GmpfHash.TITAN_V1344, V1344));
     }
 
     static void features() {
@@ -85,7 +100,11 @@ public final class DynamicBlackTest {
             }
         }
         // the TITAN overseas v1.3.38: the X50 v1.3.38 gmpf, its stock trees (dianahy, dianahypro, dianahymax) have the
-        // dynamic black setting page, so a TITAN with the stock dynamic black gets the page as the X50 does
+        // dynamic black setting page, so a TITAN with the stock dynamic black gets the page as the X50 does; v1.3.44 has
+        // the same trees and a gmpf table that keeps every v1.3.38 call: the same rows
+        for (String m : new String[]{"H0061", "H0062", "H0063"}) {
+            ok(m + " v1.3.44: the rows of v1.3.38", X50Features.featuresOf(m, V1344).equals(X50Features.featuresOf(m, V1338)));
+        }
         for (String m : new String[]{"H0061", "H0062", "H0063"}) {
             Set<FeatureId> on = X50Features.featuresOf(m, V1338), old = X50Features.featuresOf(m, GmpfHash.TITAN_V1299_FIRMWARE);
             boolean black = old.contains(FeatureId.PICTURE_DYNAMIC_BLACK);

@@ -60,9 +60,12 @@ final class RealCinema {
         return false;
     }
 
-    /** The unit's own feature.xml of {@code model}, null when the name is not a model code or the file cannot be read. */
-    private static String featureXml(String model) {
-        if (!model.matches("[A-Z][0-9]{4}")) return null;
+    /**
+     * The unit's own feature.xml of {@code model}, null when the name is not a model code or the file cannot be read
+     * (also the stock keystone step of the corner page, CornerActivity).
+     */
+    static String featureXml(String model) {
+        if (model == null || !model.matches("[A-Z][0-9]{4}")) return null;
         try {
             return new String(Files.readAllBytes(new File(CONFIG + "/" + model + "/feature/feature.xml").toPath()),
                     StandardCharsets.UTF_8);

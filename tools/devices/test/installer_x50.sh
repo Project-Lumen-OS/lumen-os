@@ -16,14 +16,14 @@
 #   the Z9X download on a G0111 on the cable: STOP, it is not a Z9X, the way of the X50 named, nothing else read
 #   the X50 download with a Z9X image: a Z9X file name; X50-named but signed with the Z9X key; signed right but
 #     its build.prop is the Z9X's (no ro.lumen.device of the X50): STOP each, nothing written
-#   a G0111 that runs Lumen OS for the Z9X (ro.z9x.version, no ro.lumen.device): STOP, not taken for stock
+#   a G0111 that runs Lumen OS for the Z9X (ro.lumen.version, no ro.lumen.device): STOP, not taken for stock
 # direction 2 (an X50 image never reaches a G0082):
 #   the X50 download on a G0082 over the network: STOP, it is not an X50, the way of the Z9X named
 #   the Z9X download with an X50 image: its file name; the X50 download given --device z9x; renamed but signed with
 #     the X50 key; renamed, signed with the Z9X key, its build.prop the X50's (ro.lumen.device of the X50, or
-#     ro.z9x.device not z9x): STOP each; a Z9X build.prop (ro.z9x.device=z9x) still passes
+#     ro.lumen.image_family not z9x): STOP each; a Z9X build.prop (ro.lumen.image_family=z9x) still passes
 # the X50 way itself: check on stock passes with its own key and build.prop; the full flash visit writes exactly
-#   z9x_blobs (BLOBS_SIZE) of the running slot, system, the format of WIPE_PARTS, never a delete (product and
+#   lumen_blobs (BLOBS_SIZE) of the running slot, system, the format of WIPE_PARTS, never a delete (product and
 #   system_ext of the stock stay: KEEP) and never another partition; fastbootd must answer the family's product;
 #   a KEEP partition missing in fastbootd: STOP; 'stick' is not there for it yet.
 # the data format (WIPE_FS): before any case, the profile's WIPE_FS must be the file system the stock X50 fstab
@@ -180,7 +180,7 @@ case "$1" in
     fi ;;
   create-logical-partition) [ -z "$(size "$2")" ] || { echo "FAILED (remote: 'Partition already exists')" >&2; exit 1; }; setsize "$2" "$3" ;;
   resize-logical-partition) [ -n "$(size "$2")" ] || { echo "FAILED (remote: 'Could not find partition')" >&2; exit 1; }; setsize "$2" "$3" ;;
-  flash) case "$2" in system_*) setsize "$2" "$(wc -c < "$3" | tr -d ' ')"; touch "$FB/flashed"; [ ! -f "$FB/hook" ] || sh "$FB/hook" ;; z9x_blobs_*) cp "$3" "$FB/$2.img" ;; esac
+  flash) case "$2" in system_*) setsize "$2" "$(wc -c < "$3" | tr -d ' ')"; touch "$FB/flashed"; [ ! -f "$FB/hook" ] || sh "$FB/hook" ;; lumen_blobs_*) cp "$3" "$FB/$2.img" ;; esac
          echo "Writing '$2' OKAY" >&2 ;;
   format:ext4) echo "UNEXPECTED fastboot $* (the X50 mounts userdata and metadata as f2fs)" >> "$FB/unexpected"; exit 1 ;;
   format:f2fs) [ "$2" = metadata ] || { echo "UNEXPECTED fastboot $*" >> "$FB/unexpected"; exit 1; }; touch "$FB/formatted_$2" ;;
@@ -304,10 +304,10 @@ end() {
 # (both + rows of build-logic/image/props.py: the arm64 base this tree builds lacks the keys, the props.py edit adds them)
 XPT=$G/devices/g0111/image/x50_prop.txt
 grep -qx "+$XLP=$XLV" "$XPT" || { echo "x50_prop.txt does not set $XLP=$XLV (the profile's LUMEN_PROP)"; exit 1; }
-XZD=$(sed -n 's/^+\{0,1\}ro\.z9x\.device=//p' "$XPT")
-[ -n "$XZD" ] && [ "$XZD" != z9x ] || { echo "x50_prop.txt: ro.z9x.device '$XZD'"; exit 1; }
-ZPROPS_IMG="ro.z9x.device=z9x ro.z9x.gms=0 $ZVP=1.0.2 ro.adb.secure=1"
-XPROPS_IMG="$XLP=$XLV ro.z9x.device=$XZD ro.z9x.gms=0 $XVP=$VER ro.adb.secure=1"
+XZD=$(sed -n 's/^+\{0,1\}ro\.lumen\.image_family=//p' "$XPT")
+[ -n "$XZD" ] && [ "$XZD" != z9x ] || { echo "x50_prop.txt: ro.lumen.image_family '$XZD'"; exit 1; }
+ZPROPS_IMG="ro.lumen.image_family=z9x ro.lumen.gms=0 $ZVP=1.0.2 ro.adb.secure=1"
+XPROPS_IMG="$XLP=$XLV ro.lumen.image_family=$XZD ro.lumen.gms=0 $XVP=$VER ro.adb.secure=1"
 
 # ---------------------------------------------------------------- 1. a Z9X image never reaches a G0111
 begin z9x_download_on_x50 x50 usb
@@ -343,7 +343,7 @@ end
 
 begin x50_running_z9x_lumen x50 net
 x50_download x
-printf '%s\n' "$ZVP=1.0.9" ro.z9x.gms=0 >> "$FB/props"
+printf '%s\n' "$ZVP=1.0.9" ro.lumen.gms=0 >> "$FB/props"
 inst '' --ip "$ADDR" check
 expect_rc 1; expect_out "this projector runs Lumen OS for another device ('$XFAM'). Nothing was done."
 expect_no_out "XGIMI stock"; no_fastboot; reads_only
@@ -391,9 +391,9 @@ end
 
 begin z9x_download_other_device_id z9x usb
 z9x_download z
-content ro.z9x.device=other ro.z9x.gms=0 "$ZVP=1.0.2"
+content ro.lumen.image_family=other ro.lumen.gms=0 "$ZVP=1.0.2"
 inst '' check
-expect_rc 1; expect_out "$ZIMG is not Lumen OS for the $ZNAME (ro.z9x.device='other'). Nothing was written."
+expect_rc 1; expect_out "$ZIMG is not Lumen OS for the $ZNAME (ro.lumen.image_family='other'). Nothing was written."
 no_fastboot; reads_only
 end
 
@@ -424,11 +424,11 @@ content $XPROPS_IMG
 inst 'ERASE\n\nyes\n' --ip "$ADDR" flash
 expect_rc 0; expect_out "fastboot mode: $XNAME $SER, slot $XSL"
 F="-s $SER"
-want="$F getvar all;$F create-logical-partition z9x_blobs_$XSL $XBS;$F flash z9x_blobs_$XSL backup/$X-blobs-$SER.img;"
+want="$F getvar all;$F create-logical-partition lumen_blobs_$XSL $XBS;$F flash lumen_blobs_$XSL backup/$X-blobs-$SER.img;"
 want="$want$F flash system_$XSL inst/$XIMG;$F getvar partition-size:system_$XSL;$F getvar all;"
 want="$want$XWANT_WIPE$F reboot;"
 [ "$(cmds)" = "$want" ] || fail "fastboot commands: got '$(cmds)', want '$want'"
-[ "$(wc -c < "$FB/z9x_blobs_$XSL.img" | tr -d ' ')" = "$XBS" ] || fail "z9x_blobs_$XSL is not $XBS bytes"
+[ "$(wc -c < "$FB/lumen_blobs_$XSL.img" | tr -d ' ')" = "$XBS" ] || fail "lumen_blobs_$XSL is not $XBS bytes"
 for k in $XKEEP; do grep -q "^${k}_$XSL [1-9]" "$FB/parts" || fail "${k}_$XSL is gone"; done
 # SLOT_CHECK: the empty other slot told and asked before the first write, the slots read again after system, the
 # empty other slot told once more at the end; the other slot stays empty
@@ -489,7 +489,7 @@ inst 'ERASE\n\nyes\n' --ip "$ADDR" flash
 expect_rc 1; expect_out "after the write fastboot mode reports current-slot '$XOSL'"
 expect_out "nothing more is written (no wipe, no restart)"
 F="-s $SER"
-[ "$(cmds)" = "$F getvar all;$F create-logical-partition z9x_blobs_$XSL $XBS;$F flash z9x_blobs_$XSL backup/$X-blobs-$SER.img;$F flash system_$XSL inst/$XIMG;$F getvar partition-size:system_$XSL;$F getvar all;" ] \
+[ "$(cmds)" = "$F getvar all;$F create-logical-partition lumen_blobs_$XSL $XBS;$F flash lumen_blobs_$XSL backup/$X-blobs-$SER.img;$F flash system_$XSL inst/$XIMG;$F getvar partition-size:system_$XSL;$F getvar all;" ] \
   || fail "fastboot commands: $(cmds)"
 [ ! -e "$FB/formatted_userdata" ] || fail "the data was wiped"
 [ "$(cat "$FB/mode")" = fastboot ] || fail "it left fastboot mode"
@@ -615,7 +615,7 @@ rs30_download() {  # the RS30 download: release.conf of its id, its image signed
   cp "$W/keys/x.pem" "$C/inst/$RCERT"
   mkimg "$C/inst/lumen-os-$RTOK-$VER-nogms-system.img"; sign "$C/inst" x
 }
-RPROPS_IMG="$RLP ro.z9x.gms=0 $XVP=$VER ro.adb.secure=1"
+RPROPS_IMG="$RLP ro.lumen.gms=0 $XVP=$VER ro.adb.secure=1"
 RPROPS_IMG=$(printf '%s' "$RPROPS_IMG" | sed 's/ /=/')
 
 begin rs30_flash_refused rs30 net

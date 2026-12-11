@@ -86,9 +86,40 @@ class HttpTest {
     }
 
     @Test fun reasons() {
-        mapOf(200 to "OK", 400 to "Bad Request", 401 to "Unauthorized", 404 to "Not Found", 405 to "Method Not Allowed",
+        mapOf(200 to "OK", 204 to "No Content", 302 to "Found", 400 to "Bad Request", 401 to "Unauthorized",
+            404 to "Not Found", 405 to "Method Not Allowed",
             409 to "Conflict", 413 to "Payload Too Large", 415 to "Unsupported Media Type", 429 to "Too Many Requests",
             500 to "Internal Server Error", 501 to "Not Implemented", 503 to "Service Unavailable",
             504 to "Gateway Timeout", 418 to "Error").forEach { (s, r) -> assertThat(Http.reason(s)).isEqualTo(r) }
+    }
+
+    @Test fun writesHeaderLinesAndOtherTypes() {
+        val out = ByteArrayOutputStream()
+        val r = Http.Response(200, "text/html; charset=utf-8", "<p>й</p>", linkedMapOf()).with("X-A", "1").with("X-B", "2")
+        Http.write(out, r)
+        assertThat(out.toString(Charsets.UTF_8)).isEqualTo("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n" +
+            "Content-Length: 9\r\nCache-Control: no-store\r\nX-A: 1\r\nX-B: 2\r\nConnection: close\r\n\r\n<p>й</p>")
+    }
+
+    @Test fun noContentHasNoTypeAndNoLength() {
+        val out = ByteArrayOutputStream()
+        Http.write(out, Http.Response(204, null, "", linkedMapOf()).with("Allow", "OPTIONS, GET"))
+        assertThat(out.toString(Charsets.UTF_8))
+            .isEqualTo("HTTP/1.1 204 No Content\r\nCache-Control: no-store\r\nAllow: OPTIONS, GET\r\nConnection: close\r\n\r\n")
+        val moved = ByteArrayOutputStream()
+        Http.write(moved, Http.Response(302, null, "", linkedMapOf()).with("Location", "/docs"))
+        assertThat(moved.toString(Charsets.UTF_8))
+            .isEqualTo("HTTP/1.1 302 Found\r\nContent-Length: 0\r\nCache-Control: no-store\r\nLocation: /docs\r\nConnection: close\r\n\r\n")
+    }
+
+    @Test fun withMakesANewAnswer() {
+        val a = Http.Response(200, "{}")
+        val b = a.with("X", "1")
+        assertThat(a.headers).isEmpty()
+        assertThat(b.headers).containsExactly("X", "1")
+        assertThat(b.status).isEqualTo(200)
+        assertThat(b.type).isEqualTo(Http.JSON)
+        assertThat(b.body).isEqualTo("{}")
+        assertThat(b.with("X", "2").headers).containsExactly("X", "2")
     }
 }

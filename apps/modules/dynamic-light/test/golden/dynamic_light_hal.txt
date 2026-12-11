@@ -1,0 +1,1063 @@
+# preset subtle
+paused
+user
+dim 800
+paused
+dim 768
+paused
+dim 742
+paused
+dim 719
+paused
+dim 699
+paused
+dim 681
+paused
+dim 667
+paused
+dim 653
+paused
+dim 642
+paused
+dim 632
+paused
+dim 624
+paused
+dim 616
+paused
+dim 609
+paused
+dim 604
+paused
+dim 598
+paused
+dim 593
+paused
+dim 589
+paused
+paused
+dim 583
+paused
+paused
+user
+dim 577
+paused
+paused
+dim 573
+paused
+paused
+paused
+dim 568
+paused
+paused
+paused
+paused
+dim 564
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+dim 560
+paused
+paused
+paused
+user
+dim 666
+paused
+dim 691
+paused
+dim 712
+paused
+dim 728
+paused
+dim 742
+paused
+dim 753
+paused
+dim 762
+paused
+dim 769
+paused
+dim 776
+paused
+dim 780
+paused
+dim 784
+paused
+paused
+dim 789
+paused
+paused
+dim 793
+paused
+paused
+paused
+paused
+dim 797
+paused
+paused
+user
+paused
+paused
+paused
+paused
+paused
+paused
+dim 800
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+user
+dim 796
+paused
+paused
+dim 781
+paused
+dim 768
+paused
+dim 756
+paused
+paused
+dim 736
+paused
+dim 720
+paused
+dim 704
+paused
+paused
+dim 680
+paused
+dim 661
+paused
+dim 644
+paused
+paused
+dim 615
+paused
+back
+paused
+paused
+paused
+paused
+paused
+paused
+user
+dim 600
+paused
+dim 579
+paused
+dim 561
+paused
+dim 546
+paused
+dim 533
+paused
+dim 522
+paused
+dim 511
+paused
+dim 502
+paused
+dim 495
+paused
+dim 488
+paused
+dim 482
+paused
+dim 477
+paused
+dim 472
+paused
+paused
+dim 465
+paused
+paused
+dim 459
+paused
+paused
+dim 454
+paused
+paused
+user
+paused
+dim 450
+paused
+paused
+paused
+dim 446
+paused
+paused
+paused
+paused
+paused
+dim 442
+back
+paused
+user
+dim 600
+paused
+dim 584
+paused
+dim 571
+paused
+dim 559
+paused
+dim 549
+paused
+dim 540
+paused
+dim 532
+paused
+dim 525
+paused
+dim 519
+paused
+dim 514
+paused
+dim 509
+paused
+dim 505
+paused
+dim 501
+paused
+paused
+dim 495
+paused
+paused
+dim 490
+paused
+paused
+paused
+dim 485
+paused
+user
+paused
+paused
+dim 481
+paused
+paused
+back
+# preset balanced
+paused
+user
+dim 800
+paused
+dim 736
+paused
+dim 684
+paused
+dim 641
+paused
+dim 605
+paused
+dim 575
+paused
+dim 549
+paused
+dim 527
+paused
+dim 508
+paused
+dim 492
+paused
+dim 478
+paused
+dim 466
+paused
+dim 456
+paused
+dim 447
+paused
+dim 439
+paused
+dim 432
+paused
+dim 425
+paused
+dim 420
+paused
+dim 416
+paused
+dim 412
+paused
+user
+dim 408
+paused
+dim 404
+paused
+paused
+dim 399
+paused
+paused
+dim 395
+paused
+paused
+paused
+dim 390
+paused
+paused
+paused
+paused
+dim 386
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+user
+dim 548
+paused
+dim 591
+paused
+dim 628
+paused
+dim 659
+paused
+dim 684
+paused
+dim 706
+paused
+dim 724
+paused
+dim 739
+paused
+dim 750
+paused
+dim 760
+paused
+dim 768
+paused
+dim 774
+paused
+dim 779
+paused
+dim 783
+paused
+paused
+dim 789
+paused
+paused
+paused
+dim 794
+paused
+paused
+user
+paused
+paused
+paused
+dim 798
+paused
+paused
+paused
+paused
+dim 800
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+user
+paused
+paused
+dim 791
+paused
+dim 773
+paused
+dim 752
+paused
+dim 748
+paused
+dim 711
+paused
+dim 678
+paused
+dim 647
+paused
+paused
+dim 600
+paused
+dim 562
+paused
+dim 528
+paused
+dim 524
+paused
+dim 475
+paused
+back
+paused
+paused
+paused
+paused
+paused
+paused
+user
+dim 600
+paused
+dim 559
+paused
+dim 525
+paused
+dim 496
+paused
+dim 472
+paused
+dim 451
+paused
+dim 434
+paused
+dim 419
+paused
+dim 406
+paused
+dim 395
+paused
+dim 385
+paused
+dim 377
+paused
+dim 369
+paused
+dim 363
+paused
+dim 357
+paused
+dim 352
+paused
+dim 348
+paused
+paused
+dim 341
+paused
+paused
+user
+dim 336
+paused
+paused
+dim 331
+paused
+paused
+paused
+dim 327
+paused
+paused
+paused
+paused
+dim 322
+back
+paused
+user
+dim 600
+paused
+dim 570
+paused
+dim 544
+paused
+dim 523
+paused
+dim 505
+paused
+dim 489
+paused
+dim 475
+paused
+dim 463
+paused
+dim 453
+paused
+dim 444
+paused
+dim 436
+paused
+dim 429
+paused
+dim 423
+paused
+dim 418
+paused
+dim 414
+paused
+dim 409
+paused
+paused
+dim 403
+paused
+paused
+dim 397
+paused
+user
+paused
+dim 393
+paused
+paused
+paused
+dim 389
+back
+# preset aggressive
+paused
+user
+dim 800
+paused
+dim 700
+paused
+dim 621
+paused
+dim 559
+paused
+dim 508
+paused
+dim 468
+paused
+dim 434
+paused
+dim 406
+paused
+dim 383
+paused
+dim 363
+paused
+dim 346
+paused
+dim 332
+paused
+dim 320
+paused
+dim 309
+paused
+dim 300
+paused
+dim 292
+paused
+dim 286
+paused
+dim 280
+paused
+dim 275
+paused
+dim 271
+paused
+user
+dim 267
+paused
+paused
+dim 260
+paused
+paused
+dim 256
+paused
+paused
+dim 252
+paused
+paused
+dim 248
+paused
+paused
+paused
+paused
+dim 244
+paused
+paused
+paused
+paused
+paused
+paused
+dim 240
+paused
+paused
+user
+dim 432
+paused
+dim 489
+paused
+dim 540
+paused
+dim 584
+paused
+dim 622
+paused
+dim 654
+paused
+dim 680
+paused
+dim 703
+paused
+dim 721
+paused
+dim 736
+paused
+dim 748
+paused
+dim 758
+paused
+dim 766
+paused
+dim 773
+paused
+dim 778
+paused
+dim 782
+paused
+dim 786
+paused
+paused
+dim 791
+paused
+paused
+user
+paused
+dim 795
+paused
+paused
+paused
+paused
+paused
+dim 799
+paused
+paused
+dim 800
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+user
+paused
+paused
+paused
+paused
+dim 787
+paused
+paused
+dim 732
+paused
+dim 681
+paused
+dim 632
+paused
+dim 627
+paused
+dim 556
+paused
+dim 498
+paused
+dim 445
+paused
+dim 440
+paused
+dim 365
+paused
+back
+paused
+paused
+paused
+paused
+paused
+paused
+user
+dim 600
+paused
+dim 537
+paused
+dim 486
+paused
+dim 445
+paused
+dim 412
+paused
+dim 384
+paused
+dim 361
+paused
+dim 342
+paused
+dim 325
+paused
+dim 312
+paused
+dim 300
+paused
+dim 289
+paused
+dim 280
+paused
+dim 273
+paused
+dim 267
+paused
+dim 261
+paused
+dim 256
+paused
+dim 252
+paused
+dim 247
+paused
+paused
+user
+dim 241
+paused
+paused
+dim 237
+paused
+paused
+dim 233
+paused
+paused
+paused
+dim 229
+paused
+paused
+back
+paused
+user
+dim 600
+paused
+dim 557
+paused
+dim 522
+paused
+dim 492
+paused
+dim 467
+paused
+dim 446
+paused
+dim 428
+paused
+dim 413
+paused
+dim 400
+paused
+dim 388
+paused
+dim 379
+paused
+dim 370
+paused
+dim 363
+paused
+dim 356
+paused
+dim 351
+paused
+dim 345
+paused
+dim 341
+paused
+dim 337
+paused
+paused
+dim 331
+paused
+user
+paused
+dim 326
+paused
+paused
+dim 322
+paused
+back
+# preset deep
+paused
+user
+dim 800
+paused
+dim 661
+paused
+dim 558
+paused
+dim 480
+paused
+dim 420
+paused
+dim 372
+paused
+dim 335
+paused
+dim 304
+paused
+dim 280
+paused
+dim 259
+paused
+dim 242
+paused
+dim 228
+paused
+dim 216
+paused
+dim 206
+paused
+dim 198
+paused
+dim 191
+paused
+dim 184
+paused
+dim 179
+paused
+dim 174
+paused
+dim 170
+paused
+user
+dim 166
+paused
+paused
+dim 160
+paused
+paused
+dim 156
+paused
+paused
+dim 152
+paused
+paused
+paused
+paused
+dim 148
+paused
+paused
+paused
+paused
+paused
+dim 144
+paused
+paused
+paused
+paused
+paused
+user
+dim 333
+paused
+dim 397
+paused
+dim 457
+paused
+dim 512
+paused
+dim 559
+paused
+dim 600
+paused
+dim 636
+paused
+dim 665
+paused
+dim 690
+paused
+dim 711
+paused
+dim 728
+paused
+dim 741
+paused
+dim 752
+paused
+dim 762
+paused
+dim 769
+paused
+dim 775
+paused
+dim 780
+paused
+dim 784
+paused
+paused
+dim 789
+paused
+user
+paused
+dim 793
+paused
+paused
+paused
+paused
+dim 797
+paused
+paused
+paused
+dim 800
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+paused
+user
+paused
+paused
+paused
+paused
+paused
+paused
+dim 784
+paused
+dim 739
+paused
+dim 679
+paused
+dim 672
+paused
+dim 571
+paused
+dim 487
+paused
+dim 412
+paused
+dim 404
+paused
+dim 300
+paused
+back
+paused
+paused
+paused
+paused
+paused
+paused
+user
+dim 600
+paused
+dim 517
+paused
+dim 454
+paused
+dim 403
+paused
+dim 363
+paused
+dim 331
+paused
+dim 305
+paused
+dim 283
+paused
+dim 265
+paused
+dim 250
+paused
+dim 238
+paused
+dim 227
+paused
+dim 217
+paused
+dim 210
+paused
+dim 203
+paused
+dim 197
+paused
+dim 192
+paused
+dim 188
+paused
+dim 184
+paused
+paused
+user
+dim 178
+paused
+paused
+dim 173
+paused
+paused
+dim 169
+paused
+paused
+paused
+dim 165
+paused
+paused
+back
+paused
+user
+dim 600
+paused
+dim 550
+paused
+dim 510
+paused
+dim 476
+paused
+dim 448
+paused
+dim 424
+paused
+dim 405
+paused
+dim 388
+paused
+dim 373
+paused
+dim 361
+paused
+dim 350
+paused
+dim 341
+paused
+dim 333
+paused
+dim 326
+paused
+dim 320
+paused
+dim 315
+paused
+dim 310
+paused
+dim 306
+paused
+dim 302
+paused
+paused
+user
+dim 296
+paused
+paused
+dim 292
+paused
+paused
+dim 288
+back

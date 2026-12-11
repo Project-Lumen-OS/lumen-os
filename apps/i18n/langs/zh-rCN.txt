@@ -1235,3 +1235,8 @@ store_action_check=检查更新
 store_by=开发者：%1$s
 store_required=此投影仪必需
 store_built_in=系统自带
+
+@projector/strings_video.xml
+video_tip_title=调整幕布
+video_tip_desc=设置幕布尺寸和增益，获得最佳画面
+video_tip_action=按 OK 设置幕布

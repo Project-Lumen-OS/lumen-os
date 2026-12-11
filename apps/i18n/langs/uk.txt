@@ -1237,3 +1237,8 @@ store_action_check=Перевірити оновлення
 store_by=Автор: %1$s
 store_required=Потрібен цьому проєктору
 store_built_in=Входить до системи
+
+@projector/strings_video.xml
+video_tip_title=Налаштуйте екран
+video_tip_desc=Укажіть розмір і підсилення екрана для найкращого зображення
+video_tip_action=Натисніть OK, щоб налаштувати екран

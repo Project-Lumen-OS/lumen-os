@@ -10,9 +10,9 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 
 /**
- * The HalController apps' side of the autofocus card (Z9X, HB): HalController's "z9x-hal" thread and its client for
+ * The HalController apps' side of the autofocus card (Z9X, HB): HalController's "lumen-hal" thread and its client for
  * the three sends, OverlayHost for the window (every quick panel goes first, no panel over the card), Notify, the AK overlay,
- * the quick panel restorer and ManualFocusActivity. Installed by HalController when it is created.
+ * the quick panel restorer and ManualFocusWindow. Installed by HalController when it is created.
  */
 final class ControllerAfCardHost implements AfCardHost {
     private final HalController hc;
@@ -53,7 +53,7 @@ final class ControllerAfCardHost implements AfCardHost {
 
     @Override public Runnable panelRestorer() { return org.lumen.projector.panel.QuickPanel.restorer(); }
 
-    @Override public void closeManualFocus() { ManualFocusActivity.closeForAutofocus(); }
+    @Override public void closeManualFocus() { ManualFocusWindow.closeForAutofocus(); }
 
-    @Override public void openManualFocus(Context c) { ManualFocusActivity.open(c); }
+    @Override public void openManualFocus(Context c) { ManualFocusWindow.open(c); }
 }

@@ -34,4 +34,4 @@ persist.sys.usb.config=none
 # ---- Problem reports (Lumen OS 1.0.1, org.lumen.projector report.*): OFF. Only an https URL of a problem
 # report server turns on the "Send a problem report" row in Projector settings;
 # empty = hidden, nothing collected or sent. A ro.* value cannot change at runtime: a later image sets it.
-ro.z9x.report.url=
+ro.lumen.report.url=

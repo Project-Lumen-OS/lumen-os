@@ -44,8 +44,15 @@ public final class TreeModulesTest {
             String pkg = manifest.replaceAll("(?s).*package=\"([^\"]+)\".*", "$1");
             assertThat(pkg).startsWith("org.lumen.module.");
             for (String f : r.serves()) assertThat(f).matches("[a-z0-9_]+\\.[a-z0-9_.]+");
-            if (r.rows().isEmpty()) {                       // serves only: no code, no Core call (Dynamic laser)
-                assertThat(manifest).contains("android:hasCode=\"false\"");
+            if (r.rows().isEmpty()) {
+                // serves only: no code, or a module that runs while the row is on (Dynamic laser, Turn off light on
+                // black frames): its service of the run action, which only this image's platform-signed apps (Core)
+                // may bind, and the Core permission for its calls
+                if (!manifest.contains("android:hasCode=\"false\"")) {
+                    assertThat(manifest).contains("android:name=\"" + CoreProtocol.ACTION_RUN + "\"");
+                    assertThat(manifest).contains("android:permission=\"" + CoreProtocol.HOST_PERMISSION + "\"");
+                    assertThat(manifest).contains("android:name=\"" + CoreProtocol.PERMISSION + "\"");
+                }
                 continue;
             }
             List<String> en = names(new File(m, "res/values/strings.xml"));

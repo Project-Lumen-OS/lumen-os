@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * thread and is not part of this class; the handshake is never re-sent from here (OQ 18).
  *
  * Closed until Play6App opens the start gate (boot completed, boot animation gone, user unlocked, the
- * handshake thread "play6-boot" ended, 2 s more), and on every device that is not a Play 6
+ * handshake thread "lumen-boot" ended, 2 s more), and on every device that is not a Play 6
  * (Device.isPlay6). While closed every call is refused and dropped ("refused (gate closed)" in the log)
  * and a user action shows R.string.toast_not_ready: a Focus key, a Home tile or a Source key during
  * the boot animation sends nothing.
@@ -619,7 +619,7 @@ public final class Hal {
         }
         // ported from the Z9X 1.0.8 (parity focus item 10): the focus key closes the manual focus window first,
         // as stock FocusAdjust does; its exit then sends no manualFocus(2), which would interrupt the AF
-        ManualFocusActivity.closeForAutofocus();
+        ManualFocusWindow.closeForAutofocus();
         Ui.toast(app, R.string.toast_af);
         worker().post(() -> {
             if (!sConnected || LONG_IN_FLIGHT.get() || MotorController.isMovingNow() || AkOverlay.isActive()) {
@@ -736,7 +736,7 @@ public final class Hal {
 
     /** Opens the manual focus overlay (MotorController sends 300 with 17 / 1 / 0 / 2 only). Main thread. */
     public static void openManualFocus(Context ctx) {
-        ManualFocusActivity.open(ctx);
+        ManualFocusWindow.open(ctx);
     }
 
 
@@ -824,7 +824,7 @@ public final class Hal {
                 }
                 break;
             case 4: case 8: case 333: case 334: case 335:
-                ManualFocusActivity.closeForAutofocus();           // stock: an AF start closes the manual focus window
+                ManualFocusWindow.closeForAutofocus();           // stock: an AF start closes the manual focus window
                 sAfBusyUntil = now + AF_BUSY_MS;
                 if (app != null) Ui.toast(app, R.string.toast_af_running);
                 break;

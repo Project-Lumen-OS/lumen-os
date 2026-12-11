@@ -24,7 +24,7 @@ import java.io.FileReader;
  * <b>SCREEN_OFF</b> (main thread, from App's single screen receiver):
  *  1. a standby in progress hands over (StandbyController.onScreenOff; it says whether the lamp is
  *     already confirmed off, then nothing more is sent to the HAL before the suspend);
- *  2. record /sys/power/suspend_stats/success (thread "z9x-power");
+ *  2. record /sys/power/suspend_stats/success (thread "lumen-power");
  *  3. otherwise {@link LampControl#lampOff}: confirmed focus-motor stop, lamp level restore, 196 ->
  *     195(false) (stock xgimiPrepareSleep step 7). With STR allowed a short partial wakelock
  *     "z9x:sleepprep" (at most 10 s) lets it finish before the suspend;
@@ -37,7 +37,7 @@ import java.io.FileReader;
  * <b>SCREEN_ON</b>: deadline canceled, wakelocks released, a dropped USB gadget restored; then
  * {@link LampControl#lampOn}: no STR (suspend_stats/success unchanged) -> after ~400 ms 196, 147 ->
  * 148(true) if eye protection had blanked the light (only with the NUI fifo reader up), 195(true);
- * after a real STR resume (the normal wake now) -> poll 196 (persist.z9x.str_lamp_polls, default 3, 1 s
+ * after a real STR resume (the normal wake now) -> poll 196 (persist.lumen.str_lamp_polls, default 3, 1 s
  * apart), then 195(true).
  *
  * CEC: Lumen OS 1.0 hands "wake on One Touch Play" to the cec module (org.lumen.projector.cec: the
@@ -57,7 +57,7 @@ import java.io.FileReader;
 public final class PowerPolicy {
     private static final String TAG = "LumenPower";
 
-    private static final String PREFS = "z9x_power";
+    private static final String PREFS = "lumen_power";
     private static final String KEY_QUICK_WAKE_MIN = "quick_wake_min";
     /** One-shot marker of the v6.5 migration of a stored v6.4 value 0. */
     private static final String KEY_QUICK_WAKE_V65 = "quick_wake_v65";
@@ -90,7 +90,7 @@ public final class PowerPolicy {
     private static SafeHandler sWorker;
     private static PowerManager sPm;
 
-    /** suspend_stats/success at the last SCREEN_OFF (z9x-power thread), -1 = unknown. */
+    /** suspend_stats/success at the last SCREEN_OFF (lumen-power thread), -1 = unknown. */
     private static volatile long sSuccessAtOff = -1;
     private static volatile int sQuickWakeMin = QUICK_WAKE_DEFAULT_MIN;
     private static volatile boolean sPrefsLoaded;
@@ -102,7 +102,7 @@ public final class PowerPolicy {
     public static void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        sWorker = SafeHandler.newThread("z9x-power");
+        sWorker = SafeHandler.newThread("lumen-power");
         sPm = sApp.getSystemService(PowerManager.class);
         loadPrefs(sApp);                                    // synchronous: the deadline needs it
         // the stock order of a sleep Lumen starts: the vendor's sleep step before goToSleep (the stock prepare)
@@ -145,9 +145,6 @@ public final class PowerPolicy {
     static void resumeSleep(Context ctx, long deadlineWall) {
         if (sApp == null) install(ctx);
         startSleep(false, deadlineWall);
-        // SCREEN_OFF is not sent again to a new process: the cec module decides cec0 / the OTP wake for
-        // this sleep here (else a guarded sleep could end in a CEC wake the guards refused)
-        try { org.lumen.projector.cec.CecPolicy.onSleepResumed(sApp); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onSleepResumed: " + t); }
     }
 
     /** Main thread: lamp-off for a foreign sleep (not when our standby already did it), then the STR gate. */
@@ -218,18 +215,13 @@ public final class PowerPolicy {
         }
         final long before = sSuccessAtOff;
         // the STR check reads sysfs, so it runs on the lamp thread (LampControl), never here
-        Runnable lampOn = () -> LampControl.lampOn("screen on", () -> {
+        LampControl.lampOn("screen on", () -> {
             long now = readSuspendSuccess();
             boolean noStr = now >= 0 && before >= 0 && now == before;
             Log.i(TAG, "SCREEN_ON suspend success " + before + " -> " + now
                     + (noStr ? " (no STR)" : " (STR resume or unknown)"));
             return noStr;
         }, LIGHT_ON_DELAY_MS, PowerPolicy::screenOn);
-        // after a sleep with the CEC wake armed the lamp waits for the cec module's verdict (a refused
-        // night-time CEC wake must not light the lamp, DLP and fans before the veto)
-        boolean held = false;
-        try { held = org.lumen.projector.cec.CecPolicy.holdLampOn(sApp, lampOn); } catch (Throwable t) { Log.w(TAG, "CecPolicy.holdLampOn: " + t); }
-        if (!held) lampOn.run();
     }
 
     /** Read-only power diagnostics once the HAL is connected: 230, 639, 196. */

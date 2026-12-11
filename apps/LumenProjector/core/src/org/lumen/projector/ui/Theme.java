@@ -24,7 +24,7 @@ import org.lumen.ui.theme.TextStyle;
  * XGIMI look for every overlay of the app. All sizes are XGIMI "design px" of a 1920-wide screen
  * (stock SystemUI / newsettings layouts), scaled by displayWidth / 1920 with {@link #px}. They are
  * NOT Android dp: on the 1080p UI (1920x1080, density 240 as stock) 1 design px = 1 real px, 1 dp = 1.5 px.
- * The 4K / 2K interface resolution (off, overlay/v1/z9x_uires) keeps the density: design px follow the
+ * The 4K / 2K interface resolution (off, overlay/v1/lumen_uires) keeps the density: design px follow the
  * width (1 design px = 2 / 1.33 real px), so every overlay keeps its size and layout on the screen, only
  * sharper, while dp sizes get smaller. Nothing here may assume
  * 1 design px = 1 px (it is 2 px at 4K).
@@ -94,6 +94,22 @@ public final class Theme {
     public static final TextStyle NOTIFY_TITLE_TEXT = Text.XGIMI_NOTIFY_TITLE;
     public static final TextStyle NOTIFY_DESC_TEXT = Text.XGIMI_NOTIFY_TEXT;
     public static final float DIALOG_WIDTH = Size.XGIMI_DIALOG_W;
+    /**
+     * The video format cards (video.VideoCards) on the notifier capsule: the screen tip (width, paddings, title, text,
+     * the OK line) and the logo (one slot's size and its name).
+     */
+    public static final float VIDEO_TIP_W = Size.VIDEO_TIP_W;
+    public static final float VIDEO_TIP_PAD_H = Space.CARD_PAD_H;
+    public static final float VIDEO_TIP_PAD_V = Space.CARD_PAD_V_VIDEO_TIP;
+    public static final float VIDEO_TIP_TEXT_GAP = Space.TITLE_GAP_VIDEO_TIP;
+    public static final float VIDEO_TIP_ACTION_GAP = Space.SECTION_GAP_VIDEO_TIP;
+    public static final TextStyle VIDEO_TIP_TITLE = Text.VIDEO_TIP;
+    public static final TextStyle VIDEO_TIP_TEXT = Text.VIDEO_TIP_TEXT;
+    public static final TextStyle VIDEO_TIP_ACTION = Text.VIDEO_TIP_ACTION;
+    public static final TextStyle VIDEO_LOGO_TEXT = Text.VIDEO_LOGO;
+    public static final float VIDEO_LOGO_W = Size.VIDEO_LOGO_W, VIDEO_LOGO_H = Size.VIDEO_LOGO_H;
+    /** The logo window from the right screen edge and the gap between its video and audio slot. */
+    public static final float VIDEO_LOGO_EDGE = Space.EDGE, VIDEO_LOGO_GAP = Space.ITEM_GAP;
 
     // ------------------------------------------------------------------ motion (ms)
     public static final long PANEL_ENTER_MS = Motion.XGIMI_PANEL_ENTER;

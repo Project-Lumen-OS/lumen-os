@@ -20,7 +20,7 @@ JSON=$G/apps/core/lumen-updater/test/parity/json
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_about.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 S=$HERE/src/org/lumen/about
-PURE="XgimiFacts LightEngine DlpParts FirmwareParts OfficialFile RestoreCatalog AboutRow AboutRows RowText Guide WayBack"
+PURE="XgimiFacts LightEngine DlpParts FirmwareParts OfficialFile RestoreCatalog AboutRow AboutRows RowText UsageHours Guide WayBack"
 set --
 for c in $PURE; do set -- "$@" "$S/$c.java"; done
 mkdir -p "$OUT/pure" "$OUT/android/org/lumen/projector"

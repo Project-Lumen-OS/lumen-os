@@ -29,7 +29,7 @@
 # Golden files re-recorded on 2026-10-29 for the own Platform-Tools (start-server/kill-server, one version
 # check per run, the Platform-Tools line); everything else in them is unchanged. z9x_all_resume_verify.txt
 # re-recorded on 2026-11-07 for z9x_new_install_if_stock: a resumed install first asks adb for the projector and
-# reads ro.boot.slot_suffix and ro.z9x.version (Lumen OS still there: nothing reset); the rest is unchanged.
+# reads ro.boot.slot_suffix and ro.lumen.version (Lumen OS still there: nothing reset); the rest is unchanged.
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir (and, with --record,
 # the golden folder).
 set -u
@@ -150,16 +150,16 @@ ro.boot.hardware=mt9952
 ro.vendor.build.version.incremental=v6.15.58
 ro.boot.slot_suffix=_b
 ro.debuggable=0'
-LUMEN='ro.z9x.version=1.0.2
-ro.z9x.gms=0
-ro.z9x.build_id=lumen-1.0.2-20261010enp
-ro.z9x.variant=public
-ro.z9x.keys=release
+LUMEN='ro.lumen.version=1.0.2
+ro.lumen.gms=0
+ro.lumen.build_id=lumen-1.0.2-20261010enp
+ro.lumen.variant=public
+ro.lumen.keys=release
 ro.debuggable=1
 sys.boot_completed=1
 init.svc.gmpf_main=running
-sys.z9x.blobs=ok
-sys.z9x.gapps=none'
+sys.lumen.blobs=ok
+sys.lumen.gapps_addon=none'
 
 begin() {
   CASE=$1; CFAIL=0

@@ -1,0 +1,13 @@
+# LR-91FGEB (Z9X HB G0130, Lumen 1.0.10-beta35, which already had the sys.boot_completed rule), system log of two
+# starts (boots start-0 and start-1 of the report): the boot animation ended, boot phase 1000 ran (Android sets
+# sys.boot_completed right after its last service), the round power menu opened by the BT remote's power press right
+# after the remote reconnected, then the user was unlocked and Android posted BOOT_COMPLETED.
+12-05 11:34:49.698  1000   251  1404 I sf_stop_bootanim: 38295
+12-05 11:34:51.603  1000   962  1209 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.devicelock.DeviceLockService
+12-05 11:34:52.660  1000   962  1211 I input_focus: [Focus request 28a1858 Z9xPowerMenu,reason=UpdateInputWindows]
+12-05 11:34:53.746  1000   962  1261 I ActivityManager: Posting BOOT_COMPLETED user #0
+@
+12-05 11:07:33.942  1000   247   293 I sf_stop_bootanim: 37347
+12-05 11:07:35.573  1000   968  1170 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.devicelock.DeviceLockService
+12-05 11:07:36.435  1000   968  1171 I input_focus: [Focus request 5d39bb6 Z9xPowerMenu,reason=UpdateInputWindows]
+12-05 11:07:38.450  1000   968  1248 I ActivityManager: Posting BOOT_COMPLETED user #0

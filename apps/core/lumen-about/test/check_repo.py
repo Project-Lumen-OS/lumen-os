@@ -184,8 +184,8 @@ for rec, c in units:
         fail("%s: XgimiSystemActivity must have no window (Theme.NoDisplay)" % a)
 rows = read(os.path.join(S, "AboutRows.java"))
 keys = re.findall(r'KEY_[A-Z_]+ = "([a-z_]+)"', rows)
-if len(keys) != 12 or len(set(keys)) != 12 or not all(k.startswith("lumen_") for k in keys):
-    fail("AboutRows: twelve row keys that start with lumen_ (the TvSettings fix drops others): %s" % keys)
+if len(keys) != 14 or len(set(keys)) != 14 or not all(k.startswith("lumen_") for k in keys):
+    fail("AboutRows: fourteen row keys that start with lumen_ (the TvSettings fix drops others): %s" % keys)
 
 # 4b. Lumen Installer shows the same rows: it takes the plain classes and the text files of this module in exactly the
 # languages the app itself is in (one language per screen: a row text in a language the app lacks would mix), no copy
@@ -201,11 +201,33 @@ else:
     for f in sorted(want_files - set(os.path.relpath(f, M) for f in files)):
         fail("Lumen Installer is in a language this module has no texts for: %s" % f)
     want_files |= set("src/org/lumen/about/%s.java" % c for c in
-                      ("XgimiFacts", "LightEngine", "FirmwareParts", "AboutRow", "AboutRows", "RowText"))
+                      ("XgimiFacts", "LightEngine", "FirmwareParts", "AboutRow", "AboutRows", "RowText", "UsageHours"))
     if listed != want_files:
         fail("%s: lists %s, want %s" % (lst, sorted(listed ^ want_files), "the plain row classes and the text files of the app's languages"))
 for c in glob.glob(os.path.join(G, "apps/installer/src/org/lumen/about/*.java")):
     fail("Lumen Installer keeps its own copy of %s" % os.path.basename(c))
+
+# 4b. the About hours: every projector app's Application answers them through the one body UsageHours.read (the X50
+# host from its Gmpf, the core App from its family: the Z9X / RS 20 / HB IGmpf2 client, NONE where the stock HAL has no
+# counter: Play 6, JMGO)
+HOURS = (
+    ("apps/LumenProjector/core/src/org/lumen/projector/App.java",
+     ("implements org.lumen.about.AboutHost", "return Family.usageHours(this);")),
+    ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java",
+     ("UsageHours.read(() -> hal().machineMinutes(), () -> hal().lightUsageInfo(),",)),
+    ("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java",
+     ("UsageHours.read(g2::machineMinutes, g2::lightUsageInfo,", "HalController.get(app).client2()")),
+    ("vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java",
+     ("UsageHours.read(g2::machineMinutes, g2::lightUsageInfo,", "HalController.get(app).client2()")),
+    ("vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/Family.java", ("UsageHours usageHours(Context app)",)),
+    ("vendors/jmgo/hal/jmgo-hidl/src/org/lumen/projector/Family.java", ("UsageHours usageHours(Context app)",)),
+)
+for rel, needles in HOURS:
+    p = os.path.join(G, rel)
+    text = read(p) if os.path.isfile(p) else ""
+    for n in needles:
+        if n not in text:
+            fail("%s: the About hours wiring lacks %r" % (rel, n))
 
 # 5. certificate and address
 cert = os.path.join(M, "assets/lumen_about/index.x509.pem")

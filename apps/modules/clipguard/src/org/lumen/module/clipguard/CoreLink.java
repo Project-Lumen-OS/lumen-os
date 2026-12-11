@@ -5,6 +5,7 @@
 package org.lumen.module.clipguard;
 
 import android.content.Context;
+import android.os.Binder;
 import android.os.Bundle;
 
 /**
@@ -17,9 +18,24 @@ final class CoreLink implements Guard.Core {
 
     CoreLink(Context c) { this.c = c.getApplicationContext(); }
 
-    private Bundle call(String op) {
+    /** A Binder of this process: Core watches it and gives DBLE back the moment this process dies (its kill switch). */
+    private final Binder token = new Binder();
+
+    /** Opens the session (Core level 2); a level 1 Core has none and still ends the lease by its own timer. */
+    void open() {
+        Bundle a = new Bundle();
+        a.putBinder("token", token);
+        call("session.open", a);
+    }
+
+    /** Lets go: Core gives back what this module holds. */
+    void close() { call("session.close", new Bundle()); }
+
+    private Bundle call(String op) { return call(op, new Bundle()); }
+
+    private Bundle call(String op, Bundle args) {
         try {
-            Bundle b = c.getContentResolver().call(AUTHORITY, op, null, new Bundle());
+            Bundle b = c.getContentResolver().call(AUTHORITY, op, null, args);
             return b != null && b.getBoolean("ok", false) ? b : null;
         } catch (RuntimeException e) {                      // no Core, not trusted, Core restarting
             return null;
@@ -39,8 +55,35 @@ final class CoreLink implements Guard.Core {
 
     @Override public boolean dbleOff() {
         Bundle b = call("dble.off");
+        if (b != null && b.containsKey("dble_ms")) dbleMs = b.getInt("dble_ms", -1);
         return b != null && !b.getBoolean("busy", false);
     }
 
     @Override public void dbleBack() { call("dble.back"); }
+
+    /** Core's last measured vendor DBLE call (dble_ms in the dble answers), -1 unknown. */
+    private volatile int dbleMs = -1;
+
+    @Override public int dbleMs() { return dbleMs; }
+
+    /**
+     * One frame's statistics (level 2 Core, frames.stats: mean = APL, peak = the brightest 0.05 %, seq = its frame
+     * number, age_ms); null when there is none, or on a Core without per-frame numbers.
+     */
+    @Override public int[] frame() {
+        Bundle b = call("frames.stats");
+        if (b == null || !b.containsKey("seq") || !b.containsKey("peak")) return null;
+        return new int[] {b.getInt("mean", 0), b.getInt("peak", 0), (int) b.getLong("seq", b.getInt("seq", 0)),
+                b.getInt("age_ms", 0)};
+    }
+
+    /** The signal's refresh in Hz from Core (signal.info rate_centi), 0 unknown. */
+    float refreshHz() {
+        Bundle b = call("signal.info");
+        int c = b == null ? 0 : b.getInt("rate_centi", 0);
+        return c > 0 ? c / 100f : 0f;
+    }
+
+    /** True when Core gives per-frame statistics (the scene rules need them). */
+    boolean perFrame() { return frame() != null; }
 }

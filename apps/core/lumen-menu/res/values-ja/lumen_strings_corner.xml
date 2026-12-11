@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">中央の円が丸くなるまで調整します</string>
     <string name="lumen_corner_keys_more">歯車キー：テストチャート · 歯車キーを長押し：リセット · 戻る：完了</string>
+    <string name="lumen_corner_step_standard">ステップ：標準</string>
+    <string name="lumen_corner_step_pixel">ステップ：1ピクセル</string>
+    <string name="lumen_corner_keys_pixel_ok">OK長押し：1ピクセル単位 オン / オフ</string>
+    <string name="lumen_corner_keys_pixel_gear">歯車キーを長押し：1ピクセル単位 オン / オフ</string>
 </resources>

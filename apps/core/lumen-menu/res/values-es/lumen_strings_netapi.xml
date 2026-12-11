@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Código de vinculación %1$s. Dirección %2$s</string>
     <string name="lumen_m_netapi_code_toast">Código de vinculación del control por red: %1$s</string>
     <string name="lumen_m_netapi_paired">Control por red: %1$s vinculado</string>
+    <string name="lumen_m_netapi_paired_link">Control por red: %1$s vinculado, su token también funciona en enlaces</string>
 </resources>

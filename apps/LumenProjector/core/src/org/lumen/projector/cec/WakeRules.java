@@ -1,72 +1,45 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * WakeRules: the decisions of cec/CecPolicy around a wake, kept free of Android classes so test/cecwake/run.sh replays
- * them on the host (stock X50 sniffer trace, Lumen HB logs of 2026-11-04).
+ * them on the host (the stock scenario table, the stock X50 sniffer trace, Lumen HB logs of 2026-11-04).
  */
 package org.lumen.projector.cec;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.Locale;
 
 public final class WakeRules {
     /** After a wake, the app's &lt;System Audio Mode Request&gt; for "Turn on the soundbar with the projector". */
     public static final long AVR_ON_DELAY_MS = 4_000;
-    /**
-     * The init file of the wake reason helper (overlay/v1/lumen_power_cec.rc): its oneshot service z9x_power_wake copies
-     * the PM51 wake source name (/sys/mtk_pm/wakeup_reason/name, root only) into a property. Images of the families
-     * whose stock kernel has that node ship it with its script.
-     */
-    public static final String WAKE_HELPER_RC = "/system/etc/init/lumen_power_cec.rc";
-    static final String WAKE_HELPER_SERVICE = "z9x_power_wake";
 
     private WakeRules() {}
 
     /**
-     * Was this STR wake an HDMI-CEC wake? {@code before}: the PM51 wake source name read at the sleep, {@code now}: read
-     * at the wake, null when nobody answered (no helper in the image, or it did not answer in time). Returns the
-     * reason of a CEC wake, null for the user's wake. Only an armed sleep ends in a PM51 CEC wake (cec0 is 0
-     * otherwise). A wake nothing names is the user's, as on stock: a CEC wake taken for the user's only keeps the
-     * projector on, while a user's wake taken for a CEC wake puts it back to sleep after 2 min without a remote key
-     * (HB beta30: every remote wake, the image had no helper). A name unchanged since the sleep still counts (two
-     * CEC wakes in a row; the node is rewritten at every STR resume on the Z9X and the HB).
+     * May an HDMI device turn the projector on now? Null = yes, else the reason. Stock decides by its two switches only:
+     * HDMI-CEC on and "Turn on with an HDMI device" on (newsettings writes the vendor flag from them, the vendor arms the
+     * PM CEC wake source from that flag and keeps it at every hour, during the first setup too). Null values are
+     * switches that could not be read.
      */
-    public static String cecWake(boolean armed, String before, String now) {
-        if (!armed || now == null || !now.toLowerCase(Locale.ROOT).contains("cec")) return null;
-        return "PM51 " + now + (now.equals(before) ? ", unchanged since the sleep" : "");
-    }
-
-    /**
-     * The script the helper's service runs, from the text of its init file ({@code service z9x_power_wake
-     * /system/bin/sh SCRIPT}); null when the text has no such service.
-     */
-    public static String wakeHelperScript(String rcText) {
-        if (rcText == null) return null;
-        for (String line : rcText.split("\n")) {
-            String[] w = line.trim().split("\\s+");
-            if (w.length == 4 && "service".equals(w[0]) && WAKE_HELPER_SERVICE.equals(w[1]) && "/system/bin/sh".equals(w[2])
-                    && w[3].startsWith("/")) {
-                return w[3];
-            }
-        }
+    public static String wakeBlock(Boolean master, Boolean wake) {
+        if (!Boolean.TRUE.equals(master)) return master == null ? "HDMI-CEC not available" : "HDMI-CEC off";
+        if (!Boolean.TRUE.equals(wake)) return "turn on with an HDMI device is off";
         return null;
     }
 
     /**
-     * Does the image under {@code root} ("" = this unit) ship the wake reason helper: its init file and the script that
-     * file runs, at the path it runs it from? Without both, nothing would ever answer a wake query.
+     * The vendor's wake source id of a CEC wake: stock getWakeUpSource returns the hex id of
+     * /sys/mtk_pm/wakeup_reason/id unchanged (libporting PlatformSys::getWakeupSource), and the dtbo's
+     * wakeup-source/cec0 node has id 4 on G0082, the RS 20 line and G0130 (the stock X50 XRMService reads the same 4).
      */
-    public static boolean wakeHelperInImage(String root) {
-        try {
-            File rc = new File(root + WAKE_HELPER_RC);
-            if (!rc.isFile()) return false;
-            String script = wakeHelperScript(new String(Files.readAllBytes(rc.toPath()), StandardCharsets.UTF_8));
-            return script != null && new File(root + script).isFile();
-        } catch (IOException | RuntimeException e) {
-            return false;
-        }
+    public static final int CEC_WAKE_SOURCE = 4;
+    /** The SoC was suspended during the sleep when elapsedRealtime - uptimeMillis grew by at least this much. */
+    public static final long SUSPENDED_MIN_MS = 1_000;
+
+    /**
+     * Was this wake an HDMI device's? Only when the SoC really suspended during the sleep (the vendor's wake source is
+     * then the one of this resume, not a stale one of an earlier sleep) and the vendor names cec0. A wake the vendor
+     * does not name (unknown, a HAL error) is the user's, as on stock: a CEC wake taken for the user's only shows the
+     * remote prompt once, a user's wake taken for a CEC wake would hide it.
+     */
+    public static boolean wokeByHdmi(boolean suspended, Integer vendorSource) {
+        return suspended && vendorSource != null && vendorSource == CEC_WAKE_SOURCE;
     }
 
     /**

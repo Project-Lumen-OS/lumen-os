@@ -6,8 +6,17 @@
     <string name="clipguard_off">Off</string>
     <string name="clipguard_cut">Turn off DBLE when highlights appear</string>
     <string name="clipguard_dark">DBLE only in dark scenes</string>
-    <string name="clipguard_help">With the projector\'s DBLE on, the laser dims in dark scenes and small highlights clip. ClipGuard predicts that from the picture and turns DBLE off just for those moments. Your DBLE setting stays as you chose it.</string>
+    <string name="clipguard_help">With the projector\'s DBLE on, the laser dims in dark scenes and small highlights clip. ClipGuard predicts that from the picture and turns DBLE off just for those moments. Your DBLE setting stays as you chose it. The projector cannot look ahead, so it switches at the cut itself: DBLE takes about 1.3 s to bring the laser back up, and a DBLE command takes time to act (FenceMan measured about 0.6 s on a TITAN over the network from a PC; part of that is the network and the command tool, which Lumen does not use). So the switch saves the later part of the climb, not the first moments after the cut. Lumen writes the time of each switch to its log.</string>
     <string name="clipguard_unavailable">This projector gives modules no frame capture or DBLE control: ClipGuard cannot work here.</string>
     <string name="clipguard_credit">ClipGuard by FenceMan (AVS Forum), ported to Lumen OS with his permission. Free software under the GNU GPL v3.</string>
     <string name="clipguard_running">ClipGuard watches the picture</string>
+    <string name="clipguard_back_frames">DBLE back on after (frames)</string>
+    <string name="clipguard_dark_below">Dark scene below (5–250)</string>
+    <string name="clipguard_gate">DBLE off in bright scenes</string>
+    <string name="clipguard_gate_level">Bright from (5–250)</string>
+    <string name="clipguard_measure_peak">by the brightest spots</string>
+    <string name="clipguard_measure_apl">by average brightness</string>
+    <string name="clipguard_hold">DBLE off right after a cut to a bright scene</string>
+    <string name="clipguard_hold_frames">For frames</string>
+    <string name="clipguard_scene_help">FenceMan\'s rules from his home theater PC. The projector sees a cut only once it is on screen (looking ahead would add input lag), so DBLE goes off a frame or two after the cut: the first frame may still clip, the slow climb after it no longer does.</string>
 </resources>

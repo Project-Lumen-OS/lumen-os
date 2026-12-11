@@ -147,7 +147,7 @@ public final class PictureState {
 
     /** Properties worth comparing: picture, HDR, light, HWC and the identity of the build. */
     static final String PROPS = "xgimi|aipq|hdr|dolby|hwc|mstar|mtk.*(pq|disp|video)|persist\\.sys\\.sf|ro\\.surface_flinger"
-            + "|ro\\.build\\.(fingerprint|version\\.incremental)|ro\\.z9x|ro\\.lumen|ro\\.product\\.(model|device)$";
+            + "|ro\\.build\\.(fingerprint|version\\.incremental)|ro\\.lumen|ro\\.lumen|ro\\.product\\.(model|device)$";
     static final String PROPS_SKIP = "bluetooth|\\.bt\\.|wifi|wlan|mac|serial|\\bsn\\b|audio|uptime|boottime|\\.time|token|uuid|deviceid"
             + "|svc_debug_pid|^\\[dev\\.mnt|uacmic|wirednfc|proc_compact|autotheme|theme\\.url";
 
@@ -167,7 +167,7 @@ public final class PictureState {
         System.out.println("# picture_state 1");
         System.out.println("[meta]");
         for (String p : new String[] {"ro.boot.xgimi.modelname", "ro.build.fingerprint", "ro.vendor.build.fingerprint",
-                "ro.vendor.xgimi.version", "ro.z9x.build_id", "ro.boot.slot_suffix", "sys.boot_completed"}) {
+                "ro.vendor.xgimi.version", "ro.lumen.build_id", "ro.boot.slot_suffix", "sys.boot_completed"}) {
             System.out.println(p + "=" + SystemProperties.get(p, ""));
         }
         System.out.println("uid=" + android.os.Process.myUid());

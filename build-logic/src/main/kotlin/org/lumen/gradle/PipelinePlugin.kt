@@ -84,7 +84,7 @@ class PipelinePlugin : Plugin<Project> {
         val allGuards = p.tasks.register("guards") {
             group = GROUP
             description = "the tree guards (one projector, theme, registry, the CI's suite picking, dead paths, updater " +
-                "targets); " +
+                "targets, model names); " +
                 "part of check"
             guards.forEach { dependsOn(it) }
             dependsOn(targets)
@@ -92,6 +92,9 @@ class PipelinePlugin : Plugin<Project> {
             if (p.findProject(":kt") != null) dependsOn(":kt:guardCiSelf")
             // every model's base a build of this tree (kt base-origin check, docs/architecture/BASE_FROM_SOURCE.md)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardBaseOrigin")
+            // no model name in a name of a shared thing, the rest only in the shrink-only ledger (kt rename guard,
+            // tools/rename/README.md "The guard")
+            if (p.findProject(":kt") != null) dependsOn(":kt:guardModelNames")
         }
         p.tasks.named("check").configure { dependsOn(allGuards) }
         // the host-test lane: every module's check, pitest and pitCheck join it (HostTestPlugin, PitestPlugin)

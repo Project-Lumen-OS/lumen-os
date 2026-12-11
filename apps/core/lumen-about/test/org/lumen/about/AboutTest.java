@@ -134,8 +134,76 @@ public final class AboutTest {
             case BACK: return "Back to the XGIMI system";
             case BACK_SUMMARY_FILE: return "USB stick file: %1$s";
             case BACK_SUMMARY: return "With the XGIMI recovery USB stick";
+            case PROJECTOR_HOURS: return "Projector hours";
+            case LIGHT_HOURS: return "Light source hours";
+            case HOURS: return "%1$sh";
             default: throw new IllegalArgumentException();
         }
+    }
+
+    /**
+     * Item 7 (2026-12-11): the stock About page's projector hours and light source hours (X50 newsettings
+     * SysInfoRepository: getMachineUsageTime(1) minutes, getLightUsageInfo light_id 0 usage_time seconds, "%.1fh").
+     */
+    private static void hoursTests() {
+        // the answer of an X50 Ultra (devices/g0111/research/sensors_map.tsv) and of a used unit
+        String x50 = "{\"current_light\":0,\"error_code\":0,\"light_list\":[{\"light_id\":0,\"usage_time\":0},"
+                + "{\"light_id\":1,\"usage_time\":0},{\"light_id\":2,\"usage_time\":0}]}";
+        String used = "{\"current_light\":0,\"error_code\":0,\"light_list\":[{\"light_id\":1,\"usage_time\":7200},"
+                + "{\"usage_time\":4521600,\"light_id\":0}]}";
+        eq(String.valueOf(UsageHours.lightSeconds(x50)), "0", "hours: light_id 0 of the X50 answer");
+        eq(String.valueOf(UsageHours.lightSeconds(used)), "4521600", "hours: light_id 0 wherever it stands, not light 1");
+        eq(String.valueOf(UsageHours.lightSeconds("{\"error_code\":3,\"light_list\":[{\"light_id\":0,\"usage_time\":9}]}")),
+                "-1", "hours: a vendor error code gives no light row");
+        eq(String.valueOf(UsageHours.lightSeconds("{\"light_list\":[{\"light_id\":1,\"usage_time\":9}]}")), "-1",
+                "hours: no light_id 0, no light row");
+        eq(String.valueOf(UsageHours.lightSeconds(null)), "-1", "hours: no answer, no light row");
+        eq(String.valueOf(UsageHours.lightSeconds("{\"light_id\":0,\"usage_time\":9}")), "-1",
+                "hours: a light_id outside light_list does not count");
+        eq(String.valueOf(UsageHours.lightSeconds("{\"current\":{\"light_id\":0,\"usage_time\":9},"
+                + "\"light_list\":[{\"light_id\":1,\"usage_time\":5}]}")), "-1",
+                "hours: a light_id 0 before light_list does not count either");
+        XgimiFacts f = facts("H0062", "", null);
+        eq(rowsText(AboutRows.of(f, new UsageHours(74_103, 4_521_600), AboutTest::text)),
+                "lumen_model_code|Model code|H0062|false\nlumen_projector_hours|Projector hours|1235.1h|false\n"
+                        + "lumen_light_hours|Light source hours|1256.0h|false\n"
+                        + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
+                "hours: minutes and seconds as hours with one decimal, after the versions, before Back");
+        eq(rowsText(AboutRows.of(f, new UsageHours(-1, 0), AboutTest::text)),
+                "lumen_model_code|Model code|H0062|false\nlumen_light_hours|Light source hours|0.0h|false\n"
+                        + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
+                "hours: an unread value has no row, zero hours is a row");
+        eq(rowsText(AboutRows.of(f, AboutTest::text)), rowsText(AboutRows.of(f, UsageHours.NONE, AboutTest::text)),
+                "hours: a family without the reads shows the page as before");
+        java.util.Locale was = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.GERMANY);
+            eq(UsageHours.hours(90, 60), "1.5", "hours: the stock decimal point in every language");
+        } finally {
+            java.util.Locale.setDefault(was);
+        }
+        // UsageHours.read, the one body of every family (the X50 host, the Z9X / RS 20 / HB IGmpf2 client): a read that
+        // throws or a HAL without the call (RS 20 v1.6.52 has no getMachineUsageTime: -1) leaves only its own row out
+        List<String> said = new java.util.ArrayList<>();
+        eq(both(UsageHours.read(() -> 74_103, () -> used, said::add)), "74103/4521600", "hours read: both answers");
+        eq(both(UsageHours.read(() -> -1, () -> used, said::add)), "-1/4521600",
+                "hours read: no machine time call (RS 20 v1.6.52), the light row stays");
+        eq(both(UsageHours.read(() -> -7, () -> null, said::add)), "-1/-1", "hours read: no call at all, no rows");
+        eq(both(UsageHours.read(() -> null, () -> x50, said::add)), "-1/0", "hours read: no minutes answer");
+        eq(said.toString(), "[]", "hours read: an absent call is no problem to log");
+        eq(both(UsageHours.read(() -> { throw new IllegalStateException("dead"); }, () -> used, said::add)),
+                "-1/4521600", "hours read: a failed machine read keeps the light row");
+        eq(both(UsageHours.read(() -> 90, () -> { throw new IllegalStateException("gone"); }, said::add)), "90/-1",
+                "hours read: a failed light read keeps the projector row");
+        eq(said.toString(), "[projector hours: java.lang.IllegalStateException: dead, "
+                + "light source hours: java.lang.IllegalStateException: gone]", "hours read: each failure named once");
+        eq(rowsText(AboutRows.of(f, UsageHours.read(() -> -1, () -> used, said::add), AboutTest::text)),
+                rowsText(AboutRows.of(f, new UsageHours(-1, 4_521_600), AboutTest::text)),
+                "hours read: RS 20 v1.6.52 shows the light source row only, as its stock About page");
+    }
+
+    private static String both(UsageHours h) {
+        return h.projectorMinutes + "/" + h.lightSeconds;
     }
 
     private static String rowsText(List<AboutRow> rows) {
@@ -610,6 +678,7 @@ public final class AboutTest {
         factsTests();
         engineTests();
         rowsTests();
+        hoursTests();
         partsTests();
         modelTests(a[0]);
         catalogTests();

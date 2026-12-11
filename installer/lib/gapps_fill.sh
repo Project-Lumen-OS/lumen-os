@@ -2,27 +2,27 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS installer, 'gapps --zip FILE' (lumen-install.sh / lumen-install.ps1): runs ON the projector as
 # root (adb root on Lumen OS without Google), pushed to /data/local/tmp/lumen-gapps/fill.sh next to the
-# user's zip (gapps.zip). The allow-list is the RUNNING image's /system/etc/z9x/gapps_allow.txt: the very
-# lines z9x_gapps.sh checks the partition against at every start.
+# user's zip (gapps.zip). The allow-list is the RUNNING image's /system/etc/lumen/gapps_allow.txt: the very
+# lines lumen_gapps_addon.sh checks the partition against at every start.
 #   sh fill.sh pre SHA256 BYTES  before anything is written: root, Lumen OS without Google with the add-on
 #                                support, unzip, the zip in the allow-list, BYTES free in /data/local/tmp
 #   sh fill.sh fill SHA256       the pushed zip must have that sha256; then fills the freshly formatted,
-#                                empty z9x_gapps<slot>: exactly the allow-listed files of that zip (unzip -p
+#                                empty lumen_gapps_addon<slot>: exactly the allow-listed files of that zip (unzip -p
 #                                of each member into its own path: nothing else of the zip is written, no
 #                                member name chooses a path), each checked by sha256 and size, then
 #                                MANIFEST (the zip line's sha256 and name, and the file lines), modes 0755 /
 #                                0644, owner root, label system_file; unmounted cleanly (a clean journal:
-#                                z9x_gapps.sh mounts it read-only)
+#                                lumen_gapps_addon.sh mounts it read-only)
 # Output: 'OK ...' or 'FAIL <why>' (exit 1). Writes only that partition (nothing in 'pre').
 set -u
 R=${Z9X_ROOT:-}        # empty on the projector; tools/ota/test/installer_gapps.sh points it at a temp dir
 W=$R/data/local/tmp/lumen-gapps
 Z=$W/gapps.zip
-ALLOW=$R/system/etc/z9x/gapps_allow.txt
-M=$R/mnt/z9x_gapps_fill
+ALLOW=$R/system/etc/lumen/gapps_allow.txt
+M=$R/mnt/lumen_gapps_addon_fill
 mode=${1-}; want=${2-}
 cur=$(getprop ro.boot.slot_suffix)
-dev=$R/dev/block/mapper/z9x_gapps$cur
+dev=$R/dev/block/mapper/lumen_gapps_addon$cur
 mounted=0
 die() {
   if [ "$mounted" = 1 ]; then sync; umount "$M" 2>/dev/null; fi
@@ -33,8 +33,8 @@ die() {
 case "$want" in *[!0-9a-f]*|'') die "usage: fill.sh pre|fill SHA256 [BYTES]" ;; esac
 [ ${#want} = 64 ] || die "bad sha256"
 [ -n "$R" ] || [ "$(id -u)" = 0 ] || die "not root"
-[ "$(getprop ro.z9x.gms)" = 0 ] || die "not Lumen OS without Google"
-[ -f "$ALLOW" ] && [ -f "$R/system/etc/z9x/z9x_gapps.sh" ] || die "this Lumen OS has no Google services add-on support"
+[ "$(getprop ro.lumen.gms)" = 0 ] || die "not Lumen OS without Google"
+[ -f "$ALLOW" ] && [ -f "$R/system/etc/lumen/lumen_gapps_addon.sh" ] || die "this Lumen OS has no Google services add-on support"
 zl=$(grep "^zip=$want " "$ALLOW" | head -n 1)
 [ -n "$zl" ] || die "this zip is not in the projector's gapps_allow.txt"
 lines=$(awk -v z="zip=$want" '$1 ~ /^zip=/ { on = ($1 == z); next } on && NF == 3 && $1 !~ /^#/ { print $1, $2, $3 }' "$ALLOW")
@@ -52,14 +52,14 @@ pre)
   ;;
 fill)
   case "$cur" in _a|_b) ;; *) die "no slot suffix" ;; esac
-  [ -b "$dev" ] || { [ -n "$R" ] && [ -d "$dev" ]; } || die "no z9x_gapps$cur"
+  [ -b "$dev" ] || { [ -n "$R" ] && [ -d "$dev" ]; } || die "no lumen_gapps_addon$cur"
   got=$(sha256sum "$Z" 2>/dev/null | cut -d' ' -f1)
   [ "$got" = "$want" ] || die "the zip on the projector has sha256 '$got'"
   mkdir -p "$M" || die "mkdir $M"
   blockdev --setrw "$dev" 2>/dev/null
-  mount -t ext4 -o rw,nosuid,nodev "$dev" "$M" || die "mount z9x_gapps$cur"
+  mount -t ext4 -o rw,nosuid,nodev "$dev" "$M" || die "mount lumen_gapps_addon$cur"
   mounted=1
-  [ -z "$(ls -A "$M" | grep -vx 'lost+found')" ] || die "z9x_gapps$cur is not empty (it must be formatted first)"
+  [ -z "$(ls -A "$M" | grep -vx 'lost+found')" ] || die "lumen_gapps_addon$cur is not empty (it must be formatted first)"
   n=0
   while read -r h s p; do
     case "$p" in ''|/*|*/|*//*|*..*) die "bad path $p" ;; esac
@@ -72,8 +72,8 @@ fill)
 $lines
 EOF
   {
-    echo "# Lumen OS: Google services add-on (lumen-install gapps). z9x_gapps.sh checks it at every start"
-    echo "# against /system/etc/z9x/gapps_allow.txt: do not edit."
+    echo "# Lumen OS: Google services add-on (lumen-install gapps). lumen_gapps_addon.sh checks it at every start"
+    echo "# against /system/etc/lumen/gapps_allow.txt: do not edit."
     echo "$zl" | cut -d' ' -f1,2
     echo "$lines"
   } > "$M/MANIFEST.tmp" || die "MANIFEST"
@@ -83,7 +83,7 @@ EOF
   chown -R root:root "$M" || die "chown"
   chcon -R "u:object_r:system_file:s0" "$M" 2>/dev/null
   sync
-  umount "$M" || die "umount z9x_gapps$cur"
+  umount "$M" || die "umount lumen_gapps_addon$cur"
   mounted=0
   rmdir "$M" 2>/dev/null
   echo "OK fill $n files"

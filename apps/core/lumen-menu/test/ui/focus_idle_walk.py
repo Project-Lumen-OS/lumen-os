@@ -3,7 +3,8 @@
 """Manual focus idle walk on an EMULATOR (never a user's projector): the manual focus screen stays open without keys.
 
 Decision 2026-11-28 for every family: no idle close (stock FocusAdjust hides 3 s after the last key). The REAL
-screen of the app (core ManualFocusActivity for the gmpf families, X50 FocusActivity) is started, then no key is sent:
+screen of the app (the X50 FocusActivity; the core manual focus is an overlay window, proven on the host) is started,
+then no key is sent:
 it must still be the resumed activity at 2, 10, 20 and HOLD (default 31) seconds; then BACK must close it (its own exit
 key still works). On the old head (3 s idle close) the 10 s check is red.
 
@@ -34,7 +35,7 @@ def resumed(serial):
 
 def same(top, pkg, act):
     """True when top names exactly PACKAGE/ACTIVITY (dumpsys writes pkg/.Rel for a class inside the package): a suffix
-    test let the X50 FocusActivity check pass on the core ManualFocusActivity of another app."""
+    test let the X50 FocusActivity check pass on another app's manual focus activity."""
     p, _, a = top.partition("/")
     return p == pkg and (pkg + a if a.startswith(".") else a) == act
 

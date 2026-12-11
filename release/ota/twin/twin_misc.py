@@ -170,7 +170,7 @@ class Drill:
         os.chmod(self.m, 0o644)
         open(os.path.join(self.r, "proc", "uptime"), "w").write("12.34 5.67\n")
         self.props = {"ro.boot.slot_suffix": "_a", "ro.lumen.build_id": "lumen-twin-1.0.0-202611040000",
-                      "sys.system_server.start_count": "1", "sys.z9x.blobs": "ok"}
+                      "sys.system_server.start_count": "1", "sys.lumen.blobs": "ok"}
         self.props.update(("init.svc." + h, "running") for h in self.health)
         self.save_props()
         open(os.path.join(self.t, "procs"), "w").write("org.lumen.projector\n")
@@ -258,9 +258,9 @@ class Drill:
         before post-fs-data (kernel, first-stage mount, the PWM watchdog). -> the slot started"""
         self.load_props()
         for k in list(self.props):
-            if k.startswith(("sys.boot_completed", "sys.z9x.", "sys.powerctl")):
+            if k.startswith(("sys.boot_completed", "sys.lumen.", "sys.powerctl")):
                 del self.props[k]
-        self.props["sys.z9x.blobs"] = "ok"     # z9x_blobs (early-fs) has bound the blobs on a healthy start
+        self.props["sys.lumen.blobs"] = "ok"     # lumen_blobs (early-fs) has bound the blobs on a healthy start
         self.save_props()
         open(os.path.join(self.r, "proc", "uptime"), "w").write("12.34 5.67\n")
         open(os.path.join(self.t, "uv.log"), "w").close()
@@ -275,22 +275,22 @@ class Drill:
         n = self.gate("count")
         if n:
             self.fail("count made %d boot HAL call(s)" % n)
-        if not self.prop("sys.powerctl") and self.prop("sys.z9x.ota") == "pending":
+        if not self.prop("sys.powerctl") and self.prop("sys.lumen.ota") == "pending":
             self.gate("decide")
         if not self.prop("sys.powerctl"):
             self.gate("verifier")
-        print("   start: bootloader took %s; sys.z9x.ota=%s attempt=%s hal=%s marked=%s merge=%s powerctl=%s; misc %s"
-              % (slot, self.prop("sys.z9x.ota"), self.prop("sys.z9x.ota.attempt"), self.prop("sys.z9x.ota.hal"),
-                 self.prop("sys.z9x.ota.marked"), self.prop("sys.z9x.ota.merge"), self.prop("sys.powerctl") or "-",
+        print("   start: bootloader took %s; sys.lumen.ota=%s attempt=%s hal=%s marked=%s merge=%s powerctl=%s; misc %s"
+              % (slot, self.prop("sys.lumen.ota"), self.prop("sys.lumen.ota.attempt"), self.prop("sys.lumen.ota.hal"),
+                 self.prop("sys.lumen.ota.marked"), self.prop("sys.lumen.ota.merge"), self.prop("sys.powerctl") or "-",
                  self.state()))
         return slot
 
     def complete(self):
         self.setp("sys.boot_completed", "1")
-        if self.prop("sys.z9x.ota") == "pending":
+        if self.prop("sys.lumen.ota") == "pending":
             self.gate("health")
-        print("   boot_completed: sys.z9x.ota=%s why=%r powerctl=%s; misc %s"
-              % (self.prop("sys.z9x.ota"), self.prop("sys.z9x.ota.why"), self.prop("sys.powerctl") or "-",
+        print("   boot_completed: sys.lumen.ota=%s why=%r powerctl=%s; misc %s"
+              % (self.prop("sys.lumen.ota"), self.prop("sys.lumen.ota.why"), self.prop("sys.powerctl") or "-",
                  self.state()))
 
     def end(self):
@@ -313,11 +313,11 @@ def scenarios(d):
     d.update_engine()
     d.eq("slot b after the update", d.state().split()[1], "b=15/6/0")
     d.eq("slot started", d.boot(), "_b")
-    d.eq("sys.z9x.ota", d.prop("sys.z9x.ota"), "pending")
-    d.eq("sys.z9x.ota.hal", d.prop("sys.z9x.ota.hal"), "ok")
+    d.eq("sys.lumen.ota", d.prop("sys.lumen.ota"), "pending")
+    d.eq("sys.lumen.ota.hal", d.prop("sys.lumen.ota.hal"), "ok")
     d.eq("update_verifier", open(os.path.join(d.t, "uv.log")).read(), "")
     d.complete()
-    d.eq("sys.z9x.ota after health", d.prop("sys.z9x.ota"), "marked")
+    d.eq("sys.lumen.ota after health", d.prop("sys.lumen.ota"), "marked")
     d.eq("reboot", d.prop("sys.powerctl"), "")
     d.eq("slot b marked", d.state().split()[1].split("/")[2], "1")
     # the merge ends: libsnapshot sets the merge status back and removes the boot indicator
@@ -325,7 +325,7 @@ def scenarios(d):
     os.remove(os.path.join(d.r, "metadata", "ota", "snapshot-boot"))
     h0 = d.hal_calls()
     d.eq("slot started after the merge", d.boot(), "_b")
-    d.eq("sys.z9x.ota after the merge", d.prop("sys.z9x.ota"), "none")
+    d.eq("sys.lumen.ota after the merge", d.prop("sys.lumen.ota"), "none")
     d.eq("boot HAL calls of a normal boot", d.hal_calls() - h0, 0)
     d.eq("update_verifier on a normal boot", open(os.path.join(d.t, "uv.log")).read().strip(), "ran")
     d.end()
@@ -334,20 +334,20 @@ def scenarios(d):
     d.update_engine()
     d.eq("slot started", d.boot(), "_b")
     d.gate("watch")                       # boot_completed never comes: 48 x 10 s simulated
-    d.eq("sys.z9x.ota", d.prop("sys.z9x.ota"), "rollback")
-    d.eq("reboot", d.prop("sys.powerctl"), "reboot,z9x-ota-rollback")
-    print("   watch: sys.z9x.ota=%s powerctl=%s; misc %s" % (d.prop("sys.z9x.ota"), d.prop("sys.powerctl"), d.state()))
+    d.eq("sys.lumen.ota", d.prop("sys.lumen.ota"), "rollback")
+    d.eq("reboot", d.prop("sys.powerctl"), "reboot,lumen-ota-rollback")
+    print("   watch: sys.lumen.ota=%s powerctl=%s; misc %s" % (d.prop("sys.lumen.ota"), d.prop("sys.powerctl"), d.state()))
     d.eq("slot a active again", d.state().split()[0].split("/")[0], "a=15")
     d.end()
     print("-- rollback: the next starts of failed_boot")
     d.name = "rollback"
     d.eq("slot started", d.boot(), "_a")
-    d.eq("sys.z9x.ota", d.prop("sys.z9x.ota"), "rolledback")
+    d.eq("sys.lumen.ota", d.prop("sys.lumen.ota"), "rolledback")
     d.complete()
-    d.eq("sys.z9x.ota after boot_completed", d.prop("sys.z9x.ota"), "rolledback")
+    d.eq("sys.lumen.ota after boot_completed", d.prop("sys.lumen.ota"), "rolledback")
     h0 = d.hal_calls()
     d.eq("slot started again", d.boot(), "_a")
-    d.eq("sys.z9x.ota on the next boot", d.prop("sys.z9x.ota"), "none")
+    d.eq("sys.lumen.ota on the next boot", d.prop("sys.lumen.ota"), "none")
     d.eq("boot HAL calls of that boot", d.hal_calls() - h0, 0)
     d.end()
 
@@ -355,12 +355,12 @@ def scenarios(d):
     d.update_engine()
     for i in (1, 2, 3):
         d.eq("start %d" % i, d.boot(), "_b")
-        d.eq("attempt %d" % i, d.prop("sys.z9x.ota.attempt"), str(i))
+        d.eq("attempt %d" % i, d.prop("sys.lumen.ota.attempt"), str(i))
         d.eq("reboot after attempt %d" % i, d.prop("sys.powerctl"), "")
     d.eq("start 4", d.boot(), "_b")
-    d.eq("reboot after attempt 4", d.prop("sys.powerctl"), "reboot,z9x-ota-rollback")
+    d.eq("reboot after attempt 4", d.prop("sys.powerctl"), "reboot,lumen-ota-rollback")
     d.eq("start 5", d.boot(), "_a")
-    d.eq("sys.z9x.ota", d.prop("sys.z9x.ota"), "rolledback")
+    d.eq("sys.lumen.ota", d.prop("sys.lumen.ota"), "rolledback")
     d.end()
 
     d.begin("bootloader")
@@ -371,7 +371,7 @@ def scenarios(d):
         n += 1
     print("   the bootloader gave up on b after %d start(s) of b and started a" % n)
     d.eq("slot started after the tries ran out", d.prop("ro.boot.slot_suffix"), "_a")
-    d.eq("sys.z9x.ota", d.prop("sys.z9x.ota"), "rolledback")
+    d.eq("sys.lumen.ota", d.prop("sys.lumen.ota"), "rolledback")
     d.end()
 
 

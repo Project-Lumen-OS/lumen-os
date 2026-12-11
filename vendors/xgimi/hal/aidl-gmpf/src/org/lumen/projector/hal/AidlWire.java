@@ -148,6 +148,8 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
 
     /** int(String): GmTvManager 163 getExtDecInfo. */
     @Override public int strRetI32(GmpfCall k, String s) throws RemoteException { return proxyCall(k, o -> o.str(s), RET_I32); }
+    /** DisplayManager getLightUsageInfo: String(). */
+    @Override public String retString(GmpfCall k) throws RemoteException { return proxyCall(k, null, In::str); }
 
     /** A parcelable returned after one int argument, n int words (bool fields are int words): TV 153 getHdmiHwConfig. */
     @Override public int[] i32RetObject(GmpfCall k, int a, int n) throws RemoteException {

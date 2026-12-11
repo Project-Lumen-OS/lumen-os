@@ -6,7 +6,7 @@ import android.util.Log;
 import org.lumen.projector.ak.AkHost;
 
 /**
- * The MT9681 app's side of the one auto keystone screen (core AkScreen, AkHost): the ack on the x50-hal thread
+ * The MT9681 app's side of the one auto keystone screen (core AkScreen, AkHost): the ack on the lumen-hal thread
  * (Sequences.akShown = DisplayManager 68 uiAkDisplay), no lamp-only standby on this app, and the measured boards as the
  * pattern (the stock SystemUI of these firmwares draws ak4_bg, or the LCK steps on the short-throw models, and has the
  * 108 step). The screen's window and cards are the core's (OverlayHost, Notify), as in the other apps.

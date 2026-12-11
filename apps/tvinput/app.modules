@@ -6,5 +6,7 @@
 module    lumen-ui
 # the Lumen icon set: the Back key of the automatic switch tip (PlugTipWindow)
 module    lumen-icons
+# LegacyPrefs: the input settings file of images before the round 2 rename moves to its new name at the first start
+module    lumen-system
 file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
 file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt

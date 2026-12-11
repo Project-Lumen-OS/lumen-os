@@ -103,8 +103,11 @@ final class X50PictureRows extends X50Rows {
     /** The option Turn off Original frame rate in 3D: this model's row (X50Features.featuresOf), the motion row's calls. */
     private boolean frameOff3dRow() { return features.contains(FeatureId.PICTURE_NATIVE_FPS_OFF_3D) && env.picture != null; }
 
-    /** The option Full frame to black (beta): this model's row (a stock frame capture service, mt9681.menu.json). */
-    private boolean blackFrameRow() { return features.contains(FeatureId.PICTURE_BLACK_FRAME); }
+    /**
+     * The option Full frame to black (beta): this model's row (a stock frame capture service, mt9681.menu.json) while
+     * its Lumen Store module is installed (X50BlackFrame.served).
+     */
+    private boolean blackFrameRow() { return features.contains(FeatureId.PICTURE_BLACK_FRAME) && X50BlackFrame.served(); }
 
     /**
      * The option Dynamic laser (beta): this model's row (the frame capture and the runtime light, mt9681.menu.json) while

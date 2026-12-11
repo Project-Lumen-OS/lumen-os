@@ -77,7 +77,7 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
     }
 
     private static synchronized SafeHandler worker() {
-        if (sWorker == null) sWorker = SafeHandler.newThread("z9x-recents");
+        if (sWorker == null) sWorker = SafeHandler.newThread("lumen-recents");
         return sWorker;
     }
 

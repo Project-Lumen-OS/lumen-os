@@ -49,7 +49,7 @@ import java.util.Set;
  *  - stock XRMService did this on every top-app change from /system/media/auto_effect_pkg.json
  *    (Chinese apps only): property always, 63 only when 62 == 3, unmatched apps = no call.
  *
- * Ours (org.lumen.projector persistent process, thread "z9x-aisound"; HAL calls on "z9x-hal"):
+ * Ours (org.lumen.projector persistent process, thread "lumen-aisound"; HAL calls on "lumen-hal"):
  *  - active only while 62 == 3 (cached from our reads / writes) and the screen is on;
  *  - foreground app: UsageStatsManager ACTIVITY_RESUMED events (PACKAGE_USAGE_STATS, granted),
  *    polled every 2 s; transient windows (System UI, our own activities, the assistant, the IME)
@@ -97,7 +97,7 @@ import java.util.Set;
 public final class AiSoundEngine {
     private static final String TAG = "LumenAiSound";
     static final String PROP_PKG_MOD = "xgimi.pkg.effect.mod";
-    private static final String PREFS = "z9x_aisound";
+    private static final String PREFS = "lumen_aisound";
     private static final String KEY_LAST = "last_sub";
 
     private static final long POLL_MS = 2_000;
@@ -163,9 +163,9 @@ public final class AiSoundEngine {
      * reconnect or speaker report (the vendor restore may have replaced the sub-mode before that).
      */
     private static volatile boolean sConfirmed;
-    private static int sConnects;   // "z9x-hal" thread
+    private static int sConnects;   // "lumen-hal" thread
 
-    // "z9x-aisound" thread only
+    // "lumen-aisound" thread only
     private static String sFgPkg;
     private static long sFgSince;           // wall clock (UsageEvents timestamps)
     private static long sLastEventTs;
@@ -187,7 +187,7 @@ public final class AiSoundEngine {
         try {
             sInstalled = true;
             sApp = ctx.getApplicationContext();
-            HandlerThread t = new HandlerThread("z9x-aisound");
+            HandlerThread t = new HandlerThread("lumen-aisound");
             t.start();
             sH = new Handler(t.getLooper());
             sLast = persisted(sApp);
@@ -216,13 +216,13 @@ public final class AiSoundEngine {
                     resend("speaker path confirmed", PATH_RESEND_MS);
                 }
             });
-            Hal.addConnectedListener(() -> {                    // "z9x-hal" thread
+            Hal.addConnectedListener(() -> {                    // "lumen-hal" thread
                 if (++sConnects > 1) {
                     sConfirmed = false;                         // gmpf_main restarted: vendor restore
                     resend("HAL reconnected", WakeReapply.SCREEN_ON_MS, false);
                 }
             });
-            VendorSoundWatch.addListener(why -> {               // "z9x-sndwatch" thread
+            VendorSoundWatch.addListener(why -> {               // "lumen-sndwatch" thread
                 if (!sAiMode) return;
                 sConfirmed = false;                             // the restore may have replaced the sub-mode
                 resend(why, VENDOR_WRITE_RESEND_MS);

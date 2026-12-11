@@ -61,7 +61,7 @@ platform and hardware):
   ota_engine        update_engine, recovery-block, none
   ota_wire_id       device id in OTA metadata and manifests, never changed once shipped (none without OTA);
                     with OTA it equals installer_id
-  prop_namespace    the properties this device's image sets (ro.z9x, ro.lumen)
+  prop_namespace    the property namespace of this device's image (ro.lumen on every model since the round 2 rename)
   keys_dir          private keys, on the Mac only: under ~/.lumen-keys, never inside the tree
   certs             optional: the folder of the public certificates of those keys (platform, ota, apex/), when it
                     is not devices/<codename>/certs (tools/devices/gen_device_keys.sh)

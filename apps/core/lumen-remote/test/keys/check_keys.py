@@ -276,6 +276,68 @@ ok("Lumen Home reads the card hold flag KeyHook writes, before its tile menu", h
 ok("the key filter writes the card hold flag with the hook", "Settings.Secure.putInt(c.getContentResolver(), KeyHook.OK_HOLD, on ? 1 : 0)"
    in read("apps/core/lumen-remote/src/org/lumen/remote/keys/KeyFilter.java"))
 
+# 5. the remotes' low battery report (lumen-remote LowBattery). With weak batteries an XGIMI BT remote sends scancode 88
+#    (HID F12) right after almost every key release and now and then alone (TITAN Noir Max, 000d:3843: after 61 of 64
+#    keys in getevent -lt), the IR remote 81. Stock consumes it before any window (XgimiWindowManager: RC_LOW_BATTERY
+#    2109 logged only; an unmapped scancode = keyCode 0, consumed by XgimiWindowManagerDomestic; Z9X, HB, X50, TITAN,
+#    RS30 services.jar). On Lumen an unmapped scancode reached the window as KEYCODE_UNKNOWN and closed the manual focus
+#    overlay after every step. The replay: the user's key, then the report, through every family's layouts (the X50
+#    and RS30 images edit them with devices/g0111/image/x50_power_keys.py) and framework overlay: only the user's key may
+#    reach the window in front, the report must be a global key of the projector app.
+LOW_BATTERY = {"vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl": 88,
+               "vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl": 88,
+               "vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl": 88,
+               "vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl": 88,
+               "vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl": 88,
+               "vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl": 88,
+               "vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl": 81,
+               "devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl": 88}
+sys.path.insert(0, os.path.join(G, "devices", "g0111", "image"))
+import x50_power_keys  # noqa: E402  (the X50 / RS30 edit of the same layouts)
+
+
+def kl_map(text):
+    m = {}
+    for line in text.split("\n"):
+        w = line.split("#")[0].split()
+        if len(w) >= 3 and w[0] == "key" and w[1].isdigit():
+            m[int(w[1])] = w[2]
+    return m
+
+
+def globals_of(path, comp):
+    return set(re.findall(r'<key keyCode="KEYCODE_([A-Z0-9_]+)" component="%s"' % re.escape(comp), read(path)))
+
+
+for kl, sc in sorted(LOW_BATTERY.items()):
+    base = read(kl)
+    x50 = not kl.startswith("devices/g0058/") and os.path.basename(kl) in x50_power_keys.FILES   # the Play 6 copy: gmpf only
+    edited, problems = x50_power_keys.edit(base, os.path.basename(kl)) if x50 else (base, [])
+    ok("%s: the X50 edit takes the layout as it is (%s)" % (kl, "; ".join(problems)), not problems)
+    ok("%s: no line says the low battery report is dropped (an unmapped scancode is KEYCODE_UNKNOWN to the window)" % kl,
+       not re.search(r"(?m)^#\s*key\s+%d\s+(RC|IR)_LOW_BATTERY" % sc, base))
+    for path, comp in GLOBAL_OVERLAYS.items():
+        if kl.startswith("devices/g0058/") and "mt9681" in path:
+            continue                                            # the Play 6 image has the gmpf overlay only
+        layout = kl_map(edited if "mt9681" in path else base)
+        glob = globals_of(path, comp)
+        # the user's LEFT on the manual focus overlay, the remote's report 1 ms after the release, one report alone
+        left = min([s for s, k in layout.items() if k == "DPAD_LEFT"] or [105])
+        replay = [(left, "down"), (left, "up"), (sc, "down"), (sc, "up"), (sc, "down"), (sc, "up")]
+        to_window = []
+        for scan, what in replay:
+            key = layout.get(scan)
+            if key is None or key not in glob:
+                to_window.append("%s %s" % (key or "UNKNOWN", what))
+        ok("%s on %s: only the user's key reaches the window (%s)" % (kl, path, ", ".join(to_window)),
+           to_window == ["DPAD_LEFT down", "DPAD_LEFT up"])
+for app, first_rule in (("apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java", "Family.motorStop(ctx);"),
+                        ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java", "X50Power.key(")):
+    text = read(app)
+    at = text.find("org.lumen.remote.keys.LowBattery.take(")
+    ok("%s: the low battery report is dropped before every other rule (%s)" % (app, first_rule),
+       0 <= at < text.find(first_rule) and text.find("KeyBind.onGlobalKey(") > at)
+
 for b in bad:
     print("FAIL " + b)
 print("check_keys: %d checks, %d failed" % (n, len(bad)))

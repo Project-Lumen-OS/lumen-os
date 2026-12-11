@@ -8,14 +8,14 @@
 #   sh tools/devices/test/lumen_ota_parity.sh            under sh, dash and ksh (those present)
 #   SH=dash sh tools/devices/test/lumen_ota_parity.sh    only under that shell
 #   sh tools/devices/test/lumen_ota_parity.sh deadline_  only the scenarios whose name starts with this
-# After every step both runs must leave the same published properties (sys.z9x.ota, .attempt, .why, sys.z9x.slot,
+# After every step both runs must leave the same published properties (sys.lumen.ota, .attempt, .why, sys.lumen.slot,
 # sys.powerctl, the vbmeta flags), the same state files (attempts, no_rollback, rolledback without its date; the
-# Z9X in /metadata/z9x_ota, the fork in /metadata/lumen_ota), the same HAL state (active, marked0, marked1), the
+# Z9X in /metadata/lumen_ota_v1, the fork in /metadata/lumen_ota), the same HAL state (active, marked0, marked1), the
 # same state-changing HAL calls (markBootSuccessful, setActiveBootSlot, bootctl mark / set-active) in the same
-# order, the same update_verifier runs and the same sleeps. The fork reads the HAL more (z9x_ota_decide's probe)
-# and publishes sys.z9x.ota.hal / .marked / .merge / .active on top: those are not compared. The Z9X boot rescue
+# order, the same update_verifier runs and the same sleeps. The fork reads the HAL more (lumen_ota_decide's probe)
+# and publishes sys.lumen.ota.hal / .marked / .merge / .active on top: those are not compared. The Z9X boot rescue
 # (lumen_rescue.sh) is not run: the projectors with the fork have none (design decision). A start is count, then (the
-# fork only, as its rc trigger does) decide while pending, then verifier; ro.z9x.* settings of a scenario are
+# fork only, as its rc trigger does) decide while pending, then verifier; ro.lumen.* settings of a scenario are
 # given to the fork as ro.lumen.*. Exit status 0 only when every scenario gives the same trace.
 # Deliberate differences (DIFF below, each with its reason): the step is still run on both and compared, only with
 # the input each gate is written for.
@@ -52,13 +52,13 @@ PASS=0; FAIL=0; IMPL=; T=; R=; SD=
 # ------------------------------------------------------------------ one run of a scenario
 begin() {  # impl: fresh root as release/ota/test/run.sh begin(): slot B runs, both slots marked, a healthy system
   IMPL=$1; T=$WORK/$SCN/$1; R=$T/root
-  if [ "$IMPL" = z9x ]; then SD=$R/metadata/z9x_ota; else SD=$R/metadata/lumen_ota; fi
+  if [ "$IMPL" = z9x ]; then SD=$R/metadata/lumen_ota_v1; else SD=$R/metadata/lumen_ota; fi
   mkdir -p "$T/hal" "$R/metadata/ota" "$SD" "$R/data/system" "$R/system/bin" "$R/system/etc/lumen" "$R/proc" \
     "$R/dev/block/by-name"
   echo "12.34 5.67" > "$R/proc/uptime"
-  printf '%s\n' ro.boot.slot_suffix=_b ro.z9x.build_id=lumen-1.0.1-20261009 ro.lumen.build_id=lumen-1.0.1-20261009 \
+  printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.build_id=lumen-1.0.1-20261009 ro.lumen.build_id=lumen-1.0.1-20261009 \
     init.svc.zygote=running init.svc.surfaceflinger=running init.svc.gmpf_main=running \
-    sys.system_server.start_count=1 sys.z9x.blobs=ok > "$T/props"
+    sys.system_server.start_count=1 sys.lumen.blobs=ok > "$T/props"
   printf '%s\n' hal=aidl 'health=zygote surfaceflinger gmpf_main' lamp=gmpf_main ns=ro.lumen max_attempts=3 \
     deadline=480 health_delay=90 start_count_max=4 > "$R/system/etc/lumen/ota_gate.conf"
   echo org.lumen.projector > "$T/procs"
@@ -79,8 +79,8 @@ gate() {
 }
 prop() { Z9X_T=$T "$BIN/getprop" "$1"; }
 setp() { awk -v k="$1" 'index($0, k "=") != 1' "$T/props" > "$T/props.tmp"; printf '%s=%s\n' "$1" "$2" >> "$T/props.tmp"; mv "$T/props.tmp" "$T/props"; }
-setro() {  # ro.z9x.<x> value: the Z9X name for the Z9X gate, ro.lumen.<x> for the fork
-  setp "$1" "$2"; setp "ro.lumen.${1#ro.z9x.}" "$2"
+setro() {  # ro.lumen.<x> value: the Z9X name for the Z9X gate, ro.lumen.<x> for the fork
+  setp "$1" "$2"; setp "ro.lumen.${1#ro.lumen.}" "$2"
 }
 rebooted() { [ -n "$(prop sys.powerctl)" ]; }
 ota_to_b() { printf _a > "$R/metadata/ota/snapshot-boot"; echo 0 > "$T/hal/marked1"; echo 1 > "$T/hal/active"; echo 2 > "$T/hal/merge"; }
@@ -92,23 +92,23 @@ with_bootctl() {
   chmod 755 "$R/system/bin/bootctl"
 }
 new_boot() {
-  grep -v -e '^sys\.boot_completed=' -e '^sys\.z9x\.' -e '^sys\.powerctl=' "$T/props" > "$T/props.tmp"
+  grep -v -e '^sys\.boot_completed=' -e '^sys\.lumen\.' -e '^sys\.powerctl=' "$T/props" > "$T/props.tmp"
   mv "$T/props.tmp" "$T/props"
   : > "$T/uv.log"
 }
 boot() {
   new_boot
   gate count
-  if ! rebooted && [ "$IMPL" = lumen ] && [ "$(prop sys.z9x.ota)" = pending ]; then gate decide; fi
+  if ! rebooted && [ "$IMPL" = lumen ] && [ "$(prop sys.lumen.ota)" = pending ]; then gate decide; fi
   rebooted || gate verifier
   trace boot
 }
-complete() { setp sys.boot_completed 1; [ "$(prop sys.z9x.ota)" = pending ] && gate health; trace complete; }
+complete() { setp sys.boot_completed 1; [ "$(prop sys.lumen.ota)" = pending ] && gate health; trace complete; }
 switch_slot() { setp ro.boot.slot_suffix "_$1"; if [ "$1" = a ]; then echo 0 > "$T/hal/current"; else echo 1 > "$T/hal/current"; fi; }
 st() { printf '%s\n' "$2" > "$SD/$1"; }      # a state file of the gate under test
 trace() {  # step: the comparable state after it
   STEP=$((STEP + 1))
-  p=; for k in sys.z9x.ota sys.z9x.ota.attempt sys.z9x.ota.why sys.z9x.slot sys.powerctl sys.z9x.vbmeta_other.flags sys.z9x.vbmeta_cur.flags; do
+  p=; for k in sys.lumen.ota sys.lumen.ota.attempt sys.lumen.ota.why sys.lumen.slot sys.powerctl sys.lumen.vbmeta_other.flags sys.lumen.vbmeta_cur.flags; do
     p="$p $k=$(prop $k)"
   done
   f=; for n in attempts no_rollback rolledback; do
@@ -129,13 +129,13 @@ sc_info_vbmeta() {
   printf 'XXXX' > "$R/dev/block/by-name/vbmeta_b"
   gate info
 }
-sc_kill_switch() { ota_to_b; setro ro.z9x.ota.gate 0; boot; }
+sc_kill_switch() { ota_to_b; setro ro.lumen.ota.gate 0; boot; }
 sc_ota_vold_marks_first() { ota_to_b; boot; echo 1 > "$T/hal/marked1"; echo 3 > "$T/hal/merge"; complete; }
 sc_ota_vold_marks_unhealthy() { ota_to_b; boot; echo 1 > "$T/hal/marked1"; echo 0 > "$T/hal/merge"; setp init.svc.gmpf_main stopped; complete; }
 sc_ota_unmarked_healthy_mark() { ota_to_b; boot; complete; }
 sc_ota_unmarked_unhealthy_rollback() { ota_to_b; boot; setp sys.system_server.start_count 3; complete; switch_slot a; boot; }
 sc_ota_4th_attempt_rollback() { ota_to_b; boot; boot; boot; boot; switch_slot a; boot; complete; }
-sc_test_fail_drill() { ota_to_b; setro ro.z9x.ota.test_fail 1; boot; }
+sc_test_fail_drill() { ota_to_b; setro ro.lumen.ota.test_fail 1; boot; }
 sc_mark_request() { ota_to_b; boot; gate mark; }
 sc_restart_during_merge() { ota_to_b; echo 1 > "$T/hal/marked1"; echo 3 > "$T/hal/merge"; boot; }
 sc_deadline_rollback() { ota_to_b; boot; gate watch; }
@@ -178,7 +178,7 @@ for SCN in $SCENARIOS; do
   for i in z9x lumen; do
     [ ! -s "$WORK/$SCN/$i/out" ] || bad="$bad; $i printed: $(head -3 "$WORK/$SCN/$i/out" | tr '\n' ' ')"
   done
-  grep -q 'sys\.z9x\.slot=_' "$WORK/$SCN/z9x/trace" 2>/dev/null || bad="$bad; the Z9X gate published nothing (stubs?)"
+  grep -q 'sys\.lumen\.slot=_' "$WORK/$SCN/z9x/trace" 2>/dev/null || bad="$bad; the Z9X gate published nothing (stubs?)"
   if ! cmp -s "$WORK/$SCN/z9x/trace" "$WORK/$SCN/lumen/trace"; then
     bad="$bad; traces differ"
   fi

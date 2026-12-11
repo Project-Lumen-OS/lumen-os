@@ -112,7 +112,7 @@ public final class App extends Application {
 
     public synchronized Handler io() {
         if (mIo == null) {
-            mIoThread = new HandlerThread("z9x-home-io", Process.THREAD_PRIORITY_BACKGROUND
+            mIoThread = new HandlerThread("lumen-home-io", Process.THREAD_PRIORITY_BACKGROUND
                     + Process.THREAD_PRIORITY_MORE_FAVORABLE);
             mIoThread.start();
             mIo = new Handler(mIoThread.getLooper());

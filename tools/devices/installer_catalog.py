@@ -159,8 +159,8 @@ HANDOVER = ("/system/priv-app/LumenDsuInstall/LumenDsuInstall.apk", "/system/etc
 # image paths of the reader that gives a trial the projector's own vendor files (newest first): the shared one
 # (release/ota/image/lumen_blobs.sh with its model settings), the X50 family's before it
 STOCK_READERS = (
-    ("system/etc/z9x/blobs.conf", "shared reader"),
-    ("system/etc/z9x/blobs_stock_dsu.sh", "x50 reader"),
+    ("system/etc/lumen/blobs.conf", "shared reader"),
+    ("system/etc/lumen/blobs_stock_dsu.sh", "x50 reader"),
 )
 READERS = "readers.json"
 # the build.prop files of an image in the order init reads them: the last ro.lumen.models wins (the HB writes it into

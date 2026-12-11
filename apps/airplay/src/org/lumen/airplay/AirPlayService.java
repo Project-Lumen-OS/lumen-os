@@ -971,7 +971,7 @@ public final class AirPlayService extends Service {
         if (multicastLock != null) return;
         try {
             WifiManager wm = getSystemService(WifiManager.class);
-            multicastLock = wm.createMulticastLock("z9x-airplay-mdns");
+            multicastLock = wm.createMulticastLock("lumen-airplay-mdns");
             multicastLock.setReferenceCounted(false);
             multicastLock.acquire();
         } catch (Throwable t) {

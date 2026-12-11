@@ -160,6 +160,7 @@ final class HalCodes {
     static final int GMPF2_GET_CURRENT_ZOOM_LIMIT_STEP = 13;          // GetCurrentZoomLimitStep  W= R=
     static final int GMPF2_SET_OPTICAL_ZOOM_LIMIT_STEP = 14;          // SetOpticalZoomLimitStep  W=writeInt32 R=readInt32
     static final int GMPF2_SET_KST_PREPARE = 18;                      // setKstPrepare  W=writeBool,writeInt32 R=readBool
+    static final int GMPF2_GET_LIGHT_USAGE_INFO = 27;                 // getLightUsageInfo  W= R=readString
     static final int GMPF2_GET_DYNAMIC_BLACK_TYPE = 29;               // getDynamicBlackType  W= R=readInt32
     static final int GMPF2_SET_DYNAMIC_BLACK_TYPE = 31;               // setDynamicBlackType  W=writeInt32 R=readBool
     static final int GMPF2_SET_SCREEN_ON_OFF_WITH_ACTION = 35;        // setScreenOnOffWithAction  W=writeBool,writeInt32 R=readBool
@@ -172,6 +173,7 @@ final class HalCodes {
     static final int GMPF2_SET_GAME_MODE_STATE = 57;                  // setGameModeState  W=writeInt32 R=readBool
     static final int GMPF2_GET_POWER_ON_AF_USE_DISTANCE = 90;         // getPowerOnAFUseDistance  W= R=readBool
     static final int GMPF2_SET_POWER_ON_AF_USE_DISTANCE = 91;         // setPowerOnAFUseDistance  W=writeBool R=readBool
+    static final int GMPF2_GET_MACHINE_USAGE_TIME = 108;              // getMachineUsageTime  W=writeInt32 R=readInt32
     static final int GMPF2_SET_PUSH_PULL_SCREEN_STATE = 194;          // setPushPullScreenState  W=writeInt32 R=readBool
     static final int GMPF2_GET_SCREEN_ROTATION_INFO = 199;            // getScreenRotationInfo  W= R=
     static final int GMPF2_SET_PUSH_PULL_SCREEN_ON_OFF = 201;         // setPushPullScreenOnOff  W=writeBool R=readBool

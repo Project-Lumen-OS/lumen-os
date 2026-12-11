@@ -4,7 +4,7 @@
      of the install blocks of the boot gate and the build checks (Preflight.slotState, probe, storage). The rest
      of the strings come from apps/Z9xUpdater. Translations in res/values-*/strings_lumen_ota.xml, written by us
      (clean-room).
-     blk_hal: %1$s = the gate's reason (sys.z9x.ota.hal after "bad:").
+     blk_hal: %1$s = the gate's reason (sys.lumen.ota.hal after "bad:").
      blk_probe: %1$s = setprop refused, no answer, timeout or interrupted (English, like the gate's reasons).
      blk_active and blk_partitions name no technical detail (plain words for people): the reason of the block
      (the slot the boot HAL starts next, the bad partition list entry) goes to the log only.

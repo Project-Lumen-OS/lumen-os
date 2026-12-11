@@ -68,7 +68,7 @@ public final class X50SetupBridge extends SetupBridge {
                     } finally {
                         KST_RUNNING.set(false);
                     }
-                }, "x50-bridge-kst").start();
+                }, "lumen-bridge-kst").start();
                 return ok();
             }
             case "kst_fit":

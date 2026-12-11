@@ -1790,6 +1790,13 @@ public final class EyeGuardTest {
                 && !GmpfModel.ruleOf("G0111").accepted(GmpfHash.X50_V1338, "") && !GmpfModel.ruleOf("G0111").accepted(GmpfHash.X50_V1254, "v1.3.38")
                 && GmpfModel.ruleOf("G0111").accepted(GmpfHash.X50, "v1.3.38") && !GmpfModel.ruleOf("G0155").accepted(GmpfHash.X50_V1338, "v1.3.38")
                 && GmpfModel.ruleOf("H0062").accepted(GmpfHash.X50_V1338, "v1.3.38") && !GmpfModel.ruleOf("H0062").accepted(GmpfHash.X50_V1338, "v1.2.99"));
+        // the TITAN overseas v1.3.44 (stock analysis): its own hash, only through the TITAN rule on v1.3.44
+        ok("GmpfHash: the TITAN v1.3.44 hash only on the TITAN v1.3.44",
+                hashes.contains("TITAN_V1344 = \"5eae3414edfad2e275214353aac2a3de4093d9bd\";")
+                && GmpfModel.ruleOf("H0063").accepted(GmpfHash.TITAN_V1344, "v1.3.44") && GmpfModel.ruleOf("H0061").accepted(GmpfHash.TITAN_V1344, "v1.3.44")
+                && !GmpfModel.ruleOf("H0063").accepted(GmpfHash.TITAN_V1344, "v1.3.38") && !GmpfModel.ruleOf("G0111").accepted(GmpfHash.TITAN_V1344, "v1.3.44"));
+        ok("test/run.sh checks the allow list against the TITAN v1.3.44 code table too",
+                read(new File(app, "test/run.sh")).contains("--codes \"$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv\""));
         String codes1338 = read(new File(devices, "g0111/research/aidl_codes_v1338.tsv"));
         ok("aidl_codes_v1338: the v1.3.38 hash", codes1338.contains("Interface hash dda0c216eced6e8f14cbda50c8d2156a5de168f5"));
         ok("test/run.sh checks the allow list against the v1.3.38 code table too",
@@ -1845,7 +1852,7 @@ public final class EyeGuardTest {
                         && !watch.contains("!d.equals(lastArmed)"));
         ok("Watch: blank flag passed to Enforce", watch.contains("Enforce.run(screen, st.blank)"));
         ok("Watch: the stub's state and the eye card wired (RS30 Lumen card)",
-                watch.contains("SystemProperties.get(\"sys.z9x.nui\", \"\"), booted)")
+                watch.contains("SystemProperties.get(\"sys.lumen.nui_fifo\", \"\"), booted)")
                         && watch.contains("personCard.step(s, SystemProperties.get(PersonCard.PROP, \"\"), guard.blanked(), d != null && d.off())")
                         && watch.contains("if (card != null) showCard(card);")
                         && watch.contains("CoverActivity.say(on ? app.getString(R.string.eye_person) : null)"));

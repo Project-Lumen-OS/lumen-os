@@ -32,7 +32,7 @@ key 139        TV_MEDIA_CONTEXT_MENU  # XGIMI: MENU = the gear held (the remote 
 key 63         SEARCH WAKE  # XGIMI: F5 = voice key (audio streams only while held) -> Google Assistant via org.lumen.projector
 key 64         SETTINGS  # XGIMI: MOVE_HOME; gear -> org.lumen.projector quick panel (short) / TvSettings (long)
 # key 65       STEM_1  (dropped: STEM_1 is a wake key by itself (KeyEvent.isWakeKey); meaning unknown)
-# key 88       RC_LOW_BATTERY  (dropped: remote low-battery report, not a key)
+key 88         TV_DATA_SERVICE  # XGIMI: RC_LOW_BATTERY; the remote's low battery report, not a key: a global key the projector app drops (stock consumes it before any app)
 # key 185      SECONDARY_POWER  (not mapped yet: stock XgimiWindowManager handles it (2130) exactly
 #   like KPPOWER (2100): wake from sleep, swallow the waking press. Not mapped blindly: if one press
 #   sends both the main power scancode and 185, Android has no stock-like dedupe and one press would

@@ -15,6 +15,9 @@
     <string name="lumen_about_platform">Platforma MediaTek</string>
     <string name="lumen_about_remote">Pilot</string>
     <string name="lumen_about_wifi">Wi-Fi</string>
+    <string name="lumen_about_projector_hours">Godziny pracy projektora</string>
+    <string name="lumen_about_light_hours">Godziny pracy źródła światła</string>
+    <string name="lumen_about_hours">%1$s h</string>
     <string name="lumen_about_back">Powrót do systemu XGIMI</string>
     <string name="lumen_about_back_summary_file">Plik na pendrive: %1$s</string>
     <string name="lumen_about_back_summary">Za pomocą pendrive’a odzyskiwania XGIMI</string>

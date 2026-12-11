@@ -44,7 +44,7 @@ import org.lumen.ui.theme.Ui;
  * stops, Zoom.close (autoFocus(47) after an optical change, zoomFinish(0), setKstPrepare(false, 2)), LensHold.hide
  * (setKstPrepare(false, 1)), 147(0). Not sent (README.md, design notes): the stock close's generateLogoByTrapezoid(0)
  * (DisplayManager 56, a REVIEW row), the data reporter reads and the vendor.mstar.osd.manualkeystone property.
- * All HAL work runs in key order on the thread "x50-lens"; a plain activity, so the eye-protection cover stays above.
+ * All HAL work runs in key order on the thread "lumen-lens"; a plain activity, so the eye-protection cover stays above.
  * A Lumen tool screen (ToolActivity, org.lumen.menu.KeyTools): the held gear is the stock MENU (the X50 remote sends
  * MENU for a held gear), a short gear does nothing (never the quick menu over the lens).
  */
@@ -64,7 +64,7 @@ public final class LensActivity extends ToolActivity {
     private static int sRetries;
 
     static {
-        HandlerThread t = new HandlerThread("x50-lens");
+        HandlerThread t = new HandlerThread("lumen-lens");
         t.start();
         H = new Handler(t.getLooper());
     }
@@ -291,6 +291,39 @@ public final class LensActivity extends ToolActivity {
         status.setText(R.string.done);
     }
 
+    // ------------------------------------------------------------------ the network API's steps (DirectLens)
+
+    /**
+     * The network API's zoom or lens shift steps (X50Menu.AndroidSide.lensStep): DirectLens over this screen's engines
+     * on its thread, after any queued screen work; blocks the caller (never the main thread) until the close went out.
+     */
+    static org.lumen.menu.ProjectorFeatures.Result direct(String motor, String dir, int steps) {
+        java.util.concurrent.atomic.AtomicReference<org.lumen.menu.ProjectorFeatures.Result> got =
+                new java.util.concurrent.atomic.AtomicReference<>(org.lumen.menu.ProjectorFeatures.Result.failed(null));
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        H.post(() -> {
+            try {
+                DirectLens d = new DirectLens(HAL, ZOOM, SCREEN, LENS, org.lumen.menu.LensPulse.THREAD);
+                got.set(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM.equals(motor) ? d.zoom(dir, steps) : d.shift(dir, steps));
+                Log.i(App.TAG, "lens " + motor + " " + dir + " x" + steps + ": " + got.get()
+                        + (d.problems().isEmpty() ? "" : " " + d.problems()));
+            } catch (RuntimeException e) {
+                Log.w(App.TAG, "lens " + motor + " " + dir + ": " + e);
+            } finally {
+                done.countDown();
+            }
+        });
+        try {
+            done.await(DIRECT_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return got.get();
+    }
+
+    /** The longest a step call waits for the screen's thread: ten zoom presses and the close with its autofocus. */
+    static final long DIRECT_WAIT_MS = 30_000;
+
     // ------------------------------------------------------------------ lens shift motor (as Focuser)
 
     private static void press(LensKey k) {
@@ -371,7 +404,7 @@ public final class LensActivity extends ToolActivity {
     }
 
     /**
-     * On "x50-lens": where the lens shift stands (98 horizontal, then vertical) and the put mode that orients it, drawn
+     * On "lumen-lens": where the lens shift stands (98 horizontal, then vertical) and the put mode that orients it, drawn
      * by the range picture; again {@link #SHIFT_READ_MS} later while the lens still moves. A failed read draws the
      * centre without ends (ShiftRange.UNKNOWN).
      */

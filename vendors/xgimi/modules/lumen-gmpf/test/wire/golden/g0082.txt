@@ -3174,6 +3174,30 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 180 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C lightUsageInfo()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 1
+C lightUsageInfo()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 0
+C lightUsageInfo()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 400
+C lightUsageInfo()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 5
+C machineMinutes()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 1
+C machineMinutes()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 0
+C machineMinutes()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 400
+C machineMinutes()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 5
 C manualFocus(ManualFocus)(ENTER) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 300 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:17
   = null
@@ -3327,13 +3351,13 @@ C resetPicture(PictureReset)(null) s0
 C resetPicture(PictureReset)(null) s2
   ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
 C restoreEyeProtectionScreen()() s0
-  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C restoreEyeProtectionScreen()() s1
-  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C restoreEyeProtectionScreen()() s2
-  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C restoreEyeProtectionScreen()() s3
-  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C rotateScreen(boolean,float)(false,0.0) s0
   ! IllegalArgumentException: rotation step 0.0
 C rotateScreen(boolean,float)(false,0.0) s2
@@ -5245,13 +5269,13 @@ C setElderColorTone(boolean)(true) s0
 C setElderColorTone(boolean)(true) s2
   ! RemoteException: setElderColorTone: not on the Z9X, nothing sent
 C setEyeProtection(boolean)(false) s0
-  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setEyeProtection(boolean)(false) s2
-  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setEyeProtection(boolean)(true) s0
-  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setEyeProtection(boolean)(true) s2
-  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setFocusListener()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 306 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
   = null
@@ -10567,9 +10591,9 @@ C uiAkDisplay(int)(20000) s0
 C uiAkDisplay(int)(20000) s2
   ! IllegalArgumentException: uiAkDisplay: type 20000 is not an AK ack type
 C uiHeartBeatDo(String)(NativeUIWatch) s0
-  ! NuiNotReadyException: IGmpf 114 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 114 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C uiHeartBeatDo(String)(NativeUIWatch) s2
-  ! NuiNotReadyException: IGmpf 114 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: IGmpf 114 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C uiHeartBeatDo(String)(bad name) s0
   ! IllegalArgumentException: bad watchdog name: bad name
 C uiHeartBeatDo(String)(bad name) s2
@@ -14109,6 +14133,30 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 180 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C lightUsageInfo()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 1
+C lightUsageInfo()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 0
+C lightUsageInfo()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 400
+C lightUsageInfo()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 27 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 5
+C machineMinutes()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 1
+C machineMinutes()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 0
+C machineMinutes()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 400
+C machineMinutes()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 108 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
+  = 5
 C manualFocus(ManualFocus)(ENTER) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 300 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:17
   = null

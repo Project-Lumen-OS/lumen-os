@@ -77,7 +77,7 @@ public final class MenuActivity extends Activity {
     static final long AK_NOTICE_MS = 10_000;
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "x50-menu-hal"));
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-menu-hal"));
     private final AtomicBoolean stepping = new AtomicBoolean();
     private final Map<MenuRow, TextView> values = new EnumMap<>(MenuRow.class);
     private final Map<MenuRow, View> views = new EnumMap<>(MenuRow.class);

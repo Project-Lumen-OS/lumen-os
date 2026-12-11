@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">Niskie opóźnienie</string>
     <string name="game_hfr_consoles">120 Hz dla konsol</string>
     <string name="game_unavailable">Ustawienia gier są niedostępne na tym wejściu</string>
+    <string name="game_picture_lag">W tym trybie obrazu przetwarzanie gry jest wyłączone, więc opóźnienie wejścia jest większe. Aby uzyskać najmniejsze opóźnienie, wybierz obraz gry w menu gry.</string>
 </resources>

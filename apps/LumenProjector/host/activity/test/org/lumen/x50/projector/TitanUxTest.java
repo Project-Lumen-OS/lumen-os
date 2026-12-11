@@ -36,6 +36,9 @@ public final class TitanUxTest {
             keepContrast(m, "");
         }
         for (String m : new String[]{"H0063", "G0111"}) keepContrast(m, DynamicBlackTest.V1338);   // with the black level
+        // the TITAN overseas v1.3.44: the v1.3.38 rows, but its picture database dropped the vendor link tone mapping ->
+        // AI contrast (devices/_menu/stock_pq_hold.tsv dtm_ai no)
+        for (String m : new String[]{"H0061", "H0062", "H0063"}) keepContrast(m, DynamicBlackTest.V1344);
         keepTriggers();
         for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170", "G0114", "G0109", "G0104"}) {
             dbleOff3d(m, "");
@@ -78,7 +81,50 @@ public final class TitanUxTest {
             dynamicLight(m);
             dynamicLightModule(m);
         }
+        // after Dynamic laser: the Full frame to black module's reads come last in the golden
+        for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170", "G0171", "G0114", "G0115",
+                "G0124", "G0125", "G0109", "G0110", "G0104"}) {
+            blackFrameModule(m);
+        }
+        vssBuffer();
         CHECK.done();
+    }
+
+    /**
+     * The heap rule of the stock gralloc on every MT9681 line (android.hardware.graphics.allocator-V1-arm.so in vendor lib
+     * and lib64 hw,
+     * disassembled: 64-bit X50 / TITAN 1.2.99 sha ed738945 and 1.3.38 sha 64152bc2 at 0x37f84, 32-bit RS30 old / 3.5,
+     * G0170, G0171, MIRA sha 44f736a4 at 0x2a6e0, the same branches): protected = system-uncached; vendor bit 58 =
+     * mtk_nullmem_1; the composer (0x800), framebuffer (0x1000) or cube-map / video-decoder bit = MediaTek's IOMMU heap
+     * mtk_mali_gop (CPU read often) or mtk_mali_gop_uncached; else system or system-uncached.
+     */
+    static String stockGrallocHeap(long usage) {
+        long u = usage | ((usage << 3) & 0x2000000L);
+        boolean often = (usage & 0xfL) == 3;
+        if ((usage & 0x4000L) != 0) return "system-uncached";
+        if ((usage & (1L << 58)) != 0) return "mtk_nullmem_1";
+        if ((u & (0x1000L | 0x2000000L | 0x800L)) != 0) return often ? "mtk_mali_gop" : "mtk_mali_gop_uncached";
+        return often ? "system" : "system-uncached";
+    }
+
+    /**
+     * B3 (TITAN Noir beta22: Full frame to black never dims, every capture "MDIOMMU_IOC_GETIOVA failed"): the frame
+     * buffer must land in a heap of MediaTek's IOMMU (mtk_*), as the stock client's mtk_dip_capture_uncached, and the
+     * capture refuses a buffer the stock gralloc put into an AOSP heap instead of failing every frame.
+     */
+    static void vssBuffer() {
+        long beta22 = 0x2L | 0x100L;                       // HardwareBuffer CPU_READ_RARELY | GPU_SAMPLED_IMAGE
+        ok("vss buffer: the beta22 usage went to system-uncached (the IOMMU refuses it)",
+                "system-uncached".equals(stockGrallocHeap(beta22)));
+        ok("vss buffer: the capture usage lands in MediaTek's uncached IOMMU heap",
+                "mtk_mali_gop_uncached".equals(stockGrallocHeap(VssBuffer.USAGE)));
+        ok("vss buffer: the heap is read from fdinfo (name first, else the exporter)",
+                "system-uncached".equals(VssBuffer.heapOf("pos:\t0\nflags:\t02\nsize:\t921600\ncount:\t1\nexp_name:\tsystem-uncached\n"))
+                && "mtk_mali_gop_uncached".equals(VssBuffer.heapOf("size:\t921600\nexp_name:\tmtk_iommu\nname:\tmtk_mali_gop_uncached\n"))
+                && VssBuffer.heapOf("size:\t1\n") == null && VssBuffer.heapOf(null) == null);
+        ok("vss buffer: an AOSP heap is refused, an MTK or unknown heap is tried",
+                VssBuffer.plainHeap("system-uncached") && VssBuffer.plainHeap("system")
+                && !VssBuffer.plainHeap("mtk_mali_gop_uncached") && !VssBuffer.plainHeap(null));
     }
 
     /** Keep.across and Keep.resend on their own. */
@@ -167,7 +213,8 @@ public final class TitanUxTest {
         r.hal.black = 0;
         pic.ai = 0;
         pic.onRbe = () -> r.hal.black = pic.rbe;                  // rainbow_reduction_status -> dynamic_black_sw
-        pro.onHdrMapping = () -> pic.ai = pro.hdrMapping;          // hdr_dy_tone -> ai_contrast_sw
+        boolean link = !DynamicBlackTest.V1344.equals(firmware);  // v1.3.44: settings_t_chain rows 29 / 30 gone
+        pro.onHdrMapping = link ? () -> pic.ai = pro.hdrMapping : null;   // hdr_dy_tone -> ai_contrast_sw
         r.hal.log.clear();
         pic.log.clear();
         if (impl.contains(FeatureId.PICTURE_ANTI_RBE) && black) {
@@ -175,6 +222,16 @@ public final class TitanUxTest {
             ok(at + "option off: rainbow reduction on leaves the vendor's dynamic black on, no 172 from Lumen",
                     r.hal.black == 1 && !has(r.hal.log, "setDynamicBlackType"));
             r.set(FeatureId.PICTURE_ANTI_RBE, "off");
+        }
+        if (!link && impl.contains(FeatureId.PICTURE_HDR_MAPPING) && ai) {
+            pro.hdrType = 1;
+            pro.hdrMapping = 0;
+            pic.log.clear();
+            r.set(FeatureId.PICTURE_HDR_MAPPING, "on");
+            ok(at + "option off: tone mapping on leaves the AI contrast as it is (no vendor link), no 156 from Lumen",
+                    pro.hdrMapping == 1 && pic.ai == 0 && !has(pic.log, "toggleAIContrast"));
+            r.set(FeatureId.PICTURE_HDR_MAPPING, "off");
+            pro.hdrType = 0;
         }
         r.hal.log.clear();
         pic.log.clear();
@@ -309,8 +366,9 @@ public final class TitanUxTest {
             pic.ai = 0;
             pic.log.clear();
             boolean done = r.set(FeatureId.PICTURE_HDR_MAPPING, "on").kind == ResultKind.DONE;
-            ok(at + "option on: tone mapping on keeps the AI contrast off (156(0,0) after 174, 157 read back)", done
-                    && pro.hdrMapping == 1 && pic.ai == 0 && has(pic.log, "toggleAIContrast(0,0)"));
+            ok(at + (link ? "option on: tone mapping on keeps the AI contrast off (156(0,0) after 174, 157 read back)"
+                    : "option on: tone mapping on, the AI contrast stays off by itself (no vendor link): 157 read back, no 156"),
+                    done && pro.hdrMapping == 1 && pic.ai == 0 && has(pic.log, "toggleAIContrast(0,0)") == link);
             pro.hdrMapping = 1;
             pic.ai = 0;
             r.hdmi.onGameState = () -> pro.hdrMapping = 0;            // the vendor drops the tone mapping on the switch
@@ -762,41 +820,105 @@ public final class TitanUxTest {
      * (X50PictureRows.rbeOff3dRow guards the write as it guards the read).
      */
     /**
-     * The module capabilities of the family (X50ModuleCaps, for the ClipGuard Store module): the frame level of the
-     * brightest 0.05 %, a DBLE lease that is taken once, renewed by calls, refused while Dynamic laser holds DBLE, and
-     * ends by itself (capture closed, DBLE back) when the client stops calling or dies.
+     * The module capabilities of the family (X50ModuleCaps, Lumen Core's "frames" and "dble" for the Store modules): ONE
+     * capture for every module; "lit" captures a frame for Turn off light on black frames and renews its light lease;
+     * "stats" of Dynamic laser is that frame's while the lit client captures, a frame of its own otherwise; "level" (the
+     * brightest 0.05 %, ClipGuard); the capture closes with its last client (close or the lease); a DBLE lease that is
+     * taken once, renewed by calls, refused while Dynamic laser holds DBLE, and ends by itself or when the client dies.
      */
     static void moduleCaps() throws Exception {
         long[] now = {0};
         java.util.List<String> log = new java.util.ArrayList<>();
+        java.util.List<Object> renewed = new java.util.ArrayList<>();
         boolean[] busy = {false};
-        org.lumen.aipq.DynamicLightRun.Frames frames = new org.lumen.aipq.DynamicLightRun.Frames() {
+        long[] took = {0}, dbleTook = {0};
+        X50ModuleCaps.Capture capture = new X50ModuleCaps.Capture() {
+            org.lumen.aipq.FrameStats last;
+            long at;
+
             @Override public boolean open() { log.add("open"); return true; }
 
-            @Override public org.lumen.aipq.FrameStats next() { return org.lumen.aipq.FrameStats.flat(250, 10); }
+            @Override public int next(int black, int noiseMax, int allow) {
+                log.add("capture " + black);
+                now[0] += took[0];
+                last = org.lumen.aipq.FrameStats.flat(250, 10);
+                at = now[0];
+                return 7;
+            }
+
+            @Override public void wantStats(int bar, int subtitle) {}
+
+            @Override public org.lumen.aipq.FrameStats lastStats(long t, long maxAge) {
+                return last != null && t - at <= maxAge ? last : null;
+            }
 
             @Override public void close() { log.add("close"); }
+
+            @Override public int width() { return 640; }
+
+            @Override public int height() { return 360; }
         };
-        X50ModuleCaps c = new X50ModuleCaps(frames, new X50ModuleCaps.Dble() {
-            @Override public void off() { log.add("dble off"); }
+        X50ModuleCaps c = new X50ModuleCaps(capture, new X50ModuleCaps.Dble() {
+            @Override public void off() { log.add("dble off"); now[0] += dbleTook[0]; }
 
             @Override public void back() { log.add("dble back"); }
 
             @Override public boolean busy() { return busy[0]; }
-        }, Runnable::run, () -> now[0]);
+        }, Runnable::run, () -> now[0], renewed::add, () -> false);
         ok("module caps: frames.level = the brightest 0.05 % (a flat 250: its bin)",
-                Integer.valueOf(252).equals(c.frames("level").get("level")) && log.equals(java.util.List.of("open")));
-        ok("module caps: an unknown verb is no verb", c.frames("other") == null);
-        ok("module caps: dble.off takes DBLE off once", Boolean.FALSE.equals(c.dble("off").get("busy"))
+                Integer.valueOf(252).equals(c.frames("level", null, "clipguard").get("level"))
+                        && log.equals(java.util.List.of("open", "capture 16")));
+        ok("module caps: an unknown verb is no verb", c.frames("other", null, "x") == null);
+        ok("module caps: every capture is numbered: a second level call = frame 2",
+                Long.valueOf(2).equals(c.frames("level", null, "clipguard").get("seq")));
+        log.clear();
+        java.util.Map<String, Object> lit = c.frames("lit", java.util.Map.of("black", 8, "noise_max", 32, "allowance", 100), "fftb");
+        ok("module caps: lit captures a frame with the module's black level, renews its light lease",
+                Integer.valueOf(7).equals(lit.get("lit")) && Boolean.FALSE.equals(lit.get("user_off"))
+                        && log.equals(java.util.List.of("capture 8")) && renewed.contains("fftb"));
+        now[0] = 100;
+        java.util.Map<String, Object> st = c.frames("stats", null, "dl");
+        ok("module caps: stats while lit captures = that frame's, no second capture", log.size() == 1
+                && Integer.valueOf(250).equals(st.get("mean")) && st.get("hist") instanceof int[]);
+        ok("module caps: stats per frame: the lit frame's number, its age (100 ms), the peak = DBLE's brightest 0.05 %",
+                Long.valueOf(3).equals(st.get("seq")) && Integer.valueOf(100).equals(st.get("age_ms"))
+                        && Integer.valueOf(252).equals(st.get("peak")) && Integer.valueOf(0).equals(st.get("capture_ms")));
+        java.util.Map<String, Object> again = c.frames("stats", null, "cg");
+        ok("module caps: a second reader of the same frame gets the same number (a module counts each frame once)",
+                Long.valueOf(3).equals(again.get("seq")) && log.size() == 1);
+        now[0] = 500;
+        took[0] = 12;
+        java.util.Map<String, Object> own = c.frames("stats", null, "dl");
+        took[0] = 0;
+        ok("module caps: stats with lit idle past 300 ms = a frame of its own", log.size() == 2);
+        ok("module caps: its own frame: the next number, what the capture took (12 ms), age 0",
+                Long.valueOf(4).equals(own.get("seq")) && Integer.valueOf(12).equals(own.get("capture_ms"))
+                        && Integer.valueOf(0).equals(own.get("age_ms")));
+        c.closeFor("fftb");
+        c.closeFor("clipguard");
+        c.closeFor("cg");
+        ok("module caps: the capture stays while a client is left", !log.contains("close") && c.capturing());
+        c.closeFor("dl");
+        ok("module caps: the last client closes it", log.contains("close") && !c.capturing());
+        log.clear();
+        now[0] = 1000;
+        c.frames("lit", null, "fftb");
+        now[0] = 4100;
+        c.tick();
+        ok("module caps: a client silent over 3 s is dropped, the capture closes", log.contains("close") && !c.capturing());
+        dbleTook[0] = 7;
+        java.util.Map<String, Object> d = c.dble("off");
+        dbleTook[0] = 0;
+        ok("module caps: dble.off takes DBLE off once", Boolean.FALSE.equals(d.get("busy"))
                 && log.get(log.size() - 1).equals("dble off"));
-        now[0] = 2000;
+        ok("module caps: dble answers what the vendor's DBLE call took (7 ms)", Integer.valueOf(7).equals(d.get("dble_ms")));
+        now[0] = 6000;
         c.dble("off");
         ok("module caps: a renewal sends nothing", log.stream().filter("dble off"::equals).count() == 1);
-        now[0] = 4500;
+        now[0] = 8500;
         c.tick();
-        ok("module caps: a lease renewed 2.5 s ago holds, the idle capture closes", c.held() && !c.capturing()
-                && log.contains("close"));
-        now[0] = 5100;
+        ok("module caps: a lease renewed 2.5 s ago holds", c.held());
+        now[0] = 9100;
         c.tick();
         ok("module caps: no renewal for over 3 s: DBLE back", !c.held() && log.get(log.size() - 1).equals("dble back"));
         busy[0] = true;
@@ -806,6 +928,37 @@ public final class TitanUxTest {
         c.dble("off");
         c.back();                                   // App: the client gone
         ok("module caps: the client dies: DBLE back", !c.held() && log.get(log.size() - 1).equals("dble back"));
+        ok("module caps: the frames limits name the capture and no raw frame", "640".equals(c.frameLimits().get("width"))
+                && "never".equals(c.frameLimits().get("raw")) && "pull".equals(c.frameLimits().get("rate")));
+    }
+
+    /** A module session as Lumen Core runs it (ModuleRun): the light it holds comes back when it stops with relight. */
+    static final class FakeSession implements org.lumen.core.ModuleSession {
+        boolean running, owed;
+        int relit;
+
+        @Override public void start() { running = true; }
+
+        @Override public void stop(boolean relight) {
+            running = false;
+            if (relight && owed) {
+                relit++;
+                owed = false;
+            }
+        }
+
+        @Override public void release(String why) {
+            if (owed) {
+                relit++;
+                owed = false;
+            }
+        }
+
+        @Override public void restore(boolean boot) {}
+
+        @Override public void wake() {}
+
+        @Override public boolean running() { return running; }
     }
 
     /**
@@ -940,6 +1093,96 @@ public final class TitanUxTest {
         r.set(row, "off");
         ok(at + "back, set off: nothing runs", !X50DynamicLight.on());
         X50DynamicLight.use(null);
+    }
+
+    /**
+     * Full frame to black (beta) as a Lumen Store module (org.lumen.module.blackframe, preinstalled on every MT9681
+     * image, like Dynamic laser): the row and the session live only while Lumen Core reports the module serving
+     * picture.black_frame. Installed: the row is where it was, off by default, a choice is stored and its session runs.
+     * Removed: no row in the menu or over the network (available false), the row reads nothing, a write is refused with
+     * nothing stored, the running session ends and gives the light back; the stored choice stays and is the user's again
+     * when the module is back (no reset). Core's first answer at app start: no module = nothing ever started.
+     */
+    static void blackFrameModule(String m) throws Exception {
+        java.util.Map<String, Integer> store = new java.util.HashMap<>();
+        org.lumen.aipq.PictureHold.Store ps = new org.lumen.aipq.PictureHold.Store() {
+            @Override public int get(String key, int none) { return store.getOrDefault(key, none); }
+
+            @Override public boolean put(String key, int value) {
+                store.put(key, value);
+                return true;
+            }
+        };
+        FakeSession run = new FakeSession();                   // the module as Core runs it (ModuleRun)
+        String key = org.lumen.aipq.BlackFrame.OPTION;
+        String at = m + ", full frame to black module: ";
+        FeatureId row = FeatureId.PICTURE_BLACK_FRAME;
+        // an app start with the user's ON stored and no module (Core's first answer: none): nothing starts
+        store.put(key, 1);
+        X50BlackFrame.served(false);
+        X50BlackFrame.install(ps, run, Runnable::run, false);
+        ok(at + "app start without the module: the stored ON does not run", !run.running() && !X50BlackFrame.runs());
+        X50BlackFrame.served(true);
+        ok(at + "the module reported: the stored ON runs", run.running() && X50BlackFrame.runs());
+        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m);
+        MenuState withModule = r.read();
+        java.util.Set<FeatureId> shownWith = shown(r.f);
+        ok(at + "installed: the row shows and reads the stored on", r.f.available(row) && "on".equals(withModule.get(row)));
+        ok(at + "installed: off is stored, the session ends", r.set(row, "off").kind == ResultKind.DONE
+                && Integer.valueOf(0).equals(store.get(key)) && !run.running());
+        ok(at + "installed: on is stored, the session runs", r.set(row, "on").kind == ResultKind.DONE
+                && Integer.valueOf(1).equals(store.get(key)) && run.running());
+        int before = run.relit;
+        run.owed = true;                                    // the module holds the light off right now
+        X50BlackFrame.served(false);
+        ok(at + "removed: the session ends", !run.running() && !X50BlackFrame.runs());
+        ok(at + "removed: the light it held off comes back at once", run.relit == before + 1 && !run.owed);
+        ok(at + "removed: no row in the menu", !r.f.available(row));
+        MenuState withoutModule = r.read();
+        ok(at + "removed: the row reads nothing", withoutModule.get(row) == null);
+        // line by line: the module changes exactly one row of the menu and of the read, nothing else moves
+        java.util.Set<FeatureId> shownWithout = shown(r.f);
+        java.util.Set<FeatureId> lost = new java.util.TreeSet<>(shownWith);
+        lost.removeAll(shownWithout);
+        ok(at + "removed: the rows shown lose exactly this row", lost.equals(java.util.Collections.singleton(row))
+                && shownWith.containsAll(shownWithout));
+        java.util.Set<String> unread = new java.util.TreeSet<>(withModule.asMap().keySet());
+        unread.removeAll(withoutModule.asMap().keySet());
+        ok(at + "removed: the read loses exactly this row", unread.equals(java.util.Collections.singleton(row.id))
+                && withModule.asMap().keySet().containsAll(withoutModule.asMap().keySet()));
+        ok(at + "removed: a write is refused, the stored ON stays", r.set(row, "off").kind == ResultKind.REFUSED
+                && Integer.valueOf(1).equals(store.get(key)) && !run.running());
+        ok(at + "removed: other rows stay available", r.f.available(FeatureId.PICTURE_DYNAMIC_LIGHT));
+        X50BlackFrame.onScreenOff();
+        X50BlackFrame.onScreenOn();
+        ok(at + "removed: a wake does not start it", !run.running());
+        ok(at + "removed: ON from any other path is kept but does not start it", X50BlackFrame.option(true)
+                && !run.running());
+        X50BlackFrame.served(false);
+        ok(at + "removed twice: still nothing runs", !run.running());
+        X50BlackFrame.served(true);
+        ok(at + "back: the user's ON is there and runs again", r.f.available(row) && "on".equals(r.read().get(row))
+                && run.running());
+        X50BlackFrame.served(true);
+        ok(at + "back twice: one session", run.running());
+        r.set(row, "off");
+        ok(at + "back, set off: nothing runs", !run.running() && !X50BlackFrame.runs());
+        X50BlackFrame.served(false);
+        X50BlackFrame.served(true);
+        ok(at + "back with OFF stored: nothing starts", !run.running());
+        // a new install: nothing stored reads off with the module, and nothing runs
+        store.clear();
+        X50BlackFrame.use(ps);
+        ok(at + "nothing stored: off, nothing runs", "off".equals(r.read().get(row)) && !X50BlackFrame.runs());
+        run.stop(true);
+        X50BlackFrame.use(null);
+    }
+
+    /** The rows of this adapter the menu shows now: implemented and available. */
+    static java.util.Set<FeatureId> shown(org.lumen.menu.ProjectorFeatures f) {
+        java.util.Set<FeatureId> s = new java.util.TreeSet<>();
+        for (FeatureId id : f.implemented()) if (f.available(id)) s.add(id);
+        return s;
     }
 
     static void rbeOff3dNoPicture(String m) throws Exception {

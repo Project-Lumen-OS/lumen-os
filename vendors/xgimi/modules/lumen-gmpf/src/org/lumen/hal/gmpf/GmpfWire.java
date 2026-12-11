@@ -107,6 +107,11 @@ public interface GmpfWire<K> {
         throw new UnsupportedOperationException(name(k) + ": no float read on this transport");
     }
 
+    /** No argument, a string reply (getLightUsageInfo: the Z9X IGmpf2 hidl_string, the HB DisplayManager String). */
+    default String retString(K k) throws RemoteException {
+        throw new UnsupportedOperationException(name(k) + ": no string reply on this transport");
+    }
+
     /** One int argument, a returned parcelable of {@code n} int words (HB getHdmiHwConfig). */
     default int[] i32RetObject(K k, int a, int n) throws RemoteException {
         throw new UnsupportedOperationException(name(k) + ": no parcelable read on this transport");

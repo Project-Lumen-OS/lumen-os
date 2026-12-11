@@ -3,7 +3,7 @@
 # system. Hashes only; the files themselves are proprietary and are never in git or in an image. This model runs Lumen OS
 # only as a trial (devices/g0171/README.md), so the reader takes them read only from the stock slot
 # (blobs_stock_dsu.sh) and refuses any file whose sha256 is not listed here.
-# Image path /system/etc/z9x/x50_blobs_allow.txt (read by /system/etc/z9x/x50_blobs.sh, the X50 reader).
+# Image path /system/etc/lumen/x50_blobs_allow.txt (read by /system/etc/lumen/x50_blobs.sh, the X50 reader).
 #   - the X50 set (installer/lib/x50/blobs_allow.txt) for a 32-bit-only userspace: no lib64 line. Every file of its stock
 #     v1.2.11 (official FULL OTA XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip, md5 = ETag) has the sha256 of the G0155
 #     v1.1.42 set rs30-v1142-a (devices/g0155/image/rs30_blobs_allow.txt): the two system_ext MTK libraries,

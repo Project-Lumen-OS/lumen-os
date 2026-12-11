@@ -2,8 +2,8 @@
 package org.lumen.x50.projector;
 
 import org.lumen.aipq.DynamicLight;
-import org.lumen.aipq.DynamicLightRun;
 import org.lumen.aipq.PictureHold;
+import org.lumen.core.ModuleSession;
 
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
@@ -15,9 +15,12 @@ import java.util.function.BooleanSupplier;
  * ({@link Light}): DisplayManager 116 setUserLumensModeAndLevel with bSave 0 (runtime only, ebl-1207 the design notes),
  * the user's own level (DM 7) as the full light, back with the same call at that level. The vendor's own dynamic black
  * goes off while the option is on and back to what it was when it goes off (its own RAM mark, so a crash or the next app
- * start gives it back too); HDR, 3D, game mode, the light off and a DBLE someone turned on again pause the rule. Plain
- * Java: App hands over the HAL, the marks and the clock. A Lumen Store module (org.lumen.module.dynamiclight,
- * preinstalled on every MT9681 image) switches it: without the module there is no row and no rule ({@link #served}).
+ * start gives it back too); HDR, 3D, game mode, the light off and a DBLE someone turned on again pause the rule. The
+ * rule is the Lumen Store module's (org.lumen.module.dynamiclight, preinstalled on every MT9681 image,
+ * the design notes): it runs in the module's process on frame stats from Lumen Core and dims through
+ * Core's light ({@link Light} under LightGovernor: floor, the user's light as ceiling, write rate, lease, kill switch).
+ * This class keeps the row, the stored choice, DBLE and when the module may run ({@link ModuleSession}: Core binds it);
+ * without the module there is no row and no rule ({@link #served}).
  */
 final class X50DynamicLight {
     private X50DynamicLight() {}
@@ -30,7 +33,7 @@ final class X50DynamicLight {
     }
 
     private static volatile DynamicLight.Option sOption = new DynamicLight.Option(null);
-    private static volatile DynamicLightRun sRun;
+    private static volatile ModuleSession sRun;
     private static volatile DynamicLight.Tuning sTuning = DynamicLight.Tuning.DEFAULT;
     private static volatile Executor sHal;
     private static volatile DimHal sDim;
@@ -41,18 +44,18 @@ final class X50DynamicLight {
     /** False until Lumen Core's first answer about the module. */
     private static volatile boolean sKnown;
 
-    /** App start: the store, the session, the crash handler; what this option left behind in this boot comes back. */
-    static void install(PictureHold.Store store, DynamicLightRun run, DimHal dim, Mark dble, Executor hal) {
+    /** App start: the store, the tuning (the row's presets), the session; what this option left in this boot comes back. */
+    static void install(PictureHold.Store store, DynamicLight.Tuning tuning, ModuleSession run, DimHal dim, Mark dble,
+            Executor hal) {
         sOption = new DynamicLight.Option(store);
         sRun = run;
-        sTuning = run.rule().tuning();
+        sTuning = tuning;
         sDim = dim;
         sDble = dble;
         sHal = hal;
-        Thread.setDefaultUncaughtExceptionHandler(run.onCrash(Thread.getDefaultUncaughtExceptionHandler()));
         int v = sOption.get();
         hal.execute(() -> {
-            run.restore();
+            run.restore(false);
             if (sTuning.preset(v) == null) dbleBack();          // option off: a DBLE left off by a crash comes back
         });
         if (on() && sAwake) begin(v);
@@ -64,7 +67,7 @@ final class X50DynamicLight {
         boolean was = sServed;
         sKnown = true;
         sServed = on;
-        DynamicLightRun r = sRun;
+        ModuleSession r = sRun;
         if (r == null || (!first && was == on)) return;
         if (!on) {                                              // module gone: stock light, the stored choice kept
             if (!first) r.stop(true);                           // (Core's first answer: nothing ran yet)
@@ -116,7 +119,7 @@ final class X50DynamicLight {
         if (v != 0 && sTuning.preset(v) == null) return false;
         boolean done = sOption.set(v);
         if (!done) return false;
-        DynamicLightRun r = sRun;
+        ModuleSession r = sRun;
         if (r == null) return true;
         if (v == 0) {
             r.stop(true);
@@ -129,12 +132,12 @@ final class X50DynamicLight {
     }
 
     private static void begin(int v) {
-        DynamicLightRun r = sRun;
+        ModuleSession r = sRun;
         Executor hal = sHal;
         if (r == null) return;
-        r.rule().preset(sTuning.preset(v));
         if (hal != null) hal.execute(X50DynamicLight::dbleOff);
-        r.start();
+        r.changed(token());                                     // the module reads its preset (and retunes while it runs)
+        if (!r.running()) r.start();
     }
 
     /** The vendor's dynamic black off, its state marked first (never twice: the first mark is the user's). */
@@ -166,30 +169,27 @@ final class X50DynamicLight {
 
     /** HdmiSource, right before every source switch: the user's light back, the rule starts over. */
     static void onSourceChange() {
-        DynamicLightRun r = sRun;
-        if (r != null && r.running()) {
-            r.stop(true);
-            if (sAwake && on()) r.start();
-        }
+        ModuleSession r = sRun;
+        if (r != null && r.running()) r.release("source change");   // the light back now, the module's rule anew
     }
 
     static void onScreenOff() {
         sAwake = false;
-        DynamicLightRun r = sRun;
+        ModuleSession r = sRun;
         if (r != null) r.stop(false);
     }
 
     static void onScreenOn() {
         sAwake = true;
-        DynamicLightRun r = sRun;
+        ModuleSession r = sRun;
         Executor hal = sHal;
         if (r == null || hal == null) return;
-        hal.execute(r::restore);
+        hal.execute(r::wake);
         if (on()) r.start();
     }
 
     /** The light of the family: DM 116 runtime only, the user's stored level as the full light. */
-    static final class Light implements DynamicLightRun.Light {
+    static final class Light {
         private final DimHal h;
         private final BooleanSupplier blackFrameOff;
 
@@ -198,24 +198,24 @@ final class X50DynamicLight {
             this.blackFrameOff = blackFrameOff;
         }
 
-        @Override public int user() throws Exception {
+        public int user() throws Exception {
             int level = h.lightLevel();
             return level < 0 || level > 10 ? -1 : level * 100;
         }
 
-        @Override public void set(int permille) throws Exception {
+        public void set(int permille) throws Exception {
             if (!h.userLight(h.lightMode(), -1, Math.max(0, Math.min(DynamicLight.FULL, permille)))) {
                 throw new IllegalStateException("setUserLumensModeAndLevel refused " + permille);
             }
         }
 
-        @Override public void restore() throws Exception {
+        public void restore() throws Exception {
             int level = h.lightLevel();
             if (level < 0 || level > 10) throw new IllegalStateException("user level " + level);
             if (!h.userLight(h.lightMode(), level, 0)) throw new IllegalStateException("user level refused " + level);
         }
 
-        @Override public boolean paused() {
+        public boolean paused() {
             try {
                 if (blackFrameOff.getAsBoolean() || !h.screenOn()) return true;      // Full frame to black has priority
                 if (h.hdrType() != 0 || h.format3d() != 0) return true;

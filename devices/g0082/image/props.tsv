@@ -19,17 +19,17 @@
 *	setline	{out}/system/build.prop	^ro\.lineage\.display\.version=.*$	{about}	1
 *	textstrip	devices/g0082/image/product_prop_v1.txt
 *	textstrip	vendors/xgimi/image/vendor_log_prop.txt
-*	textstrip	devices/g0082/image/z9x_uires/product_prop.txt
+*	textstrip	devices/g0082/image/lumen_uires/product_prop.txt
 *	line	# ---- OTA (tools/ota/image/ota_props.txt, L-OTA)
 *	textstrip	release/ota/image/ota_props.txt
-*	sub	^ro\.z9x\.build_id=lumen-{VER}-<DATE>$	ro.z9x.build_id={BUILD_ID}	1
+*	sub	^ro\.lumen\.build_id=lumen-{VER}-<DATE>$	ro.lumen.build_id={BUILD_ID}	1
 *	sub	<DATE>	{bid8}	*
-*	sub	^ro\.z9x\.ota\.manifest_url=.*/update-stable\.json$	ro.z9x.ota.manifest_url={MANIFEST}	1
+*	sub	^ro\.lumen\.ota\.manifest_url=.*/update-stable\.json$	ro.lumen.ota.manifest_url={MANIFEST}	1
 # the comment lines ship in build.prop: their text stays as released until an image-changing round
 *	line	# ---- public image (tools/lumen_v1.sh VARIANT=public, tools/ota/image/HANDOFF.md section 2)
-*	line	ro.z9x.variant=public
+*	line	ro.lumen.variant=public
 *	line	# ---- no-Google edition (tools/lumen_v1.sh GMS=0)
-*	line	ro.z9x.gms=0
+*	line	ro.lumen.gms=0
 *	line	# ---- install from the projector (apps/LumenDsuInstall, image/INTEGRATION.md): engine on
 *	line	ro.lumen.dsu_install=1
 *	line	# ---- the model codes of this image (devices/horse_popular/device.conf): a trial run's blobs reader

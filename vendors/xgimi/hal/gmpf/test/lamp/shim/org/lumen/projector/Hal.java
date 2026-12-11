@@ -7,9 +7,9 @@ import org.lumen.projector.hal.GmpfClient;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Host shim of the app's Hal with the rules of the real one (apps/LumenProjector/core Hal.java): a task runs on the z9x-hal
+ * Host shim of the app's Hal with the rules of the real one (apps/LumenProjector/core Hal.java): a task runs on the lumen-hal
  * queue, it is dropped when the HAL is not connected at that moment (ifSkipped then runs there), a throwing task is
- * logged, a query answers null when the HAL is down or the read throws, connect listeners run on z9x-hal after every
+ * logged, a query answers null when the HAL is down or the read throws, connect listeners run on lumen-hal after every
  * (re)connect.
  */
 public final class Hal {
@@ -21,7 +21,7 @@ public final class Hal {
     public static final GmpfClient G = new GmpfClient();
     public static final Gmpf2Client G2 = new Gmpf2Client();
     public static boolean connected = true;
-    private static final SafeHandler HAL = new SafeHandler("z9x-hal");
+    private static final SafeHandler HAL = new SafeHandler("lumen-hal");
     private static final CopyOnWriteArrayList<Runnable> CONNECT = new CopyOnWriteArrayList<>();
     private static final CopyOnWriteArrayList<FocusEventListener> FOCUS = new CopyOnWriteArrayList<>();
 
@@ -63,7 +63,7 @@ public final class Hal {
         FOCUS.clear();
     }
 
-    /** Test: the HAL service is back, the connect listeners run on z9x-hal. */
+    /** Test: the HAL service is back, the connect listeners run on lumen-hal. */
     public static void reconnect() {
         connected = true;
         HAL.post(() -> { for (Runnable r : CONNECT) r.run(); });

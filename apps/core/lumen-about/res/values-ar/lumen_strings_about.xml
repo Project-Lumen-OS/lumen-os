@@ -15,6 +15,9 @@
     <string name="lumen_about_platform">منصة MediaTek</string>
     <string name="lumen_about_remote">جهاز التحكم عن بُعد</string>
     <string name="lumen_about_wifi">Wi-Fi</string>
+    <string name="lumen_about_projector_hours">ساعات تشغيل جهاز العرض</string>
+    <string name="lumen_about_light_hours">ساعات تشغيل مصدر الضوء</string>
+    <string name="lumen_about_hours">%1$s ساعة</string>
     <string name="lumen_about_back">العودة إلى نظام XGIMI</string>
     <string name="lumen_about_back_summary_file">ملف ذاكرة USB: %1$s</string>
     <string name="lumen_about_back_summary">باستخدام ذاكرة USB للاستعادة من XGIMI</string>

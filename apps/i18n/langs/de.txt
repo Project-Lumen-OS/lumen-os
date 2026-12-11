@@ -1235,3 +1235,8 @@ store_action_check=Nach Updates suchen
 store_by=Von %1$s
 store_required=Für diesen Projektor erforderlich
 store_built_in=Gehört zum System
+
+@projector/strings_video.xml
+video_tip_title=Leinwand einstellen
+video_tip_desc=Gib Größe und Gain deiner Leinwand für das beste Bild an
+video_tip_action=Drücke OK, um die Leinwand einzustellen

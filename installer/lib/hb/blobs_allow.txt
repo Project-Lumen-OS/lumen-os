@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS on the XGIMI Z9X HB: the MediaTek / XGIMI files a PUBLIC image takes at boot from the user's own
-# z9x_blobs partition: MediaTek's VNDK libstagefright_foundation (the vendor codec2 plugin libcodec2.MTK.so needs
+# lumen_blobs partition: MediaTek's VNDK libstagefright_foundation (the vendor codec2 plugin libcodec2.MTK.so needs
 # it: c2.mtk.* decoders, IInterTunnel for the HDMI sideband) and the vendor audio policy without XGIMI's
 # AUDIO_DEVICE_OUT_USB_SUB port (Bluetooth, ARC / eARC, SPDIF, USB, remote mic). Hashes only; the files themselves
 # are proprietary and are never in git or in a public image. The installer copies them from the user's own stock
 # (or Lumen) system with adb and refuses any file whose sha256 is not listed here.
-# Image path /system/etc/z9x/blobs_allow.txt; installer copy installer/lib/hb/blobs_allow.txt (identical).
-# Read by the unchanged Z9X reader /system/etc/z9x/lumen_blobs.sh (tools/ota/image).
+# Image path /system/etc/lumen/blobs_allow.txt; installer copy installer/lib/hb/blobs_allow.txt (identical).
+# Read by the unchanged Z9X reader /system/etc/lumen/lumen_blobs.sh (tools/ota/image).
 #
-# set=<id> names this exact file set (sys.z9x.blobs.set).
+# set=<id> names this exact file set (sys.lumen.blobs.set).
 # <sha256> <path inside the blobs tar> <stock source path> [bind=<path>] [from=<sha256>:<sed> ...]
 #   path       path relative to /system/ (also the fallback source: a private test image has the file there),
 #   bind=      lumen_blobs.sh binds the file over this vendor / VNDK APEX file (no placeholder in the image),

@@ -30,6 +30,7 @@ module    lumen-system
 # the wall colour module (apps/core/lumen-wallcolor): lumen-menu depends on it, the Play 6 stock has no such row
 module    lumen-wallcolor
 module    lumen-aipq
+module    lumen-light-rules
 # the Lumen icon set (apps/core/lumen-icons): row marks, key hints, its R class named in R_EXTRA_PACKAGES
 module    lumen-icons
 # problem reports (apps/core/lumen-report): the screen of the General row, automatic reports, the queue
@@ -74,5 +75,7 @@ menu      devices/g0058/menu.json assets/lumen_menu/menu.json
 file      devices/g0058/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 # the Play 6 manifest (its components: the stock boot handshake receivers, the Play 6 providers and pages)
 file      devices/g0058/app/LumenProjector.manifest.xml AndroidManifest.xml
+# the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
+skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java
 skip      build/ *.apk CHANGES*.md README*.md .DS_Store
 identical error

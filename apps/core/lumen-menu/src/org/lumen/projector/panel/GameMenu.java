@@ -36,7 +36,7 @@ import java.util.function.Consumer;
  * session (Io.activePort). The watcher polls 55 every 3 s only while an HDMI session is on screen and the
  * screen is on; it also keeps our own crosshair and frame counter windows (GmOverlays) up only during a game.
  *
- * HAL: only through Hal.query on the z9x-hal thread (the device's Io, Z9X: Z9xGameIo); proven calls (647/648, 207, 321/322, 664/665, 662,
+ * HAL: only through Hal.query on the lumen-hal thread (the device's Io, Z9X: Z9xGameIo); proven calls (647/648, 207, 321/322, 664/665, 662,
  * 620, 310, 55/57) as the quick panel sends them, the new game calls (IGmpf2 300/301, 298/299, 296/297, 1/2) with the
  * stock arguments, each item behind the capability check of GmModel.Caps and every write read back.
  *
@@ -46,7 +46,7 @@ import java.util.function.Consumer;
  */
 public final class GameMenu {
     static final String TAG = "LumenGameMenu";
-    static final String PREFS = "z9x_gamemenu";
+    static final String PREFS = "lumen_gamemenu";
     static final String K_FIRST_SHOWN = "first_shown";
     /** Vendor id our own TV device reports (ConsoleMatcher.VENDOR_SELF_MTK, "mtk"). */
     static final int VENDOR_SELF_MTK = 0x6D746B;
@@ -57,7 +57,7 @@ public final class GameMenu {
     static final GmModel.Caps CAPS = new GmModel.Caps();
 
     // ================================================================== HAL side
-    /** What one read of the HAL found (z9x-hal thread); fields stay at their defaults when a call failed. */
+    /** What one read of the HAL found (lumen-hal thread); fields stay at their defaults when a call failed. */
     static final class Snap {
         int opt = GmModel.BAD;               // 647
         boolean running;                     // 55 state 0
@@ -307,7 +307,7 @@ public final class GameMenu {
 
         private final Context app;
         private final SafeHandler main = Ui.main();
-        private final SafeHandler worker = SafeHandler.newThread("z9x-gm");
+        private final SafeHandler worker = SafeHandler.newThread("lumen-gm");
         private final SharedPreferences prefs;
         volatile boolean running;
         volatile int runningPort;
@@ -382,7 +382,7 @@ public final class GameMenu {
         }
 
         /**
-         * z9x-gm thread: the first CEC source device behind {@code port} (never ourselves: logical address 0, vendor
+         * lumen-gm thread: the first CEC source device behind {@code port} (never ourselves: logical address 0, vendor
          * mtk, type TV). The result goes to the open menu of that port at once.
          */
         private void readCec(int port) {

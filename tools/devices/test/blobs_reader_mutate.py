@@ -70,10 +70,10 @@ MUTANTS = [
     ("dm_rw", [(R, 'timeout 3 dmctl create "lumen_ro_$1" -ro $_t', 'timeout 3 dmctl create "lumen_ro_$1" $_t')]),
     ("apex_always_flat", [(R, '      if [ "$APEXK" = flat ]; then', "      if true; then")]),
     ("apex_never_flat", [(R, '      if [ "$APEXK" = flat ]; then', "      if false; then")]),
-    ("once_per_boot_gone", [(R, '  [ "$(getprop sys.z9x.blobs)" = ok ] && exit 0\n', "")]),
+    ("once_per_boot_gone", [(R, '  [ "$(getprop sys.lumen.blobs)" = ok ] && exit 0\n', "")]),
     ("eye_once_gone", [(R, "  [ -n \"$(getprop sys.lumen.nui)\" ] && exit 0   # a second run must not touch a running drawer's fifos\n", "")]),
     ("conf_unknown_key_ok", [(R, "''|\\#*) ;; *) cbad=${cbad:-key:$k} ;;", "*) ;;")]),
-    ("conf_allow_fixed", [(R, "ALLOW=$R/system/etc/z9x/$allown", "ALLOW=$R/system/etc/z9x/blobs_allow.txt")]),
+    ("conf_allow_fixed", [(R, "ALLOW=$R/system/etc/lumen/$allown", "ALLOW=$R/system/etc/lumen/blobs_allow.txt")]),
     ("conf_blocks_fixed", [(R, "count=$BLOCKS ", "count=64 ")]),
     ("conf_maxf_fixed", [(R, "-size +${MAXF}c", "-size +4194304c")]),
     ("conf_tmpfs_fixed", [(R, "size=$TMPFS,nosuid,nodev tmpfs $M", "size=8m,nosuid,nodev tmpfs $M")]),
@@ -98,8 +98,8 @@ MUTANTS = [
     ("rs30u_model_other", [("devices/g0170/build.conf", "var.MODEL=G0170\n", "var.MODEL=G0155\n")]),
     ("z9x_models_gone", [("devices/g0082/image/steps.tsv",
                           "*\ttar_line\t{tar}\tsystem/product/etc/build.prop\tro.lumen.models=G0082\n", "")]),
-    ("z9x_reader_not_added", [("devices/g0082/image/steps.tsv", "*\ttar_add\tsystem/etc/z9x/blobs.conf\tblobs.conf\t644\n", "")]),
-    ("hb_steps_no_conf", [("devices/g0130/image/steps.tsv", "lumen,pub\tinstall\t0644\tblobs.conf\t{sys}/etc/z9x/blobs.conf\n", "")]),
+    ("z9x_reader_not_added", [("devices/g0082/image/steps.tsv", "*\ttar_add\tsystem/etc/lumen/blobs.conf\tblobs.conf\t644\n", "")]),
+    ("hb_steps_no_conf", [("devices/g0130/image/steps.tsv", "lumen,pub\tinstall\t0644\tblobs.conf\t{sys}/etc/lumen/blobs.conf\n", "")]),
     ("titan_old_reader", [(layered.vendor_path(G, "lines/titan/titan.build.conf"), "release/ota/image/lumen_blobs.sh", "devices/g0111/image/x50_blobs.sh")]),
 ]
 EQUIVALENT = {

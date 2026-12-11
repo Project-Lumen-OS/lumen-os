@@ -157,6 +157,7 @@ final class HalCodes {
     // IGmpf2
     static final int GMPF2_GET_GAMING_SOUND_EFFECT_MODE = 1;          // getGamingSoundEffectMode  W= R=readInt32
     static final int GMPF2_SET_GAMING_SOUND_EFFECT_MODE = 2;          // setGamingSoundEffectMode  W=writeInt32 R=readBool
+    static final int GMPF2_GET_LIGHT_USAGE_INFO = 17;                 // getLightUsageInfo  W= R=readString
     static final int GMPF2_GET_DYNAMIC_BLACK_TYPE = 19;               // getDynamicBlackType  W= R=readInt32
     static final int GMPF2_SET_DYNAMIC_BLACK_TYPE = 21;               // setDynamicBlackType  W=writeInt32 R=readBool
     static final int GMPF2_SET_SCREEN_ON_OFF_WITH_ACTION = 25;        // setScreenOnOffWithAction  W=writeBool,writeInt32 R=readBool

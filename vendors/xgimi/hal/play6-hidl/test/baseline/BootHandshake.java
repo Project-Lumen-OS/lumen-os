@@ -45,7 +45,7 @@ final class BootHandshake implements Runnable {
     static synchronized void start(Context ctx) {
         if (started) return;
         started = true;
-        new Thread(new BootHandshake(ctx.getApplicationContext()), "play6-boot").start();
+        new Thread(new BootHandshake(ctx.getApplicationContext()), "lumen-boot").start();
     }
 
     private interface Call { String run() throws RemoteException; }

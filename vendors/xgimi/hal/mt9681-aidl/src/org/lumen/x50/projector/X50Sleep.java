@@ -40,7 +40,7 @@ final class X50Sleep {
     /** The stock power off of a sleep holds the CPU this long at most (ShutdownThread takes its own lock). */
     static final long HALT_HOLD_MS = 60_000L;
     private static final String SUSPENDS = "/sys/power/suspend_stats/success";
-    private static final String PREFS = "x50_sleep";
+    private static final String PREFS = "lumen_sleep";
     private static final String LIGHT = "light_standby";
 
     /** suspend_stats success at the last STR prepare, null when no prepare waits for its wake. HAL thread. */
@@ -183,7 +183,7 @@ final class X50Sleep {
                 w.release();
                 Log.e(App.TAG, "stock power off failed: " + t);
             }
-        }, "x50-halt").start();
+        }, "lumen-halt").start();
         return true;
     }
 

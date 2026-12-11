@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS on the XGIMI X50 Ultra: the MediaTek / XGIMI files the image takes at boot from the user's own
-# z9x_blobs partition (16 MiB on this projector). Hashes only; the files themselves are proprietary and are never
+# lumen_blobs partition (16 MiB on this projector). Hashes only; the files themselves are proprietary and are never
 # in git or in an image. The installer copies them from the user's own stock (or Lumen OS) system with adb and
 # refuses any file whose sha256 is not listed here.
-# Image path /system/etc/z9x/x50_blobs_allow.txt (read by /system/etc/z9x/x50_blobs.sh); installer copy
+# Image path /system/etc/lumen/x50_blobs_allow.txt (read by /system/etc/lumen/x50_blobs.sh); installer copy
 # installer/lib/x50/blobs_allow.txt (identical).
 #   - the nine codec / audio files of the Z9X set z9x-v61558-b: the X50 stock v1.2.64 copies have the very same
 #     sha256, so these lines are the Z9X lines unchanged;
@@ -12,7 +12,7 @@
 #     the Lumen system does not have. All or nothing: x50_blobs.sh binds and starts nativeui only when every
 #     need=eye line is there with its sha256, and the installer never builds a partition without them.
 #
-# set=<id> names this exact file set (sys.z9x.blobs.set).
+# set=<id> names this exact file set (sys.lumen.blobs.set).
 # <sha256> <path inside the blobs tar> <stock source path> [option ...]
 #   path       image path relative to /system/: x50_blobs.sh binds the file over that 0-byte placeholder,
 #   bind=      or, when given, over this vendor / VNDK APEX file instead (no placeholder),
@@ -32,6 +32,10 @@
 #              (the VNDK APEX byte-equal), its own pair.
 #              The TITAN overseas v1.3.38 (FULL OTA of 2026-11-16, gsi-research/H0063_FW_1.3.38.md): all eleven
 #              sources byte-equal to the X50 v1.3.38 ones, so its alt=v1.3.38 copies are these.
+#              The TITAN overseas v1.3.44 (FULL OTA of 2026-12-04 and a TITAN Noir Max dump on it,
+#              the design notes): the same nine sources (the VNDK APEX byte-equal), its own pair. The set
+#              keeps its id: these rows only widen what one firmware's vendor accepts, no file of the set changes, and
+#              an installed unit's partition of set x50-v1264-c stays this image's set (no blob warning on its update).
 # The installer pulls <stock source path> first, then /system/<path>.
 set=x50-v1264-c
 4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea system_ext/lib/libc2plugin_store.so /system_ext/lib/libc2plugin_store.so
@@ -43,5 +47,5 @@ f1e325c8955b1af57dafadc77bdd09efc9f8b3cd0119b1846d606abc34385c65 system_ext/lib6
 d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727 etc/xgimi/libstagefright_foundation.so /apex/com.android.vndk.v34/lib/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib/libstagefright_foundation.so
 8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c etc/xgimi/libstagefright_foundation64.so /apex/com.android.vndk.v34/lib64/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib64/libstagefright_foundation.so
 c8ee620addf084b5a777b5fbfdb534efbceacefeec881a5c13b7d99548a261ed etc/xgimi/audio_policy_configuration.xml /vendor/etc/audio_policy_configuration.xml bind=/vendor/etc/audio_policy_configuration.xml from=19b9d27d55ddef1408094b2ea7d09d0b73462aac992ed42ce89512797f312cbe:113,115d;182,184d;254,256d;386,389d;464,465d
-61e4ee8ec158c7dd5604c7959a0c2d8a73105a77d3701e7f859835b339f3ea5c bin/nativeui /system/bin/nativeui label=nativeui_main_exec mode=0755 need=eye alt=v1.2.54:bd9b56a0148b195857171ab66d541fe632b6110312a6fac4ef948170ca75db2e alt=v1.2.99:edd1d8c6bb50573d501275b244d174a3403f3da0e1f0176ccbf71873fc2bd6e2 alt=v1.3.38:3fc2bf2dfd0658fd236256af1330e08dbdf111497b6e5b5ac95b465d2f7ad7ea
-76e8a5e9f234773263196410dfe67ad5ec16070936268ad04ccc125d1c01e90e lib64/xgimi.hardware.gmpf-V1-ndk.so /system/lib64/xgimi.hardware.gmpf-V1-ndk.so need=eye alt=v1.2.54:00a7ceba64a944de9b8fc40ca0352e7b211b77c403db7c30df0bd38f5941ed51 alt=v1.2.99:78599a563fd6c7ed396ddc34444e94467085825021e8aa80b3fc78a9a9aac1cd alt=v1.3.38:e033e75aefa2bec21cc6e7a6c93ea45715f6b74450ccd934044c02b020b581f0
+61e4ee8ec158c7dd5604c7959a0c2d8a73105a77d3701e7f859835b339f3ea5c bin/nativeui /system/bin/nativeui label=nativeui_main_exec mode=0755 need=eye alt=v1.2.54:bd9b56a0148b195857171ab66d541fe632b6110312a6fac4ef948170ca75db2e alt=v1.2.99:edd1d8c6bb50573d501275b244d174a3403f3da0e1f0176ccbf71873fc2bd6e2 alt=v1.3.38:3fc2bf2dfd0658fd236256af1330e08dbdf111497b6e5b5ac95b465d2f7ad7ea alt=v1.3.44:51a474e3a95c0f83c278253b35f11b24966637dd89ac13cb5eeb3f11ee9bd830
+76e8a5e9f234773263196410dfe67ad5ec16070936268ad04ccc125d1c01e90e lib64/xgimi.hardware.gmpf-V1-ndk.so /system/lib64/xgimi.hardware.gmpf-V1-ndk.so need=eye alt=v1.2.54:00a7ceba64a944de9b8fc40ca0352e7b211b77c403db7c30df0bd38f5941ed51 alt=v1.2.99:78599a563fd6c7ed396ddc34444e94467085825021e8aa80b3fc78a9a9aac1cd alt=v1.3.38:e033e75aefa2bec21cc6e7a6c93ea45715f6b74450ccd934044c02b020b581f0 alt=v1.3.44:cf900c10138c62eda1eb00c9b2929c68aece038927c16cc23651c2edf60f1bb8

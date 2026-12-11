@@ -61,6 +61,7 @@ final class HalCodes {
     static final int DM_SET_SCREEN_ON_OFF_WITH_ACTION = 168;    // setScreenOnOffWithAction  boolean(boolean, int)
     static final int DM_SET_DYNAMIC_BLACK_TYPE = 172;           // setDynamicBlackType  boolean(int)
     static final int DM_GET_DYNAMIC_BLACK_TYPE = 174;           // getDynamicBlackType  int()
+    static final int DM_GET_LIGHT_USAGE_INFO = 176;             // getLightUsageInfo  String()
     static final int DM_GET_DISP_OUTPUT_FPS = 179;              // getDispOutputFps  int()
     static final int DM_SET_KST_PREPARE = 185;                  // setKstPrepare  boolean(boolean, int)
     static final int DM_SET_OPTICAL_ZOOM_LIMIT_STEP = 189;      // SetOpticalZoomLimitStep  int(int)
@@ -211,6 +212,7 @@ final class HalCodes {
     static final int SM_SET_PUSH_PULL_SCREEN_ON_OFF = 140;      // setPushPullScreenOnOff  boolean(boolean)
     static final int SM_GET_SCREEN_ROTATION_INFO = 142;         // getScreenRotationInfo  boolean(ScreenRotationInfo_st)
     static final int SM_SET_PUSH_PULL_SCREEN_STATE = 147;       // setPushPullScreenState  boolean(int)
+    static final int SM_GET_MACHINE_USAGE_TIME = 206;           // getMachineUsageTime  int(int)
 
     // TemperatureManager
     static final int TM_GET_SYSTEM_TEMPERATURE = 6;             // getSystemTemperature  byte()

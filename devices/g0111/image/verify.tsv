@@ -39,10 +39,10 @@ public	let	kind	public
 *	die-lacks	{propf}	+ro.lumen.device={codename}	{codename} {kind}: {propf} lacks '+ro.lumen.device={codename}'
 *	die-lacks	{propf}	+ro.lumen.model={model}	{codename} {kind}: {propf} lacks '+ro.lumen.model={model}'
 *	die-lacks	{propf}	+ro.lumen.models={model}	{codename} {kind}: {propf} lacks '+ro.lumen.models={model}'
-*	die-lacks	{propf}	+ro.z9x.build_id=lumen-{prefix}-@V@-@BID@	{codename} {kind}: {propf} lacks '+ro.z9x.build_id=lumen-{prefix}-@V@-@BID@'
+*	die-lacks	{propf}	+ro.lumen.build_id=lumen-{prefix}-@V@-@BID@	{codename} {kind}: {propf} lacks '+ro.lumen.build_id=lumen-{prefix}-@V@-@BID@'
 ota	die-lacks	{propf}	+ro.lumen.version=@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version=@V@'
 !ota	die-lacks	{propf}	+ro.lumen.version={prefix}-@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version={prefix}-@V@'
-xgimi	die-lacks	{propf}	+ro.z9x.device=x50	{codename} {kind}: {propf} lacks '+ro.z9x.device=x50'
+xgimi	die-lacks	{propf}	+ro.lumen.image_family=x50	{codename} {kind}: {propf} lacks '+ro.lumen.image_family=x50'
 public,!openadb	die-prefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not a public prop file
 openadb	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not an open adb prop file
 !public	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not a test prop file
@@ -72,8 +72,8 @@ xgimi	add	system/product/usr/keylayout/Vendor_000d_Product_3842.kl	0:0	644	u:obj
 xgimi	add	system/product/usr/keylayout/Vendor_000d_Product_3843.kl	0:0	644	u:object_r:system_file:s0	*
 # the one blobs reader and the one Google services add-on reader of every model
 *	add	system/etc/init/lumen_blobs.rc	0:0	644	u:object_r:system_file:s0	lumen_blobs.rc
-*	add	system/etc/z9x/lumen_blobs.sh	0:0	755	u:object_r:system_file:s0	lumen_blobs.sh
-*	add	system/etc/z9x/z9x_gapps.sh	0:0	755	u:object_r:system_file:s0	z9x_gapps.sh
+*	add	system/etc/lumen/lumen_blobs.sh	0:0	755	u:object_r:system_file:s0	lumen_blobs.sh
+*	add	system/etc/lumen/lumen_gapps_addon.sh	0:0	755	u:object_r:system_file:s0	lumen_gapps_addon.sh
 # t12: the platform set on the model's keys (every row of base_signed.tsv: the base file at the same path, or a .capex
 # replaced by its signed .apex with the owner, mode and label of the .capex)
 *	signed	stage/base_signed/base_signed.tsv	strict
@@ -111,8 +111,8 @@ xgimi	add	system/product/overlay/LumenTvSettingsOverlay.apk	0:0	644	u:object_r:s
 xgimi,!public	add	system/etc/init/lumen_netadb_logsize.rc	0:0	644	u:object_r:system_file:s0	lumen_netadb_logsize.rc
 xgimi	add	system/etc/init/lumen_nui.rc	0:0	644	u:object_r:system_file:s0	lumen_nui.rc
 *	add	system/etc/init/lumen_boot_sound.rc	0:0	644	u:object_r:system_file:s0	lumen_boot_sound.rc
-*	add	system/etc/z9x/blobs.conf	0:0	644	u:object_r:system_file:s0	blobs.conf
-xgimi	add	system/etc/z9x/x50_blobs_allow.txt	0:0	644	u:object_r:system_file:s0	x50_blobs_allow.txt
+*	add	system/etc/lumen/blobs.conf	0:0	644	u:object_r:system_file:s0	blobs.conf
+xgimi	add	system/etc/lumen/x50_blobs_allow.txt	0:0	644	u:object_r:system_file:s0	x50_blobs_allow.txt
 xgimi	add	system/bin/nativeui	0:2000	755	u:object_r:nativeui_main_exec:s0	-
 xgimi	add	system/lib64/xgimi.hardware.gmpf-V1-ndk.so	0:0	644	u:object_r:system_lib_file:s0	-
 xgimi	add	system/app/LumenEyeGuard	0:0	755	u:object_r:system_file:s0	/
@@ -125,20 +125,27 @@ xgimi	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r
 *	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
 *	add	system/app/LumenModuleDynamicLight	0:0	755	u:object_r:system_file:s0	/
+*	add	system/app/LumenModuleBlackFrame	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFiles.apk
 *	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	stage/LumenStore.apk
 *	add	system/app/LumenModuleDynamicLight/LumenModuleDynamicLight.apk	0:0	644	u:object_r:system_file:s0	stage/LumenModuleDynamicLight.apk
+*	add	system/app/LumenModuleBlackFrame/LumenModuleBlackFrame.apk	0:0	644	u:object_r:system_file:s0	stage/LumenModuleBlackFrame.apk
 xgimi	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
 *	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/etc/lumen/lumen_dsu_install.sh	0:0	755	u:object_r:system_file:s0	lumen_dsu_install.sh
 xgimi	add	system/etc/init/lumen_hdmirx.rc	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.rc
 xgimi	add	system/etc/lumen/lumen_hdmirx.sh	0:0	755	u:object_r:system_file:s0	lumen_hdmirx.sh
+xgimi	add	system/etc/init/lumen_edid.rc	0:0	644	u:object_r:system_file:s0	lumen_edid.rc
+xgimi	add	system/etc/lumen/lumen_edid.sh	0:0	755	u:object_r:system_file:s0	lumen_edid.sh
 xgimi	add	system/etc/init/lumen_carry.rc	0:0	644	u:object_r:system_file:s0	lumen_carry.rc
 xgimi	add	system/etc/lumen/lumen_carry.sh	0:0	755	u:object_r:system_file:s0	lumen_carry.sh
 xgimi	add	system/etc/init/lumen_wbtable.rc	0:0	644	u:object_r:system_file:s0	lumen_wbtable.rc
 xgimi	add	system/etc/lumen/lumen_wbtable.sh	0:0	755	u:object_r:system_file:s0	lumen_wbtable.sh
 *	add	system/etc/init/lumen_report.rc	0:0	644	u:object_r:system_file:s0	lumen_report.rc
 *	add	system/etc/lumen/lumen_report.sh	0:0	755	u:object_r:system_file:s0	lumen_report.sh
+*	add	system/etc/init/lumen_migrate.rc	0:0	644	u:object_r:system_file:s0	lumen_migrate.rc
+*	add	system/etc/lumen/lumen_migrate.sh	0:0	755	u:object_r:system_file:s0	lumen_migrate.sh
+*	add	system/etc/lumen/legacy_names.tsv	0:0	644	u:object_r:system_file:s0	lumen_legacy_names.tsv
 xgimi	add	system/priv-app/LumenProjector	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/priv-app/LumenProjector/LumenProjector.apk	0:0	644	u:object_r:system_file:s0	stage/LumenProjector.apk
 xgimi	add	system/product/etc/default-permissions/x50-projector.xml	0:0	644	u:object_r:system_file:s0	x50-projector.xml
@@ -185,13 +192,16 @@ netadb	no-line	system/etc/init/lumen_netadb_logsize.rc	\s*(stop |setprop (persis
 netadb	rc-scan	system/etc/init/	\s*(start\s+\S*logd-reinit|exec\b.*logd\s+--reinit)	boot_completed
 netadb	bytes-has	system/bin/logd	system/bin/logd: not the Android 14 logd whose size properties are gated (recheck lumen_netadb_logsize.rc's logcat -G reason)	automotive	persist.logd.size.
 netadb	text-has	system/etc/selinux/plat_sepolicy.cil	system/etc/selinux/plat_sepolicy.cil: @0@ missing: the x50-logsize services would have no domain or no logd access	(typetransition init logcat_exec process logpersist)	(allow init logpersist (process (transition)))	(allow logpersist logd (unix_stream_socket (connectto)))
+# the frame capture's SELinux rules appended to the base's product policy (vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil)
+xgimi	change	system/product/etc/selinux/product_sepolicy.cil
+xgimi	text-has	system/product/etc/selinux/product_sepolicy.cil	system/product/etc/selinux/product_sepolicy.cil: @0@ missing: the projector app could not use the VSS capture HAL on an enforcing boot	(optional lumen_vss_capture	(typeattributeset hal_mtkvsscapture_client (system_app))	(allow hal_mtkvsscapture_server hal_graphics_allocator_server (fd (use)))
 netadb	text-re	system/etc/selinux/plat_file_contexts	^/system/bin/logcat\s+(--\s+)?u:object_r:logcat_exec:s0$	system/etc/selinux/plat_file_contexts: /system/bin/logcat is not logcat_exec
 netadb	section-note	log buffers via logcat -G at boot completed (logd system/bin/logd gates its size properties)
 # the projector menu's default permissions (the remote pairing): its own package, BLUETOOTH_SCAN and _CONNECT only
 xgimi	findall	system/product/etc/default-permissions/x50-projector.xml	package="([^"]+)"	ordered	org.lumen.x50.projector	system/product/etc/default-permissions/x50-projector.xml: not exactly BLUETOOTH_SCAN + BLUETOOTH_CONNECT for org.lumen.x50.projector
 xgimi	findall	system/product/etc/default-permissions/x50-projector.xml	<permission name="([^"]+)"	sorted	android.permission.BLUETOOTH_CONNECT,android.permission.BLUETOOTH_SCAN	system/product/etc/default-permissions/x50-projector.xml: not exactly BLUETOOTH_SCAN + BLUETOOTH_CONNECT for org.lumen.x50.projector
-*	bytes-re-absent	system/build.prop	^ro\.lumen\.dsu_install\.x50_write=	system/build.prop sets the owner switch ro.lumen.dsu_install.x50_write (only the owner sets it, on the unit)
-*	bytes-re-absent	system/product/etc/build.prop	^ro\.lumen\.dsu_install\.x50_write=	system/product/etc/build.prop sets the owner switch ro.lumen.dsu_install.x50_write (only the owner sets it, on the unit)
+*	bytes-re-absent	system/build.prop	^ro\.lumen\.dsu_install\.stock_write=	system/build.prop sets the owner switch ro.lumen.dsu_install.stock_write (only the owner sets it, on the unit)
+*	bytes-re-absent	system/product/etc/build.prop	^ro\.lumen\.dsu_install\.stock_write=	system/product/etc/build.prop sets the owner switch ro.lumen.dsu_install.stock_write (only the owner sets it, on the unit)
 # the two build.prop files: exactly the edits
 xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/vendor_log_prop.txt
 !xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/{vpropf}
@@ -204,12 +214,12 @@ xgimi	vendor-props	product build.prop: vendor log rows not in force: @0@	system/
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.model	{model}	product build.prop: ro.lumen.model=@got@, not '{model}'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.models	{model}	product build.prop: ro.lumen.models=@got@, not '{model}'
 xgimi	prop-is	system/product/etc/build.prop	first	ro.lumen.family	horse_popular	product build.prop: ro.lumen.family=@got@, not 'horse_popular'
-xgimi	prop-is	system/product/etc/build.prop	first	ro.z9x.device	x50	product build.prop: ro.z9x.device=@got@, not 'x50'
-*	prop-is	system/product/etc/build.prop	first	ro.z9x.ota.gate	0	product build.prop: ro.z9x.ota.gate=@got@, not '0'
-*	prop-is	system/product/etc/build.prop	first	ro.z9x.rescue	0	product build.prop: ro.z9x.rescue=@got@, not '0'
-*	prop-is	system/product/etc/build.prop	first	ro.z9x.version_code	0	product build.prop: ro.z9x.version_code=@got@, not '0'
+xgimi	prop-is	system/product/etc/build.prop	first	ro.lumen.image_family	x50	product build.prop: ro.lumen.image_family=@got@, not 'x50'
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	0	product build.prop: ro.lumen.ota.gate=@got@, not '0'
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.rescue	0	product build.prop: ro.lumen.rescue=@got@, not '0'
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	0	product build.prop: ro.lumen.version_code=@got@, not '0'
 xgimi	prop-is	system/product/etc/build.prop	first	persist.vendor.xgimi.hd_server	2	product build.prop: persist.vendor.xgimi.hd_server=@got@, not '2'
-*	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.z9x.ota.manifest_url
+*	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.lumen.ota.manifest_url
 !ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.product.ab_ota_partitions
 # an image with updates: the XGIMI set of vendors/xgimi/modules/lumen-fwcopy, the gate, the wire id, the O1 code, the
 # updater's pair on the tag x50 (never the installer's update-<id>-beta.json, never releases/latest)
@@ -222,11 +232,11 @@ ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	{vc}	produ
 ota	prop-in	system/product/etc/build.prop	first	ro.lumen.ota.manifest_url	https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-test.json|https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-nogms.json	ro.lumen.ota.manifest_url @got@ is not update-{prefix}-test.json or -nogms.json on the tag x50
 ota	file-is	system/etc/init/update_verifier.rc	lumen_update_verifier.rc	system/etc/init/update_verifier.rc is not the neutral gate's lumen_update_verifier.rc
 ota	text-all	system/etc/lumen/ota_gate.conf	ota_gate.conf: not the X50 data (hal=aidl, xgimi_middle among the health services)	^hal=aidl$	^health=\S*(\s+\S+)*?\s+xgimi_middle(\s|$)
-ota	absent-any	the Z9X boot gate or a bootctl is in an image with the neutral gate	system/etc/init/lumen_ota_v1.rc	system/etc/z9x/lumen_ota_v1.sh	system/bin/bootctl
+ota	absent-any	the Z9X boot gate or a bootctl is in an image with the neutral gate	system/etc/init/lumen_ota_v1.rc	system/etc/lumen/lumen_ota_v1.sh	system/bin/bootctl
 ota	note	updates on: wire id {prefix}, version code {vc}
 !ota	prop-prefix-none	system/product/etc/build.prop	first	ro.lumen.ota.	an image without updates has @0@
 !ota	absent	an image without updates has @0@	system/app/LumenUpdater/LumenUpdater.apk
-*	prop-starts	system/product/etc/build.prop	first	ro.z9x.build_id	lumen-{prefix}-{v}-	ro.z9x.build_id @got@ is not a lumen-{prefix}-{v} build id
+*	prop-starts	system/product/etc/build.prop	first	ro.lumen.build_id	lumen-{prefix}-{v}-	ro.lumen.build_id @got@ is not a lumen-{prefix}-{v} build id
 ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{v}	ro.lumen.version @got@ is not {v}
 !ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{prefix}-{v}	ro.lumen.version @got@ is not {prefix}-{v}
 # the public variant: adb only as the 1.0.9 image had it (the product prop file's rows), never open on the network
@@ -312,5 +322,5 @@ xgimi	hal-scan	gmpf	xgimi\.hardware\.gmpf\.I[A-Z]	Lxgimi/hardware/gmpf/I[A-Z]	xg
 # (the X50 hardware safety rules), so only the blobs reader and lumen_nui.rc (checked byte for byte) name it
 *	absent	the Z9X ACK-only fifo reader @0@ is in the image	system/etc/init/lumen_nui_fifo.rc	system/etc/xgimi/lumen_nui_fifo.sh
 # nor the Z9X files of arm64_layer_z9x.tsv (the Z9X boot gate, the Z9X allow-list, the Z9X projector app's permissions)
-*	absent	the Z9X file @0@ of arm64_layer_z9x.tsv is in the image	system/etc/init/lumen_ota_v1.rc	system/etc/z9x/lumen_ota_v1.sh	system/etc/z9x/blobs_allow.txt	system/product/etc/default-permissions/z9x-projector.xml
-*	text-scan	system/etc/	nuififo	1048576	@0@ names the native-UI fifo	system/etc/z9x/lumen_blobs.sh	system/etc/init/lumen_nui.rc
+*	absent	the Z9X file @0@ of arm64_layer_z9x.tsv is in the image	system/etc/init/lumen_ota_v1.rc	system/etc/lumen/lumen_ota_v1.sh	system/etc/lumen/blobs_allow.txt	system/product/etc/default-permissions/z9x-projector.xml
+*	text-scan	system/etc/	nuififo	1048576	@0@ names the native-UI fifo	system/etc/lumen/lumen_blobs.sh	system/etc/init/lumen_nui.rc

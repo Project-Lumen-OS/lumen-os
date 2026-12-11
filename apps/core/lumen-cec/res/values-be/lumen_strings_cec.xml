@@ -6,9 +6,6 @@
     <string name="lumen_cec_master">Кіраванне HDMI-CEC</string>
     <string name="lumen_cec_master_note">Калі HDMI-CEC выключаны, гук праз HDMI ARC недаступны.</string>
     <string name="lumen_cec_wake_note">Калі гэта ўключана, HDMI-прылады выключаюцца разам з праектарам.</string>
-    <string name="lumen_cec_night">Начная ахова</string>
-    <string name="lumen_cec_night_off">Выкл.</string>
-    <string name="lumen_cec_night_desc">У гэтыя гадзіны HDMI-прылады не могуць уключыць праектар.</string>
     <string name="lumen_cec_switch">Пераключацца на прыладу, калі яна ўключаецца</string>
     <string name="lumen_cec_send_standby">Выключаць HDMI-прылады разам з праектарам</string>
     <string name="lumen_cec_follow_info">Калі прылада, якую вы глядзіце, выключаецца, праектар таксама засынае.</string>

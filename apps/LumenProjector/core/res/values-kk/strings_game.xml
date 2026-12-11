@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">Төмен кідіріс</string>
     <string name="game_hfr_consoles">Консольдер үшін 120 Гц</string>
     <string name="game_unavailable">Бұл кірісте ойын баптаулары қолжетімсіз</string>
+    <string name="game_picture_lag">Бұл кескін режимінде ойын өңдеуі өшірулі, сондықтан енгізу кідірісі жоғары. Ең аз кідіріс үшін ойын мәзірінде ойын кескінін таңдаңыз.</string>
 </resources>

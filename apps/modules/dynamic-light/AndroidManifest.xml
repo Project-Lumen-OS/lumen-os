@@ -1,19 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Dynamic laser (org.lumen.module.dynamiclight, apps/modules/dynamic-light): the software EBL option "Dynamic laser
-  (beta)" as a Lumen Store module. Preinstalled in every
-  MT9681 image (X50 Ultra, Ultra Max, TITAN, RS30, MIRA 4K, AURA 3 Max), so nobody who had the option loses it: the
-  image signs it with the model's platform key and the Store updates it per model like the other Lumen apps. It holds
-  no code: its rows asset says it serves the menu row picture.dynamic_light, Lumen Core then shows that row where it
-  always was and runs the rule (frame capture and light are Core calls of the projector app); the stored choice stays
-  the projector's, off by default as before. Removed (Store or a model without it): no row, no rule, stock light.
+  (beta)" as a Lumen Store module with its algorithm.
+  Preinstalled in every MT9681 image (X50 Ultra, Ultra Max, TITAN, RS30, MIRA 4K, AURA 3 Max), so nobody who had the
+  option loses it. The projector keeps the row and the user's stored preset (off by default); while a preset is chosen
+  and Android is awake, Lumen Core binds this module's service, which runs the rule (org.lumen.aipq.DynamicLight) on
+  Core's frame stats and dims the light through Core: Core clamps to its floor and to the user's own light, limits the
+  write rate and gives the light back when the module stops, dies or is removed.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.dynamiclight"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="2.0">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -21,6 +28,15 @@
     <application
         android:label="@string/lumen_m_dynamic_light"
         android:allowBackup="false"
-        android:hasCode="false"
-        android:supportsRtl="true" />
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while the row is on -->
+        <service
+            android:name=".LumenDynamicLightService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
 </manifest>

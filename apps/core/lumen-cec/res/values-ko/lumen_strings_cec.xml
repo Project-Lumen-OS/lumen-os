@@ -6,9 +6,6 @@
     <string name="lumen_cec_master">HDMI-CEC 제어</string>
     <string name="lumen_cec_master_note">HDMI-CEC가 꺼져 있으면 HDMI ARC로 소리를 출력할 수 없습니다.</string>
     <string name="lumen_cec_wake_note">켜 두면 프로젝터를 끌 때 HDMI 기기도 함께 꺼집니다.</string>
-    <string name="lumen_cec_night">야간 보호</string>
-    <string name="lumen_cec_night_off">끄기</string>
-    <string name="lumen_cec_night_desc">이 시간에는 HDMI 기기가 프로젝터를 켤 수 없습니다.</string>
     <string name="lumen_cec_switch">기기가 켜지면 해당 기기로 전환</string>
     <string name="lumen_cec_send_standby">프로젝터와 함께 HDMI 기기 끄기</string>
     <string name="lumen_cec_follow_info">보고 있는 기기가 꺼지면 프로젝터도 절전 모드로 전환됩니다.</string>

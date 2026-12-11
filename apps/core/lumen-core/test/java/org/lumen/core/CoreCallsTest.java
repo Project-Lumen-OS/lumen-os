@@ -223,7 +223,7 @@ public final class CoreCallsTest {
         Map<String, Object> r = core.call(MODULE, "light.set", args(CoreProtocol.KEY_VALUE, 500));
         ok(r);
         assertThat(r.get(CoreProtocol.KEY_VALUE)).isEqualTo(700);
-        assertThat(light.calls).containsExactly("set 500 by uid:10077");
+        assertThat(light.calls).containsExactly("set 500 by uid:10077 module");
         err(core.call(MODULE, "light.nope", args()), CoreProtocol.ERR_UNKNOWN_OP);
         err(core.call(MODULE, "frames.next", args()), CoreProtocol.ERR_UNKNOWN_OP);
         err(core.call(MODULE, "nope", args()), CoreProtocol.ERR_UNKNOWN_OP);

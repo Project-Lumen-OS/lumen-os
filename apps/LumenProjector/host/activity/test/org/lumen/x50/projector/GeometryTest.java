@@ -147,6 +147,8 @@ public final class GeometryTest {
         String status = STATUS_1338_AT_3;
         boolean takes = true;
         int outOfRange;
+        /** Runs inside 107, while the lens moves (a second move, a page press, a vendor that dies). */
+        Runnable during;
 
         private void id(int id) {
             if (id < ID_MIN || id > ID_MAX) outOfRange++;
@@ -161,7 +163,12 @@ public final class GeometryTest {
         @Override public boolean lensCreate(int id, String json) { id(id); text(json); log.add("109(" + id + "," + json + ")"); return takes; }
         @Override public boolean lensUpdate(int id, String json) { id(id); text(json); log.add("108(" + id + "," + json + ")"); return takes; }
         @Override public boolean lensDelete(int id) { id(id); log.add("110(" + id + ")"); return takes; }
-        @Override public boolean lensApply(int id) { id(id); log.add("107(" + id + ")"); return takes; }
+        @Override public boolean lensApply(int id) {
+            id(id);
+            log.add("107(" + id + ")");
+            if (during != null) during.run();
+            return takes;
+        }
     }
 
     public static void main(String[] a) throws Exception {
@@ -502,6 +509,51 @@ public final class GeometryTest {
                 LensMemory.UPDATE_ALL);
         ok("lens: the longest JSON fits the range", longest.length() <= LensMemoryHal.JSON_MAX);
         ok("lens: every argument in range", h.outOfRange == 0);
+        recall();
+    }
+
+    /**
+     * netapi-lens-1211: the move to a stored position by id (the network API without the page) is the 107 of OK on its
+     * row and nothing else, and one move runs at a time, the page's and the API's, whatever object sends them.
+     */
+    static void recall() throws Exception {
+        FakeLens h = new FakeLens(), pv = new FakeLens();
+        LensMemory api = new LensMemory(h), page = new LensMemory(pv);
+        ok("recall: no move before", !LensMemory.moving());
+        eq("recall: done", LensMemory.Recall.DONE, api.recall(3));
+        eq("recall: the one 107, no read before or after", Arrays.asList("107(3)"), h.log);
+        ok("recall: no move after", !LensMemory.moving());
+        h.takes = false;
+        eq("recall: the vendor says no", LensMemory.Recall.REFUSED, api.recall(1));
+        ok("recall: ... and the next move may start", !LensMemory.moving());
+        h.takes = true;
+        h.log.clear();
+        List<Object> inside = new ArrayList<>();
+        h.during = () -> {
+            inside.add(LensMemory.moving());
+            try {
+                inside.add(api.recall(1));
+                inside.add(page.apply(new LensMemory.Entry(1, "Sofa")));
+            } catch (Exception e) {
+                inside.add(e);
+            }
+        };
+        eq("recall: a second move while 107 is out", LensMemory.Recall.DONE, api.recall(3));
+        eq("recall: ... the lens moves, the API's second move is BUSY, the page's OK is refused", Arrays.asList(true,
+                LensMemory.Recall.BUSY, false), inside);
+        ok("recall: ... and neither sent anything", h.log.equals(Arrays.asList("107(3)")) && pv.log.isEmpty());
+        h.during = () -> { throw new IllegalStateException("vendor died"); };
+        boolean threw = false;
+        try {
+            api.recall(3);
+        } catch (IllegalStateException e) {
+            threw = true;
+        }
+        ok("recall: a vendor that dies inside 107 throws", threw);
+        ok("recall: ... and frees the next move", !LensMemory.moving());
+        h.during = null;
+        eq("recall: the next move runs", LensMemory.Recall.DONE, api.recall(1));
+        ok("recall: every argument in range", h.outOfRange == 0);
     }
 
     // ------------------------------------------------------------------ ArgSpec: f:A..B and s:N

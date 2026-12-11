@@ -65,7 +65,7 @@ public final class Bridge {
     }
 
     private static final ExecutorService POOL = Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "z9x-bridge");
+        Thread t = new Thread(r, "lumen-bridge");
         t.setDaemon(true);
         return t;
     });

@@ -1,16 +1,16 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host tests of release/ota/image/lumen_blobs.sh, the one blobs reader of every model, with the Z9X's data (its settings
-# release/ota/image/blobs.conf: binds the user's own MediaTek / XGIMI files from z9x_blobs<slot> at post-fs-data), of
+# release/ota/image/blobs.conf: binds the user's own MediaTek / XGIMI files from lumen_blobs<slot> at post-fs-data), of
 # its refusal of odd settings and of the format of release/ota/image/blobs_allow.txt and blobs.conf. POSIX sh, no
 # projector (the other models' data: devices/g0111/test/x50_blobs_test.sh, tools/devices/test/blobs_trial_test.sh;
 # every model's installed path against the readers before the move: tools/devices/test/blobs_parity.py):
 #   sh release/ota/test/blobs.sh          every case under sh, dash and ksh (the ones installed)
 #   sh release/ota/test/blobs.sh bad_     only the cases whose name starts with this
-# Every case gets a fake root (Z9X_ROOT): system/etc/z9x/blobs.conf is the Z9X's, blobs_allow.txt a TEST allow-list with the
+# Every case gets a fake root (Z9X_ROOT): system/etc/lumen/blobs.conf is the Z9X's, blobs_allow.txt a TEST allow-list with the
 # real one's structure and made-up files (blobs_fixture.py; no proprietary file is ever used),
 # 0-byte placeholders under system/, the bind= targets under vendor/ and apex/, and the partition as a
-# plain file dev/block/mapper/z9x_blobs_b. stubs/ stand in for getprop, setprop, log, timeout, mount
+# plain file dev/block/mapper/lumen_blobs_b. stubs/ stand in for getprop, setprop, log, timeout, mount
 # (records every bind with the sha256 of its source), chcon and chown. Every case also fails on any output
 # of the script. Exit status 0 only when every case passes. Never touches anything outside its temp dir.
 set -u
@@ -37,15 +37,15 @@ lines() { awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 { t = "/system/" $2; for (
 begin() {  # case name: slot B, every placeholder and target in place, a good partition
   CASE=$1; CFAIL=0
   T=$WORK/$SHN/$1; R=$T/root
-  mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt"
-  cp "$ALLOW" "$R/system/etc/z9x/blobs_allow.txt"; cp "$IMG/blobs.conf" "$R/system/etc/z9x/blobs.conf"
+  mkdir -p "$R/system/etc/lumen" "$R/dev/block/mapper" "$R/mnt"
+  cp "$ALLOW" "$R/system/etc/lumen/blobs_allow.txt"; cp "$IMG/blobs.conf" "$R/system/etc/lumen/blobs.conf"
   lines | while read -r h p t; do
     mkdir -p "$(dirname "$R$t")"
     case "$t" in /system/*) : > "$R$t" ;; *) echo "the system's own $t" > "$R$t" ;; esac
   done
   printf '%s\n' ro.boot.slot_suffix=_b > "$T/props"
   : > "$T/setprop.log"; : > "$T/logcat"; : > "$T/out"; : > "$T/binds"; : > "$T/mount.log"
-  python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b"
+  python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b"
 }
 run() { env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$IMG/lumen_blobs.sh" >> "$T/out" 2>&1; }
 prop() { Z9X_T=$T "$BIN/getprop" "$1"; }
@@ -70,167 +70,167 @@ want() { [ -z "$ONLY" ] || case "$1" in "$ONLY"*) return 0 ;; *) return 1 ;; esa
 cases() {
   if want ok; then
     begin ok; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.z9x.blobs.set "$SET"
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.blobs.set "$SET"
     expect_bound 9; expect_all_bound_but
     expect_log "ok: 9 files of set $SET bound"
     grep -q "^u:object_r:system_lib_file:s0 .*libc2plugin_store.so$" "$T/chcon.log" || fail "a .so is not system_lib_file"
     grep -q "^u:object_r:system_file:s0 .*audio_policy_configuration.xml$" "$T/chcon.log" || fail "the xml is not system_file"
-    [ ! -e "$R/mnt/z9x_blobs/.img" ] || fail "the partition copy was not removed"
+    [ ! -e "$R/mnt/lumen_blobs/.img" ] || fail "the partition copy was not removed"
     end
   fi
   if want ok_again; then
     begin ok_again; run; : > "$T/binds"; run
-    expect_prop sys.z9x.blobs ok; expect_bound 0
+    expect_prop sys.lumen.blobs ok; expect_bound 0
     end
   fi
   if want missing_partition; then
-    begin missing_partition; rm -f "$R/dev/block/mapper/z9x_blobs_b"; run
-    expect_prop sys.z9x.blobs missing; expect_bound 0
+    begin missing_partition; rm -f "$R/dev/block/mapper/lumen_blobs_b"; run
+    expect_prop sys.lumen.blobs missing; expect_bound 0
     [ ! -s "$T/mount.log" ] || fail "mount called: $(cat "$T/mount.log")"
-    expect_log "missing: no z9x_blobs_b"
+    expect_log "missing: no lumen_blobs_b"
     end
   fi
   if want missing_slot; then
     begin missing_slot; printf '%s\n' ro.boot.slot_suffix= > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_bound 0
+    expect_prop sys.lumen.blobs missing; expect_bound 0
     end
   fi
   if want slot_a; then
     begin slot_a; printf '%s\n' ro.boot.slot_suffix=_a > "$T/props"
-    mv "$R/dev/block/mapper/z9x_blobs_b" "$R/dev/block/mapper/z9x_blobs_a"; run
-    expect_prop sys.z9x.blobs ok; expect_bound 9
+    mv "$R/dev/block/mapper/lumen_blobs_b" "$R/dev/block/mapper/lumen_blobs_a"; run
+    expect_prop sys.lumen.blobs ok; expect_bound 9
     end
   fi
   if want bad_hash; then
     begin bad_hash
-    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" --corrupt lib64/libcodec2_soft_common.so
+    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" --corrupt lib64/libcodec2_soft_common.so
     run
-    expect_prop sys.z9x.blobs partial; expect_bound 8; expect_all_bound_but lib64/libcodec2_soft_common.so
+    expect_prop sys.lumen.blobs partial; expect_bound 8; expect_all_bound_but lib64/libcodec2_soft_common.so
     expect_log "first problem bad:lib64/libcodec2_soft_common.so"
     end
   fi
   if want bad_file_missing; then
     begin bad_file_missing
-    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" --drop etc/xgimi/audio_policy_configuration.xml
+    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" --drop etc/xgimi/audio_policy_configuration.xml
     run
-    expect_prop sys.z9x.blobs partial; expect_bound 8
+    expect_prop sys.lumen.blobs partial; expect_bound 8
     expect_log "first problem missing:etc/xgimi/audio_policy_configuration.xml"
     end
   fi
   if want bad_placeholder; then
     begin bad_placeholder; echo "not empty" > "$R/system/system_ext/lib/libc2plugin_store.so"; run
-    expect_prop sys.z9x.blobs partial; expect_bound 8
+    expect_prop sys.lumen.blobs partial; expect_bound 8
     expect_log "noplaceholder:system_ext/lib/libc2plugin_store.so"
     end
   fi
   if want bad_target_missing; then
     begin bad_target_missing; rm -f "$R/vendor/etc/audio_policy_configuration.xml"; run
-    expect_prop sys.z9x.blobs partial; expect_bound 8
+    expect_prop sys.lumen.blobs partial; expect_bound 8
     expect_log "notarget:etc/xgimi/audio_policy_configuration.xml"
     end
   fi
   if want bad_target_outside; then
     begin bad_target_outside
-    sed 's#bind=/vendor/etc/audio_policy_configuration.xml#bind=/system/bin/sh#' "$ALLOW" > "$R/system/etc/z9x/blobs_allow.txt"
+    sed 's#bind=/vendor/etc/audio_policy_configuration.xml#bind=/system/bin/sh#' "$ALLOW" > "$R/system/etc/lumen/blobs_allow.txt"
     mkdir -p "$R/system/bin"; echo sh > "$R/system/bin/sh"; run
-    expect_prop sys.z9x.blobs partial; expect_bound 8
+    expect_prop sys.lumen.blobs partial; expect_bound 8
     grep -q " $R/system/bin/sh$" "$T/binds" && fail "bound over /system/bin/sh"
     expect_log "target:etc/xgimi/audio_policy_configuration.xml"
     end
   fi
   if want bad_tar; then
-    begin bad_tar; head -c 4194304 /dev/urandom > "$R/dev/block/mapper/z9x_blobs_b"; run
-    case "$(prop sys.z9x.blobs)" in bad:tar|bad:manifest) ;; *) fail "sys.z9x.blobs='$(prop sys.z9x.blobs)', want bad:tar or bad:manifest" ;; esac
+    begin bad_tar; head -c 4194304 /dev/urandom > "$R/dev/block/mapper/lumen_blobs_b"; run
+    case "$(prop sys.lumen.blobs)" in bad:tar|bad:manifest) ;; *) fail "sys.lumen.blobs='$(prop sys.lumen.blobs)', want bad:tar or bad:manifest" ;; esac
     expect_bound 0
     end
   fi
   if want bad_symlink; then
     # a member that is a symlink to a file outside the partition, even one with the right content
     begin bad_symlink
-    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" --symlink lib64/libcodec2_soft_common.so
+    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" --symlink lib64/libcodec2_soft_common.so
     run
-    expect_prop sys.z9x.blobs bad:entry; expect_bound 0
+    expect_prop sys.lumen.blobs bad:entry; expect_bound 0
     expect_log "bad:entry: l.*lib64/libcodec2_soft_common.so"
-    [ ! -e "$R/mnt/z9x_blobs/x" ] || fail "extracted although a member is a symlink"
+    [ ! -e "$R/mnt/lumen_blobs/x" ] || fail "extracted although a member is a symlink"
     end
   fi
   if want bad_sparse; then
     # a sparse member far larger than the partition (sha256sum would read all of it while init waits)
     begin bad_sparse
-    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" --sparse lib64/libcodec2_soft_common.so
+    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" --sparse lib64/libcodec2_soft_common.so
     run
-    expect_prop sys.z9x.blobs bad:entry; expect_bound 0
+    expect_prop sys.lumen.blobs bad:entry; expect_bound 0
     expect_log "bad:entry: lib64/libcodec2_soft_common.so"
     end
   fi
   if want bad_dotdot; then
     # a member name with '..': refused before anything is extracted
     begin bad_dotdot
-    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" --dotdot z9x_blobs_escape
+    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" --dotdot lumen_blobs_escape
     run
-    expect_prop sys.z9x.blobs bad:path; expect_bound 0
-    [ ! -e "$R/mnt/z9x_blobs_escape" ] && [ ! -e "$R/mnt/z9x_blobs/x" ] || fail "extracted although a name has '..'"
+    expect_prop sys.lumen.blobs bad:path; expect_bound 0
+    [ ! -e "$R/mnt/lumen_blobs_escape" ] && [ ! -e "$R/mnt/lumen_blobs/x" ] || fail "extracted although a name has '..'"
     end
   fi
   if want bad_empty_partition; then
-    begin bad_empty_partition; head -c 4194304 /dev/zero > "$R/dev/block/mapper/z9x_blobs_b"; run
-    expect_prop sys.z9x.blobs bad:manifest; expect_bound 0
+    begin bad_empty_partition; head -c 4194304 /dev/zero > "$R/dev/block/mapper/lumen_blobs_b"; run
+    expect_prop sys.lumen.blobs bad:manifest; expect_bound 0
     end
   fi
   if want set_mismatch; then
     begin set_mismatch
-    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" --set z9x-other-a
+    python3 "$HERE/blobs_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" --set z9x-other-a
     run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.z9x.blobs.set z9x-other-a; expect_bound 9
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.blobs.set z9x-other-a; expect_bound 9
     expect_log "blob set 'z9x-other-a' is not this image's '$SET'"
     end
   fi
   if want mount_fail; then
     begin mount_fail; : > "$T/mount_fail"; run
-    expect_prop sys.z9x.blobs "mount:system_ext/lib/libc2plugin_store.so"; expect_bound 0
+    expect_prop sys.lumen.blobs "mount:system_ext/lib/libc2plugin_store.so"; expect_bound 0
     end
   fi
   if want trial_on_installed; then
     # a trial run on a unit with Lumen OS installed: the partition, the stock slot is never looked at
     begin trial_on_installed; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0082 \
       ro.lumen.models=G0082 > "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.z9x.blobs.src ""; expect_bound 9
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.blobs.src ""; expect_bound 9
     grep -q -- '-t ' "$T/mount.log" && fail "a stock mount: $(cat "$T/mount.log")"
     end
   fi
   if want conf_missing; then
     # no settings file (a broken image): nothing read, nothing bound, the reason in the log
-    begin conf_missing; rm -f "$R/system/etc/z9x/blobs.conf"; run
-    expect_prop sys.z9x.blobs bad:conf; expect_bound 0; expect_log "bad:conf: no .*/blobs.conf"
-    [ ! -e "$R/mnt/z9x_blobs" ] || fail "the reader went on without its settings"
+    begin conf_missing; rm -f "$R/system/etc/lumen/blobs.conf"; run
+    expect_prop sys.lumen.blobs bad:conf; expect_bound 0; expect_log "bad:conf: no .*/blobs.conf"
+    [ ! -e "$R/mnt/lumen_blobs" ] || fail "the reader went on without its settings"
     end
   fi
   if want conf_odd; then
     # every key is required and checked: a missing or odd value is refused before anything is read
-    for kv in 'tag=Z9X' 'tag=' 'allow=../x_allow.txt' 'allow=blobs.txt' 'allow=/system/etc/z9x/blobs_allow.txt' \
+    for kv in 'tag=Z9X' 'tag=' 'allow=../x_allow.txt' 'allow=blobs.txt' 'allow=/system/etc/lumen/blobs_allow.txt' \
               'blocks=0' 'blocks=64x' 'blocks=1000' 'tmpfs=8' 'tmpfs=100m' 'maxf=4096' 'maxf=4194304 ' 'eye=2' \
               'src_partition=yes' 'stock_apex=dir' 'stock_apex=' 'model_prop=' 'model_prop=Ro.boot' 'model_prop=ro.boot/x' 'model_code=' 'model_code=*' 'model_code=G[0-9]*'; do
       k=${kv%%=*}
       begin "conf_odd_$(echo "$kv" | tr -c 'a-z0-9' _)"
-      { grep -v "^$k=" "$IMG/blobs.conf"; echo "$kv"; } > "$R/system/etc/z9x/blobs.conf"; run
-      expect_prop sys.z9x.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: $k"
+      { grep -v "^$k=" "$IMG/blobs.conf"; echo "$kv"; } > "$R/system/etc/lumen/blobs.conf"; run
+      expect_prop sys.lumen.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: $k"
       end
     done
     for k in tag allow blocks tmpfs maxf eye src_partition stock_apex model_prop model_code; do
-      begin "conf_without_$k"; grep -v "^$k=" "$IMG/blobs.conf" > "$R/system/etc/z9x/blobs.conf"; run
-      expect_prop sys.z9x.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: $k"
+      begin "conf_without_$k"; grep -v "^$k=" "$IMG/blobs.conf" > "$R/system/etc/lumen/blobs.conf"; run
+      expect_prop sys.lumen.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: $k"
       end
     done
     # a key the reader does not know (a setting it would silently ignore) is refused too
-    begin conf_unknown_key; { cat "$IMG/blobs.conf"; echo 'stock_fw=v6.15.62'; } > "$R/system/etc/z9x/blobs.conf"; run
-    expect_prop sys.z9x.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: key:stock_fw"
+    begin conf_unknown_key; { cat "$IMG/blobs.conf"; echo 'stock_fw=v6.15.62'; } > "$R/system/etc/lumen/blobs.conf"; run
+    expect_prop sys.lumen.blobs bad:conf; expect_bound 0; expect_log "bad:conf: .*: key:stock_fw"
     end
   fi
   if want need_eye_refused; then
     # a need=eye line on a model without the eye-protection group (eye=0) is never bound
     begin need_eye_refused
-    sed 's#^\(.* lib64/libcodec2_soft_common.so .*\)$#\1 need=eye#' "$ALLOW" > "$R/system/etc/z9x/blobs_allow.txt"; run
-    expect_prop sys.z9x.blobs partial; expect_bound 8; expect_all_bound_but lib64/libcodec2_soft_common.so
+    sed 's#^\(.* lib64/libcodec2_soft_common.so .*\)$#\1 need=eye#' "$ALLOW" > "$R/system/etc/lumen/blobs_allow.txt"; run
+    expect_prop sys.lumen.blobs partial; expect_bound 8; expect_all_bound_but lib64/libcodec2_soft_common.so
     expect_log "first problem option:lib64/libcodec2_soft_common.so"; expect_prop sys.lumen.nui ""
     end
   fi
@@ -263,7 +263,7 @@ for line in open(sys.argv[1]):
 assert sets == 1 and n == {"place": 6, "bind": 3}, (sets, n)
 PY
   # the Z9X's reader settings: its 4 MiB partition (64 x 64 KiB), no eye-protection group, the zip VNDK APEX
-  want="tag=z9x_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=zip model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
+  want="tag=lumen_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=zip model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
   [ "$(grep -v '^#' "$IMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "blobs.conf: $(grep -v '^#' "$IMG/blobs.conf")"
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   - allowlist"; else FAIL=$((FAIL + 1)); echo "FAIL - allowlist"; fi
 fi

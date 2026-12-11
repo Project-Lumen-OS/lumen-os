@@ -10,7 +10,8 @@ import java.security.MessageDigest;
 /**
  * The MT9681 table of Lumen HDR (assets/lumen_hdr/support.rows) read by the Store module's parser (Support.java):
  * real readings of an X50 Ultra on stock v1.3.38 under Lumen OS (the probe's output on the unit the kernel module ran
- * live on) match its row, the other models of that stock package do, other models, kernels and driver builds do not,
+ * live on) match its row, the other models of that stock package do, the TITAN overseas v1.3.44 does (the same set:
+ * kernel/prebuilt/README.md), other models, kernels and driver builds do not,
  * and every row's kernel module file is here with the row's sha256.
  */
 public final class SupportRowsTest {
@@ -60,6 +61,15 @@ public final class SupportRowsTest {
             check(code + ": other model", Support.match(t, Support.parse(X50.replace("G0111", code))).verdict
                     == Support.Verdict.MODEL);
         }
+        // a TITAN Noir Max under Lumen OS on the stock v1.3.44 vendor (the uname of report LR-MXYJYJ, the driver modules
+        // of the v1.3.44 FULL OTA)
+        String stock1344 = "model=H0063\nlumen=\nkrel=5.15.192-android14-11-gc245c06d4331-dirty\nmdis=0\n"
+                + "drv_kdrv_xc=7c9d72baa62ce2acd1606a8ae458d2575ca8de61a7a947fddd9b395fbbc41ca4\n"
+                + "drv_utpa2k=5ce28a2bade2cca16e72c296a8809ccb9b1253d5a5e2cd523f327eafe52f9833\n"
+                + "drv_mik=89c8d9238f38e044de37e100bec7861bcbfdd571c037bdc36299c14e7e41eddc\nuid=2000\nloaded=0\n";
+        Support.Match m1344 = Support.match(t, Support.parse(stock1344));
+        check("TITAN Noir Max on v1.3.44: the v1.3.38 row (same kernel release and driver modules)",
+                m1344.verdict == Support.Verdict.OK && m1344.row == m.row && t.rows.length == 1);
         check("X50 on another kernel build: kernel", Support.match(t, Support.parse(X50.replace("gc245c06d4331",
                 "g0000000000"))).verdict == Support.Verdict.KERNEL);
         check("X50 on other display drivers: driver", Support.match(t, Support.parse(X50.replace("5ce28a2b",

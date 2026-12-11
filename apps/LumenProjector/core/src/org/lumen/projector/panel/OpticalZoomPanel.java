@@ -85,7 +85,7 @@ import org.lumen.projector.ui.Panel;
 public final class OpticalZoomPanel extends Panel {
     static final String TAG = "LumenZoom";
 
-    private static final String PREFS = "z9x_zoom";
+    private static final String PREFS = "lumen_zoom";
     private static final String K_OPEN = "session_open";
 
     private static final long MIN_STEP_GAP_MS = 220;     // one move per 220 ms (stock fastClickTime)

@@ -3,7 +3,7 @@
 # Host test of the erofs Google services add-on of the one-pass install (lumen-install.sh --gapps-zip, XGIMI Z9X):
 # the installer's OWN code (the section "XGIMI Z9X: Lumen OS and Google services in one pass" of
 # installer/lumen-install.sh, sourced: eu_setup, gi_tar, gi_build) builds the image from a zip with the shipped
-# erofs-utils of installer/tools/erofs-utils, and the image's own z9x_gapps.sh checks the result. On the Mac or
+# erofs-utils of installer/tools/erofs-utils, and the image's own lumen_gapps_addon.sh checks the result. On the Mac or
 # Linux, no projector:
 #   bash release/ota/test/gapps_erofs.sh
 # For the fake zip of gapps_fixture.py (always) and the real MindTheGapps arm64 zip at lineage/gapps/ (a local
@@ -14,8 +14,8 @@
 #      reference) must succeed, and its image must be byte for byte the Python one;
 #   3. dump.erofs: the root, every directory, every file and MANIFEST: uid 0, gid 0, mode 0755 / 0644, an xattr
 #      (the SELinux label); tools/erofs_kcheck.py (the Z9X kernel's inline rule) finds nothing;
-#   4. the image unpacked (fsck.erofs --extract) is the partition of a fake root: the image's z9x_gapps.sh 'check'
-#      says "ok: N files of NAME (erofs)" and a boot run sets sys.z9x.gapps=ok, sys.z9x.gapps.fs=erofs (the mount
+#   4. the image unpacked (fsck.erofs --extract) is the partition of a fake root: the image's lumen_gapps_addon.sh 'check'
+#      says "ok: N files of NAME (erofs)" and a boot run sets sys.lumen.gapps_addon=ok, sys.lumen.gapps_addon.fs=erofs (the mount
 #      stub accepts erofs for a partition marked so);
 #   5. refusals of gi_build: a zip whose member differs from the allow-list (nothing built), and a reference line
 #      that names another image (the built one is deleted, not kept).
@@ -71,19 +71,19 @@ gi() {
 # root ALLOWFILE PARTDIR: a fake projector root with the partition unpacked from the image, marked erofs
 root() {
   R=$W/root.$CASE; T=$W/t.$CASE
-  rm -rf "$R" "$T"; mkdir -p "$R/system/etc/z9x/gapps/sysconfig" "$R/dev/block/mapper" "$R/mnt" "$R/metadata" "$R/proc" "$T" \
+  rm -rf "$R" "$T"; mkdir -p "$R/system/etc/lumen/gapps/sysconfig" "$R/dev/block/mapper" "$R/mnt" "$R/metadata" "$R/proc" "$T" \
     "$R/system/etc/sysconfig" "$R/system/product" "$R/system/system_ext/priv-app" "$R/system/system_ext/etc/permissions" \
     "$R/system/app" "$R/system/etc/permissions"
   echo "9.95 3.20" > "$R/proc/uptime"
-  cp "$1" "$R/system/etc/z9x/gapps_allow.txt"
-  cp "$IMGDIR/z9x_gapps.sh" "$R/system/etc/z9x/z9x_gapps.sh"
-  cp "$IMGDIR/z9x-gapps-sysconfig.xml" "$R/system/etc/z9x/gapps/sysconfig/z9x-gapps.xml"
-  "$EU/fsck.erofs" --extract="$R/dev/block/mapper/z9x_gapps_b" "$2" >/dev/null 2>&1 || fail "fsck.erofs --extract"
-  echo erofs > "$R/dev/block/mapper/z9x_gapps_b.fs"
-  printf '%s\n' ro.boot.slot_suffix=_b ro.z9x.gms=0 ro.z9x.build_id=lumen-1.0.8-test > "$T/props"
+  cp "$1" "$R/system/etc/lumen/gapps_allow.txt"
+  cp "$IMGDIR/lumen_gapps_addon.sh" "$R/system/etc/lumen/lumen_gapps_addon.sh"
+  cp "$IMGDIR/lumen-gapps-addon-sysconfig.xml" "$R/system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml"
+  "$EU/fsck.erofs" --extract="$R/dev/block/mapper/lumen_gapps_addon_b" "$2" >/dev/null 2>&1 || fail "fsck.erofs --extract"
+  echo erofs > "$R/dev/block/mapper/lumen_gapps_addon_b.fs"
+  printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.gms=0 ro.lumen.build_id=lumen-1.0.8-test > "$T/props"
   : > "$T/setprop.log"; : > "$T/logcat"; : > "$T/mounts"; : > "$T/mount.log"; : > "$T/umount.log"; : > "$T/blockdev.log"
 }
-zg() { env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/stubs:$PATH" sh "$R/system/etc/z9x/z9x_gapps.sh" "$@"; }
+zg() { env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/stubs:$PATH" sh "$R/system/etc/lumen/lumen_gapps_addon.sh" "$@"; }
 gprop() { Z9X_T=$T "$W/stubs/getprop" "$1"; }
 
 # image ZIP ALLOW NAME [EXPECTED_LINE]: steps 1 to 4 for one zip
@@ -118,13 +118,13 @@ image() {
   # 4. the image's own script on the unpacked image
   root "$allow" "$img"
   out=$(zg check 2>&1)
-  [ "$out" = "ok: $n files of $(basename "$zip") (erofs)" ] || fail "z9x_gapps.sh check said: $out"
+  [ "$out" = "ok: $n files of $(basename "$zip") (erofs)" ] || fail "lumen_gapps_addon.sh check said: $out"
   root "$allow" "$img"
   zg > "$T/boot.out" 2>&1
   [ ! -s "$T/boot.out" ] || fail "boot run output: $(cat "$T/boot.out")"
-  [ "$(gprop sys.z9x.gapps)" = ok ] && [ "$(gprop sys.z9x.gapps.fs)" = erofs ] \
-    || fail "boot run: sys.z9x.gapps=$(gprop sys.z9x.gapps) fs=$(gprop sys.z9x.gapps.fs): $(cat "$T/logcat")"
-  grep -q "^$R/mnt/z9x_gapps erofs .*context=u:object_r:system_file:s0\$" "$T/mounts" || fail "mount: $(cat "$T/mounts")"
+  [ "$(gprop sys.lumen.gapps_addon)" = ok ] && [ "$(gprop sys.lumen.gapps_addon.fs)" = erofs ] \
+    || fail "boot run: sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon) fs=$(gprop sys.lumen.gapps_addon.fs): $(cat "$T/logcat")"
+  grep -q "^$R/mnt/lumen_gapps_addon erofs .*context=u:object_r:system_file:s0\$" "$T/mounts" || fail "mount: $(cat "$T/mounts")"
   rm -f "$W/py.img"; rm -rf "$W/state.$CASE" "$R"
   end
 }

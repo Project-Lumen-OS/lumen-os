@@ -8,6 +8,7 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
+import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.menu.Signal;
@@ -78,6 +79,16 @@ public final class X50FeaturesTest {
             cb.accept(Result.done(null));
         }
         @Override public void menuChanged() { log.add("menu changed"); }
+        /** lensBusy(): a lens screen of the app in front, null for none. */
+        String busy;
+        @Override public String lensBusy() { log.add("lensBusy"); return busy; }
+        /** lensMotors(), lensStep(): the motors the app's screens move here, a step recorded. */
+        java.util.Set<String> motors = java.util.Collections.emptySet();
+        @Override public java.util.Set<String> lensMotors() { return motors; }
+        @Override public Result lensStep(String motor, String dir, int steps) {
+            log.add("lensStep " + motor + " " + dir + " " + steps);
+            return Result.done(null);
+        }
 
         /** Runs the timers queued now (not the ones they queue). */
         void tick() {
@@ -204,6 +215,7 @@ public final class X50FeaturesTest {
         Rig(String model, Rs30RowsTest.FakePicture pic, ProPictureTest.FakePro pro, ColorHal color, String firmware,
             java.util.function.UnaryOperator<Hal> wrap) {
             X50DynamicLight.served(true);          // the Dynamic laser module, preinstalled on every MT9681 image
+            X50BlackFrame.served(true);            // the Full frame to black module, preinstalled on every MT9681 image
             this.pic = pic;
             hal.menu = ModelMenu.of(model);
             IrisLight.unitDir(unitDir);
@@ -353,6 +365,8 @@ public final class X50FeaturesTest {
         game();
         projection();
         actionsAndScreens();
+        lensPositions();
+        lensSteps();
         openMenus();
         statics(app);
         wiring(app, gsi);
@@ -1829,7 +1843,7 @@ public final class X50FeaturesTest {
         r.hal.eye = true;
         r.hal.eyeMode = Hal.EYE_MODE_FOLLOW;
         ok("eye read on + follow", "follow".equals(r.read().get(FeatureId.EYE)));
-        ok("eye read publishes on for the installer (sys.lumen.x50.eye 1)", "1".equals(r.props.get(Sequences.EYE_STATE_PROP)));
+        ok("eye read publishes on for the installer (sys.lumen.eye 1)", "1".equals(r.props.get(Sequences.EYE_STATE_PROP)));
         r.hal.eyeMode = Hal.EYE_MODE_FULL;
         ok("eye read on + full screen = rest", "rest".equals(r.read().get(FeatureId.EYE)));
         ok("eye on in the be at ease mode counts as on for the installer", "1".equals(r.props.get(Sequences.EYE_STATE_PROP)));
@@ -2101,6 +2115,135 @@ public final class X50FeaturesTest {
         ok("auto = MD 8(true), read back", x.kind == ResultKind.DONE && "auto".equals(x.after.get(FeatureId.PROJECTION_MODE)));
     }
 
+    /** A Hal that is also the lens memory client {@code lens} (Gmpf is both in the app); the rest is {@code h}. */
+    static Hal withLens(Hal h, LensMemoryHal lens) {
+        return (Hal) java.lang.reflect.Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {Hal.class, LensMemoryHal.class},
+                (px, m, args) -> {
+                    try {
+                        return m.invoke(m.getDeclaringClass() == LensMemoryHal.class ? lens : h, args);
+                    } catch (java.lang.reflect.InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                });
+    }
+
+    /** The family models whose menu layer and firmware offer the lens memory row, and the ones without it. */
+    static final String[] LENS_MODELS = {"G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0169", "G0171"};
+    static final String[] NO_LENS_MODELS = {"G0170", "G0114", "G0115", "G0124", "G0125", "G0109", "G0110", "G0104"};
+
+    /**
+     * netapi-lens-1211 (AVS user: "you cannot simply change to Lens Memory Slot 3 by command?"): the stored lens
+     * positions without the page (ProjectorFeatures.LensPositions, which the network API drives). The list = the page's
+     * two reads when it opens (111, then 121), a recall = the one 107 of OK on that row and nothing else, one move at a
+     * time with the page's own, the app's lens screens refuse (Host.lensBusy); a model or a HAL without the row has no
+     * list, refuses every move and sends nothing.
+     */
+    /**
+     * netapi-ctl-1211: the lens steps of the network API reach the app's screens' engines through the Host (Focuser,
+     * DirectLens), only for a motor the Host names for this model; the screens' check refuses them like a recall.
+     */
+    static void lensSteps() throws Exception {
+        Rig r = new Rig("G0111");
+        r.clear();
+        ok("steps: no motor named, nothing offered, nothing stepped", r.f.lensMotors().isEmpty()
+                && r.f.lensStep("focus", "near", 1).kind == ResultKind.FAILED && r.host.log.isEmpty());
+        r.host.motors = new java.util.LinkedHashSet<>(Arrays.asList("focus", "zoom"));
+        ok("steps: the Host's motors", r.f.lensMotors().equals(r.host.motors));
+        ok("steps: a named motor goes to the Host with its words", r.f.lensStep("zoom", "bigger", 3).kind == ResultKind.DONE
+                && r.host.log.equals(Arrays.asList("lensStep zoom bigger 3")));
+        r.host.log.clear();
+        ok("steps: a motor the Host does not name fails, nothing sent", r.f.lensStep("shift", "up", 1).kind == ResultKind.FAILED
+                && r.host.log.isEmpty());
+        r.host.busy = ProjectorFeatures.LensPositions.SCREEN_OPEN;
+        ok("steps: the screens' check answers for the steps too", ProjectorFeatures.LensPositions.SCREEN_OPEN.equals(r.f.lensBusy()));
+        int shiftRows = 0;
+        java.util.List<String> all = new ArrayList<>(Arrays.asList(LENS_MODELS));
+        all.addAll(Arrays.asList(NO_LENS_MODELS));
+        for (String model : all) {
+            ModelMenu m = ModelMenu.of(model);
+            if (!m.absent().contains(FeatureId.ZOOM) && !m.has(FeatureId.ZOOM_MOVE)) shiftRows++;
+        }
+        ok("steps: lens shift on the X50 and TITAN lines only (" + shiftRows + " models)", shiftRows == 5);
+    }
+
+    /** netapi-ctl-1211: the Android side of the lens steps (X50Menu.AndroidSide). */
+    static void lensStepsWiring(String xm) {
+        ok("X50Menu: focus always, zoom with the zoom row, lens shift only on the zoom and optical shift screen (no zoom.move)",
+                xm.contains("            boolean zoom = !m.absent().contains(FeatureId.ZOOM);")
+                        && xm.contains("            out.add(org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS);\n"
+                        + "            if (zoom) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM);\n"
+                        + "            if (zoom && !m.has(FeatureId.ZOOM_MOVE)) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.SHIFT);"));
+        ok("X50Menu: focus steps on Focuser's thread, zoom and shift on the lens screen's (DirectLens)",
+                xm.contains("                return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);")
+                        && xm.contains("            return LensActivity.direct(motor, dir, steps);"));
+    }
+
+    static void lensPositions() {
+        for (String model : LENS_MODELS) {
+            GeometryTest.FakeLens lens = new GeometryTest.FakeLens();
+            Rig r = new Rig(model, null, null, null, "", h -> withLens(h, lens));
+            r.clear();
+            ok(model + " lens: the row and the list", r.f.implemented().contains(FeatureId.ZOOM_MEMORY)
+                    && "[1:Sofa, 3:Bed] at 3".equals(String.valueOf(r.f.lensList())));
+            ok(model + " lens: the list = the page's reads 111, 121, nothing else", lens.log.equals(Arrays.asList("111", "121"))
+                    && r.all().isEmpty());
+            lens.log.clear();
+            Result done = r.f.lensRecall(3);
+            ok(model + " lens: recall 3 = the one 107(3) of OK on that row", done.kind == ResultKind.DONE
+                    && lens.log.equals(Arrays.asList("107(3)")) && r.all().isEmpty() && r.host.log.isEmpty());
+        }
+        GeometryTest.FakeLens lens = new GeometryTest.FakeLens();
+        Rig r = new Rig("G0111", null, null, null, "", h -> withLens(h, lens));
+        lens.status = GeometryTest.STATUS_1338_NONE;
+        ok("lens: off every position = current -1", "[1:Sofa, 3:Bed] at -1".equals(String.valueOf(r.f.lensList())));
+        lens.list = GeometryTest.LIST_1338_EMPTY;
+        ok("lens: an empty list", "[] at -1".equals(String.valueOf(r.f.lensList())));
+        lens.list = GeometryTest.LIST_1338;
+        // the app's lens screens (Host.lensBusy, main thread) refuse before anything moves
+        r.host.busy = ProjectorFeatures.LensPositions.SCREEN_OPEN;
+        ok("lens: a lens screen of the app in front refuses", ProjectorFeatures.LensPositions.SCREEN_OPEN.equals(r.f.lensBusy()));
+        r.host.busy = null;
+        ok("lens: no screen, no refusal", r.f.lensBusy() == null && r.host.log.contains("lensBusy"));
+        // one move at a time: while the 107 is out, the list shows the move and a second recall sends nothing
+        lens.log.clear();
+        List<Object> inside = new ArrayList<>();
+        lens.during = () -> {
+            ProjectorFeatures.LensList now = r.f.lensList();
+            inside.add(now == null ? null : now.moving);
+            Result again = r.f.lensRecall(1);
+            inside.add(again.kind + " " + again.reason);
+        };
+        ok("lens: the first move runs", r.f.lensRecall(3).kind == ResultKind.DONE);
+        ok("lens: ... meanwhile the list shows the move and a second recall is refused lens_moving",
+                inside.equals(Arrays.asList(true, "REFUSED lens_moving")));
+        ok("lens: ... which sent nothing", lens.log.equals(Arrays.asList("107(3)", "111", "121")));
+        lens.during = null;
+        ok("lens: after the move the list shows none", !r.f.lensList().moving);
+        // the vendor's no and a dead vendor are FAILED, and the next move may run
+        lens.takes = false;
+        ok("lens: the vendor says no = FAILED", r.f.lensRecall(3).kind == ResultKind.FAILED);
+        lens.takes = true;
+        lens.during = () -> { throw new IllegalStateException("vendor died"); };
+        ok("lens: a dead vendor = FAILED", r.f.lensRecall(3).kind == ResultKind.FAILED);
+        lens.during = null;
+        ok("lens: ... and the next move runs", r.f.lensRecall(1).kind == ResultKind.DONE);
+        lens.list = "not json";
+        ok("lens: an unreadable list reads empty, as the page shows it", "[] at -1".equals(String.valueOf(r.f.lensList())));
+        // models without the row, and a HAL without the calls: nothing offered, nothing sent
+        for (String model : NO_LENS_MODELS) {
+            GeometryTest.FakeLens none = new GeometryTest.FakeLens();
+            Rig n = new Rig(model, null, null, null, "", h -> withLens(h, none));
+            n.clear();
+            n.host.busy = ProjectorFeatures.LensPositions.SCREEN_OPEN;
+            ok(model + " lens: no row, no list, no move, nothing sent", !n.f.implemented().contains(FeatureId.ZOOM_MEMORY)
+                    && n.f.lensList() == null && n.f.lensRecall(3).kind == ResultKind.FAILED && none.log.isEmpty()
+                    && n.host.log.isEmpty() && ProjectorFeatures.LensPositions.SCREEN_OPEN.equals(n.f.lensBusy()));
+        }
+        Rig plain = new Rig("G0111");
+        ok("lens: a HAL without the lens calls has no list", plain.f.implemented().contains(FeatureId.ZOOM_MEMORY)
+                && plain.f.lensList() == null && plain.f.lensRecall(3).kind == ResultKind.FAILED);
+    }
+
     static void actionsAndScreens() {
         Rig r = new Rig("G0111");
         r.hal.kst = 1;
@@ -2340,6 +2483,7 @@ public final class X50FeaturesTest {
         ok("one MenuController in the app: the core's ProjectorMenu, none in the host", controllers == 0
                 && pm.contains("            sMenu = host == null ? new MenuController(app, f, Family.menuPages(app, f))\n                    : new MenuController(app, f, Family.menuPages(app, f), host);"));
         String xm = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/X50Menu.java").toPath()), StandardCharsets.UTF_8);
+        lensStepsWiring(xm);
         ok("X50Menu: the menu in the activity host", pm.contains("            PanelHost host = Family.menuHost(app);")
                 && fam.contains("        return org.lumen.x50.projector.X50Menu.host(app);")
                 && xm.contains("        ActivityPanelHost h = ActivityPanelHost.install(app, (ctx, text) -> TvFocus.toast(ctx, text, false),")
@@ -2363,6 +2507,19 @@ public final class X50FeaturesTest {
                 "new X50Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),\n                SystemProperties.get(HashRule.FIRMWARE_PROP, \"\"), HAL, MAIN::post, side,\n"
                 + "                MenuController.profile(app).options(FeatureId.EYE));")
                 && fam.contains("        return org.lumen.x50.projector.X50Menu.newFeatures(app);"));
+        // netapi-lens-1211: a stored lens position is not recalled while a lens, keystone or focus screen of the app holds
+        // the motors (KeyTools tool screens, a geometry close still owed, the focus motor), and the network API reaches the
+        // adapter's positions only where the menu offers the lens memory row, the screens check on the main thread
+        ok("X50Menu: the lens screens refuse a recall", xm.contains(
+                "            boolean busy = org.lumen.menu.KeyTools.front() != null || GeometryOwed.any() || Focuser.isMoving();\n"
+                + "            return busy ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;"));
+        String remote = new String(Files.readAllBytes(new File(gsi, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRemote.java").toPath()),
+                StandardCharsets.UTF_8);
+        ok("MenuRemote: the lens positions only with the lens memory row, the screens check on main, a silent main refuses",
+                remote.contains("        return dev instanceof ProjectorFeatures.LensPositions && has(FeatureId.ZOOM_MEMORY)\n")
+                && remote.contains("        String why = onMain(() -> {\n            String b = l != null ? l.lensBusy() : st.lensBusy();\n")
+                && remote.contains("        return why == null ? \"not_ready\" : why.isEmpty() ? null : why;")
+                && remote.contains("        return l == null ? Outcome.FAILED : after(outcome(l.lensRecall(id)));"));
         ok("X50Menu: a value changed by itself re-reads the shown menu on the main thread (MenuController.refreshIfShowing)",
                 xm.contains("            MAIN.post(() -> { MenuController menu = menu(); if (menu != null) menu.refreshIfShowing(); });")
                         && xm.contains("            MenuController m = menu();")

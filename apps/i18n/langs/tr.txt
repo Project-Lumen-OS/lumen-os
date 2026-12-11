@@ -1235,3 +1235,8 @@ store_action_check=Güncellemeleri denetle
 store_by=Geliştirici: %1$s
 store_required=Bu projektör için gerekli
 store_built_in=Sistemle birlikte gelir
+
+@projector/strings_video.xml
+video_tip_title=Perdeyi ayarlayın
+video_tip_desc=En iyi görüntü için perdenizin boyutunu ve kazancını girin
+video_tip_action=Perdeyi ayarlamak için OK tuşuna basın

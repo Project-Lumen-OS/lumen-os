@@ -158,6 +158,7 @@ IGmpf2	GMPF2_SET_GAMING_SOUND_EFFECT_MODE	2	setGamingSoundEffectMode	W=writeInt3
 IGmpf2	GMPF2_GET_CURRENT_ZOOM_LIMIT_STEP	13	GetCurrentZoomLimitStep	W= R=	get	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_SET_OPTICAL_ZOOM_LIMIT_STEP	14	SetOpticalZoomLimitStep	W=writeInt32 R=readInt32	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_SET_KST_PREPARE	18	setKstPrepare	W=writeBool,writeInt32 R=readBool	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
+IGmpf2	GMPF2_GET_LIGHT_USAGE_INFO	27	getLightUsageInfo	W= R=readString	get	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client (Settings > About light source hours: the hidl_string JSON, light_id 0 usage_time in seconds, as stock newsettings getLightUsedTime)
 IGmpf2	GMPF2_GET_DYNAMIC_BLACK_TYPE	29	getDynamicBlackType	W= R=readInt32	get	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_SET_DYNAMIC_BLACK_TYPE	31	setDynamicBlackType	W=writeInt32 R=readBool	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_SET_SCREEN_ON_OFF_WITH_ACTION	35	setScreenOnOffWithAction	W=writeBool,writeInt32 R=readBool	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client (power menu Turn off screen, false + action 1 only)
@@ -170,6 +171,7 @@ IGmpf2	GMPF2_SET_GAME_MODE_TYPE	56	setGameModeType	W=writeInt32 R=readBool	set	P
 IGmpf2	GMPF2_SET_GAME_MODE_STATE	57	setGameModeState	W=writeInt32 R=readBool	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_GET_POWER_ON_AF_USE_DISTANCE	90	getPowerOnAFUseDistance	W= R=readBool	get	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_SET_POWER_ON_AF_USE_DISTANCE	91	setPowerOnAFUseDistance	W=writeBool R=readBool	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
+IGmpf2	GMPF2_GET_MACHINE_USAGE_TIME	108	getMachineUsageTime	W=writeInt32 R=readInt32	get	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client (Settings > About projector hours: getMachineUsageTime(1) minutes, as stock newsettings getDeviceUsedTime)
 IGmpf2	GMPF2_SET_PUSH_PULL_SCREEN_STATE	194	setPushPullScreenState	W=writeInt32 R=readBool	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_GET_SCREEN_ROTATION_INFO	199	getScreenRotationInfo	W= R=	get	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client
 IGmpf2	GMPF2_SET_PUSH_PULL_SCREEN_ON_OFF	201	setPushPullScreenOnOff	W=writeBool R=readBool	set	ProjectorBase	stock research/play6/z9x_gmpf_codes.txt BpHwGmpf2; client Gmpf2Client

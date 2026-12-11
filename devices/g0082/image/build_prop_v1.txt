@@ -3,16 +3,16 @@
 # directory carry the build time as mtime (patch_tar.py --mtime, sign_tar.py) and the image keeps tar
 # mtimes (mkfs.erofs --mkfs-time), so an updated APK is newer than its cache entry and is re-parsed.
 # One-time en-US / Europe/Moscow on the first boot over stock data (see lumen_first_boot.rc).
-persist.z9x.firstrun=1
+persist.lumen.firstrun=1
 # UI clicks follow the media volume: Android plays them at 0 dB and the DSP applies the volume (lumen-audio StockVolume,
 # the stock split). The mark lets SystemFixes turn the click sounds on once.
-ro.z9x.clickcurve=1
+ro.lumen.clickcurve=1
 # Which <Standby> from an HDMI device puts the projector to sleep: the Z9X 6.15.62 framework rule (any device's until
 # another device sent <Active Source> since the last standby, then only the active source's). Read by the HDMI service
 # of services.jar (lineage/patches/hdmi/0002); unset on every other model = any device's, as their stock frameworks.
 ro.lumen.cec.standby_rule=active_seen
-# Machine-readable OS version for our apps (internal ro.z9x.* names stay in v1; the product is Lumen OS).
-ro.z9x.version=1.0.10
-# The OTA identity props (ro.z9x.device, build_id, version_code, keys, ota.gate, manifest URL) and
+# Machine-readable OS version for our apps (internal ro.lumen.* names stay in v1; the product is Lumen OS).
+ro.lumen.version=1.0.10
+# The OTA identity props (ro.lumen.image_family, build_id, version_code, keys, ota.gate, manifest URL) and
 # ro.product.ab_ota_partitions come from tools/ota/image/ota_props.txt (the OTA props), appended to the product
 # build.prop by lumen_v1.sh.

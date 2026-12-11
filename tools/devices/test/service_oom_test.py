@@ -11,7 +11,7 @@ the projector app, the system stalled 19 min).
 
 Read: every .rc that a model stages (tools/build/build.py stage_files of every devices/<c>/build.conf) and the sources of the
 Z9X 1.0.9 base image that the Z9X, X50 family, TITAN and RS 20 images start from (tools/lumen_v1.sh installs the
-.rc files of its overlay/v1 copy (BASE_GLOBS), devices/g0082/image/z9x_uires/*.rc and release/ota/image/*.rc there). Rules:
+.rc files of its overlay/v1 copy (BASE_GLOBS), devices/g0082/image/lumen_uires/*.rc and release/ota/image/*.rc there). Rules:
   1. the option is spelled oom_score_adjust, once, with an integer in -1000..1000 (init/service_parser.cpp; init
      drops an unknown option such as oom_score_adj with a log line only, so a typo would silently leave -1000);
   2. a service that runs for the whole uptime is in LONG and its rc gives exactly that value (the stock nativeui
@@ -34,11 +34,11 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KEEPER_RC = "apps/core/lumen-report/image/lumen_report.rc"
-# the Z9X 1.0.9 base image (build/lumen_v1-1.0.9 tar): tools/lumen_v1.sh RCS, lumen_diag.rc, z9x_power*.rc, OTA_RC ...
+# the Z9X 1.0.9 base image (build/lumen_v1-1.0.9 tar): tools/lumen_v1.sh RCS, lumen_diag.rc, lumen_power*.rc, OTA_RC ...
 # (the .rc files of the old overlay/v1, by layer since the architecture cleanup 5a: tools/dev/proof/maps/arch-5a.tsv)
-BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_early.rc", "devices/g0130/image/lumen_power_cec.rc",
-              "vendors/*/image/nui_fifo.rc", "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc",
-              "devices/g0082/image/z9x_uires/*.rc", "release/ota/image/*.rc")
+BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_early.rc", "vendors/*/image/nui_fifo.rc",
+              "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc", "devices/g0082/image/lumen_uires/*.rc",
+              "release/ota/image/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
 STOCK = "stock"
 
@@ -47,9 +47,9 @@ LONG = {
     "lumen_logkeep": (800, "the persistent log keeper (logcat, dmesg, awk children): the first thing to go under "
                            "memory pressure, before Home (600), a visible app or a persistent process (-700 / -800); "
                            "init restarts it and it resumes from its last kept line"),
-    "z9x_nui": (-1000, "the NUI fifo reader: without it the vendor's gmpf_main blocks in open() (eye protection, "
+    "lumen_nui_fifo": (-1000, "the NUI fifo reader: without it the vendor's gmpf_main blocks in open() (eye protection, "
                        "native UI steps); a tiny shell"),
-    "z9x_nuihold": (-1000, "the second fifo holder while z9x_nui restarts (gmpf_main does not ignore SIGPIPE)"),
+    "lumen_nui_hold": (-1000, "the second fifo holder while lumen_nui_fifo restarts (gmpf_main does not ignore SIGPIPE)"),
     "live_netadb_boot": (800, "Lumen OS Live with open adb (apps/core/lumen-netadb, KD11CN beta 2): after its boot step "
                               "it writes the status logs every few minutes for the whole uptime; a log helper, the first "
                               "to go under memory pressure like the log keeper (oneshot: a kill ends the status logs only)"),
@@ -62,6 +62,7 @@ LONG = {
 SHORT = {
     "lumen_report": "a problem report on request: collect, answer, remove the files after the ack (60 s at most)",
     "lumen_hdmirx": "one HDMI receiver readout per request, a bounded wait",
+    "lumen_edid": "one EDID bridge step per request (stock copy, bind or unbind of a few small files)",
     "lumen_dsu_check": "Lumen OS Live install step on request",
     "lumen_dsu_install": "Lumen OS Live install step on request",
     "lumen_dsu_reboot": "Lumen OS Live install step on request",
@@ -69,22 +70,21 @@ SHORT = {
     "x50-logsize-main": "one logcat -G call",
     "x50-logsize-system": "one logcat -G call",
     "x50-logsize-crash": "one logcat -G call",
-    "z9x_ota_info": "OTA gate step, one call",
-    "z9x_ota_decide": "OTA gate step, one call",
-    "z9x_ota_health": "OTA gate step, one call",
-    "z9x_ota_mark": "OTA gate step, one call",
-    "z9x_ota_watch": "only while an update is pending: ends at boot_completed or its deadline (840 s at most)",
-    "z9x_ota_finish": "the updater's last install step on request: copies the last-copy partitions into the other "
+    "lumen_ota_info": "OTA gate step, one call",
+    "lumen_ota_decide": "OTA gate step, one call",
+    "lumen_ota_health": "OTA gate step, one call",
+    "lumen_ota_mark": "OTA gate step, one call",
+    "lumen_ota_watch": "only while an update is pending: ends at boot_completed or its deadline (840 s at most)",
+    "lumen_ota_finish": "the updater's last install step on request: copies the last-copy partitions into the other "
                       "half (two tries each, every read or write bounded by a timeout), answers, exits",
     "update_verifier": "exec_start at zygote-start: the boot waits for it",
-    "z9x_rescue_ok": "marks the boot good once",
-    "z9x_bootinfo": "copies three boot values once",
-    "z9x_power_wake": "copies the wake reason once per sleep or wake",
-    "z9x_uires_pick": "picks the display mode once per start",
-    "z9x_uires_check": "ends once the mode is checked (or the display stayed off for its bound)",
-    "z9x_uires_watch": "ends at boot_completed or after its hang bound",
-    "z9x_diag": "the base boot logger: ends 15 min after the start once healthy, 60 min at most",
-    "z9x_earlylog": "diag images: 400 rounds (about an hour), then it exits",
+    "lumen_rescue_ok": "marks the boot good once",
+    "lumen_bootinfo": "copies three boot values once",
+    "lumen_uires_pick": "picks the display mode once per start",
+    "lumen_uires_check": "ends once the mode is checked (or the display stayed off for its bound)",
+    "lumen_uires_watch": "ends at boot_completed or after its hang bound",
+    "lumen_diag": "the base boot logger: ends 15 min after the start once healthy, 60 min at most",
+    "lumen_earlylog": "diag images: 400 rounds (about an hour), then it exits",
     "lumen_escape": "ends at boot_completed or after 15 min (reboot into fastbootd)",
     "lumen_gapps": "Play 6 one-time step",
     "lumen_recovery": "Play 6 one-time step",
@@ -103,7 +103,7 @@ EXEC = {
     "/system/bin/lumen_gmsprops restart": "exec_background: restarts the GMS processes once",
     "/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh": "exec at a real power-off: init waits for it",
     "/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko": "exec: loads one kernel module, init waits",
-    "/system/bin/sh /system/etc/z9x/lumen_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh load": "exec at post-fs-data: puts the carried XGIMI picture store "
         "in place once (well under 1 MiB) before the vendor opens it, init waits",
@@ -111,12 +111,14 @@ EXEC = {
         "Android settings once (settings put), then ends",
     "/system/bin/sh /system/etc/lumen/live_netadb.sh load": "exec at post-fs-data of Lumen OS Live with open adb: moves "
         "the last boot's logs aside and puts the carried Wi-Fi networks in place once, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_migrate.sh": "exec at post-fs-data: moves the state saved under the old "
+        "names once per build (lumen_legacy_names.tsv), init waits",
     "/system/bin/sh /system/etc/lumen/lumen_wbtable.sh": "exec at post-fs-data: copies the unit's laser tables once, "
                                                          "init waits",
-    "/system/bin/sh /system/etc/z9x/lumen_ota_v1.sh count": "exec at post-fs-data: counts the boot try, init waits",
-    "/system/bin/sh /system/etc/z9x/lumen_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
-    "/system/bin/sh /system/etc/z9x/lumen_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
-    "/system/bin/sh /system/etc/z9x/z9x_gapps.sh": "exec at post-fs-data: binds the Google apps, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_ota_v1.sh count": "exec at post-fs-data: counts the boot try, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh": "exec at post-fs-data: binds the Google apps, init waits",
 }
 
 
@@ -233,8 +235,8 @@ MUTANTS = [
     ("keeper out of range", KEEPER_RC, "    oom_score_adjust 800\n", "    oom_score_adjust 1001\n"),
     ("keeper two lines", KEEPER_RC, "    oom_score_adjust 800\n", "    oom_score_adjust 800\n    oom_score_adjust 900\n"),
     ("keeper not a number", KEEPER_RC, "    oom_score_adjust 800\n", "    oom_score_adjust high\n"),
-    ("nui reader killable", "vendors/xgimi/image/nui_fifo.rc", "    oom_score_adjust -1000\n\nservice z9x_nuihold",
-     "    oom_score_adjust 0\n\nservice z9x_nuihold"),
+    ("nui reader killable", "vendors/xgimi/image/nui_fifo.rc", "    oom_score_adjust -1000\n\nservice lumen_nui_hold",
+     "    oom_score_adjust 0\n\nservice lumen_nui_hold"),
     ("stock nativeui changed", "devices/g0111/image/lumen_nui.rc", "    class main\n    oneshot\n",
      "    class main\n    oneshot\n    oom_score_adjust 0\n"),
     ("short helper restarted", "apps/core/lumen-signal/image/lumen_hdmirx.rc", "    oneshot\n", ""),

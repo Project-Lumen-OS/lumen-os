@@ -47,6 +47,8 @@ public final class HdmiRelink {
     private static Handler sMain, sWork;
     // main thread state
     private static int sPort;
+    /** sPort for other threads */
+    private static volatile int sShown;
     private static int sGen;
     private static long sNoPictureSince;
     private static long sSourceOnSince;
@@ -93,6 +95,7 @@ public final class HdmiRelink {
         } else if (port == sPort) {
             sGen++;
             sPort = 0;
+            sShown = 0;
             sMain.removeCallbacks(TICK);
         }
     }
@@ -125,10 +128,28 @@ public final class HdmiRelink {
         else if (sPort != 0) onSessionEvent(sPort, false);
     }
 
+    /** The HDMI port of the session now, 0 for none (Lumen Core's hdmi_audio: which input reads its EDID). Any thread. */
+    public static int shownPort() {
+        return sShown;
+    }
+
+    /**
+     * Lumen Core's hdmi_audio changed the files behind the inputs' EDID: {@code port}, the input on screen, reads its EDID
+     * again by the relink's own flip and write back (two HPD pulses, the user's version kept, EdidFlip). Not counted as
+     * a relink. False when no host, or {@code port} is not the session's port now. Any thread.
+     */
+    public static boolean reloadShown(int port, String why) {
+        final RelinkHost host = sHost;
+        if (host == null || port <= 0 || port != sShown) return false;
+        Log.i(tag(), "HDMI " + port + " EDID read again: " + why);
+        return host.run(v -> flip(v, port));
+    }
+
     private static void begin(int port) {
         if (STORE.pending()) sHost.run(v -> restorePending(v, "HDMI " + port + " session"));   // owed since a failed write back
         sGen++;
         sPort = port;
+        sShown = port;
         sNoPictureSince = 0;
         sSourceOnSince = 0;
         sSessionRelinks = 0;

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen EDID bridge (vendors/xgimi/image; install as /system/etc/init/lumen_edid.rc, script /system/etc/lumen/lumen_edid.sh
+# 0755; host test vendors/xgimi/image/test/edid_bridge_test.sh). Shipped
+# in the images of the MT9681 families (the X50 recipe devices/g0111/image/steps.tsv, the RS30 recipe
+# devices/g0155/image/steps.tsv); the script checks the model code as well.
+#
+# Lumen Core's hdmi_audio (multichannel PCM from the HDMI inputs to an eARC receiver, a Store module asks it) needs the
+# inputs' EDID files to say LPCM 5.1 / 7.1: org.lumen.projector (system uid) writes checked copies to
+# /dev/lumen_edid/new and sets sys.lumen.edid.req to "VERB-token"; this oneshot copies the stock files out (stock),
+# binds the copies read-only from a tmpfs over the vendor files (bind) or takes every bind away (unbind), and answers
+# in sys.lumen.edid.done. The vendor partition is never written; a reboot drops every bind.
+# Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_hdmirx, lumen_wbtable); sys.lumen.* is
+# system_prop; the image runs permissive.
+
+on boot
+    mkdir /dev/lumen_edid 0770 root system
+    mkdir /dev/lumen_edid/new 0770 system system
+    mkdir /dev/lumen_edid/stock 0750 root system
+
+on property:sys.lumen.edid.req=* && property:sys.boot_completed=1
+    start lumen_edid
+
+service lumen_edid /system/bin/sh /system/etc/lumen/lumen_edid.sh
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled

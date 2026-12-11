@@ -32,10 +32,10 @@ MUTANTS = [
     ("frame shows guides", M + "EdgeFrame.java", "return GUIDES.equals(kind) ? GUIDE_LINES : new float[0][];", "return GUIDE_LINES;"),
     ("MIRA chart full", layered.vendor_path(G, "lines/mira/mira.menu.json"), '"focus.manual": {"chart": "short"},', ""),
     ("Play 6 chart on", "devices/g0058/menu.json", '"focus.manual": {"chart": "off"},', ""),
-    ("core: OK closes", CORE + "ManualFocusActivity.java", "            case KeyEvent.KEYCODE_DPAD_CENTER:\n", ""),
-    ("core: OK repeat toggles", CORE + "ManualFocusActivity.java", "ev.getRepeatCount() == 0 && chart != null", "chart != null"),
-    ("core: chart always at open", CORE + "ManualFocusActivity.java", "chart.setVisibility(FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE);", ""),
-    ("core: no dial turn", CORE + "ManualFocusActivity.java", "if (chart != null) chart.turn(code == KeyEvent.KEYCODE_DPAD_LEFT ? 1 : -1);", ""),
+    ("core: OK closes", CORE + "ManualFocusWindow.java", "            case KeyEvent.KEYCODE_DPAD_CENTER:\n", ""),
+    ("core: OK repeat toggles", CORE + "ManualFocusWindow.java", "ev.getRepeatCount() == 0 && chart != null", "chart != null"),
+    ("core: chart always at open", CORE + "ManualFocusWindow.java", "chart.setVisibility(FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE);", ""),
+    ("core: no dial turn", CORE + "ManualFocusWindow.java", "if (chart != null) chart.turn(code == KeyEvent.KEYCODE_DPAD_LEFT ? 1 : -1);", ""),
     ("X50: OK closes", X50 + "FocusActivity.java", "            case KeyEvent.KEYCODE_DPAD_CENTER:\n", ""),
     ("X50: no OK hint", X50 + "FocusActivity.java", "hint.setText(R.string.lumen_focus_chart_hint);", ""),
     ("X50: chart under the menu padding", X50 + "FocusActivity.java", "lp.rightMargin = dp(MenuActivity.PANEL_DP);", "root.setPadding(0, 0, dp(MenuActivity.PANEL_DP), 0);"),
@@ -107,7 +107,7 @@ def scratch():
     for p in ("apps/core/lumen-menu", "devices", "vendors", "tools/devices", "apps/core/lumen-common-strings"):
         shutil.copytree(os.path.join(G, p), os.path.join(d, p), ignore=shutil.ignore_patterns("research", "image", "*.img", "*.zip", "test"))
     shutil.copytree(os.path.join(G, "apps/core/lumen-menu/test/chart"), os.path.join(d, "apps/core/lumen-menu/test/chart"), dirs_exist_ok=True)
-    for p in ((CORE + "ManualFocusActivity.java", X50 + "FocusActivity.java", X50 + "LensActivity.java", X50 + "MoveActivity.java",
+    for p in ((CORE + "ManualFocusWindow.java", X50 + "FocusActivity.java", X50 + "LensActivity.java", X50 + "MoveActivity.java",
               X50 + "RotateActivity.java", CORE + "panel/ZoomShiftPanel.java", CORE + "panel/OpticalZoomPanel.java",
               CORE + "panel/RotatePanel.java", CORE + "panel/Play6ZoomShiftPanel.java", CORE + "panel/EdgeGrid.java",
               CORE + "panel/ManualKeystonePanel.java", CORE + "panel/Play6KeystonePanel.java", X50 + "CornerActivity.java")

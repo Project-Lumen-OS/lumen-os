@@ -68,7 +68,7 @@ NEED_GMPF = [
         ('200 ms later', '}, AllmGame.AFTER_MS);'),
         ('the picture mode first, then the HDR pick (a mode loads its own tone mapping)',
          'String pic = GmpfGamePicture.keep(g, g2);\n            String hdr = GameHdr.apply(GmpfGameHdr.vendor(g, g2));'),
-        ('both stores', 'GamePicture.install(new GamePicturePrefs(c));'),
+        ('both stores', 'GamePicturePrefs.install(c);'),
     ]),
     (layer_file('gmpf', 'game', 'GmpfGamePicture.java'), [
         ('nothing read with the option off', 'if (!GamePictureOption.on() || !GamePicture.installed()) return;'),
@@ -302,6 +302,8 @@ NEED_X50 += [
          'if (done && GamePictureOption.on()) {\n                    X50GamePicture.picked(X50GamePicture.vendor(hal, env.hdmi, env.picture, env.pro, env.menu, host::pause,\n                            features), id);'),
     ]),
     (os.path.join(X50, 'X50GamePicture.java'), [
+        ('the MT9681 low latency lives only in the game picture (B4, TITAN beta22 log)',
+         '@Override public boolean gameOnlyLowLatency() { return true; }'),
         ('a pick turns the latency settings off at once', 'if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);'),
         ('nothing read with the option off', 'if (!GamePictureOption.on()) return "kept: option off";'),
         ('nothing read without a pick or a hold', 'if (!GamePicture.busy()) return "kept: nothing picked";'),
@@ -341,7 +343,7 @@ NEED_X50 += [
     (os.path.join(X50, 'X50AiPq.java'), [
         ('the option reaches the shared rule', 'org.lumen.projector.panel.GamePictureFreePrefs.install(ctx);'),
         ('the picks live in the app\'s preferences',
-         'org.lumen.projector.game.GamePicture.install(new org.lumen.projector.game.GamePicturePrefs(ctx));'),
+         'org.lumen.projector.game.GamePicturePrefs.install(ctx);'),
     ]),
     (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'LumenProjector.core'), [
         ('the X50 recipe takes the picture mode rule', 'src/org/lumen/projector/game/GamePicture.java'),

@@ -24,7 +24,7 @@ import android.util.Log;
  * org.lumen.tvinput.permission.HDMI_STATE; the X50 image signs both apps with the g0111 platform key). tvinput announces
  * its session changes only to org.lumen.projector (HDMI_EVENT broadcast, absent on the X50), so the provider is read
  * every {@value #POLL_MS} ms while the screen is on and on every change of its port-state URI. The decision (on
- * "x50-hal"): the shown port (the latest one when several) -> its source, none -> 0; TV 3 only when that differs from
+ * "lumen-hal"): the shown port (the latest one when several) -> its source, none -> 0; TV 3 only when that differs from
  * the last value sent, or from TV 4 getCurrentInputSource when nothing was sent yet. A provider that cannot be read
  * sends nothing. SCREEN_ON: self-heal only (TV 4 reads HDMI while tvinput shows none -> 0). One X50Hdmi line per TV 3.
  * Each port change also goes to the shared HDMI relink (lumen-hdmi HdmiRelink.onShownPort, main thread). Every TV 3 is
@@ -44,7 +44,7 @@ final class HdmiSource {
     private static Context sApp;
     private static Handler sH;
     private static volatile boolean sScreenOn = true;
-    /** x50-hal: the last source TV 3 delivered; -1 = not known (TV 4 is read first). */
+    /** lumen-hal: the last source TV 3 delivered; -1 = not known (TV 4 is read first). */
     private static volatile int sLastSent = -1;
     /** The port set last seen ("" none, null unknown) and the latest port that came on. */
     private static String sLastPorts;
@@ -59,7 +59,7 @@ final class HdmiSource {
     static synchronized void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        HandlerThread t = new HandlerThread("x50-hdmisource");
+        HandlerThread t = new HandlerThread("lumen-hdmisource");
         t.start();
         sH = new Handler(t.getLooper());
         try {
@@ -95,14 +95,14 @@ final class HdmiSource {
         return f;
     }
 
-    /** x50-hdmisource: one provider read, then the next poll while the screen is on. */
+    /** lumen-hdmisource: one provider read, then the next poll while the screen is on. */
     private static void poll() {
         sH.removeCallbacks(POLL);
         read("poll");
         if (sScreenOn) sH.postDelayed(POLL, POLL_MS);
     }
 
-    /** x50-hdmisource: the ports tvinput shows; a change schedules a decision on x50-hal. */
+    /** lumen-hdmisource: the ports tvinput shows; a change schedules a decision on lumen-hal. */
     private static void read(String why) {
         int[] ports = readPorts(sApp);
         if (ports == null) return;                      // unknown: nothing decided
@@ -118,7 +118,7 @@ final class HdmiSource {
         HalThread.post("decide", g -> decide(g, port, why + ": ports [" + key + "]"));
     }
 
-    /** x50-hal: port shown -> its source, none -> 0; TV 3 only on a change. */
+    /** lumen-hal: port shown -> its source, none -> 0; TV 3 only on a change. */
     private static void decide(Gmpf g, int port, String why) {
         int target = port < 0 ? HdmiHal.SOURCE_MEDIA : AudioRules.sourceOfPort(port);
         if (target < 0) {
@@ -135,7 +135,7 @@ final class HdmiSource {
         send(g, target, why + (now < 0 ? "" : ", was " + now));
     }
 
-    /** x50-hal: TV 4 reads HDMI while tvinput shows no HDMI -> 0. Never switches to HDMI. */
+    /** lumen-hal: TV 4 reads HDMI while tvinput shows no HDMI -> 0. Never switches to HDMI. */
     private static void selfHeal(Gmpf g, String why) {
         int cur = read4(g);
         if (!AudioRules.isHdmi(cur)) {

@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.video;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * What stock does when a video format starts, as plain rules over the vendor's TV events (no Android, no HAL here: the
+ * family answers {@link Io} on its HAL thread, {@link VideoFormat} draws). Evidence, stock system UI and HDMI player
+ * decompiled (RS30 Ultra Max SystemUI_release_848, X50 / Z9X HB / Z9X SystemUI_release_838, release_838_xhplayer):
+ * <ul>
+ * <li>Screen tip (VideoCurtainGuideHelper.handleEvent): the model's capacity_hdr_screen bit of the format, the format
+ * from event 13 "Hdrtype:2/4/5/6" (Dolby Vision, HLG, HDR10+, HDR Vivid) or event 5 "picturemode:2" (IMAX Enhanced),
+ * any other event 5 while getHdrType() is 1 (HDR10). Shown once per format for good: the flag
+ * curtain_guide_shown_&lt;format&gt; is set when the tip shows, not on OK. Only the system UI of the RS30 3.5 line and the
+ * X50 family has the class; the families whose stock lacks it have no bit.</li>
+ * <li>Chain order (VideoHorizonUI.registerListener): the tip first, then the Dolby helper; an event the tip took goes
+ * no further, so the first Dolby Vision start shows the tip and the Dolby mode waits for the next start.</li>
+ * <li>Dolby Vision start (DolbyHelper.handleEvent, display_picture_mode_version not 0, which every current model has:
+ * 2 or 3): "Hdrtype:2" with support_dolby_vision sets the Dolby default mode 1 and shows the Dolby Vision logo; any
+ * other HDR type with the mode at 1 sets it back to 0 and hides the logo. The "switch to Dolby Vision" prompt 6 s later
+ * is the version 0 branch only: no current model takes it, so it is not built.</li>
+ * <li>Dolby audio logos (InputActivity.updateAudioInfo of the HDMI player): event 3 "status:5" (AC3) and "status:6"
+ * (E-AC3) Dolby Audio, event 12 Dolby Atmos only with the audio output 0 (speaker) and the sound process type 3; the
+ * same type is not shown twice in a row.</li>
+ * </ul>
+ */
+public final class VideoFormatRules {
+    public static final int EVENT_AUDIO = 3;
+    public static final int EVENT_PICTURE_MODE = 5;
+    public static final int EVENT_AUDIO_ATMOS = 12;
+    public static final int EVENT_HDR_TYPE = 13;
+    /** getHdrType of an HDR10 signal. */
+    static final int HDR_TYPE_HDR10 = 1;
+    /** The audio codes of the player's logo table (TV.SHOW_GMTV_STATUS_*): AC3, E-AC3 and its own Atmos code. */
+    static final int AUDIO_AC3 = 5, AUDIO_EAC3 = 6, AUDIO_ATMOS = 12001;
+    /** getAudioOutput of the projector's speaker, getSoundProcessType of the Dolby sound. */
+    static final int OUTPUT_SPEAKER = 0, SOUND_DOLBY = 3;
+    /** GlobalNoticeDialog.show(10500) of the tip; VideoLogoWindow's auto-hide. */
+    public static final long TIP_MS = 10_500, BADGE_MS = 3_000;
+
+    /** The formats of the screen tip with their capacity_hdr_screen bit. */
+    public enum Format {
+        HDR10(1), IMAX_ENHANCED(2), DOLBY_VISION(4), HLG(8), HDR10_PLUS(16), HDR_VIVID(32);
+
+        public final int bit;
+
+        Format(int bit) { this.bit = bit; }
+
+        /** Stock's flag name (SystemUtils.setCurtainGuideShown). */
+        public String key() { return "curtain_guide_shown_" + name(); }
+    }
+
+    public enum Badge { DOLBY_VISION, DOLBY_AUDIO, DOLBY_ATMOS }
+
+    /** The facts these rules read from the model's own stock feature file. */
+    public static final class Model {
+        private static final Pattern KEY = Pattern.compile("key=\"([a-z_0-9]+)\"\\s+value=\"([^\"]*)\"");
+
+        final int screens;
+        final boolean dolbyVision;
+        final int pictureModeVersion;
+
+        Model(int screens, boolean dolbyVision, int pictureModeVersion) {
+            this.screens = screens;
+            this.dolbyVision = dolbyVision;
+            this.pictureModeVersion = pictureModeVersion;
+        }
+
+        /** The feature file's text (null = unreadable: no tip, no Dolby mode, the audio logos only). */
+        public static Model parse(String featureXml) {
+            int screens = 0, version = 0;
+            boolean dv = false;
+            if (featureXml != null) {
+                Matcher m = KEY.matcher(featureXml);
+                while (m.find()) {
+                    String k = m.group(1), v = m.group(2).trim();
+                    if (k.equals("capacity_hdr_screen")) screens = number(v);
+                    else if (k.equals("display_picture_mode_version")) version = number(v);
+                    else if (k.equals("support_dolby_vision")) dv = Boolean.parseBoolean(v);
+                }
+            }
+            return new Model(screens, dv, version);
+        }
+
+        private static int number(String v) {
+            try {
+                return Integer.parseInt(v);
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+
+        public boolean screenTip(Format f) { return (screens & f.bit) != 0; }
+
+        boolean dolbyStart() { return dolbyVision && pictureModeVersion != 0; }
+
+        @Override public String toString() {
+            return "screens " + screens + ", dolby vision " + dolbyVision + ", picture mode version " + pictureModeVersion;
+        }
+    }
+
+    /** The flags, the HAL reads and writes and the screens, on the family's HAL thread. */
+    public interface Io {
+        boolean shown(Format f);
+
+        void markShown(Format f);
+
+        void showTip(Format f);
+
+        int hdrType() throws Exception;
+
+        int dolbyDefaultMode() throws Exception;
+
+        void setDolbyDefaultMode(int mode) throws Exception;
+
+        int audioOutput() throws Exception;
+
+        int soundProcessType() throws Exception;
+
+        void showBadge(Badge b);
+
+        void hideBadge();
+    }
+
+    /** The player's last logo type (mLastLogoType). */
+    private int lastAudio = -1;
+
+    /** The events these rules read; the others are dropped before any thread hop. */
+    public static boolean wants(int type) {
+        return type == EVENT_AUDIO || type == EVENT_PICTURE_MODE || type == EVENT_AUDIO_ATMOS || type == EVENT_HDR_TYPE;
+    }
+
+    /** One vendor TV event, in the vendor's order. */
+    public void onEvent(Model m, int type, String msg, Io io) throws Exception {
+        if (type == EVENT_AUDIO || type == EVENT_AUDIO_ATMOS) {
+            audio(type, msg, io);
+            return;
+        }
+        if (tip(m, type, msg, io)) return;
+        dolby(m, type, msg, io);
+    }
+
+    private static Format hdrFormat(String msg) {
+        switch (msg) {
+            case "Hdrtype:2": return Format.DOLBY_VISION;
+            case "Hdrtype:4": return Format.HLG;
+            case "Hdrtype:5": return Format.HDR10_PLUS;
+            case "Hdrtype:6": return Format.HDR_VIVID;
+            default: return null;
+        }
+    }
+
+    /** The screen tip; true when it showed (the event goes no further). */
+    private static boolean tip(Model m, int type, String msg, Io io) throws Exception {
+        if (m.screens == 0 || msg == null) return false;
+        Format f = null;
+        if (type == EVENT_HDR_TYPE) {
+            f = hdrFormat(msg);
+        } else if (type == EVENT_PICTURE_MODE) {
+            if (msg.equals("picturemode:2")) f = Format.IMAX_ENHANCED;
+            else if (msg.startsWith("picturemode:") && m.screenTip(Format.HDR10) && !io.shown(Format.HDR10)
+                    && io.hdrType() == HDR_TYPE_HDR10) f = Format.HDR10;
+        }
+        if (f == null || !m.screenTip(f) || io.shown(f)) return false;
+        io.markShown(f);
+        io.showTip(f);
+        return true;
+    }
+
+    private static void dolby(Model m, int type, String msg, Io io) throws Exception {
+        if (type != EVENT_HDR_TYPE || msg == null || !msg.startsWith("Hdrtype:") || !m.dolbyStart()) return;
+        if (msg.equals("Hdrtype:2")) {
+            io.setDolbyDefaultMode(1);
+            io.showBadge(Badge.DOLBY_VISION);
+        } else if (io.dolbyDefaultMode() == 1) {
+            io.setDolbyDefaultMode(0);
+            io.hideBadge();
+        }
+    }
+
+    private void audio(int type, String msg, Io io) throws Exception {
+        int code = type == EVENT_AUDIO_ATMOS ? AUDIO_ATMOS : status(msg);
+        if (code == lastAudio) return;
+        lastAudio = code;
+        if (code == AUDIO_AC3 || code == AUDIO_EAC3) {
+            io.showBadge(Badge.DOLBY_AUDIO);
+        } else if (code == AUDIO_ATMOS && io.audioOutput() == OUTPUT_SPEAKER && io.soundProcessType() == SOUND_DOLBY) {
+            io.showBadge(Badge.DOLBY_ATMOS);
+        }
+    }
+
+    /** "status:N" of event 3, -1 when unreadable. */
+    private static int status(String msg) {
+        if (msg == null) return -1;
+        try {
+            return Integer.parseInt(msg.replace("status:", "").trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+}

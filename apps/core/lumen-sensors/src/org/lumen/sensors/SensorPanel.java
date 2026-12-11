@@ -72,6 +72,9 @@ public final class SensorPanel {
 
     private SensorPanel() {}
 
+    /** The family's reader this panel shows (Lumen Core's capability of the same values), null before install or none. */
+    public static SensorReader reader() { return sReader; }
+
     /** App start, once: the model's reader (null = only the system values). */
     public static void install(Context c, SensorReader reader) {
         sApp = c.getApplicationContext();

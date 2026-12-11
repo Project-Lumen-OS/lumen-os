@@ -91,7 +91,7 @@ gms: the Google test edition (build_test.sh --gms; never a release, never an OTA
      trees the later lumen_gapps add-on overlays); never a Google TV launcher, its recommendations feed or
      DfuService (MindTheGapps' throwaway platform key);
   2. product/etc/init/gapps.rc only sets ro.com.google.gmsversion to the zip= line's gmsversion;
-  3. devices/g0058/gms/lumen-gapps-sysconfig.xml has exactly the elements of release/ota/image/z9x-gapps-sysconfig.xml;
+  3. devices/g0058/gms/lumen-gapps-sysconfig.xml has exactly the elements of release/ota/image/lumen-gapps-addon-sysconfig.xml;
   4. every APK: sign_tar.classify says presigned (one signer, no AOSP test or unknown O=Android key except
      MindTheGapps' presigned_known one), its package and image path are a row of signers.tsv and every row has
      its APK; no android.uid.* shared user; native code only under lib/armeabi-v7a/ (the Play 6 is 32-bit);
@@ -150,7 +150,7 @@ FRAMEWORK_RES = "system/framework/framework-res.apk"
 GMS_DIR = os.path.join(G, "devices", "g0058", "gms")
 GMS_MEMBERS = os.path.join(GMS_DIR, "members.txt")
 GMS_SYSCONFIG = os.path.join(GMS_DIR, "lumen-gapps-sysconfig.xml")
-Z9X_GAPPS_SYSCONFIG = os.path.join(G, "release", "ota", "image", "z9x-gapps-sysconfig.xml")
+Z9X_GAPPS_SYSCONFIG = os.path.join(G, "release", "ota", "image", "lumen-gapps-addon-sysconfig.xml")
 GMS_MARKER = ".sign_play6_gms"
 # the trees the lumen_gapps add-on will overlay (release/ota/gapps_allow.py TREES): the baked set stays inside them
 GMS_TREES = ("product/", "system_ext/priv-app/", "system_ext/etc/permissions/", "system/app/", "system/etc/permissions/")

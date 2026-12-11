@@ -13,38 +13,41 @@ OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_aipq.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 bad=0
 S=$HERE/src/org/lumen/aipq
+# the vendor-neutral light rules and their tuning (apps/core/lumen-light-rules), OptionStore for PictureHold
+L=$G/apps/core/lumen-light-rules/src/org/lumen/aipq
+LA=$G/apps/core/lumen-light-rules/assets/lumen_aipq
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/AiPq.java" "$S/AiPqVendor.java" "$HERE/test/AiPqTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.AiPqTest || bad=1
 # 1b. PictureHoldTest: the option Same contrast and DBLE everywhere (one engine for every family) on a recording vendor
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$HERE/test/PictureHoldTest.java"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$S/PictureHold.java" "$HERE/test/PictureHoldTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.PictureHoldTest || bad=1
 # 1c. ThreeDBlackTest: the option Turn off DBLE in 3D (one engine for every family) on a vendor that keeps DBLE per key,
 #     with Same contrast and DBLE everywhere next to it
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/ThreeDBlack.java" "$HERE/test/ThreeDBlackTest.java"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$S/PictureHold.java" "$S/ThreeDBlack.java" "$HERE/test/ThreeDBlackTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.ThreeDBlackTest || bad=1
 # 1d. ThreeDOriginalFrameTest: the option Turn off Original frame rate in 3D (one engine for every family) on a recording
 #     row (a switch and the motion list) and a store that outlives the engine
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/ThreeDOriginalFrame.java" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$S/PictureHold.java" "$S/ThreeDOriginalFrame.java" \
   "$HERE/test/ThreeDOriginalFrameTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.ThreeDOriginalFrameTest || bad=1
 # 1e. GameOriginalFrameTest: the option Allow original frame rate in game mode (one engine for every family) on a
 #     vendor that keeps the Original frame rate per picture key (the user's picture, the game picture of each input and
 #     HDR type) and a store that outlives the engine
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/ThreeDOriginalFrame.java" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$S/PictureHold.java" "$S/ThreeDOriginalFrame.java" \
   "$S/GameOriginalFrame.java" "$HERE/test/GameOriginalFrameTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.GameOriginalFrameTest || bad=1
 # 1f. BlackFrameTest: the option Full frame to black (beta): the rule, the session on a recording light and frame
 #     source, the stock frame capture wire (VssWire) and the tuning data file the app reads
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/BlackFrame.java" \
-  "$S/BlackFrameRun.java" "$S/VssWire.java" "$HERE/test/BlackFrameTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.BlackFrameTest "$HERE/assets/lumen_aipq/black_frame.tsv" || bad=1
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$S/PictureHold.java" "$L/BlackFrame.java" \
+  "$L/BlackFrameRun.java" "$S/VssWire.java" "$HERE/test/BlackFrameTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.BlackFrameTest "$LA/black_frame.tsv" || bad=1
 # 1g. DynamicLightTest: the option Dynamic laser (beta): the frame stats, the preset curves, the scene lock, the log
 #     transitions, the session on a recording light (runtime-only writes, the journal, every way the light comes back)
 #     and the tuning data file the app reads
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/PictureHold.java" "$S/BlackFrame.java" \
-  "$S/BlackFrameRun.java" "$S/FrameStats.java" "$S/DynamicLight.java" "$S/DynamicLightRun.java" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$S/PictureHold.java" "$L/BlackFrame.java" \
+  "$L/BlackFrameRun.java" "$L/FrameStats.java" "$L/DynamicLight.java" "$L/DynamicLightRun.java" \
   "$HERE/test/DynamicLightTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.DynamicLightTest "$HERE/assets/lumen_aipq/dynamic_light.tsv" || bad=1
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.DynamicLightTest "$LA/dynamic_light.tsv" || bad=1
 cat > "$OUT/locked.exp" <<'EXP'
     private void locked(String what, AiPqVendor v, AiPqTask t) {
         synchronized (aipq) {

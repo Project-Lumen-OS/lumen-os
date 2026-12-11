@@ -12,11 +12,11 @@
 # (system_lib_file).
 #
 # the folders of the Z9X family files
-!image	mkdir	0755	{sys}/etc/xgimi	{sys}/etc/z9x	{sys}/etc/z9x/gapps	{sys}/etc/z9x/gapps/sysconfig	{sys}/product/usr/idc	{sys}/product/etc/default-permissions
+!image	mkdir	0755	{sys}/etc/xgimi	{sys}/etc/lumen	{sys}/etc/lumen/gapps	{sys}/etc/lumen/gapps/sysconfig	{sys}/product/usr/idc	{sys}/product/etc/default-permissions
 !image	label	{sys}/etc/xgimi	{LABEL}
-!image	label	{sys}/etc/z9x	{LABEL}
-!image	label	{sys}/etc/z9x/gapps	{LABEL}
-!image	label	{sys}/etc/z9x/gapps/sysconfig	{LABEL}
+!image	label	{sys}/etc/lumen	{LABEL}
+!image	label	{sys}/etc/lumen/gapps	{LABEL}
+!image	label	{sys}/etc/lumen/gapps/sysconfig	{LABEL}
 !image	label	{sys}/product/usr/idc	{LABEL}
 !image	label	{sys}/product/etc/default-permissions	{LABEL}
 #
@@ -24,21 +24,27 @@
 # Google add-on reader) and the base's xgimi_compat.rc without the binds of
 # XGIMI files no image carries (release/ota/image/lumen_compat.rc)
 !image	place	lumen_compat.rc	{sys}/etc/init/xgimi_compat.rc	0644	0	0	{LABEL}
+# the empty folder xgimi_compat.rc binds over /vendor/app and /vendor/priv-app at post-fs-data (XGIMI's own apps, on
+# XGIMI's platform key with sharedUserId android.uid.system: PackageManager stops the boot on them). The 1.0.9 base
+# brought it along, the arm64 base this tree builds has none: without it the bind fails and system_server dies at
+# every start (x50-1.0.10-beta31; tools/build/build.py check rc_path_problems)
+!image	mkdir	0755	{sys}/etc/empty_dir
+!image	label	{sys}/etc/empty_dir	{LABEL}
 !image	place	lumen_adb_net.rc	{sys}/etc/init/lumen_adb_net.rc	0644	0	0	{LABEL}
 !image	place	lumen_bootinfo.rc	{sys}/etc/init/lumen_bootinfo.rc	0644	0	0	{LABEL}
 !image	place	lumen_diag.rc	{sys}/etc/init/lumen_diag.rc	0644	0	0	{LABEL}
 !image	place	lumen_swappiness.rc	{sys}/etc/init/lumen_swappiness.rc	0644	0	0	{LABEL}
 !image	place	lumen_trapezoid.rc	{sys}/etc/init/lumen_trapezoid.rc	0644	0	0	{LABEL}
-!image	place	z9x_gapps.rc	{sys}/etc/init/z9x_gapps.rc	0644	0	0	{LABEL}
+!image	place	lumen_gapps_addon.rc	{sys}/etc/init/lumen_gapps_addon.rc	0644	0	0	{LABEL}
 !image	place	lumen_bootinfo.sh	{sys}/etc/xgimi/lumen_bootinfo.sh	0755	0	0	{LABEL}
 !image	place	lumen_diag.sh	{sys}/etc/xgimi/lumen_diag.sh	0755	0	0	{LABEL}
-!image	place	lumen_uires.sh	{sys}/etc/z9x/lumen_uires.sh	0755	0	0	{LABEL}
+!image	place	lumen_uires.sh	{sys}/etc/lumen/lumen_uires.sh	0755	0	0	{LABEL}
 # the UI resolution rc in the place of LineageOS's (its 'on fs' 1920,1080 @ 320 and the post-fs-data resolution props):
 # it runs lumen_uires.sh at 'on fs' and sets the size once, the density being the one product value of every image
 !image	exists	{sys}/product/etc/init/init.lineage.atv.scaling.rc
 !image	place	init.lineage.atv.scaling.rc	{sys}/product/etc/init/init.lineage.atv.scaling.rc	0644	0	0	{LABEL}
-!image	place	gapps_allow.txt	{sys}/etc/z9x/gapps_allow.txt	0644	0	0	{LABEL}
-!image	place	z9x-gapps-sysconfig.xml	{sys}/etc/z9x/gapps/sysconfig/z9x-gapps.xml	0644	0	0	{LABEL}
+!image	place	gapps_allow.txt	{sys}/etc/lumen/gapps_allow.txt	0644	0	0	{LABEL}
+!image	place	lumen-gapps-addon-sysconfig.xml	{sys}/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	0644	0	0	{LABEL}
 #
 # the permissions of the Z9X family apps (Home, Setup, AirPlay)
 !image	place	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml	0644	0	0	{LABEL}

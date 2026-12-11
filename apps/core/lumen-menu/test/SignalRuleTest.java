@@ -109,6 +109,20 @@ public final class SignalRuleTest {
                 check(g.contains("dv_bright") && g.contains("dv_dark") && Collections.disjoint(g, set("sport", "standard", "movie")),
                         dev + " " + k.token + ": the Dolby Vision modes greyed, the normal ones open");
             }
+            // imax-1211: IMAX Enhanced per vendor getHdrType (stock getCurSourceType: only 1 is HDR10, 4 HLG and 5 HDR10+
+            // are HDR; the vendor library's rule table settings_picmode_srcruler allows mode 2 only for hdr 1)
+            if (p.options(FeatureId.PICTURE_MODE).contains("imax")) {
+                String m0 = p.options(FeatureId.PICTURE_MODE).get(1);
+                check(!greyed(p, Signal.ofHdrType(1), m0).contains("imax"), dev + " getHdrType 1 (HDR10): IMAX Enhanced open");
+                check(!greyed(p, Signal.IMAX, m0).contains("imax"), dev + " IMAX Enhanced content: IMAX Enhanced open");
+                for (int t : new int[]{0, 2, 4, 5, 6}) {
+                    check(greyed(p, Signal.ofHdrType(t), m0).contains("imax"), dev + " getHdrType " + t + ": IMAX Enhanced greyed");
+                }
+                for (int t : new int[]{0, 1, 4, 5, 6}) {
+                    Set<String> g = greyed(p, Signal.ofHdrType(t), m0);
+                    check(g.contains("dv_bright") && g.contains("dv_dark"), dev + " getHdrType " + t + ": Dolby Vision modes greyed");
+                }
+            }
         }
         check(!profile(root, "g0130").options(FeatureId.PICTURE_MODE).contains("dv_bright")
                 && !profile(root, "g0082").options(FeatureId.PICTURE_MODE).contains("dv_bright"),

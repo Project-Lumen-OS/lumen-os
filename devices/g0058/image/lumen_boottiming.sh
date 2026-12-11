@@ -8,8 +8,8 @@
 #                                    /proc/boottime line, new /sys/module entry, new /sys/class/pwm chip, and each
 #                                    change of init.svc.*, sys.boot_completed, sys.system_server.start_count,
 #                                    apexd.status, odsign.*, service.bootanim.exit, sys.lumen.*
-# The record lives in /dev/lumen_p6_timing (tmpfs). While the USB-stick boot logger (z9x_earlylog) has its stick
-# mounted at /dev/z9x_earlylog, the watcher writes timing.txt into that boot's folder
+# The record lives in /dev/lumen_p6_timing (tmpfs). While the USB-stick boot logger (lumen_earlylog) has its stick
+# mounted at /dev/lumen_earlylog, the watcher writes timing.txt into that boot's folder
 # (lumen_os_diag_logs/early/boot_N, found by this boot's ro.boottime.init line in its props.txt), every 2 s and
 # at the end; with no such folder after 30 s, lumen_os_diag_logs/timing_<boot_id>.txt instead.
 # diag2: in the same loop, every 4th round in the first 180 s (2 s, after 60 s 4 s), 'logcat -d -v uptime -s DrvWdt:* MI3:*' (gmpf's watchdog
@@ -21,7 +21,7 @@
 PROC=${P6T_PROC:-/proc}
 SYS=${P6T_SYS:-/sys}
 R=${P6T_DIR:-/dev/lumen_p6_timing}
-STICK=${P6T_STICK:-/dev/z9x_earlylog}
+STICK=${P6T_STICK:-/dev/lumen_earlylog}
 SLEEP=${P6T_SLEEP:-sleep}   # mksh has sleep built in; the host test passes its stub
 LOGCAT=${P6T_LOGCAT:-logcat}
 WDT_MAX=${P6T_WDT_MAX:-3000}
@@ -135,7 +135,7 @@ while :; do
     [ -z "$TF" ] && [ $((ui - mounted_at)) -ge 30 ] && TF=$STICK/lumen_os_diag_logs/timing_$BOOT_ID.txt
   fi
   grep -qxF '[sys.boot_completed]: [1]' $R/.prev && [ -z "$done_at" ] && done_at=$ui
-  if [ -n "$done_at" ] && [ $((ui - done_at)) -ge 45 ]; then break; fi   # before z9x_earlylog unmounts (>= 60 s)
+  if [ -n "$done_at" ] && [ $((ui - done_at)) -ge 45 ]; then break; fi   # before lumen_earlylog unmounts (>= 60 s)
   [ $ui -ge 870 ] && break
   round=$((round + 1))
   [ $ui -lt 180 ] && [ $((round % 4)) = 1 ] && wdt_dump

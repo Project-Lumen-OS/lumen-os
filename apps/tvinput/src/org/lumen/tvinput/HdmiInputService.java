@@ -50,7 +50,7 @@ public class HdmiInputService extends TvInputService {
     static Handler hwHandler() {
         synchronized (sLock) {
             if (sHwHandler == null) {
-                sHwThread = new HandlerThread("z9x-hdmi-hw", Process.THREAD_PRIORITY_DISPLAY);
+                sHwThread = new HandlerThread("lumen-hdmi-hw", Process.THREAD_PRIORITY_DISPLAY);
                 sHwThread.start();
                 sHwHandler = new Handler(sHwThread.getLooper());
             }

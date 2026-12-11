@@ -13,6 +13,16 @@ public final class GamePicturePrefs implements GamePicture.Store {
     private static final String FILE = "lumen_game_picture";
     private final SharedPreferences prefs;
 
+    /**
+     * App start, once, every family with a game picture driver: the store, and the toast that tells a pick costs the
+     * vendor's low latency processing (GamePicture.Notice; it fires only where the family proves that).
+     */
+    public static void install(Context c) {
+        final Context app = c.getApplicationContext();
+        GamePicture.install(new GamePicturePrefs(app));
+        GamePicture.notice(() -> org.lumen.projector.Ui.toastLong(app, org.lumen.projector.R.string.game_picture_lag));
+    }
+
     public GamePicturePrefs(Context c) {
         prefs = c.getApplicationContext().createDeviceProtectedStorageContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }

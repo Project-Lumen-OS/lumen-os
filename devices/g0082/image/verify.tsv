@@ -15,7 +15,7 @@
 *	banned	LumenUpdater	dsu_test	testadb	adb_keys	lumen_ota.
 *	add-gmsprops
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d
-*	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.version={v}	ro.lumen.models={model}	ro.lumen.dsu_install=1	ro.z9x.variant=public	ro.z9x.gms=0	ro.z9x.keys=release	ro.z9x.device=z9x	ro.product.product.model={name}
+*	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.version={v}	ro.lumen.models={model}	ro.lumen.dsu_install=1	ro.lumen.variant=public	ro.lumen.gms=0	ro.lumen.keys=release	ro.lumen.image_family=z9x	ro.product.product.model={name}
 *	adb-public	system/product/etc/build.prop	system/build.prop
 *	run	quiet	props.py check: 	props.py	check	{in}/z9x_prop.txt	/dev/null	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	INCREMENTAL={incremental}	MANIFEST={manifest}	AB_OTA={ab_ota}	BUILDID={buildid}	VENDOR={in}/vendor_log_prop.txt
 *	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt

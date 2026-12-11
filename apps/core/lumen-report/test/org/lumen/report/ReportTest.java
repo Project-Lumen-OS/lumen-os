@@ -750,7 +750,7 @@ public final class ReportTest {
         }
         // boot reasons (bootstat): orderly = init carried out a request
         check(Alive.orderly("reboot,userrequested", "", "") && Alive.orderly("shutdown,userrequested", "", "")
-                && Alive.orderly("reboot,z9x-ota", "", "") && Alive.orderly("reboot,adb", "", "reboot")
+                && Alive.orderly("reboot,lumen-ota", "", "") && Alive.orderly("reboot,adb", "", "reboot")
                 && Alive.orderly("reboot,", "", "") && Alive.orderly("shutdown", "", "") && Alive.orderly("recovery", "", "")
                 && Alive.orderly("bootloader", "", "") && Alive.orderly("fastboot", "", ""), "orderly init reasons");
         check(!Alive.orderly("reboot", "reboot", "reboot") && !Alive.orderly("kernel_panic", "", "")
@@ -981,7 +981,7 @@ public final class ReportTest {
             n.beats(1);
             check(!n.start("reboot,adb", "reboot,adb", "reboot", "") && !n.pending.exists(), "init reboot: no stop");
             n.beats(1);
-            check(!n.start("reboot,z9x-ota-rollback", "", "", ""), "boot gate rollback: no stop");
+            check(!n.start("reboot,lumen-ota-rollback", "", "", ""), "boot gate rollback: no stop");
             n.beats(1);
             check(n.start("kernel_panic", "kernel_panic", "kernel_panic", ""), "kernel panic while UP: stop");
             // screensaver and HDMI
@@ -1608,13 +1608,13 @@ public final class ReportTest {
                 && SettingsDump.cecPart("mProhibitMode: false\n").contains("(no CEC settings block in the dump)"),
                 "settings: a missing dump or block is named");
 
-        check(SettingsDump.keepPrefsFile("z9x_cec.xml") && SettingsDump.keepPrefsFile("lumen_audio_output.xml")
+        check(SettingsDump.keepPrefsFile("lumen_cec.xml") && SettingsDump.keepPrefsFile("lumen_audio_output.xml")
                 && SettingsDump.keepPrefsFile("power_policy.xml") && !SettingsDump.keepPrefsFile("report_prefs.xml")
-                && !SettingsDump.keepPrefsFile("z9x_cec.xml.bak"), "settings: the app's CEC / sound / power files only");
-        String x = SettingsDump.prefs("z9x_cec.xml", "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
+                && !SettingsDump.keepPrefsFile("lumen_cec.xml.bak"), "settings: the app's CEC / sound / power files only");
+        String x = SettingsDump.prefs("lumen_cec.xml", "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
                 + "    <int name=\"cec_night_choice\" value=\"4\" />\n    <boolean name=\"cec_defaults_v1_applied\" value=\"true\" />\n"
                 + "    <string name=\"cec_last_wake\">hdmi 2</string>\n    <long name=\"t\" value=\"12\" />\n</map>\n");
-        check(x.equals("[z9x_cec.xml]\ncec_night_choice=4\ncec_defaults_v1_applied=true\ncec_last_wake=hdmi 2\nt=12\n"),
+        check(x.equals("[lumen_cec.xml]\ncec_night_choice=4\ncec_defaults_v1_applied=true\ncec_last_wake=hdmi 2\nt=12\n"),
                 "settings: a preferences file as key=value lines: " + x);
         check(SettingsDump.prefs("a_cec.xml", "<map />").endsWith("(empty)\n") && SettingsDump.prefs("a_cec.xml", null)
                 .endsWith("(not readable)\n"), "settings: an empty or unreadable file is named");

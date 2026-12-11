@@ -9,5 +9,4 @@
     <string name="panel_speed_top_note">@string/lumen_top_speed_keystone_correction_is</string>
     <string name="panel_boost">@string/lumen_boost</string>
     <string name="panel_aspect_original">@string/lumen_original</string>
-    <string name="game_chip_hz">@string/lumen_1_d_hz</string>
 </resources>

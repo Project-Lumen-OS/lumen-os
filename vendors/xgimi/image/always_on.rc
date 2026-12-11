@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Z9X v6.1 / Lumen OS 1.0 always-on settings (install as /system/etc/init/lumen_always_on.rc).
 # Replaces v6's z9x_features.rc: there is no kill switch any more.
-# Nothing here reads or writes persist.z9x.featblock / strike / lastfeat / lastboot; values that a
+# Nothing here reads or writes persist.lumen.featblock / strike / lastfeat / lastboot; values that a
 # v6 boot left in /data/property are ignored by everything in v6.1.
 #
 # Only init builtins (setprop, write), no exec, no wait: nothing here can delay early-boot.
@@ -14,7 +14,7 @@
 #  - ro.audio.flinger_standbytime_ms=30000: keeps the audio output out of standby for 30 s so the
 #    first UI click is not lost. Never 3600000: AudioFlinger holds its wakelock until standby,
 #    which blocks kernel suspend and therefore the vendor's lamp-off.
-#  - sys.z9x.feat=1: kept only for compatibility. The v6.1 Projector app no longer reads it
+#  - sys.lumen.feat=1: kept only for compatibility. The v6.1 Projector app no longer reads it
 #    (HalController.featureEnabled() is always true); the boot logger prints it.
 #  - persist.bluetooth.disableabsvol=true: no AVRCP absolute volume, as the stock vendor build.prop (line 187), so
 #    the projector's DSP sets the Bluetooth level from the volume (bluetooth_volume, lumen-audio StockVolume) and the
@@ -23,7 +23,7 @@
 on early-boot
     setprop bluetooth.core.gap.le.privacy.enabled false
     setprop ro.audio.flinger_standbytime_ms 30000
-    setprop sys.z9x.feat 1
+    setprop sys.lumen.feat 1
     setprop persist.bluetooth.disableabsvol true
 
 # The stock Bluetooth absolute volume switch (menu bluetooth.abs_volume, lumen-system BtAbsVolume): a user's ON
@@ -39,12 +39,12 @@ on early-boot && property:persist.lumen.bt_absvol=1
 # ---- Lumen OS 1.0: STR (suspend to RAM) is allowed again (verified on the device 2026-10-06: a short
 # POWER press = lamp off, then Android goToSleep and a real STR; wake by keypad / IR / BT remote,
 # no boot animation, the same app resumes). The v6.5 'never STR' wakelock that was written here at
-# post-fs is gone: persist.z9x.allow_str is unset on a fresh /data, and unset means "allowed".
+# post-fs is gone: persist.lumen.allow_str is unset on a fresh /data, and unset means "allowed".
 # Every self-reboot seen on 2026-10-06 had one cause: a USB host (the Mac's adb) on the USB device
 # port keeps a UDC clock on, PM51 logs 'can not power down because clk is enable' and resets the chip
 # 20 s later (boot_reason 0xF1). org.lumen.projector therefore stays in the lamp-only standby (no STR)
-# while a USB host is connected; the PM51 wake sources are set at boot by z9x_power*.rc.
-# The kill switch persist.z9x.allow_str (0 = kernel wakelock z9x_no_str held, never STR; 1 / unset =
+# while a USB host is connected; the PM51 wake sources are set at boot by lumen_power*.rc.
+# The kill switch persist.lumen.allow_str (0 = kernel wakelock z9x_no_str held, never STR; 1 / unset =
 # STR allowed) lives in lumen_power.rc (the one place of the power init), next to the
 # PM51 wake sources.
 

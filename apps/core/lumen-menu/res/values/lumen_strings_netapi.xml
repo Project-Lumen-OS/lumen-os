@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Pairing code %1$s. Address %2$s</string>
     <string name="lumen_m_netapi_code_toast">Network control pairing code: %1$s</string>
     <string name="lumen_m_netapi_paired">Network control: %1$s is paired</string>
+    <string name="lumen_m_netapi_paired_link">Network control: %1$s is paired, its token also works in links</string>
 </resources>

@@ -146,12 +146,18 @@ public final class CoreDoorTest {
         assertThat(CoreClient.ok(r)).isTrue();
         assertThat(r.getInt(CoreProtocol.KEY_API)).isEqualTo(CoreProtocol.API);
         assertThat(r.getString(CoreProtocol.KEY_SERIAL_SHA256)).isNotNull();
-        assertThat(r.getStringArray(CoreProtocol.KEY_CAPABILITIES)).asList().containsExactly("light");
+        assertThat(r.getStringArray(CoreProtocol.KEY_CAPABILITIES)).asList()
+                .containsExactly("events", "light", "served", "session", "settings").inOrder();
+        Bundle open = new Bundle();
+        open.putBinder(CoreProtocol.KEY_TOKEN, new android.os.Binder());   // the session's death token crosses the door
+        assertThat(CoreClient.ok(CoreClient.call(app, CoreProtocol.CAP_SESSION + ".open", open))).isTrue();
+        Bundle caps = CoreClient.call(app, CoreProtocol.OP_CAPS, null);
+        assertThat(caps.getStringArray(CoreProtocol.KEY_NAMES)).asList().contains("session");
         Bundle args = new Bundle();
         args.putInt(CoreProtocol.KEY_VALUE, 420);
         Bundle set = CoreClient.call(app, "light.set", args);
         assertThat(set.getInt(CoreProtocol.KEY_VALUE)).isEqualTo(420);
-        assertThat((String) lastLight.get("client")).contains("org.lumen.module.test");
+        assertThat(String.valueOf(lastLight.get("client"))).contains("org.lumen.module.test");
         Bundle menu = CoreClient.call(app, CoreProtocol.OP_FEATURES, null);
         assertThat(menu.getString(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_NOT_READY);
     }

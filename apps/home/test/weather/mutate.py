@@ -37,6 +37,12 @@ MUTANTS = {
     "w_no_merge": (W, "return CitySearch.merge(found, c -> c.id, c -> c.population, count);", "return found.get(0);"),
     "w_no_population": (W, 'ct.population = r.optLong("population", 0);', "ct.population = 0;"),
     "w_units_ip": (W, 'String cc = manual != null ? manual.optString("cc") : sp(c).getString("cc", "");', 'String cc = sp(c).getString("cc", "");'),
+    "due_never_old": ("src/org/lumen/home/weather/WeatherDue.java", "|| now - forecastTime >= FC_MAX_AGE", ""),
+    "due_future_ok": ("src/org/lumen/home/weather/WeatherDue.java", "return now < forecastTime || ", "return "),
+    "tick_no_refresh": ("src/org/lumen/home/HomeActivity.java", "                && WeatherDue.tick(Weather.forecastTime(this), System.currentTimeMillis())) {\n            refreshWeather(false);", "                && WeatherDue.tick(Weather.forecastTime(this), System.currentTimeMillis())) {\n"),
+    "wake_no_clear": ("src/org/lumen/home/HomeActivity.java", "if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) Weather.clearPause();", ""),
+    "no_screen_on": ("src/org/lumen/home/HomeActivity.java", "        tf.addAction(Intent.ACTION_SCREEN_ON);\n", ""),
+    "pause_kept": (W, "        sFailedAt = 0;\n    }", "    }"),
     "w_city_no_cc": (W, '                    .put("cc", ct.cc).toString());', "                    .toString());"),
 }
 
@@ -49,6 +55,8 @@ def run(root):
 def tree(dst):
     for rel in ("src/org/lumen/home/weather", "test/weather"):
         shutil.copytree(os.path.join(APP, rel), os.path.join(dst, rel))
+    # run.sh pins Home's weather wiring (the minute tick, the wake) in HomeActivity too
+    shutil.copy(os.path.join(APP, "src/org/lumen/home/HomeActivity.java"), os.path.join(dst, "src/org/lumen/home/HomeActivity.java"))
 
 
 def main(names):

@@ -8,7 +8,7 @@ import org.lumen.projector.ak.AkScreen;
 
 /**
  * The MT9681 app's side of the one autofocus card (core AfCardOverlay, AfCardHost): the three card sends on the
- * x50-hal thread (Sequences.afCardOpen / afCardClosed / afStop) and the manual focus overlay (FocusActivity) around it;
+ * lumen-hal thread (Sequences.afCardOpen / afCardClosed / afStop) and the manual focus overlay (FocusActivity) around it;
  * the card's window is the core's default (AfCardWindow). The auto keystone screen is the core's (AkScreen, X50AkHost):
  * no card over it. The app has no notification cards and no quick panel of its own: those parts answer "none".
  */

@@ -139,6 +139,9 @@ enum GmpfCall implements AidlTransport.Method {
     // 127), on the models whose stock has the Boost (StockLight)
     SET_LENS_DISP_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_LENS_DISP_MODE, "setLensDispMode", "0..1"),
     IS_IMAX_VIDEO_PLAYING(GmpfIface.TV, HalCodes.TV_IS_IMAX_VIDEO_PLAYING, "isImaxVideoPlaying", "-"),
+    // imax-1211: the answer of stock SystemUI IMaxHelper.handleEvent to the vendor's TV event 18 IMAX_LOGO_ON /
+    // IMAX_LOGO_OFF (GmDisplayManager.switchDisplayImax(true)); true only, the vendor closes IMAX itself
+    SWITCH_DISPLAY_IMAX(GmpfIface.TV, HalCodes.TV_SWITCH_DISPLAY_IMAX, "switchDisplayImax", "1"),
     // x50-picture-stock: the stock dynamic black level tuning (image_mode_vibrant_correct, VibrantCorrectDialog:
     // GmDisplayManager.get / setVibrantHDRXCoeff, -0.02..0.02 in steps of 1/2000)
     GET_VIBRANT_HDRX_COEFF(GmpfIface.DISPLAY, HalCodes.DM_GET_VIBRANT_HDRX_COEFF, "getVibrantHDRXCoeff", "-"),
@@ -210,6 +213,9 @@ enum GmpfCall implements AidlTransport.Method {
     // rs30-parity-picture: the X50 family's stock picture rows (ProPictureHal; gsi-stock analysis)
     SET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_MODE, "setDlpLumensMode", "0;16..17;24"),
     GET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_MODE, "getDlpLumensMode", "-"),
+    // dv-tips-1211: the Dolby Vision start of the stock system UI (core video/VideoFormatRules, VideoFormatAdapter)
+    SET_DOLBY_DEFAULT_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DOLBY_DEFAULT_MODE, "setDolbyDefaultMode", "0..1"),
+    GET_DOLBY_DEFAULT_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DOLBY_DEFAULT_MODE, "getDolbyDefaultMode", "-"),
     SET_3DNR(GmpfIface.TV, HalCodes.TV_SET_3DNR, "set3DNR", "0,0..4"),
     GET_3DNR(GmpfIface.TV, HalCodes.TV_GET_3DNR, "get3DNR", "0"),
     SET_UCD_LEVEL(GmpfIface.TV, HalCodes.TV_SET_UCD_LEVEL, "setUcdLevel", "0,0..3"),
@@ -315,6 +321,10 @@ enum GmpfCall implements AidlTransport.Method {
     SET_CONSOLE_ID(GmpfIface.SYSTEM, HalCodes.SM_SET_CONSOLE_ID, "setConsoleID", "s:1,0..20"),
     GET_CONSOLE_ID(GmpfIface.SYSTEM, HalCodes.SM_GET_CONSOLE_ID, "getConsoleID", "-"),
     GET_DLP_IMAGE_VERSION(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_IMAGE_VERSION, "getDlpImageVersion", "-"),
+    // Settings > About (lumen-about AboutHost): the projector hours and the light source hours, read only, as stock
+    // newsettings SysInfoRepository.getDeviceUsedTime / getLightUsedTime
+    GET_MACHINE_USAGE_TIME(GmpfIface.SYSTEM, HalCodes.SM_GET_MACHINE_USAGE_TIME, "getMachineUsageTime", "1"),
+    GET_LIGHT_USAGE_INFO(GmpfIface.DISPLAY, HalCodes.DM_GET_LIGHT_USAGE_INFO, "getLightUsageInfo", "-"),
     SET_CONSOLE_GROUP_ACK_ENABLE(GmpfIface.SYSTEM, HalCodes.SM_SET_CONSOLE_GROUP_ACK_ENABLE, "setConsoleGroupAckEnable", "0..1"),
     GET_CONSOLE_GROUP_ACK_ENABLE(GmpfIface.SYSTEM, HalCodes.SM_GET_CONSOLE_GROUP_ACK_ENABLE, "getConsoleGroupAckEnable", "-"),
     SET_CONSOLE_ALL_ACK_ENABLE(GmpfIface.SYSTEM, HalCodes.SM_SET_CONSOLE_ALL_ACK_ENABLE, "setConsoleAllAckEnable", "0..1"),

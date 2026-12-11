@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Focus motor, on its own thread "z9x-motor". The vendor moves the motor continuously after
+ * Focus motor, on its own thread "lumen-motor". The vendor moves the motor continuously after
  * manualFocus(0/1) with no timeout of its own, so:
  *  - a move starts only from a key DOWN with repeatCount 0 (start), and only after the
  *    persisted flag manual_moving=true was committed (a failed commit refuses the move);
@@ -38,7 +38,7 @@ final class MotorController {
     private final GmpfClient client;
     private final SharedPreferences state;
     private final AtomicBoolean kstInFlight;
-    private final SafeHandler h = SafeHandler.newThread("z9x-motor");
+    private final SafeHandler h = SafeHandler.newThread("lumen-motor");
 
     // motor-thread state
     private volatile boolean moving;

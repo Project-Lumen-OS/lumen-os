@@ -67,7 +67,7 @@ def family(codename):
         return {"conf": True, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py", "--device", codename],
                 "cert": os.path.join(G, "devices", codename, "certs", "ota.x509.pem"),
                 "key": os.path.join(os.path.expanduser(d["keys_dir"]), "ota", "ota.pk8")}
-    return {"conf": False, "props": "ro.z9x", "cmd": ["release/ota/make_ota.py"],
+    return {"conf": False, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py"],
             "cert": os.path.join(G, "tools", "sign", "release_certs", "ota.x509.pem"),
             "key": os.path.expanduser("~/.lumen-keys/ota.pk8")}
 

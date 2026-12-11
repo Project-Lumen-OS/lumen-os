@@ -1032,6 +1032,13 @@ public final class Theme {
         public static final TextStyle EYE_MASK = new TextStyle(Type.T40, Weight.MEDIUM);
         /** The stock fit guide (curtain alignment), drawn on a design px canvas: its title. (40 px, bold 700) */
         public static final TextStyle FIT_GUIDE = new TextStyle(Type.T40, Weight.BOLD);
+        /**
+         * The stock video format screen tip (a Dolby Vision or HDR video starts), drawn on the notifier capsule: its
+         * title. (32 px, bold 700)
+         */
+        public static final TextStyle VIDEO_TIP = new TextStyle(Type.T32, Weight.BOLD);
+        /** The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): its name. (26 px, bold 700) */
+        public static final TextStyle VIDEO_LOGO = new TextStyle(Type.T26, Weight.BOLD);
         /** The stock XGIMI panel header (bold). (24 px, bold 700) */
         public static final TextStyle XGIMI_HEADER = new TextStyle(Type.T24, Weight.BOLD);
         /** The stock XGIMI notifier text. (24 px, regular 400) */
@@ -1379,6 +1386,10 @@ public final class Theme {
         public static final TextStyle FIT_GUIDE_KEY = new TextStyle(Type.T14, Weight.REGULAR);
         /** Variant of FIT_GUIDE: CurtainAlignOverlay:130 (the paint's face) (30 px, regular 400) */
         public static final TextStyle FIT_GUIDE_TEXT = new TextStyle(Type.T30, Weight.REGULAR);
+        /** Variant of VIDEO_TIP: VideoCards (the tip's OK line) (26 px, semibold 600) */
+        public static final TextStyle VIDEO_TIP_ACTION = new TextStyle(Type.T26, Weight.SEMIBOLD);
+        /** Variant of VIDEO_TIP: VideoCards (the tip's text) (26 px, regular 400) */
+        public static final TextStyle VIDEO_TIP_TEXT = new TextStyle(Type.T26, Weight.REGULAR);
         /** Variant of XGIMI_NOTIFY_TEXT: EqBandsRow:78 (24 px, bold 700) */
         public static final TextStyle XGIMI_NOTIFY_TEXT_BOLD = new TextStyle(Type.T24, Weight.BOLD);
         /** Variant of XGIMI_PANEL_TITLE: BatteryNotices:461 (a TextRow: regular) (40 px, regular 400) */
@@ -1959,6 +1970,8 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_UIRES = 48;
         /** Variant of CARD_PAD_V: NoticeActivity:34. */
         @ThemeDimen public static final int CARD_PAD_V_UPDATER = 56;
+        /** Variant of CARD_PAD_V: VideoCards (the video format screen tip). */
+        @ThemeDimen public static final int CARD_PAD_V_VIDEO_TIP = 36;
         /** Variant of CARD_PAD_V: WallColorWindows:72. */
         @ThemeDimen public static final int CARD_PAD_V_WALL_INTRO = 56;
         /** Variant of CARD_PAD_V: WallColorWindows:147. */
@@ -2597,6 +2610,8 @@ public final class Theme {
         @ThemeDimen public static final int SECTION_GAP_UPDATER_PROBLEM = 20;
         /** Variant of SECTION_GAP: UpdaterActivity:623. */
         @ThemeDimen public static final int SECTION_GAP_UPDATER_SIDE = 32;
+        /** Variant of SECTION_GAP: VideoCards (the screen tip: above its OK line). */
+        @ThemeDimen public static final int SECTION_GAP_VIDEO_TIP = 20;
         /** Variant of SECTION_GAP: WallColorWindows:93,188. */
         @ThemeDimen public static final int SECTION_GAP_WALL_INTRO = 16;
         /** Variant of SECTION_GAP: WallColorWindows:80. */
@@ -2727,6 +2742,8 @@ public final class Theme {
         @ThemeDimen public static final int TITLE_GAP_SETUP_HEADER = 12;
         /** Variant of TITLE_GAP: Row:52, Tile:47. */
         @ThemeDimen public static final int TITLE_GAP_SETUP_ROW = 4;
+        /** Variant of TITLE_GAP: VideoCards (the screen tip: its text under the title). */
+        @ThemeDimen public static final int TITLE_GAP_VIDEO_TIP = 12;
         /** Variant of TITLE_GAP: WallColorWindows:85. */
         @ThemeDimen public static final int TITLE_GAP_WALL_INTRO = 28;
         /** Variant of TITLE_GAP: WallColorWindows:180. */
@@ -2825,6 +2842,12 @@ public final class Theme {
         @ThemeDimen public static final int XGIMI_NOTIFY_ICON = 72;
         /** The stock XGIMI dialog. */
         @ThemeDimen public static final int XGIMI_DIALOG_W = 860;
+        /** The stock video format screen tip on the notifier capsule (top right). */
+        @ThemeDimen public static final int VIDEO_TIP_W = 640;
+        /** The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): one slot's width. */
+        @ThemeDimen public static final int VIDEO_LOGO_W = 246;
+        /** The stock video format logo: its height. */
+        @ThemeDimen public static final int VIDEO_LOGO_H = 64;
         /** The least width of a pill button on a full screen page (interface resolution). */
         @ThemeDimen public static final int PAGE_BUTTON_MIN_W = 260;
         /** The height of a pill button on a full screen page. */

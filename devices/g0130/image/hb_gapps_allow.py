@@ -5,8 +5,8 @@
     python3 -I hb_gapps_allow.py gen ZIP --url URL       the block of one MindTheGapps arm ATV zip
     python3 -I hb_gapps_allow.py check ALLOW [ZIP...]    the Z9X format and rules, for arm zips
 
-The HB list is devices/g0130/image/gapps_allow.txt (image path /system/etc/z9x/gapps_allow.txt, the
-same path and format as the Z9X list, read by the unchanged tools/ota/image/z9x_gapps.sh and
+The HB list is devices/g0130/image/gapps_allow.txt (image path /system/etc/lumen/gapps_allow.txt, the
+same path and format as the Z9X list, read by the unchanged tools/ota/image/lumen_gapps_addon.sh and
 installer/lib/gapps_fill.sh). Every rule is the Z9X one (tools/ota/gapps_allow.py: the members the no-Google
 edition leaves out, tools/lumen/nogms_remove.txt; the five overlaid trees; part= by the same formula, at least
 512 MiB; never remove a published block). The only difference: the zip name says 'arm' (32-bit), not 'arm64',

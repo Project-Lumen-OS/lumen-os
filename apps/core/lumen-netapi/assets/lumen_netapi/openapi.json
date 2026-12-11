@@ -1,0 +1,4398 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Lumen OS projector API",
+  "version": "1",
+  "description": "Control a projector with Lumen OS over the home network: power, picture off, input, volume, remote keys, picture mode, light, iris, focus, lens and keystone, and any setting of its menu. HTTP and JSON on port 8070, answered only on the local network.\n\nTurn it on: All settings, General, Network control (beta). It is off by default. The line under the row shows the projector's address and the pairing code. Pair once (`POST /v1/pair`), then send the token with every call. Turning the row off stops the API and forgets every client.\n\nValues are the menu's own: what a model offers comes from its menu, so ask `/v1/capabilities`. Errors are `{\"error\":{\"code\":...,\"message\":...}}`.\n\nHome theater controllers (HTWebRemote, Home Assistant, Control4, Crestron, iRule, Roomie): pair once, put the token in the controller (HTWebRemote: `bearer:<token>` in the special data field), then each button is one POST of the tag Commands, with no body (`/v1/capabilities` lists this unit's commands). A controller that cannot send a header pairs with `link` and adds `?token=<token>` to the address.\n\nBrowsers: the page `http://<projector>:8070/docs` works in every browser. The Lumen site may call the projector too (it is the only origin the API allows), which works in Chrome and Edge after they ask for access to devices on the local network.",
+  "x-ru": {
+   "title": "API проектора Lumen OS",
+   "description": "Управление проектором с Lumen OS по домашней сети: питание, выключение картинки, источник, громкость, кнопки пульта, режим картинки, свет, диафрагма, фокус, объектив и трапеция, а также любая настройка его меню. HTTP и JSON на порту 8070, ответ только в локальной сети.\n\nКак включить: Все настройки, Общие, Управление по сети (бета). По умолчанию выключено. Под строкой написаны адрес проектора и код сопряжения. Один раз пройдите сопряжение (`POST /v1/pair`), затем передавайте токен в каждом вызове. Выключение строки останавливает API и забывает всех клиентов.\n\nЗначения те же, что в меню: что умеет модель, задаёт её меню, поэтому спросите `/v1/capabilities`. Ошибки приходят как `{\"error\":{\"code\":...,\"message\":...}}`.\n\nКонтроллеры домашнего кинотеатра (HTWebRemote, Home Assistant, Control4, Crestron, iRule, Roomie): один раз пройдите сопряжение, впишите токен в контроллер (HTWebRemote: `bearer:<токен>` в поле special data), дальше каждая кнопка это один POST из раздела Команды без тела (`/v1/capabilities` перечисляет команды этого проектора). Контроллер, который не умеет передавать заголовок, сопрягается с `link` и добавляет `?token=<токен>` к адресу.\n\nБраузеры: страница `http://<проектор>:8070/docs` работает в любом браузере. Сайт Lumen тоже может обращаться к проектору (это единственный источник, который API разрешает), это работает в Chrome и Edge после их запроса на доступ к устройствам в локальной сети."
+  },
+  "license": {
+   "name": "PolyForm Noncommercial 1.0.0",
+   "url": "https://polyformproject.org/licenses/noncommercial/1.0.0/"
+  }
+ },
+ "servers": [
+  {
+   "url": "http://{projector}:{port}",
+   "variables": {
+    "projector": {
+     "default": "PROJECTOR_IP",
+     "description": "The address under the menu row."
+    },
+    "port": {
+     "default": "8070"
+    }
+   }
+  }
+ ],
+ "x-lumen": {
+  "api": 1,
+  "port": 8070,
+  "cors": "https://lumen-os.net",
+  "mdns": "_lumen._tcp",
+  "limits": {
+   "head": 8192,
+   "body": 4096,
+   "connections": 8,
+   "readTimeoutMs": 10000,
+   "lensWaitMs": 2500,
+   "steps": 10
+  },
+  "linkToken": "token",
+  "pairing": {
+   "digits": 6,
+   "tries": 5,
+   "lockMs": 60000,
+   "clients": 8
+  }
+ },
+ "security": [
+  {
+   "bearer": []
+  },
+  {
+   "link": []
+  }
+ ],
+ "tags": [
+  {
+   "name": "connect",
+   "description": "Connect and pair",
+   "x-ru": "Подключение и сопряжение"
+  },
+  {
+   "name": "state",
+   "description": "State and capabilities",
+   "x-ru": "Состояние и возможности"
+  },
+  {
+   "name": "commands",
+   "description": "One-call commands for home theater controllers",
+   "x-ru": "Команды одним вызовом для контроллеров домашнего кинотеатра"
+  },
+  {
+   "name": "power",
+   "description": "Power and picture",
+   "x-ru": "Питание и картинка"
+  },
+  {
+   "name": "input",
+   "description": "Input and sound",
+   "x-ru": "Источник и звук"
+  },
+  {
+   "name": "remote",
+   "description": "Remote keys",
+   "x-ru": "Кнопки пульта"
+  },
+  {
+   "name": "picture",
+   "description": "Picture and light",
+   "x-ru": "Картинка и свет"
+  },
+  {
+   "name": "lens",
+   "description": "Focus, lens and keystone",
+   "x-ru": "Фокус, объектив и трапеция"
+  },
+  {
+   "name": "menu",
+   "description": "Any menu setting",
+   "x-ru": "Любая настройка меню"
+  },
+  {
+   "name": "docs",
+   "description": "This documentation",
+   "x-ru": "Эта документация"
+  }
+ ],
+ "paths": {
+  "/": {
+   "get": {
+    "tags": [
+     "docs"
+    ],
+    "summary": "Go to the documentation",
+    "description": "A browser that opens the projector's address lands on `/docs`.",
+    "x-ru": {
+     "summary": "Переход к документации",
+     "description": "Браузер, открывший адрес проектора, попадает на `/docs`."
+    },
+    "responses": {
+     "302": {
+      "description": "Location: /docs",
+      "x-ru": "Location: /docs",
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string",
+         "const": "/docs"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/docs": {
+   "get": {
+    "tags": [
+     "docs"
+    ],
+    "summary": "This documentation, served by the projector",
+    "description": "Open, no token. The page works with no internet: its script calls this projector from the same address, so every browser allows it.",
+    "x-ru": {
+     "summary": "Эта документация, которую отдаёт сам проектор",
+     "description": "Без токена. Страница работает без интернета: её скрипт обращается к этому же проектору по тому же адресу, поэтому любой браузер это разрешает."
+    },
+    "responses": {
+     "200": {
+      "description": "text/html",
+      "x-ru": "text/html",
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "security": []
+   }
+  },
+  "/docs.css": {
+   "get": {
+    "tags": [
+     "docs"
+    ],
+    "summary": "The look of the documentation page",
+    "description": "Open, no token. The page works with no internet: its script calls this projector from the same address, so every browser allows it.",
+    "x-ru": {
+     "summary": "Оформление страницы документации",
+     "description": "Без токена. Страница работает без интернета: её скрипт обращается к этому же проектору по тому же адресу, поэтому любой браузер это разрешает."
+    },
+    "responses": {
+     "200": {
+      "description": "text/css",
+      "x-ru": "text/css",
+      "content": {
+       "text/css": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "security": []
+   }
+  },
+  "/docs.js": {
+   "get": {
+    "tags": [
+     "docs"
+    ],
+    "summary": "The script of the documentation page (the list and Try it)",
+    "description": "Open, no token. The page works with no internet: its script calls this projector from the same address, so every browser allows it.",
+    "x-ru": {
+     "summary": "Скрипт страницы документации (список и Попробовать)",
+     "description": "Без токена. Страница работает без интернета: её скрипт обращается к этому же проектору по тому же адресу, поэтому любой браузер это разрешает."
+    },
+    "responses": {
+     "200": {
+      "description": "text/javascript",
+      "x-ru": "text/javascript",
+      "content": {
+       "text/javascript": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "security": []
+   }
+  },
+  "/openapi.json": {
+   "get": {
+    "tags": [
+     "docs"
+    ],
+    "summary": "This API as an OpenAPI 3.1 document",
+    "description": "Open, no token. The page works with no internet: its script calls this projector from the same address, so every browser allows it.",
+    "x-ru": {
+     "summary": "Этот API в виде документа OpenAPI 3.1",
+     "description": "Без токена. Страница работает без интернета: её скрипт обращается к этому же проектору по тому же адресу, поэтому любой браузер это разрешает."
+    },
+    "responses": {
+     "200": {
+      "description": "application/json",
+      "x-ru": "application/json",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "security": []
+   }
+  },
+  "/v1/info": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Who is there",
+    "description": "Open, no token: the API version, the model code, the model name, the device name set on the projector and the Lumen OS version. A client checks it first to know it reached a Lumen projector.",
+    "x-ru": {
+     "summary": "Кто отвечает",
+     "description": "Без токена: версия API, код модели, название модели, имя устройства, заданное на проекторе, и версия Lumen OS. Клиент спрашивает это первым, чтобы убедиться, что попал на проектор с Lumen OS."
+    },
+    "responses": {
+     "200": {
+      "description": "The projector.",
+      "x-ru": "Проектор.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Info"
+        },
+        "example": {
+         "api": 1,
+         "model": "G0111",
+         "name": "X50 Ultra",
+         "device": "Living room",
+         "build": "1.0.10",
+         "auth": "bearer",
+         "pairing": "pin"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/v1/pair": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Pair with the code on the screen",
+    "description": "Two steps. Without `pin` the projector shows its 6 digit code on the screen (the same code is under the menu row Network control (beta)). With `pin` and a client name the answer is the token: send it as `Authorization: Bearer <token>` with every other call. The code changes after every pairing and after 5 wrong codes, then pairing waits 60 seconds. The projector keeps at most 8 clients (the oldest goes) and only a hash of each token. The token stays valid until the client forgets it, the row is turned off or 8 newer clients pushed it out, so a controller pairs once. With `link` true the token is a link token: it also works in the address as `?token=<token>`, for a controller that cannot send a header. Anyone who sees such a link (in a controller's settings, a log, a browser history) can control the projector from the local network, so ask for it only when the header is impossible. The projector shows that such a client paired.",
+    "x-ru": {
+     "summary": "Сопряжение по коду с экрана",
+     "description": "Два шага. Без `pin` проектор показывает на экране свой код из 6 цифр (тот же код написан под строкой меню Управление по сети (бета)). С `pin` и именем клиента ответом приходит токен: его передают как `Authorization: Bearer <token>` во всех остальных вызовах. Код меняется после каждого сопряжения и после 5 неверных кодов, затем сопряжение ждёт 60 секунд. Проектор помнит не больше 8 клиентов (самый старый уходит) и хранит только хеш каждого токена. Токен действует, пока клиент его не забудет, строку не выключат или 8 более новых клиентов его не вытеснят, поэтому контроллер сопрягается один раз. С `link` true выдаётся токен для ссылки: он работает и в адресе как `?token=<токен>`, для контроллера, который не умеет передавать заголовок. Любой, кто увидит такую ссылку (в настройках контроллера, в журнале, в истории браузера), сможет управлять проектором из локальной сети, поэтому просите его, только если заголовок передать нельзя. Проектор показывает, что сопрягся такой клиент."
+    },
+    "responses": {
+     "200": {
+      "description": "Code shown, or the token.",
+      "x-ru": "Код показан или выдан токен.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "oneOf": [
+          {
+           "$ref": "#/components/schemas/CodeShown"
+          },
+          {
+           "$ref": "#/components/schemas/Paired"
+          }
+         ]
+        },
+        "examples": {
+         "code": {
+          "summary": "no pin",
+          "value": {
+           "code_shown": true
+          }
+         },
+         "token": {
+          "summary": "with pin",
+          "value": {
+           "token": "q0Lr8xXgS2lM3b0d7m5nT1fU9wYzA4cE6hJkPqRsVtU"
+          }
+         },
+         "link": {
+          "summary": "with pin and link",
+          "value": {
+           "token": "q0Lr8xXgS2lM3b0d7m5nT1fU9wYzA4cE6hJkPqRsVtU",
+           "link": true
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "description": "the code is not the one on the projector",
+      "x-ru": "Код не тот, что на экране проектора.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "wrong_code",
+          "message": "the code is not the one on the projector"
+         }
+        }
+       }
+      }
+     },
+     "415": {
+      "$ref": "#/components/responses/UnsupportedMediaType"
+     },
+     "429": {
+      "description": "wait a minute, then pair again",
+      "x-ru": "Подождите минуту и повторите сопряжение.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "too_many_attempts",
+          "message": "wait a minute, then pair again"
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PairInput"
+       },
+       "example": {
+        "pin": "123456",
+        "client": "Home Assistant"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Forget this client",
+    "description": "Forgets the token of the call: it stops working at once. Turning the menu row off forgets every client.",
+    "x-ru": {
+     "summary": "Забыть этого клиента",
+     "description": "Забывает токен вызова: он сразу перестаёт работать. Выключение строки меню забывает всех клиентов."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Forgotten"
+        },
+        "example": {
+         "forgotten": true
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/v1/capabilities": {
+   "get": {
+    "tags": [
+     "state"
+    ],
+    "summary": "What this projector offers",
+    "description": "The features of this unit as its menu offers them (id, kind and the values each takes), the endpoints it answers, the remote keys and the inputs. A feature is listed when the model's menu has the row and it can be used on this unit, the same rule the menu uses. `endpoints` names `lens/memory/{id}/recall` on a unit that moves its lens to a stored position by command (its stock keeps lens positions). `commands` lists every one-call command of this unit as the path to POST (the values spelled out: `input/hdmi1`, `light/7` ...), `motors` the lens motors it steps by command. Rows that stay on the projector's own remote are never listed: network debugging, this API's switch, the hotspot, usage statistics, parental controls, the update and system screens.",
+    "x-ru": {
+     "summary": "Что умеет этот проектор",
+     "description": "Возможности этого проектора так, как их предлагает его меню (идентификатор, тип и допустимые значения), адреса, на которые он отвечает, кнопки пульта и источники. Возможность попадает в список, если строка есть в меню модели и ей можно пользоваться на этом проекторе, по тому же правилу, что и в меню. В `endpoints` есть `lens/memory/{id}/recall`, если проектор переводит объектив в сохранённое положение по команде (его заводская прошивка хранит положения объектива). В `commands` все команды одним вызовом этого проектора в виде адреса для POST (со значениями: `input/hdmi1`, `light/7` ...), в `motors` моторы объектива, которые он двигает по команде. Строки, которые остаются только на пульте самого проектора, сюда не попадают никогда: отладка по сети, выключатель этого API, точка доступа, статистика, родительский контроль, экраны обновления и системы."
+    },
+    "responses": {
+     "200": {
+      "description": "The capabilities.",
+      "x-ru": "Возможности.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Capabilities"
+        },
+        "example": {
+         "features": [
+          {
+           "id": "picture.mode",
+           "kind": "choice",
+           "options": [
+            "ai",
+            "standard",
+            "sport",
+            "office"
+           ]
+          },
+          {
+           "id": "lamp",
+           "kind": "slider",
+           "min": 1,
+           "max": 10
+          },
+          {
+           "id": "eye",
+           "kind": "choice",
+           "options": [
+            "off",
+            "on"
+           ]
+          },
+          {
+           "id": "keystone.ak_now",
+           "kind": "action"
+          },
+          {
+           "id": "zoom",
+           "kind": "screen"
+          }
+         ],
+         "endpoints": [
+          "info",
+          "pair",
+          "capabilities",
+          "state",
+          "power",
+          "input",
+          "volume",
+          "key",
+          "settings",
+          "picture/mute",
+          "focus/auto",
+          "picture/mode",
+          "light",
+          "keystone/auto",
+          "lens/zoom",
+          "lens/memory",
+          "lens/memory/{id}/recall"
+         ],
+         "keys": [
+          "left",
+          "right",
+          "up",
+          "down",
+          "ok",
+          "back",
+          "menu",
+          "home",
+          "volume_up",
+          "volume_down",
+          "mute",
+          "power",
+          "gear",
+          "focus_left",
+          "focus_right",
+          "autofocus"
+         ],
+         "inputs": [
+          "home",
+          "hdmi1",
+          "hdmi2"
+         ],
+         "commands": [
+          "power/on",
+          "power/standby",
+          "picture/mute/on",
+          "picture/mute/off",
+          "input/home",
+          "input/hdmi1",
+          "input/hdmi2",
+          "volume/up",
+          "volume/down",
+          "volume/mute",
+          "volume/unmute",
+          "volume/0",
+          "volume/15",
+          "picture/mode/next",
+          "picture/mode/previous",
+          "picture/mode/standard",
+          "light/up",
+          "light/down",
+          "light/1",
+          "light/10",
+          "focus/auto",
+          "keystone/auto",
+          "focus/near",
+          "focus/far",
+          "lens/zoom/bigger",
+          "lens/zoom/smaller",
+          "lens/shift/up",
+          "lens/shift/down",
+          "lens/shift/left",
+          "lens/shift/right",
+          "lens/memory/{id}/recall"
+         ],
+         "motors": [
+          "focus",
+          "zoom",
+          "shift"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/v1/state": {
+   "get": {
+    "tags": [
+     "state"
+    ],
+    "summary": "Everything readable at once",
+    "description": "Power, picture off, the input on screen, the sound and every setting value the projector answered. Poll it for changes (the API pushes nothing). Fields the unit cannot tell now are left out.",
+    "x-ru": {
+     "summary": "Всё, что можно прочитать, одним запросом",
+     "description": "Питание, выключенная картинка, текущий источник, звук и значения всех настроек, на которые ответил проектор. Для изменений его опрашивают (API ничего не присылает сам). Поля, которые проектор сейчас не может сообщить, пропускаются."
+    },
+    "responses": {
+     "200": {
+      "description": "The state.",
+      "x-ru": "Состояние.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        },
+        "example": {
+         "power": "on",
+         "picture_mute": false,
+         "input": "hdmi1",
+         "volume": {
+          "volume": 8,
+          "max": 15,
+          "mute": false
+         },
+         "settings": {
+          "picture.mode": "standard",
+          "lamp": "7",
+          "eye": "off"
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/v1/power": {
+   "get": {
+    "tags": [
+     "power"
+    ],
+    "summary": "Power state",
+    "description": "`on` while the projector is awake. In standby it is off the network and answers nothing.",
+    "x-ru": {
+     "summary": "Состояние питания",
+     "description": "`on`, пока проектор включён. В режиме ожидания он отключается от сети и ничего не отвечает."
+    },
+    "responses": {
+     "200": {
+      "description": "The power state.",
+      "x-ru": "Питание.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Power"
+        },
+        "example": {
+         "power": "on"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "power"
+    ],
+    "summary": "Standby",
+    "description": "`standby` puts the projector to sleep exactly as the power key of the remote does. `on` answers at once and changes nothing (if it answers, it is on). It cannot be woken over the network: in standby its network is down, wake it with the remote, HDMI-CEC or the Bluetooth remote.",
+    "x-ru": {
+     "summary": "Режим ожидания",
+     "description": "`standby` усыпляет проектор так же, как кнопка питания на пульте. `on` отвечает сразу и ничего не меняет (раз отвечает, значит включён). Разбудить по сети нельзя: в режиме ожидания сеть выключена, будите пультом, по HDMI-CEC или Bluetooth пультом."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Power"
+        },
+        "example": {
+         "power": "standby"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PowerInput"
+       },
+       "example": {
+        "power": "standby"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/picture/mute": {
+   "get": {
+    "tags": [
+     "power"
+    ],
+    "summary": "Picture off",
+    "description": "`true` while Turn off screen holds the picture off (the light is off, the sound keeps playing).",
+    "x-ru": {
+     "summary": "Картинка выключена",
+     "description": "`true`, пока Выключить экран держит картинку выключенной (свет погашен, звук продолжает играть)."
+    },
+    "responses": {
+     "200": {
+      "description": "The state.",
+      "x-ru": "Состояние.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureMute"
+        },
+        "example": {
+         "mute": false
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "power"
+    ],
+    "summary": "Turn the picture off or back on",
+    "description": "`true` runs the menu's Turn off screen, `false` brings the picture back as the power key does. Asking for the state it already has sends nothing to the projector.",
+    "x-ru": {
+     "summary": "Выключить или вернуть картинку",
+     "description": "`true` запускает Выключить экран из меню, `false` возвращает картинку, как кнопка питания. Запрос состояния, которое уже стоит, ничего не отправляет проектору."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureMute"
+        },
+        "example": {
+         "mute": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PictureMute"
+       },
+       "example": {
+        "mute": true
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/input": {
+   "get": {
+    "tags": [
+     "input"
+    ],
+    "summary": "Input on screen",
+    "description": "The input on screen (`home` or `hdmi1`, `hdmi2` ...) and the inputs this model has.",
+    "x-ru": {
+     "summary": "Текущий источник",
+     "description": "Источник на экране (`home` или `hdmi1`, `hdmi2` ...) и источники этой модели."
+    },
+    "responses": {
+     "200": {
+      "description": "The input.",
+      "x-ru": "Источник.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Input"
+        },
+        "example": {
+         "input": "home",
+         "inputs": [
+          "home",
+          "hdmi1",
+          "hdmi2"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "input"
+    ],
+    "summary": "Switch the input",
+    "description": "Switches the way the Source key does. `home` goes to the home screen.",
+    "x-ru": {
+     "summary": "Переключить источник",
+     "description": "Переключает так же, как кнопка источника. `home` открывает главный экран."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputSet"
+        },
+        "example": {
+         "input": "hdmi1"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InputSet"
+       },
+       "example": {
+        "input": "hdmi1"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/volume": {
+   "get": {
+    "tags": [
+     "input"
+    ],
+    "summary": "Sound volume",
+    "description": "The volume of the music stream (the level the remote's volume keys move), its maximum and mute.",
+    "x-ru": {
+     "summary": "Громкость",
+     "description": "Громкость музыкального потока (уровень, который меняют кнопки громкости на пульте), максимум и выключение звука."
+    },
+    "responses": {
+     "200": {
+      "description": "The volume.",
+      "x-ru": "Громкость.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Volume"
+        },
+        "example": {
+         "volume": 8,
+         "max": 15,
+         "mute": false
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "input"
+    ],
+    "summary": "Set the volume or mute",
+    "description": "Send `volume` (a level from 0 to `max`), or `step` (added to the level and kept in range), and/or `mute`. `volume` wins over `step`. Mute presses the remote's mute key only when the state differs. The answer is the new volume.",
+    "x-ru": {
+     "summary": "Громкость или выключение звука",
+     "description": "Передайте `volume` (уровень от 0 до `max`) или `step` (прибавляется к уровню в пределах диапазона), и (или) `mute`. `volume` важнее `step`. Для `mute` нажимается кнопка выключения звука, только если состояние другое. В ответе новая громкость."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Volume"
+        },
+        "example": {
+         "volume": 9,
+         "max": 15,
+         "mute": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VolumeInput"
+       },
+       "example": {
+        "step": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/key": {
+   "post": {
+    "tags": [
+     "remote"
+    ],
+    "summary": "Press a remote key",
+    "description": "The key has the meaning the same button of the remote has on this model. `click` is a press and release, `down` and `up` hold a key (a lens move, a long press).",
+    "x-ru": {
+     "summary": "Нажать кнопку пульта",
+     "description": "Кнопка делает то же, что та же кнопка пульта на этой модели. `click` нажимает и отпускает, `down` и `up` держат кнопку (движение объектива, долгое нажатие)."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeyPressed"
+        },
+        "example": {
+         "key": "ok",
+         "action": "click"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KeyInput"
+       },
+       "example": {
+        "key": "home",
+        "action": "click"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/settings": {
+   "get": {
+    "tags": [
+     "menu"
+    ],
+    "summary": "Every setting value",
+    "description": "The value of every setting and reading the projector answered, by feature id. Values are text: `on`/`off`, an option token or a number.",
+    "x-ru": {
+     "summary": "Значения всех настроек",
+     "description": "Значение каждой настройки и показания, на которые ответил проектор, по идентификатору. Значения текстом: `on`/`off`, вариант или число."
+    },
+    "responses": {
+     "200": {
+      "description": "The values.",
+      "x-ru": "Значения.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Settings"
+        },
+        "example": {
+         "picture.mode": "standard",
+         "lamp": "7",
+         "eye": "off",
+         "picture.pq.brightness": "50"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/v1/picture/mode": {
+   "get": {
+    "tags": [
+     "picture"
+    ],
+    "summary": "Picture mode",
+    "description": "The menu setting `picture.mode` (choice): its kind, the values it takes and its value now. The options are this model's picture modes.",
+    "x-ru": {
+     "summary": "Режим картинки",
+     "description": "Настройка меню `picture.mode` (choice): тип, допустимые значения и текущее значение. Варианты: режимы картинки этой модели."
+    },
+    "responses": {
+     "200": {
+      "description": "The setting.",
+      "x-ru": "Настройка.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingValue"
+        },
+        "example": {
+         "id": "picture.mode",
+         "kind": "choice",
+         "options": [
+          "ai",
+          "standard",
+          "sport",
+          "office"
+         ],
+         "value": "standard"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     }
+    },
+    "x-feature": "picture.mode"
+   },
+   "put": {
+    "tags": [
+     "picture"
+    ],
+    "summary": "Change: picture mode",
+    "description": "Writes `picture.mode` the way the menu row does, after the same refusals the projector's own menu gives (a refusal is a 409 with its reason). The options are this model's picture modes.",
+    "x-ru": {
+     "summary": "Изменить: режим картинки",
+     "description": "Записывает `picture.mode` так же, как строка меню, с теми же отказами, что и меню самого проектора (отказ приходит как 409 с причиной). Варианты: режимы картинки этой модели."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingWritten"
+        },
+        "example": {
+         "id": "picture.mode",
+         "value": "sport"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingInput"
+       },
+       "example": {
+        "value": "sport"
+       }
+      }
+     }
+    },
+    "x-feature": "picture.mode"
+   }
+  },
+  "/v1/iris": {
+   "get": {
+    "tags": [
+     "picture"
+    ],
+    "summary": "Iris",
+    "description": "The menu setting `picture.iris` (choice): its kind, the values it takes and its value now. Only on models with an adjustable iris, else 501.",
+    "x-ru": {
+     "summary": "Диафрагма",
+     "description": "Настройка меню `picture.iris` (choice): тип, допустимые значения и текущее значение. Только на моделях с регулируемой диафрагмой, иначе 501."
+    },
+    "responses": {
+     "200": {
+      "description": "The setting.",
+      "x-ru": "Настройка.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingValue"
+        },
+        "example": {
+         "id": "picture.iris",
+         "kind": "choice",
+         "options": [
+          "dynamic",
+          "f2",
+          "f3",
+          "f4",
+          "f5_5",
+          "f7"
+         ],
+         "value": "f2"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     }
+    },
+    "x-feature": "picture.iris"
+   },
+   "put": {
+    "tags": [
+     "picture"
+    ],
+    "summary": "Change: iris",
+    "description": "Writes `picture.iris` the way the menu row does, after the same refusals the projector's own menu gives (a refusal is a 409 with its reason). Only on models with an adjustable iris, else 501.",
+    "x-ru": {
+     "summary": "Изменить: диафрагма",
+     "description": "Записывает `picture.iris` так же, как строка меню, с теми же отказами, что и меню самого проектора (отказ приходит как 409 с причиной). Только на моделях с регулируемой диафрагмой, иначе 501."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingWritten"
+        },
+        "example": {
+         "id": "picture.iris",
+         "value": "f4"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingInput"
+       },
+       "example": {
+        "value": "f4"
+       }
+      }
+     }
+    },
+    "x-feature": "picture.iris"
+   }
+  },
+  "/v1/light": {
+   "get": {
+    "tags": [
+     "picture"
+    ],
+    "summary": "Light level",
+    "description": "The menu setting `lamp` (slider): its kind, the values it takes and its value now. A whole number from `min` to `max` (a number or a numeric text).",
+    "x-ru": {
+     "summary": "Яркость света",
+     "description": "Настройка меню `lamp` (slider): тип, допустимые значения и текущее значение. Целое число от `min` до `max` (числом или текстом с числом)."
+    },
+    "responses": {
+     "200": {
+      "description": "The setting.",
+      "x-ru": "Настройка.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingValue"
+        },
+        "example": {
+         "id": "lamp",
+         "kind": "slider",
+         "min": 1,
+         "max": 10,
+         "value": "7"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     }
+    },
+    "x-feature": "lamp"
+   },
+   "put": {
+    "tags": [
+     "picture"
+    ],
+    "summary": "Change: light level",
+    "description": "Writes `lamp` the way the menu row does, after the same refusals the projector's own menu gives (a refusal is a 409 with its reason). A whole number from `min` to `max` (a number or a numeric text).",
+    "x-ru": {
+     "summary": "Изменить: яркость света",
+     "description": "Записывает `lamp` так же, как строка меню, с теми же отказами, что и меню самого проектора (отказ приходит как 409 с причиной). Целое число от `min` до `max` (числом или текстом с числом)."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingWritten"
+        },
+        "example": {
+         "id": "lamp",
+         "value": "6"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingInput"
+       },
+       "example": {
+        "value": 6
+       }
+      }
+     }
+    },
+    "x-feature": "lamp"
+   }
+  },
+  "/v1/focus/auto": {
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Autofocus",
+    "description": "Starts autofocus the way the remote's focus key does (with its own wait between runs). 501 on a model without autofocus.",
+    "x-ru": {
+     "summary": "Автофокус",
+     "description": "Запускает автофокус так же, как кнопка фокуса на пульте (с её паузой между запусками). 501 на модели без автофокуса."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Autofocus"
+        },
+        "example": {
+         "autofocus": true
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     }
+    },
+    "x-feature": "focus.af_now"
+   }
+  },
+  "/v1/keystone/auto": {
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Auto keystone",
+    "description": "Runs the menu action `keystone.ak_now`, after the menu's own refusals.",
+    "x-ru": {
+     "summary": "Автотрапеция",
+     "description": "Запускает действие меню `keystone.ak_now` с теми же отказами, что и в меню."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDone"
+        },
+        "example": {
+         "id": "keystone.ak_now",
+         "done": true
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "x-feature": "keystone.ak_now"
+   }
+  },
+  "/v1/focus/manual": {
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Manual focus",
+    "description": "Opens the screen `focus.manual` on the projector exactly as its menu row does. With `key` it then presses that remote key on the screen: `click` is one short step, `down` starts a move that lasts until `up` (send the `up` to `/v1/key`). The motors keep their own limits and stop on release. Arrows move the focus. To move the focus with no screen use `POST /v1/focus/near` or `/v1/focus/far`.",
+    "x-ru": {
+     "summary": "Ручной фокус",
+     "description": "Открывает экран `focus.manual` на проекторе так же, как его строка меню. С полем `key` затем нажимает эту кнопку пульта на экране: `click` даёт один короткий шаг, `down` начинает движение до `up` (`up` отправляется в `/v1/key`). Моторы держат свои ограничения и останавливаются при отпускании. Стрелки двигают фокус. Чтобы сдвинуть фокус без экрана, используйте `POST /v1/focus/near` или `/v1/focus/far`."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScreenOpened"
+        },
+        "example": {
+         "key": "right",
+         "action": "click",
+         "screen": "focus.manual"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScreenInput"
+       },
+       "example": {
+        "key": "right",
+        "action": "click"
+       }
+      }
+     }
+    },
+    "x-feature": "focus.manual"
+   }
+  },
+  "/v1/lens/zoom": {
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Zoom",
+    "description": "Opens the screen `zoom` on the projector exactly as its menu row does. With `key` it then presses that remote key on the screen: `click` is one short step, `down` starts a move that lasts until `up` (send the `up` to `/v1/key`). The motors keep their own limits and stop on release. Optical zoom on models with a zoom lens, digital zoom on the others. To step the zoom with no screen use `POST /v1/lens/zoom/bigger` or `/v1/lens/zoom/smaller`, to put the lens at a known place a stored position (`/v1/lens/memory/{id}/recall`).",
+    "x-ru": {
+     "summary": "Масштаб",
+     "description": "Открывает экран `zoom` на проекторе так же, как его строка меню. С полем `key` затем нажимает эту кнопку пульта на экране: `click` даёт один короткий шаг, `down` начинает движение до `up` (`up` отправляется в `/v1/key`). Моторы держат свои ограничения и останавливаются при отпускании. Оптический зум на моделях с зум-объективом, цифровое масштабирование на остальных. Чтобы сделать шаг зума без экрана, используйте `POST /v1/lens/zoom/bigger` или `/v1/lens/zoom/smaller`, чтобы поставить объектив в известное место, сохранённое положение (`/v1/lens/memory/{id}/recall`)."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScreenOpened"
+        },
+        "example": {
+         "key": "right",
+         "action": "click",
+         "screen": "zoom"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScreenInput"
+       },
+       "example": {
+        "key": "right",
+        "action": "click"
+       }
+      }
+     }
+    },
+    "x-feature": "zoom"
+   }
+  },
+  "/v1/lens/shift": {
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Lens shift",
+    "description": "Opens the screen `zoom.move` on the projector exactly as its menu row does. With `key` it then presses that remote key on the screen: `click` is one short step, `down` starts a move that lasts until `up` (send the `up` to `/v1/key`). The motors keep their own limits and stop on release. The screen displacement or lens shift screen of models that have it, else 501. To step the lens shift with no screen use `POST /v1/lens/shift/up` (`down`, `left`, `right`) where `/v1/capabilities` lists the `shift` motor.",
+    "x-ru": {
+     "summary": "Сдвиг объектива",
+     "description": "Открывает экран `zoom.move` на проекторе так же, как его строка меню. С полем `key` затем нажимает эту кнопку пульта на экране: `click` даёт один короткий шаг, `down` начинает движение до `up` (`up` отправляется в `/v1/key`). Моторы держат свои ограничения и останавливаются при отпускании. Экран смещения картинки или сдвига объектива на моделях, где он есть, иначе 501. Чтобы сдвинуть объектив без экрана, используйте `POST /v1/lens/shift/up` (`down`, `left`, `right`) там, где `/v1/capabilities` называет мотор `shift`."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScreenOpened"
+        },
+        "example": {
+         "key": "right",
+         "action": "click",
+         "screen": "zoom.move"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScreenInput"
+       },
+       "example": {
+        "key": "right",
+        "action": "click"
+       }
+      }
+     }
+    },
+    "x-feature": "zoom.move"
+   }
+  },
+  "/v1/lens/memory": {
+   "get": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Stored lens positions",
+    "description": "The lens memory of this projector as its own list shows it: every stored position (`id` and `name`), `current` when the lens stands on one of them, `moving` while a lens move runs, and `recall`, the last move this API started (`moving`, `done`, `refused` or `failed`). Positions are saved on the projector in its lens memory list. Only on models whose stock keeps lens positions (the X50 Ultra and TITAN lines and the RS30 Flagships today: `/v1/capabilities` then lists `lens/memory/{id}/recall`), else 501.",
+    "x-ru": {
+     "summary": "Сохранённые положения объектива",
+     "description": "Память объектива этого проектора так, как её показывает его собственный список: каждое сохранённое положение (`id` и `name`), `current`, если объектив стоит на одном из них, `moving`, пока идёт движение объектива, и `recall`, последнее движение, запущенное через этот API (`moving`, `done`, `refused` или `failed`). Положения сохраняются на самом проекторе в его списке памяти объектива. Только на моделях, где заводская прошивка хранит положения объектива (сейчас X50 Ultra, TITAN и RS30 Flagship: тогда `/v1/capabilities` содержит `lens/memory/{id}/recall`), иначе 501."
+    },
+    "responses": {
+     "200": {
+      "description": "The stored positions.",
+      "x-ru": "Сохранённые положения.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensMemory"
+        },
+        "example": {
+         "slots": [
+          {
+           "id": 1,
+           "name": "Sofa"
+          },
+          {
+           "id": 3,
+           "name": "Bed"
+          }
+         ],
+         "current": 3,
+         "moving": false,
+         "recall": {
+          "slot": 3,
+          "state": "done"
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "description": "the lens memory could not be read now",
+      "x-ru": "Память объектива сейчас не прочитать.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_ready",
+          "message": "the lens memory could not be read now"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Lens memory screen",
+    "description": "Opens the screen `zoom.memory` on the projector exactly as its menu row does. With `key` it then presses that remote key on the screen: `click` is one short step, `down` starts a move that lasts until `up` (send the `up` to `/v1/key`). The motors keep their own limits and stop on release. Opens the lens memory screen (pick a saved position there). Only on models with lens memory, else 501. To move to a stored position without the screen use `POST /v1/lens/memory/{id}/recall`.",
+    "x-ru": {
+     "summary": "Экран памяти объектива",
+     "description": "Открывает экран `zoom.memory` на проекторе так же, как его строка меню. С полем `key` затем нажимает эту кнопку пульта на экране: `click` даёт один короткий шаг, `down` начинает движение до `up` (`up` отправляется в `/v1/key`). Моторы держат свои ограничения и останавливаются при отпускании. Открывает экран памяти объектива (ячейка выбирается на экране). Только на моделях с памятью объектива, иначе 501. Чтобы перейти к сохранённому положению без экрана, используйте `POST /v1/lens/memory/{id}/recall`."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScreenOpened"
+        },
+        "example": {
+         "key": "right",
+         "action": "click",
+         "screen": "zoom.memory"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScreenInput"
+       },
+       "example": {
+        "key": "right",
+        "action": "click"
+       }
+      }
+     }
+    },
+    "x-feature": "zoom.memory"
+   }
+  },
+  "/v1/lens/memory/{id}/recall": {
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Move the lens to a stored position",
+    "description": "Moves zoom and lens shift to the stored position `id` exactly as OK on that row of the projector's lens memory list does, with no screen opened. The projector then also puts back the keystone, iris and light level stored with it and focuses once. The motors keep their own limits. One move at a time: while a move runs (this API's or one started on the projector) the answer is 409 `lens_moving`, and while a lens, keystone or focus screen is open on the projector it is 409 `screen_open`, nothing moves then. The answer comes when the lens stopped (200), or after 2.5 seconds with 202 while it still moves: then poll `GET /v1/lens/memory` until `moving` is false. An `id` that is not in the list answers 404.",
+    "x-ru": {
+     "summary": "Перевести объектив в сохранённое положение",
+     "description": "Переводит зум и сдвиг объектива в сохранённое положение `id` так же, как OK на этой строке списка памяти объектива на самом проекторе, без открытия экрана. Затем проектор возвращает сохранённые вместе с ним трапецию, диафрагму и яркость света и один раз фокусируется. Моторы держат свои ограничения. Одно движение за раз: пока идёт движение (через этот API или запущенное на проекторе), ответ 409 `lens_moving`, а пока на проекторе открыт экран объектива, трапеции или фокуса, ответ 409 `screen_open`, и ничего не двигается. Ответ приходит, когда объектив остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется: тогда опрашивайте `GET /v1/lens/memory`, пока `moving` не станет false. `id`, которого нет в списке, даёт 404."
+    },
+    "responses": {
+     "200": {
+      "description": "The lens stands on the position.",
+      "x-ru": "Объектив стоит в этом положении.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensRecalled"
+        },
+        "example": {
+         "slot": 3,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The lens still moves. Poll GET /v1/lens/memory.",
+      "x-ru": "Объектив ещё движется. Опрашивайте GET /v1/lens/memory.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensMoving"
+        },
+        "example": {
+         "slot": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "no lens memory slot 2",
+      "x-ru": "Такой ячейки в памяти объектива нет.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "no lens memory slot 2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "3",
+      "description": "The `id` of a stored position of `GET /v1/lens/memory`.",
+      "x-ru": "`id` сохранённого положения из `GET /v1/lens/memory`."
+     }
+    ]
+   }
+  },
+  "/v1/keystone/manual": {
+   "post": {
+    "tags": [
+     "lens"
+    ],
+    "summary": "Manual keystone",
+    "description": "Opens the screen `keystone.manual` on the projector exactly as its menu row does. With `key` it then presses that remote key on the screen: `click` is one short step, `down` starts a move that lasts until `up` (send the `up` to `/v1/key`). The motors keep their own limits and stop on release. Arrows move the corners.",
+    "x-ru": {
+     "summary": "Ручная трапеция",
+     "description": "Открывает экран `keystone.manual` на проекторе так же, как его строка меню. С полем `key` затем нажимает эту кнопку пульта на экране: `click` даёт один короткий шаг, `down` начинает движение до `up` (`up` отправляется в `/v1/key`). Моторы держат свои ограничения и останавливаются при отпускании. Стрелки двигают углы."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScreenOpened"
+        },
+        "example": {
+         "key": "right",
+         "action": "click",
+         "screen": "keystone.manual"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScreenInput"
+       },
+       "example": {
+        "key": "right",
+        "action": "click"
+       }
+      }
+     }
+    },
+    "x-feature": "keystone.manual"
+   }
+  },
+  "/v1/power/{id}": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Power by path",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). `standby` sleeps as the remote's power key. `on` answers while the projector is awake and changes nothing: in standby its network is down, so wake it with the remote, HDMI-CEC from the receiver or the Bluetooth remote.",
+    "x-ru": {
+     "summary": "Питание по адресу",
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). `standby` усыпляет, как кнопка питания пульта. `on` отвечает, пока проектор включён, и ничего не меняет: в режиме ожидания его сеть выключена, будите пультом, по HDMI-CEC от ресивера или Bluetooth пультом."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Power"
+        },
+        "example": {
+         "power": "standby"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "input takes: home, hdmi1, hdmi2",
+      "x-ru": "Такого значения у команды нет, в ответе список допустимых.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "input takes: home, hdmi1, hdmi2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "standby",
+      "description": "`on` or `standby`.",
+      "x-ru": "`on` или `standby`."
+     }
+    ]
+   }
+  },
+  "/v1/picture/mute/{id}": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Picture off or on by path",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). `on` turns the picture off (the menu's Turn off screen), `off` brings it back.",
+    "x-ru": {
+     "summary": "Картинка выкл или вкл по адресу",
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). `on` выключает картинку (Выключить экран из меню), `off` возвращает её."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureMute"
+        },
+        "example": {
+         "mute": true
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "input takes: home, hdmi1, hdmi2",
+      "x-ru": "Такого значения у команды нет, в ответе список допустимых.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "input takes: home, hdmi1, hdmi2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "on",
+      "description": "`on` (picture off) or `off` (picture back).",
+      "x-ru": "`on` (картинка выключена) или `off` (картинка обратно)."
+     }
+    ]
+   }
+  },
+  "/v1/input/{id}": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Input by path",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). Switches as the Source key does. `home` goes to the home screen.",
+    "x-ru": {
+     "summary": "Источник по адресу",
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). Переключает, как кнопка источника. `home` открывает главный экран."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputSet"
+        },
+        "example": {
+         "input": "hdmi1"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "input takes: home, hdmi1, hdmi2",
+      "x-ru": "Такого значения у команды нет, в ответе список допустимых.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "input takes: home, hdmi1, hdmi2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "hdmi1",
+      "description": "`home` or an HDMI port of `/v1/input`.",
+      "x-ru": "`home` или порт HDMI из `/v1/input`."
+     }
+    ]
+   }
+  },
+  "/v1/volume/{id}": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Volume by path",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). `up` and `down` move one step as the remote's volume keys, `mute` and `unmute` press the mute key only when the state differs, a number sets the level (0 to `max` of `/v1/volume`). The answer is the new volume.",
+    "x-ru": {
+     "summary": "Громкость по адресу",
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). `up` и `down` меняют на один шаг, как кнопки громкости пульта, `mute` и `unmute` нажимают кнопку выключения звука, только если состояние другое, число задаёт уровень (от 0 до `max` из `/v1/volume`). В ответе новая громкость."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Volume"
+        },
+        "example": {
+         "volume": 9,
+         "max": 15,
+         "mute": false
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "input takes: home, hdmi1, hdmi2",
+      "x-ru": "Такого значения у команды нет, в ответе список допустимых.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "input takes: home, hdmi1, hdmi2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "up",
+      "description": "`up`, `down`, `mute`, `unmute` or a level.",
+      "x-ru": "`up`, `down`, `mute`, `unmute` или уровень."
+     }
+    ]
+   }
+  },
+  "/v1/picture/mode/{id}": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Picture mode by path",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). A picture mode of this model, or `next` and `previous`: the mode after or before the one on now, in the menu's order and round. Written as the menu row writes it, with its refusals.",
+    "x-ru": {
+     "summary": "Режим картинки по адресу",
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). Режим картинки этой модели или `next` и `previous`: режим после или перед текущим в порядке меню и по кругу. Записывается так же, как строкой меню, с её отказами."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingWritten"
+        },
+        "example": {
+         "id": "picture.mode",
+         "value": "sport"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "input takes: home, hdmi1, hdmi2",
+      "x-ru": "Такого значения у команды нет, в ответе список допустимых.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "input takes: home, hdmi1, hdmi2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "next",
+      "description": "An option of `picture.mode`, `next` or `previous`.",
+      "x-ru": "Вариант `picture.mode`, `next` или `previous`."
+     }
+    ]
+   }
+  },
+  "/v1/iris/{id}": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Iris by path",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). An iris option of this model, or `next` and `previous`. Only on models with an adjustable iris, else 501.",
+    "x-ru": {
+     "summary": "Диафрагма по адресу",
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). Вариант диафрагмы этой модели или `next` и `previous`. Только на моделях с регулируемой диафрагмой, иначе 501."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingWritten"
+        },
+        "example": {
+         "id": "picture.iris",
+         "value": "f4"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "input takes: home, hdmi1, hdmi2",
+      "x-ru": "Такого значения у команды нет, в ответе список допустимых.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "input takes: home, hdmi1, hdmi2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "f4",
+      "description": "An option of `picture.iris`, `next` or `previous`.",
+      "x-ru": "Вариант `picture.iris`, `next` или `previous`."
+     }
+    ]
+   }
+  },
+  "/v1/light/{id}": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Light level by path",
+    "description": "One call, no body: a POST with the value in the path, for a home theater controller button (HTWebRemote, Home Assistant, Control4 ...). A level from `min` to `max` of `/v1/light`, or `up` and `down`: one step, held at the ends (nothing is written there).",
+    "x-ru": {
+     "summary": "Яркость света по адресу",
+     "description": "Один вызов без тела: POST со значением в адресе, для кнопки контроллера домашнего кинотеатра (HTWebRemote, Home Assistant, Control4 ...). Уровень от `min` до `max` из `/v1/light` или `up` и `down`: один шаг, на краях остаётся (ничего не записывается)."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingWritten"
+        },
+        "example": {
+         "id": "lamp",
+         "value": "8"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "description": "input takes: home, hdmi1, hdmi2",
+      "x-ru": "Такого значения у команды нет, в ответе список допустимых.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": {
+          "code": "not_found",
+          "message": "input takes: home, hdmi1, hdmi2"
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "up",
+      "description": "A level, `up` or `down`.",
+      "x-ru": "Уровень, `up` или `down`."
+     }
+    ]
+   }
+  },
+  "/v1/focus/near": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Focus nearer",
+    "description": "One call, no body, no screen: the `focus` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is the stock settings' focus step: the focus motor runs 400 ms, then stops (on every model with a focus motor).",
+    "x-ru": {
+     "summary": "Фокус ближе",
+     "description": "Один вызов без тела и без экрана: мотор `focus` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен шагу фокуса заводских настроек: мотор фокуса крутится 400 мс и останавливается (на всех моделях с мотором фокуса)."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "focus",
+         "direction": "near",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "focus",
+         "direction": "near",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/focus/far": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Focus farther",
+    "description": "One call, no body, no screen: the `focus` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is the stock settings' focus step: the focus motor runs 400 ms, then stops (on every model with a focus motor).",
+    "x-ru": {
+     "summary": "Фокус дальше",
+     "description": "Один вызов без тела и без экрана: мотор `focus` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен шагу фокуса заводских настроек: мотор фокуса крутится 400 мс и останавливается (на всех моделях с мотором фокуса)."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "focus",
+         "direction": "far",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "focus",
+         "direction": "far",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/lens/zoom/bigger": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Zoom: bigger picture",
+    "description": "One call, no body, no screen: the `zoom` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is one position of the zoom dial of the projector's zoom screen, at most one every 220 ms. The projector opens the zoom session for the call and closes it after the last step, with one autofocus when the lens moved, as when the screen closes.",
+    "x-ru": {
+     "summary": "Зум: картинка больше",
+     "description": "Один вызов без тела и без экрана: мотор `zoom` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен одному положению шкалы экрана масштаба, не чаще одного за 220 мс. Проектор открывает сеанс зума на время вызова и закрывает его после последнего шага, с одним автофокусом, если объектив сдвинулся, как при закрытии экрана."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "zoom",
+         "direction": "bigger",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "zoom",
+         "direction": "bigger",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/lens/zoom/smaller": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Zoom: smaller picture",
+    "description": "One call, no body, no screen: the `zoom` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is one position of the zoom dial of the projector's zoom screen, at most one every 220 ms. The projector opens the zoom session for the call and closes it after the last step, with one autofocus when the lens moved, as when the screen closes.",
+    "x-ru": {
+     "summary": "Зум: картинка меньше",
+     "description": "Один вызов без тела и без экрана: мотор `zoom` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен одному положению шкалы экрана масштаба, не чаще одного за 220 мс. Проектор открывает сеанс зума на время вызова и закрывает его после последнего шага, с одним автофокусом, если объектив сдвинулся, как при закрытии экрана."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "zoom",
+         "direction": "smaller",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "zoom",
+         "direction": "smaller",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/lens/shift/up": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Lens shift up",
+    "description": "One call, no body, no screen: the `shift` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is a short press of that arrow on the lens shift page: the shift motor runs 400 ms, then stops. The direction is the picture's, the projector turns it for a ceiling mount.",
+    "x-ru": {
+     "summary": "Сдвиг объектива вверх",
+     "description": "Один вызов без тела и без экрана: мотор `shift` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен короткому нажатию этой стрелки на странице сдвига объектива: мотор сдвига идёт 400 мс и останавливается. Направление указано для картинки, при потолочной установке проектор его разворачивает."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "up",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "up",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/lens/shift/down": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Lens shift down",
+    "description": "One call, no body, no screen: the `shift` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is a short press of that arrow on the lens shift page: the shift motor runs 400 ms, then stops. The direction is the picture's, the projector turns it for a ceiling mount.",
+    "x-ru": {
+     "summary": "Сдвиг объектива вниз",
+     "description": "Один вызов без тела и без экрана: мотор `shift` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен короткому нажатию этой стрелки на странице сдвига объектива: мотор сдвига идёт 400 мс и останавливается. Направление указано для картинки, при потолочной установке проектор его разворачивает."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "down",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "down",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/lens/shift/left": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Lens shift left",
+    "description": "One call, no body, no screen: the `shift` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is a short press of that arrow on the lens shift page: the shift motor runs 400 ms, then stops. The direction is the picture's, the projector turns it for a ceiling mount.",
+    "x-ru": {
+     "summary": "Сдвиг объектива влево",
+     "description": "Один вызов без тела и без экрана: мотор `shift` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен короткому нажатию этой стрелки на странице сдвига объектива: мотор сдвига идёт 400 мс и останавливается. Направление указано для картинки, при потолочной установке проектор его разворачивает."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "left",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "left",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/lens/shift/right": {
+   "post": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Lens shift right",
+    "description": "One call, no body, no screen: the `shift` motor moves `steps` steps with the vendor calls one short press on its screen sends, inside the motor's own limits. One lens move at a time: while a move runs the answer is 409 `lens_moving`, while a lens, keystone or focus screen is open on the projector 409 `screen_open`, at the end of travel 409 `at_end`. The answer comes when the motor stopped (200), or after 2.5 seconds with 202 while it still moves. 501 where `/v1/capabilities` does not list the motor. One step is a short press of that arrow on the lens shift page: the shift motor runs 400 ms, then stops. The direction is the picture's, the projector turns it for a ceiling mount.",
+    "x-ru": {
+     "summary": "Сдвиг объектива вправо",
+     "description": "Один вызов без тела и без экрана: мотор `shift` делает `steps` шагов теми же вызовами, что одно короткое нажатие на его экране, в пределах самого мотора. Одно движение объектива за раз: пока оно идёт, ответ 409 `lens_moving`, пока на проекторе открыт экран объектива, трапеции или фокуса, 409 `screen_open`, в конце хода 409 `at_end`. Ответ приходит, когда мотор остановился (200), или через 2,5 секунды с кодом 202, если он ещё движется. 501, если `/v1/capabilities` не называет этот мотор. Один шаг равен короткому нажатию этой стрелки на странице сдвига объектива: мотор сдвига идёт 400 мс и останавливается. Направление указано для картинки, при потолочной установке проектор его разворачивает."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepped"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "right",
+         "steps": 1,
+         "done": true
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "The motor still moves.",
+      "x-ru": "Мотор ещё движется.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LensStepping"
+        },
+        "example": {
+         "motor": "shift",
+         "direction": "right",
+         "steps": 3,
+         "moving": true
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 1
+      },
+      "description": "How many steps, 1 to 10 (also taken as `steps` of a JSON body).",
+      "x-ru": "Сколько шагов, от 1 до 10 (можно и полем `steps` в теле JSON)."
+     }
+    ]
+   }
+  },
+  "/v1/settings/{id}": {
+   "get": {
+    "tags": [
+     "menu"
+    ],
+    "summary": "One setting",
+    "description": "Any feature of `/v1/capabilities` by its id: kind, values and the value now (actions and screens have no value).",
+    "x-ru": {
+     "summary": "Одна настройка",
+     "description": "Любая возможность из `/v1/capabilities` по идентификатору: тип, значения и текущее значение (у действий и экранов значения нет)."
+    },
+    "responses": {
+     "200": {
+      "description": "The setting.",
+      "x-ru": "Настройка.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingValue"
+        },
+        "example": {
+         "id": "eye",
+         "kind": "choice",
+         "options": [
+          "off",
+          "on"
+         ],
+         "value": "off"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "A feature id of `/v1/capabilities` (the menu's own ids).",
+      "x-ru": "Идентификатор из `/v1/capabilities` (идентификаторы самого меню).",
+      "example": "eye"
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "menu"
+    ],
+    "summary": "Change one setting",
+    "description": "Writes a `toggle` (`on`/`off` or true/false), a `choice` (one of its options) or a `slider` (a whole number in range) the way its menu row does, after the same refusals. Other kinds answer 405.",
+    "x-ru": {
+     "summary": "Изменить одну настройку",
+     "description": "Записывает `toggle` (`on`/`off` или true/false), `choice` (один из вариантов) или `slider` (целое число в диапазоне) так же, как строка меню, с теми же отказами. Для других типов ответ 405."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingWritten"
+        },
+        "example": {
+         "id": "eye",
+         "value": "on"
+        }
+       }
+      }
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingInput"
+       },
+       "example": {
+        "value": "on"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "A feature id of `/v1/capabilities` (the menu's own ids).",
+      "x-ru": "Идентификатор из `/v1/capabilities` (идентификаторы самого меню).",
+      "example": "eye"
+     }
+    ]
+   }
+  },
+  "/v1/actions/{id}": {
+   "post": {
+    "tags": [
+     "menu"
+    ],
+    "summary": "Run a menu action",
+    "description": "Runs an `action` feature (for example `picture.reset`, `keystone.restore`) after the menu's refusals. An action that asks for a confirmation on the projector is refused with `confirm_on_projector`.",
+    "x-ru": {
+     "summary": "Запустить действие меню",
+     "description": "Запускает возможность типа `action` (например `picture.reset`, `keystone.restore`) с отказами меню. Действие, которое на проекторе спрашивает подтверждение, отклоняется с причиной `confirm_on_projector`."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDone"
+        },
+        "example": {
+         "id": "keystone.restore",
+         "done": true
+        }
+       }
+      }
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "A feature id of `/v1/capabilities` (the menu's own ids).",
+      "x-ru": "Идентификатор из `/v1/capabilities` (идентификаторы самого меню).",
+      "example": "keystone.restore"
+     }
+    ]
+   }
+  },
+  "/v1/screens/{id}": {
+   "post": {
+    "tags": [
+     "menu"
+    ],
+    "summary": "Open a menu screen",
+    "description": "Opens a `screen` feature as its menu row does, then presses `key` on it when given.",
+    "x-ru": {
+     "summary": "Открыть экран меню",
+     "description": "Открывает возможность типа `screen` так же, как её строка меню, и нажимает на нём `key`, если он передан."
+    },
+    "responses": {
+     "200": {
+      "description": "Done.",
+      "x-ru": "Готово.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScreenOpened"
+        },
+        "example": {
+         "screen": "keystone.rotation"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "500": {
+      "$ref": "#/components/responses/Failed"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
+     },
+     "504": {
+      "$ref": "#/components/responses/Timeout"
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScreenInput"
+       },
+       "example": {
+        "key": "ok"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "A feature id of `/v1/capabilities` (the menu's own ids).",
+      "x-ru": "Идентификатор из `/v1/capabilities` (идентификаторы самого меню).",
+      "example": "keystone.rotation"
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "The token of POST /v1/pair.",
+    "x-ru": "Токен из POST /v1/pair."
+   },
+   "link": {
+    "type": "apiKey",
+    "in": "query",
+    "name": "token",
+    "description": "A link token (POST /v1/pair with link) in the address, for a controller that cannot send a header.",
+    "x-ru": "Токен для ссылки (POST /v1/pair с link) в адресе, для контроллера, который не умеет передавать заголовок."
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "properties": {
+     "error": {
+      "type": "object",
+      "required": [
+       "code",
+       "message"
+      ],
+      "properties": {
+       "code": {
+        "$ref": "#/components/schemas/ErrorCode"
+       },
+       "message": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string",
+        "description": "409 only: the refusal as the menu names it.",
+        "x-ru": "Только для 409: причина отказа, как её называет меню."
+       }
+      }
+     }
+    }
+   },
+   "ErrorCode": {
+    "type": "string",
+    "enum": [
+     "bad_request",
+     "unauthorized",
+     "wrong_code",
+     "not_found",
+     "method_not_allowed",
+     "refused",
+     "too_large",
+     "unsupported_media_type",
+     "too_many_attempts",
+     "internal",
+     "failed",
+     "not_supported",
+     "not_ready",
+     "timeout"
+    ]
+   },
+   "Info": {
+    "type": "object",
+    "required": [
+     "api",
+     "model",
+     "name",
+     "device",
+     "build",
+     "auth",
+     "pairing"
+    ],
+    "properties": {
+     "api": {
+      "type": "integer",
+      "const": 1
+     },
+     "model": {
+      "type": "string",
+      "description": "Model code.",
+      "x-ru": "Код модели."
+     },
+     "name": {
+      "type": "string",
+      "description": "Model name as the system reports it.",
+      "x-ru": "Название модели, как его сообщает система."
+     },
+     "device": {
+      "type": "string",
+      "description": "Device name set on the projector, may be empty.",
+      "x-ru": "Имя устройства, заданное на проекторе, может быть пустым."
+     },
+     "build": {
+      "type": "string",
+      "description": "Lumen OS version.",
+      "x-ru": "Версия Lumen OS."
+     },
+     "auth": {
+      "type": "string",
+      "const": "bearer"
+     },
+     "pairing": {
+      "type": "string",
+      "const": "pin"
+     }
+    }
+   },
+   "PairInput": {
+    "type": "object",
+    "properties": {
+     "pin": {
+      "type": [
+       "string",
+       "integer"
+      ],
+      "description": "The 6 digit code on the screen. Leave it out to show the code.",
+      "x-ru": "Код из 6 цифр с экрана. Без него проектор покажет код."
+     },
+     "client": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "A name for this client, shown on the projector.",
+      "x-ru": "Имя этого клиента, его покажет проектор."
+     },
+     "link": {
+      "type": "boolean",
+      "default": false,
+      "description": "True: the token also works in the address (?token=), for a controller without headers.",
+      "x-ru": "true: токен работает и в адресе (?token=), для контроллера без заголовков."
+     }
+    }
+   },
+   "CodeShown": {
+    "type": "object",
+    "required": [
+     "code_shown"
+    ],
+    "properties": {
+     "code_shown": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "Paired": {
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "link": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "Forgotten": {
+    "type": "object",
+    "required": [
+     "forgotten"
+    ],
+    "properties": {
+     "forgotten": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "Feature": {
+    "type": "object",
+    "required": [
+     "id",
+     "kind"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/FeatureKind"
+     },
+     "options": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "choice: the option tokens.",
+      "x-ru": "choice: варианты."
+     },
+     "min": {
+      "type": "integer",
+      "description": "slider: lowest value.",
+      "x-ru": "slider: наименьшее значение."
+     },
+     "max": {
+      "type": "integer",
+      "description": "slider: highest value.",
+      "x-ru": "slider: наибольшее значение."
+     }
+    }
+   },
+   "FeatureKind": {
+    "type": "string",
+    "enum": [
+     "toggle",
+     "choice",
+     "slider",
+     "action",
+     "screen",
+     "info"
+    ]
+   },
+   "Capabilities": {
+    "type": "object",
+    "required": [
+     "features",
+     "endpoints",
+     "keys",
+     "inputs"
+    ],
+    "properties": {
+     "features": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Feature"
+      }
+     },
+     "endpoints": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Paths below /v1/ this unit answers.",
+      "x-ru": "Адреса после /v1/, на которые отвечает этот проектор."
+     },
+     "keys": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Key"
+      }
+     },
+     "inputs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "commands": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Every one-call command of this unit: the path below /v1/ to POST, no body.",
+      "x-ru": "Все команды одним вызовом этого проектора: адрес после /v1/ для POST без тела."
+     },
+     "motors": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "focus",
+        "zoom",
+        "shift"
+       ]
+      },
+      "description": "The lens motors this unit steps by command.",
+      "x-ru": "Моторы объектива, которые этот проектор двигает по команде."
+     }
+    }
+   },
+   "State": {
+    "type": "object",
+    "required": [
+     "power",
+     "volume",
+     "settings"
+    ],
+    "properties": {
+     "power": {
+      "type": "string",
+      "enum": [
+       "on",
+       "standby"
+      ]
+     },
+     "picture_mute": {
+      "type": "boolean"
+     },
+     "input": {
+      "type": "string"
+     },
+     "volume": {
+      "$ref": "#/components/schemas/Volume"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/Settings"
+     }
+    }
+   },
+   "Settings": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   },
+   "Power": {
+    "type": "object",
+    "required": [
+     "power"
+    ],
+    "properties": {
+     "power": {
+      "type": "string",
+      "enum": [
+       "on",
+       "standby"
+      ]
+     }
+    }
+   },
+   "PowerInput": {
+    "type": "object",
+    "required": [
+     "power"
+    ],
+    "properties": {
+     "power": {
+      "type": "string",
+      "enum": [
+       "on",
+       "standby"
+      ]
+     }
+    }
+   },
+   "PictureMute": {
+    "type": "object",
+    "required": [
+     "mute"
+    ],
+    "properties": {
+     "mute": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Input": {
+    "type": "object",
+    "required": [
+     "inputs"
+    ],
+    "properties": {
+     "input": {
+      "type": "string"
+     },
+     "inputs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "InputSet": {
+    "type": "object",
+    "required": [
+     "input"
+    ],
+    "properties": {
+     "input": {
+      "type": "string",
+      "description": "`home` or an HDMI port of `inputs`.",
+      "x-ru": "`home` или порт HDMI из `inputs`."
+     }
+    }
+   },
+   "Volume": {
+    "type": "object",
+    "required": [
+     "volume",
+     "max"
+    ],
+    "properties": {
+     "volume": {
+      "type": "integer"
+     },
+     "max": {
+      "type": "integer"
+     },
+     "mute": {
+      "type": "boolean"
+     }
+    }
+   },
+   "VolumeInput": {
+    "type": "object",
+    "properties": {
+     "volume": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "A level from 0 to max.",
+      "x-ru": "Уровень от 0 до max."
+     },
+     "step": {
+      "type": "integer",
+      "description": "Added to the level, kept in range.",
+      "x-ru": "Прибавляется к уровню в пределах диапазона."
+     },
+     "mute": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Key": {
+    "type": "string",
+    "enum": [
+     "left",
+     "right",
+     "up",
+     "down",
+     "ok",
+     "back",
+     "menu",
+     "home",
+     "volume_up",
+     "volume_down",
+     "mute",
+     "power",
+     "gear",
+     "focus_left",
+     "focus_right",
+     "autofocus"
+    ]
+   },
+   "KeyAction": {
+    "type": "string",
+    "enum": [
+     "click",
+     "down",
+     "up"
+    ],
+    "default": "click"
+   },
+   "KeyInput": {
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "properties": {
+     "key": {
+      "$ref": "#/components/schemas/Key"
+     },
+     "action": {
+      "$ref": "#/components/schemas/KeyAction"
+     }
+    }
+   },
+   "KeyPressed": {
+    "type": "object",
+    "required": [
+     "key",
+     "action"
+    ],
+    "properties": {
+     "key": {
+      "$ref": "#/components/schemas/Key"
+     },
+     "action": {
+      "$ref": "#/components/schemas/KeyAction"
+     }
+    }
+   },
+   "SettingValue": {
+    "type": "object",
+    "required": [
+     "id",
+     "kind"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/FeatureKind"
+     },
+     "options": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "min": {
+      "type": "integer"
+     },
+     "max": {
+      "type": "integer"
+     },
+     "value": {
+      "type": "string",
+      "description": "Left out when the projector did not answer it.",
+      "x-ru": "Нет, если проектор его не сообщил."
+     }
+    }
+   },
+   "SettingInput": {
+    "type": "object",
+    "required": [
+     "value"
+    ],
+    "properties": {
+     "value": {
+      "type": [
+       "string",
+       "integer",
+       "boolean"
+      ],
+      "description": "`on`/`off` (or true/false), an option or a number.",
+      "x-ru": "`on`/`off` (или true/false), вариант или число."
+     }
+    }
+   },
+   "SettingWritten": {
+    "type": "object",
+    "required": [
+     "id",
+     "value"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "ActionDone": {
+    "type": "object",
+    "required": [
+     "id",
+     "done"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "done": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "Autofocus": {
+    "type": "object",
+    "required": [
+     "autofocus"
+    ],
+    "properties": {
+     "autofocus": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "ScreenInput": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "$ref": "#/components/schemas/Key"
+     },
+     "action": {
+      "$ref": "#/components/schemas/KeyAction"
+     }
+    }
+   },
+   "ScreenOpened": {
+    "type": "object",
+    "required": [
+     "screen"
+    ],
+    "properties": {
+     "screen": {
+      "type": "string"
+     },
+     "key": {
+      "$ref": "#/components/schemas/Key"
+     },
+     "action": {
+      "$ref": "#/components/schemas/KeyAction"
+     }
+    }
+   },
+   "LensSlot": {
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The projector's id of the position.",
+      "x-ru": "Идентификатор положения на проекторе."
+     },
+     "name": {
+      "type": "string",
+      "description": "The name given on the projector.",
+      "x-ru": "Имя, данное на проекторе."
+     }
+    }
+   },
+   "LensMemory": {
+    "type": "object",
+    "required": [
+     "slots",
+     "moving"
+    ],
+    "properties": {
+     "slots": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/LensSlot"
+      },
+      "description": "In the projector's order.",
+      "x-ru": "В порядке самого проектора."
+     },
+     "current": {
+      "type": "integer",
+      "description": "The position the lens stands on, left out when none.",
+      "x-ru": "Положение, в котором стоит объектив, нет поля, если ни в каком."
+     },
+     "moving": {
+      "type": "boolean",
+      "description": "A lens move runs now.",
+      "x-ru": "Сейчас идёт движение объектива."
+     },
+     "recall": {
+      "type": "object",
+      "description": "The last move this API started, left out before the first.",
+      "x-ru": "Последнее движение, запущенное через этот API, нет поля до первого.",
+      "required": [
+       "slot",
+       "state"
+      ],
+      "properties": {
+       "slot": {
+        "type": "integer"
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "moving",
+         "done",
+         "refused",
+         "failed"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "LensStepped": {
+    "type": "object",
+    "required": [
+     "motor",
+     "direction",
+     "steps",
+     "done"
+    ],
+    "properties": {
+     "motor": {
+      "type": "string",
+      "enum": [
+       "focus",
+       "zoom",
+       "shift"
+      ]
+     },
+     "direction": {
+      "type": "string"
+     },
+     "steps": {
+      "type": "integer"
+     },
+     "done": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "LensStepping": {
+    "type": "object",
+    "required": [
+     "motor",
+     "direction",
+     "steps",
+     "moving"
+    ],
+    "properties": {
+     "motor": {
+      "type": "string",
+      "enum": [
+       "focus",
+       "zoom",
+       "shift"
+      ]
+     },
+     "direction": {
+      "type": "string"
+     },
+     "steps": {
+      "type": "integer"
+     },
+     "moving": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "LensRecalled": {
+    "type": "object",
+    "required": [
+     "slot",
+     "done"
+    ],
+    "properties": {
+     "slot": {
+      "type": "integer"
+     },
+     "done": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   },
+   "LensMoving": {
+    "type": "object",
+    "required": [
+     "slot",
+     "moving"
+    ],
+    "properties": {
+     "slot": {
+      "type": "integer"
+     },
+     "moving": {
+      "type": "boolean",
+      "const": true
+     }
+    }
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "not JSON, a missing field, or a value outside the options or the range",
+    "x-ru": "Не JSON, нет поля или значение вне вариантов или диапазона.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "bad_request",
+        "message": "not JSON, a missing field, or a value outside the options or the range"
+       }
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "pair first: POST /v1/pair",
+    "x-ru": "Сначала сопряжение: POST /v1/pair.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "unauthorized",
+        "message": "pair first: POST /v1/pair"
+       }
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "no such endpoint",
+    "x-ru": "Такого адреса нет.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "not_found",
+        "message": "no such endpoint"
+       }
+      }
+     }
+    }
+   },
+   "MethodNotAllowed": {
+    "description": "this endpoint does not take that method",
+    "x-ru": "Этот адрес не принимает такой метод.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "method_not_allowed",
+        "message": "this endpoint does not take that method"
+       }
+      }
+     }
+    }
+   },
+   "Refused": {
+    "description": "The projector does not allow this now (3D on, game mode, standby on its way ...). `reason` names it.",
+    "x-ru": "Проектор сейчас этого не разрешает (включено 3D, игровой режим, уходит в ожидание ...). Причина в `reason`.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "refused",
+        "message": "the projector does not allow this now",
+        "reason": "confirm_on_projector"
+       }
+      }
+     }
+    }
+   },
+   "UnsupportedMediaType": {
+    "description": "send Content-Type: application/json",
+    "x-ru": "Передайте Content-Type: application/json.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "unsupported_media_type",
+        "message": "send Content-Type: application/json"
+       }
+      }
+     }
+    }
+   },
+   "Failed": {
+    "description": "the projector did not take it",
+    "x-ru": "Проектор не принял команду.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "failed",
+        "message": "the projector did not take it"
+       }
+      }
+     }
+    }
+   },
+   "NotSupported": {
+    "description": "picture.iris is not on this projector",
+    "x-ru": "У этой модели такой возможности нет.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "not_supported",
+        "message": "picture.iris is not on this projector"
+       }
+      }
+     }
+    }
+   },
+   "NotReady": {
+    "description": "the projector is not ready",
+    "x-ru": "Проектор ещё не готов или уходит в ожидание.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "not_ready",
+        "message": "the projector is not ready"
+       }
+      }
+     }
+    }
+   },
+   "Timeout": {
+    "description": "the projector did not answer in time",
+    "x-ru": "Проектор не ответил за 5 секунд.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "timeout",
+        "message": "the projector did not answer in time"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -52,7 +52,7 @@
             <category android:name="android.intent.category.HOME" />
         </intent>
     </queries>
-    <!-- signature|privileged: PowerManager.reboot("z9x-ota") -->
+    <!-- signature|privileged: PowerManager.reboot("lumen-ota") -->
     <uses-permission android:name="android.permission.REBOOT" />
     <!-- signature|privileged: RecoverySystem.installPackage writes the BCB through the recovery service -->
     <uses-permission android:name="android.permission.RECOVERY" />

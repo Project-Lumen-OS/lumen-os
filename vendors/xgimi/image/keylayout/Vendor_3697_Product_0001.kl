@@ -69,5 +69,5 @@ key 82         TV_INPUT_HDMI_2  # XGIMI: HDMI2; HDMI 2 -> org.lumen.tvinput
 key 75         STB_POWER WAKE  # XGIMI: DORMANCY; dedicated IR sleep key. v6.5: STB_POWER like the power key (org.lumen.projector: short = lamp-only standby / wake from it, long = power menu); KEYCODE_SLEEP would be PhoneWindowManager goToSleep (display power cycle)
 # key 79       SOURCE_USB  (dropped: XGIMI-only label, no AOSP keycode)
 # key 80       HDBASET  (dropped: XGIMI-only label, no AOSP keycode)
-# key 81       IR_LOW_BATTERY  (dropped: remote low-battery report, not a key)
+key 81         TV_DATA_SERVICE  # XGIMI: IR_LOW_BATTERY; the remote's low battery report, not a key: a global key the projector app drops (stock consumes it before any app)
 # key 87       OSD_ON  (dropped: XGIMI-only label, no AOSP keycode)

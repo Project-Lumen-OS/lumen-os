@@ -48,6 +48,8 @@ test	let	tag	{b_var_TAGP}-{v}-net
 *	ls-none	no LineageSetupWizard RRO	product/overlay	LineageSetupWizard
 *	kept	kept @0@	system_ext/apex/com.android.vndk.v34.apex
 *	has-line	product prop @0@	product/etc/build.prop	persist.sys.usb.config=mtp	ro.build.characteristics=tv	ro.lumen.device={codename}	ro.lumen.model={model}	ro.dalvik.vm.enable_uffd_gc=true	ro.xgimi.product.name={product}
+# the frame capture's SELinux rules appended to the product policy (vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil)
+*	has-line	product policy: frame capture rules @0@	product/etc/selinux/product_sepolicy.cil	(optional lumen_vss_capture	    (typeattributeset hal_mtkvsscapture_client (system_app))	    (allow hal_mtkvsscapture_server hal_graphics_allocator_server (fd (use)))
 *	no-line-re	no adb USB config in product	^persist\.sys\.usb\.config=adb	product/etc/build.prop
 # adb: init reads system, system_ext, the stock vendor (ro.adb.secure=0 on every firmware of this recipe), then product,
 # a later file wins; a public image is no shell for the LAN (tools/devices/test/adb_release_guard.py on every plan)
@@ -102,10 +104,10 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	asset-json	LumenProjector menu profile = the effective profile of devices/{codename}/menu.json (mirroring listed)	LumenProjector	assets/lumen_menu/menu.json	{profile}	"mirroring"
 *	dex	LumenProjector carries the game menu and the quick menu D	LumenProjector	Lorg/lumen/projector/panel/GameMenu;	Lorg/lumen/projector/panel/QpdMirror;
 # Lumen Home picks the projector app by the image: ro.lumen.device of every RS30 family image (ProjectorTarget) ->
-# org.lumen.x50.projector, the prop in the product build.prop of this recipe (the image has no ro.z9x.device)
+# org.lumen.x50.projector, the prop in the product build.prop of this recipe (the image has no ro.lumen.image_family)
 *	dex	+	LumenHome	{codename}	org.lumen.x50.projector
 *	has-line	+	product/etc/build.prop	ro.lumen.device={codename}
-*	no-line-re	+	^ro\.z9x\.device=	build.prop	product/etc/build.prop
+*	no-line-re	+	^ro\.lumen\.image_family=	build.prop	product/etc/build.prop
 *	chk-end	Lumen Home knows this image (ro.lumen.device {codename} -> org.lumen.x50.projector)
 # rs30-power and rs30-menu: the power key rule, Turn off screen, the RS30 picture rows, the screen shift with the head
 *	dex	LumenProjector carries the power key rule and the power menu	LumenProjector	Lorg/lumen/menu/PowerPress;	Lorg/lumen/projector/panel/PowerMenu;
@@ -160,7 +162,7 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	grep-none	no private key material in text files	BEGIN (RSA |EC |ENCRYPTED )?PRIVATE KEY	etc	product/etc	system_ext/etc
 *	none-named	no .pk8 / .key files	.	.*\.pk8|.*\.key
 *	none-named	no adb keys in the image	.	adb_keys.*
-*	no-dir	no @0@	4	Z9xUpdater	LumenUpdater	Play6Updater	LumenDsuInstall	LumenInstaller	LumenFlasher	LumenProjector	LumenProjector	LumenProjector	GmsCore	Phonesky
+*	no-dir	no @0@	4	Z9xUpdater	LumenUpdater	Play6Updater	LumenDsuInstall	LumenInstaller	LumenFlasher	GmsCore	Phonesky
 *	identity	identity only {codename} (no other ro.lumen.device)	ro.lumen.device	{codename}
 *	zip-word-none	no OTA certificate of a Lumen channel (no updater, trial only)	etc/security/otacerts.zip	lumen
 *	umount

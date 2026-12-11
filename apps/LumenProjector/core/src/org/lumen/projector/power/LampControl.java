@@ -20,7 +20,7 @@ import java.util.function.BooleanSupplier;
  * work of an older one is dropped. Work also stops when its {@link Guard} says the request is no
  * longer wanted (PowerPolicy: the screen is on again; StandbyController: standby ended).
  *
- * <b>Lamp off</b> (z9x-hal): confirmed focus-motor stop (retried once; the vendor ignores
+ * <b>Lamp off</b> (lumen-hal): confirmed focus-motor stop (retried once; the vendor ignores
  * manualFocus(2) once the display is off) -> give back a lamp level dimmed by the sleep timer
  * (TimerLamp) or the screensaver (DreamLamp) while the lamp is still on -> 196, and 195(false) when it
  * reads true (stock xgimiPrepareSleep step 7). A skipped (HAL not connected) or failed attempt is
@@ -28,7 +28,7 @@ import java.util.function.BooleanSupplier;
  * {@code false} once {@link #OFF_GIVE_UP_MS} passed without success (the caller then powers off: the
  * lamp must never stay lit behind a "sleeping" projector). The request stays pending until it
  * succeeded, so a HAL (re)connect runs it again. That result only comes when an attempt fails or is
- * skipped: an attempt that BLOCKS in a gmpf binder call (gmpf_main hung, not dead) or a wedged z9x-hal
+ * skipped: an attempt that BLOCKS in a gmpf binder call (gmpf_main hung, not dead) or a wedged lumen-hal
  * queue gives no result at all, so the callers do not rely on it (review 6.5): StandbyController
  * arms the deadline and a main-thread give-up timer ({@link #isOffPending} still true after
  * {@link #OFF_GIVE_UP_MS} + 5 s -> power off) when the lamp-off starts.
@@ -44,7 +44,7 @@ import java.util.function.BooleanSupplier;
  *
  * Never: IGmpf 422 / 229 / 233 / 543, PowerManager.forceSuspend; 148 only with true; 241 only as VendorSleep's
  * stock goToSleep(0, 0).
- * HAL calls only through {@link Hal#runDelayed} (z9x-hal); scheduling on "z9x-lampctl".
+ * HAL calls only through {@link Hal#runDelayed} (lumen-hal); scheduling on "lumen-lampctl".
  */
 final class LampControl {
     private static final String TAG = "LumenLamp";
@@ -55,7 +55,7 @@ final class LampControl {
     /** Lamp-off outcome. ok=false only after {@link #OFF_GIVE_UP_MS}. Any thread. */
     interface Result { void done(boolean ok, String detail); }
 
-    /** Re-check outcome: relit = 196 read true and 195(false) was sent. z9x-hal thread. */
+    /** Re-check outcome: relit = 196 read true and 195(false) was sent. lumen-hal thread. */
     interface Recheck { void checked(boolean relit); }
 
     static final long OFF_GIVE_UP_MS = 60_000;
@@ -67,7 +67,7 @@ final class LampControl {
     /**
      * Lumen OS 1.0: STR is the normal "off", so the resume path decides how long the picture stays black
      * after a wake. Stock checkWakeUpStatus polled 196 up to 7 times; we poll
-     * persist.z9x.str_lamp_polls times (default 3, 1..7), then force 195(true).
+     * persist.lumen.str_lamp_polls times (default 3, 1..7), then force 195(true).
      */
     private static final int STR_POLL_DEFAULT = 3, STR_POLL_MAX = 7;
     private static final int LAMP_ON_TRIES = 10;
@@ -85,14 +85,14 @@ final class LampControl {
     private static volatile boolean sOffPending;
     /** WANT_ON not yet confirmed (196 true or 195(true) sent). */
     private static volatile boolean sOnPending;
-    /** True after our own 195(false) (z9x-hal only). For logging. */
+    /** True after our own 195(false) (lumen-hal only). For logging. */
     private static boolean sLampOffByUs;
 
     private LampControl() {}
 
     static synchronized void install() {
         if (sWorker != null) return;
-        sWorker = SafeHandler.newThread("z9x-lampctl");
+        sWorker = SafeHandler.newThread("lumen-lampctl");
         Hal.addConnectedListener(LampControl::onHalConnected);
     }
 
@@ -161,7 +161,7 @@ final class LampControl {
 
     /**
      * While the lamp should be off (gen still current): 196 true -> 195(false). {@code cb} (may be
-     * null) gets the result on z9x-hal. Returns false when the check could not be queued.
+     * null) gets the result on lumen-hal. Returns false when the check could not be queued.
      */
     static boolean recheckOff(final int gen, final String why, final Recheck cb) {
         return Hal.runDelayed((g, g2) -> {
@@ -196,7 +196,7 @@ final class LampControl {
 
     // ================================================================== lamp off
 
-    /** z9x-lampctl (or a retry): queue one lamp-off attempt on the HAL thread. */
+    /** lumen-lampctl (or a retry): queue one lamp-off attempt on the HAL thread. */
     private static void offStep(final int gen, final int attempt) {
         if (!stillWanted(gen, WANT_OFF)) return;
         boolean queued = Hal.runDelayed((g, g2) -> {
@@ -308,7 +308,7 @@ final class LampControl {
         }
         if (!eyeOn && !GmpfClient.nuiReaderReady()) {
             // 148's on-path calls the vendor nuiCommand, which blocks this thread and a HAL binder
-            // thread until reboot when no fifo reader (z9x_nui) exists.
+            // thread until reboot when no fifo reader (lumen_nui_fifo) exists.
             Log.w(TAG, "eye protection had blanked the light, but no NUI fifo reader ("
                     + GmpfClient.NUI_READY_PROP + " != ready): 148 not sent");
         } else if (!eyeOn) {
@@ -351,7 +351,7 @@ final class LampControl {
     private static int strPollTries() {
         int n = STR_POLL_DEFAULT;
         try {
-            n = Integer.parseInt(android.os.SystemProperties.get("persist.z9x.str_lamp_polls", "").trim());
+            n = Integer.parseInt(android.os.SystemProperties.get("persist.lumen.str_lamp_polls", "").trim());
         } catch (Throwable ignored) { }
         return Math.max(1, Math.min(STR_POLL_MAX, n));
     }
@@ -365,7 +365,7 @@ final class LampControl {
     // ================================================================== HAL (re)connect
 
     /**
-     * z9x-hal (Hal.addConnectedListener): the HAL (re)connected.
+     * lumen-hal (Hal.addConnectedListener): the HAL (re)connected.
      *  - lamp-off still pending: run the lamp-off task again (same generation);
      *  - lamp off already confirmed and still wanted: re-check (a restarted gmpf_main may light it);
      *  - lamp-on still pending: the STR-path sequence (poll 196 up to 7 times, then 195(true)).

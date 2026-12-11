@@ -38,7 +38,7 @@ public final class Weather {
     private static volatile long sFailedAt;
     private static final long GEO_MAX_AGE = 6 * 3600_000L;
     private static final long GEO_NET_AGE = 3600_000L;
-    private static final long FC_MAX_AGE = 30 * 60_000L;
+    private static final long FC_MAX_AGE = WeatherDue.FC_MAX_AGE;
     private static final long SHOW_MAX_AGE = 3 * 3600_000L;
     private static final long DIM_AGE = 3600_000L;
     private static final long CITY_NAME_AGE = 30L * 86_400_000L;
@@ -155,6 +155,19 @@ public final class Weather {
         String cc = manual != null ? manual.optString("cc") : sp(c).getString("cc", "");
         if (cc.isEmpty()) cc = Locale.getDefault().getCountry();
         return cc.equals("US") || cc.equals("LR") || cc.equals("MM");
+    }
+
+    /** The time of the stored forecast (0: none), for {@link WeatherDue#tick}. */
+    public static long forecastTime(Context c) {
+        return sp(c).getLong("fc_time", 0);
+    }
+
+    /**
+     * A wake or a new network: a pause after a timed out request no longer holds, the request that timed out may have
+     * been the last one before the sleep or the lost network.
+     */
+    public static void clearPause() {
+        sFailedAt = 0;
     }
 
     /**

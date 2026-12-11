@@ -41,7 +41,7 @@
  *       not find anything the listener had not seen.</li>
  * </ul>
  *
- * Binder work on the thread "z9x-hbsam". Log tag Z9xHbSam.
+ * Binder work on the thread "lumen-sam". Log tag Z9xHbSam.
  */
 package org.lumen.projector.cec;
 
@@ -123,7 +123,7 @@ public final class HbSystemAudio {
         h.postAtTime(() -> enforce(why), CHECK_TOKEN, SystemClock.uptimeMillis() + Math.max(0, delayMs));
     }
 
-    /** z9x-hbsam: CEC volume control from the stored choice (System Audio stays as the soundbar and the choice left it). */
+    /** lumen-sam: CEC volume control from the stored choice (System Audio stays as the soundbar and the choice left it). */
     private static void enforce(String why) {
         try {
             Context app = sApp;
@@ -151,7 +151,7 @@ public final class HbSystemAudio {
         }
     }
 
-    /** The user chose a sound output (AudioOutputKind name). Main thread; the CEC work runs on z9x-hbsam. */
+    /** The user chose a sound output (AudioOutputKind name). Main thread; the CEC work runs on lumen-sam. */
     public static void onChoice(Context ctx, String kind) {
         final Context app = ctx.getApplicationContext();
         final Boolean want = HbAudioRules.systemAudioFor(kind);
@@ -208,7 +208,7 @@ public final class HbSystemAudio {
     private static synchronized Handler handler() {
         if (sH == null) {
             try {
-                HandlerThread t = new HandlerThread("z9x-hbsam");
+                HandlerThread t = new HandlerThread("lumen-sam");
                 t.start();
                 sH = new Handler(t.getLooper());
             } catch (Throwable e) {

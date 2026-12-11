@@ -216,4 +216,7 @@ public final class Family {
 
     public static void menuLocaleChanged(Context c) {
     }
+
+    /** Settings > About hours: the JMGO shark HAL has no usage counter. */
+    public static org.lumen.about.UsageHours usageHours(Context app) { return org.lumen.about.UsageHours.NONE; }
 }

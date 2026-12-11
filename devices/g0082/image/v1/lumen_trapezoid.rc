@@ -15,7 +15,7 @@
 # before early-init). Any other model, the Play 6 included, never runs it.
 # At early-init: before the vendor's hwcomposer (class hal) starts. Only init builtins (setprop): no exec, no
 # wait, nothing that can delay the early boot (PWM watchdog). The vendor and its files are not changed.
-# Rollback without a reflash: none needed for a test, persist.z9x.kst_prepare=0 sends the manual keystone to
+# Rollback without a reflash: none needed for a test, persist.lumen.kst_prepare=0 sends the manual keystone to
 # the DLPC8445 hardware warp only again; removing this file restores the 1.0.7 display path.
 on early-init && property:ro.boot.xgimi.modelname=G0082
     setprop vendor.xgimi.hwc.aa true

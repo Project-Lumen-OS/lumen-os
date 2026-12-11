@@ -6,7 +6,8 @@
 #  3. ColourVisionTest: the stock colour vision tokens on Android's daltonizer settings (map-backed stub);
 #     ScreensaverDelayTest, ScreensaverShowTest: the screensaver's start after and Show rows (map-backed stubs);
 #     ScreensaverIdleTest: the idle time starts the screensaver on an app without an idle owner (MT9681);
-#  4. no Android settings action outside SystemIntent in the apps that use the module.
+#  4. no Android settings action outside SystemIntent in the apps that use the module;
+#  5. LegacyPrefsTest: the preferences files of images before the round 2 rename move once to their new names.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
@@ -48,6 +49,15 @@ mkdir -p "$OUT/si"
   "$HERE/test/stubs/android/content/ComponentName.java" "$HERE/test/stubs/android/app/DreamManager.java" \
   "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/ScreensaverIdleTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/si" org.lumen.system.ScreensaverIdleTest || bad=1
+# the preferences files of images before the round 2 rename move to their names by function (LegacyPrefs) on temp
+# folders, from the table the images carry (platform/image/lumen_legacy_names.tsv)
+mkdir -p "$OUT/lp"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/lp" "$HERE/src/org/lumen/system/LegacyPrefs.java" \
+  "$HERE/test/stubs/android/content/Context.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
+  "$HERE/test/stubs/android/content/pm/PackageManager.java" "$HERE/test/stubs/android/content/pm/ServiceInfo.java" \
+  "$HERE/test/stubs/android/content/ComponentName.java" "$HERE/test/stubs/android/app/DreamManager.java" \
+  "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/LegacyPrefsTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/lp" org.lumen.system.LegacyPrefsTest "$G" "$G/platform/image/lumen_legacy_names.tsv" || bad=1
 mkdir -p "$OUT/hs"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/hs" "$HERE/src/org/lumen/system/HotspotRules.java" \
   "$HERE/src/org/lumen/system/HotspotProblem.java" "$HERE/test/HotspotRulesTest.java"

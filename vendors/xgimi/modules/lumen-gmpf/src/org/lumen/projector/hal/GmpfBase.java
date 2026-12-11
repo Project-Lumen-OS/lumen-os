@@ -50,7 +50,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     static final int ELDER_LEVEL_MAX = 2;
     public static final int PEQ_GAIN_MIN = -120, PEQ_GAIN_MAX = 60;
     /** Set to "ready" by the reader service of the vendor native-UI fifos (Z9X lumen_nui_fifo.sh); empty until then. */
-    public static final String NUI_READY_PROP = "sys.z9x.nui";
+    public static final String NUI_READY_PROP = "sys.lumen.nui_fifo";
 
     /** Picture calls address window 0, as stock XgimiVideo. */
     static final int WINDOW_MAIN = 0;

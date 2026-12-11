@@ -106,7 +106,7 @@ for k in $GH; do
     "grep -Eq '^key $sc[[:space:]]+TV_MEDIA_CONTEXT_MENU([[:space:]]|\$)' '$T/base/$f_' && [ \"\$(grep -E '^key $sc[[:space:]]' '$T/new/$f_')\" = \"\$(grep -E '^key $sc[[:space:]]' '$T/base/$f_')\" ]"
 done
 d=$(diff "$T/base/Vendor_000d_Product_3840.kl" "$T/new/Vendor_000d_Product_3840.kl" | grep -c '^>')
-t "later base: 3840 exactly 3 lines changed: 113, 64, 88 (185 is already the base's STB_POWER WAKE line) ($d)" test "$d" = 3
+t "later base: 3840 exactly 2 lines changed: 113, 64 (185 STB_POWER WAKE and 88 TV_DATA_SERVICE are already base lines) ($d)" test "$d" = 2
 for f_ in Vendor_000d_Product_3838.kl Vendor_000d_Product_3840.kl Vendor_000d_Product_3841.kl Vendor_000d_Product_3842.kl; do
   t "later base: $f_ keeps the base's 185 SECONDARY_POWER line byte for byte, once" sh -c \
     "[ \"\$(grep -E '^key 185[[:space:]]' '$T/new/$f_')\" = \"\$(grep -E '^key 185[[:space:]]' '$T/base/$f_')\" ] && [ \$(grep -cE '^key 185[[:space:]]+STB_POWER WAKE' '$T/new/$f_') = 1 ]"

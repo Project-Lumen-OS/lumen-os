@@ -32,7 +32,7 @@ import java.util.Map;
  * backdrop_path shown: w780 on the card, w1280 as the full-screen backdrop (ArtUrl). The previous art
  * stays until TMDB's arrives (then a refresh: the card and the backdrop crossfade); the old art is kept
  * as the card's other art. Each title is looked up once: results on disk for 30 days, misses for a day,
- * network failures retried after 10 minutes. Lookups run on their own thread ("z9x-home-tmdb"), one at a
+ * network failures retried after 10 minutes. Lookups run on their own thread ("lumen-home-tmdb"), one at a
  * time, never on the UI or the refresh thread. The API key is not in the sources: the build packs it as
  * the asset "tmdb_key" (build_apk.sh TMDB_KEY_FILE); without it this does nothing. The key never goes
  * to the log. TMDB hosts the network's DNS hides are reached through {@link TmdbNet}.
@@ -128,7 +128,7 @@ public final class TmdbArt {
         if (f != null && System.currentTimeMillis() - f < RETRY_MS) return;
         if (!mPending.add(key)) return;
         if (mWorker == null) {
-            HandlerThread t = new HandlerThread("z9x-home-tmdb", Process.THREAD_PRIORITY_BACKGROUND);
+            HandlerThread t = new HandlerThread("lumen-home-tmdb", Process.THREAD_PRIORITY_BACKGROUND);
             t.start();
             mWorker = new Handler(t.getLooper());
         }

@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">저지연</string>
     <string name="game_hfr_consoles">콘솔용 120Hz</string>
     <string name="game_unavailable">이 입력에서는 게임 설정을 사용할 수 없습니다</string>
+    <string name="game_picture_lag">이 화질 모드에서는 게임 처리가 꺼져 있어 입력 지연이 커집니다. 지연을 최소화하려면 게임 메뉴에서 게임 화질을 선택하세요.</string>
 </resources>

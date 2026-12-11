@@ -42,7 +42,7 @@ import java.util.TimeZone;
  * time zone [Change], projector name [Change: the projector's own names / Projector / rooms / Other…],
  * home screen, the anonymous statistics switch of the updater) and [Start], which runs the finish. The projector's own names are XGIMI Z9X / Z9X unless
  * the projector app names its device in the ping reply ("names", 1 to 4 clean names, the first one is
- * the default). Shows the "protected video components missing" line when sys.z9x.blobs is set and not
+ * the default). Shows the "protected video components missing" line when sys.lumen.blobs is set and not
  * ok, and the offline hint when there was no internet.
  */
 public class DoneStep extends Step {
@@ -150,7 +150,7 @@ public class DoneStep extends Step {
             Sys.statsSeen(host);
         }
 
-        String blobs = Sys.prop("sys.z9x.blobs", "");
+        String blobs = Sys.prop("sys.lumen.blobs", "");
         if (!blobs.isEmpty() && !"ok".equals(blobs)) {
             list.addView(note(Icon.ALERT, s(R.string.done_blobs_missing)), rowLp());
         }

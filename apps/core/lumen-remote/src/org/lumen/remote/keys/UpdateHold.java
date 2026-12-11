@@ -17,7 +17,7 @@ import android.os.SystemProperties;
  */
 public final class UpdateHold {
     /** Written by org.lumen.updater (UpdateService.finish), read here. */
-    public static final String PROP = "sys.z9x.ota.hold";
+    public static final String PROP = "sys.lumen.ota.hold";
     /** The longest hold the updater may ask for (its finishing step waits at most this long). */
     public static final long MAX_MS = 120_000L;
 

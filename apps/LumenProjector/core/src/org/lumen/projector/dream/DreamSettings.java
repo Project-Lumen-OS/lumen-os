@@ -23,7 +23,7 @@ import org.lumen.system.ScreensaverDreams;
  * ({@link DreamPanelRows} on the All settings page, DREAM_SPEC section 7) and the one-shot defaults
  * (sys module calls {@link #applyDefaultsOnce} from SystemFixes.onBoot).
  *
- * Every Settings / DreamManager write runs on the "z9x-lamp" thread (DreamLamp.worker()); reads
+ * Every Settings / DreamManager write runs on the "lumen-lamp" thread (DreamLamp.worker()); reads
  * are cheap Settings lookups (main thread OK). Permissions already held by the platform-signed
  * app: WRITE_DREAM_STATE (setActiveDream / startDream), WRITE_SECURE_SETTINGS (screensaver_enabled,
  * sleep_timeout), WRITE_SETTINGS (screen_off_timeout).
@@ -110,7 +110,7 @@ public final class DreamSettings {
 
     private DreamSettings() {}
 
-    // =================================================================== prefs (z9x-lamp)
+    // =================================================================== prefs (lumen-lamp)
 
     static void loadPrefs(Context c) {
         try {
@@ -331,7 +331,7 @@ public final class DreamSettings {
         c.startActivity(i);
     }
 
-    /** z9x-lamp. The one write of the active dream (lumen-system ScreensaverDreams, also the menu's Show row). */
+    /** lumen-lamp. The one write of the active dream (lumen-system ScreensaverDreams, also the menu's Show row). */
     private static boolean setActive(Context app, ComponentName dream) {
         return ScreensaverDreams.activate(app, dream.flattenToString());
     }
@@ -404,7 +404,7 @@ public final class DreamSettings {
     }
 
     /**
-     * Family.DREAM_DEFAULT_NEVER (the HB, z9x-lamp), step 3 of {@link #applyDefaultsOnce} (marker hb_delay_stock_v1): the stock HB default of
+     * Family.DREAM_DEFAULT_NEVER (the HB, lumen-lamp), step 3 of {@link #applyDefaultsOnce} (marker hb_delay_stock_v1): the stock HB default of
      * "Start after" is Never (def_screen_off_timeout 2147483647). Only the untouched Lumen default 900000 (or an
      * unset value) is changed; any other value is the user's and is kept. A failed write is tried again next boot.
      */
@@ -431,7 +431,7 @@ public final class DreamSettings {
         }
     }
 
-    /** z9x-lamp. Step 1 of {@link #applyDefaultsOnce}; false = a write failed, tried again next boot. */
+    /** lumen-lamp. Step 1 of {@link #applyDefaultsOnce}; false = a write failed, tried again next boot. */
     private static boolean applyDreamDefault(Context app, SharedPreferences p) {
         ContentResolver cr = app.getContentResolver();
         String comps = Settings.Secure.getString(cr, SCREENSAVER_COMPONENTS);

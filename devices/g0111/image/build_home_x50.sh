@@ -3,7 +3,7 @@
 # build_home_x50.sh: Lumen Home (apps/home) for an X50 family image, built from this tree and signed with that
 # model's platform key on the Mac (t12, t11 review P0.3). The Z9X 1.0.9 base's Home talks only to org.lumen.projector,
 # which the X50 image does not have; this tree's Home picks org.lumen.x50.projector on an X50 family image
-# (ro.z9x.device=x50, proj/ProjectorTarget). The
+# (ro.lumen.image_family=x50, proj/ProjectorTarget). The
 # Z9X image is not touched: its Home stays the pinned devices/g0082/pins APK.
 #   sh devices/g0111/image/build_home_x50.sh [OUT_DIR]      default build/g0111/stage -> OUT_DIR/LumenHome.apk
 # compose_x50.sh installs it over the base's /system/priv-app/LumenHome/LumenHome.apk and drops the base's oat files
@@ -26,7 +26,7 @@ KEY_PEM=$G/devices/$C/certs/platform.x509.pem
 [ -f "$KEY_PK8" ] || die "no $C platform key (owner, on the Mac)"
 [ "$(certsha "$KEY_PEM")" = "$(certsha "$KD/platform.x509.pem")" ] || die "$KEY_PEM is not the certificate of the $C key"
 grep -q 'X50_IMAGE = "x50"' "$G/apps/home/src/org/lumen/home/proj/ProjectorTarget.java" \
-  || die "this tree's Home has no X50 family projector target (proj/ProjectorTarget, ro.z9x.device=x50)"
+  || die "this tree's Home has no X50 family projector target (proj/ProjectorTarget, ro.lumen.image_family=x50)"
 [ -f "$G/apps/core/lumen-menu/assets/fonts/InterVariable.ttf" ] || die "apps/core/lumen-menu/assets/fonts missing (Home's recipe takes the font there)"
 mkdir -p "$OUT"
 B=$(mktemp -d "${TMPDIR:-/tmp}/home_x50.XXXXXX")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Mutation check of the Google services add-on's boot script (release/ota/image/z9x_gapps.sh) against its host
+"""Mutation check of the Google services add-on's boot script (release/ota/image/lumen_gapps_addon.sh) against its host
 test (release/ota/test/gapps.sh): every mutant below changes one rule of the update-slot exception, of the boot
 log or of the shared Google services signal, and the cases named with it must turn red. A mutant that stays green means the test does not hold that
 rule. Each mutant runs in its own copy of the files gapps.sh reads, under sh only. On the Mac, no projector:
@@ -15,18 +15,18 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GSI = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-SCRIPT = "release/ota/image/z9x_gapps.sh"
+SCRIPT = "release/ota/image/lumen_gapps_addon.sh"
 FILES = ["release/ota/image", "release/ota/test/gapps.sh", "release/ota/test/stubs", "release/ota/test/gapps_fixture.py",
          "release/ota/gapps_allow.py", "tools/lumen/nogms_remove.txt", "installer/lib/gapps_fill.sh",
          "installer/lib/gapps_allow.txt"]
 
-# (what it breaks, text in z9x_gapps.sh, replacement, case prefixes that must fail)
+# (what it breaks, text in lumen_gapps_addon.sh, replacement, case prefixes that must fail)
 MUTANTS = [
-    ("update slot never recognised", '[ "$upd" = 1 ] && [ "$(getprop ro.z9x.ota.gate)" != 0 ] || return 1',
-     '[ "$upd" = 9 ] && [ "$(getprop ro.z9x.ota.gate)" != 0 ] || return 1', ["ota_slot_keeps_addon"]),
-    ("every slot an update slot", '[ "$upd" = 1 ] && [ "$(getprop ro.z9x.ota.gate)" != 0 ] || return 1',
-     '[ "$upd" = 1 ] && [ "$(getprop ro.z9x.ota.gate)" != 0 ] || return 0', ["ota_slot_indicator_own"]),
-    ("gate switch ignored", '[ "$upd" = 1 ] && [ "$(getprop ro.z9x.ota.gate)" != 0 ] || return 1',
+    ("update slot never recognised", '[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1',
+     '[ "$upd" = 9 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1', ["ota_slot_keeps_addon"]),
+    ("every slot an update slot", '[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1',
+     '[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 0', ["ota_slot_indicator_own"]),
+    ("gate switch ignored", '[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1',
      '[ "$upd" = 1 ] || return 1', ["ota_slot_gate_off"]),
     ("no_rollback ignored", '[ "$nr" != "$cur" ]', '[ "$nr" != "_x" ]', ["ota_slot_no_rollback_off"]),
     ("indicator compared with itself", '[ -z "$src" ] || [ "$src" = "$cur" ] || upd=1',
@@ -54,8 +54,8 @@ MUTANTS = [
     ("log open error printed", '2>/dev/null >> "$LOG"', '>> "$LOG"', ["log_unwritable"]),
     # the shared signal sys.lumen.gapps (the Google sign-in helper of every model starts on it)
     ("no shared signal", '  setprop sys.lumen.gapps "$sv"\n', '', ["ok", "none_no_partition", "skip_google_edition"]),
-    ("shared signal after the old name", '  setprop sys.lumen.gapps "$sv"\n  setprop sys.z9x.gapps "$1"\n',
-     '  setprop sys.z9x.gapps "$1"\n  setprop sys.lumen.gapps "$sv"\n', ["ok", "none_no_partition"]),
+    ("shared signal after the old name", '  setprop sys.lumen.gapps "$sv"\n  setprop sys.lumen.gapps_addon "$1"\n',
+     '  setprop sys.lumen.gapps_addon "$1"\n  setprop sys.lumen.gapps "$sv"\n', ["ok", "none_no_partition"]),
     ("shared signal ok in the old word", "ok) sv=mounted:$NOV ;;", "ok) sv=ok ;;", ["ok"]),
     ("shared signal without the overlay count", "  NOV=$((NOV + 1))\n", "", ["ok"]),
     ("the Google edition not builtin", "skip) sv=builtin ;;", "skip) sv=skip ;;", ["skip_google_edition"]),

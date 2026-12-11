@@ -1,0 +1,28 @@
+# Recipe of the Store module Turn off light on black frames (apps/modules/black-frame):
+# the module side of Lumen Core (lumen-module-api), the rule and its session (apps/core/lumen-light-rules, the one source;
+# the projector app no longer carries the session), its tuning, the option's own name in every
+# language (the menu's strings, one source: apps/core/lumen-menu), then the module. Preinstalled in every MT9681 image.
+app       LumenModuleBlackFrame
+module    lumen-module-api
+module    lumen-light-rules
+file      apps/core/lumen-menu/res/values/lumen_strings_black_frame.xml res/values/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-ar/lumen_strings_black_frame.xml res/values-ar/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-be/lumen_strings_black_frame.xml res/values-be/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-de/lumen_strings_black_frame.xml res/values-de/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-es/lumen_strings_black_frame.xml res/values-es/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-fr/lumen_strings_black_frame.xml res/values-fr/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-it/lumen_strings_black_frame.xml res/values-it/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-ja/lumen_strings_black_frame.xml res/values-ja/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-kk/lumen_strings_black_frame.xml res/values-kk/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-ko/lumen_strings_black_frame.xml res/values-ko/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-pl/lumen_strings_black_frame.xml res/values-pl/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-pt/lumen_strings_black_frame.xml res/values-pt/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-pt-rBR/lumen_strings_black_frame.xml res/values-pt-rBR/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-ru/lumen_strings_black_frame.xml res/values-ru/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-tr/lumen_strings_black_frame.xml res/values-tr/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-uk/lumen_strings_black_frame.xml res/values-uk/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-zh-rCN/lumen_strings_black_frame.xml res/values-zh-rCN/lumen_strings_black_frame.xml
+file      apps/core/lumen-menu/res/values-zh-rTW/lumen_strings_black_frame.xml res/values-zh-rTW/lumen_strings_black_frame.xml
+top       apps/modules/black-frame
+skip      src/org/lumen/aipq/DynamicLight.java src/org/lumen/aipq/DynamicLightRun.java src/org/lumen/aipq/FrameStats.java assets/lumen_aipq/dynamic_light.tsv
+skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store app.layers

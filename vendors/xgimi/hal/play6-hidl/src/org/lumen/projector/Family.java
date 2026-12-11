@@ -33,21 +33,21 @@ public final class Family {
         Hal.requestKeystone(c);
     }
 
-    /** ManualFocusActivity: no mouse wheel on the lens (the Play 6 stock FocusAdjust has none). */
+    /** ManualFocusWindow: no mouse wheel on the lens (the Play 6 stock FocusAdjust has none). */
     public static final boolean FOCUS_WHEEL = false;
 
-    /** ManualFocusActivity.open: true (and the notice shown) while the Hal facade is not ready (start gate, IGmpf). */
+    /** ManualFocusWindow.open: true (and the notice shown) while the Hal facade is not ready (start gate, IGmpf). */
     static boolean focusOpenRefused(Context ctx) {
         if (!Hal.isReady()) { Ui.toast(ctx, R.string.toast_not_ready); return true; }
         return false;
     }
 
-    /** ManualFocusActivity.onResume: the same readiness check as {@link #focusOpenRefused}. */
+    /** ManualFocusWindow.onOpened: the same readiness check as {@link #focusOpenRefused}. */
     static boolean focusResumeRefused(Context ctx) {
         return focusOpenRefused(ctx);
     }
 
-    /** ManualFocusActivity: the focus motor (thread p6-motor). */
+    /** ManualFocusWindow: the focus motor (thread p6-motor). */
     static MotorController focusMotor(Context ctx) {
         return MotorController.get(ctx);
     }
@@ -118,7 +118,7 @@ public final class Family {
 
     /** KeyReceiver: the Focus key's manual focus screen. */
     static void openManualFocus(Context ctx) {
-        ManualFocusActivity.open(ctx);
+        ManualFocusWindow.open(ctx);
     }
 
     /** KeyReceiver: a focus step key while the start gate is closed or the HAL is not connected: "not ready", true. */
@@ -340,4 +340,7 @@ public final class Family {
 
     /** The Play 6 cards recover through Play6AdjustSession.install. */
     public static void rotateInstall(Context app) { }
+
+    /** Settings > About hours: the Play 6 stock HAL has no usage counter (getMachineUsageTime / getLightUsageInfo). */
+    public static org.lumen.about.UsageHours usageHours(Context app) { return org.lumen.about.UsageHours.NONE; }
 }

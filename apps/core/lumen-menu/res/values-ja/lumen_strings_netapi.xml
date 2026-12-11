@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">ペアリングコード %1$s。アドレス %2$s</string>
     <string name="lumen_m_netapi_code_toast">ネットワーク操作のペアリングコード：%1$s</string>
     <string name="lumen_m_netapi_paired">ネットワーク操作：%1$s とペアリングしました</string>
+    <string name="lumen_m_netapi_paired_link">ネットワーク操作：%1$s とペアリングしました。このトークンはリンクでも使えます</string>
 </resources>

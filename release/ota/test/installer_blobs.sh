@@ -43,7 +43,7 @@ case "$1" in
   shell)
     case "$2 ${3-}" in
       "getprop "?*) awk -v k="$3" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "$FB/props" ;;
-      "ls /dev/block/mapper/") printf 'control\nsystem_b\nvendor_b\nz9x_blobs_b\n' ;;
+      "ls /dev/block/mapper/") printf 'control\nsystem_b\nvendor_b\nlumen_blobs_b\n' ;;
       *) echo "fake adb: unexpected shell $*" >&2; exit 1 ;;
     esac ;;
   *) echo "fake adb: unexpected $*" >&2; exit 1 ;;
@@ -87,7 +87,7 @@ begin() {
   (cd "$C/inst" && { sha256sum lumen-os-1.0.1-system.img 2>/dev/null || shasum -a 256 lumen-os-1.0.1-system.img; } > SHA256SUMS
    openssl dgst -sha256 -sign "$W/keys/k.pem" -out SHA256SUMS.sig SHA256SUMS)
   printf '%s\n' ro.boot.xgimi.modelname=G0082 ro.boot.hardware=mt9952 ro.vendor.build.version.incremental=v6.15.58 \
-    ro.boot.slot_suffix=_b ro.z9x.version=1.0.1 ro.z9x.build_id=lumen-1.0.1-20261009e ro.debuggable=1 > "$C/fb/props"
+    ro.boot.slot_suffix=_b ro.lumen.version=1.0.1 ro.lumen.build_id=lumen-1.0.1-20261009e ro.debuggable=1 > "$C/fb/props"
   echo 0 > "$C/fb/placeholder_size"
   : > "$C/fb/adb.log"; : > "$C/fb/fb.log"
 }
@@ -112,16 +112,16 @@ roundtrip() {
   local R=$C/root T=$C/dt img=$C/backup/blobs-$SER.img
   [ -f "$img" ] || { fail "no $img"; return; }
   [ "$(wc -c < "$img" | tr -d ' ')" = 4194304 ] || fail "blobs image is not 4 MiB"
-  mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt" "$T"
-  cp "$W/allow.txt" "$R/system/etc/z9x/blobs_allow.txt"; cp "$img" "$R/dev/block/mapper/z9x_blobs_b"
-  cp "$IMGDIR/blobs.conf" "$R/system/etc/z9x/blobs.conf"   # the Z9X reader settings
+  mkdir -p "$R/system/etc/lumen" "$R/dev/block/mapper" "$R/mnt" "$T"
+  cp "$W/allow.txt" "$R/system/etc/lumen/blobs_allow.txt"; cp "$img" "$R/dev/block/mapper/lumen_blobs_b"
+  cp "$IMGDIR/blobs.conf" "$R/system/etc/lumen/blobs.conf"   # the Z9X reader settings
   awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 { t = "/system/" $2; for (i = 4; i <= NF; i++) if ($i ~ /^bind=/) t = substr($i, 6); print $1, t }' \
     "$W/allow.txt" > "$T/want"
   while read -r h t; do mkdir -p "$(dirname "$R$t")"; case "$t" in /system/*) : > "$R$t" ;; *) echo own > "$R$t" ;; esac; done < "$T/want"
   echo ro.boot.slot_suffix=_b > "$T/props"; : > "$T/binds"
   env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/dbin:$PATH" sh "$IMGDIR/lumen_blobs.sh" > "$T/out" 2>&1
   [ ! -s "$T/out" ] || fail "lumen_blobs.sh output: $(cat "$T/out")"
-  grep -qx 'sys.z9x.blobs=ok' "$T/props" || fail "round trip: $(grep sys.z9x.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
+  grep -qx 'sys.lumen.blobs=ok' "$T/props" || fail "round trip: $(grep sys.lumen.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
   while read -r h t; do grep -qx "$h $R$t" "$T/binds" || fail "round trip: $t not bound with its file"; done < "$T/want"
 }
 
@@ -132,7 +132,7 @@ roundtrip
 end
 
 begin blobs_from_stock
-dev_stock; sed -i.bak '/^ro\.z9x\./d' "$C/fb/props"; inst blobs
+dev_stock; sed -i.bak '/^ro\.lumen\./d' "$C/fb/props"; inst blobs
 expect_rc 0; expect_out "9 codec and audio files"
 roundtrip
 end

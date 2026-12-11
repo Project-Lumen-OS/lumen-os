@@ -18,17 +18,44 @@ import android.util.Log;
 public final class GuardService extends Service {
     private static final String TAG = "LumenClipGuard";
     static final String PREFS = "clipguard", MODE = "mode";
+    /** The scene rules' settings (SceneRules): both off by default. */
+    static final String GATE = "gate", GATE_LEVEL = "gate_level", GATE_MEASURE = "gate_measure", HOLD = "hold",
+            HOLD_FRAMES = "hold_frames";
+    /** The model rules' values (Guard): "DBLE back on after" in frames, "Dark scene below" on 0..255. */
+    static final String BACK_FRAMES = "back_frames", DARK_BELOW = "dark_below";
     private static final long TICK_MS = 83L;
+    /** With a scene rule on: every new frame Core captured is looked at within this (a frame of 60 Hz). */
+    private static final long FRAME_TICK_MS = 16L;
     private volatile Thread loop;
 
     static Guard.Mode mode(Context c) {
         return Guard.Mode.of(c.getSharedPreferences(PREFS, MODE_PRIVATE).getString(MODE, Guard.Mode.OFF.token));
     }
 
+    /** The scene rules as the user set them. */
+    static SceneRules scene(Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        SceneRules r = new SceneRules();
+        r.gateOn = p.getBoolean(GATE, false);
+        r.level = Math.max(SceneRules.LEVEL_MIN, Math.min(SceneRules.LEVEL_MAX, p.getInt(GATE_LEVEL, SceneRules.LEVEL)));
+        r.measure = SceneRules.Measure.of(p.getString(GATE_MEASURE, SceneRules.Measure.PEAK.token));
+        r.holdOn = p.getBoolean(HOLD, false);
+        r.holdFrames = Math.max(SceneRules.HOLD_MIN, Math.min(SceneRules.HOLD_MAX, p.getInt(HOLD_FRAMES, SceneRules.HOLD_FRAMES)));
+        return r;
+    }
+
+    /** The model rules' values as the user set them, into {@code g} (Guard clamps them to FenceMan's ranges). */
+    static void model(Context c, Guard g) {
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        g.set(p.getInt(BACK_FRAMES, Guard.BACK_FRAMES), p.getInt(DARK_BELOW, Guard.DARK_BELOW));
+    }
+
+    private static boolean wanted(Context c) { return mode(c) != Guard.Mode.OFF || scene(c).any(); }
+
     /** Start or stop the loop after a choice (from the screen or at boot). */
     static void apply(Context c) {
         Intent i = new Intent(c, GuardService.class);
-        if (mode(c) == Guard.Mode.OFF) c.stopService(i);
+        if (!wanted(c)) c.stopService(i);
         else c.startForegroundService(i);
     }
 
@@ -48,17 +75,54 @@ public final class GuardService extends Service {
     }
 
     private void run() {
-        Guard g = new Guard(new CoreLink(this), false, TICK_MS / 1000f);
+        CoreLink core = new CoreLink(this);
+        core.open();
+        SceneRules scene = scene(this);
+        float hz = core.refreshHz();
+        if (hz >= 23f) scene.frameMs = 1000f / hz;
+        Guard g = new Guard(core, false, TICK_MS / 1000f, scene);
+        model(this, g);
+        long cuts = 0, react = -1, loaded = android.os.SystemClock.uptimeMillis();
+        boolean stepOff = false;
         try {
             while (loop == Thread.currentThread()) {
                 Guard.Mode m = mode(this);
-                if (m == Guard.Mode.OFF) break;
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - loaded >= 1000L) {                // the screen's changes, once a second
+                    SceneRules s = scene(this);
+                    scene.gateOn = s.gateOn;
+                    scene.level = s.level;
+                    scene.measure = s.measure;
+                    scene.holdOn = s.holdOn;
+                    scene.holdFrames = s.holdFrames;
+                    model(this, g);
+                    loaded = now;
+                }
+                if (m == Guard.Mode.OFF && !scene.any()) break;
                 try {
-                    g.step(m);
+                    if (scene.any()) {
+                        g.tick(m, now);
+                        if (g.reactMs() != react && g.reactMs() >= 0) {
+                            react = g.reactMs();
+                            // FenceMan's ~0.6 s (laser.log) is the round trip of "service call IDisplayManager 172"
+                            // through a persistent adb shell over the network: network, adbd, the service tool's start
+                            // and the vendor call. Here the call is a binder call on Core's HAL thread (X50ModuleCaps
+                            // dble_ms), so the log keeps the two parts apart.
+                            int call = core.dbleMs();
+                            Log.i(TAG, "cut " + (++cuts) + ": DBLE off sent " + react + " ms after the frame's capture; "
+                                    + "the vendor's last DBLE call (DisplayManager 172) took " + call + " ms, so about "
+                                    + (call >= 0 ? react + call : -1) + " ms from the cut frame to DBLE off");
+                        }
+                    } else {
+                        boolean was = stepOff;
+                        stepOff = g.step(m);
+                        if (stepOff && !was) Log.i(TAG, "DBLE off (" + m.token + "): the vendor's last DBLE call "
+                                + "(DisplayManager 172) took " + core.dbleMs() + " ms");
+                    }
                 } catch (Exception e) {
                     Log.w(TAG, "step: " + e);
                 }
-                Thread.sleep(TICK_MS);
+                Thread.sleep(scene.any() ? FRAME_TICK_MS : TICK_MS);
             }
         } catch (InterruptedException e) {
             // stopped
@@ -68,6 +132,7 @@ public final class GuardService extends Service {
             } catch (Exception e) {
                 Log.w(TAG, "back: " + e);
             }
+            core.close();
         }
         stopSelf();
     }

@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Налаштовуйте, доки коло в центрі не стане рівним</string>
     <string name="lumen_corner_keys_more">Кнопка-шестірня: тестова таблиця · Утримуйте кнопку-шестірню: скидання · Назад: готово</string>
+    <string name="lumen_corner_step_standard">Крок: звичайний</string>
+    <string name="lumen_corner_step_pixel">Крок: 1 піксель</string>
+    <string name="lumen_corner_keys_pixel_ok">Утримуйте OK: крок 1 піксель увімк. / вимк.</string>
+    <string name="lumen_corner_keys_pixel_gear">Утримуйте кнопку-шестірню: крок 1 піксель увімк. / вимк.</string>
 </resources>

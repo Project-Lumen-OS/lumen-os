@@ -33,7 +33,7 @@ hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/rese
 # /system/app of the public image
 # (2026-11-19) LumenSetup: Lumen Setup of this tree (apps/setup, shared recipe apps/setup/app.layers) in place
 # of the base's 1.0.9 copy, as the Z9X builds it (image/steps.tsv)
-apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenTvInput LumenSetup LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenModuleDynamicLight LumenLineagePlatformOverlay LumenTvSettingsOverlay'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenTvInput LumenSetup LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenModuleDynamicLight LumenModuleBlackFrame LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): TI DLPC8455. XGIMI launched the X50 Ultra series (X50 Ultra,
 # X50 Ultra Max, 2026-04-29) on TI's 0.47 inch SST DMD DLP473TE; TI's DLP473TE datasheet (DLPS282) and the DLPC84x5
 # datasheet (DLPS253): the DLP473TE works only with the DLPC8455 (or the dual DLPC8555), the DLPC8445 and DLPC8445V
@@ -47,7 +47,7 @@ dlp_controller = 'TI DLPC8455'
 # installs and OTA. Data only, read by tools/build/build.py through tools/devices/layered.py (devices/README.md). A
 # model file names its family file on its first key line (include=) and holds only its own keys; {codename} is the
 # including model's.
-apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenModuleDynamicLight LumenLineagePlatformOverlay LumenTvSettingsOverlay'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenModuleDynamicLight LumenModuleBlackFrame LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 host = 'xgimi-ryzen'
 # flag ota (steps.tsv): the update client goes into every public image of this model
 # the capability of the shared MT9681 recipe (devices/g0111/image/steps.tsv header): the XGIMI layer, in every kind

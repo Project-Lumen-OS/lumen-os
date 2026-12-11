@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The HB image check (build-logic/image/verify.py; steps.tsv step 6 runs it as root on the mounted image): the composed
 # image against the base image, entry by entry (type, owner, group, mode, content, link, SELinux label, file
-# capability). TAG hb-VARIANT-stick|adb|release[-diag]: the USB-stick logger z9x_earlylog.{rc,sh} only with -diag (and
+# capability). TAG hb-VARIANT-stick|adb|release[-diag]: the USB-stick logger lumen_earlylog.{rc,sh} only with -diag (and
 # in t1, which always carried it); lumen_netadb.rc only on a stick image; release: adb secured. Allowed differences, and
 # nothing else: the debloat (removed below system/, never system/framework or system/bin), the .capex -> .apex swap,
 # the added files (uid:gid, mode, label; with IN the staged file each copies or its pinned sha256), the appended product
@@ -84,9 +84,8 @@ in	add	system/priv-app/LumenSetup/LumenSetup.apk	0:0	644	u:object_r:system_file:
 in	add	system/etc/permissions/privapp-permissions-z9xsetup.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-setup.xml
 in	add	system/priv-app/LumenProjector/LumenProjector.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenProjector.apk
 in	add	system/etc/permissions/privapp-permissions-lumenprojector.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumenprojector.xml
-# t3: the UI click volume fix; t7: the audio policy without the XGIMI-only USB_SUB port (not in the public image)
+# t7: the audio policy without the XGIMI-only USB_SUB port (not in the public image)
 in	add	system/etc/init/lumen_audio.rc	0:0	644	u:object_r:system_file:s0	lumen_audio.rc
-in	add	system/etc/xgimi/hb_audio_policy_engine_stream_volumes.xml	0:0	644	u:object_r:system_file:s0	hb_audio_policy_engine_stream_volumes.xml
 in,!public	add	system/etc/xgimi/hb_audio_policy_configuration.xml	0:0	644	u:object_r:system_file:s0	hb_audio_policy_configuration.xml
 # t8c: smart_ak_server / infoDisp_server stopped when init marks them restarting
 in	add	system/etc/init/lumen_vendor_services.rc	0:0	644	u:object_r:system_file:s0	lumen_vendor_services.rc
@@ -101,15 +100,15 @@ in	add	system/product/overlay/LumenSystemUIOverlay.apk	0:0	644	u:object_r:system
 # t6: the native-UI fifo reader (eye protection); t8d: the boot side of the Google services add-on
 in	add	system/etc/init/lumen_nui_fifo.rc	0:0	644	u:object_r:system_file:s0	nui_fifo.rc
 in	add	system/etc/xgimi/lumen_nui_fifo.sh	0:0	644	u:object_r:system_file:s0	nui_fifo.sh
-in	add	system/etc/init/z9x_gapps.rc	0:0	644	u:object_r:system_file:s0	z9x_gapps.rc
-in	add	system/etc/z9x/z9x_gapps.sh	0:0	644	u:object_r:system_file:s0	z9x_gapps.sh
-in	add	system/etc/z9x/gapps_allow.txt	0:0	644	u:object_r:system_file:s0	gapps_allow.txt
-in	add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	0:0	644	u:object_r:system_file:s0	z9x-gapps-sysconfig.xml
+in	add	system/etc/init/lumen_gapps_addon.rc	0:0	644	u:object_r:system_file:s0	lumen_gapps_addon.rc
+in	add	system/etc/lumen/lumen_gapps_addon.sh	0:0	644	u:object_r:system_file:s0	lumen_gapps_addon.sh
+in	add	system/etc/lumen/gapps_allow.txt	0:0	644	u:object_r:system_file:s0	gapps_allow.txt
+in	add	system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	0:0	644	u:object_r:system_file:s0	lumen-gapps-addon-sysconfig.xml
 # t10: the codec2 VNDK fix (not in the public image); Bluetooth SBC at 44.1 kHz and AVRCP absolute volume
 in,!public	add	system/etc/init/lumen_media.rc	0:0	644	u:object_r:system_file:s0	lumen_media.rc
 in	add	system/etc/init/lumen_bt.rc	0:0	644	u:object_r:system_file:s0	lumen_bt.rc
 # 1.0.10-beta1: the install from a DSU try (apps/live-installer); Files; the HDMI receiver bridge; the report helper;
-# the power-on sound gate; the wake reason helper of the shared CEC wake
+# the power-on sound gate
 in	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenDsuInstall.apk
 in	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenFiles.apk
 in	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenStore.apk
@@ -121,14 +120,18 @@ in	add	system/etc/init/lumen_carry.rc	0:0	644	u:object_r:system_file:s0	lumen_ca
 in	add	system/etc/lumen/lumen_carry.sh	0:0	644	u:object_r:system_file:s0	lumen_carry.sh
 in	add	system/etc/init/lumen_report.rc	0:0	644	u:object_r:system_file:s0	lumen_report.rc
 in	add	system/etc/lumen/lumen_report.sh	0:0	644	u:object_r:system_file:s0	lumen_report.sh
+in	add	system/etc/init/lumen_migrate.rc	0:0	644	u:object_r:system_file:s0	lumen_migrate.rc
+in	add	system/etc/lumen/lumen_migrate.sh	0:0	644	u:object_r:system_file:s0	lumen_migrate.sh
+in	add	system/etc/lumen/legacy_names.tsv	0:0	644	u:object_r:system_file:s0	lumen_legacy_names.tsv
 in	add	system/etc/init/lumen_boot_sound.rc	0:0	644	u:object_r:system_file:s0	lumen_boot_sound.rc
-in	add	system/etc/init/lumen_power_cec.rc	0:0	644	u:object_r:system_file:s0	lumen_power_cec.rc
-in	add	system/etc/xgimi/lumen_power_wake.sh	0:0	644	u:object_r:system_file:s0	lumen_power_wake.sh
+# the CEC wake is the vendor's alone (its setCecWakeUp / getWakeUpSource, as on stock): no Lumen rc writes the PM wake
+# source cec0 and no root helper reads the wake reason
+*	absent	the removed CEC wake file @0@ is in the image	system/etc/init/lumen_power_cec.rc	system/etc/xgimi/lumen_power_wake.sh
 # the public image: the one blobs reader of every model with the HB's settings and allow-list, the OTA client
 in,public	add	system/etc/init/lumen_blobs.rc	0:0	644	u:object_r:system_file:s0	lumen_blobs.rc
-in,public	add	system/etc/z9x/lumen_blobs.sh	0:0	644	u:object_r:system_file:s0	lumen_blobs.sh
-in,public	add	system/etc/z9x/blobs.conf	0:0	644	u:object_r:system_file:s0	blobs.conf
-in,public	add	system/etc/z9x/blobs_allow.txt	0:0	644	u:object_r:system_file:s0	blobs_allow.txt
+in,public	add	system/etc/lumen/lumen_blobs.sh	0:0	644	u:object_r:system_file:s0	lumen_blobs.sh
+in,public	add	system/etc/lumen/blobs.conf	0:0	644	u:object_r:system_file:s0	blobs.conf
+in,public	add	system/etc/lumen/blobs_allow.txt	0:0	644	u:object_r:system_file:s0	blobs_allow.txt
 in,public	add	system/etc/lumen/lumen_ota.sh	0:0	644	u:object_r:system_file:s0	lumen_ota.sh
 in,public	add	system/etc/lumen/ota_gate.conf	0:0	644	u:object_r:system_file:s0	ota_gate.conf
 in,public	add	system/etc/init/lumen_ota.rc	0:0	644	u:object_r:system_file:s0	lumen_ota.rc
@@ -144,11 +147,10 @@ in	add	system/priv-app/LumenSetup	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenProjector	0:0	755	u:object_r:system_file:s0	/
 in	add	system/app/LumenTvInput	0:0	755	u:object_r:system_file:s0	/
 in	add	system/app/LumenAirPlay	0:0	755	u:object_r:system_file:s0	/
-in	add	system/etc/z9x	0:0	755	u:object_r:system_file:s0	/
-in	add	system/etc/z9x/gapps	0:0	755	u:object_r:system_file:s0	/
-in	add	system/etc/z9x/gapps/sysconfig	0:0	755	u:object_r:system_file:s0	/
-in	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
+in	add	system/etc/lumen/gapps	0:0	755	u:object_r:system_file:s0	/
+in	add	system/etc/lumen/gapps/sysconfig	0:0	755	u:object_r:system_file:s0	/
+in	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenMiracast	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
@@ -209,7 +211,7 @@ public,!in	fail	public release: verified without IN
 public	prop-none	system/product/etc/build.prop	last	public release: product build.prop has the gate @0@ of a file it does not ship	ro.lumen.hb.c2foundation	ro.lumen.hb.audiopolicy
 public	let-re	ver	tag	hb-(.*)-release
 public	prop-is	system/product/etc/build.prop	last	ro.lumen.version	{ver}	public release: ro.lumen.version=@got@, must be {ver}
-public	absent	public release: @0@ is in the image	system/lib/hb_vndk33	system/etc/init/lumen_media.rc	system/etc/xgimi/hb_audio_policy_configuration.xml	system/etc/init/lumen_ota_v1.rc	system/etc/z9x/lumen_ota_v1.sh
+public	absent	public release: @0@ is in the image	system/lib/hb_vndk33	system/etc/init/lumen_media.rc	system/etc/xgimi/hb_audio_policy_configuration.xml	system/etc/init/lumen_ota_v1.rc	system/etc/lumen/lumen_ota_v1.sh
 # the files of the blob set (blobs_allow.txt): never in a public image, by sha256 over every file
 public	blob	b029d806d78f9d560723afe75dc3ff4600d38765f734cf03334d74030961854f	MediaTek VNDK libstagefright_foundation.so
 public	blob	d4783b3ed42902b888b4793d10a1e19af8548b710ee5988bc66afafb79e8d077	XGIMI vendor audio_policy_configuration.xml

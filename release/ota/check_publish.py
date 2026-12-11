@@ -55,7 +55,7 @@ MTK_SHA = {
     "66e9a1676bcaa8a7dddb724eab3e5d9f4b474ea857bf09eca1ea2e2372953b83",
     "21dffeba0d3fae032d53b607d838141d58aea2e826a0a44e803d9ae73e260645",
     # MediaTek VNDK libstagefright_foundation (lib, lib64) and XGIMI's audio policy (stock, Lumen copy):
-    # z9x_blobs files of public images (release/ota/image/blobs_allow.txt), never in git
+    # lumen_blobs files of public images (release/ota/image/blobs_allow.txt), never in git
     "d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727",
     "8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c",
     "19b9d27d55ddef1408094b2ea7d09d0b73462aac992ed42ce89512797f312cbe",

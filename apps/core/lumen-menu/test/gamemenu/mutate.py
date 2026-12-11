@@ -181,8 +181,8 @@ MUTANTS = [
     ('idle frame path', MOD, '"gamemenu/%s/idle_%02d.webp"', '"gamemenu/%s/idle_%d.webp"'),
     ('frame player off frameAt', VIEW, 'int f = GmModel.frameAt(now - t0);', 'int f = (int) ((now - t0) / 40 % 30);'),
     ('frames loaded for computers', VIEW, '            if (!GmModel.isConsole(theme)) return;\n', ''),
-    ('one loader thread per menu', VIEW, 'if (sLoader == null) sLoader = SafeHandler.newThread("z9x-gm-frames");',
-     'sLoader = SafeHandler.newThread("z9x-gm-frames");'),
+    ('one loader thread per menu', VIEW, 'if (sLoader == null) sLoader = SafeHandler.newThread("lumen-gm-frames");',
+     'sLoader = SafeHandler.newThread("lumen-gm-frames");'),
     # ---- timers
     ('first auto hide 10 s', MOD, 'return first ? 30_000 : 10_000;', 'return 10_000;'),
     ('frame counter shows 0 Hz', MOD, 'if (frameRateCenti <= 0 || frameRateCenti > 50000) return -1;', ''),

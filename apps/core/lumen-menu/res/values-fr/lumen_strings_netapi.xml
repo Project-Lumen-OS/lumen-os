@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Code d’association %1$s. Adresse %2$s</string>
     <string name="lumen_m_netapi_code_toast">Code d’association du contrôle réseau : %1$s</string>
     <string name="lumen_m_netapi_paired">Contrôle réseau : %1$s est associé</string>
+    <string name="lumen_m_netapi_paired_link">Contrôle réseau : %1$s est associé, son jeton fonctionne aussi dans les liens</string>
 </resources>

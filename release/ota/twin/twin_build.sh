@@ -7,21 +7,21 @@
 #   bash release/ota/twin/twin_build.sh --dump DIR --system IMG --blobs IMG --gapps IMG --out DIR
 #     --dump    the stock dump (super.img, misc.img, the static *_a.img / *_b.img and their *.sha256); only read
 #     --system  the Lumen release system image that slot a runs (erofs)
-#     --blobs   the z9x_blobs_a image; --gapps the z9x_gapps_a image (any file system: update_engine never reads
+#     --blobs   the lumen_blobs_a image; --gapps the lumen_gapps_addon_a image (any file system: update_engine never reads
 #               them, they only keep their extents, research/OTA_TWIN.md D3)
 #     --out     the twin folder (made here; refused inside --dump)
 # It
 # 1. checks every dump file it reads against its .sha256 (before and after, so the dump is proven unchanged);
 # 2. copies dump/super.img to OUT/super_twin.img and applies the installer's fastbootd steps to the copy with
 #    twin_lp.py install, in the order of installer/lumen-install.sh 'flash' and the gapps step:
-#    create-logical-partition z9x_blobs_a + flash, resize + flash system_a, create-logical-partition z9x_gapps_a +
+#    create-logical-partition lumen_blobs_a + flash, resize + flash system_a, create-logical-partition lumen_gapps_addon_a +
 #    flash (fastbootd creates in the group "default", system/core/fastboot/device/commands.cpp CreatePartitionHandler;
 #    liblp allocates first fit, so the result is the device's layout after that sequence, not lpmake's packing).
 #    vendor_a, product_a and system_ext_a stay the stock bytes in place (the installer keeps them: KEEP of
 #    installer/lib/devices.conf);
 # 3. checks the result twice: twin_lp.py verify (every written partition holds its image, the kept ones equal the
-#    dump's), and the AOSP lpunpack (it parses the metadata twin_lp.py wrote and its system_a, z9x_blobs_a and
-#    z9x_gapps_a must equal the inputs);
+#    dump's), and the AOSP lpunpack (it parses the metadata twin_lp.py wrote and its system_a, lumen_blobs_a and
+#    lumen_gapps_addon_a must equal the inputs);
 # 4. links every static slot pair of the dump (NAME_a.img + NAME_b.img) read only into OUT/static, except vbmeta:
 #    OUT/static/vbmeta_{a,b}.img are the dump's vbmeta_a with the AVB flags 3 (verity and verification off), what
 #    the installer's one-time step 'fastboot --disable-verity --disable-verification --slot=all flash vbmeta' leaves
@@ -80,20 +80,20 @@ echo "== stock super (dump)"
 python3 -B "$HERE/twin_lp.py" show "$DUMP/super.img"
 echo "== installer steps on the copy"
 python3 -B "$HERE/twin_lp.py" install "$OUT/super_twin.img" \
-  "create:z9x_blobs_a=$BLOBS" "flash:system_a=$SYS" "create:z9x_gapps_a=$GAPPS"
+  "create:lumen_blobs_a=$BLOBS" "flash:system_a=$SYS" "create:lumen_gapps_addon_a=$GAPPS"
 echo "== twin_lp.py verify"
-python3 -B "$HERE/twin_lp.py" verify "$OUT/super_twin.img" "system_a=$SYS" "z9x_blobs_a=$BLOBS" "z9x_gapps_a=$GAPPS"
+python3 -B "$HERE/twin_lp.py" verify "$OUT/super_twin.img" "system_a=$SYS" "lumen_blobs_a=$BLOBS" "lumen_gapps_addon_a=$GAPPS"
 U=$OUT/unpack
 rm -rf "$U"; mkdir -p "$U"
-"$LPUNPACK" -p system_a -p z9x_blobs_a -p z9x_gapps_a -p vendor_a -p product_a -p system_ext_a "$OUT/super_twin.img" "$U" > /dev/null
+"$LPUNPACK" -p system_a -p lumen_blobs_a -p lumen_gapps_addon_a -p vendor_a -p product_a -p system_ext_a "$OUT/super_twin.img" "$U" > /dev/null
 mkdir -p "$U/stock"
 "$LPUNPACK" -p vendor_a -p product_a -p system_ext_a "$DUMP/super.img" "$U/stock" > /dev/null
-cmp "$U/system_a.img" "$SYS" && cmp "$U/z9x_blobs_a.img" "$BLOBS" && cmp "$U/z9x_gapps_a.img" "$GAPPS" \
+cmp "$U/system_a.img" "$SYS" && cmp "$U/lumen_blobs_a.img" "$BLOBS" && cmp "$U/lumen_gapps_addon_a.img" "$GAPPS" \
   || die "lpunpack of the twin differs from the inputs"
 for p in vendor_a product_a system_ext_a; do
   cmp "$U/$p.img" "$U/stock/$p.img" || die "lpunpack: $p of the twin differs from the stock super's"
 done
-echo "lpunpack (AOSP liblp): the twin's metadata parses; system_a, z9x_blobs_a, z9x_gapps_a equal the inputs; vendor_a, product_a, system_ext_a equal the stock super's"
+echo "lpunpack (AOSP liblp): the twin's metadata parses; system_a, lumen_blobs_a, lumen_gapps_addon_a equal the inputs; vendor_a, product_a, system_ext_a equal the stock super's"
 rm -rf "$U"
 
 S=$OUT/static

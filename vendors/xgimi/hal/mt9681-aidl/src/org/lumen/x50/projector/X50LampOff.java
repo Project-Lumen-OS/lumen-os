@@ -89,10 +89,10 @@ final class X50LampOff implements LampOff.Light {
      * stock picture mute of TITAN 1.3.38 PJLinkServer (AVMT 11 / 10), one call each way on the session's own thread; the
      * user's Turn off screen ({@link LampOff#isOff}) holds it off.
      */
-    static org.lumen.aipq.BlackFrameRun.Light blackFrameLight(Context c) {
+    static X50CoreLight.Off blackFrameLight(Context c) {
         LampOff user = get(c);
         LightHal hal = sLight.hal;
-        return new org.lumen.aipq.BlackFrameRun.Light() {
+        return new X50CoreLight.Off() {
             @Override public void off() throws Exception { hal.setScreen(false); }
 
             @Override public void on() throws Exception { hal.setScreen(true); }

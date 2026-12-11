@@ -10,7 +10,7 @@ Subcommands (every one exits non-zero with 'ERROR ...' lines on a failure):
   maxui APK MIN_WIDTH          the framework RRO (LumenFrameworkOverlay.apk) sets
                                integer/config_maxUiWidth, once, default config, a plain integer
                                >= MIN_WIDTH (UI resolution 4K: the model's input check while
-                               ro.z9x.uires.allow=1); read tool-free and, when an aapt2 is found,
+                               ro.lumen.uires.allow=1); read tool-free and, when an aapt2 is found,
                                cross-checked with 'aapt2 dump resources'
   base BASE_TAR REMOVE...      the base tar has every path this build relies on, nothing it adds (the lists in
                                $BASE_SPEC; a REMOVE word @FILE is the paths of FILE)
@@ -255,7 +255,7 @@ def check_airplay(p, m):
 # TvFrameworkOverlay (com.android.tv.overlay.framework) sets config_maxUiWidth 1920, and WindowManager
 # (DisplayContent.updateBaseDisplayMetrics / setForcedSize) clamps the base and any forced width to it:
 # the 4K start of lumen-1.0.1-20261009d ran WM at 1920x1080 over a 3840x2160 display and fell back
-# (devices/g0082/image/z9x_uires/README.md, "Why"). Our framework RRO (priority 2000, above TvFrameworkOverlay and
+# (devices/g0082/image/lumen_uires/README.md, "Why"). Our framework RRO (priority 2000, above TvFrameworkOverlay and
 # the Lineage product RRO) must lift it to at least the 4K mode's width.
 def find_aapt2():
     """An aapt2 for the cross-check, or None: $AAPT2, $BUILD_TOOLS, the Mac SDK (build_apk.sh's 36.0.0
@@ -442,7 +442,7 @@ def cmd_base(base, removes):
     for k in ('ro.build.display.id', 'ro.build.version.incremental'):
         if len(re.findall(r'^%s=' % re.escape(k), sp, re.M)) != 1:
             err('system/build.prop: expected exactly one %s line' % k)
-    for k in ('ro.z9x.', 'ro.lumen.', 'ro.product.ab_ota_partitions'):
+    for k in ('ro.lumen.', 'ro.lumen.', 'ro.product.ab_ota_partitions'):
         if re.search(r'^%s' % re.escape(k), sp, re.M):
             err('system/build.prop already sets %s*' % k)
     if 'LINEAGE_DISPLAY_PROP_FILE' in env:

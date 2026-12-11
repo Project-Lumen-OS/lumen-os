@@ -86,6 +86,9 @@ public final class SignalPanel {
 
     private SignalPanel() {}
 
+    /** The family's reader this panel shows (Lumen Core's capability of the same values), null before install or none. */
+    public static SignalReader reader() { return sReader; }
+
     /**
      * App start, once: the model's reader (null = no panel on this model) and the menu's words for the rows the panel
      * shares with the menu (lumen-menu MenuSignalText).

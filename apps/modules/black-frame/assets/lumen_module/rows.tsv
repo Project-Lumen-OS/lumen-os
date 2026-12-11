@@ -1,0 +1,4 @@
+# Turn off light on black frames (apps/modules/black-frame): the menu row of the model profile this module serves
+# (grammar: apps/core/lumen-module-api ModuleRows). The row keeps its place on the Picture page; its value is the
+# projector's.
+serves	picture.black_frame

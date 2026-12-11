@@ -7,7 +7,7 @@ go through update_engine. One program: one payload builder, one finisher, one ST
     make_ota.py [--device CODENAME [--root DIR]] finish ...      insert the Mac's signatures, write the package
 
 Which model, which rules (docs/architecture/OTA_CLIENT.md):
-- no --device: the Z9X (g0082, no ota.conf; tools/devices/ota.py calls it so). Props ro.z9x.*, --super-group and
+- no --device: the Z9X (g0082, no ota.conf; tools/devices/ota.py calls it so). Props ro.lumen.*, --super-group and
   --timestamp on the command line, the certificate by --cert, the private / clean-delta variants and the editions
   (section Z9X);
 - --device CODENAME (--device and --root may also follow the subcommand: tools/devices/ota.py passes them there): a
@@ -45,8 +45,8 @@ must be 0-byte placeholders, NEVER_PUBLIC paths absent). An image that carries a
 PRIVATE image: refused unless --private is given; then every output is named lumen-os-<ver>-PRIVATE-... and ota.json
 carries "variant": "private", which make_manifest.py, verify_manifest.py, sign_payload.py (without --private) and
 check_release_assets.py refuse. Since 1.0.1 the release builds the clean image (today tools/build/build.py self g0082).
-Editions (docs/NOGMS_PLAN.md section 7): a delta between images that differ in ro.z9x.variant, ro.z9x.gms or the file
-name of ro.z9x.ota.manifest_url is refused. ota.json records "edition" (gms | nogms: ro.z9x.gms=0) and
+Editions (docs/NOGMS_PLAN.md section 7): a delta between images that differ in ro.lumen.variant, ro.lumen.gms or the file
+name of ro.lumen.ota.manifest_url is refused. ota.json records "edition" (gms | nogms: ro.lumen.gms=0) and
 "manifest_file"; 'finish' writes lumen-edition=gms|nogms into META-INF/com/android/metadata, and a package name
 contains -nogms- if and only if the edition is nogms (default name lumen-os-<ver>-nogms-<type>-ota.zip).
 --clean-delta (a delta between two private images, e.g. 1.0 -> 1.0.0 for the owner's projector): "variant":
@@ -150,7 +150,7 @@ def build_payload(out, new, old, dpi_text, ts, threads, sig_size, xor=False):
     open(dpi, "w").write(dpi_text)
     unsigned = os.path.join(out, "payload.unsigned.bin")
     # --is_partial_update is not optional: a non-partial payload makes libsnapshot delete every target-slot
-    # partition it does not list, z9x_blobs_<target> included (public images: no sound, no secure video
+    # partition it does not list, lumen_blobs_<target> included (public images: no sound, no secure video
     # after the update); sign_payload.py refuses a payload without it
     cmd = [dg, "--out_file=" + unsigned, "--partition_names=system", "--new_partitions=" + new,
            "--is_partial_update=true", "--dynamic_partition_info_file=" + dpi,
@@ -230,8 +230,8 @@ def need_files(d):
 # ------------------------------------------------------------------ the Z9X (no ota.conf)
 def edition_of(props):
     """(variant, edition, manifest file name) of an image's product build.prop."""
-    return (props.get("ro.z9x.variant", "private"), "nogms" if props.get("ro.z9x.gms") == "0" else "gms",
-            os.path.basename(props.get("ro.z9x.ota.manifest_url", "")))
+    return (props.get("ro.lumen.variant", "private"), "nogms" if props.get("ro.lumen.gms") == "0" else "gms",
+            os.path.basename(props.get("ro.lumen.ota.manifest_url", "")))
 
 
 def blob_scan(img):

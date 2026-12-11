@@ -15,15 +15,15 @@
 # models of the recipe keep the values of the 1.0.9 image's two Z9X RROs from this tree's build: the framework values
 # in LumenPowerOverlay, the TvSettings RRO as LumenTvSettingsOverlay. A model without the XGIMI layer (JMGO KD11CN) adds its own data rows
 # through model_steps.tsv / model_verify.tsv.
-xgimi	need	base.sha256	arm64_debloat.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	lumen_netadb_logsize.rc	verify.py	verify.tsv	hal_apps.json	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	x50_blobs_allow.txt	z9x_gapps.sh	lumen_nui.rc	x50_apk_check.py	x50_kconfig.py	x50_power_keys.py	x50_perm_pkgs.py	apkinfo.py	x50_diag.py	lumen_dsu_install.rc	lumen_dsu_install.sh	x50-projector.xml	first_start_prop.txt	vendor_log_prop.txt	first_start.py	first_boot.rc	bootanimation.zip	bootanim_check.py	base_fixes.py	patches.tsv
-!xgimi	need	base.sha256	arm64_debloat.txt	{PROPF}	{MPROPF}	{VPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	z9x_gapps.sh	apkinfo.py	model_steps.tsv	model_verify.tsv	first_boot.rc
+xgimi	need	base.sha256	arm64_debloat.txt	{PROPF}	{MPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	lumen_netadb_logsize.rc	verify.py	verify.tsv	hal_apps.json	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	x50_blobs_allow.txt	lumen_gapps_addon.sh	lumen_nui.rc	x50_apk_check.py	x50_kconfig.py	x50_power_keys.py	x50_perm_pkgs.py	apkinfo.py	x50_diag.py	lumen_dsu_install.rc	lumen_dsu_install.sh	x50-projector.xml	first_start_prop.txt	vendor_log_prop.txt	first_start.py	first_boot.rc	bootanimation.zip	bootanim_check.py	base_fixes.py	patches.tsv
+!xgimi	need	base.sha256	arm64_debloat.txt	{PROPF}	{MPROPF}	{VPROPF}	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	lumen_gapps_addon.sh	apkinfo.py	model_steps.tsv	model_verify.tsv	first_boot.rc
 # the files of the XGIMI arm64 layer (every model of the recipe) and the Z9X blobs allow-list the image check reads
-*	need	arm64_layer.tsv	arm64_layer_verify.tsv	lumen_compat.rc	lumen_adb_net.rc	lumen_bootinfo.rc	lumen_diag.rc	lumen_swappiness.rc	lumen_trapezoid.rc	z9x_gapps.rc	lumen_bootinfo.sh	lumen_diag.sh	lumen_uires.sh	init.lineage.atv.scaling.rc	gapps_allow.txt	z9x-gapps-sysconfig.xml	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	airplay-default-permissions.xml	always_on.rc	sysconfig-nogms.xml	blobs_allow.txt
+*	need	arm64_layer.tsv	arm64_layer_verify.tsv	lumen_compat.rc	lumen_adb_net.rc	lumen_bootinfo.rc	lumen_diag.rc	lumen_swappiness.rc	lumen_trapezoid.rc	lumen_gapps_addon.rc	lumen_bootinfo.sh	lumen_diag.sh	lumen_uires.sh	init.lineage.atv.scaling.rc	gapps_allow.txt	lumen-gapps-addon-sysconfig.xml	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	airplay-default-permissions.xml	always_on.rc	sysconfig-nogms.xml	blobs_allow.txt
 *	need	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3839.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc
 xgimi	need	stage/LumenEyeGuard.apk	stage/LumenPowerOverlay.apk	stage/LumenDsuInstall.apk	stage/LumenProjector.apk	stage/LumenTvSettingsOverlay.apk
 # Lumen's own apps of every model (no capability): this tree's build, and the files they bring
 *	need	check_privapp.py	apkinfo.py
-*	need	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenModuleDynamicLight.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py
+*	need	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenModuleDynamicLight.apk	stage/LumenModuleBlackFrame.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py
 ota	need	lumen_ota.sh	lumen_ota.rc	lumen_update_verifier.rc	ota_gate.conf	otacerts.zip	z9x-updater-default-permissions.xml	stage/LumenUpdater.apk
 # the update client of a model with updates (build.conf derive=ota:pub): the neutral gate, its X50 data, the model's
 # OTA certificates (tools/devices/ota/make_otacerts.py), the default permission file of org.lumen.updater
@@ -73,14 +73,14 @@ xgimi,test,!image	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logs
 # the shared boot animation with that sound over the LineageOS one, as the Z9X, RS 20 and HB recipes ship it
 !image	place	bootanimation.zip	{sys}/product/media/bootanimation.zip	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_nui.rc	{sys}/etc/init/lumen_nui.rc	0644	0	0	{LABEL}
-!image	place	lumen_blobs.sh	{sys}/etc/z9x/lumen_blobs.sh	0755	0	0	{LABEL}
-# the Google services add-on reader of every model (tools/ota/image/z9x_gapps.sh, as the
+!image	place	lumen_blobs.sh	{sys}/etc/lumen/lumen_blobs.sh	0755	0	0	{LABEL}
+# the Google services add-on reader of every model (tools/ota/image/lumen_gapps_addon.sh, as the
 # Z9X, HB and RS 20 ship it): it mounts the add-on the install from Lumen OS Live writes when the user says yes to
 # Google services, and it sets the one signal sys.lumen.gapps the Google sign-in helper starts on (the 1.0.9 copy
-# says it only as sys.z9x.gapps)
-!image	place	z9x_gapps.sh	{sys}/etc/z9x/z9x_gapps.sh	0755	0	0	{LABEL}
-!image	place	blobs.conf	{sys}/etc/z9x/blobs.conf	0644	0	0	{LABEL}
-xgimi,!image	place	x50_blobs_allow.txt	{sys}/etc/z9x/x50_blobs_allow.txt	0644	0	0	{LABEL}
+# says it only as sys.lumen.gapps_addon)
+!image	place	lumen_gapps_addon.sh	{sys}/etc/lumen/lumen_gapps_addon.sh	0755	0	0	{LABEL}
+!image	place	blobs.conf	{sys}/etc/lumen/blobs.conf	0644	0	0	{LABEL}
+xgimi,!image	place	x50_blobs_allow.txt	{sys}/etc/lumen/x50_blobs_allow.txt	0644	0	0	{LABEL}
 xgimi,!image	place	-	{sys}/bin/nativeui	0755	0	2000	u:object_r:nativeui_main_exec:s0
 xgimi,!image	place	-	{sys}/lib64/xgimi.hardware.gmpf-V1-ndk.so	0644	0	0	u:object_r:system_lib_file:s0
 # the eye-follow fail-safe (persistent system app), the power keys and their framework RRO
@@ -157,6 +157,10 @@ xgimi,!image	place	stage/LumenDsuInstall.apk	{sys}/priv-app/LumenDsuInstall/Lume
 !image	mkdir	0755	{sys}/app/LumenModuleDynamicLight
 !image	label	{sys}/app/LumenModuleDynamicLight	{LABEL}
 !image	place	stage/LumenModuleDynamicLight.apk	{sys}/app/LumenModuleDynamicLight/LumenModuleDynamicLight.apk	0644	0	0	{LABEL}
+# Turn off light on black frames (apps/modules/black-frame, org.lumen.module.blackframe): the Lumen Store module of the option Full frame to black (beta), preinstalled on every MT9681 model; a plain app, updated by the Store
+!image	mkdir	0755	{sys}/app/LumenModuleBlackFrame
+!image	label	{sys}/app/LumenModuleBlackFrame	{LABEL}
+!image	place	stage/LumenModuleBlackFrame.apk	{sys}/app/LumenModuleBlackFrame/LumenModuleBlackFrame.apk	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.rc	{sys}/etc/init/lumen_dsu_install.rc	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.sh	{sys}/etc/lumen/lumen_dsu_install.sh	0755	0	0	{LABEL}
 # the signal panel's HDMI receiver bridge (apps/core/lumen-signal/image, signal.tsv hdmi_format): a root oneshot that
@@ -165,8 +169,14 @@ xgimi	need	lumen_hdmirx.rc	lumen_hdmirx.sh
 xgimi	sh_n	lumen_hdmirx.sh
 xgimi	line	lumen_hdmirx.rc	service lumen_hdmirx /system/bin/sh /system/etc/lumen/lumen_hdmirx.sh
 xgimi	line	lumen_hdmirx.sh	HELP=help
+xgimi	need	lumen_edid.rc	lumen_edid.sh
+xgimi	sh_n	lumen_edid.sh
+xgimi	line	lumen_edid.rc	service lumen_edid /system/bin/sh /system/etc/lumen/lumen_edid.sh
+xgimi	line	lumen_edid.sh	LIST=$D/bound.txt
 xgimi,!image	place	lumen_hdmirx.rc	{sys}/etc/init/lumen_hdmirx.rc	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_hdmirx.sh	{sys}/etc/lumen/lumen_hdmirx.sh	0755	0	0	{LABEL}
+xgimi,!image	place	lumen_edid.rc	{sys}/etc/init/lumen_edid.rc	0644	0	0	{LABEL}
+xgimi,!image	place	lumen_edid.sh	{sys}/etc/lumen/lumen_edid.sh	0755	0	0	{LABEL}
 # the user's XGIMI picture settings in Lumen OS Live (vendors/xgimi/image/lumen_carry.sh, the copy Lumen OS Live's
 # app makes on the XGIMI system): loaded at post-fs-data before the vendor opens its picture store
 xgimi	need	lumen_carry.rc	lumen_carry.sh
@@ -183,6 +193,12 @@ xgimi	line	lumen_wbtable.rc	    exec u:r:su:s0 root root -- /system/bin/sh /syst
 xgimi	line	lumen_wbtable.sh	OUT=$R/dev/lumen_wb
 xgimi,!image	place	lumen_wbtable.rc	{sys}/etc/init/lumen_wbtable.rc	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_wbtable.sh	{sys}/etc/lumen/lumen_wbtable.sh	0755	0	0	{LABEL}
+# the frame capture's SELinux rules (vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil): the projector app
+# (system_app) may call MediaTek's VSS capture HAL and the HAL may use the graphics allocator's buffer; appended to the
+# base's product policy, which init compiles with the vendor's at every boot (an optional block: a vendor without the
+# HAL drops it); no effect while the bootloader boots permissive
+xgimi	need	lumen_vss_capture.cil
+xgimi,!image	append	lumen_vss_capture.cil	{sys}/product/etc/selinux/product_sepolicy.cil
 # the problem report log helper of every image (apps/core/lumen-report/image, staged for every device by
 # tools/build/build.py COMMON_FILES): a root oneshot that hands the report app the scrubbed system log without a dialog
 *	need	lumen_report.rc	lumen_report.sh
@@ -191,6 +207,13 @@ xgimi,!image	place	lumen_wbtable.sh	{sys}/etc/lumen/lumen_wbtable.sh	0755	0	0	{L
 *	line	lumen_report.sh	HOSTS="org.lumen.projector org.lumen.x50.projector"
 !image	place	lumen_report.rc	{sys}/etc/init/lumen_report.rc	0644	0	0	{LABEL}
 !image	place	lumen_report.sh	{sys}/etc/lumen/lumen_report.sh	0755	0	0	{LABEL}
+# the move of a unit's saved state from the names of images before the round 2 rename (tools/build/build.py MIGRATE)
+*	need	lumen_migrate.rc	lumen_migrate.sh	lumen_legacy_names.tsv
+*	sh_n	lumen_migrate.sh
+*	line	lumen_migrate.rc	exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_migrate.sh
+!image	place	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc	0644	0	0	{LABEL}
+!image	place	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh	0755	0	0	{LABEL}
+!image	place	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv	0644	0	0	{LABEL}
 # the Google sign-in helper of every image (tools/build/gmsprops.py, devices/_image/gmsprops): the 32-bit library for
 # the 32-bit zygote, the arm64 library and init helper, its rc and data file, each build checked against its pin. It
 # acts while Google services are there: sys.lumen.gapps of the add-on reader above (the user's yes to Google services
@@ -235,8 +258,8 @@ xgimi,!image	place	x50-projector.xml	{sys}/product/etc/default-permissions/x50-p
 !image	run_root	check_privapp.py	{sys}	>privapp_stage.log
 xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
 !xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	vpropf={VPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
-xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,arm64_debloat.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,lumen_netadb_logsize.rc,verify.py,verify.tsv,hal_apps.json,lumen_blobs.sh,lumen_blobs.rc,blobs.conf,x50_blobs_allow.txt,z9x_gapps.sh,lumen_nui.rc,x50_apk_check.py,x50_kconfig.py,x50_power_keys.py,x50_perm_pkgs.py,apkinfo.py,x50_diag.py,lumen_dsu_install.rc,lumen_dsu_install.sh,lumen_hdmirx.rc,lumen_hdmirx.sh,x50-projector.xml,first_start_prop.txt,vendor_log_prop.txt,first_start.py,first_boot.rc,stage/LumenEyeGuard.apk,stage/LumenPowerOverlay.apk,stage/LumenDsuInstall.apk,stage/LumenProjector.apk,stage/LumenHome.apk,stage/LumenSetup.apk,stage/LumenTvInput.apk,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	kernel=boot_a,boot_b {BOOT_SHA} CONFIG_USERFAULTFD=y	art_gc=@first({t}/verify_stage.log,verify: ART )	blobs_set=@first(x50_blobs_allow.txt,set=)	app=system/app/LumenEyeGuard/LumenEyeGuard.apk @sha(stage/LumenEyeGuard.apk)	overlay=system/product/overlay/LumenPowerOverlay.apk @sha(stage/LumenPowerOverlay.apk)	dsu_install=system/priv-app/LumenDsuInstall/LumenDsuInstall.apk @sha(stage/LumenDsuInstall.apk)	menu=system/priv-app/LumenProjector/LumenProjector.apk @sha(stage/LumenProjector.apk)	home=system/priv-app/LumenHome/LumenHome.apk @sha(stage/LumenHome.apk)	setup=system/priv-app/LumenSetup/LumenSetup.apk @sha(stage/LumenSetup.apk)	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	tvinput=system/app/LumenTvInput/LumenTvInput.apk @sha(stage/LumenTvInput.apk)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
-!xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,arm64_debloat.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,verify.py,verify.tsv,lumen_blobs.sh,lumen_blobs.rc,blobs.conf,z9x_gapps.sh,apkinfo.py,model_steps.tsv,model_verify.tsv,first_start_prop.txt,first_boot.rc,first_start.py,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	art_gc=@first({t}/verify_stage.log,verify: ART )	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
+xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,arm64_debloat.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,lumen_netadb_logsize.rc,verify.py,verify.tsv,hal_apps.json,lumen_blobs.sh,lumen_blobs.rc,blobs.conf,x50_blobs_allow.txt,lumen_gapps_addon.sh,lumen_nui.rc,x50_apk_check.py,x50_kconfig.py,x50_power_keys.py,x50_perm_pkgs.py,apkinfo.py,x50_diag.py,lumen_dsu_install.rc,lumen_dsu_install.sh,lumen_hdmirx.rc,lumen_hdmirx.sh,lumen_edid.rc,lumen_edid.sh,x50-projector.xml,first_start_prop.txt,vendor_log_prop.txt,first_start.py,first_boot.rc,stage/LumenEyeGuard.apk,stage/LumenPowerOverlay.apk,stage/LumenDsuInstall.apk,stage/LumenProjector.apk,stage/LumenHome.apk,stage/LumenSetup.apk,stage/LumenTvInput.apk,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	kernel=boot_a,boot_b {BOOT_SHA} CONFIG_USERFAULTFD=y	art_gc=@first({t}/verify_stage.log,verify: ART )	blobs_set=@first(x50_blobs_allow.txt,set=)	app=system/app/LumenEyeGuard/LumenEyeGuard.apk @sha(stage/LumenEyeGuard.apk)	overlay=system/product/overlay/LumenPowerOverlay.apk @sha(stage/LumenPowerOverlay.apk)	dsu_install=system/priv-app/LumenDsuInstall/LumenDsuInstall.apk @sha(stage/LumenDsuInstall.apk)	menu=system/priv-app/LumenProjector/LumenProjector.apk @sha(stage/LumenProjector.apk)	home=system/priv-app/LumenHome/LumenHome.apk @sha(stage/LumenHome.apk)	setup=system/priv-app/LumenSetup/LumenSetup.apk @sha(stage/LumenSetup.apk)	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	tvinput=system/app/LumenTvInput/LumenTvInput.apk @sha(stage/LumenTvInput.apk)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
+!xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,arm64_debloat.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,verify.py,verify.tsv,lumen_blobs.sh,lumen_blobs.rc,blobs.conf,lumen_gapps_addon.sh,apkinfo.py,model_steps.tsv,model_verify.tsv,first_start_prop.txt,first_boot.rc,first_start.py,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	art_gc=@first({t}/verify_stage.log,verify: ART )	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
 !image	echo	stage: OK {t}/STAGE_INFO.txt
 stage	stop
 # the image: 4 KiB blocks, lz4hc, no inline data (erofs_kcheck.py), one time for every file, a UUID from TAG,
@@ -256,7 +279,7 @@ stage	stop
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
 xgimi	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify.log
 !xgimi	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	vpropf={VPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify.log
-# group_oem_a holds 4613734400 bytes; the system stays under 2.5 GB with room for z9x_blobs and z9x_gapps
+# group_oem_a holds 4613734400 bytes; the system stays under 2.5 GB with room for lumen_blobs and lumen_gapps_addon
 *	budget	2500000000
 *	sha256
 *	info	BUILD_INFO.txt	@file({t}/STAGE_INFO.txt)	image=system_{tag}.img	size={size}	sha256={sha256}	budget=2500000000	source_date_epoch={ts}	uuid={uuid}	mkfs={pack_tool}/mkfs.erofs -b4096 -zlz4hc -E noinline_data

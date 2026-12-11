@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">Низька затримка</string>
     <string name="game_hfr_consoles">120 Гц для консолей</string>
     <string name="game_unavailable">Ігрові налаштування недоступні на цьому вході</string>
+    <string name="game_picture_lag">У цьому режимі зображення ігрова обробка вимкнена, тому затримка введення більша. Для найменшої затримки виберіть ігрове зображення в ігровому меню.</string>
 </resources>

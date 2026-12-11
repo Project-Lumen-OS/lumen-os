@@ -11,7 +11,7 @@
 #   stick -Path E:\ | gapps | gsf | status | reset. 'flash' writes system in fastboot mode over the A-to-A
 #   cable, waits for Lumen OS, then asks Android for its factory reset (XGIMI's recovery erases the data).
 #   gapps -Zip FILE: Lumen OS without Google + Google services from YOUR OWN MindTheGapps download (the guide
-#   names the one accepted file), in their own partition z9x_gapps_<slot> (Play 6: lumen_gapps), then the data
+#   names the one accepted file), in their own partition lumen_gapps_addon_<slot> (Play 6: lumen_gapps), then the data
 #   wipe (-KeepData: no wipe). gapps -Remove: takes them out (Z9X also from fastboot mode). gapps: their state.
 #   -Blobs: published default partition; the maintainer's PRIVATE image needs -Blobs embedded.
 #   -NoBlobs: a public image without the codec and audio files (skips 'blobs': NO SOUND, no protected video).
@@ -27,7 +27,7 @@
 #   -ErofsUtils DIR: mkfs.erofs.exe, fsck.erofs.exe, dump.erofs.exe of erofs-utils 1.9.4 in DIR instead of
 #   tools\erofs-utils (the image built must still be bit for bit the checked one, lib\gapps_images.txt).
 #
-# Writes only system_<slot>, z9x_blobs_<slot>, z9x_gapps_<slot> (-GappsZip: create/resize/flash of the erofs image
+# Writes only system_<slot>, lumen_blobs_<slot>, lumen_gapps_addon_<slot> (-GappsZip: create/resize/flash of the erofs image
 # built here; 'gapps': create/resize/format/delete, filled over adb root), and formats userdata/metadata/cache. Deletes only *-cow
 # leftovers and XGIMI's unused product_<slot>/system_ext_<slot>. NEVER vbmeta (your manual step), boot, vendor,
 # persist, xgimi*, misc, frp, the other slot; never 'fastboot -w' or 'fastboot erase'.
@@ -46,18 +46,18 @@
 # the projector's USB port, plugged in when the installer asks. Commands: (none) = check, backup (asked), vbmeta
 # (asked), blobs, flash, continued where it stopped | check (read only) | backup | vbmeta (shows the one manual step:
 # Google's vbmeta.img, both slots; never run by the installer) | blobs (the MediaTek / XGIMI files of the profile's
-# allow-list, from YOUR projector's own system) | flash (one fastbootd visit: z9x_blobs_<slot>, system_<slot>, then
+# allow-list, from YOUR projector's own system) | flash (one fastbootd visit: lumen_blobs_<slot>, system_<slot>, then
 # 'fastboot format' of userdata and metadata with the file system of the projector's stock fstab: ext4 on the HB,
 # f2fs (userdata with casefold and projid) on the X50, the profile's WIPE_FS; the full data wipe; no -KeepData) | verify (after the setup, with
 # debugging on again) | gapps -Zip FILE (a profile with GAPPS_ALLOW: the Google services add-on image built on this computer, erofs,
-# written into z9x_gapps_<slot> in one fastbootd visit, then the format of userdata and metadata) | gapps -Remove |
+# written into lumen_gapps_addon_<slot> in one fastbootd visit, then the format of userdata and metadata) | gapps -Remove |
 # gapps (its state) | gsf (the GSF ID, adb root) | status | reset (-Device ID reset forgets only that projector's
 # progress). -GappsZip FILE with the full install: the same add-on in the install's own visit, after system and before
-# the wipe. It writes only system_<slot> and z9x_blobs_<slot> (create, resize, flash) of the running slot (a or b, the
-# one fastbootd reports) when the profile's SLOTS has it, z9x_gapps_<slot> of that slot (create, resize, flash,
+# the wipe. It writes only system_<slot> and lumen_blobs_<slot> (create, resize, flash) of the running slot (a or b, the
+# one fastbootd reports) when the profile's SLOTS has it, lumen_gapps_addon_<slot> of that slot (create, resize, flash,
 # delete; only with GAPPS_ALLOW), and formats userdata and metadata, only while no update is staged or merging
 # (snapshot-update-status none). Never vbmeta, boot, vendor, the KEEP partitions, the other
-# slot, --slot, set_active, a delete of anything but z9x_gapps_<slot>, erase or -w (Fb-Allowed). stick: not yet.
+# slot, --slot, set_active, a delete of anything but lumen_gapps_addon_<slot>, erase or -w (Fb-Allowed). stick: not yet.
 param([string]$Command = "", [string]$Image = "", [string]$Serial = "", [switch]$KeepData,
       [string]$Wipe = "format", [string]$Lang = "", [string]$Blobs = "", [switch]$NoBlobs, [switch]$UnsignedImage,
       [string]$Zip = "", [switch]$Remove, [string]$Ip = "", [string]$Device = "", [string]$Path = "",
@@ -407,15 +407,15 @@ function Fb-Allowed($act, $part) {
     if ("${act}:$part" -ceq "flash:misc" -and $script:P6BcbOk) { return $true }
     return (@("flash:system", "create:lumen_gapps", "resize:lumen_gapps", "delete:lumen_gapps") -ccontains "${act}:$part")
   }
-  # FLOW=ab-fastbootd: system and z9x_blobs of the slot Abf-Fbd-Check found running ($script:AbfS, one of SLOTS), the
-  # Google services add-on z9x_gapps of that slot when the profile has GAPPS_ALLOW, the format of userdata and
+  # FLOW=ab-fastbootd: system and lumen_blobs of the slot Abf-Fbd-Check found running ($script:AbfS, one of SLOTS), the
+  # Google services add-on lumen_gapps_addon of that slot when the profile has GAPPS_ALLOW, the format of userdata and
   # metadata when WIPE_PARTS names them, and the delete of a *-cow leftover of a finished update of that slot
   # (Cow-Leftover, lib\cow_rules.conf). No erase, vbmeta, KEEP partition or other slot.
   if ($script:Prof["FLOW"] -ceq "ab-fastbootd") {
     $sx = $script:AbfS
     if (-not $sx -or (@("$($script:Prof['SLOTS'])" -split " ") -cnotcontains $sx.TrimStart('_'))) { return $false }
-    if (@("flash:system$sx", "create:z9x_blobs$sx", "resize:z9x_blobs$sx", "flash:z9x_blobs$sx") -ccontains "${act}:$part") { return $true }
-    if ($script:Prof["GAPPS_ALLOW"] -and (@("create:z9x_gapps$sx", "resize:z9x_gapps$sx", "flash:z9x_gapps$sx", "delete:z9x_gapps$sx") -ccontains "${act}:$part")) { return $true }
+    if (@("flash:system$sx", "create:lumen_blobs$sx", "resize:lumen_blobs$sx", "flash:lumen_blobs$sx") -ccontains "${act}:$part") { return $true }
+    if ($script:Prof["GAPPS_ALLOW"] -and (@("create:lumen_gapps_addon$sx", "resize:lumen_gapps_addon$sx", "flash:lumen_gapps_addon$sx", "delete:lumen_gapps_addon$sx") -ccontains "${act}:$part")) { return $true }
     # the format: never while an update is staged or merging (the last getvar all)
     if ((@("format:userdata", "format:metadata") -ccontains "${act}:$part") -and (@("$($script:Prof['WIPE_PARTS'])" -split " ") -ccontains $part) -and
         (Gv-Val $script:AbfGv "snapshot-update-status") -ceq "none") { return $true }
@@ -424,8 +424,8 @@ function Fb-Allowed($act, $part) {
     return $false
   }
   $s = State-Get slot
-  $ok = @("flash:system", "flash:z9x_blobs$s", "create:z9x_blobs$s", "resize:z9x_blobs$s",
-          "create:z9x_gapps$s", "resize:z9x_gapps$s", "format:z9x_gapps$s", "delete:z9x_gapps$s", "flash:z9x_gapps$s",
+  $ok = @("flash:system", "flash:lumen_blobs$s", "create:lumen_blobs$s", "resize:lumen_blobs$s",
+          "create:lumen_gapps_addon$s", "resize:lumen_gapps_addon$s", "format:lumen_gapps_addon$s", "delete:lumen_gapps_addon$s", "flash:lumen_gapps_addon$s",
           "delete:product$s", "delete:system_ext$s", "format:userdata", "format:metadata", "format:cache")
   return ($ok -contains "${act}:$part") -or
          ($act -ceq "delete" -and "$part".EndsWith("-cow", [StringComparison]::Ordinal) -and (Cow-Leftover $script:FlashGv $part $s))
@@ -447,7 +447,7 @@ function Fb-Do($act, $part, $arg) {
       elseif ($script:Prof["FLOW"] -ceq "ab-fastbootd") { Fb format:ext4 $part | Out-Host }
       elseif ($part -eq "userdata") { Fb "--fs-options=casefold,projid" format:f2fs userdata | Out-Host }
       elseif ($part -eq "metadata") { Fb format:f2fs metadata | Out-Host }
-      else { Fb format:ext4 $part | Out-Host }  # cache, z9x_gapps_<slot>
+      else { Fb format:ext4 $part | Out-Host }  # cache, lumen_gapps_addon_<slot>
     }
   }
   return ($LASTEXITCODE -eq 0)
@@ -493,7 +493,7 @@ function Image-Owner {
   }
 }
 
-# the edition of the image (1.0.1): 0 = Lumen OS without Google (-nogms- in the name, ro.z9x.gms=0), 1 = with
+# the edition of the image (1.0.1): 0 = Lumen OS without Google (-nogms- in the name, ro.lumen.gms=0), 1 = with
 # Google services. With dump.erofs on this computer the image's own product build.prop must agree.
 function Image-Edition {
   $name = Split-Path -Leaf $script:Image
@@ -501,7 +501,7 @@ function Image-Edition {
   if (Get-Command dump.erofs -ErrorAction SilentlyContinue) {
     $bp = @(& dump.erofs --cat --path=/system/product/etc/build.prop $script:Image 2>$null)
     if ($LASTEXITCODE -eq 0 -and $bp.Count -gt 0) {
-      $p = ($bp | Where-Object { $_ -like "ro.z9x.gms=*" } | Select-Object -Last 1)
+      $p = ($bp | Where-Object { $_ -like "ro.lumen.gms=*" } | Select-Object -Last 1)
       $p = if ($p) { $p.Substring(11).Trim() } else { "" }
       if (($g -eq "0" -and $p -ne "0") -or ($g -eq "1" -and $p -eq "0")) {
         Die (M file_name_image_disagree_about "$name" "$p")
@@ -514,7 +514,7 @@ function Image-Edition {
         $v = ($bp | Where-Object { $_.StartsWith("$lp=", [StringComparison]::Ordinal) } | Select-Object -Last 1)
         if ($v -and $v.Substring($lp.Length + 1).Trim() -ceq $lv) { Die (M image_not_xgimi_z9x_nothing "$(Dev-Name $id)") }
       }
-      $d = ($bp | Where-Object { $_ -like "ro.z9x.device=*" } | Select-Object -Last 1)
+      $d = ($bp | Where-Object { $_ -like "ro.lumen.image_family=*" } | Select-Object -Last 1)
       $d = if ($d) { $d.Substring(14).Trim() } else { "" }
       if ($d -and $d -cne "z9x") { Die (M not_lumen_os_xgimi_z9x "$name" "$d") }
     }
@@ -605,11 +605,11 @@ function Check-Image([switch]$Force) {
 function Check-Device {
   Pick-Device
   $code = Prop ro.boot.xgimi.modelname; $board = Prop ro.boot.hardware
-  $vend = Prop ro.vendor.build.version.incremental; $slot = Prop ro.boot.slot_suffix; $sys = Prop ro.z9x.version
+  $vend = Prop ro.vendor.build.version.incremental; $slot = Prop ro.boot.slot_suffix; $sys = Prop ro.lumen.version
   if ($code -ne $script:Prof["MODEL"] -or $board -ne $script:Prof["BOARD"]) { Die ((M not_xgimi_z9x_model_board "$code" "$board") + (Other-Hint $code $board)) }
   if (@(Abf-List VENDOR_OK) -notcontains $vend) { Die (M xgimi_firmware_not_supported_v6 "$vend") }
   State-Set serial $script:Serial; State-Set slot $slot
-  if ($sys) { $g = Prop ro.z9x.gms; State-Set dev_gms $(if ($g) { $g } else { "1" }) } else { State-Set dev_gms stock }
+  if ($sys) { $g = Prop ro.lumen.gms; State-Set dev_gms $(if ($g) { $g } else { "1" }) } else { State-Set dev_gms stock }
   if (-not $sys) { $sys = M xgimi_stock }
   Ok "XGIMI Z9X $($script:Serial), $(M firmware) $vend, $(M slot) $($slot.TrimStart('_')), $(M system): $sys"
 }
@@ -721,7 +721,7 @@ function Cmd-Blobs {
     $manifest += "$rel $h $((Get-Item $dst).Length)"; $n++
   }
   [IO.File]::WriteAllText((Join-Path $x "MANIFEST"), (($manifest -join "`n") + "`n"))
-  $img = Join-Path $w "z9x_blobs.img"
+  $img = Join-Path $w "lumen_blobs.img"
   Write-Ustar $x $img
   New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
   $out = Join-Path $BackupRoot "blobs-$($script:Serial).img"; Copy-Item $img $out -Force
@@ -812,13 +812,13 @@ function Cmd-Flash {
   if ($p) { Fb reboot | Out-Null; Die (M cow_partition_not_slot $p $S.TrimStart('_')) }
   foreach ($p in (Cow-Parts $gv)) { Say ((M removing_update_leftover) + " $p"); if (-not (Fb-Do delete $p)) { Fb reboot | Out-Null; Die "delete $p" } }
   foreach ($p in @("product$S", "system_ext$S")) { if ($gv -match "partition-size:${p}:") { Say ((M removing_unused_xgimi_partition) + " $p"); $null = Fb-Do delete $p } }
-  if (-not $GappsZip -and $gv -match "partition-size:z9x_gapps${S}:") { Say (M z9x_gapps_google_services_added_2 "$S") }
+  if (-not $GappsZip -and $gv -match "partition-size:lumen_gapps_addon${S}:") { Say (M z9x_gapps_google_services_added_2 "$S") }
   Say (M writing_system_about_40_s)
   if (-not (Fb-Do flash system $script:Image)) { Fb reboot | Out-Null; Die (M system_not_written_projector_still) }
   State-Set step_flash_system done
   if ($blobImg) {
-    if ($gv -match "partition-size:z9x_blobs${S}:") { $null = Fb-Do resize "z9x_blobs$S" $BlobSize } else { $null = Fb-Do create "z9x_blobs$S" $BlobSize }
-    if (Fb-Do flash "z9x_blobs$S" $blobImg) { Ok "z9x_blobs$S" } else { Warn (M codec_audio_files_not_written) }
+    if ($gv -match "partition-size:lumen_blobs${S}:") { $null = Fb-Do resize "lumen_blobs$S" $BlobSize } else { $null = Fb-Do create "lumen_blobs$S" $BlobSize }
+    if (Fb-Do flash "lumen_blobs$S" $blobImg) { Ok "lumen_blobs$S" } else { Warn (M codec_audio_files_not_written) }
   }
   if ($GappsZip) { if (-not (Z9x-Gapps-Write $S)) { State-Set gapps_plan "" } }
   if (-not $KeepData) {
@@ -845,17 +845,17 @@ function Cmd-Verify {
     Start-Sleep 2
   }
   if ((Prop sys.boot_completed) -ne "1") { Warn (M no_usb_connection_started_system_2); return }
-  $nogms = (Prop ro.z9x.gms) -eq "0"
-  $v = Prop ro.z9x.version; if ($v) { Ok ("Lumen OS $v" + $(if ($nogms) { ", " + (M without_google) } else { "" })) } else { Warn "ro.z9x.version" }
-  if ($nogms -and (Prop sys.z9x.gapps) -eq "ok") {
+  $nogms = (Prop ro.lumen.gms) -eq "0"
+  $v = Prop ro.lumen.version; if ($v) { Ok ("Lumen OS $v" + $(if ($nogms) { ", " + (M without_google) } else { "" })) } else { Warn "ro.lumen.version" }
+  if ($nogms -and (Prop sys.lumen.gapps_addon) -eq "ok") {
     Ok (M google_services_added_gapps)
   } elseif ($nogms) {
     $gp = @(Adb shell pm list packages | ForEach-Object { "$_".Trim() -replace "^package:", "" } | Where-Object { $_ -match '^(com\.google\.|com\.mtg\.|com\.android\.vending$)' } | Select-Object -First 3)
     if ($gp.Count -eq 0) { Ok (M no_google_package) } else { Warn ((M google_packages_lumen_os_without) + ": " + ($gp -join " ")) }
   }
-  if ((Prop ro.z9x.keys) -eq "release") { Ok (M release_keys) } else { Warn "ro.z9x.keys" }
+  if ((Prop ro.lumen.keys) -eq "release") { Ok (M release_keys) } else { Warn "ro.lumen.keys" }
   if ((Prop init.svc.gmpf_main) -eq "running") { Ok (M projector_service_running) } else { Warn "gmpf_main" }
-  if ($Blobs -eq "partition") { if ((Prop sys.z9x.blobs) -eq "ok") { Ok "blobs ok" } else { Warn "sys.z9x.blobs=$(Prop sys.z9x.blobs) (no sound / protected video until 'blobs' + 'flash -KeepData')" } }
+  if ($Blobs -eq "partition") { if ((Prop sys.lumen.blobs) -eq "ok") { Ok "blobs ok" } else { Warn "sys.lumen.blobs=$(Prop sys.lumen.blobs) (no sound / protected video until 'blobs' + 'flash -KeepData')" } }
   if ((Test-Path (Join-Path $StateDir "calib_before.txt")) -and (Try-Root)) {
     Calib-Snapshot after
     # XGIMI's own services write these partitions at every start (all five hashes change across a plain reboot),
@@ -886,11 +886,11 @@ function Fbd-Find($secs) {
 
 function Cmd-Gsf {
   Pick-Device
-  if (-not (Prop ro.z9x.version)) { Die (M projector_not_running_lumen_os) }
-  # Lumen OS without Google with the user's add-on ('gapps') has GSF too: the package decides, not ro.z9x.gms
+  if (-not (Prop ro.lumen.version)) { Die (M projector_not_running_lumen_os) }
+  # Lumen OS without Google with the user's add-on ('gapps') has GSF too: the package decides, not ro.lumen.gms
   if (-not ((Adb shell pm path com.google.android.gsf) | Out-String).Trim()) {
     Ok (M lumen_os_has_no_google)
-    if ((Prop ro.z9x.gms) -eq "0") { Say (M add_them_bash_lumen_install) }
+    if ((Prop ro.lumen.gms) -eq "0") { Say (M add_them_bash_lumen_install) }
     return
   }
   Adb root | Out-Null; Start-Sleep 3; Adb wait-for-device | Out-Null
@@ -903,12 +903,12 @@ function Cmd-Gsf {
 
 # gapps (Lumen OS without Google + the user's own Google services; see lumen-install.sh, section 'gapps'):
 # -Zip FILE (only a MindTheGapps zip whose sha256 is in lib\gapps_allow.txt) goes into the logical partition
-# z9x_gapps_<slot>: created / resized and formatted in fastbootd (room in super checked first), filled over
-# adb root by lib\gapps_fill.sh, checked by the image's z9x_gapps.sh, then the data wipe of 'flash' (not with
+# lumen_gapps_addon_<slot>: created / resized and formatted in fastbootd (room in super checked first), filled over
+# adb root by lib\gapps_fill.sh, checked by the image's lumen_gapps_addon.sh, then the data wipe of 'flash' (not with
 # -KeepData; -Wipe factory-reset leaves it to the projector). -Remove deletes the partition (also from fastboot
 # mode, waited for there when the system no longer starts) with the same wipe. 'gapps' alone shows the state.
 $GappsDir = "/data/local/tmp/lumen-gapps"
-# the add-on's allow-list (the same file as the image's /system/etc/z9x/gapps_allow.txt) and the checked add-on images:
+# the add-on's allow-list (the same file as the image's /system/etc/lumen/gapps_allow.txt) and the checked add-on images:
 # the Z9X ones here; a FLOW profile names its own (GAPPS_ALLOW, GAPPS_IMAGES, Load-Profile)
 $script:GappsAllowF = Join-Path $Here "lib\gapps_allow.txt"; $script:GappsAllowRel = "lib\gapps_allow.txt"
 $script:GappsImagesF = Join-Path $Here "lib\gapps_images.txt"; $script:GappsImagesRel = "lib\gapps_images.txt"
@@ -1050,18 +1050,18 @@ function Gapps-Install {
   $name = ("$zl" -split " ")[1]; $part = [int64](Gapps-Field $zl "part"); $mb = [int64][math]::Floor($part / 1MB)
   Ok "$name, sha256 $($zsha.Substring(0,16))..."
   Check-Device
-  $slot = State-Get slot; $p = "z9x_gapps$slot"; $sl = $slot.TrimStart('_')
+  $slot = State-Get slot; $p = "lumen_gapps_addon$slot"; $sl = $slot.TrimStart('_')
   $dg = State-Get dev_gms
   if ($dg -eq "1") { Die (M projector_runs_lumen_os_google_2) }
   if ($dg -ne "0") { Die (M projector_not_run_lumen_os) }
   # the same add-on, on: writing it again would only cost the Google apps their data (one start without them)
-  $have = Prop sys.z9x.gapps
-  if ($have -eq "ok" -and (Prop sys.z9x.gapps.zip) -eq $zsha) {
+  $have = Prop sys.lumen.gapps_addon
+  if ($have -eq "ok" -and (Prop sys.lumen.gapps_addon.zip) -eq $zsha) {
     Ok (M these_google_services_already "$name")
     return
   }
   if (-not (Try-Root)) { Die (M adb_root_not_possible_system) }
-  $al = @((Adb shell cat /system/etc/z9x/gapps_allow.txt) | ForEach-Object { "$_".TrimEnd("`r") })
+  $al = @((Adb shell cat /system/etc/lumen/gapps_allow.txt) | ForEach-Object { "$_".TrimEnd("`r") })
   if (-not ($al | Where-Object { $_ -like "zip=$zsha *" })) { Die (M lumen_os_projector_not_accept) }
   if ($KeepData -or $Wipe -eq "factory-reset") {
     Write-Host (M adding_google_services_slot "$sl" "$p" "$mb" "$name")
@@ -1102,8 +1102,8 @@ function Gapps-Install {
   Say (M copying_google_apps_checking_each "$p")
   $o = Gapps-Sh fill $zsha
   if (-not $o.StartsWith("OK fill ")) { Adb shell rm -rf $GappsDir | Out-Null; Die ((M google_services_were_not_added) + ": " + ($o -replace "^FAIL ", "") + ". " + (M lumen_os_starts_without_them)) }
-  $c = ((Adb shell sh /system/etc/z9x/z9x_gapps.sh check) | Out-String).Trim()
-  Adb shell rm -rf $GappsDir /metadata/z9x_gapps | Out-Null
+  $c = ((Adb shell sh /system/etc/lumen/lumen_gapps_addon.sh check) | Out-String).Trim()
+  Adb shell rm -rf $GappsDir /metadata/lumen_gapps_addon | Out-Null
   if (-not $c.StartsWith("ok: ")) { Die ((M projectors_own_check_failed "$p") + ": $c. " + (M lumen_os_starts_without_google)) }
   Ok "${p}: $($c.Substring(4))"
   State-Set gapps $name
@@ -1111,8 +1111,8 @@ function Gapps-Install {
   if ($KeepData) {
     Adb reboot | Out-Null
     Say (M restarting)
-    if ((Boot-Wait) -and (Prop sys.z9x.gapps) -eq "ok") { Ok (M google_services_sign_settings) }
-    else { Warn (M projector_did_not_report_google "$(Prop sys.z9x.gapps)") }
+    if ((Boot-Wait) -and (Prop sys.lumen.gapps_addon) -eq "ok") { Ok (M google_services_sign_settings) }
+    else { Warn (M projector_did_not_report_google "$(Prop sys.lumen.gapps_addon)") }
   } elseif ($Wipe -eq "factory-reset") {
     Adb reboot | Out-Null
     State-Set step_wipe factory-reset
@@ -1145,7 +1145,7 @@ function Gapps-Remove {
     $gv = Fbd-Check ""
     State-Set serial $script:Serial; State-Set slot $script:FbdSlot
   }
-  $S = $script:FbdSlot; $p = "z9x_gapps$S"; $removed = $false
+  $S = $script:FbdSlot; $p = "lumen_gapps_addon$S"; $removed = $false
   if ($gv -match "partition-size:${p}:") {
     if (-not (Fb-Do delete $p)) { Fb reboot | Out-Null; Die (M could_not_deleted_nothing_changed "$p") }
     $removed = $true; Ok (M deleted "$p")
@@ -1159,8 +1159,8 @@ function Gapps-Remove {
 
 function Gapps-Status {
   Pick-Device
-  if (-not (Prop ro.z9x.version)) { Die (M projector_not_running_lumen_os) }
-  $v = Prop sys.z9x.gapps; $z = Prop sys.z9x.gapps.zip
+  if (-not (Prop ro.lumen.version)) { Die (M projector_not_running_lumen_os) }
+  $v = Prop sys.lumen.gapps_addon; $z = Prop sys.lumen.gapps_addon.zip
   if ($v -eq "ok") { Ok ((M google_services_added) + " (" + ("$(Gapps-Line $z)" -split " ")[1] + ")") }
   elseif ($v -eq "skip") { Ok (M lumen_os_has_google_services) }
   elseif (-not $v -or $v -eq "none") { Say (M no_google_services_added_add) }
@@ -1169,7 +1169,7 @@ function Gapps-Status {
     Warn (M google_services_were_turned_off)
     if (Ask (M turn_them_again_projector_restarts)) {
       if (-not (Try-Root)) { Die "adb root" }
-      Adb shell rm -rf /metadata/z9x_gapps | Out-Null
+      Adb shell rm -rf /metadata/lumen_gapps_addon | Out-Null
       Adb reboot | Out-Null
       Ok (M turned_projector_restarts)
     }
@@ -1187,7 +1187,7 @@ function Cmd-Gapps {
 # written: the zip, the image (without Google, able to take an erofs add-on of this zip: read with our dump.erofs),
 # then the add-on image built HERE (Gi-Build: our own tar writer with owner root, modes 0755/0644 and the SELinux
 # label on every entry, mkfs.erofs of tools\erofs-utils, fsck.erofs, every file read back, the image's sha256 against
-# lib\gapps_images.txt). One ERASE question, then one fastbootd session: system (+ z9x_blobs), z9x_gapps_<slot>
+# lib\gapps_images.txt). One ERASE question, then one fastbootd session: system (+ lumen_blobs), lumen_gapps_addon_<slot>
 # created or resized to the image and flashed (Z9x-Gapps-Write), the wipe, reboot. No room or a failed write: the
 # partition is deleted and the install finishes without Google. fastbootd gone during the write: nothing erased,
 # the same command again writes everything. No adb root, no start on the old data.
@@ -1298,7 +1298,7 @@ function Gi-Tar($zipPath, $out) {  # the add-on's tree as a tar, laid out exactl
   $files = [string[]]@($lines | ForEach-Object { ($_ -split " ")[2] }); [Array]::Sort($files, [StringComparer]::Ordinal)
   $byPath = @{}; foreach ($ln in $lines) { $w = $ln -split " "; $byPath[$w[2]] = $w }
   $zl = Gapps-Line $script:GzSha
-  $mf = [Text.Encoding]::ASCII.GetBytes("# Lumen OS: Google services add-on (lumen-install gapps). z9x_gapps.sh checks it at every start`n# against /system/etc/z9x/gapps_allow.txt: do not edit.`n" +
+  $mf = [Text.Encoding]::ASCII.GetBytes("# Lumen OS: Google services add-on (lumen-install gapps). lumen_gapps_addon.sh checks it at every start`n# against /system/etc/lumen/gapps_allow.txt: do not edit.`n" +
     ((("$zl" -split " ")[0..1]) -join " ") + "`n" + ($lines -join "`n") + "`n")
   [IO.File]::WriteAllBytes((Join-Path (Split-Path -Parent $out) "MANIFEST"), $mf)
   Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -1325,9 +1325,9 @@ function Gi-Tar($zipPath, $out) {  # the add-on's tree as a tar, laid out exactl
 function Gi-Cat($img, $path, $out) { return ((Eu-Run (Join-Path $script:EuDir "dump.erofs.exe") @("--cat", "--path=$path", $img) $out) -eq 0) }
 function Gi-Image-Ok {  # the Lumen OS image to be written can use an erofs add-on of this zip (read with our dump.erofs)
   $tmp = Join-Path $StateDir "image-file.txt"; $leaf = Split-Path -Leaf $script:Image
-  $ok1 = (Gi-Cat $script:Image "/system/etc/z9x/z9x_gapps.sh" $tmp) -and (@(Get-Content -LiteralPath $tmp) | Where-Object { $_ -match '^# lumen-gapps-fs:.* erofs' })
+  $ok1 = (Gi-Cat $script:Image "/system/etc/lumen/lumen_gapps_addon.sh" $tmp) -and (@(Get-Content -LiteralPath $tmp) | Where-Object { $_ -match '^# lumen-gapps-fs:.* erofs' })
   if (-not $ok1) { Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue; Die (M cannot_take_google_services_one "$leaf") }
-  $ok2 = (Gi-Cat $script:Image "/system/etc/z9x/gapps_allow.txt" $tmp) -and (@(Get-Content -LiteralPath $tmp) | Where-Object { $_ -like "zip=$($script:GzSha) *" })
+  $ok2 = (Gi-Cat $script:Image "/system/etc/lumen/gapps_allow.txt" $tmp) -and (@(Get-Content -LiteralPath $tmp) | Where-Object { $_ -like "zip=$($script:GzSha) *" })
   Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue
   if (-not $ok2) { Die (M not_accept_not_gapps_allow "$leaf" "$($script:GzName)") }
   Ok (M image_takes_google_services_add)
@@ -1339,7 +1339,7 @@ function Gi-Build {  # the add-on image in the state folder, built and checked; 
   if (-not $ref) { Die (M names_no_checked_add_image_2 "$imr" "$($script:GzName)" "$EuVer" "$nw") }
   $w = @("$ref".Trim() -split "\s+"); $script:GiSha = $w[3]; $script:GiSize = [int64]$w[4]
   $mb = [math]::Ceiling($script:GiSize / 1MB)
-  $wd = Join-Path $StateDir "gapps"; $img = Join-Path $wd "z9x_gapps-$($script:GzSha.Substring(0, 16)).img"
+  $wd = Join-Path $StateDir "gapps"; $img = Join-Path $wd "lumen_gapps_addon-$($script:GzSha.Substring(0, 16)).img"
   $script:GiImg = $img
   if ((Test-Path -LiteralPath $img) -and (Get-Item -LiteralPath $img).Length -eq $script:GiSize -and (Sha256 $img) -eq $script:GiSha) {
     Ok ((M google_services_add_image_built) + " ($mb $(M mb))"); return
@@ -1422,12 +1422,12 @@ function Z9x-In-Fastboot {
   if (-not $script:Serial) { return $false }
   return (@(Pt-Fastboot devices 2>$null | ForEach-Object { ("$_".Trim() -split "\s+")[0] }) -ccontains $script:Serial)
 }
-function Z9x-Gapps-Write($S) {  # fastbootd after system (+ z9x_blobs): z9x_gapps_<slot> sized to the image and flashed;
+function Z9x-Gapps-Write($S) {  # fastbootd after system (+ lumen_blobs): lumen_gapps_addon_<slot> sized to the image and flashed;
   # $false = left out (warned; the partition is deleted, so the system starts plainly without Google)
-  $p = "z9x_gapps$S"
+  $p = "lumen_gapps_addon$S"
   $need = [int64]([math]::Ceiling($script:GiSize / 1MB) * 1MB)
   $why = M install_goes_without_google
-  $gv = Fb getvar all   # system and z9x_blobs have their new sizes now
+  $gv = Fb getvar all   # system and lumen_blobs have their new sizes now
   $free = Super-Free $gv; $cur = [int64]0
   $have = Gv-Size $gv $p; if ($null -ne $have) { $cur = $have }
   if (($free + $cur) -lt $need) {
@@ -1710,7 +1710,7 @@ function Load-Profile($id) {  # id: $script:Prof (NAME, MODEL, ...) of that proj
     if ($script:Prof["BLOBS_ALLOW"] -cnotmatch '^lib/.*\.txt$') { Die "internal: lib\devices.conf: $id.BLOBS_ALLOW" }
     if ($script:Prof["BLOBS_ALLOW"].Contains("..")) { Die "internal: lib\devices.conf: $id.BLOBS_ALLOW" }
   }
-  # its z9x_blobs partition (optional): bytes, whole MiB from 4 to 64; without it the 4 MiB of $BlobSize
+  # its lumen_blobs partition (optional): bytes, whole MiB from 4 to 64; without it the 4 MiB of $BlobSize
   if ($script:Prof["BLOBS_SIZE"] -and -not (Is-Todo $script:Prof["BLOBS_SIZE"])) {
     $bs = "$($script:Prof['BLOBS_SIZE'])"
     if ($bs -notmatch '^[0-9]+$' -or ([int64]$bs % 1048576) -ne 0 -or [int64]$bs -lt 4194304 -or [int64]$bs -gt 67108864) { Die "internal: lib\devices.conf: $id.BLOBS_SIZE" }
@@ -2981,11 +2981,11 @@ function P6-Gapps-Fill-Step {  # on the first start (old data): lumen_gapps fill
 # debugging opens it, stock asks for no allow prompt) and whose fastbootd turns the one USB port into a device port:
 # the A-to-A cable goes in when the installer asks, right before 'adb reboot fastboot' (Play6-Adb's way of
 # connecting: $script:AdbT = ADDR:PORT, $script:Serial = ro.serialno, the fastboot serial). What the projector IS
-# comes from its profile ($script:Prof); what may be written is fixed in Fb-Allowed: z9x_blobs<slot> (create,
+# comes from its profile ($script:Prof); what may be written is fixed in Fb-Allowed: lumen_blobs<slot> (create,
 # resize, flash) and system<slot> of the running slot when SLOTS has it, then 'fastboot format:<WIPE_FS>' of
 # WIPE_PARTS (fastbootd reports them as raw, so the type is always given: ext4 made by mke2fs of the Platform-Tools,
 # or f2fs by its make_f2fs, with casefold and projid for userdata as on the Z9X), and with
-# GAPPS_ALLOW z9x_gapps<slot> (create, resize, flash, delete: the Google services add-on), and the delete of a *-cow
+# GAPPS_ALLOW lumen_gapps_addon<slot> (create, resize, flash, delete: the Google services add-on), and the delete of a *-cow
 # leftover of a finished update of that slot (Cow-Leftover). Never vbmeta (the user types that step: 'vbmeta'), never
 # -w, erase, another delete, --slot, set_active, a KEEP partition or the other slot. The slot is the one the system runs from and fastbootd reports (a or b: after a Lumen OS update it is
 # the other one). fastbootd has no idle timeout, so one visit writes and wipes. A staged or merging update (stock or
@@ -2994,7 +2994,7 @@ function P6-Gapps-Fill-Step {  # on the first start (old data): lumen_gapps fill
 # (Abf-Cow-Clear, lib\cow_rules.conf), any other *-cow stops it the same way. Steps: check -> backup (asked) -> vbmeta (asked) -> blobs -> flash;
 # verify later, after the setup with debugging on again. Progress: $StateDir\<id>\state (step_system: started |
 # done, so a write cut off in the middle is never followed by a restart that would start half a system; step_zblobs:
-# z9x_blobs written in this visit, so a resumed run needs no blobs file). The image content is read with a
+# lumen_blobs written in this visit, so a resumed run needs no blobs file). The image content is read with a
 # dump.erofs when there is one (tools\erofs-utils, -ErofsUtils, or PATH); Windows has none of its own yet, and then
 # the name and the signed SHA256SUMS bind the image.
 $script:AbfS = ""         # the slot Abf-Fbd-Check found running in fastbootd (_a, _b); Fb-Allowed writes only there
@@ -3003,7 +3003,7 @@ $script:AbfUp = $false    # adb reached the projector in this run (Abf-Adb)
 $script:AbfDump = ""      # dump.erofs that reads the image ("" = none on this computer)
 $script:AbfResume = $false   # Abf-Write continues a visit in fastboot mode: an image STOP goes through Abf-Fb-Stop
 $script:AbfGapps = $false    # this run is 'gapps' (its own fastbootd visit): a STOP there goes by AbfGw
-$script:AbfGw = $false       # 'gapps' changed z9x_gapps in this visit (a STOP then keeps it in fastboot mode)
+$script:AbfGw = $false       # 'gapps' changed lumen_gapps_addon in this visit (a STOP then keeps it in fastboot mode)
 $script:AbfGneed = [int64]0  # bytes of super the add-on of this write still needs (-GappsZip; Abf-Room counts them)
 
 function Abf-Other($sl) { if ($sl -ceq "a") { "b" } else { "a" } }   # slot -> the other one (slot-count is 2); the slot checks of SLOT_CHECK=yes
@@ -3118,11 +3118,11 @@ function Abf-Device {  # connected: firmware, slot, virtual A/B, stock or Lumen 
   $nm = P6-Name
   $vend = Prop ro.vendor.build.version.incremental; $slot = Prop ro.boot.slot_suffix; $vab = Prop ro.virtual_ab.enabled
   $lum = Prop (P6-LProp); $sl = $slot.TrimStart('_'); $slots = Abf-List SLOTS
-  # a projector that shares its XGIMI product image with another (FAMILY) could run that one's Lumen OS: it names
-  # itself by the family's version property, never by ours
+  # a projector that shares its XGIMI product image with another (FAMILY) could run that one's Lumen OS: a Lumen OS
+  # version without our device id (LUMEN_PROP) is the family's image (the Z9X image names no device)
   if (-not $lum -and $script:Prof["FAMILY"]) {
     $fv = Devconf-Get $script:Prof["FAMILY"] "VERSION_PROP"
-    if ($fv -and $fv -cne $script:Prof["VERSION_PROP"] -and (Prop $fv)) { $lum = $script:Prof["FAMILY"] }
+    if ($fv -and (Prop $fv)) { $lum = $script:Prof["FAMILY"] }
   }
   if ($script:Prof["MODELS_OK"]) {
     # the model x firmware table: this model's own list; a firmware only other models of this projector run is the
@@ -3225,7 +3225,7 @@ function Abf-Check-Image([switch]$Force) {  # the release image of this projecto
   }
   $len = (Get-Item -LiteralPath $img).Length
   if ($len % 4096 -ne 0) { Abf-Img-Stop (M has_size_not_multiple_4096_2 "$name") -Nw }
-  # with blobs the new z9x_blobs and the reserve of super come off the budget too (as Abf-Room counts them later);
+  # with blobs the new lumen_blobs and the reserve of super come off the budget too (as Abf-Room counts them later);
   # SYSTEM_MAX TODO: the budget is not known yet (the profile is not finished, Abf-Check stops after its reads)
   if ($sysmax) {
     if ($Blobs -eq "partition") { $max = $max - [int64]$BlobSize - [int64]$script:Prof["SUPER_RESERVE"] }
@@ -3326,10 +3326,10 @@ function Abf-Check {
   if (-not (Abf-Check-Only)) { State-Set step_check done }
 }
 
-# blobs: the files of the profile's allow-list (BLOBS_ALLOW, the image's /system/etc/z9x/blobs_allow.txt) pulled
+# blobs: the files of the profile's allow-list (BLOBS_ALLOW, the image's /system/etc/lumen/blobs_allow.txt) pulled
 # from this projector's own system, each checked by sha256 (or derived by its from= line deletes, Remove-Lines),
 # into the ustar tar (Write-Ustar) of $BlobSize (4 MiB, or the profile's BLOBS_SIZE) that the image's blobs reader
-# reads from z9x_blobs<slot>. need=eye lines (the eye-protection drawer of the image) are files like the others, but
+# reads from lumen_blobs<slot>. need=eye lines (the eye-protection drawer of the image) are files like the others, but
 # such a profile is never installed without them: no -NoBlobs, no -Blobs embedded (Abf-Main), and a file that does
 # not match stops for good (lumen-install.sh abf_eye).
 function Abf-Eye {  # $true = the profile's allow-list has need=eye lines
@@ -3401,7 +3401,7 @@ function Abf-Blobs {
     $manifest += "$rel $h $((Get-Item -LiteralPath $dst).Length)"; $n++
   }
   [IO.File]::WriteAllText((Join-Path $x "MANIFEST"), (($manifest -join "`n") + "`n"))
-  $img = Join-Path $w "z9x_blobs.img"
+  $img = Join-Path $w "lumen_blobs.img"
   Write-Ustar $x $img
   New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
   $out = Abf-Blobs-File
@@ -3474,10 +3474,10 @@ function Abf-Cow-Clear {  # fastbootd: the *-cow leftovers Abf-Fbd-Check let thr
   if (-not @($gv | Where-Object { "$_" -like "(bootloader) slot-successful:*" }).Count) { $gv = @($gv) + $keep }
   $script:AbfGv = $gv
 }
-function Abf-Room($bf) {  # [blobs file]: the new z9x_blobs and the image (and the add-on of AbfGneed) fit into super; else STOP
+function Abf-Room($bf) {  # [blobs file]: the new lumen_blobs and the image (and the add-on of AbfGneed) fit into super; else STOP
   $gv = $script:AbfGv; $sx = $script:AbfS; $res = [int64]$script:Prof["SUPER_RESERVE"]; $blob = [int64]0
   if ($null -eq (Gv-Size $gv "super")) { Abf-Fb-Stop (M fastbootd_did_not_report_size) }
-  $free = [int64](Super-Free $gv); $sys = Gv-Size $gv "system$sx"; $old = Gv-Size $gv "z9x_blobs$sx"
+  $free = [int64](Super-Free $gv); $sys = Gv-Size $gv "system$sx"; $old = Gv-Size $gv "lumen_blobs$sx"
   if ($null -eq $sys) { $sys = 0 }
   if ($null -eq $old) { $old = 0 }
   if ($bf) { $blob = [int64]$BlobSize - [int64]$old; if ($blob -lt 0) { $blob = [int64]0 } }
@@ -3486,9 +3486,9 @@ function Abf-Room($bf) {  # [blobs file]: the new z9x_blobs and the image (and t
   $room = $free + (Abf-MiB $sys) - (Abf-MiB $blob) - $res
   $need = Abf-MiB (Get-Item -LiteralPath $script:Image).Length
   if ($need -gt $room) { Abf-Fb-Stop (M image_not_fit_super_mb "$([math]::Truncate($room / 1MB))" "$([math]::Truncate($need / 1MB))") }
-  # -GappsZip: z9x_gapps is made or resized to the add-on image after system; what it adds to its space counts too
+  # -GappsZip: lumen_gapps_addon is made or resized to the add-on image after system; what it adds to its space counts too
   if ($script:AbfGneed -le 0) { return }
-  $gold = Gv-Size $gv "z9x_gapps$sx"; if ($null -eq $gold) { $gold = 0 }
+  $gold = Gv-Size $gv "lumen_gapps_addon$sx"; if ($null -eq $gold) { $gold = 0 }
   $g = [int64]$script:AbfGneed - (Abf-MiB $gold); if ($g -lt 0) { $g = [int64]0 }
   if (($need + $g) -gt $room) { Abf-Fb-Stop (M image_google_services_not_fit_2 "$([math]::Truncate($room / 1MB))" "$([math]::Truncate(($need + $g) / 1MB))") }
 }
@@ -3544,7 +3544,7 @@ function Abf-Slot-Note {  # SLOT_CHECK, the end of a write: the other slot that 
   Write-Host (M slot_starts_lumen_os_slot "$cs" "$o" "$rb")
 }
 function Abf-Infb { return ((State-Get step_fastboot) -and (State-Get step_flash) -ne "done" -and (P6-In-Fastboot)) }
-function Abf-Write {  # stock or Lumen OS running: checks, ERASE, cable, fastbootd: z9x_blobs, system, the wipe, restart
+function Abf-Write {  # stock or Lumen OS running: checks, ERASE, cable, fastbootd: lumen_blobs, system, the wipe, restart
   $nm = P6-Name; $infb = $false
   Abf-Refuse-Opts
   Check-Tools
@@ -3562,7 +3562,7 @@ function Abf-Write {  # stock or Lumen OS running: checks, ERASE, cable, fastboo
   }
   Abf-Check-Image -Force
   $bf = Abf-Blobs-File
-  # z9x_blobs written in this visit already (step_zblobs): only system and the wipe are left, the file is not needed
+  # lumen_blobs written in this visit already (step_zblobs): only system and the wipe are left, the file is not needed
   if ($infb -and (State-Get step_zblobs) -eq "done") { $bf = "" }
   if ($bf -and (-not $infb -or (State-Get step_system) -ne "done") -and -not (Abf-Blobs-Ok)) {
     if ($infb -and (State-Get step_system) -eq "started") { Abf-Fb-Stop (M mediatek_xgimi_files_projector "$bf") }
@@ -3619,7 +3619,7 @@ function Abf-Write {  # stock or Lumen OS running: checks, ERASE, cable, fastboo
   if (-not (P6-Fb-Wait 180)) { Die ((M projector_did_not_appear_cable_3) + (Fb-Driver-Hint)) }
   Abf-Fbd-Check
   $sx = $script:AbfS; $len = (Get-Item -LiteralPath $script:Image).Length
-  if (-not (State-Get gapps_plan) -and $null -ne (Gv-Size $script:AbfGv "z9x_gapps$sx")) {
+  if (-not (State-Get gapps_plan) -and $null -ne (Gv-Size $script:AbfGv "lumen_gapps_addon$sx")) {
     Say (M z9x_gapps_google_services_added "$sx")
   }
   if ((State-Get step_system) -ne "done") {
@@ -3627,12 +3627,12 @@ function Abf-Write {  # stock or Lumen OS running: checks, ERASE, cable, fastboo
     Abf-Cow-Clear
     Abf-Room $bf
     if ($bf) {
-      if ($null -ne (Gv-Size $script:AbfGv "z9x_blobs$sx")) { $made = Fb-Do resize "z9x_blobs$sx" $BlobSize }
-      else { $made = Fb-Do create "z9x_blobs$sx" $BlobSize }
+      if ($null -ne (Gv-Size $script:AbfGv "lumen_blobs$sx")) { $made = Fb-Do resize "lumen_blobs$sx" $BlobSize }
+      else { $made = Fb-Do create "lumen_blobs$sx" $BlobSize }
       if (-not $made) { Abf-Fb-Stop (M partition_z9x_blobs_could_not "$sx") }
-      if (-not (Fb-Do flash "z9x_blobs$sx" $bf)) { Abf-Fb-Stop (M z9x_blobs_not_written_system "$sx") }
+      if (-not (Fb-Do flash "lumen_blobs$sx" $bf)) { Abf-Fb-Stop (M z9x_blobs_not_written_system "$sx") }
       State-Set step_zblobs done
-      Ok "z9x_blobs$sx"
+      Ok "lumen_blobs$sx"
     }
     Say (M writing_system_about_1_minute)
     State-Set step_system started
@@ -3669,17 +3669,17 @@ function Abf-Write {  # stock or Lumen OS running: checks, ERASE, cable, fastboo
 }
 # The Google services add-on of a profile with GAPPS_ALLOW (see lumen-install.sh, the same place): the user's own
 # MindTheGapps zip becomes, on this computer, the erofs image of the profile's GAPPS_IMAGES (Gi-Build), written into
-# z9x_gapps_<slot> in fastbootd. -GappsZip: part of the install's one visit (Abf-Gapps-Write: after system, before the
+# lumen_gapps_addon_<slot> in fastbootd. -GappsZip: part of the install's one visit (Abf-Gapps-Write: after system, before the
 # wipe; no room or a failed write leaves Google out, warned). 'gapps -Zip FILE' on Lumen OS of this projector: one
-# fastbootd visit of its own (z9x_gapps, then the format of WIPE_PARTS); no fill over adb, no root. 'gapps -Remove':
-# z9x_gapps deleted in such a visit, the same wipe. 'gapps': the state. 'gsf': the GSF ID (adb root). A 'gapps' visit
-# cut off after z9x_gapps was changed stays in fastboot mode (gapps_fastboot in the state); the same command continues.
-function Abf-Gapps-Write {  # fastbootd, system written: z9x_gapps_<slot> sized to the add-on image and flashed; $false = left out
+# fastbootd visit of its own (lumen_gapps_addon, then the format of WIPE_PARTS); no fill over adb, no root. 'gapps -Remove':
+# lumen_gapps_addon deleted in such a visit, the same wipe. 'gapps': the state. 'gsf': the GSF ID (adb root). A 'gapps' visit
+# cut off after lumen_gapps_addon was changed stays in fastboot mode (gapps_fastboot in the state); the same command continues.
+function Abf-Gapps-Write {  # fastbootd, system written: lumen_gapps_addon_<slot> sized to the add-on image and flashed; $false = left out
   # (warned; the partition is deleted again, so the system starts plainly without Google)
-  $p = "z9x_gapps$($script:AbfS)"
+  $p = "lumen_gapps_addon$($script:AbfS)"
   $need = Abf-MiB $script:GiSize
   $why = M install_goes_without_google
-  $gv = @(Fb getvar all); $script:AbfGv = $gv   # system and z9x_blobs have their new sizes now
+  $gv = @(Fb getvar all); $script:AbfGv = $gv   # system and lumen_blobs have their new sizes now
   $free = [int64](Super-Free $gv); $cur = Gv-Size $gv $p; if ($null -eq $cur) { $cur = [int64]0 }
   if (($free + $cur) -lt $need) {
     if ($cur -gt 0) { $null = Fb-Do delete $p }
@@ -3722,7 +3722,7 @@ function Abf-Gapps-Cable {  # Lumen OS runs: cable in, restart into fastboot mod
   Pt-Adb disconnect $script:AdbT 2>&1 | Out-Null
   if (-not (P6-Fb-Wait 180)) { Die ((M projector_did_not_appear_cable_4) + (Fb-Driver-Hint)) }
 }
-function Abf-Gapps-Wipe {  # the 'gapps' visit, z9x_gapps changed: the format of WIPE_PARTS, then the restart
+function Abf-Gapps-Wipe {  # the 'gapps' visit, lumen_gapps_addon changed: the format of WIPE_PARTS, then the restart
   $wp = $script:Prof["WIPE_PARTS"]
   Say (M wiping_data_format "$($script:Prof['WIPE_FS'])" "$wp")
   foreach ($p in (Abf-List WIPE_PARTS)) {
@@ -3733,7 +3733,7 @@ function Abf-Gapps-Wipe {  # the 'gapps' visit, z9x_gapps changed: the format of
 }
 function Abf-Gapps-Lumen {  # connected: Lumen OS of this projector without Google built in, else STOP
   P6-Lumen-Only
-  if ((Prop ro.z9x.gms) -ne "0") { Die (M projector_runs_lumen_os_google_2) }
+  if ((Prop ro.lumen.gms) -ne "0") { Die (M projector_runs_lumen_os_google_2) }
 }
 function Abf-Gapps-Install {
   $infb = $false; $h = Abf-Hint
@@ -3750,13 +3750,13 @@ function Abf-Gapps-Install {
     Abf-Live-Gate
     Abf-Gapps-Lumen
     # the same add-on, on: writing it again would only cost the Google apps their data (one start without them)
-    if ((Prop sys.z9x.gapps) -eq "ok" -and (Prop sys.z9x.gapps.zip) -eq $script:GzSha) {
+    if ((Prop sys.lumen.gapps_addon) -eq "ok" -and (Prop sys.lumen.gapps_addon.zip) -eq $script:GzSha) {
       Ok (M these_google_services_already "$($script:GzName)")
       return
     }
     # the Lumen OS on the projector takes this zip as an erofs add-on (its own files, read without root)
-    $al = @((Adb shell cat /system/etc/z9x/gapps_allow.txt) | ForEach-Object { "$_".TrimEnd("`r") })
-    $gs = @((Adb shell cat /system/etc/z9x/z9x_gapps.sh) | ForEach-Object { "$_".TrimEnd("`r") })
+    $al = @((Adb shell cat /system/etc/lumen/gapps_allow.txt) | ForEach-Object { "$_".TrimEnd("`r") })
+    $gs = @((Adb shell cat /system/etc/lumen/lumen_gapps_addon.sh) | ForEach-Object { "$_".TrimEnd("`r") })
     if (-not ($al | Where-Object { $_ -like "zip=$($script:GzSha) *" }) -or -not ($gs | Where-Object { $_ -match '^# lumen-gapps-fs:.* erofs' })) {
       Die (M lumen_os_projector_not_accept)
     }
@@ -3776,7 +3776,7 @@ function Abf-Gapps-Install {
   $script:EraseNow = $true
   if (-not $infb) { Abf-Gapps-Cable }
   Abf-Fbd-Check
-  $p = "z9x_gapps$($script:AbfS)"
+  $p = "lumen_gapps_addon$($script:AbfS)"
   Abf-Cow-Clear
   # room: super's free space and what the partition has now
   $need = Abf-MiB $script:GiSize; $res = [int64]$script:Prof["SUPER_RESERVE"]
@@ -3812,7 +3812,7 @@ function Abf-Gapps-Remove {
     Abf-Device
     Abf-Live-Gate
     Abf-Gapps-Lumen
-    if ((Prop sys.z9x.gapps) -eq "none") {
+    if ((Prop sys.lumen.gapps_addon) -eq "none") {
       $sl = (State-Get slot).TrimStart('_')
       Ok (M slot_has_no_z9x_gapps "$sl")
       return
@@ -3829,7 +3829,7 @@ function Abf-Gapps-Remove {
   $script:EraseNow = $true
   if (-not $infb) { Abf-Gapps-Cable }
   Abf-Fbd-Check
-  $p = "z9x_gapps$($script:AbfS)"
+  $p = "lumen_gapps_addon$($script:AbfS)"
   if ($null -ne (Gv-Size $script:AbfGv $p)) {
     $script:AbfGw = $true
     $del = Fb-Do delete $p
@@ -3848,7 +3848,7 @@ function Abf-Gapps-Status {
   if (-not (Abf-Adb 60)) { Die (P6-NoConn) }
   Abf-Device
   P6-Lumen-Only
-  $v = Prop sys.z9x.gapps; $z = Prop sys.z9x.gapps.zip
+  $v = Prop sys.lumen.gapps_addon; $z = Prop sys.lumen.gapps_addon.zip
   if ($v -eq "ok") { Ok ((M google_services_added) + " ($(("$(Gapps-Line $z)" -split ' ')[1]))") }
   elseif ($v -eq "none" -or -not $v) { Say (M no_google_services_added_add) }
   elseif ($v -eq "bad:slow") { Warn (M last_start_check_google_services) }
@@ -3856,7 +3856,7 @@ function Abf-Gapps-Status {
     Warn (M google_services_were_turned_off)
     if (Ask (M turn_them_again_projector_restarts)) {
       P6-Root-Or-Die
-      Adb shell rm -rf /metadata/z9x_gapps | Out-Null
+      Adb shell rm -rf /metadata/lumen_gapps_addon | Out-Null
       Adb reboot | Out-Null
       Ok (M turned_projector_restarts)
     }
@@ -3894,12 +3894,12 @@ function Abf-Verify {  # after the setup, with debugging on again: Lumen OS of t
   $vp = $script:Prof["VERSION_PROP"]; $v = Prop $vp
   if ($v) { Ok "Lumen OS $v $(M on_the) $nm $($script:Serial)" } else { Warn (M missing "$vp"); $good = $false }
   if ($Blobs -eq "partition") {
-    $bl = Prop sys.z9x.blobs
+    $bl = Prop sys.lumen.blobs
     if ($bl -eq "ok") { Ok (M mediatek_xgimi_files_z9x_blobs "$(State-Get slot)") }
-    else { Warn "sys.z9x.blobs=$bl ($(M no_sound_no_mediatek_video))"; $good = $false }
+    else { Warn "sys.lumen.blobs=$bl ($(M no_sound_no_mediatek_video))"; $good = $false }
   }
   if (Abf-Gapps-On) {
-    $gs = Prop sys.z9x.gapps
+    $gs = Prop sys.lumen.gapps_addon
     if ($gs -eq "ok") { Ok (M google_services_added_gapps) }
     elseif ($gs -eq "off" -or $gs -like "bad:*") { Warn (M google_services_add_not_use "$gs") }
   }
@@ -3957,7 +3957,7 @@ function Z9x-New-Install-If-Stock {  # progress says Lumen OS was written, but t
     if ($list.Count -ne 1) { return }
     $script:Serial = $list[0]
   }
-  if ((Prop ro.boot.slot_suffix) -and -not (Prop ro.z9x.version)) {
+  if ((Prop ro.boot.slot_suffix) -and -not (Prop ro.lumen.version)) {
     Say (M projector_runs_stock_system_again)
     foreach ($k in @("step_check", "step_backup", "step_blobs", "step_flash", "step_wipe", "step_verify", "step_gapps_part", "step_gapps_fill", "step_gapps_flash", "gapps_plan", "gapps_img", "image_ok")) { State-Set $k "" }
   }

@@ -41,8 +41,11 @@ import java.util.ArrayList;
  *  - static windows ({@link #addStatic}): non-focusable full-screen or small windows owned by a
  *    module (AK overlay, notification card, eye-protection layer). The module adds/removes them.
  *
- * Tool screens (org.lumen.menu.KeyTools, every projector app): while a tool activity is in front (manual focus) the
- * panel on screen steps aside ({@link #aside}), and the remote's menu key goes to a tool panel ({@link #menuKey}).
+ * Tool screens (org.lumen.menu.KeyTools, every projector app): while a tool screen is in front the panel on screen
+ * steps aside ({@link #aside}), and the remote's menu key goes to a tool panel ({@link #menuKey}). The manual focus of
+ * these apps is a {@link ToolWindow}: one focusable full-screen window of this host ({@link #addTool}), above the panel
+ * that stepped aside, closed with the panels on HOME, recents, the assistant and screen off; never an activity, so the
+ * player under it is never paused (stock SystemUI FocusAdjust is a window too).
  *
  * Main thread only (every public method checks and re-posts if needed where noted).
  */
@@ -61,6 +64,8 @@ public final class OverlayHost implements KeyTools.Host {
     private Panel aside;
     /** Its window flags before it stepped aside. */
     private int asideFlags;
+    /** The tool window on screen (ToolWindow: the manual focus), null when none. */
+    private ToolWindow tool;
     private final Runnable autoHide = () -> {
         Panel p = current;
         if (p != null) {
@@ -81,12 +86,7 @@ public final class OverlayHost implements KeyTools.Host {
         try {
             BroadcastReceiver close = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
-                    String reason = i.getStringExtra("reason");
-                    // Our own Notify card never sends this; "assist"/"homekey"/"recentapps" do.
-                    if (current != null) {
-                        Log.i(TAG, "close system dialogs (" + reason + ")");
-                        dismissAll(false);
-                    }
+                    onCloseSystemDialogs(i.getStringExtra("reason"));
                 }
             };
             app.registerReceiver(close, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS),
@@ -97,6 +97,16 @@ public final class OverlayHost implements KeyTools.Host {
     }
 
     public Context context() { return app; }
+
+    /**
+     * ACTION_CLOSE_SYSTEM_DIALOGS ("homekey", "recentapps", "assist"; our own Notify card never sends it): the panels
+     * close, and the tool window, as a tool activity closed when HOME took the front. Main thread.
+     */
+    void onCloseSystemDialogs(String reason) {
+        if (current != null || tool != null) Log.i(TAG, "close system dialogs (" + reason + ")");
+        if (current != null) dismissAll(false);
+        closeTool();
+    }
 
     // ================================================================== layout params
     private static final int FLAGS = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
@@ -295,9 +305,58 @@ public final class OverlayHost implements KeyTools.Host {
         return p != null && p != aside && p.menuKey(held);
     }
 
-    /** Screen went off: close panels at once (App's SCREEN_OFF hook). */
+    /** Screen went off: close panels and the tool window at once (App's SCREEN_OFF hook). */
     public void onScreenOff() {
         dismissAll(false);
+        closeTool();
+    }
+
+    // ================================================================== the tool window (ToolWindow)
+    /**
+     * Adds the window of {@code t} (ToolWindow.show): full screen, focusable, above every activity and above the panel
+     * on screen, which steps aside for it (KeyTools). One tool window at a time: another one open closes first. False
+     * when the window manager refused it. Main thread.
+     */
+    boolean addTool(ToolWindow t, View root, WindowManager.LayoutParams lp) {
+        if (!onMain("addTool")) return false;
+        if (tool != null && tool != t) tool.close();
+        try {
+            lp.setTitle("Lumen" + t.getClass().getSimpleName());
+            wm.addView(root, lp);
+            tool = t;
+            return true;
+        } catch (Throwable e) {
+            Log.e(TAG, "cannot show " + t.getClass().getSimpleName(), e);
+            return false;
+        }
+    }
+
+    /**
+     * Removes the window of {@code t} (ToolWindow.close) on the next turn of the main loop: a tool closes inside its own
+     * window's key dispatch, which ends before the window goes (a key that arrives meanwhile finds it closed). Main
+     * thread.
+     */
+    void removeTool(ToolWindow t, View root) {
+        if (tool == t) tool = null;
+        main.post(() -> {
+            try {
+                if (root.getParent() != null || root.isAttachedToWindow()) wm.removeViewImmediate(root);
+            } catch (IllegalArgumentException notAdded) {
+                // not added: nothing to remove
+            } catch (Throwable e) {
+                Log.w(TAG, "removeTool: " + e);
+            }
+        });
+    }
+
+    /** The tool window on screen, null when none. */
+    public ToolWindow tool() { return tool; }
+
+    private void closeTool() {
+        ToolWindow t = tool;
+        if (t == null) return;
+        Log.i(TAG, "closing " + t.getClass().getSimpleName());
+        t.close();
     }
 
     // ================================================================== static windows

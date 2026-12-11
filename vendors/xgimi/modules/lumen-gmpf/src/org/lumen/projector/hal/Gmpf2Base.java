@@ -112,6 +112,29 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
         return wire.strRetI32(key(GET_EXT_DEC_INFO), what);
     }
 
+    // ------------------------------------------------------------------ Settings > About (lumen-about AboutHost)
+    /** getMachineUsageTime type of the stock About page's projector hours (newsettings getDeviceUsedTime). */
+    private static final int MACHINE_USAGE_TYPE = 1;
+
+    /**
+     * Z9X IGmpf2 108, RS 20 v1.6.55 IGmpf2 101, HB SystemManager 206 getMachineUsageTime(1): the projector's minutes of
+     * use, read only, as the stock About page; -1 on a projector whose HAL has no such call (nothing sent).
+     */
+    public int machineMinutes() throws RemoteException {
+        if (!has(GET_MACHINE_USAGE_TIME)) return -1;
+        return wire.i32RetI32(key(GET_MACHINE_USAGE_TIME), MACHINE_USAGE_TYPE);
+    }
+
+    /**
+     * Z9X IGmpf2 27, RS 20 IGmpf2 19 (v1.6.52: 17), HB DisplayManager 176 getLightUsageInfo(): the vendor's JSON of its
+     * light sources (light_id 0 usage_time in seconds), read only, as the stock About page; null on a projector whose
+     * HAL has no such call (nothing sent).
+     */
+    public String lightUsageInfo() throws RemoteException {
+        if (!has(GET_LIGHT_USAGE_INFO)) return null;
+        return wire.retString(key(GET_LIGHT_USAGE_INFO));
+    }
+
     /** HB TV 192 getHGiGMode(). */
     public boolean getHgig() throws RemoteException {
         wire.ready();

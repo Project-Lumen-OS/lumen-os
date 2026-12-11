@@ -1,7 +1,10 @@
-# Recipe of the Store module Dynamic laser (apps/modules/dynamic-light): no code, the
-# rows asset and the option's own name in every language (the menu's strings, one source: apps/core/lumen-menu).
-# Preinstalled in every MT9681 image (platform key of the model); updates come from the Store's catalog.
+# Recipe of the Store module Dynamic laser (apps/modules/dynamic-light): the module
+# side of Lumen Core (lumen-module-api), the rule, its session and the frame stats it reads (apps/core/lumen-light-rules,
+# the one source; the projector app no longer carries the session), its tuning, the option's own name
+# in every language (the menu's strings, one source: apps/core/lumen-menu), then the module. Preinstalled in every MT9681 image.
 app       LumenModuleDynamicLight
+module    lumen-module-api
+module    lumen-light-rules
 file      apps/core/lumen-menu/res/values/lumen_strings_dynamic_light.xml res/values/lumen_strings_dynamic_light.xml
 file      apps/core/lumen-menu/res/values-ar/lumen_strings_dynamic_light.xml res/values-ar/lumen_strings_dynamic_light.xml
 file      apps/core/lumen-menu/res/values-be/lumen_strings_dynamic_light.xml res/values-be/lumen_strings_dynamic_light.xml
@@ -21,4 +24,5 @@ file      apps/core/lumen-menu/res/values-uk/lumen_strings_dynamic_light.xml res
 file      apps/core/lumen-menu/res/values-zh-rCN/lumen_strings_dynamic_light.xml res/values-zh-rCN/lumen_strings_dynamic_light.xml
 file      apps/core/lumen-menu/res/values-zh-rTW/lumen_strings_dynamic_light.xml res/values-zh-rTW/lumen_strings_dynamic_light.xml
 top       apps/modules/dynamic-light
+skip      assets/lumen_aipq/black_frame.tsv
 skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store app.layers

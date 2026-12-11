@@ -44,7 +44,7 @@ def problems(text):
         bad.append("an X50 family model gets the ack: %s" % sorted(foreign))
     body = text[m.end():]
     ok_reply = body.find('print -nr -- "$a;$g;ok;0" >&4')
-    ready = body.find("setprop sys.z9x.nui ready")
+    ready = body.find("setprop sys.lumen.nui_fifo ready")
     card = body.find("setprop sys.lumen.eyecard 1")              # the app's own eye card (RS30 3.5, 2026-12-07)
     if body.count("if [ $OWN = 1 ]; then") != 3:
         bad.append("the ready prop, the ok reply and the eye card prop are not each behind OWN=1")
@@ -57,8 +57,8 @@ def problems(text):
         bad.append("no refusal reply for the other models")
     elif ";0" in refusals[0].replace("$a", "1") or "ok" in refusals[0]:
         bad.append("the refusal %r reads as a success to the vendor (';0')" % refusals[0])
-    if 'setprop sys.z9x.nui refused' not in body:
-        bad.append("sys.z9x.nui does not say refused on another model")
+    if 'setprop sys.lumen.nui_fifo refused' not in body:
+        bad.append("sys.lumen.nui_fifo does not say refused on another model")
     return bad
 
 
@@ -77,7 +77,7 @@ def main():
         "play 6 dropped": ("|G0058|", "|"),
         "eye card for everyone": ("  if [ $OWN = 1 ]; then                        # the vendor's eye card", "  if true; then  # the vendor's eye card"),
         "refusal says ok": ('"$a;none;refused;1"', '"$a;none;ok;0"'),
-        "ready for everyone": ("  setprop sys.z9x.nui refused", "  setprop sys.z9x.nui ready"),
+        "ready for everyone": ("  setprop sys.lumen.nui_fifo refused", "  setprop sys.lumen.nui_fifo ready"),
         "ok reply ungated": ('  if [ $OWN = 1 ]; then                        # reply first', '  if true; then  # reply first'),
     }
     for name, (old, new) in mutants.items():

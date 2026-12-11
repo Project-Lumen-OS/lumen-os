@@ -37,7 +37,7 @@ public final class ColorUniformityActivity extends ToolActivity {
     private static final Handler H;
 
     static {
-        HandlerThread t = new HandlerThread("x50-color-uniformity-hal");
+        HandlerThread t = new HandlerThread("lumen-color-uniformity-hal");
         t.start();
         H = new Handler(t.getLooper());
     }

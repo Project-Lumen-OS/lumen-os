@@ -308,7 +308,8 @@ ok("HDMI plug tip: the open Lumen panels close before the tip takes the keys (st
    0 <= pt_show.find("hideMenus();") < pt_show.find("mTip.show(")
    and "new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS).putExtra(\"reason\", REASON_MENU_HIDE)"
    in body(pt, "private void hideMenus()")
-   and "dismissAll(false);" in body(oh, "BroadcastReceiver close = new BroadcastReceiver()"))
+   and "onCloseSystemDialogs(i.getStringExtra(\"reason\"));" in body(oh, "BroadcastReceiver close = new BroadcastReceiver()")
+   and "if (current != null) dismissAll(false);" in body(oh, "void onCloseSystemDialogs(String reason)"))
 ok("HDMI plug tip: only the tip takes the keys, the cancelled card never (stock FLAG_NOT_FOCUSABLE)",
    "mLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;" in body(pt, "public void tip(String name)")
    and "mLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;" in body(pt, "public void cancelled()")

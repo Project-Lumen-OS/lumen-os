@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Réglez jusqu\'à ce que le cercle du milieu soit bien rond</string>
     <string name="lumen_corner_keys_more">Touche engrenage : mire de test · Maintenir la touche engrenage : réinitialiser · Retour : terminé</string>
+    <string name="lumen_corner_step_standard">Pas : standard</string>
+    <string name="lumen_corner_step_pixel">Pas : 1 pixel</string>
+    <string name="lumen_corner_keys_pixel_ok">Maintenir OK : pas de 1 pixel oui / non</string>
+    <string name="lumen_corner_keys_pixel_gear">Maintenir la touche engrenage : pas de 1 pixel oui / non</string>
 </resources>

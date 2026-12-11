@@ -15,7 +15,7 @@ import java.util.Map;
  * hb-t7 host check of the HB sleep decision (power/StrGate is a byte-identical Z9X copy; the HB behaviour comes from
  * the image props): with devices/g0130/image/hb_lumen_prop.txt the gate allows STR (sleep = STR as stock),
  * the kill switch 0 still blocks it, and the blockers keep their order (allow_str, update, slot on probation, USB
- * host). Also checks that the image props set persist.z9x.allow_str=1 and persist.z9x.bootdark=0 exactly once.
+ * host). Also checks that the image props set persist.lumen.allow_str=1 and persist.lumen.bootdark=0 exactly once.
  * Runs on the build host, where /sys/class/udc does not exist (no UDC state): the USB host is the sticky USB_STATE.
  *   java ... StrGateTest PATH/hb_lumen_prop.txt
  */
@@ -36,12 +36,12 @@ public final class StrGateTest {
                 if (l.isEmpty() || l.startsWith("#") || !l.contains("=")) continue;
                 String k = l.substring(0, l.indexOf('=')), v = l.substring(l.indexOf('=') + 1);
                 if (k.equals(StrGate.PROP_ALLOW_STR)) allow++;
-                if (k.equals("persist.z9x.bootdark")) dark++;
+                if (k.equals("persist.lumen.bootdark")) dark++;
                 m.put(k, v);
             }
         }
         check(allow == 1, "hb_lumen_prop.txt sets " + StrGate.PROP_ALLOW_STR + " once (" + allow + ")");
-        check(dark == 1, "hb_lumen_prop.txt sets persist.z9x.bootdark once (" + dark + ")");
+        check(dark == 1, "hb_lumen_prop.txt sets persist.lumen.bootdark once (" + dark + ")");
         return m;
     }
 
@@ -54,8 +54,8 @@ public final class StrGateTest {
 
     public static void main(String[] a) throws Exception {
         Map<String, String> image = props(a[0]);
-        check("1".equals(image.get(StrGate.PROP_ALLOW_STR)), "image: persist.z9x.allow_str=1 (sleep = STR)");
-        check("0".equals(image.get("persist.z9x.bootdark")), "image: persist.z9x.bootdark=0 (no boot-dark power-off)");
+        check("1".equals(image.get(StrGate.PROP_ALLOW_STR)), "image: persist.lumen.allow_str=1 (sleep = STR)");
+        check("0".equals(image.get("persist.lumen.bootdark")), "image: persist.lumen.bootdark=0 (no boot-dark power-off)");
         Context ctx = new Context();
 
         reset(image);
@@ -90,7 +90,7 @@ public final class StrGateTest {
         ctx.sticky = null;
 
         reset(image);
-        SystemProperties.P.put("sys.z9x.ota", "pending");
+        SystemProperties.P.put("sys.lumen.ota", "pending");
         check(StrGate.B_OTA_UNMARKED.equals(StrGate.blocker(ctx)), "slot on probation blocks STR early after boot");
         SystemClock.now = StrGate.OTA_UNMARKED_MAX_MS + 1;
         check(StrGate.blocker(ctx) == null, "slot on probation no longer blocks after 15 min");

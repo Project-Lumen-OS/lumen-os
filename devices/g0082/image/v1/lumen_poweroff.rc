@@ -13,7 +13,7 @@
 # Fix: only for a real power-off (sys.powerctl=shutdown*), open /dev/watchdog0, write the magic 'V'
 # and close it (driver supports WDIOF_MAGICCLOSE, nowayout=0) -> watchdog core -> mtktv_wdt_stop.
 # Reboot is NOT touched (the reboot path resets the chip through this same watchdog).
-# Kill switch: persist.z9x.poweroff.wdtstop=0.
+# Kill switch: persist.lumen.poweroff.wdtstop=0.
 # 'exec' blocks init (shutdown_done waits behind it) and init sets no time limit, so the script
 # only stops the watchdog synchronously; its diagnostics run in a detached background job
 # (bounded by toybox 'timeout', 3 s) and the exec returns at once.

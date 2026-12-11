@@ -37,11 +37,11 @@ MUT = [
     ("hal_obstacle_on_sets_fit", HAL, "if (!on) g.setCurtainFit(false);", "g.setCurtainFit(on);"),
     ("hal_obstacle_off_keeps_fit", HAL, "if (!on) g.setCurtainFit(false);", ""),
     ("str_de_no_mode", "res/values-de/strings_hb.xml", "Im Bildmodus „%1$s“", "Im Bildmodus"),
-    ("mf_no_chart", "@Z9X/src/org/lumen/projector/ManualFocusActivity.java", "addView(chart, 0,", "addView(new android.view.View(this), 0,"),
-    ("mf_chart_on_top", "@Z9X/src/org/lumen/projector/ManualFocusActivity.java", "addView(chart, 0,", "addView(chart, 1,"),
-    ("mf_ok_closes", "@Z9X/src/org/lumen/projector/ManualFocusActivity.java", "            case KeyEvent.KEYCODE_DPAD_CENTER:\n", ""),
-    ("mf_ok_repeat_toggles", "@Z9X/src/org/lumen/projector/ManualFocusActivity.java", "ev.getRepeatCount() == 0 && chart != null", "chart != null"),
-    ("mf_chart_always", "@Z9X/src/org/lumen/projector/ManualFocusActivity.java", "FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE", "View.VISIBLE"),
+    ("mf_no_chart", "@CORE/src/org/lumen/projector/ManualFocusWindow.java", "addView(chart, 0,", "addView(new android.view.View(app), 0,"),
+    ("mf_chart_on_top", "@CORE/src/org/lumen/projector/ManualFocusWindow.java", "addView(chart, 0,", "addView(chart, 1,"),
+    ("mf_ok_closes", "@CORE/src/org/lumen/projector/ManualFocusWindow.java", "            case KeyEvent.KEYCODE_DPAD_CENTER:\n", ""),
+    ("mf_ok_repeat_toggles", "@CORE/src/org/lumen/projector/ManualFocusWindow.java", "ev.getRepeatCount() == 0 && chart != null", "chart != null"),
+    ("mf_chart_always", "@CORE/src/org/lumen/projector/ManualFocusWindow.java", "FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE", "View.VISIBLE"),
     ("sn_usb_any", "src/org/lumen/projector/power/StrNoticeRules.java", "return now == StrNoticeKind.USB && !shownForThisConnection;", "return now == StrNoticeKind.USB;"),
     ("sn_usb_kind", "src/org/lumen/projector/power/StrNoticeRules.java", "if (blocker.startsWith(StrGate.B_USB)) return StrNoticeKind.USB;", ""),
     ("sn_short_press", "src/org/lumen/projector/power/StrNoticeRules.java", "heldMs >= longPressMs", "heldMs >= 0"),
@@ -78,6 +78,7 @@ SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf", "apps/Lume
 def path(root, rel):
     """A source of the HB app as its recipe layers it: the aidl-gmpf adapter, the core."""
     if rel.startswith("@Z9X/"): return os.path.join(root, "apps/LumenProjector/core", rel[5:])
+    if rel.startswith("@CORE/"): return os.path.join(root, "apps/LumenProjector/core", rel[6:])
     for base in SRC_BASES:
         f = os.path.join(root, base, rel)
         if os.path.exists(f): return f

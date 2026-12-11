@@ -42,7 +42,7 @@ import org.lumen.ui.theme.Theme.Text;
  * Lumen OS 1.0.1: the full-screen screens of the interface resolution ({@link UiResolution}), in the
  * Lumen night look of the remote prompt (gradient, serif title, warm accent; text 36..64 design px,
  * i.e. 18..32 sp at every resolution, contrast well above 4.5:1):
- *  - CHOOSE: 4K (default) / 1080p (2K between them only with persist.z9x.ui_res.dev=1 or while 2K is
+ *  - CHOOSE: 4K (default) / 1080p (2K between them only with persist.lumen.ui_res.dev=1 or while 2K is
  *    set or runs: {@link UiRes#offered}), each with one line on what it means; the running one is
  *    marked, focus starts on the wanted one; a fallback is told calmly. BACK closes (back to the quick
  *    panel's Picture page when opened from there).

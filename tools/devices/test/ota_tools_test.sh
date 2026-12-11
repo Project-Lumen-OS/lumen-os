@@ -146,7 +146,7 @@ out, kind, ver, chan, seed = sys.argv[1:6]
 extra = dict(x.split("=", 1) for x in sys.argv[6:])
 d = out + ".d"
 shutil.rmtree(d, ignore_errors=True)
-os.makedirs(d + "/system/product/etc"); os.makedirs(d + "/system/etc/init"); os.makedirs(d + "/system/etc/z9x")
+os.makedirs(d + "/system/product/etc"); os.makedirs(d + "/system/etc/init"); os.makedirs(d + "/system/etc/lumen")
 ts = extra.pop("ts", "1793000000")
 sysprop = {"ro.build.date.utc": ts, "ro.system.build.date.utc": ts, "ro.build.version.sdk": "34"}
 if kind == "hb":
@@ -166,9 +166,9 @@ if kind == "hb":
         os.makedirs(os.path.join(d, x))
     OFX = os.environ["OFX"]
     for src, dst in (("release/ota/image/lumen_blobs.rc", "system/etc/init/lumen_blobs.rc"),
-                     ("release/ota/image/lumen_blobs.sh", "system/etc/z9x/lumen_blobs.sh"),
-                     ("devices/g0130/image/blobs.conf", "system/etc/z9x/blobs.conf"),
-                     ("devices/g0130/image/blobs_allow.txt", "system/etc/z9x/blobs_allow.txt"),
+                     ("release/ota/image/lumen_blobs.sh", "system/etc/lumen/lumen_blobs.sh"),
+                     ("devices/g0130/image/blobs.conf", "system/etc/lumen/blobs.conf"),
+                     ("devices/g0130/image/blobs_allow.txt", "system/etc/lumen/blobs_allow.txt"),
                      ("release/ota/image/lumen_ota.sh", "system/etc/lumen/lumen_ota.sh"),
                      ("release/ota/image/lumen_ota.rc", "system/etc/init/lumen_ota.rc"),
                      ("release/ota/image/lumen_update_verifier.rc", "system/etc/init/update_verifier.rc"),
@@ -188,8 +188,8 @@ if kind == "hb":
     for x in ("blockdev", "cut", "dd", "head", "od", "sed", "sha256sum", "tar", "timeout", "tr", "wc"):
         os.symlink("toybox", os.path.join(d, "system/bin", x))
 else:
-    prop = {"ro.z9x.variant": "public", "ro.z9x.gms": "0", "ro.z9x.version": ver, "ro.z9x.build_id": "lumen-%s-%s" % (ver, seed),
-            "ro.z9x.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/latest/download/update-public-nogms.json"}
+    prop = {"ro.lumen.variant": "public", "ro.lumen.gms": "0", "ro.lumen.version": ver, "ro.lumen.build_id": "lumen-%s-%s" % (ver, seed),
+            "ro.lumen.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/latest/download/update-public-nogms.json"}
 # /PATH=FILE: put FILE at PATH of the image instead (/PATH=- removes it), for the scanner refusals
 for k in [k for k in extra if k.startswith("/")]:
     v, dst = extra.pop(k), os.path.join(d, k[1:])

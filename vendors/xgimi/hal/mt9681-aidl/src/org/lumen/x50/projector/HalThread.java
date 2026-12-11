@@ -6,7 +6,7 @@ import android.os.HandlerThread;
 import android.util.Log;
 
 /**
- * The background thread "x50-hal" of the HDMI / sound modules (AudioPath, HdmiSource): one HAL call at a time, never
+ * The background thread "lumen-hal" of the HDMI / sound modules (AudioPath, HdmiSource): one HAL call at a time, never
  * on the main thread (Gmpf refuses that). The menu keeps its own worker (MenuActivity).
  */
 public final class HalThread {
@@ -20,7 +20,7 @@ public final class HalThread {
 
     private static synchronized Handler h() {
         if (sH == null) {
-            HandlerThread t = new HandlerThread("x50-hal");
+            HandlerThread t = new HandlerThread("lumen-hal");
             t.start();
             sH = new Handler(t.getLooper());
         }

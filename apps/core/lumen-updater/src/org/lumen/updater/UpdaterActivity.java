@@ -575,9 +575,9 @@ public final class UpdaterActivity extends Activity {
         String res = result(st);
         if (res.startsWith("unhealthy:")) {
             renderProblem(res.substring(10), st.lastWhy());
-        } else if ("unhealthy".equals(Ota.prop("sys.z9x.ota"))) {
+        } else if ("unhealthy".equals(Ota.prop("sys.lumen.ota"))) {
             // the gate's verdict came before CheckJob's look (or the result was dismissed): say it anyway
-            renderProblem(Ota.currentVersion(), Ota.prop("sys.z9x.ota.why"));
+            renderProblem(Ota.currentVersion(), Ota.prop("sys.lumen.ota.why"));
         } else if (res.startsWith("ok:")) {
             title(getString(R.string.done_ok_title, res.substring(3)));
         } else if (res.startsWith("rollback:")) {

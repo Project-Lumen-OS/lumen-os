@@ -192,6 +192,12 @@ public final class ScreensTest {
 
     static String enOption(int id) { return EN_OPTIONS.getOrDefault(id, ""); }
 
+    /** Any accent pixel in the box (x0, y0)-(x1, y1). */
+    static boolean accentIn(BufferedImage img, int x0, int y0, int x1, int y1) {
+        for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (isAccent(img.getRGB(x, y))) return true;
+        return false;
+    }
+
     static int luma(int c) {
         return (((c >> 16) & 0xFF) * 299 + ((c >> 8) & 0xFF) * 587 + (c & 0xFF) * 114) / 1000;
     }
@@ -220,6 +226,17 @@ public final class ScreensTest {
         check(inkIn(tl, 400, 906, 1520, 940), tag + ": the reset and back line under it");
         check(v.cornerName().equals(CTX.getString(R.string.lumen_corner_tl)), tag + ": corner name TL");
         png(tl, "corner_tl_" + tag);
+        // keystone-fine-1211: the step line under the circle hint (stock grey, 1 pixel in the accent) and hold OK named
+        check(v.stepText().equals(CTX.getString(R.string.lumen_corner_step_standard)), tag + ": the page opens in the stock step");
+        check(!accentIn(tl, 400, 200, 1520, 360), tag + ": the stock step line is not in the accent");
+        check(inkIn(tl, 400, 818, 1520, 852), tag + ": the hold OK line over the move keys");
+        v.setPixelSteps(true);
+        BufferedImage px = corner(v);
+        check(v.stepText().equals(CTX.getString(R.string.lumen_corner_step_pixel)), tag + ": pixel steps named");
+        check(accentIn(px, 400, 200, 1520, 360), tag + ": the 1-pixel step line in the accent under the circle hint");
+        png(px, "corner_pixel_" + tag);
+        v.setPixelSteps(false);
+        check(!accentIn(corner(v), 400, 200, 1520, 360), tag + ": pixel steps off again, the line back to grey");
         v.show(CornerView.BR, true, true, true, true);
         BufferedImage br = corner(v);
         check(isAccent(br.getRGB(1806, 974)) && !isAccent(br.getRGB(114, 106)), tag + ": BR chosen, TL back to white");

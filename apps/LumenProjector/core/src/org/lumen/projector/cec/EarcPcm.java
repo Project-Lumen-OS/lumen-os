@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.cec;
+
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.SystemClock;
+import android.util.Log;
+
+import java.util.Map;
+
+import org.lumen.core.HdmiAudioCap;
+import org.lumen.hdmi.EdidBridge;
+import org.lumen.hdmi.HdmiRelink;
+import org.lumen.moduleapi.CoreProtocol;
+
+/**
+ * Lumen Core's hdmi_audio on a family whose image ships the EDID bridge (lumen_edid.rc / lumen_edid.sh of the vendor layer):
+ * the capability (lumen-core HdmiAudioCap, the rules and the safety) over this projector's eARC link (EarcLink), the
+ * bridge (EdidBridge) and the relink (HdmiRelink: the input on screen reads its EDID again). A watcher every
+ * {@value #WATCH_MS} ms tells the capability when eARC goes (the copies go at once) and which input is on screen once it
+ * stayed there {@value #SETTLE_MS} ms (a due reload). At install, binds an earlier run of the app left are taken away.
+ * Today: the MT9681 families (X50 Ultra, Ultra Max, TITAN, RS30, MIRA, AURA: X50 App).
+ */
+public final class EarcPcm {
+    static final String TAG = "LumenEarcPcm";
+    static final long WATCH_MS = 2_000L, SETTLE_MS = 4_000L;
+    private static HdmiAudioCap sCap;
+
+    private EarcPcm() {}
+
+    /** App.onCreate: {@code route} = the family's sound path for received PCM (Core's limits "route"). */
+    public static synchronized void install(String route) {
+        if (sCap != null) return;
+        final HdmiAudioCap cap = new HdmiAudioCap(new HdmiAudioCap.Unit() {
+            @Override public boolean earcLinked() { return EarcLink.linked(); }
+
+            @Override public Map<String, byte[]> stock() throws Exception { return EdidBridge.stock(); }
+
+            @Override public boolean bind(Map<String, byte[]> files) throws Exception { return EdidBridge.bind(files); }
+
+            @Override public boolean unbind() throws Exception {
+                EdidBridge.unbind();
+                return true;
+            }
+
+            @Override public int shownPort() { return HdmiRelink.shownPort(); }
+
+            @Override public boolean reload(int port, String why) { return HdmiRelink.reloadShown(port, why); }
+
+            @Override public String route() { return route; }
+        });
+        sCap = cap;
+        org.lumen.core.android.LumenCore.capability(CoreProtocol.CAP_HDMI_AUDIO, cap);
+        HandlerThread t = new HandlerThread("lumen-earc-pcm");
+        t.start();
+        final Handler h = new Handler(t.getLooper());
+        h.post(() -> {
+            try {
+                if (EdidBridge.unbind()) cap.leftover(1, 2, 3, 4);
+            } catch (Throwable x) {
+                Log.w(TAG, "leftover binds: " + x);
+            }
+        });
+        h.postDelayed(new Runnable() {
+            boolean linked;
+            int port, told;
+            long since;
+
+            @Override public void run() {
+                try {
+                    boolean l = EarcLink.linked();
+                    if (l != linked) {
+                        linked = l;
+                        cap.onEarc(l);
+                    }
+                    int p = HdmiRelink.shownPort();
+                    long now = SystemClock.uptimeMillis();
+                    if (p != port) {
+                        port = p;
+                        since = now;
+                    } else if (p != told && now - since >= SETTLE_MS) {
+                        told = p;
+                        cap.onPort(p);
+                    }
+                } catch (Throwable x) {
+                    Log.w(TAG, "watch: " + x);
+                }
+                h.postDelayed(this, WATCH_MS);
+            }
+        }, WATCH_MS);
+        Log.i(TAG, "hdmi_audio ready, route " + route);
+    }
+}

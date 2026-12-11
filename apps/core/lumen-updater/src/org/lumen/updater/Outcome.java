@@ -5,7 +5,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * What the updater tells the user after a restart, from the pending update (Store) and the boot gate's
- * properties (tools/ota/image/lumen_ota_v1.sh: sys.z9x.ota, sys.z9x.ota.why). Plain Java, no Android
+ * properties (tools/ota/image/lumen_ota_v1.sh: sys.lumen.ota, sys.lumen.ota.why). Plain Java, no Android
  * calls: host test test/org/lumen/updater/OutcomeTest (sh test/run.sh).
  *
  * "Restored" is said only while the build the update started from runs again: the 1.0.0 gate
@@ -20,8 +20,8 @@ final class Outcome {
      * @param target       build id the update installs (Store pend_target), "" = nothing pending
      * @param from         build id the update started from (pend_from), "" = unknown
      * @param targetVersion version the update installs (pend_version)
-     * @param now          running build id (ro.z9x.build_id)
-     * @param nowVersion   running version (ro.z9x.version)
+     * @param now          running build id (ro.lumen.build_id)
+     * @param nowVersion   running version (ro.lumen.version)
      * @param needReboot   update_engine still holds a finished update for the next restart (binder call:
      *                     asked only when it decides)
      */
@@ -59,9 +59,9 @@ final class Outcome {
     }
 
     /**
-     * @param ota           sys.z9x.ota now
-     * @param why           sys.z9x.ota.why now
-     * @param healthRunning init.svc.z9x_ota_health reads "running" (empty when not readable)
+     * @param ota           sys.lumen.ota now
+     * @param why           sys.lumen.ota.why now
+     * @param healthRunning init.svc.lumen_ota_health reads "running" (empty when not readable)
      * @param lastTry       no later look: a gate still undecided ends here
      */
     static GateVerdict afterGate(String ota, String why, boolean healthRunning, boolean lastTry) {
@@ -80,7 +80,7 @@ final class Outcome {
      * boot runs the build it started from again. Only a 1.0.1+ gate publishes 'rolledback' off the
      * update's slot; the version check keeps 1.0.0's 'rolledback' on the new slot out as well.
      * @param watch      Store.gateWatch: the update's version, "" = no first boot waits for a verdict
-     * @param nowVersion running version (ro.z9x.version)
+     * @param nowVersion running version (ro.lumen.version)
      */
     static boolean rolledBackLater(String watch, String ota, String nowVersion) {
         return !watch.isEmpty() && "rolledback".equals(ota) && !watch.equals(nowVersion);
@@ -92,7 +92,7 @@ final class Outcome {
      * after a reinstall from a computer, and for results of the 1.0 / 1.0.0 updater (no build recorded),
      * so a "restored" can never stand next to a running update.
      * @param resultBuild Store.lastResultBuild ("" = not recorded)
-     * @param now         running build id (ro.z9x.build_id)
+     * @param now         running build id (ro.lumen.build_id)
      */
     static boolean resultStale(String result, String resultBuild, String now) {
         return !result.isEmpty() && !resultBuild.equals(now);

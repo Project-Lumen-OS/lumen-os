@@ -52,7 +52,7 @@ import java.util.function.Consumer;
  *    AudioOutputChoice + CEC System Audio (HbSystemAudio), formats as stock.
  * Values cross as the profile's tokens (HbMenuGates tables); the menu never sees a code.
  */
-public final class HbMenuFeatures implements ProjectorFeatures {
+public final class HbMenuFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps {
     static final String TAG = "LumenMenu";
     /** The vendor's on value of a status getter (DISPLAY 203). */
     static final int ON = 1;
@@ -385,4 +385,14 @@ public final class HbMenuFeatures implements ProjectorFeatures {
         return false;
     }
 
+    // ------------------------------------------------------------------ lens steps (ProjectorFeatures.LensSteps)
+
+    /** The focus steps of the remote's focus keys, shared by the gmpf families and the Play 6 (MotorSteps). */
+    @Override public java.util.Set<String> lensMotors() { return org.lumen.projector.MotorSteps.MOTORS; }
+
+    @Override public String lensBusy() { return org.lumen.projector.MotorSteps.busy(); }
+
+    @Override public Result lensStep(String motor, String dir, int steps) {
+        return org.lumen.projector.MotorSteps.step(app, motor, dir, steps);
+    }
 }

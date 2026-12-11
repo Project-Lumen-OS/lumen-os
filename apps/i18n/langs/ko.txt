@@ -1234,3 +1234,8 @@ store_action_check=업데이트 확인
 store_by=제작: %1$s
 store_required=이 프로젝터에 필요
 store_built_in=시스템에 포함
+
+@projector/strings_video.xml
+video_tip_title=스크린 조정
+video_tip_desc=최상의 화질을 위해 스크린 크기와 게인을 설정하세요
+video_tip_action=OK를 눌러 스크린 설정

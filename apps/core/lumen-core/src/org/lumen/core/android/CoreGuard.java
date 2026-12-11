@@ -55,7 +55,7 @@ final class CoreGuard {
 
     /** The caller of uid {@code uid}: module, platform or nobody. */
     CoreCalls.Caller classify(int uid) {
-        if (uid == Process.myUid()) return new CoreCalls.Caller(false, true, "self");
+        if (uid == Process.myUid()) return new CoreCalls.Caller(false, true, "self", uid, app.getPackageName());
         long id = Binder.clearCallingIdentity();
         try {
             String[] pkgs = app.getPackageManager().getPackagesForUid(uid);
@@ -66,7 +66,7 @@ final class CoreGuard {
                 module &= Signers.anyTrusted(d, moduleCerts);
                 platform &= Signers.anyTrusted(d, platformCerts);
             }
-            return new CoreCalls.Caller(module, platform, "uid:" + uid + " " + pkgs[0]);
+            return new CoreCalls.Caller(module, platform, "uid:" + uid + " " + pkgs[0], uid, pkgs[0]);
         } finally {
             Binder.restoreCallingIdentity(id);
         }

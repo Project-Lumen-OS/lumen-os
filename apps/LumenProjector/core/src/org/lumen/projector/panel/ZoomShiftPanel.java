@@ -52,7 +52,7 @@ import org.lumen.ui.theme.Theme.Text;
 public final class ZoomShiftPanel extends Panel {
     static final String TAG = "LumenZoomShift";
 
-    private static final String PREFS = "z9x_zoomshift";
+    private static final String PREFS = "lumen_zoomshift";
     private static final String K_OPEN = "session_open";
     private static final long MIN_STEP_GAP_MS = 150;
     private static final long AUTO_HIDE_MS = 60_000;

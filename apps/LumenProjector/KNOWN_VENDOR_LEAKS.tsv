@@ -70,7 +70,6 @@ apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiSource.java	5
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java	3
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensHold.java	1
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensMemory.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensMemoryActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensOpen.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Menu.java	1

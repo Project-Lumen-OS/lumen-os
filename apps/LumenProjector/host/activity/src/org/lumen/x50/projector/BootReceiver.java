@@ -11,7 +11,7 @@ import org.lumen.projector.power.SleepAlarm;
 /**
  * BOOT_COMPLETED: schedule the anonymous statistics (every model of this app); clear
  * a sleep timer of the previous boot; the eye-switch sync of App (62 read, persist.sys.humandetect.enable follows it,
- * sys.lumen.x50.eye for the installer) if the process start did not get through; x50-hdmi: report the sound path to
+ * sys.lumen.eye for the installer) if the process start did not get through; x50-hdmi: report the sound path to
  * the vendor and apply the sound output, SPDIF off and the audio format.
  */
 public final class BootReceiver extends BroadcastReceiver {
@@ -30,6 +30,6 @@ public final class BootReceiver extends BroadcastReceiver {
             } catch (RuntimeException e) {
                 Log.w(App.TAG, "boot eye sync: " + e);
             }
-        }, "x50-boot-eye").start();
+        }, "lumen-boot-eye").start();
     }
 }

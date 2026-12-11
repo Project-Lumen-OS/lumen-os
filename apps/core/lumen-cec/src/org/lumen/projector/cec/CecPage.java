@@ -7,7 +7,6 @@ import android.media.tv.TvContract;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
-import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.View;
 
@@ -15,7 +14,6 @@ import org.lumen.cec.CecDriver;
 import org.lumen.cec.CecRow;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
@@ -24,7 +22,6 @@ import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Set;
 
@@ -42,7 +39,6 @@ public final class CecPage {
     private static final String TVINPUT_VIEWER = "org.lumen.tvinput.PassthroughActivity";
     /** org.lumen.tvinput's port inputs: ".../HW&lt;deviceId&gt;", deviceId == HDMI port id. */
     private static final String PORT_INPUT_PREFIX = "org.lumen.tvinput/.HdmiInputService/HW";
-    private static final long NIGHT_COMMIT_MS = 500;
 
     /** What the page needs from the menu. Main thread. */
     public interface Host {
@@ -62,7 +58,6 @@ public final class CecPage {
     private final Set<CecRow> shown;
     private final Page page;
     private final ToggleRow master, wake, sendStandby, soundbar, avrOn, otp, control, internalExit;
-    private final ChoiceRow night;
     private final TextRow unavailable, name;
     private final HeaderRow devicesHeader;
     private final List<View> deviceRows = new ArrayList<>();
@@ -75,7 +70,6 @@ public final class CecPage {
     private static final class Values {
         Boolean master, wake, sendStandby, soundbar, otp, control, internalExit;
         boolean avrOn;
-        int night;
         String deviceName;
         List<CecDevices.Dev> devices;
     }
@@ -101,14 +95,6 @@ public final class CecPage {
         note(CecRow.MASTER_NOTE, R.string.lumen_cec_master_note);
         wake = toggle(CecRow.WAKE, R.string.lumen_cec_wake, w -> driver.setWake(app, w));
         note(CecRow.WAKE_NOTE, R.string.lumen_cec_wake_note);
-        if (shown.contains(CecRow.NIGHT)) {
-            night = page.add(new ChoiceRow(app, s(R.string.lumen_cec_night), nightLabels(), (row, i) ->
-                    run(() -> CecSettings.setNightChoice(app, i))));
-            night.setCommitDelay(NIGHT_COMMIT_MS);
-            page.add(new TextRow(app, s(R.string.lumen_cec_night_desc)));
-        } else {
-            night = null;
-        }
         otp = toggle(CecRow.SWITCH, R.string.lumen_cec_switch, w -> CecSettings.setTvinputPref(app, CecSettings.TV_OTP, w));
         sendStandby = toggle(CecRow.SEND_STANDBY, R.string.lumen_cec_send_standby, w -> CecSettings.setSendStandby(app, w));
         if (sendStandby != null) page.add(new TextRow(app, s(R.string.lumen_cec_follow_info)));
@@ -146,25 +132,6 @@ public final class CecPage {
     /** The text row of {@code r} when this projector shows it. */
     private void note(CecRow r, int text) {
         if (shown.contains(r)) page.add(new TextRow(app, s(text)));
-    }
-
-    private CharSequence[] nightLabels() {
-        CharSequence[] out = new CharSequence[CecSettings.NIGHT_CHOICES.length];
-        java.text.DateFormat f = DateFormat.getTimeFormat(app);
-        Calendar cal = Calendar.getInstance();
-        for (int i = 0; i < out.length; i++) {
-            int[] r = CecSettings.NIGHT_CHOICES[i];
-            if (r[0] < 0) {
-                out[i] = s(R.string.lumen_cec_night_off);
-                continue;
-            }
-            cal.set(2000, Calendar.JANUARY, 1, r[0], 0, 0);
-            String from = f.format(cal.getTime());
-            cal.set(2000, Calendar.JANUARY, 1, r[1], 0, 0);
-            String to = f.format(cal.getTime());
-            out[i] = app.getString(R.string.lumen_cec_night_range, from, to);
-        }
-        return out;
     }
 
     // =================================================================== changes
@@ -212,7 +179,6 @@ public final class CecPage {
         if (sendStandby != null) v.sendStandby = CecSettings.sendStandbyOn(app);
         if (soundbar != null) v.soundbar = CecSettings.soundbarOn(app);
         if (avrOn != null) v.avrOn = CecSettings.avrOn(app);
-        if (night != null) v.night = CecSettings.nightChoice(app);
         if (otp != null || control != null || internalExit != null) {
             Bundle tp = CecSettings.tvinputPrefs(app);
             if (tp != null) {
@@ -229,7 +195,6 @@ public final class CecPage {
             }
             v.devices = Boolean.TRUE.equals(v.master) ? CecDevices.read(app) : new ArrayList<>();
         }
-        driver.afterRead(app);
         Ui.main().post(() -> apply(v));
     }
 
@@ -244,7 +209,6 @@ public final class CecPage {
         master.setChecked(v.master);
         master.setRowEnabled(v.master != null);
         check(wake, v.wake);
-        if (night != null) night.setSelected(v.night);
         check(otp, v.otp);
         check(sendStandby, v.sendStandby);
         check(soundbar, v.soundbar);
@@ -252,7 +216,7 @@ public final class CecPage {
         check(control, v.control);
         check(internalExit, v.internalExit);
         boolean usable = on || !driver.rowsNeedMaster();
-        for (View r : new View[]{wake, night, otp, sendStandby, soundbar, control, internalExit}) {
+        for (View r : new View[]{wake, otp, sendStandby, soundbar, control, internalExit}) {
             if (r instanceof Row) ((Row) r).setRowEnabled(usable);
         }
         if (avrOn != null) avrOn.setRowEnabled(usable && Boolean.TRUE.equals(v.soundbar));

@@ -6,9 +6,6 @@
     <string name="lumen_cec_master">HDMI-CEC 控制</string>
     <string name="lumen_cec_master_note">关闭 HDMI-CEC 后，无法通过 HDMI ARC 输出声音。</string>
     <string name="lumen_cec_wake_note">开启后，投影仪关机时 HDMI 设备也会一并关闭。</string>
-    <string name="lumen_cec_night">夜间保护</string>
-    <string name="lumen_cec_night_off">关闭</string>
-    <string name="lumen_cec_night_desc">在这些时段内，HDMI 设备无法开启投影仪。</string>
     <string name="lumen_cec_switch">设备开机时切换到该设备</string>
     <string name="lumen_cec_send_standby">投影仪关闭时一并关闭 HDMI 设备</string>
     <string name="lumen_cec_follow_info">当您正在观看的设备关闭时，投影仪也会进入睡眠。</string>

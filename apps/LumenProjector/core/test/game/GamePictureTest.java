@@ -29,7 +29,7 @@ public final class GamePictureTest {
     /** The vendor: game state, input mode, mode on screen, per key levels of MEMC and noise reduction. */
     static final class Model implements GamePicture.Vendor {
         int state = 1, hdr = HDR10, input = CINEMA, mode = CINEMA;
-        boolean stuckMode, stuckLevel;
+        boolean stuckMode, stuckLevel, gameOnly;
         /** The MEMC level another option of the user keeps in game mode (the Original frame rate), -1 none. */
         int keptMemc = -1;
         final Map<String, Integer> stored = new HashMap<>();
@@ -83,6 +83,7 @@ public final class GamePictureTest {
             return mode() == m;
         }
         @Override public boolean gamePicture(int m) { return m == GAME; }
+        @Override public boolean gameOnlyLowLatency() { return gameOnly; }
         @Override public List<GamePicture.Latency> latency() { return latency; }
     }
 
@@ -272,6 +273,39 @@ public final class GamePictureTest {
         app.put(GamePicture.pickKey(HDR10), CINEMA);
         ok("a pick makes it busy", GamePicture.busy() && GamePicture.leads(true) && !GamePicture.leads(false));
         GamePicture.install(null);
+
+        // B4 (TITAN Noir beta22, FS): a pick under the game mode costs the vendor's low latency processing where it
+        // lives only in the game picture; the user is told once per pick, never for a game picture or without the option
+        int[] told = {0};
+        GamePicture.notice(() -> told[0]++);
+        Model lag = new Model();
+        lag.gameOnly = true;
+        Mem ls = new Mem();
+        lag.gameOn();
+        lag.write(CINEMA);
+        r = chose(lag, ls, true, CINEMA);
+        ok("a pick where low latency is game picture only: told once: " + r, told[0] == 1 && r.startsWith("picked")
+                && r.contains("low latency"));
+        chose(lag, ls, true, GAME);
+        chose(lag, ls, false, CINEMA);
+        lag.gameOff();
+        chose(lag, ls, true, CINEMA);
+        ok("a game picture, the option off or the game mode off: not told", told[0] == 1);
+        Model plain = new Model();
+        plain.gameOn();
+        r = chose(plain, new Mem(), true, CINEMA);
+        ok("a family without that proof: picked, not told: " + r, told[0] == 1 && !r.contains("low latency"));
+        ok("no Vendor proves game picture only low latency by default", !new GamePicture.Vendor() {
+            @Override public int[] prop() { return null; }
+            @Override public int hdrType() { return 0; }
+            @Override public int mode() { return 0; }
+            @Override public boolean write(int mode) { return false; }
+            @Override public boolean gamePicture(int mode) { return false; }
+            @Override public List<GamePicture.Latency> latency() { return null; }
+        }.gameOnlyLowLatency());
+        GamePicture.notice(null);
+        lag.gameOn();
+        ok("no notice installed: the pick still kept", chose(lag, ls, true, CINEMA).startsWith("picked"));
 
         System.out.println("GamePictureTest: " + (checks - fails) + "/" + checks + " ok");
         if (fails > 0) System.exit(1);

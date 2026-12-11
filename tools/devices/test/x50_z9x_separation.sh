@@ -16,7 +16,7 @@
 #            Play 6, the installer's); the installer's x50 certificate is devices/g0111's ota one; FINGERPRINTS.txt
 #            is right; no private key in the tree
 # image      x50_prop.txt names the X50 (ro.lumen.device g0111 = the profile's LUMEN_PROP, ro.lumen.model G0111,
-#            ro.z9x.device not z9x), has no Z9X OTA row (manifest URL, partition list) and its recipe never takes
+#            ro.lumen.image_family not z9x), has no Z9X OTA row (manifest URL, partition list) and its recipe never takes
 #            the Z9X updater or the Z9X arm64 layer
 # OTA        (open since 2026-11-14) g0111 / g0100 update through release/ota with their own wire ids, channels
 #            and otacerts.zip; the public prop files read the updater's beta channel on the tag x50 (never the
@@ -59,7 +59,9 @@ check profile_z9x_no_family test -z "$(conf "$Z" FAMILY)"
 check profile_x50_restore_file test "$(conf "$X" RESTORE_BIN)" = XGIMI_HORSEPOPULAR_XR04E.bin
 check profile_no_other_xr04e eval '! grep -v -e "^#" -e "^$X\." "$CONF" | grep -q XR04E'
 check profile_lumen_prop test "$(conf "$X" LUMEN_PROP)" = "ro.lumen.device g0111" -a -z "$(conf "$Z" LUMEN_PROP)"
-check profile_version_props_apart test "$(conf "$X" VERSION_PROP)" != "$(conf "$Z" VERSION_PROP)"
+# one version property on every image since the round 2 rename: an X50 on the Z9X image is told by the missing device
+# id (LUMEN_PROP, profile_lumen_prop), not by the version's namespace
+check profile_version_props_one test "$(conf "$X" VERSION_PROP)" = "$(conf "$Z" VERSION_PROP)"
 check profile_image_token test "$(conf "$X" IMAGE_TOKEN)" = x50
 check profile_own_cert test "$(conf "$X" CERT)" = certs/x50/ota.x509.pem -a "$(conf "$Z" CERT)" = certs/ota.x509.pem
 check profile_keep_product_system_ext test "$(conf "$X" KEEP)" = "vendor product system_ext"
@@ -106,8 +108,8 @@ XP=$G/devices/g0111/image/x50_prop.txt
 has() { grep -qxF -- "$1" "$XP"; }
 check image_lumen_device has "+ro.lumen.device=g0111"
 check image_lumen_model has "+ro.lumen.model=G0111"
-check image_z9x_device_not_z9x eval '[ -n "$(sed -n "s/^+ro\.z9x\.device=//p" "$XP")" ] && ! has "+ro.z9x.device=z9x"'
-check image_no_z9x_manifest eval '! grep -q "ro\.z9x\.ota\.manifest_url" "$XP"'
+check image_z9x_device_not_z9x eval '[ -n "$(sed -n "s/^+ro\.lumen\.image_family=//p" "$XP")" ] && ! has "+ro.lumen.image_family=z9x"'
+check image_no_z9x_manifest eval '! grep -q "ro\.lumen\.ota\.manifest_url" "$XP"'
 check image_no_ab_ota_partitions eval '! grep -q "ro\.product\.ab_ota_partitions" "$XP"'
 check image_no_z9x_updater eval '! grep -qE "^[^#]*(Z9xUpdater|arm64_layer_z9x[.]tsv)" "$G/devices/g0111/image/steps.tsv" && grep -q "^\*.names.file.Z9xUpdater" "$G/devices/g0111/image/verify.tsv"'
 
@@ -129,7 +131,7 @@ check ota_pub_ab_partitions eval 'grep -qxF "+ro.product.ab_ota_partitions=boot,
 # the last copy is a key the base image lacks: an added line (+), a plain edit stops the build (x50_props.py: once)
 check ota_pub_last_copy_added eval 'grep -qxF "+ro.lumen.ota.last_copy=xgimiconfig" "$XU" && grep -qxF "+ro.lumen.ota.last_copy=xgimiconfig" "$XM"'
 check ota_pub_version_code eval 'grep -qxF "+ro.lumen.version_code=@VC@" "$XU" && grep -qxF "+ro.lumen.version=@V@" "$XU"'
-check ota_test_image_none eval '! grep -q "ro.lumen.ota" "$XP"'
+check ota_test_image_none eval '! grep "ro\.lumen\.ota\." "$XP" | grep -qvxF "+ro.lumen.ota.gate=0"'
 # the TITAN have updates since titan-open-1129 (their own wire ids), from their family file; the shared X50 recipe file
 # (also the RS 20's) and the platform file never derive the ota flag
 check ota_titan eval 'for c in h0061 h0062 h0063; do grep -qx "+ro.lumen.ota.gate=1" "$G/devices/$c/image/${c}_prop_pub.txt" && python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qE "^derive=ota:pub( |\$)" || exit 1; done; ! cat "$G/vendors/xgimi/lines/x50/x50.build.conf" "$G/vendors/xgimi/platforms/mt9681/mt9681.build.conf" | grep -q "^derive=.*ota"'

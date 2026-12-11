@@ -57,10 +57,13 @@ public abstract class Panel {
 
     /**
      * A tool panel (the fine corner adjustment, the zoom card): true = the remote's menu key, the gear, is this panel's
-     * KEYCODE_MENU (a short press reaches {@link #onKeyEvent} as one MENU press, a held gear does nothing) instead of
-     * opening the quick menu over it (org.lumen.menu.KeyTools).
+     * KEYCODE_MENU (a short press reaches {@link #onKeyEvent} as one MENU press, a held gear {@link #onMenuHeld})
+     * instead of opening the quick menu over it (org.lumen.menu.KeyTools).
      */
     protected boolean takesMenuKey() { return false; }
+
+    /** A tool panel's held gear (main thread, auto-hide timer restarted first): nothing unless the panel uses it. */
+    protected void onMenuHeld() {}
 
     /** Window added and laid out: start the enter animation. Default: slide in from the right. */
     protected void onShown(View root) {
@@ -123,7 +126,8 @@ public abstract class Panel {
     /**
      * The remote's menu key while this panel is on screen (the host's KeyTools.Host#menuKey): a tool panel takes it, a
      * short press arrives as one KEYCODE_MENU press through the panel's window (the host's key routing and auto-hide
-     * timer), a held gear does nothing. False when this is no tool panel.
+     * timer), a held gear restarts the auto-hide timer and reaches {@link #onMenuHeld}. False when this is no tool
+     * panel.
      */
     final boolean menuKey(boolean held) {
         if (!showing || root == null || !takesMenuKey()) return false;
@@ -131,6 +135,9 @@ public abstract class Panel {
             long t = SystemClock.uptimeMillis();
             root.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MENU, 0));
             root.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MENU, 0));
+        } else {
+            resetAutoHide();
+            onMenuHeld();
         }
         return true;
     }

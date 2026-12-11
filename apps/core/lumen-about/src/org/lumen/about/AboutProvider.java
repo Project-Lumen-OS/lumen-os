@@ -38,7 +38,8 @@ public final class AboutProvider extends ContentProvider {
     public Bundle call(String method, String arg, Bundle extras) {
         if (!METHOD_ROWS.equals(method)) return null;
         ArrayList<Bundle> out = new ArrayList<>();
-        for (AboutRow r : AboutRows.of(UnitFacts.read(this::dlpImageLine, dlpParts()), t -> getContext().getString(text(t)))) {
+        for (AboutRow r : AboutRows.of(UnitFacts.read(this::dlpImageLine, dlpParts()), usageHours(),
+                t -> getContext().getString(text(t)))) {
             Bundle b = new Bundle();
             b.putString(KEY, r.key);
             b.putString(TITLE, r.title);
@@ -60,6 +61,25 @@ public final class AboutProvider extends ContentProvider {
         } catch (java.io.IOException e) {
             return null;
         }
+    }
+
+    /** the host app's projector and light source hours (AboutHost), waited for at most HAL_WAIT_MS, NONE without */
+    private UsageHours usageHours() {
+        Object app = getContext().getApplicationContext();
+        if (!(app instanceof AboutHost)) return UsageHours.NONE;
+        FutureTask<UsageHours> ask = new FutureTask<>(((AboutHost) app)::usageHours);
+        Thread t = new Thread(ask, "lumen-about-hours");
+        t.setDaemon(true);
+        t.start();
+        try {
+            UsageHours h = ask.get(HAL_WAIT_MS, TimeUnit.MILLISECONDS);
+            return h == null ? UsageHours.NONE : h;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            ask.cancel(true);
+        }
+        return UsageHours.NONE;
     }
 
     /** the host app's light engine line (AboutHost), waited for at most HAL_WAIT_MS, null without it */
@@ -89,6 +109,9 @@ public final class AboutProvider extends ContentProvider {
             case ANDROID_PATCH: return R.string.lumen_about_android_patch;
             case KERNEL: return R.string.lumen_about_kernel;
             case BOOT_LOADER: return R.string.lumen_about_boot_loader;
+            case PROJECTOR_HOURS: return R.string.lumen_about_projector_hours;
+            case LIGHT_HOURS: return R.string.lumen_about_light_hours;
+            case HOURS: return R.string.lumen_about_hours;
             case GMUI: return R.string.lumen_about_gmui;
             case PLATFORM: return R.string.lumen_about_platform;
             case DLP: return R.string.lumen_about_dlp;

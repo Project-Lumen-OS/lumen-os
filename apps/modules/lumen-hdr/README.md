@@ -25,7 +25,8 @@ The user turns on once per power-on: USB debugging + Rooted debugging (Android d
 ## Where it runs
 The table, the built kernel module and the guard come from the vendor module the recipe takes first
 (`app.layers`: `module lumen-hdr-mt9681`); the kernel module's GPL-2.0 source is that module's `kernel/` folder. Today:
-the X50 line on stock v1.3.38 (the set the kernel module ran live on); the catalog offers the module to those models.
+the X50 line on stock v1.3.38 (the set the kernel module ran live on) and the TITAN on stock v1.3.44 (the same kernel
+code and driver modules, so the same row); the catalog offers the module to those models.
 
 ## Licence
 This folder: the repository's licence (PolyForm Noncommercial 1.0.0). The kernel module: GNU GPL v2, like the kernel

@@ -14,8 +14,8 @@ import org.lumen.cec.CecWakeFlag;
 
 /**
  * The vendor's own wake flag (org.lumen.cec.CecWakeFlag through {@link CecSettings}) in a projector app without
- * CecPolicy (Play 6, the X50 line), on its own thread. CecPolicy (Z9X, RS 20, HB) runs the same CecSettings steps on its
- * worker.
+ * CecPolicy (Play 6, the X50 line), on its own thread. CecPolicy (Z9X, RS 20, HB) runs the same CecSettings steps
+ * (startVendorWake, holdVendorWakeOff) on its worker.
  * <ul>
  *   <li>A real power off (ACTION_SHUTDOWN; ShutdownThread waits for the receiver, which runs here) holds the flag off:
  *       no HDMI-CEC cold start (decision PLAN Q13).</li>
@@ -41,7 +41,6 @@ public final class CecVendorWake {
     }
 
     private static Context sApp;
-    private static Writer sWriter;
     private static Handler sWorker;
     private static volatile boolean sShutdown;
     /** Worker thread only: the start step went through; its tries so far. */
@@ -54,7 +53,6 @@ public final class CecVendorWake {
     public static synchronized void install(Context ctx, CecWakeFlag.Vendor v, Writer w, String thread) {
         if (sWorker != null || v == null) return;
         sApp = ctx.getApplicationContext();
-        sWriter = w;
         if (w == Writer.PAGE) CecSettings.usePageVendorWake(v);
         else CecSettings.useVendorWake(v);
         HandlerThread th = new HandlerThread(thread);
@@ -93,8 +91,7 @@ public final class CecVendorWake {
 
     private static void start() {
         if (sShutdown || sStarted) return;
-        boolean done = CecSettings.vendorWakeHeld(sApp) ? CecSettings.releaseVendorWake(sApp)
-                : sWriter == Writer.PAGE || CecSettings.followVendor(sApp, "start, the framework's HDMI-CEC switches");
+        boolean done = CecSettings.startVendorWake(sApp, "start, the framework's HDMI-CEC switches");
         if (done) sStarted = true;
         else if (sTries++ < RETRIES) sWorker.postDelayed(CecVendorWake::start, RETRY_MS);
     }

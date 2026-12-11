@@ -523,7 +523,13 @@ public final class IrisLightTest {
         ok(m + ": modes: performance 5 and PC 6 in lumens mode 15, office 25 in 12 (no tables), a user mode in none",
                 StockIrisLight.lumensMode(m, 5) == 15 && StockIrisLight.lumensMode(m, 6) == 15
                 && StockIrisLight.lumensMode(m, 25) == 12 && StockIrisLight.lumensMode(m, 100) == -1
-                && StockIrisLight.lumensMode("G0155", 10) == -1 && StockIrisLight.lumensMode("H0063", 29) == -1);
+                && StockIrisLight.lumensMode("G0155", 10) == -1);
+        for (String titan : new String[]{"H0061", "H0062", "H0063"}) {
+            // TITAN Movie (29): its settings_default row has no value, the vendor uses lumens mode 16 there (LR-GB8CY4:
+            // "GetDispLumensMode result=16" in picture mode 29 on a TITAN Noir), so the option frees the light in Movie
+            ok(titan + ": Movie 29 is lumens mode 16 (tables on the unit), not held", StockIrisLight.lumensMode(titan, 29) == 16
+                    && StockIrisLight.lumensMode(titan, 35) == 0 && StockIrisLight.lumensMode(titan, 2) == 16);
+        }
         lumensModes();
         for (int pic : new int[]{6, 100}) {
             r.hal.picMode = pic;

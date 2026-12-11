@@ -21,7 +21,7 @@
 #   /system/etc/init/lumen_early_mik.rc 0644      (diag2) the vendor's projector driver chain at late-fs, so gmpf's
 #                                                DrvWdt finds /dev/mik!wdt (docs/play6/FIRST_BOOT_CUTOFF.md 2.1),
 #                                                unless IN has it already (every image of the recipe since
-#                                                play6-boot-fix): then it must equal the repository file
+#                                                lumen-boot-fix): then it must equal the repository file
 # product/etc/build.prop: ro.lumen.version=VERSION, ro.lumen.build_id=<old>-diagN, ro.lumen.diag=1, and the test
 # builds' log props of tools/play6/compose.sh --diag (ro.logd.auditd=false, persist.logd.size=2097152: the boot's
 # own errors stay in the log instead of the SELinux audit flood). ro.lumen.version_code stays (the installer and

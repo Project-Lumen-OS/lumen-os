@@ -68,11 +68,11 @@ public final class Sys {
     }
 
     /**
-     * Lumen OS version for the footer (image prop names stay ro.z9x.* in v1); the Lumen version prop when
+     * Lumen OS version for the footer (image prop names stay ro.lumen.* in v1); the Lumen version prop when
      * the old one is unset (an image that sets both gives the same value).
      */
     public static String osVersion() {
-        return prop("ro.z9x.version", prop("ro.lumen.version", "1.0"));
+        return prop("ro.lumen.version", prop("ro.lumen.version", "1.0"));
     }
 
     /** Which launchers can be chosen. Lumen Home first. */

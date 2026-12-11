@@ -233,9 +233,9 @@ public final class NewestTest {
 
     static void run(int vc, String version) {
         running = vc;
-        SystemProperties.VALUES.put("ro.z9x.version_code", String.valueOf(vc));
-        SystemProperties.VALUES.put("ro.z9x.version", version);
-        SystemProperties.VALUES.put("ro.z9x.build_id", "lumen-" + version);
+        SystemProperties.VALUES.put("ro.lumen.version_code", String.valueOf(vc));
+        SystemProperties.VALUES.put("ro.lumen.version", version);
+        SystemProperties.VALUES.put("ro.lumen.build_id", "lumen-" + version);
     }
 
     static byte[] build(String channel, String version, int vc) throws Exception {

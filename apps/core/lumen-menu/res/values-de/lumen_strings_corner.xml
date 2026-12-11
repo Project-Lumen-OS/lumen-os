@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Stellen Sie ein, bis der Kreis in der Mitte rund ist</string>
     <string name="lumen_corner_keys_more">Zahnradtaste: Testbild · Zahnradtaste halten: zurücksetzen · Zurück: fertig</string>
+    <string name="lumen_corner_step_standard">Schritt: Standard</string>
+    <string name="lumen_corner_step_pixel">Schritt: 1 Pixel</string>
+    <string name="lumen_corner_keys_pixel_ok">OK halten: 1-Pixel-Schritte ein / aus</string>
+    <string name="lumen_corner_keys_pixel_gear">Zahnradtaste halten: 1-Pixel-Schritte ein / aus</string>
 </resources>

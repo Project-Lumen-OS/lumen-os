@@ -32,11 +32,11 @@ import org.lumen.projector.ui.Page;
  * Picture page): 4K (3840 x 2160, the default: 1 UI px = 1 panel px) or 1080p (as on XGIMI) for the whole
  * Android UI, with the same 960 x 540 dp layout (density 640 / 320); 2K (2560 x 1440 @ 427) only with the
  * debug property {@value #PROP_DEV}=1 ({@link UiRes#offered}). The image's uires lane applies the value
- * at boot ({@link UiRes}: persist.z9x.ui_res) and falls back to 1080p by itself when a mode does not come
- * up correctly (sys.z9x.ui_res.active / .why); this class only asks, writes the choice and restarts.
+ * at boot ({@link UiRes}: persist.lumen.ui_res) and falls back to 1080p by itself when a mode does not come
+ * up correctly (sys.lumen.ui_res.active / .why); this class only asks, writes the choice and restarts.
  *
  * Change ({@link UiResPanel}: choose -> confirm -> "Restart now"): a marker {new, previous, boot id} is
- * committed to device-protected prefs first, then persist.z9x.ui_res (read back: a refused write changes
+ * committed to device-protected prefs first, then persist.lumen.ui_res (read back: a refused write changes
  * nothing and says so), then a short wait until the uires lane took the value over ({@link #awaitLanePick};
  * a lane that does not take it, e.g. a 2K pick it ignores, restores the old value and restarts nothing),
  * then an orderly reboot with reason {@value #REBOOT_REASON}
@@ -55,26 +55,26 @@ import org.lumen.projector.ui.Page;
  * times = no answer: back). A window that cannot be shown counts as a busy screen. A new choice in the
  * chooser while the question waits answers it (kept). Another resolution runs (the boot fallback) -> the
  * marker goes without a question (the setting's summary says what happened). No marker (the 4K default
- * after an update or a fresh install: persist.z9x.ui_res unset, the user chose nothing) -> never asked.
+ * after an update or a fresh install: persist.lumen.ui_res unset, the user chose nothing) -> never asked.
  * The boot-side fallback protects a mode without any picture even if this question never appears.
  *
- * Threads: "z9x-uires" (prefs, properties, reboot), main (panel, checks). Everything is wrapped.
+ * Threads: "lumen-uires" (prefs, properties, reboot), main (panel, checks). Everything is wrapped.
  */
 public final class UiResolution {
     static final String TAG = "LumenUiRes";
 
-    static final String PROP_WANT = "persist.z9x.ui_res";
+    static final String PROP_WANT = "persist.lumen.ui_res";
     /** Debug only (adb): 1 = the chooser also offers 2K. Never written by the app. */
-    static final String PROP_DEV = "persist.z9x.ui_res.dev";
-    static final String PROP_ACTIVE = "sys.z9x.ui_res.active";
-    static final String PROP_WHY = "sys.z9x.ui_res.why";
+    static final String PROP_DEV = "persist.lumen.ui_res.dev";
+    static final String PROP_ACTIVE = "sys.lumen.ui_res.active";
+    static final String PROP_WHY = "sys.lumen.ui_res.why";
     /** The uires lane's view of the next start (its "pick" service sets them after our write). */
-    static final String PROP_LANE_WANT = "sys.z9x.ui_res.want";
-    static final String PROP_LANE_FAILED = "sys.z9x.ui_res.failed";
-    /** PowerManager.reboot reason: init's "reboot,z9x-uires" (an orderly reason, sys.BootReason). */
-    static final String REBOOT_REASON = "z9x-uires";
+    static final String PROP_LANE_WANT = "sys.lumen.ui_res.want";
+    static final String PROP_LANE_FAILED = "sys.lumen.ui_res.failed";
+    /** PowerManager.reboot reason: init's "reboot,lumen-uires" (an orderly reason, sys.BootReason). */
+    static final String REBOOT_REASON = "lumen-uires";
 
-    private static final String PREFS = "z9x_uires";
+    private static final String PREFS = "lumen_uires";
     private static final String K_NEW = "pending_new";
     private static final String K_PREV = "pending_prev";
     private static final String K_BOOT = "pending_boot";
@@ -90,7 +90,7 @@ public final class UiResolution {
 
     private static Context sApp;
     private static SafeHandler sH;
-    /** K_FELL_FROM / K_FELL_TO, loaded on "z9x-uires" at install (0 = none). */
+    /** K_FELL_FROM / K_FELL_TO, loaded on "lumen-uires" at install (0 = none). */
     private static volatile int sFellFrom, sFellTo;
 
     // ---- main thread: the "Keep this resolution?" question of this boot
@@ -110,19 +110,19 @@ public final class UiResolution {
     // =================================================================== install (main)
 
     /**
-     * The image offers a choice of interface resolution only with ro.z9x.uires.allow=1. Lumen OS 1.0.1 ships 0:
+     * The image offers a choice of interface resolution only with ro.lumen.uires.allow=1. Lumen OS 1.0.1 ships 0:
      * 4K worked but the UI was too slow on the Z9X, so every start is 1080p and the setting and the quick-panel
      * row are not shown (a value stored earlier is ignored by the image's uires lane).
      */
     public static boolean enabled() {
-        return "1".equals(SystemProperties.get("ro.z9x.uires.allow", "0"));
+        return "1".equals(SystemProperties.get("ro.lumen.uires.allow", "0"));
     }
 
-    /** App.onCreate. Cheap: the marker is read on "z9x-uires". Idempotent. */
+    /** App.onCreate. Cheap: the marker is read on "lumen-uires". Idempotent. */
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        sH = SafeHandler.newThread("z9x-uires");
+        sH = SafeHandler.newThread("lumen-uires");
         if (!enabled()) return;
         try {
             QuickPanel.addExtension(QuickPanel.SECTION_PICTURE, new PanelRow());
@@ -135,7 +135,7 @@ public final class UiResolution {
     private static SafeHandler worker() {
         if (sH == null) {
             synchronized (UiResolution.class) {
-                if (sH == null) sH = SafeHandler.newThread("z9x-uires");
+                if (sH == null) sH = SafeHandler.newThread("lumen-uires");
             }
         }
         return sH;
@@ -144,8 +144,8 @@ public final class UiResolution {
     // =================================================================== state (any thread)
 
     /**
-     * The current state (cheap property reads). Wanted = the lane's sys.z9x.ui_res.want when published, else
-     * persist.z9x.ui_res ({@link UiRes#effectiveWant}: a persist value the lane ignores claims nothing).
+     * The current state (cheap property reads). Wanted = the lane's sys.lumen.ui_res.want when published, else
+     * persist.lumen.ui_res ({@link UiRes#effectiveWant}: a persist value the lane ignores claims nothing).
      */
     public static UiRes.Status status(Context c) {
         String want = UiRes.effectiveWant(SystemProperties.get(PROP_WANT, ""), SystemProperties.get(PROP_LANE_WANT, ""));
@@ -284,7 +284,7 @@ public final class UiResolution {
         }
     }
 
-    /** z9x-uires: persist.z9x.ui_res = h, read back. */
+    /** lumen-uires: persist.lumen.ui_res = h, read back. */
     private static boolean setWanted(int h) {
         String v = Integer.toString(h);
         try {
@@ -300,9 +300,9 @@ public final class UiResolution {
     }
 
     /**
-     * z9x-uires, between {@link #setWanted} and the restart: init runs the uires lane's "pick" on every
-     * write of persist.z9x.ui_res, which copies the value to /metadata (the only place its 'on fs' step
-     * can read: persist properties load later) and then publishes sys.z9x.ui_res.want / .failed
+     * lumen-uires, between {@link #setWanted} and the restart: init runs the uires lane's "pick" on every
+     * write of persist.lumen.ui_res, which copies the value to /metadata (the only place its 'on fs' step
+     * can read: persist properties load later) and then publishes sys.lumen.ui_res.want / .failed
      * ({@link UiRes#pickDone}). A restart before that starts in the old resolution (and a re-picked
      * fallback stays recorded): the projector would then switch one start later, without a question.
      * Waits at most {@value #PICK_WAIT_MS} ms (usually well under a second); no wait without the lane.
@@ -334,7 +334,7 @@ public final class UiResolution {
         }
     }
 
-    /** z9x-uires: persist.z9x.ui_res back to exactly what it was (also unset). */
+    /** lumen-uires: persist.lumen.ui_res back to exactly what it was (also unset). */
     private static void restoreWanted(String raw) {
         try {
             SystemProperties.set(PROP_WANT, raw == null ? "" : raw);
@@ -344,7 +344,7 @@ public final class UiResolution {
         }
     }
 
-    /** z9x-uires: orderly reboot "z9x-uires" (blocks when it works). False = refused / failed. */
+    /** lumen-uires: orderly reboot "lumen-uires" (blocks when it works). False = refused / failed. */
     private static boolean reboot(String why) {
         try {
             StandbyController.noteOrderlyReboot("ui resolution");
@@ -358,7 +358,7 @@ public final class UiResolution {
         }
     }
 
-    // =================================================================== marker (z9x-uires)
+    // =================================================================== marker (lumen-uires)
 
     private static SharedPreferences prefs() {
         return sApp.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -373,7 +373,7 @@ public final class UiResolution {
         }
     }
 
-    /** z9x-uires: remember "asked for {@code from}, {@code to} runs" for the setting's summary. */
+    /** lumen-uires: remember "asked for {@code from}, {@code to} runs" for the setting's summary. */
     private static void rememberFallback(int from, int to) {
         sFellFrom = from;
         sFellTo = to;
@@ -384,7 +384,7 @@ public final class UiResolution {
         }
     }
 
-    /** z9x-uires. */
+    /** lumen-uires. */
     private static void forgetFallback() {
         if (sFellFrom == 0 && sFellTo == 0) return;
         sFellFrom = 0;
@@ -404,7 +404,7 @@ public final class UiResolution {
         }
     }
 
-    /** z9x-uires, once per process: is this the first start after a user's change? */
+    /** lumen-uires, once per process: is this the first start after a user's change? */
     private static void checkMarker() {
         try {
             SharedPreferences p = prefs();

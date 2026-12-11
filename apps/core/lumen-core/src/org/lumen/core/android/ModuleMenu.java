@@ -64,7 +64,16 @@ final class ModuleMenu {
         f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         app.registerReceiver(new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) { refresh(app); }
+            @Override public void onReceive(Context c, Intent i) {
+                // the kill switch: a module removed (not replaced) gives back what it held at once
+                if (Intent.ACTION_PACKAGE_REMOVED.equals(i.getAction()) && !i.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                        && i.getData() != null) {
+                    int uid = i.getIntExtra(Intent.EXTRA_UID, -1);
+                    if (uid >= 0) CoreHolder.calls().clientGone(
+                            org.lumen.core.CoreCalls.Caller.of(uid, i.getData().getSchemeSpecificPart()));
+                }
+                refresh(app);
+            }
         }, f, Context.RECEIVER_NOT_EXPORTED);
         scan(app);              // the first scan right away: a row a module serves is known before the menu is built
     }

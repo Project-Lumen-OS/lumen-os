@@ -1234,3 +1234,8 @@ store_action_check=アップデートを確認
 store_by=提供：%1$s
 store_required=このプロジェクターに必要
 store_built_in=システムに付属
+
+@projector/strings_video.xml
+video_tip_title=スクリーンを調整
+video_tip_desc=最適な画質のために、スクリーンのサイズとゲインを設定してください
+video_tip_action=OKを押してスクリーンを設定

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS boot rescue (image path /system/etc/z9x/lumen_rescue.sh, 0755 root:root; run only by
+# Lumen OS boot rescue (image path /system/etc/lumen/lumen_rescue.sh, 0755 root:root; run only by
 # /system/etc/init/lumen_rescue.rc as root, u:r:su:s0).
 #
 #   lumen_rescue.sh count   exec at 'on init': one more start of this slot; when the 3 starts before it
@@ -19,7 +19,7 @@
 # post-fs-data, zygote, system_server, the PWM watchdog at ~20 s) is counted. A failure before init's
 # second stage (kernel, first-stage mount, dm-verity) is not: nothing of /system runs there.
 #
-# Counter /metadata/z9x_rescue/count = "<n> <slot>": starts of <slot> since its last completed boot,
+# Counter /metadata/lumen_rescue/count = "<n> <slot>": starts of <slot> since its last completed boot,
 # this one included. Another slot starts at 0 (OTA rollback, bootloader slot fallback, an install into
 # the other slot), so every slot gets its own 3 tries. Reset before rebooting to fastbootd.
 # Not fighting the OTA gate (lumen_ota_v1.sh): on an update slot (libsnapshot indicator names the other
@@ -28,18 +28,21 @@
 # post-fs-data never reaches the gate), and not at all once lumen_ota_v1.sh wrote no_rollback for this slot
 # (slot marked successful, boot HAL failure, an update cancelled in fastbootd, or a rollback that did
 # not take effect).
-# Kill switch: ro.z9x.rescue=0 (image) or the file /metadata/z9x_rescue/off (adb root on a running
+# Kill switch: ro.lumen.rescue=0 (image) or the file /metadata/lumen_rescue/off (adb root on a running
 # system): starts are still counted and logged, nothing reboots.
-# Log: /metadata/z9x_rescue/log.txt and logcat tag z9x_rescue (log.txt moves to log.old at 64 KiB).
+# Log: /metadata/lumen_rescue/log.txt and logcat tag lumen_rescue (log.txt moves to log.old at 64 KiB).
 # Writes only its own files; init writes the fastbootd request into misc (bootloader message) exactly
 # as for 'adb reboot fastboot'. No HAL call, no /data access: a few short process spawns per boot.
 
 R=${Z9X_ROOT:-}        # empty on the projector; tools/ota/test/run.sh points it at a temp dir
-D=$R/metadata/z9x_rescue
+D=$R/metadata/lumen_rescue
+# The state folder of an image before the round 2 rename (tools/rename/README.md "Compatibility"): this script reads it
+# at 'on init', before lumen_migrate.sh (post-fs-data), so it moves it itself, once.
+[ -d "$R/metadata/z9x_rescue" ] && [ ! -e "$D" ] && mv "$R/metadata/z9x_rescue" "$D"   # lumen-compat(3.0)
 RESCUE_AFTER=3         # failed starts in a row
 OTA_GRACE=3            # more starts an update slot gets for lumen_ota_v1.sh's own rollback
 LOG_MAX=65536
-TAG=z9x_rescue
+TAG=lumen_rescue
 
 say() {
   log -t "$TAG" "$*"
@@ -49,13 +52,13 @@ say() {
 
 cur=$(getprop ro.boot.slot_suffix)
 
-off() { [ "$(getprop ro.z9x.rescue)" = 0 ] || [ -e "$D/off" ]; }
+off() { [ "$(getprop ro.lumen.rescue)" = 0 ] || [ -e "$D/off" ]; }
 
 ota_waits() {  # 0 = lumen_ota_v1.sh can still roll this update slot back by itself
-  [ -n "$cur" ] && [ "$(getprop ro.z9x.ota.gate)" != 0 ] || return 1
+  [ -n "$cur" ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1
   src=; read -r src _ 2>/dev/null < "$R/metadata/ota/snapshot-boot"
   [ -n "$src" ] && [ "$src" != "$cur" ] || return 1
-  nr=; read -r nr _ 2>/dev/null < "$R/metadata/z9x_ota/no_rollback"
+  nr=; read -r nr _ 2>/dev/null < "$R/metadata/lumen_ota_v1/no_rollback"
   [ "$nr" != "$cur" ]
 }
 
@@ -75,7 +78,7 @@ count)
     if ota_waits && [ "$n" -lt $((RESCUE_AFTER + OTA_GRACE)) ]; then
       say "start $((n + 1)) of $cur after $n failed: update slot, lumen_ota_v1.sh rolls back first"
     elif off; then
-      say "start $((n + 1)) of $cur after $n failed: rescue is off (ro.z9x.rescue=0 or $D/off), no reboot"
+      say "start $((n + 1)) of $cur after $n failed: rescue is off (ro.lumen.rescue=0 or $D/off), no reboot"
     elif echo "0 $cur" 2>/dev/null > "$D/count"; then
       say "RESCUE: $n starts of $cur in a row did not complete boot: reboot,fastboot (lumen-install rescue)"
       setprop sys.powerctl reboot,fastboot

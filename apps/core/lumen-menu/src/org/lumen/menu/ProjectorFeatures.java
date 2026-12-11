@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -213,6 +214,85 @@ public interface ProjectorFeatures {
     interface Live {
         /** {@code section} (a MenuSpec section) is on screen now; null: the card or no menu at all. */
         void onScreen(String section, Consumer<MenuState> live);
+    }
+
+    // ================================================================== stored lens positions (optional, section 32)
+
+    /**
+     * Optional, for an adapter whose stock keeps stored lens positions (the lens memory list behind the zoom.memory
+     * row): the same vendor calls, in the same order, its own list page sends, for a caller without the page (the
+     * network API: panel/MenuRemote). Every method blocks on the caller's thread, never the main thread, except
+     * {@link #lensBusy}.
+     */
+    interface LensPositions {
+        /** {@link Result#reason} of a move refused while another one runs (one at a time, the page's and the API's). */
+        String MOVING = "lens_moving";
+        /** {@link #lensBusy}: a lens, keystone or focus screen of the projector holds the motors now. */
+        String SCREEN_OPEN = "screen_open";
+
+        /** The stored positions as the page reads them when it opens; null when they could not be read. */
+        LensList lensList();
+
+        /** Main thread, cheap: why no move may start now ({@link #SCREEN_OPEN}), or null. */
+        String lensBusy();
+
+        /**
+         * Moves the lens to the stored position {@code id} as OK on that row of the page does (DONE once the vendor
+         * answered: the lens stopped), {@link #MOVING} refused while another move runs, FAILED when the vendor refused.
+         */
+        Result lensRecall(int id);
+    }
+
+    // ================================================================== lens steps (optional, section 33)
+
+    /**
+     * Optional, for an adapter that steps a lens motor without its screen (the network API's one-call lens commands:
+     * panel/MenuRemote): each step sends the vendor calls one short press on that motor's own screen sends, inside the
+     * motor's own limits, and leaves the vendor as that screen leaves it when it closes. The shared pulse timing is
+     * {@link LensPulse}. {@link #lensStep} blocks on the caller's thread, never the main thread; {@link #lensBusy} is
+     * the main thread's, as in {@link LensPositions}.
+     */
+    interface LensSteps {
+        /** The motors. */
+        String FOCUS = "focus", ZOOM = "zoom", SHIFT = "shift";
+        /** The directions: focus, zoom (the picture's size), shift (where the picture goes). */
+        String NEAR = "near", FAR = "far", BIGGER = "bigger", SMALLER = "smaller", UP = "up", DOWN = "down",
+                LEFT = "left", RIGHT = "right";
+        /** {@link Result#reason} of a step refused because the motor stands at the end of its travel. */
+        String AT_END = "at_end";
+
+        /** The motors this unit steps (any thread, cheap): a subset of {@link #FOCUS}, {@link #ZOOM}, {@link #SHIFT}. */
+        Set<String> lensMotors();
+
+        /** Main thread, cheap: why no step may start now ({@link LensPositions#SCREEN_OPEN}), or null. */
+        String lensBusy();
+
+        /**
+         * {@code steps} steps of {@code motor} towards {@code dir}: DONE once the motor stopped, {@link #AT_END} refused
+         * when it stood at the end before the first step, FAILED when the vendor refused or a direction is unknown.
+         */
+        Result lensStep(String motor, String dir, int steps);
+    }
+
+    /** The stored lens positions in the vendor's order, the one the lens stands on (-1: none) and a move running. */
+    final class LensList {
+        public final List<Integer> ids;
+        public final List<String> names;
+        public final int current;
+        public final boolean moving;
+
+        public LensList(List<Integer> ids, List<String> names, int current, boolean moving) {
+            this.ids = ids;
+            this.names = names;
+            this.current = current;
+            this.moving = moving;
+        }
+
+        @Override public String toString() {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < ids.size(); i++) b.append(i == 0 ? "" : ", ").append(ids.get(i)).append(':').append(names.get(i));
+            return "[" + b + "] at " + current + (moving ? " moving" : "");
+        }
     }
 
     /** Outcome of {@link #set} and {@link #run}. */

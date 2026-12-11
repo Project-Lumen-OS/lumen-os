@@ -69,6 +69,8 @@ public enum GmpfOp {
     GET_HUMAN_DETECT_ON_OFF("getHumanDetectOnOff"),
     GET_HUMAN_DETECT_SCREEN_ON_OFF("getHumanDetectScreenOnOff"),
     GET_LENS_DISP_MODE("getLensDispMode"),
+    GET_LIGHT_USAGE_INFO("getLightUsageInfo"),
+    GET_MACHINE_USAGE_TIME("getMachineUsageTime"),
     GET_MEMC_LEVEL("getMemcLevel"),
     GET_MOTION_DETECTION("getMotionDetection"),
     GET_ONE_OF_MULTI_POINT_WB("getOneOfMultiPointWB"),

@@ -193,7 +193,7 @@ D=https://github.com/Project-Lumen-OS/lumen-os/releases/download/
 GD=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/
 facts() {
   case $1 in
-    Z9xUpdater) echo "props=ro.z9x device=z9x versions=LEGACY channels=FIXED default=${D}z9x/update-public-nogms.json" \
+    Z9xUpdater) echo "props=ro.lumen device=z9x versions=LEGACY channels=FIXED default=${D}z9x/update-public-nogms.json" \
       "beta=${D}z9x/update-public-beta.json guide=${GD}z9x/ dir=APP_DATA install=UPDATE_ENGINE checks=Z9X_GATE" \
       "dsu=false hide=false vabc=" ;;
     LumenUpdater) echo "props=ro.lumen device=prop:ro.lumen.ota.device versions=O1 channels=PAIR default= beta=null" \
@@ -343,9 +343,9 @@ req = re.search(r'REQUEST = "([^"]+)", REQUEST_VALUE = "finish"', r(S + "/Finish
 if 'static final String REQUEST = "%s";' % req not in r(S + "/Preflight.java"):
     bad.append("the gate request property differs from Preflight.REQUEST")
 rc = r(G + "/release/ota/image/lumen_ota.rc")
-if "on property:%s=finish" % req not in rc or "sys.z9x.ota.finish" not in r(G + "/release/ota/image/lumen_ota.sh"):
+if "on property:%s=finish" % req not in rc or "sys.lumen.ota.finish" not in r(G + "/release/ota/image/lumen_ota.sh"):
     bad.append("lumen_ota.rc / .sh: the finish request and its answer")
-if 'ANSWER = "sys.z9x.ota.finish"' not in r(S + "/Finish.java"):
+if 'ANSWER = "sys.lumen.ota.finish"' not in r(S + "/Finish.java"):
     bad.append("Finish.ANSWER")
 if bad:
     sys.exit("FAIL last copy wiring: " + "; ".join(bad))

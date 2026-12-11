@@ -17,7 +17,7 @@ final class Sequences {
      * The switch as the last 62 read found it, for the in-trial installer (LumenDsuInstall Engine.EYE_PROP): "1" on (any
      * mode), "0" off, absent = never read this boot. Written only by {@link #eyeSwitch}.
      */
-    static final String EYE_STATE_PROP = "sys.lumen.x50.eye";
+    static final String EYE_STATE_PROP = "sys.lumen.eye";
 
     /** Auto focus now: stock SystemUI FocusUIV2.autoFocus = sendFocusStatus(44) (the remote's focus key path). */
     static void autoFocus(Hal h) throws Exception {
@@ -267,21 +267,23 @@ final class Sequences {
     // ------------------------------------------------------------------ manual four-corner keystone
 
     /**
-     * The stock arrow probe (KeyStoneWind.setCorrectKeystone(key, isCheck = true)): 16 read, the corner moved one step,
-     * 64 check; nothing applied.
+     * The stock arrow probe (KeyStoneWind.setCorrectKeystone(key, isCheck = true)): 16 read, the corner moved one step
+     * ({@code stepX} / {@code stepY}: the screen's org.lumen.menu.KeystoneStep, stock or pixel), 64 check; nothing
+     * applied. With pixel steps the probe asks for the pixel move, so a corner a stock step from the limit still moves.
      */
-    static boolean cornerCanMove(Hal h, int corner, KeystoneDir d) throws Exception {
+    static boolean cornerCanMove(Hal h, int corner, KeystoneDir d, float stepX, float stepY) throws Exception {
         Keystone.Grid g = h.keystoneGet();
-        return h.keystoneCheck(Keystone.move(g, corner, d));
+        return h.keystoneCheck(Keystone.move(g, corner, d, stepX, stepY));
     }
 
     /**
      * One corner key: the stock arrow for that direction must be on (the probe above); then
      * KeyStoneWind.setCorrectKeystone(key, false): 16 read, the corner moved, 15 apply, 64 check (the stock "limit").
+     * The same calls in pixel steps, only the coordinates move by 1 (DisplayManager 15 takes whole pixels).
      */
-    static CornerResult cornerMove(Hal h, int corner, KeystoneDir d) throws Exception {
-        if (!cornerCanMove(h, corner, d)) return CornerResult.LIMIT;
-        Keystone.Grid m = Keystone.move(h.keystoneGet(), corner, d);
+    static CornerResult cornerMove(Hal h, int corner, KeystoneDir d, float stepX, float stepY) throws Exception {
+        if (!cornerCanMove(h, corner, d, stepX, stepY)) return CornerResult.LIMIT;
+        Keystone.Grid m = Keystone.move(h.keystoneGet(), corner, d, stepX, stepY);
         h.keystoneApply(m);
         h.keystoneCheck(m);
         return CornerResult.MOVED;
@@ -442,6 +444,31 @@ final class Sequences {
     static final int PICTURE_READ_TRIES = 8;
     static final long PICTURE_READ_GAP_MS = 150;
 
+    /** The vendor id of IMAX Enhanced (res raw/picture, stock PictureUtils.isIMAXImageMode: getPictureMode() == 2). */
+    static final int IMAX_MODE = 2;
+
+    /**
+     * The reads after 33 into or out of IMAX Enhanced (24 reads, 150 ms apart: about 3.5 s). libxgimi applies neither
+     * at once: Gmhal_TvCtrl::setPictureMode hands both to ImaxScene::HandlePictureModeSet, whose gm_imax_thread sleeps
+     * 200 ms, waits 500 ms, then (into IMAX on HDR10 content) sends TV event 18 IMAX_LOGO_OFF and sets mode 2 only when
+     * switchDisplayImax(true) answers it ({@link #imaxEventAnswered}, ImaxAnswer); out of IMAX it closes by itself after its
+     * 200 ms and restores the saved mode. Eight reads (about 1 s) ended before, the menu said the write failed.
+     */
+    static final int IMAX_READ_TRIES = 24;
+
+    /** The vendor's IMAX Enhanced TV event (libxgimi ImaxScene::imaxPolicyEvent, stock VideoHorizonUI / IMaxHelper type 18). */
+    static final int TV_EVENT_IMAX = 18;
+
+    /**
+     * True for the TV events stock SystemUI answers with GmTvManager 124 switchDisplayImax(true)
+     * (IMaxHelper.handleEvent): type 18 with IMAX_LOGO_ON (IMAX content, stock also shows its logo) or IMAX_LOGO_OFF
+     * (IMAX Enhanced picked on HDR10 content). IMAX_SWITCH_WINDOW is stock's opt-in prompt (at most 3 times, switch only
+     * on OK): no prompt here, so no answer, as when the prompt is declined.
+     */
+    static boolean imaxEventAnswered(int type, String msg) {
+        return type == TV_EVENT_IMAX && ("IMAX_LOGO_ON".equals(msg) || "IMAX_LOGO_OFF".equals(msg));
+    }
+
     /** A pause between two reads (SystemClock::sleep on the device, a recorder in the tests). */
     interface Pause { void ms(long ms); }
 
@@ -450,7 +477,8 @@ final class Sequences {
      * = 34(0)), nothing sent when it is already that one (or a mode this menu does not offer), else choiceLedMode =
      * GmDisplayManager.setPictureMode -> XgimiService MtkVideo setPictureMode = 33(0, id), then 34 read back until it
      * reports the new mode (at most PICTURE_READ_TRIES reads, PICTURE_READ_GAP_MS apart): t14 live showed the old
-     * mode once right after a change (29 twice in a row), so one read is not the truth. Returns the last read.
+     * mode once right after a change (29 twice in a row), so one read is not the truth; into or out of IMAX Enhanced
+     * {@link #IMAX_READ_TRIES} reads (the vendor's IMAX thread). Returns the last read.
      */
     static int pictureModeChoose(Hal h, ModelMenu m, int id, Pause pause) throws Exception {
         int cur = h.pictureMode();
@@ -458,7 +486,8 @@ final class Sequences {
         h.pictureModeSet(id);
         h.pictureModeWritten(id);
         int now = h.pictureMode();
-        for (int i = 1; i < PICTURE_READ_TRIES && now != id; i++) {
+        int tries = id == IMAX_MODE || cur == IMAX_MODE ? IMAX_READ_TRIES : PICTURE_READ_TRIES;
+        for (int i = 1; i < tries && now != id; i++) {
             pause.ms(PICTURE_READ_GAP_MS);
             now = h.pictureMode();
         }

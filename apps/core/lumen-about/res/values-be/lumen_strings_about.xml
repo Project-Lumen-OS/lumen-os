@@ -15,6 +15,9 @@
     <string name="lumen_about_platform">Платформа MediaTek</string>
     <string name="lumen_about_remote">Пульт</string>
     <string name="lumen_about_wifi">Wi-Fi</string>
+    <string name="lumen_about_projector_hours">Гадзіны працы праектара</string>
+    <string name="lumen_about_light_hours">Гадзіны працы крыніцы святла</string>
+    <string name="lumen_about_hours">%1$s г</string>
     <string name="lumen_about_back">Вяртанне да сістэмы XGIMI</string>
     <string name="lumen_about_back_summary_file">Файл для флэшкі: %1$s</string>
     <string name="lumen_about_back_summary">З флэшкай аднаўлення XGIMI</string>

@@ -14,7 +14,7 @@ SRC = "apps/core/lumen-about/src/org/lumen/about/"
 F, RC, WB, GD, AR, AP, CS, LE = (SRC + n + ".java" for n in
                                  ("XgimiFacts", "RestoreCatalog", "WayBack", "Guide", "AboutRows", "AboutProvider",
                                   "CatalogSource", "LightEngine"))
-DP, UF = SRC + "DlpParts.java", SRC + "UnitFacts.java"
+DP, UF, UH = SRC + "DlpParts.java", SRC + "UnitFacts.java", SRC + "UsageHours.java"
 TSV = "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv"
 RU = "apps/core/lumen-about/res/values-ru/lumen_strings_about.xml"
 COPY = ("apps/core", "apps/sdk", "apps/installer/assets", "apps/installer/src", "apps/installer/res",
@@ -23,6 +23,31 @@ COPY = ("apps/core", "apps/sdk", "apps/installer/assets", "apps/installer/src", 
         "devices", "vendors", "tools/base_patch", "tools/i18n",
         "tools/sign/sign_play6.py", "tools/sign/sign_tar.py")
 MUTANTS = {
+    # the projector and light source hours: light_id 0 of light_list in seconds, minutes / 60, one decimal, no row
+    # for an unread value (stock SysInfoRepository getDeviceUsedTime / getLightUsedTime)
+    "hours_any_light_id": (UH, 'if (!id.find() || !"0".equals(id.group(1))) continue;', "if (!id.find()) continue;"),
+    "hours_vendor_error_kept": (UH, 'if (e.find() && !"0".equals(e.group(1))) return -1;', ""),
+    "hours_outside_list": (UH, "item.region(list, json.length());", ""),
+    "hours_minutes_as_hours": (UH, "return hours(projectorMinutes, 60);", "return hours(projectorMinutes, 1);"),
+    "hours_light_as_minutes": (UH, "return hours(lightSeconds, 3600);", "return hours(lightSeconds, 60);"),
+    "hours_locale_decimal": (UH, "String.format(Locale.ROOT, ", "String.format("),
+    "hours_unknown_shown": (UH, "if (amount < 0) return null;", ""),
+    "hours_no_projector_row": (AR, "if (ph != null) rows.add(", "if (ph == null) rows.add("),
+    "hours_light_row_dropped": (AR, "if (lh != null) rows.add(", "if (lh == null) rows.add("),
+    # UsageHours.read, the one body of every family's About hours, and its wiring into each projector app
+    "hours_read_negative_kept": (UH, "if (v != null) m = Math.max(-1, v);", "if (v != null) m = v;"),
+    "hours_read_light_ignored": (UH, "s = lightSeconds(lightJson.get());", "s = lightSeconds(null);"),
+    "hours_read_silent": (UH, 'problems.accept("projector hours: " + e);', ""),
+    "hours_read_one_try": (UH, "            problems.accept(\"projector hours: \" + e);\n        }\n        try {\n",
+                           "            problems.accept(\"projector hours: \" + e);\n            return new UsageHours(m, s);\n        }\n        try {\n"),
+    "hours_core_app_none": ("apps/LumenProjector/core/src/org/lumen/projector/App.java", "return Family.usageHours(this);",
+                            "return org.lumen.about.UsageHours.NONE;"),
+    "hours_hb_family_none": ("vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java",
+                             "return org.lumen.about.UsageHours.read(g2::machineMinutes, g2::lightUsageInfo,",
+                             "return org.lumen.about.UsageHours.read(() -> -1, g2::lightUsageInfo,"),
+    "hours_z9x_family_none": ("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java",
+                              "return org.lumen.about.UsageHours.read(g2::machineMinutes, g2::lightUsageInfo,",
+                              "return org.lumen.about.UsageHours.read(g2::machineMinutes, () -> null,"),
     # Lumen Installer takes the row texts in exactly its own languages (one language per screen)
     "installer_rows_lose_russian": ("apps/installer/lumen-about.files", "res/values-ru/lumen_strings_about.xml\n", ""),
     "installer_rows_in_chinese": ("apps/installer/lumen-about.files", "res/values/lumen_strings_about.xml\n",

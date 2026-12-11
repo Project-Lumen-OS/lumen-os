@@ -316,7 +316,7 @@ public final class Store implements Newest.Offers {
         changed();
     }
 
-    /** The gate's reason (sys.z9x.ota.why) that goes with an "unhealthy:" result, else "". */
+    /** The gate's reason (sys.lumen.ota.why) that goes with an "unhealthy:" result, else "". */
     public String lastWhy() { return p.getString("result_why", ""); }
 
     /** Build id that ran when the last result was recorded; "" for results of the 1.0 / 1.0.0 updater. */

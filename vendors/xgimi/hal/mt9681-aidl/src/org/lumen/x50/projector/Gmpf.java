@@ -178,6 +178,14 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.IS_IMAX_VIDEO_PLAYING, null, Parcel::readBoolean);
     }
 
+    /**
+     * GmTvManager 124 switchDisplayImax(true): the answer to the vendor's TV event 18 IMAX_LOGO_ON / IMAX_LOGO_OFF
+     * (ImaxAnswer, stock SystemUI IMaxHelper.handleEvent). Only true: the vendor's IMAX thread closes IMAX by itself.
+     */
+    boolean imaxDisplayOn() throws RemoteException {
+        return call(GmpfCall.SWITCH_DISPLAY_IMAX, p -> p.writeBoolean(true), Parcel::readBoolean);
+    }
+
     /** The dynamic black level tuning (192 / 193) where the model's stock tree has the row (StockLight). */
     @Override public double blackTuning() throws RemoteException {
         stockGuard(FeatureId.PICTURE_BLACK_TUNING, "blackTuning");
@@ -831,6 +839,22 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.SET_CONSOLE_ENABLE, p -> p.writeBoolean(on), Parcel::readBoolean);
     }
 
+    /**
+     * SystemManager 206 getMachineUsageTime(1): the projector's minutes of use, read only (Settings > About, App), as
+     * stock newsettings SysInfoRepository.getDeviceUsedTime.
+     */
+    int machineMinutes() throws RemoteException {
+        return call(GmpfCall.GET_MACHINE_USAGE_TIME, p -> p.writeInt(1), Parcel::readInt);
+    }
+
+    /**
+     * DisplayManager 176 getLightUsageInfo: the light sources' use as the vendor's JSON (light_id 0 = the light source,
+     * usage_time in seconds), read only (Settings > About, App), as stock SysInfoRepository.getLightUsedTime.
+     */
+    String lightUsageInfo() throws RemoteException {
+        return call(GmpfCall.GET_LIGHT_USAGE_INFO, null, Parcel::readString);
+    }
+
     /** DisplayManager 37 getDlpImageVersion: the light engine line with the FPGA firmware, read only (About, App). */
     String dlpImageVersion() throws RemoteException {
         return call(GmpfCall.GET_DLP_IMAGE_VERSION, null, Parcel::readString);
@@ -911,6 +935,17 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
 
     @Override public int audioOutputRead() throws RemoteException {
         return call(GmpfCall.GET_AUDIO_OUTPUT, null, Parcel::readByte) & 0xff;
+    }
+
+    /** The Dolby Vision start of the stock system UI (VideoFormatAdapter): DisplayManager 139. */
+    int dolbyDefaultMode() throws RemoteException {
+        return call(GmpfCall.GET_DOLBY_DEFAULT_MODE, null, Parcel::readInt);
+    }
+
+    /** DisplayManager 138 with 0 or 1 only (stock DolbyHelper: 1 on Dolby Vision, 0 after it). */
+    void dolbyDefaultModeSet(int mode) throws RemoteException {
+        if (mode != 0 && mode != 1) throw new IllegalArgumentException("setDolbyDefaultMode " + mode);
+        call(GmpfCall.SET_DOLBY_DEFAULT_MODE, p -> p.writeInt(mode), Parcel::readBoolean);
     }
 
     @Override public int edidVersion() throws RemoteException {

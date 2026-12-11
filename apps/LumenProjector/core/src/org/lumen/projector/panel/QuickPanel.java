@@ -26,7 +26,7 @@ import org.lumen.projector.ui.Page;
  * {@link QuickPanelOwner} and {@link QuickPanelController} (the Z9X adapter Z9xFeatures, its stock rules
  * Z9xMenuRules, its pages Z9xMenuPages); ManualKeystonePanel is the 4-corner keystone card. The Play 6: the same
  * menu behind Play6Menu, its corner card Play6KeystonePanel. The standby window of the panel's All settings page
- * (KEY_QUICK_WAKE_MIN) is stored and applied by PowerPolicy / StandbyController (prefs z9x_power).
+ * (KEY_QUICK_WAKE_MIN) is stored and applied by PowerPolicy / StandbyController (prefs lumen_power).
  */
 public final class QuickPanel {
     private static final String TAG = Family.TAG_PREFIX + "Panel";
@@ -59,7 +59,7 @@ public final class QuickPanel {
     public static final String SECTION_GENERAL = "general";
 
     /** SharedPreferences file of the panel module (org.lumen.projector process). */
-    public static final String PREFS = "z9x_panel";
+    public static final String PREFS = "lumen_panel";
     /**
      * int in prefs {@link #PREFS}: the game mode last set (0 off, 1 on, 2 auto; IGmpf2 55 is not read).
      * The panel shows it on the Game tile and page; the v6.2 console profile should write it too

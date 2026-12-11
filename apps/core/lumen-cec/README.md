@@ -3,35 +3,39 @@
 The HDMI-CEC page of every Lumen projector, one implementation with one small driver per projector.
 
 - `org.lumen.projector.cec.CecPage`: the page inside the shared menu (`settings.cec`). Rows in a fixed order: HDMI-CEC
-  on, turn on with an HDMI device, night guard (with its notes), switch to a device when it turns on, turn devices off
+  on, turn on with an HDMI device, switch to a device when it turns on, turn devices off
   with the projector, soundbar, soundbar on with the projector, remote control of devices, tell the device when leaving
   HDMI, connected devices and the name on HDMI, HDMI input options. Every value is read back after each change.
 - `org.lumen.projector.cec.CecSettings`: the single owners of the values (framework `HdmiControlManager`, the HDMI
   app's provider `content://org.lumen.tvinput.hdmistate`, the app's own prefs). `CecDevices`: the connected devices.
 - `org.lumen.cec.CecDriver`: what differs per projector, data first: which rows its stock has (`CecRow`), the worker
-  thread, how its two power switches are read and written (HDMI-CEC on, turn on with an HDMI device) and a hook
-  after each read. No model check anywhere in the page.
+  thread, how its two power switches are read and written (HDMI-CEC on, turn on with an HDMI device). No model check
+  anywhere in the page.
 
 Drivers:
 
 | projector | driver | rows | power switches |
 |---|---|---|---|
-| Z9X, Z9X HB | `apps/LumenProjector/core/.../cec/CecPolicyDriver` (the HB gets it through its base) | all | framework only, the power policy `CecPolicy` (night guard, storm limit, PM51 wake source) behind them |
+| Z9X, Z9X HB | `apps/LumenProjector/core/.../cec/CecPolicyDriver` (the HB gets it through its base) | all | framework only, the power policy `CecPolicy` behind them (the vendor wake flag, the `<Standby>` of the lamp-only standby, the soundbar) |
 | X50 Ultra, X50 Ultra Max, RS30 Ultra Max | `vendors/xgimi/hal/mt9681-aidl/.../X50Cec` | stock `signal_setting_control_cec`: HDMI-CEC on, turn on with an HDMI device, switch to a device, a note under each of the first two (stock tips), none greyed while HDMI-CEC is off | the stock calls of newsettings `SignalRepository.setCEC` / `setDeviceAutoStart` (framework settings and GmTvManager 52 setCecWakeUp, read 53) |
 
 The projector vendor's own wake flag (`org.lumen.cec.CecWakeFlag`, stock `setCecWakeUp` / `getCecWakeUpState`): the
 vendor HDMI-CEC HAL drops a received `<Standby>` while it is off ("Alice, turn off" did nothing on HB, Z9X, RS 20, Play
 6) and it arms the PM CEC wake source. `CecSettings` writes it after every write of either power switch (on = HDMI-CEC
-on and turn on with an HDMI device on, as the stock setters), once per unit at the first start (`syncVendorWakeOnce`,
-owner default ON), off at a real power off (`holdVendorWakeOff`: no CEC cold start, PLAN Q13) and back at the next
-start (`releaseVendorWake`). The family gives the HAL calls through `Family.cecVendorWake()` (hidl-gmpf and aidl-gmpf:
+on and turn on with an HDMI device on, as the stock setters) and at every start of the projector app
+(`startVendorWake`, as the stock TV service writes its stored value at its start), off at a real power off
+(`holdVendorWakeOff`: no CEC cold start, PLAN Q13) and back at the next start (`CecWakeFlag.release`). It is the only
+CEC wake switch: Lumen writes no PM wake source itself (the vendor's `setCecWakeUp` and
+`/sys/mtk_pm/wakeup_source/cec0` both end in mtk-pm.ko `pm_set_wakeup_config("cec0")` on G0082, the RS 20 line and
+G0130). `Vendor.wakeSource` is stock `getWakeUpSource` (the PM wake reason id, cec0 = 4): CecPolicy marks a wake from
+STR by it as an HDMI device's (no remote prompt). The family gives the HAL calls through `Family.cecVendorWake()` (hidl-gmpf and aidl-gmpf:
 `GmpfCecWake`, IGmpf 645 / 646, HB GmTvManager 53 / 52; play6-hidl: `Play6CecWake`). Apps without CecPolicy run the
 same steps through `CecVendorWake` on its own thread (ACTION_SHUTDOWN hold, start release retried until the vendor
 service answers): the Play 6 (`Writer.FRAMEWORK`: no Lumen HDMI-CEC page, so the flag follows the framework's two
 switches at every start and at every HDMI-CEC switch change; the framework has no listener for the wake switch, which
 reaches the flag at the next start) and the X50 line (`Writer.PAGE`, TV 53 / 52 through `CecSequences.vendor`: its page
 writes the flag with the stock sequences, so only the power off holds it, keeping its value for the next start:
-`CecWakeFlag.holdOffKeeping` / `releaseKept`). Tests: `sh test/wakeflag/run.sh` (rule, rows, sync, hold, the X50 hold,
+`CecWakeFlag.holdOffKeeping` / `releaseKept`). Tests: `sh test/wakeflag/run.sh` (rule, rows, every start, hold, the X50 hold,
 the LR-ETTRBV replay, wiring), mutants `sh test/wakeflag/mutate.sh`; the X50 adapter in the X50 host suite
 (CecRowsTest).
 

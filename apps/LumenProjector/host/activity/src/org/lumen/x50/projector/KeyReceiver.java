@@ -52,7 +52,9 @@ import org.lumen.ui.TvFocus;
  *  - TV_AUDIO_DESCRIPTION (stock MUSIC_SOUNDERMODE 64): stock com.xgimi.soundermodeservice (NewSounderMode) turns the
  *    projector into a Bluetooth speaker; not ported yet, so the key only shows "not available" and sends nothing
  *    (t16 stepped the sound mode, a vendor-store write stock never makes from this key).
- *  - TV_DATA_SERVICE (stock RC_LOW_BATTERY 88, IR_LOW_BATTERY 81): a "remote battery low" notice.
+ *  - TV_DATA_SERVICE (stock RC_LOW_BATTERY 88, IR_LOW_BATTERY 81; the 3843 remote's unmapped 88): the remote's low
+ *    battery report, not a key: dropped before every other rule (lumen-remote LowBattery, as the stock window
+ *    manager consumes it), a "remote battery low" notice at most once per 30 min.
  *  - STB_POWER (rs30-power: the XGIMI BT remotes' own power keys, stock KPPOWER 113 / SECONDARY_POWER 185): X50Power,
  *    the shared lumen-menu PowerPress (the Z9X HB rule): short = sleep, held = the power menu, with the light off
  *    ("Turn off screen") = the light back and nothing else.
@@ -82,6 +84,14 @@ public final class KeyReceiver extends BroadcastReceiver {
         // the stock gear (MOVE_HOME) of any input device is the gear (lumen-menu GearPress.STOCK_GEAR)
         KeyEvent e = org.lumen.projector.panel.GearEvent.of(i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));
         if (e == null) return;
+        // the remote's low battery report (lumen-remote LowBattery), not a key: dropped before every other rule, as
+        // the stock window manager consumes it; the notice at most once per LowBattery.NOTICE_EVERY_MS
+        int battery = org.lumen.remote.keys.LowBattery.take(e.getKeyCode() == KeyEvent.KEYCODE_TV_DATA_SERVICE,
+                e.getAction() == KeyEvent.ACTION_UP, SystemClock.uptimeMillis());
+        if (battery != org.lumen.remote.keys.LowBattery.NOT_IT) {
+            if (battery == org.lumen.remote.keys.LowBattery.NOTICE) TvFocus.toast(c, R.string.remote_battery_low, true);
+            return;
+        }
         boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);
         if (e.getKeyCode() == KeyEvent.KEYCODE_STB_POWER) {
             X50Power.key(c, e, beganAsleep);
@@ -142,9 +152,6 @@ public final class KeyReceiver extends BroadcastReceiver {
                     Log.i(App.TAG, "speaker mode key: Bluetooth speaker mode not ported, nothing sent");
                     TvFocus.toast(c, R.string.unavailable, false);
                 }
-                return;
-            case KeyEvent.KEYCODE_TV_DATA_SERVICE:
-                if (up) TvFocus.toast(c, R.string.remote_battery_low, true);
                 return;
             case KeyEvent.KEYCODE_TV_ZOOM_MODE:
                 if (up) keyMenu(c, MenuRow.PICTURE_MODE);

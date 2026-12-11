@@ -59,7 +59,7 @@ public final class Family {
      *  was pressed. Off until the owner decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
     public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
-    /** ManualFocusActivity: the Z9X stock systemui FocusAdjust.java:586-603: a mouse wheel moves the lens for 200 ms per notch. */
+    /** ManualFocusWindow: the Z9X stock systemui FocusAdjust.java:586-603: a mouse wheel moves the lens for 200 ms per notch. */
     public static final boolean FOCUS_WHEEL = true;
 
     /** audio.SoundEq: {@link #eqMode} when the vendor owns the PEQ (nothing is sent). */
@@ -112,7 +112,7 @@ public final class Family {
 
     /** panel.ManualKeystonePanel: the title of the screen. */
     public static final int KST_TITLE = R.string.panel_kst_manual;
-    /** panel.ManualKeystonePanel: 18 setKstPrepare(true, 0) at the first move (persist.z9x.kst_prepare can turn it off). */
+    /** panel.ManualKeystonePanel: 18 setKstPrepare(true, 0) at the first move (persist.lumen.kst_prepare can turn it off). */
     public static final boolean KST_PREPARE = true;
 
     /**
@@ -459,7 +459,7 @@ public final class Family {
     }
 
     /** cec.EarcLink: the log tag and the thread of the eARC link watch. */
-    public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "z9x-earc";
+    public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "lumen-earc";
 
     /** cec.EarcLink: one getEARCStatus read (Z9X IGmpf 619) on the HAL thread, its value to status there. */
     public static void earcStatus(java.util.function.IntConsumer status) {
@@ -489,7 +489,7 @@ public final class Family {
         org.lumen.projector.audio.AudioOutputChoice.resendFormat(why);
     }
 
-    // ---- the log tags and thread names of the core classes that name their family (BootSource, ManualFocusActivity)
+    // ---- the log tags and thread names of the core classes that name their family (BootSource, ManualFocusWindow)
     /** The prefix of the core classes' log tags on this family. */
     public static final String TAG_PREFIX = "Lumen";
     /** The prefix of the core classes' thread names and preference files on this family. */
@@ -499,26 +499,26 @@ public final class Family {
     /** voice.AssistantHost: the assistant keeps its full animations (no weak GPU on this family). */
     public static final boolean ASSIST_LOW_POWER = false;
 
-    /** voice.AssistantHost: the keystone the assistant asks for (272 / 326 on "z9x-kst", no fit to the wall). */
+    /** voice.AssistantHost: the keystone the assistant asks for (272 / 326 on "lumen-kst", no fit to the wall). */
     public static void assistKeystone(Context c) {
         Hal.requestKeystone(c, false);
     }
 
-    // ---- ManualFocusActivity: the HAL state before the window opens or comes back, its focus motor
-    /** ManualFocusActivity.open: true (and the notice shown) when the HAL feature is off or not connected. */
+    // ---- ManualFocusWindow: the HAL state before the window opens and once it is on screen, its focus motor
+    /** ManualFocusWindow.open: true (and the notice shown) when the HAL feature is off or not connected. */
     static boolean focusOpenRefused(Context ctx) {
         if (!HalController.featureEnabled()) { Ui.featureOffNotice(ctx); return true; }
         if (!HalController.get(ctx).isConnected()) { Ui.toast(ctx, R.string.toast_not_ready); return true; }
         return false;
     }
 
-    /** ManualFocusActivity.onResume: true (and the notice shown) when the HAL feature is off. */
+    /** ManualFocusWindow.onOpened: true (and the notice shown) when the HAL feature is off. */
     static boolean focusResumeRefused(Context ctx) {
         if (!HalController.featureEnabled()) { Ui.featureOffNotice(ctx); return true; }
         return false;
     }
 
-    /** ManualFocusActivity: the focus motor of this family's HAL. */
+    /** ManualFocusWindow: the focus motor of this family's HAL. */
     static MotorController focusMotor(Context ctx) {
         return HalController.get(ctx).motor();
     }
@@ -603,7 +603,7 @@ public final class Family {
 
     /** KeyReceiver: the Focus key's manual focus screen. */
     static void openManualFocus(Context ctx) {
-        ManualFocusActivity.open(ctx);
+        ManualFocusWindow.open(ctx);
     }
 
     /** KeyReceiver: a focus step key while the projector features are off: the notice, true (the key does nothing). */
@@ -753,4 +753,14 @@ public final class Family {
     }
 
     public static void rotateInstall(Context app) { org.lumen.projector.panel.GmpfRotateIo.install(app); }
+
+    /**
+     * Settings > About projector hours and light source hours (lumen-about AboutHost, core App): the IGmpf2 client's
+     * getMachineUsageTime(1) minutes and getLightUsageInfo JSON, as the stock About page; a call this projector's HAL
+     * table lacks (RS 20 v1.6.52: no machine time) sends nothing and has no row.
+     */
+    public static org.lumen.about.UsageHours usageHours(Context app) {
+        Gmpf2Client g2 = HalController.get(app).client2();
+        return org.lumen.about.UsageHours.read(g2::machineMinutes, g2::lightUsageInfo, p -> Log.w("LumenProjector", p));
+    }
 }

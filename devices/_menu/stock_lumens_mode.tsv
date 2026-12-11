@@ -4,7 +4,10 @@
 # in a picture mode whose lumens mode has tables on the unit (UnitLaserTables: X50 Ultra 0, 16 and 24); in any other
 # picture mode (performance and PC 15, office 12, a mode this table does not name) the vendor's 10 stays as stock.
 # Read for every model whose units' tables the option reads (stock_iris_light.tsv tables = unit). A settings_default
-# row without a value (TITAN picture mode 29: val_int NULL) names no lumens mode: that picture mode stays held.
+# row without a value (TITAN picture mode 29, Movie: val_int NULL) is lumens mode 16 for the vendor: a TITAN Noir
+# H0061 on V1.3.38 in picture mode 29 answers "GetDispLumensMode result=16" (report LR-GB8CY4, 2026-12-07), as the
+# X50 rows name 29 under 16; with the row read as "none" the option never freed the light in Movie (TITAN Noir
+# beta18 report: the option on, the light still locked at f/5.5 and f/7).
 # Columns: model, lumens mode, picture modes (vendor ids, comma separated), source.
 G0111	0	1,4,9,0,16,11,15,13,14,17,10,12	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 22
 G0111	16	24,29	X50 V1.3.38 xgimiconfig/G0111/pq/xgimipq.db settings_default id 20
@@ -16,17 +19,17 @@ G0100	24	27,38,39,26,2,21,22,23	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db sett
 G0100	0	1,4,9,0,16,11,15,13,14,17,10,12	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 22
 G0100	15	5,6	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 23 (5 also turns Boost on: id 25)
 G0100	12	25	X50 V1.3.38 xgimiconfig/G0100/pq/xgimipq.db settings_default id 24 (Boost on: id 25)
-H0061	16	26,2	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 2 (id 1: picture mode 29 without a value)
+H0061	16	26,2,29	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 2; 29 = id 1 without a value, 16 by the vendor (LR-GB8CY4 H0061 log)
 H0061	24	27,38,39,21,22,23	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 3
 H0061	0	1,4,9,0,16,11,15,13,14,17,10,12,35	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 4
 H0061	15	5,6	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 5
 H0061	12	25	TITAN V1.3.38 xgimiconfig/H0061/pq/xgimipq.db settings_default id 6
-H0062	16	26,2	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 2 (id 1: picture mode 29 without a value)
+H0062	16	26,2,29	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 2; 29 = id 1 without a value, 16 by the vendor (LR-GB8CY4 H0061 log)
 H0062	24	27,38,39,21,22,23	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 3
 H0062	0	1,4,9,0,16,11,15,13,14,17,10,12,35	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 4
 H0062	15	5,6	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 5
 H0062	12	25	TITAN V1.3.38 xgimiconfig/H0062/pq/xgimipq.db settings_default id 6
-H0063	16	26,2	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 2 (id 1: picture mode 29 without a value)
+H0063	16	26,2,29	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 2; 29 = id 1 without a value, 16 by the vendor (LR-GB8CY4 H0061 log)
 H0063	24	27,38,39,21,22,23	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 3
 H0063	0	1,4,9,0,16,11,15,13,14,17,10,12,35	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 4
 H0063	15	5,6	TITAN V1.3.38 xgimiconfig/H0063/pq/xgimipq.db settings_default id 5

@@ -71,7 +71,8 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  * - Values whose stock menu asks first (eye protection off, top game speed, ceiling) are named by
  *   {@link #confirmFor}; the menu asks and only then calls {@link #set}.
  */
-final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
+final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live, ProjectorFeatures.LensPositions,
+        ProjectorFeatures.LensSteps {
 
     /** The Android side: screens, Android pages, the audio output path. Main thread unless noted. */
     interface Host {
@@ -116,6 +117,18 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
          * (MenuController.refreshIfShowing, the shared path the Z9X panel takes after its 3D watch).
          */
         void menuChanged();
+
+        /**
+         * Main thread: why no stored lens position may be recalled now, a lens, keystone or focus screen of the app in
+         * front or still holding the vendor ({@link LensPositions#SCREEN_OPEN}), or null.
+         */
+        default String lensBusy() { return null; }
+
+        /** The lens motors the app's screens move on this model (FocusActivity, LensActivity's pages). Any thread. */
+        default java.util.Set<String> lensMotors() { return java.util.Collections.emptySet(); }
+
+        /** The network API's steps of one motor with the screens' engines (Focuser, DirectLens); the caller's thread. */
+        default Result lensStep(String motor, String dir, int steps) { return Result.failed(null); }
     }
 
     /**
@@ -175,7 +188,8 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
             FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
             FeatureId.PICTURE_SETTINGS, FeatureId.POWER_ON_AC,
             FeatureId.PICTURE_CUSTOM_NEW, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE,
-            // Full frame to black (beta): every MT9681 line has the stock frame capture service (X50BlackFrame)
+            // Full frame to black (beta): every MT9681 line has the stock frame capture service (X50BlackFrame); the row
+            // shows while its Store module org.lumen.module.blackframe is installed (available)
             FeatureId.PICTURE_BLACK_FRAME,
             // Dynamic laser (beta): the same frame capture and DisplayManager 116 of every MT9681 line (X50DynamicLight)
             FeatureId.PICTURE_DYNAMIC_LIGHT};
@@ -324,6 +338,8 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
     private final X50DynamicBlackRows dynamicBlack;
     /** The sections a write goes to; each answers null for a feature that is not its own. */
     private final X50Rows[] writers;
+    /** The stored lens positions where this unit offers the lens memory row (zoom.memory), else null. */
+    private final LensMemory lens;
 
     X50Features(Hal hal, HdmiHal hdmi, Sequences.Props props, String bootModel, Executor halThread, Executor main, Host host) {
         this(hal, hdmi, null, null, null, null, null, props, bootModel, halThread, main, host);
@@ -379,12 +395,19 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
         this.dynamicBlack = new X50DynamicBlackRows(env);
         this.writers = new X50Rows[]{keystone, picture, proRows, colorRows, eye, sound, hdmiRows, projection, power,
                 system, serial, dynamicBlack, custom};
+        // the list page's own calls (LensMemoryHal: Gmpf in the app), only where the unit offers the row
+        this.lens = features.contains(FeatureId.ZOOM_MEMORY) && hal instanceof LensMemoryHal
+                ? new LensMemory((LensMemoryHal) hal) : null;
     }
 
     @Override public Set<FeatureId> implemented() { return features; }
 
-    /** Dynamic laser (beta): a row only while its Lumen Store module is installed (X50DynamicLight.served). */
+    /**
+     * Dynamic laser (beta) and Full frame to black (beta): a row only while its Lumen Store module is installed
+     * (X50DynamicLight.served, X50BlackFrame.served).
+     */
     @Override public boolean available(FeatureId f) {
+        if (f == FeatureId.PICTURE_BLACK_FRAME) return X50BlackFrame.served();
         return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();
     }
 
@@ -727,5 +750,57 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live {
     /** The level angles while the keystone page is on screen (ProjectorFeatures.Live): the keystone section. */
     @Override public void onScreen(String section, Consumer<MenuState> live) {
         keystone.onScreen(section, live);
+    }
+
+    // ------------------------------------------------------------------ the stored lens positions (LensPositions)
+
+    /** The two reads of the list page when it opens (LensMemoryActivity.refresh: 111, then 121); null: none or unread. */
+    @Override public LensList lensList() {
+        if (lens == null) return null;
+        try {
+            List<Integer> ids = new ArrayList<>();
+            List<String> names = new ArrayList<>();
+            for (LensMemory.Entry e : lens.list()) {
+                ids.add(e.id);
+                names.add(e.name);
+            }
+            return new LensList(ids, names, lens.current(), LensMemory.moving());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * The app's lens, keystone and focus screens (Host.lensBusy), for a recall and for a lens step alike: a model without
+     * the lens memory row still has its focus and zoom steps.
+     */
+    @Override public String lensBusy() {
+        return host.lensBusy();
+    }
+
+    // ------------------------------------------------------------------ the lens steps (LensSteps)
+
+    /** The motors the app's screens move on this model (Host.lensMotors). */
+    @Override public java.util.Set<String> lensMotors() {
+        return host.lensMotors();
+    }
+
+    /** The network API's steps with the screens' engines (Host.lensStep: Focuser, DirectLens); a motor not here fails. */
+    @Override public Result lensStep(String motor, String dir, int steps) {
+        return lensMotors().contains(motor) ? host.lensStep(motor, dir, steps) : Result.failed(null);
+    }
+
+    /** OK on that position's row of the list page: its one 107 (LensMemory.recall), one move at a time. */
+    @Override public Result lensRecall(int id) {
+        if (lens == null) return Result.failed(null);
+        try {
+            switch (lens.recall(id)) {
+                case DONE: return Result.done(null);
+                case BUSY: return Result.refused(LensPositions.MOVING, null);
+                default: return Result.failed(null);
+            }
+        } catch (Exception e) {
+            return Result.failed(null);
+        }
     }
 }

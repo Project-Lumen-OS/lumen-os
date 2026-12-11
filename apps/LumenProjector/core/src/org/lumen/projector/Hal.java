@@ -13,17 +13,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Public entry point to the vendor HAL for the module packages (panel, ak, power, remote, source,
  * sys). It hides HalController (package-private) and enforces the threading rules:
  *
- *  - {@link #run}: on the single "z9x-hal" worker thread (all getters/setters of the panels, power
+ *  - {@link #run}: on the single "lumen-hal" worker thread (all getters/setters of the panels, power
  *    policy, AI picture engine). FIFO, one call in flight, never the main thread.
  *  - {@link #query}: same thread; the result (or null on any error / not connected) is delivered on
  *    the main thread.
- *  - {@link #runAk}: on the dedicated "z9x-ak" thread, ONLY for IGmpf 146 uiAkDisplay acks of the AK
+ *  - {@link #runAk}: on the dedicated "lumen-ak" thread, ONLY for IGmpf 146 uiAkDisplay acks of the AK
  *    overlay, so an ack is never queued behind a slow panel call (the vendor waits at most 5 s per
  *    AK step, stock spec 1.1).
- *  - {@link #runEye}: on the dedicated "z9x-eye" thread, ONLY for the eye-protection UI watchdog
+ *  - {@link #runEye}: on the dedicated "lumen-eye" thread, ONLY for the eye-protection UI watchdog
  *    (IGmpf 114 uiHeartBeatDo / 115 uiHeartBeatSet), so a beat is never late behind a slow
- *    z9x-hal task (a missed beat makes the vendor restore full light in front of a person).
- *  - Blocking keystone calls (272/326) go through {@link #requestKeystone} (thread "z9x-kst", with
+ *    lumen-hal task (a missed beat makes the vendor restore full light in front of a person).
+ *  - Blocking keystone calls (272/326) go through {@link #requestKeystone} (thread "lumen-kst", with
  *    the motor interlock); focus through {@link #requestAutofocus} / {@link #openManualFocus}.
  *  - The clients themselves refuse calls made on the main thread (RemoteException).
  *
@@ -59,7 +59,7 @@ public final class Hal {
     }
 
     static final CopyOnWriteArrayList<FocusEventListener> LISTENERS = new CopyOnWriteArrayList<>();
-    /** Run on the "z9x-hal" thread after every successful (re)connect; must not block. */
+    /** Run on the "lumen-hal" thread after every successful (re)connect; must not block. */
     static final CopyOnWriteArrayList<Runnable> CONNECT_LISTENERS = new CopyOnWriteArrayList<>();
 
     private static HalController controller() {
@@ -87,20 +87,20 @@ public final class Hal {
         return c != null && c.isKeystoneInFlight();
     }
 
-    /** Runs {@code t} on the "z9x-hal" thread. Returns false if it could not be queued. */
+    /** Runs {@code t} on the "lumen-hal" thread. Returns false if it could not be queued. */
     public static boolean run(Task t) {
         HalController c = controller();
         if (c == null) return false;
         return c.halHandler().post(() -> exec(c, t, "run"));
     }
 
-    /** Runs {@code t} on the "z9x-hal" thread after {@code delayMs}. */
+    /** Runs {@code t} on the "lumen-hal" thread after {@code delayMs}. */
     public static boolean runDelayed(Task t, long delayMs) {
         return runDelayed(t, delayMs, null);
     }
 
     /**
-     * Like {@link #runDelayed(Task, long)}, but {@code ifSkipped} runs (on the "z9x-hal" thread)
+     * Like {@link #runDelayed(Task, long)}, but {@code ifSkipped} runs (on the "lumen-hal" thread)
      * when the task is dropped because the HAL is not connected at that moment, so the caller can
      * re-arm. A false return (not queued at all) does NOT call {@code ifSkipped}.
      */
@@ -114,7 +114,7 @@ public final class Hal {
         }, delayMs);
     }
 
-    /** Runs {@code t} on the "z9x-ak" thread (AK acks only). */
+    /** Runs {@code t} on the "lumen-ak" thread (AK acks only). */
     public static boolean runAk(Task t) {
         HalController c = controller();
         if (c == null) return false;
@@ -124,12 +124,12 @@ public final class Hal {
     private static SafeHandler sEye;
 
     private static synchronized SafeHandler eyeHandler() {
-        if (sEye == null) sEye = SafeHandler.newThread("z9x-eye");
+        if (sEye == null) sEye = SafeHandler.newThread("lumen-eye");
         return sEye;
     }
 
     /**
-     * Runs {@code t} on the "z9x-eye" thread (EyeGuard watchdog 114/115 only). {@code ifSkipped}
+     * Runs {@code t} on the "lumen-eye" thread (EyeGuard watchdog 114/115 only). {@code ifSkipped}
      * (may be null) runs there when the task is dropped because the HAL is not connected. Returns
      * false if it could not be queued (ifSkipped is then NOT called).
      */
@@ -144,7 +144,7 @@ public final class Hal {
     }
 
     /**
-     * Reads on the caller's own thread (never the main thread), not queued behind the "z9x-hal" tasks: the HDMI audio
+     * Reads on the caller's own thread (never the main thread), not queued behind the "lumen-hal" tasks: the HDMI audio
      * keys read the input source inside the vendor event, as stock does. Throws when the HAL is not connected.
      */
     public static <T> T readNow(Query<T> q) throws Exception {
@@ -153,7 +153,7 @@ public final class Hal {
         return q.run(c.client(), c.client2());
     }
 
-    /** Reads on the "z9x-hal" thread; {@code r} gets the value (or null) on the main thread. */
+    /** Reads on the "lumen-hal" thread; {@code r} gets the value (or null) on the main thread. */
     public static <T> void query(Query<T> q, Result<T> r) {
         HalController c = controller();
         if (c == null) {
@@ -206,7 +206,7 @@ public final class Hal {
     /** /proc/sys/kernel/random/boot_id of this boot, or null when unreadable. Any thread. */
     public static String bootId() { return HalController.bootId(); }
 
-    /** {@code r} runs on the "z9x-hal" thread after every successful HAL (re)connect. Cheap only. */
+    /** {@code r} runs on the "lumen-hal" thread after every successful HAL (re)connect. Cheap only. */
     public static void addConnectedListener(Runnable r) { CONNECT_LISTENERS.addIfAbsent(r); }
 
     // ------------------------------------------------------------------ existing user actions
@@ -248,7 +248,7 @@ public final class Hal {
         return out;
     }
 
-    /** Reads every toggle on z9x-hal; {@code cb} gets name -> value (null = unknown) on the main thread. */
+    /** Reads every toggle on lumen-hal; {@code cb} gets name -> value (null = unknown) on the main thread. */
     public static void readToggles(Context ctx, java.util.function.Consumer<java.util.Map<String, Boolean>> cb) {
         HalController.get(ctx).readToggles(m -> cb.accept(byName(m)));
     }
@@ -277,7 +277,7 @@ public final class Hal {
 
     /** Opens the manual-focus overlay (motor whitelist 17/0/1/2 inside MotorController). */
     public static void openManualFocus(Context ctx) {
-        ManualFocusActivity.open(ctx);
+        ManualFocusWindow.open(ctx);
     }
 
 

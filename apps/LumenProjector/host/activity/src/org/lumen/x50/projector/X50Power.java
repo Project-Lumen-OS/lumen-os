@@ -6,11 +6,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.os.SystemProperties;
 import android.util.Log;
 import android.view.KeyEvent;
 
-import org.lumen.menu.BootKeys;
+import org.lumen.projector.panel.BootPress;
 import org.lumen.menu.PowerPress;
 import org.lumen.projector.panel.Halt;
 import org.lumen.projector.panel.MenuController;
@@ -53,7 +52,7 @@ final class X50Power implements PowerMenu.Power {
     static void key(Context c, KeyEvent e, boolean beganAsleep) {
         PowerPress p = press(c);
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-            String boot = BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""));
+            String boot = BootPress.refuse(c);
             if (boot != null) {                  // the start: stock drops every key; the press stays unarmed in PowerPress
                 Log.i(App.TAG, "remote power key ignored: " + boot);
                 return;
@@ -149,6 +148,6 @@ final class X50Power implements PowerMenu.Power {
             } catch (Throwable t) {
                 Log.e(App.TAG, "power menu " + (reboot ? "restart" : "power off") + ": " + t);
             }
-        }, "x50-halt").start();
+        }, "lumen-halt").start();
     }
 }

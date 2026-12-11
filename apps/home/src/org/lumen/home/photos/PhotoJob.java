@@ -86,7 +86,7 @@ public final class PhotoJob {
     synchronized void startUsb() {
         if (running()) return;
         begin();
-        worker = new Thread(this::usbRun, "z9x-home-photos");
+        worker = new Thread(this::usbRun, "lumen-home-photos");
         worker.start();
     }
 

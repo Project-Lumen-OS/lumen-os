@@ -34,7 +34,7 @@ public final class SuggestProviders {
     private static final long BUDGET_MS = 1500;
     private static final int LIMIT = 10;
     private static final ExecutorService POOL = Executors.newFixedThreadPool(3, r -> {
-        Thread t = new Thread(r, "z9x-home-suggest");
+        Thread t = new Thread(r, "lumen-home-suggest");
         t.setDaemon(true);
         return t;
     });

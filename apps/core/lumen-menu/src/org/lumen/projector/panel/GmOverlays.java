@@ -23,7 +23,7 @@ import org.lumen.ui.theme.Theme;
  * full-screen window that takes no keys and no touches, shown only while game mode runs on the HDMI input on screen
  * (GameMenu.Watch) and something is switched on. While the game menu is open it draws them under itself
  * ({@link #drawUnderMenu}, GmModel.layerAim / layerFps / menuAim), as the stock menu covers its HDMI activity's.
- * Settings persist (prefs z9x_gamemenu). Main thread only.
+ * Settings persist (prefs lumen_gamemenu). Main thread only.
  */
 final class GmOverlays {
     private static GmOverlays sInstance;

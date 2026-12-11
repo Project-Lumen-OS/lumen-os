@@ -6,7 +6,7 @@ import android.os.HandlerThread;
 import android.util.Log;
 
 /**
- * The app's one focus motor: FocusHold on its own thread "x50-focus" (Gmpf refuses the main thread), with the
+ * The app's one focus motor: FocusHold on its own thread "lumen-focus" (Gmpf refuses the main thread), with the
  * watchdog and the stop retry. Every focus call of the app (the overlay keys, the remote's focus keys, auto focus) goes
  * through here, so they reach the vendor in key order.
  */
@@ -21,7 +21,7 @@ final class Focuser {
     private static int sRetries;
 
     static {
-        HandlerThread t = new HandlerThread("x50-focus");
+        HandlerThread t = new HandlerThread("lumen-focus");
         t.start();
         H = new Handler(t.getLooper());
     }
@@ -75,6 +75,45 @@ final class Focuser {
             sRetries = 0;
             stopNow();
         });
+    }
+
+    /**
+     * The network API's focus steps (ProjectorFeatures.LensSteps): {@code steps} pulses of the stock settings' focus step
+     * (LensPulse.FOCUS_MS: 1 or 0, the hold, 2) on this thread after the queued key work, the caller blocked until they
+     * ran. A stop that failed is retried as after a key. Returns the pulses that ran to their stop, -1 when the thread
+     * did not answer in time.
+     */
+    static int pulse(int dir, int steps) {
+        java.util.concurrent.atomic.AtomicInteger got = new java.util.concurrent.atomic.AtomicInteger(-1);
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        H.post(() -> {
+            H.removeCallbacks(RETRY);
+            H.removeCallbacks(WATCHDOG);
+            try {
+                got.set(org.lumen.menu.LensPulse.run(new org.lumen.menu.LensPulse.Motor() {
+                    @Override public void start() throws Exception {
+                        sMoving = true;
+                        HOLD.press(dir);
+                    }
+
+                    @Override public void stop() throws Exception { HOLD.stop(); }
+                }, steps, org.lumen.menu.LensPulse.FOCUS_MS, org.lumen.menu.LensPulse.THREAD));
+            } catch (Exception e) {
+                Log.w(App.TAG, "focus pulse " + dir + ": " + e);
+                got.set(0);
+                sRetries = 0;
+                if (HOLD.moving()) H.postDelayed(RETRY, FocusHold.STOP_RETRY_MS);
+            }
+            sMoving = HOLD.moving();
+            done.countDown();
+        });
+        try {
+            done.await(steps * (org.lumen.menu.LensPulse.FOCUS_MS + org.lumen.menu.LensPulse.GAP_MS) + 5_000,
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return got.get();
     }
 
     /** Any other focus job (auto focus) after the queued key work. */

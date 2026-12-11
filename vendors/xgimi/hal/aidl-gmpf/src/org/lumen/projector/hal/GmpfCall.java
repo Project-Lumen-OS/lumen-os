@@ -197,6 +197,10 @@ enum GmpfCall implements AidlTransport.Method {
     SET_PUSH_PULL_SCREEN_ON_OFF(GmpfIface.SYSTEM, HalCodes.SM_SET_PUSH_PULL_SCREEN_ON_OFF, "setPushPullScreenOnOff"),
     GET_SCREEN_ROTATION_INFO(GmpfIface.SYSTEM, HalCodes.SM_GET_SCREEN_ROTATION_INFO, "getScreenRotationInfo"),
     SET_PUSH_PULL_SCREEN_STATE(GmpfIface.SYSTEM, HalCodes.SM_SET_PUSH_PULL_SCREEN_STATE, "setPushPullScreenState"),
+    // Settings > About (lumen-about AboutHost): the projector hours and the light source hours, read only, as stock
+    // newsettings SysInfoRepository.getDeviceUsedTime / getLightUsedTime
+    GET_MACHINE_USAGE_TIME(GmpfIface.SYSTEM, HalCodes.SM_GET_MACHINE_USAGE_TIME, "getMachineUsageTime", "1"),
+    GET_LIGHT_USAGE_INFO(GmpfIface.DISPLAY, HalCodes.DM_GET_LIGHT_USAGE_INFO, "getLightUsageInfo"),
     GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE, HalCodes.TM_GET_SYSTEM_TEMPERATURE, "getSystemTemperature");
 
     final GmpfIface iface;   // null: meta call, valid on any Iface

@@ -40,8 +40,8 @@ public final class BetaTest {
     /** A no-Google image (manifest URL of its edition) running version code {@code vc}. */
     private static void image(String url, int vc) {
         SystemProperties.VALUES.clear();
-        SystemProperties.VALUES.put("ro.z9x.ota.manifest_url", url);
-        SystemProperties.VALUES.put("ro.z9x.version_code", String.valueOf(vc));
+        SystemProperties.VALUES.put("ro.lumen.ota.manifest_url", url);
+        SystemProperties.VALUES.put("ro.lumen.version_code", String.valueOf(vc));
         SystemProperties.VALUES.put("ro.vendor.build.version.incremental", "v6.15.58");
     }
 
@@ -126,7 +126,7 @@ public final class BetaTest {
         // never chosen: the build type decides (a Z9X beta reads the beta channel, a final the stable one), the
         // image URL is the stable file on both; the choice wins either way
         image(NOGMS, 1001115);
-        SystemProperties.VALUES.put("ro.z9x.version", "1.0.11-beta15");
+        SystemProperties.VALUES.put("ro.lumen.version", "1.0.11-beta15");
         Ota.setBeta(null);
         eq("beta build: on by default", true, Ota.betaOn());
         eq("beta build: reads both", NOGMS + " " + BETA, String.join(" ", Channels.read()));
@@ -137,13 +137,13 @@ public final class BetaTest {
         eq("beta build on stable: older stable is up to date", "uptodate", res(app("public-nogms", 10012)));
         eq("beta build on stable: next beta refused", "blk_channel", res(app("public-beta", 1001116)));
         image(NOGMS, 10012);
-        SystemProperties.VALUES.put("ro.z9x.version", "1.0.10");
+        SystemProperties.VALUES.put("ro.lumen.version", "1.0.10");
         Ota.setBeta(null);
         eq("final build: stable by default", false, Ota.betaOn());
         eq("final build: reads stable only", NOGMS, String.join(" ", Channels.read()));
         Ota.setBeta(true);
         eq("final build turned to beta", NOGMS + " " + BETA, String.join(" ", Channels.read()));
-        SystemProperties.VALUES.put("ro.z9x.version", "1.0.11-rc1");
+        SystemProperties.VALUES.put("ro.lumen.version", "1.0.11-rc1");
         Ota.setBeta(null);
         eq("rc build: beta by default", true, Ota.betaOn());
 

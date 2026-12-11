@@ -22,7 +22,7 @@ Lumen OS over the network. See the install guide:
 | `lib/messages.tsv` | every text both scripts show, one row per text, one column per language (English, Russian and the other languages of Lumen OS; an empty cell shows the English text) |
 | `lib/blobs_allow.txt` | checksums of the nine MediaTek and XGIMI codec and audio files the `blobs` step accepts (hashes only, no files) |
 | `lib/gapps_allow.txt` | the one MindTheGapps zip the `gapps` step accepts, its official URL, and the files it installs from it (hashes only) |
-| `lib/gapps_fill.sh` | runs on the projector during `gapps` and fills the `z9x_gapps` partition |
+| `lib/gapps_fill.sh` | runs on the projector during `gapps` and fills the `lumen_gapps_addon` partition |
 | `lib/gapps_images.txt` | the checksum and size of the Google services image `--gapps-zip` builds from that zip (a hash, no Google file); the installer writes only exactly that image |
 | `lib/erofs_utils.txt` | the checksums of the erofs-utils programs in `tools/erofs-utils` (the installer runs nothing else) |
 | `tools/erofs-utils/<platform>/` | `mkfs.erofs`, `fsck.erofs`, `dump.erofs` of erofs-utils 1.9.4 (GPL-2.0, source and licenses: `SOURCE`, `NOTICE`, `COPYING`, `LICENSES/` there), built by Lumen OS for macOS (universal) and Linux (x86-64, ARM64); they build the Google services image on your computer |
@@ -68,12 +68,12 @@ no Windows build yet: on Windows `-GappsZip` stops before anything is written (i
 | Command | What it does | Writes to the projector |
 |---|---|---|
 | none | runs `check`, `backup`, `blobs`, `vbmeta`, `flash` and `verify` in order and resumes where it stopped | yes |
-| none, with `--gapps-zip FILE` | Lumen OS and Google services in one run (XGIMI Z9X): checks the zip, builds the Google services partition on the computer (erofs, `tools/erofs-utils`), then ONE fastbootd visit writes the system, `z9x_gapps_<slot>` and wipes the data (`format`); no USB debugging or Rooted debugging needed after the vbmeta step. macOS and Linux (x86-64, ARM64) only for now | yes, erases data |
+| none, with `--gapps-zip FILE` | Lumen OS and Google services in one run (XGIMI Z9X): checks the zip, builds the Google services partition on the computer (erofs, `tools/erofs-utils`), then ONE fastbootd visit writes the system, `lumen_gapps_addon_<slot>` and wipes the data (`format`); no USB debugging or Rooted debugging needed after the vbmeta step. macOS and Linux (x86-64, ARM64) only for now | yes, erases data |
 | `check` | checks the computer, cable, projector, firmware, the image's signature and checksum, and the vbmeta step | no |
 | `backup` | copies your apps (APK files), photos, videos, downloads and settings lists to `~/Lumen-backup` | no |
-| `blobs` | copies the codec and audio files from your projector, checks them and builds the `z9x_blobs` image | no |
+| `blobs` | copies the codec and audio files from your projector, checks them and builds the `lumen_blobs` image | no |
 | `vbmeta` | explains the manual vbmeta step and asks whether it is done; it never runs a vbmeta command | no |
-| `flash` | writes the system and `z9x_blobs`, then wipes all data | yes, erases data |
+| `flash` | writes the system and `lumen_blobs`, then wipes all data | yes, erases data |
 | `flash --keep-data` | repair: writes the system again and keeps the data | yes |
 | `verify` | after the first start, checks the system over USB | no |
 | `gapps --zip FILE` | adds Google services from your own MindTheGapps download, then wipes the data (`--keep-data`: no wipe) | yes |
@@ -119,7 +119,7 @@ Options:
 
 ## What it writes
 
-Only `system`, `z9x_blobs` and, with `gapps`, `z9x_gapps` of the current slot. It formats `userdata`,
+Only `system`, `lumen_blobs` and, with `gapps`, `lumen_gapps_addon` of the current slot. It formats `userdata`,
 `metadata` and `cache`, and deletes XGIMI's unused `product` and `system_ext` of the current slot and
 the `*-cow` partitions a finished update left for that slot. Any other `*-cow` stops it before it writes.
 

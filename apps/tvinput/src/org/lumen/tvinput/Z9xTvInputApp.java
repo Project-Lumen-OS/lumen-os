@@ -19,6 +19,8 @@ public class Z9xTvInputApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // first: the preferences files of images before the round 2 rename move to their names (LegacyPrefs)
+        org.lumen.system.LegacyPrefs.migrate(this);
         Safe.run(TAG, "CrashGuard.install", () -> CrashGuard.install(this));
         boolean safeMode = false;
         try {

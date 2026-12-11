@@ -71,7 +71,7 @@ EOF
   if [ -f "$S/projector/picture/ContrastFields.java" ]; then
     CT=1
     printf '%s\n' "$S/projector/picture/ContrastFields.java" "$S/projector/picture/ContrastModes.java" \
-      "$S/aipq/PictureHold.java" "$S/aipq/ThreeDBlack.java" "$S/aipq/ThreeDOriginalFrame.java" "$HERE/ContrastTrace.java" \
+      "$G/apps/core/lumen-light-rules/src/org/lumen/aipq/OptionStore.java" "$S/aipq/PictureHold.java" "$S/aipq/ThreeDBlack.java" "$S/aipq/ThreeDOriginalFrame.java" "$HERE/ContrastTrace.java" \
       >> "$T/srcs"
     case $DEV in
       z9x) for c in PanelRules RefusalReason KstGameLock Lamp3d; do echo "$S/projector/panel/$c.java"; done \

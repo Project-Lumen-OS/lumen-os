@@ -8,6 +8,7 @@
 # SwitchBlank (the stock player's screen blank around a source switch) in virtual time, AreaReset (the player start's
 # display area check) against the stock integer math.
 # SourceOff replays test/source_off_traces.tsv (the owner's PS5 rest and power off, Yandex Station cases).
+# EdidBridge (Lumen Core's hdmi_audio, the app's side of the image's root EDID bridge) compiles with the relink.
 # Targeted mutants: python3 apps/core/lumen-hdmi/test/mutate.py
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -57,8 +58,8 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/replay" -s
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/glue" -cp "$HJ:$AJ" "$S/HdmiLink.java" \
   "$S/EdidModes.java" "$S/RelinkHost.java" "$S/EdidFlip.java" "$S/HdmiRelink.java" "$S/HdmiAudioKeys.java" "$S/HdmiAudio.java" \
   "$S/SourceOff.java" "$S/SourceFollow.java" "$S/CecLog.java" "$S/SleepCec.java" "$S/InactiveSleep.java" \
-  "$S/SleepSource.java" "$S/SwitchBlank.java" "$S/AreaReset.java"
-echo "HdmiRelink, HdmiAudio and SourceFollow: compile against the platform headers"
+  "$S/SleepSource.java" "$S/SwitchBlank.java" "$S/AreaReset.java" "$S/EdidBridge.java"
+echo "HdmiRelink, HdmiAudio, SourceFollow and EdidBridge: compile against the platform headers"
 
 # wiring: each line FILE<TAB>TEXT must be found (fixed string) in FILE; FILE<TAB>!TEXT must not be in FILE
 fail=0

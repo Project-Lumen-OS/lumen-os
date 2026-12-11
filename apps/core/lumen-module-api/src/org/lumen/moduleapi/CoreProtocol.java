@@ -14,8 +14,15 @@ package org.lumen.moduleapi;
 public final class CoreProtocol {
     private CoreProtocol() {}
 
-    /** The Core API level this file describes; a module names the lowest it needs in the catalog (min_core). */
-    public static final int API = 1;
+    /**
+     * The Core API level this file describes; a module names the lowest it needs in the catalog (min_core). Level 2
+     *: the capability query ({@link #OP_CAPS}), sessions with a death token (the
+     * kill switch), the light under Core's per-model limits, frame statistics, module settings and events. Level 3:
+     * {@link #CAP_HDMI_AUDIO} (multichannel PCM in the HDMI inputs' EDID while eARC carries it).
+     */
+    public static final int API = 3;
+    /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
+    public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
     public static final String AUTHORITY = "org.lumen.core";
     /** Needed to call the Core: signature|knownSigner (the projector's platform key, the Lumen module key). */
@@ -39,8 +46,59 @@ public final class CoreProtocol {
     public static final String OP_RUN = "run";
     /** Opens a screen feature ({@link #KEY_ID}) as its menu row does. Modules. */
     public static final String OP_OPEN = "open";
+    /**
+     * Every capability of this unit with its verbs and limits (parallel arrays {@link #KEY_NAMES}, {@link #KEY_VERBS}
+     * joined by '|', {@link #KEY_LIMITS} as "key=value;key=value"). What a module may ask on THIS model. Modules.
+     */
+    public static final String OP_CAPS = "caps";
     /** Prefix of the operations a family capability serves (capability name + "." + verb, e.g. "light.set"). */
     public static final char CAPABILITY_SEPARATOR = '.';
+
+    // ---- capabilities (level 2). Core's own (every model): session, settings, events; light when the family has a
+    // light it may dim; the family's: frames, dble, signal, sensors (caps says which this unit has)
+    /** session.open {@link #KEY_TOKEN} (a Binder of the module): Core watches it and undoes everything the module holds
+     *  the moment its process dies; session.close. */
+    public static final String CAP_SESSION = "session";
+    /** settings.get / put / remove / all: a small store per module kept by Core ({@link #KEY_KEY}, {@link #KEY_VALUE}). */
+    public static final String CAP_SETTINGS = "settings";
+    /** events.poll {@link #KEY_SINCE}: what happened since that sequence number (names and values below). */
+    public static final String CAP_EVENTS = "events";
+    /** light.info / user / dim / off / on / back / state: the light under Core's limits (floor, ceiling = the user's own
+     *  light, write rate, lease); everything the module holds comes back when it stops calling, dies or is removed. */
+    public static final String CAP_LIGHT = "light";
+    /** frames.info / stats / lit / level: statistics of the frame on screen, never the frame itself. */
+    public static final String CAP_FRAMES = "frames";
+    /** dble.off / back: the vendor's dynamic black off at runtime as a lease (the stored choice never changes). */
+    public static final String CAP_DBLE = "dble";
+    /** served.value {@link #KEY_ID}: the value of a row a module serves, as the family last set it (the preset). */
+    public static final String CAP_SERVED = "served";
+    /** signal.info: the input signal now (source, resolution, refresh, HDR type, 3D). */
+    public static final String CAP_SIGNAL = "signal";
+    /** sensors.read: temperatures and fans the family reads. */
+    public static final String CAP_SENSORS = "sensors";
+    /**
+     * hdmi_audio.info / pcm / back (level 3): the HDMI inputs' EDID says LPCM 5.1 or 7.1 ({@link #KEY_CHANNELS} 6 or 8)
+     * while the sound output is HDMI eARC with the link up; Core refuses it without eARC, takes it back when eARC
+     * goes, when the module stops, dies or is removed, and changes nothing else in the EDID.
+     */
+    public static final String CAP_HDMI_AUDIO = "hdmi_audio";
+
+    // ---- event names (events.poll)
+    /** Android went to sleep ("off") or woke ("on"). */
+    public static final String EV_SCREEN = "screen";
+    /** The input source is about to change (Core already gave the light back). */
+    public static final String EV_SOURCE = "source";
+    /** A menu feature changed: value = "ID=VALUE". */
+    public static final String EV_FEATURE = "feature";
+    /** The picture mode changed: value = the mode token. */
+    public static final String EV_PICTURE_MODE = "picture_mode";
+    /** The signal changed (format, HDR, refresh): value = a short description. */
+    public static final String EV_SIGNAL = "signal";
+    /** Core took the light back from its holders (value = why). */
+    public static final String EV_LIGHT_BACK = "light_back";
+
+    /** The service action a module that runs while its served row is on implements; Core binds it while it may run. */
+    public static final String ACTION_RUN = "org.lumen.module.action.RUN";
 
     // ---- keys
     public static final String KEY_OK = "ok";
@@ -65,6 +123,69 @@ public final class CoreProtocol {
     public static final String KEY_LUMEN_CODE = "lumen_code";
     public static final String KEY_SERIAL_SHA256 = "serial_sha256";
     public static final String KEY_CAPABILITIES = "capabilities";
+    /** OP_INFO: the oldest Core level still answered. */
+    public static final String KEY_API_MIN = "api_min";
+    /** Every answer: the sequence number of Core's latest event (a module polls events only when it moved). */
+    public static final String KEY_EVENT_SEQ = "event_seq";
+    /** OP_CAPS: names, verbs ('|'), limits ("k=v;k=v"). */
+    public static final String KEY_NAMES = "names";
+    public static final String KEY_VERBS = "verbs";
+    public static final String KEY_LIMITS = "limits";
+    /** session.open: the module's Binder (an IBinder), the only non-plain value the door takes. */
+    public static final String KEY_TOKEN = "token";
+    /** settings: the key, and all keys. */
+    public static final String KEY_KEY = "key";
+    public static final String KEY_KEYS = "keys";
+    /** events.poll: since, the latest sequence, the events' sequence numbers (long[] as String "a,b"), names, values. */
+    public static final String KEY_SINCE = "since";
+    public static final String KEY_SEQ = "seq";
+    public static final String KEY_SEQS = "seqs";
+    /** light: per mille of the light's full scale (dim asks, Core answers what it wrote). */
+    public static final String KEY_PERMILLE = "permille";
+    /** light.user: the user's own light on the same scale. */
+    public static final String KEY_USER = "user";
+    /** light.dim: the ask was outside the limits and Core wrote the nearest allowed value. */
+    public static final String KEY_CLAMPED = "clamped";
+    /** light / dble: the ask came faster than the limit allows; nothing written this time. */
+    public static final String KEY_LIMITED = "limited";
+    /** light / dble: another holder has it (priority: off over dim). */
+    public static final String KEY_BUSY = "busy";
+    /** light.state: the light must stay the user's now (HDR, 3D, game, the light off, the vendor's dynamic black). */
+    public static final String KEY_PAUSED = "paused";
+    /** light.state: this module holds the light (dimmed or off). */
+    public static final String KEY_HELD = "held";
+    /** light.state: the user's own Turn off screen holds the light off. */
+    public static final String KEY_USER_OFF = "user_off";
+    /** frames.stats: mean luma, the bright end, the picture rows between bars, the luma histogram, scene pixels. */
+    public static final String KEY_MEAN = "mean";
+    public static final String KEY_HIGH = "high";
+    public static final String KEY_TOP = "top";
+    public static final String KEY_BOTTOM = "bottom";
+    public static final String KEY_HIST = "hist";
+    public static final String KEY_PIXELS = "pixels";
+    /** frames.stats asks: the bar luma and the subtitle band left out (per mille). */
+    public static final String KEY_BAR = "bar";
+    public static final String KEY_SUBTITLE = "subtitle";
+    /** frames.lit asks: the black level, the noise ceiling and the pixels allowed; answers the lit pixel count. */
+    public static final String KEY_BLACK = "black";
+    public static final String KEY_NOISE_MAX = "noise_max";
+    public static final String KEY_ALLOWANCE = "allowance";
+    public static final String KEY_LIT = "lit";
+    /** frames.level (level 1): the brightest 0.05 %. */
+    public static final String KEY_LEVEL = "level";
+    /** frames.info: the capture size. */
+    public static final String KEY_WIDTH = "width";
+    public static final String KEY_HEIGHT = "height";
+    /** hdmi_audio.pcm asks and every hdmi_audio answer says: LPCM channels the inputs advertise (2 = stock). */
+    public static final String KEY_CHANNELS = "channels";
+    /** hdmi_audio: the sound output is HDMI eARC with the link up now. */
+    public static final String KEY_EARC = "earc";
+    /** hdmi_audio: the path received PCM takes on this family ("dsp": the vendor's own sound path). */
+    public static final String KEY_ROUTE = "route";
+    /** hdmi_audio: the inputs that read the changed EDID since it was bound. */
+    public static final String KEY_PORTS = "ports";
+    /** hdmi_audio.pcm: not done, {@link #KEY_REASON} says why (no_earc, busy, edid, bridge, channels). */
+    public static final String KEY_REFUSED = "refused";
 
     // ---- errors (KEY_ERROR)
     /** The caller is not signed by a key the Core trusts for this operation. */
@@ -76,6 +197,8 @@ public final class CoreProtocol {
     public static final String ERR_REFUSED = "refused";
     public static final String ERR_FAILED = "failed";
     public static final String ERR_TIMEOUT = "timeout";
+    /** A limit of the Core (settings size, a session without a token). */
+    public static final String ERR_LIMIT = "limit";
 
     // ---- the module side
     /** A module's menu rows, an asset of its APK (ModuleRows grammar). */

@@ -32,7 +32,7 @@ public final class SetupEvents {
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        sWorker = SafeHandler.newThread("z9x-bridge-ev");
+        sWorker = SafeHandler.newThread("lumen-bridge-ev");
         Hal.addConnectedListener(() -> hal(sApp));
         Hal.addFocusEventListener((type, value) -> {
             for (int t : AF_EVENTS) {

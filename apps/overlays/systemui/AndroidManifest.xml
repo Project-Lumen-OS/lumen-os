@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen OS: static RRO on com.android.systemui (the GSI's TvSystemUI, no overlayable declared). It sets only
-     integer/volume_dialog_gravity. TvSystemUI ships end|center_vertical (8388629); with a right-to-left language
+<!-- Lumen OS: static RRO on com.android.systemui (the GSI's TvSystemUI, no overlayable declared). It sets two values
+     of the volume panel: bool/config_volumeDialogUseBackgroundBlur false (res/values/config.xml: its blur region pulled
+     an app's video off the video plane and the picture blinked on every volume key) and integer/volume_dialog_gravity.
+     TvSystemUI ships end|center_vertical (8388629); with a right-to-left language
      (Arabic, Persian, Hebrew, Urdu) VolumeDialogImpl.initDialog resolves that to LEFT and rotates the expand arrow
      (mExpandRows.setRotation(-90)), which the TV landscape layout volume_dialog.xml does not have: a
      NullPointerException while SystemUIService is created, so SystemUI died on every start and the WM Shell inside it

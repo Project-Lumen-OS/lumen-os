@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""blobs_parity.py: pins what the image's blobs reader does on an INSTALLED unit (the z9x_blobs partition path) for
+"""blobs_parity.py: pins what the image's blobs reader does on an INSTALLED unit (the lumen_blobs partition path) for
 every model, so that one shared reader can stand in for the per-model copies without changing anything there.
 
     python3 tools/devices/test/blobs_parity.py [--record] [--shells sh,dash,bash,mksh] [PROFILE ...]
@@ -8,7 +8,7 @@ every model, so that one shared reader can stand in for the per-model copies wit
 A profile is one model's reader as its image ships it: the reader script, its settings file (none for the readers
 before the shared one), the model's allow-list under its image name and the partition size the installer makes.
 Each case sets up a fake root (Z9X_ROOT): the 0-byte placeholders and bind targets of the image, the stale native-UI
-fifos of an earlier boot, the boot props and a z9x_blobs partition made by the fixtures of the host tests
+fifos of an earlier boot, the boot props and a lumen_blobs partition made by the fixtures of the host tests
 (release/ota/test/blobs_fixture.py, devices/g0111/test/x50_fixture.py: made-up files, never a MediaTek / XGIMI one),
 then runs the reader as init does (a second time for the *_again cases) with the stubs of release/ota/test/stubs and
 this file's own mount / umount. The trace of a case is every setprop, log line, bind, mount / umount, chcon, chown
@@ -16,7 +16,7 @@ and blockdev call, the reader's output and exit status, and every file left unde
 type, mode, size and sha256. It must be the same under every shell and equal golden/blobs_parity/<profile>.txt byte
 for byte. --record writes the golden files: only from the readers they pin (the per-model readers before the move),
 never to make a changed reader green.
-Only the partition path is pinned: a trial run (ro.gsid.image_running=1 without a z9x_blobs partition) is the new
+Only the partition path is pinned: a trial run (ro.gsid.image_running=1 without a lumen_blobs partition) is the new
 part of the shared reader and has its own tests. Never touches anything outside its temp dir.
 """
 import hashlib
@@ -126,7 +126,7 @@ class Case:
         open(os.path.join(self.T, "props"), "a").write(kv + "\n")
 
     def dev(self, slot="b"):
-        return os.path.join(self.R, "dev", "block", "mapper", "z9x_blobs_" + slot)
+        return os.path.join(self.R, "dev", "block", "mapper", "lumen_blobs_" + slot)
 
     def part(self, *opts, slot="b"):
         subprocess.run([sys.executable, self.h.fixture, "tar", self.h.files, self.h.test_allow, self.dev(slot)]
@@ -187,7 +187,7 @@ def tree(root, tops):
                 kind = ("d" if stat.S_ISDIR(st.st_mode) else "f" if stat.S_ISREG(st.st_mode) else
                         "p" if stat.S_ISFIFO(st.st_mode) else "l" if stat.S_ISLNK(st.st_mode) else "?")
                 extra = ""
-                if kind == "f" and os.path.relpath(p, root) == "mnt/z9x_blobs/.img":
+                if kind == "f" and os.path.relpath(p, root) == "mnt/lumen_blobs/.img":
                     extra = " %d (the partition copy)" % st.st_size   # the case's own partition (a --symlink one names the temp dir)
                 elif kind == "f":
                     extra = " %d %s" % (st.st_size, hashlib.sha256(open(p, "rb").read()).hexdigest()[:16])
@@ -243,7 +243,7 @@ def c_short_partition(c):
     c.begin(); d = open(c.dev(), "rb").read(); c.raw_part(d[:1 << 20]); c.run()
 def c_bad_symlink(c): c.begin("--symlink", c.h.first).run()
 def c_bad_sparse(c): c.begin("--sparse", c.h.first).run()
-def c_bad_dotdot(c): c.begin("--dotdot", "z9x_blobs_escape").run()
+def c_bad_dotdot(c): c.begin("--dotdot", "lumen_blobs_escape").run()
 def c_set_mismatch(c): c.begin("--set", "other-set-a").run()
 def c_mount_fail(c): c.begin(); c.flag("mount_fail"); c.run()
 def c_mount_fail_policy(c):

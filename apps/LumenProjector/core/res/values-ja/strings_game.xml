@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">低遅延</string>
     <string name="game_hfr_consoles">ゲーム機で120Hz</string>
     <string name="game_unavailable">この入力ではゲーム設定を使用できません</string>
+    <string name="game_picture_lag">この映像モードではゲーム処理がオフのため、入力遅延が大きくなります。遅延を最小にするには、ゲームメニューでゲーム映像を選んでください。</string>
 </resources>

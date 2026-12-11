@@ -373,7 +373,7 @@ public final class Scenarios {
 
     /** A projector that had a remote before (the remote-lost prompt is armed), with these remembered addresses. */
     static void hadRemote(String... remembered) {
-        World.prefs("z9x_remote").edit().putBoolean("had_remote", true)
+        World.prefs("lumen_remote").edit().putBoolean("had_remote", true)
                 .putStringSet("bonded_addrs", new java.util.HashSet<>(java.util.Arrays.asList(remembered))).apply();
     }
 

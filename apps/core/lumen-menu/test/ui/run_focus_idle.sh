@@ -1,9 +1,11 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Manual focus idle walk on an EMULATOR (never a user's projector): builds a test APK of each model with its REAL manual
+# Manual focus idle walk on an EMULATOR (never a user's projector): builds a test APK of the X50 with its REAL manual
 # focus screen (test/ui/build.sh EXTRA_SRC + EXTRA_ACTIVITIES) and runs test/ui/focus_idle_walk.py (no idle close,
 # 2026-11-28: open at 31 s without keys, BACK closes). The X50 copy of the tree answers its model check as a
-# G0111 (TREE_PATCH, test APK only), since FocusActivity finishes off an X50.
+# G0111 (TREE_PATCH, test APK only), since FocusActivity finishes off an X50. The manual focus of the Z9X, RS 20, HB
+# and Play 6 is no activity any more (ManualFocusWindow, an overlay window of the app, LR-PVFCD0): its no-idle-close
+# rule is proven on the host (test/keytools: KeyToolsTest advances 120 s with the tool window open, wiring.py NO_TIMER).
 #   sh apps/core/lumen-menu/test/ui/run_focus_idle.sh SERIAL [OUT]
 set -eu
 SERIAL=${1:?serial}
@@ -31,8 +33,7 @@ grep -q 'focus idle walk: an X50' "$f"
 EOP
 bad=0
 # DEVICE:APP:ACTIVITY:SOURCES (comma list: the screen and the views its layout names):PATCH
-for m in g0082:LumenProjector:org.lumen.projector.ManualFocusActivity:org/lumen/projector/ManualFocusActivity.java,org/lumen/icons/KeyHintView.java: \
-         g0111:LumenProjector:org.lumen.x50.projector.FocusActivity:org/lumen/x50/projector/FocusActivity.java:x50; do
+for m in g0111:LumenProjector:org.lumen.x50.projector.FocusActivity:org/lumen/x50/projector/FocusActivity.java:x50; do
   d=${m%%:*}; r=${m#*:}; a=${r%%:*}; r=${r#*:}; act=${r%%:*}; r=${r#*:}; src=${r%%:*}; patch=${r#*:}
   for p in $(cat "$OUT"/*/package 2>/dev/null); do "$ADB" -s "$SERIAL" uninstall "$p" >/dev/null 2>&1 </dev/null || true; done
   EXTRA_SRC=$(echo "$src" | tr , ' ') EXTRA_ACTIVITIES=$act TREE_PATCH=${patch:+$OUT/x50_model.sh} bash "$HERE/build.sh" "$OUT/$d" "$d" "$a" >/dev/null

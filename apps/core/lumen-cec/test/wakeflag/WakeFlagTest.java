@@ -22,7 +22,9 @@ import java.util.regex.Pattern;
  *   <li>Stock writers (newsettings SignalRepository, Z9X 6.15.62 :894-919, HB G0130 :896-921, G0148 :1024-1050, Play 6
  *       1.8.127 :902-922): setDeviceAutoStart(z) = setCecWakeUp(z) + both framework halves (z on also HDMI-CEC on),
  *       setCEC(false) = setCecWakeUp(false) + both halves off, setCEC(true) writes no flag; the row shows
- *       getCecWakeUpState. No writer at a start.</li>
+ *       getCecWakeUpState. newsettings writes nothing at a start; the vendor TV service writes its stored value at
+ *       every start (libxgimi Msrv_Tv_Control::init -> Device_HdmiInput::setCecWakeUp, G0082, RS 20 1.6.52, G0130), and
+ *       the setters store it first (Msrv_Tv_Control::setCecWakeUp: database, then the device), with no compare.</li>
  *   <li>The gate: every vendor HDMI-CEC HAL returns before the framework callback for opcode 0x36 while the flag is
  *       off (HB xgimi_hdmi_cec.mt5873.so gmTvEvent @0x14590, Play 6 hdmi_cec.mt5889.so gmTvEvent, Z9X / X50
  *       cec-service.xgimi "CEC_MESSAGE_STANDBY, wake up state false, return"), and reads the flag for every frame.</li>
@@ -39,7 +41,7 @@ public final class WakeFlagTest {
     public static void main(String[] a) throws IOException {
         rules();
         settings();
-        syncHoldRelease();
+        startHoldRelease();
         if (a.length > 0) replay(a[0], a.length > 1 ? a[1] : null);
         powerOff();
         System.out.println("cec wake flag: " + pass + " passed, " + fail + " failed");
@@ -75,10 +77,8 @@ public final class WakeFlagTest {
     }
 
     static final class Marks implements CecWakeFlag.Marks {
-        boolean synced, held;
+        boolean held;
         Boolean kept;
-        @Override public boolean synced() { return synced; }
-        @Override public void setSynced() { synced = true; }
         @Override public boolean held() { return held; }
         @Override public void setHeld(boolean h) { held = h; }
         @Override public Boolean kept() { return kept; }
@@ -113,27 +113,34 @@ public final class WakeFlagTest {
         Fake v = new Fake(false);
         Marks m = new Marks();
         log.clear();
-        eq("one-time sync: written", true, CecWakeFlag.syncOnce(v, m, true, true, log));
-        eq("one-time sync: the evleo unit's off flag is on now", Boolean.TRUE, v.flag);
-        eq("one-time sync: marked", true, m.synced);
-        eq("one-time sync logs the old value", true, log.get(0).contains("was off"));
+        eq("start: written", true, CecWakeFlag.atStart(v, m, true, true, "start", log));
+        eq("start: the evleo unit's off flag is on now", Boolean.TRUE, v.flag);
+        eq("start: written without a read (the stock TV service writes its value unconditionally)", "[write true]",
+                v.calls.toString());
+        eq("start: logged with its reason", true, log.get(0).contains("(start)"));
         v.calls.clear();
-        eq("one-time sync: never again", false, CecWakeFlag.syncOnce(v, m, true, false, log));
-        eq("one-time sync: no call the second time", "[]", v.calls.toString());
+        eq("every start writes the rows' value again (a row changed elsewhere follows)", true,
+                CecWakeFlag.atStart(v, m, true, false, "start", log) && Boolean.FALSE.equals(v.flag));
+        eq("every start: one write, no read", "[write false]", v.calls.toString());
 
         Fake down = new Fake(null);
         Marks m2 = new Marks();
-        eq("one-time sync: HAL not connected, not marked", false, CecWakeFlag.syncOnce(down, m2, true, true, log) || m2.synced);
+        eq("start: HAL not connected, not done (the caller retries)", false, CecWakeFlag.atStart(down, m2, true, true, "start", log));
         down.flag = false;
-        eq("one-time sync: retried at the next call", true, CecWakeFlag.syncOnce(down, m2, true, true, log) && m2.synced);
-        eq("one-time sync: rows unknown, not marked", false, CecWakeFlag.syncOnce(new Fake(false), new Marks(), null, true, log));
+        eq("start: done at the retry", true, CecWakeFlag.atStart(down, m2, true, true, "start", log) && Boolean.TRUE.equals(down.flag));
+        eq("start: rows unknown, nothing written", false, CecWakeFlag.atStart(new Fake(false), new Marks(), null, true, "start", log));
+        eq("start: no vendor flag, nothing", false, CecWakeFlag.atStart(null, new Marks(), true, true, "start", log));
 
         Fake p = new Fake(true);
         Marks pm = new Marks();
         eq("power off: written off", true, CecWakeFlag.holdOff(p, pm, log));
         eq("power off: flag off", Boolean.FALSE, p.flag);
         eq("power off: held", true, pm.held);
-        eq("held: the one-time sync waits", false, CecWakeFlag.syncOnce(p, pm, true, true, log));
+        Fake ph = new Fake(true);
+        Marks phm = new Marks();
+        CecWakeFlag.holdOff(ph, phm, log);
+        eq("held: the start puts the rows' value back and clears the mark", true,
+                CecWakeFlag.atStart(ph, phm, true, true, "start", log) && Boolean.TRUE.equals(ph.flag) && !phm.held);
         eq("release: rows' value back", true, CecWakeFlag.release(p, pm, true, true, log));
         eq("release: flag on", Boolean.TRUE, p.flag);
         eq("release: mark cleared", false, pm.held);
@@ -226,6 +233,8 @@ public final class WakeFlagTest {
         CecSettings.setWake(c, true);
         CecSettings.setMaster(c, false);
         eq("no vendor flag registered (X50 family): the rows write no flag", "[]", halEvents().toString());
+        eq("no vendor flag registered: the start is done at once (nothing to retry)", true,
+                CecSettings.startVendorWake(c, "start"));
 
         c = world(1, 0, false);
         CecSettings.setWake(c, true);
@@ -256,45 +265,51 @@ public final class WakeFlagTest {
         eq("a failed flag write does not fail the row", true, CecSettings.setWake(c, true));
     }
 
-    static void syncHoldRelease() {
+    static void startHoldRelease() {
         // evleo790: CEC on, wake on (owner default), the vendor flag off (beta31 never wrote it)
         Context c = world(1, 1, false);
-        CecSettings.syncVendorWakeOnce(c);
+        eq("first start: done", true, CecSettings.startVendorWake(c, "start"));
         eq("first start: the flag gets the rows' value", Boolean.TRUE, World.hal.get("getCecWakeUpState"));
-        CecSettings.syncVendorWakeOnce(c);
-        eq("second start: nothing written again", "[hal.setCecWakeUp(true)]", halEvents().toString());
+        CecSettings.startVendorWake(c, "start");
+        eq("second start: written again (as the stock TV service at its start)",
+                "[hal.setCecWakeUp(true), hal.setCecWakeUp(true)]", halEvents().toString());
         CecSettings.setWake(c, false);
-        CecSettings.syncVendorWakeOnce(c);
+        CecSettings.startVendorWake(c, "start");
         eq("the user's later off survives a restart", Boolean.FALSE, World.hal.get("getCecWakeUpState"));
+        c = world(1, 1, false);
+        World.hdmi.wake = 0;            // the wake switch changed in the framework's own settings, not on this page
+        CecSettings.startVendorWake(c, "start");
+        eq("a switch changed elsewhere: the next start brings the flag in line", Boolean.FALSE,
+                World.hal.get("getCecWakeUpState"));
 
         c = world(1, 1, false);
         World.hal.put("setCecWakeUp", null);
-        CecSettings.syncVendorWakeOnce(c);
+        eq("HAL not there at the start: not done", false, CecSettings.startVendorWake(c, "start"));
         World.hal.remove("setCecWakeUp");
-        CecSettings.syncVendorWakeOnce(c);
-        eq("HAL not there at the first start: done at the next call", Boolean.TRUE, World.hal.get("getCecWakeUpState"));
+        eq("HAL there at the retry: done", true, CecSettings.startVendorWake(c, "start"));
+        eq("HAL not there at the first start: written at the retry", Boolean.TRUE, World.hal.get("getCecWakeUpState"));
 
         c = world(1, 1, true);
         CecSettings.holdVendorWakeOff(c);
         eq("power off: flag off", Boolean.FALSE, World.hal.get("getCecWakeUpState"));
-        CecSettings.syncVendorWakeOnce(c);
-        eq("a sync while held writes nothing", Boolean.FALSE, World.hal.get("getCecWakeUpState"));
-        CecSettings.releaseVendorWake(c);
+        eq("power off: held", true, CecSettings.vendorWakeHeld(c));
+        CecSettings.startVendorWake(c, "start");
         eq("next start: flag back on", Boolean.TRUE, World.hal.get("getCecWakeUpState"));
+        eq("next start: released", false, CecSettings.vendorWakeHeld(c));
         CecSettings.releaseVendorWake(c);
         eq("release only once", "[hal.setCecWakeUp(false), hal.setCecWakeUp(true)]",
                 halEvents().toString());
 
         c = world(0, 1, true);
-        CecSettings.syncVendorWakeOnce(c);
-        eq("HDMI-CEC off at the first start: flag off", Boolean.FALSE, World.hal.get("getCecWakeUpState"));
+        CecSettings.startVendorWake(c, "start");
+        eq("HDMI-CEC off at the start: flag off", Boolean.FALSE, World.hal.get("getCecWakeUpState"));
 
         // the X50 line: its page writes the flag (stock sequences), CecSettings only holds it over a power off
         c = page(1, 1, false);
         CecSettings.setWake(c, true);
         CecSettings.setMaster(c, false);
         CecSettings.setMaster(c, true);
-        CecSettings.syncVendorWakeOnce(c);
+        eq("page family, a start without a power off: done", true, CecSettings.startVendorWake(c, "start"));
         eq("page family: the switches and the start write no flag", "[]", halEvents().toString());
         eq("page family: nothing held at a start without a power off", false, CecSettings.vendorWakeHeld(c)
                 || CecSettings.releaseVendorWake(c));
@@ -307,7 +322,7 @@ public final class WakeFlagTest {
         eq("page family: released", false, CecSettings.vendorWakeHeld(c));
         c = page(1, 1, false);
         CecSettings.holdVendorWakeOff(c);
-        CecSettings.releaseVendorWake(c);
+        CecSettings.startVendorWake(c, "start");
         eq("page family: the user's off stays off over a power off", "[hal.setCecWakeUp(false), hal.setCecWakeUp(false)]",
                 halEvents().toString());
     }
@@ -355,9 +370,9 @@ public final class WakeFlagTest {
         for (int[] r : rx) { String o = gate(r[0], r[1], r[2], false); if (o != null) fwOff.add(o); }
         eq("replay, flag off (beta31): the model gives exactly the framework frames of the log", fwSeen.toString(), fwOff.toString());
 
-        // this build: the first start syncs the flag to the rows (evleo's CEC on, wake on)
+        // this build: every start writes the rows' value (evleo's CEC on, wake on)
         Context c = world(1, 1, false);
-        CecSettings.syncVendorWakeOnce(c);
+        CecSettings.startVendorWake(c, "start");
         boolean flag = Boolean.TRUE.equals(World.hal.get("getCecWakeUpState"));
         List<String> fwOn = new ArrayList<>();
         for (int[] r : rx) { String o = gate(r[0], r[1], r[2], flag); if (o != null) fwOn.add(o); }
@@ -395,12 +410,12 @@ public final class WakeFlagTest {
         Fake v = new Fake(false);
         Marks m = new Marks();
         List<String> log = new ArrayList<>();
-        CecWakeFlag.syncOnce(v, m, true, true, log);
+        CecWakeFlag.atStart(v, m, true, true, "start", log);
         eq("this build, rows on: PM CEC wake armed while on (STR wake by HDMI-CEC as stock)", true, v.pmCec);
         CecWakeFlag.holdOff(v, m, log);
         eq("Lumen power off (ACTION_SHUTDOWN): PM CEC wake off -> no CEC cold start (Q13)", false, v.pmCec);
-        CecWakeFlag.release(v, m, true, true, log);
-        eq("the next start: PM CEC wake back with the rows", true, v.pmCec);
+        CecWakeFlag.atStart(v, m, true, true, "start", log);
+        eq("the next start: PM CEC wake back with the rows", true, v.pmCec && !m.held);
 
         // the X50 line (its page writes the flag as stock): the same hold
         Fake x = new Fake(true);

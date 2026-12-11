@@ -118,6 +118,23 @@ final class GmpfModules {
             org.lumen.hdmi.HdmiAudio.install(app, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
             AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiAudio::onTvEvent);
         } catch (Throwable t) { Log.e(TAG, "HdmiAudio.install", t); }
+        // the stock video format behaviour (core video/VideoFormat): on these families the Dolby logos of the stock HDMI
+        // player only; their stock system UI has no screen tip and the Z9X, the Z9X HB and the Play 6 no Dolby Vision
+        // (the RS 20 Dolby Vision start and screen page: kit dv-tips-1211 RESUME, not yet). Its own thread: the reads are
+        // Hal.readNow on the caller's thread, as the HDMI audio keys
+        try {
+            java.util.concurrent.Executor lane = java.util.concurrent.Executors.newSingleThreadExecutor(
+                    r -> new Thread(r, "lumen-video-format"));
+            org.lumen.projector.video.VideoFormat.install(app, org.lumen.projector.video.VideoFormatRules.Model.parse(null),
+                    lane, new org.lumen.projector.video.VideoFormat.Hal() {
+                        @Override public int hdrType() throws Exception { return Hal.readNow((g, g2) -> g.getHdrType()); }
+                        @Override public int dolbyDefaultMode() { return 0; }
+                        @Override public void setDolbyDefaultMode(int mode) { }
+                        @Override public int audioOutput() throws Exception { return Hal.readNow((g, g2) -> g.getAudioOutputRaw()); }
+                        @Override public int soundProcessType() throws Exception { return Hal.readNow((g, g2) -> g.getSoundProcessRaw()); }
+                    });
+            AiScenePolicy.addTvEventSink(org.lumen.projector.video.VideoFormat::onTvEvent);
+        } catch (Throwable t) { Log.e(TAG, "VideoFormat.install", t); }
         // the picture values of every input (lumen-menu InputPictures, an option): a stable signal or a picture mode
         // event lets the input on screen take what a copy left for it; nothing stored = nothing read
         try {

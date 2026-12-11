@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+; lumen_vss_capture.cil: appended to the image's product_sepolicy.cil on every MT9681 image (devices/g0111 and
+; devices/g0155 recipes, step "append"). The frame capture of Full frame to black and Dynamic laser (VssBuffer,
+; CaptureHal in vendors/xgimi/hal/mt9681-aidl) runs in the projector app, uid system, domain system_app: it calls
+; MediaTek's VSS capture HAL (hal_mtkvsscapture_default) and hands it a buffer the graphics allocator made
+; (hal_graphics_allocator_default owns the dmabuf fd; heap mtk_mali_gop_uncached since the composer usage).
+; Stock gives only platform_app (its own client, which allocates the buffer itself) the server side, and no domain
+; the client attribute. The TITAN Noir Max beta22 log showed the two denials this file covers:
+;   avc: denied { call } scontext=system_app tcontext=hal_mtkvsscapture_default tclass=binder
+;   avc: denied { use } path="/dmabuf:system-uncached" scontext=hal_mtkvsscapture_default
+;        tcontext=hal_graphics_allocator_default tclass=fd
+; Every XGIMI unit boots permissive today (the bootloader passes androidboot.selinux=permissive), so these rules only
+; matter on an enforcing boot. Optional block: a vendor policy without the VSS HAL types drops the block instead of
+; failing init's policy compile (a failed compile stops the boot).
+(optional lumen_vss_capture
+    (typeattributeset hal_mtkvsscapture_client (system_app))
+    (allow hal_mtkvsscapture_server hal_graphics_allocator_server (fd (use)))
+)

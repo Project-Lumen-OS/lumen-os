@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lumen OS on the XGIMI Play 6, Google test edition only (tools/play6/build_test.sh with its gms option): image path
      /system/etc/sysconfig/lumen-gapps.xml. The no-Google Play 6 image never carries it. Fork of
-     tools/ota/image/z9x-gapps-sysconfig.xml (tools/play6/forks.tsv); sign_play6.py gms checks that its
+     tools/ota/image/lumen-gapps-addon-sysconfig.xml (tools/play6/forks.tsv); sign_play6.py gms checks that its
      elements stay exactly the Z9X layer's. Later the lumen_gapps add-on shows the same lines through its
      sysconfig overlay (docs/play6/OTA_GMS_PLAN.md section 3).
      - initial-package-state: LineageOS 21 starts a first-seen system package with a LAUNCHER activity in the

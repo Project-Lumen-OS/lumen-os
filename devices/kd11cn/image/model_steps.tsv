@@ -9,7 +9,7 @@
 *	need	kd11cn_blobs_allow.txt	jmgo_Vendor_000d_Product_3838.kl	jmgo_Vendor_0046_Product_3838.kl	jmgo_Vendor_005d_Product_0001.kl	jmgo_Vendor_006c_Product_2710.kl	jmgo_Vendor_0094_Product_0001.kl	jmgo_Vendor_0094_Product_0002.kl	jmgo_Vendor_045e_Product_077c.kl	jmgo_Vendor_04b4_Product_2411.kl	jmgo_Vendor_04b4_Product_2412.kl	jmgo_Vendor_0508_Product_0111.kl	jmgo_Vendor_0525_Product_0001.kl	jmgo_Vendor_1915_Product_0040.kl	jmgo_Vendor_1d5a_Product_c080.kl	jmgo_Vendor_1d5a_Product_c081.kl	jmgo_Vendor_2b54_Product_1600.kl	jmgo_Vendor_3000_Product_0001.kl	jmgo_Vendor_30ae_Product_c081.kl	jmgo_Vendor_3697_Product_0001.kl	jmgo_Vendor_3697_Product_0002.kl	jmgo_Vendor_3697_Product_0003.kl	jmgo_Vendor_5131_Product_2019.kl
 # the vendor keeps its own vendor.display-size (stock /vendor/build.prop:196 3840x2160; platform/image/vendor_display_size.rc)
 *	need	vendor_display_size.rc
-!image	place	kd11cn_blobs_allow.txt	{sys}/etc/z9x/kd11cn_blobs_allow.txt	0644	0	0	{LABEL}
+!image	place	kd11cn_blobs_allow.txt	{sys}/etc/lumen/kd11cn_blobs_allow.txt	0644	0	0	{LABEL}
 !image	place	vendor_display_size.rc	{sys}/etc/init/vendor_display_size.rc	0644	0	0	{LABEL}
 !image	place	jmgo_Vendor_000d_Product_3838.kl	{sys}/product/usr/keylayout/Vendor_000d_Product_3838.kl	0644	0	0	{LABEL}
 !image	place	jmgo_Vendor_0046_Product_3838.kl	{sys}/product/usr/keylayout/Vendor_0046_Product_3838.kl	0644	0	0	{LABEL}

@@ -1241,3 +1241,8 @@ store_action_check=البحث عن تحديثات
 store_by=من %1$s
 store_required=مطلوبة لجهاز العرض هذا
 store_built_in=مضمّنة في النظام
+
+@projector/strings_video.xml
+video_tip_title=ضبط الشاشة
+video_tip_desc=حدّد حجم الشاشة ومعامل الكسب للحصول على أفضل صورة
+video_tip_action=اضغط OK لضبط الشاشة

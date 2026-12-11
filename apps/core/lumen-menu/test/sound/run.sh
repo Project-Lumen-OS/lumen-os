@@ -64,7 +64,7 @@ grep -qF 'Family.startModules(this);' "$SRC/App.java" || fail "App does not run 
 has "$AP" 'next = AudioPortRules.backoffMs(sFailures);' "probe delay not from AudioPortRules.backoffMs"
 has "$AP" 'boolean up = AudioPortRules.policyUp(outputs);' "policy check not from AudioPortRules.policyUp"
 has "$AP" 'sProbe.postDelayed(AudioPorts::probe, next);' "no back-off between probes"
-has "$AP" 'if (!AudioPortRules.trialNoSound(prop("ro.gsid.image_running"), prop("sys.z9x.blobs"), false)) return;' \
+has "$AP" 'if (!AudioPortRules.trialNoSound(prop("ro.gsid.image_running"), prop("sys.lumen.blobs"), false)) return;' \
   "trial notice not on the trial + blobs condition"
 has "$AP" 'if (p.getBoolean(key, false)) return;' "trial notice shown more than once per build"
 has "$AP" 'if (!setupDone()) {' "trial notice over the setup wizard"

@@ -6,9 +6,6 @@
     <string name="lumen_cec_master">Control HDMI-CEC</string>
     <string name="lumen_cec_master_note">Con HDMI-CEC desactivado, el sonido por HDMI ARC no está disponible.</string>
     <string name="lumen_cec_wake_note">Si está activado, los dispositivos HDMI también se apagan al apagar el proyector.</string>
-    <string name="lumen_cec_night">Protección nocturna</string>
-    <string name="lumen_cec_night_off">Desactivada</string>
-    <string name="lumen_cec_night_desc">Durante estas horas, los dispositivos HDMI no pueden encender el proyector.</string>
     <string name="lumen_cec_switch">Cambiar a un dispositivo cuando se enciende</string>
     <string name="lumen_cec_send_standby">Apagar los dispositivos HDMI con el proyector</string>
     <string name="lumen_cec_follow_info">Cuando el dispositivo que estás viendo se apaga, el proyector también entra en reposo.</string>

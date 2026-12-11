@@ -5,7 +5,7 @@ package org.lumen.updater;
 public enum Check {
     /** the other slot's vbmeta has verification off (the slot update_engine writes can start) */
     VBMETA,
-    /** no update waits for its first start (sys.z9x.ota pending) */
+    /** no update waits for its first start (sys.lumen.ota pending) */
     PENDING,
     /** Virtual A/B, compressed as this model's payloads, and this build's own partition list (lumen_ota gate) */
     STORAGE,

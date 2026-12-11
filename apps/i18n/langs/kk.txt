@@ -1235,3 +1235,8 @@ store_action_check=Жаңартуларды тексеру
 store_by=Авторы: %1$s
 store_required=Бұл проекторға қажет
 store_built_in=Жүйемен бірге келеді
+
+@projector/strings_video.xml
+video_tip_title=Экранды баптаңыз
+video_tip_desc=Ең жақсы кескін үшін экранның өлшемі мен күшейтуін көрсетіңіз
+video_tip_action=Экранды баптау үшін OK түймесін басыңыз

@@ -32,6 +32,12 @@ public final class CoreCalls {
 
         /** The client died or let go: undo what it left behind (the light back, a capture closed). */
         default void clientGone(Object client) {}
+
+        /** The verbs this capability answers on this unit (OP_CAPS); empty = not listed. */
+        default String[] verbs() { return new String[0]; }
+
+        /** Its limits on this unit as key -> value (OP_CAPS: what a module may ask here, e.g. the light's floor). */
+        default Map<String, String> limits() { return Collections.emptyMap(); }
     }
 
     /** Who calls, as the binder door classified the calling app by its signer. */
@@ -42,12 +48,38 @@ public final class CoreCalls {
         public final boolean platform;
         /** For the log: the calling uid and package. */
         public final String who;
+        /** The calling uid, -1 unknown: a capability keeps a client's leases under it (equals / hashCode). */
+        public final int uid;
+        /** The calling package (the module whose settings Core keeps), null unknown. */
+        public final String pkg;
 
         public Caller(boolean module, boolean platform, String who) {
+            this(module, platform, who, -1, null);
+        }
+
+        public Caller(boolean module, boolean platform, String who, int uid, String pkg) {
             this.module = module;
             this.platform = platform;
             this.who = who;
+            this.uid = uid;
+            this.pkg = pkg;
         }
+
+        /** A client known only by its uid and package (a module's death, its removal): equal to its calls' Caller. */
+        public static Caller of(int uid, String pkg) {
+            return new Caller(false, false, "uid:" + uid + " " + pkg, uid, pkg);
+        }
+
+        /** The key a capability keeps this caller's leases under: this Caller (equal by uid, else by its log name). */
+        public Object client() { return this; }
+
+        @Override public boolean equals(Object o) {
+            if (!(o instanceof Caller)) return false;
+            Caller c = (Caller) o;
+            return uid >= 0 || c.uid >= 0 ? uid == c.uid : java.util.Objects.equals(who, c.who);
+        }
+
+        @Override public int hashCode() { return uid >= 0 ? uid : java.util.Objects.hashCode(who); }
 
         public boolean trusted() { return module || platform; }
 
@@ -60,6 +92,7 @@ public final class CoreCalls {
     private final Supplier<String> serialSha256;
     private final Supplier<Long> lumenCode;
     private final Map<String, Capability> capabilities;
+    private volatile java.util.function.LongSupplier eventSeq = () -> 0L;
 
     /**
      * @param projector    the menu engine of the projector app (null until the app built it)
@@ -74,22 +107,31 @@ public final class CoreCalls {
         this.capabilities = capabilities;
     }
 
+    /** Core's event sequence (CoreEvents.seq): every answer carries it, so a module polls events only when it moved. */
+    public void eventSeq(java.util.function.LongSupplier seq) {
+        if (seq != null) eventSeq = seq;
+    }
+
     public Map<String, Object> call(Caller who, String op, Map<String, Object> args) {
         if (who == null || !who.trusted()) return error(CoreProtocol.ERR_DENIED);
         if (op == null) return error(CoreProtocol.ERR_UNKNOWN_OP);
+        Map<String, Object> r;
         try {
             switch (op) {
-                case CoreProtocol.OP_INFO: return info();
-                case CoreProtocol.OP_FEATURES: return features();
-                case CoreProtocol.OP_READ: return read(str(args, CoreProtocol.KEY_ID));
+                case CoreProtocol.OP_INFO: r = info(); break;
+                case CoreProtocol.OP_CAPS: r = caps(); break;
+                case CoreProtocol.OP_FEATURES: r = features(); break;
+                case CoreProtocol.OP_READ: r = read(str(args, CoreProtocol.KEY_ID)); break;
                 case CoreProtocol.OP_SET:
                 case CoreProtocol.OP_RUN:
-                case CoreProtocol.OP_OPEN: return act(op, args);
-                default: return capability(op, args, who);
+                case CoreProtocol.OP_OPEN: r = act(op, args); break;
+                default: r = capability(op, args, who);
             }
         } catch (NotReady e) {
-            return error(CoreProtocol.ERR_NOT_READY);
+            r = error(CoreProtocol.ERR_NOT_READY);
         }
+        r.put(CoreProtocol.KEY_EVENT_SEQ, eventSeq.getAsLong());
+        return r;
     }
 
     /** A client of the capabilities is gone (its package removed or stopped): every capability undoes what it left. */
@@ -112,13 +154,44 @@ public final class CoreCalls {
             i = Collections.emptyMap();
         }
         r.put(CoreProtocol.KEY_API, CoreProtocol.API);
+        r.put(CoreProtocol.KEY_API_MIN, CoreProtocol.API_MIN);
         r.put(CoreProtocol.KEY_MODEL, orEmpty(i.get("model")));
         r.put(CoreProtocol.KEY_LUMEN, orEmpty(i.get("build")));
         r.put(CoreProtocol.KEY_SERIAL_SHA256, orEmpty(serialSha256.get()));
         Long code = lumenCode.get();
         r.put(CoreProtocol.KEY_LUMEN_CODE, code == null ? 0L : code);
-        r.put(CoreProtocol.KEY_CAPABILITIES, capabilities.keySet().toArray(new String[0]));
+        r.put(CoreProtocol.KEY_CAPABILITIES, capabilityNames().toArray(new String[0]));
         return r;
+    }
+
+    /** OP_CAPS: every capability of this unit, its verbs and its limits, sorted by name. */
+    private Map<String, Object> caps() {
+        List<String> names = capabilityNames();
+        String[] verbs = new String[names.size()], limits = new String[names.size()];
+        for (int k = 0; k < names.size(); k++) {
+            Capability c = capabilities.get(names.get(k));
+            verbs[k] = c == null ? "" : String.join("|", c.verbs());
+            limits[k] = c == null ? "" : limits(c.limits());
+        }
+        Map<String, Object> r = ok();
+        r.put(CoreProtocol.KEY_API, CoreProtocol.API);
+        r.put(CoreProtocol.KEY_NAMES, names.toArray(new String[0]));
+        r.put(CoreProtocol.KEY_VERBS, verbs);
+        r.put(CoreProtocol.KEY_LIMITS, limits);
+        return r;
+    }
+
+    /** "k=v;k=v" in key order (the wire of a capability's limits). */
+    static String limits(Map<String, String> m) {
+        if (m == null || m.isEmpty()) return "";
+        List<String> keys = new ArrayList<>(m.keySet());
+        Collections.sort(keys);
+        StringBuilder b = new StringBuilder();
+        for (String k : keys) {
+            if (b.length() > 0) b.append(';');
+            b.append(k).append('=').append(m.get(k));
+        }
+        return b.toString();
     }
 
     private Map<String, Object> features() throws NotReady {
@@ -171,7 +244,7 @@ public final class CoreCalls {
         String name = CoreProtocol.capabilityOf(op);
         Capability c = name == null ? null : capabilities.get(name);
         if (c == null) return error(CoreProtocol.ERR_UNKNOWN_OP);
-        Object client = who.who;
+        Object client = who.client();
         try {
             Map<String, Object> r = c.call(op.substring(name.length() + 1), args, client);
             if (r == null) return error(CoreProtocol.ERR_UNKNOWN_OP);
@@ -234,7 +307,10 @@ public final class CoreCalls {
 
     /** The capability names, sorted (info lists them). */
     public List<String> capabilityNames() {
-        List<String> l = new ArrayList<>(capabilities.keySet());
+        List<String> l;
+        synchronized (capabilities) {
+            l = new ArrayList<>(capabilities.keySet());
+        }
         Collections.sort(l);
         return l;
     }

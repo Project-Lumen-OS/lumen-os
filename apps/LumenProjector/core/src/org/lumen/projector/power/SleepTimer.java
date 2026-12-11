@@ -51,7 +51,7 @@ import java.util.Date;
  */
 public final class SleepTimer {
     private static final String TAG = Family.TAG_PREFIX + "SleepTimer";
-    private static final String PREFS = "z9x_power";
+    private static final String PREFS = "lumen_power";
     private static final String KEY_VOL = "timer_vol";
     private static final String KEY_CUSTOM = "timer_custom_min";
     private static final long WARN_BEFORE_MS = 60_000;

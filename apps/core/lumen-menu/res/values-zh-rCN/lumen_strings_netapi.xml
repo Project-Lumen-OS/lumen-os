@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">配对码 %1$s。地址 %2$s</string>
     <string name="lumen_m_netapi_code_toast">网络控制配对码：%1$s</string>
     <string name="lumen_m_netapi_paired">网络控制：已配对 %1$s</string>
+    <string name="lumen_m_netapi_paired_link">网络控制：已配对 %1$s，其令牌也可用于链接</string>
 </resources>

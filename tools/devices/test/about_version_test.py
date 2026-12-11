@@ -61,7 +61,7 @@ def prop_files():
 BASE_SYS = ("ro.product.system.model=Z9X\nro.build.id=AP2A.240905.003\nro.build.display.id=Lumen OS 1.0.9 (x)\n"
             "ro.build.version.incremental=eng.root.20261003.104216\nro.build.date=x\nro.build.date.utc=1\n"
             "ro.system.build.version.incremental=x\nro.system.build.fingerprint=x\nro.system.build.date=x\n"
-            "ro.system.build.date.utc=1\nro.lineage.display.version=1.0.9 (kmuradoff)\nro.z9x.version=1.0.9\n")
+            "ro.system.build.date.utc=1\nro.lineage.display.version=1.0.9 (kmuradoff)\nro.lumen.version=1.0.9\n")
 
 
 def base_of(edits, sec, text=""):

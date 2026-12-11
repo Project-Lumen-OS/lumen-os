@@ -1,7 +1,7 @@
 # evleo790 LR-9MEQZP (Z9X HB G0148, Lumen 1.0.10-beta27, report 2026-11-27 06:09 local UTC+3): the lines of its CEC
 # journal (hdmi.txt, CecJournal) about the wake: the Yandex module's <Standby> / <Text View On>, the projector's
 # <Feature Abort> to them (0D:04 = refused), the framework's wake setting changes and its CEC control on/off.
-# Times are the unit's local time. Read by WakeReplayTest (night guard replay).
+# Times are the unit's local time. Read by WakeReplayTest (lr9meqzpReplay).
 11-27 05:52:10.574 [R]:<Standby> B0:36
 11-27 05:52:11.377 enableSystemCecControl: false
 11-27 05:52:11.427 Updating CEC setting 'tv_wake_on_one_touch_play' to '0'.

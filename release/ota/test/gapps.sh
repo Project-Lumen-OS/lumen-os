@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests of the Google services add-on of Lumen OS without Google: release/ota/image/z9x_gapps.sh (checks
-# and overlays the user's z9x_gapps<slot> at post-fs-data, or 'check' for the installer) together with
+# Host tests of the Google services add-on of Lumen OS without Google: release/ota/image/lumen_gapps_addon.sh (checks
+# and overlays the user's lumen_gapps_addon<slot> at post-fs-data, or 'check' for the installer) together with
 # installer/lib/gapps_fill.sh (fills the partition on the projector), and the allow-list
 # release/ota/image/gapps_allow.txt. POSIX sh, on the Mac, no projector, no Google file:
 #   sh release/ota/test/gapps.sh          every case under sh, dash and ksh (the ones installed)
@@ -10,12 +10,12 @@
 # gapps_fixture.py makes a fake MindTheGapps zip (the real member paths, made-up contents) and its test
 # allow-list by the real rules (release/ota/gapps_allow.py). Every case gets a fake root (Z9X_ROOT): the image's
 # pieces (test allow-list, the real sysconfig layer, the overlay targets), the partition as a directory
-# dev/block/mapper/z9x_gapps_b filled by the real gapps_fill.sh from the fake zip (a round trip), metadata/ for
+# dev/block/mapper/lumen_gapps_addon_b filled by the real gapps_fill.sh from the fake zip (a round trip), metadata/ for
 # the rescue counter and the marker, proc/uptime as a fake clock (it stands still unless a case makes a command
 # 'slow': then each call of it moves the clock on). stubs/ stand in for getprop, setprop, log, timeout, mount
 # (ext4 = copy of the partition directory; erofs the same, for a partition the case marks as erofs with the file
 # DEV.fs, as the one-pass install's image; overlays recorded), umount, blockdev, chcon and chown. Every case
-# also fails on any output of the boot script, and on a result (sys.z9x.gapps) that does not come right after the
+# also fails on any output of the boot script, and on a result (sys.lumen.gapps_addon) that does not come right after the
 # shared signal sys.lumen.gapps in the same words (the Google sign-in helper starts on it). With the real MindTheGapps zip at lineage/gapps/ (a local input only, never
 # copied) the 'allowlist' case also checks the real list against it.
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir.
@@ -47,21 +47,21 @@ fail() { echo "  FAIL [$CASE/$SHN] $*"; CFAIL=1; }
 begin() {  # case name: slot B, Lumen OS without Google, the partition filled by gapps_fill.sh
   CASE=$1; CFAIL=0
   T=$WORK/$SHN/$1; R=$T/root
-  mkdir -p "$R/system/etc/z9x/gapps/sysconfig" "$R/dev/block/mapper/z9x_gapps_b/lost+found" "$R/mnt" "$R/metadata" \
+  mkdir -p "$R/system/etc/lumen/gapps/sysconfig" "$R/dev/block/mapper/lumen_gapps_addon_b/lost+found" "$R/mnt" "$R/metadata" \
     "$R/data/local/tmp/lumen-gapps" "$R$SC" "$R$PR/etc" "$R$SEP" "$R$SEE" "$R$SA" "$R$SEPM" "$R/proc" "$T/bin"
   echo "9.95 3.20" > "$R/proc/uptime"
-  cp "$ALLOW" "$R/system/etc/z9x/gapps_allow.txt"
-  cp "$IMG/z9x_gapps.sh" "$R/system/etc/z9x/z9x_gapps.sh"
-  cp "$IMG/z9x-gapps-sysconfig.xml" "$R/system/etc/z9x/gapps/sysconfig/z9x-gapps.xml"
+  cp "$ALLOW" "$R/system/etc/lumen/gapps_allow.txt"
+  cp "$IMG/lumen_gapps_addon.sh" "$R/system/etc/lumen/lumen_gapps_addon.sh"
+  cp "$IMG/lumen-gapps-addon-sysconfig.xml" "$R/system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml"
   cp "$ZIP" "$R/data/local/tmp/lumen-gapps/gapps.zip"
-  printf '%s\n' ro.boot.slot_suffix=_b ro.z9x.gms=0 ro.z9x.build_id=$BID > "$T/props"
+  printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.gms=0 ro.lumen.build_id=$BID > "$T/props"
   env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$FILL" fill "$ZSHA" > "$T/fill.out" 2>&1 \
     || { fail "gapps_fill.sh: $(cat "$T/fill.out")"; }
   grep -qx "OK fill $NFILES files" "$T/fill.out" || fail "gapps_fill.sh said: $(cat "$T/fill.out")"
   : > "$T/setprop.log"; : > "$T/logcat"; : > "$T/out"; : > "$T/mount.log"; : > "$T/umount.log"; : > "$T/mounts"
   : > "$T/blockdev.log"
 }
-run() { env Z9X_ROOT="$R" Z9X_T="$T" PATH="$T/bin:$BIN:$PATH" $SH "$IMG/z9x_gapps.sh" "$@" >> "$T/out" 2>&1; RC=$?; }
+run() { env Z9X_ROOT="$R" Z9X_T="$T" PATH="$T/bin:$BIN:$PATH" $SH "$IMG/lumen_gapps_addon.sh" "$@" >> "$T/out" 2>&1; RC=$?; }
 # slow CMD CS [ARG]: in this case every call of CMD (only those with the argument ARG, when given) moves the
 # fake clock $R/proc/uptime on by CS centiseconds, then runs the stub or the real command
 slow() {
@@ -86,16 +86,16 @@ expect_nothing_mounted() {
   [ ! -s "$T/mounts" ] || fail "still mounted: $(cat "$T/mounts")"
   [ -z "$(prop ro.com.google.gmsversion)" ] || fail "gmsversion set"
 }
-mf() { echo "$R/dev/block/mapper/z9x_gapps_b/MANIFEST"; }
-part() { echo "$R/dev/block/mapper/z9x_gapps_b"; }
-# shared_signal: every sys.z9x.gapps result of the case's runs comes right after the shared signal sys.lumen.gapps in
+mf() { echo "$R/dev/block/mapper/lumen_gapps_addon_b/MANIFEST"; }
+part() { echo "$R/dev/block/mapper/lumen_gapps_addon_b"; }
+# shared_signal: every sys.lumen.gapps_addon result of the case's runs comes right after the shared signal sys.lumen.gapps in
 # the same words (ok = mounted:<overlays>, skip = builtin, anything else as is); prints what is wrong, else nothing
 shared_signal() {
-  awk 'index($0, "sys.lumen.gapps=") == 1 { s = substr($0, 17); have = 1; next }
-       index($0, "sys.z9x.gapps=") == 1 { w = substr($0, 15)
-         if (!have) print "no sys.lumen.gapps right before sys.z9x.gapps=" w
+  awk 'index($0, "sys.lumen.gapps=") == 1 { s = substr($0, length("sys.lumen.gapps=") + 1); have = 1; next }
+       index($0, "sys.lumen.gapps_addon=") == 1 { w = substr($0, length("sys.lumen.gapps_addon=") + 1)
+         if (!have) print "no sys.lumen.gapps right before sys.lumen.gapps_addon=" w
          else if (w == "ok" ? s !~ /^mounted:[1-9][0-9]*$/ : (w == "skip" ? s != "builtin" : s != w))
-           print "sys.lumen.gapps=" s " with sys.z9x.gapps=" w
+           print "sys.lumen.gapps=" s " with sys.lumen.gapps_addon=" w
          have = 0; next }
        { have = 0 }' "$T/setprop.log"
 }
@@ -111,14 +111,14 @@ want() { [ -z "$ONLY" ] || case "$1" in "$ONLY"*) return 0 ;; *) return 1 ;; esa
 cases() {
   if want ok; then
     begin ok; run
-    expect_prop sys.z9x.gapps ok; expect_prop sys.z9x.gapps.zip "$ZSHA"; expect_prop ro.com.google.gmsversion 14_test
+    expect_prop sys.lumen.gapps_addon ok; expect_prop sys.lumen.gapps_addon.zip "$ZSHA"; expect_prop ro.com.google.gmsversion 14_test
     expect_prop sys.lumen.gapps mounted:6
     expect_log "ok: $NFILES files of MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip (gmsversion 14_test, ext4)"
-    M=$R/mnt/z9x_gapps
+    M=$R/mnt/lumen_gapps_addon
     grep -qx "$M ext4 $(part) ro,nosuid,nodev,context=u:object_r:system_file:s0" "$T/mounts" || fail "ext4 mount: $(cat "$T/mounts")"
     grep -qx "blockdev --setro $(part)" "$T/blockdev.log" || fail "the block device was not set read-only"
     [ "$(overlays)" = 6 ] || fail "$(overlays) overlays, want 6"
-    for x in "$R/system/etc/z9x/gapps/sysconfig $SC" "$M/product $PR" "$M/system_ext/priv-app $SEP" \
+    for x in "$R/system/etc/lumen/gapps/sysconfig $SC" "$M/product $PR" "$M/system_ext/priv-app $SEP" \
              "$M/system_ext/etc/permissions $SEE" "$M/system/app $SA" "$M/system/etc/permissions $SEPM"; do
       set -- $x
       grep -qx "$R$2 overlay - ro,lowerdir=$1:$R$2" "$T/mounts" || fail "overlay of $2: $(grep " overlay " "$T/mounts")"
@@ -128,17 +128,17 @@ cases() {
     [ ! -s "$T/umount.log" ] || fail "umount called: $(cat "$T/umount.log")"
     [ -f "$M/product/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk" ] || fail "GMS not in the mounted partition"
     [ ! -e "$M/product/priv-app/Katniss" ] && [ ! -e "$M/product/etc/init/gapps.rc" ] || fail "a member outside the list was copied"
-    [ ! -e "$R/metadata/z9x_gapps/off" ] || fail "marker written"
+    [ ! -e "$R/metadata/lumen_gapps_addon/off" ] || fail "marker written"
     end
   fi
   if want ok_erofs; then
     # the one-pass install's erofs partition (the same tree; the mount stub accepts erofs for it): mounted as
     # erofs with context=, checked and overlaid like ext4
     begin ok_erofs; rmdir "$(part)/lost+found"; echo erofs > "$(part).fs"; run
-    expect_prop sys.z9x.gapps ok; expect_prop sys.z9x.gapps.fs erofs; expect_prop ro.com.google.gmsversion 14_test
+    expect_prop sys.lumen.gapps_addon ok; expect_prop sys.lumen.gapps_addon.fs erofs; expect_prop ro.com.google.gmsversion 14_test
     expect_prop sys.lumen.gapps mounted:6
     expect_log "ok: $NFILES files of MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip (gmsversion 14_test, erofs)"
-    grep -qx "$R/mnt/z9x_gapps erofs $(part) ro,nosuid,nodev,context=u:object_r:system_file:s0" "$T/mounts" || fail "erofs mount: $(cat "$T/mounts")"
+    grep -qx "$R/mnt/lumen_gapps_addon erofs $(part) ro,nosuid,nodev,context=u:object_r:system_file:s0" "$T/mounts" || fail "erofs mount: $(cat "$T/mounts")"
     [ "$(grep -c '^mount -t ext4' "$T/mount.log")" = 0 ] || fail "ext4 tried after erofs worked"
     [ "$(overlays)" = 6 ] || fail "$(overlays) overlays, want 6"
     end
@@ -146,21 +146,21 @@ cases() {
   if want ok_erofs_no_context; then
     # a kernel that refuses context= for erofs: mounted without it (the image carries the label itself)
     begin ok_erofs_no_context; rmdir "$(part)/lost+found"; echo erofs > "$(part).fs"; touch "$T/erofs_noctx"; run
-    expect_prop sys.z9x.gapps ok; expect_prop sys.z9x.gapps.fs erofs
-    grep -qx "$R/mnt/z9x_gapps erofs $(part) ro,nosuid,nodev" "$T/mounts" || fail "erofs mount: $(cat "$T/mounts")"
+    expect_prop sys.lumen.gapps_addon ok; expect_prop sys.lumen.gapps_addon.fs erofs
+    grep -qx "$R/mnt/lumen_gapps_addon erofs $(part) ro,nosuid,nodev" "$T/mounts" || fail "erofs mount: $(cat "$T/mounts")"
     end
   fi
   if want ok_ext4_fs_prop; then
     # an ext4 partition (the 'gapps' fill, every partition made before erofs): erofs is tried and refused first
     begin ok_ext4_fs_prop; run
-    expect_prop sys.z9x.gapps ok; expect_prop sys.z9x.gapps.fs ext4
+    expect_prop sys.lumen.gapps_addon ok; expect_prop sys.lumen.gapps_addon.fs ext4
     [ "$(grep -c '^mount -t erofs' "$T/mount.log")" = 2 ] || fail "erofs tries: $(cat "$T/mount.log")"
     end
   fi
   if want bad_mount_erofs_refused; then
     # neither erofs nor ext4 mounts: bad:mount, nothing else
     begin bad_mount_erofs_refused; echo erofs > "$(part).fs"; touch "$T/mount_fail_erofs"; run
-    expect_prop sys.z9x.gapps bad:mount; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:mount; expect_nothing_mounted
     end
   fi
   if want check_ok_erofs; then
@@ -173,83 +173,83 @@ cases() {
   fi
   if want ok_again; then
     begin ok_again; run; : > "$T/mount.log"; run
-    expect_prop sys.z9x.gapps ok; [ ! -s "$T/mount.log" ] || fail "mounted again"
+    expect_prop sys.lumen.gapps_addon ok; [ ! -s "$T/mount.log" ] || fail "mounted again"
     end
   fi
   if want ok_slot_a; then
-    begin ok_slot_a; printf '%s\n' ro.boot.slot_suffix=_a ro.z9x.gms=0 ro.z9x.build_id=$BID > "$T/props"
-    mv "$(part)" "$R/dev/block/mapper/z9x_gapps_a"; run
-    expect_prop sys.z9x.gapps ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays"
+    begin ok_slot_a; printf '%s\n' ro.boot.slot_suffix=_a ro.lumen.gms=0 ro.lumen.build_id=$BID > "$T/props"
+    mv "$(part)" "$R/dev/block/mapper/lumen_gapps_addon_a"; run
+    expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays"
     end
   fi
   if want ok_failed_once; then
     # one earlier start of this slot did not complete (the counter includes this start): still on
-    begin ok_failed_once; mkdir -p "$R/metadata/z9x_rescue"; echo "2 _b" > "$R/metadata/z9x_rescue/count"; run
-    expect_prop sys.z9x.gapps ok
+    begin ok_failed_once; mkdir -p "$R/metadata/lumen_rescue"; echo "2 _b" > "$R/metadata/lumen_rescue/count"; run
+    expect_prop sys.lumen.gapps_addon ok
     end
   fi
   if want ok_other_slot_count; then
-    begin ok_other_slot_count; mkdir -p "$R/metadata/z9x_rescue"; echo "5 _a" > "$R/metadata/z9x_rescue/count"; run
-    expect_prop sys.z9x.gapps ok
+    begin ok_other_slot_count; mkdir -p "$R/metadata/lumen_rescue"; echo "5 _a" > "$R/metadata/lumen_rescue/count"; run
+    expect_prop sys.lumen.gapps_addon ok
     end
   fi
   if want none_no_partition; then
     begin none_no_partition; rm -rf "$(part)"; run
-    expect_prop sys.z9x.gapps none; [ ! -s "$T/mount.log" ] && [ ! -s "$T/blockdev.log" ] || fail "mount / blockdev called"
+    expect_prop sys.lumen.gapps_addon none; [ ! -s "$T/mount.log" ] && [ ! -s "$T/blockdev.log" ] || fail "mount / blockdev called"
     expect_prop sys.lumen.gapps none
-    expect_log "none: no z9x_gapps_b"
+    expect_log "none: no lumen_gapps_addon_b"
     end
   fi
   if want none_no_slot; then
-    begin none_no_slot; printf '%s\n' ro.boot.slot_suffix= ro.z9x.gms=0 > "$T/props"; run
-    expect_prop sys.z9x.gapps none; [ ! -s "$T/mount.log" ] || fail "mount called"
+    begin none_no_slot; printf '%s\n' ro.boot.slot_suffix= ro.lumen.gms=0 > "$T/props"; run
+    expect_prop sys.lumen.gapps_addon none; [ ! -s "$T/mount.log" ] || fail "mount called"
     end
   fi
   if want skip_google_edition; then
-    begin skip_google_edition; printf '%s\n' ro.boot.slot_suffix=_b ro.z9x.build_id=$BID > "$T/props"; run
-    expect_prop sys.z9x.gapps skip; [ ! -s "$T/mount.log" ] || fail "mount called"
+    begin skip_google_edition; printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.build_id=$BID > "$T/props"; run
+    expect_prop sys.lumen.gapps_addon skip; [ ! -s "$T/mount.log" ] || fail "mount called"
     expect_prop sys.lumen.gapps builtin
     end
   fi
   if want off_marker; then
-    begin off_marker; mkdir -p "$R/metadata/z9x_gapps"; echo "3 _b $BID" > "$R/metadata/z9x_gapps/off"; run
-    expect_prop sys.z9x.gapps off; [ ! -s "$T/mount.log" ] || fail "mount called"
+    begin off_marker; mkdir -p "$R/metadata/lumen_gapps_addon"; echo "3 _b $BID" > "$R/metadata/lumen_gapps_addon/off"; run
+    expect_prop sys.lumen.gapps_addon off; [ ! -s "$T/mount.log" ] || fail "mount called"
     expect_log "turned off after failed starts of _b $BID"
     end
   fi
   if want off_marker_other_slot; then
     # the marker of the update slot _b that did not start; the gate rolled back to _a: Google services stay
-    begin off_marker_other_slot; mkdir -p "$R/metadata/z9x_gapps"; echo "3 _a $BID" > "$R/metadata/z9x_gapps/off"; run
-    expect_prop sys.z9x.gapps ok; expect_log "ignoring $R/metadata/z9x_gapps/off (_a $BID): another slot or build"
-    [ "$(cat "$R/metadata/z9x_gapps/off")" = "3 _a $BID" ] || fail "the marker changed"
+    begin off_marker_other_slot; mkdir -p "$R/metadata/lumen_gapps_addon"; echo "3 _a $BID" > "$R/metadata/lumen_gapps_addon/off"; run
+    expect_prop sys.lumen.gapps_addon ok; expect_log "ignoring $R/metadata/lumen_gapps_addon/off (_a $BID): another slot or build"
+    [ "$(cat "$R/metadata/lumen_gapps_addon/off")" = "3 _a $BID" ] || fail "the marker changed"
     end
   fi
   if want off_marker_other_build; then
     # the same slot, written again with another build (a 'flash --keep-data' or a later update): Google services stay
-    begin off_marker_other_build; mkdir -p "$R/metadata/z9x_gapps"; echo "3 _b lumen-1.0.0-20261001p" > "$R/metadata/z9x_gapps/off"; run
-    expect_prop sys.z9x.gapps ok; expect_log "(_b lumen-1.0.0-20261001p): another slot or build"
+    begin off_marker_other_build; mkdir -p "$R/metadata/lumen_gapps_addon"; echo "3 _b lumen-1.0.0-20261001p" > "$R/metadata/lumen_gapps_addon/off"; run
+    expect_prop sys.lumen.gapps_addon ok; expect_log "(_b lumen-1.0.0-20261001p): another slot or build"
     end
   fi
   if want off_marker_no_build; then
-    begin off_marker_no_build; mkdir -p "$R/metadata/z9x_gapps"; echo "3 _b" > "$R/metadata/z9x_gapps/off"; run
-    expect_prop sys.z9x.gapps ok; expect_log "(_b ?): another slot or build"
+    begin off_marker_no_build; mkdir -p "$R/metadata/lumen_gapps_addon"; echo "3 _b" > "$R/metadata/lumen_gapps_addon/off"; run
+    expect_prop sys.lumen.gapps_addon ok; expect_log "(_b ?): another slot or build"
     end
   fi
   if want off_after_failed_starts; then
-    begin off_after_failed_starts; mkdir -p "$R/metadata/z9x_rescue"; echo "3 _b" > "$R/metadata/z9x_rescue/count"; run
-    expect_prop sys.z9x.gapps off; [ ! -s "$T/mount.log" ] || fail "mount called"
-    [ "$(cat "$R/metadata/z9x_gapps/off" 2>/dev/null)" = "3 _b $BID" ] || fail "marker: $(cat "$R/metadata/z9x_gapps/off" 2>&1)"
+    begin off_after_failed_starts; mkdir -p "$R/metadata/lumen_rescue"; echo "3 _b" > "$R/metadata/lumen_rescue/count"; run
+    expect_prop sys.lumen.gapps_addon off; [ ! -s "$T/mount.log" ] || fail "mount called"
+    [ "$(cat "$R/metadata/lumen_gapps_addon/off" 2>/dev/null)" = "3 _b $BID" ] || fail "marker: $(cat "$R/metadata/lumen_gapps_addon/off" 2>&1)"
     expect_log "start 3 of _b in a row without a completed boot: from now on without Google services on _b $BID"
     end
   fi
   if want off_then_rollback; then
     # an update on _b fails 3 times (the marker), the OTA gate rolls back at its 4th attempt: the old build on _a
     # starts with its Google services; the failed slot and build would stay off
-    begin off_then_rollback; mkdir -p "$R/metadata/z9x_rescue"; echo "3 _b" > "$R/metadata/z9x_rescue/count"; run
-    expect_prop sys.z9x.gapps off
-    printf '%s\n' ro.boot.slot_suffix=_a ro.z9x.gms=0 ro.z9x.build_id=lumen-1.0.1-20261009enp > "$T/props"
-    echo "1 _a" > "$R/metadata/z9x_rescue/count"; mv "$(part)" "$R/dev/block/mapper/z9x_gapps_a"; run
-    expect_prop sys.z9x.gapps ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays after the rollback"
+    begin off_then_rollback; mkdir -p "$R/metadata/lumen_rescue"; echo "3 _b" > "$R/metadata/lumen_rescue/count"; run
+    expect_prop sys.lumen.gapps_addon off
+    printf '%s\n' ro.boot.slot_suffix=_a ro.lumen.gms=0 ro.lumen.build_id=lumen-1.0.1-20261009enp > "$T/props"
+    echo "1 _a" > "$R/metadata/lumen_rescue/count"; mv "$(part)" "$R/dev/block/mapper/lumen_gapps_addon_a"; run
+    expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays after the rollback"
     expect_prop ro.com.google.gmsversion 14_test
     end
   fi
@@ -257,242 +257,242 @@ cases() {
     # an update slot (libsnapshot's indicator names the old slot _a) whose first two starts did not complete:
     # the third start is still the OTA gate's, which rolls back at its 4th attempt to _a with its Google
     # services. The add-on stays on, no marker: once this start completes, the updated build keeps them
-    begin ota_slot_keeps_addon; mkdir -p "$R/metadata/z9x_rescue" "$R/metadata/ota"
-    echo "3 _b" > "$R/metadata/z9x_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"; run
-    expect_prop sys.z9x.gapps ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays, want 6"
-    [ ! -e "$R/metadata/z9x_gapps/off" ] || fail "marker on an update slot: $(cat "$R/metadata/z9x_gapps/off")"
+    begin ota_slot_keeps_addon; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota"
+    echo "3 _b" > "$R/metadata/lumen_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"; run
+    expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays, want 6"
+    [ ! -e "$R/metadata/lumen_gapps_addon/off" ] || fail "marker on an update slot: $(cat "$R/metadata/lumen_gapps_addon/off")"
     expect_log "start 3 of _b in a row without a completed boot, on an update slot: Google services stay on"
     # the start completed (vold marked the slot, the merge ended, the indicator is gone): the next start
-    rm -f "$R/metadata/ota/snapshot-boot"; echo "1 _b" > "$R/metadata/z9x_rescue/count"; rm -rf "$R/mnt/z9x_gapps"
-    : > "$T/mounts"; printf '%s\n' ro.boot.slot_suffix=_b ro.z9x.gms=0 ro.z9x.build_id=$BID > "$T/props"; run
-    expect_prop sys.z9x.gapps ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays on the next start, want 6"
+    rm -f "$R/metadata/ota/snapshot-boot"; echo "1 _b" > "$R/metadata/lumen_rescue/count"; rm -rf "$R/mnt/lumen_gapps_addon"
+    : > "$T/mounts"; printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.gms=0 ro.lumen.build_id=$BID > "$T/props"; run
+    expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays on the next start, want 6"
     end
   fi
   if want ota_slot_attempt4; then
     # the 4th start of the update slot (the gate rolls back in this same post-fs-data): still no marker
-    begin ota_slot_attempt4; mkdir -p "$R/metadata/z9x_rescue" "$R/metadata/ota"
-    echo "4 _b" > "$R/metadata/z9x_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"; run
-    expect_prop sys.z9x.gapps ok; [ ! -e "$R/metadata/z9x_gapps/off" ] || fail "marker written"
+    begin ota_slot_attempt4; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota"
+    echo "4 _b" > "$R/metadata/lumen_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"; run
+    expect_prop sys.lumen.gapps_addon ok; [ ! -e "$R/metadata/lumen_gapps_addon/off" ] || fail "marker written"
     end
   fi
   if want ota_slot_no_rollback_off; then
     # the gate cannot roll this slot back any more (marked successful, HAL failure, ...): the rule of a normal
     # slot, off with the marker
-    begin ota_slot_no_rollback_off; mkdir -p "$R/metadata/z9x_rescue" "$R/metadata/ota" "$R/metadata/z9x_ota"
-    echo "3 _b" > "$R/metadata/z9x_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"
-    echo "_b marked successful" > "$R/metadata/z9x_ota/no_rollback"; run
-    expect_prop sys.z9x.gapps off; [ "$(cat "$R/metadata/z9x_gapps/off" 2>/dev/null)" = "3 _b $BID" ] || fail "no marker"
+    begin ota_slot_no_rollback_off; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota" "$R/metadata/lumen_ota_v1"
+    echo "3 _b" > "$R/metadata/lumen_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"
+    echo "_b marked successful" > "$R/metadata/lumen_ota_v1/no_rollback"; run
+    expect_prop sys.lumen.gapps_addon off; [ "$(cat "$R/metadata/lumen_gapps_addon/off" 2>/dev/null)" = "3 _b $BID" ] || fail "no marker"
     end
   fi
   if want ota_slot_gate_off; then
-    # an image with the OTA gate turned off (ro.z9x.ota.gate=0) has no rollback: the rule of a normal slot
-    begin ota_slot_gate_off; mkdir -p "$R/metadata/z9x_rescue" "$R/metadata/ota"
-    echo "3 _b" > "$R/metadata/z9x_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"
-    echo ro.z9x.ota.gate=0 >> "$T/props"; run
-    expect_prop sys.z9x.gapps off; [ -e "$R/metadata/z9x_gapps/off" ] || fail "no marker"
+    # an image with the OTA gate turned off (ro.lumen.ota.gate=0) has no rollback: the rule of a normal slot
+    begin ota_slot_gate_off; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota"
+    echo "3 _b" > "$R/metadata/lumen_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"
+    echo ro.lumen.ota.gate=0 >> "$T/props"; run
+    expect_prop sys.lumen.gapps_addon off; [ -e "$R/metadata/lumen_gapps_addon/off" ] || fail "no marker"
     end
   fi
   if want ota_slot_indicator_own; then
     # the indicator names this slot (the update went to the other slot and was not started yet): a normal slot
-    begin ota_slot_indicator_own; mkdir -p "$R/metadata/z9x_rescue" "$R/metadata/ota"
-    echo "3 _b" > "$R/metadata/z9x_rescue/count"; echo "_b" > "$R/metadata/ota/snapshot-boot"; run
-    expect_prop sys.z9x.gapps off; [ -e "$R/metadata/z9x_gapps/off" ] || fail "no marker"
+    begin ota_slot_indicator_own; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota"
+    echo "3 _b" > "$R/metadata/lumen_rescue/count"; echo "_b" > "$R/metadata/ota/snapshot-boot"; run
+    expect_prop sys.lumen.gapps_addon off; [ -e "$R/metadata/lumen_gapps_addon/off" ] || fail "no marker"
     end
   fi
   if want log_ok; then
-    # every boot run with the partition leaves one line in /metadata/z9x_gapps/log.txt (logcat is gone after the
+    # every boot run with the partition leaves one line in /metadata/lumen_gapps_addon/log.txt (logcat is gone after the
     # next restart): slot, build, start number, update slot or not, the result and the time it took
-    begin log_ok; mkdir -p "$R/metadata/z9x_rescue"; echo "1 _b" > "$R/metadata/z9x_rescue/count"; run
-    expect_prop sys.z9x.gapps ok
-    L=$R/metadata/z9x_gapps/log.txt
+    begin log_ok; mkdir -p "$R/metadata/lumen_rescue"; echo "1 _b" > "$R/metadata/lumen_rescue/count"; run
+    expect_prop sys.lumen.gapps_addon ok
+    L=$R/metadata/lumen_gapps_addon/log.txt
     [ "$(wc -l < "$L" 2>/dev/null | tr -d ' ')" = 1 ] || fail "log: $(cat "$L" 2>&1)"
     grep -Eq "^[0-9]{4}-[0-9]{6} up 9s _b $BID start 1 update 0: ok: $NFILES files \(ext4\) \([0-9]+ ms\)$" "$L" \
       || fail "log line: $(cat "$L" 2>&1)"
-    [ ! -e "$R/metadata/z9x_gapps/off" ] || fail "marker written"
+    [ ! -e "$R/metadata/lumen_gapps_addon/off" ] || fail "marker written"
     end
   fi
   if want log_two_boots; then
-    begin log_two_boots; run; printf '%s\n' ro.boot.slot_suffix=_b ro.z9x.gms=0 ro.z9x.build_id=$BID > "$T/props"
-    rm -rf "$R/mnt/z9x_gapps"; : > "$T/mounts"; run
-    [ "$(grep -c ': ok: ' "$R/metadata/z9x_gapps/log.txt" 2>/dev/null)" = 2 ] || fail "log: $(cat "$R/metadata/z9x_gapps/log.txt" 2>&1)"
+    begin log_two_boots; run; printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.gms=0 ro.lumen.build_id=$BID > "$T/props"
+    rm -rf "$R/mnt/lumen_gapps_addon"; : > "$T/mounts"; run
+    [ "$(grep -c ': ok: ' "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null)" = 2 ] || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
     end
   fi
   if want log_update_slot; then
-    begin log_update_slot; mkdir -p "$R/metadata/z9x_rescue" "$R/metadata/ota"
-    echo "3 _b" > "$R/metadata/z9x_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"; run
-    grep -q " _b $BID start 3 update 1: ok: " "$R/metadata/z9x_gapps/log.txt" 2>/dev/null \
-      || fail "log: $(cat "$R/metadata/z9x_gapps/log.txt" 2>&1)"
+    begin log_update_slot; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota"
+    echo "3 _b" > "$R/metadata/lumen_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"; run
+    grep -q " _b $BID start 3 update 1: ok: " "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+      || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
     end
   fi
   if want log_off; then
-    begin log_off; mkdir -p "$R/metadata/z9x_rescue"; echo "3 _b" > "$R/metadata/z9x_rescue/count"; run
-    expect_prop sys.z9x.gapps off
-    grep -q " _b $BID start 3 update 0: off: start 3 of _b in a row" "$R/metadata/z9x_gapps/log.txt" 2>/dev/null \
-      || fail "log: $(cat "$R/metadata/z9x_gapps/log.txt" 2>&1)"
+    begin log_off; mkdir -p "$R/metadata/lumen_rescue"; echo "3 _b" > "$R/metadata/lumen_rescue/count"; run
+    expect_prop sys.lumen.gapps_addon off
+    grep -q " _b $BID start 3 update 0: off: start 3 of _b in a row" "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+      || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
     end
   fi
   if want log_off_marker; then
-    begin log_off_marker; mkdir -p "$R/metadata/z9x_gapps"; echo "3 _b $BID" > "$R/metadata/z9x_gapps/off"; run
-    grep -q ": off: turned off after failed starts of _b $BID" "$R/metadata/z9x_gapps/log.txt" 2>/dev/null \
-      || fail "log: $(cat "$R/metadata/z9x_gapps/log.txt" 2>&1)"
+    begin log_off_marker; mkdir -p "$R/metadata/lumen_gapps_addon"; echo "3 _b $BID" > "$R/metadata/lumen_gapps_addon/off"; run
+    grep -q ": off: turned off after failed starts of _b $BID" "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+      || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
     end
   fi
   if want log_bad; then
     begin log_bad; : > "$T/mount_fail_ext4"; run
-    expect_prop sys.z9x.gapps bad:mount
-    grep -q ": bad:mount: $(part) ([0-9]* ms)$" "$R/metadata/z9x_gapps/log.txt" 2>/dev/null \
-      || fail "log: $(cat "$R/metadata/z9x_gapps/log.txt" 2>&1)"
+    expect_prop sys.lumen.gapps_addon bad:mount
+    grep -q ": bad:mount: $(part) ([0-9]* ms)$" "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+      || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
     end
   fi
   if want log_slow; then
     # the budget used up: the line says where and how long it took
     begin log_slow; slow find 150; run
-    expect_prop sys.z9x.gapps bad:slow
-    grep -q ": bad:slow: [0-9]* ms, at " "$R/metadata/z9x_gapps/log.txt" 2>/dev/null \
-      || fail "log: $(cat "$R/metadata/z9x_gapps/log.txt" 2>&1)"
+    expect_prop sys.lumen.gapps_addon bad:slow
+    grep -q ": bad:slow: [0-9]* ms, at " "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+      || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
     end
   fi
   if want log_none_nothing; then
     # no partition (most projectors) or the Google edition: nothing is written at all
     begin log_none_nothing; rm -rf "$(part)"; run
-    expect_prop sys.z9x.gapps none; [ ! -e "$R/metadata/z9x_gapps" ] || fail "wrote $(ls -R "$R/metadata/z9x_gapps")"
+    expect_prop sys.lumen.gapps_addon none; [ ! -e "$R/metadata/lumen_gapps_addon" ] || fail "wrote $(ls -R "$R/metadata/lumen_gapps_addon")"
     end
   fi
   if want log_skip_nothing; then
-    begin log_skip_nothing; printf '%s\n' ro.boot.slot_suffix=_b ro.z9x.build_id=$BID > "$T/props"; run
-    expect_prop sys.z9x.gapps skip; [ ! -e "$R/metadata/z9x_gapps" ] || fail "wrote $(ls -R "$R/metadata/z9x_gapps")"
+    begin log_skip_nothing; printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.build_id=$BID > "$T/props"; run
+    expect_prop sys.lumen.gapps_addon skip; [ ! -e "$R/metadata/lumen_gapps_addon" ] || fail "wrote $(ls -R "$R/metadata/lumen_gapps_addon")"
     end
   fi
   if want log_rotate; then
     # at 16 KiB the log moves to log.old, so it never grows
-    begin log_rotate; mkdir -p "$R/metadata/z9x_gapps"
-    head -c 17000 /dev/zero | tr '\0' 'x' > "$R/metadata/z9x_gapps/log.txt"; run
-    expect_prop sys.z9x.gapps ok
-    [ "$(wc -c < "$R/metadata/z9x_gapps/log.old" 2>/dev/null | tr -d ' ')" = 17000 ] || fail "log.old: $(ls -l "$R/metadata/z9x_gapps")"
-    [ "$(wc -l < "$R/metadata/z9x_gapps/log.txt" | tr -d ' ')" = 1 ] || fail "log.txt not started over"
+    begin log_rotate; mkdir -p "$R/metadata/lumen_gapps_addon"
+    head -c 17000 /dev/zero | tr '\0' 'x' > "$R/metadata/lumen_gapps_addon/log.txt"; run
+    expect_prop sys.lumen.gapps_addon ok
+    [ "$(wc -c < "$R/metadata/lumen_gapps_addon/log.old" 2>/dev/null | tr -d ' ')" = 17000 ] || fail "log.old: $(ls -l "$R/metadata/lumen_gapps_addon")"
+    [ "$(wc -l < "$R/metadata/lumen_gapps_addon/log.txt" | tr -d ' ')" = 1 ] || fail "log.txt not started over"
     end
   fi
   if want log_unwritable; then
     # /metadata cannot be written: the run is the same, no output (end checks), no marker problem
-    begin log_unwritable; mkdir -p "$R/metadata/z9x_gapps"; : > "$R/metadata/z9x_gapps/log.txt"
-    chmod 0444 "$R/metadata/z9x_gapps/log.txt"; chmod 0555 "$R/metadata/z9x_gapps"; run
-    expect_prop sys.z9x.gapps ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays, want 6"
-    chmod 0755 "$R/metadata/z9x_gapps"; chmod 0644 "$R/metadata/z9x_gapps/log.txt"
+    begin log_unwritable; mkdir -p "$R/metadata/lumen_gapps_addon"; : > "$R/metadata/lumen_gapps_addon/log.txt"
+    chmod 0444 "$R/metadata/lumen_gapps_addon/log.txt"; chmod 0555 "$R/metadata/lumen_gapps_addon"; run
+    expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays, want 6"
+    chmod 0755 "$R/metadata/lumen_gapps_addon"; chmod 0644 "$R/metadata/lumen_gapps_addon/log.txt"
     end
   fi
   if want bad_allow; then
-    begin bad_allow; rm -f "$R/system/etc/z9x/gapps_allow.txt"; run
-    expect_prop sys.z9x.gapps bad:allow; [ ! -s "$T/mount.log" ] || fail "mount called"
+    begin bad_allow; rm -f "$R/system/etc/lumen/gapps_allow.txt"; run
+    expect_prop sys.lumen.gapps_addon bad:allow; [ ! -s "$T/mount.log" ] || fail "mount called"
     end
   fi
   if want bad_config; then
-    begin bad_config; rm -f "$R/system/etc/z9x/gapps/sysconfig/z9x-gapps.xml"; run
-    expect_prop sys.z9x.gapps bad:config; [ ! -s "$T/mount.log" ] || fail "mount called"
+    begin bad_config; rm -f "$R/system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml"; run
+    expect_prop sys.lumen.gapps_addon bad:config; [ ! -s "$T/mount.log" ] || fail "mount called"
     end
   fi
   if want bad_mount; then
     begin bad_mount; : > "$T/mount_fail_ext4"; run
-    expect_prop sys.z9x.gapps bad:mount; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:mount; expect_nothing_mounted
     end
   fi
   if want bad_manifest_missing; then
     begin bad_manifest_missing; rm -f "$(mf)"; run
-    expect_prop sys.z9x.gapps bad:manifest; expect_nothing_mounted
-    grep -qx "umount $R/mnt/z9x_gapps" "$T/umount.log" || fail "the partition was not unmounted"
+    expect_prop sys.lumen.gapps_addon bad:manifest; expect_nothing_mounted
+    grep -qx "umount $R/mnt/lumen_gapps_addon" "$T/umount.log" || fail "the partition was not unmounted"
     end
   fi
   if want bad_manifest_big; then
     begin bad_manifest_big; head -c 20000 /dev/zero | tr '\0' '#' >> "$(mf)"; run
-    expect_prop sys.z9x.gapps bad:manifest; expect_log "larger than 16 KiB"; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:manifest; expect_log "larger than 16 KiB"; expect_nothing_mounted
     end
   fi
   if want bad_manifest_line; then
     begin bad_manifest_line; sed -i.bak '$d' "$(mf)"; rm -f "$(mf).bak"; run
-    expect_prop sys.z9x.gapps bad:manifest; expect_log "file lines differ"; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:manifest; expect_log "file lines differ"; expect_nothing_mounted
     end
   fi
   if want bad_manifest_two_zips; then
     begin bad_manifest_two_zips; z=$(grep '^zip=' "$(mf)"); echo "$z" >> "$(mf)"; run   # GNU grep refuses FILE >> FILE
-    expect_prop sys.z9x.gapps bad:manifest; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:manifest; expect_nothing_mounted
     end
   fi
   if want bad_zip; then
     begin bad_zip; sed -i.bak "s/^zip=$ZSHA /zip=$(echo "$ZSHA" | tr '0-9a-f' 'f0-9a-e') /" "$(mf)"; rm -f "$(mf).bak"; run
-    expect_prop sys.z9x.gapps bad:zip; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:zip; expect_nothing_mounted
     end
   fi
   if want bad_size; then
     begin bad_size; echo tampered >> "$(part)/product/priv-app/Tubesky/Tubesky.apk"; run
-    expect_prop sys.z9x.gapps bad:size; expect_log "bad:size: product/priv-app/Tubesky/Tubesky.apk"; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:size; expect_log "bad:size: product/priv-app/Tubesky/Tubesky.apk"; expect_nothing_mounted
     end
   fi
   if want bad_missing; then
     begin bad_missing; rm -f "$(part)/system/app/GoogleExtShared/GoogleExtShared.apk"; run
-    expect_prop sys.z9x.gapps bad:missing; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:missing; expect_nothing_mounted
     end
   fi
   if want bad_symlink; then
     # a listed file that is a symlink (to a file of the right size outside the partition)
     begin bad_symlink; f=$(part)/product/app/talkback/talkback.apk; cp "$f" "$T/outside.apk"; rm -f "$f"
     ln -s "$T/outside.apk" "$f"; run
-    expect_prop sys.z9x.gapps bad:missing; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:missing; expect_nothing_mounted
     end
   fi
   if want bad_extra_file; then
     begin bad_extra_file; echo x > "$(part)/product/etc/sysconfig/extra.xml"; run
-    expect_prop sys.z9x.gapps bad:entry; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:entry; expect_nothing_mounted
     end
   fi
   if want bad_extra_link; then
     begin bad_extra_link; ln -s /system/bin/sh "$(part)/product/sh"; run
-    expect_prop sys.z9x.gapps bad:entry; expect_log "bad:entry: product/sh"; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:entry; expect_log "bad:entry: product/sh"; expect_nothing_mounted
     end
   fi
   if want bad_extra_dir; then
     begin bad_extra_dir; mkdir -p "$(part)/product/framework"; run
-    expect_prop sys.z9x.gapps bad:entry; expect_log "directories differ"; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:entry; expect_log "directories differ"; expect_nothing_mounted
     end
   fi
   if want bad_overlay; then
     # the 5th overlay fails: the four before it and the partition are unmounted again, nothing is set
     begin bad_overlay; echo "$SA" > "$T/overlay_fail"; run
-    expect_prop sys.z9x.gapps bad:overlay; expect_nothing_mounted
-    [ "$(sed -n 's/^umount //p' "$T/umount.log" | tr '\n' ' ')" = "$R$SEE $R$SEP $R$PR $R$SC $R/mnt/z9x_gapps " ] \
+    expect_prop sys.lumen.gapps_addon bad:overlay; expect_nothing_mounted
+    [ "$(sed -n 's/^umount //p' "$T/umount.log" | tr '\n' ' ')" = "$R$SEE $R$SEP $R$PR $R$SC $R/mnt/lumen_gapps_addon " ] \
       || fail "undo order: $(tr '\n' ' ' < "$T/umount.log")"
-    [ -z "$(prop sys.z9x.gapps.zip)" ] || fail "sys.z9x.gapps.zip set"
+    [ -z "$(prop sys.lumen.gapps_addon.zip)" ] || fail "sys.lumen.gapps_addon.zip set"
     end
   fi
   if want ok_no_clock; then
     begin ok_no_clock; rm -f "$R/proc/uptime"; run
-    expect_prop sys.z9x.gapps ok
+    expect_prop sys.lumen.gapps_addon ok
     end
   fi
   if want ok_within_budget; then
     # every find takes 50 ms (about 27 of them, 1.35 s): within the 2 s budget
     begin ok_within_budget; slow find 5; run
-    expect_prop sys.z9x.gapps ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays"
+    expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays"
     end
   fi
   if want bad_slow_mount; then
     # the ext4 mount takes 2.5 s: the run stops before its first find, the partition is unmounted again
     begin bad_slow_mount; slow mount 250 ext4; run
-    expect_prop sys.z9x.gapps bad:slow; expect_log "bad:slow: 2500 ms, at MANIFEST"; expect_nothing_mounted
-    grep -qx "umount $R/mnt/z9x_gapps" "$T/umount.log" || fail "the partition was not unmounted"
+    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 2500 ms, at MANIFEST"; expect_nothing_mounted
+    grep -qx "umount $R/mnt/lumen_gapps_addon" "$T/umount.log" || fail "the partition was not unmounted"
     end
   fi
   if want bad_slow_files; then
     # every find takes 100 ms: the budget runs out at the 20th listed file (the MANIFEST size check is the 1st find)
     begin bad_slow_files; slow find 10; run
     f20=$(awk '$1 !~ /^#/ && $1 !~ /^zip=/ && NF == 3 { if (++n == 20) print $3 }' "$ALLOW")
-    expect_prop sys.z9x.gapps bad:slow; expect_log "bad:slow: 2000 ms, at $f20\$"; expect_nothing_mounted
-    [ -z "$(prop sys.z9x.gapps.zip)" ] || fail "sys.z9x.gapps.zip set"
+    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 2000 ms, at $f20\$"; expect_nothing_mounted
+    [ -z "$(prop sys.lumen.gapps_addon.zip)" ] || fail "sys.lumen.gapps_addon.zip set"
     end
   fi
   if want bad_slow_overlay; then
     # every overlay mount takes 1 s: the third one is not started, the two before it and the partition go
     begin bad_slow_overlay; slow mount 100 overlay; run
-    expect_prop sys.z9x.gapps bad:slow; expect_log "at overlay $SEP"; expect_nothing_mounted
-    [ "$(sed -n 's/^umount //p' "$T/umount.log" | tr '\n' ' ')" = "$R$PR $R$SC $R/mnt/z9x_gapps " ] \
+    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "at overlay $SEP"; expect_nothing_mounted
+    [ "$(sed -n 's/^umount //p' "$T/umount.log" | tr '\n' ' ')" = "$R$PR $R$SC $R/mnt/lumen_gapps_addon " ] \
       || fail "undo order: $(tr '\n' ' ' < "$T/umount.log")"
     end
   fi
@@ -504,7 +504,7 @@ cases() {
   fi
   if want bad_overlay_target; then
     begin bad_overlay_target; rmdir "$R$SEPM"; run
-    expect_prop sys.z9x.gapps bad:overlay; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:overlay; expect_nothing_mounted
     end
   fi
   if want check_ok; then
@@ -513,7 +513,7 @@ cases() {
     [ "$(cat "$T/out")" = "ok: $NFILES files of MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip (ext4)" ] || fail "check said: $(cat "$T/out")"
     [ ! -s "$T/setprop.log" ] || fail "check set properties: $(cat "$T/setprop.log")"
     [ ! -s "$T/blockdev.log" ] || fail "check changed the read-only flag"
-    grep -q "^mount -t ext4 -o ro,nosuid,nodev,context=u:object_r:system_file:s0 $(part) $R/mnt/z9x_gapps_check$" "$T/mount.log" \
+    grep -q "^mount -t ext4 -o ro,nosuid,nodev,context=u:object_r:system_file:s0 $(part) $R/mnt/lumen_gapps_addon_check$" "$T/mount.log" \
       || fail "check mount: $(cat "$T/mount.log")"
     expect_nothing_mounted
     end
@@ -527,7 +527,7 @@ cases() {
     end
   fi
   if want check_ignores_marker; then
-    begin check_ignores_marker; KEEP_OUT=1; mkdir -p "$R/metadata/z9x_gapps"; echo "3 _b" > "$R/metadata/z9x_gapps/off"; run check
+    begin check_ignores_marker; KEEP_OUT=1; mkdir -p "$R/metadata/lumen_gapps_addon"; echo "3 _b" > "$R/metadata/lumen_gapps_addon/off"; run check
     [ "$RC" = 0 ] || fail "check exit $RC: $(cat "$T/out")"
     end
   fi
@@ -588,7 +588,7 @@ if [ -z "$ONLY" ] || [ "$ONLY" = fill ]; then
   [ ! -s "$T/mount.log" ] || fail "fill mounted although the zip is wrong"
   cp "$ZIP" "$R/data/local/tmp/lumen-gapps/gapps.zip"; echo stale > "$(part)/stale"
   o=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$FILL" fill "$ZSHA" 2>&1)
-  [ "$o" = "FAIL z9x_gapps_b is not empty (it must be formatted first)" ] || fail "fill of a used partition: $o"
+  [ "$o" = "FAIL lumen_gapps_addon_b is not empty (it must be formatted first)" ] || fail "fill of a used partition: $o"
   [ ! -s "$T/mounts" ] || fail "left mounted: $(cat "$T/mounts")"
   printf '%s\n' ro.boot.slot_suffix=_b > "$T/props"
   o=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$FILL" pre "$ZSHA" 1000 2>&1)

@@ -75,8 +75,8 @@ setup() {  # slot list...: a fresh fake root, xgimiconfig_a/_b 3 MiB of differen
   : > "$T/setprop.log"
 }
 run() { ( PATH=$BIN:$PATH; Z9X_T=$T; LUMEN_OTA_ROOT=$T/root; export PATH Z9X_T LUMEN_OTA_ROOT; $SH "$SCRIPT" finish ); }
-answer() { awk -F= '$1 == "sys.z9x.ota.finish" { v = substr($0, length($1) + 2) } END { print v }' "$T/props"; }
-saw() { grep -q "^sys.z9x.ota.finish=$1\$" "$T/setprop.log"; }
+answer() { awk -F= '$1 == "sys.lumen.ota.finish" { v = substr($0, length($1) + 2) } END { print v }' "$T/props"; }
+saw() { grep -q "^sys.lumen.ota.finish=$1\$" "$T/setprop.log"; }
 
 # 1 the plain case: the other half gets the running half's bytes, checked
 setup _a xgimiconfig; cp "$BN/xgimiconfig_a" "$T/a.before"; run
@@ -133,7 +133,7 @@ refuse "a logical partition" _a "xgimiconfig,system" "bad:never system"
 refuse "a slot name" _a "xgimiconfig_a" "bad:name xgimiconfig_a"
 refuse "a path" _a "../x" "bad:name ../x"
 refuse "no slot" "" "xgimiconfig" "bad:no slot suffix"
-refuse "an update slot still pending" _a "xgimiconfig" "bad:pending" 'echo sys.z9x.ota=pending >> "$T/props"'
+refuse "an update slot still pending" _a "xgimiconfig" "bad:pending" 'echo sys.lumen.ota=pending >> "$T/props"'
 setup _a xgimiconfig; cp "$BN/xgimiconfig_a" "$T/a0"; rm -f "$BN/xgimiconfig_b"; run
 [ "$(answer)" = "bad:no xgimiconfig in both halves" ] && [ ! -e "$BN/xgimiconfig_b" ] && same "$BN/xgimiconfig_a" "$T/a0" \
   && ok "no other half: bad:no xgimiconfig in both halves, nothing written" || no "no other half: $(answer)"
@@ -157,11 +157,11 @@ have=$(awk '/^FINISH_NEVER=/,/"$/' "$SCRIPT" | tr -d '\\"' | sed 's/FINISH_NEVER
 [ -n "$want" ] && [ "$want" = "$have" ] && ok "FINISH_NEVER = FwSet NEVER, POST_ONLY, DYNAMIC" || no "deny list: script [$have] module [$want]"
 
 # 10 init: the request starts the service, which runs the finish mode as root in the su domain
-grep -q '^on property:sys.z9x.ota.request=finish$' "$RC" && awk '/^on property:sys.z9x.ota.request=finish$/{getline; print}' "$RC" | grep -q 'start z9x_ota_finish' \
-  && ok "rc: request=finish starts z9x_ota_finish" || no "rc trigger"
-awk '/^service z9x_ota_finish /,/^$/' "$RC" > "$WORK/svc"
+grep -q '^on property:sys.lumen.ota.request=finish$' "$RC" && awk '/^on property:sys.lumen.ota.request=finish$/{getline; print}' "$RC" | grep -q 'start lumen_ota_finish' \
+  && ok "rc: request=finish starts lumen_ota_finish" || no "rc trigger"
+awk '/^service lumen_ota_finish /,/^$/' "$RC" > "$WORK/svc"
 grep -q 'lumen_ota.sh finish$' "$WORK/svc" && grep -q 'seclabel u:r:su:s0' "$WORK/svc" && grep -q 'oneshot' "$WORK/svc" && grep -q 'disabled' "$WORK/svc" \
-  && grep -q 'user root' "$WORK/svc" && ok "rc: service z9x_ota_finish (root, su, oneshot, disabled)" || no "rc service"
+  && grep -q 'user root' "$WORK/svc" && ok "rc: service lumen_ota_finish (root, su, oneshot, disabled)" || no "rc service"
 
 echo "lumen_ota finish [$SH]: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]

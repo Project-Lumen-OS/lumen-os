@@ -9,8 +9,10 @@ package org.lumen.x50.projector;
  *    i * 9 + j of the 81 KstPoint points); in the four-point mode (kstMode 0) the focus points 0, 1, 2, 3 are the grid
  *    cells [0][0], [0][1], [1][1], [1][0] (stock arrow directions 0, 2, 4, 6: clockwise from the top left);
  *  - DPAD_UP / DOWN move the focused corner by -1 / +1 times TRAPEZOIDADJUST_Y_2, LEFT / RIGHT by -1 / +1 times
- *    TRAPEZOIDADJUST_X_2, rounded like Kotlin roundToInt; the X50 feature.xml has no user_manu_keystone_step_x / _y,
- *    so the stock defaults 6.0 and 3.375 apply;
+ *    TRAPEZOIDADJUST_X_2, rounded like Kotlin roundToInt: the step of the shared org.lumen.menu.KeystoneStep, the stock
+ *    one of the unit's feature.xml (user_manu_keystone_step_x / _y; X50, TITAN and RS30 set none, so the stock
+ *    defaults 6.0 and 3.375 apply; the MIRA 4K sets y 3.0) or, with pixel steps on, 1 on both axes (the corner
+ *    coordinates are whole output pixels of 3840 x 2160: nothing finer exists);
  *  - OK moves the focus to the next corner (KeyStoneWind.onKeyEnter, modulo 4).
  */
 final class Keystone {
@@ -18,8 +20,6 @@ final class Keystone {
 
     static final int MODE_FOUR_POINT = 0;
     static final int POINTS = 81;
-    static final float STEP_X = 6.0f;
-    static final float STEP_Y = 3.375f;
     /** Grid index of focus point 0..3 in the four-point mode. */
     static final int[] CORNER = {0, 1, 10, 9};
 
@@ -44,17 +44,20 @@ final class Keystone {
         if (g == null || g.mode != MODE_FOUR_POINT) throw new IllegalArgumentException("not a four-point keystone grid");
     }
 
-    /** The corner moved one stock step; the other 80 points unchanged. */
-    static Grid move(Grid g, int corner, KeystoneDir d) {
+    /**
+     * The corner moved one step of {@code step} (KeystoneStep.x() / y(): stock or pixel); the other 80 points
+     * unchanged.
+     */
+    static Grid move(Grid g, int corner, KeystoneDir d, float stepX, float stepY) {
         requireFourPoint(g);
         if (corner < 0 || corner > 3) throw new IllegalArgumentException("corner " + corner);
         Grid n = g.copy();
         int i = CORNER[corner];
         switch (d) {
-            case UP: n.y[i] = Math.round(n.y[i] + (-1 * STEP_Y)); break;
-            case DOWN: n.y[i] = Math.round(n.y[i] + (1 * STEP_Y)); break;
-            case LEFT: n.x[i] = Math.round(n.x[i] + (-1 * STEP_X)); break;
-            case RIGHT: n.x[i] = Math.round(n.x[i] + (1 * STEP_X)); break;
+            case UP: n.y[i] = Math.round(n.y[i] + (-1 * stepY)); break;
+            case DOWN: n.y[i] = Math.round(n.y[i] + (1 * stepY)); break;
+            case LEFT: n.x[i] = Math.round(n.x[i] + (-1 * stepX)); break;
+            case RIGHT: n.x[i] = Math.round(n.x[i] + (1 * stepX)); break;
             default: throw new IllegalArgumentException(String.valueOf(d));
         }
         return n;

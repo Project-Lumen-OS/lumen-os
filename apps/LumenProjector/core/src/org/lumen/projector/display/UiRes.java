@@ -11,19 +11,19 @@ import java.util.Locale;
  * Decision (2026-10-09, after the device tests): 4K is the default UI, 1:1 on the 3840 x 2160 DLP
  * panel (the image overrides the panel ini's OSD region to 3840 x 2160 before the display stack starts,
  * so the GOP destination is the panel); 1080p (the XGIMI stock UI, stretched 2x by the GOP) stays
- * selectable; 2K is offered only with the hidden debug property persist.z9x.ui_res.dev=1, because the
+ * selectable; 2K is offered only with the hidden debug property persist.lumen.ui_res.dev=1, because the
  * GOP's 1.5x scaling of it is not verified ({@link #offered}).
  *
  * Contract with the image's uires lane (init / boot script; it applies the value at boot and owns the
  * automatic fallback):
- *  - persist.z9x.ui_res: 1080 | 1440 | 2160, unset = 2160 (4K, the default); the app still
+ *  - persist.lumen.ui_res: 1080 | 1440 | 2160, unset = 2160 (4K, the default); the app still
  *    parses 1440 (the hidden 2K) but only offers it with the debug property;
- *  - persist.z9x.ui_res.dev: 1 = the chooser also offers 2K (read by this app only; whether a 2K pick
+ *  - persist.lumen.ui_res.dev: 1 = the chooser also offers 2K (read by this app only; whether a 2K pick
  *    then works is up to the lane, see .want below);
- *  - sys.z9x.ui_res.active: the resolution this boot really runs;
- *  - sys.z9x.ui_res.why: why (a fallback says so);
- *  - sys.z9x.ui_res.want / .failed: what the next start reads, set at 'on fs' and by the lane's "pick"
- *    after every write of persist.z9x.ui_res it accepts (a restart waits for it, {@link #pickDone}; the
+ *  - sys.lumen.ui_res.active: the resolution this boot really runs;
+ *  - sys.lumen.ui_res.why: why (a fallback says so);
+ *  - sys.lumen.ui_res.want / .failed: what the next start reads, set at 'on fs' and by the lane's "pick"
+ *    after every write of persist.lumen.ui_res it accepts (a restart waits for it, {@link #pickDone}; the
  *    setting's wanted value follows it, {@link #effectiveWant}). The lane takes 1080 | 2160 from the app;
  *    2K runs only from its debug file, so a 2K pick that the lane does not take over changes nothing.
  * A resolution is named by its height. Every choice keeps the same 960 x 540 dp layout: 1920 x 1080 at
@@ -33,7 +33,7 @@ public final class UiRes {
     private UiRes() {}
 
     public static final int P1080 = 1080, P1440 = 1440, P2160 = 2160;
-    /** The default (persist.z9x.ui_res unset): 4K, 1 UI px = 1 panel px. */
+    /** The default (persist.lumen.ui_res unset): 4K, 1 UI px = 1 panel px. */
     public static final int DEFAULT = P2160;
     /** Every valid value, highest first (the order of the chooser; see {@link #offered}). */
     static final int[] CHOICES = {P2160, P1440, P1080};
@@ -69,15 +69,15 @@ public final class UiRes {
         return false;
     }
 
-    /** The wanted resolution from persist.z9x.ui_res (unset or not a choice = {@link #DEFAULT}). */
+    /** The wanted resolution from persist.lumen.ui_res (unset or not a choice = {@link #DEFAULT}). */
     public static int wanted(String persist) {
         int p = parse(persist);
         return p == 0 ? DEFAULT : p;
     }
 
     /**
-     * The value the setting treats as wanted: the uires lane's sys.z9x.ui_res.want ({@code laneWant}) when
-     * it names a choice, else persist.z9x.ui_res. The lane publishes what the next start really asks for:
+     * The value the setting treats as wanted: the uires lane's sys.lumen.ui_res.want ({@code laneWant}) when
+     * it names a choice, else persist.lumen.ui_res. The lane publishes what the next start really asks for:
      * it ignores a persist value it does not take from the app (a 1440 left by the 20261009b build, or set
      * with the debug property: 2K is its debug file only) and its debug file overrides the choice. Taken
      * from persist, such a value would show "2K" in the rows and a false "2K did not start properly" note
@@ -89,7 +89,7 @@ public final class UiRes {
 
     /**
      * The chooser's rows, highest first: 4K (default) and 1080p; 2K too when the debug property
-     * persist.z9x.ui_res.dev is on, or when 2K is what is wanted ({@link #effectiveWant}: the lane's debug
+     * persist.lumen.ui_res.dev is on, or when 2K is what is wanted ({@link #effectiveWant}: the lane's debug
      * file) or what runs: the user sees where he is and can leave it; it disappears once he does.
      */
     static int[] offered(boolean dev, int wanted, int active) {
@@ -153,7 +153,7 @@ public final class UiRes {
     }
 
     /**
-     * Current state for the setting's summary. activeProp = sys.z9x.ui_res.active, displayH = the
+     * Current state for the setting's summary. activeProp = sys.lumen.ui_res.active, displayH = the
      * resolution of the app's display (fromSize; 0 unknown). A fallback is reported from the uires
      * lane's own properties (active differs from the wanted value, or, active unset, why names a
      * fallback), else from our own memory of the last change: fellFrom was asked for and fellTo ran
@@ -206,16 +206,16 @@ public final class UiRes {
     }
 
     /**
-     * The uires lane took over persist.z9x.ui_res = {@code h} for the next start: its "pick" service
-     * (run by init on every write) publishes sys.z9x.ui_res.want = h once /metadata holds it, and clears
-     * h from sys.z9x.ui_res.failed (a fallback the user picks again). laneWant / laneFailed = those two
+     * The uires lane took over persist.lumen.ui_res = {@code h} for the next start: its "pick" service
+     * (run by init on every write) publishes sys.lumen.ui_res.want = h once /metadata holds it, and clears
+     * h from sys.lumen.ui_res.failed (a fallback the user picks again). laneWant / laneFailed = those two
      * properties. A restart before that would start with the old choice.
      */
     static boolean pickDone(String laneWant, String laneFailed, int h) {
         return parse(laneWant) == h && !listed(laneFailed, h);
     }
 
-    /** {@code h} is in a space separated list of heights (sys.z9x.ui_res.failed). */
+    /** {@code h} is in a space separated list of heights (sys.lumen.ui_res.failed). */
     static boolean listed(String list, int h) {
         if (list == null) return false;
         for (String e : list.trim().split("[\\s,]+")) {

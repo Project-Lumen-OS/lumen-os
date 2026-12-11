@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 /**
  * X50 Ultra (G0111) and Ultra Max (G0100): the X50 side of the shared game menu (apps/core/lumen-menu GameMenu.Io,
  * the design notes), the stock X50 game menu's calls (xhplayer; every call site in
- * devices/g0111/stock analysis), all on the x50-hal thread through org.lumen.x50.projector.GameBridge:
+ * devices/g0111/stock analysis), all on the lumen-hal thread through org.lumen.x50.projector.GameBridge:
  *  - speed (lat / hfr): DisplayManager 76, read back by 77; top speed runs the keystone reset first (stock
  *    seTopSpeedGameMode: AK.unAKMode = setIChipReset), 200 ms after a speed level change VRR and the game picture of the
  *    input are sent again (stock afterGameModeApi);

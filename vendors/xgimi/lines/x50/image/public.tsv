@@ -75,7 +75,7 @@ same	gate	/system/etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh
 same	gate	/system/etc/lumen/ota_gate.conf	devices/g0111/image/ota_gate.conf
 msg	z9xgate.found	ota: the Z9X gate {path} is in the image
 absent	z9xgate	/system/etc/init/lumen_ota_v1.rc
-absent	z9xgate	/system/etc/z9x/lumen_ota_v1.sh
+absent	z9xgate	/system/etc/lumen/lumen_ota_v1.sh
 msg	updater.missing	ota: no updater APK /system/app/LumenUpdater/LumenUpdater.apk
 msg	updater.notapk	ota: no updater APK /system/app/LumenUpdater/LumenUpdater.apk
 apk	updater	/system/app/LumenUpdater/LumenUpdater.apk	pk

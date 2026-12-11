@@ -331,19 +331,6 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Manual focus overlay (Focus long press, quick panel > Focus): MotorController sends IGmpf 300 with
-             17 / 1 / 0 / 2 only. -->
-        <activity
-            android:name=".ManualFocusActivity"
-            android:directBootAware="false"
-            android:exported="false"
-            android:label="@string/act_manual_focus"
-            android:theme="@style/Theme.Z9x.Overlay"
-            android:taskAffinity="org.lumen.projector.manualfocus"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:launchMode="singleTask" />
-
         <!-- Shared notification card on request of org.lumen.tvinput (signature permission). -->
         <receiver
             android:name=".ui.NotifyRequestReceiver"

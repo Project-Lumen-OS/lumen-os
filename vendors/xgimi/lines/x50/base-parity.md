@@ -57,7 +57,8 @@ comment text. Intended (one remote layout set for every XGIMI image); not tried 
   `cec/CecPolicy` reads it and X50Projector has none (`tools/devices/test/wake_helper_test.py`), so on the X50 it never
   ran. It moved to `vendors/xgimi/image/arm64_layer_z9x.tsv` with the other Z9X HIDL line files the X50 family must not
   have (the ACK-only native UI fifo reader, the Z9X OTA gate, the Z9X blobs list, the Z9X projector permissions), each
-  guarded by an `absent` row of `verify.tsv`.
+  guarded by an `absent` row of `verify.tsv`. Since 2026-12-11 no image has it (the vendor's own `setCecWakeUp` and
+  `getWakeUpSource` do its work, as on stock; `absent` row of `arm64_layer_verify.tsv`).
 
 ## build.prop (every key of the three files)
 

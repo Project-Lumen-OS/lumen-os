@@ -118,8 +118,8 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: ClipGuard by FenceMan (AVS Forum); ported to Lumen OS with his permission
 - Source: https://github.com/peterbiancardi-fenceman/ClipGuard-Media-Player
 - What: the module ports the DBLE model of ClipGuard, so all of it stays under the GPL
-- Files (16):
-  - `apps/modules/clipguard/` (16)
+- Files (17):
+  - `apps/modules/clipguard/` (17)
 
 ## Lumen HDR kernel module
 

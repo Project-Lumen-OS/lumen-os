@@ -5,7 +5,7 @@
 #  - the smart_ak_server stop rule: written for the G0082, where Perception_SmartAK is disabled; the Play 6
 #    vendor ships and uses /vendor/bin/smart_ak_server.
 #  - ro.audio.flinger_standbytime_ms 30000: tied to the Z9X lamp-off and STR.
-#  - sys.z9x.feat 1: it turns on Z9X-only code paths.
+#  - sys.lumen.feat 1: it turns on Z9X-only code paths.
 # A further line comes here only after test A7 shows that it applies to the G0058; the Play 6-only block at the end
 # (the Bluetooth role of the speaker mode, P3 item 21) is not part of the fork.
 #

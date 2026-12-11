@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS: the saved state of an image before the round 2 rename moves to its names by function, once per build
+# (image path /system/etc/init/lumen_migrate.rc; script /system/etc/lumen/lumen_migrate.sh 0755, table
+# /system/etc/lumen/legacy_names.tsv; tools/rename/README.md "Compatibility"). Every image places all three
+# (tools/build/build.py MIGRATE).
+#
+#   post-fs-data   lumen_migrate.sh (exec, root): persistent properties and /data, /metadata folders of the table's
+#                  migrate rows. init.rc's post-fs-data action runs first (this file is parsed after it) and loads
+#                  the persistent properties before it ends, so the script reads the saved values; the first reader
+#                  (lumen_first_boot.rc at load_bpf_programs) comes after it. A build that ran it once costs one
+#                  getprop: persist.lumen.migrated = the build id.
+# Domain u:r:su:s0 exists only on userdebug (every Lumen image), like lumen_ota.
+
+on post-fs-data
+    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_migrate.sh

@@ -34,6 +34,11 @@ public final class MenuRequest {
     public static final String PRO_PAGE = "picture.pro_page";
     /** A place that is one row of the menu (ROW + its feature id), focused where its section shows it. */
     public static final String ROW = "row:";
+    /**
+     * A place that is the page one row opens (ROW_PAGE + the row's feature id), above the popup of the row's section,
+     * BACK going to the row (MenuController.showRowPage): the screen tip's OK (core video/VideoCards).
+     */
+    public static final String ROW_PAGE = "rowpage:";
     /** The place of the game menu (GameMenu.onRequest: the menu, or the stock note why not). */
     public static final String GAME_MENU_PLACE = "game_menu";
     /**

@@ -19,7 +19,8 @@ FILES = [P + "PowerKey.java", P + "Play6PowerKey.java", P + "PowerKeyPress.java"
          "apps/LumenProjector/core/src/org/lumen/projector/ui/RoundTilePanel.java",
          "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java",
          "apps/core/lumen-menu/src/org/lumen/projector/panel/PowerMenu.java",
-         "apps/core/lumen-menu/src/org/lumen/projector/panel/Halt.java"] + \
+         "apps/core/lumen-menu/src/org/lumen/projector/panel/Halt.java",
+         "apps/core/lumen-menu/src/org/lumen/projector/panel/BootPress.java"] + \
         [V + f + "/src/org/lumen/projector/Family.java" for f in ("hidl-gmpf", "aidl-gmpf", "play6-hidl")]
 HALT = 'org.lumen.projector.panel.Halt.powerOff(app, "power menu");'
 HALT6 = "org.lumen.projector.panel.Halt.powerOff(app, why);"
@@ -67,11 +68,13 @@ MUTANTS = [
     ("Z9X HB: the start no longer refuses the press", P + "PowerKey.java",
      "        if (boot != null) return boot;", "        if (boot == null) return boot;"),
     ("Z9X HB: the start check dropped", P + "PowerKey.java",
-     'String boot = BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""));', 'String boot = null;'),
+     'String boot = BootPress.refuse(ctx);', 'String boot = null;'),
     ("Play 6: the start check dropped", P + "Play6PowerKey.java",
-     'String boot = BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""));', 'String boot = null;'),
+     'String boot = BootPress.refuse(ctx);', 'String boot = null;'),
     ("X50: the start check dropped", X + "X50Power.java",
-     'String boot = BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""));', 'String boot = null;'),
+     'String boot = BootPress.refuse(c);', 'String boot = null;'),
+    ("boot press: the user unlock not read", "apps/core/lumen-menu/src/org/lumen/projector/panel/BootPress.java",
+     "um != null && um.isUserUnlocked());", "true);"),
     ("X50: the refused press still reaches PowerPress", X + "X50Power.java",
      '                Log.i(App.TAG, "remote power key ignored: " + boot);\n                return;\n', '                Log.i(App.TAG, "remote power key ignored: " + boot);\n'),
     ("gmpf power key: the open menu not read", P + "PowerKeyPress.java", "shortPress(PowerMenu.isOpen())", "shortPress()"),

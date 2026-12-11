@@ -110,7 +110,7 @@ public final class UiResTest {
         eq("memory of an older fallback, now running", false, s.fallback);
         s = UiRes.status("1440", "1440", 1440, "", 0, 0);
         eq("nothing remembered", "false/0", s.fallback + "/" + s.fellFrom);
-        // ---- wanted = the lane's sys.z9x.ui_res.want when published (it ignores 1440 from the app: debug file only)
+        // ---- wanted = the lane's sys.lumen.ui_res.want when published (it ignores 1440 from the app: debug file only)
         eq("lane want wins", "2160", UiRes.effectiveWant("1440", "2160"));
         eq("lane want = persist", "1080", UiRes.effectiveWant("1080", "1080"));
         eq("no lane: persist", "1080", UiRes.effectiveWant("1080", ""));
@@ -142,7 +142,7 @@ public final class UiResTest {
         eq("previous = what ran", 1080, UiRes.previous(1080, 2160));
         eq("previous unknown = wanted", 1440, UiRes.previous(0, 1440));
 
-        // ---- the restart waits for the uires lane's "pick" (sys.z9x.ui_res.want / .failed)
+        // ---- the restart waits for the uires lane's "pick" (sys.lumen.ui_res.want / .failed)
         eq("pick not run yet", false, UiRes.pickDone("1440", "", 2160));
         eq("pick done", true, UiRes.pickDone("2160", "", 2160));
         eq("re-picked fallback not cleared yet", false, UiRes.pickDone("2160", "2160", 2160));
@@ -168,11 +168,14 @@ public final class UiResTest {
         eq("countdown over", 0, UiRes.secondsLeft(-5));
 
         // ---- unattended restarts (no remote-lost prompt)
-        eq("ota", "reboot,z9x-ota", BootReason.unattended("reboot,z9x-ota", "", "", ""));
-        eq("ota rollback", "reboot,z9x-ota-rollback", BootReason.unattended("", "reboot,z9x-ota-rollback"));
-        eq("ota stuck", "reboot,z9x-ota-stuck", BootReason.unattended(null, " reboot,z9x-ota-stuck "));
-        eq("ui resolution", "reboot,z9x-uires", BootReason.unattended("reboot,z9x-uires"));
-        eq("ui resolution fallback", "reboot,z9x-uires-fallback", BootReason.unattended("reboot,z9x-uires-fallback"));
+        eq("ota", "reboot,lumen-ota", BootReason.unattended("reboot,lumen-ota", "", "", ""));
+        eq("ota rollback", "reboot,lumen-ota-rollback", BootReason.unattended("", "reboot,lumen-ota-rollback"));
+        eq("ota stuck", "reboot,lumen-ota-stuck", BootReason.unattended(null, " reboot,lumen-ota-stuck "));
+        eq("ui resolution", "reboot,lumen-uires", BootReason.unattended("reboot,lumen-uires"));
+        eq("ui resolution fallback", "reboot,lumen-uires-fallback", BootReason.unattended("reboot,lumen-uires-fallback"));
+        eq("from an older image", "reboot,z9x-ota", BootReason.unattended("reboot,z9x-ota"));   // lumen-compat(3.0)
+        eq("rollback of an older image", "reboot,z9x-ota-rollback", BootReason.unattended("", "reboot,z9x-ota-rollback"));   // lumen-compat(3.0)
+        eq("ui resolution of an older image", "reboot,z9x-uires", BootReason.unattended("reboot,z9x-uires"));   // lumen-compat(3.0)
         eq("boot rescue", "reboot,fastboot", BootReason.unattended("reboot,fastboot"));
         eq("after fastbootd", "reboot,from_fastboot", BootReason.unattended("reboot,from_fastboot"));
         eq("bootloader", "bootloader", BootReason.unattended("", "", "", "bootloader"));

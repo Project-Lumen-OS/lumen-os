@@ -49,7 +49,7 @@ if [ "$(A shell id -u 2>/dev/null | tr -d '\r')" != "0" ]; then
 fi
 
 A shell 'for k in ro.boot.xgimi.modelname ro.xgimi.modelname ro.boot.slot_suffix ro.vendor.build.version.incremental \
-    ro.vendor.build.fingerprint ro.build.fingerprint ro.z9x.build_id ro.lumen.version ro.gsid.image_running \
+    ro.vendor.build.fingerprint ro.build.fingerprint ro.lumen.build_id ro.lumen.version ro.gsid.image_running \
     ro.boot.verifiedbootstate ro.product.ab_ota_partitions; do echo "PROP	$k	$(getprop $k)"; done
   grep -E "tvconfig|tvservice|bootdata|xgimiconfig| /vendor | /mnt/vendor" /proc/mounts | sed "s/^/MOUNT	/"
   for f in /dev/block/by-name/*; do echo "BYNAME	${f##*/}	$(readlink $f)"; done

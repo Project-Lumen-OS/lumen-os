@@ -15,6 +15,9 @@
     <string name="lumen_about_platform">MediaTek 플랫폼</string>
     <string name="lumen_about_remote">리모컨</string>
     <string name="lumen_about_wifi">Wi-Fi</string>
+    <string name="lumen_about_projector_hours">프로젝터 사용 시간</string>
+    <string name="lumen_about_light_hours">광원 사용 시간</string>
+    <string name="lumen_about_hours">%1$s시간</string>
     <string name="lumen_about_back">XGIMI 시스템으로 돌아가기</string>
     <string name="lumen_about_back_summary_file">USB 메모리 파일: %1$s</string>
     <string name="lumen_about_back_summary">XGIMI 복구 USB 메모리로</string>

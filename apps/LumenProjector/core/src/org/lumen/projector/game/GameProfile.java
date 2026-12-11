@@ -51,10 +51,10 @@ import java.util.Set;
  *       "ports") at process start, SCREEN_ON and cable hotplug, so a lost broadcast cannot leave the
  *       profile applied.</li>
  *   <li>CEC: HdmiControlManager.getConnectedDevices (SystemApi, HDMI_CEC) on our own thread
- *       "z9x-game", re-polled at +1/+3/+6 s after a session start, hotplug or CEC device change
+ *       "lumen-game", re-polled at +1/+3/+6 s after a session start, hotplug or CEC device change
  *       (AOSP adds a device with an unknown vendor and empty name first) and every 12 s while
  *       undecided; {@link ConsoleMatcher}. Hotplug via HdmiControlManager.HotplugEventListener.</li>
- *   <li>HAL reads (z9x-hal, every 3 s while an HDMI session is on screen and the screen is on, for the
+ *   <li>HAL reads (lumen-hal, every 3 s while an HDMI session is on screen and the screen is on, for the
  *       first 2 min of an undecided session or after a CEC / hotplug / screen-on / settings change;
  *       then every {@link #SLOW_TICK_MS}): IGmpf 662 getHdmiInfo (struct order UNVERIFIED: gated by
  *       plausible()), IGmpf2 310 getAllmStatus(port).</li>
@@ -69,12 +69,12 @@ import java.util.Set;
  * ALLM cannot be told from a streaming box: the per-input flag covers it.
  *
  * <h3>Apply</h3> (one Hal.run task, stock DisplayManager.setGameMode(1) order, stock analysis):
- * gate (tvinput still reports a session on that port, read on z9x-game right before queuing; 696
+ * gate (tvinput still reports a session on that port, read on lumen-game right before queuing; 696
  * getCurrentInputSource == that port, because the vendor keeps game type / state / option per input
  * source and writes them for its current source; 3D off); the input's one-time move of an old build's Manual to
  * Auto ({@link #typeMoved}); snapshot 647 and 55 (see {@link #readGameState};
  * when 55 does not fit, the quick panel's persisted game mode). The snapshot is
- * committed on z9x-game BEFORE the second HAL task writes anything (write-ahead, no fsync on z9x-hal).
+ * committed on lumen-game BEFORE the second HAL task writes anything (write-ahead, no fsync on lumen-hal).
  * One snapshot slot per HDMI port (prefs keys suffixed "_1" / "_2"): the vendor state is per source,
  * so a console on HDMI 2 is handled while the restore of HDMI 1 still waits for HDMI 1.
  * 648: "120 Hz for consoles" (default OFF since 1.0.8 until a PS5 test, parity game item 2.11; G0082
@@ -105,14 +105,14 @@ import java.util.Set;
  * equals what we set (a change made in the quick panel wins). A failed restore is retried at the next
  * session start / HAL connect (3 attempts).
  *
- * Threads: state on the main thread; CEC and provider reads on "z9x-game"; HAL only through Hal.run /
+ * Threads: state on the main thread; CEC and provider reads on "lumen-game"; HAL only through Hal.run /
  * Hal.query. Never applies on a non-HDMI source. Every entry point is wrapped (persistent process).
  */
 public final class GameProfile {
     private static final String TAG = "LumenGame";
 
-    // ---- user settings (prefs z9x_game)
-    static final String PREFS = "z9x_game";
+    // ---- user settings (prefs lumen_game)
+    static final String PREFS = "lumen_game";
     static final String KEY_AUTO = "auto_console";              // bool, default true
     private static final String KEY_TOP_SPEED = "top_speed";    // bool, default true (no UI yet)
     private static final String KEY_CONSOLE_PORT = "console_port_";  // + port: bool, default false
@@ -127,7 +127,7 @@ public final class GameProfile {
     private static final boolean SUPPORT_HFR = true;
 
     // ---- applied snapshot, one slot per HDMI port: key + "_" + port (see k()). Committed on
-    // z9x-game before any HAL write.
+    // lumen-game before any HAL write.
     private static final String K_ACTIVE = "applied";
     private static final String K_SET_OPT = "set_opt";
     private static final String K_PREV_OPT = "prev_opt";
@@ -142,7 +142,7 @@ public final class GameProfile {
     private static final String K_ATTEMPTS = "restore_attempts";
 
     /** Shared with the quick panel (QuickPanel.PREFS / QuickPanelController.KEY_GAME_MODE): 0 off, 1 on, 2 auto. */
-    private static final String PANEL_PREFS = "z9x_panel";
+    private static final String PANEL_PREFS = "lumen_panel";
     private static final String PANEL_KEY_GAME_MODE = "game_mode";
     /** QuickPanelController.KEY_ULTRA_120: last Ultra 120 Hz value set (the panel syncs it from 157). */
     private static final String PANEL_KEY_ULTRA_120 = "ultra_120";
@@ -183,7 +183,7 @@ public final class GameProfile {
     private final Context app;
     private final SharedPreferences prefs;
     private final SafeHandler main = Ui.main();
-    private final SafeHandler game = SafeHandler.newThread("z9x-game");
+    private final SafeHandler game = SafeHandler.newThread("lumen-game");
 
     private boolean screenOn = true;
     /** 0 = no HDMI session on screen. Written on main only; volatile for the HAL-thread gate. */
@@ -228,7 +228,7 @@ public final class GameProfile {
 
     private final Map<String, Long> cueShownAt = new HashMap<>();
     private String cueSessionKey;            // one cue per connection
-    private final Set<String> devicesLogged = new HashSet<>();   // z9x-game thread only
+    private final Set<String> devicesLogged = new HashSet<>();   // lumen-game thread only
 
     private final Runnable tick = () -> safe("tick", this::onTick);
     /** The stock non game close of this session ({@link NonGameClose}), {@link NonGameClose#AFTER_MS} after its start. */
@@ -415,7 +415,7 @@ public final class GameProfile {
                 + " HDMI2=" + applied[2] + (restoreDeferred[2] ? " deferred" : "") + ")");
     }
 
-    /** z9x-game thread. */
+    /** lumen-game thread. */
     private void registerHotplug() {
         try {
             HdmiControlManager m = app.getSystemService(HdmiControlManager.class);
@@ -629,7 +629,7 @@ public final class GameProfile {
 
     /**
      * org.lumen.tvinput HdmiStateProvider: ports with an open HDMI session, {} when tvinput is not
-     * installed, null when unknown. Worker threads only (z9x-game, z9x-hal).
+     * installed, null when unknown. Worker threads only (lumen-game, lumen-hal).
      */
     static int[] readSessionPorts(Context c) {
         if (Looper.myLooper() == Looper.getMainLooper()) return null;
@@ -654,7 +654,7 @@ public final class GameProfile {
         return false;
     }
 
-    // ================================================================== CEC (z9x-game thread)
+    // ================================================================== CEC (lumen-game thread)
     private void scheduleCecPolls() {
         final int port = sessionPort;
         final int g = gen;
@@ -831,7 +831,7 @@ public final class GameProfile {
 
     /**
      * Stock's game mode close for a non game source under Auto ({@link NonGameClose}): only while no Lumen profile is
-     * applied or on its way on this port, never for an input marked as a console. One z9x-hal task: the session gate,
+     * applied or on its way on this port, never for an input marked as a console. One lumen-hal task: the session gate,
      * 696 on that port (the vendor state is per source), a stable picture (else again in {@link #TICK_MS}, at most
      * {@link #NON_GAME_TRIES} times), 647, 55, 311 and 310 (with the switch on, as stock), then 57(1) when stock closes.
      */
@@ -891,16 +891,16 @@ public final class GameProfile {
         }
     }
 
-    /** Values read by the first HAL task of an apply (z9x-hal), committed on z9x-game. */
+    /** Values read by the first HAL task of an apply (lumen-hal), committed on lumen-game. */
     private static final class Snap {
         GameModeOption prevOpt, opt;
         int prevState, prevPanel;
     }
 
     /**
-     * Three steps, so the write-ahead snapshot is committed (fsync) off the FIFO z9x-hal thread:
-     * z9x-game (tvinput provider read) -> z9x-hal (gate + reads) -> z9x-game (commit the snapshot) ->
-     * z9x-hal (re-check gate + writes) -> main (onApplied).
+     * Three steps, so the write-ahead snapshot is committed (fsync) off the FIFO lumen-hal thread:
+     * lumen-game (tvinput provider read) -> lumen-hal (gate + reads) -> lumen-game (commit the snapshot) ->
+     * lumen-hal (re-check gate + writes) -> main (onApplied).
      */
     private void apply(final int port, final int trigger) {
         applyInFlight = true;
@@ -910,8 +910,8 @@ public final class GameProfile {
         final boolean hfr = isHfrEnabled(app);
         final ConsoleMatcher.Match match = cec;
         Log.i(TAG, "apply on HDMI " + port + " trigger=" + trigger + " console=" + match + " signal=" + sig);
-        // The tvinput provider read (cross-process, may cold-start it) runs here on z9x-game, never on
-        // the FIFO z9x-hal thread, so a slow tvinput cannot hold up lamp-off / keystone work.
+        // The tvinput provider read (cross-process, may cold-start it) runs here on lumen-game, never on
+        // the FIFO lumen-hal thread, so a slow tvinput cannot hold up lamp-off / keystone work.
         game.post(() -> {
             final int[] ports = readSessionPorts(app);
             // runDelayed(.., 0, ifSkipped): Hal.run would drop the task silently while the HAL is not
@@ -950,12 +950,12 @@ public final class GameProfile {
         main.post(() -> safe("applied", () -> onApplied(port, g, trigger, match, sig, o)));
     }
 
-    /** z9x-game: drops a snapshot that was committed but never acted on (nothing was written). */
+    /** lumen-game: drops a snapshot that was committed but never acted on (nothing was written). */
     private void clearSnapshot(int port) {
         prefs.edit().putBoolean(k(K_ACTIVE, port), false).commit();
     }
 
-    /** z9x-game: write-ahead snapshot (commit), then the HAL writes. */
+    /** lumen-game: write-ahead snapshot (commit), then the HAL writes. */
     private void commitAndWrite(Snap sn, int port, int g, int trigger, ConsoleMatcher.Match match,
                                 HdmiSignal sig, Outcome o) {
         boolean saved = false;
@@ -1049,14 +1049,14 @@ public final class GameProfile {
     }
 
     /**
-     * z9x-hal thread: the gate and the snapshot values, read only but for the input's one-time move to Auto
+     * lumen-hal thread: the gate and the snapshot values, read only but for the input's one-time move to Auto
      * ({@link #typeMoved}). null (with o.refused) = no apply.
      */
     private Snap readForApplyOnHal(GmpfClient gm, Gmpf2Client g2, int port, int g, int[] ports,
                                    HdmiSignal sig, boolean topAllowed, boolean hfr, Outcome o)
             throws Exception {
         // ---- gate: same session (cheap in-process state), tvinput still reports a session on this
-        // port (read on z9x-game just before), and the vendor's current source (696) is that port: the
+        // port (read on lumen-game just before), and the vendor's current source (696) is that port: the
         // vendor stores game type / state / option per source and writes them for m_eCurrInputSrc, so
         // this is also what keeps every write off a non-HDMI source.
         if (g != gen || port != sessionPort) {
@@ -1118,7 +1118,7 @@ public final class GameProfile {
         return sn;
     }
 
-    /** z9x-hal thread, after the snapshot is committed: re-check the gate, then the writes. */
+    /** lumen-hal thread, after the snapshot is committed: re-check the gate, then the writes. */
     private void writeOnHal(GmpfClient gm, Gmpf2Client g2, int port, int g, Snap sn, Outcome o) throws Exception {
         if (g != gen || port != sessionPort) {
             o.refuse("session", "session changed before the HAL writes");
@@ -1178,7 +1178,7 @@ public final class GameProfile {
     }
 
     /**
-     * z9x-hal: 207 after a move to top speed. If it fails, 648 goes back to BASIC_HFR (top speed must
+     * lumen-hal: 207 after a move to top speed. If it fails, 648 goes back to BASIC_HFR (top speed must
      * never run without the keystone reset) and the snapshot's set option follows. True when 207 ran.
      */
     private boolean resetKeystoneAfterTopSpeed(GmpfClient gm, int port) {
@@ -1302,7 +1302,7 @@ public final class GameProfile {
     // (Gmpf2Client.getGameModeProp, the parity report). Lumen 1.0.8-test1 and older learned the order
     // only from a reading with 647 = 2 / 3; the old "layout55" pref is no longer read. A reply that does not
     // fit (opt != 647, state / type not 0 / 1) is not used: callers fall back to the panel's persisted value.
-    /** 55 failed in this process (not persisted). Written on z9x-hal only. */
+    /** 55 failed in this process (not persisted). Written on lumen-hal only. */
     private volatile boolean unusable55;
 
     /**
@@ -1315,7 +1315,7 @@ public final class GameProfile {
     }
 
     /**
-     * z9x-hal, HDMI {@code port} is the vendor's current source with a stable picture: the input's one-time move of an
+     * lumen-hal, HDMI {@code port} is the vendor's current source with a stable picture: the input's one-time move of an
      * old build's Manual to Auto (the family's driver, installed where the family's Lumen wrote Manual), first in the
      * apply's and the non game check's task so the snapshot and the stock close read the input's new type.
      */
@@ -1356,7 +1356,7 @@ public final class GameProfile {
         hfrStreak = 0;
         applyInFlight = true;
         final int g = gen;
-        // provider read on z9x-game (never on the FIFO z9x-hal thread), then the HAL task
+        // provider read on lumen-game (never on the FIFO lumen-hal thread), then the HAL task
         game.post(() -> {
             final int[] ports = readSessionPorts(app);
             boolean queued = Hal.runDelayed((gm, g2) -> {
@@ -1475,10 +1475,10 @@ public final class GameProfile {
     private static final int RESTORE_DONE = 0, RESTORE_DEFERRED = 1, RESTORE_RETRY = 2;
 
     /**
-     * z9x-hal thread. Compare-and-restore in reverse order. RESTORE_DONE when nothing is left to undo,
+     * lumen-hal thread. Compare-and-restore in reverse order. RESTORE_DONE when nothing is left to undo,
      * RESTORE_DEFERRED when the vendor's current source (696) is not the applied port (its game state is
      * per source: reads and writes now would hit another source; no attempt counted), else RESTORE_RETRY.
-     * Bookkeeping uses apply() (no fsync on z9x-hal): a lost write only repeats a harmless
+     * Bookkeeping uses apply() (no fsync on lumen-hal): a lost write only repeats a harmless
      * compare-and-restore.
      */
     private int restoreOnHal(GmpfClient gm, Gmpf2Client g2, int port) throws Exception {

@@ -95,7 +95,7 @@ h = read("apps/core/lumen-menu/src/org/lumen/projector/panel/Halt.java")
 check("Halt: shutdown(false, SHUTDOWN_USER_REQUESTED, false) and reboot(SHUTDOWN_USER_REQUESTED)",
       ".shutdown(false, PowerManager.SHUTDOWN_USER_REQUESTED, false);" in h and ".reboot(PowerManager.SHUTDOWN_USER_REQUESTED);" in h)
 # a power press during the start does nothing on every family (BootKeys, stock drops keys while the boot animation runs)
-BOOT = 'String boot = BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""));'
+BOOT = 'String boot = BootPress.refuse(ctx);'
 for name, f in (("Z9X HB RS20", "PowerKey.java"), ("Play 6", "Play6PowerKey.java")):
     k = read(P + f)
     g = k[k.index("    private static String guard(Context ctx, Intent intent, KeyEvent ev) {\n"):]
@@ -103,8 +103,13 @@ for name, f in (("Z9X HB RS20", "PowerKey.java"), ("Play 6", "Play6PowerKey.java
           g.split("\n")[1].strip() == BOOT and g.split("\n")[2].strip().startswith("if (boot != null) return boot;"))
 xb = read(X + "X50Power.java")
 kx = xb[xb.index("    static void key(Context c, KeyEvent e, boolean beganAsleep) {"):]
+BOOTX = 'String boot = BootPress.refuse(c);'
 check("X50 family power key: the start refuses the press before PowerPress sees it (BootKeys)",
-      BOOT in kx and kx.index(BOOT) < kx.index("sPress.on(")
-      and "            if (boot != null) {" in kx and kx.index("                return;\n", kx.index(BOOT)) < kx.index("sPress.on("))
+      BOOTX in kx and kx.index(BOOTX) < kx.index("sPress.on(")
+      and "            if (boot != null) {" in kx and kx.index("                return;\n", kx.index(BOOTX)) < kx.index("sPress.on("))
 print("poweroff_wiring: " + ("all green" if not FAILS else "%d FAIL" % len(FAILS)))
+bp = read("apps/core/lumen-menu/src/org/lumen/projector/panel/BootPress.java")
+check("BootPress: the two start properties and the user unlock feed BootKeys (LR-91FGEB)",
+      'BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""),' in bp
+      and "um != null && um.isUserUnlocked());" in bp)
 sys.exit(1 if FAILS else 0)

@@ -69,7 +69,7 @@ public final class EarcLink {
     static final String GLUE_PROPERTY = "sys.lumen.vendor_earc_glue";
     private static Handler sH;
     private static Context sApp;
-    /** EarcLink connected the HDMI ARC output and has not removed it ("z9x-earc"). */
+    /** EarcLink connected the HDMI ARC output and has not removed it ("lumen-earc"). */
     private static boolean sOurs;
     private static volatile int sLastStatus = -1;
 
@@ -147,7 +147,7 @@ public final class EarcLink {
         Family.earcStatus(s -> h.post(() -> onStatus(s, "read, " + why)));
     }
 
-    /** "z9x-earc": a status from the vendor (event or read). */
+    /** "lumen-earc": a status from the vendor (event or read). */
     private static void onStatus(int status, String why) {
         if (status < 0) return;                                 // a failed read says nothing
         if (status != sLastStatus) {
@@ -161,7 +161,7 @@ public final class EarcLink {
         apply(why);
     }
 
-    /** Settings.Global lumen_vendor_earc: what stock passes to AudioService.seteARCStatus. "z9x-earc". */
+    /** Settings.Global lumen_vendor_earc: what stock passes to AudioService.seteARCStatus. "lumen-earc". */
     private static void report(boolean on) {
         try {
             android.provider.Settings.Global.putInt(sApp.getContentResolver(), SETTING, on ? 1 : 0);
@@ -170,7 +170,7 @@ public final class EarcLink {
         }
     }
 
-    /** "z9x-earc": the HDMI ARC output for the last status, only without the framework part. */
+    /** "lumen-earc": the HDMI ARC output for the last status, only without the framework part. */
     private static void apply(String why) {
         int status = sLastStatus;
         if (status < 0 || frameworkOwns()) return;
@@ -211,7 +211,7 @@ public final class EarcLink {
         }
     }
 
-    /** Our output state, with the boot id ("z9x-earc"). */
+    /** Our output state, with the boot id ("lumen-earc"). */
     private static void setOurs(boolean on) {
         sOurs = on;
         try {

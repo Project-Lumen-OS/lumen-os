@@ -18,20 +18,11 @@
  
      <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
  
-@@ -241,59 +242,17 @@
+@@ -241,49 +242,17 @@
              android:excludeFromRecents="true"
              android:theme="@android:style/Theme.Translucent.NoTitleBar" />
  
--        <activity
--            android:name=".ManualFocusActivity"
--            android:exported="false"
--            android:label="@string/act_manual_focus"
--            android:theme="@style/Theme.Z9x.Overlay"
--            android:taskAffinity="org.lumen.projector.manualfocus"
--            android:excludeFromRecents="true"
--            android:noHistory="true"
--            android:launchMode="singleTask" />
- 
++
          <!-- v6.5 lamp-only standby screen (power.StandbyActivity): opaque black, takes the keys, started
               only by StandbyController. Own task, never in recents, no animations. -->
 -        <activity
@@ -78,10 +69,12 @@
  
          <!-- Lumen OS 1.0: home screen switch (Lumen Home Customize), projector shortcut tiles, updater state. -->
          <receiver
-@@ -304,29 +263,6 @@
+@@ -292,29 +261,6 @@
+             android:permission="org.lumen.projector.permission.SET_LAUNCHER">
+             <intent-filter>
                  <action android:name="org.lumen.projector.action.SET_LAUNCHER" />
-             </intent-filter>
-         </receiver>
+-            </intent-filter>
+-        </receiver>
 -        <receiver
 -            android:name=".home.PanelRequestReceiver"
 -            android:exported="true"
@@ -103,12 +96,10 @@
 -            android:permission="org.lumen.projector.permission.OTA_STATE">
 -            <intent-filter>
 -                <action android:name="org.lumen.projector.action.OTA_STATE" />
--            </intent-filter>
--        </receiver>
+             </intent-filter>
+         </receiver>
  
-         <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
-              standby_state; the signature permission STANDBY_STATE is checked in call()). -->
-@@ -373,41 +309,16 @@
+@@ -363,41 +309,16 @@
          <!-- ===== v6.2 module "game" END ===== -->
  
          <!-- Protected system broadcasts only; system_server may deliver to non-exported receivers. -->
@@ -150,7 +141,7 @@
          <!-- ===== v6.2 module "screensaver" END ===== -->
          <!-- Problem reports (apps/core/lumen-report): the screen of the shared General row, the background scan
               and send jobs (job ids 0x4c52000N), the boot and DropBox trigger. -->
-@@ -454,14 +365,6 @@
+@@ -444,14 +365,6 @@
              android:authorities="org.lumen.about"
              android:directBootAware="false"
              android:exported="true" />

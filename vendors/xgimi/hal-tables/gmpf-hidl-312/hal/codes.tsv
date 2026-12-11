@@ -147,6 +147,7 @@ IGmpf	GMPF_GET_CURRENT_INPUT_SOURCE	696	getCurrentInputSource	W= R=readInt32	get
 IGmpf	GMPF_SWITCH_INPUT_SOURCE_WITH_CALLING_PID	698	switchInputSourceWithCallingPid	W=writeInt32,writeUint32 R=readBool	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 698)
 IGmpf2	GMPF2_GET_GAMING_SOUND_EFFECT_MODE	1	getGamingSoundEffectMode	W= R=readInt32	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 1)
 IGmpf2	GMPF2_SET_GAMING_SOUND_EFFECT_MODE	2	setGamingSoundEffectMode	W=writeInt32 R=readBool	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 2)
+IGmpf2	GMPF2_GET_LIGHT_USAGE_INFO	17	getLightUsageInfo	W= R=readString	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 27)
 IGmpf2	GMPF2_GET_DYNAMIC_BLACK_TYPE	19	getDynamicBlackType	W= R=readInt32	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 29)
 IGmpf2	GMPF2_SET_DYNAMIC_BLACK_TYPE	21	setDynamicBlackType	W=writeInt32 R=readBool	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 31)
 IGmpf2	GMPF2_SET_SCREEN_ON_OFF_WITH_ACTION	25	setScreenOnOffWithAction	W=writeBool,writeInt32 R=readBool	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 35)
@@ -196,3 +197,4 @@ IGmpf2	GMPF2_GET_HSY_PICTURE_MODE_ENABLE	309	getHsyPictureModeEnable	W=writeInt3
 # absent	IGmpf2	GMPF2_GET_CURRENT_ZOOM_LIMIT_STEP	GetCurrentZoomLimitStep	(devices/g0082/hal/codes.tsv 13)
 # absent	IGmpf2	GMPF2_SET_OPTICAL_ZOOM_LIMIT_STEP	SetOpticalZoomLimitStep	(devices/g0082/hal/codes.tsv 14)
 # absent	IGmpf2	GMPF2_SET_KST_PREPARE	setKstPrepare	(devices/g0082/hal/codes.tsv 18)
+# absent	IGmpf2	GMPF2_GET_MACHINE_USAGE_TIME	getMachineUsageTime	(devices/g0082/hal/codes.tsv 108)

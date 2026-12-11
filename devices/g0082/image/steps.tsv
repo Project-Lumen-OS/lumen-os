@@ -9,8 +9,8 @@
 *	sh_n	lumen_dsu_install.sh
 *	sh_n	lumen_rescue.sh
 *	sh_n	lumen_poweroff.sh
-*	need	base.sha256	arm64_debloat.txt	z9x_prop.txt	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	z9x_gapps.sh	first_start_prop.txt	vendor_log_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay_libs.py	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
-*	need	arm64_layer.tsv	arm64_layer_z9x.tsv	arm64_layer_verify.tsv	lumen_compat.rc	lumen_adb_net.rc	lumen_bootinfo.rc	lumen_diag.rc	lumen_swappiness.rc	lumen_trapezoid.rc	lumen_power_cec.rc	nui_fifo.rc	z9x_gapps.rc	lumen_ota_v1.rc	lumen_bootinfo.sh	lumen_diag.sh	lumen_power_wake.sh	lumen_ota_v1.sh	lumen_uires.sh	init.lineage.atv.scaling.rc	blobs_allow.txt	gapps_allow.txt	z9x-gapps-sysconfig.xml
+*	need	base.sha256	arm64_debloat.txt	z9x_prop.txt	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	lumen_gapps_addon.sh	first_start_prop.txt	vendor_log_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay_libs.py	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
+*	need	arm64_layer.tsv	arm64_layer_z9x.tsv	arm64_layer_verify.tsv	lumen_compat.rc	lumen_adb_net.rc	lumen_bootinfo.rc	lumen_diag.rc	lumen_swappiness.rc	lumen_trapezoid.rc	nui_fifo.rc	lumen_gapps_addon.rc	lumen_ota_v1.rc	lumen_bootinfo.sh	lumen_diag.sh	lumen_ota_v1.sh	lumen_uires.sh	init.lineage.atv.scaling.rc	blobs_allow.txt	gapps_allow.txt	lumen-gapps-addon-sysconfig.xml
 *	need	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	airplay-default-permissions.xml	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3839.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc
 *	need	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl
 *	need	stage/LumenProjector.apk	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenAirPlay.apk	stage/LumenFrameworkOverlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenTvSettingsOverlay.apk	stage/base_signed/base_signed.tsv
@@ -74,10 +74,10 @@
 !image	place	stage/LumenTvSettingsOverlay.apk	{sys}/product/overlay/LumenTvSettingsOverlay.apk	0644	0	0	{LABEL}
 !image	prebuilt	LumenPlay	arm64	{sys}/app/LumenPlay
 !image	place	nui_fifo.sh	{sys}/etc/xgimi/lumen_nui_fifo.sh	0755	0	0	{LABEL}
-!image	place	z9x_gapps.sh	{sys}/etc/z9x/z9x_gapps.sh	0755	0	0	{LABEL}
-!image	place	lumen_blobs.sh	{sys}/etc/z9x/lumen_blobs.sh	0755	0	0	{LABEL}
+!image	place	lumen_gapps_addon.sh	{sys}/etc/lumen/lumen_gapps_addon.sh	0755	0	0	{LABEL}
+!image	place	lumen_blobs.sh	{sys}/etc/lumen/lumen_blobs.sh	0755	0	0	{LABEL}
 !image	place	lumen_blobs.rc	{sys}/etc/init/lumen_blobs.rc	0644	0	0	{LABEL}
-!image	place	blobs.conf	{sys}/etc/z9x/blobs.conf	0644	0	0	{LABEL}
+!image	place	blobs.conf	{sys}/etc/lumen/blobs.conf	0644	0	0	{LABEL}
 !image	place	first_boot.rc	{sys}/etc/init/lumen_first_boot.rc	0644	0	0	{LABEL}
 !image	mkdir	0755	{sys}/etc/lumen
 !image	label	{sys}/etc/lumen	{LABEL}
@@ -88,7 +88,7 @@
 # the Z9X OTA line: update_verifier as the Z9X runs it, the rescue reboot to fastbootd, the stock power rc of the v1 set
 !image	place	update_verifier.rc	{sys}/etc/init/update_verifier.rc	0644	0	0	{LABEL}
 !image	place	lumen_rescue.rc	{sys}/etc/init/lumen_rescue.rc	0644	0	0	{LABEL}
-!image	place	lumen_rescue.sh	{sys}/etc/z9x/lumen_rescue.sh	0755	0	0	{LABEL}
+!image	place	lumen_rescue.sh	{sys}/etc/lumen/lumen_rescue.sh	0755	0	0	{LABEL}
 !image	place	lumen_power.rc	{sys}/etc/init/lumen_power.rc	0644	0	0	{LABEL}
 !image	place	lumen_poweroff.rc	{sys}/etc/init/lumen_poweroff.rc	0644	0	0	{LABEL}
 !image	place	lumen_poweroff.sh	{sys}/etc/xgimi/lumen_poweroff.sh	0755	0	0	{LABEL}
@@ -106,6 +106,13 @@
 *	line	lumen_report.sh	HOSTS="org.lumen.projector org.lumen.x50.projector"
 !image	place	lumen_report.rc	{sys}/etc/init/lumen_report.rc	0644	0	0	{LABEL}
 !image	place	lumen_report.sh	{sys}/etc/lumen/lumen_report.sh	0755	0	0	{LABEL}
+# the move of a unit's saved state from the names of images before the round 2 rename (tools/build/build.py MIGRATE)
+*	need	lumen_migrate.rc	lumen_migrate.sh	lumen_legacy_names.tsv
+*	sh_n	lumen_migrate.sh
+*	line	lumen_migrate.rc	exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_migrate.sh
+!image	place	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc	0644	0	0	{LABEL}
+!image	place	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh	0755	0	0	{LABEL}
+!image	place	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv	0644	0	0	{LABEL}
 !image	gmsprops	arm64	{sys}
 !image	place	lumen_boot_sound.rc	{sys}/etc/init/lumen_boot_sound.rc	0644	0	0	{LABEL}
 !image	place	bootanimation.zip	{sys}/product/media/bootanimation.zip	0644	0	0	{LABEL}

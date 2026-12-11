@@ -14,7 +14,7 @@ import org.lumen.projector.hal.PutMode;
 import org.lumen.projector.hal.SoundEffect;
 
 /**
- * One read of every value the quick panel shows, taken on the "z9x-hal" thread (Hal.query) each time
+ * One read of every value the quick panel shows, taken on the "lumen-hal" thread (Hal.query) each time
  * a panel page becomes visible and after every change (read-back). Every field is null when its
  * getter failed; the row then shows "—" and is disabled.
  *

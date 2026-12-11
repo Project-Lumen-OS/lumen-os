@@ -34,7 +34,7 @@ private image when there is no --full and every package is a clean delta that de
 --image and --old-image, to carry no MediaTek / XGIMI byte. Channels (docs/ota.md "Variants"): packages that install a
 clean (public) image go only into a channel whose name starts with "public"; clean deltas between private images only
 into another one (update-stable.json). Editions (docs/NOGMS_PLAN.md section 7): the --channel must be exactly the one
-the image reads, basename(ro.z9x.ota.manifest_url of --image, and of --old-image) == update-<channel>.json
+the image reads, basename(ro.lumen.ota.manifest_url of --image, and of --old-image) == update-<channel>.json
 (public-nogms: Lumen OS without Google, the only edition that is published; public: the Google edition's public image,
 never published; stable: the owner's private image), and every package's lumen-edition (make_ota.py) must be the
 image's edition. Beta channel (the updater's "Beta updates" switch): public-beta is the no-Google edition's beta,
@@ -57,7 +57,7 @@ Channel: the image's own channel (basename of ro.lumen.ota.manifest_url), or the
 other than stage_channel is public: it is refused until devices/<codename>/install/OTA_RESULTS.tsv records T7 as
 passed (ota_conf.channel_open). requires: vendor_incremental (default: the registry's vendor_firmware),
 min_version_code (default 1000000: the first code of the O1 formula), blobs_set (the set= lines of the image's
-/system/etc/z9x/blobs_allow.txt). Package URLs: https://github.com/<repo>/releases/download/<package_tag>/<name>.
+/system/etc/lumen/blobs_allow.txt). Package URLs: https://github.com/<repo>/releases/download/<package_tag>/<name>.
 """
 import argparse
 import hashlib
@@ -235,15 +235,15 @@ def check_edition(image, old_image, zips, channel):
     """The channel is the image's own manifest file (a beta channel: that of its edition, IMAGE_CHANNEL); packages
     carry the image's edition."""
     p = image_props(image)
-    mf = os.path.basename(p.get("ro.z9x.ota.manifest_url", ""))
+    mf = os.path.basename(p.get("ro.lumen.ota.manifest_url", ""))
     if mf != f"update-{IMAGE_CHANNEL.get(channel, channel)}.json":
-        die(f"--channel {channel}: --image reads {mf or 'no manifest'} (ro.z9x.ota.manifest_url): "
+        die(f"--channel {channel}: --image reads {mf or 'no manifest'} (ro.lumen.ota.manifest_url): "
             f"its packages belong in --channel {mf[len('update-'):-len('.json')] if mf.startswith('update-') else '?'}")
-    edition = "nogms" if p.get("ro.z9x.gms") == "0" else "gms"
+    edition = "nogms" if p.get("ro.lumen.gms") == "0" else "gms"
     if old_image:
         po = image_props(old_image)
-        mo = os.path.basename(po.get("ro.z9x.ota.manifest_url", ""))
-        eo = "nogms" if po.get("ro.z9x.gms") == "0" else "gms"
+        mo = os.path.basename(po.get("ro.lumen.ota.manifest_url", ""))
+        eo = "nogms" if po.get("ro.lumen.gms") == "0" else "gms"
         if (mo, eo) != (mf, edition):
             die(f"--old-image is another edition / variant ({mo}, {eo}) than --image ({mf}, {edition})")
     for z in zips:
@@ -320,7 +320,7 @@ def bind_to_clean_image(image, zips, old_image=None, has_full=True):
 
 
 def version_code(version):
-    """ro.z9x.version_code of a release, from the one builder's table (tools/build/recipe.py z9x_code)."""
+    """ro.lumen.version_code of a release, from the one builder's table (tools/build/recipe.py z9x_code)."""
     sys.path.insert(0, os.path.join(G, "tools", "build"))
     import recipe  # noqa: E402
     return recipe.z9x_code(version)
@@ -374,9 +374,9 @@ def z9x_main(argv):
     variant = bind_to_clean_image(a.image, ([a.full] if a.full else []) + [d.split("=", 1)[0] for d in a.delta],
                                   a.old_image, bool(a.full))
     # docs/ota.md "Variants": public images read update-public.json (tools/lumen_v1.sh VARIANT=public sets
-    # ro.z9x.ota.manifest_url), the owner's private images update-stable.json: a manifest never offers one
+    # ro.lumen.ota.manifest_url), the owner's private images update-stable.json: a manifest never offers one
     # variant's packages to the other (a public full package would leave a private projector without its
-    # z9x_blobs partition: no sound, no secure video)
+    # lumen_blobs partition: no sound, no secure video)
     if (variant == "public") != a.channel.startswith("public"):
         die(f"--channel {a.channel}: packages for {'PUBLIC' if variant == 'public' else 'PRIVATE (clean delta)'} images "
             f"belong in {'a public channel (update-public-nogms.json)' if variant == 'public' else 'a non-public channel (update-stable.json)'}")
@@ -453,7 +453,7 @@ def device_package(dev, zpath, kind, base_url, version, image_sha, from_id=None)
 
 
 def blobs_sets(img):
-    b = ota_conf.cat(img, "/system/etc/z9x/blobs_allow.txt")
+    b = ota_conf.cat(img, "/system/etc/lumen/blobs_allow.txt")
     if b is None:
         return []
     return [x.split("=", 1)[1].strip() for x in b.decode("utf-8", "replace").splitlines() if x.startswith("set=")]

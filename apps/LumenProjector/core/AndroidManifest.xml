@@ -241,16 +241,6 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <activity
-            android:name=".ManualFocusActivity"
-            android:exported="false"
-            android:label="@string/act_manual_focus"
-            android:theme="@style/Theme.Z9x.Overlay"
-            android:taskAffinity="org.lumen.projector.manualfocus"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:launchMode="singleTask" />
-
         <!-- v6.5 lamp-only standby screen (power.StandbyActivity): opaque black, takes the keys, started
              only by StandbyController. Own task, never in recents, no animations. -->
         <activity

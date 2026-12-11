@@ -139,6 +139,7 @@ src/org/lumen/projector/Z9xKeys.java
 src/org/lumen/projector/remote/ProjectorRemoteHost.java
 src/org/lumen/projector/ui/Theme.java
 src/org/lumen/projector/ui/OverlayHost.java
+src/org/lumen/projector/ui/ToolWindow.java
 src/org/lumen/projector/ui/Panel.java
 src/org/lumen/projector/ui/RoundTile.java
 src/org/lumen/projector/ui/RoundTilePanel.java
@@ -182,6 +183,8 @@ src/org/lumen/projector/source/SourceRequestReceiver.java
 src/org/lumen/projector/power/StandbyStateProvider.java
 # the one stock sleep or power off rule (its facts from the family adapter's Family.sleepRule): Play6PowerKey asks it
 src/org/lumen/projector/power/SleepRule.java
+# the network API's focus steps (the remote's focus step keys: Family.focusStepRefused / focusStep / motorStop)
+src/org/lumen/projector/MotorSteps.java
 # Lumen OS 1.0.5: voice assistant
 res/values/strings_voice.xml
 res/values-ar/strings_voice.xml

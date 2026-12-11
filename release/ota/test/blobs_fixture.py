@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""blobs_fixture.py: fake z9x_blobs files for the host tests (release/ota/test/blobs.sh, installer_blobs.sh,
+"""blobs_fixture.py: fake lumen_blobs files for the host tests (release/ota/test/blobs.sh, installer_blobs.sh,
 public_members.sh). Never reads or writes a real MediaTek / XGIMI file: every file is made-up text, and the
 test allow-list keeps the real one's structure (paths, sources, bind= targets, from= line ranges) with the
 fake files' hashes.
@@ -12,7 +12,7 @@ fake files' hashes.
         them against its Codec2 pins); only bind= lines get fake ones.
     blobs_fixture.py tar FILES_DIR ALLOW OUT_IMG [--set ID] [--corrupt PATH] [--drop PATH]
                      [--symlink PATH] [--sparse PATH] [--dotdot NAME]
-        the z9x_blobs partition image the installer makes: ustar (MANIFEST + files, sorted, root, mtime 0)
+        the lumen_blobs partition image the installer makes: ustar (MANIFEST + files, sorted, root, mtime 0)
         padded to 4 MiB. Crafted partitions (what the installer never writes):
         --symlink PATH  that member is a symlink to its fake file in FILES_DIR (right content, outside the tar)
         --sparse PATH   that member is a GNU sparse file of 64 MiB (512 bytes stored)

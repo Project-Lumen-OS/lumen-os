@@ -18,6 +18,7 @@ module    lumen-system
 module    lumen-wallcolor
 file      devices/g0130/wallcolor.conf assets/lumen_wallcolor/model.conf
 module    lumen-aipq
+module    lumen-light-rules
 module    lumen-hdmi
 # the Lumen icon set (apps/core/lumen-icons): row marks, key hints, its R class named in R_EXTRA_PACKAGES
 module    lumen-icons
@@ -77,4 +78,6 @@ feature   home-tiles-aidl menu-pages-aidl stock-labels-aidl
 # the HB manifest: sharedUserId system, direct boot, the HB receivers and provider (assemble_app.py rule 10)
 patch     devices/g0130/app/LumenProjector.manifest.diff
 # never part of an app tree: build output, APKs, notes
+# the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
+skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java
 skip      build/ *.apk CHANGES*.md README*.md .DS_Store

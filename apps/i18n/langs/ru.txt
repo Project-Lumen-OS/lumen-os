@@ -1143,3 +1143,8 @@ store_action_check=Проверить обновления
 store_by=Автор: %1$s
 store_required=Нужен этому проектору
 store_built_in=Входит в систему
+
+@projector/strings_video.xml
+video_tip_title=Настройте экран
+video_tip_desc=Укажите размер и усиление экрана для лучшего изображения
+video_tip_action=Нажмите OK, чтобы настроить экран

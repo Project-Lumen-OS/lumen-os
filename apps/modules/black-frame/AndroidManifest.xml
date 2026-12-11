@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turn off light on black frames (org.lumen.module.blackframe, apps/modules/black-frame): the option "Full frame to
+  black (beta)" (FFTB) as a Lumen Store module with its algorithm. Preinstalled in
+  every MT9681 image (X50 Ultra, Ultra Max, TITAN, RS30, MIRA 4K, AURA 3 Max: the models whose stock has the frame
+  capture service), so nobody who had the option loses it. The projector keeps the row where it always was and the
+  user's stored choice (off by default); while it is on and Android is awake, Lumen Core binds this module's service,
+  which runs the rule (org.lumen.aipq.BlackFrame) on the lit pixels Core counts in each frame and switches the light
+  through Core. Core holds the limits and gives the light back when the module stops, dies or is removed.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.blackframe"
+    android:versionCode="2"
+    android:versionName="2.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/lumen_m_black_frame"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while the row is on -->
+        <service
+            android:name=".LumenBlackFrameService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

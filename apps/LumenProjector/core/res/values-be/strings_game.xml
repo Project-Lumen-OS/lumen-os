@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">Нізкая затрымка</string>
     <string name="game_hfr_consoles">120 Гц для кансоляў</string>
     <string name="game_unavailable">Гульнявыя налады недаступныя на гэтым уваходзе</string>
+    <string name="game_picture_lag">У гэтым рэжыме відарыса гульнявая апрацоўка выключана, таму затрымка ўводу большая. Для найменшай затрымкі выберыце гульнявы відарыс у гульнявым меню.</string>
 </resources>

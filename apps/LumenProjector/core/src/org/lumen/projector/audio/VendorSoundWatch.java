@@ -69,7 +69,7 @@ public final class VendorSoundWatch {
     private static final long MAP_RETRY_MS = 10_000;
     private static final int MAP_MAX_TRIES = 30;
 
-    /** Called on the "z9x-sndwatch" thread; must not block (post to your own thread). */
+    /** Called on the "lumen-sndwatch" thread; must not block (post to your own thread). */
     public interface Listener { void onVendorSoundWrite(String why); }
 
     private static final CopyOnWriteArrayList<Listener> LISTENERS = new CopyOnWriteArrayList<>();
@@ -78,7 +78,7 @@ public final class VendorSoundWatch {
     private static boolean sInstalled;
     private static volatile boolean sScreenOn = true;
 
-    // "z9x-sndwatch" thread only
+    // "lumen-sndwatch" thread only
     private static MappedByteBuffer sBuf;
     private static int sOff = -1;
     private static int sMapTries;
@@ -102,7 +102,7 @@ public final class VendorSoundWatch {
         if (sInstalled) return;
         try {
             sInstalled = true;
-            HandlerThread t = new HandlerThread("z9x-sndwatch");
+            HandlerThread t = new HandlerThread("lumen-sndwatch");
             t.start();
             sH = new Handler(t.getLooper());
             try {

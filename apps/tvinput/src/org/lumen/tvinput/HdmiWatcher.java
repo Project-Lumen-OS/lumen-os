@@ -402,12 +402,13 @@ final class HdmiWatcher {
 
     /**
      * HdmiCecLocalDeviceTv.updateActiveInput -> HdmiControlService.invokeInputChangeListener.
-     * Lumen OS 1.0 (cec spec 3.1): nothing before setup is complete; own routing ignored;
-     * with the projector in its lamp-only standby (STR blocked, Android awake) a CEC SOURCE asks the
-     * projector (StandbyStateProvider "cec_wake": setting, night guard, storm limit) and its input opens
-     * only when the projector accepted; otherwise (projector on) the v6.x One Touch Play switch, now to the
-     * device's CEC child input. Audio systems and unregistered sources never wake or switch. From STR the
-     * projector wakes through PM51 (cec0) and this listener only sees the source's &lt;Active Source&gt;
+     * Lumen OS 1.0 (cec spec 3.1): no input switch before setup is complete (stock XRMService SignalService
+     * switches only with tv_user_setup_complete set); own routing ignored; with the projector in its lamp-only
+     * standby (STR blocked, Android awake) a CEC SOURCE asks the projector (StandbyStateProvider "cec_wake": the two
+     * HDMI-CEC power switches, as stock, during the setup too) and its input opens only when the projector accepted
+     * and the setup is complete; otherwise (projector on) the v6.x One Touch Play switch, now to the device's CEC
+     * child input. Audio systems and unregistered sources never wake or switch. From STR the projector wakes through
+     * PM51 (cec0) and this listener only sees the source's &lt;Active Source&gt;
      * after Android is up.
      */
     private void handleCecInputChange(HdmiDeviceInfo info) {
@@ -422,10 +423,7 @@ final class HdmiWatcher {
             Log.i(TAG, "ignore CEC input change: caused by our own routing " + since + " ms ago");
             return;
         }
-        if (!HdmiInputs.isSetupComplete(mContext)) {
-            Log.i(TAG, "ignore CEC input change: setup not complete");
-            return;
-        }
+        boolean setup = HdmiInputs.isSetupComplete(mContext);
         boolean source = info.isCecDevice() && HdmiInputService.isSourceType(info.getDeviceType())
                 && info.getLogicalAddress() > 0 && info.getLogicalAddress() < 15;
         String portInput = HdmiInputs.findInputIdForPort(mContext, port);
@@ -450,8 +448,17 @@ final class HdmiWatcher {
                 Log.i(TAG, "CEC wake refused by the projector");
                 return;
             }
+            if (!setup) {
+                // the wake is the two HDMI-CEC switches' alone, as the stock PM wake from STR; the input switch waits
+                // for the setup, as stock XRMService SignalService (tv_user_setup_complete)
+                Log.i(TAG, "CEC wake accepted by the projector; setup not complete: no input switch");
+                return;
+            }
             Log.i(TAG, "CEC wake accepted by the projector: opening " + inputId);
             reason = REASON_CEC_WAKE;
+        } else if (!setup) {
+            Log.i(TAG, "ignore CEC input change: setup not complete");
+            return;
         } else if (!Prefs.get(mContext, Prefs.CEC_ONE_TOUCH_PLAY)) {
             return;
         }

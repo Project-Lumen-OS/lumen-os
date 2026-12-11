@@ -15,17 +15,17 @@ public final class Family {
     private Family() {}
 
     /** cec.EarcLink: the log tag and the thread of the eARC link watch. */
-    public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "x50-earc";
+    public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "lumen-earc";
     /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
      *  was pressed. Off until the owner decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
     public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
-    /** cec.EarcLink: one getEARCStatus read (TV 79) on "x50-hal", its value to status there. */
+    /** cec.EarcLink: one getEARCStatus read (TV 79) on "lumen-hal", its value to status there. */
     public static void earcStatus(java.util.function.IntConsumer status) {
         org.lumen.x50.projector.HalThread.earcStatus(status);
     }
 
-    /** cec.EarcLink: the calls of "x50-hal" wait for the vendor service themselves, no connect hook. */
+    /** cec.EarcLink: the calls of "lumen-hal" wait for the vendor service themselves, no connect hook. */
     public static void whenHalConnected(Runnable r) {
     }
 

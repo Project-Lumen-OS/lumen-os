@@ -9,7 +9,7 @@
 # pointer to the dump's partition folder, which this test's mount stub links read-only into the reader's mount point
 # (cp -al: the dump's own files, layout, symlinks and APEX files; a loop mount of an APEX payload is debugfs rdump);
 # /vendor/etc has a copy of the dump's audio policy; every allow-list target is a 0-byte placeholder or the GSI's own
-# stand-in. Each case: sys.z9x.blobs=ok, every allow-listed file bound with its allow-listed (or that firmware's alt=)
+# stand-in. Each case: sys.lumen.blobs=ok, every allow-listed file bound with its allow-listed (or that firmware's alt=)
 # sha256, sys.lumen.nui=ok where the model has the eye-protection pair, no stock mount left, no reader output, and no
 # file of the dump modified (find -newer). Plus refusals on real data: the Z9X image on an HB dump (not its model), the
 # HB settings on a Z9X dump (no flat VNDK APEX there: the VNDK lib stays out, fail closed).
@@ -68,8 +68,8 @@ real() {
   CASE=$1; CFAIL=0; mdl=$2; fs=$3; sysroot=$4; conf=$5; allow=$6; inimg=$7
   T=$W/$CASE; R=$T/root
   if [ ! -d "$fs" ]; then echo "skip $CASE (no $fs)"; return 1; fi
-  mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt" "$R/vendor/etc"
-  cp "$conf" "$R/system/etc/z9x/blobs.conf"; cp "$allow" "$R/system/etc/z9x/$inimg"
+  mkdir -p "$R/system/etc/lumen" "$R/dev/block/mapper" "$R/mnt" "$R/vendor/etc"
+  cp "$conf" "$R/system/etc/lumen/blobs.conf"; cp "$allow" "$R/system/etc/lumen/$inimg"
   echo "dump $sysroot" > "$R/dev/block/mapper/system_a"
   [ -d "$fs/system_ext" ] && echo "dump $fs/system_ext" > "$R/dev/block/mapper/system_ext_a"
   [ -d "$fs/product" ] && echo "dump $fs/product" > "$R/dev/block/mapper/product_a"
@@ -88,7 +88,7 @@ real() {
   env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$READER" > "$T/out" 2>&1
   [ ! -s "$T/out" ] || fail "reader output: $(cat "$T/out")"
   [ ! -s "$T/fsmounts" ] || fail "still mounted: $(cat "$T/fsmounts")"
-  [ ! -e "$R/mnt/z9x_stock" ] || fail "the stock scratch folder is left"
+  [ ! -e "$R/mnt/lumen_stock" ] || fail "the stock scratch folder is left"
   awk '$2 !~ /(^|,)ro(,|$)/' "$T/fsmounts.log" | grep . && fail "a stock mount was not read-only"
   ch=$(find "$fs" -newer "$T/before" -print 2>/dev/null | head -n 3)
   [ -z "$ch" ] || fail "dump files modified: $ch"
@@ -121,39 +121,39 @@ HBM=$(desc_text "$G/devices/g0130/device.conf" | sed -n 's/^models=//p')
 for v in v61519 v61558 v61562; do
   fs=$D/g0082_mt9952/official/$v/fs
   if real "z9x_$v" G0082 "$fs" "$fs/system" "$Z9XC" "$Z9XA" blobs_allow.txt; then
-    expect_prop sys.z9x.blobs ok; expect_prop sys.z9x.blobs.src stock_a; expect_prop sys.lumen.nui ""; expect_all_bound; end
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.blobs.src stock_a; expect_prop sys.lumen.nui ""; expect_all_bound; end
   fi
 done
 for hb in g0130_mt9660:G0130 g0148_mt9660:G0148; do
   fs=$D/${hb%%:*}/work/fs
   if MODELS=$HBM real "hb_${hb%%:*}" "${hb#*:}" "$fs" "$fs/system" "$HBC" "$HBA" blobs_allow.txt; then
-    expect_prop sys.z9x.blobs ok; expect_prop sys.z9x.blobs.src stock_a; expect_all_bound; end
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.blobs.src stock_a; expect_all_bound; end
   fi
 done
 fs=$D/g0111_mt9681/work/fs
 if real x50_g0111 G0111 "$fs" "$fs/system_root" "$X50C" "$X50A" x50_blobs_allow.txt; then
-  expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_all_bound; end
+  expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_all_bound; end
 fi
 fs=$D/g0155_mt9681/work/fs
 if real rs30_g0155 G0155 "$fs" "$fs/system" "$X50C" "$RS30A" x50_blobs_allow.txt; then
-  expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_all_bound; end
+  expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_all_bound; end
 fi
 for v in v1299 v1254; do
   fs=$D/h0062_mt9681/official/$v/fs
   if real "titan_$v" H0062 "$fs" "$fs/system" "$X50C" "$X50A" x50_blobs_allow.txt; then
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_all_bound; end
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_all_bound; end
   fi
 done
 # refusals on real data
 fs=$D/g0148_mt9660/work/fs
 if MODELS=G0082 real z9x_image_on_hb G0148 "$fs" "$fs/system" "$Z9XC" "$Z9XA" blobs_allow.txt; then
-  expect_prop sys.z9x.blobs missing; [ ! -s "$T/binds" ] || fail "bound: $(cat "$T/binds")"
+  expect_prop sys.lumen.blobs missing; [ ! -s "$T/binds" ] || fail "bound: $(cat "$T/binds")"
   [ ! -s "$T/fsmounts.log" ] || fail "stock mounted"; end
 fi
 fs=$D/g0082_mt9952/official/v61562/fs
 if MODELS=G0082 real hb_conf_on_z9x G0082 "$fs" "$fs/system" "$HBC" "$HBA" blobs_allow.txt; then
   # the HB's VNDK v33 lib is not on a Z9X and its audio policy rules do not match the Z9X file: nothing bound
-  expect_prop sys.z9x.blobs missing:lib/hb_vndk33/libstagefright_foundation.so; [ ! -s "$T/binds" ] || fail "bound: $(cat "$T/binds")"; end
+  expect_prop sys.lumen.blobs missing:lib/hb_vndk33/libstagefright_foundation.so; [ ! -s "$T/binds" ] || fail "bound: $(cat "$T/binds")"; end
 fi
 echo "blobs_stock_real_test: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

@@ -154,6 +154,23 @@ expect p2_parcel_in_kstpoint 1
 reported p2_parcel_in_kstpoint 'rule 1: src/org/lumen/projector/hal/KstPoint.java:.*: Parcel outside the transport file'
 
 copy
+mkdir -p "$W/app/src/org/lumen/core/android"
+printf 'package org.lumen.core.android;\nfinal class CoreDeaths {\n    static boolean alive(android.os.IBinder b) { return b.isBinderAlive(); }\n}\n' \
+  > "$W/app/src/org/lumen/core/android/CoreDeaths.java"
+expect p1_core_token_named 0
+cp "$W/app/src/org/lumen/core/android/CoreDeaths.java" "$W/app/src/org/lumen/core/android/Other.java"
+sed -i.bak 's/class CoreDeaths/class Other/' "$W/app/src/org/lumen/core/android/Other.java" && rm -f "$W/app/src/org/lumen/core/android/Other.java.bak"
+expect p1_ibinder_beside_the_core_tokens 1
+reported p1_ibinder_beside_the_core_tokens 'rule 1: src/org/lumen/core/android/Other.java:.*: IBinder outside the transport file'
+
+copy
+mkdir -p "$W/app/src/org/lumen/core/android"
+printf 'package org.lumen.core.android;\nfinal class CoreDeaths {\n    static void poke(android.os.IBinder b) throws Exception { b.transact(1, null, null, 0); }\n}\n' \
+  > "$W/app/src/org/lumen/core/android/CoreDeaths.java"
+expect p1_core_token_transacts 1
+reported p1_core_token_transacts "rule 1: '.transact(' must be in exactly one file"
+
+copy
 edit src/org/lumen/hal/AidlTransport.java 'b.transact(c.code(), data, reply, 0)' 'b.transact(33, data, reply, 0)'
 expect p2_raw_integer_code 1
 reported p2_raw_integer_code 'rule 1: .*found .33.'

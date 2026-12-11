@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">Baixa latência</string>
     <string name="game_hfr_consoles">120 Hz para consoles</string>
     <string name="game_unavailable">As configurações de jogo não estão disponíveis nesta entrada</string>
+    <string name="game_picture_lag">Neste modo de imagem o processamento de jogo está desligado, por isso o atraso de entrada é maior. Para o menor atraso, escolha uma imagem de jogo no menu de jogo.</string>
 </resources>

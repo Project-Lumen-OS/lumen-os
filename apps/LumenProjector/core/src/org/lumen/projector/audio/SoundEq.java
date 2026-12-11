@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * speaker only (BT / ARC / USB outputs do not pass this block).
  *
  * State: per sound mode (AI, Movie, Music, Sports, Karaoke = the 62 value), device-protected prefs
- * "z9x_eq": the chosen preset (Flat / Bass / Voice / Night / Custom) and the user's custom curve.
+ * "lumen_eq": the chosen preset (Flat / Bass / Voice / Night / Custom) and the user's custom curve.
  * Flat = PEQ bypassed (51(false)).
  *
  * Apply (HAL thread, idempotent): re-read 43 / 26 / 62; DTS or unknown -> nothing. Flat -> 51(false)
@@ -63,11 +63,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * rewrites the DSP coefficients and may click during playback). Never IGmpf 48 SetPreScale (it goes
  * through SetVolumeDb) or 46/47 DRC; MTK AIAQ untouched.
  *
- * Threads: HAL calls on "z9x-hal" (Hal.run / runDelayed); timers on "z9x-eq". Never throws.
+ * Threads: HAL calls on "lumen-hal" (Hal.run / runDelayed); timers on "lumen-eq". Never throws.
  */
 public final class SoundEq {
     private static final String TAG = "LumenEq";
-    private static final String PREFS = "z9x_eq";
+    private static final String PREFS = "lumen_eq";
     private static final String PROP_EFFECT_PROCESS = "vendor.xgimi.audio.current.effect_process";
 
     /** Unused bands 8..13: 0 dB at 1 kHz, Q 1.0 (peq_spec.json unused_bands_8_13). */
@@ -112,10 +112,10 @@ public final class SoundEq {
         try {
             sInstalled = true;
             sApp = ctx.getApplicationContext();
-            HandlerThread t = new HandlerThread("z9x-eq");
+            HandlerThread t = new HandlerThread("lumen-eq");
             t.start();
             sH = new Handler(t.getLooper());
-            Hal.addConnectedListener(() -> {                       // "z9x-hal" thread
+            Hal.addConnectedListener(() -> {                       // "lumen-hal" thread
                 if (++sConnects > 1) {
                     sOnByUs = false;                               // gmpf_main restarted: struct zeroed, PEQ state unknown
                     sLastWire = null;

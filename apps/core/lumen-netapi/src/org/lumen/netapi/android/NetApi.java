@@ -6,8 +6,13 @@ import android.content.SharedPreferences;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.util.Log;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import org.lumen.netapi.HttpServer;
 import org.lumen.netapi.Pairing;
@@ -17,13 +22,15 @@ import org.lumen.netapi.Router;
 /**
  * The network control API on Android: off until the user turns on the menu row
  * "Network control (beta)"; then the HTTP server on port 8070 and the mDNS service _lumen._tcp. Turning it off stops
- * both and forgets every paired client. Started once from the projector app's process, next to the phone remote.
+ * both and forgets every paired client. The server also hands out its own documentation (http://<projector>:8070/docs,
+ * the files of assets/lumen_netapi/). Started once from the projector app's process, next to the phone remote.
  * Main thread for {@link #start} and {@link #set}; never throws into the app.
  */
 public final class NetApi {
     private static final String TAG = "LumenNetApi";
     static final String PREFS = "lumen_netapi", KEY_ON = "on";
     static final String SERVICE_TYPE = "_lumen._tcp";
+    static final String ASSETS = "lumen_netapi/";
 
     private static Context sApp;
     private static Supplier<Projector> sProjector;
@@ -80,7 +87,7 @@ public final class NetApi {
     private static void up() {
         if (sServer != null) return;
         Projector p = sProjector.get();
-        HttpServer s = new HttpServer(new Router(p, pairing(sApp)), HttpServer.PORT, (what, t) -> Log.w(TAG, what, t));
+        HttpServer s = new HttpServer(new Router(p, pairing(sApp), pages(sApp)), HttpServer.PORT, (what, t) -> Log.w(TAG, what, t));
         sServer = s;
         Map<String, String> info = p.info();
         Thread t = new Thread(() -> {
@@ -131,6 +138,24 @@ public final class NetApi {
         };
         sNsd = l;
         nsd.registerService(si, NsdManager.PROTOCOL_DNS_SD, l);
+    }
+
+    /** The documentation files of the app's assets, read once each; null for a file the app does not have. */
+    private static Router.Pages pages(Context c) {
+        Map<String, String> read = new ConcurrentHashMap<>();
+        return name -> read.computeIfAbsent(name, n -> asset(c, ASSETS + n));
+    }
+
+    private static String asset(Context c, String path) {
+        try (InputStream in = c.getAssets().open(path)) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
+            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            Log.w(TAG, "asset " + path + ": " + e);
+            return null;
+        }
     }
 
     private static Pairing pairing(Context c) {

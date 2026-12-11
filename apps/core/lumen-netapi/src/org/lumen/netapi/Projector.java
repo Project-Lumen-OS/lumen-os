@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.netapi;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What the network API may ask of the projector: the engines the remote and the menu already use (the menu's own
@@ -114,5 +116,68 @@ public interface Projector {
     /** Shows a short notice on the projector: {@link #NOTICE_PAIR_CODE} or {@link #NOTICE_PAIRED} with its text. */
     void notice(String what, String arg);
 
-    String NOTICE_PAIR_CODE = "pair_code", NOTICE_PAIRED = "paired";
+    /** {@link #NOTICE_PAIRED_LINK}: a client paired whose token is also taken in the address (?token=). */
+    String NOTICE_PAIR_CODE = "pair_code", NOTICE_PAIRED = "paired", NOTICE_PAIRED_LINK = "paired_link";
+
+    // ------------------------------------------------------------------ stored lens positions (the stock lens memory)
+
+    /** One stored lens position: the vendor's id and the name the user gave it. */
+    final class LensSlot {
+        public final int id;
+        public final String name;
+
+        public LensSlot(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+    }
+
+    /** The stored lens positions in the vendor's order, the one the lens stands on (-1: none) and a move running. */
+    final class LensMemory {
+        public final List<LensSlot> slots;
+        public final int current;
+        public final boolean moving;
+
+        public LensMemory(List<LensSlot> slots, int current, boolean moving) {
+            this.slots = slots;
+            this.current = current;
+            this.moving = moving;
+        }
+    }
+
+    /**
+     * True where this unit keeps stored lens positions that {@link #lensRecall} moves to without opening a screen (its
+     * stock lens memory list). Cheap. False: no lens memory endpoint but the screen of {@code zoom.memory}.
+     */
+    default boolean hasLensMemory() { return false; }
+
+    /** The stored lens positions as the projector's own list reads them; null when they could not be read now. */
+    default LensMemory lensMemory() { return null; }
+
+    /** Why no lens move may start now (a lens, keystone or focus screen holds the motors), or null. */
+    default String lensBusy() { return null; }
+
+    /**
+     * Moves the lens to the stored position {@code id} exactly as OK on that row of the projector's own list does, and
+     * blocks until the vendor answered (the motors stopped, then one autofocus pass): several seconds.
+     */
+    default Outcome lensRecall(int id) { return Outcome.FAILED; }
+
+    // ------------------------------------------------------------------ lens steps (one call moves a motor)
+
+    /** The motors of {@link #lensMotors}: the focus, the optical zoom, the lens shift. */
+    String FOCUS = "focus", ZOOM = "zoom", SHIFT = "shift";
+
+    /**
+     * The lens motors this unit moves by steps without its screen ({@link #FOCUS}, {@link #ZOOM}, {@link #SHIFT}),
+     * empty where none. Cheap.
+     */
+    default Set<String> lensMotors() { return Collections.emptySet(); }
+
+    /**
+     * Moves {@code motor} {@code steps} steps towards {@code dir} (focus: near, far; zoom: bigger, smaller; shift: up,
+     * down, left, right) with the vendor calls one short press on its screen sends, and blocks until the motor stopped:
+     * DONE, refused {@code at_end} at the end of travel, {@code lens_moving} while another move runs, FAILED.
+     */
+    default Outcome lensStep(String motor, String dir, int steps) { return Outcome.FAILED; }
 }

@@ -4,10 +4,10 @@
 # background oneshot service (after early-boot), so it can never block init.
 # mksh + toybox only: no bashisms, and no number above 2^31 in $(( )) (mksh arithmetic is 32-bit).
 #
-# v6.1/v6.2: PASSIVE. It only writes log files: /data/misc/z9x_diag (fallback /dev/z9x_diag) and
+# v6.1/v6.2: PASSIVE. It only writes log files: /data/misc/lumen_diag (fallback /dev/lumen_diag) and
 # <USB stick>/z9x_diag_logs/ ONLY on a stick that already has that folder (the user created it on
-# purpose) or with the developer prop persist.z9x.diag_usb=1 (default unset: no stick is ever written).
-# It never calls setprop (v6's persist.z9x.lastboot / strike kill-switch bookkeeping is gone with
+# purpose) or with the developer prop persist.lumen.diag_usb=1 (default unset: no stick is ever written).
+# It never calls setprop (v6's persist.lumen.lastboot / strike kill-switch bookkeeping is gone with
 # z9x_features.rc), never stops/restarts any service and has no effect on behaviour. Vendor files
 # are only read. Files are group "log" readable (adb shell is in AID_LOG): adb pull works without root.
 #
@@ -17,7 +17,7 @@
 # gmpf_main, libporting PlatformPanel::setLedOn) AND the gmpf_main pid never changed, held for 90 s
 # after boot_completed. gmpf_main restarts / downtime are logged to events.txt (the vendor DrvWdt
 # reboots ~11 s after a restart). Logging stops once the boot is healthy and the window has passed
-# (default 15 min from logger start, persist.z9x.diag.minutes overrides; 60 min if never healthy);
+# (default 15 min from logger start, persist.lumen.diag.minutes overrides; 60 min if never healthy);
 # then the script exits.
 # logcat capture silences the XGIMI spam tags Motion_det_ctl and XGIMI_PERCEPTION_DEBUG.
 #
@@ -29,7 +29,7 @@
 #    normal reboots included, and only AC loss clears it, so it says nothing about a self-reset.
 #  - power watch for the whole boot (also after the 15 min log window, then every 5 s and nothing
 #    else): a change of the display state (debug.tracing.screen_state), of the lamp
-#    (vendor.xgimi.ledOn) or of the Projector app's saved power state (pw_state in its z9x_power.xml,
+#    (vendor.xgimi.ledOn) or of the Projector app's saved power state (pw_state in its lumen_power.xml,
 #    read-only) gives a "power:" line in history.txt (awake / standby = display on + lamp off or app
 #    standby / sleep = display off) with /sys/power/suspend_stats, and ~6 s later a capture
 #    boot.N/wake_<HHMMSS>_<state>.txt: suspend_stats, wakeup reasons, active /sys/power/wake_lock,
@@ -44,7 +44,7 @@
 #    that gmpf's lamp-off path does more than the LED. A sleep (display off) is expected to count > 0.
 #  - review 6.5: if the previous boot's pmsg tail shows the vendor PowerHAL suspend (gmpf_suspend)
 #    although the Projector app's last saved state was not 'off' (our power-off) and
-#    persist.z9x.allow_str is 0 (Lumen OS 1.0: STR is allowed unless the kill switch is set to 0, so
+#    persist.lumen.allow_str is 0 (Lumen OS 1.0: STR is allowed unless the kill switch is set to 0, so
 #    only then is z9x_no_str held), a "!!! ... vendor suspend" line goes to
 #    history.txt: something reached STR on its own (no vendor userspace caller of the libmi3
 #    /sys/power/state writers MI_PM_FastStandby / MI_PM_RtcWakeUp is known; see lumen_always_on.rc).
@@ -52,8 +52,8 @@
 # R is empty on the device (init gives services a clean environment); the stub test harness sets it.
 R=${Z9X_DIAG_ROOT:-}
 umask 022
-D=$R/data/misc/z9x_diag
-WINDOW_MIN=$(getprop persist.z9x.diag.minutes)
+D=$R/data/misc/lumen_diag
+WINDOW_MIN=$(getprop persist.lumen.diag.minutes)
 case "$WINDOW_MIN" in ''|*[!0-9]*) WINDOW_MIN=15 ;; esac
 FAIL_MAX_MIN=60
 LOGCAT_KB=1024
@@ -90,7 +90,7 @@ sstats_short() {
 }
 
 mkdir -p $D 2>/dev/null
-if ! touch $D/.w 2>/dev/null; then D=$R/dev/z9x_diag; mkdir -p $D; fi
+if ! touch $D/.w 2>/dev/null; then D=$R/dev/lumen_diag; mkdir -p $D; fi
 rm -f $D/.w
 
 # ---- rotate (keep 6 boots; Lumen OS 1.0.4: 3 were too few, two quick restarts pushed out the boot of a problem) ----
@@ -104,7 +104,7 @@ n=$((n + 1))
 echo $n > $D/bootcount
 echo $n > $B/bootcount
 BOOTID=$(cat $R/proc/sys/kernel/random/boot_id 2>/dev/null)
-FEAT="z9x=$(gp ro.z9x.version) feat=$(gp sys.z9x.feat) clickcurve=$(gp ro.z9x.clickcurve)"
+FEAT="z9x=$(gp ro.lumen.version) feat=$(gp sys.lumen.feat) clickcurve=$(gp ro.lumen.clickcurve)"
 
 # ---- header ----
 {
@@ -112,9 +112,9 @@ FEAT="z9x=$(gp ro.z9x.version) feat=$(gp sys.z9x.feat) clickcurve=$(gp ro.z9x.cl
   echo "boot_id=$BOOTID"
   echo "start_uptime=$(cut -d' ' -f1 $R/proc/uptime)"
   echo "date=$(date)"
-  for p in ro.build.fingerprint ro.lineage.version ro.z9x.version ro.vendor.build.version.incremental \
+  for p in ro.build.fingerprint ro.lineage.version ro.lumen.version ro.vendor.build.version.incremental \
            ro.boot.bootreason ro.boot.slot_suffix persist.sys.boot.reason sys.boot.reason \
-           sys.z9x.feat ro.z9x.clickcurve persist.z9x.firstrun persist.sys.locale \
+           sys.lumen.feat ro.lumen.clickcurve persist.lumen.firstrun persist.sys.locale \
            bluetooth.core.gap.le.privacy.enabled ro.audio.flinger_standbytime_ms \
            ro.vendor.xgimi.watchdog.magic init.svc.gmpf_main init.svc_debug_pid.gmpf_main \
            ro.boottime.gmpf_main ro.boottime.gmpfHw; do
@@ -179,12 +179,12 @@ timeout 20 logcat -L -b all -d -v threadtime > $B/prev_logcat_pmsg.txt 2>&1
 # review 6.5: vendor suspend in the previous boot although STR was blocked and we did not power off.
 # The Projector app has not started yet ('on boot'), so its prefs still hold the previous boot's
 # last power state (read-only).
-prev_app=$(grep -o '"pw_state">[a-z]*' $R/data/data/org.lumen.projector/shared_prefs/z9x_power.xml 2>/dev/null | head -n 1)
+prev_app=$(grep -o '"pw_state">[a-z]*' $R/data/data/org.lumen.projector/shared_prefs/lumen_power.xml 2>/dev/null | head -n 1)
 prev_app=${prev_app##*>}
 if grep -aq 'gmpf_suspend' $B/prev_logcat_pmsg.txt 2>/dev/null; then
   if [ "$prev_app" = off ]; then
     echo "previous boot: vendor PowerHAL gmpf_suspend at our power-off (app state off): expected" >> $B/prev_summary.txt
-  elif [ "$(gp persist.z9x.allow_str)" = 0 ]; then
+  elif [ "$(gp persist.lumen.allow_str)" = 0 ]; then
     echo "$(date +%Y%m%d-%H%M%S) !!! boot#$n previous boot reached the vendor suspend path (PowerHAL gmpf_suspend) with STR blocked (z9x_no_str) and app state '${prev_app:--}', not our power-off: a vendor path suspended on its own" >> $D/history.txt
   fi
 fi
@@ -234,11 +234,11 @@ tombs() {
 # XGIMI firmware rescue stick). Every write stays inside <stick>/z9x_diag_logs/.
 # Opt-in (the logs hold the serial, account names, Wi-Fi SSIDs, URLs): a stick is
 # used only when it ALREADY has a z9x_diag_logs/ folder (made by the user on purpose), or, for a
-# developer, with persist.z9x.diag_usb=1 (then the folder is created). A stick plugged in to play a
+# developer, with persist.lumen.diag_usb=1 (then the folder is created). A stick plugged in to play a
 # film, or any other stick, is never written.
 usb_copy() {
   mp=""
-  usb_dev=$(gp persist.z9x.diag_usb)
+  usb_dev=$(gp persist.lumen.diag_usb)
   for m in $R/mnt/media_rw/*; do
     [ -d "$m" ] || continue
     if [ ! -d "$m/z9x_diag_logs" ]; then
@@ -250,7 +250,7 @@ usb_copy() {
     mp=$m; break
   done
   if [ -z "$mp" ]; then
-    echo "$LASTUP usb $1: no USB stick with a z9x_diag_logs folder (opt-in; persist.z9x.diag_usb=$usb_dev)" >> $B/events.txt
+    echo "$LASTUP usb $1: no USB stick with a z9x_diag_logs folder (opt-in; persist.lumen.diag_usb=$usb_dev)" >> $B/events.txt
     return 1
   fi
   dst=$mp/z9x_diag_logs/$(gp ro.serialno)
@@ -287,7 +287,7 @@ ss_get() {
 }
 # power state the Projector app last saved (StandbyController marker: active / standby / sleep / off);
 # read-only, the app's prefs file (root can read it)
-APPPREFS=$R/data/data/org.lumen.projector/shared_prefs/z9x_power.xml
+APPPREFS=$R/data/data/org.lumen.projector/shared_prefs/lumen_power.xml
 app_state() {
   a=$(grep -o '"pw_state">[a-z]*' $APPPREFS 2>/dev/null | head -n 1)
   a=${a##*>}
@@ -301,7 +301,7 @@ pcap() {
   {
     echo "== $(date) uptime=$(cut -d' ' -f1 $R/proc/uptime) $1"
     echo "== app power state: $(app_state) ($(grep -o '"pw_reason">[^<]*' $APPPREFS 2>/dev/null | head -n 1 | cut -d'>' -f2))"
-    echo "== props: screen_state=$(gv debug.tracing.screen_state) brightness=$(gv debug.tracing.screen_brightness) ledOn=$(gv vendor.xgimi.ledOn) xgimi.str=$(gv sys.xgimi.str) allow_str=$(gv persist.z9x.allow_str) boot_reason=$(gv sys.z9x.boot_reason)"
+    echo "== props: screen_state=$(gv debug.tracing.screen_state) brightness=$(gv debug.tracing.screen_brightness) ledOn=$(gv vendor.xgimi.ledOn) xgimi.str=$(gv sys.xgimi.str) allow_str=$(gv persist.lumen.allow_str) boot_reason=$(gv sys.lumen.boot_reason)"
     echo "== suspend_stats:$(sstats)"
     echo "== wakeup: mtk_pm=$(timeout 1 cat $R/sys/mtk_pm/wakeup_reason/name 2>&1 | tr -d '\n') pm_wakeup_irq=$(timeout 1 cat $R/sys/power/pm_wakeup_irq 2>&1 | tr -d '\n') last_resume_reason=$(timeout 1 cat $R/sys/kernel/wakeup_reasons/last_resume_reason 2>&1 | tr '\n' ' ')"
     echo "== /sys/power/wake_lock: $(timeout 1 cat $R/sys/power/wake_lock 2>&1)"

@@ -47,7 +47,7 @@ public final class LensMemoryActivity extends android.app.Activity {
     private static final Handler H;
 
     static {
-        HandlerThread t = new HandlerThread("x50-lensmem-hal");
+        HandlerThread t = new HandlerThread("lumen-lensmem-hal");
         t.start();
         H = new Handler(t.getLooper());
     }

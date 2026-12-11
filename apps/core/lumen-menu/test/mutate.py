@@ -51,6 +51,7 @@ MUTANTS = [
     # ---- a power press during the start does nothing (BootKeys, report LR-P2ZK15)
     ("boot keys: the animation ignored", S + "BootKeys.java", '        if ("running".equals(bootanim)) return "boot animation running";\n', ""),
     ("boot keys: the start complete ignored", S + "BootKeys.java", '        if (!"1".equals(bootCompleted)) return "start not complete";\n', ""),
+    ("boot keys: the user unlock ignored", S + "BootKeys.java", '        if (!userUnlocked) return "start not complete (user not unlocked)";\n', ""),
     ("boot keys: start complete read as 0", S + "BootKeys.java", '!"1".equals(bootCompleted)', '"0".equals(bootCompleted)'),
     ("boot keys: another start property", S + "BootKeys.java", '"sys.boot_completed";', '"dev.bootcomplete";'),
     ("boot keys: another animation property", S + "BootKeys.java", '"init.svc.bootanim";', '"service.bootanim.exit";'),
@@ -333,6 +334,18 @@ MUTANTS = [
     ("hotspot: a refused text saved", "src/org/lumen/projector/panel/TextEditActivity.java", "        if (problem != 0) {", "        if (false) {"),
     ("module rows: the focus picture left to the adapter", S + "MenuSpec.java",
      "EnumSet.of(FeatureId.FOCUS_GUIDE));", "EnumSet.noneOf(FeatureId.class));"),
+    # ---- the step of the four-corner keystone screens (KeystoneStep, keystone-fine-1211: two stacked TITANs, AVS)
+    ("keystone step: pixel step is 2", S + "KeystoneStep.java", "PIXEL = 1.0f;", "PIXEL = 2.0f;"),
+    ("keystone step: stock x default", S + "KeystoneStep.java", "STOCK_X = 6.0f", "STOCK_X = 6.5f"),
+    ("keystone step: stock y default", S + "KeystoneStep.java", "STOCK_Y = 3.375f", "STOCK_Y = 3.0f"),
+    ("keystone step: a screen opens in pixel steps", S + "KeystoneStep.java", "    private boolean pixel;\n", "    private boolean pixel = true;\n"),
+    ("keystone step: toggle never switches back", S + "KeystoneStep.java", "        pixel = !pixel;\n", "        pixel = true;\n"),
+    ("keystone step: pixel steps keep the stock y", S + "KeystoneStep.java", "return pixel ? PIXEL : stockY;", "return stockY;"),
+    ("keystone step: the feature y key read for x", S + "KeystoneStep.java", "value(featureXml, KEY_X, STOCK_X)", "value(featureXml, KEY_Y, STOCK_X)"),
+    ("keystone step: a commented line read", S + "KeystoneStep.java", ' || line.trim().startsWith("<!--")', ""),
+    ("keystone step: a zero step taken", S + "KeystoneStep.java", "return f > 0f && !Float.isInfinite(f) ? f : def;", "return f;"),
+    ("keystone step: a bad number is a zero step", S + "KeystoneStep.java", "            } catch (NumberFormatException ex) {\n                return def;", "            } catch (NumberFormatException ex) {\n                return 0.5f;"),
+    ("keystone step: key matched without its closing quote", S + "KeystoneStep.java", 'String k = "key=\\"" + key + "\\"";', 'String k = "key=\\"" + key;'),
     # ---- a stepped choice the device refused (ChoiceStep, HB output row 2026-11-14)
     ("choice step: a refused step stays", S + "ChoiceStep.java", "return answer == ResultKind.REFUSED || ", "return "),
     ("choice step: a failed step stays", S + "ChoiceStep.java", "|| answer == ResultKind.FAILED ", ""),

@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">配對碼 %1$s。位址 %2$s</string>
     <string name="lumen_m_netapi_code_toast">網路控制配對碼：%1$s</string>
     <string name="lumen_m_netapi_paired">網路控制：已配對 %1$s</string>
+    <string name="lumen_m_netapi_paired_link">網路控制：已配對 %1$s，其權杖也可用於連結</string>
 </resources>

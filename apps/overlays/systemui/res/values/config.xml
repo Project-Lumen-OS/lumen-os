@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No background blur on the volume panel, on every model, as the stock volume panel of the projectors
+     (their SystemUI VolumeDialog: a type 2009 dialog, translucent, no blur anywhere in that SystemUI).
+     TvSystemUI turns it on (config_volumeDialogUseBackgroundBlur true, radius 31dp in values-land-television) and
+     VolumeDialogImpl sets that radius whether or not cross-window blur is on, so every frame of the panel sends a blur
+     region to SurfaceFlinger. SurfaceFlinger takes blur regions even when it cannot blur (no
+     ro.surface_flinger.supports_background_blur on our images) and then composes every layer under the panel on the GPU
+     (Output::findLayerRequestingBackgroundComposition): an app's video (MediaCodec, not a sideband stream, so not HDMI)
+     leaves the video plane while the panel is up and the picture blinks on each volume key (LR-PVFCD0: VK and
+     YouTube log "Invalid device requested composition type change: Client (1) -> Device (2)" for their video layer
+     every frame the panel shows, never otherwise). Off, the rows keep tv_volume_dialog_background: the same colour
+     (volume_dialog_background_color) and corners (dialogCornerRadius) the panel draws when blur is not available. -->
+<resources>
+    <bool name="config_volumeDialogUseBackgroundBlur">false</bool>
+</resources>

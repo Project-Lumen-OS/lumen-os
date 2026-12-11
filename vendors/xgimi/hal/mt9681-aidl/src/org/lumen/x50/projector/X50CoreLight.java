@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import org.lumen.core.LightGovernor;
+
+/**
+ * The MT9681 family's light under Lumen Core (lumen-core LightGovernor): the stock
+ * calls the family already makes, nothing new. Dim: DisplayManager 116 setUserLumensModeAndLevel with bSave 0 (runtime
+ * only; X50DynamicLight.Light, ebl-1207 the design notes), the user's own level (DM 7) as the ceiling, back with the same
+ * call at that level. Off and on: picture mute DisplayManager 27 setScreenOnOff (X50LampOff.blackFrameLight), never the
+ * eye-protection blank, never while the user's own Turn off screen holds the light. Pause: HDR, 3D, game mode, the light
+ * off, the vendor's own dynamic black on (X50DynamicLight.Light.paused).
+ */
+final class X50CoreLight implements LightGovernor.Hal {
+    /** The light off and on of picture mute, and the user's own Turn off screen. */
+    interface Off {
+        void off() throws Exception;
+
+        void on() throws Exception;
+
+        boolean userOff();
+    }
+
+    /**
+     * Core's limits on every MT9681 model (the design notes "Safety"): floor 0 = the unit's calibrated lowest step (the stock
+     * dynamic black drives the lasers to 5 % and off, no harm found); one dim per 80 ms (a module's own pace is 100 ms,
+     * each write is a DLPC current write over I2C); an off at least 40 ms after the last on (the black frame rule needs
+     * 3 frames of 16 ms); a holder silent for 1.5 s gets its light back (the old watchdog); the user's light read every 2 s.
+     */
+    static final LightGovernor.Limits LIMITS = new LightGovernor.Limits(0, 1000, 80, 40, 1500, 2000);
+
+    private final X50DynamicLight.Light dim;
+    private final Off off;
+
+    X50CoreLight(X50DynamicLight.Light dim, Off off) {
+        this.dim = dim;
+        this.off = off;
+    }
+
+    /** The light calls of the family's one HAL client (the app layer never names it). */
+    static DimHal dimHal() { return new Gmpf(); }
+
+    @Override public int user() throws Exception { return dim.user(); }
+
+    @Override public void dim(int permille) throws Exception { dim.set(permille); }
+
+    @Override public void back() throws Exception { dim.restore(); }
+
+    @Override public void off() throws Exception { off.off(); }
+
+    @Override public void on() throws Exception { off.on(); }
+
+    @Override public boolean userOff() { return off.userOff(); }
+
+    @Override public boolean paused() { return dim.paused(); }
+}

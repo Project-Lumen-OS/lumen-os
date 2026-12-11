@@ -11,7 +11,7 @@ new system/priv-app/LumenMiracast
 new system/product/usr/idc
 new system/etc/sysconfig/z9x.xml
 new system/product/usr/keylayout/Generic.kl
-new system/etc/z9x
+new system/etc/lumen
 new system/etc/init/lumen_ota_v1.rc
 new system/etc/init/lumen_rescue.rc
 new system/etc/permissions/privapp-permissions-z9xhome.xml
@@ -37,16 +37,14 @@ new system/etc/xgimi/lumen_nui_fifo.sh
 new system/etc/xgimi/lumen_bootinfo.sh
 new system/etc/init/lumen_diag.rc
 new system/etc/init/lumen_power.rc
-new system/etc/init/lumen_power_cec.rc
-new system/etc/xgimi/lumen_power_wake.sh
 new system/product/overlay/LumenFrameworkOverlay.apk
 new system/product/overlay/LumenLineagePlatformOverlay.apk
 new system/product/overlay/LumenTvSettingsOverlay.apk
 new system/etc/init/nativeui.rc
 new system/bin/nativeui
-new system/etc/z9x/lumen_uires.sh
+new system/etc/lumen/lumen_uires.sh
 new system/etc/init/lumen_blobs.rc
-new system/etc/init/z9x_gapps.rc
+new system/etc/init/lumen_gapps_addon.rc
 new system/system_ext/lib/libc2plugin_store.so
 new system/system_ext/lib64/libc2plugin_store.so
 new system/system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so

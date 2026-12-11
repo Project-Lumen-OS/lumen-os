@@ -43,27 +43,32 @@
 #   3502) and creates the SSAID state BEFORE it runs the upgrade (3105-3111): no NPE. The global
 #   table still gets every default from the database (migrateLegacySettingsLocked) and is written
 #   back as a normal (ABX) file. Only Global.DATABASE_CREATION_BUILDID is not recorded.
-#   The stub is written through ".." of the symlink: /data/system/z9x_settings_reset/../0 is
-#   /data/system/users/0 only while z9x_settings_reset is the symlink (first boot). On later boots
+#   The stub is written through ".." of the symlink: /data/system/lumen_settings_reset/../0 is
+#   /data/system/users/0 only while lumen_settings_reset is the symlink (first boot). On later boots
 #   it is /data/system/0, which does not exist, so write/chown/chmod fail with ENOENT and nothing
 #   is created. (init 'write' = open(O_CREAT|O_TRUNC|O_NOFOLLOW, 0600) as root, hence chown/chmod;
 #   O_NOFOLLOW only applies to the last component.)
+# A /data that ran an image before the round 2 rename (tools/rename/README.md "Compatibility") holds the marker under
+# its old name. The new marker is made through it: the parent "<old>/.." resolves only while the old marker is there
+# (mkdir fails harmlessly with ENOENT on a /data without it), so the reset below never runs a second time; the old
+# marker stays for an older image after a rollback. A path below /data/system gets no fscrypt policy of its own.
 on post-fs-data
-    symlink /data/system/users/0 /data/system/z9x_settings_reset
-    rm /data/system/z9x_settings_reset/settings_global.xml
-    rm /data/system/z9x_settings_reset/settings_global.xml.bak
-    rm /data/system/z9x_settings_reset/settings_global.xml.fallback
-    rm /data/system/z9x_settings_reset/settings_secure.xml
-    rm /data/system/z9x_settings_reset/settings_secure.xml.bak
-    rm /data/system/z9x_settings_reset/settings_secure.xml.fallback
-    rm /data/system/z9x_settings_reset/settings_system.xml
-    rm /data/system/z9x_settings_reset/settings_system.xml.bak
-    rm /data/system/z9x_settings_reset/settings_system.xml.fallback
-    write /data/system/z9x_settings_reset/../0/settings_global.xml "<settings version='-1' />"
-    chown system system /data/system/z9x_settings_reset/../0/settings_global.xml
-    chmod 0600 /data/system/z9x_settings_reset/../0/settings_global.xml
-    rm /data/system/z9x_settings_reset
-    mkdir /data/system/z9x_settings_reset 0700 system system
+    mkdir /data/system/z9x_settings_reset/../lumen_settings_reset 0700 system system   # lumen-compat(3.0)
+    symlink /data/system/users/0 /data/system/lumen_settings_reset
+    rm /data/system/lumen_settings_reset/settings_global.xml
+    rm /data/system/lumen_settings_reset/settings_global.xml.bak
+    rm /data/system/lumen_settings_reset/settings_global.xml.fallback
+    rm /data/system/lumen_settings_reset/settings_secure.xml
+    rm /data/system/lumen_settings_reset/settings_secure.xml.bak
+    rm /data/system/lumen_settings_reset/settings_secure.xml.fallback
+    rm /data/system/lumen_settings_reset/settings_system.xml
+    rm /data/system/lumen_settings_reset/settings_system.xml.bak
+    rm /data/system/lumen_settings_reset/settings_system.xml.fallback
+    write /data/system/lumen_settings_reset/../0/settings_global.xml "<settings version='-1' />"
+    chown system system /data/system/lumen_settings_reset/../0/settings_global.xml
+    chmod 0600 /data/system/lumen_settings_reset/../0/settings_global.xml
+    rm /data/system/lumen_settings_reset
+    mkdir /data/system/lumen_settings_reset 0700 system system
 
 # ---------------------------------------------------------------------------------------------
 # 2) Network policy reset, once per /data (V61_REQUIREMENTS item 11).
@@ -75,12 +80,14 @@ on post-fs-data
 # Own marker (not the settings marker), so this also runs once on a /data that already booted v6
 # (the v6 settings reset must not run again there). Same symlink trick: the symlink only succeeds
 # while nothing is at the marker path.
+# The marker of an image before the rename counts the same way (block 1).
 on post-fs-data
-    symlink /data/system /data/system/z9x_netpolicy_reset
-    rm /data/system/z9x_netpolicy_reset/netpolicy.xml
-    rm /data/system/z9x_netpolicy_reset/netpolicy.xml.bak
-    rm /data/system/z9x_netpolicy_reset
-    mkdir /data/system/z9x_netpolicy_reset 0700 system system
+    mkdir /data/system/z9x_netpolicy_reset/../lumen_netpolicy_reset 0700 system system   # lumen-compat(3.0)
+    symlink /data/system /data/system/lumen_netpolicy_reset
+    rm /data/system/lumen_netpolicy_reset/netpolicy.xml
+    rm /data/system/lumen_netpolicy_reset/netpolicy.xml.bak
+    rm /data/system/lumen_netpolicy_reset
+    mkdir /data/system/lumen_netpolicy_reset 0700 system system
 
 # ---------------------------------------------------------------------------------------------
 # 3) Language and time zone of stock data, once per /data.
@@ -90,10 +97,10 @@ on post-fs-data
 # props are already loaded at load_bpf_programs), so the one first-start setting of every Lumen image,
 # devices/_image/first_start_prop.txt at the end of /product/etc/build.prop, applies: English, the time
 # zone from the network (Lumen Setup), no fixed zone. No language or zone of its own here (owner
-# 2026-11-13). The user's later choice is kept because persist.z9x.firstrun (default 1 from
+# 2026-11-13). The user's later choice is kept because persist.lumen.firstrun (default 1 from
 # /system/build.prop) is then saved as 0. A /data that already ran Lumen has 0 and keeps its language
 # (see apps/V61_IMAGE_PLAN.md section 5).
-on load_bpf_programs && property:persist.z9x.firstrun=1
+on load_bpf_programs && property:persist.lumen.firstrun=1
     setprop persist.sys.locale ""
     setprop persist.sys.timezone ""
-    setprop persist.z9x.firstrun 0
+    setprop persist.lumen.firstrun 0

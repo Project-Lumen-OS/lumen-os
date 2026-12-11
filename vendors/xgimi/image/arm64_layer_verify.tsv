@@ -18,24 +18,25 @@
 # the folders, init files, scripts, lists, permissions and input layouts of the layer (arm64_layer.tsv, same order);
 # LineageOS's UI resolution rc is replaced by the tree's
 *	add	system/etc/xgimi	0:0	755	u:object_r:system_file:s0	/
-*	add	system/etc/z9x	0:0	755	u:object_r:system_file:s0	/
-*	add	system/etc/z9x/gapps	0:0	755	u:object_r:system_file:s0	/
-*	add	system/etc/z9x/gapps/sysconfig	0:0	755	u:object_r:system_file:s0	/
+*	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
+*	add	system/etc/lumen/gapps	0:0	755	u:object_r:system_file:s0	/
+*	add	system/etc/lumen/gapps/sysconfig	0:0	755	u:object_r:system_file:s0	/
 *	add	system/product/usr/idc	0:0	755	u:object_r:system_file:s0	/
 *	add	system/product/etc/default-permissions	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/init/xgimi_compat.rc	0:0	644	u:object_r:system_file:s0	lumen_compat.rc
+*	add	system/etc/empty_dir	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/init/lumen_adb_net.rc	0:0	644	u:object_r:system_file:s0	lumen_adb_net.rc
 *	add	system/etc/init/lumen_bootinfo.rc	0:0	644	u:object_r:system_file:s0	lumen_bootinfo.rc
 *	add	system/etc/init/lumen_diag.rc	0:0	644	u:object_r:system_file:s0	lumen_diag.rc
 *	add	system/etc/init/lumen_swappiness.rc	0:0	644	u:object_r:system_file:s0	lumen_swappiness.rc
 *	add	system/etc/init/lumen_trapezoid.rc	0:0	644	u:object_r:system_file:s0	lumen_trapezoid.rc
-*	add	system/etc/init/z9x_gapps.rc	0:0	644	u:object_r:system_file:s0	z9x_gapps.rc
+*	add	system/etc/init/lumen_gapps_addon.rc	0:0	644	u:object_r:system_file:s0	lumen_gapps_addon.rc
 *	add	system/etc/xgimi/lumen_bootinfo.sh	0:0	755	u:object_r:system_file:s0	lumen_bootinfo.sh
 *	add	system/etc/xgimi/lumen_diag.sh	0:0	755	u:object_r:system_file:s0	lumen_diag.sh
-*	add	system/etc/z9x/lumen_uires.sh	0:0	755	u:object_r:system_file:s0	lumen_uires.sh
+*	add	system/etc/lumen/lumen_uires.sh	0:0	755	u:object_r:system_file:s0	lumen_uires.sh
 *	replace	system/product/etc/init/init.lineage.atv.scaling.rc	init.lineage.atv.scaling.rc
-*	add	system/etc/z9x/gapps_allow.txt	0:0	644	u:object_r:system_file:s0	gapps_allow.txt
-*	add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	0:0	644	u:object_r:system_file:s0	z9x-gapps-sysconfig.xml
+*	add	system/etc/lumen/gapps_allow.txt	0:0	644	u:object_r:system_file:s0	gapps_allow.txt
+*	add	system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	0:0	644	u:object_r:system_file:s0	lumen-gapps-addon-sysconfig.xml
 *	add	system/etc/permissions/privapp-permissions-z9xhome.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-home.xml
 *	add	system/etc/permissions/privapp-permissions-z9xsetup.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-setup.xml
 *	add	system/product/etc/default-permissions/z9x-home.xml	0:0	644	u:object_r:system_file:s0	home-default-permissions.xml
@@ -64,3 +65,6 @@
 *	add	system/product/usr/idc/Vendor_26e3_Product_af02.idc	0:0	644	u:object_r:system_file:s0	Vendor_26e3_Product_af02.idc
 *	add	system/etc/init/lumen_always_on.rc	0:0	644	u:object_r:system_file:s0	always_on.rc
 *	add	system/etc/sysconfig/z9x.xml	0:0	644	u:object_r:system_file:s0	sysconfig-nogms.xml
+# the CEC wake is the vendor's alone (its setCecWakeUp / getWakeUpSource, as on stock): no Lumen rc writes the PM wake
+# source cec0 and no root helper reads the wake reason
+*	absent	the removed CEC wake file @0@ is in the image	system/etc/init/lumen_power_cec.rc	system/etc/xgimi/lumen_power_wake.sh

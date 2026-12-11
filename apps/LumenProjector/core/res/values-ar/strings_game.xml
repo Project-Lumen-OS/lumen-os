@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">زمن استجابة منخفض</string>
     <string name="game_hfr_consoles">120 هرتز لأجهزة الألعاب</string>
     <string name="game_unavailable">إعدادات الألعاب غير متاحة على هذا الإدخال</string>
+    <string name="game_picture_lag">المعالجة الخاصة بالألعاب متوقفة في وضع الصورة هذا، لذا يكون تأخر الإدخال أعلى. لأقل تأخر، اختر صورة ألعاب من قائمة اللعب.</string>
 </resources>

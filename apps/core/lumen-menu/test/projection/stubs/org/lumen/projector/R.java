@@ -12,6 +12,7 @@ public final class R {
                 lumen_corner_keys_more = 104, lumen_corner_tl = 105, lumen_corner_tr = 106, lumen_corner_br = 107,
                 lumen_corner_bl = 108, lumen_qpd_tip_focus_guide_front = 109, lumen_qpd_tip_focus_guide = 110,
                 lumen_qpd_tip_dynamic_light = 111, lumen_m_dynamic_light = 112, lumen_m_dl_subtle = 113,
-                lumen_m_dl_aggressive = 114, lumen_m_dl_deep = 115;
+                lumen_m_dl_aggressive = 114, lumen_m_dl_deep = 115, lumen_corner_step_standard = 116,
+                lumen_corner_step_pixel = 117, lumen_corner_keys_pixel_ok = 118, lumen_corner_keys_pixel_gear = 119;
     }
 }

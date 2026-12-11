@@ -140,11 +140,13 @@ public final class KeyToolsTest {
         @Override protected void onDismissed() { dismissed++; }
     }
 
-    /** The fine corner adjustment: a tool panel whose MENU switches the view. */
+    /** The fine corner adjustment: a tool panel whose MENU switches the view, the held gear its pixel steps. */
     static final class CornerPanel extends TestPanel {
-        int view;
+        int view, held;
 
         @Override protected boolean takesMenuKey() { return true; }
+
+        @Override protected void onMenuHeld() { held++; }
 
         @Override protected boolean onKeyEvent(KeyEvent e) {
             keys.add(e.toString());
@@ -172,6 +174,46 @@ public final class KeyToolsTest {
         @Override public void onMenuKey(boolean held) { finish(); }
 
         @Override public boolean hidesMenu() { return true; }
+    }
+
+    /**
+     * Manual focus as the overlay host apps show it since LR-PVFCD0: the REAL ToolWindow base (an overlay window of the
+     * host, no activity), whose window records its keys; any other key than LEFT / RIGHT / OK closes it at its DOWN.
+     */
+    static final class FocusWin extends ToolWindow {
+        final List<String> keys = new ArrayList<>();
+        final List<Boolean> menuKeys = new ArrayList<>(), focus = new ArrayList<>();
+        int opened, closed;
+        /** The family refuses it once on screen (Family.focusResumeRefused: the HAL feature is off). */
+        boolean refuse;
+
+        @Override protected View onCreateView(Context c) { return new FrameLayout(c); }
+
+        @Override protected boolean onOpened() { opened++; return !refuse; }
+
+        @Override protected void onClosed() { closed++; }
+
+        @Override protected boolean onKey(KeyEvent e) {
+            keys.add(e.toString());
+            int k = e.getKeyCode();
+            boolean stays = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_CENTER;
+            if (!stays && e.getAction() == KeyEvent.ACTION_DOWN) close();
+            return true;
+        }
+
+        @Override protected void onFocus(boolean has) { focus.add(has); }
+
+        @Override public void onMenuKey(boolean held) { menuKeys.add(held); close(); }
+    }
+
+    /** The app in front, a player: an activity whose lifecycle only the test drives (paused = it got onPause). */
+    static final class Player extends Activity {
+        final Keys window;
+        int paused;
+
+        Player(Context c) { window = new Keys(c); setContentView(window); }
+
+        @Override protected void onPause() { paused++; }
     }
 
     /** The gear's short press in KeyReceiver: the tool rule first, else the quick menu toggles. */
@@ -338,8 +380,10 @@ public final class KeyToolsTest {
         ok("corner: grid, over the picture, test quad, grid again", corner.view == 0);
         corner.keys.clear();
         gearLong();
-        ok("corner: a held gear does nothing there (no game menu, no settings, no reset)", corner.keys.isEmpty()
-                && host.current() == corner);
+        ok("corner: a held gear is the panel's onMenuHeld once (pixel steps), no key, no game menu, no settings, no reset",
+                corner.keys.isEmpty() && corner.held == 1 && corner.view == 0 && host.current() == corner);
+        gearLong();
+        ok("corner: a second held gear reaches it again (pixel steps off)", corner.held == 2 && corner.keys.isEmpty());
         host.dismissAll(false);
         toggles = 0;
         gearShort();
@@ -355,6 +399,136 @@ public final class KeyToolsTest {
     private static boolean advanceCloses(Panel p, long ms) {
         Looper.advance(ms + 10);
         return !p.isShowing();
+    }
+
+    // ------------------------------------------------------------------ tool window (Z9X, RS 20, HB, Play 6 manual focus)
+    /**
+     * LR-PVFCD0 (Z9X HB, DRM Play Lite restarted when manual focus closed): the manual focus of the overlay host apps is
+     * an overlay window (ToolWindow), never an activity, so the player in front is never paused; opened from the remote
+     * with the player alone and over the quick menu, which steps aside and comes back as with the tool activity.
+     */
+    private static void toolWindow(Context app, Screen scr) {
+        OverlayHost host = OverlayHost.get(app);
+        host.dismissAll(false);
+        Looper.advance(10);
+        Context.STARTED.clear();
+        Player player = new Player(app);
+        player.performResume();
+        scr.addActivity(player.window);
+        ok("tool window: the player in front has the keys", scr.focus == player.window);
+
+        // the focus key held while a film plays: no menu on screen
+        FocusWin f = new FocusWin();
+        ok("tool window: it opens and comes in front", f.show(app) && f.isOpen() && f.opened == 1
+                && KeyTools.front() == f && host.tool() == f);
+        View w = f.rootView();
+        WindowManager.LayoutParams wlp = (WindowManager.LayoutParams) w.getLayoutParams();
+        ok("tool window: no activity is started, the player is never paused", Context.STARTED.isEmpty() && player.paused == 0);
+        ok("tool window: one full-screen focusable overlay window above the player", Screen.overlay(w)
+                && wlp.width == ViewGroup.LayoutParams.MATCH_PARENT && wlp.height == ViewGroup.LayoutParams.MATCH_PARENT
+                && (scr.flags.get(w) & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0
+                && scr.wins.indexOf(w) > scr.wins.indexOf(player.window));
+        ok("tool window: it has the keys, the player only lost the window focus", scr.focus == w
+                && scr.wins.contains(player.window) && !player.window.windowFocus);
+        int wins = scr.wins.size();
+        ok("tool window: a second open of the open tool adds nothing", f.show(app) && f.opened == 1 && scr.wins.size() == wins);
+        scr.press(KeyEvent.KEYCODE_DPAD_LEFT);
+        scr.press(KeyEvent.KEYCODE_DPAD_CENTER);
+        ok("tool window: LEFT and OK reach the tool, never the player", f.keys.size() == 4 && player.window.got.isEmpty());
+        toggles = 0;
+        gearShort();
+        Looper.advance(10);
+        ok("tool window: the gear closes it, the quick menu does not toggle", toggles == 0
+                && f.menuKeys.equals(List.of(false)) && !f.isOpen() && f.closed == 1);
+        ok("tool window: closed, its window gone, the player has the keys again and was never paused",
+                !scr.wins.contains(w) && scr.focus == player.window && player.paused == 0 && host.tool() == null
+                        && KeyTools.front() == null && Context.STARTED.isEmpty());
+
+        // the focus key held while the quick menu is open on the focus page: the menu steps aside and comes back
+        TestPanel menu = new TestPanel();
+        host.show(menu);
+        Looper.advance(10);
+        View menuWin = menu.rootView();
+        menu.page = "focus";
+        FocusWin g = new FocusWin();
+        g.show(app);
+        WindowManager.LayoutParams mlp = (WindowManager.LayoutParams) menuWin.getLayoutParams();
+        ok("tool window: over the menu it takes the keys, the menu aside (not focusable, not seen)", scr.focus == g.rootView()
+                && (scr.flags.get(menuWin) & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) != 0
+                && (mlp.flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) != 0
+                && menuWin.getVisibility() == View.INVISIBLE && Context.STARTED.isEmpty());
+        scr.press(KeyEvent.KEYCODE_DPAD_LEFT);
+        Looper.advance(120_000);
+        ok("tool window: LEFT reaches the tool only; no timer closes the tool or the menu under it", g.keys.size() == 2
+                && menu.keys.isEmpty() && g.isOpen() && menu.isShowing() && menu.dismissed == 0);
+        ok("tool window: the menu under the tool counts as no panel on screen", !host.panelOnScreen() && !host.menuKey(false));
+
+        // a panel shown over the tool (the source key) takes the keys while it is up; the tool has them again after
+        TestPanel over = new TestPanel();
+        host.show(over);
+        Looper.advance(10);
+        ok("tool window: a panel shown over it has the keys, the tool stays open", scr.focus == over.rootView() && g.isOpen()
+                && g.focus.get(g.focus.size() - 1) == Boolean.FALSE);
+        host.dismissAll(false);
+        Looper.advance(400);
+        ok("tool window: that panel gone, the tool has the keys again", scr.focus == g.rootView() && g.isOpen()
+                && g.focus.get(g.focus.size() - 1) == Boolean.TRUE);
+        g.close();
+        Looper.advance(10);
+        ok("tool window: closed by its own key, the player is in front again", scr.focus == player.window && !g.isOpen());
+
+        // the menu waits under the tool and is back in the same place
+        TestPanel back = new TestPanel();
+        host.show(back);
+        Looper.advance(10);
+        back.page = "focus";
+        FocusWin h = new FocusWin();
+        h.show(app);
+        scr.press(KeyEvent.KEYCODE_BACK);
+        Looper.advance(10);
+        View backWin = back.rootView();
+        ok("tool window: the UP of the BACK that closed it never reaches the closed tool", h.keys.equals(List.of("DOWN 4")));
+        ok("tool window: BACK closes the tool, the menu is back with the keys on the same page", !h.isOpen()
+                && scr.focus == backWin && backWin.getVisibility() == View.VISIBLE && back.isShowing()
+                && back.created == 1 && "focus".equals(back.page));
+        Looper.advance(OverlayHost.BACK_FOCUS_MS + 100);
+        ok("tool window: the menu stays after the tool (it got the focus back in time)", back.isShowing());
+        host.dismissAll(false);
+        Looper.advance(10);
+
+        // HOME, recents, the assistant and sleep close it, as a tool activity closed at onPause
+        FocusWin home = new FocusWin();
+        home.show(app);
+        View hw = home.rootView();
+        host.onCloseSystemDialogs("homekey");
+        Looper.advance(10);
+        ok("tool window: HOME closes it", !home.isOpen() && home.closed == 1 && !scr.wins.contains(hw)
+                && host.tool() == null && KeyTools.front() == null);
+        FocusWin sleep = new FocusWin();
+        sleep.show(app);
+        View sw = sleep.rootView();
+        host.onScreenOff();
+        Looper.advance(10);
+        ok("tool window: screen off closes it", !sleep.isOpen() && !scr.wins.contains(sw) && KeyTools.front() == null);
+        FocusWin refused = new FocusWin();
+        refused.refuse = true;
+        boolean shown = refused.show(app);
+        View rw = refused.rootView();
+        Looper.advance(10);
+        ok("tool window: refused once on screen, it closes at once and leaves nothing", !shown && !refused.isOpen()
+                && refused.closed == 1 && rw == null && host.tool() == null && KeyTools.front() == null
+                && scr.focus == player.window);
+        FocusWin first = new FocusWin(), second = new FocusWin();
+        first.show(app);
+        second.show(app);
+        Looper.advance(10);
+        ok("tool window: one tool window at a time (another one closes the first)", !first.isOpen() && second.isOpen()
+                && host.tool() == second && KeyTools.front() == second);
+        second.close();
+        Looper.advance(10);
+        ok("tool window: none left, nothing in front, no activity ever started", host.tool() == null && KeyTools.front() == null
+                && Context.STARTED.isEmpty() && player.paused == 0);
+        scr.remove(player.window);
     }
 
     // ------------------------------------------------------------------ activity host (X50)
@@ -432,6 +606,7 @@ public final class KeyToolsTest {
         Context.SERVICES.put(WindowManager.class, scr);
         rule();
         overlay(app, scr);
+        toolWindow(app, scr);
         activity(app, scr);
         sounds(app, scr);
         System.out.println(fails == 0 ? "keytools: " + checks + " checks, all green" : "keytools: " + fails + " of " + checks + " FAILED");

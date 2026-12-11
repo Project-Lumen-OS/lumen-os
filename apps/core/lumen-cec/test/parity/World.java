@@ -139,20 +139,31 @@ public final class World {
     }
 
     private static final class Prefs implements SharedPreferences {
+        /** Editor.remove's mark in the pending changes. */
+        private static final Object REMOVED = new Object();
         private final String name;
         private final Map<String, Object> m = new TreeMap<>();
         Prefs(String name) { this.name = name; }
         @Override public boolean getBoolean(String k, boolean d) { Object v = m.get(k); return v instanceof Boolean ? (Boolean) v : d; }
         @Override public int getInt(String k, int d) { Object v = m.get(k); return v instanceof Integer ? (Integer) v : d; }
+        @Override public boolean contains(String k) { return m.containsKey(k); }
         @Override public Editor edit() {
             Map<String, Object> pending = new TreeMap<>();
             return new Editor() {
                 @Override public Editor putBoolean(String k, boolean v) { pending.put(k, v); return this; }
                 @Override public Editor putInt(String k, int v) { pending.put(k, v); return this; }
+                @Override public Editor remove(String k) { pending.put(k, REMOVED); return this; }
                 @Override public void apply() { commit(); }
                 @Override public boolean commit() {
-                    for (Map.Entry<String, Object> e : pending.entrySet()) event("prefs " + name + " " + e.getKey() + "=" + e.getValue());
-                    m.putAll(pending);
+                    for (Map.Entry<String, Object> e : pending.entrySet()) {
+                        if (e.getValue() == REMOVED) {
+                            event("prefs " + name + " " + e.getKey() + " removed");
+                            m.remove(e.getKey());
+                        } else {
+                            event("prefs " + name + " " + e.getKey() + "=" + e.getValue());
+                            m.put(e.getKey(), e.getValue());
+                        }
+                    }
                     return true;
                 }
             };

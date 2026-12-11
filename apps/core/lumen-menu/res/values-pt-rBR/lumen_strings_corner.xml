@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Ajuste até o círculo do meio ficar redondo</string>
     <string name="lumen_corner_keys_more">Tecla de engrenagem: padrão de teste · Segure a tecla de engrenagem: redefinir · Voltar: concluído</string>
+    <string name="lumen_corner_step_standard">Passo: padrão</string>
+    <string name="lumen_corner_step_pixel">Passo: 1 pixel</string>
+    <string name="lumen_corner_keys_pixel_ok">Segure OK: passos de 1 pixel liga / desliga</string>
+    <string name="lumen_corner_keys_pixel_gear">Segure a tecla de engrenagem: passos de 1 pixel liga / desliga</string>
 </resources>

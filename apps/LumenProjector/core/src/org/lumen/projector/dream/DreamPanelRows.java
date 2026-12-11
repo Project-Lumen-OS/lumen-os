@@ -23,7 +23,7 @@ import org.lumen.projector.ui.ToggleRow;
  * Gallery and Photos), choose photos (opens the Photos screensaver's page; while it is installed), start screensaver.
  *
  * Main thread. Reads are cheap Settings lookups; every write goes through {@link DreamSettings},
- * which runs it on "z9x-lamp". No HAL call here (the lamp level is applied by DreamLamp while
+ * which runs it on "lumen-lamp". No HAL call here (the lamp level is applied by DreamLamp while
  * dreaming).
  */
 final class DreamPanelRows implements QuickPanel.Extension {

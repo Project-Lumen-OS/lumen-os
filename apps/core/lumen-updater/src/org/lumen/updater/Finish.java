@@ -27,12 +27,12 @@ final class Finish {
 
     /** The image's last copy: comma-separated partition names, empty on images update_engine copies whole. */
     static final String LIST = "ro.lumen.ota.last_copy";
-    /** The gate's request property (lumen_ota.rc: request=finish starts z9x_ota_finish) and its value. */
-    static final String REQUEST = "sys.z9x.ota.request", REQUEST_VALUE = "finish";   // = Preflight.REQUEST
+    /** The gate's request property (lumen_ota.rc: request=finish starts lumen_ota_finish) and its value. */
+    static final String REQUEST = "sys.lumen.ota.request", REQUEST_VALUE = "finish";   // = Preflight.REQUEST
     /** The gate's answer: copying, then ok or bad:<why> (bad:changed / bad:write = the running half kept changing). */
-    static final String ANSWER = "sys.z9x.ota.finish";
+    static final String ANSWER = "sys.lumen.ota.finish";
     /** The hold of the remote (apps/core/lumen-remote UpdateHold.PROP: the same name, test/run.sh pins it). */
-    static final String HOLD = "sys.z9x.ota.hold";
+    static final String HOLD = "sys.lumen.ota.hold";
     /** How long the step waits for the gate (two tries of a 150 MB copy take about 15 s on the X50). */
     static final long WAIT_MS = 110_000;
     /** The hold's end beyond the wait: below the 120 s the projector app accepts. */

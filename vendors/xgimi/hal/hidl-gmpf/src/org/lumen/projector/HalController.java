@@ -33,18 +33,18 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Owner of every IGmpf interaction of the app.
  *
- * Threads: "z9x-hal" (handshake, reconnect, getters/setters, callback-driven work, Hal.run/query
- * of the modules), "z9x-motor" (MotorController: manualFocus + watchdog), "z9x-kst" (blocking
- * autoKst/newAutoKst), "z9x-ak" (IGmpf 146 acks of the AK overlay only, Hal.runAk).
+ * Threads: "lumen-hal" (handshake, reconnect, getters/setters, callback-driven work, Hal.run/query
+ * of the modules), "lumen-motor" (MotorController: manualFocus + watchdog), "lumen-kst" (blocking
+ * autoKst/newAutoKst), "lumen-ak" (IGmpf 146 acks of the AK overlay only, Hal.runAk).
  * Nothing here runs a HAL call on the main thread (the clients also refuse it).
  *
- * v6.1: the feature kill switch (sys.z9x.feat / z9x_features.rc, lastboot/strike/featblock) is
+ * v6.1: the feature kill switch (sys.lumen.feat / z9x_features.rc, lastboot/strike/featblock) is
  * removed (v6.1 requirements item 13): the HAL features and the handshake are always on.
  *
  * Focus events: the hwbinder callback (GmpfClient.FocusCallback) replies at once and posts the event
  * to the MAIN thread (dispatchEvent): AK events 105-118 and 120 go to AkOverlay.onFocusEvent first;
  * then every Hal.FocusEventListener sees the event; unless AkOverlay handled it, the old handling
- * (AF toasts, motor-limit stop, curtain hint) runs on the "z9x-hal" thread.
+ * (AF toasts, motor-limit stop, curtain hint) runs on the "lumen-hal" thread.
  *
  * Boot handshake (stock analysis corrected order), once per process:
  *   wait sys.boot_completed=1 and (vendor.xgimi.ledOn=true or 30 s after boot_completed was seen);
@@ -118,7 +118,7 @@ final class HalController {
     }
 
     /**
-     * Former feature gate (sys.z9x.feat). v6.1 removed the kill switch completely
+     * Former feature gate (sys.lumen.feat). v6.1 removed the kill switch completely
      * (v6.1 requirements item 13), so the projector features are always on. Kept as a method so the
      * existing call sites stay unchanged.
      */
@@ -127,9 +127,9 @@ final class HalController {
     }
 
     private final Context app;
-    private final SafeHandler hal = SafeHandler.newThread("z9x-hal");
-    private final SafeHandler kst = SafeHandler.newThread("z9x-kst");
-    private final SafeHandler ak = SafeHandler.newThread("z9x-ak");
+    private final SafeHandler hal = SafeHandler.newThread("lumen-hal");
+    private final SafeHandler kst = SafeHandler.newThread("lumen-kst");
+    private final SafeHandler ak = SafeHandler.newThread("lumen-ak");
     private final GmpfClient client;
     private final Gmpf2Client client2 = new Gmpf2Client();
     private final SharedPreferences state;
@@ -619,7 +619,7 @@ final class HalController {
         if (!handled) hal.post(() -> onFocusEvent(type, value));
     }
 
-    /** "z9x-hal" thread: the v6 handling of events nobody else consumed. */
+    /** "lumen-hal" thread: the v6 handling of events nobody else consumed. */
     private void onFocusEvent(int type, String value) {
         long now = SystemClock.elapsedRealtime();
         switch (type) {
@@ -710,7 +710,7 @@ final class HalController {
         if (kstInFlight.get() || motor.isMoving()) { Log.i(TAG, "autofocus ignored: keystone or motor busy"); return REQ_BUSY; }
         // 1.0.8 (parity focus item 10): the focus key closes the manual focus window first, as stock FocusAdjust
         // does; its exit then sends no manualFocus(2), which would interrupt the AF just started
-        ManualFocusActivity.closeForAutofocus();
+        ManualFocusWindow.closeForAutofocus();
         Ui.toast(app, R.string.toast_af);
         hal.post(() -> {
             if (kstInFlight.get() || motor.isMoving() || AkOverlay.isActive()) {
@@ -876,7 +876,7 @@ final class HalController {
     void readDiagnostics(TextResult cb) {
         hal.post(() -> {
             StringBuilder sb = new StringBuilder();
-            line(sb, "ro.z9x.version", prop("ro.z9x.version"));
+            line(sb, "ro.lumen.version", prop("ro.lumen.version"));
             line(sb, "vendor.xgimi.ledOn", prop("vendor.xgimi.ledOn"));
             String gm = prop("init.svc.gmpf_main");
             line(sb, "gmpf_main", "running".equals(gm) ? "running" : ("NOT running (" + gm + ")"));

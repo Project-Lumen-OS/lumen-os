@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">低延迟</string>
     <string name="game_hfr_consoles">游戏机 120Hz</string>
     <string name="game_unavailable">此输入源无法使用游戏设置</string>
+    <string name="game_picture_lag">此图像模式下游戏处理已关闭，因此输入延迟更高。如需最低延迟，请在游戏菜单中选择游戏画面。</string>
 </resources>

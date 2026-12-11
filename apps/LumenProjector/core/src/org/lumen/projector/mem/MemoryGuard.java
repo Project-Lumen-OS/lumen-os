@@ -40,7 +40,7 @@ import java.util.Set;
  *     org.lumen.projector only when it is empty or its holder is gone; a user's choice is never overridden.</li>
  * </ul>
  * P4 (standby trim) is gone in Lumen OS 1.0: the projector suspends (STR) instead of idling for minutes.
- * Everything runs on the worker "z9x-mem". Logs: tag Z9xMem / Z9xRecents.
+ * Everything runs on the worker "lumen-mem". Logs: tag Z9xMem / Z9xRecents.
  */
 public final class MemoryGuard {
     private static final String TAG = "LumenMem";
@@ -56,7 +56,7 @@ public final class MemoryGuard {
     /** Boot clean only this soon after boot (a later process restart must not clear tasks lmkd killed). */
     private static final long BOOT_CLEAN_MAX_UPTIME_MS = 5 * 60_000L;
     private static final long BOOT_CLEAN_DELAY_MS = 2_000;
-    private static final String PREFS = "z9x_mem";
+    private static final String PREFS = "lumen_mem";
     private static final String K_CLEANED_BOOT = "boot_clean_boot_id";
 
     private static SafeHandler sWorker;
@@ -65,13 +65,13 @@ public final class MemoryGuard {
     private MemoryGuard() {}
 
     private static synchronized SafeHandler worker() {
-        if (sWorker == null) sWorker = SafeHandler.newThread("z9x-mem");
+        if (sWorker == null) sWorker = SafeHandler.newThread("lumen-mem");
         return sWorker;
     }
 
     // ================================================================== P1 / P2
 
-    /** P1. Any thread; the work runs on z9x-mem. */
+    /** P1. Any thread; the work runs on lumen-mem. */
     public static void close(Context ctx, String pkg, List<Integer> taskIds) {
         final Context app = ctx.getApplicationContext();
         final List<Integer> ids = new ArrayList<>(taskIds);
@@ -83,7 +83,7 @@ public final class MemoryGuard {
         });
     }
 
-    /** P2. Any thread; {@code done} runs on z9x-mem when finished (may be null). */
+    /** P2. Any thread; {@code done} runs on lumen-mem when finished (may be null). */
     public static void closeAll(Context ctx, List<String> pkgs, List<List<Integer>> taskIds, Runnable done) {
         final Context app = ctx.getApplicationContext();
         final List<String> p = new ArrayList<>(pkgs);
@@ -102,7 +102,7 @@ public final class MemoryGuard {
         });
     }
 
-    /** z9x-mem. Returns "yes" or "no(reason)". */
+    /** lumen-mem. Returns "yes" or "no(reason)". */
     private static String closeOne(Context app, String pkg, List<Integer> taskIds, Set<String> prot) {
         for (Integer id : taskIds) {
             try {
@@ -181,7 +181,7 @@ public final class MemoryGuard {
         }, BOOT_CLEAN_DELAY_MS);
     }
 
-    /** P3 (z9x-mem). */
+    /** P3 (lumen-mem). */
     private static void bootClean(Context app, String why) {
         if (SystemClock.elapsedRealtime() > BOOT_CLEAN_MAX_UPTIME_MS) return;
         String boot = Family.bootId();
@@ -212,7 +212,7 @@ public final class MemoryGuard {
         Log.i(TAG_RECENTS, "boot-clean (" + why + ") removed=" + removed + " kept=" + kept);
     }
 
-    /** P5 (z9x-mem): idempotent, only while the state is DEFAULT. */
+    /** P5 (lumen-mem): idempotent, only while the state is DEFAULT. */
     private static void firstBootDisable(Context app) {
         PackageManager pm = app.getPackageManager();
         for (String pkg : FIRST_BOOT_DISABLE) {
@@ -234,7 +234,7 @@ public final class MemoryGuard {
         }
     }
 
-    /** z9x-mem: ASSISTANT role -> org.lumen.projector only when empty or its holder is gone. */
+    /** lumen-mem: ASSISTANT role -> org.lumen.projector only when empty or its holder is gone. */
     private static void ensureAssistant(Context app) {
         try {
             RoleManager rm = app.getSystemService(RoleManager.class);

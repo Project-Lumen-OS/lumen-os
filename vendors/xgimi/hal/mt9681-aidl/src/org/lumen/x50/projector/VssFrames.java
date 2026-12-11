@@ -6,7 +6,6 @@ import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
 import org.lumen.aipq.BlackFrame;
-import org.lumen.aipq.BlackFrameRun;
 import org.lumen.aipq.FrameStats;
 import org.lumen.aipq.VssWire;
 
@@ -16,7 +15,8 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 
 /**
- * The frame source of Full frame to black (beta) on the MT9681 lines (org.lumen.aipq.BlackFrameRun, one engine):
+ * The one frame capture of the MT9681 lines for Lumen Core's "frames" (X50ModuleCaps: Turn off light on black frames,
+ * Dynamic laser, ClipGuard, each a Store module that gets numbers, never the frame):
  * MediaTek's stock frame capture service (VSS V1) through the family's one HAL client ({@link CaptureHal} = Gmpf, its
  * own guard: version 1 and the stock hash), with the calls of its stock client in its order: vssInit, prepare,
  * captureOneSync per frame, clear. The service writes each frame by DMA into a buffer the client hands over (a
@@ -24,11 +24,11 @@ import java.nio.channels.FileChannel;
  * map. A closed guard, a refusal (secure video) or an error is a failed capture, which never switches the light off.
  * Nothing is saved: each frame is reduced to one number in memory.
  *
- * <p>One capture for both picture options: only one instance holds a VSS session at a time
- * ({@link #open} refuses while another one has it), and while Dynamic laser (beta) wants frame stats each captured frame
- * also gives its {@link FrameStats} ({@link #wantStats}, {@link #lastStats}) from the same buffer.
+ * <p>One capture for every module: only one instance holds a VSS session at a time
+ * ({@link #open} refuses while another one has it), and while a module wants frame stats each captured frame also gives
+ * its {@link FrameStats} ({@link #wantStats}, {@link #lastStats}) from the same buffer.
  */
-final class VssFrames implements BlackFrameRun.Frames {
+final class VssFrames implements X50ModuleCaps.Capture {
     private static final String TAG = "LumenBlackFrame";
 
     private final BlackFrame.Tuning t;
@@ -88,13 +88,18 @@ final class VssFrames implements BlackFrameRun.Frames {
 
     /** Our capture buffer: a HardwareBuffer, its dma-buf descriptors, a read-only map. */
     private boolean allocate() throws Exception {
-        buffer = HardwareBuffer.create(t.width, t.height, HardwareBuffer.RGBA_8888, 1,
-                HardwareBuffer.USAGE_CPU_READ_RARELY | HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE);
+        buffer = HardwareBuffer.create(t.width, t.height, HardwareBuffer.RGBA_8888, 1, VssBuffer.USAGE);
         fds = hal.dmabufs(buffer);
         if (fds == null || fds.length == 0) {
             Log.w(TAG, "capture buffer: no GraphicBuffer in its parcel");
             return false;
         }
+        String heap = VssBuffer.heapOf(fdinfo(fds[0].getFd()));
+        if (VssBuffer.plainHeap(heap)) {
+            Log.w(TAG, "capture buffer in heap " + heap + ": the frame capture cannot reach it");
+            return false;
+        }
+        Log.i(TAG, "capture buffer heap " + (heap == null ? "unknown" : heap));
         try (FileInputStream f = new FileInputStream(fds[0].getFileDescriptor())) {
             FileChannel ch = f.getChannel();
             size = (int) ch.size();                         // a dma-buf's size (fstat)
@@ -108,7 +113,24 @@ final class VssFrames implements BlackFrameRun.Frames {
         return true;
     }
 
-    @Override public int next() throws Exception {
+    /** The kernel's fdinfo text of one of our descriptors, null when unreadable. */
+    private static String fdinfo(int fd) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("/proc/self/fdinfo/" + fd)),
+                    java.nio.charset.StandardCharsets.US_ASCII);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** One frame with the tuning's black level (host tests, the default). */
+    int next() throws Exception { return next(t.level.black, t.level.noiseMax, allow); }
+
+    @Override public int width() { return t.width; }
+
+    @Override public int height() { return t.height; }
+
+    @Override public int next(int black, int noiseMax, int allowance) throws Exception {
         if (!session || map == null) return -1;
         int[] r = hal.vssCapture(handle, t.point, t.width, t.height, fds[0], size);
         int ret = r == null ? -1 : r[0];
@@ -123,7 +145,7 @@ final class VssFrames implements BlackFrameRun.Frames {
             sStats = FrameStats.of(map, t.width, t.height, t.width * 4, bar, sSub);
             sStatsAt = android.os.SystemClock.uptimeMillis();
         }
-        return VssWire.lit(map, t.width, t.height, t.width * 4, t.level.black, t.level.noiseMax, allow);
+        return VssWire.lit(map, t.width, t.height, t.width * 4, black, noiseMax, allowance);
     }
 
     @Override public void close() {
@@ -157,15 +179,19 @@ final class VssFrames implements BlackFrameRun.Frames {
         }
     }
 
-    /** Dynamic laser (beta) wants the stats of each frame ({@code bar} &lt; 0: no more). */
-    static void wantStats(int bar, int subtitle) {
+    @Override public void wantStats(int bar, int subtitle) { want(bar, subtitle); }
+
+    @Override public FrameStats lastStats(long now, long maxAgeMs) { return last(now, maxAgeMs); }
+
+    /** A module wants the stats of each frame ({@code bar} &lt; 0: no more). */
+    static void want(int bar, int subtitle) {
         sSub = subtitle;
         sBar = bar;
         if (bar < 0) sStats = null;
     }
 
     /** The stats of the last captured frame when it is at most {@code maxAgeMs} old, else null. */
-    static FrameStats lastStats(long now, long maxAgeMs) {
+    static FrameStats last(long now, long maxAgeMs) {
         FrameStats s = sStats;
         long at = sStatsAt;
         return s != null && at >= 0 && now - at <= maxAgeMs ? s : null;

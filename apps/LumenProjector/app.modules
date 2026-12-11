@@ -7,6 +7,11 @@ module    lumen-system
 # the wall colour adaptation: the stock card, pattern and result bar (a model gives its data file)
 module    lumen-wallcolor
 module    lumen-aipq
+module    lumen-light-rules
+# the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
+# (apps/modules/black-frame, apps/modules/dynamic-light: their recipes take these files); the projector keeps the rules'
+# rows, choices and tuning
+skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java
 # the Lumen icon set: row marks, key hints, its R class named in R_EXTRA_PACKAGES
 module    lumen-icons
 # problem reports: the screen of the General row, automatic reports, the queue

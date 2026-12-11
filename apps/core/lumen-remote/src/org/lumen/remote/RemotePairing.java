@@ -165,7 +165,7 @@ public final class RemotePairing {
     private static final int MODE_IDLE = 0, MODE_NEW = 1, MODE_RECOVER = 2, MODE_MANUAL = 3;
     private static final String[] MODE_NAMES = {"idle", "new", "recover", "manual"};
 
-    private static final String PREFS = "z9x_remote";
+    private static final String PREFS = "lumen_remote";
     private static final String KEY_BONDED = "bonded_addrs";
 
     /** a bonded remote that is not connected is asked to connect again this often in a recover window */

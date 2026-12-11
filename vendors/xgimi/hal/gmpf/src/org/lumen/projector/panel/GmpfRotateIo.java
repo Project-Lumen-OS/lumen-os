@@ -18,7 +18,7 @@ import org.lumen.projector.hal.GmpfClient;
  */
 public final class GmpfRotateIo implements RotateIo {
     private static final String TAG = RotatePanel.TAG;
-    private static final String PREFS = "z9x_rotate";
+    private static final String PREFS = "lumen_rotate";
     private static final String K_OPEN = "session_open";
     private static final long RECOVER_DELAY_MS = 6_000;
 

@@ -2,16 +2,16 @@
 # Lumen OS on the XGIMI Z9X HB (goat_elegant, 32-bit userspace): the Google services add-on, done the Z9X way.
 # The user downloads the MindTheGapps zip himself from its official URL (url= below); no Google file is in any
 # Lumen OS image. Hashes, sizes and paths only. Only a zip whose sha256 has a zip= line here is accepted; exactly
-# that zip's files listed below go into the logical partition z9x_gapps<slot> (part= bytes, ext4), each checked
-# by sha256 (installer/lib/gapps_fill.sh, unchanged); the image's /system/etc/z9x/z9x_gapps.sh (the unchanged
-# Z9X tools/ota/image/z9x_gapps.sh) checks the partition against the same lines at every start (names and sizes)
+# that zip's files listed below go into the logical partition lumen_gapps_addon<slot> (part= bytes, ext4), each checked
+# by sha256 (installer/lib/gapps_fill.sh, unchanged); the image's /system/etc/lumen/lumen_gapps_addon.sh (the unchanged
+# Z9X tools/ota/image/lumen_gapps_addon.sh) checks the partition against the same lines at every start (names and sizes)
 # and overlays it.
-# Image path /system/etc/z9x/gapps_allow.txt (the Z9X path). HB ONLY: the Z9X list is tools/ota/image/
+# Image path /system/etc/lumen/gapps_allow.txt (the Z9X path). HB ONLY: the Z9X list is tools/ota/image/
 # gapps_allow.txt (arm64 zip) and must never get this block, nor this file its arm64 one (a 32-bit system
 # cannot run the arm64 APKs' native code).
 # Made and checked by devices/g0130/image/hb_gapps_allow.py (tools/ota/gapps_allow.py with the zip name
 # pattern widened to 'arm'; same rules): the zip's members the no-Google edition leaves out
-# (tools/lumen/nogms_remove.txt), without gapps.rc (z9x_gapps.sh sets its ro.com.google.gmsversion itself).
+# (tools/lumen/nogms_remove.txt), without gapps.rc (lumen_gapps_addon.sh sets its ro.com.google.gmsversion itself).
 # Never remove a published zip= block: a projector keeps its partition across Lumen OS updates.
 #
 # zip=<sha256> <file name> size=<bytes> part=<partition bytes> gmsversion=<value> url=<official download URL>

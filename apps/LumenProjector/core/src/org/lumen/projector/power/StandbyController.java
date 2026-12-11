@@ -46,13 +46,13 @@ import java.util.List;
  * animation, the same app resumes). If the lamp-off is not confirmed within {@value #STR_LAMP_WAIT_MS}
  * ms, Android sleeps anyway (the vendor suspend powers the lamp down).
  *
- * <b>STR blockers</b> ({@link StrGate}): kill switch persist.z9x.allow_str=0, an update being installed,
+ * <b>STR blockers</b> ({@link StrGate}): kill switch persist.lumen.allow_str=0, an update being installed,
  * an updated slot not yet confirmed, and above all a connected USB host (with the Mac's adb on the
  * cable the USB device controller keeps a clock on and PM51 resets the chip 20 s after the suspend,
  * boot_reason 0xF1: the root cause of every self-reboot on 2026-10-06). While a blocker holds, the
  * projector stays in the v6.5 lamp-only standby below (display on, lamp off, no reset); when it clears
  * (USB_STATE broadcast, the updater, or the {@value #GATE_RECHECK_MS} ms re-check) the STR follows.
- * Behind persist.z9x.str_usb_drop=1 (default 0) the USB gadget is dropped before the sleep instead
+ * Behind persist.lumen.str_usb_drop=1 (default 0) the USB gadget is dropped before the sleep instead
  * and restored at SCREEN_ON (for a later device test). Only with allow_str=0 the v6.5 standby window
  * ends in the real power-off (deadline); a blocked standby otherwise waits for the user or the gate.
  *
@@ -86,7 +86,7 @@ import java.util.List;
  * projector powers off instead of the STR, and no vendor prepare goes out.
  *
  * <b>Updates</b>: an update being installed or a slot on probation blocks STR (see above);
- * the updater's "restart when turned off" ({@link OtaStateReceiver}) reboots with reason z9x-ota
+ * the updater's "restart when turned off" ({@link OtaStateReceiver}) reboots with reason lumen-ota
  * instead of the next STR, and that next boot goes dark again by itself (marker {@value #K_DARK_NEXT}).
  *
  * <b>Boot-dark</b> ({@link #onBootCompleted}, v6.5, kept): a reset nobody asked for while the projector
@@ -95,13 +95,13 @@ import java.util.List;
  * wake source "(null)", wdt_reset_chk pm51-wdt-reset, RTC valid; or previous state 'off' and a 0xF1 reset
  * less than {@value #OFF_RESET_WINDOW_MS} ms after our power-off. At most {@value
  * #BOOTDARK_MAX_CONSECUTIVE} in a row; never while the running slot is an unconfirmed update (C16:
- * the health gate must run; "reboot,z9x-ota*" reasons are orderly anyway); kill switch
- * persist.z9x.bootdark=0. An AC plug-in (0xF1 + keypad0 + no-pm-wdt-reset) is left alone.
+ * the health gate must run; "reboot,lumen-ota*" reasons are orderly anyway); kill switch
+ * persist.lumen.bootdark=0. An AC plug-in (0xF1 + keypad0 + no-pm-wdt-reset) is left alone.
  *
  * <b>Failed power-off</b>: retried {@value #SHUTDOWN_RETRY_MS} ms later, up to 3 times, then every
  * {@value #SHUTDOWN_LATE_RETRY_MS} ms while the projector stays dark.
  *
- * <b>Persistence</b>: prefs z9x_power keep the power state (active / standby / sleep / off), the
+ * <b>Persistence</b>: prefs lumen_power keep the power state (active / standby / sleep / off), the
  * deadline (allow_str=0 only), the boot id, our last power-off time, the orderly-shutdown mark, the mute /
  * motion-trigger marks, the previous boot's state (for this boot), the boot-dark counter and the dark-boot
  * request, so a restarted process re-enters standby in the same boot and the next boot knows the previous
@@ -121,7 +121,7 @@ public final class StandbyController {
 
     private static final int IDLE = 0, ENTERING = 1, STANDBY = 2;
 
-    private static final String PREFS = "z9x_power";
+    private static final String PREFS = "lumen_power";
     private static final String K_STATE = "pw_state";
     private static final String K_BOOT = "pw_boot";
     private static final String K_DEADLINE = "pw_deadline_wall";
@@ -152,11 +152,11 @@ public final class StandbyController {
     private static final int MOVE_AK = 1, MOVE_AF = 2;
     static final String ST_ACTIVE = "active", ST_STANDBY = "standby", ST_SLEEP = "sleep", ST_OFF = "off";
 
-    private static final String PROP_BOOTDARK = "persist.z9x.bootdark";
-    private static final String PROP_BOOT_REASON = "sys.z9x.boot_reason";
-    private static final String PROP_WAKE_NAME = "sys.z9x.wake_name";
+    private static final String PROP_BOOTDARK = "persist.lumen.bootdark";
+    private static final String PROP_BOOT_REASON = "sys.lumen.boot_reason";
+    private static final String PROP_WAKE_NAME = "sys.lumen.wake_name";
     /** wdt_extend/wdt_reset_chk (lumen_bootinfo.sh): sticky, cleared only by AC loss. */
-    private static final String PROP_WDT_CHK = "sys.z9x.wdt_reset_chk";
+    private static final String PROP_WDT_CHK = "sys.lumen.wdt_reset_chk";
     private static final String WDT_RESET = "pm51-wdt-reset";
     /** wdt_reset_chk after AC loss (an AC plug-in, never an unattended reset). */
     private static final String WDT_NO_RESET = "no-pm-wdt-reset";
@@ -206,7 +206,7 @@ public final class StandbyController {
     private static final long SLEEP_CHECK_MS = 3_000;
     /** Foreign sleep with STR allowed: the suspend waits at most this long for our lamp-off. */
     static final long SLEEP_PREP_MS = 10_000;
-    /** persist.z9x.str_usb_drop=1: the gadget gets this long to go down before the gate looks again. */
+    /** persist.lumen.str_usb_drop=1: the gadget gets this long to go down before the gate looks again. */
     private static final long USB_DROP_SETTLE_MS = 2_000;
     private static final int MOVE_RESTORE_MAX_TRIES = 120;
 
@@ -227,7 +227,7 @@ public final class StandbyController {
     private static String sDeadlineWhy = "";
     private static boolean sPoweringOff;
     private static int sShutdownTries;
-    /** PowerManager.shutdown returned without an error (z9x-standby writes, main reads). */
+    /** PowerManager.shutdown returned without an error (lumen-standby writes, main reads). */
     private static volatile boolean sShutdownInFlight;
     private static volatile long sShutdownAt;
     /**
@@ -261,7 +261,7 @@ public final class StandbyController {
     private static boolean sStrRequested;
     /** The STR blocker that keeps the current standby / sleep awake, null = none. Main thread. */
     private static String sBlockedWhy;
-    /** persist.z9x.str_usb_drop=1: the gadget drop was tried for this standby / sleep. Main thread. */
+    /** persist.lumen.str_usb_drop=1: the gadget drop was tried for this standby / sleep. Main thread. */
     private static boolean sUsbDropTried;
     /** An update restart (reboot instead of STR) is in flight. */
     private static volatile boolean sUpdateReboot;
@@ -277,7 +277,7 @@ public final class StandbyController {
     private static volatile long sPrevOffWall = -1;
     /** The previous boot ended through ShutdownThread (ACTION_SHUTDOWN) or the power menu's Restart. */
     private static volatile boolean sPrevOrderly;
-    /** z9x-standby only: a boot-dark check is queued or running in this process. */
+    /** lumen-standby only: a boot-dark check is queued or running in this process. */
     private static boolean sDarkCheckQueued;
 
     private static final Runnable sDeadlineRun = StandbyController::onDeadline;
@@ -314,7 +314,7 @@ public final class StandbyController {
         sApp = ctx.getApplicationContext();
         sPm = sApp.getSystemService(PowerManager.class);
         sAm = sApp.getSystemService(AudioManager.class);
-        sWorker = SafeHandler.newThread("z9x-standby");
+        sWorker = SafeHandler.newThread("lumen-standby");
         if (sPm != null) {
             sScreenLock = sPm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ON_AFTER_RELEASE,
                     "z9x:standby");
@@ -337,7 +337,7 @@ public final class StandbyController {
         return sState != IDLE || sRestorePending;
     }
 
-    /** Lumen OS 1.0: STR unless the kill switch persist.z9x.allow_str=0 is set. */
+    /** Lumen OS 1.0: STR unless the kill switch persist.lumen.allow_str=0 is set. */
     static boolean allowStr() {
         return StrGate.allowStr();
     }
@@ -418,7 +418,7 @@ public final class StandbyController {
             sLampGen = LampControl.lampOff("standby", () -> sState != IDLE,
                     (ok, detail) -> Ui.main().post(() -> onLampOffResult(ok, detail)));
             // review 6.5: the deadline and the lamp give-up do not wait for any HAL result (a gmpf
-            // call blocking on z9x-hal must never keep the projector up with the lamp maybe lit).
+            // call blocking on lumen-hal must never keep the projector up with the lamp maybe lit).
             // Lumen OS 1.0: the power-off deadline exists only with the kill switch allow_str=0.
             long restore = sRestoreDeadlineWall;
             sRestoreDeadlineWall = -1;
@@ -661,7 +661,7 @@ public final class StandbyController {
 
     /**
      * "Restart when I turn the projector off" (OtaStateReceiver): the reboot replaces this STR; the
-     * next boot goes dark at once (K_DARK_NEXT, {@link #bootDarkCheck}). The reason "reboot,z9x-ota" is an
+     * next boot goes dark at once (K_DARK_NEXT, {@link #bootDarkCheck}). The reason "reboot,lumen-ota" is an
      * orderly init reason, so the boot-dark check never treats it as an unattended reset.
      */
     private static void rebootForUpdate() {
@@ -673,7 +673,7 @@ public final class StandbyController {
             try {
                 prefs().edit().putBoolean(K_DARK_NEXT, true).commit();
                 markOrderly("update restart");
-                sPm.reboot("z9x-ota");                      // REBOOT (platform signature); blocks
+                sPm.reboot("lumen-ota");                      // REBOOT (platform signature); blocks
             } catch (Throwable t) {
                 Log.e(TAG, "update restart failed: STR instead", t);
                 try { prefs().edit().putBoolean(K_DARK_NEXT, false).commit(); } catch (Throwable ignored) { }
@@ -725,9 +725,9 @@ public final class StandbyController {
 
     /**
      * Main thread, {@link LampControl#OFF_GIVE_UP_MS} + {@value #LAMP_GIVE_UP_EXTRA_MS} ms after enter:
-     * the lamp-off is still not confirmed (a HAL call blocked, the z9x-hal queue wedged, or no result
+     * the lamp-off is still not confirmed (a HAL call blocked, the lumen-hal queue wedged, or no result
      * at all). The lamp may be lit behind a "sleeping" projector: power off. powerOffNow runs on
-     * z9x-standby, never on z9x-hal.
+     * lumen-standby, never on lumen-hal.
      */
     private static void onStandbyLampGiveUp() {
         if (sState != ENTERING) return;
@@ -1029,8 +1029,8 @@ public final class StandbyController {
 
     /**
      * Read-only thermal log of the display-on, lamp-off standby (review 6.5: its thermal behaviour was
-     * never measured): thermal zones 0/1 (sysfs, on z9x-standby) and IGmpf 438 getSystemTemperature
-     * (z9x-hal), once a minute, plus PowerManager's thermal status.
+     * never measured): thermal zones 0/1 (sysfs, on lumen-standby) and IGmpf 438 getSystemTemperature
+     * (lumen-hal), once a minute, plus PowerManager's thermal status.
      */
     private static void logTemperatures() {
         final long mins = (SystemClock.uptimeMillis() - sEnteredAt) / 60_000;
@@ -1565,7 +1565,7 @@ public final class StandbyController {
     /**
      * Intent.ACTION_SHUTDOWN (ShutdownThread, FLAG_RECEIVER_REGISTERED_ONLY, ordered: it waits for
      * this receiver) marks this boot as ended orderly: a framework reboot or power-off, never a kernel
-     * / vendor reset. Registered for the whole process (persistent), runs on z9x-standby.
+     * / vendor reset. Registered for the whole process (persistent), runs on lumen-standby.
      */
     private static void registerShutdownWatch() {
         try {
@@ -1595,7 +1595,7 @@ public final class StandbyController {
 
     /**
      * PowerKey.PowerActions (power menu "Restart", its worker thread, right before PowerManager.reboot);
-     * Lumen OS 1.0.1 also display.UiResolution (the interface resolution restart, reason z9x-uires).
+     * Lumen OS 1.0.1 also display.UiResolution (the interface resolution restart, reason lumen-uires).
      */
     public static void noteOrderlyReboot(String why) {
         if (sApp == null) return;
@@ -1635,13 +1635,13 @@ public final class StandbyController {
         try { if (wl.isHeld()) wl.release(); } catch (Throwable t) { Log.w(TAG, "release: " + t); }
     }
 
-    // =================================================================== marker (prefs z9x_power)
+    // =================================================================== marker (prefs lumen_power)
 
     private static SharedPreferences prefs() {
         return sApp.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Any thread: written on z9x-standby with commit() (it must survive a sudden reset). */
+    /** Any thread: written on lumen-standby with commit() (it must survive a sudden reset). */
     private static void writeState(final String state, final long deadlineWall, final String why) {
         if (sWorker == null) return;
         final String boot = Hal.bootId();
@@ -1837,14 +1837,14 @@ public final class StandbyController {
     /**
      * BOOT_COMPLETED: an unattended reset while the projector was dark and ours powers it off again
      * (class javadoc: the exact rule). Once per boot id (also across process restarts), at most
-     * BOOTDARK_MAX_CONSECUTIVE in a row; kill switch persist.z9x.bootdark=0. Any thread.
+     * BOOTDARK_MAX_CONSECUTIVE in a row; kill switch persist.lumen.bootdark=0. Any thread.
      */
     public static void onBootCompleted(Context ctx) {
         install(ctx);
         sWorker.post(StandbyController::queueBootDarkCheck);
     }
 
-    /** z9x-standby: at most one check per process (BOOT_COMPLETED and the restart path may both ask). */
+    /** lumen-standby: at most one check per process (BOOT_COMPLETED and the restart path may both ask). */
     private static void queueBootDarkCheck() {
         if (sDarkCheckQueued) return;
         sDarkCheckQueued = true;
@@ -1853,7 +1853,7 @@ public final class StandbyController {
     }
 
     /**
-     * z9x-standby: the previous boot restarted for an update instead of entering STR ("restart when I
+     * lumen-standby: the previous boot restarted for an update instead of entering STR ("restart when I
      * turn the projector off"): this boot goes dark at once (lamp off, then STR as soon as the gate
      * allows it; an unconfirmed slot keeps the lamp-only standby until the health gate marked it).
      */
@@ -1887,7 +1887,7 @@ public final class StandbyController {
                 || last.equals("bootloader") || last.equals("recovery") || last.equals("fastboot");
     }
 
-    /** z9x-standby. */
+    /** lumen-standby. */
     private static void bootDarkCheck(int tries) {
         String reason = SystemProperties.get(PROP_BOOT_REASON, "");
         if (reason.isEmpty() && tries < 30) {

@@ -26,12 +26,10 @@ tree	apps/sdk
 tree	platform/image
 tree	devices/g0082/image/v1
 tree	devices/g0082/image/v65
-tree	devices/g0082/image/z9x_uires
+tree	devices/g0082/image/lumen_uires
 tree	devices/g0082/image/build_prop_v1.txt
 tree	devices/g0082/image/product_prop_v1.txt
 tree	devices/g0082/image/lumen_pwm_early.rc
-tree	devices/g0130/image/lumen_power_cec.rc
-tree	devices/g0130/image/lumen_power_wake.sh
 tree	devices/g0082/pins
 tree	tools/lumen
 tree	tools/sign

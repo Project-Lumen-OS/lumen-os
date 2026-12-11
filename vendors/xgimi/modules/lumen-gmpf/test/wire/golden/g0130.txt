@@ -3353,6 +3353,30 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 10 f0 
   = true
+C lightUsageInfo()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen1
+C lightUsageInfo()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen0
+C lightUsageInfo()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen400
+C lightUsageInfo()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen5
+C machineMinutes()() s0
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 1
+C machineMinutes()() s1
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 0
+C machineMinutes()() s2
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 400
+C machineMinutes()() s3
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 5
 C manualFocus(ManualFocus)(ENTER) s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 2 f0 17
   = null
@@ -3522,13 +3546,13 @@ C resetRealtimeAkTemporary()() s3
   TX xgimi.hardware.gmpf.IMotionDetectionManager 15 f0 0 0
   = true
 C restoreEyeProtectionScreen()() s0
-  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C restoreEyeProtectionScreen()() s1
-  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C restoreEyeProtectionScreen()() s2
-  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C restoreEyeProtectionScreen()() s3
-  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 66 setHumanDetectScreenOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C restoreWinByAspRatio(int)(-1) s0
   ! IllegalArgumentException: restoreWinByAspRatio -1
 C restoreWinByAspRatio(int)(-1) s2
@@ -5786,13 +5810,13 @@ C setElderColorTone(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmTvManager 180 f0 1
   = true
 C setEyeProtection(boolean)(false) s0
-  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setEyeProtection(boolean)(false) s2
-  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setEyeProtection(boolean)(true) s0
-  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setEyeProtection(boolean)(true) s2
-  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: DISPLAY 61 setHumanDetectOnOff not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C setFocusListener()() s0
   = null
 C setFocusListener()() s1
@@ -11122,9 +11146,9 @@ C uiAkDisplay(int)(20000) s0
 C uiAkDisplay(int)(20000) s2
   ! IllegalArgumentException: uiAkDisplay: type 20000 is not an AK ack type
 C uiHeartBeatDo(String)(NativeUIWatch) s0
-  ! NuiNotReadyException: uiHeartBeatDo not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: uiHeartBeatDo not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C uiHeartBeatDo(String)(NativeUIWatch) s2
-  ! NuiNotReadyException: uiHeartBeatDo not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: uiHeartBeatDo not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C uiHeartBeatDo(String)(bad name) s0
   ! IllegalArgumentException: bad watchdog name: bad name
 C uiHeartBeatDo(String)(bad name) s2
@@ -14814,6 +14838,30 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 10 f0 
   = true
+C lightUsageInfo()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen1
+C lightUsageInfo()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen0
+C lightUsageInfo()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen400
+C lightUsageInfo()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen5
+C machineMinutes()() s0
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 1
+C machineMinutes()() s1
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 0
+C machineMinutes()() s2
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 400
+C machineMinutes()() s3
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 5
 C manualFocus(ManualFocus)(ENTER) s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 2 f0 17
   = null
@@ -26175,6 +26223,30 @@ C isVideoPlayingOrFalse()() s2
 C isVideoPlayingOrFalse()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 10 f0 
   = true
+C lightUsageInfo()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen1
+C lightUsageInfo()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen0
+C lightUsageInfo()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen400
+C lightUsageInfo()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 176 f0 
+  = gen5
+C machineMinutes()() s0
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 1
+C machineMinutes()() s1
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 0
+C machineMinutes()() s2
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 400
+C machineMinutes()() s3
+  TX xgimi.hardware.gmpf.ISystemManager 206 f0 1
+  = 5
 C manualFocus(ManualFocus)(ENTER) s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 2 f0 17
   = null

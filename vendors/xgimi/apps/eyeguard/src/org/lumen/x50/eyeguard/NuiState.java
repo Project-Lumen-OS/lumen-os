@@ -29,7 +29,7 @@ final class NuiState {
 
     static NuiState of(String nui, String svc, boolean bootCompleted) { return of(nui, svc, "", bootCompleted); }
 
-    /** {@code stub}: sys.z9x.nui, "ready" where the image's fifo stub answers the vendor (the Lumen eye card). */
+    /** {@code stub}: sys.lumen.nui_fifo, "ready" where the image's fifo stub answers the vendor (the Lumen eye card). */
     static NuiState of(String nui, String svc, String stub, boolean bootCompleted) {
         String n = nui == null ? "" : nui;
         String s = svc == null ? "" : svc;

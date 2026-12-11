@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the members that make the Z9X self-build's image public and no-Google (Codec2 placeholders,
-# z9x_blobs pieces, xgimi_compat.rc, the XGIMI audio files and the Google members dropped, the boot side of the
+# lumen_blobs pieces, xgimi_compat.rc, the XGIMI audio files and the Google members dropped, the boot side of the
 # Google services add-on), on the Mac, no base tar, no proprietary file:
 #   bash release/ota/test/public_members.sh
 # A small test base tar (the parent dirs, labels and members those steps touch, made-up contents) goes through
@@ -9,7 +9,7 @@
 # base checks of the self-build's input rules, then patch_tar and the member diff, lumen_checks.py verify). OTAIMG is a copy
 # of release/ota/image whose blobs_allow.txt has test hashes for the bind= files (blobs_fixture.py). The result must
 # pass the public rules of tools/sign/check_image.py (check_public_blobs: no MediaTek / XGIMI hash or path, 0-byte
-# placeholders 0644 system_lib_file, z9x_blobs files byte-identical, no use of a dropped file) and
+# placeholders 0644 system_lib_file, lumen_blobs files byte-identical, no use of a dropped file) and
 # check_image.check_gapps_addon. The test base also has a few made-up Google members (Tubesky/Tubesky.apk, gapps.rc,
 # sysconfig/google.xml): exactly those of tools/lumen/nogms_remove.txt must leave, and the path rules of
 # check_image.check_nogms must pass on the output and fail on the base.
@@ -146,10 +146,10 @@ if [ -f "$T" ]; then
   done
   [ "$(grep -c '^R ' "$S")" = 6 ] || fail "expected 6 R lines (3 XGIMI + 3 Google), got $(grep -c '^R ' "$S")"
   grep -qx "A system/system_ext/lib64/libc2plugin_store.so 644 u:object_r:system_lib_file:s0" "$S" || fail "placeholder spec line"
-  grep -qx "A system/etc/z9x/lumen_blobs.sh 755" "$S" || fail "lumen_blobs.sh spec line"
+  grep -qx "A system/etc/lumen/lumen_blobs.sh 755" "$S" || fail "lumen_blobs.sh spec line"
   grep -qx "P system/etc/init/xgimi_compat.rc 644 u:object_r:system_file:s0" "$S" || fail "xgimi_compat.rc spec line"
-  for l in "A system/etc/z9x/z9x_gapps.sh 755" "A system/etc/init/z9x_gapps.rc 644" "A system/etc/z9x/gapps_allow.txt 644" \
-           "A system/etc/z9x/gapps 755" "A system/etc/z9x/gapps/sysconfig 755" "A system/etc/z9x/gapps/sysconfig/z9x-gapps.xml 644"; do
+  for l in "A system/etc/lumen/lumen_gapps_addon.sh 755" "A system/etc/init/lumen_gapps_addon.rc 644" "A system/etc/lumen/gapps_allow.txt 644" \
+           "A system/etc/lumen/gapps 755" "A system/etc/lumen/gapps/sysconfig 755" "A system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml 644"; do
     grep -qx "$l" "$S" || fail "spec lacks '$l'"
   done
   nogms_paths "$T" > "$C/paths"; [ ! -s "$C/paths" ] || fail "Google paths left: $(cat "$C/paths")"
@@ -157,7 +157,7 @@ if [ -f "$T" ]; then
   public_rules "$T" > "$C/rules"; [ ! -s "$C/rules" ] || fail "public rules: $(cat "$C/rules")"
   gapps_rules "$T" > "$C/grules"; [ ! -s "$C/grules" ] || fail "gapps rules: $(cat "$C/grules")"
   # the gate sees an add-on file that is not release/ota/image's
-  cp -R "$W/otaimg" "$C/otaimg2"; echo "# changed" >> "$C/otaimg2/z9x_gapps.sh"
+  cp -R "$W/otaimg" "$C/otaimg2"; echo "# changed" >> "$C/otaimg2/lumen_gapps_addon.sh"
   python3 - "$T" "$C/otaimg2" "$GSI/tools/sign" > "$C/grules2" <<'PY'
 import sys
 tar, otaimg, signdir = sys.argv[1:4]
@@ -168,7 +168,7 @@ sha, size, data = ci.read_members(tar, set(ci.GAPPS_FILES.values()), meta)
 for e in ci.check_gapps_addon(sha, data, meta, otaimg):
     print(e)
 PY
-  grep -q "gapps: system/etc/z9x/z9x_gapps.sh differs from release/ota/image/z9x_gapps.sh" "$C/grules2" || fail "a changed z9x_gapps.sh passed: $(cat "$C/grules2")"
+  grep -q "gapps: system/etc/lumen/lumen_gapps_addon.sh differs from release/ota/image/lumen_gapps_addon.sh" "$C/grules2" || fail "a changed lumen_gapps_addon.sh passed: $(cat "$C/grules2")"
   python3 - "$T" "$GSI/release/ota/image/lumen_compat.rc" <<'PY' || fail "tar contents"
 import sys, tarfile
 t = tarfile.open(sys.argv[1]); m = {x.name: x for x in t}
@@ -176,7 +176,7 @@ assert not any(n.startswith("system/etc/xgimi/") and n != "system/etc/xgimi" for
 assert t.extractfile(m["system/etc/init/xgimi_compat.rc"]).read() == open(sys.argv[2], "rb").read()
 for n in ("system/system_ext/lib/libc2plugin_store.so", "system/lib64/libcodec2_soft_common.so"):
     assert m[n].size == 0 and m[n].mode == 0o644, n
-assert m["system/etc/z9x/lumen_blobs.sh"].mode == 0o755
+assert m["system/etc/lumen/lumen_blobs.sh"].mode == 0o755
 PY
 else
   fail "no $T"

@@ -56,7 +56,7 @@
             <category android:name="android.intent.category.HOME" />
         </intent>
     </queries>
-    <!-- signature|privileged: PowerManager.reboot("z9x-ota") -->
+    <!-- signature|privileged: PowerManager.reboot("lumen-ota") -->
     <uses-permission android:name="android.permission.REBOOT" />
     <!-- the projector serial for the anonymous statistics (Stats.serial, when ro.serialno is not readable):
          signature|privileged, granted by the platform signature -->

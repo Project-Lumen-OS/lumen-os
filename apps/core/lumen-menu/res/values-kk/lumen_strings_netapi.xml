@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Жұптастыру коды %1$s. Мекенжай %2$s</string>
     <string name="lumen_m_netapi_code_toast">Желі арқылы басқару үшін жұптастыру коды: %1$s</string>
     <string name="lumen_m_netapi_paired">Желі арқылы басқару: %1$s қосылды</string>
+    <string name="lumen_m_netapi_paired_link">Желі арқылы басқару: %1$s қосылды, оның токені сілтемелерде де жұмыс істейді</string>
 </resources>

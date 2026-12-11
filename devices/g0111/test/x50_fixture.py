@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""x50_fixture.py: fake X50 z9x_blobs files for the host tests (devices/g0111/test/x50_blobs_test.sh,
+"""x50_fixture.py: fake X50 lumen_blobs files for the host tests (devices/g0111/test/x50_blobs_test.sh,
 tools/devices/test/installer_x50_blobs.sh). A thin wrapper of release/ota/test/blobs_fixture.py (unchanged, a Z9X
 gate input) with the X50 partition size, 16 MiB. Never reads or writes a real MediaTek / XGIMI file: every file is
 made-up text, and the test allow-list keeps the real one's structure (paths, sources, bind= / from= / label= /
@@ -12,7 +12,7 @@ mode= / need= options) with the fake files' hashes.
         sha256 in the test allow-list), and FILES_DIR/<path>.alt = the copy of the line's first alt= firmware
     x50_fixture.py tar FILES_DIR ALLOW OUT_IMG [--set ID] [--corrupt PATH] [--drop PATH] [--symlink PATH]
                    [--sparse PATH] [--dotdot NAME] [--big PATH] [--alt PATH[,PATH]]
-        the z9x_blobs partition image the installer makes for the X50 (ustar, MANIFEST + files, padded to 16 MiB);
+        the lumen_blobs partition image the installer makes for the X50 (ustar, MANIFEST + files, padded to 16 MiB);
         the crafted ones of blobs_fixture.py, --big PATH: that member is 9 MiB (more than the X50 maxf),
         --alt: those members are the alt= firmware's copies (<path>.alt, or <path>.alt.<FW> with --altfw FW)
     x50_fixture.py stock FILES_DIR ALLOW OUT_DIR ROOT [--drop PATH] [--corrupt PATH] [--symlink PATH] [--no-apex]

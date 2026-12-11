@@ -2,13 +2,13 @@
 # Lumen OS without Google: the Google services add-on ('lumen-install gapps --zip FILE'). The user downloads
 # the MindTheGapps zip himself from its official URL (url= below); no Google file is in any Lumen OS image or
 # release. Hashes, sizes and paths only. The installer accepts only a zip whose sha256 has a zip= line here,
-# copies exactly that zip's files listed below into the logical partition z9x_gapps<slot> (part= bytes, ext4)
-# and checks each one by sha256; /system/etc/z9x/z9x_gapps.sh checks the partition against the same lines at
+# copies exactly that zip's files listed below into the logical partition lumen_gapps_addon<slot> (part= bytes, ext4)
+# and checks each one by sha256; /system/etc/lumen/lumen_gapps_addon.sh checks the partition against the same lines at
 # every start (names and sizes) and overlays it.
-# Image path /system/etc/z9x/gapps_allow.txt; installer copy installer/lib/gapps_allow.txt (identical).
+# Image path /system/etc/lumen/gapps_allow.txt; installer copy installer/lib/gapps_allow.txt (identical).
 # Made and checked by tools/ota/gapps_allow.py (format and rules in its doc): the files are the zip's members
 # the no-Google edition leaves out (tools/lumen/nogms_remove.txt), byte for byte the Google edition's, without
-# gapps.rc (z9x_gapps.sh sets its ro.com.google.gmsversion itself). Never remove a published zip= block: a
+# gapps.rc (lumen_gapps_addon.sh sets its ro.com.google.gmsversion itself). Never remove a published zip= block: a
 # projector keeps its partition across Lumen OS updates.
 #
 # zip=<sha256> <file name> size=<bytes> part=<partition bytes> gmsversion=<value> url=<official download URL>

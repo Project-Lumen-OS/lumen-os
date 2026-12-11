@@ -23,7 +23,7 @@ import org.lumen.projector.hal.GmpfClient;
  *  - {@link #onScreenOff} / {@link #onScreenOn}: from PowerPolicy.onScreenOff / onScreenOn, i.e.
  *    App's single screen receiver, after OverlayHost.onScreenOff.
  *  - {@link #onLampOn}: from PowerPolicy wherever the lamp is confirmed on (196 true / 195(true)).
- *  - {@link #restoreLampOnHalThread}: from PowerPolicy's lamp-off task (z9x-hal) before 196.
+ *  - {@link #restoreLampOnHalThread}: from PowerPolicy's lamp-off task (lumen-hal) before 196.
  *  - {@link #onGlobalKey}: from KeyReceiver for every GLOBAL_BUTTON, before the AK gate.
  *  - v6.5 {@link #onStandbyEnter} / {@link #onStandbyExit}: from StandbyController (lamp-only standby;
  *    the display stays on, so there is no SCREEN_OFF / SCREEN_ON for these).
@@ -44,7 +44,7 @@ public final class PowerUi {
     static void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        sWorker = SafeHandler.newThread("z9x-powerui");
+        sWorker = SafeHandler.newThread("lumen-powerui");
         try { TimerLamp.install(sApp, sWorker); } catch (Throwable t) { Log.e(TAG, "TimerLamp.install", t); }
         try { SleepTimer.install(sApp, sWorker); } catch (Throwable t) { Log.e(TAG, "SleepTimer.install", t); }
         try { Hal.addFocusEventListener(PowerUi::onFocusEvent); } catch (Throwable t) { Log.e(TAG, "focus listener", t); }
@@ -87,7 +87,7 @@ public final class PowerUi {
         try { SleepTimer.onScreenOn(c); } catch (Throwable t) { Log.w(TAG, "SleepTimer.onScreenOn: " + t); }
     }
 
-    /** Any thread (PowerPolicy, z9x-hal): the lamp is confirmed on. */
+    /** Any thread (PowerPolicy, lumen-hal): the lamp is confirmed on. */
     static void onLampOn() {
         try { WakeCurtain.onLampOn(); } catch (Throwable t) { Log.w(TAG, "WakeCurtain.onLampOn: " + t); }
         try { TimerLamp.onLampOn(); } catch (Throwable t) { Log.w(TAG, "TimerLamp.onLampOn: " + t); }
@@ -96,7 +96,7 @@ public final class PowerUi {
         try { org.lumen.projector.eye.EyeGuard.onLampOn(); } catch (Throwable t) { Log.w(TAG, "EyeGuard.onLampOn: " + t); }
     }
 
-    /** z9x-hal ONLY: PowerPolicy's lamp-off task, before 196 / 195(false). */
+    /** lumen-hal ONLY: PowerPolicy's lamp-off task, before 196 / 195(false). */
     static void restoreLampOnHalThread(GmpfClient g) {
         try { TimerLamp.restoreOnHalThread(g); } catch (Throwable t) { Log.w(TAG, "TimerLamp restore: " + t); }
     }

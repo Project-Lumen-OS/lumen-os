@@ -8,7 +8,8 @@ import java.util.Map;
 
 /**
  * The Core's values between the wire (Bundle) and CoreCalls (Map): String, Boolean, Integer, Long, String[] and int[]
- * travel; anything else is left out, so a caller cannot slip a class of its own into the projector's process.
+ * travel; anything else is left out, so a caller cannot slip a class of its own into the projector's process. The one
+ * exception is the session token (CoreProtocol.KEY_TOKEN): a Binder of the module, which Core only watches for death.
  */
 final class Bundles {
     private Bundles() {}
@@ -26,6 +27,8 @@ final class Bundles {
             if (v instanceof String || v instanceof Boolean || v instanceof Integer || v instanceof Long
                     || v instanceof String[] || v instanceof int[]) {
                 m.put(k, v);
+            } else if (v instanceof android.os.IBinder && org.lumen.moduleapi.CoreProtocol.KEY_TOKEN.equals(k)) {
+                m.put(k, v);                                  // the session's death token, never called
             }
         }
         return m;

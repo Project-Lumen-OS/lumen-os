@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The vendor's own "turn on with an HDMI device" flag (org.lumen.cec.CecWakeFlag through CecSettings, every family):
-# the rule, the rows writing it, the one-time sync, the power-off hold, the replay of evleo790's LR-ETTRBV
+# the rule, the rows writing it, every start, the power-off hold, the replay of evleo790's LR-ETTRBV
 # "Alice, turn off" (and LR-9MEQZP), then the wiring of every family by its lines. sh test/wakeflag/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -16,8 +16,7 @@ stubs=$(find "$P/stubs" -name '*.java' ! -path '*/stubs/policy/*' ! -path '*/stu
 # shellcheck disable=SC2086
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" $stubs "$P/World.java" \
   "$M/src/org/lumen/cec/CecWakeFlag.java" "$M/src/org/lumen/cec/CecRow.java" \
-  "$M/src/org/lumen/projector/cec/CecSettings.java" "$M/src/org/lumen/projector/cec/NightGuard.java" \
-  "$HERE/WakeFlagTest.java"
+  "$M/src/org/lumen/projector/cec/CecSettings.java" "$HERE/WakeFlagTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" parity.WakeFlagTest "$HERE/lr_ettrbv_standby.txt" \
   "$G/apps/LumenProjector/core/test/cecwake/lr_9meqzp_wake.txt"
 
@@ -33,8 +32,8 @@ need "$S" 'followVendor(c, "HDMI-CEC " + (on ? "on" : "off"));' \
 [ "$(grep -c 'followVendor(c, ' "$G/$S")" -eq 2 ] || { echo "FAIL $S: followVendor must follow exactly the two power switches"; fail=1; }
 P2=apps/LumenProjector/core/src/org/lumen/projector/cec/CecPolicy.java
 need "$P2" 'CecSettings.useVendorWake(org.lumen.projector.Family.cecVendorWake());' \
-  'CecSettings.releaseVendorWake(sApp);' 'CecSettings.holdVendorWakeOff(sApp);'
-[ "$(grep -c 'CecSettings.syncVendorWakeOnce(sApp);' "$G/$P2")" -eq 2 ] || { echo "FAIL $P2: the one-time sync at the start and at every sleep until done"; fail=1; }
+  'sStarted = CecSettings.startVendorWake(sApp, "start of the projector app");' 'CecSettings.holdVendorWakeOff(sApp);'
+[ "$(grep -c 'startVendorWake();' "$G/$P2")" -eq 2 ] || { echo "FAIL $P2: the start write at the start and at every sleep until done"; fail=1; }
 # the apps without CecPolicy (Play 6, the X50 line): lumen-cec CecVendorWake on its own thread
 V=apps/core/lumen-cec/src/org/lumen/projector/cec/CecVendorWake.java
 need "$V" 'if (w == Writer.PAGE) CecSettings.usePageVendorWake(v);' 'else CecSettings.useVendorWake(v);' \
@@ -43,8 +42,7 @@ need "$V" 'if (w == Writer.PAGE) CecSettings.usePageVendorWake(v);' 'else CecSet
   'sApp.registerReceiver(r, new IntentFilter(Intent.ACTION_SHUTDOWN), null, sWorker, Context.RECEIVER_EXPORTED);' \
   'if (w == Writer.FRAMEWORK) {' 'if (m != null) m.addHdmiCecEnabledChangeListener(sWorker::post, name -> {' \
   'if (!sShutdown) CecSettings.followVendor(sApp, "HDMI-CEC switch changed");' 'if (sShutdown || sStarted) return;' \
-  'boolean done = CecSettings.vendorWakeHeld(sApp) ? CecSettings.releaseVendorWake(sApp)' \
-  ': sWriter == Writer.PAGE || CecSettings.followVendor(sApp, "start, the framework' \
+  'boolean done = CecSettings.startVendorWake(sApp, "start, the framework' \
   'else if (sTries++ < RETRIES) sWorker.postDelayed(CecVendorWake::start, RETRY_MS);'
 F=apps/LumenProjector/core/src/org/lumen/projector/cec/CecFrameworkWake.java
 need "$F" 'CecVendorWake.install(ctx, Family.cecVendorWake(), CecVendorWake.Writer.FRAMEWORK, "p6-cec");' \

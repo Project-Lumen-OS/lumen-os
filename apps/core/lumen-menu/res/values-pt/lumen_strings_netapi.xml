@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Código de pareamento %1$s. Endereço %2$s</string>
     <string name="lumen_m_netapi_code_toast">Código de pareamento do controle pela rede: %1$s</string>
     <string name="lumen_m_netapi_paired">Controle pela rede: %1$s pareado</string>
+    <string name="lumen_m_netapi_paired_link">Controle pela rede: %1$s pareado, o token também funciona em links</string>
 </resources>

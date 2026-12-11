@@ -62,7 +62,7 @@ import java.util.TimeZone;
  *   logcat.txt           main + system + events of the whole buffer, system and image apps only (LogcatFilter)
  *   logcat_crash.txt     crash buffer of this boot (any app)
  *   logcat_kernel.txt    the kernel log of this start (dmesg)
- *   previous_boot/       logcat -L (pstore pmsg), pstore console, /proc/last_kmsg, z9x_diag summaries (best effort)
+ *   previous_boot/       logcat -L (pstore pmsg), pstore console, /proc/last_kmsg, lumen_diag summaries (best effort)
  *   ota_log.txt          updater / update_engine lines of the whole log buffer
  *   dropbox/             crash, ANR, watchdog, tombstone, last kmsg and boot entries of the last 7 days
  *   exit_reasons.txt     ApplicationExitInfo of the last 7 days (all apps with DUMP, else ours)
@@ -174,8 +174,8 @@ final class ReportCollector {
             step(ReportView.STEP_SECTIONS);
             logcat("ota_log.txt", ReportConfig.CAP_OTA, ReportConfig.SHORT_EXEC_TIMEOUT_MS, false,
                     "-d", "-b", "main,system", "-v", "threadtime", "-v", "uid",
-                    "-s", "z9x_ota:V", "LumenUpdater:V", "update_engine:V", "update_verifier:V");
-            textFile("ota_gate_log.txt", "/metadata/z9x_ota/log.txt", ReportConfig.CAP_OTA);
+                    "-s", "lumen_ota_v1:V", "LumenUpdater:V", "update_engine:V", "update_verifier:V");
+            textFile("ota_gate_log.txt", "/metadata/lumen_ota_v1/log.txt", ReportConfig.CAP_OTA);
             miracastDiag();
             hdmi();
             settings();
@@ -667,9 +667,9 @@ final class ReportCollector {
         if (!new File(pstore).exists()) pstore = "/sys/fs/pstore/console-ramoops";
         textFile("previous_boot/pstore_console.txt", pstore, ReportConfig.CAP_PSTORE);
         textFile("previous_boot/last_kmsg.txt", "/proc/last_kmsg", ReportConfig.CAP_PSTORE);
-        textFile("previous_boot/z9x_diag_history.txt", "/data/misc/z9x_diag/history.txt", ReportConfig.CAP_DIAG);
-        textFile("previous_boot/z9x_diag_prev_summary.txt", "/data/misc/z9x_diag/boot.1/prev_summary.txt", ReportConfig.CAP_DIAG);
-        textFile("previous_boot/z9x_diag_pm_boot.txt", "/data/misc/z9x_diag/boot.1/pm_boot.txt", ReportConfig.CAP_DIAG);
+        textFile("previous_boot/z9x_diag_history.txt", "/data/misc/lumen_diag/history.txt", ReportConfig.CAP_DIAG);
+        textFile("previous_boot/z9x_diag_prev_summary.txt", "/data/misc/lumen_diag/boot.1/prev_summary.txt", ReportConfig.CAP_DIAG);
+        textFile("previous_boot/z9x_diag_pm_boot.txt", "/data/misc/lumen_diag/boot.1/pm_boot.txt", ReportConfig.CAP_DIAG);
     }
 
     // ------------------------------------------------------------------ plain files (best effort)

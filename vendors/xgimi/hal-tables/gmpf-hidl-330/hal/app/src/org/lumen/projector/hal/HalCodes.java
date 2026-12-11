@@ -158,6 +158,7 @@ final class HalCodes {
     static final int GMPF2_GET_GAMING_SOUND_EFFECT_MODE = 1;          // getGamingSoundEffectMode  W= R=readInt32
     static final int GMPF2_SET_GAMING_SOUND_EFFECT_MODE = 2;          // setGamingSoundEffectMode  W=writeInt32 R=readBool
     static final int GMPF2_SET_KST_PREPARE = 12;                      // setKstPrepare  W=writeBool,writeInt32 R=readBool
+    static final int GMPF2_GET_LIGHT_USAGE_INFO = 19;                 // getLightUsageInfo  W= R=readString
     static final int GMPF2_GET_DYNAMIC_BLACK_TYPE = 21;               // getDynamicBlackType  W= R=readInt32
     static final int GMPF2_SET_DYNAMIC_BLACK_TYPE = 23;               // setDynamicBlackType  W=writeInt32 R=readBool
     static final int GMPF2_SET_SCREEN_ON_OFF_WITH_ACTION = 27;        // setScreenOnOffWithAction  W=writeBool,writeInt32 R=readBool
@@ -170,6 +171,7 @@ final class HalCodes {
     static final int GMPF2_SET_GAME_MODE_STATE = 49;                  // setGameModeState  W=writeInt32 R=readBool
     static final int GMPF2_GET_POWER_ON_AF_USE_DISTANCE = 85;         // getPowerOnAFUseDistance  W= R=readBool
     static final int GMPF2_SET_POWER_ON_AF_USE_DISTANCE = 86;         // setPowerOnAFUseDistance  W=writeBool R=readBool
+    static final int GMPF2_GET_MACHINE_USAGE_TIME = 101;              // getMachineUsageTime  W=writeInt32 R=readInt32
     static final int GMPF2_SET_PUSH_PULL_SCREEN_STATE = 187;          // setPushPullScreenState  W=writeInt32 R=readBool
     static final int GMPF2_GET_SCREEN_ROTATION_INFO = 192;            // getScreenRotationInfo  W= R=
     static final int GMPF2_SET_PUSH_PULL_SCREEN_ON_OFF = 194;         // setPushPullScreenOnOff  W=writeBool R=readBool

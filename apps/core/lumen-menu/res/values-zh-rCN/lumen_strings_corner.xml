@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">调整到中间的圆变圆为止</string>
     <string name="lumen_corner_keys_more">齿轮键：测试图 · 长按齿轮键：复位 · 返回：完成</string>
+    <string name="lumen_corner_step_standard">步长：标准</string>
+    <string name="lumen_corner_step_pixel">步长：1 像素</string>
+    <string name="lumen_corner_keys_pixel_ok">长按 OK：1 像素步长 开 / 关</string>
+    <string name="lumen_corner_keys_pixel_gear">长按齿轮键：1 像素步长 开 / 关</string>
 </resources>

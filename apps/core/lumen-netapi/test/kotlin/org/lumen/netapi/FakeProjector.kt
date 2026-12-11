@@ -44,4 +44,32 @@ class FakeProjector : Projector {
     override fun input(input: String): Projector.Outcome { calls += "input $input"; return outcome }
     override fun autofocus(): Projector.Outcome { calls += "autofocus"; return outcome }
     override fun notice(what: String, arg: String) { calls += "notice $what $arg" }
+
+    /** The stored lens positions; null: the unit keeps none. */
+    var lens: Projector.LensMemory? = null
+    var lensReadable = true
+    var busy: String? = null
+    /** The answer of a recall (it may block to play a slow lens). */
+    var recall: (Int) -> Projector.Outcome = { outcome }
+    /** True: the lens calls are the interface's own defaults (a projector that never heard of lens memory). */
+    var stock = false
+    override fun hasLensMemory() = if (stock) super.hasLensMemory() else lens != null
+    override fun lensMemory(): Projector.LensMemory? = if (stock) super.lensMemory() else if (lensReadable) lens else null
+    override fun lensBusy() = if (stock) super.lensBusy() else busy
+    override fun lensRecall(id: Int): Projector.Outcome {
+        if (stock) return super.lensRecall(id)
+        synchronized(calls) { calls += "recall $id" }
+        return recall(id)
+    }
+
+    /** The motors this unit steps by command. */
+    var motors: Set<String> = emptySet()
+    /** The answer of a lens step (it may block to play a slow motor). */
+    var step: (String, String, Int) -> Projector.Outcome = { _, _, _ -> outcome }
+    override fun lensMotors(): Set<String> = if (stock) super.lensMotors() else motors
+    override fun lensStep(motor: String, dir: String, steps: Int): Projector.Outcome {
+        if (stock) return super.lensStep(motor, dir, steps)
+        synchronized(calls) { calls += "step $motor $dir $steps" }
+        return step(motor, dir, steps)
+    }
 }

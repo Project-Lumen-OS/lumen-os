@@ -25,6 +25,14 @@ import java.util.List;
  * picture the user chooses in the game menu drops the pick ({@link #drop}). The game mode itself is never written: its
  * low latency path stays the vendor's. One rule, one {@link Vendor} per HAL family. Plain Java (host-tested by
  * test/game).
+ *
+ * <h3>Input lag of a pick</h3> Where the vendor's low latency game processing lives only in its game picture
+ * ({@link Vendor#gameOnlyLowLatency}), a pick costs that processing while the game mode still reads on: TITAN Noir
+ * beta22 (FS's logcat, 2026-12-09) loads any other mode with PQ game flag 0, DLC game mode 0 and "exit from game mode"
+ * in the vendor's picture setter, about 100 ms more lag, and the only setter of that processing is the game mode start
+ * (setGameModeState 0), which loads the game picture again. Stock never meets this (its settings refuse the list in game
+ * mode), so nothing can re-apply it under the user's mode: each pick of another mode tells the user once
+ * ({@link Notice#lag}), and a game picture chosen in the game menu brings the low lag back (the vendor's own setter).
  */
 public final class GamePicture {
     /** No value: no pick, no hold, an unread level. */
@@ -83,6 +91,17 @@ public final class GamePicture {
 
         /** The settings that add frames of delay this model offers. */
         List<Latency> latency();
+
+        /**
+         * True when the vendor runs its low latency game processing only inside its game picture, so another picture
+         * mode under the game mode adds input lag (the MT9681 lines); false where that is not proven.
+         */
+        default boolean gameOnlyLowLatency() { return false; }
+    }
+
+    /** What the user is told when a pick costs the vendor's low latency processing (the app's toast). */
+    public interface Notice {
+        void lag();
     }
 
     private GamePicture() {}
@@ -136,7 +155,10 @@ public final class GamePicture {
             return "game picture " + mode + ": no pick for HDR type " + hdr;
         }
         s.put(pickKey(hdr), mode);
-        return "picked mode " + mode + " for HDR type " + hdr;
+        if (!v.gameOnlyLowLatency()) return "picked mode " + mode + " for HDR type " + hdr;
+        Notice n = sNotice;
+        if (n != null) n.lag();
+        return "picked mode " + mode + " for HDR type " + hdr + " (the vendor's low latency processing stays in its game picture)";
     }
 
     /**
@@ -196,6 +218,10 @@ public final class GamePicture {
     // ------------------------------------------------------------------ the app's store
 
     private static volatile Store sStore;
+    private static volatile Notice sNotice;
+
+    /** App start, once: how a pick that costs the vendor's low latency is told (null: not told). */
+    public static void notice(Notice n) { sNotice = n; }
 
     /** App start, once: where picks and holds live (GamePicturePrefs on the device, a test store on the host). */
     public static void install(Store s) { sStore = s; }

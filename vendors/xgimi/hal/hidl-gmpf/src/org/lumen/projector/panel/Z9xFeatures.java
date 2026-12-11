@@ -36,13 +36,13 @@ import static org.lumen.menu.utils.MenuValues.uniqueToken;
 
 /**
  * The Z9X adapter of the shared menu: every feature of
- * devices/horse_popular/menu.json with the same z9x-hal calls, side effects and stock notes as the Z9X 1.0.10 quick
+ * devices/horse_popular/menu.json with the same lumen-hal calls, side effects and stock notes as the Z9X 1.0.10 quick
  * panel (QuickPanelController of release/z9x-1.0.10, cited QPC:line). What the rows show, the refusals before a
  * press and the stock questions are the plain-Java {@link Z9xMenuRules}; this class reads the projector into
  * {@link Z9xMenuRules.In} and writes. Device pages (input list, expert picture, HDMI-CEC, fit, equalizer) are
  * {@link Z9xMenuPages}.
  */
-public final class Z9xFeatures implements ProjectorFeatures {
+public final class Z9xFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps {
     static final String TAG = "LumenFeatures";
     static final String KEY_GAME_MODE = QuickPanel.KEY_GAME_MODE;
     static final String KEY_ULTRA_120 = QuickPanelController.KEY_ULTRA_120;
@@ -363,5 +363,16 @@ public final class Z9xFeatures implements ProjectorFeatures {
             Ui.toast(app, org.lumen.projector.R.string.lumen_m_toast_failed);
             return false;
         }
+    }
+
+    // ------------------------------------------------------------------ lens steps (ProjectorFeatures.LensSteps)
+
+    /** The focus steps of the remote's focus keys, shared by the gmpf families and the Play 6 (MotorSteps). */
+    @Override public java.util.Set<String> lensMotors() { return org.lumen.projector.MotorSteps.MOTORS; }
+
+    @Override public String lensBusy() { return org.lumen.projector.MotorSteps.busy(); }
+
+    @Override public Result lensStep(String motor, String dir, int steps) {
+        return org.lumen.projector.MotorSteps.step(app, motor, dir, steps);
     }
 }

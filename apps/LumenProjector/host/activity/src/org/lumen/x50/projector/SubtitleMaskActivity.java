@@ -44,7 +44,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
     private static final Handler H;
 
     static {
-        HandlerThread t = new HandlerThread("x50-subtitle-mask-hal");
+        HandlerThread t = new HandlerThread("lumen-subtitle-mask-hal");
         t.start();
         H = new Handler(t.getLooper());
     }

@@ -13,7 +13,12 @@ import java.util.function.LongSupplier;
 /**
  * Who may control the projector: a client pairs with the 6-digit code shown on the projector and gets a token; only
  * the SHA-256 of each token is kept. The code changes after every pairing and after {@link #MAX_TRIES} wrong tries
- * (then pairing waits {@link #LOCK_MS}). Turning the API off forgets every client ({@link #reset}). Thread safe.
+ * (then pairing waits {@link #LOCK_MS}). Turning the API off forgets every client ({@link #reset}). A token lives until
+ * its client forgets it, the API is turned off or eight newer clients pushed it out: a controller pairs once.
+ *
+ * <p>A client may ask at pairing for a link token ({@link #pair(String, String, boolean)}): that token alone is also
+ * taken in the address ({@code ?token=}), for home theater controllers that cannot send a header. Every other token
+ * works only in the Authorization header. Thread safe.
  */
 public final class Pairing {
     public static final int MAX_TRIES = 5;
@@ -21,6 +26,8 @@ public final class Pairing {
     public static final int MAX_CLIENTS = 8;
     static final int PIN_DIGITS = 6, TOKEN_BYTES = 32, MAX_NAME = 40;
     static final String KEY_PIN = "pin", KEY_CLIENTS = "clients";
+    /** The fourth field of a stored client whose token is also taken in the address. */
+    static final String LINK = "link";
 
     /** Where pairing lives between restarts of the app (its preferences on Android). */
     public interface Store {
@@ -70,8 +77,16 @@ public final class Pairing {
         lockedUntil = 0;
     }
 
-    /** A pairing try with {@code pin} by a client that calls itself {@code client}. */
+    /** A pairing try with {@code pin} by a client that calls itself {@code client}: a header-only token. */
     public synchronized Paired pair(String pin, String client) {
+        return pair(pin, client, false);
+    }
+
+    /**
+     * A pairing try with {@code pin} by a client that calls itself {@code client}; {@code link}: the token is also
+     * taken in the address ({@link #linkClient}).
+     */
+    public synchronized Paired pair(String pin, String client, boolean link) {
         long now = clock.getAsLong();
         if (now < lockedUntil) return new Paired(Paired.Kind.LOCKED, null);
         if (pin == null || !same(pin.trim(), pin())) {
@@ -88,7 +103,8 @@ public final class Pairing {
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
         List<String[]> all = clients();
         while (all.size() >= MAX_CLIENTS) all.remove(0);                 // the oldest goes
-        all.add(new String[] {hash(token), name(client), Long.toString(now)});
+        all.add(link ? new String[] {hash(token), name(client), Long.toString(now), LINK}
+                : new String[] {hash(token), name(client), Long.toString(now)});
         save(all);
         newPin();
         return new Paired(Paired.Kind.TOKEN, token);
@@ -96,9 +112,20 @@ public final class Pairing {
 
     /** The name of the client that holds {@code token}, null when no client does. */
     public synchronized String client(String token) {
+        String[] c = find(token);
+        return c == null ? null : c[1];
+    }
+
+    /** The name of the client that holds {@code token} as a link token (paired with link), null otherwise. */
+    public synchronized String linkClient(String token) {
+        String[] c = find(token);
+        return c != null && c.length > 3 && LINK.equals(c[3]) ? c[1] : null;
+    }
+
+    private String[] find(String token) {
         if (token == null || token.isEmpty()) return null;
         String h = hash(token);
-        for (String[] c : clients()) if (same(c[0], h)) return c[1];
+        for (String[] c : clients()) if (same(c[0], h)) return c;
         return null;
     }
 
@@ -121,14 +148,14 @@ public final class Pairing {
         return p;
     }
 
-    /** The stored clients, oldest first: {hash, name, paired at}. */
+    /** The stored clients, oldest first: {hash, name, paired at} and {@link #LINK} for a link token. */
     private List<String[]> clients() {
         List<String[]> out = new ArrayList<>();
         String s = store.get(KEY_CLIENTS);
         if (s == null) return out;
         for (String line : s.split("\n")) {
             String[] f = line.split("\t", -1);
-            if (f.length == 3 && !f[0].isEmpty()) out.add(f);
+            if ((f.length == 3 || f.length == 4) && !f[0].isEmpty()) out.add(f);
         }
         return out;
     }

@@ -41,6 +41,6 @@ final class Standby {
             } finally {
                 if (r != null) r.finish();
             }
-        }, "x50-standby").start();
+        }, "lumen-standby").start();
     }
 }

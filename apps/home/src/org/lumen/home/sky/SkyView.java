@@ -74,7 +74,7 @@ public final class SkyView extends View {
 
     private static synchronized Handler worker() {
         if (sWorker == null) {
-            HandlerThread t = new HandlerThread("z9x-sky", Process.THREAD_PRIORITY_BACKGROUND);
+            HandlerThread t = new HandlerThread("lumen-sky", Process.THREAD_PRIORITY_BACKGROUND);
             t.start();
             sWorker = new Handler(t.getLooper());
         }

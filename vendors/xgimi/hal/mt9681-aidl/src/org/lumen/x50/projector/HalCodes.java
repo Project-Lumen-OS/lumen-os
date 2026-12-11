@@ -34,6 +34,7 @@ final class HalCodes {
     static final int DM_SET_SCREEN_ON_OFF = 27;                       // setScreenOnOff  void(boolean)
     static final int DM_GET_SCREEN_ON_OFF = 28;                       // getScreenOnOff  boolean()
     static final int DM_GET_DLP_IMAGE_VERSION = 37;                   // getDlpImageVersion  String()
+    static final int DM_GET_LIGHT_USAGE_INFO = 176;                   // getLightUsageInfo  String()
     static final int DM_CORRECT_KEYSTONE_RESET = 38;                  // correctKeystoneReset  void(byte)
     static final int DM_UI_AK_DISPLAY = 68;                           // uiAkDisplay  void(int)
     static final int DM_IS_3D_FORMAT_SUPPORTED = 48;                  // is3DFormatSupported  boolean(byte)
@@ -64,6 +65,8 @@ final class HalCodes {
     static final int DM_GET_DISP_COLOR_SPACE = 103;                   // getDispColorSpace  int(int, int)
     static final int DM_SET_HUMAN_DETECT_MODE = 126;                  // setHumanDetectMode  boolean(int)
     static final int DM_GET_HUMAN_DETECT_MODE = 127;                  // getHumanDetectMode  int()
+    static final int DM_SET_DOLBY_DEFAULT_MODE = 138;                 // setDolbyDefaultMode  boolean(int)
+    static final int DM_GET_DOLBY_DEFAULT_MODE = 139;                 // getDolbyDefaultMode  int()
     static final int DM_SET_GAME_MODE_STATE = 146;                    // setGameModeState  boolean(int)
     static final int DM_SET_GAME_MODE_TYPE = 147;                     // setGameModeType  boolean(int)
     static final int DM_GET_GAME_MODE_PROP = 148;                     // getGameModeProp  boolean(GameModeProp_st)
@@ -186,6 +189,7 @@ final class HalCodes {
     static final int TV_SET_AISR_TYPE = 120;                          // setAisrType  boolean(int)
     static final int TV_GET_AISR_TYPE = 121;                          // getAisrType  int()
     static final int TV_GET_VIDEO_INFO = 122;                         // getVideoInfo  boolean(stVideoInfo)
+    static final int TV_SWITCH_DISPLAY_IMAX = 124;                    // switchDisplayImax  boolean(boolean)
     static final int TV_IS_IMAX_VIDEO_PLAYING = 127;                  // isImaxVideoPlaying  boolean()
     static final int TV_SET_ALLM_ENABLE = 129;                        // setAllmEnable  boolean(boolean)
     static final int TV_GET_ALLM_ENABLE_STATE = 130;                  // getAllmEnableState  boolean()
@@ -268,6 +272,7 @@ final class HalCodes {
     static final int PF_GET_CUR_NIMBLE_OPTICAL_STATUS = 121;          // getCurNimbleOpticalStatus  String()
 
     // SystemManager
+    static final int SM_GET_MACHINE_USAGE_TIME = 206;                 // getMachineUsageTime  int(int)
     static final int SM_PANTILT_ELECTRIC_MOVE = 122;                  // pantiltElectricMove  boolean(int, float)
     static final int SM_SET_SCREEN_ROTATION = 134;                    // setScreenRotation  boolean(int, float)
     static final int SM_SET_PUSH_PULL_SCREEN_ON_OFF = 140;            // setPushPullScreenOnOff  boolean(boolean)

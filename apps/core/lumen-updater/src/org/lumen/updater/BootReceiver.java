@@ -10,8 +10,8 @@ import android.util.Log;
  * After every boot: tell the user how a pending update ended ({@link Outcome#afterBoot}: new build
  * running = success; the build it started from running again + lumen_ota_v1.sh "rolledback" = the update
  * could not start and the previous version was restored), clean up, and (re)schedule the checks.
- * A success is not final yet: the gate's health check reports 90 s after boot (sys.z9x.ota=unhealthy +
- * sys.z9x.ota.why, the slot is already marked then, no rollback), so CheckJob JOB_GATE looks again
+ * A success is not final yet: the gate's health check reports 90 s after boot (sys.lumen.ota=unhealthy +
+ * sys.lumen.ota.why, the slot is already marked then, no rollback), so CheckJob JOB_GATE looks again
  * ({@link #gateVerdict}) and turns the result into "running, but a check found a problem". A slot the
  * gate rolls back after boot_completed (unmarked, health failed) is said as "restored" on the boot that
  * follows ({@link Outcome#rolledBackLater}).
@@ -44,7 +44,7 @@ public final class BootReceiver extends BroadcastReceiver {
         Store st = Store.get(c);
         String target = st.pendingTarget();
         String now = Ota.buildId();
-        String ota = Ota.prop("sys.z9x.ota");
+        String ota = Ota.prop("sys.lumen.ota");
         if (Outcome.resultStale(st.lastResult(), st.lastResultBuild(), now)) {
             Log.i(Ota.TAG, "result '" + st.lastResult() + "' of build '" + st.lastResultBuild() + "' dropped: running " + now);
             st.setLastResult("");
@@ -64,7 +64,7 @@ public final class BootReceiver extends BroadcastReceiver {
                 Log.i(Ota.TAG, "update to " + v + " is running (slot " + Ota.slot() + ", gate " + ota + ")");
                 finish(c, st);
                 if (b == BootVerdict.UNHEALTHY) {
-                    problem(c, st, v, Ota.prop("sys.z9x.ota.why"));
+                    problem(c, st, v, Ota.prop("sys.lumen.ota.why"));
                 } else {
                     st.setLastResult("ok:" + v);
                     st.setGateWatch(v);
@@ -137,8 +137,8 @@ public final class BootReceiver extends BroadcastReceiver {
         Store st = Store.get(c);
         String v = st.gateWatch();
         if (v.isEmpty()) return false;
-        String ota = Ota.prop("sys.z9x.ota"), why = Ota.prop("sys.z9x.ota.why");
-        boolean health = "running".equals(Ota.prop("init.svc.z9x_ota_health"));   // "" if not readable
+        String ota = Ota.prop("sys.lumen.ota"), why = Ota.prop("sys.lumen.ota.why");
+        boolean health = "running".equals(Ota.prop("init.svc.lumen_ota_health"));   // "" if not readable
         switch (Outcome.afterGate(ota, why, health, lastTry)) {
             case WAIT:
                 Log.i(Ota.TAG, "update to " + v + ": gate " + ota + (health ? ", health check running" : "")
@@ -164,7 +164,7 @@ public final class BootReceiver extends BroadcastReceiver {
                 c.getString(R.string.done_unhealthy_body, problemText(c, why)));
     }
 
-    /** sys.z9x.ota.why in plain words of the current language (unknown reasons as the gate wrote them). */
+    /** sys.lumen.ota.why in plain words of the current language (unknown reasons as the gate wrote them). */
     static String problemText(Context c, String why) {
         switch (Outcome.why(why)) {
             case RESTARTED: return c.getString(R.string.why_restarted);

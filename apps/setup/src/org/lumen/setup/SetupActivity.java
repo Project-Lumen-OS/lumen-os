@@ -76,7 +76,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     public NetMon net;
     public final Handler main = new Handler(Looper.getMainLooper());
     public final ExecutorService bg = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "z9x-setup-bg");
+        Thread t = new Thread(r, "lumen-setup-bg");
         t.setDaemon(true);
         return t;
     });
@@ -231,8 +231,8 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             safeFinish("crashloop");
             return;
         }
-        if (Sys.debuggable() && "1".equals(Sys.prop("debug.z9x.setup.crash", "0"))) {
-            throw new RuntimeException("debug.z9x.setup.crash=1 (test T13)");
+        if (Sys.debuggable() && "1".equals(Sys.prop("debug.lumen.setup.crash", "0"))) {
+            throw new RuntimeException("debug.lumen.setup.crash=1 (test T13)");
         }
 
         // The first screen in the image's first-start language (devices/_image/first_start_prop.txt
@@ -454,7 +454,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
                     if (s != null) s.onNetChanged(); // lets the summary re-read the zone
                 }
             });
-        }, "z9x-setup-geo");
+        }, "lumen-setup-geo");
         t.setDaemon(true);
         t.start();
     }

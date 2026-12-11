@@ -33,7 +33,7 @@ S=$HERE/src/org/lumen/x50/eyeguard
 sh "$G/vendors/xgimi/modules/lumen-hal/test/run.sh"
 set -- python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$HERE" \
   --codes "$G/devices/g0111/research/aidl_codes.tsv" --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv" \
-  --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" \
+  --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" --codes "$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv" \
   --banned "$G/devices/g0130/research/banned.tsv" \
   --allowed "$G/devices/g0111/research/allowed_x50eyeguard.tsv" --module "$G/vendors/xgimi/modules/lumen-hal"
 if [ -n "$APK" ]; then "$@" --dex "$APK"; else "$@"; echo "run.sh: no APK given, dex not checked"; fi

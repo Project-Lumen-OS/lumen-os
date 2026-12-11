@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * X50 ONLY: the stock X50 game menu sequences (xhplayer, devices/g0111/stock analysis) for the shared game
  * menu (apps/core/lumen-menu GameMenu.Io, adapter org.lumen.projector.panel.X50GameIo). Plain Java, host-tested by
- * test/GameTest. x50-hal thread only (Gmpf refuses the main thread).
+ * test/GameTest. lumen-hal thread only (Gmpf refuses the main thread).
  *
  * None of the game calls (GmTvManager 120 / 121 / 122 / 145..150, GmAudioManager 75 / 76, DisplayManager 179) was ever
  * sent by Lumen on an X50, so every item they serve has its own gate for this boot (one instance per process):

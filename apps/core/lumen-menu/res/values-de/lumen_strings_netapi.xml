@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Kopplungscode %1$s. Adresse %2$s</string>
     <string name="lumen_m_netapi_code_toast">Kopplungscode für die Netzwerksteuerung: %1$s</string>
     <string name="lumen_m_netapi_paired">Netzwerksteuerung: %1$s ist gekoppelt</string>
+    <string name="lumen_m_netapi_paired_link">Netzwerksteuerung: %1$s ist gekoppelt, sein Token gilt auch in Links</string>
 </resources>

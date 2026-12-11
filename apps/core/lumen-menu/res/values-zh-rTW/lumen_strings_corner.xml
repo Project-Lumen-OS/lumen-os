@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">調整到中間的圓變圓為止</string>
     <string name="lumen_corner_keys_more">齒輪鍵：測試圖 · 長按齒輪鍵：重設 · 返回：完成</string>
+    <string name="lumen_corner_step_standard">步長：標準</string>
+    <string name="lumen_corner_step_pixel">步長：1 像素</string>
+    <string name="lumen_corner_keys_pixel_ok">長按 OK：1 像素步長 開 / 關</string>
+    <string name="lumen_corner_keys_pixel_gear">長按齒輪鍵：1 像素步長 開 / 關</string>
 </resources>

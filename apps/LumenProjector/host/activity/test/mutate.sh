@@ -161,7 +161,7 @@ mut dialog_no_once "$P/MenuActivity.java" "if (once.compareAndSet(false, true)) 
 mut dialog_no_tvfocus "$P/MenuActivity.java" "            TvFocus.dialog(d);" ""
 mut prop_fix_never "$PA/Sequences.java" "return want.equals(prop == null ? \"\" : prop.trim()) ? null : want;" "return null;"
 mut prop_follow_sends_61 "$PA/Sequences.java" "if (fix != null) p.set(EYE_PROP, fix);" "if (fix != null) { h.eyeSwitchSet(on); p.set(EYE_PROP, fix); }"
-mut no_boot_sync "$P/App.java" "new Thread(() -> followEyeSwitch(\"process start\"), \"x50-eye-sync\").start();" ""
+mut no_boot_sync "$P/App.java" "new Thread(() -> followEyeSwitch(\"process start\"), \"lumen-eye-sync\").start();" ""
 mut system_toast_back "$P/KeyReceiver.java" "TvFocus.toast(c, R.string.remote_battery_low, true);" "android.widget.Toast.makeText(c, R.string.remote_battery_low, android.widget.Toast.LENGTH_LONG).show();"
 mut toast_light "$U/TvFocus.java" "t.setBackground(card(PANEL, px(t, Theme.Radius.PANEL_TV_NOTICE), px(t, Theme.Stroke.W4), IDLE));" "t.setBackground(card(0xFFE0F7FA, px(t, Theme.Radius.PANEL_TV_NOTICE), px(t, Theme.Stroke.W4), IDLE));"
 mut toast_queued "$U/TvFocus.java" "        if (shown != null) shown.cancel();" ""
@@ -172,8 +172,23 @@ mut v5_keeps_side_wrong "$PA/Sequences.java" "else b = ceiling ? Hal.PUT_REAR_CE
 mut ceiling_no_pushpull "$PA/Sequences.java" "        h.pushPullScreenOff();" ""
 mut rear_desk_wrong "$PA/Sequences.java" "else if (!on) b = Hal.PUT_FRONT_DESK;" "else if (!on) b = Hal.PUT_FRONT_CEILING;"
 mut put_any "$PA/Gmpf.java" "if (mode < Hal.PUT_FRONT_DESK || mode > Hal.PUT_REAR_CEILING) {" "if (false) {"
-mut corner_no_probe "$PA/Sequences.java" "        if (!cornerCanMove(h, corner, d)) return CornerResult.LIMIT;" ""
-mut corner_step_x "$P/Keystone.java" "STEP_X = 6.0f" "STEP_X = 12.0f"
+mut corner_no_probe "$PA/Sequences.java" "        if (!cornerCanMove(h, corner, d, stepX, stepY)) return CornerResult.LIMIT;" ""
+mut corner_step_x "apps/core/lumen-menu/src/org/lumen/menu/KeystoneStep.java" "STOCK_X = 6.0f" "STOCK_X = 12.0f"
+# keystone-fine-1211: 1-pixel corner steps (org.lumen.menu.KeystoneStep) on the corner page
+mut corner_pixel_two "apps/core/lumen-menu/src/org/lumen/menu/KeystoneStep.java" "PIXEL = 1.0f;" "PIXEL = 2.0f;"
+mut corner_probe_stock_step "$PA/Sequences.java" "return h.keystoneCheck(Keystone.move(g, corner, d, stepX, stepY));" "return h.keystoneCheck(Keystone.move(g, corner, d, 6.0f, 3.375f));"
+mut corner_move_y_is_x "$PA/Sequences.java" "Keystone.Grid m = Keystone.move(h.keystoneGet(), corner, d, stepX, stepY);" "Keystone.Grid m = Keystone.move(h.keystoneGet(), corner, d, stepX, stepX);"
+mut corner_move_y_step_x "$P/Keystone.java" "case UP: n.y[i] = Math.round(n.y[i] + (-1 * stepY)); break;" "case UP: n.y[i] = Math.round(n.y[i] + (-1 * stepX)); break;"
+mut corner_page_move_stock "$P/CornerActivity.java" "Sequences.cornerMove(hal, c, d, sx, sy)" "Sequences.cornerMove(hal, c, d, 6.0f, 3.375f)"
+mut corner_page_probe_stock "$P/CornerActivity.java" "ok = Sequences.cornerCanMove(hal, c, d, sx, sy);" "ok = Sequences.cornerCanMove(hal, c, d, 6.0f, 3.375f);"
+mut corner_page_hold_dead "$P/CornerActivity.java" "                    == OkPress.HOLD) togglePixel();" "                    == OkPress.HOLD) { }"
+mut corner_page_short_dead "$P/CornerActivity.java" "                    == OkPress.SHORT) {" "                    == OkPress.NONE) {"
+mut corner_page_feature_ignored "$P/CornerActivity.java" "KeystoneStep s = KeystoneStep.of(RealCinema.featureXml(model));" "KeystoneStep s = KeystoneStep.stock();"
+mut corner_page_no_step_shown "$P/CornerActivity.java" "        view.setPixelSteps(step.pixel());" "        view.setPixelSteps(false);"
+mut corner_page_toggle_no_probe "$P/CornerActivity.java" "        boolean on = step.toggle();
+        Log.i(App.TAG, \"corner step \" + step + (on ? \" (pixel steps on)\" : \" (pixel steps off)\"));
+        probe();" "        boolean on = step.toggle();
+        Log.i(App.TAG, \"corner step \" + step + (on ? \" (pixel steps on)\" : \" (pixel steps off)\"));"
 mut corner_index "$P/Keystone.java" "CORNER = {0, 1, 10, 9}" "CORNER = {0, 8, 80, 72}"
 mut corner_mode8 "$PA/Gmpf.java" "p.writeByte((byte) Keystone.MODE_FOUR_POINT)" "p.writeByte((byte) 1)"
 mut picture_range "$PA/Gmpf.java" "if (v < Hal.PICTURE_MIN || v > Hal.PICTURE_MAX) {" "if (false) {"
@@ -466,7 +481,7 @@ mut t14_halog_setter_gap "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalL
 mut t14_halog_heartbeat "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java" "HEARTBEAT_MS = 60_000" "HEARTBEAT_MS = 30_000"
 mut t14_pm_locale "apps/core/lumen-common-strings/res/values-kk/lumen_strings.xml" "name=\"lumen_soft\"" "name=\"lumen_soft_x\""
 # t15 (t14 live fixes): picture mode list, row layout, manual focus over the menu, corner BACK, unclipped buttons
-mut t15_pm_one_read "$PA/Sequences.java" "for (int i = 1; i < PICTURE_READ_TRIES && now != id; i++) {" "for (int i = 1; i < 1 && now != id; i++) {"
+mut t15_pm_one_read "$PA/Sequences.java" "for (int i = 1; i < tries && now != id; i++) {" "for (int i = 1; i < 1 && now != id; i++) {"
 mut t15_pm_no_pause "$PA/Sequences.java" "            pause.ms(PICTURE_READ_GAP_MS);" ""
 mut t15_pm_sets_current "$PA/Sequences.java" "if (cur == id || !m.offered(id)) return cur;" "if (!m.offered(id)) return cur;"
 mut t15_pm_unoffered_sent "$PA/Sequences.java" "if (cur == id || !m.offered(id)) return cur;" "if (cur == id) return cur;"
@@ -735,6 +750,23 @@ mut lens_leave_always "$P/LensOpen.java" "        if (!onVendor) return null;" "
 mut lens_leave_keeps_state "$P/LensOpen.java" "        onVendor = false;" ""
 mut lens_act_old_open "$P/LensActivity.java" "            for (String f : SCREEN.open()) Log.w(App.TAG, \"zoom open: \" + f);   // each stock call on its own (LensOpen)" "            try { HAL.pushPullScreenState(1); ZOOM.open(); } catch (Exception e) { Log.w(App.TAG, \"zoom open: \" + e); }"
 mut lens_act_en_dash "$P/LensActivity.java" "%.2fx - %.2fx" "%.2fx – %.2fx"
+# netapi-ctl-1211: the network API's lens steps (DirectLens over the screen's engines, the shared LensPulse)
+mut ctl_zoom_dir "$P/DirectLens.java" "BIGGER.equals(dir) ? -1 : ProjectorFeatures.LensSteps.SMALLER.equals(dir) ? 1 : 0;" "BIGGER.equals(dir) ? 1 : ProjectorFeatures.LensSteps.SMALLER.equals(dir) ? -1 : 0;"
+mut ctl_zoom_no_debounce "$P/DirectLens.java" "                    if (i > 0) sleep.sleep(Zoom.DEBOUNCE_MS);" ""
+mut ctl_zoom_no_close "$P/DirectLens.java" "        close(false);" ""
+mut ctl_zoom_at_end_done "$P/DirectLens.java" "            return ProjectorFeatures.Result.refused(ProjectorFeatures.LensSteps.AT_END, null);" "            return ProjectorFeatures.Result.done(null);"
+mut ctl_zoom_unready_steps "$P/DirectLens.java" "            if (zoom.ready()) {" "            if (true) {"
+mut ctl_shift_no_page "$P/DirectLens.java" "            h.shiftPage(true);" ""
+mut ctl_shift_hold "$P/DirectLens.java" "}, steps, LensPulse.SHIFT_MS, sleep);" "}, steps, LensPulse.SHIFT_MS + 1, sleep);"
+mut ctl_shift_no_leave "$P/DirectLens.java" "        String left = screen.leave();" "        String left = null;"
+mut ctl_shift_key_up "$P/DirectLens.java" "            case ProjectorFeatures.LensSteps.UP: return LensKey.UP;" "            case ProjectorFeatures.LensSteps.UP: return LensKey.DOWN;"
+mut ctl_shift_no_hide "$P/DirectLens.java" "            shift.hide();" ""
+mut ctl_shift_partial_done "$P/DirectLens.java" "        return n == steps ? ProjectorFeatures.Result.done(null) : ProjectorFeatures.Result.failed(null);" "        return ProjectorFeatures.Result.done(null);"
+mut ctl_pulse_no_gap apps/core/lumen-menu/src/org/lumen/menu/LensPulse.java "                    s.sleep(GAP_MS);" ""
+mut ctl_pulse_focus_ms apps/core/lumen-menu/src/org/lumen/menu/LensPulse.java "FOCUS_MS = 400;" "FOCUS_MS = 300;"
+mut ctl_pulse_no_stop_on_fail apps/core/lumen-menu/src/org/lumen/menu/LensPulse.java "            m.stop();" "            if (failed == null) m.stop();"
+mut ctl_pulse_cut_goes_on apps/core/lumen-menu/src/org/lumen/menu/LensPulse.java "            if (cut) {" "            if (false) {"
+mut ctl_pulse_fail_lost apps/core/lumen-menu/src/org/lumen/menu/LensPulse.java "            if (failed != null) throw failed;" ""
 mut zoom_problem_kept "$P/Zoom.java" "        problem = null;
         limitSteps = l;" "        limitSteps = l;"
 mut zoom_problem_190_vague "$P/Zoom.java" "{ problem = \"190 limit \" + lim + \" of \" + l; return; }" "{ problem = \"reads\"; return; }"
@@ -793,6 +825,13 @@ mut rule_v1254_other_fw_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/
 mut rule_any_firmware_proj vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java 'if (h.equals(hash[i]) && f.equals(firmware[i])) return true;' 'if (h.equals(hash[i])) return true;'
 mut rule_codes54_dropped_proj apps/LumenProjector/host/activity/test/run.sh ' --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv"' ''
 mut rule_codes1338_dropped_proj apps/LumenProjector/host/activity/test/run.sh ' --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv"' ''
+# the TITAN stock v1.3.44 (stock analysis): its own hash, only on v1.3.44 and only through the TITAN rule
+mut rule_v1344_dropped_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" "X50_V1338_FIRMWARE, X50_V1338, TITAN_V1344_FIRMWARE, TITAN_V1344);" "X50_V1338_FIRMWARE, X50_V1338);"
+mut rule_v1344_other_fw_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" 'TITAN_V1344_FIRMWARE = "v1.3.44";' 'TITAN_V1344_FIRMWARE = "v1.3.38";'
+mut rule_v1344_on_other_line_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" "X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);" "X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338, TITAN_V1344_FIRMWARE, TITAN_V1344);"
+mut rule_codes1344_dropped_proj apps/LumenProjector/host/activity/test/run.sh ' --codes "$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv"' ''
+mut fw1344_level_dropped "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java" "DYNAMIC_BLACK_LEVEL(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344)," "DYNAMIC_BLACK_LEVEL(GmpfHash.X50_V1338),"
+mut fw1344_lens_dropped "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java" "LENS_MEMORY(GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30)," "LENS_MEMORY(GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.RS30),"
 # rs30-menu: the RS30's picture rows, screen displacement and pan-tilt head (Rs30RowsTest, ProjectorTest rs30Guards)
 mut rs30_memc_no_fd_off "$PA/PictureSequences.java" "        h.fdBoostOff();
 " ""
@@ -1208,28 +1247,47 @@ mut proj_rot_reset_no_read "$P/ScreenRotation.java" "        read();
 mut proj_rot_refused_moves "$P/ScreenRotation.java" "        if (!h.rotate(GeometryHal.ROTATE_COUNTER, GeometryHal.ROTATE_STEP)) return Step.REFUSED;" "        h.rotate(GeometryHal.ROTATE_COUNTER, GeometryHal.ROTATE_STEP);"
 mut proj_rot_wide "$P/ScreenRotation.java" "hi - lo > GeometryHal.ROTATE_MAX) return false;" "hi - lo > 2 * GeometryHal.ROTATE_MAX) return false;"
 mut proj_rot_round "$P/ScreenRotation.java" "/ GeometryHal.ROTATE_STEP + 0.5f);" "/ GeometryHal.ROTATE_STEP);"
-mut proj_lens_newid "$P/LensMemory.java" "        return max + 1;" "        return max;"
-mut proj_lens_taken "$P/LensMemory.java" "        if (taken(now, n, -1)) return Save.TAKEN_NAME;" ""
-mut proj_lens_rename_option "$P/LensMemory.java" "json(e.id, n, RENAME_ONLY)" "json(e.id, n, UPDATE_ALL)"
-mut proj_lens_update_option "$P/LensMemory.java" "json(e.id, e.name, UPDATE_ALL)" "json(e.id, e.name, RENAME_ONLY)"
-mut proj_lens_escape "$P/LensMemory.java" "if (c == '\"' || c == '\\\\') b.append('\\\\').append(c);" "if (false) b.append('\\\\').append(c);"
-mut proj_lens_empty "$P/LensMemory.java" "        if (n.isEmpty()) return Save.EMPTY_NAME;
+mut proj_lens_newid "$PA/LensMemory.java" "        return max + 1;" "        return max;"
+mut proj_lens_taken "$PA/LensMemory.java" "        if (taken(now, n, -1)) return Save.TAKEN_NAME;" ""
+mut proj_lens_rename_option "$PA/LensMemory.java" "json(e.id, n, RENAME_ONLY)" "json(e.id, n, UPDATE_ALL)"
+mut proj_lens_update_option "$PA/LensMemory.java" "json(e.id, e.name, UPDATE_ALL)" "json(e.id, e.name, RENAME_ONLY)"
+mut proj_lens_escape "$PA/LensMemory.java" "if (c == '\"' || c == '\\\\') b.append('\\\\').append(c);" "if (false) b.append('\\\\').append(c);"
+mut proj_lens_empty "$PA/LensMemory.java" "        if (n.isEmpty()) return Save.EMPTY_NAME;
         List<Entry> now = list();" "        List<Entry> now = list();"
-mut proj_lens_current "$P/LensMemory.java" "return Boolean.TRUE.equals(m.get(\"isAtPosition\")) ? idOf" "return true ? idOf"
-mut proj_lens_full "$P/LensMemory.java" " || newId(list) > LensMemoryHal.ID_MAX" ""
-mut proj_lens_full_unchecked "$P/LensMemory.java" "        if (full(now)) return Save.FULL;
+mut proj_lens_current "$PA/LensMemory.java" "return Boolean.TRUE.equals(m.get(\"isAtPosition\")) ? idOf" "return true ? idOf"
+mut proj_lens_full "$PA/LensMemory.java" " || newId(list) > LensMemoryHal.ID_MAX" ""
+mut proj_lens_full_unchecked "$PA/LensMemory.java" "        if (full(now)) return Save.FULL;
 " ""
 # lens-memory-1130: the v1.3.38 vendor texts (ids and count as JSON strings, isAtPosition a raw byte), its six slots,
 # no quote or backslash in a stored name (v1.2.64 lists it unescaped)
-mut proj_lens_string_id "$P/LensMemory.java" '        if (!(o instanceof String) || !((String) o).matches("-?[0-9]{1,9}")) return -1;' '        if (true) return -1;'
-mut proj_lens_string_id_one_digit "$P/LensMemory.java" '"-?[0-9]{1,9}"' '"-?[0-9]{2,9}"'
-mut proj_lens_status_byte_on "$P/LensMemory.java" '.replace("\u0001", "true")' ''
-mut proj_lens_status_byte_off "$P/LensMemory.java" '.replace("\u0000", "false")' '.replace("\u0000", "true")'
-mut proj_lens_slots_none "$P/LensMemory.java" "list.size() >= LensMemoryHal.SLOTS || " ""
-mut proj_lens_slots_seven "$P/LensMemory.java" "list.size() >= LensMemoryHal.SLOTS" "list.size() > LensMemoryHal.SLOTS"
+mut proj_lens_string_id "$PA/LensMemory.java" '        if (!(o instanceof String) || !((String) o).matches("-?[0-9]{1,9}")) return -1;' '        if (true) return -1;'
+mut proj_lens_string_id_one_digit "$PA/LensMemory.java" '"-?[0-9]{1,9}"' '"-?[0-9]{2,9}"'
+mut proj_lens_status_byte_on "$PA/LensMemory.java" '.replace("\u0001", "true")' ''
+mut proj_lens_status_byte_off "$PA/LensMemory.java" '.replace("\u0000", "false")' '.replace("\u0000", "true")'
+mut proj_lens_slots_none "$PA/LensMemory.java" "list.size() >= LensMemoryHal.SLOTS || " ""
+mut proj_lens_slots_seven "$PA/LensMemory.java" "list.size() >= LensMemoryHal.SLOTS" "list.size() > LensMemoryHal.SLOTS"
 mut proj_lens_slots_value "$PA/LensMemoryHal.java" "    int SLOTS = 6;" "    int SLOTS = 7;"
-mut proj_lens_clean_quote "$P/LensMemory.java" " && c != '\"' && c != '\\\\'" ""
-mut proj_lens_clean_backslash "$P/LensMemory.java" " && c != '\\\\'" ""
+mut proj_lens_clean_quote "$PA/LensMemory.java" " && c != '\"' && c != '\\\\'" ""
+mut proj_lens_clean_backslash "$PA/LensMemory.java" " && c != '\\\\'" ""
+# netapi-lens-1211: the move to a stored position without the page (LensMemory.recall, X50Features as LensPositions,
+# X50Menu.AndroidSide.lensBusy, lumen-menu MenuRemote)
+mut lens_recall_no_gate "$PA/LensMemory.java" "        if (!MOVING.compareAndSet(false, true)) return Recall.BUSY;" ""
+mut lens_recall_gate_stuck "$PA/LensMemory.java" "            MOVING.set(false);" ""
+mut lens_recall_no_refused "$PA/LensMemory.java" "? Recall.DONE : Recall.REFUSED;" "? Recall.DONE : Recall.DONE;"
+mut lens_apply_any "$PA/LensMemory.java" "        return recall(e.id) == Recall.DONE;" "        return recall(e.id) != Recall.REFUSED;"
+mut lens_moving_never "$PA/LensMemory.java" "        return MOVING.get();" "        return false;"
+mut lens_row_any "$PA/X50Features.java" "        this.lens = features.contains(FeatureId.ZOOM_MEMORY) && hal instanceof LensMemoryHal" "        this.lens = hal instanceof LensMemoryHal"
+mut lens_list_no_moving "$PA/X50Features.java" "lens.current(), LensMemory.moving())" "lens.current(), false)"
+mut lens_busy_ignored "$PA/X50Features.java" "        return lens == null ? null : host.lensBusy();" "        return null;"
+mut lens_busy_no_row "$PA/X50Features.java" "        return lens == null ? null : host.lensBusy();" "        return host.lensBusy();"
+mut lens_busy_moving_done "$PA/X50Features.java" "                case BUSY: return Result.refused(LensPositions.MOVING, null);" "                case BUSY: return Result.done(null);"
+mut lens_vendor_no_done "$PA/X50Features.java" "                default: return Result.failed(null);
+            }" "                default: return Result.done(null);
+            }"
+mut lens_side_no_tools "$P/X50Menu.java" "org.lumen.menu.KeyTools.front() != null || " ""
+mut lens_side_no_owed "$P/X50Menu.java" " || GeometryOwed.any() || Focuser.isMoving();" " || Focuser.isMoving();"
+mut lens_remote_no_row "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRemote.java" " && has(FeatureId.ZOOM_MEMORY)" ""
+mut lens_remote_silent_main "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRemote.java" 'return why == null ? "not_ready" : why.isEmpty()' 'return why == null ? null : why.isEmpty()'
 mut proj_lens_guard "$PA/Gmpf.java" '        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensCreate");' ""
 mut proj_lens_rs30 "$PA/X50FirmwareRows.java" "                return GmpfFirmware.LENS_MEMORY;" "                return null;"
 mut proj_gmpf_type0_off "$PA/Gmpf.java" " && type != GeometryHal.PREPARE_KEYSTONE) {" ") {"
@@ -1777,12 +1835,26 @@ mut bf_row_never "$PA/X50Features.java" "            FeatureId.PICTURE_BLACK_FRA
 mut bf_read_always_off "$PA/X50PictureRows.java" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, X50BlackFrame.on());" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, false);"
 mut bf_write_refused "$PA/X50PictureRows.java" "                return check(X50BlackFrame.option(onOff(value)));" "                return Result.refused(R_UNAVAILABLE, readNow());"
 mut bf_write_ignores_store "$PA/X50BlackFrame.java" "        boolean done = sOption.set(on);" "        boolean done = true; sOption.set(on);"
+mut vss_buffer_plain_heap "$PA/VssBuffer.java" "    static final long USAGE = 0x2L | 0x100L | 0x800L;" "    static final long USAGE = 0x2L | 0x100L;"
+mut vss_buffer_cached_heap "$PA/VssBuffer.java" "    static final long USAGE = 0x2L | 0x100L | 0x800L;" "    static final long USAGE = 0x3L | 0x100L | 0x800L;"
+mut vss_plain_heap_tried "$PA/VssBuffer.java" "        for (String h : PLAIN_HEAPS) if (h.equals(heap)) return true;" ""
+mut vss_heap_exporter_first "$PA/VssBuffer.java" "        return name != null && !name.isEmpty() ? name : exp != null && !exp.isEmpty() ? exp : null;" "        return exp != null && !exp.isEmpty() ? exp : name;"
 mut mc_lease_never_ends "$PA/X50ModuleCaps.java" "        if (dbleOff && now - dbleAt > LEASE_MS) back();" "        if (false) back();"
 mut mc_busy_ignored "$PA/X50ModuleCaps.java" "        if (dble.busy()) return false;" "        if (false) return false;"
 mut mc_renewal_sends_again "$PA/X50ModuleCaps.java" "        if (!dbleOff) {
             dbleOff = true;" "        if (true) {
             dbleOff = true;"
 mut mc_level_whole_frame "$PA/X50ModuleCaps.java" "        return s == null ? -1 : s.bright(DBLE_AREA);" "        return s == null ? -1 : s.high;"
+# Lumen Core's frames for the Store modules: one capture shared, the lease renewed by a good frame, closed with its last client
+mut mc_stats_always_captures "$PA/X50ModuleCaps.java" "        if (litClient != null && !litClient.equals(client) && litAt >= 0 && now - litAt <= STATS_AGE_MS) {" "        if (false) {"
+mut mc_lit_no_renew "$PA/X50ModuleCaps.java" "            took(t0);
+            renew.accept(client);" "            took(t0);"
+mut mc_seq_not_counted "$PA/X50ModuleCaps.java" "        seq++;" ""
+mut mc_capture_time_lost "$PA/X50ModuleCaps.java" "        captureMs = (int) Math.max(0, t - t0);" ""
+mut mc_dble_untimed "$PA/X50ModuleCaps.java" "        dbleMs = (int) Math.max(0, clock.getAsLong() - t);" ""
+mut mc_peak_whole_frame "$PA/X50ModuleCaps.java" "                    r.put(\"peak\", s.bright(DBLE_AREA));" "                    r.put(\"peak\", s.high);"
+mut mc_close_with_clients_left "$PA/X50ModuleCaps.java" "        if (clients.isEmpty()) closeFrames();" "        closeFrames();"
+mut mc_idle_client_kept "$PA/X50ModuleCaps.java" "        clients.entrySet().removeIf(e -> now - e.getValue() > LEASE_MS);" ""
 mut bf_start_resets_user_choice "$PA/X50BlackFrame.java" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); }" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); sOption.set(false); }"
 # Dynamic laser (beta): the row of every MT9681 model (X50Features.BASE), its read and its write (X50DynamicLight)
 mut dl_row_never "$PA/X50Features.java" "            FeatureId.PICTURE_DYNAMIC_LIGHT};" "            };"
@@ -1799,6 +1871,26 @@ mut dlm_available_always "$PA/X50Features.java" "        return f != FeatureId.P
 mut dlm_available_never "$PA/X50Features.java" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT;"
 mut dlm_runs_without_module "$PA/X50DynamicLight.java" "        return sServed && sTuning.preset(sOption.get()) != null;" "        return sTuning.preset(sOption.get()) != null;"
 mut dlm_served_ignored "$PA/X50DynamicLight.java" "        sServed = on;" "        sServed = true;"
+# Full frame to black as a Lumen Store module (org.lumen.module.blackframe): row, menu availability and session only
+# while Core reports the module (X50BlackFrame.served, TitanUxTest.blackFrameModule)
+mut bfm_row_without_module "$PA/X50PictureRows.java" "return features.contains(FeatureId.PICTURE_BLACK_FRAME) && X50BlackFrame.served(); }" "return features.contains(FeatureId.PICTURE_BLACK_FRAME); }"
+mut bfm_available_always "$PA/X50Features.java" "        if (f == FeatureId.PICTURE_BLACK_FRAME) return X50BlackFrame.served();" ""
+mut bfm_available_never "$PA/X50Features.java" "        if (f == FeatureId.PICTURE_BLACK_FRAME) return X50BlackFrame.served();" "        if (f == FeatureId.PICTURE_BLACK_FRAME) return false;"
+mut bfm_runs_without_module "$PA/X50BlackFrame.java" "    static boolean runs() { return sServed && sOption.on(); }" "    static boolean runs() { return sOption.on(); }"
+mut bfm_served_ignored "$PA/X50BlackFrame.java" "        sKnown = true;
+        sServed = on;" "        sKnown = true;
+        sServed = true;"
+mut bfm_gone_keeps_running "$PA/X50BlackFrame.java" "        if (!on) r.stop(true);
+        else if (sOption.on() && sAwake) r.start();" "        if (!on) { }
+        else if (sOption.on() && sAwake) r.start();"
+mut bfm_gone_no_relight "$PA/X50BlackFrame.java" "        if (!on) r.stop(true);
+        else if (sOption.on() && sAwake) r.start();" "        if (!on) r.stop(false);
+        else if (sOption.on() && sAwake) r.start();"
+mut bfm_back_not_started "$PA/X50BlackFrame.java" "        else if (sOption.on() && sAwake) r.start();" "        else if (false) r.start();"
+mut bfm_back_ignores_choice "$PA/X50BlackFrame.java" "        else if (sOption.on() && sAwake) r.start();" "        else if (sAwake) r.start();"
+mut bfm_install_unserved "$PA/X50BlackFrame.java" "        if (runs() && sAwake) run.start();" "        if (sOption.on() && sAwake) run.start();"
+mut bfm_wake_unserved "$PA/X50BlackFrame.java" "        if (runs()) r.start();" "        if (sOption.on()) r.start();"
+mut bfm_option_unserved "$PA/X50BlackFrame.java" "            else if (sAwake && sServed) r.start();" "            else if (sAwake) r.start();"
 mut r3_row_never "$PH" "            s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);" ""
 mut r3_row_without_rbe "$PH" "        if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {" "        if (rows.contains(FeatureId.PICTURE_3D)) {"
 mut r3_use_no_engine "$PH" "        sRbe3d = ThreeDBlack.antiRbe(s);
@@ -2027,5 +2119,16 @@ mut ak_spec_110 "$PA/GmpfCall.java" "\"uiAkDisplay\", \"106..109;113..116;118\")
 mut ak_card_over_screen "$PA/X50AfCard.java" "@Override public boolean akActive() { return AkScreen.isActive(); }" "@Override public boolean akActive() { return false; }"
 mut ak_setup_blind "$P/X50SetupBridge.java" "b.putBoolean(\"akOverlay\", AkScreen.isActive());" "b.putBoolean(\"akOverlay\", false);"
 mut ak_allow_row_gone "devices/g0111/research/allowed_lumenprojector.tsv" "DisplayManager	68	uiAkDisplay	void(int)	args:106..109;113..116;118	" "DisplayManager	68	uiAkDisplay	void(int)	args:106..118	"
+# imax-1211: the IMAX Enhanced answer (ImaxAnswer, Sequences.imaxEventAnswered and the IMAX read window, Gmpf 124)
+mut imax_old_read_window "$PA/Sequences.java" "int tries = id == IMAX_MODE || cur == IMAX_MODE ? IMAX_READ_TRIES : PICTURE_READ_TRIES;" "int tries = PICTURE_READ_TRIES;"
+mut imax_window_only_into "$PA/Sequences.java" "int tries = id == IMAX_MODE || cur == IMAX_MODE ? IMAX_READ_TRIES : PICTURE_READ_TRIES;" "int tries = id == IMAX_MODE ? IMAX_READ_TRIES : PICTURE_READ_TRIES;"
+mut imax_window_always "$PA/Sequences.java" "int tries = id == IMAX_MODE || cur == IMAX_MODE ? IMAX_READ_TRIES : PICTURE_READ_TRIES;" "int tries = IMAX_READ_TRIES;"
+mut imax_no_logo_off "$PA/Sequences.java" "(\"IMAX_LOGO_ON\".equals(msg) || \"IMAX_LOGO_OFF\".equals(msg))" "\"IMAX_LOGO_ON\".equals(msg)"
+mut imax_answers_window "$PA/Sequences.java" "(\"IMAX_LOGO_ON\".equals(msg) || \"IMAX_LOGO_OFF\".equals(msg))" "(\"IMAX_LOGO_ON\".equals(msg) || \"IMAX_LOGO_OFF\".equals(msg) || \"IMAX_SWITCH_WINDOW\".equals(msg))"
+mut imax_any_type "$PA/Sequences.java" "return type == TV_EVENT_IMAX && (" "return ("
+mut imax_sink_unwired "$PA/X50AiPq.java" "            ImaxAnswer.onTvEvent(type, msg);" "            // ImaxAnswer"
+mut imax_answer_false "$PA/Gmpf.java" "return call(GmpfCall.SWITCH_DISPLAY_IMAX, p -> p.writeBoolean(true), Parcel::readBoolean);" "return call(GmpfCall.SWITCH_DISPLAY_IMAX, p -> p.writeBoolean(false), Parcel::readBoolean);"
+mut imax_answer_for_window "$PA/ImaxAnswer.java" "        if (!Sequences.imaxEventAnswered(type, msg)) {" "        if (false) {"
+mut imax_allow_row_gone "devices/g0111/research/allowed_lumenprojector.tsv" "GmTvManager	124	switchDisplayImax	boolean(boolean)	args:1	" "GmTvManager	124	switchDisplayImax	boolean(boolean)	args:0..1	"
 echo "mutate: $KILLED killed, $SURVIVED survived"
 [ "$SURVIVED" = 0 ]

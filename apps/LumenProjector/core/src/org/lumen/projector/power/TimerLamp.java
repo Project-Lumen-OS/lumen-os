@@ -36,12 +36,12 @@ import java.util.concurrent.atomic.AtomicInteger;
  * level is still ours: the restore is tried once more 300 ms later, and until it is done the next HAL connect,
  * lamp-on or lamp-off task gives the level back. A new fade drops that request.
  *
- * Threads: API on main; HAL work on "z9x-hal" (sSaved / sLast / sTarget confined there); prefs on
- * "z9x-powerui". Everything wrapped: the persistent process must never crash.
+ * Threads: API on main; HAL work on "lumen-hal" (sSaved / sLast / sTarget confined there); prefs on
+ * "lumen-powerui". Everything wrapped: the persistent process must never crash.
  */
 public final class TimerLamp {
     private static final String TAG = "LumenTimerLamp";
-    private static final String PREFS = "z9x_timer_lamp";
+    private static final String PREFS = "lumen_timer_lamp";
     private static final String K_SAVED = "saved";
     private static final String K_TARGET = "target";
     static final int MAX_STEPS = 5;
@@ -51,7 +51,7 @@ public final class TimerLamp {
     private static SafeHandler sWorker;
     private static final AtomicInteger sGen = new AtomicInteger();
 
-    // ---- z9x-hal thread only
+    // ---- lumen-hal thread only
     private static int sSaved;        // user level before the fade, 0 = nothing to restore
     private static int sLast;         // last level we set
     private static int sTarget;       // fade target (1)
@@ -63,12 +63,12 @@ public final class TimerLamp {
      */
     private static volatile boolean sRestoreWanted;
 
-    // ---- marker mirror (written on z9x-powerui, read on z9x-hal)
+    // ---- marker mirror (written on lumen-powerui, read on lumen-hal)
     private static volatile int sMarkerSaved;
     private static volatile int sMarkerTarget;
     /**
      * True while the marker was written by this process for a fade whose first 176 has not run yet
-     * (set on z9x-powerui right after the marker, cleared on z9x-hal by the first real step). Such a
+     * (set on lumen-powerui right after the marker, cleared on lumen-hal by the first real step). Such a
      * marker is ours and harmless to drop when the fade is aborted before any step.
      */
     private static volatile boolean sMarkerUnstepped;
@@ -139,7 +139,7 @@ public final class TimerLamp {
         });
     }
 
-    /** z9x-hal: one step of the fade. */
+    /** lumen-hal: one step of the fade. */
     private static void step(GmpfClient g, int gen, int cur, int tgt, int level, boolean first) throws Exception {
         if (gen != sGen.get()) return;                               // aborted / restored meanwhile
         if (first) {
@@ -167,7 +167,7 @@ public final class TimerLamp {
         Hal.run(restoreOrRetry("restore"));
     }
 
-    /** z9x-hal: restoreCore, and once more {@link #RETRY_MS} later when a HAL call failed (the level is still ours). */
+    /** lumen-hal: restoreCore, and once more {@link #RETRY_MS} later when a HAL call failed (the level is still ours). */
     private static Hal.Task restoreOrRetry(String why) {
         return (g, g2) -> {
             try {
@@ -182,7 +182,7 @@ public final class TimerLamp {
         };
     }
 
-    /** z9x-hal ONLY: PowerPolicy's lamp-off task, before 196 / 195(false). */
+    /** lumen-hal ONLY: PowerPolicy's lamp-off task, before 196 / 195(false). */
     static void restoreOnHalThread(GmpfClient g) {
         sGen.incrementAndGet();
         try {
@@ -212,7 +212,7 @@ public final class TimerLamp {
         });
     }
 
-    /** z9x-hal. */
+    /** lumen-hal. */
     private static void restoreCore(GmpfClient g, String why) throws Exception {
         if (sSaved == 0) {
             if (sMarkerUnstepped) {                                  // fade aborted before its first step
@@ -244,7 +244,7 @@ public final class TimerLamp {
     }
 
     /**
-     * z9x-hal (Hal.addConnectedListener, no clients there): process restarted or power lost while
+     * lumen-hal (Hal.addConnectedListener, no clients there): process restarted or power lost while
      * faded. The body is queued through Hal.run to get the clients.
      */
     private static void recover() {

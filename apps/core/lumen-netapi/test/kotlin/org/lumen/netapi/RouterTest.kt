@@ -29,14 +29,14 @@ class RouterTest {
         return router.handle(Http.Request(method, path, h, body ?: ""))
     }
 
-    private fun Http.Response.code(): String = Regex("\"code\":\"([a-z_]+)\"").find(json)!!.groupValues[1]
+    private fun Http.Response.code(): String = Regex("\"code\":\"([a-z_]+)\"").find(body)!!.groupValues[1]
 
     // ---------------------------------------------------------------- pairing and tokens
 
     @Test fun infoIsOpen() {
         val r = call("GET", "/v1/info", auth = null)
         assertThat(r.status).isEqualTo(200)
-        assertThat(r.json).isEqualTo("{\"api\":1,\"model\":\"M0001\",\"name\":\"Test projector\",\"device\":\"Living room\"," +
+        assertThat(r.body).isEqualTo("{\"api\":1,\"model\":\"M0001\",\"name\":\"Test projector\",\"device\":\"Living room\"," +
             "\"build\":\"1.0.9\",\"auth\":\"bearer\",\"pairing\":\"pin\"}")
         assertThat(call("POST", "/v1/info", auth = null).status).isEqualTo(405)
     }
@@ -63,7 +63,7 @@ class RouterTest {
     @Test fun pairWithoutCodeShowsTheCode() {
         val r = call("POST", "/v1/pair", "{}", auth = null)
         assertThat(r.status).isEqualTo(200)
-        assertThat(r.json).isEqualTo("{\"code_shown\":true}")
+        assertThat(r.body).isEqualTo("{\"code_shown\":true}")
         assertThat(p.calls).containsExactly("notice pair_code ${pairing.pin()}")
         assertThat(call("POST", "/v1/pair", auth = null).status).isEqualTo(200)     // no body at all: the same
     }
@@ -71,7 +71,7 @@ class RouterTest {
     @Test fun pairWithTheCode() {
         val r = call("POST", "/v1/pair", "{\"pin\":\"${pairing.pin()}\",\"client\":\"Home\\tAssistant\"}", auth = null)
         assertThat(r.status).isEqualTo(200)
-        val t = Regex("\"token\":\"([^\"]+)\"").find(r.json)!!.groupValues[1]
+        val t = Regex("\"token\":\"([^\"]+)\"").find(r.body)!!.groupValues[1]
         assertThat(pairing.client(t)).isEqualTo("Home Assistant")
         assertThat(p.calls).containsExactly("notice paired Home Assistant")
         assertThat(call("GET", "/v1/state", auth = t).status).isEqualTo(200)
@@ -118,7 +118,9 @@ class RouterTest {
         assertThat(call("GET", "/v2/state").status).isEqualTo(404)
         assertThat(call("GET", "/v1/nope").status).isEqualTo(404)
         assertThat(call("GET", "/v1/state/").status).isEqualTo(200)
-        assertThat(call("GET", "/").code()).isEqualTo("not_found")
+        assertThat(call("GET", "/nope").code()).isEqualTo("not_found")       // off /v1/: 404 before the token
+        assertThat(call("GET", "/nope", auth = null).status).isEqualTo(404)
+        assertThat(call("GET", "/v1", auth = null).status).isEqualTo(404)
     }
 
     @Test fun anExceptionOfTheProjectorIsA500() {
@@ -135,11 +137,11 @@ class RouterTest {
     @Test fun capabilities() {
         val r = call("GET", "/v1/capabilities")
         assertThat(r.status).isEqualTo(200)
-        assertThat(r.json).contains("{\"id\":\"picture.mode\",\"kind\":\"choice\",\"options\":[\"standard\",\"cinema\",\"game\"]}")
-        assertThat(r.json).contains("{\"id\":\"lamp\",\"kind\":\"slider\",\"min\":1,\"max\":10}")
-        assertThat(r.json).contains("{\"id\":\"eye\",\"kind\":\"toggle\"}")
-        assertThat(r.json).contains("\"keys\":[\"left\",\"right\",\"up\",\"down\",\"ok\",\"back\"")
-        assertThat(r.json).contains("\"inputs\":[\"home\",\"hdmi1\",\"hdmi2\"]")
+        assertThat(r.body).contains("{\"id\":\"picture.mode\",\"kind\":\"choice\",\"options\":[\"standard\",\"cinema\",\"game\"]}")
+        assertThat(r.body).contains("{\"id\":\"lamp\",\"kind\":\"slider\",\"min\":1,\"max\":10}")
+        assertThat(r.body).contains("{\"id\":\"eye\",\"kind\":\"toggle\"}")
+        assertThat(r.body).contains("\"keys\":[\"left\",\"right\",\"up\",\"down\",\"ok\",\"back\"")
+        assertThat(r.body).contains("\"inputs\":[\"home\",\"hdmi1\",\"hdmi2\"]")
         assertThat(router.endpoints()).containsExactly("info", "pair", "capabilities", "state", "power", "input", "volume",
             "key", "settings", "picture/mute", "focus/auto", "picture/mode", "iris", "light", "keystone/auto",
             "lens/zoom").inOrder()
@@ -147,14 +149,15 @@ class RouterTest {
     }
 
     @Test fun endpointsFollowTheFeatures() {
-        p.feats.removeIf { it.id == "focus.af_now" || it.id == "picture.iris" }
+        p.feats.removeIf { it.id in setOf("focus.af_now", "picture.iris", "keystone.ak_now", "zoom") }
         p.picture = null
-        assertThat(router.endpoints()).containsNoneOf("focus/auto", "iris", "picture/mute")
+        assertThat(router.endpoints()).containsNoneOf("focus/auto", "iris", "picture/mute", "keystone/auto", "lens/zoom")
+        assertThat(router.endpoints()).containsAtLeast("picture/mode", "light", "settings")
     }
 
     @Test fun state() {
         val r = call("GET", "/v1/state")
-        assertThat(r.json).isEqualTo("{\"power\":\"on\",\"picture_mute\":false,\"input\":\"home\"," +
+        assertThat(r.body).isEqualTo("{\"power\":\"on\",\"picture_mute\":false,\"input\":\"home\"," +
             "\"volume\":{\"volume\":5,\"max\":15,\"mute\":false},\"settings\":{\"picture.mode\":\"standard\"," +
             "\"picture.iris\":\"f2_8\",\"lamp\":\"7\",\"eye\":\"off\",\"settings.temperature\":\"41\"}}")
         p.picture = null
@@ -162,7 +165,7 @@ class RouterTest {
         p.current = null
         p.on = false
         p.values["unknown.row"] = "x"
-        assertThat(call("GET", "/v1/state").json).isEqualTo("{\"power\":\"standby\",\"volume\":{\"volume\":5,\"max\":15}," +
+        assertThat(call("GET", "/v1/state").body).isEqualTo("{\"power\":\"standby\",\"volume\":{\"volume\":5,\"max\":15}," +
             "\"settings\":{\"picture.mode\":\"standard\",\"picture.iris\":\"f2_8\",\"lamp\":\"7\",\"eye\":\"off\"," +
             "\"settings.temperature\":\"41\"}}")
         assertThat(call("PUT", "/v1/state", "{}").status).isEqualTo(405)
@@ -171,16 +174,16 @@ class RouterTest {
     @Test fun settingsLeaveOutActionsAndScreens() {
         p.values["zoom"] = "x"
         p.values["keystone.ak_now"] = "y"
-        assertThat(call("GET", "/v1/settings").json).doesNotContain("zoom")
-        assertThat(call("GET", "/v1/settings").json).doesNotContain("ak_now")
+        assertThat(call("GET", "/v1/settings").body).doesNotContain("zoom")
+        assertThat(call("GET", "/v1/settings").body).doesNotContain("ak_now")
     }
 
     // ---------------------------------------------------------------- settings
 
     @Test fun namedSettings() {
-        assertThat(call("GET", "/v1/picture/mode").json)
+        assertThat(call("GET", "/v1/picture/mode").body)
             .isEqualTo("{\"id\":\"picture.mode\",\"kind\":\"choice\",\"options\":[\"standard\",\"cinema\",\"game\"],\"value\":\"standard\"}")
-        assertThat(call("PUT", "/v1/picture/mode", "{\"value\":\"cinema\"}").json).isEqualTo("{\"id\":\"picture.mode\",\"value\":\"cinema\"}")
+        assertThat(call("PUT", "/v1/picture/mode", "{\"value\":\"cinema\"}").body).isEqualTo("{\"id\":\"picture.mode\",\"value\":\"cinema\"}")
         assertThat(call("PUT", "/v1/iris", "{\"value\":\"f5_5\"}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/light", "{\"value\":3}").status).isEqualTo(200)
         assertThat(p.calls).containsExactly("set picture.mode cinema", "set picture.iris f5_5", "set lamp 3").inOrder()
@@ -188,24 +191,24 @@ class RouterTest {
     }
 
     @Test fun valuesAreChecked() {
-        assertThat(call("PUT", "/v1/picture/mode", "{\"value\":\"vivid\"}").json).contains("standard, cinema, game")
-        assertThat(call("PUT", "/v1/picture/mode", "{}").json).contains("missing field value")
-        assertThat(call("PUT", "/v1/light", "{\"value\":0}").json).contains("1..10")
+        assertThat(call("PUT", "/v1/picture/mode", "{\"value\":\"vivid\"}").body).contains("standard, cinema, game")
+        assertThat(call("PUT", "/v1/picture/mode", "{}").body).contains("missing field value")
+        assertThat(call("PUT", "/v1/light", "{\"value\":0}").body).contains("1..10")
         assertThat(call("PUT", "/v1/light", "{\"value\":11}").status).isEqualTo(400)
-        assertThat(call("PUT", "/v1/light", "{\"value\":\"x\"}").json).contains("a whole number")
+        assertThat(call("PUT", "/v1/light", "{\"value\":\"x\"}").body).contains("a whole number")
         assertThat(call("PUT", "/v1/light", "{\"value\":\" 10 \"}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/light", "{\"value\":1}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/settings/eye", "{\"value\":true}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/settings/eye", "{\"value\":false}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/settings/eye", "{\"value\":\"on\"}").status).isEqualTo(200)
-        assertThat(call("PUT", "/v1/settings/eye", "{\"value\":\"yes\"}").json).contains("on, off")
+        assertThat(call("PUT", "/v1/settings/eye", "{\"value\":\"yes\"}").body).contains("on, off")
         assertThat(p.calls).containsExactly("set lamp 10", "set lamp 1", "set eye on", "set eye off", "set eye on").inOrder()
     }
 
     @Test fun onlySettableFeaturesTakeAValue() {
         assertThat(call("PUT", "/v1/settings/keystone.ak_now", "{\"value\":\"on\"}").status).isEqualTo(405)
         assertThat(call("PUT", "/v1/settings/settings.temperature", "{\"value\":\"1\"}").status).isEqualTo(405)
-        assertThat(call("GET", "/v1/settings/settings.temperature").json).contains("\"value\":\"41\"")
+        assertThat(call("GET", "/v1/settings/settings.temperature").body).contains("\"value\":\"41\"")
         assertThat(call("DELETE", "/v1/settings/eye").status).isEqualTo(405)
     }
 
@@ -221,7 +224,7 @@ class RouterTest {
         p.outcome = Projector.Outcome.refused("panel_ultra120_3d")
         val r = call("PUT", "/v1/iris", "{\"value\":\"f4\"}")
         assertThat(r.status).isEqualTo(409)
-        assertThat(r.json).isEqualTo("{\"error\":{\"code\":\"refused\",\"message\":\"the projector does not allow this now\"," +
+        assertThat(r.body).isEqualTo("{\"error\":{\"code\":\"refused\",\"message\":\"the projector does not allow this now\"," +
             "\"reason\":\"panel_ultra120_3d\"}}")
         p.outcome = Projector.Outcome.NOT_READY
         assertThat(call("PUT", "/v1/iris", "{\"value\":\"f4\"}").status).isEqualTo(503)
@@ -234,7 +237,7 @@ class RouterTest {
     // ---------------------------------------------------------------- actions and screens
 
     @Test fun actions() {
-        assertThat(call("POST", "/v1/keystone/auto").json).isEqualTo("{\"id\":\"keystone.ak_now\",\"done\":true}")
+        assertThat(call("POST", "/v1/keystone/auto").body).isEqualTo("{\"id\":\"keystone.ak_now\",\"done\":true}")
         assertThat(call("POST", "/v1/actions/keystone.ak_now").status).isEqualTo(200)
         assertThat(call("POST", "/v1/actions/eye").status).isEqualTo(405)
         assertThat(call("GET", "/v1/keystone/auto").status).isEqualTo(405)
@@ -243,7 +246,7 @@ class RouterTest {
     }
 
     @Test fun autofocus() {
-        assertThat(call("POST", "/v1/focus/auto").json).isEqualTo("{\"autofocus\":true}")
+        assertThat(call("POST", "/v1/focus/auto").body).isEqualTo("{\"autofocus\":true}")
         assertThat(p.calls).containsExactly("autofocus")
         p.feats.removeIf { it.id == "focus.af_now" }
         assertThat(call("POST", "/v1/focus/auto").status).isEqualTo(501)
@@ -251,8 +254,8 @@ class RouterTest {
     }
 
     @Test fun screens() {
-        assertThat(call("POST", "/v1/lens/zoom").json).isEqualTo("{\"screen\":\"zoom\"}")
-        assertThat(call("POST", "/v1/lens/zoom", "{\"key\":\"RIGHT\",\"action\":\"down\"}").json)
+        assertThat(call("POST", "/v1/lens/zoom").body).isEqualTo("{\"screen\":\"zoom\"}")
+        assertThat(call("POST", "/v1/lens/zoom", "{\"key\":\"RIGHT\",\"action\":\"down\"}").body)
             .isEqualTo("{\"key\":\"right\",\"action\":\"down\",\"screen\":\"zoom\"}")
         assertThat(call("POST", "/v1/screens/zoom", "{\"key\":\"left\"}").status).isEqualTo(200)
         assertThat(p.calls).containsExactly("open zoom", "open zoom", "key right down", "open zoom", "key left click").inOrder()
@@ -278,9 +281,9 @@ class RouterTest {
     // ---------------------------------------------------------------- keys
 
     @Test fun keys() {
-        assertThat(call("POST", "/v1/key", "{\"key\":\"ok\"}").json).isEqualTo("{\"key\":\"ok\",\"action\":\"click\"}")
+        assertThat(call("POST", "/v1/key", "{\"key\":\"ok\"}").body).isEqualTo("{\"key\":\"ok\",\"action\":\"click\"}")
         assertThat(call("POST", "/v1/key", "{\"key\":\"volume_up\",\"action\":\"UP\"}").status).isEqualTo(200)
-        assertThat(call("POST", "/v1/key", "{\"key\":\"ok\",\"action\":\"hold\"}").json).contains("click, down, up")
+        assertThat(call("POST", "/v1/key", "{\"key\":\"ok\",\"action\":\"hold\"}").body).contains("click, down, up")
         assertThat(call("POST", "/v1/key", "{\"key\":\"reboot\"}").status).isEqualTo(400)
         assertThat(call("POST", "/v1/key", "{}").status).isEqualTo(400)
         assertThat(call("GET", "/v1/key").status).isEqualTo(405)
@@ -292,22 +295,22 @@ class RouterTest {
     // ---------------------------------------------------------------- power, picture mute, input, volume
 
     @Test fun power() {
-        assertThat(call("GET", "/v1/power").json).isEqualTo("{\"power\":\"on\"}")
-        assertThat(call("PUT", "/v1/power", "{\"power\":\"on\"}").json).isEqualTo("{\"power\":\"on\"}")
+        assertThat(call("GET", "/v1/power").body).isEqualTo("{\"power\":\"on\"}")
+        assertThat(call("PUT", "/v1/power", "{\"power\":\"on\"}").body).isEqualTo("{\"power\":\"on\"}")
         assertThat(p.calls).isEmpty()
-        assertThat(call("PUT", "/v1/power", "{\"power\":\"standby\"}").json).isEqualTo("{\"power\":\"standby\"}")
+        assertThat(call("PUT", "/v1/power", "{\"power\":\"standby\"}").body).isEqualTo("{\"power\":\"standby\"}")
         assertThat(p.calls).containsExactly("standby")
-        assertThat(call("PUT", "/v1/power", "{\"power\":\"off\"}").json).contains("on, standby")
+        assertThat(call("PUT", "/v1/power", "{\"power\":\"off\"}").body).contains("on, standby")
         assertThat(call("POST", "/v1/power", "{\"power\":\"on\"}").status).isEqualTo(405)
         p.on = false
-        assertThat(call("GET", "/v1/power").json).isEqualTo("{\"power\":\"standby\"}")
+        assertThat(call("GET", "/v1/power").body).isEqualTo("{\"power\":\"standby\"}")
     }
 
     @Test fun pictureMute() {
-        assertThat(call("GET", "/v1/picture/mute").json).isEqualTo("{\"mute\":false}")
+        assertThat(call("GET", "/v1/picture/mute").body).isEqualTo("{\"mute\":false}")
         assertThat(call("PUT", "/v1/picture/mute", "{\"mute\":false}").status).isEqualTo(200)
         assertThat(p.calls).isEmpty()                                      // already so: nothing sent
-        assertThat(call("PUT", "/v1/picture/mute", "{\"mute\":true}").json).isEqualTo("{\"mute\":true}")
+        assertThat(call("PUT", "/v1/picture/mute", "{\"mute\":true}").body).isEqualTo("{\"mute\":true}")
         p.picture = true
         assertThat(call("PUT", "/v1/picture/mute", "{\"mute\":false}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/picture/mute", "{\"mute\":\"yes\"}").status).isEqualTo(400)
@@ -318,17 +321,17 @@ class RouterTest {
     }
 
     @Test fun input() {
-        assertThat(call("GET", "/v1/input").json).isEqualTo("{\"input\":\"home\",\"inputs\":[\"home\",\"hdmi1\",\"hdmi2\"]}")
-        assertThat(call("PUT", "/v1/input", "{\"input\":\"hdmi2\"}").json).isEqualTo("{\"input\":\"hdmi2\"}")
-        assertThat(call("PUT", "/v1/input", "{\"input\":\"hdmi3\"}").json).contains("home, hdmi1, hdmi2")
+        assertThat(call("GET", "/v1/input").body).isEqualTo("{\"input\":\"home\",\"inputs\":[\"home\",\"hdmi1\",\"hdmi2\"]}")
+        assertThat(call("PUT", "/v1/input", "{\"input\":\"hdmi2\"}").body).isEqualTo("{\"input\":\"hdmi2\"}")
+        assertThat(call("PUT", "/v1/input", "{\"input\":\"hdmi3\"}").body).contains("home, hdmi1, hdmi2")
         assertThat(call("POST", "/v1/input", "{\"input\":\"hdmi1\"}").status).isEqualTo(405)
         assertThat(p.calls).containsExactly("input hdmi2")
     }
 
     @Test fun volume() {
-        assertThat(call("GET", "/v1/volume").json).isEqualTo("{\"volume\":5,\"max\":15,\"mute\":false}")
+        assertThat(call("GET", "/v1/volume").body).isEqualTo("{\"volume\":5,\"max\":15,\"mute\":false}")
         assertThat(call("PUT", "/v1/volume", "{\"volume\":9}").status).isEqualTo(200)
-        assertThat(call("PUT", "/v1/volume", "{\"volume\":16}").json).contains("0..15")
+        assertThat(call("PUT", "/v1/volume", "{\"volume\":16}").body).contains("0..15")
         assertThat(call("PUT", "/v1/volume", "{\"volume\":-1}").status).isEqualTo(400)
         assertThat(call("PUT", "/v1/volume", "{\"step\":-2}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/volume", "{\"step\":40}").status).isEqualTo(200)      // held at the top
@@ -351,7 +354,7 @@ class RouterTest {
     }
 
     @Test fun volumeAsks() {
-        assertThat(call("PUT", "/v1/volume", "{}").json).contains("send volume, step or mute")
+        assertThat(call("PUT", "/v1/volume", "{}").body).contains("send volume, step or mute")
         assertThat(call("POST", "/v1/volume", "{\"volume\":1}").status).isEqualTo(405)
         p.volumeOk = false
         assertThat(call("PUT", "/v1/volume", "{\"volume\":1}").status).isEqualTo(500)

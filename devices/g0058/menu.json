@@ -35,7 +35,7 @@
     "network.hotspot_name": "the Play 6 hotspot (AIC Wi-Fi chip) waits for its live check (MenuSpecTest hotspot rule), and the Network rows come as a set: Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page",
     "network.hotspot_password": "the Play 6 hotspot (AIC Wi-Fi chip) waits for its live check (MenuSpecTest hotspot rule), and the Network rows come as a set: Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page",
     "network.hotspot_reset": "the Play 6 hotspot (AIC Wi-Fi chip) waits for its live check (MenuSpecTest hotspot rule), and the Network rows come as a set: Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page",
-    "settings.ui_resolution": "Play6SettingsDevice.uiResolution() is false: the interface resolution chooser needs the overlay of overlay/v1/z9x_uires (ro.z9x.uires.allow), which no Play 6 recipe ships, and the G0058 stock tree has no such row",
+    "settings.ui_resolution": "Play6SettingsDevice.uiResolution() is false: the interface resolution chooser needs the overlay of overlay/v1/lumen_uires (ro.lumen.uires.allow), which no Play 6 recipe ships, and the G0058 stock tree has no such row",
     "focus.guide": "not on this model's stock tree (kept off as before)",
     "picture.custom_new": "Play6Features has no PICTURE_CUSTOM_NEW: not on this model's stock tree or hardware (kept off as before)",
     "picture.custom_delete": "Play6Features has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",

@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * This seam sends the same call for every HDMI view:
  *
  *  - an HDMI_EVENT with reason "session" (game/HdmiEventReceiver: one of tvinput's sessions took or released
- *    the HDMI hardware of a port) schedules one decision {@value #SETTLE_MS} ms later on z9x-hal (a newer
+ *    the HDMI hardware of a port) schedules one decision {@value #SETTLE_MS} ms later on lumen-hal (a newer
  *    event replaces a pending one, which absorbs the off / on pair when one session hands the port to
  *    another): read which ports tvinput shows (TifHdmiState.readPorts; null = unknown: nothing is sent); the
  *    target is that port's vendor source (port 1 -> 1 HDMI 1, port 2 -> 2 HDMI 2, GmpfClient SOURCE_*: the
@@ -56,7 +56,7 @@ public final class HdmiSource {
     private static volatile boolean sHeld;
     /** The port of the latest "session opened" event (preferred when tvinput shows more than one). */
     private static volatile int sLastPort = -1;
-    // z9x-hal thread state
+    // lumen-hal thread state
     /** The last source 698 delivered (0 / 1 / 2); -1 = not known: 696 is read first. */
     private static int sLastSent = -1;
 
@@ -109,7 +109,7 @@ public final class HdmiSource {
         Hal.runDelayed((g, g2) -> decide(g, t, why, false), SETTLE_MS);
     }
 
-    // ================================================================== decisions (z9x-hal)
+    // ================================================================== decisions (lumen-hal)
 
     /** Port -> vendor source of 698 / 696, -1 for a port this projector does not have. */
     static int sourceOf(int port) {
@@ -126,7 +126,7 @@ public final class HdmiSource {
     }
 
     /**
-     * z9x-hal: HDMI port shown -> its source, none -> 0; 698 only when that differs from the last value sent
+     * lumen-hal: HDMI port shown -> its source, none -> 0; 698 only when that differs from the last value sent
      * (or from 696 when nothing was sent on this connection, or always against 696 when {@code against696}).
      */
     private static void decide(GmpfClient g, int t, String why, boolean against696) {
@@ -175,7 +175,7 @@ public final class HdmiSource {
         return ports[0];
     }
 
-    /** z9x-hal: 696 reads HDMI while tvinput shows no HDMI -> 698(0). Never switches to HDMI. */
+    /** lumen-hal: 696 reads HDMI while tvinput shows no HDMI -> 698(0). Never switches to HDMI. */
     private static void selfHeal(GmpfClient g, String why) {
         Context app = sApp;
         if (app == null) return;
@@ -192,7 +192,7 @@ public final class HdmiSource {
         send(g, GmpfClient.SOURCE_MEDIA, "self-heal on " + why + ": 696 reads " + cur + ", no HDMI session");
     }
 
-    /** z9x-hal: one 698 call and its Z9xHdmi line. */
+    /** lumen-hal: one 698 call and its Z9xHdmi line. */
     private static void send(GmpfClient g, int source, String why) {
         String head = "IGmpf 698 (" + source + ", pid " + Process.myPid() + ")";
         try {
@@ -207,7 +207,7 @@ public final class HdmiSource {
         }
     }
 
-    /** z9x-hal: 696, -1 when it failed. */
+    /** lumen-hal: 696, -1 when it failed. */
     private static int read696(GmpfClient g) {
         try {
             return g.getCurrentInputSource();

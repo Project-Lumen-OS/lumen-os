@@ -1128,7 +1128,7 @@ final class GmView extends View implements Gm3dView.Listener {
     // ================================================================== controller frames
     /**
      * The 30 turn + 24 sway frames of the console (assets/gamemenu/<theme>/, 600 x 360 WebP with alpha, decoded at half
-     * size: 300 x 180 fills the 250 x 150 slot) loaded on z9x-gm-frames, hero frame first. Released when the menu closes.
+     * size: 300 x 180 fills the 250 x 150 slot) loaded on lumen-gm-frames, hero frame first. Released when the menu closes.
      */
     private static SafeHandler sLoader;
 
@@ -1147,7 +1147,7 @@ final class GmView extends View implements Gm3dView.Listener {
 
     /** One loader thread for every menu shown (a menu is a new view each time). */
     private static synchronized SafeHandler loader() {
-        if (sLoader == null) sLoader = SafeHandler.newThread("z9x-gm-frames");
+        if (sLoader == null) sLoader = SafeHandler.newThread("lumen-gm-frames");
         return sLoader;
     }
 

@@ -90,12 +90,12 @@ public final class PingTest {
         eq("nothing: vendor device", "mt5877", Device.model("", "", "mt5877"));
         // the release of an image without an updater
         SystemProperties.VALUES.clear();
-        SystemProperties.VALUES.put("ro.z9x.version", "1.0.9");
-        SystemProperties.VALUES.put("ro.z9x.version_code", "10011");
-        SystemProperties.VALUES.put("ro.z9x.build_id", "lumen-1.0.9-20261106anp");
+        SystemProperties.VALUES.put("ro.lumen.version", "1.0.9");
+        SystemProperties.VALUES.put("ro.lumen.version_code", "10011");
+        SystemProperties.VALUES.put("ro.lumen.build_id", "lumen-1.0.9-20261106anp");
         Release r = Device.release();
         eq("Z9X props only", "1.0.9|10011|lumen-1.0.9-20261106anp", r.version + "|" + r.versionCode + "|" + r.build);
-        // the X50 image: the Z9X 1.0.9 base keeps its ro.z9x names, the X50 sets ro.lumen.version and build id only
+        // the X50 image: the Z9X 1.0.9 base keeps its ro.lumen names, the X50 sets ro.lumen.version and build id only
         SystemProperties.VALUES.put("ro.lumen.version", "x50-1.0.10-beta3");
         SystemProperties.VALUES.put("ro.lumen.build_id", "lumen-x50-1.0.10-beta3-x");
         r = Device.release();

@@ -27,7 +27,7 @@ public final class GmpfGameKeep {
     /** App start, once: the picks live in the app's preferences. */
     public static void install(Context c) {
         GameHdr.install(new GameHdrPrefs(c));
-        GamePicture.install(new GamePicturePrefs(c));
+        GamePicturePrefs.install(c);
     }
 
     /** The GmTvManager event sink (binder thread): only posts. */

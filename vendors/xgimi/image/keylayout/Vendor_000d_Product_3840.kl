@@ -37,7 +37,7 @@ key 63         SEARCH WAKE  # XGIMI: F5 = voice key (audio streams only while he
 # key 64       MUSIC_SOUNDERMODE  (dropped: speaker mode, no equivalent)
 key 65         FOCUS  # XGIMI: FOCUS_AUTO_NEW; focus key short press -> org.lumen.projector autofocus
 key 62         TV_CONTENTS_MENU  # XGIMI: FOCUS_MAN_NEW; focus key long press -> org.lumen.projector manual-focus overlay
-# key 88       RC_LOW_BATTERY  (dropped: remote low-battery report, not a key)
+key 88         TV_DATA_SERVICE  # XGIMI: RC_LOW_BATTERY; the remote's low battery report, not a key: a global key the projector app drops (stock consumes it before any app)
 key 183        TV_SATELLITE_SERVICE  # XGIMI: AMBIENT; stock "screen saver" key -> org.lumen.projector starts Ambient mode
 key 184        TV_RADIO_SERVICE  # XGIMI: SHORTCUT; stock custom shortcut key -> org.lumen.projector "Remote buttons" (the app or action the user gave it, else the app list)
 key 185        STB_POWER WAKE  # XGIMI: SECONDARY_POWER (BT remote); the remote power key, as KPPOWER (stock kPPowerPress)

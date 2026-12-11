@@ -47,9 +47,9 @@ msg	blobs.differs	blobs: {path} is not byte-identical to {src}
 msg	blobs.owner	blobs: {path} is not owned by root ({st})
 msg	blobs.ok	blobs: {path} = {src} ({sha16}..., mode {mode})
 same	blobs	/system/etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc
-same	blobs	/system/etc/z9x/lumen_blobs.sh	release/ota/image/lumen_blobs.sh
-same	blobs	/system/etc/z9x/blobs.conf	devices/{model}/image/blobs.conf
-same	blobs	/system/etc/z9x/blobs_allow.txt	devices/{model}/image/blobs_allow.txt
+same	blobs	/system/etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh
+same	blobs	/system/etc/lumen/blobs.conf	devices/{model}/image/blobs.conf
+same	blobs	/system/etc/lumen/blobs_allow.txt	devices/{model}/image/blobs_allow.txt
 repo-same	installer/lib/hb/blobs_allow.txt	devices/{model}/image/blobs_allow.txt	blobs: installer/lib/hb/blobs_allow.txt differs from the image's allow-list	blobs: installer/lib/hb/blobs_allow.txt is the same file	note: no installer/lib/hb/blobs_allow.txt yet (not compared)
 # test-build files and the Z9X gate
 msg	gone.found	test-build or Z9X gate file in the image: {path}
@@ -60,7 +60,7 @@ absent	gone	/system/etc/init/lumen_netadb.rc
 absent	gone	/system/etc/init/lumen_earlylog.rc
 absent	gone	/system/etc/xgimi/lumen_earlylog.sh
 absent	gone	/system/etc/init/lumen_ota_v1.rc
-absent	gone	/system/etc/z9x/lumen_ota_v1.sh
+absent	gone	/system/etc/lumen/lumen_ota_v1.sh
 absent	gone	/system/etc/init/lumen_dsu_testadb.rc
 absent	gone	/system/etc/lumen/dsu_test_adb_keys
 absent	gone	/adb_keys

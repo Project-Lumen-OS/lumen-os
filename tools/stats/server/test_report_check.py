@@ -49,7 +49,7 @@ def getprop(**over):
 
 
 def dump(path, gp=None, build="MODEL XGIMI TV DOHKO\nDEVICE horse_popular\nHARDWARE mt9681\n", app=None, skip=(),
-         extra=()):
+         extra=(), summary="x"):
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in extra:
             z.writestr(name, data)
@@ -59,7 +59,8 @@ def dump(path, gp=None, build="MODEL XGIMI TV DOHKO\nDEVICE horse_popular\nHARDW
             z.writestr("app/build.txt", build)
         if "apk" not in skip:
             z.writestr("apk/com.android.newsettings/release_838_newsettings.slim.apk", app if app is not None else apk())
-        z.writestr("summary.txt", "x")
+        if summary is not None:
+            z.writestr("summary.txt", summary)
     return path
 
 
@@ -143,6 +144,158 @@ class Check(unittest.TestCase):
 
     def test_serial_hash_is_the_installer_one(self):
         self.assertEqual(report_check.serial_hash(" AB12 "), hashlib.sha256(b"LUMEN-SERIAL-V1|AB12").hexdigest())
+
+
+def installer_getprop(model, version, product, **over):
+    """getprop of a dump as Lumen Installer sends it: the serial and the projector's name taken out on the unit
+    (StockDump.scrubber), the rest as the stock build has it."""
+    fp = "XGIMI/%s/horse_popular:14/UQ1A.240105.004.A1/%s:user/test-keys" % (product, version)
+    base = dict(ro__boot__xgimi__modelname=model, ro__build__version__incremental=version, ro__build__fingerprint=fp,
+                ro__serialno="<serial>", ro__boot__serialno="<serial>", ro__product__model="<name-1>",
+                ro__vendor__xgimi__product__name=product)
+    base.update(over)
+    return getprop(**base)
+
+
+def installer_build(product, hardware, version):
+    return ("MODEL <name-1>\nDEVICE horse_popular\nPRODUCT %s\nHARDWARE %s\nSDK 34\nABIS [arm64-v8a, armeabi-v7a, "
+            "armeabi]\nFINGERPRINT XGIMI/%s/horse_popular:14/UQ1A.240105.004.A1/%s:user/test-keys\n"
+            % (product, hardware, product, version))
+
+
+class InstallerDumps(unittest.TestCase):
+    """The two dumps of 2026-12-11 the check wrongly failed with "serial differs" (every dump of Lumen Installer did
+    since the check started: the Installer takes the serial out before sending): LR-MXYJYJ, TITAN Noir Max H0063 on
+    the new stock v1.3.44, and LR-S7YFSQ, X50 Ultra G0111 on its old factory build v1.1.38 (a real build of branch
+    MT9681_DIANA_PVT_20260112 with ro.hardware mt9952, not a misread v1.3.38)."""
+    REPORTS = {
+        "LR-MXYJYJ": ("h0063", "v1.3.44", "H0063", "Product_dianahymax", "mt9681"),
+        "LR-S7YFSQ": ("g0111", "v1.1.38", "G0111", "Product_dianapro", "mt9952"),
+    }
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.n = 0
+
+    def zip(self, code, **over):
+        model, version, g, product, hw = self.REPORTS[code]
+        self.n += 1
+        return dump(os.path.join(self.d, "%s-%d.zip" % (code, self.n)), gp=installer_getprop(g, version, product, **over),
+                    build=installer_build(product, hw, version))
+
+    def test_both_reports_pass(self):
+        for code, (model, version, g, product, hw) in self.REPORTS.items():
+            self.assertEqual(report_check.check(self.zip(code), model, version, SERIAL), ([], g, version), code)
+            body = json.loads(report_check.verdict(code, self.zip(code), model, version, SERIAL, 1800000000))
+            self.assertEqual((body["m"], body["fw"], body["ok"], body["why"]), (g, version, 1, ""), code)
+            self.assertEqual(body["sh"], report_check.serial_hash(SERIAL), code)
+
+    def test_the_version_is_the_dumps_own(self):
+        self.assertEqual(report_check.check(self.zip("LR-S7YFSQ"), "g0111", "v1.3.38", SERIAL),
+                         (["version differs"], "G0111", "v1.1.38"))
+
+    def test_a_serial_the_installer_did_not_take_out_is_another_projector(self):
+        for code in self.REPORTS:
+            model, version = self.REPORTS[code][:2]
+            other = self.zip(code, ro__vendor__xgimi__sn=SERIAL)
+            self.assertEqual(report_check.check(other, model, version, SERIAL)[0], ["serial differs"], code)
+            half = self.zip(code, ro__serialno=SERIAL)
+            self.assertEqual(report_check.check(half, model, version, SERIAL)[0], ["serial differs"], code)
+            raw = self.zip(code, ro__serialno="OTHER123456", ro__boot__serialno="<serial>")
+            self.assertEqual(report_check.check(raw, model, version, SERIAL)[0], ["serial differs"], code)
+            gone = self.zip(code, ro__serialno=None, ro__boot__serialno=None)
+            self.assertEqual(report_check.check(gone, model, version, SERIAL)[0], ["serial differs"], code)
+            for short in ("", " ", "ZZ"):
+                self.assertEqual(report_check.check(self.zip(code), model, version, short)[0], ["serial differs"],
+                                 (code, short))
+            self.assertEqual(report_check.check(self.zip(code), model, version, "ABC")[0], [], code)
+
+    def test_the_build_info_counts_too(self):
+        model, version, g, product, hw = self.REPORTS["LR-MXYJYJ"]
+        p = dump(os.path.join(self.d, "b.zip"), gp=installer_getprop(g, version, product),
+                 build=installer_build(product, hw, version) + "SERIAL %s\n" % SERIAL)
+        self.assertEqual(report_check.check(p, model, version, SERIAL)[0], ["serial differs"])
+
+    def test_the_token_is_the_scrubbers(self):
+        """The token this check reads is the one lumen-report's Scrubber writes for a serial (skipped where the
+        tree is not around, as in the mutants' copies)."""
+        src = os.path.join(HERE, "..", "..", "..", "apps", "core", "lumen-report", "src", "org", "lumen", "report",
+                           "Scrubber.java")
+        if not os.path.exists(src):
+            self.skipTest("no source tree")
+        s = open(src).read()
+        self.assertIn('"serial".equals(kind) || "device-name".equals(kind) ? "<" + kind + ">"', s)
+        self.assertIn("if (v.length() < %d) return this;" % report_check.SCRUB_MIN, s)
+        self.assertEqual(report_check.SCRUBBED, "<serial>")
+
+
+def installer_summary(line):
+    """summary.txt as Lumen Installer 1.0.10+ writes it (Engine.dumpCollect), with its settings app line."""
+    return ("Lumen Installer stock system info (format 2)\nmodel: G0082\nboard: mt9952\nstock: v6.15.58\nproduct: \n"
+            "installer: 1.0.13\nverdict: LIVE\ncatalog: 40\nroot: yes\nroot commands: 61 run, 3 failed or empty\n"
+            "%s\nmade: 2026-11-29\nfiles: 120\n" % line)
+
+
+KNOWN = "settings app: com.android.newsettings (70167431 bytes, not sent: the catalog knows this firmware)"
+
+
+class KnownFirmwareDumps(unittest.TestCase):
+    """The 18 dumps the check failed with "no stock settings app" from 2026-11-26 to 2026-12-10 (G0082 v6.15.58 and
+    v6.15.62, G0125 v1.2.27, G0078 v1.6.52, G0130 v6.16.24, G0148 v6.17.12, G0171 v1.2.11 and v1.1.66, G0111 and
+    H0063 v1.3.38): Lumen Installer 1.0.10 and newer leave the stock settings app out for a firmware its catalog knows
+    and say so in the summary; the check wanted the APK anyway."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.n = 0
+
+    def zip(self, **kw):
+        self.n += 1
+        return dump(os.path.join(self.d, "k%d.zip" % self.n), **kw)
+
+    def fails(self, path):
+        return report_check.check(path, "g0169", "v1.1.66", SERIAL)[0]
+
+    def test_left_out_by_the_installer_passes(self):
+        self.assertEqual(self.fails(self.zip(skip=("apk",), summary=installer_summary(KNOWN))), [])
+        jmgo = "settings app: com.jmgo.setting.x (51870179 bytes, not sent: the catalog knows this firmware)"
+        self.assertEqual(self.fails(self.zip(skip=("apk",), summary=installer_summary(jmgo))), [])
+        at_size = KNOWN.replace("70167431", str(report_check.MIN_APK))
+        self.assertEqual(self.fails(self.zip(skip=("apk",), summary=installer_summary(at_size))), [])
+
+    def test_only_that_line_of_the_installer_counts(self):
+        bad = {
+            "sent but missing": "settings app: com.android.newsettings (70167431 bytes, sent without media)",
+            "old installer": "settings app: com.android.newsettings (70167431 bytes)",
+            "no app": "settings app: - (0 bytes, -)",
+            "too small": KNOWN.replace("70167431", str(report_check.MIN_APK - 1)),
+            "not at a line start": "x" + KNOWN,
+            "more after": KNOWN + " and more",
+            "not a package": KNOWN.replace("com.android.newsettings", "newsettings"),
+            "other words": KNOWN.replace("the catalog knows", "the catalog has"),
+        }
+        for why, line in bad.items():
+            self.assertEqual(self.fails(self.zip(skip=("apk",), summary=installer_summary(line))),
+                             ["no stock settings app"], why)
+        self.assertEqual(self.fails(self.zip(skip=("apk",), summary=None)), ["no stock settings app"])
+        self.assertEqual(self.fails(self.zip(skip=("apk",), summary=KNOWN + "\n" + "x" * (report_check.MAX_TEXT + 1))),
+                         ["no stock settings app"])
+
+    def test_an_apk_that_is_there_must_be_real(self):
+        for app in (apk(big=False), apk(manifest=False), apk(dex=False)):
+            self.assertEqual(self.fails(self.zip(app=app, summary=installer_summary(KNOWN))), ["no stock settings app"])
+        self.assertEqual(self.fails(self.zip(summary=installer_summary(KNOWN))), [])
+
+    def test_the_line_is_the_installers(self):
+        """The words this check reads are the ones Engine.dumpCollect writes (skipped where the tree is not around)."""
+        src = os.path.join(HERE, "..", "..", "..", "apps", "installer", "src", "org", "lumen", "installer", "core",
+                           "Engine.java")
+        if not os.path.exists(src):
+            self.skipTest("no source tree")
+        s = open(src).read()
+        self.assertIn('.append("settings app: ").append(spkg.isEmpty() ? "-" : spkg).append(" (").append(apks).append(" bytes, ")', s)
+        self.assertIn('known ? "not sent: the catalog knows this firmware" : "sent without media").append(")\\n")', s)
+        self.assertIn("if (!known) items.add(StockDump.Item.slim(", s)
 
 
 class Api(BaseHTTPRequestHandler):

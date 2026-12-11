@@ -14,13 +14,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * The vendor UI watchdog of the eye protection mask on the gmpf families (Family.eyeWatchdog): while the opaque
  * mask is up, 115 uiHeartBeatSet arms the stock NativeUIWatch and 114 uiHeartBeatDo beats every second on the own
- * "z9x-eye" thread (Hal.runEye), so the vendor restores the light itself if this process dies. Main thread only.
+ * "lumen-eye" thread (Hal.runEye), so the vendor restores the light itself if this process dies. Main thread only.
  */
 public final class EyeWatchdog {
     private static final String TAG = "LumenEye";
     /** Stock watchdog name (GlobalConfig EyeProjectionService / SystemUI EyeProjectionDialog). */
     private static final String HB_NAME = "NativeUIWatch";
-    /** Stock 1500; 3000 tolerates a busy z9x-hal thread (vendor ticks are 1 ms, so ~3 s+). */
+    /** Stock 1500; 3000 tolerates a busy lumen-hal thread (vendor ticks are 1 ms, so ~3 s+). */
     private static final int HB_PERIOD_MS = 3000;
     private static final long HB_PUMP_MS = 1000;
     private static volatile boolean sHbArmed;
@@ -39,7 +39,7 @@ public final class EyeWatchdog {
         @Override public void run() {
             if (!sHbArmed) return;
             if (sBeatInFlight.compareAndSet(false, true)) {
-                // own "z9x-eye" thread; ifSkipped clears the flag when the task is dropped because
+                // own "lumen-eye" thread; ifSkipped clears the flag when the task is dropped because
                 // the HAL is not connected
                 final long t0 = SystemClock.uptimeMillis();
                 sBeatQueuedAt = t0;
@@ -81,7 +81,7 @@ public final class EyeWatchdog {
         if (on) Ui.main().postDelayed(PUMP, HB_PUMP_MS);
     }
 
-    /** 115 on the "z9x-eye" thread (after any queued beat). A refused disarm is retried. */
+    /** 115 on the "lumen-eye" thread (after any queued beat). A refused disarm is retried. */
     private static void send115(final boolean on) {
         boolean queued = Hal.runEye((g, g2) -> {
             try {

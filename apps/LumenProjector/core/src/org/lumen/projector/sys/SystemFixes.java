@@ -30,7 +30,7 @@ import org.lumen.projector.SafeHandler;
  *    core/res/AndroidManifest.xml:4734) - granted by the platform key.
  *
  * 2. <b>Settings.System sound_effects_enabled = 1, once</b> (requirement 9), only when the image
- *    carries the click-volume fix, marked by ro.z9x.clickcurve=1 (set by the image module). A pref
+ *    carries the click-volume fix, marked by ro.lumen.clickcurve=1 (set by the image module). A pref
  *    flag makes it one-shot, so a later "off" by the user is respected. sound_effects_enabled is
  *    in Settings.System.PUBLIC_SETTINGS (Settings.java:6290); WRITE_SETTINGS
  *    (signature|preinstalled|appop|pre23|role, AndroidManifest.xml:4407) - platform key.
@@ -38,14 +38,14 @@ import org.lumen.projector.SafeHandler;
  *    6370-6382), so no restart is needed.
  *
  * Entry point: {@link #onBoot(Context)} (BootReceiver, main thread). All work runs on the
- * "z9x-sys" thread and is wrapped; nothing here touches the gmpf HAL.
+ * "lumen-sys" thread and is wrapped; nothing here touches the gmpf HAL.
  */
 public final class SystemFixes {
     private static final String TAG = "LumenSys";
 
     private static final String RESTRICTED_NETWORKING_MODE = "restricted_networking_mode"; // Settings.Global, @hide
-    private static final String PROP_CLICK_CURVE = "ro.z9x.clickcurve";
-    private static final String PREFS = "z9x_sys";
+    private static final String PROP_CLICK_CURVE = "ro.lumen.clickcurve";
+    private static final String PREFS = "lumen_sys";
     private static final String KEY_SFX_DONE = "sound_effects_reenabled";
 
     private static SafeHandler sH;
@@ -56,7 +56,7 @@ public final class SystemFixes {
     public static void onBoot(Context ctx) {
         final Context app = ctx.getApplicationContext();
         synchronized (SystemFixes.class) {
-            if (sH == null) sH = SafeHandler.newThread("z9x-sys");
+            if (sH == null) sH = SafeHandler.newThread("lumen-sys");
         }
         sH.post(() -> {
             try { fixRestrictedNetworking(app, "boot"); } catch (Throwable t) { Log.w(TAG, "restricted mode: " + t); }
@@ -64,7 +64,7 @@ public final class SystemFixes {
             try { reenableSoundEffectsOnce(app); } catch (Throwable t) { Log.w(TAG, "sound effects: " + t); }
         });
         // ===== v6.2 module "screensaver": one-shot defaults (1.0.1: Lumen Home's sky while none or only an
-        // earlier default was chosen; untouched 24 h sleep_timeout -> 4 h). Runs on thread "z9x-lamp". =====
+        // earlier default was chosen; untouched 24 h sleep_timeout -> 4 h). Runs on thread "lumen-lamp". =====
         try { org.lumen.projector.dream.DreamSettings.applyDefaultsOnce(app); } catch (Throwable t) { Log.w(TAG, "dream defaults: " + t); }
     }
 

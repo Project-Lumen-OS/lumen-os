@@ -6,9 +6,6 @@
     <string name="lumen_cec_master">Controle HDMI-CEC</string>
     <string name="lumen_cec_master_note">Com o HDMI-CEC desligado, o som pelo HDMI ARC não fica disponível.</string>
     <string name="lumen_cec_wake_note">Com esta opção ligada, os dispositivos HDMI também desligam quando o projetor desliga.</string>
-    <string name="lumen_cec_night">Proteção noturna</string>
-    <string name="lumen_cec_night_off">Desativada</string>
-    <string name="lumen_cec_night_desc">Nesses horários, os dispositivos HDMI não podem ligar o projetor.</string>
     <string name="lumen_cec_switch">Mudar para um dispositivo quando ele ligar</string>
     <string name="lumen_cec_send_standby">Desligar os dispositivos HDMI com o projetor</string>
     <string name="lumen_cec_follow_info">Quando o dispositivo que você está assistindo desliga, o projetor também entra em repouso.</string>

@@ -249,6 +249,10 @@ public final class FocusActivity extends ToolActivity {
                     }
                 }
                 return true;
+            case KeyEvent.KEYCODE_UNKNOWN:
+                // a scancode no layout maps (a remote's low battery report was one): stock never delivers keyCode 0 to
+                // a window (the stock window policy drops it), so it closes nothing here either
+                return true;
             default:
                 if (down) {
                     Focuser.stop();

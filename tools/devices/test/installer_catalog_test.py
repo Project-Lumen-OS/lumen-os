@@ -353,7 +353,7 @@ TITAN = (("H0061", "XGIMI TITAN Noir", "titannoir-1.0.10-beta15", "9f5b703e015df
 
 def titan_cases(c, t):
     """the TITAN Noir, Noir Pro and Noir Max (model codes H0061, H0062, H0063): rows in catalog-v2.json only, the X50 way:
-    the stock product check, install open on v1.3.38 only (the LIVE rows), the updates release image named by the beta
+    the stock product check, install open on v1.3.38 and v1.3.44 only (the LIVE rows), the updates release image named by the beta
     channel, each release verified with its own model's certificates from installer.conf"""
     v1, v2 = ic.for_file(c, 1), ic.for_file(c, 2)
     check([e["model"] for e in v1["models"]] == [e["model"] for e in c["models"] if e["model"][0] == "G"],
@@ -363,10 +363,11 @@ def titan_cases(c, t):
     for code, name, tag, sha, folder, prod in TITAN:
         got, e = builds(v2, code)
         pems = [(G / "devices" / folder / "certs" / n).read_text() for n in ("ota.x509.pem", "ota_next.x509.pem")]
-        stock = [{"version": "v1.2.99", "install": False}, {"version": "v1.2.54", "install": False}, {"version": "v1.3.38", "install": True}]
+        stock = [{"version": "v1.2.99", "install": False}, {"version": "v1.2.54", "install": False}, {"version": "v1.3.38", "install": True},
+                 {"version": "v1.3.44", "install": True}]
         check(e is not None and e["name"] == name and e["board"] == "mt9681" and e["platform"] == "mt5877" and e["product"] == prod
               and not e["config_check"] and e["stock"] == stock and e["certs"] == pems and "refused" not in e,
-              "TITAN %s entry: board, product %s, install on v1.3.38 only, its own certificates" % (code, prod))
+              "TITAN %s entry: board, product %s, install on v1.3.38 and v1.3.44 only, its own certificates" % (code, prod))
         b = (got or {}).get("beta")
         ver = tag.split("-", 1)[1]
         img = "lumen-os-%s-nogms-system.img" % tag
@@ -475,9 +476,9 @@ WAY_BACK = {
     "G0058": {"v1.7.116": ("v1.7.116", 2051543712), "v1.8.127": ("v1.8.127", 2115834528)},
     "G0111": {"v1.2.64": ("v1.2.64", 2693993312), "v1.2.54": ("v1.2.54", 2693731168), "v1.3.38": ("v1.3.38", 2867991104)},
     "G0100": {"v1.2.54": ("v1.2.54", 2693731168), "v1.2.64": ("v1.2.64", 2693993312), "v1.3.38": ("v1.3.38", 2867991104)},
-    "H0061": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008)},
-    "H0062": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008)},
-    "H0063": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008)},
+    "H0061": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
+    "H0062": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
+    "H0063": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
 }
 STICKS = {"G0082": "XGIMI_HORSEPOPULAR_XR03D.bin", "G0130": "XGIMI_GOATELEGANT_XR03D.bin",
           "G0148": "XGIMI_GOATELEGANT_XR03D.bin", "G0058": "XGIMI_DRAGONHEALTHY_XN03C.bin",
@@ -709,11 +710,11 @@ def trial_cases(c, t):
 def reader_cases(t, mk):
     """the reader lookup over HTTP ranges against mkfs.erofs images, its readers.json cache and record"""
     imgs = {}
-    for name, files in (("shared", ("system/etc/z9x/lumen_blobs.sh", "system/etc/z9x/blobs.conf")),
-                        ("x50", ("system/etc/z9x/x50_blobs.sh", "system/etc/z9x/blobs_stock_dsu.sh")),
-                        ("both", ("system/etc/z9x/blobs_stock_dsu.sh", "system/etc/z9x/blobs.conf")),
-                        ("none", ("system/etc/z9x/lumen_blobs.sh", "system/etc/init/lumen_blobs.rc")),
-                        ("noprop", ("system/etc/z9x/blobs.conf",))):
+    for name, files in (("shared", ("system/etc/lumen/lumen_blobs.sh", "system/etc/lumen/blobs.conf")),
+                        ("x50", ("system/etc/lumen/x50_blobs.sh", "system/etc/lumen/blobs_stock_dsu.sh")),
+                        ("both", ("system/etc/lumen/blobs_stock_dsu.sh", "system/etc/lumen/blobs.conf")),
+                        ("none", ("system/etc/lumen/lumen_blobs.sh", "system/etc/init/lumen_blobs.rc")),
+                        ("noprop", ("system/etc/lumen/blobs.conf",))):
         src = t / ("rd_" + name)
         for f in files + (() if name == "noprop" else ("system/build.prop",)):
             (src / f).parent.mkdir(parents=True, exist_ok=True)

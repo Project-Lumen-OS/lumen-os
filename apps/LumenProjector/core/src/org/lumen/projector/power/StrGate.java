@@ -52,11 +52,11 @@ import java.io.FileReader;
 public final class StrGate {
     private static final String TAG = "LumenStr";
 
-    static final String PROP_ALLOW_STR = "persist.z9x.allow_str";
-    static final String PROP_USB_DROP = "persist.z9x.str_usb_drop";
-    static final String PROP_USB_DROP_REQ = "sys.z9x.usb_drop";
-    static final String PROP_OTA_BUSY = "sys.z9x.ota.busy";
-    static final String PROP_OTA = "sys.z9x.ota";
+    static final String PROP_ALLOW_STR = "persist.lumen.allow_str";
+    static final String PROP_USB_DROP = "persist.lumen.str_usb_drop";
+    static final String PROP_USB_DROP_REQ = "sys.lumen.usb_drop";
+    static final String PROP_OTA_BUSY = "sys.lumen.ota.busy";
+    static final String PROP_OTA = "sys.lumen.ota";
     /** The unmarked-slot blocker only applies this long after boot (a stuck value must never block STR for good). */
     static final long OTA_UNMARKED_MAX_MS = 15 * 60_000L;
     private static final String ACTION_USB_STATE = "android.hardware.usb.action.USB_STATE";
@@ -67,7 +67,7 @@ public final class StrGate {
     static final String B_OTA_UNMARKED = "updated system not confirmed yet";
     static final String B_USB = "USB host connected";
 
-    /** OTA_STATE broadcast (z9x-standby writes, any thread reads). */
+    /** OTA_STATE broadcast (lumen-standby writes, any thread reads). */
     private static volatile boolean sOtaBusy;
     /** We asked init to drop the USB gadget and have not restored it yet. */
     private static volatile boolean sUsbDropped;
@@ -114,7 +114,7 @@ public final class StrGate {
      * Same without the time limit (boot-dark: never power off a slot that is still on probation). Only
      * lumen_ota_v1.sh's "pending" counts: "merging" is a marked slot whose snapshot merge is still running,
      * "rollback" / "rolledback" mean the old, confirmed slot runs (or is about to), "none" / "marked"
-     * are confirmed. The attempt counter (sys.z9x.ota.attempt) is only meaningful next to "pending".
+     * are confirmed. The attempt counter (sys.lumen.ota.attempt) is only meaningful next to "pending".
      */
     static boolean otaSlotUnmarkedRaw() {
         return "pending".equals(SystemProperties.get(PROP_OTA, "").trim());
@@ -171,7 +171,7 @@ public final class StrGate {
         return new IntentFilter(ACTION_USB_STATE);
     }
 
-    // ------------------------------------------------------------------ USB drop (persist.z9x.str_usb_drop=1)
+    // ------------------------------------------------------------------ USB drop (persist.lumen.str_usb_drop=1)
 
     static boolean usbDropEnabled() {
         return "1".equals(SystemProperties.get(PROP_USB_DROP, ""));

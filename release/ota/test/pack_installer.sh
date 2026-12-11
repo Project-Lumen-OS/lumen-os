@@ -209,15 +209,15 @@ check refusals_left_nothing '[ -z "$(ls "$W/out4" 2>/dev/null)" ]'
 echo "pack_installer.sh (XGIMI Z9X)"
 if command -v mkfs.erofs >/dev/null 2>&1 && command -v dump.erofs >/dev/null 2>&1; then
   ZR=$W/zroot; mkdir -p "$ZR/system/product/etc" "$W/z9x"
-  printf '%s\n' ro.z9x.version=1.0.8 ro.lumen.version=1.0.8 > "$ZR/system/build.prop"
-  printf '%s\n' ro.z9x.gms=0 > "$ZR/system/product/etc/build.prop"
+  printf '%s\n' ro.lumen.version=1.0.8 ro.lumen.version=1.0.8 > "$ZR/system/build.prop"
+  printf '%s\n' ro.lumen.gms=0 > "$ZR/system/product/etc/build.prop"
   ZI=$W/z9x/lumen-os-1.0.8-nogms-system.img
   mkfs.erofs "$ZI" "$ZR" >/dev/null 2>&1 || { bad "mkfs.erofs cannot make the Z9X fixture"; }
   sign "$W/z9x"
   expect z9x_pack 0 'OK lumen-os-1.0.8-installer.zip' bash "$PACK" "$ZI" "$W/out5" --installer "$SRC"
   check z9x_conf '[ "$(zrc "$W/out5/lumen-os-1.0.8-installer.zip")" = "$(printf "BLOBS=partition\nVERSION=1.0.8")" ]'
   mkdir -p "$W/z9b"; cp "$ZI" "$W/z9b/lumen-os-1.0.8-rc1-nogms-system.img"; sign "$W/z9b"
-  expect z9x_version_mismatch 1 'holds ro.z9x.version=1.0.8 but is named 1.0.8-rc1' bash "$PACK" "$W/z9b/lumen-os-1.0.8-rc1-nogms-system.img" "$W/out6" --installer "$SRC"
+  expect z9x_version_mismatch 1 'holds ro.lumen.version=1.0.8 but is named 1.0.8-rc1' bash "$PACK" "$W/z9b/lumen-os-1.0.8-rc1-nogms-system.img" "$W/out6" --installer "$SRC"
   expect z9x_zip_for_play6_image 1 'must be named lumen-os-play6-1.0.7-kst1-installer.zip' bash "$PACK" --check "$W/out5/lumen-os-1.0.8-installer.zip" "$KST"
   sed 's/^BLOBS=.*/BLOBS=embedded/' "$SRC/release.conf" > "$W/rc.emb"; cp -R "$SRC" "$W/src_emb"; cp "$W/rc.emb" "$W/src_emb/release.conf"
   expect z9x_private_blobs 1 'BLOBS=embedded' bash "$PACK" "$ZI" "$W/out6" --installer "$W/src_emb"

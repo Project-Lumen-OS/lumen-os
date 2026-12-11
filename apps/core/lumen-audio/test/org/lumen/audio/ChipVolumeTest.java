@@ -241,9 +241,23 @@ public final class ChipVolumeTest {
         for (String gone : new String[] {"apps/LumenProjector/core/src/org/lumen/projector/source/HdmiVolume.java",
                 "apps/LumenProjector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/HdmiVolume.java", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiVolume.java",
                 "apps/LumenProjector/src/org/lumen/projector/source/HdmiVolume.java", "apps/LumenProjector/core/src/org/lumen/projector/audio/BtDspVolume.java",
-                "devices/g0082/image/v1/z9x_audio.rc", "devices/g0082/image/v1/audio_policy_engine_stream_volumes.xml"}) {
+                "devices/g0082/image/v1/z9x_audio.rc", "devices/g0082/image/v1/audio_policy_engine_stream_volumes.xml",
+                "devices/g0130/image/hb_audio_policy_engine_stream_volumes.xml", "devices/g0130/image/checks/audio_click.py"}) {
             C.ok("no copy left: " + gone, !new File(g, gone).exists());
         }
+        // The key click volume as stock: every stock engine file read (vendor/etc/audio_policy_engine_stream_volumes.xml of
+        // the Z9X, HB G0130 / G0148, X50 G0111, TITAN H0062 / H0063, RS30 G0155 / G0169 / G0170 / G0171 / G0115, MIRA dumps
+        // and the JMGO KD11CN vendor) gives the 'system' group FULL_SCALE_VOLUME_CURVE, and the chip follows the index
+        // (StockVolume, DspOwned: every stream at the top index): no init file of any image binds a click curve over it.
+        List<File> rcs = new ArrayList<>();
+        for (String top : new String[] {"devices", "vendors", "platform", "release", "apps/core"}) walkRc(new File(g, top), rcs);
+        int nRc = 0;
+        for (File f : rcs) {
+            nRc++;
+            C.ok(f.getPath().substring(g.getPath().length() + 1) + ": no click curve over the vendor engine volume file",
+                    !Check.read(f).contains("/vendor/etc/audio_policy_engine_stream_volumes.xml bind"));
+        }
+        C.ok("init files scanned for a click curve bind", nRc > 40);
         String base = Check.read(new File(g, "vendors/xgimi/image/always_on.rc"));
         int eb = base.indexOf("\non early-boot\n"), next = base.indexOf("\non ", eb + 2);
         C.ok("Z9X base: no AVRCP absolute volume at early-boot (stock vendor build.prop)", eb >= 0
@@ -263,11 +277,13 @@ public final class ChipVolumeTest {
                     .matcher(t).find() && !t.contains("disableabsvol=false"));   // a props.py set or + add row
         }
         C.ok("Z9X self-build recipe: no click curve copy", !Check.read(new File(g, "devices/g0082/image/selfbuild.tsv")).contains("stream_volumes.xml"));
+        // the Z9X recipe on the arm64 base (its 1.0.9 tar recipe with the tar_add / tar_rm rows is gone): the shared arm64
+        // layer places the tree's always-on rc, and no click curve file is in its steps
         String steps = Check.read(new File(g, "devices/g0082/image/steps.tsv"));
-        C.ok("Z9X beta recipe: the tree's lumen_always_on.rc in the image", steps.contains("\ttar_add\tsystem/etc/init/lumen_always_on.rc\talways_on.rc\t644\n")
-                && steps.contains("\ttar_same\t{tar}\tsystem/etc/init/lumen_always_on.rc\talways_on.rc\n"));
-        C.ok("Z9X beta recipe: the 1.0.9 click curve copy goes", steps.contains("\ttar_rm\tsystem/etc/init/z9x_audio.rc\n")
-                && steps.contains("\ttar_rm\tsystem/etc/xgimi/audio_policy_engine_stream_volumes.xml\n"));
+        String layer = Check.read(new File(g, "vendors/xgimi/image/arm64_layer.tsv"));
+        C.ok("Z9X recipe: the tree's lumen_always_on.rc in the image (the arm64 layer)", steps.contains("\tinclude\tarm64_layer.tsv\n")
+                && layer.contains("\tplace\talways_on.rc\t{sys}/etc/init/lumen_always_on.rc\t"));
+        C.ok("Z9X recipe: no click curve copy", !steps.contains("stream_volumes.xml") && !layer.contains("stream_volumes.xml"));
     }
 
     /** The block that starts at {@code sig} (to its matching brace), "" when absent. */
@@ -281,6 +297,18 @@ public final class ChipVolumeTest {
             else if (ch == '}' && --depth == 0) return src.substring(i, k + 1);
         }
         return src.substring(i);
+    }
+
+    /** Every init file (.rc) under D, build folders skipped. */
+    private static void walkRc(File d, List<File> out) {
+        File[] l = d.listFiles();
+        if (l == null) return;
+        Arrays.sort(l);
+        for (File f : l) {
+            if (f.isDirectory()) {
+                if (!f.getName().equals("build") && !f.getName().startsWith(".")) walkRc(f, out);
+            } else if (f.getName().endsWith(".rc")) out.add(f);
+        }
     }
 
     private static void walk(File d, List<File> out) {

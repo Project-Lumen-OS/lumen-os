@@ -15,7 +15,7 @@
 #
 # zip=<sha256> <file name> size=<bytes> part=<partition bytes> gmsversion=<value> sysconfig=<sha256> url=<official download URL>
 # <sha256> <size> <path inside lumen_gapps>
-zip=b8d81621106d045cb85bb7e540cb9a09eacd883fa5f1b24a67e7181d687a9623 MindTheGapps-14.0.0-arm-ATV-full-20240523_191930.zip size=223011089 part=213909504 gmsversion=14_202403 sysconfig=e38bcc1eeed3faf747e19da339c36fc99462922f2e401a05fdb3163124c20d96 url=https://github.com/MindTheGapps/14.0.0-arm-ATV/releases/download/MindTheGapps-14.0.0-arm-ATV-20240523_192108/MindTheGapps-14.0.0-arm-ATV-full-20240523_191930.zip
+zip=b8d81621106d045cb85bb7e540cb9a09eacd883fa5f1b24a67e7181d687a9623 MindTheGapps-14.0.0-arm-ATV-full-20240523_191930.zip size=223011089 part=213909504 gmsversion=14_202403 sysconfig=d85884333f58145ded63bfcc8eca17f60abf3461f58a2f7cc371b9355355e052 url=https://github.com/MindTheGapps/14.0.0-arm-ATV/releases/download/MindTheGapps-14.0.0-arm-ATV-20240523_192108/MindTheGapps-14.0.0-arm-ATV-full-20240523_191930.zip
 86e016f7810b43aa8c955303c7fec20f12565c6ac301b2473dfbb82280cc5f81 16861 app/GoogleExtShared/GoogleExtShared.apk
 641eb5aa55a4bc9cf0d8eb6d5faaafe464d85d53be445797655dcd0606992ea7 3511 etc/permissions/privapp-permissions-google-system.xml
 9d3d3af5d8e1dcb6890076fe17f8ba48752b490e9b9aab3a5a3be7fce288b82e 2301 product/etc/default-permissions/default-atv-permissions.xml

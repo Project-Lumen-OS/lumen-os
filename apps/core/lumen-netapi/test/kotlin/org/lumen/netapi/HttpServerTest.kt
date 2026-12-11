@@ -55,7 +55,17 @@ class HttpServerTest {
         val r = send(port, "GET /v1/info HTTP/1.1\r\nHost: x\r\n\r\n")
         assertThat(r).startsWith("HTTP/1.1 200 OK\r\n")
         assertThat(r).endsWith("\"auth\":\"bearer\",\"pairing\":\"pin\"}")
+        assertThat(r).doesNotContain("Access-Control")
         assertThat(server!!.running()).isTrue()
+    }
+
+    @Test fun theSiteGetsItsGrantOverTheSocket() {
+        val port = start()
+        val r = send(port, "OPTIONS /v1/state HTTP/1.1\r\nOrigin: https://lumen-os.net\r\nAccess-Control-Request-Method: GET\r\n\r\n")
+        assertThat(r).startsWith("HTTP/1.1 204 No Content\r\n")
+        assertThat(r).contains("\r\nAccess-Control-Allow-Origin: https://lumen-os.net\r\n")
+        assertThat(r).contains("\r\nAccess-Control-Allow-Headers: Authorization, Content-Type\r\n")
+        assertThat(r).doesNotContain("Content-Length")
     }
 
     @Test fun aBadRequestGetsAnErrorAnswer() {

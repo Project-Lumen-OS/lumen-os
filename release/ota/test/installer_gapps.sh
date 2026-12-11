@@ -5,14 +5,14 @@
 #   bash release/ota/test/installer_gapps.sh
 # gapps_fixture.py makes a fake MindTheGapps zip (real member paths, made-up contents) and its test
 # allow-list; the installer copy and the fake projector both get that list. The fake projector is a tree
-# (its image pieces: the real z9x_gapps.sh, the sysconfig layer, the overlay targets; /data, /metadata, the
+# (its image pieces: the real lumen_gapps_addon.sh, the sysconfig layer, the overlay targets; /data, /metadata, the
 # partitions as directories under dev/block/mapper) with a mode (android | fastboot):
 #   fake adb      devices / getprop / root / push / reboot, and runs the pushed gapps_fill.sh and the image's
-#                 z9x_gapps.sh 'check' on that tree with the stubs of release/ota/test/stubs (only as root);
-#   fake fastboot getvar all (a base answer plus every z9x_gapps_* partition), create / resize / delete /
+#                 lumen_gapps_addon.sh 'check' on that tree with the stubs of release/ota/test/stubs (only as root);
+#   fake fastboot getvar all (a base answer plus every lumen_gapps_addon_* partition), create / resize / delete /
 #                 format of partitions, reboot;
-#   a reboot      runs the real z9x_gapps.sh (boot) on the tree, as init would at post-fs-data.
-# So every install case is a round trip: installer -> gapps_fill.sh -> z9x_gapps.sh. Cases: install with the
+#   a reboot      runs the real lumen_gapps_addon.sh (boot) on the tree, as init would at post-fs-data.
+# So every install case is a round trip: installer -> gapps_fill.sh -> lumen_gapps_addon.sh. Cases: install with the
 # wipe, with --keep-data, with --wipe=factory-reset, over an older partition (resize, the 'off' marker
 # removed), over an add-on not in use (the --keep-data sign-out notice); the same add-on already on (nothing
 # written); refused before anything is written (unknown zip, Google edition, stock, no adb root, an image that
@@ -20,11 +20,11 @@
 # wipe); --remove with the wipe, with --keep-data, from fastboot mode only, with nothing to remove; 'gapps'
 # turning the add-on on again, its 'bad:slow' advice; 'gsf' with the add-on; --help. The full install with
 # --gapps-zip (Lumen OS and Google services in ONE fastbootd visit, one wipe): a signed fake system image (a real
-# small erofs with the image's z9x_gapps.sh and the test allow-list, a throwaway test key), stock on the projector,
+# small erofs with the image's lumen_gapps_addon.sh and the test allow-list, a throwaway test key), stock on the projector,
 # the add-on image built on the computer by the installer (the real erofs-utils of installer/tools/erofs-utils;
 # its reference line in lib/gapps_images.txt made by the independent Python writer of release/ota/gapps_allow.py),
-# then one session: system, z9x_gapps_<slot> created and flashed (the fake fastboot unpacks the erofs image into
-# the partition directory with fsck.erofs), the wipe, and the first start finds Google on (z9x_gapps.sh mounts it
+# then one session: system, lumen_gapps_addon_<slot> created and flashed (the fake fastboot unpacks the erofs image into
+# the partition directory with fsck.erofs), the wipe, and the first start finds Google on (lumen_gapps_addon.sh mounts it
 # as erofs); never adb root, push or a start on the old data. Also in Russian, over an old ext4 partition
 # (resized), no room in super (installed without Google), a failed flash (partition deleted, without Google),
 # fastbootd gone during the flash (nothing erased; the same command again writes everything, the built image
@@ -32,7 +32,7 @@
 # anything is written: the zip, an image with Google built in, an image older than the erofs support, an image
 # that does not list the zip, no erofs-utils for the computer, an add-on image that is not the checked one.
 # Every case fails on an unexpected adb or fastboot command and on any fastboot erase / -w / flashing, or a
-# flash other than system and z9x_gapps_<slot> (the image the installer built).
+# flash other than system and lumen_gapps_addon_<slot> (the image the installer built).
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -103,15 +103,15 @@ case "$1" in
       id) [ -f "$FB/root" ] && echo 0 || echo 2000 ;;
       ls) [ "$2" = /dev/block/mapper/ ] || { echo "UNEXPECTED shell $*" >> "$FB/unexpected"; exit 1; }
           printf 'control\nsystem_b\nvendor_b\n' ;;
-      cat) [ "$2" = /system/etc/z9x/gapps_allow.txt ] || { echo "UNEXPECTED shell $*" >> "$FB/unexpected"; exit 1; }
+      cat) [ "$2" = /system/etc/lumen/gapps_allow.txt ] || { echo "UNEXPECTED shell $*" >> "$FB/unexpected"; exit 1; }
            cat "$DEV$2" ;;
       rm) [ "$2" = -rf ] || { echo "UNEXPECTED shell $*" >> "$FB/unexpected"; exit 1; }
           shift 2
-          for x in "$@"; do case "$x" in /data/local/tmp/lumen-gapps|/metadata/z9x_gapps) rm -rf "$DEV$x" ;;
+          for x in "$@"; do case "$x" in /data/local/tmp/lumen-gapps|/metadata/lumen_gapps_addon) rm -rf "$DEV$x" ;;
             *) echo "UNEXPECTED shell rm -rf $x" >> "$FB/unexpected"; exit 1 ;; esac; done ;;
       mkdir) [ "$2 $3" = "-p /data/local/tmp/lumen-gapps" ] || { echo "UNEXPECTED shell $*" >> "$FB/unexpected"; exit 1; }
              mkdir -p "$DEV$3" ;;
-      sh) case "$2" in /data/local/tmp/lumen-gapps/fill.sh|/system/etc/z9x/z9x_gapps.sh) ;;
+      sh) case "$2" in /data/local/tmp/lumen-gapps/fill.sh|/system/etc/lumen/lumen_gapps_addon.sh) ;;
             *) echo "UNEXPECTED shell $*" >> "$FB/unexpected"; exit 1 ;; esac
           shift; run_dev "$@" ;;
       pm) [ "$2" = path ] && grep -qx "$3" "$FB/packages" 2>/dev/null && echo "package:/product/priv-app/x/$3.apk" ;;
@@ -133,7 +133,7 @@ MAP=$DEV/dev/block/mapper
 case "$1" in
   getvar)
     { cat "$FB/getvar"
-      for d in "$MAP"/z9x_gapps_*; do
+      for d in "$MAP"/lumen_gapps_addon_*; do
         [ -d "$d" ] || continue; n=${d##*/}
         printf '(bootloader) partition-size:%s:0x%X\n(bootloader) is-logical:%s:yes\n' "$n" "$(cat "$FB/size.$n")" "$n"
       done
@@ -143,13 +143,13 @@ case "$1" in
   resize-logical-partition) [ -d "$MAP/$2" ] || exit 1; echo "$3" > "$FB/size.$2" ;;
   delete-logical-partition) [ -d "$MAP/$2" ] || exit 1; rm -rf "$MAP/$2" "$MAP/$2.fs" "$FB/size.$2" ;;
   format:ext4) [ -e "$FB/format_fail" ] && exit 1
-               case "$2" in z9x_gapps_*) [ -d "$MAP/$2" ] || exit 1; rm -rf "$MAP/$2" "$MAP/$2.fs"; mkdir -p "$MAP/$2/lost+found" ;; cache) ;; *) exit 1 ;; esac ;;
+               case "$2" in lumen_gapps_addon_*) [ -d "$MAP/$2" ] || exit 1; rm -rf "$MAP/$2" "$MAP/$2.fs"; mkdir -p "$MAP/$2/lost+found" ;; cache) ;; *) exit 1 ;; esac ;;
   --fs-options=casefold,projid) [ "$2 $3" = "format:f2fs userdata" ] || exit 1; rm -rf "$DEV/data"; mkdir -p "$DEV/data/local/tmp"
                                 [ ! -e "$FB/noadb_after_wipe" ] || touch "$FB/noadb" ;;   # USB debugging is off after a wipe
   format:f2fs) [ "$2" = metadata ] || exit 1; rm -rf "$DEV/metadata"; mkdir -p "$DEV/metadata" ;;
   flash) case "$2" in
            system) [ -f "$3" ] || exit 1; cp "$FB/props_lumen" "$T/props" ;;   # the next start is Lumen OS
-           z9x_gapps_*)   # the erofs add-on image: unpacked into the partition directory, marked erofs for the mount stub
+           lumen_gapps_addon_*)   # the erofs add-on image: unpacked into the partition directory, marked erofs for the mount stub
              [ -d "$MAP/$2" ] && [ -f "$3" ] || exit 1
              [ -e "$FB/gflash_fail" ] && exit 1
              if [ -e "$FB/drop" ]; then rm -f "$FB/drop"; sh "$FB/boot.sh"; exit 1; fi   # fastbootd ends: the old system starts
@@ -174,36 +174,36 @@ begin() {
   FB=$C/fb; T=$C/t; DEV=$C/dev
   cp "$INST/lumen-install.sh" "$INST/release.conf" "$C/inst/"; cp -R "$INST/lib" "$INST/certs" "$C/inst/"
   cp "$W/fx/allow.txt" "$C/inst/lib/gapps_allow.txt"
-  mkdir -p "$DEV/system/etc/z9x/gapps/sysconfig" "$DEV/dev/block/mapper" "$DEV/mnt" "$DEV/metadata" "$DEV/data/local/tmp" \
+  mkdir -p "$DEV/system/etc/lumen/gapps/sysconfig" "$DEV/dev/block/mapper" "$DEV/mnt" "$DEV/metadata" "$DEV/data/local/tmp" \
     "$DEV/system/etc/sysconfig" "$DEV/system/product" "$DEV/system/system_ext/priv-app" "$DEV/system/system_ext/etc/permissions" \
     "$DEV/system/app" "$DEV/system/etc/permissions"
-  cp "$W/fx/allow.txt" "$DEV/system/etc/z9x/gapps_allow.txt"
-  cp "$IMGDIR/z9x_gapps.sh" "$DEV/system/etc/z9x/z9x_gapps.sh"
-  cp "$IMGDIR/z9x-gapps-sysconfig.xml" "$DEV/system/etc/z9x/gapps/sysconfig/z9x-gapps.xml"
+  cp "$W/fx/allow.txt" "$DEV/system/etc/lumen/gapps_allow.txt"
+  cp "$IMGDIR/lumen_gapps_addon.sh" "$DEV/system/etc/lumen/lumen_gapps_addon.sh"
+  cp "$IMGDIR/lumen-gapps-addon-sysconfig.xml" "$DEV/system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml"
   printf '%s\n' ro.boot.xgimi.modelname=G0082 ro.boot.hardware=mt9952 ro.vendor.build.version.incremental=v6.15.58 \
-    ro.boot.slot_suffix=_b ro.z9x.version=1.0.1 ro.z9x.build_id=$BID ro.z9x.gms=0 ro.debuggable=1 sys.boot_completed=1 \
-    sys.z9x.gapps=none > "$T/props"
+    ro.boot.slot_suffix=_b ro.lumen.version=1.0.1 ro.lumen.build_id=$BID ro.lumen.gms=0 ro.debuggable=1 sys.boot_completed=1 \
+    sys.lumen.gapps_addon=none > "$T/props"
   cp "$T/props" "$FB/props_lumen"
   { echo "(bootloader) is-userspace:yes"; echo "(bootloader) product:mt5877"; echo "(bootloader) unlocked:yes"
     echo "(bootloader) current-slot:b"; echo "(bootloader) snapshot-update-status:none"
     echo "(bootloader) partition-size:super:0x113400000"; echo "(bootloader) partition-type:cache:raw"
     echo "(bootloader) partition-size:system_b:0x34000000"; echo "(bootloader) is-logical:system_b:yes"
     echo "(bootloader) partition-size:vendor_b:0x5A8FC000"; echo "(bootloader) is-logical:vendor_b:yes"
-    echo "(bootloader) partition-size:z9x_blobs_b:0x400000"; echo "(bootloader) is-logical:z9x_blobs_b:yes"; } > "$FB/getvar"
+    echo "(bootloader) partition-size:lumen_blobs_b:0x400000"; echo "(bootloader) is-logical:lumen_blobs_b:yes"; } > "$FB/getvar"
   echo android > "$FB/mode"
   : > "$FB/adb.log"; : > "$FB/fb.log"; : > "$T/mounts"
   cat > "$FB/boot.sh" <<EOF
-# a start of the fake projector: sys.* props and mounts gone, z9x_gapps.sh at post-fs-data, boot completed
+# a start of the fake projector: sys.* props and mounts gone, lumen_gapps_addon.sh at post-fs-data, boot completed
 awk '!/^sys\\./' "$T/props" > "$T/props.tmp" && mv "$T/props.tmp" "$T/props"
 : > "$T/mounts"; rm -rf "$DEV/mnt"; mkdir -p "$DEV/mnt"; rm -f "$FB/root"
-env Z9X_ROOT="$DEV" Z9X_T="$T" PATH="$W/stubs:\$PATH" sh "$DEV/system/etc/z9x/z9x_gapps.sh" >> "$FB/boot.out" 2>&1
+env Z9X_ROOT="$DEV" Z9X_T="$T" PATH="$W/stubs:\$PATH" sh "$DEV/system/etc/lumen/lumen_gapps_addon.sh" >> "$FB/boot.out" 2>&1
 echo sys.boot_completed=1 >> "$T/props"
 echo android > "$FB/mode"
 EOF
 }
-partition() {  # a filled partition z9x_gapps_b (the real gapps_fill.sh, as on the projector)
-  mkdir -p "$DEV/dev/block/mapper/z9x_gapps_b/lost+found" "$DEV/data/local/tmp/lumen-gapps"
-  echo "${1:-536870912}" > "$FB/size.z9x_gapps_b"
+partition() {  # a filled partition lumen_gapps_addon_b (the real gapps_fill.sh, as on the projector)
+  mkdir -p "$DEV/dev/block/mapper/lumen_gapps_addon_b/lost+found" "$DEV/data/local/tmp/lumen-gapps"
+  echo "${1:-536870912}" > "$FB/size.lumen_gapps_addon_b"
   cp "$ZIP" "$DEV/data/local/tmp/lumen-gapps/gapps.zip"
   env Z9X_ROOT="$DEV" Z9X_T="$T" PATH="$W/stubs:$PATH" sh "$INST/lib/gapps_fill.sh" fill "$(sha256sum "$ZIP" | cut -d' ' -f1)" > "$C/fill.out" 2>&1 \
     || fail "setup fill: $(cat "$C/fill.out")"
@@ -227,13 +227,13 @@ gprop() { awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2)
 pushed() { grep -c "^-s $SER push " "$FB/adb.log" | tr -d ' '; }
 end() {
   [ ! -s "$FB/unexpected" ] || fail "unexpected: $(cat "$FB/unexpected")"
-  if grep -v -e "^-s $SER flash system $C/inst/$IMGN\$" -e "^-s $SER flash $P $C/state/gapps/z9x_gapps-[0-9a-f]*\.img\$" "$FB/fb.log" \
+  if grep -v -e "^-s $SER flash system $C/inst/$IMGN\$" -e "^-s $SER flash $P $C/state/gapps/lumen_gapps_addon-[0-9a-f]*\.img\$" "$FB/fb.log" \
        | grep -qE '(^| )(erase|-w|flashing|set_active|--set-active|flash)( |:|$)' \
      || { [ "$FLASHOK" = 0 ] && grep -q ' flash ' "$FB/fb.log"; }; then fail "forbidden fastboot command: $(cat "$FB/fb.log")"; fi
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   $CASE"
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; sed 's/^/     | /' "$C/out" | tail -15; fi
 }
-P=z9x_gapps_b
+P=lumen_gapps_addon_b
 CREATE="$S getvar all;$S create-logical-partition $P 536870912;$S format:ext4 $P;$S reboot;"
 WIPE="$S getvar all;$S --fs-options=casefold,projid format:f2fs userdata;$S format:f2fs metadata;$S format:ext4 cache;$S reboot;"
 
@@ -244,9 +244,9 @@ expect_cmds "$CREATE$WIPE"
 expect_out "$NAME, sha256"; expect_out "ERASES ALL DATA"; expect_out "$P: $NFILES files of $NAME"
 expect_out "The setup now has a Google sign-in step"
 [ -f "$DEV/dev/block/mapper/$P/MANIFEST" ] || fail "no MANIFEST in the partition"
-[ "$(gprop sys.z9x.gapps)" = ok ] || fail "after the last start sys.z9x.gapps=$(gprop sys.z9x.gapps): $(cat "$FB/boot.out")"
+[ "$(gprop sys.lumen.gapps_addon)" = ok ] || fail "after the last start sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon): $(cat "$FB/boot.out")"
 [ "$(gprop ro.com.google.gmsversion)" = 14_test ] || fail "gmsversion $(gprop ro.com.google.gmsversion)"
-grep -q "^-s $SER shell rm -rf /data/local/tmp/lumen-gapps /metadata/z9x_gapps$" "$FB/adb.log" || fail "the zip / marker were not removed"
+grep -q "^-s $SER shell rm -rf /data/local/tmp/lumen-gapps /metadata/lumen_gapps_addon$" "$FB/adb.log" || fail "the zip / marker were not removed"
 [ "$(pushed)" = 3 ] || fail "$(pushed) pushes, want 3 (fill.sh, fill.sh, the zip)"
 grep -qx "step_gapps=done" "$C/state/state" && grep -qx "gapps=$NAME" "$C/state/state" || fail "state: $(cat "$C/state/state")"
 [ "$(cat "$T/sync.log" 2>/dev/null | grep -c .)" = 1 ] || fail "syncs on the projector: $(cat "$T/sync.log" 2>/dev/null | grep -c .), want 1 (the fill, before the unmount)"
@@ -276,17 +276,17 @@ expect_rc 0; expect_cmds ""
 expect_out "are already installed and on: nothing to do. Nothing was written."
 [ "$(pushed)" = 0 ] || fail "pushed"
 grep -q "^-s $SER root$" "$FB/adb.log" && fail "adb root"
-[ "$(gprop sys.z9x.gapps)" = ok ] || fail "sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+[ "$(gprop sys.lumen.gapps_addon)" = ok ] || fail "sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 end
 
 begin replace_keep_data_notice
 # an add-on that is there but not in use: it is written again, with the notice that Google signs out
-partition; sed -i.bak 's/^sys.z9x.gapps=.*/sys.z9x.gapps=bad:size/' "$T/props"
+partition; sed -i.bak 's/^sys.lumen.gapps_addon=.*/sys.lumen.gapps_addon=bad:size/' "$T/props"
 inst 'WRITE\n' --keep-data gapps --zip "$ZIP"
 expect_rc 0
 expect_cmds "$S getvar all;$S resize-logical-partition $P 536870912;$S format:ext4 $P;$S reboot;"
 expect_out "Google services are already installed: replacing them signs you out of Google, and the GSF ID must be registered again."
-[ "$(gprop sys.z9x.gapps)" = ok ] || fail "sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+[ "$(gprop sys.lumen.gapps_addon)" = ok ] || fail "sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 end
 
 begin install_factory_reset
@@ -298,15 +298,15 @@ end
 
 begin install_over_old_partition
 partition 268435456; echo "old" > "$DEV/dev/block/mapper/$P/old.apk"
-mkdir -p "$DEV/metadata/z9x_gapps"; echo "3 _b $BID" > "$DEV/metadata/z9x_gapps/off"
+mkdir -p "$DEV/metadata/lumen_gapps_addon"; echo "3 _b $BID" > "$DEV/metadata/lumen_gapps_addon/off"
 inst 'WRITE\n' --keep-data gapps --zip "$ZIP"
 expect_rc 0
 expect_cmds "$S getvar all;$S resize-logical-partition $P 536870912;$S format:ext4 $P;$S reboot;"
 [ ! -e "$DEV/dev/block/mapper/$P/old.apk" ] || fail "the old content stayed"
-# the marker went with the directory; the start after the fill left its one log line there (z9x_gapps.sh)
-[ ! -e "$DEV/metadata/z9x_gapps/off" ] || fail "the 'off' marker stayed"
-[ "$(grep -c ': ok: ' "$DEV/metadata/z9x_gapps/log.txt" 2>/dev/null)" = 1 ] || fail "boot log: $(cat "$DEV/metadata/z9x_gapps/log.txt" 2>&1)"
-[ "$(gprop sys.z9x.gapps)" = ok ] || fail "sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+# the marker went with the directory; the start after the fill left its one log line there (lumen_gapps_addon.sh)
+[ ! -e "$DEV/metadata/lumen_gapps_addon/off" ] || fail "the 'off' marker stayed"
+[ "$(grep -c ': ok: ' "$DEV/metadata/lumen_gapps_addon/log.txt" 2>/dev/null)" = 1 ] || fail "boot log: $(cat "$DEV/metadata/lumen_gapps_addon/log.txt" 2>&1)"
+[ "$(gprop sys.lumen.gapps_addon)" = ok ] || fail "sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 end
 
 begin refuse_unknown_zip
@@ -322,13 +322,13 @@ expect_rc 1; expect_cmds ""; expect_out "no file"
 end
 
 begin refuse_google_edition
-sed -i.bak '/^ro\.z9x\.gms=/d' "$T/props"
+sed -i.bak '/^ro\.lumen\.gms=/d' "$T/props"
 inst 'no\nERASE\n' gapps --zip "$ZIP"
 expect_rc 1; expect_cmds ""; expect_out "Google services built in: nothing to add"
 end
 
 begin refuse_stock
-sed -i.bak -e '/^ro\.z9x\./d' "$T/props"
+sed -i.bak -e '/^ro\.lumen\./d' "$T/props"
 inst 'no\nERASE\n' gapps --zip "$ZIP"
 expect_rc 1; expect_cmds ""; expect_out "install Lumen OS without Google first"
 end
@@ -341,7 +341,7 @@ expect_rc 1; expect_cmds ""; expect_out "adb root is not possible"
 end
 
 begin refuse_image_without_the_zip
-grep '^#' "$W/fx/allow.txt" > "$DEV/system/etc/z9x/gapps_allow.txt"
+grep '^#' "$W/fx/allow.txt" > "$DEV/system/etc/lumen/gapps_allow.txt"
 inst 'no\nERASE\n' gapps --zip "$ZIP"
 expect_rc 1; expect_cmds ""; expect_out "does not accept this file yet"
 end
@@ -372,7 +372,7 @@ end
 
 begin fill_fails_no_wipe
 # the projector's list names another hash for one file: the fill stops there, nothing is wiped
-sed -i.bak '/product\/app\/talkback\/talkback.apk$/s/^[0-9a-f]\{8\}/00000000/' "$DEV/system/etc/z9x/gapps_allow.txt"
+sed -i.bak '/product\/app\/talkback\/talkback.apk$/s/^[0-9a-f]\{8\}/00000000/' "$DEV/system/etc/lumen/gapps_allow.txt"
 inst 'no\nERASE\n' gapps --zip "$ZIP"
 expect_rc 1
 expect_cmds "$CREATE"
@@ -394,7 +394,7 @@ expect_rc 0
 expect_cmds "$S getvar all;$S delete-logical-partition $P;${WIPE#"$S getvar all;"}"
 [ ! -e "$DEV/dev/block/mapper/$P" ] || fail "partition left"
 expect_out "$P deleted"
-[ "$(gprop sys.z9x.gapps)" = none ] || fail "sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+[ "$(gprop sys.lumen.gapps_addon)" = none ] || fail "sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 end
 
 begin remove_keep_data
@@ -421,16 +421,16 @@ expect_out "nothing to remove"
 end
 
 begin status_off_turn_on
-partition; mkdir -p "$DEV/metadata/z9x_gapps"; echo "3 _b $BID" > "$DEV/metadata/z9x_gapps/off"; sh "$FB/boot.sh"
-[ "$(gprop sys.z9x.gapps)" = off ] || fail "with the marker sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+partition; mkdir -p "$DEV/metadata/lumen_gapps_addon"; echo "3 _b $BID" > "$DEV/metadata/lumen_gapps_addon/off"; sh "$FB/boot.sh"
+[ "$(gprop sys.lumen.gapps_addon)" = off ] || fail "with the marker sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 inst 'yes\n' gapps
 expect_rc 0; expect_cmds ""
 expect_out "failed to start twice in a row"
 # the directory went (marker and the old log with the off line); the restart wrote one new line
-[ ! -e "$DEV/metadata/z9x_gapps/off" ] || fail "marker left"
-[ "$(cat "$DEV/metadata/z9x_gapps/log.txt" 2>/dev/null | wc -l | tr -d ' ')" = 1 ] && grep -q ': ok: ' "$DEV/metadata/z9x_gapps/log.txt" \
-  || fail "boot log after the restart: $(cat "$DEV/metadata/z9x_gapps/log.txt" 2>&1)"
-[ "$(gprop sys.z9x.gapps)" = ok ] || fail "after the restart sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+[ ! -e "$DEV/metadata/lumen_gapps_addon/off" ] || fail "marker left"
+[ "$(cat "$DEV/metadata/lumen_gapps_addon/log.txt" 2>/dev/null | wc -l | tr -d ' ')" = 1 ] && grep -q ': ok: ' "$DEV/metadata/lumen_gapps_addon/log.txt" \
+  || fail "boot log after the restart: $(cat "$DEV/metadata/lumen_gapps_addon/log.txt" 2>&1)"
+[ "$(gprop sys.lumen.gapps_addon)" = ok ] || fail "after the restart sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 end
 
 begin status_ok
@@ -445,7 +445,7 @@ expect_rc 0; expect_out "no Google services added"
 end
 
 begin status_slow
-sed -i.bak 's/^sys.z9x.gapps=.*/sys.z9x.gapps=bad:slow/' "$T/props"
+sed -i.bak 's/^sys.lumen.gapps_addon=.*/sys.lumen.gapps_addon=bad:slow/' "$T/props"
 inst '' gapps
 expect_rc 0; expect_cmds ""; expect_out "took too long, so the projector started without them: restart it"
 end
@@ -474,12 +474,12 @@ end
 
 # ---------------------------------------------------------------- the full install with --gapps-zip (ONE fastbootd visit, one wipe)
 release() {  # [name] [old|nozip]: a signed release image next to the installer copy (a small real erofs with the
-  # image's z9x_gapps.sh and allow-list; throwaway test key), erofs-utils and lib/gapps_images.txt; stock on the projector
-  local n=${1:-$IMGN} d=$C/sysimg/system/etc/z9x
+  # image's lumen_gapps_addon.sh and allow-list; throwaway test key), erofs-utils and lib/gapps_images.txt; stock on the projector
+  local n=${1:-$IMGN} d=$C/sysimg/system/etc/lumen
   mkdir -p "$d" "$C/inst/tools"
-  cp "$IMGDIR/z9x_gapps.sh" "$d/z9x_gapps.sh"; cp "$W/fx/allow.txt" "$d/gapps_allow.txt"
+  cp "$IMGDIR/lumen_gapps_addon.sh" "$d/lumen_gapps_addon.sh"; cp "$W/fx/allow.txt" "$d/gapps_allow.txt"
   case "${2-}" in
-    old) sed -i.bak '/lumen-gapps-fs:/d' "$d/z9x_gapps.sh"; rm -f "$d/z9x_gapps.sh.bak" ;;   # an image from before erofs
+    old) sed -i.bak '/lumen-gapps-fs:/d' "$d/lumen_gapps_addon.sh"; rm -f "$d/lumen_gapps_addon.sh.bak" ;;   # an image from before erofs
     nozip) grep -v "^zip=$ZSHA " "$W/fx/allow.txt" > "$d/gapps_allow.txt" ;;
   esac
   "$EU/mkfs.erofs" --quiet -T1230768000 "$C/inst/$n" "$C/sysimg" >/dev/null 2>&1 || fail "mkfs.erofs of the test image"
@@ -492,15 +492,15 @@ release() {  # [name] [old|nozip]: a signed release image next to the installer 
     ro.boot.slot_suffix=_b ro.debuggable=0 sys.boot_completed=1 > "$T/props"
   touch "$FB/noadb_after_wipe"; FLASHOK=1
 }
-GIMG="$W/CASE/state/gapps/z9x_gapps-$(printf '%s' "$ZSHA" | cut -c1-16).img"
+GIMG="$W/CASE/state/gapps/lumen_gapps_addon-$(printf '%s' "$ZSHA" | cut -c1-16).img"
 ONE="$S getvar all;$S flash system $W/CASE/inst/$IMGN;$S getvar all;$S create-logical-partition $P $NEED;$S flash $P $GIMG;"
 one() { printf '%s' "$ONE" | sed "s|/CASE/|/$CASE/|g"; }
 FMT="$S --fs-options=casefold,projid format:f2fs userdata;$S format:f2fs metadata;$S format:ext4 cache;$S reboot;"   # the wipe in the same session
 google_on() {  # the one wipe after the add-on in the same session; Google on at the first start, from erofs
   [ "$(grep -c 'format:f2fs userdata' "$FB/fb.log")" = 1 ] || fail "userdata formatted $(grep -c 'format:f2fs userdata' "$FB/fb.log") times"
   [ "$(grep -c 'reboot fastboot' "$FB/adb.log")" = 1 ] || fail "fastbootd entered $(grep -c 'reboot fastboot' "$FB/adb.log") times"
-  [ "$(gprop sys.z9x.gapps)" = ok ] || fail "after the first start sys.z9x.gapps=$(gprop sys.z9x.gapps): $(tail -3 "$FB/boot.out")"
-  [ "$(gprop sys.z9x.gapps.fs)" = erofs ] || fail "sys.z9x.gapps.fs=$(gprop sys.z9x.gapps.fs)"
+  [ "$(gprop sys.lumen.gapps_addon)" = ok ] || fail "after the first start sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon): $(tail -3 "$FB/boot.out")"
+  [ "$(gprop sys.lumen.gapps_addon.fs)" = erofs ] || fail "sys.lumen.gapps_addon.fs=$(gprop sys.lumen.gapps_addon.fs)"
   [ "$(gprop ro.com.google.gmsversion)" = 14_test ] || fail "gmsversion $(gprop ro.com.google.gmsversion)"
   grep -qx "step_gapps_flash=done" "$C/state/state" && grep -qx "step_wipe=done" "$C/state/state" && grep -qx "gapps=$NAME" "$C/state/state" \
     && grep -qx "gapps_img=$GSHA" "$C/state/state" || fail "state: $(cat "$C/state/state")"
@@ -539,7 +539,7 @@ printf '%s\n' ro.boot.xgimi.modelname=G0082 ro.boot.hardware=mt9952 ro.vendor.bu
 inst 'no\nERASE\n' --no-blobs --gapps-zip "$ZIP"   # vbmeta stays recorded (and is checked), so no vbmeta question
 expect_rc 0
 expect_out "the projector runs the stock system again: the earlier install is finished, starting a new one"
-expect_cmds "$(one | sed 's/create-logical-partition/resize-logical-partition/')$FMT"   # the fake still has z9x_gapps_b from the first run
+expect_cmds "$(one | sed 's/create-logical-partition/resize-logical-partition/')$FMT"   # the fake still has lumen_gapps_addon_b from the first run
 end
 
 begin one_pass_ru
@@ -547,7 +547,7 @@ release
 LANG_CASE=ru_RU.UTF-8 inst 'нет\nда\nERASE\n' --no-blobs --gapps-zip "$ZIP"
 expect_rc 0
 expect_out "образ дополнения с сервисами Google: $NFILES файлов проверено"
-expect_out "С --gapps-zip в той же сессии в раздел z9x_gapps_b"; expect_out "записываю сервисы Google в z9x_gapps_b"
+expect_out "С --gapps-zip в той же сессии в раздел lumen_gapps_addon_b"; expect_out "записываю сервисы Google в lumen_gapps_addon_b"
 expect_out "в нём есть шаг входа в Google"
 if grep -q "$(printf '\342\200\224')" "$C/out"; then fail "an em dash in the Russian text"; fi
 google_on
@@ -570,7 +570,7 @@ expect_rc 0
 expect_cmds "$S getvar all;$S flash system $C/inst/$IMGN;$S getvar all;$S delete-logical-partition $P;$FMT"
 expect_out "not enough free space in super for the Google services"; expect_out "Google services can be added later"
 grep -qx "step_gapps_flash=skipped:room" "$C/state/state" && grep -qx "step_wipe=done" "$C/state/state" || fail "state: $(cat "$C/state/state")"
-[ "$(gprop sys.z9x.gapps)" = none ] || fail "sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+[ "$(gprop sys.lumen.gapps_addon)" = none ] || fail "sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 end
 
 begin one_pass_flash_fails
@@ -580,7 +580,7 @@ expect_rc 0
 expect_cmds "$(one)$S delete-logical-partition $P;$FMT"
 expect_out "$P could not be written and was removed again"; expect_out "Google services can be added later"
 grep -qx "step_gapps_flash=skipped:flash" "$C/state/state" || fail "state: $(cat "$C/state/state")"
-[ "$(gprop sys.z9x.gapps)" = none ] || fail "sys.z9x.gapps=$(gprop sys.z9x.gapps)"
+[ "$(gprop sys.lumen.gapps_addon)" = none ] || fail "sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon)"
 end
 
 begin one_pass_fastbootd_gone
@@ -601,7 +601,7 @@ google_on
 end
 
 begin one_pass_older_installer_waiting
-# an older installer wrote system and an empty ext4 z9x_gapps_b, Lumen OS runs on the old data waiting for the fill
+# an older installer wrote system and an empty ext4 lumen_gapps_addon_b, Lumen OS runs on the old data waiting for the fill
 release; cp "$FB/props_lumen" "$T/props"
 mkdir -p "$DEV/dev/block/mapper/$P/lost+found"; echo 536870912 > "$FB/size.$P"
 printf '%s\n' serial=$SER slot=_b step_check=done step_backup=done step_vbmeta=done image_gms=0 step_flash_system=done \

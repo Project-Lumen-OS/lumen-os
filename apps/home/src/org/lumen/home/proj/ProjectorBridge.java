@@ -21,7 +21,7 @@ import java.util.Set;
 
 /**
  * Lumen Home's only links to the projector app and org.lumen.updater. The projector app is org.lumen.projector, on the
- * X50 family images (ro.z9x.device x50) org.lumen.x50.projector ({@link ProjectorTarget}, {@link #projector()}); the
+ * X50 family images (ro.lumen.image_family x50) org.lumen.x50.projector ({@link ProjectorTarget}, {@link #projector()}); the
  * actions, extras, authorities and permissions below are the same for both. Every call is an explicit,
  * signature-permission protected broadcast or provider call; Lumen Home itself never talks to any HAL
  * (all hardware work, its whitelists and safety gates stay inside the projector).
@@ -58,7 +58,7 @@ public final class ProjectorBridge {
     private static volatile String sProjector;
 
     /**
-     * The package of this projector's projector app (ProjectorTarget by the image's ro.z9x.device and ro.lumen.device),
+     * The package of this projector's projector app (ProjectorTarget by the image's ro.lumen.image_family and ro.lumen.device),
      * read once per process: org.lumen.projector everywhere but on the X50 family images and the RS30 image.
      */
     public static String projector() {
@@ -66,7 +66,7 @@ public final class ProjectorBridge {
         if (p != null) return p;
         String image = "", lumen = "";
         try {
-            image = SystemProperties.get("ro.z9x.device", "");
+            image = SystemProperties.get("ro.lumen.image_family", "");
             lumen = SystemProperties.get("ro.lumen.device", "");
         } catch (Throwable ignored) {
             // unreadable: the default projector app, as before

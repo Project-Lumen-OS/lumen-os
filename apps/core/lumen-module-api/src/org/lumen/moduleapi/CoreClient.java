@@ -47,6 +47,39 @@ public final class CoreClient {
         }
     }
 
+    /** The Core as a {@link CorePort} (a module's ModuleLink): Map in, Map out; the session token travels as a Binder. */
+    public static CorePort port(Context c) {
+        Context app = c.getApplicationContext();
+        return (op, args) -> toMap(call(app, op, toBundle(args)));
+    }
+
+    static Bundle toBundle(java.util.Map<String, Object> m) {
+        Bundle b = new Bundle();
+        if (m == null) return b;
+        for (java.util.Map.Entry<String, Object> e : m.entrySet()) {
+            Object v = e.getValue();
+            String k = e.getKey();
+            if (v instanceof String) b.putString(k, (String) v);
+            else if (v instanceof Boolean) b.putBoolean(k, (Boolean) v);
+            else if (v instanceof Integer) b.putInt(k, (Integer) v);
+            else if (v instanceof Long) b.putLong(k, (Long) v);
+            else if (v instanceof String[]) b.putStringArray(k, (String[]) v);
+            else if (v instanceof int[]) b.putIntArray(k, (int[]) v);
+            else if (v instanceof android.os.IBinder) b.putBinder(k, (android.os.IBinder) v);
+        }
+        return b;
+    }
+
+    static java.util.Map<String, Object> toMap(Bundle b) {
+        java.util.Map<String, Object> m = new java.util.HashMap<>();
+        if (b == null) return m;
+        for (String k : b.keySet()) {
+            Object v = b.get(k);
+            if (v != null) m.put(k, v);
+        }
+        return m;
+    }
+
     public static boolean ok(Bundle b) {
         return b != null && b.getBoolean(CoreProtocol.KEY_OK, false);
     }

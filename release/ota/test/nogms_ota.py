@@ -29,10 +29,10 @@ import make_manifest as mm  # noqa: E402
 import make_ota as mo  # noqa: E402
 
 BASE = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/"
-NOGMS = ("ro.z9x.variant=public\nro.z9x.gms=0\nro.z9x.build_id=lumen-1.0.1-20261009enp\n"
-         "ro.z9x.ota.manifest_url=" + BASE + "update-public-nogms.json\n")
-GMS = ("ro.z9x.variant=public\nro.z9x.build_id=lumen-1.0.1-20261009ep\n"
-       "ro.z9x.ota.manifest_url=" + BASE + "update-public.json\n")
+NOGMS = ("ro.lumen.variant=public\nro.lumen.gms=0\nro.lumen.build_id=lumen-1.0.1-20261009enp\n"
+         "ro.lumen.ota.manifest_url=" + BASE + "update-public-nogms.json\n")
+GMS = ("ro.lumen.variant=public\nro.lumen.build_id=lumen-1.0.1-20261009ep\n"
+       "ro.lumen.ota.manifest_url=" + BASE + "update-public.json\n")
 
 
 def mkimg(td, name, prop):

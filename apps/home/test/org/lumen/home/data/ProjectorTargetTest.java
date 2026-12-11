@@ -16,7 +16,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 /**
  * Which projector app Lumen Home talks to (proj/ProjectorTarget) and the contract both projector apps serve: an X50
- * family image (ro.z9x.device=x50) talks to org.lumen.x50.projector, every other image to org.lumen.projector as before; each of the two apps
+ * family image (ro.lumen.image_family=x50) talks to org.lumen.x50.projector, every other image to org.lumen.projector as before; each of the two apps
  * defines the permissions and serves the SHOW_PANEL / SHOW_SOURCE broadcasts and the standby-state provider Home uses,
  * and the X50 app's mic key reaches Home's voice search. Reads apps/LumenProjector and apps/LumenProjector/core next to Home.
  */
@@ -25,7 +25,7 @@ public final class ProjectorTargetTest {
     static final String P = "org.lumen.projector.permission.";
 
     public static void run() throws Exception {
-        // by the image (ro.z9x.device) only: every X50 family image, never a model code or a device name
+        // by the image (ro.lumen.image_family) only: every X50 family image, never a model code or a device name
         T.eq(ProjectorTarget.packageFor("x50", ""), "org.lumen.x50.projector", "an X50 family image (X50 Ultra, Ultra Max, TITAN Noir)");
         T.eq(ProjectorTarget.packageFor(" x50\n", ""), "org.lumen.x50.projector", "X50 image with blanks");
         T.eq(ProjectorTarget.packageFor("X50", ""), "org.lumen.projector", "exact value only (case)");
@@ -36,19 +36,19 @@ public final class ProjectorTargetTest {
         T.eq(ProjectorTarget.packageFor("", ""), "org.lumen.projector", "unset (HB, Play 6)");
         T.eq(ProjectorTarget.packageFor(null, ""), "org.lumen.projector", "unreadable");
         T.eq(ProjectorTarget.packageFor("horse_popular", ""), "org.lumen.projector", "a device name never selects the X50");
-        // the RS30 Ultra Max image: its own recipe without ro.z9x.device, the X50 family app by its ro.lumen.device
+        // the RS30 Ultra Max image: its own recipe without ro.lumen.image_family, the X50 family app by its ro.lumen.device
         T.eq(ProjectorTarget.packageFor("", "g0155"), "org.lumen.x50.projector", "RS30 Ultra Max image (ro.lumen.device g0155)");
         T.eq(ProjectorTarget.packageFor(null, " g0155\n"), "org.lumen.x50.projector", "RS30 image with blanks");
         T.eq(ProjectorTarget.packageFor("", "G0155"), "org.lumen.projector", "exact ro.lumen.device only (case)");
         T.eq(ProjectorTarget.packageFor("", "g01550"), "org.lumen.projector", "exact RS30 image only");
         T.eq(ProjectorTarget.packageFor("z9x", "horse_popular"), "org.lumen.projector", "Z9X image unchanged");
         T.eq(ProjectorTarget.packageFor("", "goat_elegant"), "org.lumen.projector", "HB image unchanged");
-        T.eq(ProjectorTarget.packageFor("x50", "h0062"), "org.lumen.x50.projector", "TITAN image by its ro.z9x.device");
+        T.eq(ProjectorTarget.packageFor("x50", "h0062"), "org.lumen.x50.projector", "TITAN image by its ro.lumen.image_family");
         File g = new File(System.getProperty("home.dir", ".")).getParentFile().getParentFile();
         for (String pf : new String[] {"x50_prop.txt", "x50_prop_pub.txt", "x50max_prop_pub.txt"}) {
             File f = new File(g, "devices/g0111/image/" + pf);
-            if (f.isFile()) T.ok(java.util.regex.Pattern.compile("(?m)^\\+?ro\\.z9x\\.device=x50$").matcher(read(f)).find(),
-                    pf + ": the X50 family image says ro.z9x.device=x50 (a props.py set or + add row)");
+            if (f.isFile()) T.ok(java.util.regex.Pattern.compile("(?m)^\\+?ro\\.lumen\\.image_family=x50$").matcher(read(f)).find(),
+                    pf + ": the X50 family image says ro.lumen.image_family=x50 (a props.py set or + add row)");
         }
 
         File home = new File(System.getProperty("home.dir", "."));
@@ -57,9 +57,9 @@ public final class ProjectorTargetTest {
         T.ok(!bridge.contains("setPackage(PROJECTOR)"), "bridge: no broadcast pinned to org.lumen.projector");
         T.eq(count(bridge, ".setPackage(projector())"), 2, "bridge: SHOW_PANEL, SET_LAUNCHER to the device's projector app (inputs: Home's own source menu)");
         T.ok(bridge.contains("projector().equals(pi.packageName)"), "bridge: device-state provider owned by the device's projector app");
-        T.ok(bridge.contains("ProjectorTarget.packageFor(image, lumen)") && bridge.contains("\"ro.z9x.device\"")
+        T.ok(bridge.contains("ProjectorTarget.packageFor(image, lumen)") && bridge.contains("\"ro.lumen.image_family\"")
                 && bridge.contains("\"ro.lumen.device\"")
-                && !bridge.contains("modelname"), "bridge: projector app chosen by the image's ro.z9x.device and ro.lumen.device, never the model");
+                && !bridge.contains("modelname"), "bridge: projector app chosen by the image's ro.lumen.image_family and ro.lumen.device, never the model");
         T.ok(bridge.contains("PROJECTOR = ProjectorTarget.DEFAULT"), "bridge: default stays org.lumen.projector");
 
         Document hm = xml(new File(home, "AndroidManifest.xml"));

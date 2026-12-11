@@ -10,7 +10,7 @@ import android.util.Log;
 /**
  * An X50 family image on another model (Fit.FOREIGN): its eye protection belongs to another vendor and drawer, so the
  * cover stays up for the whole boot with the reason on it. No vendor call, no way out but a restart into the system
- * made for this projector. Thread "x50-eye-foreign" puts the cover back whenever another window hides it.
+ * made for this projector. Thread "lumen-eye-foreign" puts the cover back whenever another window hides it.
  */
 final class ForeignBlank {
     private static final String TAG = "LumenEye";
@@ -26,7 +26,7 @@ final class ForeignBlank {
         Cover cover = new Cover(app);
         String text = app.getString(R.string.eye_foreign);
         new Handler(Looper.getMainLooper()).post(() -> CoverActivity.say(text));
-        HandlerThread t = new HandlerThread("x50-eye-foreign");
+        HandlerThread t = new HandlerThread("lumen-eye-foreign");
         t.start();
         Handler h = new Handler(t.getLooper());
         h.post(new Runnable() {

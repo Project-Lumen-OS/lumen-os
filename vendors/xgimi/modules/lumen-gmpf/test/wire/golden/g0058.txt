@@ -1060,13 +1060,13 @@ C g.resetKeystone()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 130 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 5
 C g.restoreEyeProtectionScreen()() s0
-  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.restoreEyeProtectionScreen()() s1
-  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.restoreEyeProtectionScreen()() s2
-  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.restoreEyeProtectionScreen()() s3
-  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 148 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.sendPowerOnUiReady()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 307 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:17
   = null
@@ -2684,13 +2684,13 @@ C g.setEdidVersion(int)(20001) s0
 C g.setEdidVersion(int)(20001) s2
   ! IllegalArgumentException: edid version 20001 not allowed
 C g.setEyeProtection(boolean)(false) s0
-  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.setEyeProtection(boolean)(false) s2
-  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.setEyeProtection(boolean)(true) s0
-  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.setEyeProtection(boolean)(true) s2
-  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.z9x.nui != ready)
+  ! NuiNotReadyException: 152 not sent: no NUI fifo reader (sys.lumen.nui_fifo != ready)
 C g.setFocusListener(Play6FocusCallback)(cb) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 306 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
   = null

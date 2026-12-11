@@ -15,7 +15,7 @@ create" only after this prints OK). Fails closed (exit 1) on:
     placeholders) -- the same rules as check_image.py --variant public;
   * anything of the Google edition (owner decision 2026-10-09: only "Lumen OS без Google" is ever
     published, docs/NOGMS_PLAN.md): an image must be the no-Google edition by its name (-nogms-) AND its
-    product build.prop (ro.z9x.gms=0, ro.z9x.ota.manifest_url = the channel tag z9x's update-public-nogms.json,
+    product build.prop (ro.lumen.gms=0, ro.lumen.ota.manifest_url = the channel tag z9x's update-public-nogms.json,
     never releases/latest: tools/sign/check_image.py MANIFEST_BASE), carry no file
     at or under a tools/lumen/nogms_remove.txt path and no APK whose package is com.google.* / com.mtg.* /
     com.android.vending; an OTA zip needs lumen-edition=nogms in its metadata and -nogms- in its name; an
@@ -214,17 +214,17 @@ def image_edition(img, dump, errs):
     if not p:
         errs.append(f"{n}: no /system/product/etc/build.prop: not a Lumen OS system image")
         return False
-    by_name, by_prop = "-nogms-" in n, p.get("ro.z9x.gms") == "0"
+    by_name, by_prop = "-nogms-" in n, p.get("ro.lumen.gms") == "0"
     ok = True
     if by_name != by_prop:
-        errs.append(f"{n}: the name says {'no-Google' if by_name else 'Google'} edition, ro.z9x.gms={p.get('ro.z9x.gms')!r} "
+        errs.append(f"{n}: the name says {'no-Google' if by_name else 'Google'} edition, ro.lumen.gms={p.get('ro.lumen.gms')!r} "
                     "says the other")
         ok = False
     if not (by_name or by_prop):
         errs.append(f"{n}: the Google edition is never published (owner decision 2026-10-09): only "
                     "lumen-os-<ver>-nogms-system.img (the public no-Google image of tools/build/build.py self g0082)")
         ok = False
-    url = p.get("ro.z9x.ota.manifest_url", "")
+    url = p.get("ro.lumen.ota.manifest_url", "")
     mf = os.path.basename(url)
     if mf != "update-public-nogms.json":
         errs.append(f"{n}: reads {mf or 'no manifest'}, a published image reads update-public-nogms.json")
@@ -233,11 +233,11 @@ def image_edition(img, dump, errs):
         # since 1.0.8 an image reads the channel tag z9x; releases/latest is only for images up to 1.0.7
         errs.append(f"{n}: reads {url}, a published image reads {CHANNEL_URL}")
         ok = False
-    if p.get("ro.z9x.variant") != "public":
-        errs.append(f"{n}: ro.z9x.variant={p.get('ro.z9x.variant')!r}, expected 'public'")
+    if p.get("ro.lumen.variant") != "public":
+        errs.append(f"{n}: ro.lumen.variant={p.get('ro.lumen.variant')!r}, expected 'public'")
         ok = False
-    print(f"  edition: {'no-Google' if ok else 'REFUSED'} (ro.z9x.gms={p.get('ro.z9x.gms')}, {mf}, "
-          f"build {p.get('ro.z9x.build_id')})")
+    print(f"  edition: {'no-Google' if ok else 'REFUSED'} (ro.lumen.gms={p.get('ro.lumen.gms')}, {mf}, "
+          f"build {p.get('ro.lumen.build_id')})")
     return ok
 
 
@@ -422,10 +422,10 @@ def self_test_images(td):
     if not mkfs or not dump:
         print("self-test skip: image cases (no mkfs.erofs / dump.erofs)")
         return 0
-    good = ("ro.z9x.variant=public\nro.z9x.gms=0\nro.z9x.build_id=lumen-1.0.1-20261009enp\n"
-            "ro.z9x.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json\n")
-    gms = ("ro.z9x.variant=public\nro.z9x.build_id=lumen-1.0.1-20261009ep\n"
-           "ro.z9x.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json\n")
+    good = ("ro.lumen.variant=public\nro.lumen.gms=0\nro.lumen.build_id=lumen-1.0.1-20261009enp\n"
+            "ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json\n")
+    gms = ("ro.lumen.variant=public\nro.lumen.build_id=lumen-1.0.1-20261009ep\n"
+           "ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json\n")
     # what images up to 1.0.7 read: no new release image may
     latest = good.replace("/releases/download/z9x/", "/releases/latest/download/")
 

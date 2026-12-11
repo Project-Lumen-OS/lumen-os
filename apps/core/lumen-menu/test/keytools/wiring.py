@@ -5,8 +5,11 @@
 KeyToolsTest proves the rule and the window hosts; this checks the device glue it relies on, by exact source lines:
   - every KeyReceiver asks the rule first: the gear's short press toggles the quick menu only when no tool took it, its
     long press and the remote's own gear hold (gearLong) run only then; the X50 never over the eye-protection cover;
-  - every manual focus screen and the X50 corner and lens screens are tool screens (ToolActivity: in front at onResume,
-    gone at onPause) with their menu key; manual focus closes on it as on every other key;
+  - the manual focus of the Z9X, RS 20, HB and Play 6 is a tool window (ToolWindow: an overlay window of the host, in
+    front when it is added, gone when it closes), never an activity: a tool activity paused the player in front and DRM
+    Play Lite restarted its stream when manual focus closed (LR-PVFCD0); the overlay host closes it on HOME and sleep;
+  - the X50 manual focus, corner and lens screens are tool screens (ToolActivity: in front at onResume, gone at
+    onPause) with their menu key; manual focus closes on it as on every other key;
   - every panel whose hint names Menu (fine corner adjustment, zoom card, Play 6 zoom and shift card) is a tool panel;
   - no per-screen copy of the rule is left (Play6ZoomShiftPanel.onMenuKey, the X50 EXTRA_RESET path);
   - no timer closes a manual focus screen (2026-11-28, no idle close on any family; test/ui/focus_idle_walk.py
@@ -21,21 +24,55 @@ Z, HB, P6, X = ("apps/LumenProjector/core/src/org/lumen/projector/", "apps/Lumen
 GEAR_SHORT = ("        if (action == KeyEvent.ACTION_UP && GEAR.up(ev.getDownTime(), ev.isCanceled()) && !KeyTools.menuKey(false)) {\n"
               "            QuickPanel.gearShort(ctx);")
 GEAR_LONG = "    private static void gearLong(Context ctx) {\n        if (KeyTools.menuKey(true)) return;"
-MF_TOOL = "public final class ManualFocusActivity extends ToolActivity {"
-MF_MENU = ("    public void onMenuKey(boolean held) {\n        if (motor != null) motor.stop();\n"
-           "        if (!isFinishing()) finish();\n    }")
+MF_TOOL = "public final class ManualFocusWindow extends ToolWindow {"
+MF_MENU = "    public void onMenuKey(boolean held) {\n        motor.stop();\n        close();\n    }"
+MF_OPEN = "            new ManualFocusWindow(Family.focusMotor(app)).show(app);"
+TW = "apps/LumenProjector/core/src/org/lumen/projector/ui/ToolWindow.java"
+OH = "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java"
 TOOL_PANEL = "    protected boolean takesMenuKey() { return true; }"
 # (file, what, lines that must be there, lines that must not)
 CHECKS = []
 # one core KeyReceiver for every gmpf family and the Play 6 (step 3b part 4)
 CHECKS.append((Z + "KeyReceiver.java", "the gear asks the tool rule before the quick menu and the long action",
                [GEAR_SHORT, GEAR_LONG, "import org.lumen.menu.KeyTools;"], ["Play6ZoomShiftPanel.onMenuKey"]))
-# one ManualFocusActivity in the core for every gmpf family (HB since step 2c, Play 6 since step 3b); the Play 6 corner
-# card is the core feature Play6KeystonePanel (step 3b part 7)
-CHECKS.append((Z + "ManualFocusActivity.java", "manual focus is a tool screen the gear closes", [MF_TOOL, MF_MENU], []))
+# one ManualFocusWindow in the core for every gmpf family (HB since step 2c, Play 6 since step 3b); the Play 6 corner
+# card is the core feature Play6KeystonePanel (step 3b part 7). LR-PVFCD0: a window of the overlay host, no activity
+CHECKS.append((Z + "ManualFocusWindow.java", "manual focus is a tool window the gear closes, opened without an activity",
+               [MF_TOOL, MF_MENU, MF_OPEN], ["startActivity(", "extends ToolActivity", "Intent"]))
+CHECKS += [
+    (TW, "a tool window is an overlay window of the host, in front when added, gone when closed",
+     ["        if (!h.addTool(this, r, lp)) return false;", "        KeyTools.shown(this);",
+      "        KeyTools.gone(this);", "        if (host != null && r != null) host.removeTool(this, r);",
+      "        WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();"], ["startActivity(", "extends Activity",
+                                                                             "import android.app.Activity;"]),
+    (OH, "the overlay host closes the tool window on HOME, recents, the assistant and sleep",
+     ["                    onCloseSystemDialogs(i.getStringExtra(\"reason\"));",
+      "        if (current != null) dismissAll(false);\n        closeTool();",
+      "    public void onScreenOff() {\n        dismissAll(false);\n        closeTool();"], []),
+]
+# no manual focus activity is declared any more: every manifest the overlay host apps are built from
+for mf in ("apps/LumenProjector/core/AndroidManifest.xml", "devices/g0058/app/LumenProjector.manifest.xml",
+           "devices/g0130/app/LumenProjector.manifest.diff"):
+    CHECKS.append((mf, "no manual focus activity (it pauses the player under it)", [], [".ManualFocus"]))
 for kst in ("panel/ManualKeystonePanel.java", "panel/Play6KeystonePanel.java"):
     CHECKS.append((Z + kst, "the fine corner adjustment is a tool panel (Menu: view)",
                    [TOOL_PANEL, "            case KeyEvent.KEYCODE_MENU:"], []))
+    # keystone-fine-1211: the held gear switches pixel steps (org.lumen.menu.KeystoneStep), every move takes the step
+    CHECKS.append((Z + kst, "the held gear switches 1-pixel steps, the arrows and the held-key lead take the step",
+                   ["    protected void onMenuHeld() {\n        boolean on = step.toggle();\n",
+                    "    private final KeystoneStep step = KeystoneStep.stock();\n",
+                    "            float wantX = tx[corner] + dx * step.x() * mult, wantY = ty[corner] + dy * step.y() * mult;\n",
+                    "                float lx = lead(repeat) * step.x(), ly = lead(repeat) * step.y();\n",
+                    "centred(c, step.pixel() ? fStepPixel : fStepStandard, step.pixel() ? sub : hint, left, cw, hy - dp(152));\n",
+                    "            hintPixel = c.getString(R.string.lumen_corner_keys_pixel_gear);\n"],
+                   ["STEP_X", "STEP_Y"]))
+CHECKS.append(("apps/core/lumen-menu/src/org/lumen/projector/panel/CornerView.java",
+               "the MT9681 corner page shows the step under the circle hint and names hold OK",
+               ["        centred(c, stepText(), pixelSteps ? stepPaint : sub, w, circleBase + sub.descent() + 8 * s - sub.ascent());\n",
+                "        centred(c, pixelKeyText, keys, w, b - 140 * s);\n",
+                "    public String stepText() { return pixelSteps ? stepPixel : stepStandard; }\n"], []))
+CHECKS.append((Z + "ui/Panel.java", "a tool panel's held gear reaches onMenuHeld (after the auto-hide restart)",
+               ["        } else {\n            resetAutoHide();\n            onMenuHeld();\n        }\n"], []))
 for app in (Z,):
     CHECKS.append((app + "panel/OpticalZoomPanel.java", "the zoom card is a tool panel (Menu: zoom reset)",
                    [TOOL_PANEL, "        if (code == KeyEvent.KEYCODE_MENU) {"], []))
@@ -89,7 +126,7 @@ CHECKS += [
      ["    static void gearShort(Context c) {\n        get(c).onGearShort();"], []),
 ]
 # (file, the delayed posts it may keep): any other timer in a manual focus screen could close it while idle
-NO_TIMER = [(Z + "ManualFocusActivity.java", ["main.postDelayed(wheelStop, 200);"]), (X + "FocusActivity.java", [])]
+NO_TIMER = [(Z + "ManualFocusWindow.java", ["postDelayed(wheelStop, 200);"]), (TW, []), (X + "FocusActivity.java", [])]
 TIMER = re.compile(r"\b(postDelayed|postAtTime|sendMessageDelayed|sendEmptyMessageDelayed|schedule\w*)\(|IDLE_CLOSE")
 FILES = sorted({c[0] for c in CHECKS} | {f for f, _ in NO_TIMER})
 

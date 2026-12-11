@@ -15,6 +15,9 @@
     <string name="lumen_about_platform">MediaTek-Plattform</string>
     <string name="lumen_about_remote">Fernbedienung</string>
     <string name="lumen_about_wifi">WLAN</string>
+    <string name="lumen_about_projector_hours">Betriebsstunden des Projektors</string>
+    <string name="lumen_about_light_hours">Betriebsstunden der Lichtquelle</string>
+    <string name="lumen_about_hours">%1$s h</string>
     <string name="lumen_about_back">Zurück zum XGIMI-System</string>
     <string name="lumen_about_back_summary_file">Datei für den USB-Stick: %1$s</string>
     <string name="lumen_about_back_summary">Mit dem XGIMI-Wiederherstellungsstick</string>

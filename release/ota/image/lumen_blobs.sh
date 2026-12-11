@@ -1,23 +1,23 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The one blobs reader of every Lumen OS image (Z9X, Z9X HB, X50 Ultra and Ultra Max, TITAN Noir Pro and Max, RS30
-# Ultra Max). Image path /system/etc/z9x/lumen_blobs.sh 0755; lumen_blobs.rc runs it as an exec at post-fs-data, after
+# Ultra Max). Image path /system/etc/lumen/lumen_blobs.sh 0755; lumen_blobs.rc runs it as an exec at post-fs-data, after
 # init.rc's part of that trigger (default mount namespace, APEXes active), before the vendor's part (system rc files
 # are parsed first) and before 'on boot', where the media services, audioserver and the vendor HALs start.
-# A model differs only in data: /system/etc/z9x/blobs.conf (its reader settings, see below; tools/ota/image/blobs.conf
+# A model differs only in data: /system/etc/lumen/blobs.conf (its reader settings, see below; tools/ota/image/blobs.conf
 # for the Z9X, devices/<codename>/image/blobs.conf for the others) and the allow-list that file names.
 #
 # The user's own MediaTek / XGIMI files (codecs, the VNDK libstagefright_foundation the vendor codec2 plugin and audio
 # HAL need, the audio policy without XGIMI's enums; on the X50 family also the stock eye-protection drawer) are never
-# in the image. An installed unit has them in the logical partition z9x_blobs<slot> (made by the installer from the
+# in the image. An installed unit has them in the logical partition lumen_blobs<slot> (made by the installer from the
 # user's own stock or Lumen system), which survives factory resets and partial OTA payloads (they rename the
-# untouched z9x_blobs_<source> to z9x_blobs_<target>).
+# untouched lumen_blobs_<source> to lumen_blobs_<target>).
 #   0. eye=1 only: the vendor's native-UI fifos /data/vendor/tmp/nuififo and retnuififo are removed if they are there:
 #      in this boot no reader exists yet, and libxgimi's Msrv_System_Control::nuiCommand opens nuififo O_WRONLY, which
 #      BLOCKS until a reader opens it (the stock nativeui makes both again when it starts). Never opened here.
 #   1. read the partition from its dm device (mapped by first-stage init; no lpdump: on the device it is a binder client
 #      of lpdumpd, which init cannot start while it waits for this exec),
-#   2. untar it into our own tmpfs /mnt/z9x_blobs (/mnt is noexec and a bind keeps the flags of its source mount).
+#   2. untar it into our own tmpfs /mnt/lumen_blobs (/mnt is noexec and a bind keeps the flags of its source mount).
 #      Before extracting: no member name absolute or with '..', no link / device / fifo member; after: only
 #      directories and regular files of at most maxf bytes,
 #   3. accept only files whose sha256 is in the allow-list (or, for a line with alt=<firmware>:<sha256>, that stock
@@ -29,12 +29,12 @@
 #      sha256: never one without the other, never base copies mixed with one firmware's alt= copies,
 #   6. remount the tmpfs read-only (every bind shares it).
 # A trial run (ro.gsid.image_running=1) boots Lumen OS from /data and leaves the stock super as it is, so there is no
-# z9x_blobs partition: steps 1-2 take the allow-listed files read-only from the stock slot of this boot instead
+# lumen_blobs partition: steps 1-2 take the allow-listed files read-only from the stock slot of this boot instead
 # (stock_collect below), into the same folder; steps 3-6 are the same, so every file is checked against the same
 # allow-list and bound at the same place, and a file that does not verify stays out. Only when this unit's model
 # code (the property blobs.conf model_prop names) is one of the codes this image is for (ro.lumen.models) and only
-# when no z9x_blobs partition is there (a trial on a unit with Lumen OS installed reads the partition).
-# Results: sys.z9x.blobs = ok | missing | bad:<why> | partial, sys.z9x.blobs.set = <set id>, sys.z9x.blobs.src =
+# when no lumen_blobs partition is there (a trial on a unit with Lumen OS installed reads the partition).
+# Results: sys.lumen.blobs = ok | missing | bad:<why> | partial, sys.lumen.blobs.set = <set id>, sys.lumen.blobs.src =
 # partition (written only with src_partition=1) | stock_a | stock_b (a trial run), and with eye=1 sys.lumen.nui =
 # ok | missing | bad:<why> (the X50 family's lumen_nui.rc starts the drawer only on ok).
 # Without the files the system still boots: no vendor sound path, no secure video, and where the vendor codec2 plugin
@@ -44,25 +44,25 @@
 # most the allow-listed files, each at most maxf bytes; a trial run: each stock mount and dmctl call 3 s, lpdump once
 # 3 s (only for a stock partition first stage did not map), the unzip of an APEX payload 5 s. Runs once per boot.
 #
-# blobs.conf (key=value lines and # comments, every key required, any other key or value: sys.z9x.blobs=bad:conf):
+# blobs.conf (key=value lines and # comments, every key required, any other key or value: sys.lumen.blobs=bad:conf):
 #   tag            log tag
-#   allow          the allow-list in /system/etc/z9x (identical to the installer's copy)
-#   blocks         64 KiB blocks read from z9x_blobs<slot> (the partition size the installer makes)
-#   tmpfs          size of the reader's tmpfs /mnt/z9x_blobs
+#   allow          the allow-list in /system/etc/lumen (identical to the installer's copy)
+#   blocks         64 KiB blocks read from lumen_blobs<slot> (the partition size the installer makes)
+#   tmpfs          size of the reader's tmpfs /mnt/lumen_blobs
 #   maxf           largest file taken, in bytes
 #   eye            1: the need=eye group, the native-UI fifos, sys.lumen.nui, once per boot by sys.lumen.nui;
-#                  0: no eye group (a need=eye line is refused), once per boot by sys.z9x.blobs=ok
-#   src_partition  1: sys.z9x.blobs.src=partition on an installed unit too
+#                  0: no eye group (a need=eye line is refused), once per boot by sys.lumen.blobs=ok
+#   src_partition  1: sys.lumen.blobs.src=partition on an installed unit too
 #   stock_apex     how the stock slot keeps its APEXes, for a trial run: zip (<name>.apex with apex_payload.img) or
 #                  flat (a folder whose apex_manifest.pb names it)
 #   model_prop     the property that names the model on a unit of this vendor (vendors/<vendor>/vendor.conf
 #                  model_prop), read by a trial run only
 #   model_code     the shape of that vendor's model codes: [A-Z] and [0-9] classes only (XGIMI
 #                  [A-Z][0-9][0-9][0-9][0-9]): a code of another shape is no model code, on the unit and in the image
-TAG=z9x_blobs
+TAG=lumen_blobs
 R=${Z9X_ROOT:-}        # empty on the projector; the host tests point it at a temp dir
-CONF=$R/system/etc/z9x/blobs.conf
-M=$R/mnt/z9x_blobs
+CONF=$R/system/etc/lumen/blobs.conf
+M=$R/mnt/lumen_blobs
 NUIDIR=$R/data/vendor/tmp
 EYE=0
 say() { log -t "$TAG" "$*"; }
@@ -70,7 +70,7 @@ nui() {
   [ "$EYE" = 1 ] || return 0
   setprop sys.lumen.nui "$1"; [ "$1" = ok ] || say "eye-protection drawer nativeui not started: $1"
 }
-fail() { setprop sys.z9x.blobs "$1"; nui "$1"; say "$1${2:+: $2}"; exit 0; }
+fail() { setprop sys.lumen.blobs "$1"; nui "$1"; say "$1${2:+: $2}"; exit 0; }
 
 # ---------------------------------------------------------------- the model's reader settings
 [ -f "$CONF" ] || fail bad:conf "no $CONF"
@@ -94,7 +94,7 @@ _mc=$MODELC   # model_code: one or more [A-Z] / [0-9] classes, nothing else
 while :; do case "$_mc" in '[A-Z]'*) _mc=${_mc#'[A-Z]'} ;; '[0-9]'*) _mc=${_mc#'[0-9]'} ;; *) break ;; esac; done
 [ -n "$MODELC" ] && [ -z "$_mc" ] || cbad=${cbad:-model_code}
 [ -z "$cbad" ] || fail bad:conf "$CONF: $cbad"
-ALLOW=$R/system/etc/z9x/$allown
+ALLOW=$R/system/etc/lumen/$allown
 
 # ---------------------------------------------------------------- once per boot
 if [ "$EYE" = 1 ]; then
@@ -103,7 +103,7 @@ if [ "$EYE" = 1 ]; then
     if [ -p "$NUIDIR/$f" ]; then rm -f "$NUIDIR/$f" && say "removed the native-UI fifo $f left from an earlier boot"; fi
   done
 else
-  [ "$(getprop sys.z9x.blobs)" = ok ] && exit 0
+  [ "$(getprop sys.lumen.blobs)" = ok ] && exit 0
 fi
 
 # ---------------------------------------------------------------- a trial run: the stock slot, read only
@@ -267,8 +267,12 @@ stock_collect() {  # OUT SCRATCH: the allow-listed files of the stock slot $cur 
 
 # ---------------------------------------------------------------- where the files come from
 cur=$(getprop ro.boot.slot_suffix)
-name=z9x_blobs$cur
+name=lumen_blobs$cur
 dev=$R/dev/block/mapper/$name
+old=$R/dev/block/mapper/z9x_blobs$cur   # lumen-compat(3.0): an installer before the rename made the partition under this name; it keeps it across updates
+if ! { [ -b "$dev" ] || { [ -n "$R" ] && [ -f "$dev" ]; }; } && { [ -b "$old" ] || { [ -n "$R" ] && [ -f "$old" ]; }; }; then
+  name=${old##*/}; dev=$old
+fi
 case "$cur" in _a|_b) ;; *) fail missing "no slot suffix" ;; esac
 # (the host test's partition is a plain file)
 src=partition
@@ -285,7 +289,7 @@ fi
 
 mkdir -p $M || fail bad:mkdir
 [ -n "$R" ] || mount -t tmpfs -o mode=0750,uid=0,gid=0,size=$TMPFS,nosuid,nodev tmpfs $M 2>/dev/null || fail bad:tmpfs
-[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop sys.z9x.blobs.src "$src"
+[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop sys.lumen.blobs.src "$src"
 if [ "$src" = partition ]; then
   img=$M/.img
   timeout 3 dd if="$dev" of=$img bs=65536 count=$BLOCKS 2>/dev/null || fail bad:read "$dev"
@@ -296,7 +300,7 @@ if [ "$src" = partition ]; then
   ( cd $M/x && timeout 3 tar -xf $img ) 2>/dev/null || fail bad:tar
   rm -f $img
 else
-  stock_collect $M/x $R/mnt/z9x_stock \
+  stock_collect $M/x $R/mnt/lumen_stock \
     || fail missing "no $name, and the stock slot $cur of this trial run was not read ($STOCK_WHY)"
   say "trial run: no $name, $STOCK_N files read-only from the stock slot $cur (checked below like the partition's)"
 fi
@@ -305,7 +309,7 @@ odd=$(find $M/x ! -type d \( ! -type f -o -size +${MAXF}c \) 2>/dev/null | head 
 [ -f $M/x/MANIFEST ] || fail bad:manifest
 set=$(sed -n 's/^set=//p' $M/x/MANIFEST)
 want=$(sed -n 's/^set=//p' $ALLOW)
-setprop sys.z9x.blobs.set "$set"
+setprop sys.lumen.blobs.set "$set"
 [ "$set" = "$want" ] || say "blob set '$set' is not this image's '$want' (files still checked one by one)"
 
 # ---------------------------------------------------------------- check, label, bind
@@ -394,12 +398,12 @@ if [ "$EYE" = 1 ]; then
   if [ -z "$eyebad" ]; then nui ok; else nui "$eyebad"; fi
 fi
 if [ -z "$bad" ]; then
-  setprop sys.z9x.blobs ok
+  setprop sys.lumen.blobs ok
   say "ok: $n files of set $set bound"
 elif [ $n -gt 0 ]; then
-  setprop sys.z9x.blobs partial
+  setprop sys.lumen.blobs partial
   say "partial: $n files bound, first problem $bad"
 else
-  setprop sys.z9x.blobs "$bad"; say "$bad"
+  setprop sys.lumen.blobs "$bad"; say "$bad"
 fi
 exit 0

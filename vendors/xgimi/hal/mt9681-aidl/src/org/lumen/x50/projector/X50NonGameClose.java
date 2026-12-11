@@ -18,7 +18,7 @@ import java.util.List;
  * once the source's CEC name is known (GameMode.check) and on three GmTvManager events of its setGmTvListener: game mode
  * changed (dealGameModeChange), the source left ALLM ("status:0") and the ALLM switch changed. Here: once
  * {@link NonGameClose#AFTER_MS} after HdmiSource put a port on the video window ({@link #onSwitch}), and on the same three
- * events ({@link #onTvEvent}, the X50AiPq event sink) while TV 4 reads a port. Calls on the x50-hal thread: DM 77,
+ * events ({@link #onTvEvent}, the X50AiPq event sink) while TV 4 reads a port. Calls on the lumen-hal thread: DM 77,
  * DM 148, TV 130, TV 131 (switch on only), DM 146(1). The game device is a console behind the port in the framework's
  * CEC list (core ConsoleMatcher, as GameProfile). Only on a model whose stock menu has the game mode row.
  */
@@ -30,7 +30,7 @@ final class X50NonGameClose {
     static final String ALLM_OFF = "status:0";
 
     private static volatile Context sApp;
-    /** x50-hal: the session of the pending start check (a newer switch drops it). */
+    /** lumen-hal: the session of the pending start check (a newer switch drops it). */
     private static int sSession;
     private static Boolean sOffered;
 
@@ -55,7 +55,7 @@ final class X50NonGameClose {
         if (why != null) HalThread.post("non game close", g -> check(g, why));
     }
 
-    /** x50-hal, HdmiSource right after its TV 3: a port on the video window gets its check after the windows. */
+    /** lumen-hal, HdmiSource right after its TV 3: a port on the video window gets its check after the windows. */
     static void onSwitch(int source) {
         final int session = ++sSession;
         if (source < GameHal.SOURCE_MIN || source > GameHal.SOURCE_MAX) return;
@@ -64,7 +64,7 @@ final class X50NonGameClose {
         }, NonGameClose.AFTER_MS);
     }
 
-    /** x50-hal: one check of the port TV 4 reads. */
+    /** lumen-hal: one check of the port TV 4 reads. */
     private static void check(Gmpf g, String why) {
         if (!offered()) return;
         int src;

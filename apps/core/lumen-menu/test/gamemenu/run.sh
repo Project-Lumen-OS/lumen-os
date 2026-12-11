@@ -190,7 +190,7 @@ has "$VIEW" 'try (InputStream in = am.open(GmModel.framePath(theme, f))) {' "fra
 has "$VIEW" 'Bitmap b = decodeFrame(am, theme, f);' "frame loader not on decodeFrame (the one the harness checks)"
 has "$VIEW" 'if (!GmModel.isConsole(theme)) return;' "frames loaded for a computer"
 has "$VIEW" 'QpdStyle.Icon i = icon("pc:" + ctl.theme);' "computer icon missing"
-has "$VIEW" 'if (sLoader == null) sLoader = SafeHandler.newThread("z9x-gm-frames");' "one frame loader thread per menu"
+has "$VIEW" 'if (sLoader == null) sLoader = SafeHandler.newThread("lumen-gm-frames");' "one frame loader thread per menu"
 has "$VIEW" 'String name = ctl.cecName != null ? ctl.cecName : "HDMI " + ctl.port;' "card name not the shown name"
 for f in apple windows laptop; do [ -f "$HERE/res/drawable/lumen_gm_ic_$f.xml" ] || fail "no gm_ic_$f icon"; done
 grep -q '<target' "$HERE/res/drawable/lumen_gm_ic_apple.xml" "$HERE/res/drawable/lumen_gm_ic_windows.xml" "$HERE/res/drawable/lumen_gm_ic_laptop.xml" \

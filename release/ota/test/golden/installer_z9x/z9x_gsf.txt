@@ -7,9 +7,9 @@
 version
 start-server
 devices
--s ZF62TEST0009 shell getprop ro.z9x.version
+-s ZF62TEST0009 shell getprop ro.lumen.version
 -s ZF62TEST0009 shell pm path com.google.android.gsf
--s ZF62TEST0009 shell getprop ro.z9x.gms
+-s ZF62TEST0009 shell getprop ro.lumen.gms
 kill-server
 == fastboot
 --version

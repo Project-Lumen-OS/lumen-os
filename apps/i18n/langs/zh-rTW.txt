@@ -1234,3 +1234,8 @@ store_action_check=檢查更新
 store_by=開發者：%1$s
 store_required=此投影機必需
 store_built_in=系統內建
+
+@projector/strings_video.xml
+video_tip_title=調整布幕
+video_tip_desc=設定布幕尺寸與增益，獲得最佳畫面
+video_tip_action=按 OK 設定布幕

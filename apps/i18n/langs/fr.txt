@@ -1236,3 +1236,8 @@ store_action_check=Rechercher des mises à jour
 store_by=Par %1$s
 store_required=Nécessaire pour ce projecteur
 store_built_in=Fourni avec le système
+
+@projector/strings_video.xml
+video_tip_title=Régler l'écran
+video_tip_desc=Indiquez la taille et le gain de votre écran pour une image optimale
+video_tip_action=Appuyez sur OK pour régler l'écran

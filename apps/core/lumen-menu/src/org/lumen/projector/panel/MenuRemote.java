@@ -125,8 +125,8 @@ final class MenuRemote implements Projector {
         int min = 0, max = 0;
         if (SLIDER.equals(kind)) {
             boolean lamp = f == FeatureId.LAMP;                  // the menu's light range defaults (MenuController)
-            min = profile.number(f, "min", lamp ? 1 : 0);
-            max = f == FeatureId.SOUND_VOLUME ? ModuleScreens.max(app, f) : profile.number(f, "max", lamp ? 10 : 100);
+            min = profile.number(f.row(), "min", lamp ? 1 : 0);     // a picture slider: its row's range, as the menu
+            max = f == FeatureId.SOUND_VOLUME ? ModuleScreens.max(app, f) : profile.number(f.row(), "max", lamp ? 10 : 100);
         }
         return new Feature(f.id, kind, options, min, max);
     }
@@ -149,7 +149,7 @@ final class MenuRemote implements Projector {
         Map<String, String> m = new LinkedHashMap<>();
         if (st == null) return m;
         for (Feature f : features()) {
-            FeatureId id = FeatureId.known(f.id);
+            FeatureId id = FeatureId.of(f.id);                       // a picture slider too (picture.pq.contrast)
             String v = id == null ? null : st.get(id);
             if (v != null) m.put(f.id, v);
         }
@@ -176,7 +176,7 @@ final class MenuRemote implements Projector {
     }
 
     @Override public Outcome set(String id, String value) {
-        FeatureId f = FeatureId.known(id);
+        FeatureId f = FeatureId.of(id);                              // a picture slider writes as the menu's own slider
         if (f == null) return Outcome.FAILED;
         if (MenuSpec.module(f.row())) {
             Boolean ok = onMain(() -> ModuleScreens.set(app, f, value));
@@ -186,7 +186,11 @@ final class MenuRemote implements Projector {
         return device(cb -> {
             ProjectorFeatures.Note n = refusal(f, value, now);
             if (n != null) cb.accept(Outcome.refused(n.res != null ? n.res : "refused"));
-            else dev.setConfirmed(f, value, r -> cb.accept(outcome(r)));
+            else dev.setConfirmed(f, value, r -> {
+                Outcome o = outcome(r);
+                if (o.kind == Outcome.Kind.DONE) FeatureWatch.changed(f, value);   // an event for Lumen Core's modules
+                cb.accept(o);
+            });
         });
     }
 
@@ -344,8 +348,79 @@ final class MenuRemote implements Projector {
     }
 
     @Override public void notice(String what, String arg) {
-        int res = NOTICE_PAIRED.equals(what) ? R.string.lumen_m_netapi_paired : R.string.lumen_m_netapi_code_toast;
+        int res = NOTICE_PAIRED.equals(what) ? R.string.lumen_m_netapi_paired
+                : NOTICE_PAIRED_LINK.equals(what) ? R.string.lumen_m_netapi_paired_link : R.string.lumen_m_netapi_code_toast;
         main.post(() -> TvFocus.toast(app, app.getString(res, arg), true));
+    }
+
+    // ------------------------------------------------------------------ stored lens positions (the stock lens memory)
+
+    /** The adapter's stored lens positions where the menu offers the lens memory row on this unit, else null. */
+    private ProjectorFeatures.LensPositions lens() {
+        return dev instanceof ProjectorFeatures.LensPositions && has(FeatureId.ZOOM_MEMORY)
+                ? (ProjectorFeatures.LensPositions) dev : null;
+    }
+
+    @Override public boolean hasLensMemory() { return lens() != null; }
+
+    /** The list page's reads, on this (the API's) thread: the adapter's HAL client refuses the main thread. */
+    @Override public LensMemory lensMemory() {
+        ProjectorFeatures.LensPositions l = lens();
+        ProjectorFeatures.LensList got = l == null ? null : l.lensList();
+        if (got == null) return null;
+        List<LensSlot> slots = new ArrayList<>();
+        for (int i = 0; i < got.ids.size(); i++) slots.add(new LensSlot(got.ids.get(i), got.names.get(i)));
+        return new LensMemory(slots, got.current, got.moving);
+    }
+
+    /** The adapter's screens check on the main thread; a main thread that does not answer refuses too. */
+    @Override public String lensBusy() {
+        ProjectorFeatures.LensPositions l = lens();
+        ProjectorFeatures.LensSteps st = steps();
+        if (l == null && st == null) return null;
+        String why = onMain(() -> {
+            String b = l != null ? l.lensBusy() : st.lensBusy();
+            return b == null ? "" : b;
+        });
+        return why == null ? "not_ready" : why.isEmpty() ? null : why;
+    }
+
+    // ------------------------------------------------------------------ lens steps (one call moves a motor)
+
+    /** The adapter's lens steps, or null. */
+    private ProjectorFeatures.LensSteps steps() {
+        return dev instanceof ProjectorFeatures.LensSteps ? (ProjectorFeatures.LensSteps) dev : null;
+    }
+
+    /**
+     * The motors the adapter steps whose screen row the menu offers on this unit: the focus with manual focus, the zoom
+     * with the zoom screen, the lens shift with the zoom or the screen displacement row (the family puts its shift
+     * page on one of them).
+     */
+    @Override public java.util.Set<String> lensMotors() {
+        ProjectorFeatures.LensSteps st = steps();
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        if (st == null) return out;
+        for (String m : st.lensMotors()) {
+            boolean row = ProjectorFeatures.LensSteps.FOCUS.equals(m) ? has(FeatureId.FOCUS_MANUAL)
+                    : ProjectorFeatures.LensSteps.ZOOM.equals(m) ? has(FeatureId.ZOOM)
+                    : ProjectorFeatures.LensSteps.SHIFT.equals(m) && (has(FeatureId.ZOOM) || has(FeatureId.ZOOM_MOVE));
+            if (row) out.add(m);
+        }
+        return out;
+    }
+
+    /** The steps on this (the API's move) thread, blocking until the motor stopped; the open menu reads again. */
+    @Override public Outcome lensStep(String motor, String dir, int steps) {
+        ProjectorFeatures.LensSteps st = steps();
+        if (st == null || !lensMotors().contains(motor)) return Outcome.FAILED;
+        return after(outcome(st.lensStep(motor, dir, steps)));
+    }
+
+    /** The move on this (the API's move) thread, blocking until the vendor answered; the open menu reads again. */
+    @Override public Outcome lensRecall(int id) {
+        ProjectorFeatures.LensPositions l = lens();
+        return l == null ? Outcome.FAILED : after(outcome(l.lensRecall(id)));
     }
 
     private interface MainCall<T> {

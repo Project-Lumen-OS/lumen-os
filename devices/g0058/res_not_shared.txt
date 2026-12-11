@@ -28,3 +28,4 @@ res/values*/strings_hb.xml	the stock labels of the AIDL gmpf line (core feature 
 res/values*/strings_hb_curtain.xml	the fit to screen hint window of the Z9X HB (core feature curtain-align); the Play 6 has no such hint
 res/values*/strings_hb_game.xml	the game menu texts of the Z9X HB (core feature stock-labels-aidl); the Play 6 game rows are its own
 res/drawable/ic_tile_zoom.xml	the optical zoom tile icon of the Z9X HB (core feature zoom-scale); the Play 6 has digital zoom only
+res/values*/strings_video.xml	the stock video format cards (core video/VideoCards: the screen tip, the Dolby logos); the Play 6 does not run them

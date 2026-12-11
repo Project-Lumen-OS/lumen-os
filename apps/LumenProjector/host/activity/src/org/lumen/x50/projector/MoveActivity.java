@@ -31,7 +31,7 @@ import org.lumen.ui.theme.Ui;
  * newsettings OnlyDisplacementView): the arrows shift the picture, past its edge the pan-tilt head turns the projector
  * while the arrow is held (PanTiltMove, the stock PtzViewModel). BACK (its UP) closes; closing, focus loss or no key
  * repeat for LensHold.WATCHDOG_MS while the head turns stop it, and the watchdog tries a failed stop again. All HAL work
- * runs in key order on the thread "x50-move", a repeat only when no press waits there (RepeatGate); a plain activity,
+ * runs in key order on the thread "lumen-move", a repeat only when no press waits there (RepeatGate); a plain activity,
  * so the eye-protection cover stays above. Opens only where ModelMenu names zoom.move.
  */
 public final class MoveActivity extends Activity {
@@ -45,7 +45,7 @@ public final class MoveActivity extends Activity {
     static Runnable sBack;
 
     static {
-        HandlerThread t = new HandlerThread("x50-move");
+        HandlerThread t = new HandlerThread("lumen-move");
         t.start();
         H = new Handler(t.getLooper());
     }

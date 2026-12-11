@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Eşleştirme kodu %1$s. Adres %2$s</string>
     <string name="lumen_m_netapi_code_toast">Ağ üzerinden kontrol eşleştirme kodu: %1$s</string>
     <string name="lumen_m_netapi_paired">Ağ üzerinden kontrol: %1$s eşleştirildi</string>
+    <string name="lumen_m_netapi_paired_link">Ağ üzerinden kontrol: %1$s eşleştirildi, belirteci bağlantılarda da çalışır</string>
 </resources>

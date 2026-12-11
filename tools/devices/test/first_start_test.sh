@@ -90,7 +90,7 @@ def tree(name, product, rcs=None, overlays=None, system_ext="persist.sys.languag
 
 
 BASE_PRODUCT = "ro.product.product.model=X\nro.product.locale=en-US\npersist.sys.timezone=Europe/Moscow\nro.lmk.x=1\n"
-s = tree("good", BASE_PRODUCT, {"lumen_first_boot.rc": 'on load_bpf_programs && property:persist.z9x.firstrun=1\n'
+s = tree("good", BASE_PRODUCT, {"lumen_first_boot.rc": 'on load_bpf_programs && property:persist.lumen.firstrun=1\n'
                                                 '    setprop persist.sys.locale ""\n    setprop persist.sys.timezone ""\n'},
          {"Ok.apk": b"\x02\x00config_x\x00"})
 rc, out = run(TOOL, "apply", PROP, s)
@@ -266,7 +266,7 @@ ok("z9x_props_tar_checks", rc == 0, out)
 # ---- the shared stock-data block of the Z9X family empties, it sets nothing of its own
 rcs = open(os.path.join(G, "vendors/xgimi/image/first_boot.rc")).read()
 ok("z9x_setup_rc_empties", 'setprop persist.sys.locale ""' in rcs and 'setprop persist.sys.timezone ""' in rcs
-   and "Europe/Moscow" not in rcs.split("on load_bpf_programs && property:persist.z9x.firstrun=1")[1], rcs[-400:])
+   and "Europe/Moscow" not in rcs.split("on load_bpf_programs && property:persist.lumen.firstrun=1")[1], rcs[-400:])
 
 # ---- Lumen Setup: the order of the steps and the language of the first screen
 import re

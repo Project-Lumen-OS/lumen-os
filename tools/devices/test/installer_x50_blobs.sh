@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of the installer's blobs step (installer/lumen-install.sh abf_blobs, FLOW=ab-fastbootd) for a profile
-# whose allow-list has need=eye lines and whose z9x_blobs partition is not 4 MiB: the X50 Ultra one
+# whose allow-list has need=eye lines and whose lumen_blobs partition is not 4 MiB: the X50 Ultra one
 # (installer/lib/x50/blobs_allow.txt, devices/g0111). On the Mac or Linux, no projector, no network:
 #   bash tools/devices/test/installer_x50_blobs.sh
 # installer/lib/devices.conf has the X50 profile 'x50' (its identity is devices/g0111/device.conf's: model, hardware,
@@ -12,7 +12,7 @@
 # fake network adb of tools/devices/test/installer_hb.sh, reduced to what 'blobs' asks ('adb pull' reads $DEV).
 # Cases: the 16 MiB tar from a stock projector and its round trip through the real blobs reader lumen_blobs.sh with the
 # X50 family's blobs.conf
-# (sys.z9x.blobs=ok, sys.lumen.nui=ok, every file bound, the drawer nativeui_main_exec); the drawer or its library
+# (sys.lumen.blobs=ok, sys.lumen.nui=ok, every file bound, the drawer nativeui_main_exec); the drawer or its library
 # wrong or missing, a codec file wrong: STOP with the eye-protection text, no tar, never the --no-blobs advice;
 # --no-blobs and --blobs=embedded refused before adb is used; BLOBS_SIZE not whole MiB, too small, too large;
 # the tar too big for a 4 MiB BLOBS_SIZE; the HB profile (no need=eye line) keeps --no-blobs and its 4 MiB.
@@ -80,7 +80,7 @@ case "$1" in
       "getprop "*) gp "$2" ;;
       "ls /dev/block/mapper/") printf '%s\n' control system_a vendor_a product_a system_ext_a ;;
       "pm list packages -3") : ;;
-      "cat /system/etc/z9x/"*) cat "$DEV$2" 2>/dev/null ;;
+      "cat /system/etc/lumen/"*) cat "$DEV$2" 2>/dev/null ;;
       "id -u") echo 2000 ;;
       "["*) exit 1 ;;
       *) echo "UNEXPECTED shell $*" >> "$FB/unexpected"; exit 1 ;;
@@ -165,16 +165,16 @@ end() {
 }
 roundtrip() {  # the tar the installer wrote, read by the real blobs reader with the test allow-list
   local R=$C/root T=$C/dt img; img=$(BLOBF)
-  mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt" "$R/data/vendor/tmp" "$T"
-  cp "$W/allow.txt" "$R/system/etc/z9x/x50_blobs_allow.txt"; cp "$RCONF" "$R/system/etc/z9x/blobs.conf"
-  cp "$img" "$R/dev/block/mapper/z9x_blobs_$SL"
+  mkdir -p "$R/system/etc/lumen" "$R/dev/block/mapper" "$R/mnt" "$R/data/vendor/tmp" "$T"
+  cp "$W/allow.txt" "$R/system/etc/lumen/x50_blobs_allow.txt"; cp "$RCONF" "$R/system/etc/lumen/blobs.conf"
+  cp "$img" "$R/dev/block/mapper/lumen_blobs_$SL"
   awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 { t = "/system/" $2; for (i = 4; i <= NF; i++) if ($i ~ /^bind=/) t = substr($i, 6); print $1, t }' \
     "$W/allow.txt" > "$T/want"
   while read -r h t; do mkdir -p "$(dirname "$R$t")"; case "$t" in /system/*) : > "$R$t" ;; *) echo own > "$R$t" ;; esac; done < "$T/want"
   printf '%s\n' "ro.boot.slot_suffix=_$SL" "ro.vendor.build.version.incremental=${RTFW:-$FW}" > "$T/props"; : > "$T/binds"
   env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/dbin:$PATH" sh "$READER" > "$T/out" 2>&1
   [ ! -s "$T/out" ] || fail "lumen_blobs.sh output: $(cat "$T/out")"
-  grep -qx 'sys.z9x.blobs=ok' "$T/props" || fail "round trip: $(grep sys.z9x.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
+  grep -qx 'sys.lumen.blobs=ok' "$T/props" || fail "round trip: $(grep sys.lumen.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
   grep -qx 'sys.lumen.nui=ok' "$T/props" || fail "round trip: $(grep sys.lumen.nui "$T/props")"
   while read -r h t; do
     case " ${RTALT-} " in *" $t "*) h=$(awk -v t="$t" '"/system/" $2 == t { for (i = 4; i <= NF; i++) if ($i ~ /^alt=v1\.2\.54:/) { sub(/^alt=[^:]*:/, "", $i); print $i } }' "$W/allow.txt") ;; esac

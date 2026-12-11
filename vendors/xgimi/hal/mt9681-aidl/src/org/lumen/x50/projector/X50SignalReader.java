@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 
 /**
  * The signal panel's reader (apps/core/lumen-signal) for the X50 family (X50 Ultra, Ultra Max, RS30 Ultra Max, Titan)
- * over this app's one Gmpf on the x50-hal thread, the same getters the game menu and the HDMI rows already call:
+ * over this app's one Gmpf on the lumen-hal thread, the same getters the game menu and the HDMI rows already call:
  * GmTvManager 122 getVideoInfo, 38 getHdmiInfo (HDMI or DVI), 78 getHdrType, 64 getHdmiRange, 39 getEdidVersion, 146 VRR, DisplayManager 179 output
  * rate (also with 122: it tells 23.976 from 24 Hz) and 148 game mode, and the panel's own reads: GmTvManager 131 ALLM,
  * 173 FreeSync, 163 IMAX Enhanced and

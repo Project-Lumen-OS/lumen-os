@@ -11,8 +11,6 @@ public enum CecRow {
     WAKE,
     /** The note under it that the same switch turns HDMI devices off with the projector (where the driver couples them). */
     WAKE_NOTE,
-    /** The night hours without wake-ups, their note and the note of paused wake-ups (CecPolicy). */
-    NIGHT,
     /** Switch to a device when it turns on: the HDMI app's cec_one_touch_play (stock signal_one_key_to_play). */
     SWITCH,
     /** Turn HDMI devices off with the projector, and the note that the projector follows the device. */

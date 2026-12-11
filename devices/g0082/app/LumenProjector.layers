@@ -11,6 +11,7 @@ module    lumen-system
 module    lumen-wallcolor
 file      devices/g0082/wallcolor.conf assets/lumen_wallcolor/model.conf
 module    lumen-aipq
+module    lumen-light-rules
 module    lumen-hdmi
 # the Lumen icon set (apps/core/lumen-icons): row marks, key hints, its R class named in R_EXTRA_PACKAGES
 module    lumen-icons
@@ -64,4 +65,6 @@ base      vendors/xgimi/hal/hidl-gmpf
 base      apps/LumenProjector/core
 # what this model's stock has of the optional parts of the core (apps/LumenProjector/core.features)
 feature   quick-3d panel-rules kst-restore audio-ports render-parity install-test
+# the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
+skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java
 skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store

@@ -236,7 +236,7 @@ public final class ImageLoader {
         // before the unlock: memory only, app art from PackageManager, nothing fetched (model/BootGate)
         app.gate().whenUnlocked("image cache", () -> mDisk.open(app.getCacheDir()));
         for (int i = 0; i < 3; i++) {
-            Thread t = new Thread(this::worker, "z9x-home-img" + i);
+            Thread t = new Thread(this::worker, "lumen-home-img" + i);
             t.setDaemon(true);
             t.start();
         }

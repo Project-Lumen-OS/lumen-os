@@ -46,7 +46,7 @@ import java.util.concurrent.Executors;
 public final class X50Menu {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** The menu's HAL thread (Gmpf refuses the main thread); one call at a time, in order. */
-    private static final ExecutorService HAL = Executors.newSingleThreadExecutor(r -> new Thread(r, "x50-menu-d"));
+    private static final ExecutorService HAL = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-menu-d"));
 
     private static X50Features sFeatures;
 
@@ -220,6 +220,43 @@ public final class X50Menu {
 
         @Override public void menuChanged() {
             MAIN.post(() -> { MenuController menu = menu(); if (menu != null) menu.refreshIfShowing(); });
+        }
+
+        /**
+         * A stored lens position may not be recalled while a tool screen of the app owns the remote (zoom and shift,
+         * corners, rotation, manual focus: KeyTools), while a geometry page still owes the vendor its close
+         * (GeometryOwed: the screen displacement page after its first key) or while the focus motor may move.
+         */
+        @Override public String lensBusy() {
+            boolean busy = org.lumen.menu.KeyTools.front() != null || GeometryOwed.any() || Focuser.isMoving();
+            return busy ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
+        }
+
+        /**
+         * The motors the app's screens move here: the focus (FocusActivity), the zoom (LensActivity's zoom page, where
+         * the menu has the zoom row) and the lens shift of its shift page, the stock zoom_and_optical_shift screen of the
+         * X50 and TITAN trees; the RS30 trees put the screen displacement with the pan-tilt head there instead (zoom.move,
+         * MoveActivity), which moves the picture and the head, not a lens: no shift steps.
+         */
+        @Override public java.util.Set<String> lensMotors() {
+            ModelMenu m = ModelMenu.of(App.bootModel());
+            boolean zoom = !m.absent().contains(FeatureId.ZOOM);           // the family's row, absent on the MIRA line
+            java.util.Set<String> out = new java.util.LinkedHashSet<>();
+            out.add(org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS);
+            if (zoom) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM);
+            if (zoom && !m.has(FeatureId.ZOOM_MOVE)) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.SHIFT);
+            return out;
+        }
+
+        /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on LensActivity's (DirectLens). */
+        @Override public Result lensStep(String motor, String dir, int steps) {
+            if (org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS.equals(motor)) {
+                int d = org.lumen.menu.ProjectorFeatures.LensSteps.NEAR.equals(dir) ? Hal.FOCUS_NEAR
+                        : org.lumen.menu.ProjectorFeatures.LensSteps.FAR.equals(dir) ? Hal.FOCUS_FAR : -1;
+                if (d < 0) return Result.failed(null);
+                return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);
+            }
+            return LensActivity.direct(motor, dir, steps);
         }
 
         /**

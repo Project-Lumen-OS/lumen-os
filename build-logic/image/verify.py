@@ -833,7 +833,7 @@ class Verify:
         for rel in rels:
             for ln in self.lines_of(rel) or []:
                 k = ln.split("=", 1)[0]
-                if k.startswith("ro.lumen.ota.") or k in ("ro.z9x.ota.manifest_url", "persist.adb.tcp.port", "service.adb.tcp.port") \
+                if k.startswith("ro.lumen.ota.") or k in ("ro.lumen.ota.manifest_url", "persist.adb.tcp.port", "service.adb.tcp.port") \
                         or ln in ("ro.adb.secure=0",) or ln.startswith("persist.sys.usb.config=") and "adb" in ln:
                     self.bad.append(msg + ln)
 

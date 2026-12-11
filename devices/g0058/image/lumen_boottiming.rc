@@ -8,9 +8,9 @@
 #          /sys/class/pwm chips, every init.svc.* change (the vendor projector services gmpf_main, gmpfHw,
 #          trapezoidServer, midaemon, bootvideo...) and a few boot props, each with its uptime
 # It keeps the record in /dev/lumen_p6_timing (tmpfs) and copies it next to the USB-stick boot log
-# (z9x_earlylog: <stick>/lumen_os_diag_logs/early/boot_N/timing.txt) while that stick is mounted.
+# (lumen_earlylog: <stick>/lumen_os_diag_logs/early/boot_N/timing.txt) while that stick is mounted.
 # Read-only towards the system: no setprop, no service control, no write outside those two folders.
-# Started, not exec'd: init never waits. Domain u:r:su:s0 exists only on userdebug (like z9x_earlylog).
+# Started, not exec'd: init never waits. Domain u:r:su:s0 exists only on userdebug (like lumen_earlylog).
 on init
     start p6_timing_watch
 

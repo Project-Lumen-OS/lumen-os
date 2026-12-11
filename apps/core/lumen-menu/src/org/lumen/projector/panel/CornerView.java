@@ -18,6 +18,8 @@ import org.lumen.ui.theme.Theme;
  * ring on each corner (keystone_4_bk), the centre circle (320) with its cross (96), one corner mark per corner
  * (KeyStoneArrowBt: a 40 px dot, the arrows 48 px at 44 px from it) where only the chosen corner is in the accent colour
  * and shows the arrows of the directions the projector still accepts (stock arrow probes), and the keys at the bottom.
+ * Under the circle hint the step the arrows take (org.lumen.menu.KeystoneStep): "Step: standard" (stock) or, in the
+ * accent colour, "Step: 1 pixel"; the keys name hold OK, which switches it (keystone-fine-1211).
  * Our own drawing, no stock asset. The window is composed before the projector warps the picture, so the frame and the
  * marks move with the corners on the wall, as on stock. State only: the caller reads the projector and calls
  * {@link #show}.
@@ -32,10 +34,13 @@ public final class CornerView extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final TextPaint title, sub, keys;
-    private final String titleText, circleText, moveText, moreText;
+    private final String titleText, circleText, moveText, moreText, pixelKeyText, stepStandard, stepPixel;
+    private final TextPaint stepPaint;
     private final String[] names;
     private int corner;
     private boolean up, down, left, right;
+    /** The arrows move the corner by 1 pixel (KeystoneStep.pixel()), not the stock step. */
+    private boolean pixelSteps;
     /** The grey stock page; off while the screen's test chart shows under this view. */
     private boolean page = true;
 
@@ -48,6 +53,10 @@ public final class CornerView extends View {
         circleText = c.getString(R.string.lumen_corner_circle);
         moveText = c.getString(R.string.lumen_corner_keys_move);
         moreText = c.getString(R.string.lumen_corner_keys_more);
+        pixelKeyText = c.getString(R.string.lumen_corner_keys_pixel_ok);
+        stepStandard = c.getString(R.string.lumen_corner_step_standard);
+        stepPixel = c.getString(R.string.lumen_corner_step_pixel);
+        stepPaint = QpdStyle.text(c, Theme.Text.MENU_BODY, QpdStyle.ACCENT);
         names = new String[]{c.getString(R.string.lumen_corner_tl), c.getString(R.string.lumen_corner_tr),
                 c.getString(R.string.lumen_corner_br), c.getString(R.string.lumen_corner_bl)};
         line.setStyle(Paint.Style.STROKE);
@@ -62,6 +71,15 @@ public final class CornerView extends View {
         this.right = right;
         invalidate();
     }
+
+    /** The step the arrows take: 1 pixel ({@code true}) or the stock step; redraws. */
+    public void setPixelSteps(boolean on) {
+        pixelSteps = on;
+        invalidate();
+    }
+
+    /** The step line under the circle hint (what the screen reader and the tests read). */
+    public String stepText() { return pixelSteps ? stepPixel : stepStandard; }
 
     /** The chosen corner's name (what the screen reader and the tests read). */
     public String cornerName() { return names[corner]; }
@@ -101,7 +119,10 @@ public final class CornerView extends View {
         if (left) arrow(c, x - d, y, -1, 0, a);
         if (right) arrow(c, x + d, y, 1, 0, a);
         centred(c, titleText, title, w, 160 * s - title.ascent());
-        centred(c, circleText, sub, w, 160 * s - title.ascent() + 8 * s + title.descent() - sub.ascent());
+        float circleBase = 160 * s - title.ascent() + 8 * s + title.descent() - sub.ascent();
+        centred(c, circleText, sub, w, circleBase);
+        centred(c, stepText(), pixelSteps ? stepPaint : sub, w, circleBase + sub.descent() + 8 * s - sub.ascent());
+        centred(c, pixelKeyText, keys, w, b - 140 * s);
         centred(c, moveText, keys, w, b - 96 * s);
         centred(c, moreText, keys, w, b - 52 * s);
     }

@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Codice di associazione %1$s. Indirizzo %2$s</string>
     <string name="lumen_m_netapi_code_toast">Codice di associazione per il controllo di rete: %1$s</string>
     <string name="lumen_m_netapi_paired">Controllo di rete: %1$s associato</string>
+    <string name="lumen_m_netapi_paired_link">Controllo di rete: %1$s associato, il suo token funziona anche nei link</string>
 </resources>

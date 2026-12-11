@@ -360,7 +360,7 @@ final class HdmiInputs {
 
     /**
      * Lumen OS 1.0 (cec spec 3.1 HdmiWatcher): a CEC source became the active source while the projector
-     * is in its lamp-only standby. org.lumen.projector (CecPolicy: setting, night guard, storm limit, setup)
+     * is in its lamp-only standby. org.lumen.projector (CecPolicy: the two HDMI-CEC power switches, as stock)
      * decides; true = it is leaving standby for this device, so we may open its input. Main thread
      * (one binder call). A missing / failing projector app = false (never a wake).
      */

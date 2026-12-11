@@ -59,7 +59,7 @@ import org.lumen.projector.power.StandbyController;
  *    writes it; our first-run (LumenSetup Finisher) leaves it to this class. Written at every process start
  *    (so once per boot) and when anything changes it, only when it is not 0 already (Developer options
  *    "Stay awake" does not stick: the idle time is ours).
- * Every Secure / Global write runs on "z9x-lamp" and is idempotent; a ContentObserver re-applies the rules
+ * Every Secure / Global write runs on "lumen-lamp" and is idempotent; a ContentObserver re-applies the rules
  * when anything else changes these keys. If the dream cannot start or standby cannot be entered,
  * PowerManagerService's own sleep follows (PowerPolicy's sleep path: lamp off, no STR, power-off).
  */
@@ -156,14 +156,14 @@ public final class IdleOwner {
         return sTurnOffMs;
     }
 
-    /** Quick panel: screensaver on / off. z9x-lamp thread (DreamSettings). */
+    /** Quick panel: screensaver on / off. lumen-lamp thread (DreamSettings). */
     static void setUserOff(boolean off) {
         sUserOff = off;
         try { prefs().edit().putBoolean(K_USER_OFF, off).commit(); } catch (Throwable t) { Log.w(TAG, "save: " + t); }
         enforce(off ? "screensaver turned off" : "screensaver turned on", true);
     }
 
-    /** Quick panel: "Turn off after". z9x-lamp thread (DreamSettings). */
+    /** Quick panel: "Turn off after". lumen-lamp thread (DreamSettings). */
     static void setTurnOffMs(long ms) {
         if (ms <= 0) ms = LONGEST_TURN_OFF_MS;                  // no "never" (class comment)
         sTurnOffMs = ms;
@@ -172,7 +172,7 @@ public final class IdleOwner {
         Ui.main().post(IdleOwner::rearmIfDreaming);
     }
 
-    // =================================================================== Secure settings (z9x-lamp)
+    // =================================================================== Secure settings (lumen-lamp)
 
     private static SharedPreferences prefs() {
         return DreamLamp.prefs(sApp);
@@ -229,7 +229,7 @@ public final class IdleOwner {
     }
 
     /**
-     * z9x-lamp. Idempotent: writes only what differs. userAction: our own panel just changed
+     * lumen-lamp. Idempotent: writes only what differs. userAction: our own panel just changed
      * dream_user_off, so the components are not read as a choice made in TvSettings.
      */
     static synchronized void enforce(String why, boolean userAction) {

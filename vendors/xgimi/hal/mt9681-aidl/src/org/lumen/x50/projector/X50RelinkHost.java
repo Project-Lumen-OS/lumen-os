@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 /**
  * The X50 family's side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): GmTvManager 106 getSignalStatus
  * and 39 / 40 get / setEdidVersion with the two stock HDMI mode values (HdmiHal.EDID: Compatible 0, Enhanced 1), on
- * the "x50-hal" thread. The vendor binder is fetched per call (lumen-hal AidlTransport), so there is no connect event:
+ * the "lumen-hal" thread. The vendor binder is fetched per call (lumen-hal AidlTransport), so there is no connect event:
  * a flip left over by a crash is written back once at the process start. No lamp-only standby on this family (its
  * power key sleeps the projector, PowerManager says so). tvinput's ports from its provider (HdmiSource.readPorts).
  * Data and plumbing only.
@@ -36,7 +36,7 @@ final class X50RelinkHost implements RelinkHost {
 
     /**
      * The input source read of the stock HDMI audio keys (lumen-hdmi HdmiAudio): TV 4 getCurrentInputSource with a
-     * client of its own, on the keys' thread, never queued on "x50-hal".
+     * client of its own, on the keys' thread, never queued on "lumen-hal".
      */
     static org.lumen.hdmi.HdmiAudioKeys.Source audioSource() {
         return new Gmpf()::currentInputSource;

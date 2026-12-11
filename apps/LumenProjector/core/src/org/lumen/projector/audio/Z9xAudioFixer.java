@@ -28,7 +28,7 @@ import android.util.Log;
  *  - Stream mute is never persisted across a reboot (VolumeStreamState.mIsMuted starts false and
  *    readSettings() reads no mute), so any mute present right after boot is spurious.
  *
- * Feature gate: nothing is ever unmuted unless sys.z9x.feat == "1" (z9x_features.rc), so a
+ * Feature gate: nothing is ever unmuted unless sys.lumen.feat == "1" (z9x_features.rc), so a
  * kill-switch boot is v4-identical for audio too.
  *
  * Arming (lamp stock analysis: the v5 unmute was cleared only because it ran after boot_completed):
@@ -89,7 +89,7 @@ public final class Z9xAudioFixer {
             sArmed = true;
             Log.i(TAG, "late process start: rule 2 armed");
         }
-        HandlerThread t = new HandlerThread("z9x-audio");
+        HandlerThread t = new HandlerThread("lumen-audio");
         t.start();
         sHandler = new Handler(t.getLooper());
         BroadcastReceiver r = new BroadcastReceiver() {
@@ -169,7 +169,7 @@ public final class Z9xAudioFixer {
     /** Returns true if an unmute was sent. Runs on the worker thread. */
     static synchronized boolean heal(Context app, boolean scheduled) {
         if (!sArmed) return false;                         // before BOOT_COMPLETED + lamp
-        if (!"1".equals(prop("sys.z9x.feat"))) return false;  // kill-switch boot: v4-identical audio
+        if (!"1".equals(prop("sys.lumen.feat"))) return false;  // kill-switch boot: v4-identical audio
         AudioManager am = app.getSystemService(AudioManager.class);
         if (am == null) return false;
         boolean systemMuted = am.isStreamMute(AudioManager.STREAM_SYSTEM);

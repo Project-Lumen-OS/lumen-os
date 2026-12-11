@@ -62,7 +62,7 @@ rewritten for this start right away, so there is at most one per start. The next
 switch is off, then it is dropped) and adds the incident `boot unexpected_stop` with the time of the last sign of
 life, also when the clock went back after the power cut. The report (kind `boot`) holds `unexpected_stop.txt` in
 plain English (last sign of life, time after that start, app in front, input, screensaver, boot reasons),
-`previous_boot/` (logcat -L filtered the automatic way, pstore console, /proc/last_kmsg, z9x_diag) and the
+`previous_boot/` (logcat -L filtered the automatic way, pstore console, /proc/last_kmsg, lumen_diag) and the
 SYSTEM_BOOT and SYSTEM_LAST_KMSG records of this start even without a panic. The usual limits hold (one a day,
 consent).
 
@@ -77,7 +77,7 @@ Manual (`ReportCollector`, at most 5 MB): summary.txt (kind, model code, version
 uptime, boot reason, Lumen apps, memory, storage, displays, thermal state, network TYPE), props.txt (`PropFilter`:
 build, boot, display, Lumen and model keys, never serial, MAC, Wi-Fi, account, address or secret keys), logcat of the
 whole buffer (main, system, events) of the system and image apps (`LogcatFilter`), the crash buffer, the kernel log of
-this start (dmesg), the previous start (pstore, z9x_diag), update logs, DropBox records of 7 days, exit reasons,
+this start (dmesg), the previous start (pstore, lumen_diag), update logs, DropBox records of 7 days, exit reasons,
 hdmi.txt (`HdmiDump`: dumpsys hdmi_control with the last 250 CEC messages, the power status, System Audio and ARC;
 the CEC journal of the system log (`CecJournal`): every CEC message the framework sent or received since the system log
 buffer begins, a soundbar's power status questions every 2 s counted as one line per unchanged question and answer

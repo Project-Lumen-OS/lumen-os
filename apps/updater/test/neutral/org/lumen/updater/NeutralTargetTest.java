@@ -59,8 +59,8 @@ public final class NeutralTargetTest {
         eq("no gate property", InstallChecks.LUMEN_GATE, Ota.T.checks());
         image("hb", R + "z9x-hb/update-hb-nogms.json", "1001012", "lumen_ota");
         eq("lumen_ota", InstallChecks.LUMEN_GATE, Ota.T.checks());
-        image("x50", R + "x50/update-x50-test.json", "1001005", "z9x_ota");
-        eq("z9x_ota", InstallChecks.Z9X_GATE, Ota.T.checks());
+        image("x50", R + "x50/update-x50-test.json", "1001005", "lumen_ota_v1");
+        eq("lumen_ota_v1", InstallChecks.Z9X_GATE, Ota.T.checks());
         image("x50", R + "x50/update-x50-test.json", "1001005", "z9x");
         eq("a model name is no gate", InstallChecks.UNKNOWN, Ota.T.checks());
 
@@ -97,9 +97,9 @@ public final class NeutralTargetTest {
             eq(code + " beta off refuses test", "blk_channel(" + dev + "-test)", res(app(dev, dev + "-test", 1001006)));
             // the unit of 2026-11-13: Lumen in slot b, slot a's vbmeta stock (flags 0): no update, the guide step
             SystemProperties.VALUES.put("ro.boot.slot_suffix", "_b");
-            SystemProperties.VALUES.put("sys.z9x.vbmeta_other.flags", "0");
+            SystemProperties.VALUES.put("sys.lumen.vbmeta_other.flags", "0");
             eq(code + " stock vbmeta in slot a", "blk_vbmeta_title(A)", res(Preflight.vbmeta()));
-            SystemProperties.VALUES.put("sys.z9x.vbmeta_other.flags", "3");
+            SystemProperties.VALUES.put("sys.lumen.vbmeta_other.flags", "3");
             eq(code + " flags 3 in slot a", "ok", res(Preflight.vbmeta()));
             // the storage check (STORAGE) with the vendor facts of the X50 Ultra on 1.0.10-beta5 (2026-11-14): compressed
             // snapshots are what its payloads use, so the check goes on to the partition list (no build.prop here)

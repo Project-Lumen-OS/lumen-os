@@ -57,7 +57,7 @@ GOLDEN = os.path.join(G, "vendors/xgimi/modules/lumen-gmpf/test/wire/golden/g005
 # rename (each copy differs from the t1..t11 baseline only by that rename: org/lumen, org.lumen), and again for the
 # licence commit 912a62f13 (2026-11-26): each copy gained only the SPDX first line, without it the old pin holds
 BASELINE_SHA = {
-    "BootHandshake.java": "474695d3f31c53ab1bb152d627740401ea2b22ee5a11f88028884abf5db3cb34",
+    "BootHandshake.java": "45a29ee6ad09e756abe6cd6efb3fb5ed49756631303d73f69684b23f41f7b72d",
     "BootReceiver.java": "7f81755f732b451f16abf077819c97810bd6e821967ae10a95ab59fddb897acc",
     "App.java": "44ba9e63dafb24e08484277b9d1353749ecce849a6926b716988bfc5db3ad154",
 }

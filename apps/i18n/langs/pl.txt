@@ -1237,3 +1237,8 @@ store_action_check=Sprawdź aktualizacje
 store_by=Autor: %1$s
 store_required=Wymagany dla tego projektora
 store_built_in=Dostarczany z systemem
+
+@projector/strings_video.xml
+video_tip_title=Dostosuj ekran
+video_tip_desc=Podaj rozmiar i wzmocnienie ekranu, aby uzyskać najlepszy obraz
+video_tip_action=Naciśnij OK, aby ustawić ekran

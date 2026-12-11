@@ -124,6 +124,9 @@ final class HidlWire extends HidlCaller implements GmpfWire<Integer> {
         return send(k, q, RET_I32);
     }
 
+    /** no argument, hidl_string reply (the proxy's callback string): IGmpf2 getLightUsageInfo. */
+    @Override public String retString(Integer k) throws RemoteException { return send(k, request(), HwParcel::readString); }
+
     /** u8 argument, float reply: IGmpf 439 getTemperatureFromSensor (W=writeUint8 R=readFloat). */
     @Override public float u8RetF32(Integer k, int v) throws RemoteException {
         return send(k, q().withI8(v).p, HwParcel::readFloat);

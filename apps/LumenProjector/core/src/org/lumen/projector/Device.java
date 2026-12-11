@@ -76,7 +76,7 @@ public final class Device {
     }
 
     /**
-     * Eye protection can be offered: while the image's NUI fifo reader is up (z9x_nui, sys.z9x.nui=ready;
+     * Eye protection can be offered: while the image's NUI fifo reader is up (lumen_nui_fifo, sys.lumen.nui_fifo=ready;
      * stock parity 2026-10-21). The stock Play 6 supports it (stock analysis 4), IGmpf 152
      * is sent only with that reader, and on the Play 6 nothing unsupported is shown, not even disabled: without
      * the reader the quick panel builds no Eye protection tile or page and Lumen Home hides its tile

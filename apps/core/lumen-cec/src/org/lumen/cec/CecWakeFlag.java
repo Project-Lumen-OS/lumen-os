@@ -8,16 +8,18 @@ import java.util.List;
  * as stock does (plain Java, host-tested by test/wakeflag).
  *
  * <p>What the flag does on every XGIMI stock: the vendor HDMI-CEC HAL drops a received {@code <Standby>} before
- * Android while it is off ("Alice, turn off" does nothing), and the vendor arms the PM CEC wake source from it. Stock
- * writes it only from its two settings rows (newsettings SignalRepository): "turn on with an HDMI device" writes the
- * row's value (setDeviceAutoStart), "HDMI-CEC" off writes off (setCEC). The Lumen page keeps the wake row's value
- * while HDMI-CEC is off (the row is greyed), so the flag here is {@link #wanted}: on exactly when both rows are on,
- * written after every write of either row. Units that ran Lumen before this rule kept whatever value the vendor had,
- * so {@link #syncOnce} writes it once per unit. A real power off writes it off ({@link #holdOff}: no CEC cold start,
- * decision PLAN Q13) and the next start puts the rows' value back ({@link #release}). On a family whose own
- * HDMI-CEC page reads and writes the flag (the X50 line's stock sequences: there are no rows here to take it from), the
- * power off keeps the flag's value first and the next start writes that value back ({@link #holdOffKeeping},
- * {@link #releaseKept}).
+ * Android while it is off ("Alice, turn off" does nothing), and the vendor arms the PM CEC wake source from it
+ * (libporting PlatformSys::setCecWakeUp: bit 11 of the PM wakeup config, the kernel's cec0, the same switch as
+ * /sys/mtk_pm/wakeup_source/cec0). Stock writes it from its two settings rows (newsettings SignalRepository): "turn on
+ * with an HDMI device" writes the row's value (setDeviceAutoStart), "HDMI-CEC" off writes off (setCEC); its TV service
+ * keeps the value in its own database and writes it again at every start of the service. The Lumen page keeps the
+ * wake row's value while HDMI-CEC is off (the row is greyed), so the flag here is {@link #wanted}: on exactly when both
+ * rows are on, written after every write of either row and at every start of the projector app ({@link #atStart}: the
+ * vendor's stored value then follows the rows again even if a switch changed elsewhere). A real power off writes it
+ * off ({@link #holdOff}: no CEC cold start, decision PLAN Q13) and the next start puts the rows' value back
+ * ({@link #release}). On a family whose own HDMI-CEC page reads and writes the flag (the X50 line's stock sequences:
+ * there are no rows here to take it from), the power off keeps the flag's value first and the next start writes that
+ * value back ({@link #holdOffKeeping}, {@link #releaseKept}).
  */
 public final class CecWakeFlag {
     private CecWakeFlag() {}
@@ -29,14 +31,18 @@ public final class CecWakeFlag {
 
         /** Stock setCecWakeUp(on). */
         void write(boolean on) throws Exception;
+
+        /**
+         * Stock getWakeUpSource: the id of the PM wake source of the last resume (libporting PlatformSys
+         * getWakeupSource reads /sys/mtk_pm/wakeup_reason/id itself, no root here). Null = this family cannot tell.
+         */
+        default Integer wakeSource() throws Exception {
+            return null;
+        }
     }
 
-    /** Where the one-time sync and the power-off hold keep their marks (the app's prefs). */
+    /** Where the power-off hold keeps its marks (the app's prefs). */
     public interface Marks {
-        boolean synced();
-
-        void setSynced();
-
         /** Written off by a power off and not put back yet. */
         boolean held();
 
@@ -75,21 +81,14 @@ public final class CecWakeFlag {
     }
 
     /**
-     * Once per unit (the first start of this rule): the flag := {@link #wanted} of the rows as they are now (
-     * default ON, devices/_image/cec_defaults.tsv). A unit whose flag is still held off by a power off waits for its
-     * release. Retried at later calls until the write went through; after that never again (only the rows write it).
+     * Every start of the projector app: a flag held off by a power off gets the rows' value back ({@link #release}),
+     * otherwise the flag := {@link #wanted} of the rows as they are now. True when written; the caller retries a start
+     * that did not go through (vendor service not up yet).
      */
-    public static boolean syncOnce(Vendor v, Marks m, Boolean master, Boolean wake, List<String> log) {
-        if (v == null || m.synced() || m.held()) return false;
-        String before;
-        try {
-            before = v.read() ? "on" : "off";
-        } catch (Exception e) {
-            before = "unknown (" + e + ")";
-        }
-        if (!follow(v, master, wake, "one-time sync, was " + before, log)) return false;
-        m.setSynced();
-        return true;
+    public static boolean atStart(Vendor v, Marks m, Boolean master, Boolean wake, String why, List<String> log) {
+        if (v == null) return false;
+        if (m.held()) return release(v, m, master, wake, log);
+        return follow(v, master, wake, why, log);
     }
 
     /** A real power off: the flag off now (the vendor disarms the PM CEC wake), put back by {@link #release}. */

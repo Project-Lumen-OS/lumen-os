@@ -12,7 +12,7 @@ Checks (every failure is listed, exit 1 if any):
             and every APK inside it on a release key; all_signers.tsv: NO AOSP test certificate (and no
             unknown O=Android certificate) on any APK, APEX or APK inside an APEX; mac_permissions
             without test certificates; otacerts.zip = [ota, ota_next] release certificates
-  props     ro.z9x.keys=release; ro.z9x.build_id, ro.z9x.version_code (integer), ro.z9x.version;
+  props     ro.lumen.keys=release; ro.lumen.build_id, ro.lumen.version_code (integer), ro.lumen.version;
             ro.product.ab_ota_partitions exactly the OTA static set (vbmeta NOT in it);
             ro.build.type=userdebug and ro.build.tags=test-keys (C18, fingerprint unchanged);
             effective ro.adb.secure=1 and persist.sys.usb.config without adb (USB debugging off after a
@@ -22,16 +22,16 @@ Checks (every failure is listed, exit 1 if any):
             sysconfig initial-package-state org.lumen.updater stopped="false"
   ota       (unless --no-ota-plumbing) the OTA init files of release/ota/image are in the tar, byte-identical
   uires     (1.0.1) lumen_uires.sh and the replaced init.lineage.atv.scaling.rc byte-identical to
-            devices/g0082/image/z9x_uires; effective ro.surface_flinger.max_graphics_width/height 3840/2160;
+            devices/g0082/image/lumen_uires; effective ro.surface_flinger.max_graphics_width/height 3840/2160;
             ro.config.size_override, vendor.display-size and vendor.mstar.resize.framebuffer set once
             by that rc and by no build.prop or other init file; effective ro.config.density_override is
             the one value of every image (devices/_image/first_start_prop.txt, product build.prop) and
             no init file sets it;
-            ro.z9x.build_id = lumen-<ro.z9x.version>-<yyyymmdd>[suffix]. 20261009c (4K default, the OSD
+            ro.lumen.build_id = lumen-<ro.lumen.version>-<yyyymmdd>[suffix]. 20261009c (4K default, the OSD
             region by a RAM copy of the panel ini bound read-only at 'on fs'): the exec of
             'lumen_uires.sh fs' is in 'on fs' of the PRODUCT rc (init's parse order puts it after the
             vendor's tvconfig mount and before the MI daemon) and in no other init file; no other init
-            file or script of ours (system/etc/z9x, system/etc/xgimi) touches /vendor/tvconfig; no
+            file or script of ours (system/etc/lumen, system/etc/xgimi) touches /vendor/tvconfig; no
             XGIMI config in the image (no .ini member, nothing under vendor/ or system/vendor/, no
             tvconfig path)
   blobs     public: no MediaTek/XGIMI file (by sha256 over EVERY member, and by path), the codec
@@ -40,17 +40,17 @@ Checks (every failure is listed, exit 1 if any):
             byte-identical to release/ota/image (release/ota/image/README.md section 2), every allow-list hash a known
             MTK_SHA entry, no init file or script of ours using a dropped file; private (your own
             image): MTK codec libs allowed, reported
-  gapps     public (both editions): the boot side of the user's Google services add-on (z9x_gapps.sh 0755,
-            z9x_gapps.rc, gapps_allow.txt, the sysconfig layer system/etc/z9x/gapps/sysconfig/z9x-gapps.xml,
+  gapps     public (both editions): the boot side of the user's Google services add-on (lumen_gapps_addon.sh 0755,
+            lumen_gapps_addon.rc, gapps_allow.txt, the sysconfig layer system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml,
             release/ota/image/README.md section 2b) byte-identical to release/ota/image, root, system_file; the allow-list passes
             release/ota/gapps_allow.py (only zips the add-on may take, only files the no-Google edition leaves
             out). It holds hashes and paths, never a Google file; the sysconfig layer sits outside every
-            sysconfig directory, so SystemConfig reads it only through z9x_gapps.sh's overlay. z9x_gapps.sh is
+            sysconfig directory, so SystemConfig reads it only through lumen_gapps_addon.sh's overlay. lumen_gapps_addon.sh is
             the one script that may set ro.com.google.gmsversion (edition check (d) reads init files only)
-  variant   public: ro.z9x.variant=public, build id suffix ending in 'p'; private: no ro.z9x.variant=public,
-            build id suffix not ending in 'p'; the exact ro.z9x.ota.manifest_url of the edition
-            (update-stable.json, update-public.json, update-public-nogms.json); --gms 0: ro.z9x.gms=0, public
-            only, suffix 'np'; --gms 1: no ro.z9x.gms line, no 'n' before the variant letter (docs/ota.md
+  variant   public: ro.lumen.variant=public, build id suffix ending in 'p'; private: no ro.lumen.variant=public,
+            build id suffix not ending in 'p'; the exact ro.lumen.ota.manifest_url of the edition
+            (update-stable.json, update-public.json, update-public-nogms.json); --gms 0: ro.lumen.gms=0, public
+            only, suffix 'np'; --gms 1: no ro.lumen.gms line, no 'n' before the variant letter (docs/ota.md
             "Variants": a delta never crosses variants or editions, each reads its own manifest)
   edition   --gms 0 (Lumen OS without Google): every APK and APK inside an
             APEX signed by a Lumen release key (all_signers.tsv of the keys step: no Google, presigned or
@@ -84,7 +84,7 @@ AB_OTA = "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_syst
 # MediaTek / XGIMI binaries that must never be in a public image (public sha256 values only)
 MTK_SHA = {
     # MediaTek VNDK libstagefright_foundation (stock VNDK APEX; the vendor audio HAL needs it) and XGIMI's
-    # audio policy: stock original and the Lumen copy without XGIMI's enums (public images: z9x_blobs)
+    # audio policy: stock original and the Lumen copy without XGIMI's enums (public images: lumen_blobs)
     "d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727": "apex/com.android.vndk.v34/lib/libstagefright_foundation.so (MediaTek)",
     "8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c": "apex/com.android.vndk.v34/lib64/libstagefright_foundation.so (MediaTek)",
     "19b9d27d55ddef1408094b2ea7d09d0b73462aac992ed42ce89512797f312cbe": "vendor/etc/audio_policy_configuration.xml (XGIMI)",
@@ -112,21 +112,21 @@ NEVER_PUBLIC = [
 ]
 # public images (release/ota/image/README.md section 2): release/ota/image/<file> -> image path, byte-identical
 PUBLIC_FILES = {
-    "lumen_blobs.sh": "system/etc/z9x/lumen_blobs.sh",
+    "lumen_blobs.sh": "system/etc/lumen/lumen_blobs.sh",
     "lumen_blobs.rc": "system/etc/init/lumen_blobs.rc",
-    "blobs.conf": "system/etc/z9x/blobs.conf",
-    "blobs_allow.txt": "system/etc/z9x/blobs_allow.txt",
+    "blobs.conf": "system/etc/lumen/blobs.conf",
+    "blobs_allow.txt": "system/etc/lumen/blobs_allow.txt",
     "lumen_compat.rc": "system/etc/init/xgimi_compat.rc",
 }
-PUBLIC_MODES = {"system/etc/z9x/lumen_blobs.sh": 0o755}
+PUBLIC_MODES = {"system/etc/lumen/lumen_blobs.sh": 0o755}
 # public images, both editions (release/ota/image/README.md section 2b): the boot side of the Google services add-on
 GAPPS_FILES = {
-    "z9x_gapps.sh": "system/etc/z9x/z9x_gapps.sh",
-    "z9x_gapps.rc": "system/etc/init/z9x_gapps.rc",
-    "gapps_allow.txt": "system/etc/z9x/gapps_allow.txt",
-    "z9x-gapps-sysconfig.xml": "system/etc/z9x/gapps/sysconfig/z9x-gapps.xml",
+    "lumen_gapps_addon.sh": "system/etc/lumen/lumen_gapps_addon.sh",
+    "lumen_gapps_addon.rc": "system/etc/init/lumen_gapps_addon.rc",
+    "gapps_allow.txt": "system/etc/lumen/gapps_allow.txt",
+    "lumen-gapps-addon-sysconfig.xml": "system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml",
 }
-GAPPS_MODES = {"system/etc/z9x/z9x_gapps.sh": 0o755}
+GAPPS_MODES = {"system/etc/lumen/lumen_gapps_addon.sh": 0o755}
 # the update channel: the fixed pre-release tag z9x (since 1.0.8; images up to 1.0.7 read releases/latest/download)
 MANIFEST_BASE = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x"
 # Lumen OS without Google (GMS=0): the Google members a no-Google image must not carry (one list for
@@ -149,17 +149,17 @@ UPDATER = "system/app/Z9xUpdater/Z9xUpdater.apk"
 # release/ota/image/<file> -> image path (release/ota/image/README.md)
 OTA_FILES = {
     "lumen_ota_v1.rc": "system/etc/init/lumen_ota_v1.rc",
-    "lumen_ota_v1.sh": "system/etc/z9x/lumen_ota_v1.sh",
+    "lumen_ota_v1.sh": "system/etc/lumen/lumen_ota_v1.sh",
     "update_verifier.rc": "system/etc/init/update_verifier.rc",
     # 1.0.1 boot rescue
     "lumen_rescue.rc": "system/etc/init/lumen_rescue.rc",
-    "lumen_rescue.sh": "system/etc/z9x/lumen_rescue.sh",
+    "lumen_rescue.sh": "system/etc/lumen/lumen_rescue.sh",
 }
-# 1.0.1 UI resolution (devices/g0082/image/z9x_uires/README.md): devices/g0082/image/z9x_uires/<file> -> image path. The rc
+# 1.0.1 UI resolution (devices/g0082/image/lumen_uires/README.md): devices/g0082/image/lumen_uires/<file> -> image path. The rc
 # replaces LineageOS's file of that path and is the only place that sets the mode props.
-UIRES = os.path.join(GSI, "devices", "g0082", "image", "z9x_uires")
+UIRES = os.path.join(GSI, "devices", "g0082", "image", "lumen_uires")
 UIRES_FILES = {
-    "lumen_uires.sh": "system/etc/z9x/lumen_uires.sh",
+    "lumen_uires.sh": "system/etc/lumen/lumen_uires.sh",
     "init.lineage.atv.scaling.rc": "system/product/etc/init/init.lineage.atv.scaling.rc",
 }
 # set by the uires rc only (ro.config.* can be set once; a build.prop line would beat the rc's choice)
@@ -179,8 +179,8 @@ def first_start_density():
         return None
 INIT_DIRS = ("system/etc/init/", "system/product/etc/init/", "system/system_ext/etc/init/")
 # our scripts (lumen_uires.sh is the only one that may touch /vendor/tvconfig)
-SCRIPT_DIRS = ("system/etc/z9x/", "system/etc/xgimi/")
-UIRES_EXEC = "exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_uires.sh fs"
+SCRIPT_DIRS = ("system/etc/lumen/", "system/etc/xgimi/")
+UIRES_EXEC = "exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_uires.sh fs"
 
 
 def load_nogms_list(path=NOGMS_LIST):
@@ -278,24 +278,24 @@ def check_variant(variant, gms, p):
     """Runtime marks of the variant and the edition: the updater reads its own manifest, a delta never
     crosses variants or editions."""
     errs = []
-    bid = p.get("ro.z9x.build_id", "")
+    bid = p.get("ro.lumen.build_id", "")
     if variant == "public":
-        if p.get("ro.z9x.variant") != "public":
-            errs.append(f"variant: ro.z9x.variant={p.get('ro.z9x.variant')!r}, expected 'public'")
-    elif "ro.z9x.variant" in p:
-        errs.append(f"variant: a private image says ro.z9x.variant={p['ro.z9x.variant']!r}")
+        if p.get("ro.lumen.variant") != "public":
+            errs.append(f"variant: ro.lumen.variant={p.get('ro.lumen.variant')!r}, expected 'public'")
+    elif "ro.lumen.variant" in p:
+        errs.append(f"variant: a private image says ro.lumen.variant={p['ro.lumen.variant']!r}")
     if gms == "0" and variant != "public":
         errs.append("variant: the no-Google edition is a public image only (--gms 0 needs --variant public)")
     want = f"{MANIFEST_BASE}/update-{'public' if variant == 'public' else 'stable'}{'-nogms' if gms == '0' else ''}.json"
-    if p.get("ro.z9x.ota.manifest_url") != want:
-        errs.append(f"variant: ro.z9x.ota.manifest_url={p.get('ro.z9x.ota.manifest_url')!r}, expected {want!r}")
-    if gms == "0" and p.get("ro.z9x.gms") != "0":
-        errs.append(f"variant: ro.z9x.gms={p.get('ro.z9x.gms')!r}, expected '0' (no-Google edition)")
-    if gms == "1" and "ro.z9x.gms" in p:
-        errs.append(f"variant: the Google edition sets ro.z9x.gms={p['ro.z9x.gms']!r} (only GMS=0 images have the line)")
+    if p.get("ro.lumen.ota.manifest_url") != want:
+        errs.append(f"variant: ro.lumen.ota.manifest_url={p.get('ro.lumen.ota.manifest_url')!r}, expected {want!r}")
+    if gms == "0" and p.get("ro.lumen.gms") != "0":
+        errs.append(f"variant: ro.lumen.gms={p.get('ro.lumen.gms')!r}, expected '0' (no-Google edition)")
+    if gms == "1" and "ro.lumen.gms" in p:
+        errs.append(f"variant: the Google edition sets ro.lumen.gms={p['ro.lumen.gms']!r} (only GMS=0 images have the line)")
     errs += suffix_errors(bid, variant, gms)
-    print(f"  ro.z9x.variant={p.get('ro.z9x.variant')} ro.z9x.gms={p.get('ro.z9x.gms')} "
-          f"manifest={p.get('ro.z9x.ota.manifest_url')} build_id={bid}")
+    print(f"  ro.lumen.variant={p.get('ro.lumen.variant')} ro.lumen.gms={p.get('ro.lumen.gms')} "
+          f"manifest={p.get('ro.lumen.ota.manifest_url')} build_id={bid}")
     return errs
 
 
@@ -375,7 +375,7 @@ def check_nogms(rd, sha, data, p, signers_tsv=None, nogms=None):
 
 def check_public_blobs(sha, size, data, meta):
     """A public image: no MediaTek / XGIMI file (by hash over every member and by path), 0-byte Codec2
-    placeholders, the z9x_blobs pieces byte-identical to release/ota/image (release/ota/image/README.md section 2)."""
+    placeholders, the lumen_blobs pieces byte-identical to release/ota/image (release/ota/image/README.md section 2)."""
     errs = []
     for n, h in sorted(sha.items()):
         if h in MTK_SHA:
@@ -444,8 +444,8 @@ def check_gapps_addon(sha, data, meta, ota_image=None):
         import gapps_allow  # noqa: E402
         errs += [f"gapps: gapps_allow.txt: {e}" for e in gapps_allow.check(allow)]
     for n in sha:
-        if n.startswith("system/etc/z9x/gapps/") and n != GAPPS_FILES["z9x-gapps-sysconfig.xml"]:
-            errs.append(f"gapps: {n}: only the sysconfig layer lives under system/etc/z9x/gapps")
+        if n.startswith("system/etc/lumen/gapps/") and n != GAPPS_FILES["lumen-gapps-addon-sysconfig.xml"]:
+            errs.append(f"gapps: {n}: only the sysconfig layer lives under system/etc/lumen/gapps")
     return errs
 
 
@@ -486,7 +486,7 @@ def main():
             p.update(props_of(data[f]))
         else:
             errs.append(f"props: {f} missing")
-    need = {"ro.z9x.keys": "release", "ro.product.ab_ota_partitions": AB_OTA,
+    need = {"ro.lumen.keys": "release", "ro.product.ab_ota_partitions": AB_OTA,
             "ro.build.type": "userdebug", "ro.build.tags": "test-keys", "ro.adb.secure": "1"}
     for k, v in need.items():
         if p.get(k) != v:
@@ -502,34 +502,34 @@ def main():
         errs.append("props: vbmeta must never be in ro.product.ab_ota_partitions")
     if p.get("ro.vendor.build.ab_ota_partitions"):
         errs.append("props: ro.vendor.build.ab_ota_partitions must not be set by the system image")
-    for k in ("ro.z9x.build_id", "ro.z9x.version"):
+    for k in ("ro.lumen.build_id", "ro.lumen.version"):
         if not p.get(k):
             errs.append(f"props: {k} missing")
     # lumen-<version>-<yyyymmdd>[suffix] (BUILD_ID_SUFFIX: 1-4 of [a-z0-9], a letter first)
-    if p.get("ro.z9x.version") and not re.fullmatch(r"lumen-%s-\d{8}([a-z][a-z0-9]{0,3})?" % re.escape(p["ro.z9x.version"]),
-                                                    p.get("ro.z9x.build_id", "")):
-        errs.append(f"props: ro.z9x.build_id={p.get('ro.z9x.build_id')!r} is not lumen-{p['ro.z9x.version']}-<yyyymmdd>[suffix]")
-    if not re.fullmatch(r"\d+", p.get("ro.z9x.version_code", "")):
-        errs.append(f"props: ro.z9x.version_code={p.get('ro.z9x.version_code')!r} is not an integer")
+    if p.get("ro.lumen.version") and not re.fullmatch(r"lumen-%s-\d{8}([a-z][a-z0-9]{0,3})?" % re.escape(p["ro.lumen.version"]),
+                                                    p.get("ro.lumen.build_id", "")):
+        errs.append(f"props: ro.lumen.build_id={p.get('ro.lumen.build_id')!r} is not lumen-{p['ro.lumen.version']}-<yyyymmdd>[suffix]")
+    if not re.fullmatch(r"\d+", p.get("ro.lumen.version_code", "")):
+        errs.append(f"props: ro.lumen.version_code={p.get('ro.lumen.version_code')!r} is not an integer")
     # UI resolution: SurfaceFlinger's cap is the panel (the vendor's 1920x1080 is overridden by the product
     # build.prop, read last); the mode props are never in a build.prop
     for k, v in (("ro.surface_flinger.max_graphics_width", "3840"), ("ro.surface_flinger.max_graphics_height", "2160")):
         if p.get(k) != v:
-            errs.append(f"props: effective {k}={p.get(k)!r}, expected {v!r} (devices/g0082/image/z9x_uires/product_prop.txt)")
+            errs.append(f"props: effective {k}={p.get(k)!r}, expected {v!r} (devices/g0082/image/lumen_uires/product_prop.txt)")
     density = first_start_density()
     if density is None or p.get(DENSITY_PROP) != density:
         errs.append(f"props: effective {DENSITY_PROP}={p.get(DENSITY_PROP)!r}, expected {density!r} "
                     "(devices/_image/first_start_prop.txt)")
-    if p.get("ro.z9x.uires.allow") not in ("0", "1"):
-        errs.append(f"props: ro.z9x.uires.allow={p.get('ro.z9x.uires.allow')!r}, expected 1 (or the kill switch 0)")
+    if p.get("ro.lumen.uires.allow") not in ("0", "1"):
+        errs.append(f"props: ro.lumen.uires.allow={p.get('ro.lumen.uires.allow')!r}, expected 1 (or the kill switch 0)")
     for f in PROP_FILES:
         for k in UIRES_MODE_PROPS:
             if k in props_of(data.get(f, b"")):
                 errs.append(f"props: {f} sets {k} (only {UIRES_FILES['init.lineage.atv.scaling.rc']} may)")
-    print("  " + " ".join(f"{k}={p.get(k)}" for k in ("ro.z9x.version", "ro.z9x.version_code", "ro.z9x.build_id", "ro.z9x.keys",
+    print("  " + " ".join(f"{k}={p.get(k)}" for k in ("ro.lumen.version", "ro.lumen.version_code", "ro.lumen.build_id", "ro.lumen.keys",
                                                      "ro.adb.secure", "persist.sys.usb.config")))
     print("  " + " ".join(f"{k}={p.get(k)}" for k in ("ro.surface_flinger.max_graphics_width",
-                                                     "ro.surface_flinger.max_graphics_height", "ro.z9x.uires.allow")))
+                                                     "ro.surface_flinger.max_graphics_height", "ro.lumen.uires.allow")))
     if a.base:
         _, _, bdata = read_members(a.base, set(PROP_FILES))
         bp = {}
@@ -574,17 +574,17 @@ def main():
             elif os.path.exists(s) and hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
                 errs.append(f"ota: {dst} differs from release/ota/image/{src}")
 
-    # ---- UI resolution (1.0.1): both members byte-identical to devices/g0082/image/z9x_uires; no other init file
+    # ---- UI resolution (1.0.1): both members byte-identical to devices/g0082/image/lumen_uires; no other init file
     # sets a mode prop (the uires rc sets them once, 'on fs')
     print("== ui resolution")
     for src, dst in UIRES_FILES.items():
         s = os.path.join(UIRES, src)
         if dst not in sha:
-            errs.append(f"uires: {dst} missing (devices/g0082/image/z9x_uires/README.md)")
+            errs.append(f"uires: {dst} missing (devices/g0082/image/lumen_uires/README.md)")
         elif not os.path.exists(s):
             errs.append(f"uires: no {s} to compare {dst} with")
         elif hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
-            errs.append(f"uires: {dst} differs from devices/g0082/image/z9x_uires/{src}")
+            errs.append(f"uires: {dst} differs from devices/g0082/image/lumen_uires/{src}")
     rc = UIRES_FILES["init.lineage.atv.scaling.rc"]
     for n in sorted(data):
         if not n.startswith(INIT_DIRS) or n == rc:

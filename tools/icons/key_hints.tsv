@@ -2,7 +2,7 @@
 # shared icon set (apps/core/lumen-icons: IconText.keys, KeyHintView, Notify and Row draw keyed text). check_glyphs.py
 # accepts a key arrow in a string only for a name listed here, and only while the file still holds the anchor text.
 # name	file that draws it	anchor text in that file
-manual_focus_panel	apps/LumenProjector/core/src/org/lumen/projector/ManualFocusActivity.java	hint = new KeyHintView(this);
+manual_focus_panel	apps/LumenProjector/core/src/org/lumen/projector/ManualFocusWindow.java	hint = new KeyHintView(c);
 eq_hint_select	apps/core/lumen-menu/src/org/lumen/projector/ui/EqBandsRow.java	hintIdle = idle == null ? "" : IconText.keys(getContext(), idle);
 eq_hint_adjust	apps/core/lumen-menu/src/org/lumen/projector/ui/EqBandsRow.java	hintEdit = edit == null ? "" : IconText.keys(getContext(), edit);
 lumen_m_panel_boost_press_again	apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java	host.note(IconText.keys(app, s(dir > 0 ? R.string.lumen_m_panel_boost_press_again

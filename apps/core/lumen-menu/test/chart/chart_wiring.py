@@ -22,9 +22,10 @@ def read(p):
 
 CORE = "apps/LumenProjector/core/src/org/lumen/projector/"
 X50 = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/"
-for name, p, key in (("core manual focus", CORE + "ManualFocusActivity.java", "ev"), ("X50 manual focus", X50 + "FocusActivity.java", "e")):
+for name, p, key, ctx in (("core manual focus", CORE + "ManualFocusWindow.java", "ev", "app"),
+                          ("X50 manual focus", X50 + "FocusActivity.java", "e", "this")):
     s = read(p)
-    ok(name + ": style from the model profile", "FocusChart.style(MenuController.profile(this))" in s)
+    ok(name + ": style from the model profile", "FocusChart.style(MenuController.profile(%s))" % ctx in s)
     ok(name + ": chart shown at open only where stock has one", "chart.setVisibility(FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE)" in s)
     ok(name + ": OK keys toggle", all(k in s for k in ("case KeyEvent.KEYCODE_DPAD_CENTER:", "case KeyEvent.KEYCODE_ENTER:", "case KeyEvent.KEYCODE_NUMPAD_ENTER:")))
     ok(name + ": at the first DOWN only", key + ".getRepeatCount() == 0 && chart != null" in s)

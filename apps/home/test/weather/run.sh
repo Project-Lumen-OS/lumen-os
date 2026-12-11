@@ -10,13 +10,28 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/src/org/lumen/home/weather/CitySearch.java" "$HERE/test/weather/CitySearchTest.java" \
-  "$HERE/test/weather/CitySearchLive.java"
+  "$HERE/test/weather/CitySearchLive.java" \
+  "$HERE/src/org/lumen/home/weather/WeatherDue.java" "$HERE/test/weather/WeatherDueTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.home.weather.CitySearchTest
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.home.weather.WeatherDueTest
 python3 - "$HERE" <<'EOF'
 import re, sys
 w = open(sys.argv[1] + "/src/org/lumen/home/weather/Weather.java", encoding="utf-8").read()
 bad = 0
+h = open(sys.argv[1] + "/src/org/lumen/home/HomeActivity.java", encoding="utf-8").read()
+for rx in [
+    # the minute tick of a shown Home asks for a reading when WeatherDue says so (a wake with Home on screen)
+    r"if \(mStarted && mApp\.gate\(\)\.unlocked\(\) && mApp\.prefs\(\)\.weatherOn\(\)\n\s+&& WeatherDue\.tick\(Weather\.forecastTime\(this\), System\.currentTimeMillis\(\)\)\) \{\n\s+refreshWeather\(false\);",
+    r"if \(Intent\.ACTION_SCREEN_ON\.equals\(i\.getAction\(\)\)\) Weather\.clearPause\(\);",
+    r"tf\.addAction\(Intent\.ACTION_SCREEN_ON\);",
+    r"loadSoon\(true\);\n\s+Weather\.clearPause\(\);\n\s+refreshWeather\(false\);",
+]:
+    if not re.search(rx, h):
+        print("FAIL HomeActivity weather wiring: " + rx)
+        bad += 1
 need = [
+    r"private static final long FC_MAX_AGE = WeatherDue\.FC_MAX_AGE;",
+    r"public static void clearPause\(\) \{\n        sFailedAt = 0;",
     r"for \(String\[\] s : CitySearch\.queries\(q, lang\)\) \{",
     r"String\[\] more = CitySearch\.needsMore\(people\) \? CitySearch\.transliterated\(q, lang\) : null;",
     r"if \(more != null\) found\.add\(searchOne\(more\[0\], more\[1\], count\)\);",

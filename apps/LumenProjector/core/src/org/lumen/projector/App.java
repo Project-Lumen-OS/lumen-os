@@ -31,7 +31,7 @@ import org.lumen.projector.panel.QuickPanel;
  * and names no vendor. Each install is isolated: one failing module never
  * stops the others.
  */
-public final class App extends Application {
+public final class App extends Application implements org.lumen.about.AboutHost {
 
     private static final String TAG = "LumenProjector";
 
@@ -41,9 +41,17 @@ public final class App extends Application {
     /** Locales at the last onCreate / configuration change (main thread). */
     private LocaleList mLocales;
 
+    /** The About FPGA row's light engine line (lumen-about AboutHost): no such HAL read on these families. */
+    @Override public String dlpImageLine() { return null; }
+
+    /** The About projector hours and light source hours (lumen-about AboutHost): the family's HAL reads. */
+    @Override public org.lumen.about.UsageHours usageHours() { return Family.usageHours(this); }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        // first: the preferences files of images before the round 2 rename move to their names (LegacyPrefs)
+        org.lumen.system.LegacyPrefs.migrate(this);
         try { mLocales = getResources().getConfiguration().getLocales(); } catch (Throwable ignored) { }
         try { Ui.main(); } catch (Throwable t) { Log.e(TAG, "Ui.main", t); }
         try { Family.init(this, UnitModel.read(this)); } catch (Throwable t) { Log.e(TAG, "family init", t); }

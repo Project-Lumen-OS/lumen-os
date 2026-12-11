@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Regola finché il cerchio al centro non è rotondo</string>
     <string name="lumen_corner_keys_more">Tasto ingranaggio: immagine di prova · Tieni premuto il tasto ingranaggio: ripristina · Indietro: fatto</string>
+    <string name="lumen_corner_step_standard">Passo: standard</string>
+    <string name="lumen_corner_step_pixel">Passo: 1 pixel</string>
+    <string name="lumen_corner_keys_pixel_ok">Tieni premuto OK: passi di 1 pixel sì / no</string>
+    <string name="lumen_corner_keys_pixel_gear">Tieni premuto il tasto ingranaggio: passi di 1 pixel sì / no</string>
 </resources>

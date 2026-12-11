@@ -10,7 +10,7 @@
 # A request that comes while one runs is served by the running script before it exits (init does not start a running
 # oneshot twice).
 # Labels: the service runs in u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_hdmirx,
-# z9x_bootinfo, lumen_dsu_install); sys.lumen.* is system_prop (sys.*); the images run permissive, so the app's read of
+# lumen_bootinfo, lumen_dsu_install); sys.lumen.* is system_prop (sys.*); the images run permissive, so the app's read of
 # /dev/lumen_report is not refused.
 #
 # CEC messages in the system log (the report's CEC journal, CecJournal in hdmi.txt): the framework's HdmiLogger prints

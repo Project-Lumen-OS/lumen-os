@@ -96,6 +96,10 @@
     <key keyCode="KEYCODE_TV_SATELLITE" component="org.lumen.projector/.KeyReceiver" />
     <key keyCode="KEYCODE_TV_SATELLITE_BS" component="org.lumen.projector/.KeyReceiver" />
     <key keyCode="KEYCODE_TV_SATELLITE_CS" component="org.lumen.projector/.KeyReceiver" />
+    <!-- The remote's low battery report (BT 88 = HID F12 right after a key release, IR 81), not a key: stock maps it
+         RC_LOW_BATTERY / IR_LOW_BATTERY or leaves it KEYCODE_UNKNOWN, and its window manager consumes both before any
+         app. As a global key it never reaches the window in front either; KeyReceiver drops it. -->
+    <key keyCode="KEYCODE_TV_DATA_SERVICE" component="org.lumen.projector/.KeyReceiver" />
 
     <!-- ===== v6.2 own power key (module power) ===== -->
     <!-- The BT remote power button (BT scancode 113; other BT remotes c081/af02: 116) is

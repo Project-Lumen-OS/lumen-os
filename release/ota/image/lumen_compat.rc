@@ -5,8 +5,8 @@
 # Lumen OS PUBLIC images (tools/lumen_v1.sh VARIANT=public, tools/ota/image/HANDOFF.md section 2): this
 # file replaces the base's /system/etc/init/xgimi_compat.rc. A public image carries no MediaTek / XGIMI
 # file, so fixes 2 and 3 of the private image are done by lumen_blobs.sh (lumen_blobs.rc, same trigger,
-# later in init's parse order, before 'on boot') with the user's own copies from z9x_blobs_<slot>,
-# lines with bind= in /system/etc/z9x/blobs_allow.txt, and only when the copy matches its sha256:
+# later in init's parse order, before 'on boot') with the user's own copies from lumen_blobs_<slot>,
+# lines with bind= in /system/etc/lumen/blobs_allow.txt, and only when the copy matches its sha256:
 #   2) the audio policy without XGIMI's enums over /vendor/etc/audio_policy_configuration.xml,
 #   3) MediaTek's VNDK libstagefright_foundation (lib, lib64) over /apex/com.android.vndk.v34, which
 #      the vendor audio HAL (audio.primary.mt5877.so) needs for its primary module.

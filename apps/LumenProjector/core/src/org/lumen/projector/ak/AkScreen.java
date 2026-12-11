@@ -48,7 +48,7 @@ import java.nio.charset.StandardCharsets;
  *
  * The vendor AK state machine (libxgimi AK_Process::uiAkDisplayMode @0x6ae8a0) sends a focusEvent
  * per step and then waits up to 5 s for IGmpf 146 uiAkDisplay(type). Each ack here is sent on the
- * "z9x-ak" thread for exactly the type just rendered, and only while that step is still current
+ * "lumen-ak" thread for exactly the type just rendered, and only while that step is still current
  * (a token per event; stale animation ends never ack).
  *
  * | event | value         | UI (stock timings)                                         | ack          |
@@ -89,7 +89,7 @@ import java.nio.charset.StandardCharsets;
  *    silence) shows again; 105 / 110 / 114 end the run. Until then {@link #isActive} stays true (the
  *    vendor still drives its TOF AF, zoom motor and CorrectKeystone without UI), so no AF / focus /
  *    keystone / panel path starts on top of it; the keys of the app below work again at once.
- *  - Main-thread hang watchdog while the overlay is up ("z9x-akhang"): every second it posts a ping
+ *  - Main-thread hang watchdog while the overlay is up ("lumen-akhang"): every second it posts a ping
  *    to the main looper; one unanswered for more than {@value #HANG_MS} ms logs the main thread's
  *    stack and kills this (persistent) process, which the system restarts at once; the overlay window
  *    goes with it. It watches only our main thread, never the vendor: between AK events (several
@@ -138,7 +138,7 @@ public final class AkScreen {
 
     private static Context sApp;
     private static SafeHandler sMain;
-    private static SafeHandler sGen;                 // "z9x-akgen": config read + bitmap render
+    private static SafeHandler sGen;                 // "lumen-akgen": config read + bitmap render
     private static AkHost sHost;
     private static volatile AkPatternSpec sSpec;
     private static volatile Bitmap sBitmap;
@@ -171,7 +171,7 @@ public final class AkScreen {
     private static volatile boolean sUserHidden;
     private static volatile long sLastAkEventAt;         // uptime of the last AK UI event (105..118)
 
-    // main-thread hang watchdog ("z9x-akhang"; see the class comment)
+    // main-thread hang watchdog ("lumen-akhang"; see the class comment)
     private static SafeHandler sHang;
     private static volatile boolean sHangArmed;
     private static volatile long sPingAt;                // uptime of the unanswered ping, 0 = answered
@@ -202,7 +202,7 @@ public final class AkScreen {
         sHost = host;
         sMain = Ui.main();
         AkNotices.install(sApp);
-        sGen = SafeHandler.newThread("z9x-akgen");
+        sGen = SafeHandler.newThread("lumen-akgen");
         if (!host.boards()) sGen.post(AkScreen::loadSpec);
         try {
             BroadcastReceiver off = new BroadcastReceiver() {
@@ -651,7 +651,7 @@ public final class AkScreen {
     // ================================================================== main-thread hang watchdog
     /** Main thread (ensureShown). */
     private static void armHangWatchdog() {
-        if (sHang == null) sHang = SafeHandler.newThread("z9x-akhang");
+        if (sHang == null) sHang = SafeHandler.newThread("lumen-akhang");
         sPingAt = 0;
         sHangArmed = true;
         sHang.removeCallbacks(HANG_CHECK);
@@ -664,7 +664,7 @@ public final class AkScreen {
         if (sHang != null) sHang.removeCallbacks(HANG_CHECK);
     }
 
-    /** "z9x-akhang", every HANG_PING_MS while armed: one ping in flight at a time. */
+    /** "lumen-akhang", every HANG_PING_MS while armed: one ping in flight at a time. */
     private static void hangCheck() {
         if (!sHangArmed) return;
         long now = SystemClock.uptimeMillis();
@@ -679,7 +679,7 @@ public final class AkScreen {
         sHang.postDelayed(HANG_CHECK, HANG_PING_MS);
     }
 
-    /** "z9x-akhang": the main thread is stuck with the overlay up: log its stack, restart the process. */
+    /** "lumen-akhang": the main thread is stuck with the overlay up: log its stack, restart the process. */
     private static void onMainHang(long silentMs) {
         if (!sHangArmed || !sShown) return;
         Thread main = Looper.getMainLooper().getThread();
@@ -746,7 +746,7 @@ public final class AkScreen {
     }
 
     // ================================================================== pattern
-    /** "z9x-akgen": reads config.yaml once; falls back to the stock-derived geometry. */
+    /** "lumen-akgen": reads config.yaml once; falls back to the stock-derived geometry. */
     private static void loadSpec() {
         AkPatternSpec spec = null;
         try {
@@ -775,7 +775,7 @@ public final class AkScreen {
         }
     }
 
-    /** Renders the bitmap of {@code l} on "z9x-akgen" (106 gives ~600 ms before 107 needs it). */
+    /** Renders the bitmap of {@code l} on "lumen-akgen" (106 gives ~600 ms before 107 needs it). */
     private static void startPatternGeneration(AkLayout l) {
         if (l == null || (sBitmap != null && l.key().equals(sBitmapKey)) || sGenerating || sGen == null) return;
         sGenerating = true;

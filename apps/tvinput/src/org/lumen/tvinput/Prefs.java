@@ -9,7 +9,7 @@ import android.content.SharedPreferences;
 
 /** User settings of the HDMI app (credential-encrypted prefs; the app is not directBootAware). */
 final class Prefs {
-    static final String FILE = "z9x_hdmi";
+    static final String FILE = "lumen_hdmi";
 
     static final String AUTO_SWITCH = "auto_switch_on_plug";
     static final String RETURN_HOME = "return_home_on_unplug";

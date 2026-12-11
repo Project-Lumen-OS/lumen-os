@@ -25,4 +25,7 @@
     <string name="game_hfr_consoles">120 Hz for consoles</string>
     <!-- Notification: the game settings were refused several times on the HDMI input on screen. -->
     <string name="game_unavailable">Game settings are unavailable on this input</string>
+    <!-- Toast: the user picked another picture mode while the game mode runs (option Allow picture mode in game mode)
+         on a projector whose low latency game processing lives only in its game picture (core game/GamePicture). -->
+    <string name="game_picture_lag">Game processing is off in this picture mode, so input lag is higher. For the lowest lag, choose a game picture in the game menu.</string>
 </resources>

@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Ortadaki daire yuvarlak olana kadar ayarlayın</string>
     <string name="lumen_corner_keys_more">Dişli tuşu: test deseni · Dişli tuşunu basılı tutun: sıfırla · Geri: bitti</string>
+    <string name="lumen_corner_step_standard">Adım: standart</string>
+    <string name="lumen_corner_step_pixel">Adım: 1 piksel</string>
+    <string name="lumen_corner_keys_pixel_ok">OK basılı tut: 1 piksel adım aç / kapat</string>
+    <string name="lumen_corner_keys_pixel_gear">Dişli tuşunu basılı tutun: 1 piksel adım aç / kapat</string>
 </resources>

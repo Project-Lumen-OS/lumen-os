@@ -20,6 +20,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.lumen.menu.EdgeFrame;
 import org.lumen.menu.FocusChart;
+import org.lumen.menu.KeystoneStep;
+import org.lumen.menu.OkPress;
 import org.lumen.projector.panel.CornerView;
 import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
@@ -30,8 +32,12 @@ import org.lumen.ui.TvFocus;
  * Manual four-corner keystone, the stock newsettings KeyStoneWind (four-point mode), drawn by the shared
  * {@link CornerView} (the stock page: frame, centre circle, the chosen corner with the arrows of the directions the
  * vendor still accepts, the stock arrow probes Sequences.cornerCanMove); DPAD moves it
- * one stock step (Sequences.cornerMove: 16 read, move, 15 apply, 64 check), OK goes to the next corner, BACK closes
- * (back into the menu when it was opened from there, EXTRA_FROM_MENU).
+ * one step (Sequences.cornerMove: 16 read, move, 15 apply, 64 check), OK (released) goes to the next corner, BACK
+ * closes (back into the menu when it was opened from there, EXTRA_FROM_MENU).
+ * The step (org.lumen.menu.KeystoneStep, keystone-fine-1211): the stock one of the unit's feature.xml (6.0 / 3.375
+ * unless the model sets user_manu_keystone_step_x / _y: the MIRA 4K y 3.0), or 1 whole output pixel on both axes while
+ * pixel steps are on: hold OK switches them on and off (the held gear is the stock reset), the page shows which step
+ * the arrows take. The page always opens in the stock step.
  * The corners are always read from the vendor first (nothing is overwritten without a key press).
  * Reset as stock KeyStoneWind.onKey: MENU released (the X50 remote sends it while the gear is held) or the held gear,
  * this tool screen's menu key (ToolActivity, org.lumen.menu.KeyTools) = Sequences.cornerReset, then the focused corner
@@ -48,12 +54,15 @@ public final class CornerActivity extends ToolActivity {
     static final String EXTRA_FROM_MENU = "org.lumen.x50.projector.extra.FROM_MENU";
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "x50-corner-hal"));
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-corner-hal"));
     private final AtomicBoolean busy = new AtomicBoolean();
     private final Gmpf gmpf = new Gmpf();
     private final Hal hal = gmpf;
     private final GeometrySession session = new GeometrySession(gmpf, GeometrySession.Kind.KEYSTONE);
     private final Map<KeystoneDir, Boolean> can = new EnumMap<>(KeystoneDir.class);
+    private final OkPress okPress = new OkPress();
+    /** Main thread: the step of the arrows (stock until the unit's feature.xml is read, then its stock or pixel). */
+    private KeystoneStep step = KeystoneStep.stock();
     private int corner;
     private boolean fromMenu;
     private CornerView view;
@@ -75,6 +84,26 @@ public final class CornerActivity extends ToolActivity {
         root.addView(view, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
         fromMenu = getIntent().getBooleanExtra(EXTRA_FROM_MENU, false);
+        worker.execute(this::readStep);
+        probe();
+    }
+
+    /** Worker: the stock step of this unit's feature.xml (stock KeyStoneManager reads it the same way), then a probe. */
+    private void readStep() {
+        String model = App.bootModel();
+        KeystoneStep s = KeystoneStep.of(RealCinema.featureXml(model));
+        Log.i(App.TAG, "corner step " + s + " (" + model + " feature.xml)");
+        main.post(() -> {
+            if (step.pixel()) s.toggle();
+            step = s;
+            probe();
+        });
+    }
+
+    /** Hold OK: pixel steps on / off; the arrows are probed again for the new step. */
+    private void togglePixel() {
+        boolean on = step.toggle();
+        Log.i(App.TAG, "corner step " + step + (on ? " (pixel steps on)" : " (pixel steps off)"));
         probe();
     }
 
@@ -166,11 +195,13 @@ public final class CornerActivity extends ToolActivity {
     }
 
     private void probe() {
+        final int c = corner;
+        final float sx = step.x(), sy = step.y();
         worker.execute(() -> {
             for (KeystoneDir d : KeystoneDir.values()) {
                 boolean ok;
                 try {
-                    ok = Sequences.cornerCanMove(hal, corner, d);
+                    ok = Sequences.cornerCanMove(hal, c, d, sx, sy);
                 } catch (Exception e) {
                     Log.w(App.TAG, "corner probe: " + e);
                     ok = false;
@@ -182,6 +213,7 @@ public final class CornerActivity extends ToolActivity {
     }
 
     private void render() {
+        view.setPixelSteps(step.pixel());
         view.show(corner, Boolean.TRUE.equals(can.get(KeystoneDir.UP)), Boolean.TRUE.equals(can.get(KeystoneDir.DOWN)),
                 Boolean.TRUE.equals(can.get(KeystoneDir.LEFT)), Boolean.TRUE.equals(can.get(KeystoneDir.RIGHT)));
     }
@@ -195,9 +227,10 @@ public final class CornerActivity extends ToolActivity {
         if (d != null) {
             if (!busy.compareAndSet(false, true)) return true;
             final int c = corner;
+            final float sx = step.x(), sy = step.y();
             worker.execute(() -> {
                 try {
-                    if (Sequences.cornerMove(hal, c, d) == CornerResult.LIMIT) Log.i(App.TAG, "corner " + c + " " + d + ": limit");
+                    if (Sequences.cornerMove(hal, c, d, sx, sy) == CornerResult.LIMIT) Log.i(App.TAG, "corner " + c + " " + d + ": limit");
                 } catch (Exception ex) {
                     Log.w(App.TAG, "corner move: " + ex);
                 } finally {
@@ -207,9 +240,9 @@ public final class CornerActivity extends ToolActivity {
             probe();
             return true;
         }
-        if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
-            corner = Keystone.next(corner);
-            probe();
+        if (OkPress.isOk(code)) {                                   // hold OK: pixel steps on / off
+            if (okPress.feed(e.getAction(), e.getRepeatCount(), e.getDownTime(), e.getEventTime(), e.isCanceled())
+                    == OkPress.HOLD) togglePixel();
             return true;
         }
         if (code == KeyEvent.KEYCODE_MENU) return true;
@@ -217,6 +250,14 @@ public final class CornerActivity extends ToolActivity {
     }
 
     @Override public boolean onKeyUp(int code, KeyEvent e) {
+        if (OkPress.isOk(code)) {                                   // OK released short: the next corner
+            if (okPress.feed(e.getAction(), e.getRepeatCount(), e.getDownTime(), e.getEventTime(), e.isCanceled())
+                    == OkPress.SHORT) {
+                corner = Keystone.next(corner);
+                probe();
+            }
+            return true;
+        }
         if (Menu.cornerResetKey(code, e.getAction())) {
             reset();
             return true;

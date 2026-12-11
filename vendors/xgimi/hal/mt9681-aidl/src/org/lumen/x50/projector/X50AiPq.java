@@ -15,7 +15,7 @@ import org.lumen.aipq.AiPqVendor;
  * (IGmTvCallback, GmTvManager 1 setGmTvCallback) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq
  * film = 16), also when the vendor itself reloads AI (source switch, HDR change, boot). Start once the vendor answers
  * at process start, the callback again after a vendor restart, reset at every screen on, the video types of
- * com.xgimi.ai.NOTIFICATION. Every vendor call on the x50-hal thread (HalThread), the menu's own write on its worker
+ * com.xgimi.ai.NOTIFICATION. Every vendor call on the lumen-hal thread (HalThread), the menu's own write on its worker
  * (Gmpf.pictureModeWritten). The X50 vendor reads AI 10 for every scene 11..17 (34), so the menu shows AI as before.
  */
 final class X50AiPq {
@@ -41,9 +41,10 @@ final class X50AiPq {
         org.lumen.projector.game.GameHdr.install(new org.lumen.projector.game.GameHdrPrefs(ctx));   // the game mode's HDR pick
         // the option Allow picture mode in game mode and the game mode's picture mode pick (core GamePicture)
         org.lumen.projector.panel.GamePictureFreePrefs.install(ctx);
-        org.lumen.projector.game.GamePicture.install(new org.lumen.projector.game.GamePicturePrefs(ctx));
+        org.lumen.projector.game.GamePicturePrefs.install(ctx);
         X50GamePicture.log(s -> Log.i(TAG, s));
         X50GameFrame.log(s -> Log.i(TAG, s));                       // the option Allow original frame rate in game mode
+        VideoFormatAdapter.install(ctx);                                 // the stock screen tip, Dolby Vision start, Dolby logos
         start(0);
     }
 
@@ -131,8 +132,8 @@ final class X50AiPq {
      * The GmTvManager events: the AI picture driver, then the signal panel (a stable new signal may show its card), then
      * the HDMI relink (signal reads only without a stable picture), then the stock HDMI audio keys, the eARC link, the
      * stock player's screen blank around a source switch, its game mode close for a source that is not a game, its game
-     * mode start from ALLM with the game picture sent again (X50GameAuto) and the picture values of every input
-     * (ProjectorMenu.onTvEvent: only posts, nothing read while nothing is stored).
+     * mode start from ALLM with the game picture sent again (X50GameAuto), the picture values of every input
+     * (ProjectorMenu.onTvEvent: only posts, nothing read while nothing is stored) and the IMAX Enhanced answer (ImaxAnswer).
      */
     private static org.lumen.hal.AidlTransport.EventSink sink(AiPqDriver d) {
         return (type, msg) -> {
@@ -146,6 +147,8 @@ final class X50AiPq {
             org.lumen.projector.panel.ProjectorMenu.onTvEvent(type, msg);   // the picture values of every input
             PictureChecks.onTvEvent(type, msg, X50AiPq::holdCheck);
             X50GameAuto.onTvEvent(type, msg);
+            org.lumen.projector.video.VideoFormat.onTvEvent(type, msg);   // the stock video format behaviour
+            ImaxAnswer.onTvEvent(type, msg);                     // stock SystemUI's IMAX answer (event 18)
         };
     }
 

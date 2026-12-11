@@ -31,7 +31,7 @@ public final class LampTest {
 
     /** What SleepTimer, PowerUi and the lamp-off task do to TimerLamp. */
     private static final class TimerDrive {
-        static void install(Context c) { TimerLamp.install(c, SafeHandler.newThread("z9x-powerui")); }
+        static void install(Context c) { TimerLamp.install(c, SafeHandler.newThread("lumen-powerui")); }
         static void fade(Context c) { TimerLamp.fadeDown(c, 1, 18_000); }
         static void abort() { TimerLamp.restore(); }
         static void beforeLampOff(GmpfClient g) { TimerLamp.restoreOnHalThread(g); }
@@ -97,11 +97,11 @@ public final class LampTest {
         // ---------------------------------------------------------------- screensaver
         ALL.put("dream: dim, end, level back", () -> {
             dreamDimmed();
-            eq("marker written", USER, marker("z9x_lamp"));
+            eq("marker written", USER, marker("lumen_lamp"));
             DreamDrive.end(C);
             run(1_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_lamp"));
+            eq("marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("dream: screen off gives the level back", () -> {
             dreamDimmed();
@@ -120,7 +120,7 @@ public final class LampTest {
             DreamDrive.end(C);
             run(1_000);
             eq("level kept", 5, G.level);
-            eq("marker gone", 0, marker("z9x_lamp"));
+            eq("marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("dream: a level lowered further is given back", () -> {
             dreamDimmed();
@@ -169,7 +169,7 @@ public final class LampTest {
             Hal.reconnect();
             run(1_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_lamp"));
+            eq("marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("dream: 176 fails once at the end, retried", () -> {
             dreamDimmed();
@@ -185,7 +185,7 @@ public final class LampTest {
             DreamDrive.end(C);
             run(2_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_lamp"));
+            eq("marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("dream: the dim 176 is applied but its reply is lost, level back at the end", () -> {
             G.failSetAfterApply = 1;
@@ -195,7 +195,7 @@ public final class LampTest {
             DreamDrive.end(C);
             run(1_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_lamp"));
+            eq("marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("dream: the dim 176 fails unapplied, nothing is written back later", () -> {
             G.failSet = 1;
@@ -205,7 +205,7 @@ public final class LampTest {
             DreamDrive.end(C);
             run(1_000);
             eq("level untouched", USER, G.level);
-            eq("marker gone", 0, marker("z9x_lamp"));
+            eq("marker gone", 0, marker("lumen_lamp"));
             eq("no 176 at all", 0, G.writes.size());
         });
         ALL.put("dream: HAL drops between the marker and the 176, no stale marker raises a later user level", () -> {
@@ -215,13 +215,13 @@ public final class LampTest {
             DreamDrive.start(C);
             run(1_000);
             eq("not dimmed", USER, G.level);
-            eq("marker gone with the dropped dim", 0, marker("z9x_lamp"));
+            eq("marker gone with the dropped dim", 0, marker("lumen_lamp"));
             eq("the dropped dim is over", 0, DreamDrive.inFlight() ? 1 : 0);
             Hal.reconnect();
             run(1_000);
             DreamDrive.end(C);
             run(1_000);
-            eq("marker gone", 0, marker("z9x_lamp"));
+            eq("marker gone", 0, marker("lumen_lamp"));
             G.level = 2;                                            // the user lowers the level in the menu
             restart(DREAM);
             DreamLamp.install(C);
@@ -236,11 +236,11 @@ public final class LampTest {
             TimerDrive.fade(C);
             run(20_000);
             eq("faded to 1", 1, G.level);
-            eq("marker written", USER, marker("z9x_timer_lamp"));
+            eq("marker written", USER, marker("lumen_timer_lamp"));
             TimerDrive.beforeLampOff(G);
             run(100);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_timer_lamp"));
+            eq("marker gone", 0, marker("lumen_timer_lamp"));
         });
         ALL.put("timer: at most 5 steps, never below 1", () -> {
             TimerDrive.install(C);
@@ -257,7 +257,7 @@ public final class LampTest {
             eq("level back", USER, G.level);
             run(20_000);
             eq("no later step", USER, G.level);
-            eq("marker gone", 0, marker("z9x_timer_lamp"));
+            eq("marker gone", 0, marker("lumen_timer_lamp"));
         });
         ALL.put("timer: a level set from outside is kept", () -> {
             fadeHalfWay();
@@ -289,7 +289,7 @@ public final class LampTest {
             Hal.reconnect();
             run(1_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_timer_lamp"));
+            eq("marker gone", 0, marker("lumen_timer_lamp"));
         });
         ALL.put("timer: a reconnect during the fade does not end it", () -> {
             fadeHalfWay();
@@ -311,7 +311,7 @@ public final class LampTest {
             Hal.reconnect();
             run(1_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_timer_lamp"));
+            eq("marker gone", 0, marker("lumen_timer_lamp"));
         });
         ALL.put("timer: 177 fails once at the abort, retried", () -> {
             fadeHalfWay();
@@ -326,7 +326,7 @@ public final class LampTest {
             TimerDrive.abort();
             run(2_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_timer_lamp"));
+            eq("marker gone", 0, marker("lumen_timer_lamp"));
         });
         ALL.put("timer: 196 fails once at the abort, retried", () -> {
             fadeHalfWay();
@@ -345,7 +345,7 @@ public final class LampTest {
             TimerDrive.lampOn();
             run(2_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_timer_lamp"));
+            eq("marker gone", 0, marker("lumen_timer_lamp"));
         });
         // guards of the fix itself (green before it)
         ALL.put("timer: 176 fails in the lamp-off task, back on a reconnect", () -> {
@@ -360,7 +360,7 @@ public final class LampTest {
             Hal.reconnect();
             run(1_000);
             eq("level back", USER, G.level);
-            eq("marker gone", 0, marker("z9x_timer_lamp"));
+            eq("marker gone", 0, marker("lumen_timer_lamp"));
         });
         ALL.put("timer: a restore asked with no fade and no HAL does not end a later fade", () -> {
             TimerDrive.install(C);
@@ -391,8 +391,8 @@ public final class LampTest {
             DreamLamp.restoreOnHalThread(G);
             run(100);
             eq("level back", USER, G.level);
-            eq("fade marker gone", 0, marker("z9x_timer_lamp"));
-            eq("dream marker gone", 0, marker("z9x_lamp"));
+            eq("fade marker gone", 0, marker("lumen_timer_lamp"));
+            eq("dream marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("both: the fade runs in a dimmed screensaver, the other order of the lamp-off task", () -> {
             dreamDimmed();
@@ -404,8 +404,8 @@ public final class LampTest {
             TimerDrive.beforeLampOff(G);
             run(100);
             eq("level back", USER, G.level);
-            eq("fade marker gone", 0, marker("z9x_timer_lamp"));
-            eq("dream marker gone", 0, marker("z9x_lamp"));
+            eq("fade marker gone", 0, marker("lumen_timer_lamp"));
+            eq("dream marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("both: a key ends the dimmed screensaver and aborts the fade", () -> {
             dreamDimmed();
@@ -417,8 +417,8 @@ public final class LampTest {
             DreamDrive.end(C);
             run(1_000);
             eq("level back", USER, G.level);
-            eq("fade marker gone", 0, marker("z9x_timer_lamp"));
-            eq("dream marker gone", 0, marker("z9x_lamp"));
+            eq("fade marker gone", 0, marker("lumen_timer_lamp"));
+            eq("dream marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("both: the screensaver ends first, then the fade is aborted", () -> {
             dreamDimmed();
@@ -439,8 +439,8 @@ public final class LampTest {
             DreamLamp.restoreOnHalThread(G);
             run(100);
             eq("level back", USER, G.level);
-            eq("fade marker gone", 0, marker("z9x_timer_lamp"));
-            eq("dream marker gone", 0, marker("z9x_lamp"));
+            eq("fade marker gone", 0, marker("lumen_timer_lamp"));
+            eq("dream marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("both: a screensaver starts during the fade, a key ends both", () -> {
             fadeHalfWay();
@@ -450,8 +450,8 @@ public final class LampTest {
             TimerDrive.abort();
             run(1_000);
             eq("level back", USER, G.level);
-            eq("fade marker gone", 0, marker("z9x_timer_lamp"));
-            eq("dream marker gone", 0, marker("z9x_lamp"));
+            eq("fade marker gone", 0, marker("lumen_timer_lamp"));
+            eq("dream marker gone", 0, marker("lumen_lamp"));
         });
         ALL.put("both: a screensaver starts during the fade, only the screensaver ends, then the timer fires", () -> {
             fadeHalfWay();

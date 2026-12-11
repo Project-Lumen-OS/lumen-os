@@ -150,7 +150,7 @@ public final class ContrastTrace {
     public static void main(String[] a) throws Exception {
         dev = a[0];
         Wire.PROPS.put("ro.vendor.build.version.incremental", "V6.16.24");
-        Wire.PROPS.put("sys.z9x.nui", "ready");
+        Wire.PROPS.put("sys.lumen.nui_fifo", "ready");
         connect();
         if (dev.equals("p6")) {
             // the two stock vendor builds the guard accepts: v1.1.67 has the dynamic contrast calls five lower
@@ -478,7 +478,7 @@ public final class ContrastTrace {
 
     /** The Play 6 IGmpf2 identity guard opened on a stock vendor build (its recorded hash; P6WireTrace passes). */
     private static void identity(String hash, boolean nui) throws Exception {
-        if (nui) Wire.PROPS.put("sys.z9x.nui", "ready"); else Wire.PROPS.remove("sys.z9x.nui");
+        if (nui) Wire.PROPS.put("sys.lumen.nui_fifo", "ready"); else Wire.PROPS.remove("sys.lumen.nui_fifo");
         Wire.reset(0);
         g2.getClass().getMethod("dropConnection").invoke(g2);
         byte[] vec = new byte[16];

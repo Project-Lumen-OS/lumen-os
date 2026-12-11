@@ -11,7 +11,7 @@ devices
 -s ZF62TEST0009 shell getprop ro.boot.hardware
 -s ZF62TEST0009 shell getprop ro.vendor.build.version.incremental
 -s ZF62TEST0009 shell getprop ro.boot.slot_suffix
--s ZF62TEST0009 shell getprop ro.z9x.version
+-s ZF62TEST0009 shell getprop ro.lumen.version
 kill-server
 == fastboot
 --version

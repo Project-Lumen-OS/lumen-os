@@ -22,7 +22,7 @@ MUTANTS = [
     ("Ping.java", "new day", "(updated || newBoot || newDay)", "(updated || newBoot)"),
     ("Device.java", "registry first", "if (!c.isEmpty()) return c;", ""),
     ("Device.java", "image device before vendor", "return lumenDevice.isEmpty() ? vendorDevice : lumenDevice;", "return vendorDevice;"),
-    ("Device.java", "own version code", 'parse(prop("ro.lumen.version_code"), Ping.versionCode(v))', 'parse(prop("ro.z9x.version_code"), Ping.versionCode(v))'),
+    ("Device.java", "own version code", 'parse(prop("ro.lumen.version_code"), Ping.versionCode(v))', 'parse(prop("ro.lumen.version_code"), Ping.versionCode(v))'),
     ("Device.java", "trial prop", '"1".equals(prop("ro.gsid.image_running"))', 'false'),
     ("Models.java", "registry row", 'case "G0111": return "g0111";', 'case "G0111": return "horse_popular";'),
 ]

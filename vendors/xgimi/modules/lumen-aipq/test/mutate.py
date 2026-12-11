@@ -16,12 +16,12 @@ PH = "src/org/lumen/aipq/PictureHold.java"
 TD = "src/org/lumen/aipq/ThreeDBlack.java"
 OF = "src/org/lumen/aipq/ThreeDOriginalFrame.java"
 GO = "src/org/lumen/aipq/GameOriginalFrame.java"
-BF = "src/org/lumen/aipq/BlackFrame.java"
-BR = "src/org/lumen/aipq/BlackFrameRun.java"
+BF = "../../../../apps/core/lumen-light-rules/src/org/lumen/aipq/BlackFrame.java"
+BR = "../../../../apps/core/lumen-light-rules/src/org/lumen/aipq/BlackFrameRun.java"
 VW = "src/org/lumen/aipq/VssWire.java"
-DL = "src/org/lumen/aipq/DynamicLight.java"
-DR = "src/org/lumen/aipq/DynamicLightRun.java"
-FS = "src/org/lumen/aipq/FrameStats.java"
+DL = "../../../../apps/core/lumen-light-rules/src/org/lumen/aipq/DynamicLight.java"
+DR = "../../../../apps/core/lumen-light-rules/src/org/lumen/aipq/DynamicLightRun.java"
+FS = "../../../../apps/core/lumen-light-rules/src/org/lumen/aipq/FrameStats.java"
 MUTANTS = [
     ("hold: works with the option off", PH, "        if (!on() || !f.gate.open()) return SKIPPED;", "        if (!f.gate.open()) return SKIPPED;"),
     ("hold: gate ignored", PH, "        if (!on() || !f.gate.open()) return SKIPPED;", "        if (!on()) return SKIPPED;"),
@@ -255,6 +255,9 @@ def main():
             # ThreeDOriginalFrameTest checks with the shared lumen-testkit
             shutil.copytree(os.path.join(MOD, "..", "..", "..", "..", "apps", "core", "lumen-testkit"),
                             os.path.join(tmp, "gsi", "apps", "core", "lumen-testkit"))
+            # the vendor-neutral light rules (Turn off light on black frames, Dynamic laser) and OptionStore
+            shutil.copytree(os.path.join(MOD, "..", "..", "..", "..", "apps", "core", "lumen-light-rules"),
+                            os.path.join(tmp, "gsi", "apps", "core", "lumen-light-rules"))
             p = os.path.join(dst, rel)
             src = open(p, encoding="utf-8").read()
             if src.count(old) != 1:

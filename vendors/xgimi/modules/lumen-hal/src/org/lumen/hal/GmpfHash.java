@@ -24,6 +24,14 @@ public final class GmpfHash {
      */
     public static final String TITAN_V1299 = "ad74d059b11cf5c5816cff11e285f8ec3bdc9270";
     public static final String TITAN_V1299_FIRMWARE = "v1.2.99";
+    /**
+     * TITAN Noir / Noir Pro / Noir Max, stock v1.3.44 (the overseas build of 2026-12-04, one file for all three): the
+     * X50 v1.3.38 table (all 1252 rows the same code, method, signature and NDK proxy arguments) plus 10 appended methods
+     * (DisplayManager 247..251 LCOS panel region, SystemManager 265..268 boot and shutdown counters, TemperatureManager
+     * 22 GetSensorsTemperatureInfo), vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv (stock analysis).
+     */
+    public static final String TITAN_V1344 = "5eae3414edfad2e275214353aac2a3de4093d9bd";
+    public static final String TITAN_V1344_FIRMWARE = "v1.3.44";
     /** RS30 Ultra Max G0155, v1.1.42: the X50's 1199 codes unchanged plus 29 new ones */
     public static final String RS30 = "3a8aa5e6c42eb994e5922a154ac5a0bae146628f";
     /**
@@ -62,10 +70,11 @@ public final class GmpfHash {
      * The TITAN line (H0061, H0062, H0063: one overseas XGIMI build, the model chosen at boot): the X50 v1.2.64 hash, the
      * X50 v1.2.54 hash on v1.2.54, the v1.2.99 hash on v1.2.99, and on the overseas v1.3.38 (dianahy build of
      * 2026-11-16, gsi-stock analysis) the X50 v1.3.38 hash: its gmpf ndk library, com.xgimi.middle.jar
-     * and code table are byte-equal to the X50 v1.3.38 ones (devices/g0111/research/aidl_codes_v1338.tsv).
+     * and code table are byte-equal to the X50 v1.3.38 ones (devices/g0111/research/aidl_codes_v1338.tsv); on the overseas
+     * v1.3.44 (build of 2026-12-04) its own hash, the v1.3.38 table plus 10 appended methods.
      */
     public static final HashRule TITAN_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, TITAN_V1299_FIRMWARE, TITAN_V1299,
-            X50_V1338_FIRMWARE, X50_V1338);
+            X50_V1338_FIRMWARE, X50_V1338, TITAN_V1344_FIRMWARE, TITAN_V1344);
 
     private GmpfHash() {}
 }

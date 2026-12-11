@@ -10,7 +10,6 @@
     <string name="sec_auto">Automation</string>
     <string name="sec_diag">@string/lumen_diagnostics</string>
 
-    <string name="act_manual_focus">@string/lumen_manual_focus</string>
     <string name="act_kst_now">@string/lumen_auto_keystone_now</string>
     <string name="act_refresh">Refresh</string>
 

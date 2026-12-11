@@ -23,7 +23,7 @@ import java.util.List;
 public final class KeyTools {
     private KeyTools() {}
 
-    /** A tool screen (an activity) that owns the remote while it is in front. */
+    /** A tool screen that owns the remote while it is in front: a tool activity, or a tool window of the overlay host. */
     public interface Tool {
         /** The remote's menu key while this tool is in front: the gear pressed short ({@code held} false) or held. */
         void onMenuKey(boolean held);

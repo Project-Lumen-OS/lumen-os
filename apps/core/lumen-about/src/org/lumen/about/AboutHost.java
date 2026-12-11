@@ -10,4 +10,12 @@ package org.lumen.about;
  */
 public interface AboutHost {
     String dlpImageLine();
+
+    /**
+     * The projector hours and the light source hours of the family's HAL (UsageHours: the stock About page's
+     * getMachineUsageTime(1) minutes and getLightUsageInfo light_id 0 seconds), NONE when the family has no such read.
+     */
+    default UsageHours usageHours() {
+        return UsageHours.NONE;
+    }
 }

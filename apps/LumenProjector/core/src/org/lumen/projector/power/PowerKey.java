@@ -5,11 +5,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.os.SystemProperties;
 import android.util.Log;
 import android.view.KeyEvent;
 
-import org.lumen.menu.BootKeys;
+import org.lumen.projector.panel.BootPress;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
@@ -147,7 +146,7 @@ public final class PowerKey {
     }
 
     private static String guard(Context ctx, Intent intent, KeyEvent ev) {
-        String boot = BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""));
+        String boot = BootPress.refuse(ctx);
         if (boot != null) return boot;                                  // the start: stock drops every key
         if (intent.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false)) return "began non-interactive";
         PowerManager pm = ctx.getSystemService(PowerManager.class);
@@ -172,7 +171,7 @@ public final class PowerKey {
 
     /**
      * Sleep / power off / restart, each behind the curtain. Main thread, except the blocking binder
-     * calls (reboot waits for ShutdownThread), which run on "z9x-powerkey".
+     * calls (reboot waits for ShutdownThread), which run on "lumen-powerkey".
      */
     public static final class PowerActions {
         private static boolean sBusy;
@@ -184,7 +183,7 @@ public final class PowerKey {
         /** Fallback for a halt whose curtain end action never ran (shutdown/reboot not started). */
         private static final long HALT_BUSY_TIMEOUT_MS = 60_000;
         private static Context sBusyApp;
-        /** The blocking shutdown / reboot call is in flight on z9x-powerkey: stay busy. */
+        /** The blocking shutdown / reboot call is in flight on lumen-powerkey: stay busy. */
         private static volatile boolean sHaltInFlight;
         /**
          * sBusy has no other way back while the screen stays on: a fade whose end action was
@@ -226,7 +225,7 @@ public final class PowerKey {
         }
 
         private static synchronized SafeHandler worker() {
-            if (sWorker == null) sWorker = SafeHandler.newThread("z9x-powerkey");
+            if (sWorker == null) sWorker = SafeHandler.newThread("lumen-powerkey");
             return sWorker;
         }
 
@@ -297,7 +296,7 @@ public final class PowerKey {
          * nothing opened /dev/watchdog0), but it is NOT proven on the device yet.
          * Its proposed fix lives in the image, not here: /system/etc/init/lumen_poweroff.rc
          * ("on shutdown" -> lumen_poweroff.sh, magic close of /dev/watchdog0 only when sys.powerctl
-         * starts with "shutdown"; kill switch persist.z9x.poweroff.wdtstop=0). It keys on
+         * starts with "shutdown"; kill switch persist.lumen.poweroff.wdtstop=0). It keys on
          * sys.powerctl, so this normal shutdown call is all the app has to do. Until that test
          * passes the projector may still power itself back on after a power-off.
          */

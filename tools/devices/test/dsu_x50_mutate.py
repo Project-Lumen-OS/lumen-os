@@ -36,6 +36,9 @@ M99 = 'row("titanmax", "H0063", TITAN_MAX, "1.2.99", RevisionVerdict.DRY, "Produ
 M1338T = 'row("titanmax", "H0063", TITAN_MAX, "1.3.38", RevisionVerdict.LIVE, "Product_dianahymax", X50_BLOBS_SET,'
 P1338T = 'row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.LIVE, "Product_dianahypro", X50_BLOBS_SET,'
 N1338T = 'row("titannoir", "H0061", TITAN_NOIR, "1.3.38", RevisionVerdict.LIVE, "Product_dianahy", X50_BLOBS_SET,'
+M1344T = 'row("titanmax", "H0063", TITAN_MAX, "1.3.44", RevisionVerdict.LIVE, "Product_dianahymax", X50_BLOBS_SET,'
+P1344T = 'row("titanpro", "H0062", TITAN, "1.3.44", RevisionVerdict.LIVE, "Product_dianahypro", X50_BLOBS_SET,'
+N1344T = 'row("titannoir", "H0061", TITAN_NOIR, "1.3.44", RevisionVerdict.LIVE, "Product_dianahy", X50_BLOBS_SET,'
 
 # name, file, old, new (one anchor each, must occur exactly once)
 MUTANTS = [
@@ -78,18 +81,26 @@ MUTANTS = [
     ("rev_tn1338_dry", R, N1338T, N1338T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
     ("rev_tn1338_gone", R, N1338T, N1338T.replace('"1.3.38"', '"1.3.39"')),
     ("rev_tn1338_pro_product", R, N1338T, N1338T.replace('"Product_dianahy"', '"Product_dianahypro"')),
+    ("rev_tm1344_dry", R, M1344T, M1344T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_tm1344_gone", R, M1344T, M1344T.replace('"1.3.44"', '"1.3.45"')),
+    ("rev_tm1344_pro_product", R, M1344T, M1344T.replace('"Product_dianahymax"', '"Product_dianahypro"')),
+    ("rev_tm1344_any_blobs_set", R, M1344T, M1344T.replace("X50_BLOBS_SET,", "null,")),
+    ("rev_tp1344_dry", R, P1344T, P1344T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_tp1344_gone", R, P1344T, P1344T.replace('"1.3.44"', '"1.3.45"')),
+    ("rev_tn1344_dry", R, N1344T, N1344T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_tn1344_gone", R, N1344T, N1344T.replace('"1.3.44"', '"1.3.45"')),
     # ---- the profiles
     ("prof_no_eye", P, XP, XP.replace("ALLOW_X50, true,", "ALLOW_X50, false,")),
     ("set_x50_keeps_mboot", FWM, 'MT5877_PAIRS,\n            list(""), null, "G0111', 'MT5877_PAIRS,\n            list("mboot"), null, "G0111'),
     ("set_x50_no_h0063", FWM, 'list("G0111,G0100,H0061,H0062,H0063")', 'list("G0111,G0100,H0061,H0062")'),
     ("set_x50_no_h0061", FWM, 'list("G0111,G0100,H0061,H0062,H0063")', 'list("G0111,G0100,H0062,H0063")'),
-    ("prof_share_no_product", P, 'Arrays.asList("vendor", "product", "system_ext"),\n            Collections.singletonList("z9x_gapps"),\n            16 << 20',
-     'Arrays.asList("vendor", "system_ext"),\n            Collections.singletonList("z9x_gapps"),\n            16 << 20'),
+    ("prof_share_no_product", P, 'Arrays.asList("vendor", "product", "system_ext"),\n            Collections.singletonList("lumen_gapps_addon"),\n            16 << 20',
+     'Arrays.asList("vendor", "system_ext"),\n            Collections.singletonList("lumen_gapps_addon"),\n            16 << 20'),
     ("prof_blobs_4m", P, XP, XP.replace("16 << 20", "4 << 20")),
     ("prof_family_own_blobs", P, "X50.share, X50.drop, X50.blobsSize, X50.hal,", "X50.share, X50.drop, 4 << 20, X50.hal,"),
     ("prof_family_no_eye", P, "                X50.eyeSwitch, image);", "                false, image);"),
     ("prof_family_image_any", P, "if (!familyImage.equals(dev)) return", "if (false) return"),
-    ("prof_family_not_x50_build", P, 'if (!"x50".equals(d.prop("ro.z9x.device"))) return "the running image is not an X50 build',
+    ("prof_family_not_x50_build", P, 'if (!"x50".equals(d.prop("ro.lumen.image_family"))) return "the running image is not an X50 build',
      'if (false) return "the running image is not an X50 build'),
     ("prof_max_image_none", P, '"XGIMI X50 Ultra Max", "g0100");', '"XGIMI X50 Ultra Max", null);'),
     ("prof_max_image_ultra", P, '"XGIMI X50 Ultra Max", "g0100");', '"XGIMI X50 Ultra Max", "g0111");'),

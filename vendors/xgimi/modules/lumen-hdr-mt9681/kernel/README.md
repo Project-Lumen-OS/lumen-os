@@ -46,13 +46,16 @@ present.
 `java -cp lumen-hdr.jar org.lumen.kt.hdr.LumenHdrKt ...`. They write byte for byte what the Python scripts that came
 with the module wrote (gen_tables.py, gen_symvers.py, verify_ko.py, meta_test.py; proved on the stock v1.3.38 kernel,
 its three vendor modules and every built module, 2026-12-10) and need no kabi.py or pyelftools. The gate record of the file
-the Store module ships is `prebuilt/lumen_hdr_k5.15.192.ko.gate.json` (GREEN against stock v1.3.38 of the X50 line).
+the Store module ships is `prebuilt/lumen_hdr_k5.15.192.ko.gate.json` (GREEN against stock v1.3.38 of the X50 line, and
+with the same result against the TITAN overseas v1.3.44: `prebuilt/README.md`).
 
 ## Where it may load
 Only on a kernel and vendor display driver set it was built for AND proven on live: the module reads and writes the
 stock PQ memory at fixed places of those driver builds. Today one set: X50 Ultra G0111, X50 Ultra Max G0100 and TITAN
 Noir H0061, Pro H0062, Max H0063 on stock v1.3.38 (one stock package: the same kernel and the same three driver modules
-byte for byte). Z9X G0082 (kernel 5.15.167, `kernels/5.15.167-g6af14f615a75.env`) shares the driver code on the write
+byte for byte), and the three TITAN on their overseas v1.3.44 (2026-12-04), which is that set again: the same three
+driver modules byte for byte and a kernel whose code is byte-equal (`prebuilt/README.md`), so the row matches it as it
+is and no row was added. Z9X G0082 (kernel 5.15.167, `kernels/5.15.167-g6af14f615a75.env`) shares the driver code on the write
 and restore path and its VR layout equals the X50's, but the newest engine has not been built and proven there yet;
 RS30, MIRA, AURA and RS 20 run other driver builds whose PQ memory was never checked live. A new set = a build, a
 read-only VR layout check on a unit, an HDR10 pattern test (every highlight step stock shows stays distinguishable,

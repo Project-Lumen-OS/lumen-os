@@ -58,6 +58,7 @@ DisplayManager	152	getLensDispMode	isBoost [Z9X IGmpf2 51]
 DisplayManager	168	setScreenOnOffWithAction	shutScreen [Z9X IGmpf2 35]: (false, 1) only, the stock power menu's Turn off screen (release_838_shutdown PowerUtils.shutScreen -> GmDisplayManager.setScreenOnOffWithAction, xgimi.api.version 500)
 DisplayManager	172	setDynamicBlackType	setDynamicBlack [Z9X IGmpf2 31]
 DisplayManager	174	getDynamicBlackType	getDynamicBlack [Z9X IGmpf2 29]
+DisplayManager	176	getLightUsageInfo	getLightUsedTime [Z9X IGmpf2 27]; read only, the light source hours of Settings > About (lumen-about AboutHost; stock newsettings SysInfoRepository.getLightUsedTime: GmDisplayManager.getLightUsageInfo JSON, light_id 0 usage_time in seconds, shown as hours "%.1fh")
 DisplayManager	179	getDispOutputFps	getDispOutputFps [-]; game bar FPS overlay while VRR is on, every 2 s, stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) FpsCell
 DisplayManager	185	setKstPrepare	setKstPrepareForZoom [Z9X IGmpf2 18]; EXCEPTION row of banned.tsv (9.3, zoom case, hb-t5); (true, 2) / (false, 2) only, stock ZoomStateView.dispatchKeyEvent (newsettings classes3 22bdb0 +0x2b) / release (22cc04 +0x78) via MiddleWareApi.notifyKeystone
 DisplayManager	189	SetOpticalZoomLimitStep	-; hb-t6: EXCEPTION row of banned.tsv; GetCurrentZoomLimitStep() +-1 inside [-limitTotal, 0] at optical index 0 inside a 185(true, 2) + 93 session, stock ZoomUtils.setOpticalZoomLimitStep from ZoomStateView.setZoom (newsettings)
@@ -190,6 +191,7 @@ SystemManager	134	setScreenRotation	rotateScreen [Z9X IGmpf2 207]
 SystemManager	140	setPushPullScreenOnOff	disablePushPullScreenForCeiling [Z9X IGmpf2 201]
 SystemManager	142	getScreenRotationInfo	getScreenRotation [Z9X IGmpf2 199]
 SystemManager	147	setPushPullScreenState	setAdjustScreenOpen [Z9X IGmpf2 194]
+SystemManager	206	getMachineUsageTime	int(int)	args:1	getDeviceUsedTime [Z9X IGmpf2 108]; read only, the projector hours of Settings > About (lumen-about AboutHost; stock newsettings SysInfoRepository.getDeviceUsedTime: GmSystemManager.getMachineUsageTime(1), minutes, shown as hours "%.1fh")
 TemperatureManager	6	getSystemTemperature	getSystemTemperature [Z9X IGmpf 438]
 GmTvManager	195	CreateNewCustomImageMode	createCustomPictureMode [-]; (-1), the stock "Custom" entry of the mode list on G0130 (PictureViewModel picture_customize)
 GmTvManager	196	DeleteCustomImageMode	deleteCustomPictureMode [-]; stock delete_image_mode_user_setting, the user mode in use

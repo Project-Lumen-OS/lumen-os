@@ -80,7 +80,6 @@ apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java	or
 apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java	org.lumen.hdmi.SleepSource.standbyEnds();
 apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java	org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
 apps/LumenProjector/core/src/org/lumen/projector/power/PowerKey.java	org.lumen.hdmi.SleepSource.goToSleep(app, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
-apps/LumenProjector/core/src/org/lumen/projector/cec/CecPolicy.java	org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
 apps/LumenProjector/core/src/org/lumen/projector/dream/IdleOwner.java	org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_TIMEOUT, 0);
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Standby.java	org.lumen.hdmi.SleepSource.beforeSleep(sApp);
 apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java	return org.lumen.projector.Family.INACTIVE_SOURCE_SLEEP;

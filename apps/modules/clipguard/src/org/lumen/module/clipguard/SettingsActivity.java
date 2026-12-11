@@ -8,13 +8,19 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.content.SharedPreferences;
+import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
 /**
- * The module's screen (its Picture menu row opens it): Off (default), the two rules, what it does, the credit. The look
+ * The module's screen (its Picture menu row opens it): Off (default), the two model rules with their values (DBLE back
+ * on after, Dark scene below: his current defaults and ranges), FenceMan's two scene rules
+ * (a bright scene gate with its level and measure, a hold at cuts with its frames; both off by default), what it does,
+ * the credit. The look
  * is the platform's own (text appearances and the dialog padding of the device theme): the Lumen theme library is not
  * GPL, so this GPL module links none of it.
  */
@@ -49,6 +55,48 @@ public final class SettingsActivity extends Activity {
             GuardService.apply(this);
         });
         col.addView(g);
+        SharedPreferences p = getSharedPreferences(GuardService.PREFS, MODE_PRIVATE);
+        col.addView(stepper(p, R.string.clipguard_back_frames, GuardService.BACK_FRAMES, Guard.BACK_FRAMES, Guard.BACK_MIN,
+                Guard.BACK_MAX, 1, pad));
+        col.addView(stepper(p, R.string.clipguard_dark_below, GuardService.DARK_BELOW, Guard.DARK_BELOW, Guard.DARK_MIN,
+                Guard.DARK_MAX, Guard.DARK_STEP, pad));
+        CheckBox gate = new CheckBox(this);
+        gate.setText(R.string.clipguard_gate);
+        gate.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium);
+        gate.setChecked(p.getBoolean(GuardService.GATE, false));
+        gate.setOnCheckedChangeListener((v, on) -> { p.edit().putBoolean(GuardService.GATE, on).apply(); GuardService.apply(this); });
+        col.addView(gate);
+        col.addView(stepper(p, R.string.clipguard_gate_level, GuardService.GATE_LEVEL, SceneRules.LEVEL, SceneRules.LEVEL_MIN,
+                SceneRules.LEVEL_MAX, SceneRules.LEVEL_STEP, pad));
+        RadioGroup measure = new RadioGroup(this);
+        measure.setOrientation(LinearLayout.HORIZONTAL);
+        measure.setPadding(pad, 0, 0, 0);
+        int[] mLabels = {R.string.clipguard_measure_peak, R.string.clipguard_measure_apl};
+        SceneRules.Measure nowM = SceneRules.Measure.of(p.getString(GuardService.GATE_MEASURE, SceneRules.Measure.PEAK.token));
+        for (int i = 0; i < mLabels.length; i++) {
+            RadioButton r = new RadioButton(this);
+            r.setId(100 + i);
+            r.setText(mLabels[i]);
+            r.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small);
+            measure.addView(r);
+            if (SceneRules.Measure.values()[i] == nowM) r.setChecked(true);
+        }
+        measure.setOnCheckedChangeListener((group, id) -> p.edit().putString(GuardService.GATE_MEASURE,
+                SceneRules.Measure.values()[id - 100].token).apply());
+        col.addView(measure);
+        CheckBox hold = new CheckBox(this);
+        hold.setText(R.string.clipguard_hold);
+        hold.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium);
+        hold.setChecked(p.getBoolean(GuardService.HOLD, false));
+        hold.setOnCheckedChangeListener((v, on) -> { p.edit().putBoolean(GuardService.HOLD, on).apply(); GuardService.apply(this); });
+        col.addView(hold);
+        col.addView(stepper(p, R.string.clipguard_hold_frames, GuardService.HOLD_FRAMES, SceneRules.HOLD_FRAMES, SceneRules.HOLD_MIN,
+                SceneRules.HOLD_MAX, 1, pad));
+        TextView sceneHelp = new TextView(this);
+        sceneHelp.setText(R.string.clipguard_scene_help);
+        sceneHelp.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small);
+        sceneHelp.setPadding(pad, pad / 2, pad, 0);
+        col.addView(sceneHelp);
         TextView help = new TextView(this);
         help.setText(R.string.clipguard_help);
         help.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small);
@@ -68,5 +116,35 @@ public final class SettingsActivity extends Activity {
         credit.setPadding(pad, pad, pad, pad);
         col.addView(credit);
         setContentView(col);
+    }
+
+    /** A value row for the remote: its label, the value, minus and plus (by {@code step} within min..max). */
+    private LinearLayout stepper(SharedPreferences p, int label, String key, int none, int min, int max, int step, int pad) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(pad, 0, 0, 0);
+        TextView name = new TextView(this);
+        name.setText(label);
+        name.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small);
+        TextView value = new TextView(this);
+        value.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium);
+        value.setPadding(pad / 2, 0, pad / 2, 0);
+        value.setText(String.valueOf(p.getInt(key, none)));
+        Button less = new Button(this), more = new Button(this);
+        less.setText("\u2212");
+        more.setText("+");
+        android.view.View.OnClickListener by = v -> {
+            int n = Math.max(min, Math.min(max, p.getInt(key, none) + (v == more ? step : -step)));
+            p.edit().putInt(key, n).apply();
+            value.setText(String.valueOf(n));
+        };
+        less.setOnClickListener(by);
+        more.setOnClickListener(by);
+        row.addView(name);
+        row.addView(less);
+        row.addView(value);
+        row.addView(more);
+        return row;
     }
 }

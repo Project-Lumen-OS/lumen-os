@@ -17,7 +17,7 @@ import org.lumen.projector.hal.GmpfClient;
 /**
  * The Z9X side of the shared vendor audio path switch and volume split (apps/core/lumen-audio PathSwitch, StockVolume;
  * the model data is devices/horse_popular/audio/chip_volume.tsv). Only how this model reaches its vendor:
- *  - 59 setAudioOutput / 60 getAudioOutput on the "z9x-hal" thread (Hal), after the boot handshake (237);
+ *  - 59 setAudioOutput / 60 getAudioOutput on the "lumen-hal" thread (Hal), after the boot handshake (237);
  *  - the audio device callback as the family registers it (Family.registerAudioDevices: on the Z9X only while the
  *    audio policy answers, AudioPorts, a trial without the user's audio files; on the HB at once);
  *  - the stored digital output format again with every switch (AudioOutputChoice.resendFormat);

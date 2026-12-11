@@ -4,7 +4,7 @@ package org.lumen.x50.projector;
 /**
  * X50 ONLY: the vendor calls of the stock X50 game menu (xhplayer GameModeApi / OtherViewModel / FpsCell), implemented
  * by {@link Gmpf}, faked by test/GameTest. Plain Java, no Android type. Public because the shared game menu's adapter
- * (org.lumen.projector.panel.X50GameIo, in the module's package) drives it through {@link GameSequences} on the x50-hal
+ * (org.lumen.projector.panel.X50GameIo, in the module's package) drives it through {@link GameSequences} on the lumen-hal
  * thread ({@link GameBridge}). Stock caller of every method, with file and line: devices/g0111/stock analysis;
  * each is a row of devices/g0111/research/allowed_lumenprojector.tsv with its argument range.
  */

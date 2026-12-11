@@ -11,10 +11,10 @@ ro.product.system.model=XGIMI Z9X
 ro.build.display.id=Lumen OS @V@ (AP2A.240905.003, @BID@)
 ro.build.version.incremental=@INCREMENTAL@
 # About and Setup show it; the OTA updater compares it
-+ro.z9x.version=@V@
++ro.lumen.version=@V@
 # the remote's click curve and the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc)
-+ro.z9x.clickcurve=1
-+persist.z9x.firstrun=1
++ro.lumen.clickcurve=1
++persist.lumen.firstrun=1
 # the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning
 +debug.wm.disable_deprecated_abi_dialog=true
 # which <Standby> from an HDMI device puts the projector to sleep: the Z9X 6.15.62 framework rule (lineage/patches/hdmi/0002)
@@ -25,7 +25,6 @@ ro.product.product.model=XGIMI Z9X
 ro.build.characteristics=tv
 bluetooth.device.class_of_device=44,4,60
 +bluetooth.device.default_name=XGIMI Z9X
-+ro.lumen.version=@V@
 # memory and dex2oat of the MT9681
 +ro.lmk.swap_free_low_percentage=10
 +ro.lmk.thrashing_limit=30
@@ -39,23 +38,23 @@ bluetooth.device.class_of_device=44,4,60
 +ro.adb.secure=1
 +persist.sys.usb.config=none
 # problem reports off (no server URL)
-+ro.z9x.report.url=
++ro.lumen.report.url=
 # the UI resolution: SurfaceFlinger's cap is the 3840x2160 panel, the 4K UI lane off (lumen_uires.sh)
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160
-+ro.z9x.uires.allow=0
++ro.lumen.uires.allow=0
 # the partitions an OTA of the Z9X updates (release/ota/image/ota_props.txt, var.AB_OTA)
 +ro.product.ab_ota_partitions=@AB_OTA@
 # the identity the apps read: the Z9X, the platform set on release keys, the public no-Google edition
-+ro.z9x.keys=release
-+ro.z9x.device=z9x
-+ro.z9x.build_id=@BUILDID@
-+ro.z9x.version_code=@VC@
++ro.lumen.keys=release
++ro.lumen.image_family=z9x
++ro.lumen.build_id=@BUILDID@
++ro.lumen.version_code=@VC@
 # the OTA boot gate and the rescue reboot to fastbootd (lumen_ota_v1.rc, lumen_rescue.rc)
-+ro.z9x.ota.gate=1
-+ro.z9x.rescue=1
-+ro.z9x.ota.manifest_url=@MANIFEST@
-+ro.z9x.variant=public
-+ro.z9x.gms=0
++ro.lumen.ota.gate=1
++ro.lumen.rescue=1
++ro.lumen.ota.manifest_url=@MANIFEST@
++ro.lumen.variant=public
++ro.lumen.gms=0
 +ro.lumen.dsu_install=1
 +ro.lumen.models=G0082

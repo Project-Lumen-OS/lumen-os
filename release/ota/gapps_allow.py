@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """gapps_allow.py: the allow-list of the Google services add-on of Lumen OS without Google
-(release/ota/image/gapps_allow.txt = installer/lib/gapps_allow.txt, image path /system/etc/z9x/gapps_allow.txt).
+(release/ota/image/gapps_allow.txt = installer/lib/gapps_allow.txt, image path /system/etc/lumen/gapps_allow.txt).
 
     gapps_allow.py gen ZIP --url URL       print the block of one MindTheGapps zip (to append to the list)
     gapps_allow.py check ALLOW [ZIP...]    check the list's format and rules; for each local ZIP given, that
@@ -22,8 +22,8 @@ read back with dump.erofs. The image itself contains Google's files: it stays on
 unless --keep), only its line is published.
 
 The user downloads the zip himself (no Google file is in any Lumen OS release); 'lumen-install gapps --zip'
-accepts only a zip whose sha256 has a block here and copies only that block's files into z9x_gapps<slot>,
-and z9x_gapps.sh checks the partition against the same block at every start. Format:
+accepts only a zip whose sha256 has a block here and copies only that block's files into lumen_gapps_addon<slot>,
+and lumen_gapps_addon.sh checks the partition against the same block at every start. Format:
 
     zip=<sha256> <file name> size=<bytes> part=<partition bytes> gmsversion=<value> url=<official URL>
     <sha256> <size> <path>        one line per file of that zip, path inside the partition
@@ -32,11 +32,11 @@ Rules ('gen' applies them, 'check' enforces them on every block):
   - the files are exactly the zip's members whose Lumen OS image path is at or under a path of
     tools/lumen/nogms_remove.txt (what the no-Google edition leaves out of the Google edition), except
     product/etc/init/gapps.rc: init parses /product/etc/init long before the add-on is mounted, so
-    z9x_gapps.sh sets its one property (gmsversion=, read from that file) itself;
+    lumen_gapps_addon.sh sets its one property (gmsversion=, read from that file) itself;
   - partition path = zip path without its 'system/' (product/..., system_ext/..., system/...), and only
-    under the five trees z9x_gapps.sh overlays: product/, system_ext/priv-app/, system_ext/etc/permissions/,
+    under the five trees lumen_gapps_addon.sh overlays: product/, system_ext/priv-app/, system_ext/etc/permissions/,
     system/app/, system/etc/permissions/;
-  - part = the size of z9x_gapps<slot> the installer creates: the files rounded to 4 KiB plus one block per
+  - part = the size of lumen_gapps_addon<slot> the installer creates: the files rounded to 4 KiB plus one block per
     file and directory, +6 % and 48 MiB for ext4 (inode tables, a 16 MiB journal, group metadata),
     rounded up to 16 MiB, at least 512 MiB (mke2fs's 'small' profile below that has 4x the inode tables);
   - a block is never removed from the list once published: a projector keeps its partition across
@@ -111,7 +111,7 @@ def gen(zpath, url, nogms=None):
         if not under(image_path(p), nogms):
             continue
         if not p.startswith(TREES):
-            raise ValueError(f"{zpath}: {p} is outside the trees z9x_gapps.sh overlays")
+            raise ValueError(f"{zpath}: {p} is outside the trees lumen_gapps_addon.sh overlays")
         b = z.read(n)
         files.append((hashlib.sha256(b).hexdigest(), len(b), p))
     if not files or gv is None:
@@ -204,8 +204,8 @@ def erofs_dir():
 
 
 def manifest(head, lines):
-    return ("# Lumen OS: Google services add-on (lumen-install gapps). z9x_gapps.sh checks it at every start\n"
-            "# against /system/etc/z9x/gapps_allow.txt: do not edit.\n"
+    return ("# Lumen OS: Google services add-on (lumen-install gapps). lumen_gapps_addon.sh checks it at every start\n"
+            "# against /system/etc/lumen/gapps_allow.txt: do not edit.\n"
             + " ".join(head.split()[:2]) + "\n" + "\n".join(lines) + "\n").encode()
 
 
@@ -327,7 +327,7 @@ def main(a):
             else:
                 sys.exit(__doc__)
         tools = os.path.dirname(opt["--mkfs"]) if opt["--mkfs"] else erofs_dir()
-        out = opt["--out"] or os.path.join(os.environ.get("TMPDIR", "/tmp"), "z9x_gapps-check.img")
+        out = opt["--out"] or os.path.join(os.environ.get("TMPDIR", "/tmp"), "lumen_gapps_addon-check.img")
         print(image(a[1], opt["--allow"], tools, out, keep))
     elif a[:1] == ["image-check"] and len(a) in (2, 3):
         allow = a[2] if len(a) == 3 else os.path.join(GSI, "installer", "lib", "gapps_allow.txt")

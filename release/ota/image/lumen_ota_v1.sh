@@ -1,10 +1,10 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS OTA boot gate (image path /system/etc/z9x/lumen_ota_v1.sh, 0755 root:root; run only by
+# Lumen OS OTA boot gate (image path /system/etc/lumen/lumen_ota_v1.sh, 0755 root:root; run only by
 # /system/etc/init/lumen_ota_v1.rc and /system/etc/init/update_verifier.rc as root, u:r:su:s0).
 #
 #   lumen_ota_v1.sh count      exec at post-fs-data: count boot attempts of an unverified OTA slot; more than
-#                         3 -> roll back (boot HAL setActiveBootSlot(other) + reboot,z9x-ota-rollback)
+#                         3 -> roll back (boot HAL setActiveBootSlot(other) + reboot,lumen-ota-rollback)
 #   lumen_ota_v1.sh verifier   'exec_start update_verifier' at zygote-start (replaces update_verifier.rc)
 #   lumen_ota_v1.sh watch      background while pending: no boot_completed within 8 min -> roll back
 #   lumen_ota_v1.sh health     background at boot_completed: report; mark a healthy slot vold left unmarked
@@ -32,29 +32,37 @@
 # is late. 'verifier' (blocks zygote-start) makes none: it reads what 'count' published.
 #
 # Properties published (read by org.lumen.updater and org.lumen.projector):
-#   sys.z9x.slot                    current slot suffix (_a/_b)
-#   sys.z9x.ota                     none | pending | marked | merging | unhealthy | rollback | rolledback
-#   sys.z9x.ota.attempt             boot attempt of the pending slot (1..4)
-#   sys.z9x.ota.why                 why 'unhealthy', or why a rollback is not possible (else empty)
-#   sys.z9x.vbmeta_other.flags      AVB header flags of vbmeta_<other> (decimal; bit 2 = verification
+#   sys.lumen.slot                    current slot suffix (_a/_b)
+#   sys.lumen.ota                     none | pending | marked | merging | unhealthy | rollback | rolledback
+#   sys.lumen.ota.attempt             boot attempt of the pending slot (1..4)
+#   sys.lumen.ota.why                 why 'unhealthy', or why a rollback is not possible (else empty)
+#   sys.lumen.vbmeta_other.flags      AVB header flags of vbmeta_<other> (decimal; bit 2 = verification
 #                                   disabled, the user's manual one-time step), or 'none' / 'bad'
-#   sys.z9x.vbmeta_cur.flags        the same for the running slot
-# State files (root only) in /metadata/z9x_ota: attempts ("<n> <slot>"), rolledback ("<date> <slot>
+#   sys.lumen.vbmeta_cur.flags        the same for the running slot
+# State files (root only) in /metadata/lumen_ota_v1: attempts ("<n> <slot>"), rolledback ("<date> <slot>
 # <reason>", slot = the update slot we left), no_rollback ("<slot> <reason>": this update slot can no
 # longer be rolled back; lumen_rescue.sh then stops waiting for the gate), log.txt.
-# Kill switch: ro.z9x.ota.gate=0 -> behave exactly like stock (update_verifier runs on every boot).
+# Kill switch: ro.lumen.ota.gate=0 -> behave exactly like stock (update_verifier runs on every boot).
 # NEVER writes vbmeta, never writes any partition: only the boot HAL (slot metadata in misc) and its
-# own files under /metadata/z9x_ota.
+# own files under /metadata/lumen_ota_v1.
 
 R=${Z9X_ROOT:-}        # empty on the projector; tools/ota/test/run.sh points it at a temp dir
-D=$R/metadata/z9x_ota
+D=$R/metadata/lumen_ota_v1
+# lumen-compat(3.0): the state folder of this gate in images before the rename. An update from such an image boots
+# here with that folder present, and after a failed update the older image's gate reads it (attempts, rolledback) to
+# tell its updater the update was rolled back. So while it is there, each state file is mirrored into it.
+L=$R/metadata/z9x_ota   # lumen-compat(3.0)
+mirror() {  # state file -> the same in L (or gone there) while L is another folder that exists
+  [ "$L" != "$D" ] && [ -d "$L" ] || return 0
+  if [ -f "$D/$1" ]; then cp -p "$D/$1" "$L/$1" 2>/dev/null; else rm -f "$L/$1" 2>/dev/null; fi
+}
 MAX_ATTEMPTS=3
 HEALTH_DELAY=90        # s after boot_completed before the health checks
 DEADLINE=480           # s after post-fs-data: an OTA slot that never completes boot rolls back
 HAL=android.hardware.boot.IBootControl/default
 HAL_TIMEOUT=2          # s per boot HAL / bootctl call
 BOOTCTL=$R/system/bin/bootctl
-TAG=z9x_ota
+TAG=lumen_ota_v1
 NL='
 '
 
@@ -73,11 +81,11 @@ ota_slot() {  # 0 = this boot runs an update target slot (marked or not)
   [ -n "$src" ] && [ "$src" != "$cur" ]
 }
 
-gate_off() { [ "$(getprop ro.z9x.ota.gate)" = "0" ]; }
+gate_off() { [ "$(getprop ro.lumen.ota.gate)" = "0" ]; }
 
 firstword() { fw=; [ -f "$1" ] && read -r fw _ < "$1"; echo "$fw"; }
 
-setwhy() { setprop sys.z9x.ota.why "$(printf '%.90s' "$1")"; }
+setwhy() { setprop sys.lumen.ota.why "$(printf '%.90s' "$1")"; }
 
 # ---- boot HAL: AIDL android.hardware.boot.IBootControl/default, transaction = method order in the
 # AIDL: 1 getActiveBootSlot, 2 getCurrentSlot, 4 getSnapshotMergeStatus, 6 isSlotBootable(i32),
@@ -161,15 +169,16 @@ mark_ok() {  # markBootSuccessful -> 0 when accepted and the slot does not read 
 confirmed() {  # who: the update slot is marked successful, no rollback any more
   rm -f "$D/attempts"
   echo "$cur marked successful" > "$D/no_rollback"
+  mirror attempts; mirror no_rollback
   merge_state
   case "$MS" in snapshotted|merging) st=merging ;; *) st=marked ;; esac
-  setprop sys.z9x.ota "$st"
-  setprop sys.z9x.ota.why ""
+  setprop sys.lumen.ota "$st"
+  setprop sys.lumen.ota.why ""
   say "slot $cur is marked successful ($1); merge status ${MS:-unknown}: $st"
 }
 
 unhealthy() {  # why: report only, never reboot
-  setprop sys.z9x.ota unhealthy
+  setprop sys.lumen.ota unhealthy
   setwhy "$1"
   say "UNHEALTHY (slot $cur, no reboot): $1"
 }
@@ -197,14 +206,15 @@ rollback() {  # reason -> 0: the other slot is active and the reboot is requeste
     [ -n "$nr" ] || set_active "$othern" || nr="setActiveBootSlot($othern) failed"
   fi
   if [ -n "$nr" ]; then
-    echo "$cur $nr" > "$D/no_rollback"
+    echo "$cur $nr" > "$D/no_rollback"; mirror no_rollback
     setwhy "no rollback: $nr"
     say "rollback NOT possible: $nr (the boot rescue counter takes over)"
     return 1
   fi
   echo "$(date +%Y%m%d-%H%M%S) $cur $1" > "$D/rolledback"
-  setprop sys.z9x.ota rollback
-  setprop sys.powerctl "reboot,z9x-ota-rollback"
+  mirror rolledback
+  setprop sys.lumen.ota rollback
+  setprop sys.powerctl "reboot,lumen-ota-rollback"
   return 0
 }
 
@@ -227,7 +237,7 @@ health_ok() {  # prints the failed check, returns 1 on failure
   [ "$(getprop init.svc.gmpf_main)" = running ] || { echo "gmpf_main (lamp/fans) not running"; return 1; }
   # soft checks: logged only
   [ -n "$(pidof org.lumen.projector)" ] || say "soft: org.lumen.projector not running"
-  [ "$(getprop sys.z9x.blobs)" = ok ] || say "soft: sys.z9x.blobs=$(getprop sys.z9x.blobs)"
+  [ "$(getprop sys.lumen.blobs)" = ok ] || say "soft: sys.lumen.blobs=$(getprop sys.lumen.blobs)"
   return 0
 }
 
@@ -237,8 +247,8 @@ verifier)
   # before zygote-start). With userdata checkpointing (this projector) update_verifier would not mark
   # the slot anyway (vold does at boot_completed); without it, deferring keeps the slot unmarked.
   if ! gate_off; then
-    case "$(getprop sys.z9x.ota)" in
-      pending|rollback) say "update_verifier: not run on update slot $cur ($(getprop sys.z9x.ota))"; exit 0 ;;
+    case "$(getprop sys.lumen.ota)" in
+      pending|rollback) say "update_verifier: not run on update slot $cur ($(getprop sys.lumen.ota))"; exit 0 ;;
     esac
   fi
   shift
@@ -246,17 +256,20 @@ verifier)
   ;;
 count)
   mkdir -p "$D" 2>/dev/null
-  setprop sys.z9x.slot "$cur"
+  if [ "$L" != "$D" ] && [ -d "$L" ] && [ ! -e "$D/attempts" ] && [ ! -e "$D/rolledback" ]; then
+    for f in attempts rolledback no_rollback; do [ -f "$L/$f" ] && cp -p "$L/$f" "$D/$f" 2>/dev/null; done   # adopt once
+  fi
+  setprop sys.lumen.slot "$cur"
   # PackageManager parse cache, once per Lumen build (before system_server starts). The image keeps one
   # fixed mtime for every file (compact erofs inodes, tools/lumen_v1.sh) and the fingerprint stays the
   # base one, so after an update the cached parse results would still look current.
-  bid=$(getprop ro.z9x.build_id)
-  if [ -n "$bid" ] && [ -d "$R/data/system" ] && [ "$(cat "$R/data/system/z9x_pkgcache.build_id" 2>/dev/null)" != "$bid" ]; then
+  bid=$(getprop ro.lumen.build_id)
+  if [ -n "$bid" ] && [ -d "$R/data/system" ] && [ "$(cat "$R/data/system/lumen_pkgcache.build_id" 2>/dev/null)" != "$bid" ]; then
     rm -rf "$R/data/system/package_cache"
-    echo "$bid" > "$R/data/system/z9x_pkgcache.build_id"
+    echo "$bid" > "$R/data/system/lumen_pkgcache.build_id"
     say "package parse cache cleared for build $bid"
   fi
-  if gate_off; then setprop sys.z9x.ota none; exit 0; fi
+  if gate_off; then setprop sys.lumen.ota none; exit 0; fi
   if ota_slot; then
     is_marked "$curn"; m=$?
     if [ $m = 0 ]; then confirmed "seen at post-fs-data, e.g. a restart during the merge"; exit 0; fi
@@ -272,7 +285,8 @@ count)
     fi
     n=$((n + 1))
     echo "$n $cur" > "$D/attempts"
-    setprop sys.z9x.ota.attempt "$n"
+    mirror attempts
+    setprop sys.lumen.ota.attempt "$n"
     if [ $m = 2 ]; then say "OTA slot $cur boot attempt $n/$MAX_ATTEMPTS (marked state unknown)"
     else say "OTA slot $cur boot attempt $n/$MAX_ATTEMPTS"; fi
     if [ -f "$D/rolledback" ]; then
@@ -280,12 +294,12 @@ count)
       read -r rd rs rr < "$D/rolledback"
       if [ "$rs" = "$cur" ]; then
         say "the rollback requested at $rd ($rr) did not take effect: still on $cur"
-        echo "$cur rollback to $other did not take effect" > "$D/no_rollback"
+        echo "$cur rollback to $other did not take effect" > "$D/no_rollback"; mirror no_rollback
       fi
       rm -f "$D/rolledback"
     fi
     rb=
-    if [ "$(getprop ro.z9x.ota.test_fail)" = 1 ]; then rb="test_fail (rollback drill)"
+    if [ "$(getprop ro.lumen.ota.test_fail)" = 1 ]; then rb="test_fail (rollback drill)"
     elif [ "$n" -gt "$MAX_ATTEMPTS" ]; then rb="boot attempts"; fi
     if [ -n "$rb" ]; then
       if [ "$(firstword "$D/no_rollback")" = "$cur" ]; then
@@ -294,7 +308,7 @@ count)
         rollback "$rb" && exit 0
       fi
     fi
-    setprop sys.z9x.ota pending
+    setprop sys.lumen.ota pending
   else
     tgt=; how=
     if [ -f "$D/rolledback" ]; then read -r rd tgt how < "$D/rolledback"; how="$how ($rd)"
@@ -302,15 +316,16 @@ count)
     fi
     if [ -n "$tgt" ] && [ -n "$cur" ] && [ "$tgt" != "$cur" ]; then
       # the update slot is not the one running: we (or the bootloader's retry counter) went back
-      setprop sys.z9x.ota rolledback
+      setprop sys.lumen.ota rolledback
       say "booted $cur after a failed update of $tgt: $how"
     else
       if [ -f "$D/rolledback" ] || [ -f "$D/attempts" ]; then
         say "slot $cur is no longer an update slot (state of ${tgt:-an unknown slot} cleared): nothing was rolled back"
       fi
-      setprop sys.z9x.ota none
+      setprop sys.lumen.ota none
     fi
     rm -f "$D/rolledback" "$D/attempts" "$D/no_rollback"
+    [ "$L" != "$D" ] && rm -rf "$L" 2>/dev/null   # no update in flight: no older image needs the folder any more
   fi
   exit 0
   ;;
@@ -318,18 +333,18 @@ watch)
   t=0
   while [ $t -lt $DEADLINE ]; do
     [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
-    case "$(getprop sys.z9x.ota)" in pending) ;; *) exit 0 ;; esac
+    case "$(getprop sys.lumen.ota)" in pending) ;; *) exit 0 ;; esac
     sleep 10; t=$((t + 10))
   done
   [ "$(getprop sys.boot_completed)" = 1 ] && exit 0
-  [ "$(getprop sys.z9x.ota)" = pending ] || exit 0
+  [ "$(getprop sys.lumen.ota)" = pending ] || exit 0
   rollback "no boot_completed within ${DEADLINE}s" && exit 0
   # stuck and no way back: restart, so the boot rescue counter (lumen_rescue.sh) sees a failed start
-  say "slot $cur did not complete boot within ${DEADLINE}s: restarting (reboot,z9x-ota-stuck)"
-  setprop sys.powerctl "reboot,z9x-ota-stuck"
+  say "slot $cur did not complete boot within ${DEADLINE}s: restarting (reboot,lumen-ota-stuck)"
+  setprop sys.powerctl "reboot,lumen-ota-stuck"
   ;;
 health|mark)
-  [ "$(getprop sys.z9x.ota)" = pending ] || exit 0
+  [ "$(getprop sys.lumen.ota)" = pending ] || exit 0
   ota_slot || exit 0
   # vold marks the slot at boot_completed (userdata checkpoint commit): usually it is marked already
   is_marked "$curn"; m=$?
@@ -349,8 +364,8 @@ health|mark)
     if mark_ok; then
       rm -f "$D/attempts"
       echo "$cur marked successful" > "$D/no_rollback"
-      setprop sys.z9x.ota marked
-      setprop sys.z9x.ota.why ""
+      setprop sys.lumen.ota marked
+      setprop sys.lumen.ota.why ""
       say "slot $cur marked successful by the health gate; update_engine merges in the background"
     else
       unhealthy "healthy, but markBootSuccessful failed (boot HAL)"
@@ -361,10 +376,10 @@ health|mark)
   unhealthy "$hw"
   ;;
 info)
-  setprop sys.z9x.slot "$cur"
+  setprop sys.lumen.slot "$cur"
   if [ -n "$other" ]; then
-    setprop sys.z9x.vbmeta_other.flags "$(avb_flags "vbmeta$other")"
-    setprop sys.z9x.vbmeta_cur.flags "$(avb_flags "vbmeta$cur")"
+    setprop sys.lumen.vbmeta_other.flags "$(avb_flags "vbmeta$other")"
+    setprop sys.lumen.vbmeta_cur.flags "$(avb_flags "vbmeta$cur")"
   fi
   ;;
 *)

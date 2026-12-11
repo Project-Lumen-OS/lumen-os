@@ -1236,3 +1236,8 @@ store_action_check=Procurar atualizações
 store_by=Por %1$s
 store_required=Necessário para este projetor
 store_built_in=Vem com o sistema
+
+@projector/strings_video.xml
+video_tip_title=Ajustar a tela
+video_tip_desc=Informe o tamanho e o ganho da sua tela para a melhor imagem
+video_tip_action=Pressione OK para ajustar a tela

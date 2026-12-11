@@ -28,4 +28,13 @@ public final class GmpfCecWake implements CecWakeFlag.Vendor {
             return null;
         });
     }
+
+    /**
+     * Stock getWakeUpSource (IGmpf 639 / GmTvManager 58): Gmhal_TvCtrl, Msrv_Tv_Control and DevicePm pass it through
+     * unchanged from libporting PlatformSys::getWakeupSource, the hex id in /sys/mtk_pm/wakeup_reason/id (the
+     * wakeup-source node's id of the dtbo: cec0 = 4 on G0082, the RS 20 line and G0130).
+     */
+    @Override public Integer wakeSource() throws Exception {
+        return Hal.readNow((g, g2) -> g.getWakeUpSource());
+    }
 }

@@ -12,11 +12,11 @@ case "$P" in
   shutdown*) ;;
   *) exit 0 ;;                       # reboot / anything else: leave the watchdog alone
 esac
-L=/data/misc/z9x_diag/poweroff.txt
-W=$(getprop persist.z9x.poweroff.wdtstop)
+L=/data/misc/lumen_diag/poweroff.txt
+W=$(getprop persist.lumen.poweroff.wdtstop)
 R="wdt not stopped (no /dev/watchdog0)"
 if [ "$W" = "0" ]; then
-  log -t Z9xPowerOff "wdtstop disabled by persist.z9x.poweroff.wdtstop=0"
+  log -t Z9xPowerOff "wdtstop disabled by persist.lumen.poweroff.wdtstop=0"
   R="wdtstop disabled"
 elif [ -c /dev/watchdog0 ]; then
   # open + 'V' + close = magic close -> watchdog_stop -> mtktv_wdt_stop (zeroes the PM WDT counters)

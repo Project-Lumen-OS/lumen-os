@@ -62,6 +62,7 @@ DisplayManager	DM_GET_LENS_DISP_MODE	152	getLensDispMode	int()	get	LumenProjecto
 DisplayManager	DM_SET_SCREEN_ON_OFF_WITH_ACTION	168	setScreenOnOffWithAction	boolean(boolean, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_DYNAMIC_BLACK_TYPE	172	setDynamicBlackType	boolean(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_DYNAMIC_BLACK_TYPE	174	getDynamicBlackType	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+DisplayManager	DM_GET_LIGHT_USAGE_INFO	176	getLightUsageInfo	String()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; the light source hours of Settings > About (stock newsettings SysInfoRepository.getLightUsedTime: light_id 0 usage_time in seconds); client Gmpf2Client; allow allowed.tsv
 DisplayManager	DM_GET_DISP_OUTPUT_FPS	179	getDispOutputFps	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_KST_PREPARE	185	setKstPrepare	boolean(boolean, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_OPTICAL_ZOOM_LIMIT_STEP	189	SetOpticalZoomLimitStep	int(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -207,4 +208,5 @@ SystemManager	SM_SET_SCREEN_ROTATION	134	setScreenRotation	boolean(int, float)	s
 SystemManager	SM_SET_PUSH_PULL_SCREEN_ON_OFF	140	setPushPullScreenOnOff	boolean(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_GET_SCREEN_ROTATION_INFO	142	getScreenRotationInfo	boolean(ScreenRotationInfo_st)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_SET_PUSH_PULL_SCREEN_STATE	147	setPushPullScreenState	boolean(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+SystemManager	SM_GET_MACHINE_USAGE_TIME	206	getMachineUsageTime	int(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; the projector hours of Settings > About (stock newsettings SysInfoRepository.getDeviceUsedTime: getMachineUsageTime(1), minutes); client Gmpf2Client; allow allowed.tsv
 TemperatureManager	TM_GET_SYSTEM_TEMPERATURE	6	getSystemTemperature	byte()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv

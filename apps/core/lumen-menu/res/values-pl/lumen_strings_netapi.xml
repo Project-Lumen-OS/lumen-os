@@ -7,4 +7,5 @@
     <string name="lumen_m_netapi_code">Kod parowania %1$s. Adres %2$s</string>
     <string name="lumen_m_netapi_code_toast">Kod parowania sterowania przez sieć: %1$s</string>
     <string name="lumen_m_netapi_paired">Sterowanie przez sieć: sparowano %1$s</string>
+    <string name="lumen_m_netapi_paired_link">Sterowanie przez sieć: sparowano %1$s, jego token działa też w linkach</string>
 </resources>

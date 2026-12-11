@@ -14,7 +14,7 @@ import org.lumen.projector.power.LampStandby;
 
 /**
  * The HDMI-CEC wake of the Play 6 behind the CEC seams of the shared code (Family) (design notes 1.5, 2.4:
- * RemotePrompt, StandbyStateProvider). Not a copy of the Z9X CecPolicy (PM51 cec0 arming, night guard):
+ * RemotePrompt, StandbyStateProvider). Not a copy of the Z9X CecPolicy (vendor wake source, lamp-only standby TX):
  * the Play 6 has no STR by default since beta 2 (power/PowerKey), so a CEC wake here only ends the lamp-only standby;
  * an Android sleep is woken by the framework itself (tv_wake_on_one_touch_play). No wake limit: the stock Play 6
  * (its A11 vendor service, newsettings) wakes on every &lt;Image View On&gt; once the switch is on (stamp-cec-1129).

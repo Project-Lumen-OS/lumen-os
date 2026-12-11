@@ -23,16 +23,16 @@ import org.lumen.fwcopy.FwSet;
  * Checks before an update is offered or installed. Every check reads a property, a file of the
  * image, a sticky broadcast or asks update_engine. install() runs this model's list (UpdateTarget.checks(),
  * InstallChecks) in order, the first refusal wins. The one write: the lumen_ota gate probe asks the boot gate for a
- * fresh read (sys.z9x.ota.request=probe) and waits for it, so install() must run on a worker thread
+ * fresh read (sys.lumen.ota.request=probe) and waits for it, so install() must run on a worker thread
  * (UpdaterActivity.bg and the UpdateService worker are its only callers).
  * <ul>
  * <li>VBMETA: the other slot (the one update_engine writes) must start an updated system: its vbmeta has
  *     verification off (flags bit 2). An in-DSU install that updates into the stock slot leaves that slot with
  *     flags 3 (HB 1.0.10-beta6); an install without it is refused with the vbmeta step.</li>
- * <li>PENDING: no update waits for its first start (sys.z9x.ota pending).</li>
+ * <li>PENDING: no update waits for its first start (sys.lumen.ota pending).</li>
  * <li>STORAGE, GATE_PROBE, SLOT_STATE: the lumen_ota gate (tools/devices/ota/image/lumen_ota.sh, decide service):
  *     Virtual A/B with the compression this model's payloads use, this build's own partition list without vbmeta
- *     or mboot, and its last copy (Finish) the model's; a fresh probe; sys.z9x.ota.hal "ok", the next boot is this
+ *     or mboot, and its last copy (Finish) the model's; a fresh probe; sys.lumen.ota.hal "ok", the next boot is this
  *     slot, the slot is marked successful, no merge.</li>
  * <li>RECOVERY_CERT, POWER: the recovery install (Play 6): the recovery trusts the Lumen certificate
  *     (sys.lumen.recovery_cert "ok"), mains power or a battery of at least 50 %.</li>
@@ -98,7 +98,7 @@ public final class Preflight {
     /** Protected-video blob set check: warning only. */
     public static boolean blobsMissing(UpdateManifest m) {
         if (m.blobsSets.isEmpty()) return false;
-        return !"ok".equals(Ota.prop("sys.z9x.blobs")) || !m.blobsSets.contains(Ota.prop("sys.z9x.blobs.set"));
+        return !"ok".equals(Ota.prop("sys.lumen.blobs")) || !m.blobsSets.contains(Ota.prop("sys.lumen.blobs.set"));
     }
 
     /** Space for the download in our directory (zip + 256 MB margin). */
@@ -145,7 +145,7 @@ public final class Preflight {
     }
 
     static Block pending() {
-        return "pending".equals(Ota.prop("sys.z9x.ota")) ? new Block("blk_pending", "") : null;
+        return "pending".equals(Ota.prop("sys.lumen.ota")) ? new Block("blk_pending", "") : null;
     }
 
     static Block thermal(Context c) {
@@ -189,28 +189,28 @@ public final class Preflight {
      * this slot, slot marked successful, no merge. null = an install may start.
      */
     static Block slotState() {
-        if ("pending".equals(Ota.prop("sys.z9x.ota"))) return new Block("blk_pending", "");
-        String hal = Ota.prop("sys.z9x.ota.hal").trim();
+        if ("pending".equals(Ota.prop("sys.lumen.ota"))) return new Block("blk_pending", "");
+        String hal = Ota.prop("sys.lumen.ota.hal").trim();
         if (!"ok".equals(hal)) {
             String why = hal.startsWith("bad:") ? hal.substring(4).trim() : hal;
             return new Block("blk_hal", why.isEmpty() ? "?" : why);
         }
         // the next boot must be this slot: else an update or a rollback is already staged
-        String run = Ota.prop("ro.boot.slot_suffix").trim(), act = Ota.prop("sys.z9x.ota.active").trim();
+        String run = Ota.prop("ro.boot.slot_suffix").trim(), act = Ota.prop("sys.lumen.ota.active").trim();
         if (run.isEmpty() || !run.equals(act)) return new Block("blk_active", Ota.slotLetter(act));
-        if (!"1".equals(Ota.prop("sys.z9x.ota.marked").trim())) return new Block("blk_not_marked", "");
-        String merge = Ota.prop("sys.z9x.ota.merge").trim();
+        if (!"1".equals(Ota.prop("sys.lumen.ota.marked").trim())) return new Block("blk_not_marked", "");
+        String merge = Ota.prop("sys.lumen.ota.merge").trim();
         if (merge.isEmpty()) return new Block("blk_hal", "merge");
         if (!"none".equals(merge)) return new Block("blk_merge", "");
         return null;
     }
 
-    /** The init request property of the gate (lumen_ota.rc: request=probe starts z9x_ota_decide). */
-    static final String REQUEST = "sys.z9x.ota.request";
+    /** The init request property of the gate (lumen_ota.rc: request=probe starts lumen_ota_decide). */
+    static final String REQUEST = "sys.lumen.ota.request";
     /** The gate's answer property: "probing" while decide runs, then "ok" or "bad:<why>". */
-    static final String HAL = "sys.z9x.ota.hal";
+    static final String HAL = "sys.lumen.ota.hal";
     /** init's state of the probe service ("running" while it runs; may not be readable under enforcing). */
-    static final String SVC = "init.svc.z9x_ota_decide";
+    static final String SVC = "init.svc.lumen_ota_decide";
     /** How long probe() waits for the gate in all, how often it looks, and when it asks once more. */
     static final long PROBE_MS = 20000, STEP_MS = 25, RESEND_MS = 1000;
 
@@ -228,7 +228,7 @@ public final class Preflight {
      * service still runs: so a running service is waited for first, and an unanswered request is sent once more.
      */
     static Block probe() {
-        if ("pending".equals(Ota.prop("sys.z9x.ota"))) return new Block("blk_pending", "");
+        if ("pending".equals(Ota.prop("sys.lumen.ota"))) return new Block("blk_pending", "");
         long waited = 0;
         try {
             for (; "running".equals(Ota.prop(SVC).trim()); waited += STEP_MS) {
@@ -238,7 +238,7 @@ public final class Preflight {
             // an init trigger needs the value to change: clear it first (it is still "probe" from the last time)
             if (!Ota.setProp(REQUEST, "")) return new Block("blk_probe", "setprop refused");
             // best effort: with hal cleared, a gate faster than one look still reads as fresh. decide then takes
-            // this run for the first of the boot, which acts only while sys.z9x.ota is pending: refused above,
+            // this run for the first of the boot, which acts only while sys.lumen.ota is pending: refused above,
             // and count sets pending only at post-fs-data, so it never comes back later in a boot
             boolean cleared = Ota.setProp(HAL, "");
             if (!Ota.setProp(REQUEST, "probe")) return new Block("blk_probe", "setprop refused");

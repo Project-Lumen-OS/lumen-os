@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import java.util.function.BiConsumer;
+
+import org.lumen.menu.FeatureId;
+
+/**
+ * A menu row's value was written (the menu, the network API or a Lumen Core module, every model): Lumen Core turns it
+ * into an event for Store modules (lumen-core LumenCore.start: CoreProtocol.EV_FEATURE "ID=VALUE", and EV_PICTURE_MODE
+ * for the picture mode). One listener, set once at app start; no listener = nothing happens.
+ */
+public final class FeatureWatch {
+    private static volatile BiConsumer<String, String> sListener;
+
+    private FeatureWatch() {}
+
+    public static void listen(BiConsumer<String, String> l) { sListener = l; }
+
+    /** A write of {@code f} to {@code value} was done. */
+    static void changed(FeatureId f, String value) {
+        BiConsumer<String, String> l = sListener;
+        if (l == null || f == null || value == null) return;
+        try {
+            l.accept(f.id, value);
+        } catch (RuntimeException ignored) {
+            // an event is never worth a failed write
+        }
+    }
+}

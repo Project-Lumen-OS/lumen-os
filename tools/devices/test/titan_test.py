@@ -4,7 +4,7 @@
 the design notes).
 
 Per model: the registry entry, its own identity apart from the X50 Ultra / Ultra Max, the other TITAN and the Z9X, the
-in-trial installer's rows (check and dry run; LIVE on v1.3.38, 2026-11-29), the updates of the X50 family recipe
+in-trial installer's rows (check and dry run; LIVE on v1.3.38, 2026-11-29, and on v1.3.44), the updates of the X50 family recipe
 (titan-open-1129: wire id = installer id, ota.conf, otacerts.zip, the prop file's update lines), the X50 family table and its hash rule, the menu
 profile (the stock dianahypro / dianahymax tree: the X50 Ultra's rows on the Pro, the Ultra Max's on the Max, the
 TITAN picture modes on both, the rainbow reduction mode of the stock mode page), the v1.2.99 code table, the model
@@ -100,20 +100,23 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
     check(d["installer_id"] == iid and d["channel"] == [iid + "-nogms", iid + "-test", iid + "-beta"] and d["ota_wire_id"] == iid
           and d["ota_engine"] == "update_engine" and d.get("ota_conf") == "yes" and d["keys_dir"] == "~/.lumen-keys/" + c,
           "%s id, channels and OTA wire id (titan-open-1129: updates as on the X50), its own keys" % iid)
-    check(d["vendor_firmware"] == ["v1.2.99", "v1.2.54", "v1.3.38"], "stock v1.2.99, v1.2.54 and the overseas v1.3.38")
+    check(d["vendor_firmware"] == ["v1.2.99", "v1.2.54", "v1.3.38", "v1.3.44"], "stock v1.2.99, v1.2.54 and the overseas v1.3.38 and v1.3.44")
     check("devices/h0062/research/aidl_codes_v1299.tsv" in d["hal_codes_also"], "the v1.2.99 code table is checked too")
     check("devices/g0111/research/aidl_codes_v1338.tsv" in d["hal_codes_also"],
           "the v1.3.38 code table (the X50 one: the overseas v1.3.38 has the same gmpf library) is checked too")
+    check("vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv" in d["hal_codes_also"],
+          "the v1.3.44 code table (the v1.3.38 one plus 10 appended methods) is checked too")
 
 
 def revisions_cases(c, mc, iid, prod, *_):
     rows = dsu_revisions.rows(iid)
     # 2026-11-29: the three TITAN install on v1.3.38 (gsi-research/H0063_FW_1.3.38.md, sections 1 to 6)
-    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), ("live", mc, "v1.3.38"), ("refuse", mc, None)],
-          "%s in-trial rows: DRY on v1.2.99 and v1.2.54, LIVE on v1.3.38, every other version refused: %s" % (mc, rows))
+    # v1.3.44 (the design notes: the official FULL OTA and a rooted dump of a TITAN Noir Max on it)
+    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), ("live", mc, "v1.3.38"), ("live", mc, "v1.3.44"), ("refuse", mc, None)],
+          "%s in-trial rows: DRY on v1.2.99 and v1.2.54, LIVE on v1.3.38 and v1.3.44, every other version refused: %s" % (mc, rows))
     t = ix.table(iid)
-    check([r[3] for r in t] == [prod, prod, prod, None], "the stock product of the rows that run: " + prod)
-    check([r[2] for r in t if r[0] == "live"] == ["v1.3.38"], "LIVE rows: v1.3.38 only")
+    check([r[3] for r in t] == [prod, prod, prod, prod, None], "the stock product of the rows that run: " + prod)
+    check([r[2] for r in t if r[0] == "live"] == ["v1.3.38", "v1.3.44"], "LIVE rows: v1.3.38 and v1.3.44 only")
     fw = registry.get(str(G), c)["vendor_firmware"]
     check(all(r[2] in fw for r in rows if r[2]), "every row version is a registry stock version")
     for p in ("x50", "x50max", "z9x", "hb", "titannoir", "titanpro", "titanmax"):
@@ -128,6 +131,9 @@ def hal_cases(c, mc, iid, prod, twin, row, *_):
           "the X50 family table names %s / %s with the TITAN rule and hd_server2 (HumanDetect.ini of %s)" % (c, mc, twin))
     check('TITAN_V1299 = "ad74d059b11cf5c5816cff11e285f8ec3bdc9270"' in hashes and 'TITAN_V1299_FIRMWARE = "v1.2.99"' in hashes,
           "the v1.2.99 hash, only on v1.2.99")
+    check('TITAN_V1344 = "5eae3414edfad2e275214353aac2a3de4093d9bd"' in hashes and 'TITAN_V1344_FIRMWARE = "v1.3.44"' in hashes
+          and "X50_V1338_FIRMWARE, X50_V1338, TITAN_V1344_FIRMWARE, TITAN_V1344);" in hashes,
+          "the v1.3.44 hash (research/gsi/H0063_FW_1.3.44.md), only on v1.3.44, in the TITAN rule")
     t = G / "devices" / "h0062" / "research" / "aidl_codes_v1299.tsv"
     check("Interface hash ad74d059b11cf5c5816cff11e285f8ec3bdc9270" in t.read_text(encoding="utf-8"), "the table names its hash")
     a, b = rows_of(G / "devices" / "g0111" / "research" / "aidl_codes.tsv"), rows_of(t)
@@ -218,15 +224,15 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
     check("ro.xgimi.product.name=" + prod in kv and "tv.series.model=" + prod in kv
           and not [x for x in kv if re.search(r"diana(pro|max)\b", x) or other in x],
           "%s: its own product, never the X50 or the other TITAN one" % c)
-    check(not [x for x in kv if x.startswith(("ro.z9x.", "ro.lumen."))], "no Z9X or Lumen identity in the stock model props")
+    check(not [x for x in kv if x.startswith(("ro.lumen.", "ro.lumen."))], "no Z9X or Lumen identity in the stock model props")
     check(len(keys) == len(set(keys)) == 25, "25 lines, each key once: %d" % len(keys))
     pub = [x for x in (D / "image" / ("%s_prop_pub.txt" % c)).read_text(encoding="utf-8").splitlines() if x and not x.startswith("#")]
     url = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-test.json" % iid
-    for need in ("+ro.lumen.device=" + c, "+ro.lumen.model=" + mc, "ro.z9x.device=x50", "ro.lumen.version=@V@",
-                 "ro.z9x.build_id=lumen-%s-@V@-@BID@" % iid, "+ro.lumen.version_code=@VC@", "+ro.lumen.ota.gate=1",
-                 "+ro.lumen.ota.device=" + iid, "+ro.lumen.ota.manifest_url=" + url, "-ro.z9x.ota.manifest_url",
-                 "ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system",
-                 # a key the base image lacks is added (+): a plain edit needs it once in the base file (x50_props.py)
+    for need in ("+ro.lumen.device=" + c, "+ro.lumen.model=" + mc, "+ro.lumen.image_family=x50", "+ro.lumen.version=@V@",
+                 "+ro.lumen.build_id=lumen-%s-@V@-@BID@" % iid, "+ro.lumen.version_code=@VC@", "+ro.lumen.ota.gate=1",
+                 "+ro.lumen.ota.device=" + iid, "+ro.lumen.ota.manifest_url=" + url,
+                 "+ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system",
+                 # the arm64 base built from source has none of these keys, so every line adds (+) (x50_props.py)
                  "+ro.lumen.ota.last_copy=xgimiconfig"):
         check(need in pub, "%s prop file: %s" % (c, need))
     # the updates of the X50 family recipe (titan-open-1129): the build derives the ota flag for the public image, the
@@ -272,8 +278,9 @@ def catalog_cases(c, mc, iid, prod, *_):
           "%s installer.conf: supported, profile %s, a beta channel only, its own OTA certificates" % (c, iid))
     idx = ix.build(serial=1)
     st = [e.get("stock") for e in idx["models"] if e["model"] == mc]
-    check(len(st) == 1 and [(x["version"], x["install"]) for x in st[0]] == [("v1.2.99", False), ("v1.2.54", False), ("v1.3.38", True)],
-          "the installer list has one %s entry, install on v1.3.38 only: %s" % (mc, st))
+    check(len(st) == 1 and [(x["version"], x["install"]) for x in st[0]] == [("v1.2.99", False), ("v1.2.54", False), ("v1.3.38", True),
+                                                                            ("v1.3.44", True)],
+          "the installer list has one %s entry, install on v1.3.38 and v1.3.44 only: %s" % (mc, st))
     cat = ic.build(serial=1, net=ic.Net(str(HERE / "catalog_fixture")), trial_rules=False)
     v1, v2 = ic.for_file(cat, 1), ic.for_file(cat, 2)
     check(all(e["model"] != mc for e in v2["models"]), "nothing published in the fixture: catalog-v2.json has no " + mc)
@@ -290,8 +297,8 @@ def catalog_cases(c, mc, iid, prod, *_):
     check(len(e) == 1 and e[0]["model"] == mc and e[0]["board"] == "mt9681" and e[0]["platform"] == "mt5877",
           "one %s entry, board mt9681" % mc)
     check(e and e[0]["stock"] == [{"version": "v1.2.99", "install": False}, {"version": "v1.2.54", "install": False},
-                                  {"version": "v1.3.38", "install": True}],
-          "trial on v1.2.99, v1.2.54 and v1.3.38, install open on v1.3.38 only: %s" % (e[0]["stock"] if e else None))
+                                  {"version": "v1.3.38", "install": True}, {"version": "v1.3.44", "install": True}],
+          "trial on v1.2.99, v1.2.54, v1.3.38 and v1.3.44, install open on v1.3.38 and v1.3.44 only: %s" % (e[0]["stock"] if e else None))
     check(e and len(e[0]["certs"]) == 2, "its two OTA certificates")
 
 

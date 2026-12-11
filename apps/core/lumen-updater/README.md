@@ -21,7 +21,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 | value | meaning |
 |---|---|
-| `props` | property namespace of the version facts and the manifest URL: `ro.z9x` or `ro.lumen` |
+| `props` | property namespace of the version facts and the manifest URL: `ro.lumen` or `ro.lumen` |
 | `device` / `deviceFrom` | wire id a manifest must carry, fixed or read from an image property ("" = no update) |
 | `versions` | `VersionScheme.LEGACY` (x*10000+y*100+z) or `O1` (x*1000000+y*10000+z*100+n, betas and rcs below the final) |
 | `channels` | `ChannelRule.FIXED` (image URL else a default, one fixed beta file beside one stable file) or `PAIR` (the image's own URL, update-&lt;device&gt;-nogms / -test pair beside it) |
@@ -38,7 +38,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 | name (image property value) | checks | published by |
 |---|---|---|
-| `Z9X_GATE` (`z9x_ota`) | VBMETA, PENDING, THERMAL, ENGINE | tools/ota/image/lumen_ota_v1.sh |
+| `Z9X_GATE` (`lumen_ota_v1`) | VBMETA, PENDING, THERMAL, ENGINE | tools/ota/image/lumen_ota_v1.sh |
 | `LUMEN_GATE` (`lumen_ota`) | VBMETA, STORAGE, GATE_PROBE, SLOT_STATE, THERMAL, ENGINE | tools/devices/ota/image/lumen_ota.sh |
 | `RECOVERY` | RECOVERY_CERT, POWER, THERMAL | lumen_recovery.sh (Play 6) |
 | any other value | always refused (blk_hal "boot gate ...") | |
@@ -49,7 +49,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 |---|---|---|---|---|
 | target spec | devices/g0082/apps/updater/target.spec | apps/updater/target.spec (neutral) | devices/g0058/apps/updater/target.spec | apps/updater/target.spec (neutral) |
 | manifest file | apps/updater | apps/updater | devices/g0058/apps/updater (system uid, RECOVERY) | apps/updater |
-| props | ro.z9x | ro.lumen | ro.lumen | ro.lumen |
+| props | ro.lumen | ro.lumen | ro.lumen | ro.lumen |
 | wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063): the registry installer_id |
 | versions | LEGACY | O1 | LEGACY | O1 (ro.lumen.version_code) |
 | channel | FIXED: z9x/update-public-nogms.json, beta z9x/update-public-beta.json | PAIR: z9x-hb/update-hb-nogms.json + update-hb-test.json | FIXED: play6/update-play6.json, no beta | PAIR: x50/update-x50-test.json (beta, what beta images read) + update-x50-nogms.json; never the installer's update-x50-beta.json |
@@ -133,12 +133,12 @@ install then runs with `SWITCH_SLOT_ON_REBOOT=0`: update_engine writes the other
 (ApplyEnd `FINISH`). The worker that follows the install runs the last step (UpdateService `finish`):
 
 1. FinishScreen covers the screen ("Finishing the update", do not switch the input or change the picture), an app
-   overlay that takes every key a window gets; `sys.z9x.ota.hold` (the hold's end, at most 120 s ahead) makes the
+   overlay that takes every key a window gets; `sys.lumen.ota.hold` (the hold's end, at most 120 s ahead) makes the
    projector app hold every global key except power (apps/core/lumen-remote `UpdateHold`, read in `KeyBind.onGlobalKey`).
    Only for these seconds, never during the install.
-2. `sys.z9x.ota.request=finish`: the gate's root step `lumen_ota.sh finish` copies the running half into the other one
+2. `sys.lumen.ota.request=finish`: the gate's root step `lumen_ota.sh finish` copies the running half into the other one
    and checks it against the running half at that moment (sync, sha256, copy, sync, sha256 of the copy and of the running
-   half again; once more when it changed), answering `sys.z9x.ota.finish` = ok or bad:<why>.
+   half again; once more when it changed), answering `sys.lumen.ota.finish` = ok or bad:<why>.
 3. Only after "ok": `setShouldSwitchSlotOnReboot` (update_engine marks the slot, code 0, READY). The notice and the hold
    end on every path. "bad:changed" twice shows `err_install_changed`; the slot stays, the next try installs again.
 

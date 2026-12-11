@@ -46,6 +46,7 @@ public final class KeysTest {
         threeD();
         hold();
         screen();
+        lowBattery();
         if (a.length > 1) render(new File(a[1]));
         System.out.println("keys: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
@@ -533,7 +534,7 @@ public final class KeysTest {
     /** The update's finishing window (UpdateHold): every global key is held, power excepted, never past its end. */
     static void hold() throws Exception {
         String p = UpdateHold.PROP;
-        ok("hold: the updater's property name", "sys.z9x.ota.hold".equals(p));
+        ok("hold: the updater's property name", "sys.lumen.ota.hold".equals(p));
         ok("hold: until the end", UpdateHold.held("10000", 9999) && !UpdateHold.held("10000", 10000));
         ok("hold: at most 120 s ahead", UpdateHold.held("130000", 10000) && !UpdateHold.held("130001", 10000));
         ok("hold: empty, unreadable or negative = none", !UpdateHold.held("", 5) && !UpdateHold.held(null, 5)
@@ -643,6 +644,42 @@ public final class KeysTest {
         ok("the list shows the action by name", labels(act).contains("Кнопка быстрого доступа 2") && "Трапеция".equals(act.rows().get(1).value));
         act.onKey(KeyEvent.KEYCODE_DPAD_CENTER);
         ok("its choice opens on the action", act.mode() == KeyScreenMode.PICK && act.focus() == 4 && act.rows().get(4).checked);
+    }
+
+    // ------------------------------------------------------------------ the remote's low battery report
+
+    /**
+     * The receivers' first rule (LowBattery), replayed with the stream a TITAN Noir Max user described from getevent -lt
+     * with weak batteries (000d:3843): the report (here its global key, TV_DATA_SERVICE) about 1 ms after the release of
+     * almost every key (61 of 64), and now and then alone. Every report event is dropped, no user key is, and the notice
+     * shows once, then not again for NOTICE_EVERY_MS however often the remote repeats the report.
+     */
+    static void lowBattery() {
+        LowBattery.reset();
+        long t = 1_000_000;
+        int notices = 0, userKeysOn = 0, reportsOn = 0, reports = 0;
+        for (int i = 0; i < 64; i++) {
+            for (boolean up : new boolean[] {false, true}) {
+                if (LowBattery.take(false, up, t) == LowBattery.NOT_IT) userKeysOn++;    // the user's LEFT / RIGHT
+                t += up ? 1 : 120;
+            }
+            if (i % 21 == 20) continue;                                             // 3 of 64 keys without a report
+            for (boolean up : new boolean[] {false, true}) {
+                reports++;
+                int r = LowBattery.take(true, up, t++);
+                if (r == LowBattery.NOT_IT) reportsOn++;
+                if (r == LowBattery.NOTICE) notices++;
+            }
+            t += 400;
+        }
+        ok("weak battery replay: every user key goes on (" + userKeysOn + " of 128)", userKeysOn == 128);
+        ok("weak battery replay: 122 report events, none goes on (" + reportsOn + ")", reports == 122 && reportsOn == 0);
+        ok("weak battery replay: one notice (" + notices + ")", notices == 1);
+        ok("a report alone 29 min later: dropped, no notice", LowBattery.take(true, false, t + 29 * 60_000L) == LowBattery.DROP
+                && LowBattery.take(true, true, t + 29 * 60_000L) == LowBattery.DROP);
+        ok("the report 31 min after the notice: the notice again", LowBattery.take(true, true, 1_000_000 + 31 * 60_000L + 200_000)
+                == LowBattery.NOTICE);
+        ok("a report's DOWN never shows the notice", LowBattery.take(true, false, 1_000_000 + 120 * 60_000L) == LowBattery.DROP);
     }
 
     // ------------------------------------------------------------------ renders for the

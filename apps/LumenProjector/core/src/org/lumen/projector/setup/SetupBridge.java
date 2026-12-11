@@ -33,7 +33,7 @@ import android.util.Log;
  * <b>Methods</b>: ping, remote_state, hal_state, af_run, kst_auto, kst_fit, kst_manual, focus_manual,
  * toggles_get, toggle_set, set_device_name, set_launcher, feature. Deliberately NOT offered: any generic
  * HAL code / transact, calibration, factory or gyro calls, manual focus motor runs from another
- * process (manual focus stays inside ManualFocusActivity with its watchdog), Bluetooth bond / unbond.
+ * process (manual focus stays inside ManualFocusWindow with its watchdog), Bluetooth bond / unbond.
  */
 public abstract class SetupBridge extends ContentProvider {
     public static final String AUTHORITY = "org.lumen.projector.setupbridge";

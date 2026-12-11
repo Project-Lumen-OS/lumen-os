@@ -44,7 +44,7 @@ import java.util.function.Consumer;
  *    read back.
  * Values cross as the profile's tokens (Play6MenuGates tables); the menu never sees a code.
  */
-public final class Play6Features implements ProjectorFeatures {
+public final class Play6Features implements ProjectorFeatures, ProjectorFeatures.LensSteps {
     static final String TAG = "LumenMenu";
     /** Every part the menu shows (KEYSTONE adds only the zoom / rotation probes: their screens check themselves). */
     private static final int PARTS = Play6Snapshot.ROOT | Play6Snapshot.FOCUS | Play6Snapshot.LAMP
@@ -356,5 +356,16 @@ public final class Play6Features implements ProjectorFeatures {
         Log.i(TAG, "setup not complete: " + what + " ignored");
         Ui.toast(app, R.string.toast_setup_running);
         return false;
+    }
+
+    // ------------------------------------------------------------------ lens steps (ProjectorFeatures.LensSteps)
+
+    /** The focus steps of the remote's focus keys, shared by the gmpf families and the Play 6 (MotorSteps). */
+    @Override public java.util.Set<String> lensMotors() { return org.lumen.projector.MotorSteps.MOTORS; }
+
+    @Override public String lensBusy() { return org.lumen.projector.MotorSteps.busy(); }
+
+    @Override public Result lensStep(String motor, String dir, int steps) {
+        return org.lumen.projector.MotorSteps.step(app, motor, dir, steps);
     }
 }

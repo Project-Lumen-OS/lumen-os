@@ -2,6 +2,7 @@
 # are, taken by the LumenProjector recipes of every MT9681 model in place of a copy of its own (docs/architecture/
 # the design notes). One path per line, relative to apps/LumenProjector/core.
 src/org/lumen/projector/cec/EarcLink.java
+src/org/lumen/projector/cec/EarcPcm.java
 src/org/lumen/projector/cec/EarcRules.java
 src/org/lumen/projector/cec/EarcStep.java
 src/org/lumen/projector/setup/SetupBridge.java
@@ -51,3 +52,43 @@ res/values-tr/strings_ak.xml
 res/values-uk/strings_ak.xml
 res/values-zh-rCN/strings_ak.xml
 res/values-zh-rTW/strings_ak.xml
+res/values/strings_game.xml
+res/values-ar/strings_game.xml
+res/values-be/strings_game.xml
+res/values-de/strings_game.xml
+res/values-es/strings_game.xml
+res/values-fr/strings_game.xml
+res/values-it/strings_game.xml
+res/values-ja/strings_game.xml
+res/values-kk/strings_game.xml
+res/values-ko/strings_game.xml
+res/values-pl/strings_game.xml
+res/values-pt/strings_game.xml
+res/values-pt-rBR/strings_game.xml
+res/values-ru/strings_game.xml
+res/values-tr/strings_game.xml
+res/values-uk/strings_game.xml
+res/values-zh-rCN/strings_game.xml
+res/values-zh-rTW/strings_game.xml
+# the stock video format behaviour (dv-tips-1211): screen tip, Dolby Vision start, Dolby logos (VideoFormatAdapter)
+src/org/lumen/projector/video/VideoFormatRules.java
+src/org/lumen/projector/video/VideoFormat.java
+src/org/lumen/projector/video/VideoCards.java
+res/values/strings_video.xml
+res/values-ar/strings_video.xml
+res/values-be/strings_video.xml
+res/values-de/strings_video.xml
+res/values-es/strings_video.xml
+res/values-fr/strings_video.xml
+res/values-it/strings_video.xml
+res/values-ja/strings_video.xml
+res/values-kk/strings_video.xml
+res/values-ko/strings_video.xml
+res/values-pl/strings_video.xml
+res/values-pt/strings_video.xml
+res/values-pt-rBR/strings_video.xml
+res/values-ru/strings_video.xml
+res/values-tr/strings_video.xml
+res/values-uk/strings_video.xml
+res/values-zh-rCN/strings_video.xml
+res/values-zh-rTW/strings_video.xml

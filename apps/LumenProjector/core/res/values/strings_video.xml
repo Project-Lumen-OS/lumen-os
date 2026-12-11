@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The stock video format cards (core video/VideoCards): the screen tip once per format (stock SystemUI
+     VideoCurtainGuideHelper: curtain_guide_title / _desc / _action) and the Dolby logos (VideoLogoWindow). Texts
+     written by Lumen; the logo names are product names and stay as they are in every language. -->
+<resources>
+    <string name="video_tip_title">Adjust the screen</string>
+    <string name="video_tip_desc">Set the size and gain of your screen for the best picture</string>
+    <string name="video_tip_action">Press OK to set the screen</string>
+    <string name="video_badge_dolby_vision" translatable="false">Dolby Vision</string>
+    <string name="video_badge_dolby_audio" translatable="false">Dolby Audio</string>
+    <string name="video_badge_dolby_atmos" translatable="false">Dolby Atmos</string>
+</resources>

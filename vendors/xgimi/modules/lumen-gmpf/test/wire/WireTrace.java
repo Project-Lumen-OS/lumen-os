@@ -57,13 +57,13 @@ public final class WireTrace {
                 ? new String[][] {{"nui-off", "on"}, {"nui-on", "on"}, {"nui-on", "off"}}
                 : new String[][] {{"nui-off", "on"}, {"nui-on", "on"}};
         for (String[] p : passes) {
-            if (p[0].equals("nui-on")) Wire.PROPS.put("sys.z9x.nui", "ready"); else Wire.PROPS.remove("sys.z9x.nui");
+            if (p[0].equals("nui-on")) Wire.PROPS.put("sys.lumen.nui_fifo", "ready"); else Wire.PROPS.remove("sys.lumen.nui_fifo");
             features(p[1].equals("on"));
             OUT.append("# pass ").append(p[0]).append(" features-").append(p[1]).append('\n');
             sweep();
         }
         features(true);
-        Wire.PROPS.put("sys.z9x.nui", "ready");
+        Wire.PROPS.put("sys.lumen.nui_fifo", "ready");
         OUT.append("# scripted\n");
         scripted();
         if (dev.equals("hb")) transportHb();

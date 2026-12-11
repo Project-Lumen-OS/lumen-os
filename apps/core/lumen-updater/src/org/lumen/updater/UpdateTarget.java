@@ -20,7 +20,7 @@ public final class UpdateTarget {
     public static final String PROJECT_URL = "https://github.com/" + REPO;
     public static final String DOWNLOADS = PROJECT_URL + "/releases/download/";
 
-    /** Property namespace of the image's version facts and manifest URL: ro.z9x (Z9X) or ro.lumen. */
+    /** Property namespace of the image's version facts and manifest URL: ro.lumen (Z9X) or ro.lumen. */
     final String props;
     /** The wire id a manifest must carry, fixed, or read from {@link #deviceProp} when null. */
     final String device, deviceProp;

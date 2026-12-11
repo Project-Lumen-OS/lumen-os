@@ -38,6 +38,7 @@ src/org/lumen/projector/ui/NavRow.java
 src/org/lumen/projector/ui/Notify.java
 src/org/lumen/projector/ui/NotifyRequestReceiver.java
 src/org/lumen/projector/ui/OverlayHost.java
+src/org/lumen/projector/ui/ToolWindow.java
 src/org/lumen/projector/ui/Page.java
 src/org/lumen/projector/ui/PagedPanel.java
 src/org/lumen/projector/ui/Panel.java

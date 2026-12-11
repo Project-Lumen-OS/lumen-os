@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Z9X v6.5: started once by lumen_bootinfo.rc at 'on boot'. Copies the PM boot reason, the wake source
 # and the PM watchdog reset flag (read-only sysfs, each read bounded by 'timeout 1') into
-# sys.z9x.wake_name / sys.z9x.wdt_reset_chk / sys.z9x.boot_reason for org.lumen.projector (boot-dark
+# sys.lumen.wake_name / sys.lumen.wdt_reset_chk / sys.lumen.boot_reason for org.lumen.projector (boot-dark
 # power-off after an unattended reset). Never writes anything else.
 # wdt_reset_chk is sticky (set by every PM watchdog reset incl. normal reboots, cleared only by AC
 # loss): "pm51-wdt-reset" alone proves nothing, "no-pm-wdt-reset" rules out a watchdog reset (an AC
@@ -14,8 +14,8 @@ c=$(timeout 1 cat /sys/bus/platform/devices/1c400600.wdt0/wdt_extend/wdt_reset_c
 [ -n "$r" ] || r=unknown
 [ -n "$w" ] || w=unknown
 [ -n "$c" ] || c=unknown
-setprop sys.z9x.wake_name "$w"
-setprop sys.z9x.wdt_reset_chk "$c"
-setprop sys.z9x.boot_reason "$r"
+setprop sys.lumen.wake_name "$w"
+setprop sys.lumen.wdt_reset_chk "$c"
+setprop sys.lumen.boot_reason "$r"
 log -t Z9xBootInfo "boot_reason=$r wake_name=$w wdt_reset_chk=$c"
 exit 0

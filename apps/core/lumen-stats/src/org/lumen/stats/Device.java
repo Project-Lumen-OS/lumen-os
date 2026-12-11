@@ -57,13 +57,13 @@ public final class Device {
     /**
      * The release of an image without an updater: ro.lumen.version (x50-1.0.10-beta3), its version code
      * (ro.lumen.version_code, else Ping.versionCode of the version: the Z9X base of the X50 image keeps the Z9X's
-     * ro.z9x.version_code), ro.lumen.build_id; the ro.z9x names only on an image without any ro.lumen version.
+     * ro.lumen.version_code), ro.lumen.build_id; the ro.lumen names only on an image without any ro.lumen version.
      */
     public static Release release() {
         String v = prop("ro.lumen.version");
-        if (v.isEmpty()) return new Release(prop("ro.z9x.version"), parse(prop("ro.z9x.version_code"), 0), prop("ro.z9x.build_id"));
+        if (v.isEmpty()) return new Release(prop("ro.lumen.version"), parse(prop("ro.lumen.version_code"), 0), prop("ro.lumen.build_id"));
         String b = prop("ro.lumen.build_id");
-        return new Release(v, parse(prop("ro.lumen.version_code"), Ping.versionCode(v)), b.isEmpty() ? prop("ro.z9x.build_id") : b);
+        return new Release(v, parse(prop("ro.lumen.version_code"), Ping.versionCode(v)), b.isEmpty() ? prop("ro.lumen.build_id") : b);
     }
 
     static int parse(String s, int fallback) {

@@ -9,7 +9,7 @@ A small synthetic signed tar (made-up members, a fake APK manifest) and its all_
 must pass; a leftover presigned / unknown signer row, a com.google.* APK, a gapps.rc, a member under a
 nogms_remove.txt path, a sysconfig naming com.android.vending and a build.prop with
 ro.com.google.gmsversion must each fail. check_variant: the exact manifest URL per variant and edition,
-ro.z9x.gms=0 only on no-Google images, the build id suffix formula, no-Google only as a public image.
+ro.lumen.gms=0 only on no-Google images, the build id suffix formula, no-Google only as a public image.
 Exit status 0 only when every case passes. Writes only into its own temp dir.
 """
 import io
@@ -26,8 +26,8 @@ import check_image as ci  # noqa: E402
 import check_release_assets as cra  # noqa: E402
 
 BASE = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/"
-PROD = ("ro.z9x.variant=public\nro.z9x.gms=0\nro.z9x.build_id=lumen-1.0.1-20261009enp\n"
-        "ro.z9x.ota.manifest_url=" + BASE + "update-public-nogms.json\n")
+PROD = ("ro.lumen.variant=public\nro.lumen.gms=0\nro.lumen.build_id=lumen-1.0.1-20261009enp\n"
+        "ro.lumen.ota.manifest_url=" + BASE + "update-public-nogms.json\n")
 SYSCONFIG = (b'<config>\n    <initial-package-state package="org.lumen.updater" stopped="false" />\n</config>\n')
 
 
@@ -116,13 +116,13 @@ def main():
         with open(os.path.join(td, "clean", "edition.txt")) as f:
             expect("edition.txt written", [] if f.read().startswith("edition=nogms") else ["no edition.txt"], True)
 
-    # ---- check_variant: manifest URL, ro.z9x.gms, suffix formula, public only
+    # ---- check_variant: manifest URL, ro.lumen.gms, suffix formula, public only
     def props(variant, gms_prop, mf, bid):
-        p = {"ro.z9x.build_id": bid, "ro.z9x.ota.manifest_url": BASE + mf}
+        p = {"ro.lumen.build_id": bid, "ro.lumen.ota.manifest_url": BASE + mf}
         if variant == "public":
-            p["ro.z9x.variant"] = "public"
+            p["ro.lumen.variant"] = "public"
         if gms_prop is not None:
-            p["ro.z9x.gms"] = gms_prop
+            p["ro.lumen.gms"] = gms_prop
         return p
     cases = [
         ("public nogms", "public", "0", props("public", "0", "update-public-nogms.json", "lumen-1.0.1-20261009enp"), True, ""),
@@ -130,13 +130,13 @@ def main():
         ("private gms", "private", "1", props("private", None, "update-stable.json", "lumen-1.0.1-20261009e"), True, ""),
         ("nogms reading update-public.json", "public", "0", props("public", "0", "update-public.json", "lumen-1.0.1-20261009enp"),
          False, "expected"),
-        ("nogms without ro.z9x.gms", "public", "0", props("public", None, "update-public-nogms.json", "lumen-1.0.1-20261009enp"),
-         False, "ro.z9x.gms=None"),
+        ("nogms without ro.lumen.gms", "public", "0", props("public", None, "update-public-nogms.json", "lumen-1.0.1-20261009enp"),
+         False, "ro.lumen.gms=None"),
         ("nogms suffix ep", "public", "0", props("public", "0", "update-public-nogms.json", "lumen-1.0.1-20261009ep"),
          False, "must end in 'np'"),
         ("gms suffix enp", "public", "1", props("public", None, "update-public.json", "lumen-1.0.1-20261009enp"),
          False, "no-Google 'n'"),
-        ("gms with ro.z9x.gms", "public", "1", props("public", "0", "update-public.json", "lumen-1.0.1-20261009ep"),
+        ("gms with ro.lumen.gms", "public", "1", props("public", "0", "update-public.json", "lumen-1.0.1-20261009ep"),
          False, "only GMS=0 images"),
         ("private nogms", "private", "0", props("private", "0", "update-stable-nogms.json", "lumen-1.0.1-20261009en"),
          False, "public image only"),
@@ -145,7 +145,7 @@ def main():
         # since 1.0.8 the image reads the channel tag z9x, never releases/latest (what 1.0.7 and older read)
         ("nogms reading releases/latest", "public", "0",
          dict(props("public", "0", "update-public-nogms.json", "lumen-1.0.8-20261105anp"),
-              **{"ro.z9x.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/latest/download/update-public-nogms.json"}),
+              **{"ro.lumen.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/latest/download/update-public-nogms.json"}),
          False, "expected"),
     ]
     for what, variant, gms, p, want_ok, why in cases:

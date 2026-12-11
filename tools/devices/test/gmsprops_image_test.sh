@@ -388,15 +388,15 @@ ok(set(families) == {"devices/g0082/image/steps.tsv", "devices/g0130/image/steps
    "the six recipes (Z9X, HB, Play 6, X50 and TITAN, RS30 and MIRA, RS 20) are all checked")
 
 # ---- the Google services signal of every model. Each way Google services reach a projector ends in the add-on reader
-# of its image at every start: the Z9X, Z9X HB, X50 family, TITAN (and RS 20) run release/ota/image/z9x_gapps.sh (the
+# of its image at every start: the Z9X, Z9X HB, X50 family, TITAN (and RS 20) run release/ota/image/lumen_gapps_addon.sh (the
 # add-on of the computer install, 'gapps --zip' and --gapps-zip, and of the install from Lumen OS Live), the Play 6 runs
 # devices/g0058/image/lumen_gapps.sh (its add-on partition). Both set the one signal sys.lumen.gapps (their round trips:
 # release/ota/test/gapps.sh, apps/live-installer/test/gapps_image_tests.sh, release/ota/test/installer_play6_gapps.sh),
 # and every model's rc applies the helper on it. The RS30 line (RS30, RS30 old, MIRA) has no Google services way yet.
-READERS = {"z9x_gapps.sh": ("release/ota/image/z9x_gapps.sh", "etc/z9x/z9x_gapps.sh"),
+READERS = {"lumen_gapps_addon.sh": ("release/ota/image/lumen_gapps_addon.sh", "etc/lumen/lumen_gapps_addon.sh"),
            "lumen_gapps.sh": ("devices/g0058/image/lumen_gapps.sh", "etc/xgimi/lumen_gapps.sh")}
-WANT = {"devices/g0082/image/steps.tsv": "z9x_gapps.sh", "devices/g0130/image/steps.tsv": "z9x_gapps.sh",
-        "devices/g0111/image/steps.tsv": "z9x_gapps.sh", "vendors/xgimi/lines/rs20/image/steps.tsv": "z9x_gapps.sh",
+WANT = {"devices/g0082/image/steps.tsv": "lumen_gapps_addon.sh", "devices/g0130/image/steps.tsv": "lumen_gapps_addon.sh",
+        "devices/g0111/image/steps.tsv": "lumen_gapps_addon.sh", "vendors/xgimi/lines/rs20/image/steps.tsv": "lumen_gapps_addon.sh",
         "devices/g0058/image/steps.tsv": "lumen_gapps.sh", "devices/g0155/image/steps.tsv": None}
 for r, (src, _) in sorted(READERS.items()):
     text = open(os.path.join(G, src)).read()
@@ -430,11 +430,11 @@ for c in sorted(models):
        "%s: its rc applies the helper on %s" % (c, gmsprops.SIGNAL))
 ok(len(signal_models) == 18, "%d models (Z9X, Z9X HB, Play 6, X50 Ultra and Ultra Max, three TITAN, nine RS 20, JMGO KD11CN) set the "
    "shared signal from their image's reader" % len(signal_models))
-# the X50 family and TITAN are built on the Z9X 1.0.9 image, whose own reader copy says it only as sys.z9x.gapps: the
+# the X50 family and TITAN are built on the Z9X 1.0.9 image, whose own reader copy says it only as sys.lumen.gapps_addon: the
 # image check holds the placed reader byte for byte (a replace row of the X50 recipe; RS 20's check is content-addressed)
 vx = open(os.path.join(G, "devices/g0111/image/verify.tsv")).read()
-ok(re.search(r'^\*\treplace\tsystem/etc/z9x/z9x_gapps\.sh\tz9x_gapps\.sh$', vx, re.M) is not None,
-   "the X50 verify.tsv: the image's z9x_gapps.sh is the staged one, byte for byte (replace)")
+ok(re.search(r'^\*\treplace\tsystem/etc/lumen/lumen_gapps_addon\.sh\tlumen_gapps_addon\.sh$', vx, re.M) is not None,
+   "the X50 verify.tsv: the image's lumen_gapps_addon.sh is the staged one, byte for byte (replace)")
 
 # ---- one source: no recipe or check names the helper's files by hand, the content checks take expected()
 for f in sorted(families):

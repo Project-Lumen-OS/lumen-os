@@ -13,6 +13,7 @@ set -eu
 APK=${1:-${APK:-}}
 HOST=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HOST/../../../.." && pwd)
+sh "$G/vendors/xgimi/hal/mt9681-aidl/test/video/check_wiring.sh"   # the stock video format behaviour's family wiring
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
 . "$G/apps/core/lumen-testkit/javac_cache.sh"   # jc: javac, reused by the mutators (LUMEN_JAVAC_CACHE)
@@ -58,6 +59,16 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.DynamicBlackTest "$G"
 # x50-1338-menu2: the colour uniformity adjustment (ColorUniformity, ColorUniformityEditor, its firmware row and guards)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ColorUniformityTest "$G"
+# imax-1211: IMAX Enhanced against the libxgimi model (33, event 18, 124), its own wire golden (RECORD=1 writes it)
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/imax_halt.txt" -cp "$OUT" org.lumen.x50.projector.ImaxAnswerTest "$HERE"
+IGOLD=$HOST/test/golden/imax_answer_hal.txt
+if [ "${RECORD:-0}" = 1 ]; then
+  cp "$OUT/imax_halt.txt" "$IGOLD"; echo "imax answer wire: golden recorded ($(wc -l < "$IGOLD") calls)"
+elif cmp -s "$OUT/imax_halt.txt" "$IGOLD"; then
+  echo "imax answer wire: identical to the golden ($(wc -l < "$IGOLD") calls)"
+else
+  diff "$IGOLD" "$OUT/imax_halt.txt" | head -20; echo "imax answer wire: FAILED, the calls differ from test/golden/imax_answer_hal.txt"; exit 1
+fi
 # cec-core: the stock HDMI-CEC page of the X50 family (CecSequences over a fake vendor and framework, X50Cec, profiles)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.CecRowsTest "$G"
 # rs232-parental: the stock serial port control page, its console events and the reports to the port (SerialTest)
@@ -77,7 +88,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S
 find "$HERE/test/game/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/game_stubs.txt"   # paths with spaces
 mkdir -p "$OUT/game"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/game" @"$OUT/game_stubs.txt" \
-  "$S/HdmiHal.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" "$S/GameHal.java" "$S/PictureHal.java" "$S/GameSequences.java" "$S/Keep.java" "$S/PictureHolds.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureKind.java" "$HERE/src/org/lumen/projector/panel/X50GameIo.java" \
+  "$S/HdmiHal.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" "$S/GameHal.java" "$S/PictureHal.java" "$S/GameSequences.java" "$S/Keep.java" "$S/PictureHolds.java" "$G/apps/core/lumen-light-rules/src/org/lumen/aipq/OptionStore.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureKind.java" "$HERE/src/org/lumen/projector/panel/X50GameIo.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/GamePictureOption.java" \
   "$G/apps/core/lumen-menu/src/org/lumen/projector/panel/GmModel.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" \
@@ -102,7 +113,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/earc" @"$O
 sh "$G/vendors/xgimi/modules/lumen-hal/test/run.sh"
 set -- python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$HERE" \
   --codes "$G/devices/g0111/research/aidl_codes.tsv" --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv" \
-  --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" \
+  --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" --codes "$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv" \
   --banned "$G/devices/g0130/research/banned.tsv" \
   --allowed "$G/devices/g0111/research/allowed_lumenprojector.tsv" --module "$G/vendors/xgimi/modules/lumen-hal" \
   --unbanned "$G/devices/g0111/research/unbanned_lumenprojector.tsv" \

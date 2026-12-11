@@ -2,7 +2,7 @@
 # Lumen OS on the RS30 old line (RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115): the MediaTek / XGIMI files the image needs from the user's own stock system. Hashes
 # only; the files themselves are proprietary and are never in git or in an image. These models run Lumen OS only as a
 # trial, so the reader takes them read only from the stock slot (blobs_stock_dsu.sh) and refuses any file whose sha256
-# is not listed here. Image path /system/etc/z9x/x50_blobs_allow.txt (read by /system/etc/z9x/x50_blobs.sh).
+# is not listed here. Image path /system/etc/lumen/x50_blobs_allow.txt (read by /system/etc/lumen/x50_blobs.sh).
 #   - the RS30 set (devices/g0170/image/g0170_blobs_allow.txt) for a 32-bit-only userspace: the two system_ext MTK
 #     libraries, libcodec2_soft_common and the audio policy source have the same sha256 in the official v1.2.27/v1.1.47 FULL
 #     OTAs, the VNDK libstagefright_foundation is the X50's (the VNDK APEX is the RS30 one);

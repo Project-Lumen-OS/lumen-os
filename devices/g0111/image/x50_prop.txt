@@ -7,11 +7,11 @@
 ro.product.system.model=XGIMI X50 Ultra
 ro.build.display.id=Lumen OS x50-@V@ (AP2A.240905.003, @BID@, test)
 # Setup shows it; Lumen Setup is the only reader in the image
-+ro.z9x.version=x50-@V@
++ro.lumen.version=x50-@V@
 # the remote's click curve, the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc) and no deprecated-ABI
 # warning (the Google services add-on's setup app is 32-bit only): rows the 1.0.9 image carried, now this file's
-+ro.z9x.clickcurve=1
-+persist.z9x.firstrun=1
++ro.lumen.clickcurve=1
++persist.lumen.firstrun=1
 +debug.wm.disable_deprecated_abi_dialog=true
 # t12 (t11 review P0.1b): every test build has its own identity. Android re-runs the default permission grants and
 # rescans packages only when the build fingerprint differs from the one stored in /data (a reused DSU /data with the
@@ -29,15 +29,14 @@ ro.system.build.date.utc=@UTC@
 +persist.bluetooth.disableabsvol=true
 ro.product.product.model=XGIMI X50 Ultra
 +bluetooth.device.default_name=XGIMI X50 Ultra
-+ro.lumen.version=x50-@V@
 # no OTA on the X50: no partition list, no manifest, the Z9X device id gone, no Z9X build id or version code
-+ro.z9x.device=x50
-+ro.z9x.build_id=lumen-x50-@V@-@BID@
-+ro.z9x.version_code=0
++ro.lumen.image_family=x50
++ro.lumen.build_id=lumen-x50-@V@-@BID@
++ro.lumen.version_code=0
 # the OTA boot gate behaves like stock update_verifier (no update can be pending without an updater)
-+ro.z9x.ota.gate=0
++ro.lumen.ota.gate=0
 # no rescue reboot to fastbootd (lumen_rescue.rc is removed too)
-+ro.z9x.rescue=0
++ro.lumen.rescue=0
 # test image: adb over the network and USB without confirmation (as the HB tN images)
 +ro.adb.secure=0
 +persist.sys.usb.config=adb
@@ -47,13 +46,12 @@ ro.product.product.model=XGIMI X50 Ultra
 +ro.lumen.model=G0111
 +ro.lumen.models=G0111
 +ro.lumen.family=horse_popular
-+ro.lumen.build_id=lumen-x50-@V@-@BID@
 +ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-d4580686d956
 # install from a DSU try (apps/LumenDsuInstall, t8): on; 0 is the kill switch. The owner switch for a real X50 write,
-# ro.lumen.dsu_install.x50_write, is never set by the image (verify_tree_x50.py refuses it)
+# ro.lumen.dsu_install.stock_write, is never set by the image (verify_tree_x50.py refuses it)
 +ro.lumen.dsu_install=1
 # the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files (devices/g0082/image/build_prop_v1.txt,
-# product_prop_v1.txt, z9x_uires/product_prop.txt, self_edition_props.txt), now written from this file on the arm64
+# product_prop_v1.txt, lumen_uires/product_prop.txt, self_edition_props.txt), now written from this file on the arm64
 # base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
 # killer, the dex2oat threads, adb, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
 ro.build.characteristics=tv
@@ -65,10 +63,10 @@ bluetooth.device.class_of_device=44,4,60
 +dalvik.vm.boot-dex2oat-threads=4
 +dalvik.vm.background-dex2oat-threads=2
 +dalvik.vm.background-dex2oat-cpu-set=2,3
-+ro.z9x.report.url=
++ro.lumen.report.url=
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160
-+ro.z9x.uires.allow=0
-+ro.z9x.variant=public
-+ro.z9x.gms=0
-+ro.z9x.keys=release
++ro.lumen.uires.allow=0
++ro.lumen.variant=public
++ro.lumen.gms=0
++ro.lumen.keys=release

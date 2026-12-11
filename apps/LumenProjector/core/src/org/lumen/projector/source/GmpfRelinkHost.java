@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 /**
  * The gmpf projectors' side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): getSignalStatus (Z9X IGmpf
- * 592, HB TV 106), get / setEdidVersion with the device's stock values (GmpfRules.edidVersions), the "z9x-hal" thread
+ * 592, HB TV 106), get / setEdidVersion with the device's stock values (GmpfRules.edidVersions), the "lumen-hal" thread
  * and its connect hook, the lamp-only standby and tvinput's port provider. Data and plumbing only.
  */
 public final class GmpfRelinkHost implements RelinkHost {

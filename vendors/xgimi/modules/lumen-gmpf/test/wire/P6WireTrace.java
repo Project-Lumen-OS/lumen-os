@@ -33,12 +33,12 @@ public final class P6WireTrace {
         block("connect", 0, () -> P6Api.call("g.connect(DeathRecipient,long)", P6Api.deathRecipient(), 7L), "connect");
         String[][] passes = {{"nui-off", HASH_V1_7_116, "v1.7.116"}, {"nui-on", HASH_V1_1_67, "v1.1.67"}};
         for (String[] p : passes) {
-            if (p[0].equals("nui-on")) Wire.PROPS.put("sys.z9x.nui", "ready"); else Wire.PROPS.remove("sys.z9x.nui");
+            if (p[0].equals("nui-on")) Wire.PROPS.put("sys.lumen.nui_fifo", "ready"); else Wire.PROPS.remove("sys.lumen.nui_fifo");
             OUT.append("# pass ").append(p[0]).append(" vendor ").append(p[2]).append('\n');
             openGuard("identity " + p[2], p[1]);
             sweep();
         }
-        Wire.PROPS.put("sys.z9x.nui", "ready");
+        Wire.PROPS.put("sys.lumen.nui_fifo", "ready");
         OUT.append("# scripted\n");
         scripted();
         System.out.print(OUT);

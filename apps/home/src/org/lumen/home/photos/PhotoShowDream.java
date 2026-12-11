@@ -158,7 +158,7 @@ public abstract class PhotoShowDream extends DreamService {
     public void onDreamingStarted() {
         super.onDreamingStarted();
         if (mShow == null) return;
-        mLoaderThread = new HandlerThread("z9x-home-photodream", Process.THREAD_PRIORITY_BACKGROUND);
+        mLoaderThread = new HandlerThread("lumen-home-photodream", Process.THREAD_PRIORITY_BACKGROUND);
         mLoaderThread.start();
         mLoader = new Handler(mLoaderThread.getLooper());
         mDim.animate().cancel();

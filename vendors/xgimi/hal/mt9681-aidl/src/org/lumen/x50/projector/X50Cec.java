@@ -53,8 +53,6 @@ public final class X50Cec implements CecDriver {
 
     @Override public boolean setWake(Context c, boolean on) { return CecSequences.wake(hal, framework(c), on); }
 
-    @Override public void afterRead(Context c) { }
-
     @Override public boolean rowsNeedMaster() { return false; }
 
     /** lumen-cec CecVendorWake (App start): the flag the wake row reads and writes (CecSequences.vendor). */

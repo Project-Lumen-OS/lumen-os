@@ -63,7 +63,7 @@ IMAGES = [
      "must": ["vendor.mstar.hwc.framebuffer.format=1", "persist.vendor.xgimi.hd_server=2", "ro.xgimi.mem.policy=2G",
               "ro.xgimi.default.aipq=film"]},
     {"dev": "g0082", "x": "z9x", "lines": "read", "own": [],
-     "own_files": ["devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt", "devices/g0082/image/z9x_uires/product_prop.txt",
+     "own_files": ["devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt", "devices/g0082/image/lumen_uires/product_prop.txt",
                    "release/ota/image/ota_props.txt"],
      "dumps": {"Z19": os.environ.get("Z9X_V61519", home + "/devices/g0082_mt9952/official/v61519/fs"),
                "Z58": os.environ.get("Z9X_V61558", home + "/devices/g0082_mt9952/official/v61558/fs"),

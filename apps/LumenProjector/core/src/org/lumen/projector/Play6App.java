@@ -39,9 +39,9 @@ import java.util.List;
  * BootHandshake.start (check K). That call only posts work: no HAL, no file I/O, no wait.
  *
  * The start gate, checked every 500 ms on p6-hal (no wake lock): sys.boot_completed=1; init.svc.bootanim
- * not "running"; the user unlocked; no live thread "play6-boot" in this process (BootHandshake runs there,
+ * not "running"; the user unlocked; no live thread "lumen-boot" in this process (BootHandshake runs there,
  * up to its trailing 394 read; read only, BootHandshake stays unchanged). Then 2 s more. There is no time
- * cap: if "play6-boot" never ends the gate never opens (fail closed), and a line is logged every 30 s.
+ * cap: if "lumen-boot" never ends the gate never opens (fail closed), and a line is logged every 30 s.
  * Until then the Hal facade refuses every call.
  *
  * At the gate, in this order: the connected hooks of the probe (test builds), of the manual keystone
@@ -72,7 +72,7 @@ public final class Play6App {
     private static final long GATE_POLL_MS = 500;
     private static final long GATE_EXTRA_MS = 2_000;
     private static final long GATE_LOG_EVERY_MS = 30_000;
-    private static final String HANDSHAKE_THREAD = "play6-boot";
+    private static final String HANDSHAKE_THREAD = "lumen-boot";
     /** Device-protected prefs of the Play 6 one-shot flags (Play6App, power/UiReady17). */
     public static final String PREFS = "p6";
     private static final String K_NAME_DONE = "device_name_init";
@@ -155,7 +155,7 @@ public final class Play6App {
         return null;
     }
 
-    /** A live thread "play6-boot" in this process (BootHandshake). Read only. */
+    /** A live thread "lumen-boot" in this process (BootHandshake). Read only. */
     private static boolean handshakeRunning() {
         for (Thread t : Thread.getAllStackTraces().keySet()) {
             if (HANDSHAKE_THREAD.equals(t.getName()) && t.isAlive()) return true;

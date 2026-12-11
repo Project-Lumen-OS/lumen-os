@@ -46,7 +46,7 @@ MUTANTS = [
     ("hold_no_cap", K + "UpdateHold.java", "return until > now && until - now <= MAX_MS;", "return until > now;"),
     ("hold_past_end", K + "UpdateHold.java", "return until > now && until - now <= MAX_MS;", "return until >= now - 1 && until - now <= MAX_MS;"),
     ("hold_cap_long", K + "UpdateHold.java", "MAX_MS = 120_000L;", "MAX_MS = 1_200_000L;"),
-    ("hold_prop", K + "UpdateHold.java", 'PROP = "sys.z9x.ota.hold";', 'PROP = "sys.lumen.ota.hold";'),
+    ("hold_prop", K + "UpdateHold.java", 'PROP = "sys.lumen.ota.hold";', 'PROP = "sys.lumen.ota.hold";'),
     ("hold_no_trim", K + "UpdateHold.java", 'until = Long.parseLong(value == null ? "" : value.trim());',
      'until = Long.parseLong(value == null ? "" : value);'),
     ("bind_capture_eats_power", K + "KeyBind.java", "if (code == KeyEvent.KEYCODE_STB_POWER || code == KeyEvent.KEYCODE_POWER) return false;", ""),

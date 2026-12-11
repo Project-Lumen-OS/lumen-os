@@ -4,7 +4,7 @@ package org.lumen.projector;
 import java.util.PriorityQueue;
 
 /**
- * Host shim of the app's SafeHandler: every "thread" of the lamp classes (main, z9x-hal, z9x-lamp, z9x-powerui) is one
+ * Host shim of the app's SafeHandler: every "thread" of the lamp classes (main, lumen-hal, lumen-lamp, lumen-powerui) is one
  * queue in virtual time, run in the order of their due time and then of posting, so a scenario is deterministic.
  * Like the real one, a throwing task is caught.
  */

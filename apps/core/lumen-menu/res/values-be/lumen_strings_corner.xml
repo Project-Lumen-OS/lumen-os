@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Наладжвайце, пакуль круг пасярэдзіне не стане роўным</string>
     <string name="lumen_corner_keys_more">Кнопка-шасцярня: тэставая табліца · Утрымлівайце кнопку-шасцярню: скід · Назад: гатова</string>
+    <string name="lumen_corner_step_standard">Крок: звычайны</string>
+    <string name="lumen_corner_step_pixel">Крок: 1 піксель</string>
+    <string name="lumen_corner_keys_pixel_ok">Утрымлівайце OK: крок 1 піксель укл. / выкл.</string>
+    <string name="lumen_corner_keys_pixel_gear">Утрымлівайце кнопку-шасцярню: крок 1 піксель укл. / выкл.</string>
 </resources>

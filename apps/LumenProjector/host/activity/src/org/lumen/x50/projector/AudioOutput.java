@@ -53,7 +53,7 @@ import java.util.List;
  * volume control is applied on a choice, 10 s and 40 s after the start, 10 s after SCREEN_ON and when an ARC output
  * appears.
  *
- * Thread "x50-audioout" for every AudioManager / HdmiControlManager write. Log tag X50AudioOut.
+ * Thread "lumen-audioout" for every AudioManager / HdmiControlManager write. Log tag X50AudioOut.
  */
 final class AudioOutput {
     private static final String TAG = "LumenAudioOut";
@@ -84,7 +84,7 @@ final class AudioOutput {
         if (sApp != null) return;
         try {
             sApp = ctx.getApplicationContext();
-            HandlerThread t = new HandlerThread("x50-audioout");
+            HandlerThread t = new HandlerThread("lumen-audioout");
             t.start();
             sH = new Handler(t.getLooper());
             AudioManager am = sApp.getSystemService(AudioManager.class);
@@ -182,7 +182,7 @@ final class AudioOutput {
         return AudioRules.formatRowVisible(arcNow, AudioRules.soundbarKnown(arcNow, false, sSoundbarSeen), kind(ctx));
     }
 
-    /** The user chose an output (one CHOICE step). Main thread; the writes run on x50-audioout. */
+    /** The user chose an output (one CHOICE step). Main thread; the writes run on lumen-audioout. */
     static void choose(Context ctx, String k) {
         boolean known = false;
         for (String x : AudioRules.KINDS) known |= x.equals(k);
@@ -213,7 +213,7 @@ final class AudioOutput {
         if (h != null) h.post(() -> sendFormat("user"));
     }
 
-    // ------------------------------------------------------------------ x50-audioout
+    // ------------------------------------------------------------------ lumen-audioout
     private static void apply(String why) {
         boolean opticalNow = false;
         try {

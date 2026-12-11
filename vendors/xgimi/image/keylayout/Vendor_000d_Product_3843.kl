@@ -42,3 +42,4 @@ key 135        MACRO_1  # XGIMI: SHORTCUT_1; stock custom key 1 -> org.lumen.pro
 key 136        MACRO_2  # XGIMI: SHORTCUT_2; stock custom key 2 -> org.lumen.projector "Remote buttons" (the app or action the user gave it, else it asks which)
 key 217        MACRO_3  # XGIMI: SHORTCUT_3; stock custom key 3 -> org.lumen.projector "Remote buttons" (the app or action the user gave it, else it asks which)
 key 354        MACRO_4  # XGIMI: SHORTCUT_4; stock custom key 4 -> org.lumen.projector "Remote buttons" (the app or action the user gave it, else it asks which)
+key 88         TV_DATA_SERVICE  # XGIMI: none (stock has no line, so the report is KEYCODE_UNKNOWN, which stock consumes); the remote's low battery report (HID F12), not a key: a global key the projector app drops

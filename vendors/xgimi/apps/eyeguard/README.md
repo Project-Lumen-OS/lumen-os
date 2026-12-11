@@ -33,7 +33,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   G0125: the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
   stub (`vendors/xgimi/image/nui_fifo.rc` / `.sh`) in place of the stock drawer: the stub answers the vendor and reports
   its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`).
-  `NuiState` reads `sys.z9x.nui=ready` as `NuiKind.CARD` (no drawer needed, no follow), and `PersonCard` puts this
+  `NuiState` reads `sys.lumen.nui_fifo=ready` as `NuiKind.CARD` (no drawer needed, no follow), and `PersonCard` puts this
   app's cover up with the title and `eye_person` ("Someone is close to the lens...") in the system language while the
   vendor holds the picture off, and takes it down on 0, on a switch-off or when the stub goes down. The vendor's
   picture switch-off stays its own safety function; nothing is sent to the vendor. On the Z9X and HB the projector
@@ -50,7 +50,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   30 s after `xgimi_middle`; RS30 none, its vendor detects people with the multi-point ToF inside `xgimi_middle`
   (HumanDetect.ini SOURCE_MODE 4, MULTTOFDETECT_START 1) and never starts `hd_server2`, so the handshake's pid check
   covers it), and the user's switch (`StockSwitch`, `Armed.withSwitch`): 62 `getHumanDetectOnOff`
-  (the vendor's Env store, shared by stock, DSU and Lumen; thread `x50-switch`, once the service answers, then every
+  (the vendor's Env store, shared by stock, DSU and Lumen; thread `lumen-switch`, once the service answers, then every
   60 s, every 2 s for 30 s after a poke). `persist.sys.humandetect.enable` decides nothing: each
   system keeps its own copy in its own `/data`, so it goes stale (t13 live: switched on again in stock, the same DSU
   trial still had `false` from an earlier menu write and stayed covered while 62 read on and `hd_server2` ran). A

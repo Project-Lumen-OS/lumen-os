@@ -12,8 +12,8 @@ import java.io.File;
  * Constants and device facts (read-only system properties) of the Lumen OS updater. What differs between the
  * projector models comes from this model's {@link UpdateTarget} ({@code Target.SPEC}, the app's own file): the
  * property namespace, the wire id, the channels, the version scheme, the guide, the download folder.
- * The init services and runtime properties of the boot gates keep their z9x names on every model (sys.z9x.*,
- * REBOOT_REASON z9x-ota): BootReceiver and Outcome read them unchanged.
+ * The init services and runtime properties of the boot gates keep their z9x names on every model (sys.lumen.*,
+ * REBOOT_REASON lumen-ota): BootReceiver and Outcome read them unchanged.
  */
 public final class Ota {
     private Ota() {}
@@ -36,7 +36,7 @@ public final class Ota {
 
     public static final String PERM_STATE = "org.lumen.updater.permission.OTA_STATE";
     public static final String ACTION_STATE = "org.lumen.updater.action.OTA_STATE";
-    public static final String REBOOT_REASON = "z9x-ota";
+    public static final String REBOOT_REASON = "lumen-ota";
     /** org.lumen.projector power hook (receiver permission org.lumen.projector.permission.OTA_STATE). */
     public static final String PROJECTOR_PKG = "org.lumen.projector";
     public static final String PROJECTOR_ACTION_OTA_STATE = "org.lumen.projector.action.OTA_STATE";
@@ -145,7 +145,7 @@ public final class Ota {
     /** "_a"/"_b" of the running slot. */
     public static String slot() {
         String s = prop("ro.boot.slot_suffix");
-        return s.isEmpty() ? prop("sys.z9x.slot") : s;
+        return s.isEmpty() ? prop("sys.lumen.slot") : s;
     }
 
     public static String slotLetter(String suffix) {
@@ -159,7 +159,7 @@ public final class Ota {
 
     /** AVB flags of vbmeta_<other> published by the boot gate's info service; -1 unknown. */
     public static int otherVbmetaFlags() {
-        String f = prop("sys.z9x.vbmeta_other.flags");
+        String f = prop("sys.lumen.vbmeta_other.flags");
         try {
             return Integer.parseInt(f.trim());
         } catch (NumberFormatException e) {
@@ -197,9 +197,9 @@ public final class Ota {
     /** Best-effort property for org.lumen.projector (STR / power-off postponed while busy). */
     static void setBusy(Context c, boolean busy, String state) {
         try {
-            SystemProperties.set("sys.z9x.ota.busy", busy ? "1" : "0");
+            SystemProperties.set("sys.lumen.ota.busy", busy ? "1" : "0");
         } catch (Throwable t) {
-            Log.i(TAG, "sys.z9x.ota.busy not settable: " + t);
+            Log.i(TAG, "sys.lumen.ota.busy not settable: " + t);
         }
         Intent i = new Intent(ACTION_STATE).putExtra("busy", busy).putExtra("state", state);
         i.addFlags(Intent.FLAG_RECEIVER_FOREGROUND | Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);

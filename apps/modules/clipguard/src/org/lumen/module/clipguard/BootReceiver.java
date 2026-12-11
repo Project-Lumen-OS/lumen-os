@@ -11,6 +11,6 @@ import android.content.Intent;
 /** After a boot the chosen mode runs again (off by default: nothing starts). */
 public final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) && GuardService.mode(c) != Guard.Mode.OFF) GuardService.apply(c);
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) GuardService.apply(c);      // runs only with a choice on
     }
 }

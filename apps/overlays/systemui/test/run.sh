@@ -5,16 +5,19 @@
 #      its steps file installs it into product/overlay, the HB and X50 tree verifiers allow the added file, the RS30
 #      steps compare it in the image, the Play 6 build script builds it and its tests list the output);
 #   2. the APK (built by apps/build_apk.sh with a throwaway key): a static overlay on com.android.systemui, no code,
-#      exactly one resource, integer/volume_dialog_gravity, whose side android.view.Gravity resolves to RIGHT for both
-#      layout directions (never LEFT: VolumeDialogImpl.initDialog rotates the expand arrow the TV layout lacks);
-#   3. with SYSUI_APK=<the image's TvSystemUI.apk>: the target has the resource, and for a left-to-right language the
-#      overlay value lands on the same side as the target's own value (nothing changes for those users).
+#      exactly two resources: integer/volume_dialog_gravity, whose side android.view.Gravity resolves to RIGHT for both
+#      layout directions (never LEFT: VolumeDialogImpl.initDialog rotates the expand arrow the TV layout lacks), and
+#      bool/config_volumeDialogUseBackgroundBlur false (LR-PVFCD0: the panel's blur region made SurfaceFlinger compose
+#      the app's video on the GPU while the panel was up, the picture blinked on every volume key);
+#   3. with SYSUI_APK=<the image's TvSystemUI.apk>: the target has both resources, and for a left-to-right language the
+#      overlay gravity lands on the same side as the target's own value (nothing changes for those users).
 # Env: ANDROID_SDK (default ~/lumen-tools/android-sdk, else ~/Library/Android/sdk), JAVA_HOME as build_apk.sh wants.
 set -u
 H=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$H/../../.." && pwd)
 . "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
 APP=LumenSystemUIOverlay
+BLUR=bool/config_volumeDialogUseBackgroundBlur
 F=0
 bad() { echo "FAIL $*"; F=$((F + 1)); }
 ok() { echo "ok   $*"; }
@@ -60,7 +63,9 @@ grep -q "system/product/overlay/$APP.apk" "$G/devices/g0111/image/verify.tsv" &&
 grep -q "system/product/overlay/$APP.apk" "$G/devices/g0130/image/verify.tsv" && ok "HB verifier" || bad "the HB verify.tsv does not allow $APP"
 grep -q "same.*product/overlay/$APP.apk" "$G/devices/g0155/image/steps.tsv" && ok "RS30 image check" || bad "g0155 steps do not check $APP in the image"
 grep -q "apps/overlays/systemui\" \"\$OUT/$APP.apk\"" "$G/tools/build/build_play6.sh" && ok "Play 6 build" || bad "build_play6.sh does not build $APP"
-grep -q "build/play6/$APP.apk" "$G/tools/build/build_test.sh" && ok "Play 6 build test" || bad "build_test.sh does not list $APP"
+# build_test.sh stages the Play 6 build table's built= list (devices/g0058/model.toml) since 2026-12-07
+grep -qE "^built = .*build/play6/$APP\.apk" "$G/devices/g0058/model.toml" && ok "Play 6 build table" \
+  || bad "the Play 6 build table (devices/g0058/model.toml built=) does not list $APP"
 
 # 2. the APK
 SDK=${ANDROID_SDK:-$HOME/lumen-tools/android-sdk}; [ -d "$SDK" ] || SDK=$HOME/Library/Android/sdk
@@ -79,7 +84,10 @@ else
     printf '%s\n' "$X" | grep -q 'isStatic.*=true' && ok "static" || bad "not static"
     unzip -l "$W/o.apk" | grep -q classes.dex && bad "carries code" || ok "no code"
     n=$(printf '%s\n' "$R" | grep -cE '^ +resource 0x')
-    [ "$n" = 1 ] && ok "one resource" || bad "$n resources, want only integer/volume_dialog_gravity"
+    [ "$n" = 2 ] && ok "two resources" || bad "$n resources, want integer/volume_dialog_gravity and $BLUR"
+    b=$(printf '%s\n' "$R" | awk -v r="$BLUR" '$1 == "resource" { on = ($3 == r); next } on && $1 == "()" { print $2; exit }')
+    [ "$b" = false ] && ok "$BLUR false: the volume panel sends no blur region (the video stays on its plane)" \
+      || bad "$BLUR is '$b', want false (a blur region composes the video under the panel on the GPU: it blinks)"
     v=$(printf '%s\n' "$R" | awk '$1 == "resource" { on = ($3 == "integer/volume_dialog_gravity"); next } on && $1 == "()" { print $2; exit }')
     if [ -z "$v" ]; then
       bad "no integer/volume_dialog_gravity"
@@ -105,6 +113,8 @@ if [ -n "${SYSUI_APK:-}" ] && [ -x "$BT/aapt2" ] && [ -n "${v:-}" ]; then
     [ "$tl" = "$1" ] && ok "LTR side unchanged ($t -> $v both $tl)" || bad "LTR side moves: target $t gives $tl, overlay $v gives $1"
     echo "     target $t resolves to $tl (LTR) / $tr (RTL)"
   fi
+  tb=$(printf '%s\n' "$T" | awk -v r="$BLUR" '$1 == "resource" { on = ($3 == r); next } on && $1 == "()" { print $2; exit }')
+  [ -n "$tb" ] && ok "target has $BLUR ($tb): the overlay turns it off" || bad "$SYSUI_APK has no $BLUR: the overlay maps nothing"
 fi
 
 [ $F = 0 ] && echo "PASS lumen-systemui-overlay" || { echo "$F FAILED"; exit 1; }

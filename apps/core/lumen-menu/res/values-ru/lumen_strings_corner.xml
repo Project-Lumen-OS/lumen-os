@@ -4,4 +4,8 @@
 <resources>
     <string name="lumen_corner_circle">Настраивайте, пока круг в центре не станет ровным</string>
     <string name="lumen_corner_keys_more">Кнопка-шестерёнка: тестовая таблица · Удерживайте кнопку-шестерёнку: сброс · Назад: готово</string>
+    <string name="lumen_corner_step_standard">Шаг: обычный</string>
+    <string name="lumen_corner_step_pixel">Шаг: 1 пиксель</string>
+    <string name="lumen_corner_keys_pixel_ok">Удерживайте OK: шаг 1 пиксель вкл. / выкл.</string>
+    <string name="lumen_corner_keys_pixel_gear">Удерживайте кнопку-шестерёнку: шаг 1 пиксель вкл. / выкл.</string>
 </resources>

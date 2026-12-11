@@ -14,14 +14,14 @@ import org.lumen.projector.panel.X50GameIo;
  * X50GamePicture), then the user's HDR pick of the game mode (core GameHdr, GameSequences.hdrKeep) after the vendor's
  * own forced tone mapping, then the user's original frame in game mode when the option Allow original frame rate in game
  * mode keeps it (org.lumen.aipq.GameOriginalFrame, X50GameFrame), which also looks before a start of its own.
- * Events from the X50AiPq event sink (binder thread); every call on the x50-hal thread: TV 4, DM 77,
+ * Events from the X50AiPq event sink (binder thread); every call on the lumen-hal thread: TV 4, DM 77,
  * DM 148, TV 130, TV 131, then for a start DM 76(the option read) and DM 146(0); the re-send through the game menu's
  * gates (GameSequences.reassert: the VRR and game picture getters and setters, read back). The close branches stay in
  * {@link X50NonGameClose}. Only on a model whose stock menu has the game mode row.
  */
 final class X50GameAuto {
     private static final String TAG = "LumenGame";
-    /** x50-hal: the newest re-send request (an older pending one is dropped) and the end of the echo window. */
+    /** lumen-hal: the newest re-send request (an older pending one is dropped) and the end of the echo window. */
     private static int sAsk;
     private static long sEchoUntil;
 
@@ -33,7 +33,7 @@ final class X50GameAuto {
         if (AllmGame.reasserts(type, msg)) HalThread.post("game picture", g -> ask(g, "event " + type + " " + msg));
     }
 
-    /** x50-hal: one start check of the port TV 4 reads. */
+    /** lumen-hal: one start check of the port TV 4 reads. */
     private static void start(Gmpf g, int type, String msg) {
         if (!X50NonGameClose.offered()) return;
         int src;
@@ -53,7 +53,7 @@ final class X50GameAuto {
         }
     }
 
-    /** x50-hal: one re-send {@link AllmGame#AFTER_MS} later; a newer request replaces a pending one, an echo is dropped. */
+    /** lumen-hal: one re-send {@link AllmGame#AFTER_MS} later; a newer request replaces a pending one, an echo is dropped. */
     private static void ask(Gmpf g, final String why) {
         if (!X50NonGameClose.offered()) return;
         if (SystemClock.uptimeMillis() < sEchoUntil) return;                              // our own writes' events
@@ -72,7 +72,7 @@ final class X50GameAuto {
         }, AllmGame.AFTER_MS);
     }
 
-    /** x50-hal: the user's picture mode of the game mode (core GamePicture), nothing read without a pick or a hold. */
+    /** lumen-hal: the user's picture mode of the game mode (core GamePicture), nothing read without a pick or a hold. */
     private static String pictureKeep(Gmpf g) {
         try {
             String model = App.bootModel();

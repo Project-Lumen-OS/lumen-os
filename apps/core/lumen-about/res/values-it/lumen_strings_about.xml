@@ -15,6 +15,9 @@
     <string name="lumen_about_platform">Piattaforma MediaTek</string>
     <string name="lumen_about_remote">Telecomando</string>
     <string name="lumen_about_wifi">Wi-Fi</string>
+    <string name="lumen_about_projector_hours">Ore di utilizzo del proiettore</string>
+    <string name="lumen_about_light_hours">Ore della sorgente luminosa</string>
+    <string name="lumen_about_hours">%1$s h</string>
     <string name="lumen_about_back">Torna al sistema XGIMI</string>
     <string name="lumen_about_back_summary_file">File per la chiavetta USB: %1$s</string>
     <string name="lumen_about_back_summary">Con la chiavetta USB di ripristino XGIMI</string>

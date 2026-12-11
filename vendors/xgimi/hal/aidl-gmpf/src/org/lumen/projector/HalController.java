@@ -37,15 +37,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * section 7) of the Z9X HalController: the transport is AidlWire on lumen-hal AidlTransport (14 stable AIDL services of one vendor process)
  * and the boot handshake is the HbBoot order proven on hb-t2. Everything else is the Z9X class.
  *
- * Threads: "z9x-hal" (handshake, reconnect, getters/setters, callback-driven work, Hal.run/query
- * of the modules), "z9x-motor" (MotorController: manualFocus + watchdog), "z9x-kst" (blocking
- * autoKst), "z9x-ak" (DISPLAY 68 acks of the AK overlay only, Hal.runAk).
+ * Threads: "lumen-hal" (handshake, reconnect, getters/setters, callback-driven work, Hal.run/query
+ * of the modules), "lumen-motor" (MotorController: manualFocus + watchdog), "lumen-kst" (blocking
+ * autoKst), "lumen-ak" (DISPLAY 68 acks of the AK overlay only, Hal.runAk).
  * Nothing here runs a HAL call on the main thread (the clients also refuse it).
  *
  * Focus events: the binder callback (the transport's IProjectorFocusCallback, oneway) posts the event to the MAIN thread
  * (dispatchEvent): AK events 105-118 and 120 go to AkOverlay.onFocusEvent first; then every
  * Hal.FocusEventListener sees the event; unless AkOverlay handled it, the old handling (AF toasts,
- * motor-limit stop, curtain hint) runs on the "z9x-hal" thread. The event ids are the Z9X ones (same libxgimi).
+ * motor-limit stop, curtain hint) runs on the "lumen-hal" thread. The event ids are the Z9X ones (same libxgimi).
  *
  * Boot handshake (HbBoot order, devices/goat_elegant/stock analysis), once per process, from the start of
  * the persistent direct boot aware process (before unlock):
@@ -120,7 +120,7 @@ final class HalController {
     }
 
     /**
-     * Former feature gate (sys.z9x.feat). v6.1 removed the kill switch completely
+     * Former feature gate (sys.lumen.feat). v6.1 removed the kill switch completely
      * (v6.1 requirements item 13), so the projector features are always on. Kept as a method so the
      * existing call sites stay unchanged.
      */
@@ -129,9 +129,9 @@ final class HalController {
     }
 
     private final Context app;
-    private final SafeHandler hal = SafeHandler.newThread("z9x-hal");
-    private final SafeHandler kst = SafeHandler.newThread("z9x-kst");
-    private final SafeHandler ak = SafeHandler.newThread("z9x-ak");
+    private final SafeHandler hal = SafeHandler.newThread("lumen-hal");
+    private final SafeHandler kst = SafeHandler.newThread("lumen-kst");
+    private final SafeHandler ak = SafeHandler.newThread("lumen-ak");
     private final GmpfClient client;
     private final Gmpf2Client client2 = new Gmpf2Client();
     private final SharedPreferences state;
@@ -639,7 +639,7 @@ final class HalController {
         if (!handled) hal.post(() -> onFocusEvent(type, value));
     }
 
-    /** "z9x-hal" thread: the v6 handling of events nobody else consumed. */
+    /** "lumen-hal" thread: the v6 handling of events nobody else consumed. */
     private void onFocusEvent(int type, String value) {
         long now = SystemClock.elapsedRealtime();
         switch (type) {
@@ -721,7 +721,7 @@ final class HalController {
         if (kstInFlight.get() || motor.isMoving()) { Log.i(TAG, "autofocus ignored: keystone or motor busy"); return REQ_BUSY; }
         // 1.0.8 (parity focus item 10): the focus key closes the manual focus window first, as stock FocusAdjust
         // does; its exit then sends no manualFocus(2), which would interrupt the AF just started
-        ManualFocusActivity.closeForAutofocus();
+        ManualFocusWindow.closeForAutofocus();
         Ui.toast(app, R.string.toast_af);
         hal.post(() -> {
             if (kstInFlight.get() || motor.isMoving() || AkOverlay.isActive()) {

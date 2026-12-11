@@ -48,6 +48,9 @@ final class X50GamePicture {
                 return Sequences.pictureModeChoose(hal, menu, mode, pause) == mode;
             }
             @Override public boolean gamePicture(int mode) { return mode == GAME_PICTURE; }
+            // TITAN Noir beta22 logcat (FS, 2026-12-09): any other mode loads with PQ game flag 0 and "exit from game
+            // mode" in DispDispatchV4::_setPictureMode, while DM 148 still reads the game mode on
+            @Override public boolean gameOnlyLowLatency() { return true; }
             @Override public List<GamePicture.Latency> latency() { return latency; }
         };
     }

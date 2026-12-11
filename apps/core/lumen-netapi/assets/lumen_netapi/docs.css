@@ -1,0 +1,88 @@
+/* SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 */
+/* The look of the API documentation (assets/lumen_netapi/docs.css). On the projector's own page (body.api-page) it
+   brings the Lumen site's palette (dark: Lumen Home dark, light: Lumen "Sand") and a system font, since the page works
+   with no internet; on the Lumen site the site's own palette and font apply and only the .api-* rules are used. */
+body.api-page{--bg:#0E1014;--bg2:#0B0C10;--surface:#1B1E25;--surface2:#242830;--line:#262A32;--line2:#353A44;--ink:#F2F4F7;
+  --ink2:#B9BFC9;--ink3:#8E95A1;--acc:#3B78E7;--acc-ink:#6E9BF2;--ok:#9BE3B0;--warn:#F2B544;color-scheme:dark;
+  margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-color-scheme:light){body.api-page{--bg:#D8CEBB;--bg2:#CFC4B0;--surface:#E4DDD0;--surface2:#DBD2C2;--line:#C4B9A5;
+  --line2:#B8AD99;--ink:#211C13;--ink2:#463F33;--ink3:#544C3F;--acc:#2F62D0;--acc-ink:#1D4AA3;--ok:#155A2C;--warn:#754400;color-scheme:light}}
+.api-page *,.api-page *::before,.api-page *::after{box-sizing:border-box}
+.api-page a{color:var(--acc-ink)}
+.api-page h1{font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.03em;margin:24px 0 8px}
+.api-page h2{font-size:clamp(24px,2.4vw,32px);line-height:1.15;letter-spacing:-.02em;margin:0}
+.api-page h3,.api-page h4,.api-page p{margin:0}
+.api-wrap{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 48px}
+.api-top{border-bottom:1px solid var(--line);background:var(--bg2)}
+.api-top .api-wrap{display:flex;align-items:center;gap:10px;padding:14px clamp(16px,4vw,40px);font-weight:650}
+.api-logo{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--ink) 0 60deg,var(--ink3) 0 120deg,var(--ink) 0 180deg,var(--ink3) 0 240deg,var(--ink) 0 300deg,var(--ink3) 0);box-shadow:inset 0 0 0 7px var(--bg2),inset 0 0 0 11px #F2B26B}
+
+/* shared by both pages */
+#lumen-api{margin-top:8px}
+.api-intro p{color:var(--ink2);margin:0 0 12px;max-width:820px}
+.api-conn{margin:18px 0 8px;padding:22px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:12px}
+.api-conn h2{font-size:26px;line-height:1.2;letter-spacing:-.02em}
+.api-conn h3{font-size:18px;margin-top:6px}
+.api-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.api-between{justify-content:space-between}
+.api-label{display:block;font-size:13px;font-weight:650;color:var(--ink3);letter-spacing:.02em}
+.api-in{min-width:0;flex:1 1 180px;padding:10px 12px;border-radius:11px;border:0;background:var(--bg2);color:var(--ink);font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-shadow:inset 0 0 0 1px var(--line2)}
+.api-in:focus{outline:2px solid var(--acc);outline-offset:1px}
+.api-code{flex:0 0 120px;letter-spacing:.12em}
+textarea.api-in{flex:none;width:100%;resize:vertical;min-height:64px}
+.api-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:11px;border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;line-height:1;background:var(--surface2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2);white-space:nowrap}
+.api-btn:disabled{opacity:.6;cursor:default}
+.api-btn.api-acc{background:var(--acc);color:#fff;box-shadow:none}
+.api-btn.api-small{height:30px;padding:0 10px;font-size:13px}
+.api-check{font-size:14px;color:var(--ink2)}
+.api-muted{font-size:14px;color:var(--ink3)}
+.api-status{font-weight:600;min-height:1.4em}
+.api-ok{color:var(--ok);font-weight:600}
+.api-strong{font-weight:650}
+.api-hint{padding:14px 16px;border-radius:14px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--warn);color:var(--ink2);font-size:15px}
+.api-hint ul{margin:6px 0;padding-left:20px}
+.api-hint a{word-break:break-all;color:var(--acc-ink);text-decoration:underline}
+.api-token{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.api-own summary,.api-feats summary,.api-more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink2)}
+.api-own .api-row{margin-top:8px}
+.api-feats{max-height:none}
+.api-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.api-table th{text-align:left;font-size:12px;font-weight:650;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line2)}
+.api-table td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.api-table code,.api-path,.api-url,.api-desc code,.api-intro code,.api-param code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.api-desc code,.api-intro code{padding:1px 5px;border-radius:6px;background:var(--surface2);color:var(--ink)}
+.api-req{font-size:12px;color:var(--warn)}
+.api-toc{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px;padding:10px 0;background:var(--bg)}
+.api-toc a{font-size:14px;font-weight:600;padding:7px 11px;border-radius:10px;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2);text-decoration:none}
+.api-toc a:hover{color:var(--ink);background:var(--surface2)}
+.api-toc .api-speclink{margin-left:auto}
+.api-group{margin-top:34px;display:flex;flex-direction:column;gap:14px}
+.api-op{padding:20px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:10px;scroll-margin-top:70px}
+.api-op.api-na{opacity:.62}
+.api-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.api-m{font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;padding:6px 8px;border-radius:7px;color:#fff;background:#3B78E7}
+.api-m-get{background:#2E7D4F}.api-m-post{background:#3B78E7}.api-m-put{background:#9A5B0A}.api-m-delete{background:#B3261E}
+.api-path{font-size:16px;font-weight:600;color:var(--ink);word-break:break-all}
+.api-badge{font-size:12px;font-weight:650;padding:4px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink3)}
+.api-open{color:var(--ok)}
+.api-nab{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.api-sum{font-size:18px;font-weight:620;letter-spacing:-.01em}
+.api-desc p{color:var(--ink2);font-size:15px;margin:0 0 6px}
+.api-urlrow{padding:8px 10px;border-radius:10px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
+.api-url{color:var(--ink2);word-break:break-all;background:none;padding:0}
+.api-param{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.api-param .api-in{flex:0 1 240px}
+.api-fields h4{font-size:13px;font-weight:650;color:var(--ink3);letter-spacing:.02em}
+.api-try{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.api-out,.api-curl,.api-ex{margin:0;padding:12px 14px;border-radius:12px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
+.api-out.api-bad{box-shadow:inset 0 0 0 1px var(--warn)}
+.api-more{display:flex;flex-direction:column;gap:8px}
+.api-more[open]{gap:8px}
+.api-more[open]>*+*{margin-top:8px}
+.api-tok{word-break:break-all;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.api-ht{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.api-ht>div{display:flex;flex-direction:column;gap:8px}
+.api-ht summary{font-weight:650;cursor:pointer}
+[hidden]{display:none!important}
+@media (max-width:640px){.api-op,.api-conn{padding:16px}.api-toc .api-speclink{margin-left:0}}

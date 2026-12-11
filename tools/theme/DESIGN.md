@@ -603,6 +603,8 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `XGIMI_DIALOG_TITLE` |  | 36 | 400 |  |  | The stock XGIMI dialog title (0.9 of the panel title, regular). |
 | `EYE_MASK` |  | 40 | 500 |  |  | The stock eye protection mask: its title. |
 | `FIT_GUIDE` |  | 40 | 700 |  |  | The stock fit guide (curtain alignment), drawn on a design px canvas: its title. |
+| `VIDEO_TIP` |  | 32 | 700 |  |  | The stock video format screen tip (a Dolby Vision or HDR video starts), drawn on the notifier capsule: its title. |
+| `VIDEO_LOGO` |  | 26 | 700 |  |  | The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): its name. |
 | `XGIMI_HEADER` |  | 24 | 700 |  |  | The stock XGIMI panel header (bold). |
 | `XGIMI_NOTIFY_TEXT` |  | 24 | 400 |  |  | The stock XGIMI notifier text. |
 | `XGIMI_NOTIFY_TITLE` |  | 30 | 700 |  |  | The stock XGIMI notifier title. |
@@ -686,6 +688,8 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `FIT_GUIDE_HINT` | `FIT_GUIDE` | 26 | 400 |  |  | CurtainAlignOverlay:132 |
 | `FIT_GUIDE_KEY` | `FIT_GUIDE` | 14 | 400 |  |  | CurtainAlignOverlay:187 |
 | `FIT_GUIDE_TEXT` | `FIT_GUIDE` | 30 | 400 |  |  | CurtainAlignOverlay:130 (the paint's face) |
+| `VIDEO_TIP_ACTION` | `VIDEO_TIP` | 26 | 600 |  |  | VideoCards (the tip's OK line) |
+| `VIDEO_TIP_TEXT` | `VIDEO_TIP` | 26 | 400 |  |  | VideoCards (the tip's text) |
 | `XGIMI_NOTIFY_TEXT_BOLD` | `XGIMI_NOTIFY_TEXT` | 24 | 700 |  |  | EqBandsRow:78 |
 | `XGIMI_PANEL_TITLE_REGULAR` | `XGIMI_PANEL_TITLE` | 40 | 400 |  |  | BatteryNotices:461 (a TextRow: regular) |
 | `XGIMI_ROW_TITLE_BOLD` | `XGIMI_ROW_TITLE` | 30 | 700 |  |  | Play6KeystonePanel (keystone panel title), ManualKeystonePanel (keystone panel title) |
@@ -944,6 +948,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CARD_PAD_V_SLEEP` | `CARD_PAD_V` | 36 | SleepTimerCard:63 |
 | `CARD_PAD_V_UIRES` | `CARD_PAD_V` | 48 | UiResPanel:148 |
 | `CARD_PAD_V_UPDATER` | `CARD_PAD_V` | 56 | NoticeActivity:34 |
+| `CARD_PAD_V_VIDEO_TIP` | `CARD_PAD_V` | 36 | VideoCards (the video format screen tip) (kept exact) |
 | `CARD_PAD_V_WALL_INTRO` | `CARD_PAD_V` | 56 | WallColorWindows:72 |
 | `CARD_PAD_V_WALL_RESULT` | `CARD_PAD_V` | 18 | WallColorWindows:147 |
 | `CARD_PAD_V_WALL_SAVE_ASK` | `CARD_PAD_V` | 48 | WallColorWindows:72,176 |
@@ -1263,6 +1268,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `SECTION_GAP_UPDATER_MAIN` | `SECTION_GAP` | 24 | NoticeActivity:41, UpdaterActivity:414 |
 | `SECTION_GAP_UPDATER_PROBLEM` | `SECTION_GAP` | 20 | NoticeActivity:43, UpdaterActivity:467,471 |
 | `SECTION_GAP_UPDATER_SIDE` | `SECTION_GAP` | 32 | UpdaterActivity:623 |
+| `SECTION_GAP_VIDEO_TIP` | `SECTION_GAP` | 20 | VideoCards (the screen tip: above its OK line) (kept exact) |
 | `SECTION_GAP_WALL_INTRO` | `SECTION_GAP` | 16 | WallColorWindows:93,188 |
 | `SECTION_GAP_WALL_INTRO_TOP` | `SECTION_GAP` | 32 | WallColorWindows:80 |
 | `SECTION_GAP_WALL_SAVE_ASK` | `SECTION_GAP` | 36 | WallColorWindows:185 |
@@ -1328,6 +1334,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `TITLE_GAP_PANE` | `TITLE_GAP` | 28 | PaneStyle:36 |
 | `TITLE_GAP_SETUP_HEADER` | `TITLE_GAP` | 12 | Ui:209 |
 | `TITLE_GAP_SETUP_ROW` | `TITLE_GAP` | 4 | Row:52, Tile:47 |
+| `TITLE_GAP_VIDEO_TIP` | `TITLE_GAP` | 12 | VideoCards (the screen tip: its text under the title) (kept exact) |
 | `TITLE_GAP_WALL_INTRO` | `TITLE_GAP` | 28 | WallColorWindows:85 |
 | `TITLE_GAP_WALL_SAVE_ASK` | `TITLE_GAP` | 20 | WallColorWindows:180 |
 | `TITLE_GAP_X50_PLACEMENT_LIST` | `TITLE_GAP` | 24 | LensMemoryActivity:76, MenuActivity:538,792 |
@@ -1378,6 +1385,9 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `XGIMI_NOTIFY_H` |  | 156 | The stock XGIMI notifier. |
 | `XGIMI_NOTIFY_ICON` |  | 72 | The stock XGIMI notifier icon. |
 | `XGIMI_DIALOG_W` |  | 860 | The stock XGIMI dialog. |
+| `VIDEO_TIP_W` |  | 640 | The stock video format screen tip on the notifier capsule (top right). |
+| `VIDEO_LOGO_W` |  | 246 | The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): one slot's width. |
+| `VIDEO_LOGO_H` |  | 64 | The stock video format logo: its height. |
 | `PAGE_BUTTON_MIN_W` |  | 260 | The least width of a pill button on a full screen page (interface resolution). |
 | `PAGE_BUTTON_H` |  | 88 | The height of a pill button on a full screen page. |
 | `SETUP_LEFT_W` |  | 660 | The width of Setup's left column (title and text). |

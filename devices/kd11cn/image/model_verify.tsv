@@ -3,7 +3,7 @@
 # every file model_steps.tsv places (its remote layouts over the XGIMI ones of vendors/xgimi/image/arm64_layer.tsv:
 # declared here again with the JMGO file), the identity props of a JMGO image, no stock blob in the image; adb asks for the
 # computer's key, except in the one open adb release (kind openadb).
-*	add	system/etc/z9x/kd11cn_blobs_allow.txt	0:0	644	u:object_r:system_file:s0	kd11cn_blobs_allow.txt
+*	add	system/etc/lumen/kd11cn_blobs_allow.txt	0:0	644	u:object_r:system_file:s0	kd11cn_blobs_allow.txt
 *	add	system/etc/init/vendor_display_size.rc	0:0	644	u:object_r:system_file:s0	vendor_display_size.rc
 *	add	system/product/usr/keylayout/Vendor_000d_Product_3838.kl	0:0	644	u:object_r:system_file:s0	jmgo_Vendor_000d_Product_3838.kl
 *	add	system/product/usr/keylayout/Vendor_0046_Product_3838.kl	0:0	644	u:object_r:system_file:s0	jmgo_Vendor_0046_Product_3838.kl
@@ -27,7 +27,7 @@
 *	add	system/product/usr/keylayout/Vendor_3697_Product_0003.kl	0:0	644	u:object_r:system_file:s0	jmgo_Vendor_3697_Product_0003.kl
 *	add	system/product/usr/keylayout/Vendor_5131_Product_2019.kl	0:0	644	u:object_r:system_file:s0	jmgo_Vendor_5131_Product_2019.kl
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.family	kd11cn	product build.prop: ro.lumen.family=@got@, not 'kd11cn'
-*	prop-is	system/product/etc/build.prop	first	ro.z9x.device	kd11cn	product build.prop: ro.z9x.device=@got@, not 'kd11cn'
+*	prop-is	system/product/etc/build.prop	first	ro.lumen.image_family	kd11cn	product build.prop: ro.lumen.image_family=@got@, not 'kd11cn'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.vendor	jmgo	product build.prop: ro.lumen.vendor=@got@, not 'jmgo'
 !openadb	prop-is	system/product/etc/build.prop	first	ro.adb.secure	1	product build.prop: ro.adb.secure=@got@, not '1' (adb only for an allowed computer)
 # kind openadb (1.0.10-beta5 only, tools/devices/test/adb_release_exceptions.tsv): adb open on USB and port 5555, its helper

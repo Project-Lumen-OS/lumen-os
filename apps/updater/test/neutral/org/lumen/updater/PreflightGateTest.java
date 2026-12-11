@@ -20,7 +20,7 @@ import java.util.Arrays;
  *     the build's own, no vbmeta or mboot; buildList() of a build.prop.</li>
  * </ul>
  * The fake gate runs in Preflight.pause: it sees the request in the stand-in's set log and answers after a few
- * looks, as z9x_ota_decide does (lumen_ota.sh decide: hal "probing", then the props, then hal ok or bad:).
+ * looks, as lumen_ota_decide does (lumen_ota.sh decide: hal "probing", then the props, then hal ok or bad:).
  */
 public final class PreflightGateTest {
     private static int failed, passed;
@@ -54,15 +54,15 @@ public final class PreflightGateTest {
         SystemProperties.SETS.clear();
         SystemProperties.DENY.clear();
         put("ro.boot.slot_suffix", "_a");
-        put("sys.z9x.ota", "none");
-        put("sys.z9x.ota.hal", "ok");
-        put("sys.z9x.ota.marked", "0");
-        put("sys.z9x.ota.merge", "none");
-        put("sys.z9x.ota.active", "_a");
-        put("init.svc.z9x_ota_decide", "stopped");
+        put("sys.lumen.ota", "none");
+        put("sys.lumen.ota.hal", "ok");
+        put("sys.lumen.ota.marked", "0");
+        put("sys.lumen.ota.merge", "none");
+        put("sys.lumen.ota.active", "_a");
+        put("init.svc.lumen_ota_decide", "stopped");
     }
 
-    /** z9x_ota_decide as init starts it on request=probe; it writes the map directly (not the set log). */
+    /** lumen_ota_decide as init starts it on request=probe; it writes the map directly (not the set log). */
     static final class Gate implements Preflight.Pause {
         int delay = 2, run = 4, looks, seen, start = -1, busy;   // busy: looks an earlier run still takes
         boolean answers = true, finishes = true, viaService, svcHidden;
@@ -77,17 +77,17 @@ public final class PreflightGateTest {
                     start = looks + delay;
                 }
             }
-            if (busy > 0 && looks == busy && !svcHidden) put("init.svc.z9x_ota_decide", "stopped");
+            if (busy > 0 && looks == busy && !svcHidden) put("init.svc.lumen_ota_decide", "stopped");
             if (looks == start) {
-                if (viaService) put("init.svc.z9x_ota_decide", "running");
-                else put("sys.z9x.ota.hal", "probing");
+                if (viaService) put("init.svc.lumen_ota_decide", "running");
+                else put("sys.lumen.ota.hal", "probing");
             }
             if (start >= 0 && looks == start + run && finishes) {
-                put("sys.z9x.ota.marked", marked);
-                put("sys.z9x.ota.merge", merge);
-                put("sys.z9x.ota.active", active);
-                put("sys.z9x.ota.hal", hal);
-                put("init.svc.z9x_ota_decide", "stopped");
+                put("sys.lumen.ota.marked", marked);
+                put("sys.lumen.ota.merge", merge);
+                put("sys.lumen.ota.active", active);
+                put("sys.lumen.ota.hal", hal);
+                put("init.svc.lumen_ota_decide", "stopped");
             }
         }
     }
@@ -115,8 +115,8 @@ public final class PreflightGateTest {
         Gate g = gate();
         eq("stale props before the probe", "blk_not_marked", res(Preflight.slotState()));
         eq("fresh probe", "ok", res(Preflight.probe()));
-        eq("request sequence", Arrays.asList("sys.z9x.ota.request=", "sys.z9x.ota.hal=",
-                "sys.z9x.ota.request=probe"), SystemProperties.SETS);
+        eq("request sequence", Arrays.asList("sys.lumen.ota.request=", "sys.lumen.ota.hal=",
+                "sys.lumen.ota.request=probe"), SystemProperties.SETS);
         eq("fresh probe waits for the run", true, g.looks >= g.delay + g.run);
         eq("after the probe", "ok", res(Preflight.slotState()));
         // a second install in the same boot: the request is still "probe", so it is cleared again first
@@ -124,19 +124,19 @@ public final class PreflightGateTest {
         SystemProperties.SETS.clear();
         g = gate();
         eq("second probe", "ok", res(Preflight.probe()));
-        eq("second request sequence", Arrays.asList("sys.z9x.ota.request=", "sys.z9x.ota.hal=",
-                "sys.z9x.ota.request=probe"), SystemProperties.SETS);
+        eq("second request sequence", Arrays.asList("sys.lumen.ota.request=", "sys.lumen.ota.hal=",
+                "sys.lumen.ota.request=probe"), SystemProperties.SETS);
 
         // the second probe of one install while the first run still logs: init would ignore the start
         staleBoot();
-        put("init.svc.z9x_ota_decide", "running");
+        put("init.svc.lumen_ota_decide", "running");
         g = gate();
         g.busy = 3;
         eq("earlier run, service seen", "ok", res(Preflight.probe()));
         eq("earlier run waited for", 1, count(Preflight.REQUEST + "=probe"));
         eq("earlier run: published", "ok", res(Preflight.slotState()));
         staleBoot();
-        put("init.svc.z9x_ota_decide", null);
+        put("init.svc.lumen_ota_decide", null);
         g = gate();
         g.busy = 3;
         g.svcHidden = true;
@@ -144,7 +144,7 @@ public final class PreflightGateTest {
         eq("hidden: asked once more", 2, count(Preflight.REQUEST + "=probe"));
         eq("hidden: after about 1 s", true, g.looks >= Preflight.RESEND_MS / Preflight.STEP_MS);
         staleBoot();
-        put("init.svc.z9x_ota_decide", "running");
+        put("init.svc.lumen_ota_decide", "running");
         g = gate();
         g.busy = 100000;
         eq("service never stops", "timeout", arg(Preflight.probe()));
@@ -152,7 +152,7 @@ public final class PreflightGateTest {
 
         // the gate never ran this boot (hal empty) and answers now
         staleBoot();
-        put("sys.z9x.ota.hal", null);
+        put("sys.lumen.ota.hal", null);
         gate();
         eq("first read of this boot", "ok", res(Preflight.probe()));
         eq("first read published", "ok", res(Preflight.slotState()));
@@ -190,7 +190,7 @@ public final class PreflightGateTest {
         eq("no answer arg", "no answer", arg(b));
         eq("no answer budget", (int) (Preflight.PROBE_MS / Preflight.STEP_MS), g.looks);
         staleBoot();
-        put("sys.z9x.ota.hal", null);
+        put("sys.lumen.ota.hal", null);
         g = gate();
         g.answers = false;
         eq("hal empty, no answer", "no answer", arg(Preflight.probe()));
@@ -208,13 +208,13 @@ public final class PreflightGateTest {
         eq("gate faster than one look", "ok", res(Preflight.probe()));
         // without the hal clear (refused) it is not seen as fresh: refused (fail closed; T1 measures the run time)
         staleBoot();
-        SystemProperties.DENY.add("sys.z9x.ota.hal");
+        SystemProperties.DENY.add("sys.lumen.ota.hal");
         g = gate();
         g.delay = 0;
         g.run = 0;
         eq("fast gate, hal not clearable", "no answer", arg(Preflight.probe()));
         staleBoot();
-        SystemProperties.DENY.add("sys.z9x.ota.hal");
+        SystemProperties.DENY.add("sys.lumen.ota.hal");
         gate();
         eq("hal not clearable, normal gate", "ok", res(Preflight.probe()));
 
@@ -230,7 +230,7 @@ public final class PreflightGateTest {
 
         // pending: no request at all
         staleBoot();
-        put("sys.z9x.ota", "pending");
+        put("sys.lumen.ota", "pending");
         gate();
         eq("pending", "blk_pending", res(Preflight.probe()));
         eq("pending: nothing set", 0, SystemProperties.SETS.size());

@@ -67,15 +67,15 @@ public final class Probe {
 
     static {
         SCENARIOS.put("empty", new String[] {});
-        SCENARIOS.put("z9x-stable", new String[] {"ro.z9x.version", "1.0.10", "ro.z9x.version_code", "10012",
-                "ro.z9x.build_id", "lumen-1.0.10-20261111bnp", "ro.z9x.ota.manifest_url", R + "z9x/update-public-nogms.json",
+        SCENARIOS.put("z9x-stable", new String[] {"ro.lumen.version", "1.0.10", "ro.lumen.version_code", "10012",
+                "ro.lumen.build_id", "lumen-1.0.10-20261111bnp", "ro.lumen.ota.manifest_url", R + "z9x/update-public-nogms.json",
                 "ro.vendor.build.version.incremental", "v6.15.58"});
-        SCENARIOS.put("z9x-beta-image", new String[] {"ro.z9x.version", "1.0.11-beta3", "ro.z9x.version_code", "10013",
-                "ro.z9x.build_id", "lumen-1.0.11-beta3-20261113anp", "ro.z9x.ota.manifest_url", R + "z9x/update-public-beta.json"});
-        SCENARIOS.put("z9x-http", new String[] {"ro.z9x.version", "1.0.9", "ro.z9x.ota.manifest_url",
+        SCENARIOS.put("z9x-beta-image", new String[] {"ro.lumen.version", "1.0.11-beta3", "ro.lumen.version_code", "10013",
+                "ro.lumen.build_id", "lumen-1.0.11-beta3-20261113anp", "ro.lumen.ota.manifest_url", R + "z9x/update-public-beta.json"});
+        SCENARIOS.put("z9x-http", new String[] {"ro.lumen.version", "1.0.9", "ro.lumen.ota.manifest_url",
                 "http://example.org/update-public-nogms.json"});
-        SCENARIOS.put("z9x-public-gms", new String[] {"ro.z9x.version", "1.0.9", "ro.z9x.version_code", "10011",
-                "ro.z9x.ota.manifest_url", R + "z9x/update-public.json"});
+        SCENARIOS.put("z9x-public-gms", new String[] {"ro.lumen.version", "1.0.9", "ro.lumen.version_code", "10011",
+                "ro.lumen.ota.manifest_url", R + "z9x/update-public.json"});
         SCENARIOS.put("hb-stable", new String[] {"ro.lumen.version", "1.0.10-beta12", "ro.lumen.version_code", "1001012",
                 "ro.lumen.build_id", "lumen-hb-1.0.10-beta12-202611131410", "ro.lumen.ota.device", "hb",
                 "ro.lumen.ota.manifest_url", R + "z9x-hb/update-hb-nogms.json", "ro.vendor.build.version.incremental", "v6.17.12"});
@@ -89,13 +89,13 @@ public final class Probe {
         SCENARIOS.put("play6", new String[] {"ro.lumen.version", "1.0.10", "ro.lumen.version_code", "10010",
                 "ro.lumen.build_id", "lumen-play6-1.0.10", "ro.lumen.ota.manifest_url", R + "play6/update-play6.json"});
         SCENARIOS.put("play6-no-url", new String[] {"ro.lumen.version", "1.0.9"});
-        SCENARIOS.put("mixed", new String[] {"ro.z9x.version", "1.0.9", "ro.z9x.version_code", "10011",
+        SCENARIOS.put("mixed", new String[] {"ro.lumen.version", "1.0.9", "ro.lumen.version_code", "10011",
                 "ro.lumen.version", "1.0.10-beta4", "ro.lumen.version_code", "1001004", "ro.lumen.ota.device", "x50",
-                "ro.z9x.ota.manifest_url", R + "z9x/update-public-nogms.json",
+                "ro.lumen.ota.manifest_url", R + "z9x/update-public-nogms.json",
                 "ro.lumen.ota.manifest_url", R + "x50/update-x50-nogms.json"});
-        SCENARIOS.put("x50-beta4", new String[] {"ro.lumen.version", "x50-1.0.10-beta4", "ro.z9x.version",
-                "x50-1.0.10-beta4", "ro.z9x.version_code", "0", "ro.lumen.device", "g0111", "ro.boot.slot_suffix", "_b",
-                "sys.z9x.vbmeta_other.flags", "0"});
+        SCENARIOS.put("x50-beta4", new String[] {"ro.lumen.version", "x50-1.0.10-beta4", "ro.lumen.version",
+                "x50-1.0.10-beta4", "ro.lumen.version_code", "0", "ro.lumen.device", "g0111", "ro.boot.slot_suffix", "_b",
+                "sys.lumen.vbmeta_other.flags", "0"});
     }
 
     static final String[] CHANNELS = {"public-nogms", "public-beta", "public", "stable", "hb-nogms", "hb-test", "play6",
@@ -140,8 +140,8 @@ public final class Probe {
                 " 1.0.7 ", "1.0.9-final", "2.0"};
         props();
         for (String v : vs) p("versionCode(" + v + ")=" + show(() -> Ota.versionCode(v)));
-        String[][] cur = {{"ro.z9x.version_code", "10012"}, {"ro.z9x.version_code", " 10012 "}, {"ro.z9x.version_code", "x"},
-                {"ro.z9x.version", "1.0.9"}, {"ro.lumen.version_code", "1001012"}, {"ro.lumen.version", "1.0.10-beta12"},
+        String[][] cur = {{"ro.lumen.version_code", "10012"}, {"ro.lumen.version_code", " 10012 "}, {"ro.lumen.version_code", "x"},
+                {"ro.lumen.version", "1.0.9"}, {"ro.lumen.version_code", "1001012"}, {"ro.lumen.version", "1.0.10-beta12"},
                 {"ro.lumen.version", "1.0.10"}};
         for (String[] c : cur) {
             props(c);
@@ -151,9 +151,9 @@ public final class Probe {
 
     static void slots() {
         p("## slots");
-        String[][] cases = {{}, {"ro.boot.slot_suffix", "_a"}, {"ro.boot.slot_suffix", "_b"}, {"sys.z9x.slot", "_b"},
-                {"ro.boot.slot_suffix", "_c"}, {"ro.boot.slot_suffix", "_a", "sys.z9x.vbmeta_other.flags", "3"},
-                {"sys.z9x.vbmeta_other.flags", " 2 "}, {"sys.z9x.vbmeta_other.flags", "x"}};
+        String[][] cases = {{}, {"ro.boot.slot_suffix", "_a"}, {"ro.boot.slot_suffix", "_b"}, {"sys.lumen.slot", "_b"},
+                {"ro.boot.slot_suffix", "_c"}, {"ro.boot.slot_suffix", "_a", "sys.lumen.vbmeta_other.flags", "3"},
+                {"sys.lumen.vbmeta_other.flags", " 2 "}, {"sys.lumen.vbmeta_other.flags", "x"}};
         for (String[] c : cases) {
             props(c);
             p(Arrays.toString(c) + " slot=" + show(Ota::slot) + " other=" + show(Ota::otherSlot) + " letter="
@@ -279,8 +279,8 @@ public final class Probe {
             }
         }
         p("## blobs");
-        String[][] bl = {{}, {"sys.z9x.blobs", "ok", "sys.z9x.blobs.set", "z9x-v61558-b"}, {"sys.z9x.blobs", "ok", "sys.z9x.blobs.set", "other"},
-                {"sys.z9x.blobs", "missing", "sys.z9x.blobs.set", "z9x-v61558-b"}};
+        String[][] bl = {{}, {"sys.lumen.blobs", "ok", "sys.lumen.blobs.set", "z9x-v61558-b"}, {"sys.lumen.blobs", "ok", "sys.lumen.blobs.set", "other"},
+                {"sys.lumen.blobs", "missing", "sys.lumen.blobs.set", "z9x-v61558-b"}};
         for (String[] b : bl) {
             for (String sets : new String[] {"[]", "[\"z9x-v61558-b\"]"}) {
                 props(b);
@@ -316,19 +316,19 @@ public final class Probe {
     static void install() throws Exception {
         p("## install");
         Context ctx = new Context();
-        String[] gateOk = {"ro.boot.slot_suffix", "_a", "sys.z9x.vbmeta_other.flags", "3", "sys.z9x.ota", "none",
-                "ro.virtual_ab.enabled", "true", "sys.z9x.ota.active", "_a", "sys.z9x.ota.marked", "1", "sys.z9x.ota.merge", "none",
+        String[] gateOk = {"ro.boot.slot_suffix", "_a", "sys.lumen.vbmeta_other.flags", "3", "sys.lumen.ota", "none",
+                "ro.virtual_ab.enabled", "true", "sys.lumen.ota.active", "_a", "sys.lumen.ota.marked", "1", "sys.lumen.ota.merge", "none",
                 "sys.lumen.recovery_cert", "ok"};
         List<String[]> cases = new ArrayList<>();
         cases.add(new String[] {"none"});
         cases.add(new String[] {"vbmeta-unknown", "ro.boot.slot_suffix", "_a"});
-        cases.add(new String[] {"vbmeta-off", "ro.boot.slot_suffix", "_a", "sys.z9x.vbmeta_other.flags", "1"});
-        cases.add(new String[] {"vbmeta-off-b", "ro.boot.slot_suffix", "_b", "sys.z9x.vbmeta_other.flags", "0"});
-        cases.add(new String[] {"pending", "ro.boot.slot_suffix", "_a", "sys.z9x.vbmeta_other.flags", "2", "sys.z9x.ota", "pending"});
-        cases.add(new String[] {"vab-off", "ro.boot.slot_suffix", "_a", "sys.z9x.vbmeta_other.flags", "3"});
-        cases.add(new String[] {"vabc", "ro.boot.slot_suffix", "_a", "sys.z9x.vbmeta_other.flags", "3", "ro.virtual_ab.enabled", "true",
+        cases.add(new String[] {"vbmeta-off", "ro.boot.slot_suffix", "_a", "sys.lumen.vbmeta_other.flags", "1"});
+        cases.add(new String[] {"vbmeta-off-b", "ro.boot.slot_suffix", "_b", "sys.lumen.vbmeta_other.flags", "0"});
+        cases.add(new String[] {"pending", "ro.boot.slot_suffix", "_a", "sys.lumen.vbmeta_other.flags", "2", "sys.lumen.ota", "pending"});
+        cases.add(new String[] {"vab-off", "ro.boot.slot_suffix", "_a", "sys.lumen.vbmeta_other.flags", "3"});
+        cases.add(new String[] {"vabc", "ro.boot.slot_suffix", "_a", "sys.lumen.vbmeta_other.flags", "3", "ro.virtual_ab.enabled", "true",
                 "ro.virtual_ab.compression.enabled", "true"});
-        cases.add(new String[] {"vendor-list", "ro.boot.slot_suffix", "_a", "sys.z9x.vbmeta_other.flags", "3", "ro.virtual_ab.enabled", "true",
+        cases.add(new String[] {"vendor-list", "ro.boot.slot_suffix", "_a", "sys.lumen.vbmeta_other.flags", "3", "ro.virtual_ab.enabled", "true",
                 "ro.vendor.build.ab_ota_partitions", "boot"});
         cases.add(new String[] {"recovery-stock", "sys.lumen.recovery_cert", "stock"});
         cases.add(new String[] {"recovery-ok", "sys.lumen.recovery_cert", "ok"});
@@ -352,18 +352,18 @@ public final class Probe {
             props(base);
             Context.THERMAL = -1;
             Context.BATTERY = null;
-            if (g[1] == null) SystemProperties.DENY.add("sys.z9x.ota.request");
+            if (g[1] == null) SystemProperties.DENY.add("sys.lumen.ota.request");
             final String answer = g[1];
             SystemProperties.onSet = () -> {
-                if ("probe".equals(SystemProperties.VALUES.get("sys.z9x.ota.request")) && answer != null && !answer.isEmpty()
-                        && !answer.equals(SystemProperties.VALUES.get("sys.z9x.ota.hal"))) {
-                    SystemProperties.VALUES.put("sys.z9x.ota.hal", answer);
+                if ("probe".equals(SystemProperties.VALUES.get("sys.lumen.ota.request")) && answer != null && !answer.isEmpty()
+                        && !answer.equals(SystemProperties.VALUES.get("sys.lumen.ota.hal"))) {
+                    SystemProperties.VALUES.put("sys.lumen.ota.hal", answer);
                 }
             };
             p("[gate " + g[0] + "]");
             seam(() -> { });
             p("  -> " + show(() -> Preflight.install(ctx)));
-            p("  request=" + SystemProperties.VALUES.get("sys.z9x.ota.request") + " hal=" + SystemProperties.VALUES.get("sys.z9x.ota.hal"));
+            p("  request=" + SystemProperties.VALUES.get("sys.lumen.ota.request") + " hal=" + SystemProperties.VALUES.get("sys.lumen.ota.hal"));
         }
         p("## download space");
         props();

@@ -90,7 +90,7 @@ FILES = sorted({m[1] for m in MUT} | {I + "hb_model_prop_dapenghm.txt", I + "hb_
                                      I + "hb_ota_props.txt", "devices/_image/first_start_prop.txt",
                                      "devices/g0130/device.conf", "devices/g0082/device.conf",
                                      "devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt",
-                                     "devices/g0082/image/z9x_uires/product_prop.txt", "release/ota/image/ota_props.txt",
+                                     "devices/g0082/image/lumen_uires/product_prop.txt", "release/ota/image/ota_props.txt",
                                      "tools/devices/test/model_props_test.py", "tools/devices/layered.py"})
 
 

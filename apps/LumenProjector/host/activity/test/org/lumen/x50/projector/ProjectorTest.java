@@ -5,6 +5,7 @@ import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
 import org.lumen.hal.HalLog;
+import org.lumen.menu.KeystoneStep;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +38,8 @@ public final class ProjectorTest {
         boolean eye = true;
         int eyeMode = 0;
         boolean checkOk = true;
+        /** checkTrapezoidCoordinate refuses a grid with a point right of this x (a corner near its limit). */
+        int checkLimitX = Integer.MAX_VALUE;
         float[] attitude = {0f, 0f};
         Keystone.Grid grid = new Keystone.Grid(0);
         final Map<PictureItem, Integer> pic = new HashMap<>();
@@ -224,7 +227,11 @@ public final class ProjectorTest {
         }
         @Override public boolean pushPullScreenOff() { log.add("setPushPullScreenOnOff(false)"); return true; }
         @Override public Keystone.Grid keystoneGet() { log.add("getCorrectKeystoneFullPiont(0)"); return grid.copy(); }
-        @Override public boolean keystoneCheck(Keystone.Grid g) { log.add("checkTrapezoidCoordinate"); return checkOk; }
+        @Override public boolean keystoneCheck(Keystone.Grid g) {
+            log.add("checkTrapezoidCoordinate");
+            for (int x : g.x) if (x > checkLimitX) return false;
+            return checkOk;
+        }
         @Override public boolean keystoneApply(Keystone.Grid g) {
             log.add("setCorrectKeystoneFullPiont(0)");
             grid = g.copy();
@@ -400,6 +407,8 @@ public final class ProjectorTest {
         angleWatchT14();
         zoomT20();
         zoomX50Ultra();
+        directLens();
+        focusPulse();
         lensOpen();
         lensT20();
         argSpecT20();
@@ -688,7 +697,7 @@ public final class ProjectorTest {
         ok("eye off = 61(false), persist prop false, 127, 62 (stock MoreRepository.setHumandetect), the read published for the installer",
                 !Sequences.eyeSet(f, p, false) && f.log.equals(List.of("setHumanDetectOnOff(false)",
                         "setProp(persist.sys.humandetect.enable,false)", "getHumanDetectMode()", "getHumanDetectOnOff()",
-                        "setProp(sys.lumen.x50.eye,0)")));
+                        "setProp(sys.lumen.eye,0)")));
         f.log.clear();
         ok("eye on = 61(true) then the prop true", Sequences.eyeSet(f, p, true)
                 && f.log.get(0).equals("setHumanDetectOnOff(true)") && "true".equals(props.get(Sequences.EYE_PROP)));
@@ -696,7 +705,7 @@ public final class ProjectorTest {
         Sequences.Props refusing = (k, v) -> { if (Sequences.EYE_STATE_PROP.equals(k)) throw new IllegalStateException("denied"); pub.put(k, v); };
         f.eye = true;
         ok("a refused installer copy never fails the switch read", Sequences.eyeSwitch(f, refusing) && pub.isEmpty());
-        ok("installer copy name", "sys.lumen.x50.eye".equals(Sequences.EYE_STATE_PROP));
+        ok("installer copy name", "sys.lumen.eye".equals(Sequences.EYE_STATE_PROP));
         f.log.clear();
         // the eye switch dialog (t13 live trap): nothing before the answer, off only on an explicit "turn off"
         ok("was on: confirm = off", Boolean.FALSE.equals(Menu.eyeAfter(true, ConfirmAnswer.CONFIRM)));
@@ -717,14 +726,14 @@ public final class ProjectorTest {
         f.eye = true;
         ok("boot follow: 62 on, prop false -> 62 read, prop true, no 61 / 126",
                 Sequences.eyePropFollow(f, p, "false") && f.log.equals(List.of("getHumanDetectOnOff()",
-                        "setProp(sys.lumen.x50.eye,1)", "setProp(persist.sys.humandetect.enable,true)")));
+                        "setProp(sys.lumen.eye,1)", "setProp(persist.sys.humandetect.enable,true)")));
         f.log.clear();
         ok("boot follow: prop already right -> 62 read only (and published)", Sequences.eyePropFollow(f, p, "true")
-                && f.log.equals(List.of("getHumanDetectOnOff()", "setProp(sys.lumen.x50.eye,1)")));
+                && f.log.equals(List.of("getHumanDetectOnOff()", "setProp(sys.lumen.eye,1)")));
         f.log.clear();
         f.eye = false;
         ok("boot follow: 62 off, prop true -> prop false, never 61", !Sequences.eyePropFollow(f, p, "true")
-                && f.log.equals(List.of("getHumanDetectOnOff()", "setProp(sys.lumen.x50.eye,0)",
+                && f.log.equals(List.of("getHumanDetectOnOff()", "setProp(sys.lumen.eye,0)",
                         "setProp(persist.sys.humandetect.enable,false)")));
         f.eye = true;
         f.log.clear();
@@ -853,30 +862,32 @@ public final class ProjectorTest {
         f.grid.x[0] = 100;
         f.grid.y[0] = 100;
         f.grid.x[10] = 1000;
-        ok("corner move = probe (16, 64) then 16, 15, 64", Sequences.cornerMove(f, 0, KeystoneDir.RIGHT) == CornerResult.MOVED
+        KeystoneStep st = KeystoneStep.stock();
+        ok("corner move = probe (16, 64) then 16, 15, 64", Sequences.cornerMove(f, 0, KeystoneDir.RIGHT, st.x(), st.y()) == CornerResult.MOVED
                 && f.log.equals(List.of("getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate",
                 "getCorrectKeystoneFullPiont(0)", "setCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate")));
         ok("right = +6 on x of [0][0], nothing else", f.grid.x[0] == 106 && f.grid.y[0] == 100 && f.grid.x[10] == 1000);
-        Sequences.cornerMove(f, 0, KeystoneDir.UP);
+        Sequences.cornerMove(f, 0, KeystoneDir.UP, st.x(), st.y());
         ok("up = -3.375 rounded on y", f.grid.y[0] == 97);
-        Sequences.cornerMove(f, 0, KeystoneDir.DOWN);
+        Sequences.cornerMove(f, 0, KeystoneDir.DOWN, st.x(), st.y());
         ok("down = +3.375 rounded on y", f.grid.y[0] == 100);
-        Sequences.cornerMove(f, 2, KeystoneDir.LEFT);
+        Sequences.cornerMove(f, 2, KeystoneDir.LEFT, st.x(), st.y());
         ok("corner 2 = grid [1][1] (index 10)", f.grid.x[10] == 994);
         ok("corner order 0, 1, 10, 9 (stock focus points)", java.util.Arrays.equals(Keystone.CORNER, new int[] {0, 1, 10, 9}));
         f.log.clear();
         f.checkOk = false;
-        ok("limit: no apply", Sequences.cornerMove(f, 1, KeystoneDir.LEFT) == CornerResult.LIMIT
+        ok("limit: no apply", Sequences.cornerMove(f, 1, KeystoneDir.LEFT, st.x(), st.y()) == CornerResult.LIMIT
                 && !f.log.contains("setCorrectKeystoneFullPiont(0)"));
         f.checkOk = true;
         refused = false;
         try {
-            Keystone.move(new Keystone.Grid(1), 0, KeystoneDir.UP);
+            Keystone.move(new Keystone.Grid(1), 0, KeystoneDir.UP, st.x(), st.y());
         } catch (IllegalArgumentException e) {
             refused = true;
         }
         ok("only the four-point grid (kstMode 0)", refused);
         ok("next corner wraps", Keystone.next(3) == 0 && Keystone.next(0) == 1);
+        cornerPixelSteps(f);
         // picture
         f.log.clear();
         f.pic.put(PictureItem.BRIGHTNESS, 100);
@@ -1257,11 +1268,52 @@ public final class ProjectorTest {
                 && ap.indexOf("RemotePairing.install(this, new X50RemoteHost());") > ap.indexOf("if (!isX50()) {"));
     }
 
+    /**
+     * keystone-fine-1211 (AVS 2026-12-11, two stacked TITAN Noir Max): pixel steps on the corner screen. The same stock
+     * calls (16, 64 probe, 16, 15, 64), the corner moves by 1 whole output pixel of 3840 x 2160 on each axis (the
+     * smallest move DisplayManager 15 carries: S16 corners, written as 16-bit FPGA warp registers); the probe asks for
+     * the pixel move, so a corner one stock step from the limit still moves; standard steps after the toggle again.
+     */
+    static void cornerPixelSteps(Fake f) throws Exception {
+        f.log.clear();
+        f.checkOk = true;
+        f.grid = new Keystone.Grid(0);
+        f.grid.x[1] = 3700;
+        f.grid.y[1] = 50;
+        f.grid.x[10] = 3600;
+        f.grid.y[10] = 2100;
+        KeystoneStep s = KeystoneStep.stock();
+        s.toggle();
+        ok("pixel: corner 1 right = +1 on x, the same stock calls", Sequences.cornerMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y())
+                == CornerResult.MOVED && f.grid.x[1] == 3701 && f.grid.y[1] == 50 && f.log.equals(List.of(
+                "getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate", "getCorrectKeystoneFullPiont(0)",
+                "setCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate")));
+        Sequences.cornerMove(f, 1, KeystoneDir.UP, s.x(), s.y());
+        ok("pixel: up = -1 on y (stock: 3 or 4)", f.grid.y[1] == 49 && f.grid.x[1] == 3701);
+        Sequences.cornerMove(f, 2, KeystoneDir.LEFT, s.x(), s.y());
+        Sequences.cornerMove(f, 2, KeystoneDir.DOWN, s.x(), s.y());
+        ok("pixel: corner 2 left / down = -1 x, +1 y of grid [1][1], nothing else",
+                f.grid.x[10] == 3599 && f.grid.y[10] == 2101 && f.grid.x[1] == 3701 && f.grid.y[1] == 49);
+        // a vendor that accepts a 1 px move but not 6 px (the corner a stock step from its limit)
+        f.checkLimitX = 3703;
+        f.log.clear();
+        ok("pixel probe asks for the pixel move: 1 px still moves", Sequences.cornerCanMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y()));
+        s.toggle();
+        ok("standard probe at the same place: the limit", !Sequences.cornerCanMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y())
+                && Sequences.cornerMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y()) == CornerResult.LIMIT && f.grid.x[1] == 3701);
+        f.checkLimitX = Integer.MAX_VALUE;
+        Sequences.cornerMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y());
+        ok("toggled back: standard +6 again", f.grid.x[1] == 3707);
+        ok("pixel steps never change another point", f.grid.x[0] == 0 && f.grid.y[0] == 0 && f.grid.x[9] == 0);
+        f.checkLimitX = Integer.MAX_VALUE;
+    }
+
     static void constants() {
         ok("stock values: near 1, far 0, stop 2, open 17 (FocusAdjust), AF 44 (FocusUIV2), reset switch-back at 6",
                 Hal.FOCUS_NEAR == 1 && Hal.FOCUS_FAR == 0 && Hal.FOCUS_STOP == 2 && Hal.FOCUS_ENTER == 17
                         && Hal.FOCUS_STATUS_REMOTE_AF == 44 && Hal.KEYSTONE_MODE_SWITCH_BACK == 6);
-        ok("stock keystone steps 6.0 / 3.375", Keystone.STEP_X == 6.0f && Keystone.STEP_Y == 3.375f);
+        ok("stock keystone steps 6.0 / 3.375", KeystoneStep.STOCK_X == 6.0f && KeystoneStep.STOCK_Y == 3.375f
+                && KeystoneStep.stock().x() == 6.0f && KeystoneStep.stock().y() == 3.375f);
         ok("stock eye prop", "persist.sys.humandetect.enable".equals(Sequences.EYE_PROP));
         ok("stock picture source 0, range 0..100", Hal.PICTURE_SOURCE == 0 && Hal.PICTURE_MIN == 0 && Hal.PICTURE_MAX == 100);
     }
@@ -1407,6 +1459,22 @@ public final class ProjectorTest {
         ok("corner page: the stock window session", corner.contains("new GeometrySession(gmpf, GeometrySession.Kind.KEYSTONE)")
                 && countCode(corner, "session.open();") == 1 && countCode(corner, "session.close();") == 1
                 && countCode(corner, "session.key();") == 1);
+        // keystone-fine-1211: pixel steps on the corner page (org.lumen.menu.KeystoneStep)
+        ok("corner page: the stock step of the unit's feature.xml (MIRA y 3.0), read off the main thread",
+                corner.contains("        worker.execute(this::readStep);\n")
+                && corner.contains("        KeystoneStep s = KeystoneStep.of(RealCinema.featureXml(model));\n")
+                && corner.contains("    private KeystoneStep step = KeystoneStep.stock();\n"));
+        ok("corner page: hold OK switches pixel steps, a short OK (released) is the next corner",
+                corner.contains("                    == OkPress.HOLD) togglePixel();\n")
+                && corner.contains("                    == OkPress.SHORT) {\n                corner = Keystone.next(corner);\n")
+                && countCode(corner, "Keystone.next(corner)") == 1 && countCode(corner, "togglePixel();") == 1);
+        ok("corner page: every move and every arrow probe takes the step of now",
+                corner.contains("if (Sequences.cornerMove(hal, c, d, sx, sy) == CornerResult.LIMIT)")
+                && corner.contains("ok = Sequences.cornerCanMove(hal, c, d, sx, sy);")
+                && countCode(corner, "final float sx = step.x(), sy = step.y();") == 2);
+        ok("corner page: the new step is probed again and shown", corner.contains("        boolean on = step.toggle();\n")
+                && corner.indexOf("boolean on = step.toggle();") < corner.indexOf("        probe();\n    }\n\n    @Override protected void onNewIntent")
+                && corner.contains("        view.setPixelSteps(step.pixel());\n"));
         String[] locs = {"", "-ar", "-be", "-de", "-es", "-fr", "-it", "-ja", "-kk", "-ko", "-pl", "-pt", "-pt-rBR", "-ru", "-tr",
                 "-uk", "-zh-rCN", "-zh-rTW"};
         for (String loc : locs) {
@@ -1495,7 +1563,7 @@ public final class ProjectorTest {
         // the idle time starts the screensaver on this family too (no IdleOwner here): lumen-system ScreensaverIdle once
         ok("screensaver: the idle path is set once at the app's start", appSrc.contains(
                 "if (org.lumen.system.ScreensaverIdle.apply(this)) p.edit().putBoolean(\"idle_v1\", true).apply();")
-                && appSrc.indexOf("new Thread(this::screensaverAtIdleOnce, \"x50-screensaver-idle\").start();") > create);
+                && appSrc.indexOf("new Thread(this::screensaverAtIdleOnce, \"lumen-screensaver-idle\").start();") > create);
     }
 
     static void statics(File app, File gsi) throws Exception {
@@ -1681,6 +1749,23 @@ public final class ProjectorTest {
                 && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.2.99"));
         ok("aidl_codes_v1338: the v1.3.38 hash", read(new File(gsi, "devices/g0111/research/aidl_codes_v1338.tsv"))
                 .contains("Interface hash dda0c216eced6e8f14cbda50c8d2156a5de168f5"));
+        // the TITAN overseas v1.3.44 (stock analysis): the v1.3.38 table plus 10 appended methods, its own
+        // hash only through the TITAN rule and only on v1.3.44 (the HAL closed on v1.3.44 before: every TITAN call refused)
+        ok("GmpfHash: the TITAN v1.3.44 hash only through the TITAN rule, only on v1.3.44",
+                hashes.contains("TITAN_V1344 = \"5eae3414edfad2e275214353aac2a3de4093d9bd\";")
+                && hashes.contains("TITAN_V1344_FIRMWARE = \"v1.3.44\";")
+                && org.lumen.hal.GmpfModel.ruleOf("H0061").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
+                && org.lumen.hal.GmpfModel.ruleOf("H0062").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
+                && org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
+                && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.38")
+                && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "")
+                && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.44")
+                && !org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
+                && !org.lumen.hal.GmpfModel.ruleOf("G0100").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44"));
+        ok("aidl_codes_v1344: the v1.3.44 hash", read(new File(gsi, "vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv"))
+                .contains("Interface hash 5eae3414edfad2e275214353aac2a3de4093d9bd"));
+        ok("test/run.sh checks the allow list against the TITAN v1.3.44 code table too",
+                read(new File(app, "test/run.sh")).contains("--codes \"$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv\""));
         ok("test/run.sh checks the allow list against the v1.3.38 code table too",
                 read(new File(app, "test/run.sh")).contains("--codes \"$G/devices/g0111/research/aidl_codes_v1338.tsv\""));
         ok("test/run.sh checks the allow list against the v1.2.64 AND the v1.2.54 code table",
@@ -1724,8 +1809,9 @@ public final class ProjectorTest {
                 && gmpf.indexOf("call(Call.SET_AUTO_REVERSE, p -> p.writeBoolean(true), Parcel::readBoolean);", arn)
                 == gmpf.indexOf("call(Call.SET_AUTO_REVERSE", arn)
                 && gmpf.indexOf("call(Call.SET_AUTO_REVERSE", aro) < arn
-                && countCode(gmpf, "Call.SET_AUTO_REVERSE") == 2 && countCode(gmpf, "p.writeBoolean(true)") == 2
-                && countCode(gmpf, "call(Call.SET_HUMAN_DETECT_SCREEN_ON_OFF, p -> p.writeBoolean(true)") == 1);   // + the 66 relight
+                && countCode(gmpf, "Call.SET_AUTO_REVERSE") == 2 && countCode(gmpf, "p.writeBoolean(true)") == 3
+                && countCode(gmpf, "call(Call.SET_HUMAN_DETECT_SCREEN_ON_OFF, p -> p.writeBoolean(true)") == 1    // + the 66 relight
+                && countCode(gmpf, "call(Call.SWITCH_DISPLAY_IMAX, p -> p.writeBoolean(true)") == 1);   // + the 124 IMAX answer
         ok("getAutoReverse (9): read only, no argument", gmpf.contains("return call(Call.GET_AUTO_REVERSE, null, Parcel::readBoolean);")
                 && countCode(gmpf, "Call.GET_AUTO_REVERSE") == 1);
         ok("setAutoReverse(true) only inside Sequences.autoTurn (Hal + one call)", countCode(r, "autoReverseOn(") == 2
@@ -1881,9 +1967,14 @@ public final class ProjectorTest {
                 && key.indexOf("        if (beganAsleep) return;") < key.indexOf("switch (e.getKeyCode())"));
         for (String k : new String[] {"KEYCODE_SETTINGS", "KEYCODE_FOCUS", "KEYCODE_TV_CONTENTS_MENU", "KEYCODE_MEDIA_STEP_BACKWARD",
                 "KEYCODE_MEDIA_STEP_FORWARD", "KEYCODE_TV_NETWORK", "KEYCODE_SEARCH", "KEYCODE_TV_SATELLITE_SERVICE",
-                "KEYCODE_TV_TERRESTRIAL_ANALOG", "KEYCODE_TV_SATELLITE_CS", "KEYCODE_TV_AUDIO_DESCRIPTION", "KEYCODE_TV_DATA_SERVICE"}) {
+                "KEYCODE_TV_TERRESTRIAL_ANALOG", "KEYCODE_TV_SATELLITE_CS", "KEYCODE_TV_AUDIO_DESCRIPTION"}) {
             ok("key handled: " + k, key.contains("case KeyEvent." + k + ":"));
         }
+        // the remote's low battery report (lumen-remote LowBattery): dropped before every other rule, the notice limited
+        int lb = key.indexOf("org.lumen.remote.keys.LowBattery.take(e.getKeyCode() == KeyEvent.KEYCODE_TV_DATA_SERVICE,");
+        ok("low battery report: dropped first, the notice only on NOTICE", lb > 0 && lb < key.indexOf("X50Power.key(c, e, beganAsleep);")
+                && key.contains("if (battery == org.lumen.remote.keys.LowBattery.NOTICE) TvFocus.toast(c, R.string.remote_battery_low, true);")
+                && !key.contains("case KeyEvent.KEYCODE_TV_DATA_SERVICE:"));
         ok("X50 only", key.contains("!App.isX50()") && menuAct.contains("if (!App.isX50()) {"));
         // t17 (X50_T16_PARITY B4): stock MUSIC_SOUNDERMODE 64 = Bluetooth speaker mode (not ported): nothing sent
         int ad = key.indexOf("case KeyEvent.KEYCODE_TV_AUDIO_DESCRIPTION:");
@@ -1934,6 +2025,9 @@ public final class ProjectorTest {
         ok("overlay: other keys stop and close at DOWN, BACK closes at UP", fa.contains(
                 "                if (down) {\n                    Focuser.stop();\n                    finish();")
                 && fa.contains("                if (!down) {\n                    finish();"));
+        int unk = fa.indexOf("            case KeyEvent.KEYCODE_UNKNOWN:\n");
+        ok("overlay: an unmapped scancode (KEYCODE_UNKNOWN, stock never delivers keyCode 0) closes nothing", unk > 0
+                && fa.indexOf("return true;", unk) < fa.indexOf("            default:", unk));
         ok("overlay: no idle close, no timer closes it (owner 2026-11-28)", !fa.contains("postDelayed") && !fa.contains("IDLE_CLOSE"));
         String fz = read(new File(src, "Focuser.java"));
         ok("watchdog armed on every move", fz.contains("if (sMoving) H.postDelayed(WATCHDOG, FocusHold.WATCHDOG_MS);")
@@ -2297,7 +2391,7 @@ public final class ProjectorTest {
             if (row[1].equals("6")) ok("DisplayManager 6 with 1..11 only", row[4].equals("args:1..11"));
         }
         ok("one 151 row", boostRows == 1);
-        ok("266 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
+        ok("271 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
                 + "and MotionDetectionManager 5 + t18 getAutoReverse 9 + t20 reset 11 / 63 / 88, light 6 / 7 / 152, zoom and "
                 + "shift 15 + core-menu-x50game game menu 12 + rs30-power light 168 / 27 / 28 / 67 / 66 + rs30-menu the RS30 "
                 + "picture rows, screen displacement and head 12 + x50-iris 199 / 200 + quick-3d-x50 3D 22 / 23 / 24 / 25 / 10 / "
@@ -2320,8 +2414,9 @@ public final class ProjectorTest {
                 + "the TITAN rainbow reduction mode DisplayManager 206 / 204 + of1299-1203 the original frame's timing step "
                 + "of the TITAN v1.2.99 DisplayManager 49 and its toast read GmTvManager 132 + fftb-1207 the frame capture "
                 + "MtkVssCapture 1 / 2 / 6 / 12 + ebl-1207 Dynamic laser DisplayManager 116 + rs30-ak-1210 the auto keystone "
-                + "screen's ack DisplayManager 68",
-                allowed.size() == 266);
+                + "screen's ack DisplayManager 68 + dv-hours-1211 the About hours SystemManager 206 / DisplayManager 176 + dv-tips-1211 the Dolby Vision start DisplayManager 138 / 139 "
+                + "+ imax-1211 the IMAX answer GmTvManager 124",
+                allowed.size() == 271);
         boolean md8 = false, md9 = false;
         for (String[] row : allowed) {
             if (row[0].equals("MotionDetectionManager") && row[1].equals("8")) {
@@ -2708,6 +2803,161 @@ public final class ProjectorTest {
         ok("X50 Ultra RIGHT at optical 0: 189 SetOpticalZoomLimitStep(-1), the biggest picture next",
                 z.step(-1) == ZoomResult.MOVED && f.lim == -1 && f.log.contains("SetOpticalZoomLimitStep(-1)")
                         && z.position() == 0 && z.step(-1) == ZoomResult.AT_MAX);
+    }
+
+    // ------------------------------------------------------------------ netapi-ctl-1211: the network API's lens steps
+
+    /** The zoom and lens shift steps (DirectLens): the zoom and lens shift screen's own session for N presses and BACK. */
+    static void directLens() throws Exception {
+        List<Long> slept = new ArrayList<>();
+        org.lumen.menu.LensPulse.Sleeper rec = slept::add;
+        List<String> open = new ArrayList<>(List.of("setPushPullScreenState(1)", "setTiltShiftKstAlgInfo()",
+                "getUitiltShiftSwithStatus(false)"));
+        open.addAll(openLog());
+        // zoom: two presses of LEFT (smaller), then the close with its autofocus after the optical change
+        Fake f = new Fake();
+        Zoom z = new Zoom(f);
+        DirectLens d = new DirectLens(f, z, new LensOpen(f, z), new LensHold(f), rec);
+        org.lumen.menu.ProjectorFeatures.Result r = d.zoom("smaller", 2);
+        List<String> tail = List.of("getCurrentZoomStep2()", "getShiftProfessionalMode()", "autoFocus(47)", "zoomFinish(0)",
+                "setKstPrepare(false,2)", "setPushPullScreenState(0)");
+        ok("API zoom smaller x2: the screen's open, two optical steps, the close with 47, zoomFinish, 185(false, 2), 147(0)",
+                r.kind == org.lumen.menu.ResultKind.DONE && f.opt == 5 && f.log.subList(0, open.size()).equals(open)
+                        && f.log.indexOf("setOpticalZoomStep(4)") > f.log.indexOf("setKstPrepare(true,2)")
+                        && f.log.indexOf("setOpticalZoomStep(5)") > f.log.indexOf("setOpticalZoomStep(4)")
+                        && java.util.Collections.frequency(f.log, "setKstPrepare(true,2)") == 1
+                        && f.log.subList(f.log.size() - tail.size(), f.log.size()).equals(tail) && d.problems().isEmpty());
+        ok("API zoom: one press per 220 ms as the screen's debounce", slept.equals(List.of(Zoom.DEBOUNCE_MS)));
+        f.log.clear();
+        slept.clear();
+        ok("API zoom bigger x1: 95 setOpticalZoomStep(4)", d.zoom("bigger", 1).kind == org.lumen.menu.ResultKind.DONE
+                && f.opt == 4 && f.log.contains("setOpticalZoomStep(4)") && slept.isEmpty());
+        // at the end of the dial: nothing moves, AT_END, the session still closes
+        Fake e = new Fake();
+        e.opt = e.optMax;
+        e.dig = e.digMax;
+        Zoom ze = new Zoom(e);
+        r = new DirectLens(e, ze, new LensOpen(e, ze), new LensHold(e), rec).zoom("smaller", 3);
+        ok("API zoom at the smallest picture: at_end, no zoom call, the close and 147(0) still go",
+                r.kind == org.lumen.menu.ResultKind.REFUSED && "at_end".equals(r.reason) && !e.log.toString().contains("ZoomStep(")
+                        && e.log.contains("zoomFinish(0)") && e.log.get(e.log.size() - 1).equals("setPushPullScreenState(0)"));
+        // a dial that cannot be read: nothing moves, failed, the session closes
+        Fake u = new Fake();
+        u.dig = 9;
+        Zoom zu = new Zoom(u);
+        DirectLens du = new DirectLens(u, zu, new LensOpen(u, zu), new LensHold(u), rec);
+        r = du.zoom("bigger", 1);
+        ok("API zoom with an unreadable dial: failed, no step, closed", r.kind == org.lumen.menu.ResultKind.FAILED
+                && !u.log.toString().contains("ZoomStep(") && u.log.contains("zoomFinish(0)") && !du.problems().isEmpty());
+        Fake n = new Fake();
+        Zoom zn = new Zoom(n);
+        ok("API zoom: an unknown direction sends nothing", new DirectLens(n, zn, new LensOpen(n, zn), new LensHold(n), rec)
+                .zoom("in", 1).kind == org.lumen.menu.ResultKind.FAILED && n.log.isEmpty());
+        ok("API zoom: words", DirectLens.zoomDir("bigger") == -1 && DirectLens.zoomDir("smaller") == 1 && DirectLens.zoomDir(null) == 0);
+
+        // lens shift: the shift page, two short presses of UP (400 ms each, 150 ms apart), then the close
+        Fake s = new Fake();
+        Zoom zs = new Zoom(s);
+        slept.clear();
+        r = new DirectLens(s, zs, new LensOpen(s, zs), new LensHold(s), rec).shift("up", 2);
+        List<String> want = new ArrayList<>(open);
+        want.addAll(List.of("getUitiltShiftSwithStatus(true)", "setKstPrepare(true,1)", "getProjectorPutMode()",
+                "setTiltShiftMove(1,0.0)", "setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()", "getProjectorPutMode()",
+                "setTiltShiftMove(1,0.0)", "setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()", "getCurrentZoomStep2()",
+                "zoomFinish(0)", "setKstPrepare(false,1)", "setPushPullScreenState(0)"));
+        ok("API shift up x2: the screen's open, the shift page, two presses with their stops, the close", r.kind
+                == org.lumen.menu.ResultKind.DONE && s.log.equals(want));
+        ok("API shift: each press held 400 ms, 150 ms apart", slept.equals(List.of(org.lumen.menu.LensPulse.SHIFT_MS,
+                org.lumen.menu.LensPulse.GAP_MS, org.lumen.menu.LensPulse.SHIFT_MS)));
+        Fake c = new Fake();
+        c.put = 1;
+        Zoom zc = new Zoom(c);
+        new DirectLens(c, zc, new LensOpen(c, zc), new LensHold(c), rec).shift("left", 1);
+        ok("API shift on a ceiling mount: the picture's left is the stock RIGHT move (4)", c.log.contains("setTiltShiftMove(4,0.0)")
+                && !c.log.contains("setTiltShiftMove(3,0.0)"));
+        Fake b = new Fake();
+        b.shiftFailMove = true;
+        Zoom zb = new Zoom(b);
+        DirectLens db = new DirectLens(b, zb, new LensOpen(b, zb), new LensHold(b), rec);
+        r = db.shift("down", 3);
+        ok("API shift refused by the vendor: failed after one press, its stop sent, the close still goes",
+                r.kind == org.lumen.menu.ResultKind.FAILED && java.util.Collections.frequency(b.log, "setTiltShiftMove(2,0.0)") == 1
+                        && b.log.contains("setTiltShiftMove(5,0.0)") && b.log.get(b.log.size() - 1).equals("setPushPullScreenState(0)")
+                        && !db.problems().isEmpty());
+        Fake k = new Fake();
+        Zoom zk = new Zoom(k);
+        ok("API shift: an unknown direction sends nothing", new DirectLens(k, zk, new LensOpen(k, zk), new LensHold(k), rec)
+                .shift("north", 1).kind == org.lumen.menu.ResultKind.FAILED && k.log.isEmpty());
+        ok("API shift: words", DirectLens.shiftKey("up") == LensKey.UP && DirectLens.shiftKey("down") == LensKey.DOWN
+                && DirectLens.shiftKey("left") == LensKey.LEFT && DirectLens.shiftKey("right") == LensKey.RIGHT
+                && DirectLens.shiftKey(null) == null);
+    }
+
+    /** The focus steps (Focuser.pulse over FocusHold): the stock settings' pulse, 1 or 0, 400 ms, 2, no 17. */
+    static void focusPulse() throws Exception {
+        List<Long> slept = new ArrayList<>();
+        Fake f = new Fake();
+        FocusHold h = new FocusHold(f);
+        org.lumen.menu.LensPulse.Motor near = new org.lumen.menu.LensPulse.Motor() {
+            @Override public void start() throws Exception { h.press(Hal.FOCUS_NEAR); }
+
+            @Override public void stop() throws Exception { h.stop(); }
+        };
+        int n = org.lumen.menu.LensPulse.run(near, 3, org.lumen.menu.LensPulse.FOCUS_MS, slept::add);
+        ok("API focus near x3: manualFocus(1) then 2, three times, no 17", n == 3 && f.log.equals(List.of("manualFocus(1)",
+                "manualFocus(2)", "manualFocus(1)", "manualFocus(2)", "manualFocus(1)", "manualFocus(2)")) && !h.moving());
+        ok("API focus: 400 ms each, 150 ms apart", slept.equals(List.of(400L, 150L, 400L, 150L, 400L)));
+        f.log.clear();
+        org.lumen.menu.LensPulse.run(new org.lumen.menu.LensPulse.Motor() {
+            @Override public void start() throws Exception { h.press(Hal.FOCUS_FAR); }
+
+            @Override public void stop() throws Exception { h.stop(); }
+        }, 1, org.lumen.menu.LensPulse.FOCUS_MS, slept::add);
+        ok("API focus far x1: manualFocus(0) then 2", f.log.equals(List.of("manualFocus(0)", "manualFocus(2)")));
+        // a cut wait still stops the motor and keeps the interrupt
+        f.log.clear();
+        int cut = org.lumen.menu.LensPulse.run(near, 2, 400, ms -> { throw new InterruptedException(); });
+        boolean flag = Thread.interrupted();
+        ok("API focus cut: the stop goes, no pulse counted, the interrupt kept", cut == 0 && flag
+                && f.log.equals(List.of("manualFocus(1)", "manualFocus(2)")) && !h.moving());
+        // a cut pause between two pulses: the first counted, the second never starts
+        f.log.clear();
+        int[] calls = {0};
+        cut = org.lumen.menu.LensPulse.run(near, 3, 400, ms -> { if (calls[0]++ == 1) throw new InterruptedException(); });
+        flag = Thread.interrupted();
+        ok("API focus cut between pulses: one counted, nothing more sent", cut == 1 && flag
+                && f.log.equals(List.of("manualFocus(1)", "manualFocus(2)")));
+        // a stop the vendor refuses: the run ends with it, the move stays pending for the family's retry
+        f.log.clear();
+        f.failing.add(2);
+        boolean threw = false;
+        try {
+            org.lumen.menu.LensPulse.run(near, 2, 400, ms -> { });
+        } catch (IllegalStateException e) {
+            threw = true;
+        }
+        ok("API focus: a failed stop ends the run, the move pending", threw && h.moving()
+                && f.log.equals(List.of("manualFocus(1)", "manualFocus(2)")));
+        f.failing.clear();
+        h.stop();
+        // a start the vendor refuses: its stop still goes, the run ends with the failure
+        Fake g = new Fake();
+        FocusHold gh = new FocusHold(g);
+        g.failing.add(1);
+        threw = false;
+        try {
+            org.lumen.menu.LensPulse.run(new org.lumen.menu.LensPulse.Motor() {
+                @Override public void start() throws Exception { gh.press(Hal.FOCUS_NEAR); }
+
+                @Override public void stop() throws Exception { gh.stop(); }
+            }, 2, 400, ms -> { });
+        } catch (IllegalStateException e) {
+            threw = true;
+        }
+        ok("API focus: a refused start still gets its stop, one try only", threw && g.log.equals(List.of("manualFocus(1)",
+                "manualFocus(2)")) && !gh.moving());
+        ok("the stock settings' focus step is 400 ms", org.lumen.menu.LensPulse.FOCUS_MS == 400 && org.lumen.menu.LensPulse.GAP_MS == 150
+                && org.lumen.menu.LensPulse.SHIFT_MS == 400);
     }
 
     // ------------------------------------------------------------------ t20 lens shift (stock TiltShiftLensViewModel)
@@ -3248,7 +3498,7 @@ public final class ProjectorTest {
         ok("MoveActivity: focus loss stops the head", mv.contains("if (!has) H.post(MoveActivity::stopHeadNow);"));
         ok("MoveActivity: onPause closes (stop, keystone back)", mv.contains("    @Override protected void onPause() {\n        closeAll();")
                 && mv.contains("                MOVE.close();"));
-        ok("MoveActivity: one HAL thread in key order", mv.contains("new HandlerThread(\"x50-move\")") && countCode(mv, "HAL.") == 0);
+        ok("MoveActivity: one HAL thread in key order", mv.contains("new HandlerThread(\"lumen-move\")") && countCode(mv, "HAL.") == 0);
         String key = read(new File(src, "KeyReceiver.java"));
         ok("picture keys (RS30 remote, the TITAN / X50 remote's PICTURE_MODE): mode popup, the professional settings page"
                 + " (stock image/mode_setting), the light bar, each a remote key's place (BACK closes, as stock)", key.contains(

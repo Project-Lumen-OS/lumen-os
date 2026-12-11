@@ -16,12 +16,15 @@
 # sinks and the screen on, one option row on ProPicture.
 # Columns: model code, firmware read, per_key (all five fields in settings_field_info: yes / no / unread),
 # rbe_black (settings_t_chain rainbow_reduction_status -> dynamic_black_sw), dtm_ai (hdr_dy_tone -> ai_contrast_sw),
-# where it was read (xgimi-llm).
+# where it was read (xgimi-llm unless a host is named). A model may have one row per firmware read when they differ.
 G0111	X50 V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig (xgimiconfig partition of the stock FULL OTA)
 G0100	X50 V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig
 H0061	TITAN V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig
 H0062	TITAN V1.3.38	yes	yes	yes	~/x50fw1338/new/fs/xgimiconfig
 H0063	TITAN V1.3.38	yes	yes	yes	~/h0063fw1338/new/fs/xgimiconfig
+H0061	TITAN V1.3.44	yes	yes	no	xgimi-ryzen ~/devices/h0063_fw/v1344/new/fs/xgimiconfig (official FULL OTA of 2026-12-04: settings_t_chain rows 29 / 30 hdr_dy_tone -> ai_contrast_sw removed; settings_default row 18 AI contrast on for HDR10 also in picture mode 4)
+H0062	TITAN V1.3.44	yes	yes	no	xgimi-ryzen ~/devices/h0063_fw/v1344/new/fs/xgimiconfig (as H0061)
+H0063	TITAN V1.3.44	yes	yes	no	xgimi-ryzen ~/devices/h0063_fw/v1344/new/fs/xgimiconfig (as H0061)
 G0155	RS30 Ultra Max V1.1.42	yes	yes	yes	~/devices/g0170_mt9681/ref/g0155_v1142_xgimiconfig (rbe rows 47 / 48)
 G0170	RS30 Ultra V1.2.5	yes	no	yes	~/devices/g0170_mt9681/work/fs/xgimiconfig
 G0169	RS30 Ultra Flagship V1.1.66	yes	yes	yes	the Mac, ~/lumen-build-tmp/release-fu-1207/g169fw (xgimiconfig of the official v1.1.66 FULL OTA XGIMI_HORSEPOPULAR_XR06C_FULL_V1.1.66.zip (xgimiconfig partition, sha256 = its payload hash 01a78529); G0169/pq/xgimipq.db -> ../../G0155/pq/xgimipq.db, rbe rows 47 / 48)

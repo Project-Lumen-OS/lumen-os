@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host tests of the one blobs reader release/ota/image/lumen_blobs.sh with the X50 family's data (devices/g0111/image/
 # blobs.conf and x50_blobs_allow.txt: the user's own codec / audio files
-# and the stock eye-protection drawer nativeui from z9x_blobs<slot> at post-fs-data), of lumen_nui.rc and
+# and the stock eye-protection drawer nativeui from lumen_blobs<slot> at post-fs-data), of lumen_nui.rc and
 # x50_blobs.rc, and of the format of x50_blobs_allow.txt. POSIX sh, on the Mac, no projector:
 #   sh devices/g0111/test/x50_blobs_test.sh          every case under sh, dash and ksh (the ones installed)
 #   sh devices/g0111/test/x50_blobs_test.sh eye_     only the cases whose name starts with this
-# Every case gets a fake root (Z9X_ROOT): system/etc/z9x/x50_blobs_allow.txt is a TEST allow-list with the real
+# Every case gets a fake root (Z9X_ROOT): system/etc/lumen/x50_blobs_allow.txt is a TEST allow-list with the real
 # one's structure and made-up files (x50_fixture.py; no proprietary file is ever used), 0-byte placeholders under
 # system/, the bind= targets under vendor/ and apex/, the partition as a plain 16 MiB file
-# dev/block/mapper/z9x_blobs_b, and data/vendor/tmp with the native-UI fifos of an earlier boot. The stubs of
+# dev/block/mapper/lumen_blobs_b, and data/vendor/tmp with the native-UI fifos of an earlier boot. The stubs of
 # release/ota/test/stubs (unchanged) stand in for getprop, setprop, log, timeout, chcon and chown; mount and umount
 # are this test's own (they record and drop binds; a bind over $Z9X_T/mount_fail_dst fails). Every case fails on
 # any output of the script and on a run longer than 20 s (an open of a fifo without a peer would block).
@@ -99,8 +99,8 @@ alt_sha() { awk -v p="$1" -v fw="${2:-v1.2.54}" '$2 == p { for (i = 4; i <= NF; 
 begin() {  # case name [fixture options]: slot B, every placeholder and target in place, a good partition, stale fifos
   CASE=$1; CFAIL=0; shift
   T=$WORK/$SHN/$CASE; R=$T/root
-  mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt" "$R/data/vendor/tmp"
-  cp "$ALLOW" "$R/system/etc/z9x/x50_blobs_allow.txt"; cp "$IMG/blobs.conf" "$R/system/etc/z9x/blobs.conf"
+  mkdir -p "$R/system/etc/lumen" "$R/dev/block/mapper" "$R/mnt" "$R/data/vendor/tmp"
+  cp "$ALLOW" "$R/system/etc/lumen/x50_blobs_allow.txt"; cp "$IMG/blobs.conf" "$R/system/etc/lumen/blobs.conf"
   lines | while read -r h p t e; do
     mkdir -p "$(dirname "$R$t")"
     case "$t" in /system/*) : > "$R$t" ;; *) echo "the system's own $t" > "$R$t" ;; esac
@@ -109,9 +109,9 @@ begin() {  # case name [fixture options]: slot B, every placeholder and target i
   echo "vendor's own" > "$R/data/vendor/tmp/bootcomplete"
   printf '%s\n' ro.boot.slot_suffix=_b > "$T/props"
   : > "$T/setprop.log"; : > "$T/logcat"; : > "$T/out"; : > "$T/binds"; : > "$T/mount.log"; : > "$T/chcon.log"
-  python3 "$HERE/x50_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" "$@"
+  python3 "$HERE/x50_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" "$@"
 }
-mk() { python3 "$HERE/x50_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/z9x_blobs_b" "$@"; }
+mk() { python3 "$HERE/x50_fixture.py" tar "$WORK/files" "$ALLOW" "$R/dev/block/mapper/lumen_blobs_b" "$@"; }
 run() {  # the reader, with a 20 s watchdog
   env Z9X_ROOT="$R" Z9X_T="$T" PATH="${XBIN:+$XBIN:}$BIN:$PATH" $SH "$READER" >> "$T/out" 2>&1 &
   pid=$!; i=0
@@ -148,12 +148,12 @@ end() {
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   $SHN $CASE"
   else FAIL=$((FAIL + 1)); echo "FAIL $SHN $CASE"; sed 's/^/     | /' "$T/logcat" | tail -6; fi
 }
-# a trial run on stock: no z9x_blobs partition, ro.gsid.image_running=1, this model, the fake stock slot B
+# a trial run on stock: no lumen_blobs partition, ro.gsid.image_running=1, this model, the fake stock slot B
 # (dev/block/mapper/system_b and system_ext_b, tars here; the vendor's own files under vendor/) built with these
 # x50_fixture.py stock options
 dsu_begin() {  # case name [stock fixture options]
   begin "$1"; shift; XBIN=
-  rm -f "$R/dev/block/mapper/z9x_blobs_b"
+  rm -f "$R/dev/block/mapper/lumen_blobs_b"
   printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0111 ro.lumen.models=G0111 > "$T/props"
   python3 "$HERE/x50_fixture.py" stock "$WORK/files" "$ALLOW" "$T/lp" "$R" "$@" || fail "stock fixture"
   mv "$T/lp/system.tar" "$T/lp/system_b"; mv "$T/lp/system_ext.tar" "$T/lp/system_ext_b"
@@ -163,13 +163,13 @@ dsu_begin() {  # case name [stock fixture options]
 }
 expect_stock_untouched() {  # nothing left mounted, no scratch left, the stock partitions byte-identical, all ro
   [ ! -s "$T/fsmounts" ] || fail "still mounted: $(cat "$T/fsmounts")"
-  [ ! -e "$R/mnt/z9x_stock" ] || fail "the stock scratch folder is left"
+  [ ! -e "$R/mnt/lumen_stock" ] || fail "the stock scratch folder is left"
   for p in system_b system_ext_b; do
     [ ! -f "$R/dev/block/mapper/$p" ] || cmp -s "$R/dev/block/mapper/$p" "$T/lp/$p" || fail "stock $p changed"
   done
   (cd "$T/lp" && sha256sum system_b system_ext_b) | cmp -s - "$T/stock.sha" || fail "a stock partition changed"
   awk '$2 !~ /(^|,)ro(,|$)/' "$T/fsmounts.log" | grep . && fail "a stock mount was not read-only"
-  grep -E -- '-o (rw|remount)|remount' "$T/mount.log" | grep -v z9x_blobs && fail "a remount: $(cat "$T/mount.log")"
+  grep -E -- '-o (rw|remount)|remount' "$T/mount.log" | grep -v lumen_blobs && fail "a remount: $(cat "$T/mount.log")"
   return 0
 }
 expect_no_stock_mount() { [ ! -s "$T/fsmounts.log" ] || fail "stock mounted: $(cat "$T/fsmounts.log")"; }
@@ -179,15 +179,15 @@ want() { [ -z "$ONLY" ] || case "$1" in "$ONLY"*) return 0 ;; *) return 1 ;; esa
 cases() {
   if want ok; then
     begin ok; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.z9x.blobs.set "$SET"; expect_prop sys.lumen.nui ok
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.blobs.set "$SET"; expect_prop sys.lumen.nui ok
     expect_bound 11; expect_all_bound_but
     expect_log "ok: 11 files of set $SET bound"
     grep -q "^u:object_r:nativeui_main_exec:s0 .*/x/$NUI$" "$T/chcon.log" || fail "nativeui is not nativeui_main_exec"
     grep -q "^u:object_r:system_lib_file:s0 .*/x/$LIB$" "$T/chcon.log" || fail "the gmpf ndk library is not system_lib_file"
     grep -q "^u:object_r:system_file:s0 .*audio_policy_configuration.xml$" "$T/chcon.log" || fail "the xml is not system_file"
-    [ "$(ls -l "$R/mnt/z9x_blobs/x/$NUI" | cut -c1-10)" = -rwxr-xr-x ] || fail "nativeui is not 0755: $(ls -l "$R/mnt/z9x_blobs/x/$NUI")"
-    [ "$(ls -l "$R/mnt/z9x_blobs/x/$LIB" | cut -c1-10)" = -rw-r--r-- ] || fail "the library is not 0644"
-    [ ! -e "$R/mnt/z9x_blobs/.img" ] && [ ! -e "$R/mnt/z9x_blobs/eye.q" ] || fail "the partition copy or the queue was left"
+    [ "$(ls -l "$R/mnt/lumen_blobs/x/$NUI" | cut -c1-10)" = -rwxr-xr-x ] || fail "nativeui is not 0755: $(ls -l "$R/mnt/lumen_blobs/x/$NUI")"
+    [ "$(ls -l "$R/mnt/lumen_blobs/x/$LIB" | cut -c1-10)" = -rw-r--r-- ] || fail "the library is not 0644"
+    [ ! -e "$R/mnt/lumen_blobs/.img" ] && [ ! -e "$R/mnt/lumen_blobs/eye.q" ] || fail "the partition copy or the queue was left"
     expect_fifos_gone; expect_log "removed the native-UI fifo nuififo left from an earlier boot"
     end
   fi
@@ -199,35 +199,35 @@ cases() {
     end
   fi
   if want missing_partition; then
-    begin missing_partition; rm -f "$R/dev/block/mapper/z9x_blobs_b"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    begin missing_partition; rm -f "$R/dev/block/mapper/lumen_blobs_b"; run
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
     grep -q -- --bind "$T/mount.log" && fail "mount --bind called: $(cat "$T/mount.log")"
-    expect_log "missing: no z9x_blobs_b"; expect_log "eye-protection drawer nativeui not started: missing"
+    expect_log "missing: no lumen_blobs_b"; expect_log "eye-protection drawer nativeui not started: missing"
     expect_fifos_gone
     end
   fi
   if want missing_slot; then
     begin missing_slot; printf '%s\n' ro.boot.slot_suffix= > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0; expect_fifos_gone
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0; expect_fifos_gone
     end
   fi
   if want slot_a; then
     begin slot_a; printf '%s\n' ro.boot.slot_suffix=_a > "$T/props"
-    mv "$R/dev/block/mapper/z9x_blobs_b" "$R/dev/block/mapper/z9x_blobs_a"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
+    mv "$R/dev/block/mapper/lumen_blobs_b" "$R/dev/block/mapper/lumen_blobs_a"; run
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
     end
   fi
   if want codec_bad_hash; then
     begin codec_bad_hash --corrupt lib64/libcodec2_soft_common.so; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui ok; expect_bound 10
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui ok; expect_bound 10
     expect_all_bound_but lib64/libcodec2_soft_common.so
     expect_log "first problem bad:lib64/libcodec2_soft_common.so"
     end
   fi
   if want eye_drawer_bad_hash; then
     begin eye_drawer_bad_hash --corrupt "$NUI"; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
-    [ ! -e "$R/mnt/z9x_blobs/x/$NUI" ] && [ ! -e "$R/mnt/z9x_blobs/x/$LIB" ] || fail "an eye-protection file was kept"
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
+    [ ! -e "$R/mnt/lumen_blobs/x/$NUI" ] && [ ! -e "$R/mnt/lumen_blobs/x/$LIB" ] || fail "an eye-protection file was kept"
     expect_log "eye-protection drawer nativeui not started: bad:$NUI"; expect_fifos_gone
     end
   fi
@@ -238,7 +238,7 @@ cases() {
   fi
   if want eye_library_missing; then
     begin eye_library_missing --drop "$LIB"; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui "missing:$LIB"; expect_bound 9; expect_eye_unbound
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui "missing:$LIB"; expect_bound 9; expect_eye_unbound
     end
   fi
   if want eye_drawer_missing; then
@@ -259,7 +259,7 @@ cases() {
   if want eye_alt_v1254; then
     # stock v1.2.54: its own nativeui + gmpf ndk pair (alt=v1.2.54:...), accepted only on that firmware
     begin eye_alt_v1254 --alt "$NUI,$LIB"; echo ro.vendor.build.version.incremental=v1.2.54 >> "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
     expect_all_bound_but "$NUI" "$LIB"
     is_bound "$(alt_sha "$NUI")" "/system/$NUI" || fail "the v1.2.54 nativeui is not bound: $(cat "$T/binds")"
     is_bound "$(alt_sha "$LIB")" "/system/$LIB" || fail "the v1.2.54 library is not bound"
@@ -270,7 +270,7 @@ cases() {
   if want eye_alt_v1299; then
     # the overseas v1.2.99 (TITAN Noir Pro / Max): its own pair (alt=v1.2.99:...), accepted only on that firmware
     begin eye_alt_v1299 --alt "$NUI,$LIB" --altfw v1.2.99; echo ro.vendor.build.version.incremental=v1.2.99 >> "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
     expect_all_bound_but "$NUI" "$LIB"
     is_bound "$(alt_sha "$NUI" v1.2.99)" "/system/$NUI" || fail "the v1.2.99 nativeui is not bound: $(cat "$T/binds")"
     is_bound "$(alt_sha "$LIB" v1.2.99)" "/system/$LIB" || fail "the v1.2.99 library is not bound"
@@ -279,15 +279,15 @@ cases() {
   if want eye_alt_v1299_on_v1254; then
     # the v1.2.99 pair while a v1.2.54 vendor runs (and the v1.2.54 pair on v1.2.99): refused
     begin eye_alt_v1299_on_v1254 --alt "$NUI,$LIB" --altfw v1.2.99; echo ro.vendor.build.version.incremental=v1.2.54 >> "$T/props"; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
     end
     begin eye_alt_v1254_on_v1299 --alt "$NUI,$LIB"; echo ro.vendor.build.version.incremental=v1.2.99 >> "$T/props"; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
     end
   fi
   if want eye_alt_other_firmware; then
     begin eye_alt_other_firmware --alt "$NUI,$LIB"; echo ro.vendor.build.version.incremental=v1.2.64 >> "$T/props"; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
     end
   fi
   if want eye_alt_no_firmware; then
@@ -304,7 +304,7 @@ cases() {
   if want eye_alt_mixed; then
     # a v1.2.54 drawer with the base library (or the other way round) is never bound
     begin eye_alt_mixed --alt "$NUI"; echo ro.vendor.build.version.incremental=v1.2.54 >> "$T/props"; run
-    expect_prop sys.lumen.nui bad:mixed; expect_prop sys.z9x.blobs partial; expect_bound 9; expect_eye_unbound
+    expect_prop sys.lumen.nui bad:mixed; expect_prop sys.lumen.blobs partial; expect_bound 9; expect_eye_unbound
     end
     begin eye_alt_mixed_lib --alt "$LIB"; echo ro.vendor.build.version.incremental=v1.2.54 >> "$T/props"; run
     expect_prop sys.lumen.nui bad:mixed; expect_bound 9; expect_eye_unbound
@@ -313,29 +313,29 @@ cases() {
   if want eye_alt_base_on_v1254; then
     # the base pair on a v1.2.54 vendor is still the base pair (one stock slot never holds two firmwares)
     begin eye_alt_base_on_v1254; echo ro.vendor.build.version.incremental=v1.2.54 >> "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11; expect_all_bound_but
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11; expect_all_bound_but
     end
   fi
   if want eye_second_bind_fails; then
     # the drawer is bound, its library's bind fails: the drawer comes off again
     begin eye_second_bind_fails; echo "$R/system/$LIB" > "$T/mount_fail_dst"; run
-    expect_prop sys.lumen.nui "mount:$LIB"; expect_prop sys.z9x.blobs partial; expect_bound 9; expect_eye_unbound was_bound
+    expect_prop sys.lumen.nui "mount:$LIB"; expect_prop sys.lumen.blobs partial; expect_bound 9; expect_eye_unbound was_bound
     grep -qx "umount $R/system/$NUI" "$T/umount.log" || fail "the drawer was not unbound: $(cat "$T/umount.log" 2>/dev/null)"
     end
   fi
   if want eye_label_refused; then
-    begin eye_label_refused; sed -i.bak 's/label=nativeui_main_exec/label=su_exec/' "$R/system/etc/z9x/x50_blobs_allow.txt"; run
+    begin eye_label_refused; sed -i.bak 's/label=nativeui_main_exec/label=su_exec/' "$R/system/etc/lumen/x50_blobs_allow.txt"; run
     expect_prop sys.lumen.nui "option:$NUI"; expect_bound 9; expect_eye_unbound
     grep -q su_exec "$T/chcon.log" && fail "labelled su_exec"
     end
   fi
   if want eye_mode_refused; then
-    begin eye_mode_refused; sed -i.bak 's/mode=0755/mode=4755/' "$R/system/etc/z9x/x50_blobs_allow.txt"; run
+    begin eye_mode_refused; sed -i.bak 's/mode=0755/mode=4755/' "$R/system/etc/lumen/x50_blobs_allow.txt"; run
     expect_prop sys.lumen.nui "option:$NUI"; expect_bound 9; expect_eye_unbound
     end
   fi
   if want mode_without_label_refused; then
-    begin mode_without_label_refused; sed -i.bak 's/ label=nativeui_main_exec//' "$R/system/etc/z9x/x50_blobs_allow.txt"; run
+    begin mode_without_label_refused; sed -i.bak 's/ label=nativeui_main_exec//' "$R/system/etc/lumen/x50_blobs_allow.txt"; run
     expect_prop sys.lumen.nui "option:$NUI"; expect_bound 9
     end
   fi
@@ -343,24 +343,24 @@ cases() {
     # an eye-protection line may not name a bind= target (only the 0-byte placeholder in /system)
     begin eye_bind_refused
     sed -i.bak 's#lib64/xgimi.hardware.gmpf-V1-ndk.so need=eye#& bind=/vendor/etc/audio_policy_configuration.xml#' \
-      "$R/system/etc/z9x/x50_blobs_allow.txt"; run
+      "$R/system/etc/lumen/x50_blobs_allow.txt"; run
     expect_prop sys.lumen.nui "target:$LIB"; expect_bound 9
     end
   fi
   if want eye_lines_absent; then
     # an allow-list without the need=eye lines (a broken image): the codecs are bound, no drawer, never ok
-    begin eye_lines_absent; grep -v need=eye "$ALLOW" > "$R/system/etc/z9x/x50_blobs_allow.txt"; run
-    expect_prop sys.lumen.nui bad:allow; expect_prop sys.z9x.blobs partial; expect_bound 9
+    begin eye_lines_absent; grep -v need=eye "$ALLOW" > "$R/system/etc/lumen/x50_blobs_allow.txt"; run
+    expect_prop sys.lumen.nui bad:allow; expect_prop sys.lumen.blobs partial; expect_bound 9
     end
   fi
   if want big_member; then
     begin big_member --big "$NUI"; run
-    expect_prop sys.z9x.blobs "bad:entry"; expect_prop sys.lumen.nui "bad:entry"; expect_bound 0
+    expect_prop sys.lumen.blobs "bad:entry"; expect_prop sys.lumen.nui "bad:entry"; expect_bound 0
     expect_log "bad:entry: $NUI"; expect_fifos_gone
     end
   fi
   if want bad_tar; then
-    begin bad_tar; head -c 16777216 /dev/urandom > "$R/dev/block/mapper/z9x_blobs_b"; run
+    begin bad_tar; head -c 16777216 /dev/urandom > "$R/dev/block/mapper/lumen_blobs_b"; run
     case "$(prop sys.lumen.nui)" in bad:tar|bad:manifest) ;; *) fail "sys.lumen.nui='$(prop sys.lumen.nui)'" ;; esac
     expect_bound 0
     end
@@ -368,7 +368,7 @@ cases() {
   if want bad_symlink; then
     begin bad_symlink --symlink "$NUI"; run
     expect_prop sys.lumen.nui bad:entry; expect_bound 0
-    [ ! -e "$R/mnt/z9x_blobs/x" ] || fail "extracted although a member is a symlink"
+    [ ! -e "$R/mnt/lumen_blobs/x" ] || fail "extracted although a member is a symlink"
     end
   fi
   if want bad_sparse; then
@@ -384,26 +384,26 @@ cases() {
   fi
   if want set_mismatch; then
     begin set_mismatch --set x50-other-a; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs.set x50-other-a; expect_bound 11
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs.set x50-other-a; expect_bound 11
     expect_log "blob set 'x50-other-a' is not this image's '$SET'"
     end
   fi
   if want z9x_partition; then
     # a Z9X-style 4 MiB partition: what it holds is checked the same way; the eye-protection files are not there
-    begin z9x_partition --drop "$NUI"; head -c 4194304 "$R/dev/block/mapper/z9x_blobs_b" > "$T/p"
-    mv "$T/p" "$R/dev/block/mapper/z9x_blobs_b"; run
+    begin z9x_partition --drop "$NUI"; head -c 4194304 "$R/dev/block/mapper/lumen_blobs_b" > "$T/p"
+    mv "$T/p" "$R/dev/block/mapper/lumen_blobs_b"; run
     expect_prop sys.lumen.nui "missing:$NUI"; expect_bound 9
     end
   fi
   if want dsu_ok; then
     # a DSU trial on stock: every file from the stock slot, checked and bound as from the partition
     dsu_begin dsu_ok; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs.src stock_b
-    expect_prop sys.z9x.blobs.set "$SET"; expect_bound 11; expect_all_bound_but
-    expect_log "trial run: no z9x_blobs_b, 11 files read-only from the stock slot _b"
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs.src stock_b
+    expect_prop sys.lumen.blobs.set "$SET"; expect_bound 11; expect_all_bound_but
+    expect_log "trial run: no lumen_blobs_b, 11 files read-only from the stock slot _b"
     expect_log "ok: 11 files of set $SET bound"
     grep -q "^u:object_r:nativeui_main_exec:s0 .*/x/$NUI$" "$T/chcon.log" || fail "nativeui is not nativeui_main_exec"
-    [ "$(ls -l "$R/mnt/z9x_blobs/x/$NUI" | cut -c1-10)" = -rwxr-xr-x ] || fail "nativeui is not 0755"
+    [ "$(ls -l "$R/mnt/lumen_blobs/x/$NUI" | cut -c1-10)" = -rwxr-xr-x ] || fail "nativeui is not 0755"
     for p in system_b system_ext_b; do grep -q -- "--setro $R/dev/block/mapper/$p\$" "$T/blockdev.log" || fail "no setro on $p"; done
     grep -q '^ext4 ro,loop,nodev,nosuid,noexec,noload .*apex_payload.img ' "$T/fsmounts.log" || fail "the APEX payload: $(cat "$T/fsmounts.log")"
     [ "$(grep -c . "$T/fsmounts.log")" = 3 ] || fail "want 3 stock mounts: $(cat "$T/fsmounts.log")"
@@ -414,7 +414,7 @@ cases() {
     # a DSU trial on a unit with stock v1.2.54: the stock slot holds that firmware's
     # own nativeui + gmpf ndk pair, accepted by their alt= sha256 because the running vendor is v1.2.54
     dsu_begin dsu_alt_v1254 --alt "$NUI,$LIB"; echo ro.vendor.build.version.incremental=v1.2.54 >> "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs.src stock_b
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs.src stock_b
     expect_bound 11; expect_all_bound_but "$NUI" "$LIB"
     is_bound "$(alt_sha "$NUI")" "/system/$NUI" || fail "the v1.2.54 nativeui is not bound: $(cat "$T/binds")"
     is_bound "$(alt_sha "$LIB")" "/system/$LIB" || fail "the v1.2.54 library is not bound"
@@ -426,7 +426,7 @@ cases() {
     dsu_begin dsu_titan_v1299 --alt "$NUI,$LIB" --altfw v1.2.99
     printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=H0062 ro.lumen.models=H0062 \
       ro.vendor.build.version.incremental=v1.2.99 > "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs.src stock_b
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs.src stock_b
     expect_bound 11; expect_all_bound_but "$NUI" "$LIB"
     is_bound "$(alt_sha "$NUI" v1.2.99)" "/system/$NUI" || fail "the v1.2.99 nativeui is not bound: $(cat "$T/binds")"
     expect_stock_untouched; expect_fifos_gone
@@ -435,11 +435,11 @@ cases() {
   if want dsu_titan_max_image_on_pro; then
     # the TITAN Noir Max image on a TITAN Noir Pro, an X50 image on a TITAN: not its model, nothing is read
     dsu_begin dsu_titan_max_image_on_pro; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=H0062 ro.lumen.models=H0063 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b, and this image is not for H0062"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b, and this image is not for H0062"; expect_no_stock_mount
     end
     dsu_begin dsu_x50_image_on_titan; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=H0062 ro.lumen.models=G0111 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_bound 0; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_bound 0; expect_no_stock_mount
     end
   fi
   if want dsu_bad_image_model; then
@@ -447,95 +447,95 @@ cases() {
     for bad in h0062 g0111 'G01*' 'G01111'; do
       dsu_begin "dsu_bad_image_model_$(echo "$bad" | tr -cd 'a-zA-Z0-9')"
       printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 "ro.boot.xgimi.modelname=$bad" "ro.lumen.models=$bad" > "$T/props"; run
-      expect_prop sys.z9x.blobs missing; expect_bound 0; expect_no_stock_mount
+      expect_prop sys.lumen.blobs missing; expect_bound 0; expect_no_stock_mount
       end
     done
   fi
   if want dsu_alt_on_v1264; then
     # the same v1.2.54 pair while a v1.2.64 vendor runs: refused, the picture stays covered by the guard
     dsu_begin dsu_alt_on_v1264 --alt "$NUI,$LIB"; echo ro.vendor.build.version.incremental=v1.2.64 >> "$T/props"; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui "bad:$NUI"; expect_bound 9; expect_eye_unbound
     expect_stock_untouched
     end
   fi
   if want dsu_partition_wins; then
-    # a DSU trial that has a z9x_blobs partition after all: the partition, the stock slot is not even mounted
+    # a DSU trial that has a lumen_blobs partition after all: the partition, the stock slot is not even mounted
     dsu_begin dsu_partition_wins; mk; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs.src partition; expect_bound 11
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs.src partition; expect_bound 11
     expect_no_stock_mount
     end
   fi
   if want dsu_not_dsu; then
     # no DSU trial: no partition is missing as before, the stock slot is never read
     dsu_begin dsu_not_dsu; printf '%s\n' ro.boot.slot_suffix=_b ro.boot.xgimi.modelname=G0111 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b"; expect_no_stock_mount
     end
   fi
   if want dsu_other_model; then
     # the shared reader is on for G0111 only: another model's DSU trial reads nothing
     dsu_begin dsu_other_model; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0082 ro.lumen.models=G0111 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b, and this image is not for G0082"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b, and this image is not for G0082"; expect_no_stock_mount
     end
   fi
   if want dsu_ultra_max; then
     # the X50 Ultra Max image (g0100, ro.lumen.model G0100) in a trial on a G0100: the same stock files, read the same way
     dsu_begin dsu_ultra_max; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0100 ro.lumen.models=G0100 > "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs.src stock_b; expect_bound 11
-    expect_log "trial run: no z9x_blobs_b, 11 files read-only from the stock slot _b"; expect_stock_untouched
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs.src stock_b; expect_bound 11
+    expect_log "trial run: no lumen_blobs_b, 11 files read-only from the stock slot _b"; expect_stock_untouched
     end
   fi
   if want dsu_ultra_max_image_on_ultra; then
     # the Ultra Max image on an X50 Ultra: not its model, nothing is read
     dsu_begin dsu_ultra_max_image_on_ultra; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0111 ro.lumen.models=G0100 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b, and this image is not for G0111"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b, and this image is not for G0111"; expect_no_stock_mount
     end
   fi
   if want dsu_ultra_image_on_ultra_max; then
     # the Ultra image on an X50 Ultra Max: not its model, nothing is read
     dsu_begin dsu_ultra_image_on_ultra_max; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0100 ro.lumen.models=G0111 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b, and this image is not for G0100"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b, and this image is not for G0100"; expect_no_stock_mount
     end
   fi
   if want dsu_rs30_image_on_x50; then
     # the RS30 Ultra Max image on an X50 Ultra: not its model, nothing is read
     dsu_begin dsu_rs30_image_on_x50; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0111 ro.lumen.models=G0155 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b, and this image is not for G0111"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b, and this image is not for G0111"; expect_no_stock_mount
     end
   fi
   if want dsu_x50_image_on_rs30; then
     # the X50 Ultra image on an RS30 Ultra Max: not its model, nothing is read
     dsu_begin dsu_x50_image_on_rs30; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0155 ro.lumen.models=G0111 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b, and this image is not for G0155"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b, and this image is not for G0155"; expect_no_stock_mount
     end
   fi
   if want dsu_no_image_model; then
     # an image that names no model: nothing is read (fail closed)
     dsu_begin dsu_no_image_model; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0111 > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
-    expect_log "missing: no z9x_blobs_b, and this image is not for G0111"; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_log "missing: no lumen_blobs_b, and this image is not for G0111"; expect_no_stock_mount
     end
   fi
   if want dsu_model_list; then
     # an image for several codes (ro.lumen.models is a list, as on the HB): any of them, never a prefix of one
     dsu_begin dsu_model_list; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0100 \
       "ro.lumen.models=G0111 G0100" > "$T/props"; run
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11; expect_stock_untouched
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11; expect_stock_untouched
     end
     dsu_begin dsu_model_list_prefix; printf '%s\n' ro.boot.slot_suffix=_b ro.gsid.image_running=1 ro.boot.xgimi.modelname=G0100 \
       "ro.lumen.models=G01000 XG0100" > "$T/props"; run
-    expect_prop sys.z9x.blobs missing; expect_bound 0; expect_no_stock_mount
+    expect_prop sys.lumen.blobs missing; expect_bound 0; expect_no_stock_mount
     end
   fi
   if want dsu_stock_apex_flat; then
     # settings that say the stock APEX is a folder (the HB layout) on a stock slot with the .apex file: no VNDK lib
-    dsu_begin dsu_stock_apex_flat; sed -i.bak 's/^stock_apex=zip$/stock_apex=flat/' "$R/system/etc/z9x/blobs.conf"; run
-    expect_prop sys.z9x.blobs partial; expect_prop sys.lumen.nui ok; expect_bound 9
+    dsu_begin dsu_stock_apex_flat; sed -i.bak 's/^stock_apex=zip$/stock_apex=flat/' "$R/system/etc/lumen/blobs.conf"; run
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui ok; expect_bound 9
     expect_all_bound_but etc/xgimi/libstagefright_foundation.so etc/xgimi/libstagefright_foundation64.so
     expect_stock_untouched
     end
@@ -543,20 +543,20 @@ cases() {
   if want dsu_no_stock; then
     # the stock partitions are not there (and no lpdump / dmctl): fail closed
     dsu_begin dsu_no_stock; rm -f "$R/dev/block/mapper/system_b" "$R/dev/block/mapper/system_ext_b"; run
-    expect_prop sys.z9x.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
+    expect_prop sys.lumen.blobs missing; expect_prop sys.lumen.nui missing; expect_bound 0
     expect_log "the stock slot _b of this trial run was not read (nostock)"; expect_stock_untouched
     end
   fi
   if want dsu_nativeui_missing; then
     dsu_begin dsu_nativeui_missing --drop "$NUI"; run
-    expect_prop sys.lumen.nui "missing:$NUI"; expect_prop sys.z9x.blobs partial; expect_bound 9; expect_eye_unbound
+    expect_prop sys.lumen.nui "missing:$NUI"; expect_prop sys.lumen.blobs partial; expect_bound 9; expect_eye_unbound
     expect_stock_untouched
     end
   fi
   if want dsu_nativeui_wrong_hash; then
     dsu_begin dsu_nativeui_wrong_hash --corrupt "$NUI"; run
-    expect_prop sys.lumen.nui "bad:$NUI"; expect_prop sys.z9x.blobs partial; expect_bound 9; expect_eye_unbound
-    [ ! -e "$R/mnt/z9x_blobs/x/$NUI" ] && [ ! -e "$R/mnt/z9x_blobs/x/$LIB" ] || fail "an eye-protection file was kept"
+    expect_prop sys.lumen.nui "bad:$NUI"; expect_prop sys.lumen.blobs partial; expect_bound 9; expect_eye_unbound
+    [ ! -e "$R/mnt/lumen_blobs/x/$NUI" ] && [ ! -e "$R/mnt/lumen_blobs/x/$LIB" ] || fail "an eye-protection file was kept"
     expect_log "eye-protection drawer nativeui not started: bad:$NUI"; expect_stock_untouched
     end
   fi
@@ -567,7 +567,7 @@ cases() {
   fi
   if want dsu_codec_wrong_hash; then
     dsu_begin dsu_codec_wrong_hash --corrupt system_ext/lib64/libc2plugin_store.so; run
-    expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs partial; expect_bound 10
+    expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs partial; expect_bound 10
     expect_all_bound_but system_ext/lib64/libc2plugin_store.so; expect_stock_untouched
     end
   fi
@@ -580,13 +580,13 @@ cases() {
   if want dsu_audio_source_changed; then
     # the from= source (the stock vendor's file) is not the allow-listed one: not derived, not bound
     dsu_begin dsu_audio_source_changed; echo changed >> "$R/vendor/etc/audio_policy_configuration.xml"; run
-    expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs partial; expect_bound 10
+    expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs partial; expect_bound 10
     expect_all_bound_but etc/xgimi/audio_policy_configuration.xml
     end
   fi
   if want dsu_no_apex; then
     dsu_begin dsu_no_apex --no-apex; run
-    expect_prop sys.lumen.nui ok; expect_prop sys.z9x.blobs partial; expect_bound 9
+    expect_prop sys.lumen.nui ok; expect_prop sys.lumen.blobs partial; expect_bound 9
     expect_all_bound_but etc/xgimi/libstagefright_foundation.so etc/xgimi/libstagefright_foundation64.so
     expect_stock_untouched
     end
@@ -598,7 +598,7 @@ cases() {
       '    0 .. 2047 linear super 2048' '    2048 .. 4095 linear super 10240' '------------------------' \
       '  Name: system_ext_b' '  Extents:' '    0 .. 1023 linear super 8192' '------------------------' > "$T/lpdump.txt"
     run; XBIN=
-    expect_prop sys.z9x.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
+    expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.nui ok; expect_bound 11
     grep -qx "dmctl create lumen_ro_system_b -ro linear 0 2048 $R/dev/block/by-name/super 2048 linear 2048 2048 $R/dev/block/by-name/super 10240" "$T/dm.log" \
       || fail "dmctl create: $(cat "$T/dm.log")"
     grep -qx "lpdump --slot=1" "$T/dm.log" || fail "lpdump not of slot 1"
@@ -661,7 +661,7 @@ for line in open(sys.argv[1]):
         n["eye"] += 1
     if "label" in o:
         assert o["label"] == "nativeui_main_exec" and o.get("mode") == "0755" and w[1] == "bin/nativeui", line
-assert sets == ["set=x50-v1264-c"] and n == {"place": 8, "bind": 3, "eye": 2, "alt": 6}, (sets, n)
+assert sets == ["set=x50-v1264-c"] and n == {"place": 8, "bind": 3, "eye": 2, "alt": 8}, (sets, n)
 PY
       ;;
     rc)
@@ -678,7 +678,7 @@ PY
         grep -qx "    $l" "$WORK/stop" || fail "the stopped trigger lacks '$l'"
       done
       grep -E '^ *(user|group|seclabel|capabilities|exec|setenv) ' "$IMG/lumen_nui.rc" && fail "lumen_nui.rc changes the stock user, label or environment"
-      [ "$(grep -v '^#' "$G/release/ota/image/lumen_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/z9x/lumen_blobs.sh')" ] \
+      [ "$(grep -v '^#' "$G/release/ota/image/lumen_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_blobs.sh')" ] \
         || fail "lumen_blobs.rc is not only the post-fs-data exec of lumen_blobs.sh"
       # the X50 family's reader settings: the 16 MiB partition (256 x 64 KiB), 8 MiB members, the eye group, the zip APEX
       want="tag=x50_blobs allow=x50_blobs_allow.txt blocks=256 tmpfs=32m maxf=8388608 eye=1 src_partition=1 stock_apex=zip model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"

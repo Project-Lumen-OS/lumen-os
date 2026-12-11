@@ -124,9 +124,9 @@ public final class DeltaTest {
 
     /** Newest.accept on the real running build (the Z9X target's properties) and the download switch to full. */
     static void acceptAndDownload() throws Exception {
-        SystemProperties.VALUES.put("ro.z9x.build_id", B4);
-        SystemProperties.VALUES.put("ro.z9x.version_code", String.valueOf(VC4));
-        SystemProperties.VALUES.put("ro.z9x.version", "1.1.0-beta4");
+        SystemProperties.VALUES.put("ro.lumen.build_id", B4);
+        SystemProperties.VALUES.put("ro.lumen.version_code", String.valueOf(VC4));
+        SystemProperties.VALUES.put("ro.lumen.version", "1.1.0-beta4");
         UpdateManifest m = manifest(full(), inc(SHA_INC, B4, VC4));
         NewestTest.Mem o = new NewestTest.Mem();
         Newest.accept(o, m, false, "", UpdateState.IDLE, VC4, 1);

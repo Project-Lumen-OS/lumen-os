@@ -29,7 +29,7 @@ public final class PictureHold {
     public interface Gate { boolean open() throws Exception; }
 
     /** Where the option and the held values are kept (the app's preferences, a map in the tests). */
-    public interface Store {
+    public interface Store extends OptionStore {
         /** The stored value, or {@code none} when there is none. */
         int get(String key, int none);
 

@@ -18,9 +18,9 @@ import org.lumen.projector.Ui;
  * <ul>
  * <li>{@value #EXTRA_BUSY}: update_engine is applying a payload. While true the SoC never enters STR
  *     (StrGate): a short POWER press gives the lamp-only standby, a foreign sleep keeps a partial
- *     wakelock. The updater also may set sys.z9x.ota.busy=1 (same effect).</li>
+ *     wakelock. The updater also may set sys.lumen.ota.busy=1 (same effect).</li>
  * <li>{@value #EXTRA_REBOOT_WHEN_OFF}: "Restart when I turn the projector off". The next time the
- *     projector would enter STR it reboots instead (reason "reboot,z9x-ota", an attended reboot for the
+ *     projector would enter STR it reboots instead (reason "reboot,lumen-ota", an attended reboot for the
  *     boot-dark check) and the next boot goes dark again by itself (StandbyController dark boot). Kept
  *     in prefs (a projector process restart keeps it); false clears it.</li>
  * </ul>
@@ -34,7 +34,7 @@ public final class OtaStateReceiver extends BroadcastReceiver {
     public static final String EXTRA_BUSY = "busy";
     public static final String EXTRA_REBOOT_WHEN_OFF = "reboot_when_off";
 
-    static final String PREFS = "z9x_power";
+    static final String PREFS = "lumen_power";
     static final String K_REBOOT_WHEN_OFF = "ota_reboot_when_off";
 
     @Override

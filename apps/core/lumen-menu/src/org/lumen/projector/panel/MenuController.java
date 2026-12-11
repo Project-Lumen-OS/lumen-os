@@ -106,7 +106,7 @@ public final class MenuController {
     /** Where the recipe puts the device profile: file devices/&lt;c&gt;/menu.json assets/lumen_menu/menu.json. */
     public static final String PROFILE_ASSET = "lumen_menu/menu.json";
     /** Preferences of the menu (the Z9X panel's file, so the last tile survives the switch to the shared menu). */
-    public static final String PREFS = "z9x_panel";
+    public static final String PREFS = "lumen_panel";
     static final String KEY_LAST_TILE = "last_tile";
     /** The eye protection mode used last (a model with modes): the tile's OK turns it back on. */
     static final String KEY_EYE_ON = "eye_on";
@@ -1526,6 +1526,7 @@ public final class MenuController {
         if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }
         if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }
         if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }
+        if (section != null && section.startsWith(MenuRequest.ROW_PAGE)) { showRowPage(section.substring(MenuRequest.ROW_PAGE.length())); return; }
         if (MenuRequest.GAME_MENU_PLACE.equals(section)) { if (profile.gameMenu()) GameMenu.onRequest(app); return; }
         if (FeatureId.SETTINGS_HDMI.id.equals(section)) { showHdmiPage(); return; }
         if (MenuRequest.XGIMI_SYSTEM.equals(section)) { showXgimiSystem(); return; }
@@ -1667,6 +1668,25 @@ public final class MenuController {
         if (sec == null) { show(null, null); return; }
         if (refusedPage(sec)) return;
         show(sec, row);
+    }
+
+    /**
+     * The page the row {@code id} opens, above the popup of its section on that row (BACK goes to the row), its stock
+     * refusal shown on the row instead: what the screen tip's OK opens (stock VideoCurtainGuideHelper.navigateToSettings,
+     * the screen page of the format). A model without the row gets the picture page.
+     */
+    private void showRowPage(String id) {
+        FeatureId f = FeatureId.known(id);
+        View row = f == null ? null : rows.get(f);
+        String sec = row == null ? null : lastSectionOf(f);
+        if (sec == null) { showPage(MenuSpec.PICTURE); return; }
+        if (refusedPage(sec)) return;
+        Note n = dev.blocked(f, null, state);
+        Page above = n != null ? null : subPages.containsKey(f) ? subPages.get(f)
+                : devicePages == null ? null : devicePages.page(f, this);
+        if (above != null) above.setInitialFocus(-1);
+        openSection(sec, row, above);
+        if (n != null) note(n, f);
     }
 
     /** {@code section}'s popup with the focus on {@code focusRow} (a row of that page), or on its first row. */
@@ -2506,6 +2526,7 @@ public final class MenuController {
     private void after(FeatureId f, String value, ProjectorFeatures.Result r) {
         outputWatch.after(f);                                         // eARC or output: the link comes up later
         if (r == null) { refresh(); return; }
+        if (r.kind == ResultKind.DONE) FeatureWatch.changed(f, value);   // an event for Lumen Core's modules
         if (r.kind == ResultKind.DONE && InputPictures.on(profile)) {
             if (FeatureId.PICTURE_MODE == f) inputs.check();          // this input's copies of the new mode
             else inputs.afterWrite(f, r.after);                       // Same settings on all inputs: shared

@@ -30,7 +30,7 @@ import org.lumen.projector.hal.GameModeOption;
 import static org.lumen.projector.utils.KstFrames.isFullFrame;
 
 /**
- * The Z9X side of the shared game menu (apps/core/lumen-menu, GameMenu.Io): every read and write on z9x-hal via
+ * The Z9X side of the shared game menu (apps/core/lumen-menu, GameMenu.Io): every read and write on lumen-hal via
  * Hal.query, moved here unchanged from GameMenu.HalIo when the menu became one module for every projector.
  */
 public final class Z9xGameIo implements GameMenu.Io {
@@ -61,7 +61,7 @@ public final class Z9xGameIo implements GameMenu.Io {
     }
 
     /**
-     * 648 and its read-back without holding the z9x-hal thread: the vendor stores the option at once but 647 reads
+     * 648 and its read-back without holding the lumen-hal thread: the vendor stores the option at once but 647 reads
      * the old one until the picture is applied again (~4.3 s, QuickPanelController.onGameSpeed), so 647 is read
      * again every SPEED_POLL_MS from the main thread, each read its own short HAL task, until it agrees or
      * SPEED_WAIT_MS passed. 207 (stock switchGameModeSpeed) only after 647 reads the new top speed option.
@@ -111,7 +111,7 @@ public final class Z9xGameIo implements GameMenu.Io {
 
     private static final long SPEED_WAIT_MS = 6_000, SPEED_POLL_MS = 300;
 
-    /** z9x-hal: 648 (and 57 as the quick panel), then one 647 read; the raw option read (BAD when none). */
+    /** lumen-hal: 648 (and 57 as the quick panel), then one 647 read; the raw option read (BAD when none). */
     static int writeSpeedOnHal(GmpfClient g, Gmpf2Client g2, int value, int port) throws Exception {
         if (port != 1 && port != 2) throw new IllegalStateException("no HDMI port");
         if (g.getCurrentInputSource() != port) throw new IllegalStateException("696 is not HDMI " + port);
@@ -161,7 +161,7 @@ public final class Z9xGameIo implements GameMenu.Io {
 
     private static final long READ_BACK_MS = 1_500, READ_BACK_POLL_MS = 150;
 
-    /** z9x-hal: one write (not the speed, see HalIo.applySpeed) and its read-back (raw getter value). */
+    /** lumen-hal: one write (not the speed, see HalIo.applySpeed) and its read-back (raw getter value). */
     static int applyOnHal(Context app, GmpfClient g, Gmpf2Client g2, String key, int value, int port, GameMenu.Snap now)
             throws Exception {
         if (port != 1 && port != 2) throw new IllegalStateException("no HDMI port");

@@ -17,6 +17,7 @@ import android.view.WindowManager;
 
 import org.lumen.menu.EdgeFrame;
 import org.lumen.menu.FocusChart;
+import org.lumen.menu.KeystoneStep;
 import org.lumen.menu.OkPress;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
@@ -63,8 +64,10 @@ import org.lumen.ui.theme.Theme.Text;
  * user_manu_keystone_step_x / _y (6.0 / 3.375; the G0058 feature list sets no other value, stock
  * KeyStoneManager adds them straight to the 186 coordinates), faster while held (x1, x2 after 4 repeats,
  * x4 after 10, x8 after 20, x16 after 40) but never more than LEAD steps ahead of what the projector shows.
- * Keys: OK = next corner (TL -> TR -> BR -> BL); D-pad = move the corner; MENU = view; BACK = save and exit
- * (back to the quick panel when opened from it). Auto-hide, HOME and screen off also save.
+ * Keys: OK = next corner (TL -> TR -> BR -> BL); D-pad = move the corner; MENU = view; the held gear = pixel steps on
+ * / off (org.lumen.menu.KeystoneStep: 1 panel pixel of 1920x1080 on both axes instead of the stock step; 185 takes
+ * whole pixels, nothing finer exists; keystone-fine-1211; the card shows the step, a new card starts in the stock
+ * one); BACK = save and exit (back to the quick panel when opened from it). Auto-hide, HOME and screen off also save.
  *
  * Owed calls survive a process death: the markers {@link #KEY_PAUSED} (573(2,true) owed) and {@link
  * #KEY_PUSH_PULL} (IGmpf2 125(0) owed), device-protected, written before the call they cover; {@link
@@ -73,8 +76,6 @@ import org.lumen.ui.theme.Theme.Text;
  */
 public final class Play6KeystonePanel extends Panel {
     private static final String TAG = "LumenPanelKst";
-    /** Stock user_manu_keystone_step_x / _y defaults, in Play 6 panel units (1920x1080). */
-    private static final float STEP_X = 6.0f, STEP_Y = 3.375f;
     /** Picture-edge line width (design px), drawn from the outermost pixel inwards. */
     private static final float EDGE_PX = 6;
     /** Corner L mark: arm length and thickness (design px), drawn from the corner pixel inwards. */
@@ -124,6 +125,11 @@ public final class Play6KeystonePanel extends Panel {
     private int state = STATE_WAIT;                              // main thread
     private boolean backExit, refusedReturn;
     private final OkPress okPress = new OkPress();
+    /**
+     * Main thread: the step of a D-pad press in Play 6 panel units (1920x1080): the stock user_manu_keystone_step_x /
+     * _y defaults (the G0058 feature list sets no other value), or 1 pixel while pixel steps are on.
+     */
+    private final KeystoneStep step = KeystoneStep.stock();
     private long lastLimitNote;
     private int moveSeq;                                         // main thread writes under lock
     private long pendingSince;                                   // under lock: uptime of the oldest move not sent yet (0 = none)
@@ -799,14 +805,14 @@ public final class Play6KeystonePanel extends Panel {
         Corners shown = applied;                            // the projector's corners (HAL thread writes)
         boolean clamped, moved;
         synchronized (lock) {
-            float wantX = tx[corner] + dx * STEP_X * mult, wantY = ty[corner] + dy * STEP_Y * mult;
+            float wantX = tx[corner] + dx * step.x() * mult, wantY = ty[corner] + dy * step.y() * mult;
             float ex = Math.max(0f, Math.min(Corners.PANEL_W, wantX));    // panel space
             float ey = Math.max(0f, Math.min(Corners.PANEL_H, wantY));
             float nx = ex, ny = ey;
             if (repeat > 0 && shown != null) {
                 // Held key: at most lead() steps ahead of the picture, so it stops near where the key is
                 // released (single presses always count).
-                float lx = lead(repeat) * STEP_X, ly = lead(repeat) * STEP_Y;
+                float lx = lead(repeat) * step.x(), ly = lead(repeat) * step.y();
                 if (dx != 0) nx = Math.max(shown.x(corner) - lx, Math.min(shown.x(corner) + lx, nx));
                 if (dy != 0) ny = Math.max(shown.y(corner) - ly, Math.min(shown.y(corner) + ly, ny));
                 // ... but never back against the key (a target already further out stays)
@@ -842,10 +848,18 @@ public final class Play6KeystonePanel extends Panel {
     /**
      * The remote's gear is this screen's MENU (the hint "Menu: grid / over the picture / test quad"; 2026-11-13:
      * the gear threw him into the quick menu): the shared tool rule (org.lumen.menu.KeyTools) hands a short press to
-     * onKeyEvent as KEYCODE_MENU, a held gear does nothing here.
+     * onKeyEvent as KEYCODE_MENU, a held gear to {@link #onMenuHeld}: pixel steps on / off (as the Z9X card).
      */
     @Override
     protected boolean takesMenuKey() { return true; }
+
+    /** The held gear: pixel steps on / off (keystone-fine-1211). */
+    @Override
+    protected void onMenuHeld() {
+        boolean on = step.toggle();
+        Log.i(TAG, "step " + step + (on ? " (pixel steps on)" : " (pixel steps off)"));
+        if (view != null) view.invalidate();
+    }
 
     @Override
     protected boolean onKeyEvent(KeyEvent ev) {
@@ -963,10 +977,10 @@ public final class Play6KeystonePanel extends Panel {
         private final Path path = new Path();
         private final float[] px = new float[4], py = new float[4];   // onDraw scratch (no allocation per frame)
         private final float[] kx = new float[4], ky = new float[4];   // corner pixels TL, TR, BR, BL (onDraw scratch)
-        private final String titleText, hintMove, hintBack, hintView, waitText;
+        private final String titleText, hintMove, hintBack, hintView, hintPixel, waitText, stepStandard, stepPixel;
         private final String[] cornerNames;
         /** The card texts ellipsized for {@link #fitW} (TextUtils.ellipsize allocates: once per width, not per frame). */
-        private String fTitle, fMove, fBack, fView, fWait;
+        private String fTitle, fMove, fBack, fView, fPixel, fWait, fStepStandard, fStepPixel;
         private float fitW = -1;
         private boolean geometryLogged;
 
@@ -998,6 +1012,9 @@ public final class Play6KeystonePanel extends Panel {
             hintMove = c.getString(R.string.kst_hint_move);
             hintBack = c.getString(R.string.p6_kst_hint_back);
             hintView = c.getString(R.string.kst_hint_view);
+            hintPixel = c.getString(R.string.lumen_corner_keys_pixel_gear);
+            stepStandard = c.getString(R.string.lumen_corner_step_standard);
+            stepPixel = c.getString(R.string.lumen_corner_step_pixel);
             chart = new FocusChartPainter(FocusChart.geometry(MenuController.profile(c)));
             waitText = c.getString(R.string.panel_kst_wait);
             cornerNames = new String[]{
@@ -1125,7 +1142,7 @@ public final class Play6KeystonePanel extends Panel {
         }
 
         private void drawCard(Canvas c, float w, float h, boolean live) {
-            float cw = Math.min(dp(760), w - dp(96)), ch = dp(520);
+            float cw = Math.min(dp(760), w - dp(96)), ch = dp(556);
             float left = (w - cw) / 2f, top = (h - ch) / 2f;
             float rad = dp(Theme.PANEL_RADIUS), pad = dp(36);
             r.set(left, top, left + cw, top + ch);
@@ -1172,8 +1189,11 @@ public final class Play6KeystonePanel extends Panel {
                 centred(c, fWait, hint, left, cw, hy);
                 return;
             }
-            centred(c, fMove, hint, left, cw, hy - dp(72));
-            centred(c, fBack, hint, left, cw, hy - dp(36));
+            // the step of the arrows (KeystoneStep), in the accent colour while pixel steps are on
+            centred(c, step.pixel() ? fStepPixel : fStepStandard, step.pixel() ? sub : hint, left, cw, hy - dp(152));
+            centred(c, fMove, hint, left, cw, hy - dp(108));
+            centred(c, fBack, hint, left, cw, hy - dp(72));
+            centred(c, fPixel, hint, left, cw, hy - dp(36));
             centred(c, fView, hint, left, cw, hy);
         }
 
@@ -1189,7 +1209,10 @@ public final class Play6KeystonePanel extends Panel {
             fMove = fit(hintMove, hint, avail);
             fBack = fit(hintBack, hint, avail);
             fView = fit(hintView, hint, avail);
+            fPixel = fit(hintPixel, hint, avail);
             fWait = fit(waitText, hint, avail);
+            fStepStandard = fit(stepStandard, hint, avail);
+            fStepPixel = fit(stepPixel, sub, avail);
         }
 
         private String fit(String s, TextPaint p, float avail) {

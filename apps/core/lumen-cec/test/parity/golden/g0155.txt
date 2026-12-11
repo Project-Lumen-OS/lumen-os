@@ -2,9 +2,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC غير متاح'
     ToggleRow 'التحكم عبر HDMI-CEC' = true
@@ -16,9 +16,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недаступны'
     ToggleRow 'Кіраванне HDMI-CEC' = true
@@ -30,9 +30,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC ist nicht verfügbar'
     ToggleRow 'HDMI-CEC-Steuerung' = true
@@ -44,9 +44,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -55,14 +55,14 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = false
@@ -71,14 +71,14 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -87,11 +87,11 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -100,9 +100,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -113,9 +113,9 @@
 ==== scenario cec_off
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = false
@@ -124,11 +124,11 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -137,13 +137,13 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -152,11 +152,11 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -165,9 +165,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -178,8 +178,8 @@
 ==== scenario no_service
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' [grey] = null
@@ -188,8 +188,8 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
@@ -199,9 +199,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
@@ -211,10 +211,10 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' [grey] = null
@@ -223,8 +223,8 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = false
   [test] ~ shown again
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' [grey] = null
@@ -235,9 +235,9 @@
 ==== scenario throws
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' [grey] = null
@@ -246,10 +246,10 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
@@ -259,13 +259,13 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
@@ -275,11 +275,11 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' [grey] = null
@@ -288,9 +288,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' [grey] = null
@@ -301,8 +301,8 @@
 ==== scenario no_tvinput
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -311,13 +311,13 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = null
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = false
@@ -326,13 +326,13 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = null
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -341,9 +341,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = null
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=true}
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=true}
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -353,8 +353,8 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = null
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -365,9 +365,9 @@
 ==== scenario soundbar_off
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -376,14 +376,14 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = false
@@ -392,14 +392,14 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -408,11 +408,11 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -421,9 +421,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -434,9 +434,9 @@
 ==== scenario setup_running
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -445,14 +445,14 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = false
@@ -461,14 +461,14 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -477,11 +477,11 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -490,9 +490,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -503,9 +503,9 @@
 ==== scenario writes_fail
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -514,13 +514,13 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'HDMI-CEC control'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -530,12 +530,12 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Turn on with an HDMI device'
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -545,10 +545,10 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ flip 'Switch to a device when it turns on'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Could not do that"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
@@ -558,9 +558,9 @@
     TextRow 'With this on, HDMI devices also turn off when the projector turns off.'
     ToggleRow 'Switch to a device when it turns on' = true
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC is not available'
     ToggleRow 'HDMI-CEC control' = true
@@ -572,9 +572,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC no está disponible'
     ToggleRow 'Control HDMI-CEC' = true
@@ -586,9 +586,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC n’est pas disponible'
     ToggleRow 'Contrôle HDMI-CEC' = true
@@ -600,9 +600,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC non è disponibile'
     ToggleRow 'Controllo HDMI-CEC' = true
@@ -614,9 +614,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC は使用できません'
     ToggleRow 'HDMI-CEC 制御' = true
@@ -628,9 +628,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC қолжетімсіз'
     ToggleRow 'HDMI-CEC басқаруы' = true
@@ -642,9 +642,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC를 사용할 수 없습니다'
     ToggleRow 'HDMI-CEC 제어' = true
@@ -656,9 +656,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC jest niedostępne'
     ToggleRow 'Sterowanie HDMI-CEC' = true
@@ -670,9 +670,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'O HDMI-CEC não está disponível'
     ToggleRow 'Controle HDMI-CEC' = true
@@ -684,9 +684,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'O HDMI-CEC não está disponível'
     ToggleRow 'Controle HDMI-CEC' = true
@@ -698,9 +698,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -709,14 +709,14 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = false
@@ -725,14 +725,14 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -741,11 +741,11 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -754,9 +754,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -767,9 +767,9 @@
 ==== scenario cec_off
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = false
@@ -778,11 +778,11 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -791,13 +791,13 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -806,11 +806,11 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -819,9 +819,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -832,8 +832,8 @@
 ==== scenario no_service
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' [grey] = null
@@ -842,8 +842,8 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
@@ -853,9 +853,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
@@ -865,10 +865,10 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' [grey] = null
@@ -877,8 +877,8 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = false
   [test] ~ shown again
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' [grey] = null
@@ -889,9 +889,9 @@
 ==== scenario throws
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' [grey] = null
@@ -900,10 +900,10 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
@@ -913,13 +913,13 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
@@ -929,11 +929,11 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' [grey] = null
@@ -942,9 +942,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' [grey] = null
@@ -955,8 +955,8 @@
 ==== scenario no_tvinput
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -965,13 +965,13 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = null
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = false
@@ -980,13 +980,13 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = null
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -995,9 +995,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = null
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=true}
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=true}
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1007,8 +1007,8 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = null
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1019,9 +1019,9 @@
 ==== scenario soundbar_off
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1030,14 +1030,14 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = false
@@ -1046,14 +1046,14 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1062,11 +1062,11 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1075,9 +1075,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1088,9 +1088,9 @@
 ==== scenario setup_running
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1099,14 +1099,14 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] prefs z9x_cec cec_user_MASTER=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] prefs lumen_cec cec_user_MASTER=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = false
@@ -1115,14 +1115,14 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(true)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(1)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
-  [x50-menu-d] hdmi.setHdmiCecEnabled(1)
-  [x50-menu-d] prefs z9x_cec cec_user_WAKE=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(true)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(1)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(1)
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(1)
+  [lumen-menu-d] prefs lumen_cec cec_user_WAKE=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1131,11 +1131,11 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] prefs z9x_cec cec_user_SWITCH=true
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] prefs lumen_cec cec_user_SWITCH=true
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1144,9 +1144,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = false
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1157,9 +1157,9 @@
 ==== scenario writes_fail
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1168,13 +1168,13 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Управление HDMI-CEC'
-  [x50-menu-d] hdmi.setHdmiCecEnabled(0)
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.setHdmiCecEnabled(0)
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1184,12 +1184,12 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Включаться от HDMI-устройства'
-  [x50-menu-d] hal.setCecWakeUp(false)
-  [x50-menu-d] hdmi.setTvSendStandbyOnSleep(0)
-  [x50-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hal.setCecWakeUp(false)
+  [lumen-menu-d] hdmi.setTvSendStandbyOnSleep(0)
+  [lumen-menu-d] hdmi.setTvWakeOnOneTouchPlay(0)
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1199,10 +1199,10 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ flip 'Переключаться на устройство при его включении'
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate set_cec_pref cec_one_touch_play {value=false}
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   [main] toast "Не удалось выполнить"
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
@@ -1212,9 +1212,9 @@
     TextRow 'Когда это включено, HDMI-устройства выключаются вместе с проектором.'
     ToggleRow 'Переключаться на устройство при его включении' = true
   [test] ~ shown again
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступен'
     ToggleRow 'Управление HDMI-CEC' = true
@@ -1226,9 +1226,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC kullanılamıyor'
     ToggleRow 'HDMI-CEC kontrolü' = true
@@ -1240,9 +1240,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC недоступний'
     ToggleRow 'Керування HDMI-CEC' = true
@@ -1254,9 +1254,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow 'HDMI-CEC 不可用'
     ToggleRow 'HDMI-CEC 控制' = true
@@ -1268,9 +1268,9 @@
 ==== scenario all_on
   [test] ~ build
   [test] ~ shown
-  [x50-menu-d] hdmi.getHdmiCecEnabled()
-  [x50-menu-d] hal.getCecWakeUpState()
-  [x50-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
+  [lumen-menu-d] hdmi.getHdmiCecEnabled()
+  [lumen-menu-d] hal.getCecWakeUpState()
+  [lumen-menu-d] provider org.lumen.tvinput.hdmistate get_cec_prefs
   page 'HDMI-CEC'
     (gone) TextRow '無法使用 HDMI-CEC'
     ToggleRow 'HDMI-CEC 控制' = true

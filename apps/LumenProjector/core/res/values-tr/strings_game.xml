@@ -6,4 +6,5 @@
     <string name="game_chip_low_latency">Düşük gecikme</string>
     <string name="game_hfr_consoles">Konsollar için 120 Hz</string>
     <string name="game_unavailable">Bu girişte oyun ayarları kullanılamıyor</string>
+    <string name="game_picture_lag">Bu görüntü modunda oyun işleme kapalı, bu yüzden giriş gecikmesi daha yüksek. En düşük gecikme için oyun menüsünden bir oyun görüntüsü seçin.</string>
 </resources>

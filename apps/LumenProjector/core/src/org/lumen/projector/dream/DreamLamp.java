@@ -55,10 +55,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * and the marker stay, so the next hook (HAL reconnect, lamp-on, screen off, lamp-off task) gives the level
  * back. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
  *
- * <b>Ordering against PowerPolicy's lamp-off</b> (SCREEN_OFF -> z9x-power -> z9x-hal: motor stop,
+ * <b>Ordering against PowerPolicy's lamp-off</b> (SCREEN_OFF -> lumen-power -> lumen-hal: motor stop,
  * 196, 195(false)): this class registers its own SCREEN_OFF receiver one step above App's
  * (SYSTEM_HIGH_PRIORITY vs. SYSTEM_HIGH_PRIORITY - 1, ordered broadcast), and queues the restore
- * on z9x-hal directly from the main thread, so it runs before PowerPolicy's task in the FIFO.
+ * on lumen-hal directly from the main thread, so it runs before PowerPolicy's task in the FIFO.
  * If the lamp is already off when the restore runs (196 false), 176 is NOT sent; the restore is
  * retried after the next SCREEN_ON once 196 reads true (1 s steps, 12 tries). For a strict order
  * PowerPolicy may also call {@link #restoreOnHalThread} at the start of its lamp-off task
@@ -68,15 +68,15 @@ import java.util.concurrent.atomic.AtomicInteger;
  * AK/AF focus event (105..118, 120, 333..335, 1003, 1004) ends the dream (Ui.wakeFromDream), which
  * restores the lamp before the AK pattern needs light.
  *
- * Threads: main (API, receivers, focus events), "z9x-hal" (all HAL work, sSaved / sDimLevel),
- * "z9x-lamp" (prefs: marker, light-level setting, Settings writes of DreamSettings).
+ * Threads: main (API, receivers, focus events), "lumen-hal" (all HAL work, sSaved / sDimLevel),
+ * "lumen-lamp" (prefs: marker, light-level setting, Settings writes of DreamSettings).
  * Everything is wrapped: the persistent process must never crash.
  */
 public final class DreamLamp {
     static final String TAG = "LumenLamp";
 
     /** Device-protected prefs shared with DreamSettings (marker + settings). */
-    static final String PREFS = "z9x_lamp";
+    static final String PREFS = "lumen_lamp";
     private static final String K_SAVED = "saved";
     private static final String K_DIM = "dim";
     private static final String K_TS = "ts";
@@ -94,7 +94,7 @@ public final class DreamLamp {
     /** Incremented by every dim/restore; a dim task of an older generation does nothing. */
     private static final AtomicInteger sGen = new AtomicInteger();
 
-    // ---- z9x-hal thread only
+    // ---- lumen-hal thread only
     /** User level saved by the dim (0 = nothing dimmed by us). */
     private static int sSaved;
     /** Level we set (valid while sSaved != 0). */
@@ -106,12 +106,12 @@ public final class DreamLamp {
     private static volatile int sInFlightGen;
     /** A restore found the lamp off: retry after SCREEN_ON. */
     private static volatile boolean sRestoreDeferred;
-    /** Marker loaded from prefs (z9x-lamp). 0 = none. */
+    /** Marker loaded from prefs (lumen-lamp). 0 = none. */
     private static volatile int sMarkerSaved;
     private static volatile int sMarkerDim;
     private static volatile boolean sMarkerLoaded;
 
-    // ---- one screensaver run (any dream; main thread writes, volatile for the z9x-hal readers)
+    // ---- one screensaver run (any dream; main thread writes, volatile for the lumen-hal readers)
     /** A screensaver runs: ACTION_DREAMING_STARTED or ClockDream's start, until {@link #onDreamEnded}. */
     private static volatile boolean sInDream;
     /** Counts the runs: a late dim callback of an ended run is ignored. */
@@ -130,7 +130,7 @@ public final class DreamLamp {
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        sLamp = SafeHandler.newThread("z9x-lamp");
+        sLamp = SafeHandler.newThread("lumen-lamp");
         sLamp.post(DreamLamp::loadMarker);
         sLamp.post(() -> DreamSettings.loadPrefs(sApp));
         Hal.addConnectedListener(DreamLamp::onHalConnected);
@@ -149,7 +149,7 @@ public final class DreamLamp {
             };
             IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             f.addAction(Intent.ACTION_SCREEN_ON);
-            // One above App's receiver (SYSTEM_HIGH_PRIORITY - 1): our restore is queued on z9x-hal
+            // One above App's receiver (SYSTEM_HIGH_PRIORITY - 1): our restore is queued on lumen-hal
             // before PowerPolicy's lamp-off task.
             f.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY);
             sApp.registerReceiver(r, f, Context.RECEIVER_EXPORTED);
@@ -193,7 +193,7 @@ public final class DreamLamp {
     static SafeHandler worker() {
         if (sLamp == null) {
             synchronized (DreamLamp.class) {
-                if (sLamp == null) sLamp = SafeHandler.newThread("z9x-lamp");
+                if (sLamp == null) sLamp = SafeHandler.newThread("lumen-lamp");
             }
         }
         return sLamp;
@@ -361,7 +361,7 @@ public final class DreamLamp {
                 done.run();
                 return;
             }
-            // Write-ahead marker on z9x-lamp, then the 176 on z9x-hal.
+            // Write-ahead marker on lumen-lamp, then the 176 on lumen-hal.
             worker().post(() -> {
                 commitMarker(cur, lvl);
                 // ifSkipped: the HAL dropped after the 177 read. No 176 went out, so the marker goes too
@@ -379,7 +379,7 @@ public final class DreamLamp {
         });
     }
 
-    /** z9x-hal. */
+    /** lumen-hal. */
     private static void dimOnHal(GmpfClient g, int gen, int cur, int lvl, Runnable done) throws Exception {
         try {
             if (gen != sGen.get()) {
@@ -429,7 +429,7 @@ public final class DreamLamp {
     }
 
     /**
-     * z9x-hal ONLY (e.g. from PowerPolicy's lamp-off task before 196/195(false)). Gives the user's
+     * lumen-hal ONLY (e.g. from PowerPolicy's lamp-off task before 196/195(false)). Gives the user's
      * level back if we hold a dim. Never throws.
      */
     public static void restoreOnHalThread(GmpfClient g) {
@@ -441,7 +441,7 @@ public final class DreamLamp {
         }
     }
 
-    /** z9x-hal. */
+    /** lumen-hal. */
     private static void restoreCore(GmpfClient g, String why) throws Exception {
         if (sSaved == 0) {
             sDimmed = false;
@@ -486,7 +486,7 @@ public final class DreamLamp {
         finishRestore();
     }
 
-    /** z9x-hal (Hal ifSkipped): a restore task was dropped because the HAL was not connected. */
+    /** lumen-hal (Hal ifSkipped): a restore task was dropped because the HAL was not connected. */
     private static void onRestoreSkipped() {
         if (sSaved == 0) return;
         sRestoreDeferred = true;
@@ -503,7 +503,7 @@ public final class DreamLamp {
         Hal.runDelayed((g, g2) -> restoreCore(g, "lamp on"), 0, DreamLamp::onRestoreSkipped);
     }
 
-    /** z9x-hal. */
+    /** lumen-hal. */
     private static void finishRestore() {
         sSaved = 0;
         sDimLevel = 0;
@@ -544,7 +544,7 @@ public final class DreamLamp {
         }, LAMP_ON_POLL_MS, DreamLamp::onRestoreSkipped);   // skipped: the reconnect / lamp-on hook re-arms
     }
 
-    /** z9x-hal, after every HAL (re)connect: recover a dim left by a dead process / power loss. */
+    /** lumen-hal, after every HAL (re)connect: recover a dim left by a dead process / power loss. */
     private static void onHalConnected() {
         if (sSaved != 0) {
             // gmpf_main restarted while we hold a dim. During the dream: keep our state. After it
@@ -600,7 +600,7 @@ public final class DreamLamp {
         if (sApp != null) Ui.wakeFromDream(sApp);
     }
 
-    // =================================================================== marker (z9x-lamp)
+    // =================================================================== marker (lumen-lamp)
 
     static SharedPreferences prefs(Context c) {
         Context dp = c.createDeviceProtectedStorageContext();
@@ -623,7 +623,7 @@ public final class DreamLamp {
         }
     }
 
-    /** z9x-lamp: write-ahead (commit, synchronous). */
+    /** lumen-lamp: write-ahead (commit, synchronous). */
     private static void commitMarker(int saved, int dim) {
         try {
             prefs(sApp).edit().putInt(K_SAVED, saved).putInt(K_DIM, dim)
@@ -655,8 +655,8 @@ public final class DreamLamp {
 
     // =================================================================== helpers
 
-    /** IGmpf2 51: 1 = Boost on, 0 = off, -1 = unknown (never throws). z9x-hal. */
-    /** Gmpf2Client.getDynamicBlack, the model's own call: 1 = on, 0 = off, -1 = unknown (never throws). z9x-hal. */
+    /** IGmpf2 51: 1 = Boost on, 0 = off, -1 = unknown (never throws). lumen-hal. */
+    /** Gmpf2Client.getDynamicBlack, the model's own call: 1 = on, 0 = off, -1 = unknown (never throws). lumen-hal. */
     private static int dynamicBlackState(org.lumen.projector.hal.Gmpf2Client g2) {
         try {
             return g2 == null ? -1 : g2.getDynamicBlack() ? 1 : 0;

@@ -35,7 +35,7 @@ public final class GalleryJob extends JobService {
     static final int DAILY = 0x4c470001, NOW = 0x4c470002;
     private static final long DAY_MS = 24 * 3600_000L, FLEX_MS = 6 * 3600_000L, BACKOFF_MS = 10 * 60_000L;
     private static final String PREFS = "gallery", K_LAST = "last_done";
-    private static final ExecutorService KEEPER = Executors.newSingleThreadExecutor(r -> new Thread(r, "z9x-home-gallery-keep"));
+    private static final ExecutorService KEEPER = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-home-gallery-keep"));
 
     private final AtomicBoolean stop = new AtomicBoolean();
     private Thread worker;
@@ -106,7 +106,7 @@ public final class GalleryJob extends JobService {
                 Log.w(TAG, "refresh: " + t);
             }
             jobFinished(params, params.getJobId() == NOW && r == GalleryRefresh.Result.NETWORK);
-        }, "z9x-home-gallery");
+        }, "lumen-home-gallery");
         worker.start();
         return true;
     }

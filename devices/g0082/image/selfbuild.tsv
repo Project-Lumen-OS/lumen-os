@@ -15,13 +15,13 @@ self	run	tools/lumen/inputs.py	suffix	{SUFFIX}
 members	run	vendors/xgimi/lines/z9x/self_inputs.py	public	{OTAIMG}	{in}
 members	run	vendors/xgimi/lines/z9x/self_inputs.py	publicbase	{BASE}	{OTAIMG}
 members	run	tools/lumen/inputs.py	nogms	{in}/tools/lumen/nogms_remove.txt	{in}/devices/g0082/image/self_remove.txt
-members	tar_mkdir	system/etc/z9x	755
+members	tar_mkdir	system/etc/lumen	755
 !members	run	tools/lumen/inputs.py	keys	{KEYS}	{RELCERTS}	{in}
 !members	run	tools/lumen/inputs.py	free	{t}	8000000
 !members	run	vendors/xgimi/lines/z9x/self_inputs.py	all	{in}	VER={v}	VCODE={vcode}	BUILD_DATE={DATE}	SUFFIX={SUFFIX}	EPOCH={ts}	APPS={APPS}	OTAIMG={OTAIMG}	V1={V1}	RELCERTS={RELCERTS}	TESTCERTS={in}/tools/sign/testcerts	AB_OTA={AB_OTA}	MANIFEST_BASE={MANIFEST_BASE}	WORK={t}	>inputs.log
 !members	run	tools/lumen/lumen_checks.py	LUMEN_SELF=1	apks	{APPS}	{in}/tools/sign/testcerts	{RELCERTS}	{t}/apk_plan.tsv
 !members	run	tools/lumen/lumen_checks.py	BASE_SPEC={in}/devices/g0082/image/self_base.txt	LIBLABEL={LIBLABEL}	GENERIC_KL={in}/vendors/xgimi/image/keylayout/Generic.kl	LINEAGE_DISPLAY_PROP_FILE=system/build.prop	base	{BASE}	@{in}/devices/g0082/image/self_remove.txt	@{in}/devices/g0082/image/self_xgimi.txt	@{in}/tools/lumen/nogms_remove.txt
-# the LineageOS file z9x_uires replaces is still its two 'on fs' setprops (a rebase that changes it is seen here)
+# the LineageOS file lumen_uires replaces is still its two 'on fs' setprops (a rebase that changes it is seen here)
 !members	tar_get	{BASE}	system/product/etc/init/init.lineage.atv.scaling.rc	{t}/base_scaling.rc
 !members	run	tools/lumen/inputs.py	scaling	{t}/base_scaling.rc
 !members	run	vendors/xgimi/lines/z9x/self_inputs.py	publicbase	{BASE}	{OTAIMG}
@@ -72,12 +72,10 @@ members	tar_mkdir	system/etc/z9x	755
 !members	tar_add	system/etc/init/z9x_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	644
 !members	tar_add	system/etc/init/z9x_trapezoid.rc	devices/g0082/image/v1/lumen_trapezoid.rc	644
 !members	tar_add	system/etc/init/z9x_power.rc	devices/g0082/image/v1/lumen_power.rc	644
-!members	tar_add	system/etc/init/z9x_power_cec.rc	devices/g0130/image/lumen_power_cec.rc	644
 !members	tar_add	system/etc/xgimi/z9x_diag.sh	devices/g0082/image/v1/lumen_diag.sh	755
 !members	tar_add	system/etc/xgimi/z9x_poweroff.sh	devices/g0082/image/v1/lumen_poweroff.sh	755
 !members	tar_add	system/etc/xgimi/z9x_nui.sh	vendors/xgimi/image/nui_fifo.sh	755
 !members	tar_add	system/etc/xgimi/z9x_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	755
-!members	tar_add	system/etc/xgimi/z9x_power_wake.sh	devices/g0130/image/lumen_power_wake.sh	755
 !members	tar_add	system/etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	644
 !members	tar_add	system/etc/permissions/privapp-permissions-z9xhome.xml	platform/image/etc/privapp-permissions-home.xml	644
 !members	tar_add	system/etc/permissions/privapp-permissions-z9xsetup.xml	platform/image/etc/privapp-permissions-setup.xml	644
@@ -87,14 +85,14 @@ members	tar_mkdir	system/etc/z9x	755
 !members	tar_add	system/product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	644
 !members	tar_add	system/product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	644
 !members	tar_add	system/product/etc/default-permissions/z9x-updater.xml	{OTAIMG}/z9x-updater-default-permissions.xml	644
-!members	tar_mkdir	system/etc/z9x	755
+!members	tar_mkdir	system/etc/lumen	755
 !members	tar_add	system/etc/z9x/z9x_ota.sh	{OTAIMG}/lumen_ota_v1.sh	755
 !members	tar_add	system/etc/init/z9x_ota.rc	{OTAIMG}/lumen_ota_v1.rc	644
 !members	tar_add	system/etc/z9x/z9x_rescue.sh	{OTAIMG}/lumen_rescue.sh	755
 !members	tar_add	system/etc/init/z9x_rescue.rc	{OTAIMG}/lumen_rescue.rc	644
 !members	tar_replace	system/etc/init/update_verifier.rc	{OTAIMG}/update_verifier.rc	644	u:object_r:system_file:s0
-!members	tar_add	system/etc/z9x/z9x_uires.sh	devices/g0082/image/z9x_uires/lumen_uires.sh	755
-!members	tar_replace	system/product/etc/init/init.lineage.atv.scaling.rc	devices/g0082/image/z9x_uires/init.lineage.atv.scaling.rc	644	u:object_r:system_file:s0
+!members	tar_add	system/etc/z9x/z9x_uires.sh	devices/g0082/image/lumen_uires/lumen_uires.sh	755
+!members	tar_replace	system/product/etc/init/init.lineage.atv.scaling.rc	devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc	644	u:object_r:system_file:s0
 !members	tar_replace	system/product/media/bootanimation.zip	platform/image/bootanimation.zip	644	u:object_r:system_file:s0
 #
 # ---- the Codec2 store plugin as 0-byte placeholders (lumen_blobs.sh binds the user's own files over them at boot), the
@@ -114,12 +112,12 @@ self	tar_add	system/etc/z9x/blobs.conf	{OTAIMG}/blobs.conf	644
 self	tar_add	system/etc/z9x/blobs_allow.txt	{OTAIMG}/blobs_allow.txt	644
 self	tar_replace	system/etc/init/xgimi_compat.rc	{OTAIMG}/lumen_compat.rc	644	u:object_r:system_file:s0
 # the boot side of the Google services add-on (it does nothing unless the user made its partition)
-self	tar_add	system/etc/z9x/z9x_gapps.sh	{OTAIMG}/z9x_gapps.sh	755
-self	tar_add	system/etc/init/z9x_gapps.rc	{OTAIMG}/z9x_gapps.rc	644
+self	tar_add	system/etc/z9x/z9x_gapps.sh	{OTAIMG}/lumen_gapps_addon.sh	755
+self	tar_add	system/etc/init/z9x_gapps.rc	{OTAIMG}/lumen_gapps_addon.rc	644
 self	tar_add	system/etc/z9x/gapps_allow.txt	{OTAIMG}/gapps_allow.txt	644
-self	tar_mkdir	system/etc/z9x/gapps	755
-self	tar_mkdir	system/etc/z9x/gapps/sysconfig	755
-self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/z9x-gapps-sysconfig.xml	644
+self	tar_mkdir	system/etc/lumen/gapps	755
+self	tar_mkdir	system/etc/lumen/gapps/sysconfig	755
+self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/lumen-gapps-addon-sysconfig.xml	644
 # the system library slot: libandroid_servers.so of the user's LineageOS build with lineage/patches/tvinput
 !members	tar_replace	system/lib/libandroid_servers.so	{V1}/syslib/system/lib/libandroid_servers.so	644	{LIBLABEL}
 !members	tar_replace	system/lib64/libandroid_servers.so	{V1}/syslib/system/lib64/libandroid_servers.so	644	{LIBLABEL}
@@ -127,12 +125,12 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/z9x-gapps-sys
 # ---- props: the snippets at the end of the two build.prop files (the OTA props with this build id and the manifest
 # of the edition), the base lines the image changes, the About rows; then their member spec
 !members	tar_prop	BASEBID	{BASE}	system/build.prop	ro.build.id
-!members	sub_file	{t}/ota_props.txt	{OTAIMG}/ota_props.txt	^ro\.z9x\.build_id=lumen-{v}-<DATE>$	ro.z9x.build_id={build_id}	1
+!members	sub_file	{t}/ota_props.txt	{OTAIMG}/ota_props.txt	^ro\.lumen\.build_id=lumen-{v}-<DATE>$	ro.lumen.build_id={build_id}	1
 !members	sub_file	{t}/ota_props.txt	{t}/ota_props.txt	<DATE>	{DATE}	1
-!members	sub_file	{t}/ota_props.txt	{t}/ota_props.txt	^ro\.z9x\.ota\.manifest_url=.*/update-stable\.json$	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json	1
-!members	line	{t}/ota_props.txt	ro.z9x.build_id={build_id}
-!members	line	{t}/ota_props.txt	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json
-!members	join	{t}/product_tail.txt	devices/g0082/image/product_prop_v1.txt	vendors/xgimi/image/vendor_log_prop.txt	devices/g0082/image/z9x_uires/product_prop.txt	devices/g0082/image/self_ota_head.txt	{t}/ota_props.txt	devices/g0082/image/self_edition_props.txt	devices/_image/first_start_prop.txt
+!members	sub_file	{t}/ota_props.txt	{t}/ota_props.txt	^ro\.lumen\.ota\.manifest_url=.*/update-stable\.json$	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json	1
+!members	line	{t}/ota_props.txt	ro.lumen.build_id={build_id}
+!members	line	{t}/ota_props.txt	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json
+!members	join	{t}/product_tail.txt	devices/g0082/image/product_prop_v1.txt	vendors/xgimi/image/vendor_log_prop.txt	devices/g0082/image/lumen_uires/product_prop.txt	devices/g0082/image/self_ota_head.txt	{t}/ota_props.txt	devices/g0082/image/self_edition_props.txt	devices/_image/first_start_prop.txt
 !members	tar_resub	system/build.prop	^# end of file$	@file(devices/g0082/image/build_prop_v1.txt)\n# end of file
 !members	tar_resub	system/product/etc/build.prop	^# end of file$	@file({t}/product_tail.txt)\n# end of file
 !members	tar_resub	system/product/etc/build.prop	^bluetooth\.device\.class_of_device=90,2,12$	bluetooth.device.class_of_device=44,4,60
@@ -144,10 +142,10 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/z9x-gapps-sys
 !members	spec	C	system/build.prop
 !members	spec	C	system/product/etc/build.prop
 !members	spec	C	system/system_ext/etc/build.prop
-!members	spec	T	system/build.prop	ro.z9x.version={v}
-!members	spec	T	system/build.prop	ro.z9x.clickcurve=1
+!members	spec	T	system/build.prop	ro.lumen.version={v}
+!members	spec	T	system/build.prop	ro.lumen.clickcurve=1
 !members	spec	X	system/build.prop	pm.boot.disable_package_cache=true
-!members	spec	T	system/build.prop	persist.z9x.firstrun=1
+!members	spec	T	system/build.prop	persist.lumen.firstrun=1
 !members	spec	T	system/build.prop	ro.build.display.id=Lumen OS {v} ({BASEBID}, {DATE}{SUFFIX})
 !members	spec	T	system/build.prop	ro.lineage.display.version={v} (kmuradoff)
 !members	spec	T	system/build.prop	ro.build.type=userdebug
@@ -157,14 +155,14 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/z9x-gapps-sys
 !members	spec	T	system/product/etc/build.prop	ro.lumen.version={v}
 !members	spec	T	system/product/etc/build.prop	ro.lmk.swap_free_low_percentage=10
 !members	spec	T	system/product/etc/build.prop	ro.product.ab_ota_partitions={AB_OTA}
-!members	spec	T	system/product/etc/build.prop	ro.z9x.keys=release
-!members	spec	T	system/product/etc/build.prop	ro.z9x.build_id={build_id}
-!members	spec	T	system/product/etc/build.prop	ro.z9x.version_code={vcode}
-!members	spec	T	system/product/etc/build.prop	ro.z9x.rescue=1
-!members	spec	T	system/product/etc/build.prop	ro.z9x.report.url=
+!members	spec	T	system/product/etc/build.prop	ro.lumen.keys=release
+!members	spec	T	system/product/etc/build.prop	ro.lumen.build_id={build_id}
+!members	spec	T	system/product/etc/build.prop	ro.lumen.version_code={vcode}
+!members	spec	T	system/product/etc/build.prop	ro.lumen.rescue=1
+!members	spec	T	system/product/etc/build.prop	ro.lumen.report.url=
 !members	spec	T	system/product/etc/build.prop	ro.surface_flinger.max_graphics_width=3840
 !members	spec	T	system/product/etc/build.prop	ro.surface_flinger.max_graphics_height=2160
-!members	set	UIRES_ALLOW	devices/g0082/image/z9x_uires/product_prop.txt	(?m)^(ro\.z9x\.uires\.allow=[01])$
+!members	set	UIRES_ALLOW	devices/g0082/image/lumen_uires/product_prop.txt	(?m)^(ro\.lumen\.uires\.allow=[01])$
 !members	spec	T	system/product/etc/build.prop	{UIRES_ALLOW}
 !members	spec	X	system/product/etc/init/init.lineage.atv.scaling.rc	    setprop ro.config.size_override 1920,1080
 !members	spec	T	system/product/etc/build.prop	ro.product.product.model=XGIMI Z9X
@@ -180,12 +178,12 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/z9x-gapps-sys
 !members	spec_file	T	system/product/etc/build.prop	devices/_image/first_start_prop.txt
 # the XGIMI vendor's debug log tags at INFO (the one list of every XGIMI image)
 !members	spec_file	T	system/product/etc/build.prop	vendors/xgimi/image/vendor_log_prop.txt
-!members	spec	X	system/product/etc/build.prop	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-stable.json
-!members	spec	X	system/product/etc/build.prop	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-public.json
-!members	spec	X	system/product/etc/build.prop	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-stable-nogms.json
-!members	spec	T	system/product/etc/build.prop	ro.z9x.ota.manifest_url={MANIFEST_BASE}/update-public-nogms.json
-!members	spec	T	system/product/etc/build.prop	ro.z9x.variant=public
-!members	spec	T	system/product/etc/build.prop	ro.z9x.gms=0
+!members	spec	X	system/product/etc/build.prop	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-stable.json
+!members	spec	X	system/product/etc/build.prop	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-public.json
+!members	spec	X	system/product/etc/build.prop	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-stable-nogms.json
+!members	spec	T	system/product/etc/build.prop	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-public-nogms.json
+!members	spec	T	system/product/etc/build.prop	ro.lumen.variant=public
+!members	spec	T	system/product/etc/build.prop	ro.lumen.gms=0
 !members	tar_prop	INCREMENTAL	{BASE}	system/build.prop	ro.build.version.incremental
 !members	tar_resub	system/build.prop	^ro\.build\.version\.incremental=(.*)$	ro.build.version.incremental=\1.{INCSFX}
 !members	spec	T	system/build.prop	ro.build.version.incremental={INCREMENTAL}.{INCSFX}
@@ -210,7 +208,7 @@ self	run	tools/sign/sign_tar.py	--verify	{tar}	--keys	{KEYS}	--report-dir	{t}/si
 self	run	tools/lumen/lumen_checks.py	SIGN_APEX_MANIFEST={t}/apex/apex_signed.json	signed	{UNSIGNED}	{tar}	{in}/tools/sign/testcerts	{RELCERTS}
 #
 # ---- the erofs image: one fixed timestamp (compact inodes), the Z9X kernel's inline rule, labels, the release gate
-self	tar_line	{tar}	system/product/etc/build.prop	ro.z9x.build_id={build_id}
+self	tar_line	{tar}	system/product/etc/build.prop	ro.lumen.build_id={build_id}
 self	run	tools/lumen/lumen_checks.py	GMS=0	packages	{tar}
 self	pack	{tar}
 self	run	tools/erofs_kcheck.py	{img}

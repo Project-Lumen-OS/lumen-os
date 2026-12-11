@@ -15,7 +15,9 @@
 # ---- 1) PM51 wake sources (/sys/mtk_pm/wakeup_source/<name>, 1 = may wake the SoC from STR).
 # Wanted: keypad0 (projector keys), ir0 (IR remote), bt-gpio (BT remote, verified), mute-gpio (was 1 in
 # every successful STR). Off: rtc0, wifi-gpio, uart, voice, dvi0..dvi3 (HDMI +5V / plug would power the
-# projector on by itself), lan, usb, cast. cec0 follows the CEC auto-wake setting (block 2).
+# projector on by itself), lan, usb, cast. cec0 is never written here: it is the vendor's, as on stock (its
+# setCecWakeUp writes cec0 through mik.ko -> mtk-pm.ko pm_set_wakeup_config, its TV service again at every start
+# from its own database, and the projector app at every start and switch change).
 # Written at 'on boot' (before anything can suspend: sys.boot_completed comes later and autosuspend
 # needs it) and again at boot completed, in case a vendor service rewrote the mask during boot.
 on boot
@@ -34,7 +36,6 @@ on boot
     write /sys/mtk_pm/wakeup_source/lan 0
     write /sys/mtk_pm/wakeup_source/usb 0
     write /sys/mtk_pm/wakeup_source/cast 0
-    write /sys/mtk_pm/wakeup_source/cec0 0
 
 on property:sys.boot_completed=1
     write /sys/mtk_pm/wakeup_source/keypad0 1
@@ -53,41 +54,32 @@ on property:sys.boot_completed=1
     write /sys/mtk_pm/wakeup_source/usb 0
     write /sys/mtk_pm/wakeup_source/cast 0
 
-# ---- 2) CEC auto-wake (cec0). 1 only while the projector app's "Turn on with HDMI device" is enabled; the
-# app sets persist.z9x.cec_wake (1 / 0). Unset (Lumen OS 1.0 default) = 0 from block 1.
-# (An action with two property triggers runs whenever either one changes while both match.)
-on property:persist.z9x.cec_wake=1 && property:sys.boot_completed=1
-    write /sys/mtk_pm/wakeup_source/cec0 1
-
-on property:persist.z9x.cec_wake=0 && property:sys.boot_completed=1
-    write /sys/mtk_pm/wakeup_source/cec0 0
-
-# ---- 3) STR allowed by default (the v6.5 never-STR wakelock is gone).
+# ---- 2) STR allowed by default (the v6.5 never-STR wakelock is gone).
 # v6.5's lumen_always_on.rc held the kernel wakelock z9x_no_str from post-fs. Lumen OS 1.0 must not (the image
 # drops that block from overlay/v1/lumen_always_on.rc); this releases it anyway at 'on boot', so an image that
 # still carries the old block cannot keep the SoC out of STR. Kill switch, as before:
-#   setprop persist.z9x.allow_str 0  -> wake_lock again (and the app goes back to the v6.5 lamp-only
+#   setprop persist.lumen.allow_str 0  -> wake_lock again (and the app goes back to the v6.5 lamp-only
 #                                       standby with its power-off window)
-#   setprop persist.z9x.allow_str 1  -> wake_unlock (unset = allowed)
+#   setprop persist.lumen.allow_str 1  -> wake_unlock (unset = allowed)
 # 'on boot' runs after the persist properties were loaded, so the second action re-locks in that order.
 on boot
     write /sys/power/wake_unlock z9x_no_str
 
-on boot && property:persist.z9x.allow_str=0
+on boot && property:persist.lumen.allow_str=0
     write /sys/power/wake_lock z9x_no_str
 
-on property:persist.z9x.allow_str=0
+on property:persist.lumen.allow_str=0
     write /sys/power/wake_lock z9x_no_str
 
-on property:persist.z9x.allow_str=1
+on property:persist.lumen.allow_str=1
     write /sys/power/wake_unlock z9x_no_str
 
-# ---- 4) USB gadget drop before STR (device test later; app side behind persist.z9x.str_usb_drop=1,
-# default 0). The app sets sys.z9x.usb_drop=1 right before it puts Android to sleep with a USB host on
+# ---- 3) USB gadget drop before STR (device test later; app side behind persist.lumen.str_usb_drop=1,
+# default 0). The app sets sys.lumen.usb_drop=1 right before it puts Android to sleep with a USB host on
 # the cable, and 0 at SCREEN_ON. init owns sys.usb.config, so the gadget goes down / comes back through
 # the platform's own init.usb*.rc triggers (configfs: UDC unbound, adbd stopped and started again).
-on property:sys.z9x.usb_drop=1
+on property:sys.lumen.usb_drop=1
     setprop sys.usb.config none
 
-on property:sys.z9x.usb_drop=0
+on property:sys.lumen.usb_drop=0
     setprop sys.usb.config ${persist.sys.usb.config}

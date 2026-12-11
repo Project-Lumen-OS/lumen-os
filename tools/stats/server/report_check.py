@@ -2,8 +2,10 @@
 """The dump check of the report server for the Sparks board (2026-11-25: report Sparks the server can verify
 are credited without a moderator). Every stored stock dump of Lumen Installer ("Send info") is read here once, as a
 listing and three small members, never unpacked to disk: the stock files must be there (getprop, build info, the
-stock settings app as a real APK), the model and version inside must be the ones the upload claimed, the build must
-be a stock XGIMI user build and the serial inside must be the serial of the upload. The verdict goes to the Sparks API
+stock settings app as a real APK, or for a firmware the Installer's catalog knows the summary line saying the app was
+left out, settings_app_ok), the model and version inside must be the ones the upload claimed, the build must
+be a stock XGIMI user build and the serial inside must be the serial of the upload (a dump of Lumen Installer carries
+the serial taken out: then that serial must be nowhere in it, serial_matches). The verdict goes to the Sparks API
 signed with the key both servers share: {"r": report, "m": G-code, "fw": version, "sh": serial hash as Lumen
 Installer makes it, "ok": 0|1, "why": what failed, "t": time}. The Sparks side decides the rest (a new pair, the
 limits) and credits a passing report at once; a failing or missing verdict leaves the report to the moderator.
@@ -29,6 +31,11 @@ MIN_PROPS = 200                  # a real getprop of a projector has 1000+ lines
 MAX_TEXT = 4 * 1024 * 1024       # getprop or build info larger than this is not ours
 MIN_APK = 1024 * 1024            # the stock settings app, slimmed, is 15 to 25 MB
 TRIES = (0, 60, 600)             # seconds before each try to deliver a verdict
+SCRUBBED = "<serial>"            # what Lumen Installer leaves in a dump where the serial was (lumen-report Scrubber)
+SCRUB_MIN = 3                    # the Scrubber leaves values shorter than this (Scrubber.addLiteral)
+# the summary line of a dump whose stock settings app was left out on purpose (Engine.dumpCollect, Installer 1.0.10+)
+KNOWN_RE = re.compile(r"^settings app: [a-z][a-z0-9_]*(\.[a-z0-9_]+)+ \(([0-9]{1,12}) bytes, not sent: the catalog knows "
+                      r"this firmware\)$", re.M)
 
 
 def serial_hash(serial):
@@ -43,6 +50,25 @@ def props(text):
         if m:
             out[m.group(1)] = m.group(2)
     return out
+
+
+def serial_matches(p, serial, texts):
+    """True when the dump is of the projector the upload names (serial = its X-Lumen-Serial). A serial in getprop
+    (ro.serialno, ro.boot.serialno) must be that serial. Lumen Installer takes the serial out of every line of the dump
+    before it leaves the unit (StockDump.scrubber: lumen-report Scrubber.addLiteral(serial, "serial") puts SCRUBBED in
+    its place), so a dump of the Installer shows only SCRUBBED there: then the upload's serial must be in none of the
+    texts, since the Installer removed exactly that serial everywhere; a serial still there is not the one it removed.
+    A serial shorter than the Scrubber's SCRUB_MIN is never removed as a value, so it cannot be shown either way."""
+    s = (serial or "").strip()
+    unit = [v.strip() for v in (p.get("ro.serialno", ""), p.get("ro.boot.serialno", "")) if v.strip()]
+    if not unit:
+        return False
+    raw = [v for v in unit if v != SCRUBBED]
+    if any(v != s for v in raw):
+        return False
+    if len(raw) == len(unit):
+        return True
+    return len(s) >= SCRUB_MIN and not any(s in t for t in texts)
 
 
 def _text(z, name):
@@ -64,6 +90,22 @@ def _real_apk(z, info):
     return "AndroidManifest.xml" in names and "classes.dex" in names
 
 
+def settings_app_ok(z, apks, names):
+    """The stock settings app is in the dump as a real APK (the largest one), or the dump says why it is not: Lumen
+    Installer 1.0.10 and newer send it only for a firmware its signed catalog does not know (Engine.dumpCollect: the
+    base already has the files of a known one, the same on every unit of that firmware), and then its summary names the
+    app with the size of the APK it found on the unit. Before this every dump of a known firmware failed here."""
+    if apks and _real_apk(z, apks[0]):
+        return True
+    if apks or "summary.txt" not in names:
+        return False
+    try:
+        m = KNOWN_RE.search(_text(z, "summary.txt"))
+    except ValueError:
+        return False
+    return m is not None and int(m.group(2)) >= MIN_APK
+
+
 def check(zip_path, model, version, serial):
     """-> (fails list, G-code read from the dump or "", version read from the dump or ""). model and version are what
     the upload claimed (lower case header form), serial the upload's X-Lumen-Serial."""
@@ -78,7 +120,8 @@ def check(zip_path, model, version, serial):
         if missing:
             return ["no " + ", ".join(missing)], "", ""
         try:
-            p, build = props(_text(z, "app/getprop.txt")), _text(z, "app/build.txt")
+            gp_text, build = _text(z, "app/getprop.txt"), _text(z, "app/build.txt")
+            p = props(gp_text)
         except ValueError as e:
             return [str(e)], "", ""
         g, inc = p.get("ro.boot.xgimi.modelname", ""), p.get("ro.build.version.incremental", "")
@@ -100,15 +143,14 @@ def check(zip_path, model, version, serial):
             fails.append("not a user build")
         if any(k.startswith("ro.lumen.") for k in p):
             fails.append("Lumen OS, not stock")
-        unit = p.get("ro.serialno") or p.get("ro.boot.serialno") or ""
-        if not serial or unit.strip() != serial.strip():
+        if not serial_matches(p, serial, (gp_text, build)):
             fails.append("serial differs")
         device = [l.split(" ", 1)[1].strip() for l in build.splitlines() if l.startswith("DEVICE ")]
         if device != [p.get("ro.product.device", "")]:
             fails.append("build info differs")
         apks = sorted((i for i in z.infolist() if i.filename.startswith("apk/") and i.filename.endswith(".apk")),
                       key=lambda i: -i.file_size)
-        if not apks or not _real_apk(z, apks[0]):
+        if not settings_app_ok(z, apks, names):
             fails.append("no stock settings app")
     return fails, g if GCODE_RE.match(g) else "", inc.lower() if FW_RE.match(inc.lower()) else ""
 

@@ -71,20 +71,20 @@ M = [  # (name, file, old, new)
     ("rc_trigger_unchecked", GM, "    if len(at) != 1 or text[at[0] + 1:at[0] + 2] != [RC_LINES[0]]:", "    if False:"),
     ("rc_trigger_any_command", GM, " or text[at[0] + 1:at[0] + 2] != [RC_LINES[0]]:", ":"),
     ("rc_trigger_twice_ok", GM, "    if len(at) != 1 or ", "    if not at or "),
-    ("signal_old_name", GM, 'SIGNAL = "sys.lumen.gapps"', 'SIGNAL = "sys.z9x.gapps"'),
-    ("reader_no_signal", "release/ota/image/z9x_gapps.sh", '  setprop sys.lumen.gapps "$sv"\n', ""),
-    ("x50_keeps_base_reader", X50, "!image\tplace\tz9x_gapps.sh\t{sys}/etc/z9x/z9x_gapps.sh\t0755\t0\t0\t{LABEL}\n", ""),
-    ("x50_verify_base_reader", "devices/g0111/image/verify.tsv", "*\treplace\tsystem/etc/z9x/z9x_gapps.sh\tz9x_gapps.sh\n", ""),
-    ("titan_reader_not_staged", layered.vendor_path(G, "lines/titan/titan.build.conf"), " release/ota/image/z9x_gapps.sh ", " "),
-    ("rs20_no_reader", RS20, "!image\tplace\tz9x_gapps.sh\t{sys}/etc/z9x/z9x_gapps.sh\t0755\t0\t0\t{LABEL}\n", ""),
-    ("hb_no_reader", HB, "lumen\tinstall\t0755\tz9x_gapps.sh\t{sys}/etc/z9x/z9x_gapps.sh\n", ""),
+    ("signal_old_name", GM, 'SIGNAL = "sys.lumen.gapps"', 'SIGNAL = "sys.lumen.gapps_addon"'),
+    ("reader_no_signal", "release/ota/image/lumen_gapps_addon.sh", '  setprop sys.lumen.gapps "$sv"\n', ""),
+    ("x50_keeps_base_reader", X50, "!image\tplace\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\t0755\t0\t0\t{LABEL}\n", ""),
+    ("x50_verify_base_reader", "devices/g0111/image/verify.tsv", "*\treplace\tsystem/etc/lumen/lumen_gapps_addon.sh\tlumen_gapps_addon.sh\n", ""),
+    ("titan_reader_not_staged", layered.vendor_path(G, "lines/titan/titan.build.conf"), " release/ota/image/lumen_gapps_addon.sh ", " "),
+    ("rs20_no_reader", RS20, "!image\tplace\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\t0755\t0\t0\t{LABEL}\n", ""),
+    ("hb_no_reader", HB, "lumen\tinstall\t0755\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\n", ""),
     # the one way out (build.conf gmsprops_off=<a written reason>)
     ("optout_no_words", BU, "    if len(reason.split()) < GMSPROPS_OFF_WORDS:", "    if False:"),
     ("optout_with_step", BU, "    if places:\n        return", "    if False:\n        return"),
     ("optout_ignored", BU, "    elif gms and not any(gms) and not d.raw.get(GMSPROPS_OFF):", "    elif gms and not any(gms):"),
     ("optout_unchecked", BU, '    off = gmsprops_off_problem(d.raw.get(GMSPROPS_OFF, ""), any(gms))', "    off = None"),
     ("optout_key_unknown", "tools/build/recipe.py", ' gmsprops_off").split()', '").split()'),
-    ("rs30_reader", RS30, "*\tgmsprops\tarm32\t{sys}\n", "*\tgmsprops\tarm32\t{sys}\n*\tplace\tz9x_gapps.sh\t{sys}/etc/z9x/z9x_gapps.sh\t0755\t0\t0\t{LABEL}\n"),
+    ("rs30_reader", RS30, "*\tgmsprops\tarm32\t{sys}\n", "*\tgmsprops\tarm32\t{sys}\n*\tplace\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\t0755\t0\t0\t{LABEL}\n"),
 ]
 
 
