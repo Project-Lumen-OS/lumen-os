@@ -187,12 +187,7 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live, Pr
             FeatureId.LAMP_OFF,
             FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
             FeatureId.PICTURE_SETTINGS, FeatureId.POWER_ON_AC,
-            FeatureId.PICTURE_CUSTOM_NEW, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE,
-            // Full frame to black (beta): every MT9681 line has the stock frame capture service (X50BlackFrame); the row
-            // shows while its Store module org.lumen.module.blackframe is installed (available)
-            FeatureId.PICTURE_BLACK_FRAME,
-            // Dynamic laser (beta): the same frame capture and DisplayManager 116 of every MT9681 line (X50DynamicLight)
-            FeatureId.PICTURE_DYNAMIC_LIGHT};
+            FeatureId.PICTURE_CUSTOM_NEW, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE};
 
     /**
      * The features of this model: {@link #BASE}, plus the light rows its stock has ({@link StockLight}, none on a model
@@ -401,15 +396,6 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live, Pr
     }
 
     @Override public Set<FeatureId> implemented() { return features; }
-
-    /**
-     * Dynamic laser (beta) and Full frame to black (beta): a row only while its Lumen Store module is installed
-     * (X50DynamicLight.served, X50BlackFrame.served).
-     */
-    @Override public boolean available(FeatureId f) {
-        if (f == FeatureId.PICTURE_BLACK_FRAME) return X50BlackFrame.served();
-        return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();
-    }
 
     @Override public boolean ready() { return hal != null && hdmi != null; }
 

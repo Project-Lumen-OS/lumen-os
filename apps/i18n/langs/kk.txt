@@ -722,6 +722,7 @@ lumen_auto_short=Авто
 lumen_autofocus_after_moving=Жылжытқаннан кейін автофокус
 lumen_autofocus_at_power_on=Қосқанда автофокус
 lumen_autofocus_now=Қазір автофокус
+lumen_af_in_progress=Автофокустау орындалуда
 lumen_back=Артқа
 lumen_backup_of_the_menus_and=Мәзір мен басты экранның сақтық көшірмесі
 lumen_bass=Бас
@@ -1224,6 +1225,7 @@ store_state_installed=Орнатылған, нұсқасы %1$s
 store_state_update=%1$s нұсқасына жаңарту
 store_state_available=Нұсқасы %1$s
 store_state_refused=Бұл атауды басқа қолданба алған, оған тиіспейміз
+store_state_needs_os=Lumen OS %1$s немесе жаңасы қажет
 store_state_downloading=Жүктелуде, %1$d%%
 store_state_installing=Орнатылуда…
 store_state_removing=Жойылуда…
@@ -1235,6 +1237,8 @@ store_action_check=Жаңартуларды тексеру
 store_by=Авторы: %1$s
 store_required=Бұл проекторға қажет
 store_built_in=Жүйемен бірге келеді
+store_keep_built_in=Жүйемен бірге келеді, сондықтан оны жою мүмкін емес
+store_keep_required=Бұл проекторға қажет, сондықтан оны жою мүмкін емес
 
 @projector/strings_video.xml
 video_tip_title=Экранды баптаңыз

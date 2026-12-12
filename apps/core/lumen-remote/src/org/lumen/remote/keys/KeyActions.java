@@ -25,7 +25,7 @@ import java.util.Set;
  * the app's {@link More}: listed after the table's, saved as do:&lt;their own prefix&gt;, run by it.
  */
 public final class KeyActions {
-    static final String PREFIX = "do:";
+    public static final String PREFIX = "do:";
     /** The signal panel's action id (key_actions.tsv), any remote key the user assigns it. */
     static final String SIGNAL = "signal";
 
@@ -50,19 +50,28 @@ public final class KeyActions {
         void run(Context c, String value);
     }
 
-    private static volatile More more;
+    private static final java.util.List<More> MORE = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private KeyActions() {}
 
-    /** The app's run-time actions (lumen-menu ProKeys.install), null = none. */
+    /** The app's run-time actions (lumen-menu ProKeys.install), null = none: the only source from now on. */
     public static void setMore(More m) {
-        more = m;
+        MORE.clear();
+        if (m != null) MORE.add(m);
+    }
+
+    /** One more source of run-time actions (lumen-menu AddOnRows: the rows of Store modules); listed after the others. */
+    public static void addMore(More m) {
+        if (m == null) return;
+        for (More x : MORE) if (x.prefix().equals(m.prefix())) MORE.remove(x);
+        MORE.add(m);
     }
 
     /** The module that owns {@code value} (do:&lt;its prefix&gt;...), else null. */
     private static More moreOf(String value) {
-        More m = more;
-        return m != null && value != null && value.startsWith(PREFIX + m.prefix()) ? m : null;
+        if (value == null) return null;
+        for (More m : MORE) if (value.startsWith(PREFIX + m.prefix())) return m;
+        return null;
     }
 
     /** A saved action of the table or of the app's run-time actions. */
@@ -101,8 +110,7 @@ public final class KeyActions {
             if (KeyTable.ACTION_FEATURE[i] != null && !features.contains(KeyTable.ACTION_FEATURE[i])) continue;
             out.add(new KeyApp(PREFIX + KeyTable.ACTION_IDS[i], KeyNames.action(c, i)));
         }
-        More m = more;
-        if (m != null) {
+        for (More m : MORE) {
             try {
                 out.addAll(m.list(c));
             } catch (Throwable t) {

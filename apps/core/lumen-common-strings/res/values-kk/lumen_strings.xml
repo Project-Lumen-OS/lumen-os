@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Жылжытқаннан кейін автофокус</string>
     <string name="lumen_autofocus_at_power_on">Қосқанда автофокус</string>
     <string name="lumen_autofocus_now">Қазір автофокус</string>
+    <string name="lumen_af_in_progress">Автофокустау орындалуда</string>
     <string name="lumen_back">Артқа</string>
     <string name="lumen_backup_of_the_menus_and">Мәзір мен басты экранның сақтық көшірмесі</string>
     <string name="lumen_bass">Бас</string>

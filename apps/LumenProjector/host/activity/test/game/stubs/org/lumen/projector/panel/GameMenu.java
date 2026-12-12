@@ -40,6 +40,7 @@ final class GameMenu {
 
         default int hdmiPorts() { return 2; }
         default void shift(int op, int port, int top, Consumer<int[]> cb) { cb.accept(null); }
+        default Boolean vrrTopSpeed() { return null; }
     }
 
     interface ApplyResult {

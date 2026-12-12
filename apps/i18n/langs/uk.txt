@@ -724,6 +724,7 @@ lumen_auto_short=Авто
 lumen_autofocus_after_moving=Автофокус після переміщення
 lumen_autofocus_at_power_on=Автофокус під час увімкнення
 lumen_autofocus_now=Автофокус зараз
+lumen_af_in_progress=Виконується автофокусування
 lumen_back=Назад
 lumen_backup_of_the_menus_and=Резервна копія меню та головного екрана
 lumen_bass=Бас
@@ -1226,6 +1227,7 @@ store_state_installed=Встановлено, версія %1$s
 store_state_update=Оновити до %1$s
 store_state_available=Версія %1$s
 store_state_refused=Це ім’я зайняте іншим застосунком, його не чіпаємо
+store_state_needs_os=Потрібна Lumen OS %1$s або новіша
 store_state_downloading=Завантаження, %1$d%%
 store_state_installing=Встановлюємо…
 store_state_removing=Видаляємо…
@@ -1237,6 +1239,8 @@ store_action_check=Перевірити оновлення
 store_by=Автор: %1$s
 store_required=Потрібен цьому проєктору
 store_built_in=Входить до системи
+store_keep_built_in=Входить до системи, тому його не можна видалити
+store_keep_required=Потрібен цьому проєктору, тому його не можна видалити
 
 @projector/strings_video.xml
 video_tip_title=Налаштуйте екран

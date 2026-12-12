@@ -40,6 +40,13 @@ public final class QuickLayout {
 
     public boolean has(String id) { return indexOf(id) >= 0; }
 
+    /** The menu without the items whose id starts with {@code prefix} (the rows of a removed Store module), else this. */
+    public QuickLayout without(String prefix) {
+        List<Placement> kept = new java.util.ArrayList<>();
+        for (Placement p : items) if (!p.id.startsWith(prefix)) kept.add(p);
+        return kept.size() == items.size() ? this : with(kept);
+    }
+
     /** The placement of {@code id}, or null. */
     public Placement get(String id) {
         int i = indexOf(id);

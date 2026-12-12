@@ -29,9 +29,43 @@ final class StoreView {
         boolean running() { return kind != Kind.FAILED; }
     }
 
-    enum Line { INSTALLED, UPDATE, AVAILABLE, REFUSED, DOWNLOADING, INSTALLING, REMOVING, FAILED }
+    /** NEEDS_OS: greyed, "Needs Lumen OS x or newer" (the version in {@link Item#version}). */
+    enum Line { INSTALLED, UPDATE, AVAILABLE, REFUSED, DOWNLOADING, INSTALLING, REMOVING, FAILED, NEEDS_OS }
 
-    enum Action { INSTALL, UPDATE, REMOVE, BACK }
+    /** KEPT: not a button, the line that says why the module stays (Access.Kept). */
+    enum Action { INSTALL, UPDATE, REMOVE, KEPT, BACK }
+
+    /** Where {@link #fill} puts the list: a section title, then one row per module. */
+    interface Page<V> {
+        void section(boolean installed);
+
+        V item(Item i);
+    }
+
+    /**
+     * The list on {@code page}: the installed section and every installed module, then the available section and every
+     * available one, in catalog order. Returns the first row (the focus), null when the list is empty. Every row is
+     * added: Lumen 1.0.10-beta32 added only the first installed one (a conditional expression around the add), so the
+     * Store showed AirPlay and nothing else.
+     */
+    static <V> V fill(StoreView v, Page<V> page) {
+        V first = null;
+        if (!v.installed.isEmpty()) {
+            page.section(true);
+            for (Item i : v.installed) {
+                V r = page.item(i);
+                if (first == null) first = r;
+            }
+        }
+        if (!v.available.isEmpty()) {
+            page.section(false);
+            for (Item i : v.available) {
+                V r = page.item(i);
+                if (first == null) first = r;
+            }
+        }
+        return first;
+    }
 
     /** One row of the list. */
     static final class Item {
@@ -80,10 +114,11 @@ final class StoreView {
                     case UPDATE: it = new Item(o, Line.UPDATE, o.build.versionName, 0); break;
                     case INSTALL: it = new Item(o, Line.AVAILABLE, o.build.versionName, 0); break;
                     case REFUSED: it = new Item(o, Line.REFUSED, "", 0); break;
+                    case NEEDS_OS: it = new Item(o, Line.NEEDS_OS, o.build.minOs, 0); break;
                     default: it = new Item(o, Line.INSTALLED, have, 0); break;
                 }
             }
-            (o.state == Access.State.INSTALL ? av : in).add(it);
+            (o.state == Access.State.INSTALL || o.state == Access.State.NEEDS_OS ? av : in).add(it);
         }
         return new StoreView(in, av);
     }
@@ -96,6 +131,8 @@ final class StoreView {
             if (it.offer.state == Access.State.INSTALL) a.add(Action.INSTALL);
             if (it.offer.state == Access.State.UPDATE) a.add(Action.UPDATE);
             if (it.offer.removable && it.offer.state != Access.State.REFUSED) a.add(Action.REMOVE);
+            boolean installed = it.offer.state == Access.State.INSTALLED || it.offer.state == Access.State.UPDATE;
+            if (installed && !it.offer.removable && it.offer.kept != Access.Kept.NONE) a.add(Action.KEPT);
         }
         a.add(Action.BACK);
         return a;

@@ -1,3 +1,6 @@
 # ClipGuard (apps/modules/clipguard): its row on the Picture page opens the module's own screen (grammar:
-# apps/core/lumen-module-api ModuleRows; the menu shows it while the module is installed)
+# apps/core/lumen-module-api ModuleRows; the menu shows it while the module is installed, the user may put it on the
+# quick menu)
 row	picture	clipguard	screen	clipguard_row	.SettingsActivity
+summary	clipguard	clipguard_help
+pin	clipguard	quick

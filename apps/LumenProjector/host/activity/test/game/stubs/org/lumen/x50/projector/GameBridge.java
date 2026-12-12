@@ -16,4 +16,6 @@ public final class GameBridge {
     public static void later(String what, Job<?> j, long ms) { throw new IllegalStateException("host"); }
 
     public static int activePort() { throw new IllegalStateException("host"); }
+
+    public static Boolean vrrTopSpeed() { throw new IllegalStateException("host"); }
 }

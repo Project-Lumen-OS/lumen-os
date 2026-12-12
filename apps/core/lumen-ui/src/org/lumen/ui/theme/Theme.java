@@ -1039,6 +1039,11 @@ public final class Theme {
         public static final TextStyle VIDEO_TIP = new TextStyle(Type.T32, Weight.BOLD);
         /** The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): its name. (26 px, bold 700) */
         public static final TextStyle VIDEO_LOGO = new TextStyle(Type.T26, Weight.BOLD);
+        /**
+         * The stock autofocus tips (AutoFocusingTipsDialog, focus event 336): the text on the blue pill over the
+         * picture. (32 px, medium 500)
+         */
+        public static final TextStyle AF_TIPS = new TextStyle(Type.T32, Weight.MEDIUM);
         /** The stock XGIMI panel header (bold). (24 px, bold 700) */
         public static final TextStyle XGIMI_HEADER = new TextStyle(Type.T24, Weight.BOLD);
         /** The stock XGIMI notifier text. (24 px, regular 400) */

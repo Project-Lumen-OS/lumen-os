@@ -20,7 +20,7 @@ public final class CoreProtocol {
      * kill switch), the light under Core's per-model limits, frame statistics, module settings and events. Level 3:
      * {@link #CAP_HDMI_AUDIO} (multichannel PCM in the HDMI inputs' EDID while eARC carries it).
      */
-    public static final int API = 3;
+    public static final int API = 4;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -70,8 +70,11 @@ public final class CoreProtocol {
     public static final String CAP_FRAMES = "frames";
     /** dble.off / back: the vendor's dynamic black off at runtime as a lease (the stored choice never changes). */
     public static final String CAP_DBLE = "dble";
-    /** served.value {@link #KEY_ID}: the value of a row a module serves, as the family last set it (the preset). */
-    public static final String CAP_SERVED = "served";
+    /**
+     * rows.value {@link #KEY_ID} (level 4): the value of one of the caller's own menu rows (ModuleRows), as the user set
+     * it or its default; every change is also an event {@link #EV_FEATURE} "PACKAGE/ID=VALUE".
+     */
+    public static final String CAP_ROWS = "rows";
     /** signal.info: the input signal now (source, resolution, refresh, HDR type, 3D). */
     public static final String CAP_SIGNAL = "signal";
     /** sensors.read: temperatures and fans the family reads. */
@@ -203,15 +206,12 @@ public final class CoreProtocol {
     // ---- the module side
     /** A module's menu rows, an asset of its APK (ModuleRows grammar). */
     public static final String ROWS_ASSET = "lumen_module/rows.tsv";
-    /** Authority suffix of a module's row provider: {@code <package>.lumen_module}. */
-    public static final String PROVIDER_SUFFIX = ".lumen_module";
-    /** ContentProvider.call methods of the row provider: arg = the row id, extras {@link #KEY_VALUE} for set. */
-    public static final String METHOD_GET = "get";
-    public static final String METHOD_SET = "set";
+    /** The key of a row's value in the module's settings store in Core (settings.get "row.ID" reads it too). */
+    public static final String ROW_KEY_PREFIX = "row.";
 
-    /** The row provider authority of a module package. */
-    public static String authority(String pkg) {
-        return pkg + PROVIDER_SUFFIX;
+    /** The settings key of row {@code id}'s value. */
+    public static String rowKey(String id) {
+        return ROW_KEY_PREFIX + id;
     }
 
     /** True when {@code op} names a family capability ("light.set"): its part before the separator. */

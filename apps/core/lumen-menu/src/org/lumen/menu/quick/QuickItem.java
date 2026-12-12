@@ -26,6 +26,14 @@ public final class QuickItem {
         this.section = section;
     }
 
+    /**
+     * A menu row of a Store module (lumen-menu AddOnRows, key PACKAGE/ID): listed under the category of its page (or
+     * General), with the looks of its kind.
+     */
+    public static QuickItem addOn(String key, ItemKind kind, String section) {
+        return new QuickItem(key, kind, section, section);
+    }
+
     /** The looks of its kind; a developer tool never a circle of the open top row (2026-11-19). */
     public List<Presentation> allowed() {
         List<Presentation> all = Presentations.of(kind);

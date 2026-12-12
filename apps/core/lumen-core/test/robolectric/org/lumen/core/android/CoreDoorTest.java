@@ -147,7 +147,7 @@ public final class CoreDoorTest {
         assertThat(r.getInt(CoreProtocol.KEY_API)).isEqualTo(CoreProtocol.API);
         assertThat(r.getString(CoreProtocol.KEY_SERIAL_SHA256)).isNotNull();
         assertThat(r.getStringArray(CoreProtocol.KEY_CAPABILITIES)).asList()
-                .containsExactly("events", "light", "served", "session", "settings").inOrder();
+                .containsExactly("events", "light", "rows", "session", "settings").inOrder();
         Bundle open = new Bundle();
         open.putBinder(CoreProtocol.KEY_TOKEN, new android.os.Binder());   // the session's death token crosses the door
         assertThat(CoreClient.ok(CoreClient.call(app, CoreProtocol.CAP_SESSION + ".open", open))).isTrue();
@@ -228,7 +228,9 @@ public final class CoreDoorTest {
     @Test
     public void scanFindsNoModuleWithoutTrustedCerts() {
         assertThat(ModuleScan.scan(app, Collections.emptySet())).isEmpty();
-        // a module-signed package without a rows asset shows nothing
-        assertThat(ModuleScan.scan(app, Signers.set(Collections.singletonList(Signers.sha256Hex(moduleCert))))).isEmpty();
+        // a module-signed package without a rows asset is an installed module (its settings stay) that shows no row
+        for (ModuleScan.Module m : ModuleScan.scan(app, Signers.set(Collections.singletonList(Signers.sha256Hex(moduleCert))))) {
+            assertThat(m.rows.rows()).isEmpty();
+        }
     }
 }

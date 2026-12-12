@@ -74,8 +74,12 @@ a = re.findall(r'"(\w+)"', p)
 b = [names.get(x.strip(), '?') for x in g.split(',')]
 sys.exit(0 if a == b else 1)
 EOF
-# rs30-menu: the profile's VRR rule (game_menu.vrr_top_speed) reaches GmModel, and its refusal has its own text
-has "$GM" 'GmModel.setVrrTopSpeed(p.gameVrrTopSpeed());' "GameMenu: the profile's VRR rule is not installed"
+# rs30-menu: the VRR rule reaches GmModel (the unit's own stock value where the device's io reads it, else the profile's
+# game_menu.vrr_top_speed), and its refusal has its own text
+has "$GM" 'GmModel.setVrrTopSpeed(vrrTopSpeed(io, p.gameVrrTopSpeed()));' "GameMenu: the VRR rule is not installed"
+has "$GM" '            unit = io.vrrTopSpeed();' "GameMenu: the unit's own VRR rule is never asked"
+has "$GM" '        boolean on = GmModel.vrrRule(unit, profile);' "GameMenu: the VRR rule does not prefer the unit's own value"
+has "$GM" '        default Boolean vrrTopSpeed() { return null; }' "GameMenu.Io: a device without its own VRR rule gives none"
 has "$SRC/panel/GmController.java" 'case GmModel.R_VRR_SPEED: return app.getString(R.string.lumen_gm_rule_vrr_speed);' "GmController: no text for the VRR speed rule"
 has "$SRC/panel/GmController.java" 'case GmModel.R_HDR_SIGNAL: return app.getString(R.string.lumen_gm_rule_hdr_signal);' "GmController: no text for the HDR signal rule"
 # the Z9X wiring (its KeyReceiver, App, Z9xGameIo and IGmpf2 client) only on the Z9X; other devices check their own

@@ -204,7 +204,7 @@ pub	absent	{sys}/etc/init/lumen_ota.rc
 pub	absent	{sys}/etc/init/lumen_ota_v1.rc
 pub	absent	{sys}/etc/lumen/lumen_ota_v1.sh
 pub	absent	{sys}/app/LumenUpdater
-pub	only	{sys}/etc/lumen	lumen_dsu_install.sh
+pub	only	{sys}/etc/lumen	blobs.conf	blobs_allow.txt	gapps	gapps_allow.txt	lumen_blobs.sh	lumen_dsu_install.sh	lumen_gapps_addon.sh
 pub	run_root	otacerts_base.py	{sys}/etc/security/otacerts.zip	{in}/otacerts.zip
 pub	mkdir	0755	{sys}/etc/lumen	{sys}/app/LumenUpdater
 pub	install	0755	lumen_ota.sh	{sys}/etc/lumen/lumen_ota.sh
@@ -250,7 +250,7 @@ lumen	install	0755	lumen_report.sh	{sys}/etc/lumen/lumen_report.sh
 # the move of a unit's saved state from the names of images before the round 2 rename (tools/build/build.py MIGRATE)
 lumen	need	lumen_migrate.rc	lumen_migrate.sh	lumen_legacy_names.tsv
 lumen	sh_n	lumen_migrate.sh
-lumen	line	lumen_migrate.rc	exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_migrate.sh
+lumen	line	lumen_migrate.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_migrate.sh
 lumen	install	0644	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc
 lumen	install	0755	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh
 lumen	install	0644	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv

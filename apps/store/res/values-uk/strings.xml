@@ -19,6 +19,7 @@
     <string name="store_state_update">Оновити до %1$s</string>
     <string name="store_state_available">Версія %1$s</string>
     <string name="store_state_refused">Це ім’я зайняте іншим застосунком, його не чіпаємо</string>
+    <string name="store_state_needs_os">Потрібна Lumen OS %1$s або новіша</string>
     <string name="store_state_downloading">Завантаження, %1$d%%</string>
     <string name="store_state_installing">Встановлюємо…</string>
     <string name="store_state_removing">Видаляємо…</string>
@@ -30,4 +31,6 @@
     <string name="store_by">Автор: %1$s</string>
     <string name="store_required">Потрібен цьому проєктору</string>
     <string name="store_built_in">Входить до системи</string>
+    <string name="store_keep_built_in">Входить до системи, тому його не можна видалити</string>
+    <string name="store_keep_required">Потрібен цьому проєктору, тому його не можна видалити</string>
 </resources>

@@ -587,8 +587,15 @@ class PinRun:
         return self.c
 
     def build(self, tree, src, out, vc, vn, key, bdir):
+        # under umask 022: a pin commit's own APK step (before build-logic ApkBuilder fixEntry) stored classes.dex with
+        # the mode the umask left, and the Mac's 022 built every accepted pin; a build host's 002 gave 0664 and other
+        # bytes, so an old commit rebuilds its pin on a host only under the Mac's umask (HEAD's step fixes the mode)
         env = dict(os.environ, BUILD_DIR=bdir, VERSION_CODE=vc, VERSION_NAME=vn, TMDB_KEY_FILE=key)
-        r = self.sh(["sh", "apps/build_apk.sh", src, out], cwd=tree, env=env)
+        old = os.umask(0o022)
+        try:
+            r = self.sh(["sh", "apps/build_apk.sh", src, out], cwd=tree, env=env)
+        finally:
+            os.umask(old)
         open(out + ".log", "w").write(r.stdout + r.stderr)
         return r.returncode == 0 and os.path.isfile(out)
 

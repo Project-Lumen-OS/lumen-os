@@ -5,65 +5,119 @@ import static com.google.common.truth.Truth.assertThat;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.ModuleRows;
 
-/** ModuleMenuPlan: each module build registered once, rows of a removed build hide, one module per served feature. */
+/**
+ * ModuleMenuPlan and ModuleRowValues (2026-12-12: a module adds its own rows, installed = on, uninstall removes
+ * rows, places and settings): each build registered once, an update registers the new build's rows, a removed module
+ * is reported once (also one removed while the app was not running), the values with their defaults, the run binding
+ * (a run row on and Android awake), and a removed module's values dropped.
+ */
 public final class ModuleMenuPlanTest {
-    private static ModuleMenuPlan.Entry e(String pkg, long vc, String rows) throws Exception {
+    static ModuleMenuPlan.Entry e(String pkg, long vc, String rows) throws Exception {
         return new ModuleMenuPlan.Entry(pkg, vc, ModuleRows.parse(rows));
     }
 
-    @Test
-    public void registersEachBuildOnce() throws Exception {
-        ModuleMenuPlan p = new ModuleMenuPlan();
-        ModuleMenuPlan.Entry a = e("org.lumen.module.a", 1, "row picture x toggle lumen_x\n");
-        ModuleMenuPlan.Result r1 = p.update(Collections.singletonList(a));
-        assertThat(r1.added).containsExactly(a);
-        assertThat(p.live("org.lumen.module.a@1")).isTrue();
-        ModuleMenuPlan.Result r2 = p.update(Collections.singletonList(e("org.lumen.module.a", 1, "row picture x toggle lumen_x\n")));
-        assertThat(r2.added).isEmpty();                        // the same build again: nothing new
-        ModuleMenuPlan.Entry a2 = e("org.lumen.module.a", 2, "row picture x toggle lumen_x\n");
-        ModuleMenuPlan.Result r3 = p.update(Collections.singletonList(a2));
-        assertThat(r3.added).containsExactly(a2);              // an update: its rows come in, the old build hides
-        assertThat(p.live("org.lumen.module.a@1")).isFalse();
-        assertThat(p.live("org.lumen.module.a@2")).isTrue();
-        p.update(Collections.emptyList());                    // removed
-        assertThat(p.live("org.lumen.module.a@2")).isFalse();
-        assertThat(p.update(Collections.singletonList(a2)).added).isEmpty();   // back again: its rows are still there
-        assertThat(p.live("org.lumen.module.a@2")).isTrue();
+    static final String FFTB = "row picture black_frame toggle t\ndefault black_frame on\npin black_frame quick keys\nrun black_frame\n";
+    static final String DL = "row picture dynamic_light choice t off=a subtle=b balanced=c\ndefault dynamic_light balanced\nrun dynamic_light\n";
+    static final String SCREEN = "row picture clipguard screen t .SettingsActivity\npin clipguard quick\n";
+
+    /** Core's module settings store in memory. */
+    static final class Store implements ModuleSettings.Store {
+        final Map<String, Map<String, String>> m = new HashMap<>();
+
+        @Override public Map<String, String> all(String pkg) { return new HashMap<>(m.getOrDefault(pkg, Collections.emptyMap())); }
+
+        @Override public boolean put(String pkg, String key, String value) {
+            m.computeIfAbsent(pkg, k -> new HashMap<>()).put(key, value);
+            return true;
+        }
+
+        @Override public boolean remove(String pkg, String key) {
+            Map<String, String> s = m.get(pkg);
+            return s != null && s.remove(key) != null;
+        }
     }
 
     @Test
-    public void aModuleWithoutRowsRegistersNothing() throws Exception {
-        ModuleMenuPlan p = new ModuleMenuPlan();
-        ModuleMenuPlan.Result r = p.update(Collections.singletonList(e("org.lumen.module.s", 3, "serves picture.dynamic_light\n")));
-        assertThat(r.added).isEmpty();
-        assertThat(r.served).containsExactly("picture.dynamic_light", "org.lumen.module.s");
-        assertThat(p.live("org.lumen.module.s@3")).isTrue();
+    public void addedOnceReplacedByItsNewBuildRemovedOnce() throws Exception {
+        ModuleMenuPlan p = new ModuleMenuPlan(null);
+        ModuleMenuPlan.Result r = p.update(Arrays.asList(e("org.lumen.module.b", 1, FFTB), e("org.lumen.module.c", 1, SCREEN)));
+        assertThat(r.added).hasSize(2);
+        assertThat(r.removed).isEmpty();
+        assertThat(p.live("org.lumen.module.b@1")).isTrue();
+        assertThat(p.update(Arrays.asList(e("org.lumen.module.b", 1, FFTB), e("org.lumen.module.c", 1, SCREEN))).added).isEmpty();
+        r = p.update(Arrays.asList(e("org.lumen.module.b", 2, FFTB), e("org.lumen.module.c", 1, SCREEN)));   // replaced
+        assertThat(r.added).hasSize(1);
+        assertThat(r.added.get(0).build).isEqualTo("org.lumen.module.b@2");
+        assertThat(r.removed).isEmpty();                                 // an update keeps values, places and keys
+        assertThat(p.live("org.lumen.module.b@1")).isFalse();            // the old build's rows hide
+        assertThat(p.live("org.lumen.module.b@2")).isTrue();
+        r = p.update(Collections.singletonList(e("org.lumen.module.c", 1, SCREEN)));     // removed
+        assertThat(r.removed).containsExactly("org.lumen.module.b");
+        assertThat(p.live("org.lumen.module.b@2")).isFalse();
+        assertThat(p.row("org.lumen.module.b/black_frame")).isNull();
+        assertThat(p.update(Collections.singletonList(e("org.lumen.module.c", 1, SCREEN))).removed).isEmpty();   // once
+        assertThat(p.known()).containsExactly("org.lumen.module.c");
     }
 
     @Test
-    public void firstPackageServesAFeature() throws Exception {
-        ModuleMenuPlan p = new ModuleMenuPlan();
-        List<ModuleMenuPlan.Entry> l = Arrays.asList(e("org.lumen.module.z", 1, "serves picture.x\n"),
-                e("org.lumen.module.b", 1, "serves picture.x\nserves picture.y\n"));
-        ModuleMenuPlan.Result r = p.update(l);
-        assertThat(r.served).containsExactly("picture.x", "org.lumen.module.b", "picture.y", "org.lumen.module.b").inOrder();
-        assertThat(r.conflicts).containsExactly("picture.x: org.lumen.module.z ignored, served by org.lumen.module.b");
+    public void aModuleRemovedWhileTheAppDidNotRunIsSeenAtTheNextStart() throws Exception {
+        ModuleMenuPlan p = new ModuleMenuPlan(Arrays.asList("org.lumen.module.b", "org.lumen.module.c"));
+        ModuleMenuPlan.Result r = p.update(Collections.singletonList(e("org.lumen.module.c", 1, SCREEN)));
+        assertThat(r.removed).containsExactly("org.lumen.module.b");
     }
 
     @Test
-    public void rowsBySectionInFirstRowOrder() throws Exception {
-        ModuleMenuPlan.Entry x = e("org.lumen.module.a", 1,
-                "row sound a toggle lumen_a\nrow picture b toggle lumen_b\nrow sound c toggle lumen_c\n");
-        Map<String, List<ModuleRows.Row>> m = ModuleMenuPlan.bySection(x);
-        assertThat(m.keySet()).containsExactly("sound", "picture").inOrder();
-        assertThat(m.get("sound")).hasSize(2);
-        assertThat(m.get("sound").get(1).id).isEqualTo("c");
-        assertThat(x.build).isEqualTo("org.lumen.module.a@1");
+    public void aModuleWithABadFileIsStillInstalled() throws Exception {
+        ModuleMenuPlan p = new ModuleMenuPlan(Collections.singletonList("org.lumen.module.b"));
+        ModuleMenuPlan.Result r = p.update(Collections.singletonList(
+                new ModuleMenuPlan.Entry("org.lumen.module.b", 3, ModuleRows.none())));
+        assertThat(r.removed).isEmpty();                                 // its settings stay
+        assertThat(r.added).isEmpty();                                   // no rows to show
+    }
+
+    @Test
+    public void runBindingFollowsTheRunRowAndTheSleep() throws Exception {
+        Store store = new Store();
+        ModuleMenuPlan p = new ModuleMenuPlan(null);
+        p.update(Arrays.asList(e("org.lumen.module.b", 1, FFTB), e("org.lumen.module.d", 1, DL), e("org.lumen.module.c", 1, SCREEN)));
+        ModuleRowValues v = new ModuleRowValues(store, pkg -> p.entry(pkg) == null ? null : p.entry(pkg).rows, (k, x) -> {});
+        // installed = on: both run from their defaults; a screen module never runs
+        assertThat(ModuleMenuPlan.runs(p.entries(), v::get, true)).containsExactly("org.lumen.module.b", "org.lumen.module.d");
+        assertThat(ModuleMenuPlan.runs(p.entries(), v::get, false)).isEmpty();               // asleep: nothing runs
+        assertThat(v.set("org.lumen.module.b", p.row("org.lumen.module.b/black_frame"), "off")).isTrue();
+        assertThat(v.set("org.lumen.module.d", p.row("org.lumen.module.d/dynamic_light"), "off")).isTrue();
+        assertThat(ModuleMenuPlan.runs(p.entries(), v::get, true)).isEmpty();                // the user's off
+        assertThat(v.step("org.lumen.module.d", p.row("org.lumen.module.d/dynamic_light"))).isEqualTo("subtle");
+        assertThat(ModuleMenuPlan.runs(p.entries(), v::get, true)).containsExactly("org.lumen.module.d");
+        p.update(Collections.singletonList(e("org.lumen.module.b", 1, FFTB)));                // d removed
+        assertThat(ModuleMenuPlan.runs(p.entries(), v::get, true)).isEmpty();                // b still off
+    }
+
+    @Test
+    public void valuesWithDefaultsEventsAndForget() throws Exception {
+        Store store = new Store();
+        ModuleMenuPlan p = new ModuleMenuPlan(null);
+        p.update(Collections.singletonList(e("org.lumen.module.d", 1, DL)));
+        List<String> events = new java.util.ArrayList<>();
+        ModuleRowValues v = new ModuleRowValues(store, pkg -> p.entry(pkg) == null ? null : p.entry(pkg).rows,
+                (k, x) -> events.add(k + "=" + x));
+        ModuleRows.Row dl = p.row("org.lumen.module.d/dynamic_light");
+        assertThat(v.get("org.lumen.module.d", dl)).isEqualTo("balanced");
+        assertThat(v.set("org.lumen.module.d", dl, "nope")).isFalse();             // not an option: refused, nothing stored
+        assertThat(store.all("org.lumen.module.d")).isEmpty();
+        assertThat(v.set("org.lumen.module.d", dl, "subtle")).isTrue();
+        assertThat(store.all("org.lumen.module.d")).containsExactly("row.dynamic_light", "subtle");
+        assertThat(events).containsExactly("org.lumen.module.d/dynamic_light=subtle");
+        store.put("org.lumen.module.d", "own", "x");                                 // the module's own settings
+        v.forget("org.lumen.module.d");                                              // uninstalled: everything goes
+        assertThat(store.all("org.lumen.module.d")).isEmpty();
+        assertThat(v.get("org.lumen.module.d", dl)).isEqualTo("balanced");           // a new install starts on again
     }
 }

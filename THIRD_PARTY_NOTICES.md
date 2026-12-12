@@ -137,7 +137,7 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: XGIMI
 - Source: stock firmware of the projectors
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
-- Files (75):
+- Files (79):
   - `apps/core/lumen-about/` (36)
   - `devices/g0100/research/` (1)
   - `devices/g0104/research/` (1)
@@ -149,9 +149,9 @@ files and checks that none of them carries the Lumen licence.
   - `devices/g0124/research/` (1)
   - `devices/g0125/research/` (1)
   - `devices/g0130/research/` (8)
-  - `devices/g0155/research/` (2)
+  - `devices/g0155/research/` (5)
   - `devices/g0170/research/` (2)
-  - `devices/g0171/research/` (2)
+  - `devices/g0171/research/` (3)
   - `devices/h0061/research/` (1)
   - `devices/h0062/research/` (2)
   - `devices/h0063/research/` (1)

@@ -19,6 +19,7 @@
     <string name="store_state_update">%1$s(으)로 업데이트</string>
     <string name="store_state_available">버전 %1$s</string>
     <string name="store_state_refused">다른 앱이 이 이름을 사용 중이므로 건드리지 않습니다</string>
+    <string name="store_state_needs_os">Lumen OS %1$s 이상이 필요합니다</string>
     <string name="store_state_downloading">다운로드 중, %1$d%%</string>
     <string name="store_state_installing">설치 중…</string>
     <string name="store_state_removing">제거 중…</string>
@@ -30,4 +31,6 @@
     <string name="store_by">제작: %1$s</string>
     <string name="store_required">이 프로젝터에 필요</string>
     <string name="store_built_in">시스템에 포함</string>
+    <string name="store_keep_built_in">시스템에 포함되어 있어 제거할 수 없습니다</string>
+    <string name="store_keep_required">이 프로젝터에 필요하므로 제거할 수 없습니다</string>
 </resources>

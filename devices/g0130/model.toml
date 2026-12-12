@@ -78,10 +78,10 @@ keys = 'goat_elegant'
 'ota_channel.otatest' = 'hb-test'
 'ota_channel.pub' = 'hb-nogms'
 ota_channel = 'none'
-# the base: the arm LineageOS base this tree builds for the Play 6 and the HB (the [base] table of
-# devices/g0058/model.toml, the pin names it in its source line); on xgimi-ryzen the image ~/lumen-base/g0058/system.img
-# and the build output ~/lumen-base/g0058-out
-base = 'ext4 {env:LUMEN_BASE_G0058|{home}/lumen-base/g0058}/system.img'
+# the base: the 32-bit arm LineageOS base this tree builds for the Play 6 and the HB (the [base] table of
+# devices/g0058/model.toml, the pin names it in its source line); on every build host the image
+# ~/lumen-base/arm32/system.img and the build output ~/lumen-base/arm32-out (soong/dexpreopt_arm, host tools)
+base = 'ext4 {env:LUMEN_BASE_ARM32|{home}/lumen-base/arm32}/system.img'
 base_pin = 'devices/g0130/image/base.sha256'
 apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenAirPlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 # apps that enter the image as their published APK with their own key (devices/_image/prebuilt.tsv)
@@ -97,7 +97,7 @@ host_inputs = 'bootctl'
 variants = 'adb:--usb-adb stick: diag:--diag release:--release otatest:--release,--ota-test dsutest:--release,--dsu-test'
 fs = 'erofs'
 pack = 'erofs -zlz4hc,9 --mount-point=/ --file-contexts={t}/file_contexts'
-pack_tool = '{home}/lumen-base/g0058-out/host/linux-x86/bin'
+pack_tool = '{home}/lumen-base/arm32-out/host/linux-x86/bin'
 version = 't1:t1 test:t[0-9].* pub:(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(-[A-Za-z0-9]+)?'
 options = '--usb-adb:usbadb --release:rel --diag:diagopt --ota-test:otatest --dsu-test:dsutest'
 derive = 'lumen:!t1 diag:diagopt|t1 info:!pub|otatest'
@@ -116,7 +116,7 @@ budget = '2028357376'
 'var.BID0' = 'hb-{v}'
 'var.DIAG.diag' = '1'
 'var.DIAG' = '0'
-'var.DEXP' = '{home}/lumen-base/g0058-out/soong/dexpreopt_arm'
+'var.DEXP' = '{home}/lumen-base/arm32-out/soong/dexpreopt_arm'
 'var.V130' = '{home}/devices/g0130_mt9660/work/fs'
 'var.V148' = '{home}/devices/g0148_mt9660/work/fs'
 'var.SF_STOCK' = '{V130}/system/system/apex/com.android.vndk.current/lib/libstagefright_foundation.so'

@@ -19,6 +19,7 @@
     <string name="store_state_update">%1$s нұсқасына жаңарту</string>
     <string name="store_state_available">Нұсқасы %1$s</string>
     <string name="store_state_refused">Бұл атауды басқа қолданба алған, оған тиіспейміз</string>
+    <string name="store_state_needs_os">Lumen OS %1$s немесе жаңасы қажет</string>
     <string name="store_state_downloading">Жүктелуде, %1$d%%</string>
     <string name="store_state_installing">Орнатылуда…</string>
     <string name="store_state_removing">Жойылуда…</string>
@@ -30,4 +31,6 @@
     <string name="store_by">Авторы: %1$s</string>
     <string name="store_required">Бұл проекторға қажет</string>
     <string name="store_built_in">Жүйемен бірге келеді</string>
+    <string name="store_keep_built_in">Жүйемен бірге келеді, сондықтан оны жою мүмкін емес</string>
+    <string name="store_keep_required">Бұл проекторға қажет, сондықтан оны жою мүмкін емес</string>
 </resources>

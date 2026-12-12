@@ -124,12 +124,8 @@ xgimi	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	stage/LumenDsuInstall.apk
 *	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
-*	add	system/app/LumenModuleDynamicLight	0:0	755	u:object_r:system_file:s0	/
-*	add	system/app/LumenModuleBlackFrame	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFiles.apk
 *	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	stage/LumenStore.apk
-*	add	system/app/LumenModuleDynamicLight/LumenModuleDynamicLight.apk	0:0	644	u:object_r:system_file:s0	stage/LumenModuleDynamicLight.apk
-*	add	system/app/LumenModuleBlackFrame/LumenModuleBlackFrame.apk	0:0	644	u:object_r:system_file:s0	stage/LumenModuleBlackFrame.apk
 xgimi	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
 *	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/etc/lumen/lumen_dsu_install.sh	0:0	755	u:object_r:system_file:s0	lumen_dsu_install.sh
@@ -164,6 +160,10 @@ ota	add	system/etc/lumen/lumen_ota.sh	0:0	755	u:object_r:system_file:s0	lumen_ot
 ota	add	system/etc/lumen/ota_gate.conf	0:0	644	u:object_r:system_file:s0	ota_gate.conf
 ota	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
 ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
+# the frame capture's SELinux rules appended to the base's product policy (vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil):
+# a change the diff below must know, so its row comes before the diff
+xgimi	change	system/product/etc/selinux/product_sepolicy.cil
+xgimi	text-has	system/product/etc/selinux/product_sepolicy.cil	system/product/etc/selinux/product_sepolicy.cil: @0@ missing: the projector app could not use the VSS capture HAL on an enforcing boot	(optional lumen_vss_capture	(typeattributeset hal_mtkvsscapture_client (system_app))	(allow hal_mtkvsscapture_server hal_graphics_allocator_server (fd (use)))
 # the model's own rows (devices/<c>/image/model_verify.tsv): every file its model_steps.tsv places, its blobs
 !xgimi	include	model_verify.tsv
 *	add-prebuilt
@@ -192,9 +192,6 @@ netadb	no-line	system/etc/init/lumen_netadb_logsize.rc	\s*(stop |setprop (persis
 netadb	rc-scan	system/etc/init/	\s*(start\s+\S*logd-reinit|exec\b.*logd\s+--reinit)	boot_completed
 netadb	bytes-has	system/bin/logd	system/bin/logd: not the Android 14 logd whose size properties are gated (recheck lumen_netadb_logsize.rc's logcat -G reason)	automotive	persist.logd.size.
 netadb	text-has	system/etc/selinux/plat_sepolicy.cil	system/etc/selinux/plat_sepolicy.cil: @0@ missing: the x50-logsize services would have no domain or no logd access	(typetransition init logcat_exec process logpersist)	(allow init logpersist (process (transition)))	(allow logpersist logd (unix_stream_socket (connectto)))
-# the frame capture's SELinux rules appended to the base's product policy (vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil)
-xgimi	change	system/product/etc/selinux/product_sepolicy.cil
-xgimi	text-has	system/product/etc/selinux/product_sepolicy.cil	system/product/etc/selinux/product_sepolicy.cil: @0@ missing: the projector app could not use the VSS capture HAL on an enforcing boot	(optional lumen_vss_capture	(typeattributeset hal_mtkvsscapture_client (system_app))	(allow hal_mtkvsscapture_server hal_graphics_allocator_server (fd (use)))
 netadb	text-re	system/etc/selinux/plat_file_contexts	^/system/bin/logcat\s+(--\s+)?u:object_r:logcat_exec:s0$	system/etc/selinux/plat_file_contexts: /system/bin/logcat is not logcat_exec
 netadb	section-note	log buffers via logcat -G at boot completed (logd system/bin/logd gates its size properties)
 # the projector menu's default permissions (the remote pairing): its own package, BLUETOOTH_SCAN and _CONNECT only
@@ -215,11 +212,11 @@ xgimi	vendor-props	product build.prop: vendor log rows not in force: @0@	system/
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.models	{model}	product build.prop: ro.lumen.models=@got@, not '{model}'
 xgimi	prop-is	system/product/etc/build.prop	first	ro.lumen.family	horse_popular	product build.prop: ro.lumen.family=@got@, not 'horse_popular'
 xgimi	prop-is	system/product/etc/build.prop	first	ro.lumen.image_family	x50	product build.prop: ro.lumen.image_family=@got@, not 'x50'
-*	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	0	product build.prop: ro.lumen.ota.gate=@got@, not '0'
+!ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	0	product build.prop: ro.lumen.ota.gate=@got@, not '0'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.rescue	0	product build.prop: ro.lumen.rescue=@got@, not '0'
-*	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	0	product build.prop: ro.lumen.version_code=@got@, not '0'
+!ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	0	product build.prop: ro.lumen.version_code=@got@, not '0'
 xgimi	prop-is	system/product/etc/build.prop	first	persist.vendor.xgimi.hd_server	2	product build.prop: persist.vendor.xgimi.hd_server=@got@, not '2'
-*	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.lumen.ota.manifest_url
+!ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.lumen.ota.manifest_url
 !ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.product.ab_ota_partitions
 # an image with updates: the XGIMI set of vendors/xgimi/modules/lumen-fwcopy, the gate, the wire id, the O1 code, the
 # updater's pair on the tag x50 (never the installer's update-<id>-beta.json, never releases/latest)

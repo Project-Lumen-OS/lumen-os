@@ -1,3 +1,6 @@
 # Lumen HDR (apps/modules/lumen-hdr): its row on the Picture page opens the module's own screen (grammar:
-# apps/core/lumen-module-api ModuleRows; the menu shows it while the module is installed)
+# apps/core/lumen-module-api ModuleRows; the menu shows it while the module is installed, the user may put it on the
+# quick menu)
 row	picture	lumen_hdr	screen	app_name	.MainActivity
+summary	lumen_hdr	info_body
+pin	lumen_hdr	quick

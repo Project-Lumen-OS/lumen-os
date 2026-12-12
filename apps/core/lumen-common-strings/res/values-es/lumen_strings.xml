@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Autoenfoque al mover</string>
     <string name="lumen_autofocus_at_power_on">Autoenfoque al encender</string>
     <string name="lumen_autofocus_now">Enfocar ahora</string>
+    <string name="lumen_af_in_progress">Enfoque automático en curso</string>
     <string name="lumen_back">Atrás</string>
     <string name="lumen_backup_of_the_menus_and">Copia de los menús y del inicio</string>
     <string name="lumen_bass">Graves</string>

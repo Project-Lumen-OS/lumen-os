@@ -51,6 +51,7 @@ public final class QuickTest {
             snapshot(gsi, dev, spec, update);
             looks(dev, spec);
             everyRow(gsi, dev, spec);
+            addOns(spec);
         }
         MenuSpec z9x = spec(gsi, "g0082"), x50 = spec(gsi, "g0111");
         json(z9x);
@@ -559,6 +560,33 @@ public final class QuickTest {
         ok("reset then a change: stored again", again.toStore(null) != null && !again.toStore(null).has("eye"));
         QuickEditor none = new QuickEditor(cat, d, d);
         ok("no change: nothing to store", !none.changed());
+    }
+
+    /**
+     * The rows Store modules declare (2026-12-12): offered in the editor under their page's category, kept on the
+     * card while the module is installed, dropped from the stored menu when it is removed (QuickLayout.without, what
+     * lumen-menu AddOnRows.forget writes back), dropped on read when the module went while nothing wrote.
+     */
+    static void addOns(MenuSpec spec) {
+        String key = "org.lumen.module.blackframe/black_frame";
+        QuickItem item = QuickItem.addOn(key, ItemKind.TOGGLE, MenuSpec.PICTURE);
+        QuickCatalog with = QuickCatalog.of(spec, ALL, ALL, java.util.Collections.singletonList(item));
+        QuickCatalog without = QuickCatalog.of(spec, ALL, ALL);
+        ok("add-on: offered", with.has(key));
+        ok("add-on: under its page's category", MenuSpec.PICTURE.equals(with.get(key).group));
+        ok("add-on: a switch's looks", with.get(key).allows(Presentation.SMALL));
+        QuickLayout d = QuickDefaults.of(spec, ALL);
+        List<Placement> items = new ArrayList<>(d.items);
+        int small = -1;                                          // in the place of a small tile: the card still fits
+        for (int i = 0; i < items.size() && small < 0; i++) if (items.get(i).as == Presentation.SMALL) small = i;
+        items.set(small, new Placement(key, Presentation.SMALL));
+        QuickLayout stored = d.with(items);
+        ok("add-on: kept while installed", QuickLayoutJson.reconcile(stored, with, d).has(key));
+        ok("add-on: dropped on read once removed", !QuickLayoutJson.reconcile(stored, without, d).has(key));
+        QuickLayout cleaned = stored.without("org.lumen.module.blackframe/");
+        ok("add-on: removed from the stored menu on uninstall", !cleaned.has(key) && cleaned.items.size() == d.items.size() - 1);
+        ok("add-on: the stored menu round-trips without it", !QuickLayoutJson.parse(QuickLayoutJson.write(cleaned)).has(key));
+        ok("add-on: another module's items stay", stored.without("org.lumen.module.other/") == stored);
     }
 
     static void catalogue(MenuSpec z9x, MenuSpec x50) {

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_dynamic_light">Dynamischer Laser (beta)</string>
+    <string name="lumen_m_dl_off">Aus</string>
+    <string name="lumen_m_dl_balanced">Ausgewogen</string>
     <string name="lumen_m_dl_subtle">Dezent</string>
     <string name="lumen_m_dl_aggressive">Stark</string>
     <string name="lumen_m_dl_deep">Tiefschwarz</string>

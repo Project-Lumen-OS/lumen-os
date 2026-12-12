@@ -3,35 +3,50 @@ package org.lumen.moduleapi;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * The menu rows a Store module declares: the asset {@link CoreProtocol#ROWS_ASSET} of its APK. The projector's menu
- * reads it (lumen-core ModuleMenu) and shows the rows through the menu's extension point while the module is
- * installed; their values go through the module's row provider. One directive a line, fields separated by tabs or
- * spaces, '#' starts a comment:
+ * The menu rows a Store module declares: the asset {@link CoreProtocol#ROWS_ASSET} of its APK (2026-12-12: a
+ * module adds its own rows; the image carries no row of an add-on). The projector's menu reads it (lumen-core
+ * ModuleMenu) on every family, shows the rows on their page while the module is installed, keeps their values in the
+ * module's store in Core, lets the user put a row on the quick menu or a favourite key when the module allows it, and
+ * drops rows, places and values when the module is removed. One directive a line, fields separated by tabs or spaces,
+ * '#' starts a comment:
  *
  * <pre>
- * row     SECTION  ID  toggle  TITLE
- * row     SECTION  ID  choice  TITLE  TOKEN=LABEL TOKEN=LABEL ...
- * row     SECTION  ID  screen  TITLE  ACTIVITY        (.Name or a class of the module's own package)
- * serves  FEATURE                                     (a row of the model's menu profile the module implements)
+ * row      SECTION  ID  toggle  TITLE
+ * row      SECTION  ID  choice  TITLE  TOKEN=LABEL TOKEN=LABEL ...
+ * row      SECTION  ID  slider  TITLE  MIN MAX [STEP]          (whole numbers)
+ * row      SECTION  ID  screen  TITLE  ACTIVITY                (.Name or a class of the module's own package)
+ * summary  ID  SUMMARY                                         (the line under the title)
+ * default  ID  VALUE                                           (toggle on|off, a choice token, a number; else off,
+ *                                                              the first token, MIN)
+ * pin      ID  quick|keys ...                                  (the user may put the row on the quick menu, on a
+ *                                                              favourite key of the remote)
+ * run      ID                                                  (the module's run service is bound while this row is
+ *                                                              on: a toggle on, a choice not "off", a slider above MIN)
  * </pre>
  *
- * SECTION is a section of the menu (lumen-menu MenuSpec: picture, sound, general, developer ...), TITLE and LABEL are
- * string resource names of the module APK (its own translations), FEATURE a menu feature id (picture.dynamic_light):
- * the profile keeps its place, so a feature that moves into a module keeps its row where it was. Fail-closed like a
- * menu profile: one bad line refuses the whole file ({@link Bad}), so a module never shows half its rows.
+ * SECTION is a section of the menu (lumen-menu MenuSpec: picture, sound, general, developer ...), TITLE, SUMMARY and
+ * LABEL are string resource names of the module APK (its own translations, every locale of the module). Attribute
+ * lines name a row declared above them. Fail-closed like a menu profile: one bad line refuses the whole file
+ * ({@link Bad}), so a module never shows half its rows. The format of Lumen 1.0.10 ({@code serves FEATURE}: a row of
+ * the model's own menu) is gone: such a file is refused.
  */
 public final class ModuleRows {
     /** More rows than this in one module is refused. */
     public static final int MAX_ROWS = 16;
+    /** The value of a toggle that is on, and of a toggle or a choice that is off. */
+    public static final String ON = "on", OFF = "off";
 
-    public enum Kind { TOGGLE, CHOICE, SCREEN }
+    public enum Kind { TOGGLE, CHOICE, SLIDER, SCREEN }
+
+    /** Where the user may put a row besides its page. */
+    public enum Pin { QUICK, KEYS }
 
     /** One row. */
     public static final class Row {
@@ -41,19 +56,95 @@ public final class ModuleRows {
         public final Map<String, String> options;
         /** SCREEN: the activity as written (".Name" or a full class name); else null. */
         public final String target;
+        /** SLIDER: the range and the step; else 0. */
+        public final int min, max, step;
+        private String summary, def;
+        private final Set<Pin> pins = EnumSet.noneOf(Pin.class);
+        private boolean run;
 
-        Row(String section, String id, Kind kind, String title, Map<String, String> options, String target) {
+        Row(String section, String id, Kind kind, String title, Map<String, String> options, String target, int min, int max,
+                int step) {
             this.section = section;
             this.id = id;
             this.kind = kind;
             this.title = title;
             this.options = Collections.unmodifiableMap(options);
             this.target = target;
+            this.min = min;
+            this.max = max;
+            this.step = step;
         }
 
         /** CHOICE: the tokens in order. */
         public List<String> tokens() {
             return new ArrayList<>(options.keySet());
+        }
+
+        /** The summary's string resource name, or null. */
+        public String summary() { return summary; }
+
+        /** True when the user may put the row there. */
+        public boolean pinnable(Pin p) { return pins.contains(p); }
+
+        /** True when the module runs while this row is on. */
+        public boolean runs() { return run; }
+
+        /** The value of a row nobody set: the declared default, else off, the first token, MIN; null for a screen. */
+        public String byDefault() {
+            if (def != null) return def;
+            switch (kind) {
+                case TOGGLE: return OFF;
+                case CHOICE: return tokens().get(0);
+                case SLIDER: return String.valueOf(min);
+                default: return null;
+            }
+        }
+
+        /** True when {@code v} is a value of this row (a screen has none). */
+        public boolean accepts(String v) {
+            if (v == null) return false;
+            switch (kind) {
+                case TOGGLE: return ON.equals(v) || OFF.equals(v);
+                case CHOICE: return options.containsKey(v);
+                case SLIDER: {
+                    Integer n = number(v);
+                    return n != null && n >= min && n <= max && (n - min) % step == 0;
+                }
+                default: return false;
+            }
+        }
+
+        /** The row's value from what is stored: the stored value when it is one of this row, else the default. */
+        public String value(String stored) {
+            return accepts(stored) ? stored : byDefault();
+        }
+
+        /** True when the row is on at {@code value}: a toggle on, a choice not "off", a slider above MIN. */
+        public boolean on(String value) {
+            String v = value(value);
+            switch (kind) {
+                case TOGGLE: return ON.equals(v);
+                case CHOICE: return !OFF.equals(v);
+                case SLIDER: return Integer.parseInt(v) > min;
+                default: return false;
+            }
+        }
+
+        /** The value one press of a favourite key or a quick tile gives: a toggle flips, a choice or slider steps round. */
+        public String next(String value) {
+            String v = value(value);
+            switch (kind) {
+                case TOGGLE: return ON.equals(v) ? OFF : ON;
+                case CHOICE: {
+                    List<String> t = tokens();
+                    return t.get((t.indexOf(v) + 1) % t.size());
+                }
+                case SLIDER: {
+                    int n = Integer.parseInt(v) + step;
+                    return String.valueOf(n > max ? min : n);
+                }
+                default: return null;
+            }
         }
 
         /** SCREEN: the activity's full class name in {@code pkg}, null for another package (a row opens only its own module). */
@@ -65,7 +156,24 @@ public final class ModuleRows {
 
         /** The row's key in the menu: package / id (two modules may use one id). */
         public String key(String pkg) {
+            return key(pkg, id);
+        }
+
+        /** The key of row {@code id} of module {@code pkg}: what the quick menu and the favourite keys store. */
+        public static String key(String pkg, String id) {
             return pkg + "/" + id;
+        }
+
+        /** The package of a row key, or null when {@code key} is none. */
+        public static String pkgOf(String key) {
+            int slash = key == null ? -1 : key.indexOf('/');
+            return slash <= 0 ? null : key.substring(0, slash);
+        }
+
+        /** The row id of a row key, or null. */
+        public static String idOf(String key) {
+            int slash = key == null ? -1 : key.indexOf('/');
+            return slash <= 0 || slash == key.length() - 1 ? null : key.substring(slash + 1);
         }
     }
 
@@ -73,7 +181,7 @@ public final class ModuleRows {
     public static final class Bad extends Exception {
         private static final long serialVersionUID = 1L;
 
-        Bad(int line, String why) {
+        public Bad(int line, String why) {
             super("line " + line + ": " + why);
         }
     }
@@ -81,27 +189,35 @@ public final class ModuleRows {
     private static final String NAME = "[a-z][a-z0-9_]{0,39}";
     private static final String RES = "[a-z][a-z0-9_]{0,99}";
     private static final String TOKEN = "[a-z0-9][a-z0-9_]{0,23}";
-    private static final String FEATURE = "[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*";
     private static final String CLASS = "\\.?[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*";
+    private static final String INT = "-?[0-9]{1,6}";
 
     private final List<Row> rows;
-    private final List<String> serves;
 
-    private ModuleRows(List<Row> rows, List<String> serves) {
+    private ModuleRows(List<Row> rows) {
         this.rows = Collections.unmodifiableList(rows);
-        this.serves = Collections.unmodifiableList(serves);
     }
 
     public List<Row> rows() { return rows; }
 
-    /** The menu profile's features this module implements, in file order. */
-    public List<String> serves() { return serves; }
+    /** A module without rows (it declares none, or a bad file). */
+    public static ModuleRows none() { return new ModuleRows(new ArrayList<>()); }
+
+    /** The row {@code id}, or null. */
+    public Row row(String id) {
+        for (Row r : rows) if (r.id.equals(id)) return r;
+        return null;
+    }
+
+    /** True when the module declares a row it runs on ({@code run}). */
+    public boolean runs() {
+        for (Row r : rows) if (r.run) return true;
+        return false;
+    }
 
     public static ModuleRows parse(String text) throws Bad {
-        List<Row> rows = new ArrayList<>();
-        List<String> serves = new ArrayList<>();
-        Set<String> ids = new HashSet<>();
-        if (text == null) return new ModuleRows(rows, serves);
+        Map<String, Row> rows = new LinkedHashMap<>();
+        if (text == null) return new ModuleRows(new ArrayList<>());
         String[] lines = text.split("\n", -1);
         for (int n = 0; n < lines.length; n++) {
             String l = lines[n];
@@ -111,20 +227,47 @@ public final class ModuleRows {
             if (l.isEmpty()) continue;
             String[] f = l.split("[ \t]+");
             int line = n + 1;
-            if ("serves".equals(f[0])) {
-                if (f.length != 2 || !f[1].matches(FEATURE)) throw new Bad(line, "serves takes one feature id");
-                if (serves.contains(f[1])) throw new Bad(line, f[1] + " served twice");
-                serves.add(f[1]);
-            } else if ("row".equals(f[0])) {
+            if ("row".equals(f[0])) {
                 Row r = row(f, line);
-                if (!ids.add(r.id)) throw new Bad(line, "row id " + r.id + " twice");
-                rows.add(r);
+                if (rows.put(r.id, r) != null) throw new Bad(line, "row id " + r.id + " twice");
                 if (rows.size() > MAX_ROWS) throw new Bad(line, "more than " + MAX_ROWS + " rows");
-            } else {
+                continue;
+            }
+            if (!"summary".equals(f[0]) && !"default".equals(f[0]) && !"pin".equals(f[0]) && !"run".equals(f[0])) {
                 throw new Bad(line, "unknown directive " + f[0]);
             }
+            Row r = f.length < 2 ? null : rows.get(f[1]);
+            if (r == null) throw new Bad(line, f[0] + " names no row declared above");
+            attribute(r, f, line);
         }
-        return new ModuleRows(rows, serves);
+        return new ModuleRows(new ArrayList<>(rows.values()));
+    }
+
+    private static void attribute(Row r, String[] f, int line) throws Bad {
+        switch (f[0]) {
+            case "summary":
+                if (f.length != 3 || !f[2].matches(RES)) throw new Bad(line, "summary ID SUMMARY");
+                if (r.summary != null) throw new Bad(line, "summary of " + r.id + " twice");
+                r.summary = f[2];
+                return;
+            case "default":
+                if (f.length != 3 || r.kind == Kind.SCREEN || !r.accepts(f[2])) {
+                    throw new Bad(line, "default of " + r.id + ": " + (f.length > 2 ? f[2] : ""));
+                }
+                if (r.def != null) throw new Bad(line, "default of " + r.id + " twice");
+                r.def = f[2];
+                return;
+            case "pin":
+                if (f.length < 3) throw new Bad(line, "pin ID quick|keys");
+                for (int i = 2; i < f.length; i++) {
+                    Pin p = "quick".equals(f[i]) ? Pin.QUICK : "keys".equals(f[i]) ? Pin.KEYS : null;
+                    if (p == null || !r.pins.add(p)) throw new Bad(line, "pin " + f[i]);
+                }
+                return;
+            default:                                                       // run
+                if (f.length != 2 || r.kind == Kind.SCREEN || r.run) throw new Bad(line, "run takes one toggle, choice or slider row");
+                r.run = true;
+        }
     }
 
     private static Row row(String[] f, int line) throws Bad {
@@ -137,7 +280,7 @@ public final class ModuleRows {
         switch (kind) {
             case "toggle":
                 if (f.length != 5) throw new Bad(line, "a toggle takes nothing after its title");
-                return new Row(section, id, Kind.TOGGLE, title, options, null);
+                return new Row(section, id, Kind.TOGGLE, title, options, null, 0, 0, 0);
             case "choice":
                 for (int i = 5; i < f.length; i++) {
                     int eq = f[i].indexOf('=');
@@ -147,12 +290,25 @@ public final class ModuleRows {
                     if (options.put(token, label) != null) throw new Bad(line, "option " + token + " twice");
                 }
                 if (options.size() < 2) throw new Bad(line, "a choice takes two options or more");
-                return new Row(section, id, Kind.CHOICE, title, options, null);
+                return new Row(section, id, Kind.CHOICE, title, options, null, 0, 0, 0);
+            case "slider": {
+                if (f.length != 7 && f.length != 8) throw new Bad(line, "a slider takes MIN MAX [STEP]");
+                for (int i = 5; i < f.length; i++) if (!f[i].matches(INT)) throw new Bad(line, "number " + f[i]);
+                int min = Integer.parseInt(f[5]), max = Integer.parseInt(f[6]), step = f.length == 8 ? Integer.parseInt(f[7]) : 1;
+                if (max <= min || step < 1 || (max - min) % step != 0) {
+                    throw new Bad(line, "slider range " + min + ".." + max + " step " + step);
+                }
+                return new Row(section, id, Kind.SLIDER, title, options, null, min, max, step);
+            }
             case "screen":
                 if (f.length != 6 || !f[5].matches(CLASS)) throw new Bad(line, "a screen takes one activity");
-                return new Row(section, id, Kind.SCREEN, title, options, f[5]);
+                return new Row(section, id, Kind.SCREEN, title, options, f[5], 0, 0, 0);
             default:
                 throw new Bad(line, "kind " + kind);
         }
+    }
+
+    private static Integer number(String v) {
+        return v != null && v.matches(INT) ? Integer.valueOf(v) : null;
     }
 }

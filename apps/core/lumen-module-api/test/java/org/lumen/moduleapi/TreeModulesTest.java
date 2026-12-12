@@ -39,20 +39,19 @@ public final class TreeModulesTest {
             File rows = new File(m, "assets/" + CoreProtocol.ROWS_ASSET);
             assertThat(rows.isFile()).isTrue();
             ModuleRows r = ModuleRows.parse(read(rows));
-            assertThat(r.rows().isEmpty() && r.serves().isEmpty()).isFalse();   // rows of its own or a row it serves
+            assertThat(r.rows()).isNotEmpty();                                   // every module declares its rows
             String manifest = read(new File(m, "AndroidManifest.xml"));
             String pkg = manifest.replaceAll("(?s).*package=\"([^\"]+)\".*", "$1");
             assertThat(pkg).startsWith("org.lumen.module.");
-            for (String f : r.serves()) assertThat(f).matches("[a-z0-9_]+\\.[a-z0-9_.]+");
-            if (r.rows().isEmpty()) {
-                // serves only: no code, or a module that runs while the row is on (Dynamic laser, Turn off light on
-                // black frames): its service of the run action, which only this image's platform-signed apps (Core)
-                // may bind, and the Core permission for its calls
-                if (!manifest.contains("android:hasCode=\"false\"")) {
-                    assertThat(manifest).contains("android:name=\"" + CoreProtocol.ACTION_RUN + "\"");
-                    assertThat(manifest).contains("android:permission=\"" + CoreProtocol.HOST_PERMISSION + "\"");
-                    assertThat(manifest).contains("android:name=\"" + CoreProtocol.PERMISSION + "\"");
-                }
+            if (r.runs()) {
+                // a module that runs while its run row is on (Dynamic laser, Turn off light on black frames): its service
+                // of the run action, which only this image's platform-signed apps (Core) may bind, and the Core permission
+                assertThat(manifest).contains("android:name=\"" + CoreProtocol.ACTION_RUN + "\"");
+                assertThat(manifest).contains("android:permission=\"" + CoreProtocol.HOST_PERMISSION + "\"");
+            }
+            if (!new File(m, "res/values/strings.xml").isFile()) {
+                // a module whose texts come from the menu's own string files (its recipe takes them, every locale)
+                assertThat(manifest).contains("android:name=\"" + CoreProtocol.PERMISSION + "\"");
                 continue;
             }
             List<String> en = names(new File(m, "res/values/strings.xml"));
@@ -61,6 +60,10 @@ public final class TreeModulesTest {
             for (ModuleRows.Row row : r.rows()) {
                 assertThat(en).contains(row.title);
                 assertThat(ru).contains(row.title);
+                if (row.summary() != null) {
+                    assertThat(en).contains(row.summary());
+                    assertThat(ru).contains(row.summary());
+                }
                 for (String label : row.options.values()) {
                     assertThat(en).contains(label);
                     assertThat(ru).contains(label);

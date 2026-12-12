@@ -91,7 +91,7 @@ BYPASS = ((r"\bIBinder\b", "IBinder"), (r"\bParcel\b", "Parcel"), (r"\bHwBinder\
 # no Parcel or ServiceManager (still checked here)
 CORE_TOKEN_FILES = frozenset((
     "src/org/lumen/core/android/Bundles.java", "src/org/lumen/core/android/CoreDeaths.java",
-    "src/org/lumen/core/android/ModuleRun.java", "src/org/lumen/moduleapi/CoreClient.java",
+    "src/org/lumen/core/android/ModuleRuns.java", "src/org/lumen/moduleapi/CoreClient.java",
     "src/org/lumen/moduleapi/ModuleService.java"))
 DEX_METHOD = re.compile(r"\|\[[0-9a-f]+\] ([\w.$]+)\.([\w$<>]+):\(")
 DEX_INVOKE = re.compile(r"\|[0-9a-f]+: invoke-[\w/-]+ \{[^}]*\}, (L[\w/$]+;)\.([\w$<>]+):")

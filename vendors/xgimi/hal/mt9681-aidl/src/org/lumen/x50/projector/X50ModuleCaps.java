@@ -101,14 +101,14 @@ final class X50ModuleCaps {
         this.userOff = userOff;
     }
 
-    /** The family's Dble: X50DynamicLight's runtime off and back with its mark, busy while Dynamic laser runs. */
+    /** The family's Dble: X50DynamicLight's runtime off and back with its mark; one lease shared by the modules that ask. */
     static Dble vendorDble() {
         return new Dble() {
             @Override public void off() { X50DynamicLight.dbleOff(); }
 
             @Override public void back() { X50DynamicLight.dbleBack(); }
 
-            @Override public boolean busy() { return X50DynamicLight.on(); }
+            @Override public boolean busy() { return false; }
         };
     }
 

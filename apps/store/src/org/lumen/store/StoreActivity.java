@@ -22,6 +22,9 @@ import org.lumen.ui.page.TwoPane;
  * actions; what each shows is StoreView. BACK on a module's page returns to the list.
  */
 public final class StoreActivity extends Activity implements Engine.Listener {
+    /** A module this unit's Lumen OS is too old for: its row greyed (the line says which version it needs). */
+    private static final float GREYED = 0.5f;
+
     private Engine engine;
     private Palette pal;
     private ThemeFade theme;
@@ -105,18 +108,13 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         page.meta(getString(R.string.store_last_check), last <= 0 ? getString(R.string.store_never)
                 : DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
         page.clear(true);
-        View first = null;
-        if (!v.installed.isEmpty()) {
-            page.section(getString(R.string.store_section_installed));
-            for (StoreView.Item i : v.installed) first = first != null ? first : item(page, i);
-        }
-        if (!v.available.isEmpty()) {
-            page.section(getString(R.string.store_section_available));
-            for (StoreView.Item i : v.available) {
-                View r = item(page, i);
-                if (first == null) first = r;
+        View first = StoreView.fill(v, new StoreView.Page<View>() {
+            @Override public void section(boolean installed) {
+                page.section(getString(installed ? R.string.store_section_installed : R.string.store_section_available));
             }
-        }
+
+            @Override public View item(StoreView.Item i) { return StoreActivity.this.item(page, i); }
+        });
         if (v.empty()) page.item(icon(R.drawable.lumen_ic_info), getString(R.string.store_empty), true);
         page.space(18);
         PaneRow check = page.row(icon(R.drawable.lumen_ic_refresh), getString(R.string.store_action_check), null);
@@ -132,6 +130,7 @@ public final class StoreActivity extends Activity implements Engine.Listener {
             open = i.offer.module.pkg;
             render();
         });
+        if (i.line == StoreView.Line.NEEDS_OS) r.setAlpha(GREYED);          // the unit's Lumen OS is too old for it
         return r;
     }
 
@@ -140,6 +139,7 @@ public final class StoreActivity extends Activity implements Engine.Listener {
             case UPDATE: return getString(R.string.store_state_update, i.version);
             case AVAILABLE: return getString(R.string.store_state_available, i.version);
             case REFUSED: return getString(R.string.store_state_refused);
+            case NEEDS_OS: return getString(R.string.store_state_needs_os, i.version);
             case DOWNLOADING: return getString(R.string.store_state_downloading, i.percent);
             case INSTALLING: return getString(R.string.store_state_installing);
             case REMOVING: return getString(R.string.store_state_removing);
@@ -162,6 +162,11 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         List<StoreView.Action> actions = StoreView.actions(i);
         View first = null;
         for (StoreView.Action a : actions) {
+            if (a == StoreView.Action.KEPT) {                     // why there is no Remove: a line, not a button
+                page.item(icon(R.drawable.lumen_ic_info), getString(i.offer.kept == Access.Kept.REQUIRED
+                        ? R.string.store_keep_required : R.string.store_keep_built_in), true);
+                continue;
+            }
             PaneRow r = action(page, i, a);
             if (first == null) first = r;
         }

@@ -78,7 +78,7 @@ WANT = {
     "G0111": {"beta": ("1.0.10-beta8", "x50-1.0.10-beta8", "lumen-os-x50-1.0.10-beta8-nogms-system.img", "trial", True, ["v1.2.64", "v1.2.54"])},
     "G0100": {"beta": ("1.0.10-beta8", "x50max-1.0.10-beta8", "lumen-os-x50max-1.0.10-beta8-nogms-system.img", "trial", True,
                        ["v1.2.64", "v1.2.54"])},
-    "G0155": {"beta": ("1.0.10-beta6", "rs30-1.0.10-beta6", "system_dsu.img", "trial", False, ["v1.1.42"])},
+    "G0155": {"beta": ("1.0.10-beta6", "rs30-1.0.10-beta6", "system_dsu.img", "trial", False, ["v1.1.42", "v1.1.78", "v1.1.66"])},
     "G0058": {"stable": ("1.0.10", "play6-1.0.10", "lumen-os-play6-1.0.10-nogms-system.img", "computer", False, ["v1.7.116", "v1.8.127"])},
 }
 LEFT_OUT = {"G0082": "z9x-1.0.10", "G0130": "z9x-hb-1.0.9"}
@@ -479,12 +479,13 @@ WAY_BACK = {
     "H0061": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
     "H0062": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
     "H0063": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
+    "G0155": {"v1.1.42": ("v1.1.42", 2357924560), "v1.1.78": ("v1.1.78", 2360873728), "v1.1.66": ("v1.1.66", 2360939264)},
 }
 STICKS = {"G0082": "XGIMI_HORSEPOPULAR_XR03D.bin", "G0130": "XGIMI_GOATELEGANT_XR03D.bin",
           "G0148": "XGIMI_GOATELEGANT_XR03D.bin", "G0058": "XGIMI_DRAGONHEALTHY_XN03C.bin",
           "G0111": "XGIMI_HORSEPOPULAR_XR04E.bin", "G0100": "XGIMI_HORSEPOPULAR_XR03E.bin",
           "H0061": "XGIMI_HORSEPOPULAR_XR06EOS.bin", "H0062": "XGIMI_HORSEPOPULAR_XR04EOS.bin",
-          "H0063": "XGIMI_HORSEPOPULAR_XR03EOS.bin"}
+          "H0063": "XGIMI_HORSEPOPULAR_XR03EOS.bin", "G0155": "XGIMI_HORSEPOPULAR_XR08C.bin"}
 
 
 def restore_cases(c):
@@ -496,8 +497,8 @@ def restore_cases(c):
     check(all(f["url"].startswith(ic.XGIMI_FIRMWARE + "release/") and f["url"].endswith("/" + e["restore"]["file"])
               for e in c["models"] if "restore" in e for f in e["restore"]["files"]),
           "way back: every file on XGIMI's release server under the stick name")
-    check(all("restore" not in e for e in c["models"] if e["model"] in ("G0155",)),
-          "way back: no official file for the models without a known one (the screen shows the guide)")
+    check(all("restore" in e for e in c["models"]),
+          "way back: every model of the catalog has its official file (the RS30 Ultra Max Flagship since its v1.1.42 one)")
     # the same files as the guides and the computer installer
     docs = {m: (G / "docs/install" / g / "en.md").read_text(encoding="utf-8")
             for m, g in (("G0082", "z9x"), ("G0130", "hb"), ("G0148", "hb"), ("G0058", "play6"))}
@@ -714,6 +715,7 @@ def reader_cases(t, mk):
                         ("x50", ("system/etc/lumen/x50_blobs.sh", "system/etc/lumen/blobs_stock_dsu.sh")),
                         ("both", ("system/etc/lumen/blobs_stock_dsu.sh", "system/etc/lumen/blobs.conf")),
                         ("none", ("system/etc/lumen/lumen_blobs.sh", "system/etc/init/lumen_blobs.rc")),
+                        ("legacy", (ic.LEGACY_ETC + "blobs.conf",)),
                         ("noprop", ("system/etc/lumen/blobs.conf",))):
         src = t / ("rd_" + name)
         for f in files + (() if name == "noprop" else ("system/build.prop",)):
@@ -729,15 +731,16 @@ def reader_cases(t, mk):
         return imgs[url.rsplit("/", 1)[1]][off:off + n]
     net = ic.Net(cache=str(t / "rc" / "handover.json"), record=str(t / "rrec"))
     net._range = rng
-    names = ("shared", "x50", "both", "none")
+    names = ("shared", "x50", "both", "none", "legacy")
     got = {k: net.reader("tag-" + k, k, "%064x" % i) for i, k in enumerate(names)}
-    check(got == {"shared": "shared reader", "x50": "x50 reader", "both": "shared reader", "none": ""}
-          and all(u.startswith(GH + "tag-") for u in reads), "reader over ranges: shared, X50 family, both, none: %s" % got)
+    check(got == {"shared": "shared reader", "x50": "x50 reader", "both": "shared reader", "none": "",
+                  "legacy": "shared reader"}
+          and all(u.startswith(GH + "tag-") for u in reads), "reader over ranges: shared, X50 family, both, none, an image of the old folder: %s" % got)
     for k in ("junk", "noprop"):
         check(dies(lambda: net.reader("tag-" + k, k, "f" * 64), "cannot be read"), "reader over ranges: %s image stops the build" % k)
     want = {"%064x" % i: got[k] for i, k in enumerate(names)}
     check(json.loads((t / "rc" / ic.READERS).read_text()) == want and json.loads((t / "rrec" / ic.READERS).read_text()) == want,
-          "readers.json next to the cache and in the record: the four answers, nothing for the unreadable images")
+          "readers.json next to the cache and in the record: the five answers, nothing for the unreadable images")
     again = ic.Net(cache=str(t / "rc" / "handover.json"))
     again._range = lambda url, off, n: (_ for _ in ()).throw(OSError("read again"))
     check(again.reader("tag-x50", "x50", "%064x" % 1) == "x50 reader", "readers.json answers the next run without reading the image")

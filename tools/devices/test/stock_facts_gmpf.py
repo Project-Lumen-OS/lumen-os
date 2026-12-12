@@ -156,7 +156,14 @@ for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
         if "supported_rainbow_reduction" in feature:
             ok(pre + "rainbow reduction row iff supported_rainbow_reduction", shown("picture.anti_rbe") == on("supported_rainbow_reduction"))
         gm = menu.get("game_menu", {})
-        ok(pre + "VRR only at top speed iff support_vrr_only_at_top_speed", gm.get("vrr_top_speed") is on("support_vrr_only_at_top_speed"))
+        # VRR only at top speed: the game menu reads the key from the unit's own feature.xml at start (GameBridge
+        # .vrrTopSpeed); the profile's value is what it keeps when that file cannot be read, so it is the strictest
+        # value of the model's stock versions (a version's own value: its facts row vrr_top_speed, else the feature row)
+        vrr = [ff["vrr_top_speed"] in ("true", "1") for ff in fw.values() if "vrr_top_speed" in ff]
+        if "support_vrr_only_at_top_speed" in feature:
+            vrr.append(on("support_vrr_only_at_top_speed"))
+        ok(pre + "VRR only at top speed iff support_vrr_only_at_top_speed on any stock version (%s)" % vrr,
+           gm.get("vrr_top_speed") is any(vrr))
         ok(pre + "game menu high frame rate iff support_hfr", ("hfr" in gm.get("items", [])) == on("support_hfr"))
         sigp = layered.find(dc, "signal.tsv")
         sig = {r[0]: r for r in rows(os.path.relpath(sigp, G)) if r[0] != "item"} if sigp else {}

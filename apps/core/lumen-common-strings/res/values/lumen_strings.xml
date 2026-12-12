@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Autofocus after moving</string>
     <string name="lumen_autofocus_at_power_on">Autofocus at power-on</string>
     <string name="lumen_autofocus_now">Autofocus now</string>
+    <string name="lumen_af_in_progress">Auto focus in progress</string>
     <string name="lumen_back">Back</string>
     <string name="lumen_backup_of_the_menus_and">Backup of the menus and Home</string>
     <string name="lumen_bass">Bass</string>

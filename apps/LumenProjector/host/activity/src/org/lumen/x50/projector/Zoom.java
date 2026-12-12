@@ -48,7 +48,14 @@ final class Zoom {
     /** The reads: limit steps L, optical max O, digital min / max, positions; valid only when ready. */
     private boolean ready;
     private String problem = "not read";
-    private int limitSteps, optMax, digMin, digMax, opt, dig, limit, entryOpt = -1;
+    private int limitSteps, optMax, digMin, digMax, opt, dig, limit;
+    /**
+     * The optical step when this screen opened (stock ZoomStateView.isOpticalCurStep, taken once per window in
+     * onAttachedToWindow); -1 = not read yet. A reopen within the screen (MENU reset, the page switch) keeps it, the
+     * screen's close forgets it: LensActivity keeps one Zoom for the process, and a kept value made every later screen
+     * start an autofocus once any screen had moved the lens (Slava's X50, beta32).
+     */
+    private int entryOpt = -1;
     private float startRatio = 1f, endRatio = 1.25f;
 
     Zoom(Hal h) {
@@ -217,9 +224,10 @@ final class Zoom {
     }
 
     /**
-     * The screen closes: stock ZoomStateView.release: autoFocus(47) when the optical position changed since the screen
+     * The screen closes: stock ZoomStateView.release: autoFocus(47) when the optical position changed since this screen
      * opened and getShiftProfessionalMode() is not 1, zoomFinish(0), then setKstPrepare(false, 2) after a key. Each
-     * step runs even when an earlier one failed; the first failure is thrown at the end.
+     * step runs even when an earlier one failed; the first failure is thrown at the end. The entry position is
+     * forgotten here, so the next screen compares with its own.
      */
     void close() throws Exception {
         Exception first = null;
@@ -232,6 +240,7 @@ final class Zoom {
             } catch (Exception e) {
                 first = e;
             }
+            entryOpt = -1;                                   // the next screen reads its own entry position
             session = false;
             try {
                 h.zoomFinish();

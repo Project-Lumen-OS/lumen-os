@@ -15,7 +15,7 @@ C=$G/apps/core/lumen-core/src/org/lumen/core
 M=$G/apps/core/lumen-module-api/src/org/lumen/moduleapi
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$A/DynamicLight.java" "$A/DynamicLightRun.java" \
   "$A/FrameStats.java" "$A/BlackFrame.java" "$A/BlackFrameRun.java" "$A/OptionStore.java" "$C/CoreCalls.java" \
-  "$C/LightGovernor.java" "$C/CoreEvents.java" "$C/ServedValues.java" \
+  "$C/LightGovernor.java" "$C/CoreEvents.java" "$C/ModuleRowValues.java" "$C/ModuleSettings.java" "$M/ModuleRows.java" \
   "$G/apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java" "$M/CoreProtocol.java" "$M/CorePort.java" \
   "$M/ModuleLink.java" "$HERE/src/org/lumen/module/dynamiclight/CoreDynamicLight.java" "$HERE/test/DynamicLightParityTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.DynamicLightParityTest "$HERE/test/golden/dynamic_light_hal.txt"

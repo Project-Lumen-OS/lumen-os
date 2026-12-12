@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.os.Handler;
@@ -13,50 +14,69 @@ import android.util.Log;
 import android.view.View;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.lumen.core.ModuleMenuPlan;
+import org.lumen.core.ModuleRowValues;
+import org.lumen.menu.quick.ItemKind;
+import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
+import org.lumen.projector.panel.AddOnRows;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
+import org.lumen.projector.ui.SliderRow;
+import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 
 /**
- * The menu extension point for Store modules: the rows each installed module declares (ModuleRows, its asset) shown
- * through the menu's own extension API (lumen-menu MenuController.addExtension, the one the screensaver and game rows
- * use), so the menu is never edited for a module. Titles and option labels come from the module's own resources (its
- * translations); values go through its row provider (ModuleRowValues) on a worker thread; a module removed or
- * replaced hides its rows. Package changes rescan. Features a module serves (ModuleRows.serves) are answered by
- * {@link #served}. Main thread for the menu, one worker for scans and provider calls.
+ * The menu rows Store modules declare (ModuleRows, 2026-12-12), on every family: each installed module's rows on
+ * their page through the menu's own extension API (lumen-menu MenuController.addExtension, the one the screensaver
+ * and game rows use), titles, summaries and option labels from the module's own resources (its translations), values
+ * kept by Core (ModuleRowValues in the module's settings store), the rows a module allows on the quick menu and the
+ * favourite keys (lumen-menu AddOnRows). A module replaced shows its new rows; a module removed hides its rows and
+ * loses its values, its quick menu places and its keys (also when it went while the app was not running: the known
+ * modules are kept). A module with a {@code run} row on runs (ModuleRuns). Package changes rescan. Main thread for the
+ * menu, one worker for scans.
  */
 final class ModuleMenu {
     private static final String TAG = "LumenCore";
+    private static final String PREFS = "lumen_core_modules", KNOWN = "known";
 
-    private static final ModuleMenuPlan PLAN = new ModuleMenuPlan();
     private static final ExecutorService WORK = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "lumen-core-modules");
         t.setDaemon(true);
         return t;
     });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static volatile Map<String, String> sServed = Collections.emptyMap();
-    private static Set<String> sCerts = Collections.emptySet();
+    private static ModuleMenuPlan sPlan = new ModuleMenuPlan(null);
+    private static ModuleRowValues sValues;
+    private static ModuleRuns sRuns;
+    private static volatile boolean sAwake = true;
+    private static Set<String> sCerts = java.util.Collections.emptySet();
     private static boolean sStarted;
-    private static final List<Runnable> SERVED_WATCHERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** The rows built on pages now, by row key (a quick tile works through them). */
+    private static final Map<String, View> BUILT = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The rows of each module build registered on pages, by row key: their values read again after a write. */
+    private static final Map<String, Runnable> READS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private ModuleMenu() {}
 
-    static synchronized void start(Context app) {
+    static synchronized void start(Context app, ModuleRowValues values, ModuleRuns runs) {
         if (sStarted) return;
         sStarted = true;
         sCerts = CoreGuard.moduleCerts(app);
+        sValues = values;
+        sRuns = runs;
+        sPlan = new ModuleMenuPlan(prefs(app).getStringSet(KNOWN, null));
+        AddOnRows.install(new Source(app));
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
         f.addAction(Intent.ACTION_PACKAGE_REMOVED);
@@ -75,17 +95,13 @@ final class ModuleMenu {
                 refresh(app);
             }
         }, f, Context.RECEIVER_NOT_EXPORTED);
-        scan(app);              // the first scan right away: a row a module serves is known before the menu is built
+        scan(app);              // the first scan right away: a module's rows and its run are known before the menu
     }
 
-    /** {@code w} runs on the main thread now and after every scan that changed the served features. */
-    static void watchServed(Runnable w) {
-        SERVED_WATCHERS.add(w);
-        MAIN.post(w);
-    }
-
-    static String served(String featureId) {
-        return featureId == null ? null : sServed.get(featureId);
+    /** The rows of the installed module of {@code pkg}, null when none (the capability "rows"). */
+    static ModuleRows rowsOf(String pkg) {
+        ModuleMenuPlan.Entry e = sPlan.entry(pkg);
+        return e == null ? null : e.rows;
     }
 
     /** Scans on the worker, registers the new builds' rows on the main thread. */
@@ -93,14 +109,53 @@ final class ModuleMenu {
         WORK.execute(() -> scan(app));
     }
 
+    /** Android asleep or awake: the runs follow (ModuleRuns: the light parked and given back). */
+    static void screen(Context app, boolean on) {
+        sAwake = on;
+        ModuleRuns r = sRuns;
+        if (r == null) return;
+        if (!on) r.sleep();
+        else r.wake();
+        applyRuns();
+    }
+
+    /** A row's value changed (menu, quick menu, a key, the network API): the runs follow, the row reads again. */
+    static void changed(String key) {
+        applyRuns();
+        Runnable read = READS.get(key);
+        if (read != null) WORK.execute(read);
+    }
+
+    private static void applyRuns() {
+        ModuleRuns r = sRuns;
+        ModuleRowValues v = sValues;
+        if (r == null || v == null) return;
+        Set<String> want = ModuleMenuPlan.runs(sPlan.entries(), v::get, sAwake);
+        MAIN.post(() -> r.apply(want));
+    }
+
+    private static SharedPreferences prefs(Context app) {
+        return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
     private static void scan(Context app) {
         List<ModuleMenuPlan.Entry> entries = new ArrayList<>();
-        for (ModuleScan.Module m : ModuleScan.scan(app, sCerts)) entries.add(new ModuleMenuPlan.Entry(m.pkg, m.versionCode, m.rows));
-        ModuleMenuPlan.Result r = PLAN.update(entries);
-        boolean changed = !r.served.equals(sServed);
-        sServed = r.served;
-        for (String c : r.conflicts) Log.w(TAG, "served twice: " + c);
-        if (changed) for (Runnable w : SERVED_WATCHERS) MAIN.post(w);
+        List<ModuleScan.Module> found;
+        try {
+            found = ModuleScan.scan(app, sCerts);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "module scan: " + e);                     // nothing decided on a failed scan
+            return;
+        }
+        for (ModuleScan.Module m : found) entries.add(new ModuleMenuPlan.Entry(m.pkg, m.versionCode, m.rows));
+        ModuleMenuPlan.Result r = sPlan.update(entries);
+        prefs(app).edit().putStringSet(KNOWN, new TreeSet<>(sPlan.known())).apply();
+        for (String pkg : r.removed) {                              // removed: its values, quick menu places and keys go
+            if (sValues != null) sValues.forget(pkg);
+            MAIN.post(() -> AddOnRows.forget(app, pkg));
+            Log.i(TAG, "module removed: " + pkg + ", its rows, places and settings gone");
+        }
+        applyRuns();
         if (r.added.isEmpty()) return;
         MAIN.post(() -> {
             MenuController built = LumenCore.builtMenu();
@@ -113,12 +168,88 @@ final class ModuleMenu {
         });
     }
 
+    /** What the quick menu and the favourite keys ask about module rows (lumen-menu AddOnRows). */
+    private static final class Source implements AddOnRows.Source {
+        private final Context app;
+
+        Source(Context app) { this.app = app; }
+
+        @Override public List<AddOnRows.Item> items() {
+            List<AddOnRows.Item> out = new ArrayList<>();
+            for (ModuleMenuPlan.Entry e : sPlan.entries()) {
+                for (ModuleRows.Row r : e.rows.rows()) {
+                    boolean quick = r.pinnable(ModuleRows.Pin.QUICK), keys = r.pinnable(ModuleRows.Pin.KEYS);
+                    if (quick || keys) out.add(new AddOnRows.Item(r.key(e.pkg), kind(r), r.section, quick, keys));
+                }
+            }
+            return out;
+        }
+
+        @Override public CharSequence title(String key) {
+            ModuleRows.Row r = sPlan.row(key);
+            return r == null ? null : text(app, ModuleRows.Row.pkgOf(key), r.title);
+        }
+
+        @Override public View row(String key) {
+            return sPlan.row(key) == null ? null : BUILT.get(key);
+        }
+
+        @Override public CharSequence value(Context c, String key) {
+            ModuleRows.Row r = sPlan.row(key);
+            String pkg = ModuleRows.Row.pkgOf(key);
+            if (r == null || sValues == null || r.kind == ModuleRows.Kind.SCREEN) return null;
+            String v = sValues.get(pkg, r);
+            return r.kind == ModuleRows.Kind.CHOICE ? text(app, pkg, r.options.get(v)) : v;
+        }
+
+        @Override public boolean press(Context c, String key) {
+            ModuleRows.Row r = sPlan.row(key);
+            String pkg = ModuleRows.Row.pkgOf(key);
+            if (r == null || sValues == null) return false;
+            if (r.kind == ModuleRows.Kind.SCREEN) return open(app, pkg, r);
+            if (sValues.step(pkg, r) == null) return false;
+            changed(key);
+            return true;
+        }
+    }
+
+    private static ItemKind kind(ModuleRows.Row r) {
+        switch (r.kind) {
+            case TOGGLE: return ItemKind.TOGGLE;
+            case SCREEN: return ItemKind.ACTION;
+            default: return ItemKind.CHOICE;                        // a choice, or a slider stepped from its tile
+        }
+    }
+
+    private static boolean open(Context app, String pkg, ModuleRows.Row r) {
+        String activity = r.activity(pkg);
+        if (activity == null) return false;
+        try {
+            app.startActivity(new Intent().setClassName(pkg, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "open " + pkg + "/" + activity + ": " + e);
+            return false;
+        }
+    }
+
+    private static CharSequence text(Context app, String pkg, String name) {
+        if (name == null) return null;
+        try {
+            Resources res = app.getPackageManager().getResourcesForApplication(pkg);
+            int id = res.getIdentifier(name, "string", pkg);
+            return id == 0 ? name : res.getText(id);
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
+
     /** The rows of one module build in one section. */
     static final class Rows implements MenuController.Extension {
         private final ModuleMenuPlan.Entry module;
         private final List<ModuleRows.Row> rows;
         private final List<View> views = new ArrayList<>();
-        private final List<Runnable> reads = new ArrayList<>();
+        private final Map<View, Runnable> reads = new HashMap<>();
         private Context app;
 
         Rows(ModuleMenuPlan.Entry module, List<ModuleRows.Row> rows) {
@@ -128,83 +259,79 @@ final class ModuleMenu {
 
         @Override public void addRows(Context c, Page page) {
             app = c.getApplicationContext();
-            Resources res;
-            try {
-                res = app.getPackageManager().getResourcesForApplication(module.pkg);
-            } catch (PackageManager.NameNotFoundException e) {
-                return;                                           // gone before the menu was built
-            }
             for (ModuleRows.Row r : rows) {
-                View v = row(page, res, r);
-                if (v != null) views.add(v);
+                CharSequence title = text(app, module.pkg, r.title);
+                if (title == null) return;                         // gone before the menu was built
+                View v = row(page, title, r);
+                if (v == null) continue;
+                views.add(v);
+                BUILT.put(r.key(module.pkg), v);
+                CharSequence summary = r.summary() == null ? null : text(app, module.pkg, r.summary());
+                if (summary != null) views.add(page.add(new TextRow(app, summary)));
             }
             onPageShown();
         }
 
         @Override public void onPageShown() {
-            boolean on = PLAN.live(module.build);
+            boolean on = sPlan.live(module.build);
             for (View v : views) v.setVisibility(on ? View.VISIBLE : View.GONE);
-            if (on) for (Runnable r : reads) WORK.execute(r);
+            if (on) for (Runnable r : reads.values()) WORK.execute(r);
         }
 
-        private View row(Page page, Resources res, ModuleRows.Row r) {
-            CharSequence title = text(res, r.title);
+        private View row(Page page, CharSequence title, ModuleRows.Row r) {
+            String key = r.key(module.pkg);
             switch (r.kind) {
                 case TOGGLE: {
                     ToggleRow t = page.add(new ToggleRow(app, title, (row, wanted) -> {
                         row.setPending(true);
-                        write(r, wanted ? "on" : "off", () -> readToggle(row, r));
+                        write(r, wanted ? ModuleRows.ON : ModuleRows.OFF);
                     }));
-                    reads.add(() -> readToggle(t, r));
+                    read(t, key, () -> {
+                        String v = sValues.get(module.pkg, r);
+                        MAIN.post(() -> t.setPending(false).setChecked(ModuleRows.ON.equals(v)));
+                    });
                     return t;
                 }
                 case CHOICE: {
                     List<String> tokens = r.tokens();
                     CharSequence[] labels = new CharSequence[tokens.size()];
-                    for (int i = 0; i < labels.length; i++) labels[i] = text(res, r.options.get(tokens.get(i)));
-                    ChoiceRow ch = page.add(new ChoiceRow(app, title, labels, (row, index) ->
-                            write(r, tokens.get(index), () -> readChoice(row, r, tokens))));
-                    reads.add(() -> readChoice(ch, r, tokens));
+                    for (int i = 0; i < labels.length; i++) {
+                        CharSequence l = text(app, module.pkg, r.options.get(tokens.get(i)));
+                        labels[i] = l == null ? tokens.get(i) : l;
+                    }
+                    ChoiceRow ch = page.add(new ChoiceRow(app, title, labels, (row, index) -> write(r, tokens.get(index))));
+                    read(ch, key, () -> {
+                        int i = tokens.indexOf(sValues.get(module.pkg, r));
+                        MAIN.post(() -> ch.setSelected(i));
+                    });
                     return ch;
                 }
-                case SCREEN: {
-                    String activity = r.activity(module.pkg);
-                    if (activity == null) return null;
-                    return page.add(new NavRow(app, title, () -> {
-                        try {
-                            app.startActivity(new Intent().setClassName(module.pkg, activity)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                        } catch (RuntimeException e) {
-                            Log.w(TAG, "open " + module.pkg + "/" + activity + ": " + e);
-                        }
-                    }));
+                case SLIDER: {
+                    SliderRow s = page.add(new SliderRow(app, title, r.min, r.max, (row, value) -> write(r, String.valueOf(value))));
+                    s.setStep(r.step);
+                    read(s, key, () -> {
+                        int v = Integer.parseInt(sValues.get(module.pkg, r));
+                        MAIN.post(() -> s.setValue(v));
+                    });
+                    return s;
                 }
+                case SCREEN:
+                    return r.activity(module.pkg) == null ? null : page.add(new NavRow(app, title, () -> open(app, module.pkg, r)));
                 default:
                     return null;
             }
         }
 
-        private void write(ModuleRows.Row r, String value, Runnable readBack) {
+        private void read(View v, String key, Runnable r) {
+            reads.put(v, r);
+            READS.put(key, r);
+        }
+
+        private void write(ModuleRows.Row r, String value) {
             WORK.execute(() -> {
-                if (!ModuleRowValues.set(app, module.pkg, r.id, value)) Log.w(TAG, r.key(module.pkg) + " refused " + value);
-                readBack.run();
+                if (sValues == null || !sValues.set(module.pkg, r, value)) Log.w(TAG, r.key(module.pkg) + " refused " + value);
+                changed(r.key(module.pkg));
             });
-        }
-
-        private void readToggle(ToggleRow row, ModuleRows.Row r) {
-            String v = ModuleRowValues.get(app, module.pkg, r.id);
-            Boolean b = "on".equals(v) ? Boolean.TRUE : "off".equals(v) ? Boolean.FALSE : null;
-            MAIN.post(() -> row.setChecked(b));
-        }
-
-        private void readChoice(ChoiceRow row, ModuleRows.Row r, List<String> tokens) {
-            int i = tokens.indexOf(ModuleRowValues.get(app, module.pkg, r.id));
-            MAIN.post(() -> row.setSelected(i));
-        }
-
-        private CharSequence text(Resources res, String name) {
-            int id = res.getIdentifier(name, "string", module.pkg);
-            return id == 0 ? name : res.getText(id);
         }
     }
 }

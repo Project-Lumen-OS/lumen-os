@@ -195,8 +195,6 @@ page picture.settings
   toggle picture.ai_contrast
   toggle picture.dynamic_black  hint picture dynamic_black
   toggle picture.keep_contrast
-  toggle picture.black_frame  hint picture black_frame
-  choice picture.dynamic_light [off, subtle, balanced, aggressive, deep] ordered  hint picture dynamic_light
   -- clarity
   choice picture.noise [off, low, medium, high, auto] ordered
   toggle picture.super_res

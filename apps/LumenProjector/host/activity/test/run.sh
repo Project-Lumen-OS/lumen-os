@@ -14,6 +14,7 @@ APK=${1:-${APK:-}}
 HOST=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HOST/../../../.." && pwd)
 sh "$G/vendors/xgimi/hal/mt9681-aidl/test/video/check_wiring.sh"   # the stock video format behaviour's family wiring
+python3 -B "$G/vendors/xgimi/hal/mt9681-aidl/test/aftips/check_wiring.py" "$G"   # the autofocus tips (event 336) wiring
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
 . "$G/apps/core/lumen-testkit/javac_cache.sh"   # jc: javac, reused by the mutators (LUMEN_JAVAC_CACHE)

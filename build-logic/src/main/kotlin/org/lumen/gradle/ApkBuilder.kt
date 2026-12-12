@@ -6,16 +6,23 @@ import java.io.OutputStream
 import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermission
+import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 import java.security.cert.CertificateFactory
+import java.time.LocalDateTime
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import kotlin.system.exitProcess
 
 /**
- * The APK step of the build (was apps/build_apk.sh, ported with the same tool calls and arguments, so the same sources
- * give the same bytes): a signed APK on any host, without the Android Gradle Plugin and without network.
+ * The APK step of the build (was apps/build_apk.sh, ported with the same tool calls and arguments): a signed APK on any
+ * host, without the Android Gradle Plugin and without network. The same sources give the same bytes on every host: no
+ * step takes the order in which the file system lists a folder (APFS on the Mac and ext4 on the build hosts list the
+ * same folder in two orders) or the process umask (022 on the Mac, 002 on the build hosts): javac reads the sources in
+ * byte order of their path, classes.jar is written here in byte order with fixed times, the dex and native library
+ * entries go in by name with a fixed time and mode.
  *
  * APP_DIR layout:
  *  - AndroidManifest.xml: required (package="..."; versionCode/Name optional, defaults 1 / 1.0)
@@ -35,7 +42,8 @@ import kotlin.system.exitProcess
  *    say <application android:extractNativeLibs="false">. Without lib/ nothing changes (zipalign -p 4).
  *
  * Pipeline: aapt2 compile + link (-I android-34 android.jar, min/target SDK 34) -> javac (-source/-target 17 against
- * Android's own java.base, classpath = our framework header jar, then android.jar) -> d8 (--min-api 34) ->
+ * Android's own java.base, classpath = our framework header jar, then android.jar; sources in byte order) ->
+ * classes.jar (entries in byte order, 1980 times) -> d8 (--min-api 34) ->
  * classes.dex stored uncompressed -> zipalign -p 4 -> apksigner (v2 + v3) with the image's platform key ->
  * apksigner verify, certificate check.
  *
@@ -267,7 +275,8 @@ class ApkBuilder(
                 systemImage(b, javaHome, jv, core, sysmod)
             }
 
-            // 3) javac. Argfile entries are quoted because the project path has spaces.
+            // 3) javac, the sources in byte order (src/, then gen/). Argfile entries are quoted because the project path
+            //    has spaces.
             val sources = javaFiles(src) + javaFiles(File(b, "gen"))
             File(b, "sources.txt").writeText(sources.joinToString("") { "\"${it.path}\"\n" })
             log("javac ${sources.size} files (-source/-target 17)")
@@ -275,7 +284,7 @@ class ApkBuilder(
             must(listOf("$javaHome/bin/javac", "--system", sysmod.path, "-XDstringConcat=inline", "-source", "17",
                 "-target", "17", "-encoding", "UTF-8", "-proc:none", "-g", "-Xlint:-options", "-classpath", "$headers:$aj",
                 "-d", File(b, "classes").path, "@" + File(b, "sources.txt").path))
-            must(listOf("$javaHome/bin/jar", "cf", File(b, "classes.jar").path, "."), dir = File(b, "classes"))
+            classesJar(File(b, "classes"), File(b, "classes.jar"))
 
             // 4) d8
             log("d8 --min-api $minSdk")
@@ -285,16 +294,16 @@ class ApkBuilder(
             if (!File(b, "dex/classes.dex").isFile) die("d8 produced no classes.dex")
 
             // 5) add classes*.dex, stored (not deflated) so ART can map it from /system directly, with a fixed
-            //    timestamp (as aapt2 does), so the same sources give a byte-identical APK
+            //    timestamp (as aapt2 does) and a fixed mode, so the same sources give a byte-identical APK
             File(b, "base.apk").copyTo(File(b, "code.apk"))
             val dex = (File(b, "dex").listFiles() ?: emptyArray()).map { it.name }
                 .filter { it.startsWith("classes") && it.endsWith(".dex") }.sorted()
-            for (d in dex) File(b, "dex/$d").setLastModified(EPOCH_1980)
+            for (d in dex) fixEntry(File(b, "dex/$d"))
             must(listOf("zip", "-q", "-0", "-X", File(b, "code.apk").path) + dex, dir = File(b, "dex"), extra = UTC)
             current = File(b, "code.apk")
         }
 
-        // 5b) lib/<abi>/<name>.so, stored (not deflated) with a fixed timestamp, no directory entries
+        // 5b) lib/<abi>/<name>.so, stored (not deflated) with a fixed timestamp and mode, no directory entries
         val align: List<String>
         val native = File(b, "native")
         if (hasLibs) {
@@ -304,7 +313,7 @@ class ApkBuilder(
             current.copyTo(File(b, "libs.apk"))
             val libs = File(native, "lib").walk().filter { it.isFile }.map { it.relativeTo(native).path }.toList()
             log("add ${libs.size} native libraries (stored)")
-            for (f in libs) File(native, f).setLastModified(EPOCH_1980)
+            for (f in libs) fixEntry(File(native, f))
             val rc = run(listOf("zip", "-q", "-0", "-X", "-D", File(b, "libs.apk").path, "-@"), dir = native, extra = UTC,
                 stdin = libs.sortedWith(C_ORDER))
             if (rc != 0) die("zip exited $rc")
@@ -353,6 +362,18 @@ class ApkBuilder(
         log("   signer SHA-256 $got")
     }
 
+    /**
+     * A file that zip adds: the zip format's first time and a fixed mode, 0755 when its owner may run it (a native
+     * library of the checkout), else 0644. zip stores the file's mode in the entry, and d8 writes classes.dex with the
+     * mode the process umask leaves: 0644 on the Mac (umask 022), 0664 on the build hosts (umask 002), so every APK
+     * with code differed by those bytes between the Mac and a host.
+     */
+    private fun fixEntry(f: File) {
+        f.setLastModified(EPOCH_1980)
+        val exec = PosixFilePermission.OWNER_EXECUTE in Files.getPosixFilePermissions(f.toPath())
+        Files.setPosixFilePermissions(f.toPath(), if (exec) MODE_EXEC else MODE_FILE)
+    }
+
     /** The javac --system image of Android's java.base (core-for-system-modules.jar), built once. */
     private fun systemImage(b: File, javaHome: String, jv: String, core: String, sysmod: File) {
         log("building javac system image $sysmod (one time)")
@@ -378,7 +399,11 @@ class ApkBuilder(
         if (!tmp.renameTo(sysmod)) die("cannot move $tmp to $sysmod")
     }
 
-    /** The .java files under dir in directory order (what `find DIR -name '*.java' -type f` lists). */
+    /**
+     * The .java files under dir (what `find DIR -name '*.java' -type f` finds) in byte order of their path below dir
+     * (LC_ALL=C sort), never in the order the file system lists a folder: javac's input order reaches the class files
+     * and the dex, so the pins built on the Mac (APFS) did not rebuild on a build host (ext4).
+     */
     private fun javaFiles(dir: File): List<File> {
         if (!dir.isDirectory) return emptyList()
         val outList = mutableListOf<File>()
@@ -392,7 +417,27 @@ class ApkBuilder(
             }
         }
         visit(dir)
-        return outList
+        return outList.sortedWith(compareBy(C_ORDER) { it.relativeTo(dir).path.replace(File.separatorChar, '/') })
+    }
+
+    /**
+     * classes.jar for d8 from the class files under dir: one entry per file in byte order of its path, no folder
+     * entries, no manifest, each entry with the zip format's first time. `jar cf` took the order in which the file
+     * system lists the folders and the times of the build, so d8 read the classes in a host's own order.
+     */
+    private fun classesJar(dir: File, jar: File) {
+        val files = dir.walk().filter { it.isFile }.map { it.relativeTo(dir).path.replace(File.separatorChar, '/') to it }
+            .sortedWith(compareBy(C_ORDER) { it.first }).toList()
+        if (files.isEmpty()) die("javac produced no class files")
+        ZipOutputStream(jar.outputStream().buffered()).use { z ->
+            for ((name, f) in files) {
+                val e = ZipEntry(name)
+                e.timeLocal = ZIP_FIRST_TIME
+                z.putNextEntry(e)
+                f.inputStream().use { it.copyTo(z) }
+                z.closeEntry()
+            }
+        }
     }
 
     private fun lines(f: File): List<String> {
@@ -406,6 +451,11 @@ class ApkBuilder(
         private const val SIGNER = "Signer #1 certificate SHA-256 digest: "
         /** 1980-01-01 00:00 UTC, the zip format's first time (touch -t 198001010000 with TZ=UTC0). */
         private const val EPOCH_1980 = 315532800000L
+        /** The same time as a zip entry's local time (classes.jar; no time zone involved). */
+        private val ZIP_FIRST_TIME: LocalDateTime = LocalDateTime.of(1980, 1, 1, 0, 0)
+        /** The modes of the entries zip adds (fixEntry): what a umask of 022 gives, the Mac's. */
+        private val MODE_FILE: Set<PosixFilePermission> = PosixFilePermissions.fromString("rw-r--r--")
+        private val MODE_EXEC: Set<PosixFilePermission> = PosixFilePermissions.fromString("rwxr-xr-x")
         private val UTC = mapOf("TZ" to "UTC0")
         /** Byte order of the names (LC_ALL=C sort). */
         val C_ORDER: Comparator<String> = Comparator { a, b -> compareBytes(a.toByteArray(), b.toByteArray()) }

@@ -1,0 +1,41 @@
+# The stock facts of the XGIMI RS30 Ultra Max Flagship (G0155) on stock v1.1.66, a build XGIMI's updater gives it after
+# its own v1.1.42 (stock_v1142.tsv). No G0155 unit was read on it: the official v1.1.66 FULL OTA
+# https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/
+# MTK9681_DOHKO_1.1.66_20261021-022104/ is one object for XR08C (G0155), XR05C (G0171) and XR06C (G0169), unpacked on
+# xgimi-llm ~/devices/g0169_mt9681/fw1166/u; units of the other two models run it (devices/g0171/research/stock_v1166.tsv,
+# the maintainer's G0169 dump LR-FMYNP6). Against v1.1.42 every input of the trial image is the same: the gmpf interface hash
+# and its 1228 codes, the vendor and system gmpf libraries and com.xgimi.middle.jar, the files of the blobs set, the
+# vendor init, sepolicy and VINTF files, the kernel (one build, the same config; the Image differs in its build-id note
+# and the per-build module signing certificate), framework-res, vcontrol, the remote list and key layout, the power HAL
+# and the model props. What differs: the gmpf service and other vendor internals (libxgimi.so, libwhitebalance.so,
+# libporting.so, the MediaTek TV libraries, the Mali, Wi-Fi, MDLA and local dimming modules, PMU firmware), the settings
+# app (one more node, pjlink_state; the menu offers only its own rows), and in xgimiconfig/G0155 feature.xml
+# (support_vrr_only_at_top_speed false), xgimipq.db (settings_t_chain rows 41 / 42 / 210), aperture.ini, the DLP
+# dispcomm / disppatch / dynamicBlack files, the temperature control tables, the keypad MCU image and the
+# tv/edid20_non_hrr_1..3.bin files (one extension block less; the stock EDIDs the vendor loads, Lumen only picks the
+# set, EdidModes). Columns (tab separated): kind, key, value, evidence.
+fact	fingerprint	XGIMI/Product_athena35ultramax/horse_popular:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	the product fingerprint of this build (G0171 and G0169 units on it report theirs with their own product name)
+fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
+fact	build_utc	1792524418	post-timestamp of the FULL OTA = ro.build.date.utc of the G0171 and G0169 units on it (Wed Oct 21 03:26:58 CST 2026)
+fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi10210326:user/test-keys	vendor/build.prop ro.vendor.build.fingerprint
+fact	branch	[origin/MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020]	vendor/build.prop ro.vendor.xgimi.buildbrach
+fact	zip	XGIMI_HORSEPOPULAR_XR08C_FULL_V1.1.66.zip 1734297643 md5 8b2f54859b897c283aaf8ddb7f50931a	the official FULL OTA of this model's name (md5 = its plain ETag, the same ETag as XR05C_FULL_V1.1.66.zip)
+fact	boot_sha256	9df2845dc07404ae8ea864b21c228edf8d3e7465267e0c9170309c72ee34eaee	boot.img of the FULL OTA (Linux 5.15.192-android14-11-ge5fdb87d7fa5, the v1.1.42 kernel build)
+fact	vendor_sha256	aedefa343c0caf9c8f13bac4025d3cdd7c05184361a9fec61b79b5afc3ca1602	vendor.img of the FULL OTA (1419026432 B)
+fact	vbmeta_sha256	a9bab4b2cfd51a4b63cf468c9360afd48e365c8b9edff532283a64072fc54b16	vbmeta.img of the FULL OTA
+fact	gmpf_hash	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (sha256 00eb0865, the v1.1.42 library)
+fact	gmpf_methods	1228	codes.sh: aidl_codes.tsv byte-equal to the v1.1.42 one = research/aidl_codes.tsv
+fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0171-v1.1.66, the v1.1.42 bytes)
+fact	newsettings_sha256	9a7baa650ceedf34cb966a0c84376cda64224c1fe5cb842b80d286011fd23f75	system/priv-app/release_838_newsettings (against v1.1.42: settings_tree_product_athena35ultramax gains pjlink_state)
+fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (the v1.1.42 APK, sha256 350d0640)
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes (the v1.1.42 file, sha256 36f52f69)
+fact	kl_3840_sha256	a2b8400d8f89a18363fb18d796cd74a2187e99cef2225a1810306da04fa05a03	vendor/usr/keylayout/Vendor_000d_Product_3840.kl (the v1.1.42 file)
+fact	power_hal	b2135eea	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the v1.1.42 file)
+fact	blob_nativeui	8315e9167933b23ee1162f9b63ff2e8e064da7fcbd8389ff3aee4bf40f0abaa9	system/bin/nativeui (image/rs30_blobs_allow.txt, the v1.1.42 file)
+fact	blob_gmpf_ndk	46a62afae62ce2355a6ae9d035043bbc73f4891b9c34d031dc8dd7f151cf6591	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/rs30_blobs_allow.txt, the v1.1.42 file)
+fact	size_vendor	1419026432	vendor.img of the FULL OTA
+fact	restore_bin	XGIMI_HORSEPOPULAR_XR08C.bin	xgimiconfig/G0155/system.ini UpdateBinName; 2360939264 B, ETag 13f9c2c74b626ce4dbc090eb8db6bdc4 (the folder of this build)
+fact	model_prop_sha256	d4038dfdd6eeeabcb63b8c357dec7b96ccf4dfc8eec316c11a6a6e2f4eaf7faf	vendor/etc/xgimimodelname/G0155/build.prop (the v1.1.42 file)
+fact	feature_sha256	5f7612bb638e573bf14b9ce0425502992b87b1eb3ceac8df5451e87c0773fc72	xgimiconfig/G0155/feature/feature.xml (against v1.1.42 only support_vrr_only_at_top_speed differs; the G0171 file but its comments)
+fact	pq_db_sha256	8af18c46e179d209ea2718df159e7b0869cab74bce5ea9b97cc25832a81583c2	xgimiconfig/G0155/pq/xgimipq.db (devices/_menu/stock_pq_hold.tsv G0155 V1.1.66)
+fact	vrr_top_speed	false	feature.xml support_vrr_only_at_top_speed of this version: VRR at any game speed (the same xhplayer and libxgimi rule code as v1.1.42 reads it)

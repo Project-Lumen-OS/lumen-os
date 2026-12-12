@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_dynamic_light">Динамический лазер (beta)</string>
+    <string name="lumen_m_dl_off">Выкл</string>
+    <string name="lumen_m_dl_balanced">Сбалансированный</string>
     <string name="lumen_m_dl_subtle">Мягкий</string>
     <string name="lumen_m_dl_aggressive">Агрессивный</string>
     <string name="lumen_m_dl_deep">Глубокий чёрный</string>

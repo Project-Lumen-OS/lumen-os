@@ -50,6 +50,9 @@ public final class X50GameIo implements GameMenu.Io {
         void later(String what, Job<?> j, long ms);
 
         int activePort();
+
+        /** This unit's stock rule "VRR only at top speed", null = not read (GameBridge.vrrTopSpeed on the device). */
+        default Boolean vrrTopSpeed() { return null; }
     }
 
     private static final Runner BRIDGE = new Runner() {
@@ -58,6 +61,8 @@ public final class X50GameIo implements GameMenu.Io {
         @Override public void later(String what, Job<?> j, long ms) { GameBridge.later(what, j::run, ms); }
 
         @Override public int activePort() { return GameBridge.activePort(); }
+
+        @Override public Boolean vrrTopSpeed() { return GameBridge.vrrTopSpeed(); }
     };
 
     /** The gates of this boot (one per process: the persistent projector app). */
@@ -197,6 +202,15 @@ public final class X50GameIo implements GameMenu.Io {
     @Override public int hdmiPorts() { return 3; }
 
     @Override public boolean isConsolePort(int port) { return false; }
+
+    /**
+     * VRR only at top speed (stock xhplayer MutexManager: VRR and FreeSync refused below Turbo; the vendor's game mode
+     * refuses setVRRModeEnable(1) there too and closes VRR when Turbo ends): the unit's own feature.xml decides, read
+     * once at start as stock reads it, since the stock files differ by version under one image (the RS30 Ultra Max
+     * Flagship says true on v1.1.42 and false from v1.1.66, with the same xhplayer and vendor code); null when the file
+     * cannot be read (the profile's game_menu.vrr_top_speed then).
+     */
+    @Override public Boolean vrrTopSpeed() { return run.vrrTopSpeed(); }
 
     @Override public void gameRunning(Consumer<Boolean> cb) {
         run.query("game running", (h, k) -> {

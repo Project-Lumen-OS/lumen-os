@@ -255,6 +255,12 @@ public final class GmModelTest {
         eq(GmModel.refuse(GmModel.HFR, 1, state(0, 1, 1, 0, 0, 0, 0, 0)), GmModel.OK, "the rule touches nothing but VRR on");
         GmModel.setVrrTopSpeed(false);
         eq(GmModel.refuse(GmModel.VRR, 1, state(0, 0, 1, 0, 0, 0, 0, 0)), GmModel.OK, "the rule off again");
+        // the unit's own stock value wins over the profile's (one RS30 Ultra Max Flagship image: true on stock v1.1.42,
+        // false from v1.1.66); the profile's only when the unit gives none
+        eq(GmModel.vrrRule(Boolean.FALSE, true) ? 1 : 0, 0, "the unit's false over the profile's true");
+        eq(GmModel.vrrRule(Boolean.TRUE, false) ? 1 : 0, 1, "the unit's true over the profile's false");
+        eq(GmModel.vrrRule(null, true) ? 1 : 0, 1, "no unit value: the profile's true");
+        eq(GmModel.vrrRule(null, false) ? 1 : 0, 0, "no unit value: the profile's false");
         // FreeSync (stock X50 MutexManager on picking AMD_FREE_SYNC_PREMIUM, OtherFactory HIGH_FRAME_RATE_OFF)
         eq(GmModel.popupRefused(GmModel.FS, state(0, 0, 1, 0, 0, 0, 0, 0)), GmModel.OK, "FreeSync opens below top speed without the rule");
         GmModel.setVrrTopSpeed(true);

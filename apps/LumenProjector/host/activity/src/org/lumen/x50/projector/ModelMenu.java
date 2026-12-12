@@ -118,6 +118,15 @@ enum ModelMenu {
     static final java.util.Set<ModelMenu> ORIGINAL_FRAME =
             java.util.Collections.unmodifiableSet(java.util.EnumSet.of(X50, TITAN, RS30));
 
+    /**
+     * The models whose projector draws its own autofocus tips: their stock xlab/Autofocus.ini [AF_UI_CONFIG] has
+     * noPicAFUIType = 1 (firmware trees v1.2.54 and v1.2.99: the X50 Ultra, Ultra Max and the TITANs), so the vendor's
+     * autofocus sends focus event 336 (core AfTips) and stock SystemUI shows only its pill (KeyReceiver.focusNotice).
+     * The RS30, MIRA and AURA 3 show the autofocus card on their own events.
+     */
+    static final java.util.Set<ModelMenu> AF_TIPS =
+            java.util.Collections.unmodifiableSet(java.util.EnumSet.of(X50, TITAN));
+
 
     /**
      * The picture rows every X50 family stock tree has (dianapro, dianamax, dianahy*, athena35ultramax; the image page:

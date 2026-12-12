@@ -298,11 +298,17 @@ final class GmModel {
     static final int OK = 0, R_VRR_WIDE = 1, R_AR_VRR = 2, R_HFR_VRR = 4, R_NOT_OFFERED = 5, R_VRR_SPEED = 6,
             R_HDR_SIGNAL = 7, R_FS_SPEED = 8, R_FS_WIDE = 9, R_HFR_FS = 10, R_SO_RATIO = 11;
 
-    /** The device's stock allows VRR only at top speed (profile game_menu.vrr_top_speed, the RS30). */
+    /** The device's stock allows VRR only at top speed (the unit's own stock value, else profile game_menu.vrr_top_speed). */
     private static boolean vrrTopSpeed;
 
-    /** GameMenu.install: the device profile's VRR rule. */
+    /** GameMenu.install: the device's VRR rule ({@link #vrrRule}). */
     static void setVrrTopSpeed(boolean on) { vrrTopSpeed = on; }
+
+    /**
+     * The VRR rule of a unit: the value its own stock files give ({@code unit}, read at start as the stock reads it, so
+     * one image follows every stock version), the profile's when the unit gives none (null).
+     */
+    static boolean vrrRule(Boolean unit, boolean profile) { return unit != null ? unit : profile; }
 
     /**
      * Stock refusal (xhplayer MutexManager / OtherViewModel, prototype setItem): OK or the reason a change is refused.

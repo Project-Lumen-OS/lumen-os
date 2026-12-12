@@ -1014,7 +1014,7 @@ public final class MenuController {
      * the gear). Read again at every open, so another user's or a reset menu shows at once.
      */
     private void loadQuick() {
-        quickCatalog = QuickCatalog.of(spec, this::tilePresent, this::rowPresent);
+        quickCatalog = QuickCatalog.of(spec, this::tilePresent, this::rowPresent, AddOnRows.quickItems());
         quickDefaults = QuickDefaults.of(spec, this::tilePresent);
         quickJson = quickStore.load();
         quickStored = QuickLayoutJson.parse(quickJson);
@@ -1099,6 +1099,7 @@ public final class MenuController {
     /** The name of a quick menu item (the pencil, a picture slider, a tile, a row, a section). */
     private CharSequence quickTitle(String id) {
         if (QuickCatalog.EDIT.equals(id)) return s(R.string.lumen_qe_edit);
+        if (AddOnRows.isKey(id)) return AddOnRows.title(id);                 // a Store module's row: its own text
         FeatureId f = FeatureId.of(id);
         if (f != null && f.parent == FeatureId.PICTURE_PQ) {             // mock: "Яркость картинки", not the light's "Яркость"
             return s("brightness".equals(f.item) ? R.string.lumen_qe_pq_brightness : MenuLabels.pq(f.item));
@@ -1176,6 +1177,7 @@ public final class MenuController {
 
     /** True for an item from the editor's catalogue that is no tile of layout D (or a slider tile in a tile look). */
     private boolean quickItem(String id) {
+        if (AddOnRows.isKey(id)) return quickCatalog != null && quickCatalog.has(id);
         FeatureId f = FeatureId.of(id);
         return f != null && (!spec.hasTile(id) || card.tile(id) != null && spec.sliders.stream().anyMatch(t -> t.id.equals(id)));
     }
@@ -1190,6 +1192,7 @@ public final class MenuController {
      */
     private boolean openQuick(String id) {
         if (!quickItem(id)) return false;
+        if (AddOnRows.isKey(id)) return openAddOn(id);
         FeatureId f = FeatureId.of(id);
         View row = quickRow(f);
         if (row instanceof Row) {
@@ -1204,6 +1207,25 @@ public final class MenuController {
         if (inline.containsKey(f)) { openPopup(MenuSpec.sectionOf(f)); return true; }   // a radio list of its section
         if (f.kind == FeatureKind.ACTION) { action(f); return true; }
         return openChooser(id);
+    }
+
+    /**
+     * OK on a Store module's row on the card (AddOnRows): through its row on the page as any row (a switch flips, a choice
+     * steps, a slider opens the strip, a screen opens); before its page was built, through Core (one press).
+     */
+    private boolean openAddOn(String id) {
+        View row = AddOnRows.row(id);
+        if (row instanceof Row) {
+            if (!rowOpen(row)) { host.toast(R.string.lumen_qe_unavailable); return true; }
+            if (row instanceof SliderRow) { adjust().startOn(row, adjustWalk(row)); return true; }
+            if (row instanceof ChoiceRow && !((ChoiceRow) row).opensOnCenter()) PageAccess.cycle((ChoiceRow) row);
+            else PageAccess.activate((Row) row);
+        } else {
+            AddOnRows.Source s = AddOnRows.source();
+            if (s == null || !s.press(app, id)) host.toast(R.string.lumen_qe_unavailable);
+        }
+        applyQuickValues(state);
+        return true;
     }
 
     /** An item of the slider kind (the light level, the iris, a picture slider): the card can draw it as a slider. */
@@ -1229,6 +1251,12 @@ public final class MenuController {
     /** The value line of items the user put on the card in a tile or row look (a slider, a mode, eye protection). */
     private void applyQuickValues(MenuState st) {
         for (QpdTile t : card.tiles()) {
+            if (AddOnRows.isKey(t.key)) {                   // a Store module's row: what its row shows now
+                View row = AddOnRows.row(t.key);
+                AddOnRows.Source s = AddOnRows.source();
+                t.setValue(row instanceof Row ? rowValue(t, row) : s == null ? null : s.value(app, t.key));
+                continue;
+            }
             FeatureId f = FeatureId.of(t.key);
             if (f == null || TILE_VALUES.contains(t.key)) continue;
             String v = st == null ? null : st.get(f);

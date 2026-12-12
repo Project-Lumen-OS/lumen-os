@@ -26,9 +26,12 @@ H0061	TITAN V1.3.44	yes	yes	no	xgimi-ryzen ~/devices/h0063_fw/v1344/new/fs/xgimi
 H0062	TITAN V1.3.44	yes	yes	no	xgimi-ryzen ~/devices/h0063_fw/v1344/new/fs/xgimiconfig (as H0061)
 H0063	TITAN V1.3.44	yes	yes	no	xgimi-ryzen ~/devices/h0063_fw/v1344/new/fs/xgimiconfig (as H0061)
 G0155	RS30 Ultra Max V1.1.42	yes	yes	yes	~/devices/g0170_mt9681/ref/g0155_v1142_xgimiconfig (rbe rows 47 / 48)
+G0155	RS30 Ultra Max V1.1.66	yes	yes	yes	xgimi-llm ~/devices/g0169_mt9681/fw1166/u/fs/xgimiconfig (official FULL OTA of 2026-10-21, the object of the G0169 row: G0155/pq/xgimipq.db 8af18c46, against v1.1.42 only settings_t_chain rows 41 / 42 / 210 (lumens_mode -> aperture_f_num) change their last column 1 -> 513; rbe rows 47 / 48, hdr_dy_tone rows 29 / 30)
+G0155	RS30 Ultra Max V1.1.78	yes	yes	yes	xgimi-ryzen ~/devices/g0171_fw/v1178/new/fs/xgimiconfig (official FULL OTA of 2026-11-04: the v1.1.66 bytes 8af18c46, the file of the G0171 V1.1.78 row)
 G0170	RS30 Ultra V1.2.5	yes	no	yes	~/devices/g0170_mt9681/work/fs/xgimiconfig
 G0169	RS30 Ultra Flagship V1.1.66	yes	yes	yes	the Mac, ~/lumen-build-tmp/release-fu-1207/g169fw (xgimiconfig of the official v1.1.66 FULL OTA XGIMI_HORSEPOPULAR_XR06C_FULL_V1.1.66.zip (xgimiconfig partition, sha256 = its payload hash 01a78529); G0169/pq/xgimipq.db -> ../../G0155/pq/xgimipq.db, rbe rows 47 / 48)
 G0171	RS30 Pro Flagship V1.2.11	yes	yes	yes	~/devices/g0171_fw/v1211/fs/xgimiconfig (official FULL OTA, rbe rows 47 / 48)
+G0171	RS30 Pro Flagship V1.1.78	yes	yes	yes	xgimi-ryzen ~/devices/g0171_fw/v1178/new/fs/xgimiconfig (official FULL OTA of 2026-11-04; G0171/pq/xgimipq.db -> ../../G0155/pq/xgimipq.db, the v1.1.66 bytes 8af18c46: rbe rows 47 / 48, hdr_dy_tone rows 29 / 30; the v1.2.11 file is its own, with lumens_mode 18 rows this one lacks)
 G0114	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig (XR08C_FULL_V1.2.27)
 G0115	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig
 G0124	RS30 V1.2.27	yes	no	yes	~/devices/rs30old_fw/v1227/fs/xgimiconfig

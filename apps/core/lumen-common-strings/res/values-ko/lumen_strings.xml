@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">이동 후 자동 초점</string>
     <string name="lumen_autofocus_at_power_on">켤 때 자동 초점</string>
     <string name="lumen_autofocus_now">지금 자동 초점</string>
+    <string name="lumen_af_in_progress">자동 초점 진행 중</string>
     <string name="lumen_back">뒤로</string>
     <string name="lumen_backup_of_the_menus_and">메뉴와 홈 백업</string>
     <string name="lumen_bass">저음</string>

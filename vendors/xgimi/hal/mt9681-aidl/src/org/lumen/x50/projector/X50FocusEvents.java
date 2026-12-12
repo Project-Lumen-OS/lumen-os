@@ -7,14 +7,16 @@ import android.os.Looper;
 import android.util.Log;
 
 import org.lumen.projector.AfCardOverlay;
+import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.ak.AkScreen;
 import org.lumen.wallcolor.WallColor;
 
 /**
  * The process's one vendor focus callback (ProjectorFocusManager 1 setFocusCallback, stock SystemUI
  * ProjectorFocusManagerWrapper.initCallback at its start) and the one place its events go: the wall colour messages
- * (11001) to lumen-wallcolor, then the auto keystone screen (core AkScreen: 105 .. 118, it says which it took), every
- * other type to the autofocus card (core AfCardOverlay: 4 / 8 / 10 / 333 / 334 / 335 open it, 5 / 7 / 2 close it). Registered at the app's start, polled until the vendor answers, and again at
+ * (11001) to lumen-wallcolor, then the auto keystone screen (core AkScreen: 105 .. 118, it says which it took), the
+ * projector's own autofocus tips (core AfTipsOverlay: 336, the X50 and TITAN lines' autofocus without a test picture),
+ * every other type to the autofocus card (core AfCardOverlay: 4 / 8 / 10 / 333 / 334 / 335 open it, 5 / 7 / 2 close it). Registered at the app's start, polled until the vendor answers, and again at
  * SCREEN_ON when the vendor binder is new; the wall colour start registers the same sink.
  * Before 2026-12-09 the callback came only with the first wall colour start, so the vendor's autofocus never saw
  * its card and ended its camera passes after "wait ui open time out" (RS30 Ultra Max tester: close but never sharp).
@@ -25,11 +27,14 @@ final class X50FocusEvents {
     static final long START_POLL_MS = 2_000;
     static final long START_MAX_MS = 60_000;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** The app, for the tips window; set by {@link #install}. */
+    private static volatile Context sApp;
 
     private X50FocusEvents() {}
 
     /** App.onCreate: the auto keystone screen and the card answer through this app, then the callback is registered. */
     static void install(Context c) {
+        sApp = c.getApplicationContext();
         AkScreen.install(c, new X50AkHost());
         AfCardOverlay.install(new X50AfCard(c));
         register(0);
@@ -66,6 +71,12 @@ final class X50FocusEvents {
                 if (AkScreen.onFocusEvent(type, value)) return;
             } catch (Throwable t) {
                 Log.w(TAG, "AkScreen.onFocusEvent(" + type + "): " + t);
+            }
+            try {
+                Context app = sApp;
+                if (app != null && AfTipsOverlay.onFocusEvent(app, type, value)) return;
+            } catch (Throwable t) {
+                Log.w(TAG, "AfTipsOverlay.onFocusEvent(" + type + "): " + t);
             }
             try {
                 AfCardOverlay.onFocusEvent(type);

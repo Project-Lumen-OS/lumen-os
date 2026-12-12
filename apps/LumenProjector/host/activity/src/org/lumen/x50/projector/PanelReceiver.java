@@ -36,7 +36,7 @@ public final class PanelReceiver extends BroadcastReceiver {
         Log.i(App.TAG, "home panel: " + t);
         switch (t.kind) {
             case AUTO_FOCUS:
-                TvFocus.toast(c, R.string.focusing, false);
+                KeyReceiver.focusNotice(c);
                 KeyReceiver.autoFocus(c);
                 return;
             case STANDBY:

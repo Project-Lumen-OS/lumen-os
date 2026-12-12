@@ -162,6 +162,9 @@ STOCK_READERS = (
     ("system/etc/lumen/blobs.conf", "shared reader"),
     ("system/etc/lumen/blobs_stock_dsu.sh", "x50 reader"),
 )
+# the same readers under the folder of the images published before the round 2 names (the catalog still offers them)
+LEGACY_ETC = "system/etc/" + "z9" + "x/"
+STOCK_READERS += tuple((LEGACY_ETC + path.rsplit("/", 1)[1], how) for path, how in STOCK_READERS)
 READERS = "readers.json"
 # the build.prop files of an image in the order init reads them: the last ro.lumen.models wins (the HB writes it into
 # the product one), the model codes the image is for (the blobs reader and every Lumen model check read the same prop)

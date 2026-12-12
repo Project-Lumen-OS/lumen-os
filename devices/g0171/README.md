@@ -49,6 +49,21 @@ internals that run as the unit's own vendor in stock and in Lumen OS Live alike.
 `vendor_firmware` lists v1.2.11 (recommended) and v1.1.66, the catalog row offers the trial on both, and each goes back
 with its own official file.
 
+## Stock v1.1.78 (XGIMI's update of the v1.1.66 branch)
+Units on v1.1.66 got v1.1.78 from XGIMI's updater (a Lumen Installer stock dump, report LR-3366S1, 2026-12-12: built
+2026-11-04 15:58:11 CST, branch MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020, slot `_a`, bootloader 01.01.261104). The
+official build sits in folder `MTK9681_DOHKO_1.1.78_20261104-153435` (23.6 min before the build; XR05C.bin 2360873728 B,
+ETag 9c641376ef8aea51c918299ed90d77b2, one object with XR06C and XR08C; FULL zip 1734301468 B, md5 = ETag
+98d4ccac75f1d277aadab7e3997b1865, its post-timestamp is the unit's `ro.build.date.utc`), unpacked on xgimi-ryzen
+`~/devices/g0171_fw/v1178/new`. Against v1.1.66 every input of the trial image is the same again
+(`research/stock_v1178.tsv`): gmpf hash and its 1228 codes, gmpf libraries and service, blobs set, vendor init, policy and
+VINTF, the kernel build, the model files, xgimipq.db and the settings app (the v1.1.66 APK). What changed are vendor
+internals: libxgimi.so (a projection mode refresh before the light comes on at boot, the support of a second LED driver
+board, two more colour coordinates in its white balance sample record), the PMU firmware, the first stage, mboot, optee, owl, the Mali, Wi-Fi,
+MDLA and local dimming modules, and in xgimiconfig G0171 `dlp/dispcomm.ini` (the second driver board), `whitebalance.ini`
+(the duv window) and a new empty `dlp2` folder. `vendor_firmware` lists it next to the other two, and it goes back with
+its own file (the bootloader images changed: a USB flash back to v1.1.66 was never proven).
+
 Needs a live check on a unit (not provable from the OTA): the remote B872C (its HID ids), eye protection with the
 vendor's multi-point ToF detection, the iris, zoom, shift and pan-tilt rows, HDMI 3 without CEC, the wall colour camera.
 A LumenDump of the owner's unit (stock v1.1.66) would confirm its partitions against the OTA.

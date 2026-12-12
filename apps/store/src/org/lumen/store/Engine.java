@@ -138,6 +138,8 @@ final class Engine {
         phase = Phase.LOADING;
         changed();
         unit = unit();
+        // the facts the catalog rows are matched against, for a tester: adb logcat -d -s LumenStore
+        Log.i(TAG, "unit: model " + unit.model + ", Lumen code " + unit.lumenCode + ", Core API " + unit.coreApi);
         String url = catalogUrl();
         Catalog fresh = null;
         boolean online = true, bad = false;
@@ -178,6 +180,7 @@ final class Engine {
             Log.w(TAG, "catalog serial " + c.serial + " older than " + last + ": refused");
             return null;
         }
+        Log.i(TAG, "catalog serial " + c.serial + ", " + c.modules.size() + " entries" + (keep ? "" : " (the kept copy)"));
         if (keep) {
             try {
                 Files.write(new File(app.getFilesDir(), "catalog.json").toPath(), json);

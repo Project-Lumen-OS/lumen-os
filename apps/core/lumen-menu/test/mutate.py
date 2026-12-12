@@ -962,17 +962,8 @@ MUTANTS = [
     ("a page opens without asking the adapter", MC, "        Note n = dev.blocked(f, null, state);\n        if (n != null) { note(n, f); return; }\n        page.setInitialFocus(-1);",
      "        page.setInitialFocus(-1);"),
     # ---- x50-feedback1: the focus page's remote picture follows the model's remote (FocusGuideTest, MenuSpecTest)
-    ("focus guide: the front token unknown to profiles", S + "MenuProfile.java", '"focus_guide_front", "focus_guide_side", "black_frame",',
-     '"focus_guide_side", "black_frame",'),
-    # ---- Dynamic laser (beta): its hint token, its place in the Picture group, its option labels
-    ("dynamic light: the hint token unknown to profiles", S + "MenuProfile.java", '"black_frame",\n            "dynamic_light");',
-     '"black_frame");'),
-    ("dynamic light: no place in the picture group", S + "MenuSpec.java",
-     "FeatureId.PICTURE_BLACK_FRAME, FeatureId.PICTURE_DYNAMIC_LIGHT,", "FeatureId.PICTURE_BLACK_FRAME,"),
-    ("dynamic light: the deep preset without its label", "src/org/lumen/projector/panel/MenuLabels.java",
-     '            case "picture.dynamic_light|deep": return R.string.lumen_m_dl_deep;\n', ""),
-    ("dynamic light: no row title", "src/org/lumen/projector/panel/MenuLabels.java",
-     '            case "picture.dynamic_light": return R.string.lumen_m_dynamic_light;\n', ""),
+    ("focus guide: the front token unknown to profiles", S + "MenuProfile.java", '"focus_guide_front", "focus_guide_side", "black_frame");',
+     '"focus_guide_side", "black_frame");'),
     ("a greyed page row stays usable", MC, "boolean opens = f.kind == FeatureKind.SCREEN || f.kind == FeatureKind.PAGE;",
      "boolean opens = f.kind == FeatureKind.SCREEN;"),
     # ---- keystone-order: every model's Keystone page in its stock order (sections, MenuSpec.LINE, stock_order.py)
@@ -1136,8 +1127,8 @@ MUTANTS = [
      '{"header": "projector_brightness", "rows": ["lamp", "picture.iris", "picture.iris_light"]}',
      '{"header": "projector_brightness", "rows": ["picture.iris", "picture.iris_light", "lamp"]}'),
     ("picture stock: TITAN tuning under clarity", "../../../devices/h0062/menu.json",
-     '"picture.dynamic_black", "picture.black_tuning", "picture.keep_contrast", "picture.black_frame", "picture.dynamic_light"]}, {"header": "clarity", "rows": ["picture.noise", "picture.super_res"]}',
-     '"picture.dynamic_black", "picture.keep_contrast", "picture.black_frame", "picture.dynamic_light"]}, {"header": "clarity", "rows": ["picture.black_tuning", "picture.noise", "picture.super_res"]}'),
+     '"picture.dynamic_black", "picture.black_tuning", "picture.keep_contrast"]}, {"header": "clarity", "rows": ["picture.noise", "picture.super_res"]}',
+     '"picture.dynamic_black", "picture.keep_contrast"]}, {"header": "clarity", "rows": ["picture.black_tuning", "picture.noise", "picture.super_res"]}'),
     # a row the RS30 tree lacks, added in the model's own layer (the family layers are shared with the X50 line)
     ("picture stock: RS30 gets the tuning", "../../../devices/g0155/menu.json",
      '    "network.hotspot": {"name": "Lumen RS30 Ultra Max Flagship", "iface": "ap0"}\n',

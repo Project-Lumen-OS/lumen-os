@@ -312,11 +312,14 @@ final class MenuRemote implements Projector {
         return false;
     }
 
+    /**
+     * Home and the HDMI ports of this unit as the Source key steps through them (the TV input list, hdmi1 ...). Not the
+     * power-on source row: the MT9681 menu has none (hdmi1..3 were refused there) and Play 6 names its port "hdmi".
+     */
     @Override public List<String> inputs() {
         List<String> out = new ArrayList<>();
         out.add(HOME);
-        List<String> boot = profile.options(FeatureId.POWER_BOOT_SOURCE);   // the model's inputs as its menu names them
-        for (String o : boot) if (o.startsWith(HDMI) && !out.contains(o)) out.add(o);
+        for (int p : SourceKey.ports(app)) out.add(HDMI + p);
         return out;
     }
 

@@ -62,6 +62,21 @@ public final class KeyBinds {
         Log.i(TAG, "every key as before");
     }
 
+    /** Every key given a value that starts with {@code prefix} (the actions of a removed Store module) back as before. */
+    public void forget(String prefix) {
+        SharedPreferences.Editor e = prefs.edit();
+        boolean any = false;
+        for (int code : bound()) {
+            String v = app(code);
+            if (v != null && v.startsWith(prefix)) {
+                e.remove(key(code));
+                any = true;
+                Log.i(TAG, KeyRules.label(code) + " -> as before (" + v + " gone)");
+            }
+        }
+        if (any) e.apply();
+    }
+
     /** The keys that have an app, in table order. */
     public int[] bound() {
         int[] all = KeyRules.codes();

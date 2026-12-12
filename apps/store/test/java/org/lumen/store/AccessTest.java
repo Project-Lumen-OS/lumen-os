@@ -57,8 +57,8 @@ public final class AccessTest {
         assertThat(Access.pick(m, Z9X)).isNull();
         // the catalog refuses one code twice for a model; should two equal ones meet anyway, the first listed stays
         Catalog.Build a = m.builds.get(0), twin = m.builds.get(0);
-        Catalog.Build first = new Catalog.Build(4, "a", a.url, a.sha256, a.size, a.signer, set("g0111"), 0, 0, 1, set());
-        Catalog.Build second = new Catalog.Build(4, "b", twin.url, twin.sha256, twin.size, twin.signer, set("g0111"), 0, 0, 1, set());
+        Catalog.Build first = new Catalog.Build(4, "a", a.url, a.sha256, a.size, a.signer, set("g0111"), 0, 0, 1, set(), "");
+        Catalog.Build second = new Catalog.Build(4, "b", twin.url, twin.sha256, twin.size, twin.signer, set("g0111"), 0, 0, 1, set(), "");
         Catalog.Module tie = new Catalog.Module(m.id, m.pkg, m.kind, m.level, false, "Lumen", m.name, m.summary,
                 Arrays.asList(first, second));
         assertThat(Access.pick(tie, X50).versionName).isEqualTo("a");
@@ -127,6 +127,46 @@ public final class AccessTest {
         assertThat(Access.check(m, b, sha, 4096, pkg, 4, set(OTHER))).isEqualTo("signer");
         assertThat(Access.check(m, b, sha, 4096, pkg, 4, null)).isEqualTo("signer");
         assertThat(Access.check(m, b, sha, 4096, pkg, 4, Collections.emptySet())).isEqualTo("signer");
+    }
+
+    @Test
+    public void modelCodeMatchesInAnyCase() throws Exception {
+        // Lumen 1.0.10-beta32 Core answered the firmware model code (G0111): every catalog build was hidden on the X50
+        Catalog.Build b = module("optional", b(3, "")).builds.get(0);
+        assertThat(Access.visible(b, new Access.Unit("G0111", 150, 1, ""))).isTrue();
+        assertThat(Access.visible(b, new Access.Unit(" g0111 ", 150, 1, ""))).isTrue();
+        assertThat(new Access.Unit("KD11CN", 0, 1, "").model).isEqualTo("kd11cn");
+        assertThat(Access.decide(module("optional", b(4, "")), new Access.Unit("G0111", 150, 1, ""), Access.ABSENT, KEY).state)
+                .isEqualTo(Access.State.INSTALL);
+    }
+
+    /** An add-on the image still carries, as the live catalog lists it (kind app, required, preinstalled). */
+    static final String CARRIED = "{\"id\": \"black-frame\", \"package\": \"org.lumen.module.blackframe\", \"kind\": \"app\","
+            + " \"level\": \"required\", \"preinstalled\": true, \"name\": {\"en\": \"Turn off light on black frames\"},"
+            + " \"builds\": []}";
+
+    @Test
+    public void keptSaysWhyThereIsNoRemove() throws Exception {
+        Catalog.Module opt = module("optional", b(4, ""));
+        assertThat(Access.decide(opt, X50, new Access.Installed(true, 4, set(KEY), false), KEY).kept).isEqualTo(Access.Kept.NONE);
+        // an add-on an image still carries is neither built in nor required (add-ons are optional, from the Store)
+        assertThat(Access.decide(opt, X50, new Access.Installed(true, 4, set(KEY), true), KEY).kept).isEqualTo(Access.Kept.NONE);
+        assertThat(Access.decide(module("required", b(4, "")), X50, new Access.Installed(true, 4, set(KEY), true), KEY).kept)
+                .isEqualTo(Access.Kept.NONE);
+        Catalog.Module carried = Catalog.parse(CatalogTest.catalog(CARRIED), KEY).modules.get(0);
+        Access.Offer fftb = Access.decide(carried, X50, new Access.Installed(true, 1, set(KEY), true), KEY);
+        assertThat(fftb.state).isEqualTo(Access.State.INSTALLED);
+        assertThat(fftb.removable).isFalse();
+        assertThat(fftb.kept).isEqualTo(Access.Kept.NONE);
+        Catalog.Module req = module("required", b(4, ""));
+        assertThat(Access.decide(req, X50, new Access.Installed(true, 4, set(KEY), false), KEY).kept).isEqualTo(Access.Kept.REQUIRED);
+        assertThat(Access.decide(req, X50, new Access.Installed(true, 3, set(KEY), false), KEY).kept).isEqualTo(Access.Kept.REQUIRED);
+        Catalog.Module app = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY), KEY).modules.get(0);
+        Access.Offer airplay = Access.decide(app, X50, new Access.Installed(true, 19, set(KEY), true), KEY);
+        assertThat(airplay.state).isEqualTo(Access.State.INSTALLED);
+        assertThat(airplay.removable).isFalse();
+        assertThat(airplay.kept).isEqualTo(Access.Kept.BUILT_IN);
+        assertThat(Access.decide(opt, X50, new Access.Installed(true, 1, set(OTHER), false), KEY).kept).isEqualTo(Access.Kept.NONE);
     }
 
     @Test

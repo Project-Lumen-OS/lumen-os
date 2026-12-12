@@ -18,18 +18,23 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleService;
 
 /**
- * Dynamic laser (org.lumen.module.dynamiclight): Lumen Core binds this service while a preset is chosen and Android is
- * awake (the row and the choice stay the projector's, off by default). It runs the rule (org.lumen.aipq.DynamicLight
- * with this module's dynamic_light.tsv) on Core's frame stats and dims through Core (CoreDynamicLight). Another preset:
- * the rule retunes; a source change: Core already gave the light back, the rule starts over from the user's light.
- * Unbound or dead: Core gives the light back.
+ * Dynamic laser (org.lumen.module.dynamiclight): Lumen Core binds this service while a preset is chosen on the module's
+ * own row (assets/lumen_module/rows.tsv, installed = the balanced preset) and Android is awake. It runs the rule
+ * (org.lumen.aipq.DynamicLight with this module's dynamic_light.tsv) on Core's frame stats, dims through Core
+ * (CoreDynamicLight) and holds the vendor's dynamic black off while it runs (Core's dble lease, renewed every second).
+ * Another preset: the rule retunes; a source change: Core already gave the light back, the rule starts over from the
+ * user's light. Unbound or dead: Core gives the light and the dynamic black back.
  */
 public final class LumenDynamicLightService extends ModuleService {
     private static final String TAG = "LumenDynamicLight";
-    /** The menu row this module serves (its rows asset). */
-    static final String FEATURE = "picture.dynamic_light";
+    /** The module's own row (its rows asset). */
+    static final String ROW = "dynamic_light";
+    /** How often the dynamic black lease is renewed (Core's lease: 3 s). */
+    private static final long DBLE_RENEW_MS = 1000L;
     private DynamicLightRun run;
     private DynamicLight.Tuning tuning;
+    private java.util.Timer dble;
+    private volatile boolean dbleHeld;
 
     @Override protected String tag() { return TAG; }
 
@@ -38,7 +43,7 @@ public final class LumenDynamicLightService extends ModuleService {
         tuning = DynamicLight.Tuning.parse(rows("lumen_aipq/dynamic_light.tsv"), bad);
         for (String b : bad) Log.w(TAG, b);
         DynamicLight rule = new DynamicLight(tuning, null);
-        DynamicLight.Preset p = CoreDynamicLight.preset(link, tuning, FEATURE);
+        DynamicLight.Preset p = CoreDynamicLight.preset(link, tuning, ROW);
         if (p != null) rule.preset(p);
         run = new DynamicLightRun(rule, new CoreDynamicLight.Frames(link, tuning), new CoreDynamicLight.Light(link),
                 new CoreDynamicLight.Journal(), new BlackFrameRun.Clock() {
@@ -47,13 +52,30 @@ public final class LumenDynamicLightService extends ModuleService {
                     @Override public void sleep(long ms) { LockSupport.parkNanos(ms * 1_000_000L); }
                 }, line -> Log.i(TAG, line));
         if (p != null) run.start();
+        dble = new java.util.Timer(TAG + "-dble", true);
+        dble.schedule(new java.util.TimerTask() {
+            @Override public void run() { holdDble(); }
+        }, 0L, DBLE_RENEW_MS);
+    }
+
+    /** The vendor's dynamic black off while the rule runs (the lease renewed), given back when it stops. */
+    private void holdDble() {
+        DynamicLightRun r = run;
+        boolean want = r != null && r.running();
+        if (want) {
+            dbleHeld = org.lumen.moduleapi.CorePort.ok(link.call(CoreProtocol.CAP_DBLE + ".off"));
+        } else if (dbleHeld) {
+            link.call(CoreProtocol.CAP_DBLE + ".back");
+            dbleHeld = false;
+        }
     }
 
     @Override protected void onEvent(String name, String value) {
         DynamicLightRun r = run;
         if (r == null) return;
-        if (CoreProtocol.EV_FEATURE.equals(name) && value.startsWith(FEATURE + "=")) {
-            DynamicLight.Preset p = CoreDynamicLight.byName(tuning, value.substring(FEATURE.length() + 1));
+        String mine = org.lumen.moduleapi.ModuleRows.Row.key(getPackageName(), ROW) + "=";
+        if (CoreProtocol.EV_FEATURE.equals(name) && value.startsWith(mine)) {
+            DynamicLight.Preset p = CoreDynamicLight.byName(tuning, value.substring(mine.length()));
             if (p == null) {
                 r.stop(true);
             } else {
@@ -67,8 +89,12 @@ public final class LumenDynamicLightService extends ModuleService {
     }
 
     @Override protected void end() {
+        java.util.Timer t = dble;
+        if (t != null) t.cancel();
         DynamicLightRun r = run;
         if (r != null) r.stop(true);
+        if (dbleHeld) link.call(CoreProtocol.CAP_DBLE + ".back");
+        dbleHeld = false;
     }
 
     private List<String> rows(String asset) {

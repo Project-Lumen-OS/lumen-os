@@ -19,6 +19,7 @@
     <string name="store_state_update">Aggiorna a %1$s</string>
     <string name="store_state_available">Versione %1$s</string>
     <string name="store_state_refused">Un’altra app usa questo nome, non viene toccata</string>
+    <string name="store_state_needs_os">Richiede Lumen OS %1$s o successivo</string>
     <string name="store_state_downloading">Download, %1$d%%</string>
     <string name="store_state_installing">Installazione…</string>
     <string name="store_state_removing">Rimozione…</string>
@@ -30,4 +31,6 @@
     <string name="store_by">Di %1$s</string>
     <string name="store_required">Necessario per questo proiettore</string>
     <string name="store_built_in">Incluso nel sistema</string>
+    <string name="store_keep_built_in">Incluso nel sistema, quindi non si può rimuovere</string>
+    <string name="store_keep_required">Necessario per questo proiettore, quindi non si può rimuovere</string>
 </resources>

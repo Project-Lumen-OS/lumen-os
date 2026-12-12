@@ -1,0 +1,77 @@
+# The stock facts of the XGIMI RS30 Ultra Max Flagship (G0155) on its own stock v1.1.42, the first firmware its data
+# covers (v1.1.66 and v1.1.78, the builds XGIMI's updater gives it later: stock_v1166.tsv, stock_v1178.tsv). Read from
+# the dump of a tester's unit (xgimi-ryzen ~/devices/g0155_mt9681: getprop, every partition) and from the official
+# v1.1.42 FULL OTA of the same build: https://product-library.static.xgimi.com/firmware/release/MTK9681/
+# athenathirtyfiveultramax/MTK9681_DOHKO_1.1.42_20261007-134216/XGIMI_HORSEPOPULAR_XR08C_FULL_V1.1.42.zip (md5 = its
+# plain ETag, its metadata post-timestamp is the unit's ro.build.date.utc), unpacked on xgimi-ryzen
+# ~/devices/g0155_fw/v1142/new: the dump and the OTA are the same file for file (system, vendor, product, system_ext,
+# tvconfig, tvservice, bootdata; xgimiconfig but one picture file the unit wrote, HDR_BIN/dolby_user_01.txt), the same
+# kernel and gmpf code table. tools/devices/test/stock_facts_gmpf.py holds the G0155 data files against these lines.
+# Columns (tab separated): kind, key, value, evidence.
+fact	fingerprint	XGIMI/Product_athena35ultramax/horse_popular:14/UQ1A.240105.004.A1/v1.1.42:user/test-keys	getprop ro.build.fingerprint (the dumped unit)
+fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.1.42:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
+fact	build_utc	1791352370	post-timestamp = getprop ro.build.date.utc of the unit (Wed Oct 7 13:52:50 CST 2026)
+fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi10071352:user/test-keys	getprop ro.vendor.build.fingerprint
+fact	branch	[origin/MT9681_YDN3.5_RS30UltraMax_OTA_Release_20260925]	getprop ro.vendor.xgimi.buildbrach
+fact	zip	XGIMI_HORSEPOPULAR_XR08C_FULL_V1.1.42.zip 1732467597 md5 eafc01b01053f83d726f22f0292b9dce	the official FULL OTA (md5 = its plain ETag, checked after download; sha256 cfa9de79f3637bfa4ab90ade9cd592ebdd02e0425e951bc7d33326c95c61d628)
+fact	boot_sha256	7d69289bc93a06f2ebc15f9917afc2f1ec07cc53c3563b2bad1aed173bc95a3d	boot.img of the FULL OTA (Linux 5.15.192-android14-11-ge5fdb87d7fa5, built Tue Jun 16 15:08:50 CST 2026: the kernel build of v1.1.66, v1.1.78 and v1.2.11)
+fact	vendor_sha256	5ff0a79f00afc9460aa6be9b16960794dbb15fd6d317a4602ac05f581973d92b	vendor.img of the FULL OTA (1418964992 B)
+fact	vbmeta_sha256	529826217489e33f20190153c8547852d0eb91b2c49a50065295f08f355939db	vbmeta.img of the FULL OTA
+fact	gmpf_hash	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (sha256 00eb0865, org.lumen.hal.GmpfHash RS30)
+fact	gmpf_methods	1228	codes.sh over vendor/lib/xgimi.hardware.gmpf-V1-ndk.so and system_ext/framework/com.xgimi.middle.jar = research/aidl_codes.tsv (dump and OTA byte-equal)
+fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0155-v1.1.42)
+fact	newsettings_sha256	f3c91fb51e65c7c446ac2b606c5bd9f21cd074a46bfbdb497b591e07a926fbbb	system/priv-app/release_838_newsettings (settings_tree_product_athena35ultramax, research/RS30_MENU_STOCK.md)
+fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (sha256 350d0640, devices/_control/vcontrol.tsv G0155)
+fact	slot	_b	getprop ro.boot.slot_suffix of the unit, ro.boot.dynamic_partitions true
+fact	verified_boot	orange	getprop ro.boot.verifiedbootstate of the unit (bootloader 01.01.261007)
+fact	remote_firmware	B870C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of the unit (the remote that was paired)
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes (sha256 36f52f69)
+fact	kl_3840_sha256	a2b8400d8f89a18363fb18d796cd74a2187e99cef2225a1810306da04fa05a03	vendor/usr/keylayout/Vendor_000d_Product_3840.kl
+fact	power_hal	b2135eea	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (devices/_image/resume_key.py rs30)
+fact	blob_nativeui	8315e9167933b23ee1162f9b63ff2e8e064da7fcbd8389ff3aee4bf40f0abaa9	system/bin/nativeui (image/rs30_blobs_allow.txt)
+fact	blob_gmpf_ndk	46a62afae62ce2355a6ae9d035043bbc73f4891b9c34d031dc8dd7f151cf6591	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/rs30_blobs_allow.txt)
+fact	size_vendor	1418964992	vendor.img of the FULL OTA
+fact	product	Product_athena35ultramax	xgimiconfig/G0155/system.ini ProductName
+fact	show_name	RS30 Ultra Max 旗舰版	xgimiconfig/G0155/system.ini DeviceShowName (旗舰版 = Flagship)
+fact	restore_bin	XGIMI_HORSEPOPULAR_XR08C.bin	xgimiconfig/G0155/system.ini UpdateBinName; 2357924560 B, ETag 328950679933f792fb9d4823860ec56c (the folder of this build)
+fact	model_prop_sha256	d4038dfdd6eeeabcb63b8c357dec7b96ccf4dfc8eec316c11a6a6e2f4eaf7faf	vendor/etc/xgimimodelname/G0155/build.prop (image/g0155_model_prop.txt)
+fact	feature_sha256	6b6bbb44daf2628d5d67020dd5ad430e382b045d2a380c40111525062a064e68	xgimiconfig/G0155/feature/feature.xml
+fact	pq_db_sha256	d025f016c609168499c8c44ba9312645372ea2a5184267e146fe02cb8d7e7bdf	xgimiconfig/G0155/pq/xgimipq.db (devices/_menu/stock_pq_hold.tsv G0155 V1.1.42)
+fact	vrr_top_speed	true	feature.xml support_vrr_only_at_top_speed of this version: VRR only at top game speed (xhplayer MutexManager, libxgimi m_bSupportVrrOnlyAtTopSpeed)
+# settings_tree_product_athena35ultramax of this newsettings
+tree	picture_modes	image_mode_4_state	ai sport imax movie color_accuracy bright performance	the athena35ultramax list (image_mode_light_athena3 = bright)
+tree	iris	picture_iris_ring_adjustment_athena3ultramax	f2 f3 f4 f5_5 f7 dynamic	the stock iris stops
+tree	memc	image_mode_motion_compensation_v4	off low medium high original	with the original frame (feature real_cinema_mode 1)
+tree	color_temp	image_mode_4_color_temp_athena35	standard movie d65 balanced	the stock colour temperature
+# feature.xml of xgimiconfig/G0155 (v1.1.42; the v1.1.66 and v1.1.78 file differs in support_vrr_only_at_top_speed only, the
+# value of each version is its vrr_top_speed fact)
+feature	real_cinema_mode	1	feature.xml of xgimiconfig/G0155
+feature	support_brightness_boost	0	feature.xml of xgimiconfig/G0155
+feature	support_filmmaker	false	feature.xml of xgimiconfig/G0155
+feature	support_imax	true	feature.xml of xgimiconfig/G0155
+feature	support_dolby_vision	true	feature.xml of xgimiconfig/G0155
+feature	dolby_vision_screen_version	2	feature.xml of xgimiconfig/G0155
+feature	support_hdr_vivid	true	feature.xml of xgimiconfig/G0155
+feature	support_hfr	true	feature.xml of xgimiconfig/G0155
+feature	support_amd_free_sync_premium	true	feature.xml of xgimiconfig/G0155
+feature	hgig_mode	1	feature.xml of xgimiconfig/G0155
+feature	edid_2_version_val	1	feature.xml of xgimiconfig/G0155
+feature	support_hdmi_resolution_val	1	feature.xml of xgimiconfig/G0155 (no Lumen row)
+feature	support_wall_color_adjust_type	5	feature.xml of xgimiconfig/G0155
+feature	support_ambient_light	true	feature.xml of xgimiconfig/G0155
+feature	support_human_detect_type	1	feature.xml of xgimiconfig/G0155
+feature	support_human_detect_source_type	4	feature.xml of xgimiconfig/G0155
+feature	support_elder_color	true	feature.xml of xgimiconfig/G0155
+feature	support_optical_zoom	true	feature.xml of xgimiconfig/G0155
+feature	support_pantilt_type	1	feature.xml of xgimiconfig/G0155
+feature	support_dts_vx_effect	true	feature.xml of xgimiconfig/G0155
+feature	support_spdif	false	feature.xml of xgimiconfig/G0155
+feature	support_lan_rj45	false	feature.xml of xgimiconfig/G0155
+feature	supported_rainbow_reduction	true	feature.xml of xgimiconfig/G0155
+# hardware config (xgimiconfig/G0155)
+hw	hdmi_ports	3	tv/edid14_1..3.bin, tvconfig.db tbl_Hdmi_Hardware_Mapping: HDMI 1 = port 2 (CEC, ARC), HDMI 2 = port 0 (CEC), HDMI 3 = port 1 (no CEC)
+hw	hdmi_map	1:2,2:0,3:1	tv/tvconfig.db tbl_Hdmi_Hardware_Mapping u8HdmiIndex -> u8HdmiPortId
+hw	aperture_type	3	aperture/aperture.ini (its own iris step curves)
+hw	tof_type	10	Tof/Tof.ini: multi-point ToF (tof88_Long_config.yaml)
+hw	camera_type	6	camera/camera.ini: GC02M 2 MP, 1280x720, the wall colour camera
+hw	human_source_mode	4	xlab/HumanDetect.ini SOURCE_MODE (MULTTOFDETECT_START 1)

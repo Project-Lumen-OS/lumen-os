@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Mise au point après déplacement</string>
     <string name="lumen_autofocus_at_power_on">Mise au point au démarrage</string>
     <string name="lumen_autofocus_now">Mise au point maintenant</string>
+    <string name="lumen_af_in_progress">Mise au point automatique en cours</string>
     <string name="lumen_back">Retour</string>
     <string name="lumen_backup_of_the_menus_and">Sauvegarde des menus et de l\'accueil</string>
     <string name="lumen_bass">Basses</string>

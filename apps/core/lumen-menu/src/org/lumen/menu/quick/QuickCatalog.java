@@ -42,6 +42,14 @@ public final class QuickCatalog {
 
     /** The same, {@code rowUsable} answering for the rows of the full menu (the full menu has the row now). */
     public static QuickCatalog of(MenuSpec spec, Predicate<String> usable, Predicate<String> rowUsable) {
+        return of(spec, usable, rowUsable, Collections.emptyList());
+    }
+
+    /**
+     * The same plus the rows Store modules declare and allow on the quick menu ({@code addOns}, lumen-menu AddOnRows):
+     * after the model's own, each under the category of its page when this menu has it, else under General.
+     */
+    public static QuickCatalog of(MenuSpec spec, Predicate<String> usable, Predicate<String> rowUsable, List<QuickItem> addOns) {
         LinkedHashMap<String, ItemKind> kinds = new LinkedHashMap<>();
         for (String id : cardIds(spec)) {
             ItemKind k = kindOf(spec, id);
@@ -61,6 +69,11 @@ public final class QuickCatalog {
         }
         List<String> order = new ArrayList<>(spec.allSettings);
         for (String g : GROUPS) if (!order.contains(g)) order.add(g);
+        for (QuickItem a : addOns) {
+            if (out.containsKey(a.id)) continue;
+            String group = order.contains(a.group) ? a.group : MenuSpec.GENERAL;
+            out.put(a.id, new QuickItem(a.id, a.kind, group, spec.allSettings.contains(a.section) ? a.section : null));
+        }
         return new QuickCatalog(Collections.unmodifiableMap(out), Collections.unmodifiableList(order));
     }
 

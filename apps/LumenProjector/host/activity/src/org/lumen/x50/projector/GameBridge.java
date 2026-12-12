@@ -4,6 +4,8 @@ package org.lumen.x50.projector;
 import android.os.Handler;
 import android.os.Looper;
 
+import org.lumen.hdmi.SwitchBlank;
+
 import java.util.function.Consumer;
 
 /**
@@ -43,5 +45,18 @@ public final class GameBridge {
     /** The HDMI port of the shown session (= its vendor source, 1..3), -1 for none. Main thread, no HAL call. */
     public static int activePort() {
         return HdmiSource.shownHdmiSource();
+    }
+
+    /** The stock feature.xml key of the rule "VRR only at top speed" (xhplayer Feature, the vendor's game mode). */
+    static final String VRR_TOP_SPEED = "support_vrr_only_at_top_speed";
+
+    /**
+     * This unit's stock rule "VRR only at top speed": the key of the boot model's own feature.xml (RealCinema.featureXml,
+     * the file stock reads at run time: xhplayer Feature.vrrRequiresTopSpeed = Boolean.parseBoolean of the value, absent =
+     * false; every stock file writes true or false in lower case), null when the file cannot be read. No HAL call.
+     */
+    public static Boolean vrrTopSpeed() {
+        String xml = RealCinema.featureXml(App.bootModel());
+        return xml == null ? null : SwitchBlank.featureOn(xml, VRR_TOP_SPEED, false);
     }
 }

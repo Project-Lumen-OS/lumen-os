@@ -2,23 +2,28 @@
 package org.lumen.core;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 import org.lumen.moduleapi.ModuleRows;
 
 /**
- * What the menu shows of the Store modules installed now (lumen-core ModuleMenu without Android): the menu's
+ * What the menu shows of the Store modules installed now and which of them run (lumen-core ModuleMenu without Android;
+ * 2026-12-12: a module adds its own rows, installed = on, uninstall removes rows, places and settings). The menu's
  * extension point takes rows and never gives them back, so each build of a module (package + version) is registered
- * once; a build that is no longer installed is not live and its rows hide; the features a module serves map to the
- * first module (by package name) that serves them, a second one is a conflict and serves nothing. Plain Java.
+ * once; a build that is no longer installed is not live and its rows hide. A package that was a module and is no
+ * longer installed at all is {@code removed}: Core drops its values, its quick menu places and its favourite keys. A
+ * module with a {@code run} row runs while that row is on and Android is awake ({@link #runs}). Plain Java.
  */
 public final class ModuleMenuPlan {
-    /** One installed module build. */
+    /** One installed module build (rows empty when it declares none or a bad file). */
     public static final class Entry {
         public final String pkg, build;
         public final ModuleRows rows;
@@ -30,45 +35,95 @@ public final class ModuleMenuPlan {
         }
     }
 
-    /** One update: builds to register now, the features served, the conflicts for the log. */
+    /** One update: builds to register now, packages gone since the last one. */
     public static final class Result {
         public final List<Entry> added;
-        public final Map<String, String> served;
-        public final List<String> conflicts;
+        public final Set<String> removed;
 
-        Result(List<Entry> added, Map<String, String> served, List<String> conflicts) {
+        Result(List<Entry> added, Set<String> removed) {
             this.added = Collections.unmodifiableList(added);
-            this.served = Collections.unmodifiableMap(served);
-            this.conflicts = Collections.unmodifiableList(conflicts);
+            this.removed = Collections.unmodifiableSet(removed);
         }
     }
 
-    private final Set<String> registered = new HashSet<>();
-    private volatile Set<String> live = Collections.emptySet();
+    /** A row's value as Core keeps it (stored, else the row's default). */
+    public interface Values {
+        String get(String pkg, ModuleRows.Row row);
+    }
 
-    /** The modules installed now (any order): what to register, what is served. */
+    private final Set<String> registered = new HashSet<>();
+    private final Set<String> known;
+    private volatile Set<String> live = Collections.emptySet();
+    private volatile Map<String, Entry> entries = Collections.emptyMap();
+
+    /** {@code known}: the module packages of the last run (kept by the app), so a module removed meanwhile is seen. */
+    public ModuleMenuPlan(Collection<String> known) {
+        this.known = new TreeSet<>(known == null ? Collections.emptySet() : known);
+    }
+
+    /** The modules installed now (any order): what to register, what went. */
     public synchronized Result update(List<Entry> installed) {
         List<Entry> sorted = new ArrayList<>(installed);
         sorted.sort((a, b) -> a.pkg.compareTo(b.pkg));
         List<Entry> added = new ArrayList<>();
         Set<String> now = new HashSet<>();
-        Map<String, String> served = new LinkedHashMap<>();
-        List<String> conflicts = new ArrayList<>();
+        Map<String, Entry> byPkg = new LinkedHashMap<>();
         for (Entry e : sorted) {
             now.add(e.build);
+            byPkg.put(e.pkg, e);
             if (registered.add(e.build) && !e.rows.rows().isEmpty()) added.add(e);
-            for (String f : e.rows.serves()) {
-                String first = served.putIfAbsent(f, e.pkg);
-                if (first != null) conflicts.add(f + ": " + e.pkg + " ignored, served by " + first);
-            }
         }
+        Set<String> removed = new LinkedHashSet<>();
+        for (String p : known) if (!byPkg.containsKey(p)) removed.add(p);
+        known.clear();
+        known.addAll(byPkg.keySet());
         live = Collections.unmodifiableSet(now);
-        return new Result(added, served, conflicts);
+        entries = Collections.unmodifiableMap(byPkg);
+        return new Result(added, removed);
     }
 
     /** True while this build is installed (its rows show). */
     public boolean live(String build) {
         return live.contains(build);
+    }
+
+    /** The module packages installed now, sorted (what the app keeps for its next start). */
+    public synchronized Set<String> known() {
+        return new TreeSet<>(known);
+    }
+
+    /** The installed build of {@code pkg}, or null. */
+    public Entry entry(String pkg) {
+        return pkg == null ? null : entries.get(pkg);
+    }
+
+    /** The installed module builds, by package name. */
+    public Collection<Entry> entries() {
+        return entries.values();
+    }
+
+    /** The row behind a row key (package / id) of an installed module, or null. */
+    public ModuleRows.Row row(String key) {
+        Entry e = entry(ModuleRows.Row.pkgOf(key));
+        return e == null ? null : e.rows.row(ModuleRows.Row.idOf(key));
+    }
+
+    /**
+     * The packages whose run service Core binds now: Android awake and one of its {@code run} rows on (a module that
+     * runs is on from its install: its row's default; the user's off or its removal ends it).
+     */
+    public static Set<String> runs(Collection<Entry> installed, Values values, boolean awake) {
+        Set<String> out = new TreeSet<>();
+        if (!awake) return out;
+        for (Entry e : installed) {
+            for (ModuleRows.Row r : e.rows.rows()) {
+                if (r.runs() && r.on(values.get(e.pkg, r))) {
+                    out.add(e.pkg);
+                    break;
+                }
+            }
+        }
+        return out;
     }
 
     /** The rows of {@code e} grouped by section, sections in first-row order. */

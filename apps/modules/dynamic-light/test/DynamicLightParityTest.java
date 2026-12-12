@@ -13,7 +13,9 @@ import java.util.Map;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
 import org.lumen.core.LightGovernor;
-import org.lumen.core.ServedValues;
+import org.lumen.core.ModuleRowValues;
+import org.lumen.core.ModuleSettings;
+import org.lumen.moduleapi.ModuleRows;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.module.dynamiclight.CoreDynamicLight;
@@ -25,7 +27,7 @@ import org.lumen.module.dynamiclight.CoreDynamicLight;
  * called directly) and once as the module runs it now (CoreDynamicLight -> Lumen Core's "frames.stats" and "light" ->
  * LightGovernor -> the same family light). The call lists must be equal after every step and equal to
  * test/golden/dynamic_light_hal.txt (LUMEN_UPDATE=1 rewrites it). Then what only Core adds: a dim above the user's light
- * or below the floor is clamped, a dim too soon is limited, the kill switch, the lease, the preset from "served.value".
+ * or below the floor is clamped, a dim too soon is limited, the kill switch, the lease, the preset from the module's own row ("rows.value", its default).
  */
 public final class DynamicLightParityTest {
     static int failed, passed;
@@ -142,12 +144,19 @@ public final class DynamicLightParityTest {
             Clock clock = new Clock();
             LightGovernor light = new LightGovernor(hal, new LightGovernor.Limits(0, 1000, 80, 40, 1500, 2000), new Marks(),
                     clock::now, new CoreEvents());
-            ServedValues served = new ServedValues();
-            served.put("picture.dynamic_light", preset.name);
+            ModuleRows rows = ModuleRows.parse("row picture dynamic_light choice t off=o " + preset.name + "=p\n"
+                    + "default dynamic_light " + preset.name + "\nrun dynamic_light\n");
+            ModuleRowValues served = new ModuleRowValues(new ModuleSettings.Store() {
+                @Override public Map<String, String> all(String pkg) { return new HashMap<>(); }
+
+                @Override public boolean put(String pkg, String key, String value) { return true; }
+
+                @Override public boolean remove(String pkg, String key) { return true; }
+            }, pkg -> rows, (k, v) -> { });
             int[] at = {0};
             Map<String, CoreCalls.Capability> caps = new LinkedHashMap<>();
             caps.put(CoreProtocol.CAP_LIGHT, light);
-            caps.put(CoreProtocol.CAP_SERVED, served);
+            caps.put(CoreProtocol.CAP_ROWS, served);
             caps.put(CoreProtocol.CAP_FRAMES, (verb, args, client) -> {
                 Map<String, Object> r = new HashMap<>();
                 if ("info".equals(verb) || "close".equals(verb)) return r;
@@ -170,7 +179,7 @@ public final class DynamicLightParityTest {
                     "org.lumen.module.dynamiclight");
             ModuleLink link = new ModuleLink((op, args) -> core.call(module, op, args));
             DynamicLight r2 = new DynamicLight(t, null);
-            DynamicLight.Preset p = CoreDynamicLight.preset(link, t, "picture.dynamic_light");
+            DynamicLight.Preset p = CoreDynamicLight.preset(link, t, "dynamic_light");
             ok(preset.name + ": the module reads its preset from Core", p == preset);
             r2.preset(p);
             DynamicLightRun now = new DynamicLightRun(r2, new CoreDynamicLight.Frames(link, t),

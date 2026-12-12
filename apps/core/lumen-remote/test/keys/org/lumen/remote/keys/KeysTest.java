@@ -121,6 +121,11 @@ public final class KeysTest {
         ok("bound keys in table order", Arrays.equals(b.bound(), new int[] {F5, TV_SATELLITE_BS}));
         ok("a keyboard key is bound", b.anyKeyboard());
         ok("kept after a restart (new store, same prefs)", KINO.equals(KeyBinds.of(c).app(TV_SATELLITE_BS)));
+        // a removed Store module: every key that pressed one of its rows is back as before, the others stay (AddOnRows)
+        KeyBinds.of(c).set(TV_SATELLITE, "do:mod:org.lumen.module.x/flag");
+        KeyBinds.of(c).forget("do:mod:org.lumen.module.x/");
+        ok("a removed module's key is back as before", KeyBinds.of(c).app(TV_SATELLITE) == null);
+        ok("the other keys stay", KINO.equals(KeyBinds.of(c).app(TV_SATELLITE_BS)));
         b.set(TV_SATELLITE_BS, null);
         ok("as before clears", b.app(TV_SATELLITE_BS) == null && Arrays.equals(b.bound(), new int[] {F5}));
         b.set(TV_SATELLITE, YT);

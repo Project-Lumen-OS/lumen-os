@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Autofocus dopo lo spostamento</string>
     <string name="lumen_autofocus_at_power_on">Autofocus all\'accensione</string>
     <string name="lumen_autofocus_now">Metti a fuoco ora</string>
+    <string name="lumen_af_in_progress">Messa a fuoco automatica in corso</string>
     <string name="lumen_back">Indietro</string>
     <string name="lumen_backup_of_the_menus_and">Backup dei menu e della Home</string>
     <string name="lumen_bass">Bassi</string>

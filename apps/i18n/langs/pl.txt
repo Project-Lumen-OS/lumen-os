@@ -724,6 +724,7 @@ lumen_auto_short=Auto
 lumen_autofocus_after_moving=Autofokus po przesunięciu
 lumen_autofocus_at_power_on=Autofokus po włączeniu
 lumen_autofocus_now=Ustaw ostrość teraz
+lumen_af_in_progress=Automatyczna regulacja ostrości w toku
 lumen_back=Wstecz
 lumen_backup_of_the_menus_and=Kopia zapasowa menu i ekranu głównego
 lumen_bass=Bas
@@ -1226,6 +1227,7 @@ store_state_installed=Zainstalowany, wersja %1$s
 store_state_update=Aktualizuj do %1$s
 store_state_available=Wersja %1$s
 store_state_refused=Ta nazwa jest zajęta przez inną aplikację, nie jest ruszana
+store_state_needs_os=Wymaga Lumen OS %1$s lub nowszego
 store_state_downloading=Pobieranie, %1$d%%
 store_state_installing=Instalowanie…
 store_state_removing=Usuwanie…
@@ -1237,6 +1239,8 @@ store_action_check=Sprawdź aktualizacje
 store_by=Autor: %1$s
 store_required=Wymagany dla tego projektora
 store_built_in=Dostarczany z systemem
+store_keep_built_in=Dostarczany z systemem, więc nie można go usunąć
+store_keep_required=Wymagany dla tego projektora, więc nie można go usunąć
 
 @projector/strings_video.xml
 video_tip_title=Dostosuj ekran

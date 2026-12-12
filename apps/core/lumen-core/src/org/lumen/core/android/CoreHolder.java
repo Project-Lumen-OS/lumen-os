@@ -28,8 +28,6 @@ final class CoreHolder {
     static final Map<String, CoreCalls.Capability> CAPABILITIES = Collections.synchronizedMap(new LinkedHashMap<>());
     /** Core's events (every model): the projector app posts, modules poll (CoreProtocol.CAP_EVENTS). */
     static final CoreEvents EVENTS = new CoreEvents();
-    /** The values of the rows modules serve, as the families set them (CoreProtocol.CAP_SERVED). */
-    static final org.lumen.core.ServedValues SERVED = new org.lumen.core.ServedValues();
     /** The modules' settings store (LumenCore.start: SharedPreferences per module), null before the start. */
     static volatile ModuleSettings.Store settings;
     private static CoreCalls calls;
@@ -50,25 +48,35 @@ final class CoreHolder {
             c.eventSeq(EVENTS::seq);
             // Core's own capabilities, the same on every model
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_EVENTS, EVENTS);
-            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SERVED, SERVED);
-            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SETTINGS, new ModuleSettings(new ModuleSettings.Store() {
-                @Override public Map<String, String> all(String pkg) {
-                    ModuleSettings.Store s = settings;
-                    return s == null ? Collections.emptyMap() : s.all(pkg);
-                }
-
-                @Override public boolean put(String pkg, String key, String value) {
-                    ModuleSettings.Store s = settings;
-                    return s != null && s.put(pkg, key, value);
-                }
-
-                @Override public boolean remove(String pkg, String key) {
-                    ModuleSettings.Store s = settings;
-                    return s != null && s.remove(pkg, key);
-                }
-            }));
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SETTINGS, new ModuleSettings(STORE));
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_ROWS, ROWS);
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SESSION, new CoreSessions(new CoreDeaths(), c::clientGone));
         }
         return calls;
     }
+
+    /** The modules' settings as Core keeps them (the store LumenCore.start hands over; empty before). */
+    static final ModuleSettings.Store STORE = new ModuleSettings.Store() {
+        @Override public Map<String, String> all(String pkg) {
+            ModuleSettings.Store s = settings;
+            return s == null ? Collections.emptyMap() : s.all(pkg);
+        }
+
+        @Override public boolean put(String pkg, String key, String value) {
+            ModuleSettings.Store s = settings;
+            return s != null && s.put(pkg, key, value);
+        }
+
+        @Override public boolean remove(String pkg, String key) {
+            ModuleSettings.Store s = settings;
+            return s != null && s.remove(pkg, key);
+        }
+    };
+
+    /** The values of the rows Store modules declare (every change an event "PACKAGE/ID=VALUE"). */
+    /** The rows the installed module of a package declares (LumenCore.start hands over ModuleMenu's), null before. */
+    static volatile java.util.function.Function<String, org.lumen.moduleapi.ModuleRows> rowsOf = pkg -> null;
+
+    static final org.lumen.core.ModuleRowValues ROWS = new org.lumen.core.ModuleRowValues(STORE, pkg -> rowsOf.apply(pkg),
+            (key, value) -> EVENTS.post(org.lumen.moduleapi.CoreProtocol.EV_FEATURE, key + "=" + value));
 }

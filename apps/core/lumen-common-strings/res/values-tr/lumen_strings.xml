@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Taşıdıktan sonra otomatik odak</string>
     <string name="lumen_autofocus_at_power_on">Açılışta otomatik odak</string>
     <string name="lumen_autofocus_now">Şimdi odakla</string>
+    <string name="lumen_af_in_progress">Otomatik odaklama sürüyor</string>
     <string name="lumen_back">Geri</string>
     <string name="lumen_backup_of_the_menus_and">Menülerin ve ana ekranın yedeği</string>
     <string name="lumen_bass">Bas</string>

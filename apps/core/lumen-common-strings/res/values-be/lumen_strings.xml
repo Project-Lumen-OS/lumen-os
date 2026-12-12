@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Аўтафокус пасля перамяшчэння</string>
     <string name="lumen_autofocus_at_power_on">Аўтафокус пры ўключэнні</string>
     <string name="lumen_autofocus_now">Аўтафокус зараз</string>
+    <string name="lumen_af_in_progress">Выконваецца аўтафакусоўка</string>
     <string name="lumen_back">Назад</string>
     <string name="lumen_backup_of_the_menus_and">Рэзервовая копія меню і галоўнага экрана</string>
     <string name="lumen_bass">Бас</string>

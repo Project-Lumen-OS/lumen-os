@@ -721,6 +721,7 @@ lumen_auto_short=自動
 lumen_autofocus_after_moving=移動後にオートフォーカス
 lumen_autofocus_at_power_on=電源オン時にオートフォーカス
 lumen_autofocus_now=今すぐオートフォーカス
+lumen_af_in_progress=自動フォーカス中
 lumen_back=戻る
 lumen_backup_of_the_menus_and=メニューとホームのバックアップ
 lumen_bass=低音
@@ -1223,6 +1224,7 @@ store_state_installed=インストール済み、バージョン %1$s
 store_state_update=%1$s に更新
 store_state_available=バージョン %1$s
 store_state_refused=この名前は別のアプリが使用しているため変更しません
+store_state_needs_os=Lumen OS %1$s 以降が必要です
 store_state_downloading=ダウンロード中、%1$d%%
 store_state_installing=インストール中…
 store_state_removing=削除中…
@@ -1234,6 +1236,8 @@ store_action_check=アップデートを確認
 store_by=提供：%1$s
 store_required=このプロジェクターに必要
 store_built_in=システムに付属
+store_keep_built_in=システムに付属しているため削除できません
+store_keep_required=このプロジェクターに必要なため削除できません
 
 @projector/strings_video.xml
 video_tip_title=スクリーンを調整

@@ -90,7 +90,6 @@ final class MenuLabels {
             case "picture.hdr_mapping": return R.string.lumen_m_hdr_mapping;
             case "picture.keep_contrast": return R.string.lumen_m_keep_contrast;
             case "picture.black_frame": return R.string.lumen_m_black_frame;
-            case "picture.dynamic_light": return R.string.lumen_m_dynamic_light;
             case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d;
             case "picture.native_fps_off_3d": return R.string.lumen_m_native_fps_off_3d;
             case "picture.anti_rbe_off_3d": return R.string.lumen_m_anti_rbe_off_3d;
@@ -387,7 +386,6 @@ final class MenuLabels {
             case "picture.local_contrast":
             case "picture.keep_contrast": return R.drawable.lumen_qpd_ic_dcontrast;
             case "picture.black_frame": return R.drawable.lumen_qpd_ic_dcontrast;
-            case "picture.dynamic_light": return R.drawable.lumen_qpd_ic_sun;
             case "picture.color_temp": return R.drawable.lumen_qpd_ic_ctemp;
             case "picture.gamma":
             case "picture.gamma_index": return R.drawable.lumen_qpd_ic_gamma;
@@ -594,11 +592,6 @@ final class MenuLabels {
             case "eye.elder_color|medium": return R.string.lumen_m_level_medium;
             case "eye.elder_color|high": return R.string.lumen_m_level_high;
             case "picture.noise|auto": return R.string.lumen_m_panel_auto;
-            case "picture.dynamic_light|off": return R.string.lumen_m_panel_off;
-            case "picture.dynamic_light|subtle": return R.string.lumen_m_dl_subtle;
-            case "picture.dynamic_light|balanced": return R.string.lumen_gm_snd_4;
-            case "picture.dynamic_light|aggressive": return R.string.lumen_m_dl_aggressive;
-            case "picture.dynamic_light|deep": return R.string.lumen_m_dl_deep;
             case "picture.color_temp|balanced": return R.string.lumen_m_ct_balanced;
             case "picture.gamma|bt1886": return R.string.lumen_m_gamma_bt1886;
             case "picture.gamma|st2084": return R.string.lumen_m_gamma_st2084;

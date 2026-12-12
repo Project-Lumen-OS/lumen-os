@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">移動後にオートフォーカス</string>
     <string name="lumen_autofocus_at_power_on">電源オン時にオートフォーカス</string>
     <string name="lumen_autofocus_now">今すぐオートフォーカス</string>
+    <string name="lumen_af_in_progress">自動フォーカス中</string>
     <string name="lumen_back">戻る</string>
     <string name="lumen_backup_of_the_menus_and">メニューとホームのバックアップ</string>
     <string name="lumen_bass">低音</string>

@@ -85,9 +85,9 @@ public final class CoreDynamicLight {
         @Override public void owe(boolean d) { dimmed = d; }
     }
 
-    /** The preset the projector's row holds now ("served.value"), null when off or unknown. */
-    public static DynamicLight.Preset preset(ModuleLink link, DynamicLight.Tuning t, String feature) {
-        Map<String, Object> r = link.call(CoreProtocol.CAP_SERVED + ".value", CoreProtocol.KEY_ID, feature);
+    /** The preset the module's own row holds now ("rows.value": the user's choice or the row's default), null when off. */
+    public static DynamicLight.Preset preset(ModuleLink link, DynamicLight.Tuning t, String row) {
+        Map<String, Object> r = link.call(CoreProtocol.CAP_ROWS + ".value", CoreProtocol.KEY_ID, row);
         Object v = r.get(CoreProtocol.KEY_VALUE);
         return v instanceof String ? byName(t, (String) v) : null;
     }

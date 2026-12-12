@@ -29,7 +29,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 
 ## What it does
 
-- The Lumen eye card on every RS30 (owner 2026-12-07; G0155, G0170, G0171 and the old line G0114, G0115, G0124,
+- The Lumen eye card on every RS30 (owner 2026-12-07; G0155, G0170, G0171, G0169 and the old line G0114, G0115, G0124,
   G0125: the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
   stub (`vendors/xgimi/image/nui_fifo.rc` / `.sh`) in place of the stock drawer: the stub answers the vendor and reports
   its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`).

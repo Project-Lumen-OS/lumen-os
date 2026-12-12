@@ -65,7 +65,7 @@ public final class CoreApiTest {
     Deaths deaths;
     Store store;
     CoreEvents events;
-    ServedValues served;
+    ModuleRowValues rows;
     LightGovernorTest.Hal hal;
     LightGovernor light;
     CoreCalls core;
@@ -75,7 +75,7 @@ public final class CoreApiTest {
         deaths = new Deaths();
         store = new Store();
         events = new CoreEvents();
-        served = new ServedValues();
+        rows = new ModuleRowValues(store, pkg -> A.pkg.equals(pkg) ? ROWS : null, (k, v) -> events.post(CoreProtocol.EV_FEATURE, k + "=" + v));
         hal = new LightGovernorTest.Hal();
         Map<String, CoreCalls.Capability> caps = new LinkedHashMap<>();
         core = new CoreCalls(() -> null, () -> "abc", () -> 150L, caps);
@@ -84,19 +84,19 @@ public final class CoreApiTest {
         caps.put(CoreProtocol.CAP_SESSION, new CoreSessions(deaths, core::clientGone));
         caps.put(CoreProtocol.CAP_SETTINGS, new ModuleSettings(store));
         caps.put(CoreProtocol.CAP_EVENTS, events);
-        caps.put(CoreProtocol.CAP_SERVED, served);
+        caps.put(CoreProtocol.CAP_ROWS, rows);
         caps.put(CoreProtocol.CAP_LIGHT, light);
     }
 
     ModuleLink link(CoreCalls.Caller who) { return new ModuleLink((op, a) -> core.call(who, op, a)); }
 
-    @Test void levelThreeAndTheOldestLevelStillAnswered() {
+    @Test void levelFourAndTheOldestLevelStillAnswered() {
         Map<String, Object> r = link(A).call(CoreProtocol.OP_INFO);
-        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(3);
+        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(4);
         assertThat(r.get(CoreProtocol.KEY_API_MIN)).isEqualTo(1);
         assertThat(CoreProtocol.API_MIN).isAtMost(CoreProtocol.API);
         assertThat((String[]) r.get(CoreProtocol.KEY_CAPABILITIES)).asList()
-                .containsExactly("events", "light", "served", "session", "settings").inOrder();
+                .containsExactly("events", "light", "rows", "session", "settings").inOrder();
     }
 
     @Test void capsListsEveryCapabilityWithVerbsAndLimits() {
@@ -104,7 +104,7 @@ public final class CoreApiTest {
         List<String> names = Arrays.asList((String[]) r.get(CoreProtocol.KEY_NAMES));
         List<String> verbs = Arrays.asList((String[]) r.get(CoreProtocol.KEY_VERBS));
         List<String> limits = Arrays.asList((String[]) r.get(CoreProtocol.KEY_LIMITS));
-        assertThat(names).containsExactly("events", "light", "served", "session", "settings").inOrder();
+        assertThat(names).containsExactly("events", "light", "rows", "session", "settings").inOrder();
         assertThat(verbs.get(names.indexOf("light"))).isEqualTo("info|user|dim|back|off|on|state");
         assertThat(limits.get(names.indexOf("light")))
                 .isEqualTo("ceiling=user;floor=0;full=1000;lease_ms=1500;off_ms=40;write_ms=80");
@@ -114,7 +114,7 @@ public final class CoreApiTest {
 
     @Test void untrustedCallersGetNoCapability() {
         CoreCalls.Caller nobody = new CoreCalls.Caller(false, false, "uid:10099", 10099, "x");
-        for (String op : new String[] {"caps", "light.dim", "settings.put", "session.open", "events.poll", "served.value"}) {
+        for (String op : new String[] {"caps", "light.dim", "settings.put", "session.open", "events.poll", "rows.value"}) {
             assertThat(core.call(nobody, op, new HashMap<>()).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_DENIED);
         }
         assertThat(hal.calls).isEmpty();
@@ -198,12 +198,33 @@ public final class CoreApiTest {
         assertThat(r.get(CoreProtocol.KEY_SEQ)).isEqualTo((long) CoreEvents.KEEP + 10);
     }
 
-    @Test void theServedRowsValueAsTheFamilySetIt() {
-        served.put("picture.dynamic_light", "balanced");
-        assertThat(link(A).call("served.value", CoreProtocol.KEY_ID, "picture.dynamic_light").get(CoreProtocol.KEY_VALUE))
-                .isEqualTo("balanced");
-        assertThat(link(A).call("served.value", CoreProtocol.KEY_ID, "nope").containsKey(CoreProtocol.KEY_VALUE)).isFalse();
+    @Test void aModuleReadsItsOwnRowAndHearsEveryChange() throws Exception {
+        assertThat(link(A).call("rows.value", CoreProtocol.KEY_ID, "dynamic_light").get(CoreProtocol.KEY_VALUE))
+                .isEqualTo("balanced");                                   // nobody set it: the row's default
+        ModuleLink l = link(A);
+        l.call("info");
+        assertThat(rows.set(A.pkg, ROWS.row("dynamic_light"), "deep")).isTrue();
+        assertThat(l.call("rows.value", CoreProtocol.KEY_ID, "dynamic_light").get(CoreProtocol.KEY_VALUE)).isEqualTo("deep");
+        assertThat(l.events()).comparingElementsUsing(com.google.common.truth.Correspondence.<String[], String>from(
+                (e, x) -> (e[0] + " " + e[1]).equals(x), "is")).contains(CoreProtocol.EV_FEATURE + " " + A.pkg + "/dynamic_light=deep");
+        assertThat(link(A).call("settings.get", CoreProtocol.KEY_KEY, "row.dynamic_light").get(CoreProtocol.KEY_VALUE))
+                .isEqualTo("deep");                                       // the module's own store in Core
+        assertThat(CorePortOk(link(A).call("rows.value", CoreProtocol.KEY_ID, "nope"))).isFalse();
+        assertThat(CorePortOk(link(B).call("rows.value", CoreProtocol.KEY_ID, "dynamic_light"))).isFalse();   // not B's row
     }
+
+    static final org.lumen.moduleapi.ModuleRows ROWS = rowsOf("row picture dynamic_light choice t off=o subtle=s balanced=b deep=d\n"
+            + "default dynamic_light balanced\nrun dynamic_light\n");
+
+    static org.lumen.moduleapi.ModuleRows rowsOf(String text) {
+        try {
+            return org.lumen.moduleapi.ModuleRows.parse(text);
+        } catch (org.lumen.moduleapi.ModuleRows.Bad e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    static boolean CorePortOk(Map<String, Object> r) { return org.lumen.moduleapi.CorePort.ok(r); }
 
     @Test void everyAnswerCarriesTheEventNumber() {
         events.post(CoreProtocol.EV_SCREEN, "on");

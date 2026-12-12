@@ -721,6 +721,7 @@ lumen_auto_short=自動
 lumen_autofocus_after_moving=移動後自動對焦
 lumen_autofocus_at_power_on=開機自動對焦
 lumen_autofocus_now=立即自動對焦
+lumen_af_in_progress=自動對焦進行中
 lumen_back=返回
 lumen_backup_of_the_menus_and=選單與主畫面備份
 lumen_bass=低音
@@ -1223,6 +1224,7 @@ store_state_installed=已安裝，版本 %1$s
 store_state_update=更新至 %1$s
 store_state_available=版本 %1$s
 store_state_refused=此名稱已被其他應用程式使用，不作變更
+store_state_needs_os=需要 Lumen OS %1$s 或更新版本
 store_state_downloading=正在下載，%1$d%%
 store_state_installing=正在安裝…
 store_state_removing=正在移除…
@@ -1234,6 +1236,8 @@ store_action_check=檢查更新
 store_by=開發者：%1$s
 store_required=此投影機必需
 store_built_in=系統內建
+store_keep_built_in=系統內建，無法移除
+store_keep_required=此投影機必需，無法移除
 
 @projector/strings_video.xml
 video_tip_title=調整布幕

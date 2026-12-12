@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">Autofokus nach Bewegen</string>
     <string name="lumen_autofocus_at_power_on">Autofokus beim Einschalten</string>
     <string name="lumen_autofocus_now">Autofokus starten</string>
+    <string name="lumen_af_in_progress">Auto-Fokus läuft</string>
     <string name="lumen_back">Zurück</string>
     <string name="lumen_backup_of_the_menus_and">Sicherung der Menüs und des Startbildschirms</string>
     <string name="lumen_bass">Bass</string>

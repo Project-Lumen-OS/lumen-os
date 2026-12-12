@@ -605,6 +605,7 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `FIT_GUIDE` |  | 40 | 700 |  |  | The stock fit guide (curtain alignment), drawn on a design px canvas: its title. |
 | `VIDEO_TIP` |  | 32 | 700 |  |  | The stock video format screen tip (a Dolby Vision or HDR video starts), drawn on the notifier capsule: its title. |
 | `VIDEO_LOGO` |  | 26 | 700 |  |  | The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): its name. |
+| `AF_TIPS` |  | 32 | 500 |  |  | The stock autofocus tips (AutoFocusingTipsDialog, focus event 336): the text on the blue pill over the picture. |
 | `XGIMI_HEADER` |  | 24 | 700 |  |  | The stock XGIMI panel header (bold). |
 | `XGIMI_NOTIFY_TEXT` |  | 24 | 400 |  |  | The stock XGIMI notifier text. |
 | `XGIMI_NOTIFY_TITLE` |  | 30 | 700 |  |  | The stock XGIMI notifier title. |

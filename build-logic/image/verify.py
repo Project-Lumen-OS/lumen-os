@@ -829,10 +829,13 @@ class Verify:
                 self.bad.append(msg + want)
 
     def op_line_bad(self, msg, *rels):
-        """no line of the RELs sets an OTA, network adb or test-adb prop (the trial rule)"""
+        """no line of the RELs sets an OTA, network adb or test-adb prop (the trial rule); the neutral OTA boot gate
+        ro.lumen.ota.gate=0 (stock update_verifier behaviour, no updater) is no OTA prop"""
         for rel in rels:
             for ln in self.lines_of(rel) or []:
                 k = ln.split("=", 1)[0]
+                if ln == "ro.lumen.ota.gate=0":
+                    continue
                 if k.startswith("ro.lumen.ota.") or k in ("ro.lumen.ota.manifest_url", "persist.adb.tcp.port", "service.adb.tcp.port") \
                         or ln in ("ro.adb.secure=0",) or ln.startswith("persist.sys.usb.config=") and "adb" in ln:
                     self.bad.append(msg + ln)

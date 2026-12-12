@@ -85,7 +85,7 @@ final class X50LampOff implements LampOff.Light {
     }
 
     /**
-     * The light of Full frame to black (beta) (X50BlackFrame): DisplayManager 27 setScreenOnOff(false) / (true), the
+     * The light of Full frame to black (beta) (the Store module through Lumen Core): DisplayManager 27 setScreenOnOff(false) / (true), the
      * stock picture mute of TITAN 1.3.38 PJLinkServer (AVMT 11 / 10), one call each way on the session's own thread; the
      * user's Turn off screen ({@link LampOff#isOff}) holds it off.
      */

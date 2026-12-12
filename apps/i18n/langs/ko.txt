@@ -721,6 +721,7 @@ lumen_auto_short=자동
 lumen_autofocus_after_moving=이동 후 자동 초점
 lumen_autofocus_at_power_on=켤 때 자동 초점
 lumen_autofocus_now=지금 자동 초점
+lumen_af_in_progress=자동 초점 진행 중
 lumen_back=뒤로
 lumen_backup_of_the_menus_and=메뉴와 홈 백업
 lumen_bass=저음
@@ -1223,6 +1224,7 @@ store_state_installed=설치됨, 버전 %1$s
 store_state_update=%1$s(으)로 업데이트
 store_state_available=버전 %1$s
 store_state_refused=다른 앱이 이 이름을 사용 중이므로 건드리지 않습니다
+store_state_needs_os=Lumen OS %1$s 이상이 필요합니다
 store_state_downloading=다운로드 중, %1$d%%
 store_state_installing=설치 중…
 store_state_removing=제거 중…
@@ -1234,6 +1236,8 @@ store_action_check=업데이트 확인
 store_by=제작: %1$s
 store_required=이 프로젝터에 필요
 store_built_in=시스템에 포함
+store_keep_built_in=시스템에 포함되어 있어 제거할 수 없습니다
+store_keep_required=이 프로젝터에 필요하므로 제거할 수 없습니다
 
 @projector/strings_video.xml
 video_tip_title=스크린 조정

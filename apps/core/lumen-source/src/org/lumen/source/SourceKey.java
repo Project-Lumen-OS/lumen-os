@@ -55,6 +55,14 @@ public final class SourceKey {
         work().post(() -> step(app, now, why));
     }
 
+    /**
+     * The HDMI ports the TV input framework lists (org.lumen.tvinput's port inputs), ascending: the ports the Source
+     * key steps through and {@link #openPort} opens. Any thread (a binder read), never throws: none = empty.
+     */
+    public static int[] ports(Context c) {
+        return SourceInputs.read(c).ports();
+    }
+
     /** Opens HDMI {@code port} in org.lumen.tvinput's viewer; false when that port has no input. Main thread. */
     public static boolean openPort(Context c, int port, String reason) {
         String id = SourceInputs.read(c).ids.get(port);

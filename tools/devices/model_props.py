@@ -12,6 +12,8 @@ never written.
 
 Table <x>_model_props.tsv, one row per model code and vendor firmware, tab separated:
   model  firmware  prop file  stock sha256  dump  lines
+  prop file  <y>_model_prop_<id>.txt next to the table; <y> is the file's own (the tables are lumen_model_props.tsv
+             since the round 2 names, the files keep the prefix of the image they were first written for)
   dump   the name of the stock dump that has the file (given to check as NAME=PATH)
   lines  rule: every line props.model_rule keeps (build-logic/image/props.py) (all but the identity keys, persist.sys.* and the first-start
                keys), in the stock order (the X50, RS30 and Titan images append the same lines to build.prop)
@@ -35,6 +37,7 @@ import sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 TABLE = re.compile(r"^([a-z0-9]+)_model_props\.tsv$")
+PROPS = re.compile(r"^[a-z0-9]+_model_prop_[a-z0-9]+\.txt$")
 MODEL = re.compile(r"^[A-Z][0-9A-Z]{4}$")
 FIRMWARE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+$")
 DUMP = re.compile(r"^[A-Z][A-Z0-9]*$")
@@ -83,7 +86,7 @@ def table(d, name):
     """[(model, firmware, prop file, stock sha256, dump, lines)] in the table's order"""
     rows = []
     seen = set()
-    pre = prefix(name)
+    prefix(name)
     for n, raw in enumerate(open(os.path.join(d, name), encoding="utf-8"), 1):
         line = raw.rstrip("\n")
         if not line.strip() or line.startswith("#"):
@@ -94,7 +97,7 @@ def table(d, name):
         model, fw, props, sha, dump, lines = f
         if not MODEL.match(model) or not FIRMWARE.match(fw) or not re.match(r"^[0-9a-f]{64}$", sha) \
                 or not DUMP.match(dump) or lines not in LINES \
-                or not re.match(r"^%s_model_prop_[a-z0-9]+\.txt$" % re.escape(pre), props):
+                or not PROPS.match(props):
             die("%s:%d: bad row %r" % (name, n, line))
         if (model, fw) in seen:
             die("%s:%d: %s %s twice" % (name, n, model, fw))

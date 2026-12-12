@@ -2130,5 +2130,8 @@ mut imax_sink_unwired "$PA/X50AiPq.java" "            ImaxAnswer.onTvEvent(type,
 mut imax_answer_false "$PA/Gmpf.java" "return call(GmpfCall.SWITCH_DISPLAY_IMAX, p -> p.writeBoolean(true), Parcel::readBoolean);" "return call(GmpfCall.SWITCH_DISPLAY_IMAX, p -> p.writeBoolean(false), Parcel::readBoolean);"
 mut imax_answer_for_window "$PA/ImaxAnswer.java" "        if (!Sequences.imaxEventAnswered(type, msg)) {" "        if (false) {"
 mut imax_allow_row_gone "devices/g0111/research/allowed_lumenprojector.tsv" "GmTvManager	124	switchDisplayImax	boolean(boolean)	args:1	" "GmTvManager	124	switchDisplayImax	boolean(boolean)	args:0..1	"
+# g0155-fw-1212: the game menu's VRR rule from the unit's own stock feature.xml (one image, every stock version)
+mut game_vrr_absent_means_on "$P/GameBridge.java" "SwitchBlank.featureOn(xml, VRR_TOP_SPEED, false);" "SwitchBlank.featureOn(xml, VRR_TOP_SPEED, true);"
+mut game_vrr_unreadable_is_off "$P/GameBridge.java" "return xml == null ? null : SwitchBlank" "return xml == null ? Boolean.FALSE : SwitchBlank"
 echo "mutate: $KILLED killed, $SURVIVED survived"
 [ "$SURVIVED" = 0 ]

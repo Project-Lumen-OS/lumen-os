@@ -76,7 +76,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         PictureHoldStore picture = new PictureHoldStore(this);
         PictureHolds.use(picture);                      // the user's option Same contrast and DBLE everywhere
         IrisLight.use(picture);                         // the user's option Allow lowering brightness at F5.5 and F7
-        installLight(picture);                          // Full frame to black, Dynamic laser: Store modules on Lumen Core
+        installLight();                                 // Full frame to black, Dynamic laser: Store modules on Lumen Core
         int owes = GeometryOwed.owes();
         X50Menu.halThread().execute(() -> settleGeometry(owes, 3));
         RemotePairing.install(this, new X50RemoteHost());
@@ -110,13 +110,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         org.lumen.netapi.android.NetApi.start(this, () -> X50Menu.get(this).remote());   // Network control (beta), off by default (apps/core/lumen-netapi)
         // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
         org.lumen.core.android.LumenCore.start(this, () -> X50Menu.get(this).remote(), org.lumen.projector.panel.ProjectorMenu::built);
-        // Dynamic laser (beta) is a Store module (org.lumen.module.dynamiclight, in every MT9681 image): row and rule follow it
-        org.lumen.core.android.LumenCore.onServed(() -> X50DynamicLight.served(org.lumen.core.android.LumenCore.served(
-                org.lumen.menu.FeatureId.PICTURE_DYNAMIC_LIGHT.id) != null));
-        // Full frame to black (beta) is a Store module too (org.lumen.module.blackframe, in every MT9681 image): row and
-        // session follow it
-        org.lumen.core.android.LumenCore.onServed(() -> X50BlackFrame.served(org.lumen.core.android.LumenCore.served(
-                org.lumen.menu.FeatureId.PICTURE_BLACK_FRAME.id) != null));
         EarcLink.install(this);
         // Lumen Core's hdmi_audio: multichannel PCM in the inputs' EDID while eARC is up (a Store module asks it; the
         // image's EDID bridge lumen_edid binds the copies), the received PCM takes the vendor's own sound path
@@ -156,8 +149,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     X50LampOff.onScreenOff(c);
                     X50Power.onScreenOff(c);
                     X50Sleep.onScreenOff(c);
-                    X50BlackFrame.onScreenOff();
-                    X50DynamicLight.onScreenOff();
                 }
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
                     AudioPath.onScreenOn();
@@ -168,8 +159,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     X50Serial.onScreenOn();
                     X50Sleep.onScreenOn(c);
                     X50Power.onScreenOn(c);
-                    X50BlackFrame.onScreenOn();
-                    X50DynamicLight.onScreenOn();
                 }
             }
         }, screen, Context.RECEIVER_NOT_EXPORTED);
@@ -180,13 +169,12 @@ public final class App extends Application implements org.lumen.about.AboutHost 
      * are Lumen Store modules whose algorithms run in their own processes; Core holds the family's light
      * (X50CoreLight: DM 116 runtime dim, picture mute off and on) with its limits, the RAM marks of what a module left
      * off or dimmed (a restart of this app gives it back; a reboot brings the stored light back by itself) and the kill
-     * switch, and the one frame capture (X50ModuleCaps over VssFrames). The rows and the user's stored choices stay here
-     * (X50BlackFrame, X50DynamicLight); Core binds a module while its row is on and Android is awake (ModuleRun).
+     * switch, and the one frame capture (X50ModuleCaps over VssFrames). The modules declare their own rows (
+     * 2026-12-12: installed = on); Core binds a module while its run row is on and Android is awake (ModuleRuns) and
+     * gives it this family's light; Dynamic laser holds the vendor's dynamic black off through the dble lease.
      */
-    private void installLight(PictureHoldStore picture) {
+    private void installLight() {
         org.lumen.aipq.BlackFrame.Tuning capture = org.lumen.aipq.BlackFrame.Tuning.parse(tuning("lumen_aipq/black_frame.tsv"),
-                problems());
-        org.lumen.aipq.DynamicLight.Tuning dl = org.lumen.aipq.DynamicLight.Tuning.parse(tuning("lumen_aipq/dynamic_light.tsv"),
                 problems());
         DimHal hal = X50CoreLight.dimHal();
         X50CoreLight.Off off = X50LampOff.blackFrameLight(this);
@@ -197,10 +185,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
 
                     @Override public void owe(String kind, boolean held) { SystemProperties.set(mark(kind), held ? "1" : "0"); }
                 });
-        X50BlackFrame.install(picture, org.lumen.core.android.LumenCore.run(this,
-                org.lumen.menu.FeatureId.PICTURE_BLACK_FRAME.id, light), X50Menu.halThread(), firstStartOfBoot());
-        X50DynamicLight.install(picture, dl, org.lumen.core.android.LumenCore.run(this,
-                org.lumen.menu.FeatureId.PICTURE_DYNAMIC_LIGHT.id, light), hal, new X50DynamicLight.Mark() {
+        org.lumen.core.android.LumenCore.lightThread(X50Menu.halThread(), firstStartOfBoot());
+        X50DynamicLight.install(hal, new X50DynamicLight.Mark() {
             @Override public String get() { return SystemProperties.get(DYNAMIC_LIGHT_DBLE, ""); }
 
             @Override public void set(String v) { SystemProperties.set(DYNAMIC_LIGHT_DBLE, v); }

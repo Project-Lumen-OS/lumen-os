@@ -722,6 +722,7 @@ lumen_auto_short=Otomatik
 lumen_autofocus_after_moving=Taşıdıktan sonra otomatik odak
 lumen_autofocus_at_power_on=Açılışta otomatik odak
 lumen_autofocus_now=Şimdi odakla
+lumen_af_in_progress=Otomatik odaklama sürüyor
 lumen_back=Geri
 lumen_backup_of_the_menus_and=Menülerin ve ana ekranın yedeği
 lumen_bass=Bas
@@ -1224,6 +1225,7 @@ store_state_installed=Yüklü, sürüm %1$s
 store_state_update=%1$s sürümüne güncelle
 store_state_available=Sürüm %1$s
 store_state_refused=Bu adı başka bir uygulama kullanıyor, ona dokunulmaz
+store_state_needs_os=Lumen OS %1$s veya daha yenisi gerekir
 store_state_downloading=İndiriliyor, %%%1$d
 store_state_installing=Yükleniyor…
 store_state_removing=Kaldırılıyor…
@@ -1235,6 +1237,8 @@ store_action_check=Güncellemeleri denetle
 store_by=Geliştirici: %1$s
 store_required=Bu projektör için gerekli
 store_built_in=Sistemle birlikte gelir
+store_keep_built_in=Sistemle birlikte gelir, bu yüzden kaldırılamaz
+store_keep_required=Bu projektör için gerekli, bu yüzden kaldırılamaz
 
 @projector/strings_video.xml
 video_tip_title=Perdeyi ayarlayın

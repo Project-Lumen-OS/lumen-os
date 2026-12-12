@@ -102,6 +102,13 @@ public final class GameMenu {
          * refused or unanswered (a device without the item: always null).
          */
         default void shift(int op, int port, int top, Consumer<int[]> cb) { cb.accept(null); }
+
+        /**
+         * The stock rule "VRR only at top speed" as this unit's own stock files say it (stock reads it there at run time,
+         * so one image follows every stock version of its model), null when the device does not read it here: then the
+         * profile's game_menu.vrr_top_speed. Called once by {@link #install}.
+         */
+        default Boolean vrrTopSpeed() { return null; }
     }
 
     /** The device's game menu access, given by the projector app at start (install). */
@@ -272,13 +279,29 @@ public final class GameMenu {
             CAPS.allow(items(p.gameItems(), sHost.hasStaticLayers())); // only the items of devices/<c>/menu.json
             CAPS.gate(p.gameGated());          // and those its game_menu.gated names only once their getter answers
             GmModel.setSounds(p.gameSounds().size());       // the stock game sound values of this model
-            GmModel.setVrrTopSpeed(p.gameVrrTopSpeed());    // VRR only at top speed where the stock says so
+            GmModel.setVrrTopSpeed(vrrTopSpeed(io, p.gameVrrTopSpeed()));   // VRR only at top speed where the stock says so
             GmModel.setCsOptions(p.gameCs());                // the stock colour space list of this model
             GmModel.setWideWire(p.gameArWide());             // 21:9 / 32:9 where the profile names their wire values
             if (Watch.sInstance == null) Watch.sInstance = new Watch(c.getApplicationContext());
         } catch (Throwable t) {
             Log.e(TAG, "install", t);
         }
+    }
+
+    /**
+     * The VRR speed rule of this unit (install): its own stock value where the io reads one, else the profile's
+     * ({@code profile}); a failed read counts as none.
+     */
+    static boolean vrrTopSpeed(Io io, boolean profile) {
+        Boolean unit = null;
+        try {
+            unit = io.vrrTopSpeed();
+        } catch (Throwable t) {
+            Log.e(TAG, "the VRR rule of this unit", t);
+        }
+        boolean on = GmModel.vrrRule(unit, profile);
+        Log.i(TAG, "VRR only at top speed: " + on + (unit != null ? " (this unit's stock)" : " (the profile)"));
+        return on;
     }
 
     /**

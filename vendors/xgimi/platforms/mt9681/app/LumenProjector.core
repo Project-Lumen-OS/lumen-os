@@ -24,6 +24,9 @@ src/org/lumen/projector/AfCardHost.java
 src/org/lumen/projector/AfCardWindow.java
 src/org/lumen/projector/AfCardOverlay.java
 src/org/lumen/projector/AfAfter.java
+# the projector's own autofocus tips (focus event 336, stock AutoFocusingTipsDialog): the X50 and TITAN lines
+src/org/lumen/projector/AfTips.java
+src/org/lumen/projector/AfTipsOverlay.java
 # the one auto keystone screen (2026-12-10, RS30 Ultra Max tester): the vendor waits for its uiAkDisplay acks (X50AkHost)
 src/org/lumen/projector/ak/AkHost.java
 src/org/lumen/projector/ak/AkSteps.java

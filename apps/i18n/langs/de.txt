@@ -722,6 +722,7 @@ lumen_auto_short=Auto
 lumen_autofocus_after_moving=Autofokus nach Bewegen
 lumen_autofocus_at_power_on=Autofokus beim Einschalten
 lumen_autofocus_now=Autofokus starten
+lumen_af_in_progress=Auto-Fokus läuft
 lumen_back=Zurück
 lumen_backup_of_the_menus_and=Sicherung der Menüs und des Startbildschirms
 lumen_bass=Bass
@@ -1224,6 +1225,7 @@ store_state_installed=Installiert, Version %1$s
 store_state_update=Auf %1$s aktualisieren
 store_state_available=Version %1$s
 store_state_refused=Eine andere App nutzt diesen Namen, sie bleibt unberührt
+store_state_needs_os=Benötigt Lumen OS %1$s oder neuer
 store_state_downloading=Wird geladen, %1$d%%
 store_state_installing=Wird installiert…
 store_state_removing=Wird entfernt…
@@ -1235,6 +1237,8 @@ store_action_check=Nach Updates suchen
 store_by=Von %1$s
 store_required=Für diesen Projektor erforderlich
 store_built_in=Gehört zum System
+store_keep_built_in=Gehört zum System und lässt sich nicht entfernen
+store_keep_required=Für diesen Projektor erforderlich und lässt sich nicht entfernen
 
 @projector/strings_video.xml
 video_tip_title=Leinwand einstellen

@@ -728,6 +728,7 @@ lumen_auto_short=تلقائي
 lumen_autofocus_after_moving=تركيز تلقائي بعد التحريك
 lumen_autofocus_at_power_on=تركيز تلقائي عند التشغيل
 lumen_autofocus_now=تركيز تلقائي الآن
+lumen_af_in_progress=التركيز التلقائي قيد التنفيذ
 lumen_back=رجوع
 lumen_backup_of_the_menus_and=نسخة احتياطية للقوائم والشاشة الرئيسية
 lumen_bass=جهير
@@ -1230,6 +1231,7 @@ store_state_installed=مثبّتة، الإصدار %1$s
 store_state_update=تحديث إلى %1$s
 store_state_available=الإصدار %1$s
 store_state_refused=يستخدم تطبيق آخر هذا الاسم، فلن يُمَسّ
+store_state_needs_os=يتطلب Lumen OS %1$s أو أحدث
 store_state_downloading=جارٍ التنزيل، %1$d%%
 store_state_installing=جارٍ التثبيت…
 store_state_removing=جارٍ الإزالة…
@@ -1241,6 +1243,8 @@ store_action_check=البحث عن تحديثات
 store_by=من %1$s
 store_required=مطلوبة لجهاز العرض هذا
 store_built_in=مضمّنة في النظام
+store_keep_built_in=مضمّنة في النظام، لذا لا يمكن إزالتها
+store_keep_required=مطلوبة لجهاز العرض هذا، لذا لا يمكن إزالتها
 
 @projector/strings_video.xml
 video_tip_title=ضبط الشاشة

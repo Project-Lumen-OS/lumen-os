@@ -30,6 +30,8 @@ public final class LumenCore {
 
     private static Context sApp;
     private static Supplier<MenuController> sMenu;
+    /** The Store modules that run while their run row is on (every family). */
+    private static volatile ModuleRuns sRuns;
 
     private LumenCore() {}
 
@@ -40,6 +42,7 @@ public final class LumenCore {
     public static synchronized void start(Context c, Supplier<Projector> projector, Supplier<MenuController> builtMenu) {
         try {
             sApp = c.getApplicationContext();
+            runs().attach(sApp);
             CoreHolder.projector = projector;
             CoreHolder.serialSha256 = LumenCore::serialSha256;
             CoreHolder.lumenCode = () -> (long) Device.release().versionCode;
@@ -51,12 +54,15 @@ public final class LumenCore {
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);
                 if (org.lumen.menu.FeatureId.PICTURE_MODE.id.equals(id)) event(CoreProtocol.EV_PICTURE_MODE, value);
             });
-            ModuleMenu.start(sApp);
+            CoreHolder.rowsOf = ModuleMenu::rowsOf;
+            ModuleMenu.start(sApp, CoreHolder.ROWS, runs());   // the rows Store modules declare, their runs
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             screen.addAction(Intent.ACTION_SCREEN_ON);
             sApp.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context ctx, Intent i) {
-                    event(CoreProtocol.EV_SCREEN, Intent.ACTION_SCREEN_ON.equals(i.getAction()) ? "on" : "off");
+                    boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
+                    ModuleMenu.screen(sApp, on);                     // modules that run stop for the sleep, start on wake
+                    event(CoreProtocol.EV_SCREEN, on ? "on" : "off");
                 }
             }, screen, Context.RECEIVER_NOT_EXPORTED);
         } catch (Throwable t) {
@@ -67,7 +73,7 @@ public final class LumenCore {
     /**
      * The family's light under Core (capability "light", LightGovernor): its stock calls, its per model limits and the
      * RAM marks of what modules hold. The lease watchdog runs every quarter lease; the crash handler gives the light
-     * back before the system's. Returns the governor (the family's session, ModuleRun, and its frames use it).
+     * back before the system's. Returns the governor (the modules that run, ModuleRuns, and the family's frames use it).
      */
     public static LightGovernor light(LightGovernor.Hal hal, LightGovernor.Limits limits, LightGovernor.Journal journal) {
         LightGovernor g = new LightGovernor(hal, limits, journal, android.os.SystemClock::uptimeMillis, CoreHolder.EVENTS);
@@ -85,9 +91,27 @@ public final class LumenCore {
         CoreHolder.EVENTS.post(name, value);
     }
 
-    /** A module of a served feature that runs while the row is on (ModuleRun: Core binds it). */
-    public static ModuleRun run(Context c, String featureId, LightGovernor light) {
-        return new ModuleRun(c, featureId, light);
+    /**
+     * The family's HAL thread for the light modules hold (sleep, wake, restore run there) and the app start's restore:
+     * what a module left off or dimmed in this boot comes back ({@code bootStart}: the first start of a boot, where the
+     * light comes on once). After {@link #light}.
+     */
+    public static synchronized void lightThread(java.util.concurrent.Executor hal, boolean bootStart) {
+        ModuleRuns r = runs();
+        r.lightThread(hal);
+        r.restore(bootStart);
+    }
+
+    /** The modules that run (made at the first ask: a family hands over its light before Core starts). */
+    private static synchronized ModuleRuns runs() {
+        if (sRuns == null) sRuns = new ModuleRuns();
+        return sRuns;
+    }
+
+    /** Right before every source switch (the family's source path): the modules' light back, their rules start over. */
+    public static void sourceChange(String why) {
+        ModuleRuns r = sRuns;
+        if (r != null) r.release(why);
     }
 
     /** The modules' settings, one SharedPreferences file per module package in the projector app's data. */
@@ -125,24 +149,6 @@ public final class LumenCore {
             return m == null ? null : m.get();
         } catch (RuntimeException e) {
             return null;
-        }
-    }
-
-    /**
-     * The installed module that implements a feature of this model's menu profile ({@code serves} in its rows), or
-     * null: the family's row shows and works only while it is there, in its own place, with the family's own value
-     * (Dynamic laser: org.lumen.module.dynamiclight, X50DynamicLight).
-     */
-    public static String served(String featureId) {
-        return ModuleMenu.served(featureId);
-    }
-
-    /** {@code w} runs on the main thread at once and whenever the features served by modules change. */
-    public static void onServed(Runnable w) {
-        try {
-            ModuleMenu.watchServed(w);
-        } catch (Throwable t) {
-            Log.e(TAG, "onServed", t);
         }
     }
 

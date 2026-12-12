@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_dynamic_light">الليزر الديناميكي (beta)</string>
+    <string name="lumen_m_dl_off">إيقاف</string>
+    <string name="lumen_m_dl_balanced">متوازن</string>
     <string name="lumen_m_dl_subtle">خفيف</string>
     <string name="lumen_m_dl_aggressive">قوي</string>
     <string name="lumen_m_dl_deep">أسود عميق</string>

@@ -214,8 +214,6 @@ public final class X50FeaturesTest {
         /** {@code wrap}: the Hal the adapter gets around this rig's fake (a test adds an interface, e.g. CustomPictureHal). */
         Rig(String model, Rs30RowsTest.FakePicture pic, ProPictureTest.FakePro pro, ColorHal color, String firmware,
             java.util.function.UnaryOperator<Hal> wrap) {
-            X50DynamicLight.served(true);          // the Dynamic laser module, preinstalled on every MT9681 image
-            X50BlackFrame.served(true);            // the Full frame to black module, preinstalled on every MT9681 image
             this.pic = pic;
             hal.menu = ModelMenu.of(model);
             IrisLight.unitDir(unitDir);
@@ -530,18 +528,11 @@ public final class X50FeaturesTest {
                 && X50MenuTokens.SOUND_TOKENS.length == Sequences.SOUND_MODES.length);
         ok("sound.format tokens = stock PCM / Passthrough / Auto", u.options(FeatureId.SOUND_FORMAT).equals(Arrays.asList(X50MenuTokens.FORMAT_TOKENS)));
         for (String o : u.options(FeatureId.SOUND_OUTPUT)) ok("sound.output " + o + " is an X50 kind", X50MenuTokens.outputKind(o) != null);
-        List<String> presets = new java.util.ArrayList<>(List.of(X50DynamicLight.OFF));
-        for (org.lumen.aipq.DynamicLight.Preset p : org.lumen.aipq.DynamicLight.Tuning.DEFAULT.presets) presets.add(p.name);
-        ok("picture.dynamic_light: off, then the presets of lumen-aipq in their order (dynamic_light.tsv = the defaults, "
-                + "DynamicLightTest), stepped as levels", u.options(FeatureId.PICTURE_DYNAMIC_LIGHT).equals(presets)
-                && m.options(FeatureId.PICTURE_DYNAMIC_LIGHT).equals(presets) && u.ordered(FeatureId.PICTURE_DYNAMIC_LIGHT));
         ok("game.speed basic / top_speed (stock game level basic / low latency)", u.options(FeatureId.GAME_SPEED).equals(List.of("basic", "top_speed")));
         ok("hints only where the X50 tree has a tipsImg, and the focus tab's remote picture (remote_focus_img_guide, type 52), "
-                + "and the Lumen options Full frame to black (beta) and Dynamic laser (beta) with their own pictures (owner 2026-12-07)",
+                + "(Full frame to black and Dynamic laser are Store modules with their own rows, owner 2026-12-12)",
                 u.hints().keySet().equals(Set.of(FeatureId.EYE, FeatureId.PICTURE_MODE, FeatureId.KEYSTONE_CURTAIN,
-                FeatureId.PROJECTION_REAR, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.FOCUS_GUIDE, FeatureId.PICTURE_BLACK_FRAME,
-                FeatureId.PICTURE_DYNAMIC_LIGHT))
-                && "dynamic_light".equals(u.hints().get(FeatureId.PICTURE_DYNAMIC_LIGHT))
+                FeatureId.PROJECTION_REAR, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.FOCUS_GUIDE))
                 && "focus_guide_front".equals(u.hints().get(FeatureId.FOCUS_GUIDE)));
         ok("game aspect ratio as stock PICTURE_ASPECT_RATIO (TV 35 like the HDMI row; 21:9 / 32:9 = 5 / 6)", u.gameItems().contains("ar")
                 && m.gameItems().contains("ar") && u.gameArWide().equals(java.util.List.of(5, 6)) && m.gameArWide().equals(java.util.List.of(5, 6)));

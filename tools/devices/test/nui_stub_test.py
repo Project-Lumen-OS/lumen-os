@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
 NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
 # the registry devices that ship the stub (their model codes, the HB's G0118 among them)
-STUB_DEVICES = ("g0082", "g0130", "g0058", "g0155", "g0170", "g0171", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07)
+STUB_DEVICES = ("g0082", "g0130", "g0058", "g0155", "g0170", "g0171", "g0169", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07)
 
 
 def registry_models(codename):

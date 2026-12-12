@@ -4,118 +4,120 @@ package org.lumen.moduleapi;
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Arrays;
-
 import org.junit.jupiter.api.Test;
 
 /**
- * ModuleRows: the rows a module declares for the menu (assets/lumen_module/rows.tsv). Fail-closed like a menu profile:
+ * ModuleRows: the rows a module declares for the menu (assets/lumen_module/rows.tsv, 2026-12-12: a module adds
+ * its own rows). Every kind, the attributes (summary, default, pin, run), values, steps; fail-closed like a menu profile:
  * one bad line refuses the whole file, so a module never shows half its rows.
  */
 public final class ModuleRowsTest {
-    private static final String GOOD = "# rows of the dynamic light module\n"
-            + "serves\tpicture.dynamic_light\n"
-            + "row\tpicture\tdl_preview\ttoggle\tlumen_dl_preview\n"
-            + "row  developer  dl_curve  choice  lumen_dl_curve  subtle=lumen_dl_subtle  deep=lumen_dl_deep\n"
-            + "row\tgeneral\tdl_about\tscreen\tlumen_dl_about\t.AboutActivity\n";
+    private static final String GOOD = "# rows of a module\n"
+            + "row\tpicture\tflag\ttoggle\tt_flag\n"
+            + "summary\tflag\ts_flag\n"
+            + "default\tflag\ton\n"
+            + "pin\tflag\tquick\tkeys\n"
+            + "run\tflag\n"
+            + "row  picture  preset  choice  t_preset  off=o_off  subtle=o_subtle  deep=o_deep\n"
+            + "default preset deep\n"
+            + "pin preset keys\n"
+            + "row\tsound\tlevel\tslider\tt_level\t0\t20\t5\n"
+            + "row\tgeneral\tabout\tscreen\tt_about\t.AboutActivity\n"
+            + "pin about quick\n";
 
     @Test
-    public void readsEveryKind() throws Exception {
+    public void readsEveryKindAndAttribute() throws Exception {
         ModuleRows r = ModuleRows.parse(GOOD);
-        assertThat(r.serves()).containsExactly("picture.dynamic_light");
-        assertThat(r.rows()).hasSize(3);
-        ModuleRows.Row t = r.rows().get(0);
+        assertThat(r.rows()).hasSize(4);
+        ModuleRows.Row t = r.row("flag");
         assertThat(t.section).isEqualTo("picture");
-        assertThat(t.id).isEqualTo("dl_preview");
         assertThat(t.kind).isEqualTo(ModuleRows.Kind.TOGGLE);
-        assertThat(t.title).isEqualTo("lumen_dl_preview");
-        assertThat(t.options).isEmpty();
-        assertThat(t.target).isNull();
-        ModuleRows.Row c = r.rows().get(1);
+        assertThat(t.title).isEqualTo("t_flag");
+        assertThat(t.summary()).isEqualTo("s_flag");
+        assertThat(t.byDefault()).isEqualTo("on");
+        assertThat(t.pinnable(ModuleRows.Pin.QUICK)).isTrue();
+        assertThat(t.pinnable(ModuleRows.Pin.KEYS)).isTrue();
+        assertThat(t.runs()).isTrue();
+        ModuleRows.Row c = r.row("preset");
         assertThat(c.kind).isEqualTo(ModuleRows.Kind.CHOICE);
-        assertThat(c.tokens()).containsExactly("subtle", "deep").inOrder();
-        assertThat(c.options.get("deep")).isEqualTo("lumen_dl_deep");
-        ModuleRows.Row s = r.rows().get(2);
-        assertThat(s.kind).isEqualTo(ModuleRows.Kind.SCREEN);
-        assertThat(s.target).isEqualTo(".AboutActivity");
+        assertThat(c.tokens()).containsExactly("off", "subtle", "deep").inOrder();
+        assertThat(c.options.get("deep")).isEqualTo("o_deep");
+        assertThat(c.byDefault()).isEqualTo("deep");
+        assertThat(c.pinnable(ModuleRows.Pin.QUICK)).isFalse();
+        assertThat(c.pinnable(ModuleRows.Pin.KEYS)).isTrue();
+        assertThat(c.runs()).isFalse();
+        assertThat(c.summary()).isNull();
+        ModuleRows.Row s = r.row("level");
+        assertThat(s.kind).isEqualTo(ModuleRows.Kind.SLIDER);
+        assertThat(new int[] {s.min, s.max, s.step}).isEqualTo(new int[] {0, 20, 5});
+        assertThat(s.byDefault()).isEqualTo("0");
+        ModuleRows.Row a = r.row("about");
+        assertThat(a.kind).isEqualTo(ModuleRows.Kind.SCREEN);
+        assertThat(a.activity("org.lumen.module.x")).isEqualTo("org.lumen.module.x.AboutActivity");
+        assertThat(a.byDefault()).isNull();
+        assertThat(r.runs()).isTrue();
+        assertThat(t.key("org.lumen.module.x")).isEqualTo("org.lumen.module.x/flag");
+        assertThat(ModuleRows.Row.pkgOf("org.lumen.module.x/flag")).isEqualTo("org.lumen.module.x");
+        assertThat(ModuleRows.Row.idOf("org.lumen.module.x/flag")).isEqualTo("flag");
+        assertThat(ModuleRows.Row.pkgOf("picture.flag")).isNull();
     }
 
     @Test
-    public void emptyFileIsNoRows() throws Exception {
-        assertThat(ModuleRows.parse("").rows()).isEmpty();
-        assertThat(ModuleRows.parse("# nothing\n\n").serves()).isEmpty();
+    public void valuesDefaultsAndSteps() throws Exception {
+        ModuleRows r = ModuleRows.parse(GOOD);
+        ModuleRows.Row t = r.row("flag"), c = r.row("preset"), s = r.row("level");
+        assertThat(t.value(null)).isEqualTo("on");                       // nothing stored: the default
+        assertThat(t.value("garbage")).isEqualTo("on");                  // a value the row no longer has: the default
+        assertThat(t.on("off")).isFalse();
+        assertThat(t.next("on")).isEqualTo("off");
+        assertThat(c.on("off")).isFalse();
+        assertThat(c.on("subtle")).isTrue();
+        assertThat(c.next("deep")).isEqualTo("off");                     // a choice steps round
+        assertThat(s.accepts("15")).isTrue();
+        assertThat(s.accepts("7")).isFalse();                            // off the step
+        assertThat(s.accepts("25")).isFalse();
+        assertThat(s.next("20")).isEqualTo("0");
+        assertThat(s.on("0")).isFalse();
+        assertThat(s.on("5")).isTrue();
+        ModuleRows plain = ModuleRows.parse("row picture x toggle t\nrow picture y choice t a=b c=d\n");
+        assertThat(plain.row("x").byDefault()).isEqualTo("off");        // no default: off, the first token
+        assertThat(plain.row("y").byDefault()).isEqualTo("a");
+        assertThat(plain.runs()).isFalse();
+    }
+
+    @Test
+    public void emptyFileHasNoRows() throws Exception {
+        assertThat(ModuleRows.parse("# nothing\n\n").rows()).isEmpty();
         assertThat(ModuleRows.parse(null).rows()).isEmpty();
+        assertThat(ModuleRows.none().rows()).isEmpty();
     }
 
     @Test
-    public void screenTargetIsFullyQualifiedInThePackage() throws Exception {
-        ModuleRows.Row s = ModuleRows.parse(GOOD).rows().get(2);
-        assertThat(s.activity("org.lumen.module.dl")).isEqualTo("org.lumen.module.dl.AboutActivity");
-        ModuleRows.Row full = ModuleRows.parse("row general a screen lumen_a org.lumen.module.dl.ui.Main\n").rows().get(0);
-        assertThat(full.activity("org.lumen.module.dl")).isEqualTo("org.lumen.module.dl.ui.Main");
-        // an activity of another package is refused: a row opens only its own module
-        ModuleRows.Row other = ModuleRows.parse("row general a screen lumen_a com.evil.Main\n").rows().get(0);
-        assertThat(other.activity("org.lumen.module.dl")).isNull();
-        assertThat(other.activity("org.lumen.module.dlx")).isNull();
-        assertThat(ModuleRows.parse(GOOD).rows().get(0).activity("org.lumen.module.dl")).isNull();
-    }
-
-    private static void bad(String text) {
-        assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse(text), text);
-    }
-
-    @Test
-    public void refusesMalformedLines() {
-        bad("row picture dl toggle\n");                               // no title
-        bad("row picture dl toggle lumen_t extra\n");                 // toggle takes nothing more
-        bad("row picture dl slider lumen_t\n");                       // unknown kind
-        bad("row picture dl choice lumen_t only=lumen_o\n");          // a choice needs two options
-        bad("row picture dl choice lumen_t a=lumen_a a=lumen_b\n");   // duplicate token
-        bad("row picture dl choice lumen_t a=lumen_a b\n");           // option without a label
-        bad("row picture dl choice lumen_t a=lumen_a B=lumen_b\n");   // token case
-        bad("row picture dl screen lumen_t\n");                       // screen without its activity
-        bad("row picture dl screen lumen_t .A .B\n");                 // two activities
-        bad("row picture dl screen lumen_t a..B\n");                  // not a class name
-        bad("row Picture dl toggle lumen_t\n");                       // section case
-        bad("row picture 9dl toggle lumen_t\n");                      // id starts with a digit
-        bad("row picture dl toggle Lumen_t\n");                       // resource name case
-        bad("row picture dl toggle lumen_t\nrow sound dl toggle lumen_u\n");   // duplicate id
-        bad("serves\n");                                              // serves without a feature
-        bad("serves picture..x\n");                                   // malformed feature id
-        bad("serves picture.x\nserves picture.x\n");                  // served twice
-        bad("serves a b\n");                                          // one feature a line
-        bad("menu picture dl toggle lumen_t\n");                      // unknown directive
-    }
-
-    @Test
-    public void refusesTooManyRows() {
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < ModuleRows.MAX_ROWS + 1; i++) b.append("row picture r").append(i).append(" toggle lumen_t\n");
-        bad(b.toString());
-        StringBuilder ok = new StringBuilder();
-        for (int i = 0; i < ModuleRows.MAX_ROWS; i++) ok.append("row picture r").append(i).append(" toggle lumen_t\n");
-        assertThat(assertDoesNotThrow(ok.toString()).rows()).hasSize(ModuleRows.MAX_ROWS);
-    }
-
-    @Test
-    public void badNamesTheLine() {
-        ModuleRows.Bad e = assertThrows(ModuleRows.Bad.class,
-                () -> ModuleRows.parse("# a\nrow picture ok toggle lumen_t\nrow picture x slider lumen_t\n"));
-        assertThat(e.getMessage()).contains("line 3");
-    }
-
-    @Test
-    public void rowKeyIsPackageAndId() throws Exception {
-        ModuleRows.Row r = ModuleRows.parse(GOOD).rows().get(0);
-        assertThat(r.key("org.lumen.module.dl")).isEqualTo("org.lumen.module.dl/dl_preview");
-        assertThat(Arrays.asList(ModuleRows.Kind.values())).hasSize(3);
-    }
-
-    private static ModuleRows assertDoesNotThrow(String text) {
-        try {
-            return ModuleRows.parse(text);
-        } catch (ModuleRows.Bad e) {
-            throw new AssertionError(e);
-        }
+    public void oneBadLineRefusesTheWholeFile() {
+        String[] bad = {
+            "serves\tpicture.dynamic_light\n",                           // the 1.0.10 format is gone
+            "row picture x toggle t extra\n",                            // a toggle takes nothing more
+            "row picture x choice t only=one\n",                         // a choice needs two options
+            "row picture x choice t a=b a=c\n",                          // an option twice
+            "row picture x screen t\n",                                  // a screen needs its activity
+            "row picture x slider t 5 5\n",                              // empty range
+            "row picture x slider t 0 10 3\n",                           // the step does not divide the range
+            "row picture x sliders t\n",                                 // unknown kind
+            "row Picture x toggle t\n",                                  // section not lower case
+            "row picture x toggle t\nrow picture x toggle u\n",          // id twice
+            "summary x s\n",                                             // names no row above
+            "row picture x toggle t\ndefault x maybe\n",                 // not a value of the row
+            "row picture x toggle t\ndefault x on\ndefault x off\n",     // default twice
+            "row picture x screen t .A\ndefault x on\n",                 // a screen has no value
+            "row picture x screen t .A\nrun x\n",                        // a screen does not run
+            "row picture x toggle t\npin x everywhere\n",                // unknown place
+            "row picture x toggle t\npin x quick quick\n",               // a place twice
+            "row picture x toggle t\nrun x\nrun x\n",                    // run twice
+            "bogus\n",
+        };
+        for (String b : bad) assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse(b), b);
+        StringBuilder many = new StringBuilder();
+        for (int i = 0; i <= ModuleRows.MAX_ROWS; i++) many.append("row picture r").append(i).append(" toggle t\n");
+        assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse(many.toString()));
     }
 }

@@ -23,7 +23,7 @@ xgimi	need	base.sha256	arm64_debloat.txt	{PROPF}	{MPROPF}	platform.x509.pem	FING
 xgimi	need	stage/LumenEyeGuard.apk	stage/LumenPowerOverlay.apk	stage/LumenDsuInstall.apk	stage/LumenProjector.apk	stage/LumenTvSettingsOverlay.apk
 # Lumen's own apps of every model (no capability): this tree's build, and the files they bring
 *	need	check_privapp.py	apkinfo.py
-*	need	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenModuleDynamicLight.apk	stage/LumenModuleBlackFrame.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py
+*	need	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py
 ota	need	lumen_ota.sh	lumen_ota.rc	lumen_update_verifier.rc	ota_gate.conf	otacerts.zip	z9x-updater-default-permissions.xml	stage/LumenUpdater.apk
 # the update client of a model with updates (build.conf derive=ota:pub): the neutral gate, its X50 data, the model's
 # OTA certificates (tools/devices/ota/make_otacerts.py), the default permission file of org.lumen.updater
@@ -153,14 +153,6 @@ xgimi,!image	place	stage/LumenDsuInstall.apk	{sys}/priv-app/LumenDsuInstall/Lume
 !image	mkdir	0755	{sys}/priv-app/LumenStore
 !image	label	{sys}/priv-app/LumenStore	{LABEL}
 !image	place	stage/LumenStore.apk	{sys}/priv-app/LumenStore/LumenStore.apk	0644	0	0	{LABEL}
-# Dynamic laser (apps/modules/dynamic-light, org.lumen.module.dynamiclight): the Lumen Store module of the option Dynamic laser (beta), preinstalled on every MT9681 model; a plain app, updated by the Store
-!image	mkdir	0755	{sys}/app/LumenModuleDynamicLight
-!image	label	{sys}/app/LumenModuleDynamicLight	{LABEL}
-!image	place	stage/LumenModuleDynamicLight.apk	{sys}/app/LumenModuleDynamicLight/LumenModuleDynamicLight.apk	0644	0	0	{LABEL}
-# Turn off light on black frames (apps/modules/black-frame, org.lumen.module.blackframe): the Lumen Store module of the option Full frame to black (beta), preinstalled on every MT9681 model; a plain app, updated by the Store
-!image	mkdir	0755	{sys}/app/LumenModuleBlackFrame
-!image	label	{sys}/app/LumenModuleBlackFrame	{LABEL}
-!image	place	stage/LumenModuleBlackFrame.apk	{sys}/app/LumenModuleBlackFrame/LumenModuleBlackFrame.apk	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.rc	{sys}/etc/init/lumen_dsu_install.rc	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.sh	{sys}/etc/lumen/lumen_dsu_install.sh	0755	0	0	{LABEL}
 # the signal panel's HDMI receiver bridge (apps/core/lumen-signal/image, signal.tsv hdmi_format): a root oneshot that
@@ -210,7 +202,7 @@ xgimi,!image	append	lumen_vss_capture.cil	{sys}/product/etc/selinux/product_sepo
 # the move of a unit's saved state from the names of images before the round 2 rename (tools/build/build.py MIGRATE)
 *	need	lumen_migrate.rc	lumen_migrate.sh	lumen_legacy_names.tsv
 *	sh_n	lumen_migrate.sh
-*	line	lumen_migrate.rc	exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_migrate.sh
+*	line	lumen_migrate.rc	    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_migrate.sh
 !image	place	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc	0644	0	0	{LABEL}
 !image	place	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh	0755	0	0	{LABEL}
 !image	place	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv	0644	0	0	{LABEL}

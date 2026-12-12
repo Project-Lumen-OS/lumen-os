@@ -38,6 +38,7 @@
     <string name="lumen_autofocus_after_moving">تركيز تلقائي بعد التحريك</string>
     <string name="lumen_autofocus_at_power_on">تركيز تلقائي عند التشغيل</string>
     <string name="lumen_autofocus_now">تركيز تلقائي الآن</string>
+    <string name="lumen_af_in_progress">التركيز التلقائي قيد التنفيذ</string>
     <string name="lumen_back">رجوع</string>
     <string name="lumen_backup_of_the_menus_and">نسخة احتياطية للقوائم والشاشة الرئيسية</string>
     <string name="lumen_bass">جهير</string>

@@ -165,7 +165,7 @@ public final class MenuSpec {
                             FeatureId.PICTURE_CC, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR,
                             FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST,
                             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING,
-                            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_BLACK_FRAME, FeatureId.PICTURE_DYNAMIC_LIGHT,
+                            FeatureId.PICTURE_KEEP_CONTRAST,
                             FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
                             FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_INPUTS,
                             FeatureId.PICTURE_CUSTOM_DELETE,

@@ -17,16 +17,12 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.capabilityOf(null)).isNull();
     }
 
-    @Test
-    public void authorityOfAModule() {
-        assertThat(CoreProtocol.authority("org.lumen.module.dl")).isEqualTo("org.lumen.module.dl.lumen_module");
-    }
 
     @Test
     public void wireConstantsStay() {
         // a change here breaks every installed module: the Core API level goes up instead
         assertThat(CoreProtocol.AUTHORITY).isEqualTo("org.lumen.core");
-        assertThat(CoreProtocol.API).isEqualTo(3);                    // 3: hdmi_audio (multichannel PCM add-on)
+        assertThat(CoreProtocol.API).isEqualTo(4);                    // 3: hdmi_audio, 4: module rows (rows.value)
         assertThat(CoreProtocol.API_MIN).isEqualTo(1);                // a level 1 module (ClipGuard 1.0) still works
         assertThat(CoreProtocol.OP_CAPS).isEqualTo("caps");
         assertThat(CoreProtocol.CAP_SESSION + "." + "open").isEqualTo("session.open");

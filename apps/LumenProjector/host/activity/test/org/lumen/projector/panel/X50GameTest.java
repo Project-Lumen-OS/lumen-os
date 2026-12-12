@@ -164,6 +164,11 @@ public final class X50GameTest {
 
         @Override public int activePort() { return port; }
 
+        /** The unit's stock VRR rule this runner reports (GameBridge.vrrTopSpeed on the device), null = none. */
+        Boolean vrr;
+
+        @Override public Boolean vrrTopSpeed() { return vrr; }
+
         void runLater() throws Exception {
             List<X50GameIo.Job<?>> l = new ArrayList<>(later);
             later.clear();
@@ -496,7 +501,14 @@ public final class X50GameTest {
     static void shiftItem() throws Exception {
         Fake h = new Fake();
         GameSequences seq = new GameSequences(new Clock());
-        X50GameIo io = new X50GameIo(new Sync(h), seq);
+        Sync sync = new Sync(h);
+        X50GameIo io = new X50GameIo(sync, seq);
+        // the VRR speed rule of this unit (stock feature.xml, one image for every stock version: the RS30 Ultra Max
+        // Flagship file says true on v1.1.42 and false from v1.1.66): the io hands the game menu what its runner reads
+        for (Boolean v : new Boolean[] {Boolean.TRUE, Boolean.FALSE, null}) {
+            sync.vrr = v;
+            ok("vrr rule: the unit's " + v + " reaches the game menu (null: the profile's)", io.vrrTopSpeed() == v);
+        }
         h.aspect = 2;
         int[][] got = new int[1][];
         io.shift(GameSequences.SHIFT_READ, 1, 0, a -> got[0] = a);
@@ -1002,6 +1014,15 @@ public final class X50GameTest {
         String hal = Check.read(new File(x, "GameHal.java"));
         String bridge = Check.read(new File(x, "GameBridge.java"));
         String io = Check.read(new File(app, "src/org/lumen/projector/panel/X50GameIo.java"));
+        // the VRR speed rule: the device runner asks GameBridge, the io its runner; GameBridge reads the key of the boot
+        // model's own feature.xml as stock does (absent = false), null when the file cannot be read (the profile's then)
+        ok("vrr rule: the device runner asks GameBridge, the io its runner",
+                code(io).contains("@Override public Boolean vrrTopSpeed() { return GameBridge.vrrTopSpeed(); }")
+                        && code(io).contains("@Override public Boolean vrrTopSpeed() { return run.vrrTopSpeed(); }"));
+        ok("vrr rule: GameBridge reads the boot model's feature.xml key, absent = false, unreadable = null",
+                code(bridge).contains("static final String VRR_TOP_SPEED = \"support_vrr_only_at_top_speed\";")
+                        && code(bridge).contains("String xml = RealCinema.featureXml(App.bootModel());")
+                        && code(bridge).contains("return xml == null ? null : SwitchBlank.featureOn(xml, VRR_TOP_SPEED, false);"));
 
         // the 12 game Calls, each with its exact range, each used once
         Map<String, String> calls = new LinkedHashMap<>();
@@ -1158,6 +1179,7 @@ public final class X50GameTest {
                 "void fullFrame(Consumer<Boolean> cb);", "int activePort();", "boolean isConsolePort(int port);",
                 "void gameRunning(Consumer<Boolean> cb);", "void fps(Consumer<Integer> cb);", "default int hdmiPorts() { return 2; }",
                 "default void shift(int op, int port, int top, Consumer<int[]> cb) { cb.accept(null); }",
+                "default Boolean vrrTopSpeed() { return null; }",
                 "void done(int rawBack, Snap after);"}) {
             ok("GameMenu stub = module: " + sig, real.contains(sig) && stub.contains(sig));
         }
@@ -1169,8 +1191,8 @@ public final class X50GameTest {
                         && gv.contains("if (left < 0 || left > 3840 || top < 0 || top > 2160 || width < 1 || width > 3840 || height < 1 || height > 2160) {")
                         && gv.contains("extraGuard(FeatureId.PICTURE_ASPECT, \"restoreWin\");")
                         && gv.contains("extraGuard(FeatureId.PICTURE_ASPECT, \"displayAreaSet\");"));
-        ok("module Io has 9 methods (the stub mirrors all)", Check.count(code(real.substring(real.indexOf("interface Io {"),
-                real.indexOf("static Io sIo;"))), ";") == 9);
+        ok("module Io has 10 methods (the stub mirrors all)", Check.count(code(real.substring(real.indexOf("interface Io {"),
+                real.indexOf("static Io sIo;"))), ";") == 10);
     }
 
     static void collect(File d, List<File> out) {

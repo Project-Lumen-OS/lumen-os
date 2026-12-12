@@ -457,7 +457,7 @@ public final class MenuActivity extends Activity {
         }
         if (r == MenuRow.AUTO_FOCUS) {
             // stock: the focus runs with the picture free; the menu closes and a short notice stays
-            TvFocus.toast(this, R.string.focusing, false);
+            KeyReceiver.focusNotice(this);
             KeyReceiver.autoFocus(getApplicationContext());
             finish();
             return;

@@ -723,6 +723,7 @@ lumen_auto_short=Auto
 lumen_autofocus_after_moving=Mise au point après déplacement
 lumen_autofocus_at_power_on=Mise au point au démarrage
 lumen_autofocus_now=Mise au point maintenant
+lumen_af_in_progress=Mise au point automatique en cours
 lumen_back=Retour
 lumen_backup_of_the_menus_and=Sauvegarde des menus et de l'accueil
 lumen_bass=Basses
@@ -1225,6 +1226,7 @@ store_state_installed=Installé, version %1$s
 store_state_update=Mettre à jour vers %1$s
 store_state_available=Version %1$s
 store_state_refused=Une autre application utilise ce nom, elle n’est pas modifiée
+store_state_needs_os=Nécessite Lumen OS %1$s ou plus récent
 store_state_downloading=Téléchargement, %1$d%%
 store_state_installing=Installation…
 store_state_removing=Suppression…
@@ -1236,6 +1238,8 @@ store_action_check=Rechercher des mises à jour
 store_by=Par %1$s
 store_required=Nécessaire pour ce projecteur
 store_built_in=Fourni avec le système
+store_keep_built_in=Fourni avec le système, il ne peut pas être supprimé
+store_keep_required=Nécessaire pour ce projecteur, il ne peut pas être supprimé
 
 @projector/strings_video.xml
 video_tip_title=Régler l'écran

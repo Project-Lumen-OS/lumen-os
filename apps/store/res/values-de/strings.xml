@@ -19,6 +19,7 @@
     <string name="store_state_update">Auf %1$s aktualisieren</string>
     <string name="store_state_available">Version %1$s</string>
     <string name="store_state_refused">Eine andere App nutzt diesen Namen, sie bleibt unberührt</string>
+    <string name="store_state_needs_os">Benötigt Lumen OS %1$s oder neuer</string>
     <string name="store_state_downloading">Wird geladen, %1$d%%</string>
     <string name="store_state_installing">Wird installiert…</string>
     <string name="store_state_removing">Wird entfernt…</string>
@@ -30,4 +31,6 @@
     <string name="store_by">Von %1$s</string>
     <string name="store_required">Für diesen Projektor erforderlich</string>
     <string name="store_built_in">Gehört zum System</string>
+    <string name="store_keep_built_in">Gehört zum System und lässt sich nicht entfernen</string>
+    <string name="store_keep_required">Für diesen Projektor erforderlich und lässt sich nicht entfernen</string>
 </resources>

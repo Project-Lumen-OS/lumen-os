@@ -1995,8 +1995,8 @@ public final class ProjectorTest {
         int fk = key.indexOf("case KeyEvent.KEYCODE_FOCUS:");
         ok("the focus key over the overlay only closes it (return before the toast and the auto focus)", fk > 0
                 && key.indexOf("if (FocusActivity.closeOnFocusKey()) return;", fk) > fk
-                && key.indexOf("if (FocusActivity.closeOnFocusKey()) return;", fk) < key.indexOf("TvFocus.toast(c, R.string.focusing", fk)
-                && key.indexOf("TvFocus.toast(c, R.string.focusing", fk) < key.indexOf("autoFocus(c);\n", fk)
+                && key.indexOf("if (FocusActivity.closeOnFocusKey()) return;", fk) < key.indexOf("focusNotice(c);", fk)
+                && key.indexOf("focusNotice(c);", fk) < key.indexOf("autoFocus(c);\n", fk)
                 && countCode(key, "FocusActivity.closeOnFocusKey()") == 1 && !key.contains("closeForAutofocus")
                 && countCode(r, "FocusActivity.closeForAutofocus()") == 1);
         ok("auto focus: a held lens stopped first, on the focus thread", key.contains(
@@ -2703,6 +2703,22 @@ public final class ProjectorTest {
         f.log.clear();
         z.close();
         ok("close twice: nothing", f.log.isEmpty());
+        // the next screen of the same Zoom (LensActivity keeps one for the process): its own entry position, so a screen
+        // left at once after an earlier screen moved the lens starts no autofocus (stock: a new ZoomStateView per
+        // window, isOpticalCurStep taken when it is attached; Slava's X50 beta32: autofocus after every zoom screen)
+        z.open();
+        f.log.clear();
+        z.close();
+        ok("the next screen, left without a key: 98 read, no auto focus, zoomFinish(0)",
+                f.log.equals(List.of("getCurrentZoomStep2()", "zoomFinish(0)")));
+        z.open();
+        while (f.dig > 0) z.step(-1);
+        int before = f.opt;
+        z.step(-1);
+        ok("the next screen: one optical step back", f.opt == before - 1);
+        f.log.clear();
+        z.close();
+        ok("the next screen with an optical step: auto focus again", f.log.contains("autoFocus(47)"));
 
         Fake g = new Fake();
         Zoom y = new Zoom(g);

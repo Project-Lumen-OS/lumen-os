@@ -16,6 +16,7 @@ import java.util.List;
 import org.lumen.menu.LampOffKey;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.KeyTools;
+import org.lumen.projector.AfTipsOverlay;
 import org.lumen.ui.TvFocus;
 
 /**
@@ -119,7 +120,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             case KeyEvent.KEYCODE_FOCUS:
                 if (up) {
                     if (FocusActivity.closeOnFocusKey()) return;     // stock FocusAdjust: close only, no auto focus
-                    TvFocus.toast(c, R.string.focusing, false);
+                    focusNotice(c);
                     autoFocus(c);
                 }
                 return;
@@ -270,6 +271,18 @@ public final class KeyReceiver extends BroadcastReceiver {
         Intent m = new Intent(c, MenuActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (row != null) m.putExtra(MenuActivity.EXTRA_ROW, row.name());
         c.startActivity(m);
+    }
+
+    /**
+     * The notice of an autofocus Lumen starts (the focus key, the menu row, the home panel tile). On the models whose
+     * projector draws its own autofocus tips (stock Autofocus.ini noPicAFUIType 1: the X50 and TITAN lines, focus event
+     * 336) the stock pill at once, which the projector's 336 then keep or take away (AfTipsOverlay): stock SystemUI shows
+     * nothing of its own there, and the short "Focusing..." card under the stock pill read as a second bar (Slava's X50,
+     * beta32). Every other model keeps the short notice; the projector shows its autofocus card on its own events.
+     */
+    static void focusNotice(Context c) {
+        if (ModelMenu.AF_TIPS.contains(ModelMenu.of(App.bootModel()))) AfTipsOverlay.started(c);
+        else TvFocus.toast(c, R.string.focusing, false);
     }
 
     /**

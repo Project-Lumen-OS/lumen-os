@@ -68,7 +68,10 @@ final class ModuleScan {
         return out;
     }
 
-    /** One module package (already known to be module-signed): its rows, or null when it declares none or a bad file. */
+    /**
+     * One module package (already known to be module-signed) and its rows: none when it declares none or a bad file
+     * (it is still an installed module: its settings stay, it is not "removed").
+     */
     static Module module(Context c, PackageInfo pi) {
         String text;
         try {
@@ -77,18 +80,17 @@ final class ModuleScan {
                 text = read(in);
             }
         } catch (IOException | PackageManager.NameNotFoundException | RuntimeException e) {
-            return null;                                              // a module without menu rows
+            text = "";                                                // a module without menu rows
         }
-        if (text == null) {
-            Log.w(TAG, pi.packageName + ": rows file larger than " + MAX_ROWS_BYTES + " bytes, not shown");
-            return null;
-        }
+        ModuleRows rows;
         try {
-            return new Module(pi.packageName, pi.getLongVersionCode(), ModuleRows.parse(text));
+            if (text == null) throw new ModuleRows.Bad(0, "larger than " + MAX_ROWS_BYTES + " bytes");
+            rows = ModuleRows.parse(text);
         } catch (ModuleRows.Bad e) {
             Log.w(TAG, pi.packageName + ": rows not shown, " + e.getMessage());
-            return null;
+            rows = ModuleRows.none();
         }
+        return new Module(pi.packageName, pi.getLongVersionCode(), rows);
     }
 
     private static String read(InputStream in) throws IOException {

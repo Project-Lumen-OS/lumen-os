@@ -19,6 +19,7 @@
     <string name="store_state_update">Абнавіць да %1$s</string>
     <string name="store_state_available">Версія %1$s</string>
     <string name="store_state_refused">Гэта імя занятае іншай праграмай, яе не чапаем</string>
+    <string name="store_state_needs_os">Патрэбна Lumen OS %1$s або навейшая</string>
     <string name="store_state_downloading">Загрузка, %1$d%%</string>
     <string name="store_state_installing">Усталёўваем…</string>
     <string name="store_state_removing">Выдаляем…</string>
@@ -30,4 +31,6 @@
     <string name="store_by">Аўтар: %1$s</string>
     <string name="store_required">Патрэбны гэтаму праектару</string>
     <string name="store_built_in">Уваходзіць у сістэму</string>
+    <string name="store_keep_built_in">Уваходзіць у сістэму, таму яго нельга выдаліць</string>
+    <string name="store_keep_required">Патрэбны гэтаму праектару, таму яго нельга выдаліць</string>
 </resources>

@@ -723,6 +723,7 @@ lumen_auto_short=Auto
 lumen_autofocus_after_moving=Autofocus dopo lo spostamento
 lumen_autofocus_at_power_on=Autofocus all'accensione
 lumen_autofocus_now=Metti a fuoco ora
+lumen_af_in_progress=Messa a fuoco automatica in corso
 lumen_back=Indietro
 lumen_backup_of_the_menus_and=Backup dei menu e della Home
 lumen_bass=Bassi
@@ -1225,6 +1226,7 @@ store_state_installed=Installato, versione %1$s
 store_state_update=Aggiorna a %1$s
 store_state_available=Versione %1$s
 store_state_refused=Un’altra app usa questo nome, non viene toccata
+store_state_needs_os=Richiede Lumen OS %1$s o successivo
 store_state_downloading=Download, %1$d%%
 store_state_installing=Installazione…
 store_state_removing=Rimozione…
@@ -1236,6 +1238,8 @@ store_action_check=Cerca aggiornamenti
 store_by=Di %1$s
 store_required=Necessario per questo proiettore
 store_built_in=Incluso nel sistema
+store_keep_built_in=Incluso nel sistema, quindi non si può rimuovere
+store_keep_required=Necessario per questo proiettore, quindi non si può rimuovere
 
 @projector/strings_video.xml
 video_tip_title=Regola lo schermo

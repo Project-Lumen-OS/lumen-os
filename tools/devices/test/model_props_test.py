@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """model_props_test.py: the stock model properties of the images that set them by an init rc (one loader,
-tools/devices/model_props.py, the data per model: devices/g0130/image/hb_model_props.*, devices/g0082/
-image/z9x_model_props.*).
+tools/devices/model_props.py, the data per model: devices/g0130/image/lumen_model_props.* and its prop files,
+devices/g0082/image/lumen_model_props.* and its prop file).
 
 Per image: the committed rc is exactly what its table makes, every prop file keeps only lines the shared model rule
 (x50_props.model_rule) keeps and no key the image sets itself, every supported model and firmware of device.conf has
@@ -56,13 +56,13 @@ import props as x50_props  # noqa: E402  the one model prop rule of every model'
 
 home = os.path.expanduser("~")
 IMAGES = [
-    {"dev": "g0130", "x": "hb", "lines": "rule", "own": ["hb_prop.txt", "hb_lumen_prop.txt", "hb_ota_props.txt"],
+    {"dev": "g0130", "x": "hb", "table": "lumen", "lines": "rule", "own": ["hb_prop.txt", "hb_lumen_prop.txt", "hb_ota_props.txt"],
      "dumps": {"V130": os.environ.get("HB_V130", home + "/devices/g0130_mt9660/work/fs"),
                "V148": os.environ.get("HB_V148", home + "/devices/g0148_mt9660/work/fs")},
      "skip": {("G0148", "v6.16.24")},      # 6.16.24 has no G0148 config (stock loads nothing), the installer refuses it
      "must": ["vendor.mstar.hwc.framebuffer.format=1", "persist.vendor.xgimi.hd_server=2", "ro.xgimi.mem.policy=2G",
               "ro.xgimi.default.aipq=film"]},
-    {"dev": "g0082", "x": "z9x", "lines": "read", "own": [],
+    {"dev": "g0082", "x": "z9x", "table": "lumen", "lines": "read", "own": [],
      "own_files": ["devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt", "devices/g0082/image/lumen_uires/product_prop.txt",
                    "release/ota/image/ota_props.txt"],
      "dumps": {"Z19": os.environ.get("Z9X_V61519", home + "/devices/g0082_mt9952/official/v61519/fs"),
@@ -79,7 +79,7 @@ for im in IMAGES:
     D = os.path.join(G, "devices", im["dev"])
     IMG = os.path.join(D, "image")
     x = im["x"]
-    TSV, RC = x + "_model_props.tsv", x + "_model_props.rc"
+    TSV, RC = im["table"] + "_model_props.tsv", im["table"] + "_model_props.rc"
     # ---- the committed rc is the generator's output
     r = gen(IMG, TSV)
     ok("%s rc: the generator runs (%s)" % (x, r.stderr.strip()), r.returncode == 0)
@@ -164,12 +164,12 @@ ok("hb app: the AI mode hands its write to the shared AI picture quality", "org.
 drv = read(os.path.join(G, "vendors", "xgimi", "modules", "lumen-aipq", "src", "org", "lumen", "aipq", "AiPqDriver.java"))
 ok("lumen-aipq: the AI default scene is ro.xgimi.default.aipq of the model file", 'PROP_RO = "ro.xgimi.default.aipq"' in drv)
 
-# ---- Z9X: added to the tar after the check and read back; the trapezoid lines stay once, in lumen_trapezoid.rc
+# ---- Z9X: placed into the image tree after the check (the self-build from the arm64 base); the trapezoid lines
+# stay once, in lumen_trapezoid.rc
 steps = read(os.path.join(G, "devices/g0082/image/steps.tsv"))
-add = "*\ttar_add\tsystem/etc/init/lumen_model_props.rc\tlumen_model_props.rc\t644\n"
-ok("z9x steps.tsv: the rc is added", add in steps)
-ok("z9x steps.tsv: proven before added", 0 <= steps.find("model_props.py\tcheck") < steps.find(add))
-ok("z9x steps.tsv: read back from the patched tar", "*\ttar_same\t{tar}\tsystem/etc/init/lumen_model_props.rc\tlumen_model_props.rc\n" in steps)
+add = "!image\tplace\tlumen_model_props.rc\t{sys}/etc/init/lumen_model_props.rc\t0644\t0\t0\t{LABEL}\n"
+ok("z9x steps.tsv: the rc is placed in the image", add in steps)
+ok("z9x steps.tsv: proven before placed", 0 <= steps.find("model_props.py\tcheck") < steps.find(add))
 trap = [l.split()[1:] for l in read(os.path.join(G, "devices/g0082/image/v1/lumen_trapezoid.rc")).split("\n") if l.strip().startswith("setprop ")]
 # the '##trapezoid' block of the stock G0082 build.prop: the dumps check below proves it against every pinned stock
 # file where the dumps are, this copy holds the values on a host without them
@@ -190,10 +190,10 @@ def neg(im, name, edit):
     t = tempfile.mkdtemp(prefix="mp.")
     try:
         IMG = os.path.join(G, "devices", im["dev"], "image")
-        for f in im["files"] + [im["x"] + "_model_props.tsv"]:
+        for f in im["files"] + [im["table"] + "_model_props.tsv"]:
             shutil.copy2(os.path.join(IMG, f), t)
         edit(t)
-        r = gen(t, im["x"] + "_model_props.tsv")
+        r = gen(t, im["table"] + "_model_props.tsv")
         ok("%s negative: %s" % (im["x"], name), r.returncode != 0)
     finally:
         shutil.rmtree(t)
@@ -203,8 +203,15 @@ def app(t, f, line):
     open(os.path.join(t, f), "a").write(line + "\n")
 
 
+def unnamed(t, tsv, f):
+    """the prop file F as model_prop.txt (no <y>_ prefix, no id), its rows of TSV naming that copy"""
+    shutil.copy2(os.path.join(t, f), os.path.join(t, "model_prop.txt"))
+    s = open(os.path.join(t, tsv)).read()
+    open(os.path.join(t, tsv), "w").write(s.replace("\t" + f + "\t", "\tmodel_prop.txt\t"))
+
+
 for im in IMAGES:
-    f0, tsv, rows = im["files"][0], im["x"] + "_model_props.tsv", rows_of[im["x"]]
+    f0, tsv, rows = im["files"][0], im["table"] + "_model_props.tsv", rows_of[im["x"]]
     reader = "# read by a test\n" if im["lines"] == "read" else ""
     neg(im, "an identity key", lambda t: app(t, f0, reader + "ro.product.name=Product_x"))
     neg(im, "a persist.sys key", lambda t: app(t, f0, reader + "persist.sys.theme.mode=false"))
@@ -215,6 +222,7 @@ for im in IMAGES:
     neg(im, "an unknown lines mode", lambda t: app(t, tsv, "\t".join(rows[0][:1] + ["v9.9.9"] + rows[0][2:5] + ["all"])))
     neg(im, "five fields", lambda t: app(t, tsv, "\t".join(rows[0][:1] + ["v9.9.9"] + rows[0][2:5])))
     neg(im, "an empty prop file", lambda t: open(os.path.join(t, f0), "w").write("# nothing\n"))
+    neg(im, "a prop file not named <y>_model_prop_<id>.txt", lambda t: unnamed(t, tsv, f0))
 neg(IMAGES[1], "a line without its reader", lambda t: app(t, IMAGES[1]["files"][0], "\nvendor.xgimi.softap.sta.coexist=true"))
 neg(IMAGES[1], "a line under another comment", lambda t: app(t, IMAGES[1]["files"][0], "\n# a note\nvendor.xgimi.softap.sta.coexist=true"))
 neg(IMAGES[1], "a reader comment without a reader", lambda t: app(t, IMAGES[1]["files"][0], "\n# read by \nvendor.xgimi.softap.sta.coexist=true"))
@@ -265,7 +273,7 @@ for im in IMAGES:
              if any(os.path.isdir(os.path.join(v, p, "etc", "xgimimodelname")) for p in ("vendor", "vendor_a"))}
     if len(stock) == len(im["dumps"]):
         r = subprocess.run([sys.executable, TOOL, "check", os.path.join(G, "devices", im["dev"], "image"),
-                            im["x"] + "_model_props.tsv"] + ["%s=%s" % kv for kv in stock.items()], capture_output=True, text=True)
+                            im["table"] + "_model_props.tsv"] + ["%s=%s" % kv for kv in stock.items()], capture_output=True, text=True)
         ok("%s dumps: model_props.py check (%s)" % (im["x"], (r.stdout + r.stderr).strip()), r.returncode == 0)
         if im["x"] == "z9x":
             for w in rows_of["z9x"]:

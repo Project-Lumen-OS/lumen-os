@@ -23,7 +23,13 @@ import org.lumen.moduleapi.Signers;
  * Plain Java.
  */
 public final class Catalog {
-    public static final int FORMAT = 1;
+    /**
+     * The newest format this Store reads. Format 2 (2026-12-12): every build names the oldest Lumen OS it needs
+     * ({@code min_os}, the version as users see it, and {@code min_os_code}, its ro.lumen.version_code) in place of
+     * {@code min_lumen_code}; the Store greys a module the unit is too old for and says which version it needs. Format 1
+     * stays readable (the catalog older Stores fetch, store/v1).
+     */
+    public static final int FORMAT = 2;
 
     /** Slava's levels (2026-12-08): 1 required for the model, 2 optional, 3 additional, 4 tester, 5 developer. */
     public enum Level {
@@ -46,12 +52,15 @@ public final class Catalog {
         public final Set<String> models;
         /** Lumen version codes (ro.lumen.version_code), inclusive; 0 = no bound. */
         public final long minLumen, maxLumen;
+        /** Format 2: the oldest Lumen OS the build needs, as users read it (1.0.10-beta40); "" in format 1. */
+        public final String minOs;
         public final int minCore;
         /** sha256 of "lumen-store:" + serial of the units that see this build; empty = every unit. */
         public final Set<String> serials;
 
         Build(long versionCode, String versionName, String url, String sha256, long size, String signer, Set<String> models,
-                long minLumen, long maxLumen, int minCore, Set<String> serials) {
+                long minLumen, long maxLumen, int minCore, Set<String> serials, String minOs) {
+            this.minOs = minOs == null ? "" : minOs;
             this.versionCode = versionCode;
             this.versionName = versionName;
             this.url = url;
@@ -125,6 +134,8 @@ public final class Catalog {
             "summary", "builds");
     private static final Set<String> BUILD = set("version_code", "version_name", "url", "sha256", "size", "signer", "models",
             "min_lumen_code", "max_lumen_code", "min_core", "serials");
+    private static final Set<String> BUILD_2 = set("version_code", "version_name", "url", "sha256", "size", "signer", "models",
+            "min_os", "min_os_code", "max_lumen_code", "min_core", "serials");
 
     /** The catalog of {@code json}; {@code moduleKey}: the digest every module build must be signed by. */
     public static Catalog parse(String json, String moduleKey) throws Bad {
@@ -135,7 +146,8 @@ public final class Catalog {
             throw new Bad("catalog", "not JSON: " + e.getMessage());
         }
         Map<String, Object> top = obj(root, "catalog", TOP);
-        if (num(top, "format", "catalog", true) != FORMAT) throw new Bad("catalog", "format is not " + FORMAT);
+        long format = num(top, "format", "catalog", true);
+        if (format != 1 && format != FORMAT) throw new Bad("catalog", "format is not 1 or " + FORMAT);
         long serial = num(top, "serial", "catalog", true);
         if (serial < 1) throw new Bad("catalog", "serial");
         String key = Signers.normalize(moduleKey);
@@ -144,7 +156,7 @@ public final class Catalog {
         Set<String> ids = new HashSet<>(), pkgs = new HashSet<>();
         List<Object> list = list(top.get("modules"), "modules");
         for (int i = 0; i < list.size(); i++) {
-            Module m = module(list.get(i), "modules[" + i + "]", key);
+            Module m = module(list.get(i), "modules[" + i + "]", key, (int) format);
             if (!ids.add(m.id)) throw new Bad("modules[" + i + "]", "id " + m.id + " twice");
             if (!pkgs.add(m.pkg)) throw new Bad("modules[" + i + "]", "package " + m.pkg + " twice");
             modules.add(m);
@@ -152,7 +164,7 @@ public final class Catalog {
         return new Catalog(serial, modules);
     }
 
-    private static Module module(Object o, String at, String moduleKey) throws Bad {
+    private static Module module(Object o, String at, String moduleKey, int format) throws Bad {
         Map<String, Object> m = obj(o, at, MODULE);
         String id = str(m, "id", at, "[a-z][a-z0-9-]{1,39}");
         String pkg = str(m, "package", at, "[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+");
@@ -169,7 +181,7 @@ public final class Catalog {
         List<Object> bl = list(m.get("builds"), at + ".builds");
         for (int i = 0; i < bl.size(); i++) {
             String bat = at + ".builds[" + i + "]";
-            Build b = build(bl.get(i), bat);
+            Build b = build(bl.get(i), bat, format);
             if (kind == Kind.MODULE && !b.signer.equals(moduleKey)) throw new Bad(bat, "not signed by the Lumen module key");
             if (level.named() && b.serials.isEmpty()) throw new Bad(bat, "a " + level.token() + " build names its units");
             Set<String> seen = codes.computeIfAbsent(b.versionCode, k -> new HashSet<>());
@@ -183,8 +195,8 @@ public final class Catalog {
         return new Module(id, pkg, kind, level, pre, developer, name, summary, builds);
     }
 
-    private static Build build(Object o, String at) throws Bad {
-        Map<String, Object> b = obj(o, at, BUILD);
+    private static Build build(Object o, String at, int format) throws Bad {
+        Map<String, Object> b = obj(o, at, format >= 2 ? BUILD_2 : BUILD);
         long vc = num(b, "version_code", at, true);
         if (vc < 1) throw new Bad(at, "version_code");
         String vn = str(b, "version_name", at, "[0-9A-Za-z.+_-]{1,40}");
@@ -202,7 +214,15 @@ public final class Catalog {
         }
         if (models.isEmpty()) throw new Bad(at, "no model");
         if (models.contains("*") && models.size() > 1) throw new Bad(at, "* stands alone");
-        long min = b.containsKey("min_lumen_code") ? num(b, "min_lumen_code", at, true) : 0;
+        String minOs = "";
+        long min;
+        if (format >= 2) {                                   // every build says which Lumen OS it needs
+            minOs = str(b, "min_os", at, "[0-9][0-9A-Za-z.+_-]{0,39}");
+            min = num(b, "min_os_code", at, true);
+            if (min < 1) throw new Bad(at, "min_os_code");
+        } else {
+            min = b.containsKey("min_lumen_code") ? num(b, "min_lumen_code", at, true) : 0;
+        }
         long max = b.containsKey("max_lumen_code") ? num(b, "max_lumen_code", at, true) : 0;
         if (min < 0 || max < 0 || (max != 0 && max < min)) throw new Bad(at, "lumen code range");
         long core = b.containsKey("min_core") ? num(b, "min_core", at, true) : 1;
@@ -215,7 +235,7 @@ public final class Catalog {
                 serials.add(s);
             }
         }
-        return new Build(vc, vn, url, sha, size, signer, models, min, max, (int) core, serials);
+        return new Build(vc, vn, url, sha, size, signer, models, min, max, (int) core, serials, minOs);
     }
 
     // ---- strict readers

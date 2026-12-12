@@ -196,7 +196,7 @@ public final class X50Menu {
         @Override public int hdmiPort() { return GameBridge.activePort(); }
 
         @Override public void autoFocus() {
-            TvFocus.toast(app, R.string.focusing, false);
+            KeyReceiver.focusNotice(app);
             KeyReceiver.autoFocus(app);
         }
 

@@ -36,3 +36,23 @@ proven against this model's stock table (`research/aidl_codes.tsv`); only the in
 (`org.lumen.hal.GmpfModel`). The menu profile `menu.json` offers only what the stock settings tree has
 (`research/RS30_MENU_STOCK.md`), Performance (id 5) included behind the stock overheating warning (this model has no
 Boost).
+
+## Stock firmware: v1.1.42, v1.1.78, v1.1.66
+Its own build is v1.1.42 (the tester's dump = the official FULL OTA of folder `MTK9681_DOHKO_1.1.42_20261007-134216`
+file for file, `research/stock_v1142.tsv`). XGIMI's updater then gives it the athenathirtyfiveultramax builds v1.1.66
+and v1.1.78, one object for XR08C (this model), XR05C (G0171) and XR06C (G0169) per version (`research/stock_v1166.tsv`,
+`research/stock_v1178.tsv`). Against v1.1.42 every input of the trial image is the same on both: the gmpf interface hash
+3a8aa5e6 and its 1228 codes, the gmpf libraries and middle jar, the blobs set, vendor init, sepolicy and VINTF, the
+kernel build (banner, config and size equal; the Image differs in the per-build module signing certificate),
+framework-res, the model props, the remotes and vcontrol. What changed are vendor internals (the gmpf service,
+libxgimi.so, the white balance, porting and MediaTek TV libraries, the Mali, Wi-Fi, MDLA and local dimming modules, PMU
+firmware), the settings app (a PJLink node the menu does not offer) and fourteen files of xgimiconfig/G0155. One of them
+decides a menu rule: feature.xml `support_vrr_only_at_top_speed` is true on v1.1.42 and false from v1.1.66 (VRR at any
+game speed; the same xhplayer MutexManager and libxgimi rule read it). The game menu reads that key from the unit's own
+file at start (`GameMenu.Io.vrrTopSpeed`, on this family `GameBridge.vrrTopSpeed`), so one image refuses VRR below Turbo on
+v1.1.42 and allows it on v1.1.66 and v1.1.78, as each stock does; the profile's true is kept only when the file cannot
+be read. The other files (xgimipq.db settings_t_chain rows 41 / 42 / 210, aperture.ini, the DLP dispcomm / disppatch /
+dynamicBlack files, the temperature tables, the keypad MCU image, the edid20_non_hrr EDIDs with one extension block less)
+are read by the vendor itself; Lumen only picks the EDID set (EdidModes) and reads the audio blocks of the unit's own
+files. `vendor_firmware` lists the three, each goes back with its own official XR08C.bin. Analysis:
+`research/gsi/G0155_FW_1.1.66_1.1.78.md`.

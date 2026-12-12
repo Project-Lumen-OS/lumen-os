@@ -1,3 +1,9 @@
-# Dynamic laser (apps/modules/dynamic-light): the menu row of the model profile this module serves (grammar:
-# apps/core/lumen-module-api ModuleRows). The row keeps its place on the Picture page; its value is the projector's.
-serves	picture.dynamic_light
+# Dynamic laser (apps/modules/dynamic-light): the module's own row on the Picture page, its presets in the order of
+# lumen_aipq/dynamic_light.tsv (grammar: apps/core/lumen-module-api ModuleRows; 2026-12-12: installed = on with
+# the balanced preset, off or another preset on the row, the quick menu or a favourite key; removing the module removes
+# the row, its places and its value). Core binds the module's run service while a preset is chosen and Android is awake.
+row	picture	dynamic_light	choice	lumen_m_dynamic_light	off=lumen_m_dl_off	subtle=lumen_m_dl_subtle	balanced=lumen_m_dl_balanced	aggressive=lumen_m_dl_aggressive	deep=lumen_m_dl_deep
+summary	dynamic_light	lumen_qpd_tip_dynamic_light
+default	dynamic_light	balanced
+pin	dynamic_light	quick	keys
+run	dynamic_light

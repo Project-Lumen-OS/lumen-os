@@ -124,8 +124,6 @@ catalogue
     picture.dynamic_black toggle small/wide/round
     picture.black_tuning slider slider/wide/small/round
     picture.keep_contrast toggle small/wide/round
-    picture.black_frame toggle small/wide/round
-    picture.dynamic_light choice wide/small/round
     picture.noise choice wide/small/round
     picture.super_res toggle small/wide/round
     picture.reset action wide/small/round
